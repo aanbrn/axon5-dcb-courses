@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/axoniq-framework/issues/811"]
 reported: "2026-11-23"
-updated: "2026-11-24"
+updated: "2026-11-26"
 ---
 
 # UP-0003: A dispatch-side retry sees a DCB conflict from Axon Server only as message text
@@ -61,11 +61,17 @@ command again, which sources fresh events and builds a new condition, is retryab
 
 A `RetryingCommandBus` registered as a `CommandBus` decorator at `Int.MIN_VALUE + 10`, below the distributed command
 bus (`Int.MIN_VALUE + 50`), so that it wraps the local handling segment and sees the typed exception. Its policy is a
-`FilteringRetryPolicy` over the cause chain, bounded by `MaxAttemptsPolicy` and spaced by exponential back-off. No
+`FilteringRetryPolicy` over the cause chain, bounded by `MaxAttemptsPolicy` (`courses.command.retry.max-retries`) and
+spaced by capped full-jitter back-off (`courses.command.retry.base` and `cap`), so that contenders of one race back off
+apart. When the retries run out, an `OverloadTranslatingRetryScheduler` replaces the store's
+`AppendEventsTransactionRejectedException` with a `CommandOverloadedException`, a `CommandExecutionException` whose
+details are `CommandOverloaded`, so that the dispatcher gets a typed, transient error instead of the store's own. No
 `RetryScheduler` component is registered, because that would add Axon's own dispatch-side retry on top.
 
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`: the decoration
-  order and the scheduler.
+  order, the scheduler and the overload translation.
+- `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/FullJitterRetryPolicy.kt` and
+  `ConflictRetryProperties.kt`: the back-off and its settings.
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`: the
   registration of the retrying command bus.
 
