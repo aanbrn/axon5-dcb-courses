@@ -77,9 +77,13 @@ class DecisionCaptureEngine(
         val draft = draftOf(context)
         draft.sourcingCriteria += condition.criteria().toString()
         return stream.onNext { entry ->
-            // The entry that carries the consistency marker is not an event, so it is not part of what was seen.
-            if (entry.getResource(ConsistencyMarker.RESOURCE_KEY) == null) {
+            val marker = entry.getResource(ConsistencyMarker.RESOURCE_KEY)
+            if (marker == null) {
                 draft.sourcedEvents += describe(entry.message())
+            } else {
+                // The entry that carries the consistency marker is not an event, so it is not part of what was seen. It
+                // tells where what was seen ends.
+                draft.noteSourcedUpTo(marker)
             }
         }
     }
@@ -207,7 +211,7 @@ class DecisionCaptureEngine(
  * unit of work ends. The unit of work completes or fails exactly once, so exactly one record is made.
  */
 internal class DecisionDraft(
-    context: ProcessingContext,
+    private val context: ProcessingContext,
     private val recorder: DecisionRecorder,
     attempts: AttemptCounter,
 ) {
@@ -219,6 +223,7 @@ internal class DecisionDraft(
     val appendedEvents = CopyOnWriteArrayList<RecordedEvent>()
     val appendCriteria = AtomicReference<String?>()
     val consistencyMarker = AtomicReference<String?>()
+    private val knowledgeMarker = AtomicReference<ConsistencyMarker?>()
     val markerAfterCommit = AtomicReference<String?>()
     val conflictingEvent = AtomicReference<RecordedEvent?>()
 
@@ -234,6 +239,21 @@ internal class DecisionDraft(
             )
         }
         context.onError { _, _, error -> finish(attempts, outcomeOf(error)) }
+    }
+
+    /**
+     * Folds the consistency marker of a finished source stream into the position the decision's knowledge ends at.
+     *
+     * The first marker is kept, and a later one lowers it, because the lowest marker is the safest position to claim
+     * knowledge up to. This is the rule Axon's `DefaultEventStoreTransaction` uses for the marker of the append
+     * condition, so a decision that appends carries the same position in both places.
+     *
+     * @param marker the marker the store reported at the end of a source stream
+     */
+    fun noteSourcedUpTo(marker: ConsistencyMarker) {
+        knowledgeMarker.updateAndGet { current ->
+            if (current == null || current == ConsistencyMarker.ORIGIN) marker else current.lowerBound(marker)
+        }
     }
 
     /** Notes what the append asked the store to check and what it carries. */
@@ -265,8 +285,10 @@ internal class DecisionDraft(
                 sourcedEvents = sourcedEvents.toList(),
                 appendCriteria = appendCriteria.get(),
                 consistencyMarker = consistencyMarker.get(),
+                knowledgeMarker = knowledgeMarker.get()?.toString(),
                 appendedEvents = appendedEvents.toList(),
                 outcome = outcome,
+                rejectionCode = context.getResource(DecisionCaptureKeys.REJECTION_CODE),
             )
         @Suppress(
             "TooGenericExceptionCaught",
