@@ -37,3 +37,18 @@ data class StudentSubscribed(
     @EventTag(key = Tags.COURSE) val courseId: CourseId,
     @EventTag(key = Tags.STUDENT) val studentId: StudentId,
 )
+
+/**
+ * A student gave up a seat in a course.
+ *
+ * Like [StudentSubscribed] it carries the two IDs only, as minimal facts with no denormalised course or student data
+ * (D-22, D-25).
+ *
+ * @property courseId the course the student unsubscribed from, which tags the event
+ * @property studentId the student who unsubscribed, which tags the event
+ */
+@Event(namespace = MessageNamespace.COURSES, name = "StudentUnsubscribed", version = "1")
+data class StudentUnsubscribed(
+    @EventTag(key = Tags.COURSE) val courseId: CourseId,
+    @EventTag(key = Tags.STUDENT) val studentId: StudentId,
+)

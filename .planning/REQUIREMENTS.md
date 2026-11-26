@@ -31,7 +31,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **COURSE-01**: Admin can create a course with a name and capacity
 - [ ] **COURSE-02**: Course creation is rejected if another course already has the same (normalised) name
-- [ ] **COURSE-07**: Commands referencing a non-existent course are rejected with a clear reason
+- [x] **COURSE-07**: Commands referencing a non-existent course are rejected with a clear reason
 - [ ] **COURSE-03**: Admin can rename a course; the old name is released and can be reused; renaming to the course's own name (including case-only changes) is handled by owner check
 - [ ] **COURSE-04**: Renaming a course never conflicts with concurrent subscriptions (rename is outside the subscribe boundary)
 - [ ] **COURSE-05**: Admin can change course capacity; a change to the same value or below the current number of subscribed students is rejected
@@ -40,16 +40,16 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Students
 
 - [ ] **STUD-01**: Admin can register a student
-- [ ] **STUD-02**: Commands referencing a non-existent student are rejected with a clear reason
+- [x] **STUD-02**: Commands referencing a non-existent student are rejected with a clear reason
 
 ### Subscriptions
 
-- [ ] **SUBS-01**: Student can subscribe to a course with a free seat
-- [ ] **SUBS-02**: Subscription is rejected if the student is already subscribed to that course
-- [ ] **SUBS-03**: Subscription is rejected if the student is already subscribed to 3 courses
+- [x] **SUBS-01**: Student can subscribe to a course with a free seat
+- [x] **SUBS-02**: Subscription is rejected if the student is already subscribed to that course
+- [x] **SUBS-03**: Subscription is rejected if the student is already subscribed to 3 courses
 - [ ] **SUBS-04**: Subscription is rejected if the course's schedule overlaps a course the student is already subscribed to
 - [ ] **SUBS-05**: Course capacity is never exceeded, even under many concurrent subscription attempts for the last seat
-- [ ] **SUBS-06**: Student can unsubscribe from a course they are subscribed to
+- [x] **SUBS-06**: Student can unsubscribe from a course they are subscribed to
 - [ ] **SUBS-07**: Append conflicts are retried transparently with a bounded policy; business rejections are returned as typed (sealed) results with stable error codes, never as technical errors
 
 ### Transfer
@@ -290,19 +290,19 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INFRA-08 | Phase 5 | Pending |
 | COURSE-01 | Phase 3 | Pending |
 | COURSE-02 | Phase 3 | Pending |
-| COURSE-07 | Phase 3 | Pending |
+| COURSE-07 | Phase 3 | Complete |
 | COURSE-03 | Phase 8 | Pending |
 | COURSE-04 | Phase 8 | Pending |
 | COURSE-05 | Phase 8 | Pending |
 | COURSE-06 | Phase 8 | Pending |
 | STUD-01 | Phase 3 | Pending |
-| STUD-02 | Phase 3 | Pending |
-| SUBS-01 | Phase 3 | Pending |
-| SUBS-02 | Phase 3 | Pending |
-| SUBS-03 | Phase 3 | Pending |
+| STUD-02 | Phase 3 | Complete |
+| SUBS-01 | Phase 3 | Complete |
+| SUBS-02 | Phase 3 | Complete |
+| SUBS-03 | Phase 3 | Complete |
 | SUBS-04 | Phase 8 | Pending |
 | SUBS-05 | Phase 3 | Pending |
-| SUBS-06 | Phase 3 | Pending |
+| SUBS-06 | Phase 3 | Complete |
 | SUBS-07 | Phase 3 | Pending |
 | XFER-01 | Phase 9 | Pending |
 | XFER-02 | Phase 9 | Pending |
