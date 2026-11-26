@@ -240,8 +240,15 @@ class JsonRoundTripTest {
 
     @Test
     fun `a capacity that is not an integer number fails deserialisation`() {
-        listOf("\"$CAPACITY\"", "30.5", "true", "null", "[]").forEach { json ->
+        listOf("\"$CAPACITY\"", "30.5", "true", "[]").forEach { json ->
             shouldThrow<JacksonException> { mapper.readValue(json, Capacity::class.java) }
+        }
+    }
+
+    @Test
+    fun `a null capacity in a message fails deserialisation`() {
+        shouldThrow<JacksonException> {
+            mapper.readValue("""{"name":"Event Modeling","capacity":null}""", CourseDraft::class.java)
         }
     }
 
