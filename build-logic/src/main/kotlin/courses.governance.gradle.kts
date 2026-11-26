@@ -197,7 +197,7 @@ val checkQodanaProfile =
         toolLevels.putAll(mapOf("SameParameterValue" to "WARNING", "Annotator" to "ERROR"))
         toolOptions.putAll(
             mapOf(
-                "SameParameterValue.highestModifier" to "packageLocal",
+                "SameParameterValue.highestModifier" to "PRIVATE",
                 "Annotator.highlightErrorElements" to "true",
                 "Annotator.runAnnotators" to "true",
                 "Annotator.runVisitors" to "true",
