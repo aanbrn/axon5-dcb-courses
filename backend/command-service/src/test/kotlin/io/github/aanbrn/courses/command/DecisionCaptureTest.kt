@@ -66,7 +66,7 @@ class DecisionCaptureTest {
     fun `a course creation is recorded as committed with what it saw and appended`() {
         val course = CourseId.random()
 
-        create(course, NAME) shouldBe CreateCourseResult.Created
+        create(course) shouldBe CreateCourseResult.Created
 
         val record = recorder.records.single()
         record.commandType shouldBe CREATE_COURSE_TYPE
@@ -91,10 +91,10 @@ class DecisionCaptureTest {
 
     @Test
     fun `a creation with a taken name is recorded as nothing appended, with the one event it saw`() {
-        create(CourseId.random(), NAME) shouldBe CreateCourseResult.Created
+        create(CourseId.random()) shouldBe CreateCourseResult.Created
         recorder.clear()
 
-        create(CourseId.random(), NAME) shouldBe CreateCourseResult.Rejected(CreateCourseRejection.COURSE_NAME_TAKEN)
+        create(CourseId.random()) shouldBe CreateCourseResult.Rejected(CreateCourseRejection.COURSE_NAME_TAKEN)
 
         val record = recorder.records.single()
         record.outcome shouldBe DecisionRecord.Outcome.NothingAppended
@@ -137,7 +137,7 @@ class DecisionCaptureTest {
         application.close()
         application = CommandServiceTestApplication.inMemory(recorder = { error("recorder is broken") })
 
-        create(CourseId.random(), NAME) shouldBe CreateCourseResult.Created
+        create(CourseId.random()) shouldBe CreateCourseResult.Created
     }
 
     @Test
@@ -165,12 +165,12 @@ class DecisionCaptureTest {
     private fun createConcurrently(): List<CreateCourseResult> {
         recorder.clear()
         barrier.set(ArrivalBarrier(CONTENDERS))
-        return List(CONTENDERS) { CompletableFuture.supplyAsync({ create(CourseId.random(), NAME) }, pool) }
+        return List(CONTENDERS) { CompletableFuture.supplyAsync({ create(CourseId.random()) }, pool) }
             .map { it.get(TIMEOUT_SECONDS, TimeUnit.SECONDS) }
     }
 
-    private fun create(course: CourseId, name: String): CreateCourseResult =
-        application.send(CreateCourse(course, CourseName.of(name), Capacity(CAPACITY)), CreateCourseResult::class.java)
+    private fun create(course: CourseId): CreateCourseResult =
+        application.send(CreateCourse(course, CourseName.of(NAME), Capacity(CAPACITY)), CreateCourseResult::class.java)
 
     private companion object {
         const val CONTENDERS = 2
