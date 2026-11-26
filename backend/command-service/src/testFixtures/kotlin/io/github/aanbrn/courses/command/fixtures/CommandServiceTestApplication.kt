@@ -38,8 +38,9 @@ import org.axonframework.messaging.eventstreaming.Tag
  * engine.
  *
  * The production wiring requires a [DecisionRecorder], and so does this application: every factory takes one, and the
- * default discards the records. A test that inspects them passes a [CollectingDecisionRecorder]. The [CapacityHarness],
- * the one command handler the command service has before Phase 3, is registered only when a test asks for it.
+ * default discards the records. A test that inspects them passes a [CollectingDecisionRecorder]. The command slices of
+ * the service are always registered (see [registerCommandSlices]). The [CapacityHarness], the placeholder handler of
+ * `SubscribeStudent` from before the slices existed, is registered only when a test asks for it.
  */
 class CommandServiceTestApplication
 private constructor(
@@ -66,6 +67,17 @@ private constructor(
      */
     val capacityHarness: CapacityHarness
         get() = checkNotNull(harness.get()) { "The application was started without the capacity harness" }
+
+    /**
+     * Dispatches [command] through the [commandGateway] and waits for its result.
+     *
+     * @param R the result type of the command
+     * @param command the command to dispatch
+     * @param resultType the class of the result type
+     * @return the result of the handler, which is a rejection value when a business rule refused the command
+     */
+    fun <R : Any> send(command: Any, resultType: Class<R>): R =
+        commandGateway.send(command).resultAs(resultType).get(DECISION_TIMEOUT_SECONDS, TimeUnit.SECONDS)
 
     /**
      * Runs one decision on a thread of [executor], in a new unit of work: source the events tagged with [course], wait
@@ -174,6 +186,7 @@ private constructor(
                     registry.registerComponent(DecisionRecorder::class.java) { recorder }
                     configureStore(registry)
                 }
+            configurer.registerCommandSlices()
             if (withCapacityHarness) {
                 configurer.registerCommandHandlingModule(
                     CommandHandlingModule.named("capacity-harness").commandHandlers().commandHandler(

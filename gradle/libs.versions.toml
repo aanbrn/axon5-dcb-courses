@@ -55,6 +55,11 @@ kotest-assertions-core = { module = "io.kotest:kotest-assertions-core" }
 kotest-property = { module = "io.kotest:kotest-property" }
 axon-messaging = { module = "org.axonframework:axon-messaging" }
 axon-eventsourcing = { module = "org.axonframework:axon-eventsourcing" }
+axon-modelling = { module = "org.axonframework:axon-modelling" }
+# Test fixtures of Axon (AxonTestFixture) and the Kotlin extension, all governed by the Axon Framework BOM.
+axon-test = { module = "org.axonframework:axon-test" }
+axon-kotlin = { module = "org.axonframework.extensions.kotlin:axon-kotlin" }
+axon-kotlin-test = { module = "org.axonframework.extensions.kotlin:axon-kotlin-test" }
 # Still the 2.x annotations package under Jackson 3; the Jackson BOM manages its version.
 jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind" }
@@ -65,6 +70,9 @@ java-uuid-generator = { module = "com.fasterxml.uuid:java-uuid-generator", versi
 # Apache-licensed Axon Framework BOM).
 axon-server-connector = { module = "io.axoniq.framework:axon-server-connector" }
 axoniq-testcontainer = { module = "io.axoniq.framework:axoniq-testcontainer" }
+axoniq-spring-boot-starter = { module = "io.axoniq.framework:axoniq-spring-boot-starter" }
+# Governed by the Spring Boot BOM. The Axon starter brings it only at runtime, and the slices name `@Component`.
+spring-context = { module = "org.springframework:spring-context" }
 testcontainers = { module = "org.testcontainers:testcontainers" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
 postgresql = { module = "org.postgresql:postgresql" }

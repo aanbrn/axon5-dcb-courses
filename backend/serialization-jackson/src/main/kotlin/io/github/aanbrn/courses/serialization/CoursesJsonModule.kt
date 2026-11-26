@@ -4,6 +4,7 @@ package io.github.aanbrn.courses.serialization
 import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.RejectionCode
 import io.github.aanbrn.courses.contracts.kernel.StudentId
+import io.github.aanbrn.courses.contracts.kernel.StudentName
 import io.github.aanbrn.courses.contracts.kernel.TypedId
 import io.github.aanbrn.courses.contracts.kernel.TypedIdCompanion
 import tools.jackson.core.JsonParser
@@ -17,12 +18,13 @@ import tools.jackson.module.kotlin.KotlinModule
 /**
  * The one Jackson 3 module for the value types of the contracts, shared by the Axon converter and the BFF REST layer.
  *
- * Entity IDs and a [RejectionCode] are written through `toString()`, which is their wire form: the canonical TypeID for
- * an ID and the plain text for a code. They are read back through [TypedIdCompanion.parse] and the [RejectionCode]
- * constructor, so a malformed or wrong-prefix ID, or a code that is not lower-case kebab-case, fails deserialisation. A
- * failure is reported through the [DeserializationContext] as an `InvalidFormatException` that names the value and the
- * target type and keeps the original `IllegalArgumentException` as its cause. The module knows the kernel only:
- * polymorphic results carry their own `@JsonTypeInfo` on the contract type.
+ * Entity IDs, a [RejectionCode] and a [StudentName] are written through `toString()`, which is their wire form: the
+ * canonical TypeID for an ID and the plain text for a code or a name. They are read back through
+ * [TypedIdCompanion.parse] and the constructors of [RejectionCode] and [StudentName], so a malformed or wrong-prefix
+ * ID, a code that is not lower-case kebab-case, or a name that breaks its rules fails deserialisation. A failure is
+ * reported through the [DeserializationContext] as an `InvalidFormatException` that names the value and the target type
+ * and keeps the original `IllegalArgumentException` as its cause. The module knows the kernel only: polymorphic results
+ * carry their own `@JsonTypeInfo` on the contract type.
  *
  * These types are registered as values, not as map keys. As a map key, jackson-module-kotlin unboxes a value class, so
  * an entity ID key is written as its raw UUID, not as its TypeID, and is read back from that UUID; a key in the TypeID
@@ -41,6 +43,10 @@ class CoursesJsonModule : SimpleModule("courses") {
             RejectionCode::class.java,
             FromStringDeserializer(RejectionCode::class.java) { RejectionCode(it) },
         )
+        // The string goes through the validating constructor, not `of`: a stored or sent name is already trimmed, and
+        // one that is not breaks the rule instead of being repaired silently.
+        addSerializer(StudentName::class.java, ToStringSerializer.instance)
+        addDeserializer(StudentName::class.java, FromStringDeserializer(StudentName::class.java) { StudentName(it) })
     }
 
     private fun <T : TypedId> typedId(type: Class<T>, companion: TypedIdCompanion<T>) {
