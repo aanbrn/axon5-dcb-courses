@@ -57,6 +57,8 @@ junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 kotest-assertions-core = { module = "io.kotest:kotest-assertions-core" }
 kotest-property = { module = "io.kotest:kotest-property" }
+# Governed by the Spring Boot BOM that :platform imports. Polls the eventually consistent results of the tests.
+awaitility = { module = "org.awaitility:awaitility" }
 axon-messaging = { module = "org.axonframework:axon-messaging" }
 axon-eventsourcing = { module = "org.axonframework:axon-eventsourcing" }
 axon-modelling = { module = "org.axonframework:axon-modelling" }

@@ -11,10 +11,11 @@ plugins {
 //   componentTest   one service: Spring context, a PostgreSQL container, Axon in memory
 //   integrationTest the real Axon Server (and whatever else the scenario needs)
 // Gradle wires only `test` into `check`; this convention wires all three, so that `check` is the one command that
-// runs every level (D-19). Every suite sees its module and the same assertion libraries (D-21); the two infrastructure
-// suites run on a single fork (D-22) and after the preceding suite. The order uses
-// `mustRunAfter`: `shouldRunAfter` is only a hint, and Gradle ran `integrationTest` before `test` in a `check` build
-// (TestSuitesFunctionalTest). `mustRunAfter` adds no dependency, so running one suite alone still runs only that suite.
+// runs every level (D-19). Every suite sees its module and the same assertion and polling libraries (Kotest, and
+// Awaitility for results that arrive eventually, D-21); the two infrastructure suites run on a single fork (D-22) and
+// after the preceding suite. The order uses `mustRunAfter`: `shouldRunAfter` is only a hint, and Gradle ran
+// `integrationTest` before `test` in a `check` build (TestSuitesFunctionalTest). `mustRunAfter` adds no dependency, so
+// running one suite alone still runs only that suite.
 
 // Test fixtures are opt-in. A module that has fixtures applies `java-test-fixtures` in its own plugins block, and then
 // every suite of the module, including `architectureTest`, sees them. A module without fixtures gets no empty
@@ -70,6 +71,7 @@ testing {
                 implementation(project())
                 implementation(libs.kotest.assertions.core)
                 implementation(libs.kotest.property)
+                implementation(libs.awaitility)
             }
             pluginManager.withPlugin("java-test-fixtures") {
                 suite.dependencies { implementation(testFixtures(project())) }
