@@ -9,6 +9,7 @@ import io.github.aanbrn.courses.buildlogic.governance.GeneratedFileCheck
 import io.github.aanbrn.courses.buildlogic.governance.ImageReferenceCheck
 import io.github.aanbrn.courses.buildlogic.governance.NoticeCheck
 import io.github.aanbrn.courses.buildlogic.governance.PrTemplateCheck
+import io.github.aanbrn.courses.buildlogic.governance.QodanaProfileCheck
 import io.github.aanbrn.courses.buildlogic.governance.ToolingTableCheck
 import io.github.aanbrn.courses.buildlogic.governance.UpstreamRecordCheck
 import org.gradle.api.artifacts.VersionCatalogsExtension
@@ -182,6 +183,30 @@ val checkUpstreamRecords =
         report.set(reports.map { it.file("upstream-records.txt") })
     }
 
+// The Qodana gate may run only the committed profile and entry-point list of ADR-0018 (D-27): IntelliJ's `Default`
+// profile plus the SameParameterValue scope and the Annotator options, and the one Spring entry point. This block is
+// the policy; an edit to either file that it does not mirror fails the build. Axon annotations are covered by the
+// pinned Axon Framework plugin and must never become an entry point.
+val checkQodanaProfile =
+    tasks.register<QodanaProfileCheck>("checkQodanaProfile") {
+        group = "verification"
+        description = "Fails when the Qodana profile or entry-point list deviates from the policy of ADR-0018."
+        profileFile.from(layout.projectDirectory.file(".qodana/profiles/courses.xml").asFile)
+        entryPointsFile.from(layout.projectDirectory.file(".qodana/entry-points.xml").asFile)
+        profileName.set("courses")
+        toolLevels.putAll(mapOf("SameParameterValue" to "WARNING", "Annotator" to "ERROR"))
+        toolOptions.putAll(
+            mapOf(
+                "SameParameterValue.highestModifier" to "PRIVATE",
+                "Annotator.highlightErrorElements" to "true",
+                "Annotator.runAnnotators" to "true",
+                "Annotator.runVisitors" to "true",
+            ),
+        )
+        entryPoints.add("org.springframework.context.annotation.Bean")
+        report.set(reports.map { it.file("qodana-profile.txt") })
+    }
+
 tasks.named("check") {
     dependsOn(
         checkGsdConfigPolicy,
@@ -195,5 +220,6 @@ tasks.named("check") {
         checkNotice,
         checkUpstreamRecords,
         checkAdrs,
+        checkQodanaProfile,
     )
 }

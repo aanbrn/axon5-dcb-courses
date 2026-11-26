@@ -440,10 +440,10 @@ jobs:
       - name: Scan the full history for secrets
         run: gitleaks git --redact --no-banner
 
-  # Runs the IntelliJ IDEA inspections of profile Default over the whole tree; any problem fails the job
-  # (qodana.yaml). The image is pinned once, in qodana.yaml, and scripts/qodana.sh runs it exactly as a
-  # local run does. The cache holds Qodana's IDE caches and the container's Gradle home and, like the
-  # Gradle cache, is written from main only.
+  # Runs the IntelliJ IDEA inspections of the committed profile of qodana.yaml over the whole tree; any problem
+  # fails the job. The image is pinned once, in qodana.yaml, and scripts/qodana.sh runs it exactly as a
+  # local run does. The cache holds the container's Gradle home and, like the Gradle cache, is written from main
+  # only; the launcher empties Qodana's own analysis cache before every run, so that one is not saved.
   qodana:
     name: Qodana
     runs-on: ubuntu-latest
@@ -458,8 +458,8 @@ jobs:
       - id: qodana-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ runner.temp }}/qodana/cache
-          key: qodana-${{ runner.os }}-${{ hashFiles('qodana.yaml', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '.java-version', '**/*.gradle.kts') }}
+          path: ${{ runner.temp }}/qodana/cache/gradle
+          key: qodana-${{ runner.os }}-${{ hashFiles('qodana.yaml', '.qodana/entry-points.xml', '.qodana/axon-plugin.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '.java-version', '**/*.gradle.kts') }}
           restore-keys: qodana-${{ runner.os }}-
 
       - name: Run Qodana
@@ -471,7 +471,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && steps.qodana-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ runner.temp }}/qodana/cache
+          path: ${{ runner.temp }}/qodana/cache/gradle
           key: ${{ steps.qodana-cache.outputs.cache-primary-key }}
 
       - name: Upload Qodana results

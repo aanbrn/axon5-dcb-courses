@@ -13,7 +13,6 @@ import io.github.aanbrn.courses.contracts.kernel.Tags
 import org.axonframework.eventsourcing.annotation.EventCriteriaBuilder
 import org.axonframework.eventsourcing.annotation.EventSourcingHandler
 import org.axonframework.eventsourcing.annotation.reflection.ForcedEntityCreator
-import org.axonframework.eventsourcing.annotation.reflection.InjectEntityId
 import org.axonframework.extension.spring.stereotype.EventSourced
 import org.axonframework.messaging.commandhandling.annotation.CommandHandler
 import org.axonframework.messaging.core.Message
@@ -53,15 +52,15 @@ data class EnrolmentKey(val courseId: CourseId, val studentId: StudentId)
  * pair, so they fall under the same outcome as a pair that never subscribed, `not-subscribed` (D-18): for the caller
  * the result is the same, and the rule stays as narrow as it can be.
  *
- * The model is created by a forced creator that takes the key as its only parameter, so it is always initialised, even
- * when no event exists yet, and the append of an unsubscription carries the condition that rejects a concurrent change
- * of the pair.
+ * The model is created by a forced creator without parameters, so it is always initialised, even when no event exists
+ * yet, and the append of an unsubscription carries the condition that rejects a concurrent change of the pair. The
+ * model never reads the key, so the creator does not take it.
  */
 // UPSTREAM: UP-0014 The creator is forced because, since Axon Framework 5.3.0, a plain creator without a payload yields
-// no entity when no event exists. It is the only creator of the class, because a plain identifier-based creator would
-// take precedence over a forced one. `@EntityCreator` returns once it always creates again.
+// no entity when no event exists. It is the only creator of the class, because a plain creator would take precedence
+// over a forced one. `@EntityCreator` returns once it always creates again.
 @EventSourced(idType = EnrolmentKey::class)
-class EnrolmentDecision @ForcedEntityCreator constructor(@InjectEntityId private val key: EnrolmentKey) {
+class EnrolmentDecision @ForcedEntityCreator constructor() {
     /**
      * Whether the student holds a seat in the course now: the last subscription event of the pair is a subscription.
      */

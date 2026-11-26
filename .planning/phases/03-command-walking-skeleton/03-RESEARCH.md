@@ -1112,6 +1112,11 @@ Every question below carries its resolution and the plan that gates it.
      and one unannotated member, and ships the D-27 fallback inspection profile if Qodana does not load the mounted
      plugin. Renovate tracks `.qodana/axon-plugin.properties` through a custom regex manager, `.qodana/**` becomes a
      governed path, and ADR-0023 records the route taken.
+   - **Amended 2026-11-26 (quick task 261126-pf1, ADR-0018):** the plugin was mounted by `scripts/qodana.sh` in that
+     quick task, not in plan 03-25. The mount under `/opt/idea/plugins/` loads (`idea.log` names
+     `Axon Framework (io.axoniq.ide.intellij, 0.10.1)`), the SHA-256 values above were verified, and the Sentry client is
+     reachable only from the IDE's error-report button and a Tools-menu action, so the gate sends nothing. The decision is
+     recorded in ADR-0018, and plan 03-25 only confirms it at the end of the phase.
 
 6. **Rule-tag completeness check semantics**
    - What's unclear: which requirement IDs count as "domain requirements with status Complete" while the phase is in flight.

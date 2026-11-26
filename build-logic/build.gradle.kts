@@ -76,6 +76,10 @@ testing {
                         .withPathSensitivity(PathSensitivity.RELATIVE)
                     inputs.dir("../config").withPropertyName("repoConfig").withPathSensitivity(PathSensitivity.RELATIVE)
                     inputs
+                        .dir("../.qodana")
+                        .withPropertyName("repoQodana")
+                        .withPathSensitivity(PathSensitivity.RELATIVE)
+                    inputs
                         .dir("src/main/kotlin")
                         .withPropertyName("conventionSources")
                         .withPathSensitivity(PathSensitivity.RELATIVE)

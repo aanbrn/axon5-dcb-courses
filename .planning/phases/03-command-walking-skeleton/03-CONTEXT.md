@@ -186,6 +186,14 @@ Numbering restarts at D-01 for Phase 3. "Phase 2 D-nn" refers to `02-CONTEXT.md`
   **Fallback:** a committed project inspection profile equal to `Default` plus Axon annotations as entry points, with a
   check that it differs from `Default` only there. In both cases: run Qodana on the first slice and act on real
   findings; no suppressions, no baseline, `failThreshold: 0`; an ADR amends the Qodana key decision.
+  **Amended 2026-11-26 (quick task 261126-pf1, ADR-0018):** the primary route is taken now. The pinned plugin, mounted by
+  `scripts/qodana.sh` after a checksum check, is the only Axon mechanism and no Axon annotation is an entry point, so a
+  plugin that fails to load fails the gate. Spring `@Bean` is an entry point that the launcher installs as
+  `.idea/misc.xml` (the `qodana.yaml` bootstrap route left Qodana without modules; the launcher route works). The
+  committed profile `.qodana/profiles/courses.xml` keeps the `SameParameterValue` scope (`PRIVATE`) and the `Annotator`
+  options; `checkQodanaProfile` guards the profile and the entry-point list. `RejectionCode` is no longer a value
+  class, because a constructor that takes a value class is private in Qodana's view. Plan 03-25 shrinks to a phase-end
+  confirmation.
 - **D-28:** The command service becomes a Spring Boot application with the Axon starter; no REST; HTTP only for actuator
   health and readiness.
 

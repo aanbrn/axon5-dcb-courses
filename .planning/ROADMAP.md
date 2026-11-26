@@ -213,7 +213,7 @@ Plans:
 
 **Wave 8** *(blocked on Wave 7 completion)*
 - [ ] 03-19-PLAN.md — Event Modeling pages for create-course, subscribe and unsubscribe
-- [ ] 03-20-PLAN.md — ADR-0018..ADR-0022 (decision records, idempotency, values, events, retry)
+- [ ] 03-20-PLAN.md — ADR-0019..ADR-0023 (decision records, idempotency, values, events, retry)
 - [ ] 03-21-PLAN.md — Aggregated Kover verification with layered thresholds, CI summary and artifact
 - [ ] 03-22-PLAN.md — Rejection-code catalogue with drift check
 
@@ -222,7 +222,7 @@ Plans:
 - [ ] 03-24-PLAN.md — Business-rule catalogue, rule tags and prose-name rules
 
 **Wave 10** *(blocked on Wave 9 completion)*
-- [ ] 03-25-PLAN.md — Qodana with the pinned Axon Framework plugin (approval checkpoint), ADR-0023
+- [ ] 03-25-PLAN.md — Phase-end Qodana confirmation with the pinned Axon Framework plugin, amends ADR-0018
 **Research**: Yes. Topics: decision-record capture on `EventStorageEngine` (an `@Internal` SPI; fallback is explicit per-slice stamping), conflict retry after the Axon Server hop (`AsyncRetryScheduler`, `FilteringRetryPolicy`, `RetryingCommandBus` in the Spring starter), tag value length and charset.
 
 ### Phase 4: Read Side & Live Queries

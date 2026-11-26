@@ -382,6 +382,30 @@ run_case "an otherwise exempt mise.toml bump does not carry the GSD pin through 
   PR_FILES_JSON="$gsd_mixed_files" PR_LABELS_JSON="$LABEL_NONE" \
   PR_AUTHOR="$BOT" PR_HEAD_REF="$GSD_BRANCH"
 
+# The Axon Framework plugin pin selects third-party code that runs inside the required Qodana gate, so a Renovate bump
+# of it always needs the label, even when the diff is version-only (versions are synthetic).
+axon_bump=$(
+  patch_file axon-bump <<'EOF'
+@@ -12 +12 @@
+-version=0.9.0
++version=0.9.1
+EOF
+)
+axon_bump_files=$(files_of axon-bump "$(entry .qodana/axon-plugin.properties modified "$axon_bump")")
+AXON_BRANCH=renovate/io.axoniq.ide.intellij-0.x
+
+run_case "renovate bumping the Axon plugin pin fails without the label and names the file" 1 \
+  "\.qodana/axon-plugin\.properties" \
+  PR_FILES_JSON="$axon_bump_files" PR_LABELS_JSON="$LABEL_NONE" \
+  PR_AUTHOR="$BOT" PR_HEAD_REF="$AXON_BRANCH"
+run_case "renovate bumping the Axon plugin pin is told the pin is never exempt" 1 \
+  "never exempt: \.qodana/axon-plugin\.properties" \
+  PR_FILES_JSON="$axon_bump_files" PR_LABELS_JSON="$LABEL_NONE" \
+  PR_AUTHOR="$BOT" PR_HEAD_REF="$AXON_BRANCH"
+run_case "renovate bumping the Axon plugin pin passes with the label" 0 "carries 'governance-approved'" \
+  PR_FILES_JSON="$axon_bump_files" PR_LABELS_JSON="$LABEL_APPROVED" \
+  PR_AUTHOR="$BOT" PR_HEAD_REF="$AXON_BRANCH"
+
 # --- fixtures for mise sidecar lockfiles ---------------------------------------------------------
 
 # mise keeps the dependency lock of an npm or pipx tool under .mise/locks/<tool>/<version>~<hash>/,
