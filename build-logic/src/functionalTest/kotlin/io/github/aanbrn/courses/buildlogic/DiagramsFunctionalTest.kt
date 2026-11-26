@@ -9,6 +9,7 @@ import io.kotest.matchers.string.shouldStartWith
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
+import java.util.HexFormat
 import java.util.UUID
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Test
@@ -333,7 +334,7 @@ class DiagramsFunctionalTest {
         fun svgBody(variant: String): String = "<svg><g/><!-- variant=$variant --></svg>\n"
 
         fun sha256(text: String): String =
-            MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
+            HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.toByteArray()))
 
         /** The stamp line `renderDiagrams` writes for [source], [image] and the SVG [body] after the stamp. */
         fun stampLine(source: String, image: String, body: String): String =

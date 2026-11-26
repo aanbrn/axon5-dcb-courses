@@ -3,6 +3,7 @@ package io.github.aanbrn.courses.buildlogic.diagrams
 
 import java.io.File
 import java.security.MessageDigest
+import java.util.HexFormat
 
 /**
  * The comment on the first line of every rendered diagram SVG that ties the file to the source and the renderer it came
@@ -65,7 +66,7 @@ data class DiagramStamp(val sourceSha256: String, val image: String, val svgSha2
 
         /** Returns the lower-case hexadecimal SHA-256 of [bytes]. */
         fun sha256(bytes: ByteArray): String =
-            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+            HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
 
         /**
          * Returns the file content of the SVG [content] stamped for [source] and [image]: the stamp line, a line break,
