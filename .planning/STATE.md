@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-26T09:06:51.520Z"
+last_updated: "2026-11-26T09:12:09.760Z"
 last_activity: 2026-11-26
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: f14d51775da3ff8d394ffcd06997ebccd2be66c9
+state_head: afa65672c2fb625aeb88b764fd351f01588b3327
 progress:
   total_phases: 13
   completed_phases: 2
@@ -194,6 +194,7 @@ Recent decisions affecting current work:
 | 261126-jzf | Configure the execute-phase post-merge and regression gates for Gradle (build/test commands, 1800 s timeout, pinned _auto_chain_active=false; ADR-0004) | 2026-11-26 | a7ae74b | [261126-jzf-configure-the-gsd-post-merge-gate-comman](./quick/261126-jzf-configure-the-gsd-post-merge-gate-comman/) |
 | 261126-lvr | Prescribe @ForcedEntityCreator instead of the no-payload @EntityCreator in the phase 3 artifacts (D-26, research, patterns, plans 03-08/03-12/03-25); record UP-0014 | 2026-11-26 | 5b3d92c | [261126-lvr-replace-the-no-payload-entitycreator-wit](./quick/261126-lvr-replace-the-no-payload-entitycreator-wit/) |
 | 42 | Record the PR #5338 triage (assignment, labels, 5.5.0) in UP-0001 and the open core-vs-extension question on #5328 in UP-0004 | 2026-11-26 | f14d517 | — |
+| 43 | Prescribe @ForcedEntityCreator in .planning/research ARCHITECTURE.md and PITFALLS.md (UP-0014) | 2026-11-26 | afa6567 | — |
 
 ## Deferred Items
 
