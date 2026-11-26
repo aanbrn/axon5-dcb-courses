@@ -35,6 +35,8 @@ dependencies {
     testFixturesApi(libs.axon.test)
     // The slice registrations of the fixtures name `EventSourcedEntityModule` and `CommandHandlingModule`.
     testFixturesImplementation(libs.axon.modelling)
+    // `shouldHaveAppended` is an assertion that every decision test shares, so it lives in the fixtures.
+    testFixturesImplementation(libs.kotest.assertions.core)
 
     testImplementation(testFixtures(project(":contracts-kernel")))
     testImplementation(libs.axon.kotlin.test)
