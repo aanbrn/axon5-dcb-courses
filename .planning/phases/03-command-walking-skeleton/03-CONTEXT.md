@@ -169,7 +169,14 @@ Numbering restarts at D-01 for Phase 3. "Phase 2 D-nn" refers to `02-CONTEXT.md`
   appends through `EventAppender`, checking rules in D-16 order. Package per slice; slices never import each other
   (Konsist); a model shared by several commands is rejected because it recreates the aggregate. Rejected: a functional
   decide/evolve core with our own adapter (hides AF5, own mini-framework, boundary falls out of the main test) and a
-  hybrid.
+  hybrid. **Creator (amended 2026-11-26 after plan 03-01):** the decision model's only creator is a
+  `@ForcedEntityCreator` constructor without a payload; an `@InjectEntityId` parameter is allowed. No second creator
+  exists, because a plain identifier-based creator would take precedence over the forced one. The line above
+  `@EventSourced` carries a `// UPSTREAM: UP-0014` marker comment. Why: in Axon Framework 5.4.2 a plain `@EntityCreator`
+  without a payload yields no entity when no event exists, so the handler fails with `EntityNotFoundException`,
+  although its Javadoc says otherwise (03-01-SUMMARY deviation 1,
+  `docs/upstream/0014-entity-creator-without-events.md`). Forced creation keeps the sourcing, so the append still
+  carries a condition with a non-null consistency marker (RESEARCH Pitfall 3).
 - **D-27:** Qodana `UnusedSymbol` without suppressions. **Primary:** the AxonIQ "Axon Framework" IntelliJ plugin (states
   support for AF 4.x and 5.x) in the IDE and in Qodana, so the gate sees what the IDE sees. Verified by the author on
   2026-11-26 on `.planning/spikes/001-decision-record-capture/src/main/kotlin/spike/Domain.kt`: AF5 handlers are not

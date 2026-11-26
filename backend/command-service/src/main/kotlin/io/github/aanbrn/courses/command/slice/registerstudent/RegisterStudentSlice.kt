@@ -32,6 +32,8 @@ import org.springframework.stereotype.Component
  */
 // UPSTREAM: UP-0005 The id type is `UUID`, not `StudentId`, because `@TargetEntityId` on a value-class property
 // resolves the unboxed UUID. Kotlin code in the entity still sees `StudentId`.
+// UPSTREAM: UP-0014 The creator is forced because, since Axon Framework 5.3.0, a plain creator without a payload yields
+// no entity when no event exists. `@EntityCreator` returns once it always creates again.
 @EventSourced(idType = UUID::class)
 class StudentRegistrationDecision @ForcedEntityCreator constructor() {
     /** Whether a [StudentRegistered] event for the sourced student exists. */
