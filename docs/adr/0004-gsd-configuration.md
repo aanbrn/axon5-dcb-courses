@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-25"
+date: "2026-11-26"
 decision-makers: ["repository author (decision D-14 and the planner web-search setting)"]
 ---
 
@@ -28,6 +28,13 @@ The chosen options are the two decisions under Decision Outcome. The rejected al
    not in the repository.
 4. Web access for every agent. It would widen the channel through which outside content can steer code changes
    without a gain, because executors prove facts by running tools.
+5. Leaving the gate keys unset. GSD detects no Gradle build, so the post-merge gate skips its build step, and both
+   the post-merge gate and the regression gate run `true`.
+6. Including `:build-logic:functionalTest` in the test command. The TestKit suite takes about nine minutes, CI runs
+   it in its own `functional-test` job (quick task 261125-bha), and the post-merge gate runs after every wave.
+7. Leaving the auto-chain flag out of the configuration, and declining or reverting execute-phase's `config-set`
+   write before every gate. That is a manual step on every run, and forgetting it fails the gate.
+8. Excluding `checkGsdConfigPolicy` from the test command. The gate would then miss real configuration drift.
 
 ## Decision Outcome
 
@@ -57,9 +64,10 @@ This implements decision D-14.
    so the label guards against accidental change and the maintainer's reading of the diff remains the control.
 4. Record the reason for a non-obvious key in this ADR.
 
-Transient runtime keys such as `workflow._auto_chain_active` are never committed. Reset them before committing,
-and never copy them into the policy to make the check pass. The failure message of the check names the
-offending key path.
+`workflow._auto_chain_active` is committed at `false` on purpose, for the reason given in
+[the execute-phase gates decision](#decision-the-execute-phase-gates-run-the-gradle-build). A `true` value is still
+never committed. Every other transient runtime key is still reset before committing, and is never copied into the
+policy to make the check pass. The failure message of the check names the offending key path.
 
 ### Decision: the planner may search the web
 
@@ -139,12 +147,65 @@ Caveats:
   change of the vendored text is a reviewed diff of a byte-identical copy of a pinned upstream commit
   ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)).
 
+### Decision: the execute-phase gates run the Gradle build
+
+Three keys in the `workflow` object tell GSD how to build and test this repository:
+
+- `workflow.build_command` is `mise x -- ./gradlew assemble --console=plain`.
+- `workflow.test_command` is `mise x -- ./gradlew build -x :build-logic:functionalTest --console=plain`.
+- `workflow.test_gate_timeout` is `1800`, a number of seconds.
+
+`/gsd-execute-phase` runs a build gate and a test gate after it merges each wave, and a regression gate before the
+verifier.
+
+Why: GSD 1.22.0 (`governance/gsd-version`) detects Xcode, Makefile, Justfile, Cargo, Go, Python and `package.json`
+projects, and never Gradle. Without the keys, the post-merge gate skipped its build step and ran `true` as its test
+command, and the regression gate ran `true` too. A wave whose plans each passed in their own worktree could therefore
+merge into a tree that does not build. `mise x --` runs the tools pinned in `mise.toml`, as the pre-commit hook does,
+and `--console=plain` keeps the gate log readable.
+
+What the test gate covers: `build` runs `check`, and the `courses.test-suites` convention wires every JVM test suite
+into `check`, including `integrationTest`. The test gate therefore covers CI's `build` and `integration-test` jobs
+together, except two things:
+
+- `checkDependencyLicences`, which CI's `build` job names explicitly and `check` does not include;
+- `:build-logic:functionalTest`, which CI runs in its `functional-test` job.
+
+The gate needs a running Docker-compatible engine, because the integration suites use Testcontainers.
+
+Timeouts:
+
+- The post-merge build step has a fixed 300-second limit in GSD that no key changes, and a timeout there is a warning.
+- `workflow.test_gate_timeout` replaces GSD's 600-second default.
+- 1800 seconds matches the 30-minute `timeout-minutes` of CI's `build` and `integration-test` jobs.
+- Measured on 2026-11-26, the test command ran without error in about one minute (64 seconds) with the build cache off
+  and every task re-run (`--no-build-cache --rerun-tasks`, 144 tasks executed, integration suites included). The limit
+  therefore leaves a wide margin, and a gate that reaches it points to a hung build rather than a slow one.
+
+The regression gate: the end-of-phase regression gate consumes the same keys. It takes its command from
+`workflow.test_command` first and bounds it with `workflow.test_gate_timeout`. With the key set, it runs the whole
+command rather than only the test files of earlier phases, which GSD uses only in its pytest fallback. A timeout there
+halts the phase before verification, while in the post-merge gate it is only a warning. `/gsd-audit-fix` reads the same
+two keys.
+
+The pinned auto-chain flag: the gated `check` includes `checkGsdConfigPolicy`, and `/gsd-execute-phase` started
+without `--auto` always runs `config-set` to set `workflow._auto_chain_active` to `false` before it reads the
+configuration. Without the key in the file, that write appends it, the policy check then sees an added key, and the gate
+fails on a change the author never made. The configuration and the policy therefore carry the key at `false`, at the
+position where `config-set` appends it. The write then changes no byte, so the policy check in the gated build stays
+green.
+
+Known limit: a run started with `--auto`, or a plan or discuss run with `--chain`, sets the key to `true`, and the
+policy check then fails until the key is reset to `false`. The author does not use those modes.
+
 ### Consequences
 
 - Every configuration change is a reviewed two-file pull request that carries the `governance-approved` label.
 - A GSD update that adds keys fails `check` until the policy is updated deliberately.
 - Planning runs cost more.
 - Plans may cite web sources, and the executors' runs remain the proof.
+- Every post-merge gate (after each wave) and the regression gate run the full Gradle build locally, which lengthens
+  phase execution and needs a running Docker engine.
 
 ## More Information
 
@@ -161,3 +222,8 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   maintainer or external contributors arrive (as in [ADR-0003](0003-governance-gate-trust-boundary.md)).
 - The whole-file pin: revisit when transient keys keep failing the check. Decide then, as a policy change,
   whether to ignore them.
+- Gate commands: revisit when a gate times out, when CI's `build` or `integration-test` job changes the tasks it runs,
+  when the build-logic TestKit suite becomes fast enough to join the test gate (the pending STATE.md todo on
+  parallelising it), when a GSD update changes how the gates or `config-set` handle these keys (check this during the
+  GSD update review in `docs/tooling.md`, section "GSD updates"), or when the author starts using `--auto` or
+  `--chain`, which flips the pinned `workflow._auto_chain_active` flag.
