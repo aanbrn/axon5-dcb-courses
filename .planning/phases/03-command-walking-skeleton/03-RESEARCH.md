@@ -1040,7 +1040,9 @@ use `QualifiedName`, not class-name strings as the vendored skill's Java example
 | A10 | Off-by-one between the event position token (`sequence + 1`) and the consistency marker is as inferred | Verified Findings | Phase 11 boundary reconstruction off by one event; test before relying on it |
 | A11 | `DecisionRecorded` publication through `publish(null, batch)` keeps working when Axon Server restarts mid-run (best-effort losses accepted by D-01) | Pattern 1 | Records lost; acceptable by D-01 |
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+Every question below carries its resolution and the plan that gates it.
 
 1. **Composite entity ID resolution**
    - What we know: `AnnotationBasedEntityIdResolver` needs exactly one `@TargetEntityId`; `EntityIdResolver` is a functional
@@ -1049,15 +1051,28 @@ use `QualifiedName`, not class-name strings as the vendored skill's Java example
      SubscriptionId::class)` accepts a data class from Kotlin without extra registration.
    - Recommendation: the first slice task is a 30-minute spike test (subscribe slice, fixture) before the other slices copy
      the pattern; fallback is a computed `@get:TargetEntityId` property marked `@get:JsonIgnore`.
+   - **RESOLVED** (decision with fallback, gated in plan 03-08): the first composite-ID slice is create-course
+     (`NewCourseKey`), earlier than subscribe; its slice task starts with the check. If `@InjectEntity(idResolver = …)`
+     cannot instantiate the resolver, the resolver is registered through `@EventSourced(entityIdResolverDefinition = …)`
+     or the ID becomes a computed `@get:TargetEntityId` property marked `@get:JsonIgnore`. The form that works is recorded
+     in the 03-08 SUMMARY and copied by plan 03-12 for the subscribe and unsubscribe keys.
 
 2. **Result restoration for the idempotency short-circuit and for `idempotency-key-reused`**
    - What we know: the interceptor needs a success value and a rejection factory per command; events cannot carry the result.
    - What's unclear: reflection over sealed results versus an explicit registry.
    - Recommendation: reflection with a command-level annotation plus a Konsist rule and a unit test over every command.
+   - **RESOLVED** (plan 03-13): reflection over the type argument `R` of the kernel marker `StateChangingCommand<R>` and
+     the sealed subclasses of `R` (one `data object` success, one `Rejected(code)`); the marker interface replaces the
+     command-level annotation. `CommandContractArchitectureTest` (plan 03-15) enforces the result shape on every command
+     and `CommandOutcomesTest` (plan 03-13) restores the outcome of every Phase 3 command.
 
 3. **Retry numbers**
    - Recommendation: 5 ms / 250 ms / 25 retries, confirmed by the 40-way test and a tiny-bound test; raise if the first CI
      run shows exhaustion.
+   - **RESOLVED** (plans 03-05, 03-10, 03-17): defaults base 5 ms, cap 250 ms, 25 retries in `ConflictRetryProperties`,
+     bound through `courses.command.retry.*`; the 40-way race and the tiny-bound overload test on Axon Server prove them
+     and record the maximum attempt observed. `maxRetries` is raised only on that evidence, never to hide an exhausted race
+     (prohibition of plan 03-17).
 
 4. **Cross-architecture SVG determinism**
    - What we know: two runs on arm64 are byte-identical. An attempt to run the image as `linux/amd64` failed locally with
@@ -1065,6 +1080,10 @@ use `QualifiedName`, not class-name strings as the vendored skill's Java example
    - What's unclear: whether amd64 CI renders the same bytes.
    - Recommendation: first task of the diagram group renders on a GitHub-hosted runner and on the laptop and compares; pin
      `--platform linux/amd64` if they differ.
+   - **RESOLVED** (by design, plans 03-06 and 03-09): the drift check compares stamps written at render time (source
+     SHA-256, image reference, SHA-256 of the SVG content), not re-rendered bytes, so `checkDiagrams` runs in `check`
+     without Docker and never needs byte identity across arm64 and amd64. Rendering stays an on-demand developer step; no
+     cross-architecture render comparison is needed. ADR-0017 records the consequence.
 
 5. **Qodana plugin mount**
    - What we know: plugin id `io.axoniq.ide.intellij`, 0.10.1, SHA-256 `20836a04198db59ddb5e958076cb364d15ce85f6ca30055c839a47cd7ecb695f`
@@ -1076,10 +1095,22 @@ use `QualifiedName`, not class-name strings as the vendored skill's Java example
    - Recommendation: task 1 of the Qodana group runs `scripts/qodana.sh` with the plugin mounted on one annotated handler and
      one control function; on failure ship the fallback profile and record both in the ADR. Verify the download checksum in
      `scripts/qodana.sh` before the mount; the plugin directory and script changes are governed paths.
+   - **RESOLVED** as a decision with a gated fallback (plan 03-25): Task 1 downloads 0.10.1 by version, verifies the
+     SHA-256 above and inspects the zip contents and the Sentry configuration without executing the plugin; a
+     `checkpoint:human-verify` with `gate="blocking-human"` (Task 2) approves running third-party code inside the required
+     gate or selects the fallback; Task 3 mounts the plugin read-only under `/opt/idea/plugins/`, probes one annotated
+     and one unannotated member, and ships the D-27 fallback inspection profile if Qodana does not load the mounted
+     plugin. Renovate tracks `.qodana/axon-plugin.properties` through a custom regex manager, `.qodana/**` becomes a
+     governed path, and ADR-0023 records the route taken.
 
 6. **Rule-tag completeness check semantics**
    - What's unclear: which requirement IDs count as "domain requirements with status Complete" while the phase is in flight.
    - Recommendation: the check reads `REQUIREMENTS.md` checkboxes and runs in the final plan, after the statuses are updated.
+   - **RESOLVED** (plan 03-24): the check reads the `REQUIREMENTS.md` checkboxes and covers the domain prefixes COURSE,
+     STUD, SUBS, XFER, WAIT and IDEM. It joins `check` in plan 03-24, after every tagged test of the phase exists. The
+     phase's own requirements are unchecked while it runs, so they bind when the phase transition marks them complete;
+     IDEM-04 is the only domain requirement complete today, and plan 03-24 tags the TypeID tests that prove it, so the
+     check passes from its first run.
 
 ## Environment Availability
 
@@ -1142,7 +1173,7 @@ use `QualifiedName`, not class-name strings as the vendored skill's Java example
 - [ ] Fixture helpers: recorder-based tag assertion, key-bearing `when().command(payload, Metadata)`, shared `testFixtures`
 - [ ] Konsist rules (slice isolation, events package, golden file per event, `@Suppress` reason, rule tags, prose names in tests only, handler page, tag isolation)
 - [ ] Kover root aggregation and the first calibration run
-- [ ] Spike tests named in Open Questions 1, 4 and 5
+- [ ] Checks named in the resolutions of Open Questions 1 and 5 (plans 03-08 and 03-25); Open Question 4 needs none
 
 ## Security Domain
 

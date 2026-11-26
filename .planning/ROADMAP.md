@@ -176,37 +176,53 @@ Plans:
   3. Re-sending a state-changing command with the same idempotency key returns the original outcome and appends no new events; a rejected command changed nothing and is decided afresh.
   4. Every appended event carries the expected tags and its decision record (criteria, consistency marker, outcome, retries). Given-when-then tests assert tags and boundaries, including narrow-boundary no-conflict cases, and a reflection test checks the tags of every event class.
   5. Tests read as a business specification (prose names, business-rule tags), and architecture tests enforce module and slice boundaries. The aggregated Kover report meets the high threshold for decision logic, and every slice has an Event Modeling description.
-**Plans:** 15 plans
+**Plans:** 25 plans
 
 Plans:
 **Wave 1**
-- [ ] 03-01-PLAN.md — Tracer: register a student end to end on Axon Server (decision model, contracts, slice registration, fixture tests, kernel registries)
+- [ ] 03-01-PLAN.md — Tracer: register a student end to end on Axon Server (decision model, contracts, slice registration)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 03-02-PLAN.md — Decision records: knowledge marker and rejection-code slot in the capture, `DecisionRecorded` published by a non-blocking publisher
-- [ ] 03-03-PLAN.md — Create a course: `CourseName`/`Capacity`, one normalisation function, new `CourseCreated`, create-course slice
-- [ ] 03-04-PLAN.md — Conflict retry with capped full jitter, configurable bound and typed overload error
+- [ ] 03-02-PLAN.md — Kernel registries, `AxonTestFixture` factory and the register-student specification
+- [ ] 03-03-PLAN.md — `CourseName`/`Capacity`, the one normalisation function, JSON for every value type
+- [ ] 03-04-PLAN.md — Decision record core: knowledge marker and rejection-code slot in the capture
+- [ ] 03-05-PLAN.md — Conflict retry with capped full jitter, configurable bound and typed overload error
+- [ ] 03-06-PLAN.md — Diagram pipeline: stamped SVG via the pinned `mermaid-cli` and a Docker-free drift check
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 03-05-PLAN.md — Spring Boot command service (actuator health only), publisher as recorder, component test of the wiring
-- [ ] 03-06-PLAN.md — Capacity harness retired (append barrier), subscribe and unsubscribe slices
+- [ ] 03-07-PLAN.md — `DecisionRecorded` published by a non-blocking publisher, diagnostics namespace rule
+- [ ] 03-08-PLAN.md — Create a course: new `CourseCreated`, create-course slice and decision tests
+- [ ] 03-09-PLAN.md — Fixed slice template, register-student Event Modeling page, ADR-0017
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 03-07-PLAN.md — Idempotency inside the DCB decision; decision reference and rejection code on every record
-- [ ] 03-08-PLAN.md — Event catalogue, golden files, tag reflection test, slice and contract architecture rules
-- [ ] 03-09-PLAN.md — Diagram pipeline (stamped SVG via pinned mermaid-cli), fixed slice template, register-student page, ADR-0017
+- [ ] 03-10-PLAN.md — Spring Boot command service (actuator health only), publisher as recorder, component test of the wiring
+- [ ] 03-11-PLAN.md — Capacity harness retired: capture and retry proven on real decisions with an append barrier
+- [ ] 03-12-PLAN.md — Subscribe and unsubscribe slices
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 03-10-PLAN.md — Axon Server proofs: 40-way race, narrow boundaries, typed overload, idempotency races, records, Spring service
+- [ ] 03-13-PLAN.md — Idempotency inside the DCB decision: interceptor, key tag, fingerprint
+- [ ] 03-14-PLAN.md — Event catalogue, golden files, tag reflection test, event-type rules
+- [ ] 03-15-PLAN.md — Slice, command-contract, diagnostics-isolation and `@Suppress` reason rules
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 03-11-PLAN.md — Event Modeling pages for the remaining slices, overview board, page-per-handler rule
-- [ ] 03-12-PLAN.md — ADR-0018..ADR-0022 (decision records, idempotency, values, events, retry)
-- [ ] 03-13-PLAN.md — Aggregated Kover verification with layered thresholds, CI summary and artifact
-- [ ] 03-14-PLAN.md — Rejection-code and business-rule catalogues, rule tags and prose-name rules
+- [ ] 03-16-PLAN.md — Decision reference on every event and rejection code on every record
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 03-15-PLAN.md — Qodana with the pinned Axon Framework plugin (approval checkpoint), ADR-0023
+- [ ] 03-17-PLAN.md — Axon Server proofs: 40-way last-seat race, narrow boundaries, typed overload
+- [ ] 03-18-PLAN.md — Axon Server proofs: idempotency races, decision records, Spring service end to end
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 03-19-PLAN.md — Event Modeling pages for create-course, subscribe and unsubscribe
+- [ ] 03-20-PLAN.md — ADR-0018..ADR-0022 (decision records, idempotency, values, events, retry)
+- [ ] 03-21-PLAN.md — Aggregated Kover verification with layered thresholds, CI summary and artifact
+- [ ] 03-22-PLAN.md — Rejection-code catalogue with drift check
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 03-23-PLAN.md — Overview board and the page-per-handler rule
+- [ ] 03-24-PLAN.md — Business-rule catalogue, rule tags and prose-name rules
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [ ] 03-25-PLAN.md — Qodana with the pinned Axon Framework plugin (approval checkpoint), ADR-0023
 **Research**: Yes. Topics: decision-record capture on `EventStorageEngine` (an `@Internal` SPI; fallback is explicit per-slice stamping), conflict retry after the Axon Server hop (`AsyncRetryScheduler`, `FilteringRetryPolicy`, `RetryingCommandBus` in the Spring starter), tag value length and charset.
 
 ### Phase 4: Read Side & Live Queries
@@ -386,7 +402,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 |-------|----------------|--------|-----------|
 | 1. Repository, Build & CI Foundation | 21/21 | Complete    | 2026-11-22 |
 | 2. Runtime Infrastructure & DCB Spikes | 31/31 | Complete    | 2026-11-25 |
-| 3. Command Walking Skeleton | 0/15 | Not started | - |
+| 3. Command Walking Skeleton | 0/25 | Not started | - |
 | 4. Read Side & Live Queries | 0/TBD | Not started | - |
 | 5. BFF & First Live UI | 0/TBD | Not started | - |
 | 6. Containerised System | 0/TBD | Not started | - |
