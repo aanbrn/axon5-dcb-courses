@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.command
 
+import io.github.aanbrn.courses.command.retry.ConflictRetryProperties
+import io.github.aanbrn.courses.command.slice.eventName
 import io.github.aanbrn.courses.contracts.commands.CreateCourse
 import io.github.aanbrn.courses.contracts.commands.CreateCourseRejection
 import io.github.aanbrn.courses.contracts.commands.CreateCourseResult
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentRejection
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
+import io.github.aanbrn.courses.contracts.events.diagnostics.DecisionOutcomes
+import io.github.aanbrn.courses.contracts.events.diagnostics.DecisionRecorded
 import io.github.aanbrn.courses.contracts.kernel.Capacity
 import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.CourseName
@@ -14,28 +18,57 @@ import io.github.aanbrn.courses.contracts.kernel.IdempotencyKey
 import io.github.aanbrn.courses.contracts.kernel.MetadataKeys
 import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.StudentName
+import io.github.aanbrn.courses.contracts.kernel.Tags
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldMatch
+import io.kotest.matchers.string.shouldNotContain
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import java.util.concurrent.TimeUnit
+import org.awaitility.Awaitility.await
+import org.axonframework.common.configuration.AxonConfiguration
 import org.axonframework.common.configuration.ComponentRegistry
 import org.axonframework.common.configuration.ConfigurationEnhancer
+import org.axonframework.common.infra.DescribableComponent
+import org.axonframework.common.infra.FilesystemStyleComponentDescriptor
+import org.axonframework.conversion.GeneralConverter
 import org.axonframework.eventsourcing.eventstore.EventStorageEngine
+import org.axonframework.eventsourcing.eventstore.EventStore
+import org.axonframework.eventsourcing.eventstore.SourcingCondition
+import org.axonframework.eventsourcing.eventstore.TagResolver
+import org.axonframework.eventsourcing.eventstore.TerminalEventMessage
 import org.axonframework.eventsourcing.eventstore.inmemory.InMemoryEventStorageEngine
+import org.axonframework.messaging.commandhandling.CommandBus
 import org.axonframework.messaging.commandhandling.gateway.CommandGateway
 import org.axonframework.messaging.core.Metadata
+import org.axonframework.messaging.core.conversion.MessageConverter
+import org.axonframework.messaging.core.unitofwork.UnitOfWorkFactory
+import org.axonframework.messaging.eventhandling.EventMessage
+import org.axonframework.messaging.eventstreaming.EventCriteria
+import org.axonframework.messaging.eventstreaming.Tag as EventTag
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.boot.test.context.runner.ApplicationContextRunner
+import org.springframework.context.ApplicationContext
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
+import org.springframework.core.env.Environment
 
 /**
  * The Spring Boot wiring of the command service, proven without Axon Server or PostgreSQL (D-30): the context starts
  * with Axon Server switched off and the events in memory, the slices are discovered by their stereotypes, and commands
  * dispatched through the Spring-wired [CommandGateway] come back as typed sealed results.
  *
- * The rule tests carry the requirement tags, because they prove the rule through the entry point of the service. Every
+ * The rule tests carry the requirement tags, because they prove the rule through the entry point of the service. The
+ * remaining tests prove the infrastructure of the service and carry no requirement tag (D-31): the published decision
+ * records, the TypeID payloads, the production decorators, the single converter and the health-only HTTP surface. Every
  * test registers fresh IDs and names, so the tests do not see each other's events.
  */
 @SpringBootTest(
@@ -46,6 +79,12 @@ import org.springframework.context.annotation.Import
 @Import(CommandServiceComponentTest.InMemoryStore::class)
 class CommandServiceComponentTest {
     @Autowired private lateinit var commandGateway: CommandGateway
+    @Autowired private lateinit var applicationContext: ApplicationContext
+    @Autowired private lateinit var environment: Environment
+    @Autowired private lateinit var axonConfiguration: AxonConfiguration
+    @Autowired private lateinit var eventStore: EventStore
+    @Autowired private lateinit var unitOfWorkFactory: UnitOfWorkFactory
+    @Autowired private lateinit var messageConverter: MessageConverter
 
     @Test
     @Tag("STUD-01")
@@ -70,6 +109,119 @@ class CommandServiceComponentTest {
 
         create(name.uppercase()) shouldBe CreateCourseResult.Rejected(CreateCourseRejection.COURSE_NAME_TAKEN)
     }
+
+    @Test
+    fun `a command leaves a committed decision record in the store under its decision tag`() {
+        val student = StudentId.random()
+        register(student) shouldBe RegisterStudentResult.Registered
+
+        val commandId = awaitRecordOf(student).commandId
+        val records = eventsOf(EventTag.of(Tags.DECISION, commandId)).map(::decisionRecordedOf)
+
+        records shouldHaveSize 1
+        records.single().outcome shouldBe DecisionOutcomes.COMMITTED
+        records.single().commandType shouldBe "courses.RegisterStudent"
+    }
+
+    @Test
+    fun `the stored registration holds the TypeID of the student and no raw UUID`() {
+        val student = StudentId.random()
+        register(student) shouldBe RegisterStudentResult.Registered
+
+        val stored = eventsOf(EventTag.of(Tags.STUDENT, student.toString())).single()
+        val text = String(checkNotNull(stored.payloadAs(ByteArray::class.java, messageConverter)), Charsets.UTF_8)
+
+        text shouldContain student.toString()
+        text shouldMatch Regex(""".*student_[0-9a-hjkmnp-tv-z]{26}.*""")
+        text shouldNotContain student.uuid.toString()
+    }
+
+    @Test
+    fun `the Axon configuration holds the production tag resolver, capture engine and retrying command bus`() {
+        axonConfiguration.getComponent(TagResolver::class.java).javaClass shouldBe KotlinTagResolver::class.java
+        val engine = describe(axonConfiguration.getComponent(EventStorageEngine::class.java))
+        engine shouldContain "DecisionCaptureEngine"
+        engine shouldContain "DecisionRecordPublisher"
+        describe(axonConfiguration.getComponent(CommandBus::class.java)) shouldContain "RetryingCommandBus"
+    }
+
+    @Test
+    fun `exactly one general converter serves Axon`() {
+        applicationContext.getBeansOfType(GeneralConverter::class.java).keys shouldHaveSize 1
+        axonConfiguration.getComponents(GeneralConverter::class.java).keys shouldHaveSize 1
+    }
+
+    @Test
+    fun `the health endpoints answer and no other actuator endpoint is exposed`() {
+        val health = get("/actuator/health")
+        health.statusCode() shouldBe HTTP_OK
+        health.body() shouldContain """"status":"UP""""
+        get("/actuator/health/readiness").statusCode() shouldBe HTTP_OK
+        get("/actuator/health/liveness").statusCode() shouldBe HTTP_OK
+        get("/actuator/env").statusCode() shouldBe HTTP_NOT_FOUND
+    }
+
+    @Test
+    fun `the retry properties bind from courses command retry and reach the enhancer bean`() {
+        ApplicationContextRunner()
+            .withUserConfiguration(CommandServiceConfiguration::class.java)
+            .withPropertyValues("courses.command.retry.max-retries=$BOUND_MAX_RETRIES")
+            .run { context ->
+                context.getBean(ConflictRetryProperties::class.java).maxRetries shouldBe BOUND_MAX_RETRIES
+                context.getBeansOfType(CommandServiceConfigurationEnhancer::class.java).keys shouldHaveSize 1
+            }
+    }
+
+    private fun get(path: String): HttpResponse<String> {
+        val port = environment.getProperty("local.server.port")
+        return HttpClient.newHttpClient()
+            .send(
+                HttpRequest.newBuilder(URI.create("http://localhost:$port$path")).GET().build(),
+                HttpResponse.BodyHandlers.ofString(),
+            )
+    }
+
+    /** Waits until the decision record of the registration of [student] is in the store and returns it. */
+    private fun awaitRecordOf(student: StudentId): DecisionRecorded {
+        var found: DecisionRecorded? = null
+        await().atMost(AWAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS).until {
+            found =
+                eventsOf(EventCriteria.havingAnyTag().andBeingOneOfTypes(eventName<DecisionRecorded>()))
+                    .map(::decisionRecordedOf)
+                    .singleOrNull { record ->
+                        record.appendedEvents.any { event ->
+                            event.tags.any { it.key == Tags.STUDENT && it.value == student.toString() }
+                        }
+                    }
+            found != null
+        }
+        return checkNotNull(found)
+    }
+
+    private fun decisionRecordedOf(event: EventMessage): DecisionRecorded =
+        checkNotNull(event.payloadAs(DecisionRecorded::class.java, messageConverter))
+
+    private fun eventsOf(tag: EventTag): List<EventMessage> = eventsOf(EventCriteria.havingTags(tag))
+
+    /** Sources the events that match [criteria] in a unit of work of its own, the way a projection reads them. */
+    private fun eventsOf(criteria: EventCriteria): List<EventMessage> =
+        unitOfWorkFactory
+            .create()
+            .executeWithResult<List<EventMessage>> { context ->
+                eventStore
+                    .transaction(context)
+                    .source(SourcingCondition.conditionFor(criteria))
+                    .reduce(emptyList<EventMessage>()) { events, entry ->
+                        val message = entry.message()
+                        if (message is TerminalEventMessage) events.orEmpty() else events.orEmpty() + message
+                    }
+                    .thenApply { events -> events.orEmpty() }
+            }
+            .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+
+    /** The type of [component] and its description, which names what it wraps and what it reports to. */
+    private fun describe(component: DescribableComponent): String =
+        component.javaClass.name + FilesystemStyleComponentDescriptor().also { component.describeTo(it) }.describe()
 
     private fun register(student: StudentId): RegisterStudentResult =
         send(RegisterStudent(student, StudentName.of("Ada Lovelace")), RegisterStudentResult::class.java)
@@ -97,6 +249,10 @@ class CommandServiceComponentTest {
 
     private companion object {
         const val CAPACITY = 10
+        const val BOUND_MAX_RETRIES = 3
         const val TIMEOUT_SECONDS = 30L
+        const val AWAIT_TIMEOUT_SECONDS = 10L
+        const val HTTP_OK = 200
+        const val HTTP_NOT_FOUND = 404
     }
 }
