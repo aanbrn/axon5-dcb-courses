@@ -72,7 +72,8 @@ settle the details:
   measurements.
 - **Libraries (D-21).** Only what a suite uses is added: `kotest-property` and the assertion library of Kotest under the
   JUnit runner (the Kotest runner is not used, so JUnit and `AxonTestFixture` stay the one style), Testcontainers and
-  Awaitility if needed. MockK and `AxonTestFixture` arrive in Phase 3 with the first decisions.
+  Awaitility. Awaitility joined every suite in Phase 3 with the first eventually consistent test, the publication of
+  decision records. MockK and `AxonTestFixture` arrive in Phase 3 with the first decisions.
 - **Naming and style.** A test class ends with the suffix of its suite: `*Test`, `*ComponentTest`, `*IntegrationTest`,
   `*ArchitectureTest`, `*FunctionalTest`. A test function has a block body, because an expression-bodied test that returns
   a value is not run by JUnit and is skipped without a signal.

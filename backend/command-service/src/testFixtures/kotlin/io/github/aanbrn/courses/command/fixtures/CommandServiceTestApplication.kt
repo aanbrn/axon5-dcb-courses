@@ -15,7 +15,10 @@ import java.util.concurrent.Executor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import org.axonframework.common.configuration.AxonConfiguration
+import org.axonframework.common.configuration.ComponentDefinition
 import org.axonframework.common.configuration.ComponentRegistry
+import org.axonframework.common.configuration.Configuration
+import org.axonframework.common.lifecycle.Phase
 import org.axonframework.eventsourcing.configuration.EventSourcingConfigurer
 import org.axonframework.eventsourcing.eventstore.EventStorageEngine
 import org.axonframework.eventsourcing.eventstore.EventStore
@@ -39,9 +42,12 @@ import org.axonframework.messaging.eventstreaming.Tag
  * engine.
  *
  * The production wiring requires a [DecisionRecorder], and so does this application: every factory takes one, and the
- * default discards the records. A test that inspects them passes a [CollectingDecisionRecorder]. The command slices of
- * the service are always registered (see [registerCommandSlices]). The [CapacityHarness], the placeholder handler of
- * `SubscribeStudent` from before the slices existed, is registered only when a test asks for it.
+ * default discards the records. A test that inspects them passes a [CollectingDecisionRecorder]. A test whose recorder
+ * needs the configuration, such as the one that publishes the records into the event store, passes a factory instead:
+ * the application builds the recorder from the configuration and closes it, when it is [AutoCloseable], before the
+ * event store stops. The command slices of the service are always registered (see [registerCommandSlices]). The
+ * [CapacityHarness], the placeholder handler of `SubscribeStudent` from before the slices existed, is registered only
+ * when a test asks for it.
  */
 class CommandServiceTestApplication
 private constructor(
@@ -155,11 +161,25 @@ private constructor(
             withCapacityHarness: Boolean = false,
             beforeAppend: () -> CompletableFuture<*> = READY,
         ): CommandServiceTestApplication =
-            start(recorder, withCapacityHarness, beforeAppend) { registry ->
-                registry.registerComponent(AxonServerConfiguration::class.java) {
-                    AxonServerConfiguration().apply { servers = address }
-                }
-            }
+            start(fixedRecorder(recorder), withCapacityHarness, beforeAppend, axonServer(address))
+
+        /**
+         * Starts the application against an Axon Server, with a recorder that is built from the configuration.
+         *
+         * @param address the gRPC address of the server, as `host:port`
+         * @param recorderFactory builds the recorder that receives the decision record of every command attempt; the
+         *   application closes the recorder when it is [AutoCloseable]
+         * @param withCapacityHarness whether to register the [CapacityHarness] as the handler of `SubscribeStudent`
+         * @param beforeAppend the `beforeAppend` hook of the harness; ignored without the harness
+         * @return the started application
+         */
+        fun onAxonServer(
+            address: String,
+            recorderFactory: (Configuration) -> DecisionRecorder,
+            withCapacityHarness: Boolean = false,
+            beforeAppend: () -> CompletableFuture<*> = READY,
+        ): CommandServiceTestApplication =
+            start(factoryRecorder(recorderFactory), withCapacityHarness, beforeAppend, axonServer(address))
 
         /**
          * Starts the application over an in-memory event store, with Axon Server's wiring switched off.
@@ -173,17 +193,60 @@ private constructor(
             recorder: DecisionRecorder = DecisionRecorder {},
             withCapacityHarness: Boolean = false,
             beforeAppend: () -> CompletableFuture<*> = READY,
+        ): CommandServiceTestApplication = start(fixedRecorder(recorder), withCapacityHarness, beforeAppend, memory)
+
+        /**
+         * Starts the application over an in-memory event store, with a recorder that is built from the configuration.
+         *
+         * @param recorderFactory builds the recorder that receives the decision record of every command attempt; the
+         *   application closes the recorder when it is [AutoCloseable]
+         * @param withCapacityHarness whether to register the [CapacityHarness] as the handler of `SubscribeStudent`
+         * @param beforeAppend the `beforeAppend` hook of the harness; ignored without the harness
+         * @return the started application
+         */
+        fun inMemory(
+            recorderFactory: (Configuration) -> DecisionRecorder,
+            withCapacityHarness: Boolean = false,
+            beforeAppend: () -> CompletableFuture<*> = READY,
         ): CommandServiceTestApplication =
-            start(recorder, withCapacityHarness, beforeAppend) { registry ->
-                registry.disableEnhancer(AxonServerConfigurationEnhancer::class.java)
-                registry.registerComponent(EventStorageEngine::class.java) { InMemoryEventStorageEngine() }
-            }
+            start(factoryRecorder(recorderFactory), withCapacityHarness, beforeAppend, memory)
 
         private const val DECISION_TIMEOUT_SECONDS = 60L
         private val READY: () -> CompletableFuture<*> = { CompletableFuture.completedFuture(Unit) }
 
+        private val memory: (ComponentRegistry) -> Unit = { registry ->
+            registry.disableEnhancer(AxonServerConfigurationEnhancer::class.java)
+            registry.registerComponent(EventStorageEngine::class.java) { InMemoryEventStorageEngine() }
+        }
+
+        private fun axonServer(address: String): (ComponentRegistry) -> Unit = { registry ->
+            registry.registerComponent(AxonServerConfiguration::class.java) {
+                AxonServerConfiguration().apply { servers = address }
+            }
+        }
+
+        private fun fixedRecorder(recorder: DecisionRecorder): (ComponentRegistry) -> Unit = { registry ->
+            registry.registerComponent(DecisionRecorder::class.java) { recorder }
+        }
+
+        /**
+         * Registers the recorder the factory builds and closes it with the configuration. It is closed in the phase of
+         * the outbound event connectors: after the commands have stopped, so that the last records are queued, and
+         * before the connections stop, so that a recorder that publishes can still flush them.
+         */
+        private fun factoryRecorder(factory: (Configuration) -> DecisionRecorder): (ComponentRegistry) -> Unit =
+            { registry ->
+                registry.registerComponent(
+                    ComponentDefinition.ofType(DecisionRecorder::class.java)
+                        .withBuilder { configuration -> factory(configuration) }
+                        .onShutdown(Phase.OUTBOUND_EVENT_CONNECTORS) { recorder: DecisionRecorder ->
+                            (recorder as? AutoCloseable)?.close()
+                        },
+                )
+            }
+
         private fun start(
-            recorder: DecisionRecorder,
+            registerRecorder: (ComponentRegistry) -> Unit,
             withCapacityHarness: Boolean,
             beforeAppend: () -> CompletableFuture<*>,
             configureStore: (ComponentRegistry) -> Unit,
@@ -192,7 +255,7 @@ private constructor(
             val configurer =
                 EventSourcingConfigurer.create().componentRegistry { registry ->
                     registry.registerEnhancer(CommandServiceConfigurationEnhancer())
-                    registry.registerComponent(DecisionRecorder::class.java) { recorder }
+                    registerRecorder(registry)
                     configureStore(registry)
                 }
             configurer.registerCommandSlices()

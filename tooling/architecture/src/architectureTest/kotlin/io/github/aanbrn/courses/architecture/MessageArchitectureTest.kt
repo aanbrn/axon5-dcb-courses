@@ -10,9 +10,12 @@ import org.junit.jupiter.api.Test
  *
  * A message name and version are one-way after the first persisted event, so they are never derived from the class name
  * or from a default: `@Event`, `@Command` and `@Query` declare `namespace`, `name` and `version` as named arguments.
- * The rules run over all source sets of the backend, so a test message obeys them too. The module placement of
- * production messages is asserted once over the whole message scope, which is non-empty through the events and commands
- * of the contracts; no assertion targets the queries module alone, because it holds no message yet.
+ * The namespace is `MessageNamespace.COURSES` for every message, except in the diagnostics package of the events, where
+ * it is `MessageNamespace.DIAGNOSTICS`: the technical events that publish decision records never share a namespace with
+ * business history, and no business event may claim the diagnostics namespace (D-02, D-06). The rules run over all
+ * source sets of the backend, so a test message obeys them too. The module placement of production messages is asserted
+ * once over the whole message scope, which is non-empty through the events and commands of the contracts; no assertion
+ * targets the queries module alone, because it holds no message yet.
  */
 class MessageArchitectureTest {
     private val messageClasses: List<KoClassAndInterfaceAndObjectDeclaration> =
@@ -21,18 +24,24 @@ class MessageArchitectureTest {
         }
 
     @Test
-    fun `every message names the courses namespace, its own class name and an explicit version`() {
+    fun `every message names its namespace, its own class name and an explicit version`() {
         messageClasses.assertTrue(strict = true) { declaration ->
             val arguments =
                 declaration.annotations
                     .first { it.name in MODULE_OF_MESSAGE_ANNOTATION }
                     .arguments
                     .associateBy { it.name }
-            val namespaceIsRegistered = arguments["namespace"]?.value == "MessageNamespace.COURSES"
+            val expectedNamespace =
+                if (declaration.packagee?.name == DIAGNOSTICS_PACKAGE) {
+                    "MessageNamespace.DIAGNOSTICS"
+                } else {
+                    "MessageNamespace.COURSES"
+                }
+            val namespaceIsRegistered = arguments["namespace"]?.value == expectedNamespace
             val nameIsClassName = arguments["name"]?.text?.replace(WHITESPACE, "") == "name=\"${declaration.name}\""
             val versionIsLiteral = arguments["version"]?.text?.let { NON_EMPTY_VERSION_LITERAL.matches(it) } == true
             if (!namespaceIsRegistered) {
-                addFailureReason("${declaration.name}: namespace must be MessageNamespace.COURSES")
+                addFailureReason("${declaration.name}: namespace must be $expectedNamespace")
             }
             if (!nameIsClassName)
                 addFailureReason("${declaration.name}: name must be the string \"${declaration.name}\"")
@@ -82,5 +91,8 @@ class MessageArchitectureTest {
         val NON_EMPTY_VERSION_LITERAL = Regex("version\\s*=\\s*\"[^\"]+\"")
 
         val WHITESPACE = Regex("\\s+")
+
+        /** The only package whose messages live in the diagnostics namespace. */
+        const val DIAGNOSTICS_PACKAGE = "io.github.aanbrn.courses.contracts.events.diagnostics"
     }
 }
