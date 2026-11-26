@@ -332,7 +332,7 @@ class SubscribeStudentTest {
             for (taken in 0..capacity) {
                 val course = CourseId.random()
                 val student = StudentId.random()
-                val history = mutableListOf<Any>(registered(student), created(course, capacity))
+                val history = mutableListOf(registered(student), created(course, capacity))
                 repeat(taken) { history += subscribed(course) }
 
                 val expected: SubscribeResult =

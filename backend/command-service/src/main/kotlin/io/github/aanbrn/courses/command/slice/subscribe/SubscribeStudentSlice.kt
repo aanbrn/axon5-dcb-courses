@@ -102,8 +102,8 @@ class SubscriptionDecision @ForcedEntityCreator constructor(@InjectEntityId priv
     }
 
     /** Folds the registration of the student into the model. */
-    @EventSourcingHandler
-    fun on(@Suppress("UNUSED_PARAMETER") event: StudentRegistered) {
+    @EventSourcingHandler(payloadType = StudentRegistered::class)
+    fun onStudentRegistered() {
         studentRegistered = true
     }
 

@@ -106,7 +106,7 @@ class StudentNameTest {
         /** Text with one ISO control character between two non-empty alphanumeric parts, so that trimming keeps it. */
         fun Arb.Companion.textWithControlCharacter(): Arb<String> {
             val side = Arb.string(1..MAX_SIDE_LENGTH, Codepoint.alphanumeric())
-            val control = Arb.of((FIRST_C0_CONTROL..LAST_C0_CONTROL) + (DELETE..LAST_C1_CONTROL))
+            val control = Arb.of(listOf(FIRST_C0_CONTROL..LAST_C0_CONTROL, DELETE..LAST_C1_CONTROL).flatten())
             return Arb.bind(side, control, side) { before, code, after ->
                 before + String(Character.toChars(code)) + after
             }

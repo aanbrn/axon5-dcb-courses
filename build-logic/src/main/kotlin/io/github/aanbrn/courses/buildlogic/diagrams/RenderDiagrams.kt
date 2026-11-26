@@ -133,19 +133,12 @@ constructor(private val execOperations: ExecOperations, private val layout: Proj
      * --database is required`.
      */
     private fun dockerArguments(user: String, source: File, output: File, variant: DiagramVariant): List<String> =
-        listOf(
-            "run",
-            "--rm",
-            "-u",
-            user,
-            "-e",
-            "HOME=/tmp",
-            "-v",
-            "${source.parentFile.absolutePath}:/data",
-            image.get(),
-        ) +
-            listOf("-i", source.name, "-o", output.name, "-I", output.nameWithoutExtension) +
-            listOf("-t", variant.theme, "-b", "transparent")
+        buildList {
+            addAll(listOf("run", "--rm", "-u", user, "-e", "HOME=/tmp"))
+            addAll(listOf("-v", "${source.parentFile.absolutePath}:/data", image.get()))
+            addAll(listOf("-i", source.name, "-o", output.name, "-I", output.nameWithoutExtension))
+            addAll(listOf("-t", variant.theme, "-b", "transparent"))
+        }
 
     private fun relative(file: File): String =
         layout.projectDirectory.asFile.toPath().relativize(file.toPath()).joinToString("/")

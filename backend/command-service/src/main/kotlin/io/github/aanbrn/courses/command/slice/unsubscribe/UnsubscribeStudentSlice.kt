@@ -69,14 +69,14 @@ class EnrolmentDecision @ForcedEntityCreator constructor(@InjectEntityId private
         private set
 
     /** Folds a subscription of the pair into the model. */
-    @EventSourcingHandler
-    fun on(@Suppress("UNUSED_PARAMETER") event: StudentSubscribed) {
+    @EventSourcingHandler(payloadType = StudentSubscribed::class)
+    fun onStudentSubscribed() {
         subscribed = true
     }
 
     /** Folds an unsubscription of the pair into the model. */
-    @EventSourcingHandler
-    fun on(@Suppress("UNUSED_PARAMETER") event: StudentUnsubscribed) {
+    @EventSourcingHandler(payloadType = StudentUnsubscribed::class)
+    fun onStudentUnsubscribed() {
         subscribed = false
     }
 

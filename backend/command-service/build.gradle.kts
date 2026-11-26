@@ -6,8 +6,10 @@ plugins {
 
 dependencies {
     // The service registers `CoursesJsonModule` as a Spring bean, so main compiles against the mapper module, and the
-    // module is on every runtime classpath (the service, the fixtures and all suites).
-    implementation(project(":serialization-jackson"))
+    // module is on every runtime classpath (the service, the fixtures and all suites). `compileOnly` plus `runtimeOnly`
+    // instead of `implementation` keeps it off the compile classpath of the suites, which do not name it (D-21).
+    compileOnly(project(":serialization-jackson"))
+    runtimeOnly(project(":serialization-jackson"))
     // The slices import the commands and the events of the contracts (the kernel arrives through them).
     implementation(project(":contracts-commands"))
     implementation(project(":contracts-events"))
@@ -30,10 +32,9 @@ dependencies {
 
     // The test application of the fixtures builds on the same Axon artifacts as the service; its public API exposes
     // Axon types (the event store, the unit of work factory and the command gateway), so consumers see them. The
-    // fixtures also send commands and read events of the contracts, so their API exposes those too.
+    // fixtures also read events of the contracts, so their API exposes those too.
     testFixturesApi(libs.axon.eventsourcing)
     testFixturesApi(project(":contracts-events"))
-    testFixturesApi(project(":contracts-commands"))
     testFixturesImplementation(libs.axon.server.connector)
     // `AxonTestFixture` is the given-when-then specification of the decisions (plan 03-02).
     testFixturesApi(libs.axon.test)
@@ -43,6 +44,9 @@ dependencies {
     testFixturesImplementation(libs.kotest.assertions.core)
 
     testImplementation(testFixtures(project(":contracts-kernel")))
+    // The unit suite sees the commands through main; the infrastructure suites send them and name them themselves.
+    componentTestImplementation(project(":contracts-commands"))
+    integrationTestImplementation(project(":contracts-commands"))
     testImplementation(libs.axon.kotlin.test)
 
     // The component suite starts the Spring Boot application of the service, without Axon Server or PostgreSQL.

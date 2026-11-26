@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.command
 
+import io.github.aanbrn.courses.command.fixtures.CommandServiceFixture
 import io.github.aanbrn.courses.command.retry.ConflictRetryProperties
 import io.github.aanbrn.courses.command.slice.eventName
 import io.github.aanbrn.courses.contracts.commands.CreateCourse
@@ -14,8 +15,6 @@ import io.github.aanbrn.courses.contracts.events.diagnostics.DecisionRecorded
 import io.github.aanbrn.courses.contracts.kernel.Capacity
 import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.CourseName
-import io.github.aanbrn.courses.contracts.kernel.IdempotencyKey
-import io.github.aanbrn.courses.contracts.kernel.MetadataKeys
 import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.StudentName
 import io.github.aanbrn.courses.contracts.kernel.Tags
@@ -31,7 +30,6 @@ import java.net.http.HttpResponse
 import java.util.concurrent.TimeUnit
 import org.awaitility.Awaitility.await
 import org.axonframework.common.configuration.AxonConfiguration
-import org.axonframework.common.configuration.ComponentRegistry
 import org.axonframework.common.configuration.ConfigurationEnhancer
 import org.axonframework.common.infra.DescribableComponent
 import org.axonframework.common.infra.FilesystemStyleComponentDescriptor
@@ -44,7 +42,6 @@ import org.axonframework.eventsourcing.eventstore.TerminalEventMessage
 import org.axonframework.eventsourcing.eventstore.inmemory.InMemoryEventStorageEngine
 import org.axonframework.messaging.commandhandling.CommandBus
 import org.axonframework.messaging.commandhandling.gateway.CommandGateway
-import org.axonframework.messaging.core.Metadata
 import org.axonframework.messaging.core.conversion.MessageConverter
 import org.axonframework.messaging.core.unitofwork.UnitOfWorkFactory
 import org.axonframework.messaging.eventhandling.EventMessage
@@ -231,7 +228,7 @@ class CommandServiceComponentTest {
 
     private fun <R : Any> send(command: Any, resultType: Class<R>): R =
         commandGateway
-            .send(command, Metadata.with(MetadataKeys.IDEMPOTENCY_KEY, IdempotencyKey.random().toString()))
+            .send(command, CommandServiceFixture.keyed())
             .resultAs(resultType)
             .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
 
@@ -239,12 +236,9 @@ class CommandServiceComponentTest {
     @TestConfiguration(proxyBeanMethods = false)
     class InMemoryStore {
         @Bean
-        fun inMemoryStorageEngineEnhancer(): ConfigurationEnhancer =
-            object : ConfigurationEnhancer {
-                override fun enhance(registry: ComponentRegistry) {
-                    registry.registerComponent(EventStorageEngine::class.java) { InMemoryEventStorageEngine() }
-                }
-            }
+        fun inMemoryStorageEngineEnhancer(): ConfigurationEnhancer = ConfigurationEnhancer { registry ->
+            registry.registerComponent(EventStorageEngine::class.java) { InMemoryEventStorageEngine() }
+        }
     }
 
     private companion object {

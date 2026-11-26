@@ -105,7 +105,7 @@ class DecisionCaptureTest {
 
     @Test
     fun `two interleaved creations of one name record one commit and one conflict that names the winner's event`() {
-        val results = createConcurrently(NAME)
+        val results = createConcurrently()
 
         results.count { it == CreateCourseResult.Created } shouldBe 1
         results.count { it == TAKEN } shouldBe 1
@@ -120,7 +120,7 @@ class DecisionCaptureTest {
 
     @Test
     fun `a conflict is re-raised unchanged, so the loser is retried and ends with the typed rejection`() {
-        val results = createConcurrently(NAME)
+        val results = createConcurrently()
 
         results.count { it == TAKEN } shouldBe 1
         // The record is a Conflict only because the unit of work failed with the store's own rejection: capture
@@ -158,14 +158,14 @@ class DecisionCaptureTest {
     }
 
     /**
-     * Creates [CONTENDERS] courses with different IDs and the one [name], each from a thread of its own, with the first
-     * append attempt of each held at a new barrier until all of them have decided. The records of the run are cleared
-     * first, so a test sees only the contention.
+     * Creates [CONTENDERS] courses with different IDs and the one name [NAME], each from a thread of its own, with the
+     * first append attempt of each held at a new barrier until all of them have decided. The records of the run are
+     * cleared first, so a test sees only the contention.
      */
-    private fun createConcurrently(name: String): List<CreateCourseResult> {
+    private fun createConcurrently(): List<CreateCourseResult> {
         recorder.clear()
         barrier.set(ArrivalBarrier(CONTENDERS))
-        return List(CONTENDERS) { CompletableFuture.supplyAsync({ create(CourseId.random(), name) }, pool) }
+        return List(CONTENDERS) { CompletableFuture.supplyAsync({ create(CourseId.random(), NAME) }, pool) }
             .map { it.get(TIMEOUT_SECONDS, TimeUnit.SECONDS) }
     }
 

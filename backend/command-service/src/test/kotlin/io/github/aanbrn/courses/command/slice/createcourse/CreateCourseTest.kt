@@ -71,13 +71,13 @@ class CreateCourseTest {
     @Test
     @Tag("COURSE-02")
     fun `a name that differs only in case and white space is taken and nothing is appended`() {
-        assertNameTaken(existing = "event   MODELING", requested = "Event Modeling")
+        assertEventModelingTakenBy(existing = "event   MODELING")
     }
 
     @Test
     @Tag("COURSE-02")
     fun `a name written with full-width letters is the same name, because NFKC makes them one`() {
-        assertNameTaken(existing = "ＥＶＥＮＴ Modeling", requested = "Event Modeling")
+        assertEventModelingTakenBy(existing = "ＥＶＥＮＴ Modeling")
     }
 
     @Test
@@ -162,14 +162,14 @@ class CreateCourseTest {
         sourced shouldContain COURSE_CREATED_NAME
     }
 
-    private fun assertNameTaken(existing: String, requested: String) {
+    private fun assertEventModelingTakenBy(existing: String) {
         val holder = CourseId.random()
 
         fixture
             .given()
             .event(CourseCreated(holder, existing, normalizeCourseName(existing), 10))
             .whenever()
-            .command(create(CourseId.random(), requested, 5), CommandServiceFixture.keyed())
+            .command(create(CourseId.random(), "Event Modeling", 5), CommandServiceFixture.keyed())
             .then()
             .success()
             .resultMessagePayload(CreateCourseResult.Rejected(CreateCourseRejection.COURSE_NAME_TAKEN))

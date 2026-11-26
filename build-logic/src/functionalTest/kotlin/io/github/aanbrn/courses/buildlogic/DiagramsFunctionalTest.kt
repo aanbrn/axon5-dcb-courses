@@ -53,7 +53,7 @@ class DiagramsFunctionalTest {
     @Test
     fun `a source edited after rendering fails for both variants naming the source and the fix`() {
         fixture.diagram()
-        fixture.file(SOURCE_PATH, SOURCE + "    extra --> node\n")
+        fixture.file(SOURCE_PATH, "$SOURCE    extra --> node\n")
 
         val output = fixture.runAndFail(CHECK).output
 
@@ -137,7 +137,7 @@ class DiagramsFunctionalTest {
     fun `every problem is reported in one failure`() {
         fixture.diagram()
         fixture.diagram(name = "second", directory = "docs/other")
-        fixture.file(SOURCE_PATH, SOURCE + "    extra --> node\n")
+        fixture.file(SOURCE_PATH, "$SOURCE    extra --> node\n")
         Files.delete(projectDir.resolve("docs/other/second-dark.svg"))
 
         val output = fixture.runAndFail(CHECK).output

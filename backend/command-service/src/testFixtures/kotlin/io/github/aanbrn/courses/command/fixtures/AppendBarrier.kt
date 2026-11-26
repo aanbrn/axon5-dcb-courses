@@ -7,9 +7,12 @@ import org.axonframework.common.infra.ComponentDescriptor
 import org.axonframework.eventsourcing.eventstore.AppendCondition
 import org.axonframework.eventsourcing.eventstore.EventStorageEngine
 import org.axonframework.eventsourcing.eventstore.EventStorageEngine.AppendTransaction
+import org.axonframework.eventsourcing.eventstore.SourcingCondition
 import org.axonframework.eventsourcing.eventstore.TaggedEventMessage
 import org.axonframework.messaging.core.Message
+import org.axonframework.messaging.core.MessageStream
 import org.axonframework.messaging.core.unitofwork.ProcessingContext
+import org.axonframework.messaging.eventhandling.EventMessage
 
 /**
  * The decoration order of [AppendBarrier]: outside the decision capture, which is registered at order 0 and so stays
@@ -82,6 +85,15 @@ class AppendBarrier(private val delegate: EventStorageEngine, private val barrie
         context: ProcessingContext?,
         vararg events: TaggedEventMessage<*>,
     ): CompletableFuture<AppendTransaction<*>> = appendEvents(condition, context, events.asList())
+
+    /**
+     * Sources [condition] through the delegate. Kotlin delegation does not forward Java default methods, so this
+     * overload is forwarded explicitly; sourcing is never held.
+     *
+     * @param condition what to source
+     * @return the stream of the delegate, untouched
+     */
+    override fun source(condition: SourcingCondition): MessageStream<EventMessage> = delegate.source(condition)
 
     /**
      * Describes this engine as a wrapper of its delegate, the way Axon's own decorators do.

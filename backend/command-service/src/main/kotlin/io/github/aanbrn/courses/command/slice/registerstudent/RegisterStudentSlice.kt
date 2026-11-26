@@ -41,8 +41,8 @@ class StudentRegistrationDecision @ForcedEntityCreator constructor() {
         private set
 
     /** Folds a registration of the sourced student into the model. */
-    @EventSourcingHandler
-    fun on(@Suppress("UNUSED_PARAMETER") event: StudentRegistered) {
+    @EventSourcingHandler(payloadType = StudentRegistered::class)
+    fun onStudentRegistered() {
         registered = true
     }
 

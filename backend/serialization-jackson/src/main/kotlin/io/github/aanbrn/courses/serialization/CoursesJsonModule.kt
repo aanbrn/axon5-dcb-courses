@@ -9,16 +9,15 @@ import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.StudentName
 import io.github.aanbrn.courses.contracts.kernel.TypedId
 import io.github.aanbrn.courses.contracts.kernel.TypedIdCompanion
-import tools.jackson.core.JsonGenerator
 import tools.jackson.core.JsonParser
 import tools.jackson.core.JsonToken
 import tools.jackson.databind.DeserializationContext
-import tools.jackson.databind.SerializationContext
 import tools.jackson.databind.ValueDeserializer
-import tools.jackson.databind.ValueSerializer
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.module.SimpleModule
+import tools.jackson.databind.ser.std.StdConvertingSerializer
 import tools.jackson.databind.ser.std.ToStringSerializer
+import tools.jackson.databind.util.StdConverter
 import tools.jackson.module.kotlin.KotlinModule
 
 /**
@@ -58,7 +57,7 @@ class CoursesJsonModule : SimpleModule("courses") {
         addDeserializer(StudentName::class.java, FromStringDeserializer(StudentName::class.java) { StudentName(it) })
         addSerializer(CourseName::class.java, ToStringSerializer.instance)
         addDeserializer(CourseName::class.java, FromStringDeserializer(CourseName::class.java) { CourseName(it) })
-        addSerializer(Capacity::class.java, CapacitySerializer)
+        addSerializer(Capacity::class.java, StdConvertingSerializer(Capacity::class.java, CapacityToNumber))
         addDeserializer(Capacity::class.java, CapacityDeserializer)
     }
 
@@ -84,11 +83,9 @@ private class FromStringDeserializer<T : Any>(private val target: Class<T>, priv
     }
 }
 
-/** Writes a [Capacity] as a bare JSON number. */
-private object CapacitySerializer : ValueSerializer<Capacity>() {
-    override fun serialize(value: Capacity, gen: JsonGenerator, ctxt: SerializationContext) {
-        gen.writeNumber(value.value)
-    }
+/** Converts a [Capacity] to the bare number it is written as; Jackson writes that number. */
+private object CapacityToNumber : StdConverter<Capacity, Int>() {
+    override fun convert(value: Capacity): Int = value.value
 }
 
 /**

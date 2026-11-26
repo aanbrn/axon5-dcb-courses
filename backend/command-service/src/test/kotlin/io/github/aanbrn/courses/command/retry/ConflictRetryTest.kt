@@ -138,7 +138,7 @@ class ConflictRetryTest {
 
     @Test
     fun `the enhancer decorates the command bus with the retry of its properties`() {
-        val description = retryDescription(CommandServiceConfigurationEnhancer(properties(maxRetries = 3)))
+        val description = retryDescription(CommandServiceConfigurationEnhancer(ConflictRetryProperties(maxRetries = 3)))
 
         description shouldContain "_type: ${RetryingCommandBus::class.java.name}"
         description.lines().any { it.endsWith("maxAttempts: 3") } shouldBe true
@@ -151,8 +151,6 @@ class ConflictRetryTest {
         description shouldContain "_type: ${RetryingCommandBus::class.java.name}"
         description.lines().any { it.endsWith("maxAttempts: 25") } shouldBe true
     }
-
-    private fun properties(maxRetries: Int) = ConflictRetryProperties(maxRetries = maxRetries)
 
     private fun retryDescription(enhancer: CommandServiceConfigurationEnhancer): String {
         val configurer =
