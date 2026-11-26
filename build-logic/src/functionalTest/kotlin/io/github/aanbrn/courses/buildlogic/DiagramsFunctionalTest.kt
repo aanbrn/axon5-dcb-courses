@@ -148,6 +148,18 @@ class DiagramsFunctionalTest {
 
     @Test
     fun `check depends on checkDiagrams`() {
+        // The dry run still builds the whole task graph, so the formatting tasks need the files they are configured
+        // with.
+        listOf(
+                "config/spotless/license-header.txt",
+                "config/spotless/license-header-shell.txt",
+                ".prettierrc.yaml",
+                ".taplo.toml",
+                ".editorconfig",
+                ".nvmrc",
+            )
+            .forEach { fixture.copyFromRepo(it) }
+
         val output = fixture.run("check", "--dry-run").output
 
         output shouldContain ":$CHECK "
