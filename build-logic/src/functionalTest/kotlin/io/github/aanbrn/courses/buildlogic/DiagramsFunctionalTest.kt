@@ -276,12 +276,12 @@ class DiagramsFunctionalTest {
             mount=''; out=''; theme=''; input=''
             args=("$@")
             for ((i = 0; i < ${#args[@]}; i++)); do
-              case "${args[i]}" in
-                -v) mount="${args[i+1]%%:*}" ;;
-                -o) out="${args[i+1]}" ;;
-                -t) theme="${args[i+1]}" ;;
-                -i) input="${args[i+1]}" ;;
-              esac
+                case "${args[i]}" in
+                    -v) mount="${args[i+1]%%:*}" ;;
+                    -o) out="${args[i+1]}" ;;
+                    -t) theme="${args[i+1]}" ;;
+                    -i) input="${args[i+1]}" ;;
+                esac
             done
             $$action
             """
