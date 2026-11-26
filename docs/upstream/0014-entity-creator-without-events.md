@@ -81,8 +81,9 @@ exist, because a plain identifier-based creator would take precedence over the f
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt`:
   the decision model of the subscribe slice, whose forced creator takes the composite `SubscriptionId` (course and
   student) through `@InjectEntityId`.
-
-Plan 03-12 adds the bullet of the unsubscribe slice.
+- `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/unsubscribe/UnsubscribeStudentSlice.kt`:
+  the decision model of the unsubscribe slice, whose forced creator takes its own composite `EnrolmentKey` through
+  `@InjectEntityId`.
 
 ## Removal criteria
 
