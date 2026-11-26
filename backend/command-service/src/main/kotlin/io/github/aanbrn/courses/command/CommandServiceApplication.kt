@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.command
 
+import org.springframework.boot.SpringApplication
 import org.springframework.boot.autoconfigure.SpringBootApplication
-import org.springframework.boot.runApplication
 
 /**
  * The command service: the Spring Boot application that handles the commands of the courses domain (D-28).
@@ -19,8 +19,11 @@ import org.springframework.boot.runApplication
 /**
  * Starts the command service.
  *
+ * It calls the array overload of [SpringApplication.run], which passes the arguments on as they are, where the vararg
+ * call of `runApplication` copies them.
+ *
  * @param args the command-line arguments, which Spring Boot reads as properties
  */
 fun main(args: Array<String>) {
-    runApplication<CommandServiceApplication>(*args)
+    SpringApplication.run(arrayOf(CommandServiceApplication::class.java), args)
 }

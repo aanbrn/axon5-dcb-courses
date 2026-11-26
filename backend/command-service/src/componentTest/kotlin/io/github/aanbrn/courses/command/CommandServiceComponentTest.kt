@@ -56,7 +56,6 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner
 import org.springframework.context.ApplicationContext
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
-import org.springframework.core.env.Environment
 
 /**
  * The Spring Boot wiring of the command service, proven without Axon Server or PostgreSQL (D-30): the context starts
@@ -74,14 +73,16 @@ import org.springframework.core.env.Environment
     properties = ["axon.axonserver.enabled=false"],
 )
 @Import(CommandServiceComponentTest.InMemoryStore::class)
-class CommandServiceComponentTest {
-    @Autowired private lateinit var commandGateway: CommandGateway
-    @Autowired private lateinit var applicationContext: ApplicationContext
-    @Autowired private lateinit var environment: Environment
-    @Autowired private lateinit var axonConfiguration: AxonConfiguration
-    @Autowired private lateinit var eventStore: EventStore
-    @Autowired private lateinit var unitOfWorkFactory: UnitOfWorkFactory
-    @Autowired private lateinit var messageConverter: MessageConverter
+class CommandServiceComponentTest
+@Autowired
+constructor(
+    private val commandGateway: CommandGateway,
+    private val applicationContext: ApplicationContext,
+    private val axonConfiguration: AxonConfiguration,
+    private val eventStore: EventStore,
+    private val unitOfWorkFactory: UnitOfWorkFactory,
+    private val messageConverter: MessageConverter,
+) {
 
     @Test
     @Tag("STUD-01")
@@ -170,7 +171,7 @@ class CommandServiceComponentTest {
     }
 
     private fun get(path: String): HttpResponse<String> {
-        val port = environment.getProperty("local.server.port")
+        val port = applicationContext.environment.getProperty("local.server.port")
         return HttpClient.newHttpClient()
             .send(
                 HttpRequest.newBuilder(URI.create("http://localhost:$port$path")).GET().build(),

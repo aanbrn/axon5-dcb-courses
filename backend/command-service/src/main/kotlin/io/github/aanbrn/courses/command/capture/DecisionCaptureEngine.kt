@@ -313,13 +313,11 @@ internal class DecisionDraft(
  * out, the oldest kept command is dropped first instead of the map growing for the life of the service.
  */
 internal class AttemptCounter(private val capacity: Int = DEFAULT_CAPACITY) {
-    private val attempts =
-        object : LinkedHashMap<String, Int>() {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Int>): Boolean = size > capacity
-        }
+    private val attempts = LinkedHashMap<String, Int>()
 
     /**
-     * Returns the 1-based number of the attempt that just ended.
+     * Returns the 1-based number of the attempt that just ended. When keeping the command exceeds the capacity, it
+     * drops the command kept longest.
      *
      * @param commandId the identifier of the command, or `null` outside a command, which is always attempt 1
      * @param retryExpected whether the command is retried after this attempt
@@ -328,7 +326,12 @@ internal class AttemptCounter(private val capacity: Int = DEFAULT_CAPACITY) {
     fun next(commandId: String?, retryExpected: Boolean): Int {
         if (commandId == null) return 1
         val attempt = (attempts[commandId] ?: 0) + 1
-        if (retryExpected) attempts[commandId] = attempt else attempts.remove(commandId)
+        if (retryExpected) {
+            attempts[commandId] = attempt
+            while (attempts.size > capacity) attempts.pollFirstEntry()
+        } else {
+            attempts.remove(commandId)
+        }
         return attempt
     }
 
