@@ -37,7 +37,7 @@ class ComposeVersionsFunctionalTest {
     }
 
     @Test
-    fun `the fixture catalog renders its compose images sorted by name and leaves out the test-only reaper`() {
+    fun `the fixture catalog renders its compose images sorted by name and leaves out the non-compose ones`() {
         val result = fixture.run(GENERATE)
 
         result.task(":$GENERATE")?.outcome shouldBeIn GradleFixture.PASSED
@@ -64,6 +64,13 @@ class ComposeVersionsFunctionalTest {
     @Test
     fun `a versions file that also names the test-only reaper is stale`() {
         fixture.file(VERSIONS_FILE, versionsFor(FIXTURE_IMAGES) + "RYUK_IMAGE=$REAPER_REFERENCE\n")
+
+        fixture.runAndFail(CHECK).output shouldContain STALE
+    }
+
+    @Test
+    fun `a versions file that also names the diagram renderer is stale`() {
+        fixture.file(VERSIONS_FILE, versionsFor(FIXTURE_IMAGES) + "MERMAID_CLI_IMAGE=$RENDERER_REFERENCE\n")
 
         fixture.runAndFail(CHECK).output shouldContain STALE
     }
@@ -112,16 +119,21 @@ class ComposeVersionsFunctionalTest {
                 "fixture_two" to fixtureReference("two", '2'),
             )
         val REAPER_REFERENCE = fixtureReference("ryuk", '3')
+        val RENDERER_REFERENCE = fixtureReference("mermaid-cli", '5')
         const val THIRD_NAME = "fixture_three"
         val THIRD_REFERENCE = fixtureReference("three", '4')
         val THIRD_ENTRY = "image-fixture-three = \"$THIRD_REFERENCE\""
 
-        /** The fixture entries: two compose images, declared in reverse name order, and the test-only reaper. */
+        /**
+         * The fixture entries: two compose images, declared in reverse name order, the test-only reaper and the diagram
+         * renderer.
+         */
         val FIXTURE_ENTRIES =
             listOf(
                     "image-fixture-two = \"${FIXTURE_IMAGES.getValue("fixture_two")}\"",
                     "image-fixture-one = \"${FIXTURE_IMAGES.getValue("fixture_one")}\"",
                     "image-ryuk = \"$REAPER_REFERENCE\"",
+                    "image-mermaid-cli = \"$RENDERER_REFERENCE\"",
                 )
                 .joinToString("\n")
     }
