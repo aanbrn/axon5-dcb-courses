@@ -19,6 +19,9 @@ dependencies {
     implementation(libs.axoniq.spring.boot.starter)
     // The handlers of the slices are `@Component`s; the starter exposes Spring to its consumers at runtime only.
     implementation(libs.spring.context)
+    // The settings of the service are `@ConfigurationProperties` classes; the starter exposes Spring Boot at runtime
+    // only.
+    implementation(libs.spring.boot)
     implementation(libs.axon.kotlin)
     implementation(libs.axon.server.connector)
     implementation(libs.kotlin.reflect)

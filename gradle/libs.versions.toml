@@ -73,6 +73,8 @@ axoniq-testcontainer = { module = "io.axoniq.framework:axoniq-testcontainer" }
 axoniq-spring-boot-starter = { module = "io.axoniq.framework:axoniq-spring-boot-starter" }
 # Governed by the Spring Boot BOM. The Axon starter brings it only at runtime, and the slices name `@Component`.
 spring-context = { module = "org.springframework:spring-context" }
+# Governed by the Spring Boot BOM. The service names `@ConfigurationProperties` for its bound settings.
+spring-boot = { module = "org.springframework.boot:spring-boot" }
 testcontainers = { module = "org.testcontainers:testcontainers" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
 postgresql = { module = "org.postgresql:postgresql" }
