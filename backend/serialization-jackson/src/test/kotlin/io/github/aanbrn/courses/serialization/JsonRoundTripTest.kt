@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.serialization
 
+import io.github.aanbrn.courses.contracts.commands.RegisterStudent
+import io.github.aanbrn.courses.contracts.commands.RegisterStudentRejection
+import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
 import io.github.aanbrn.courses.contracts.events.CourseCreated
+import io.github.aanbrn.courses.contracts.events.StudentRegistered
+import io.github.aanbrn.courses.contracts.kernel.Capacity
 import io.github.aanbrn.courses.contracts.kernel.CourseId
+import io.github.aanbrn.courses.contracts.kernel.CourseName
 import io.github.aanbrn.courses.contracts.kernel.RejectionCode
+import io.github.aanbrn.courses.contracts.kernel.StudentName
 import io.github.aanbrn.courses.contracts.kernel.fixtures.TestIds
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
@@ -183,8 +190,131 @@ class JsonRoundTripTest {
         invalid.message shouldContain "Map key"
     }
 
+    @Test
+    fun `a course name is written as plain text and read back in its display form`() {
+        val name = CourseName.of("Event   Modeling")
+
+        val json = mapper.writeValueAsString(name)
+
+        json shouldBe "\"Event   Modeling\""
+        mapper.readValue(json, CourseName::class.java) shouldBe name
+    }
+
+    @Test
+    fun `a course name with a control character fails with the original failure as its cause`() {
+        val failure = shouldThrow<JacksonException> { mapper.readValue("\"Event\\u0007\"", CourseName::class.java) }
+
+        val invalid = failure.invalidFormat()
+        invalid.targetType shouldBe CourseName::class.java
+        invalid.cause.shouldBeInstanceOf<IllegalArgumentException>().message shouldContain "control characters"
+    }
+
+    @Test
+    fun `a course name that is untrimmed, empty or too long fails deserialisation`() {
+        listOf("\" Event\"", "\"\"", "\"${"a".repeat(CourseName.MAX_LENGTH + 1)}\"").forEach { json ->
+            val failure = shouldThrow<JacksonException> { mapper.readValue(json, CourseName::class.java) }
+
+            failure.invalidFormat().cause.shouldBeInstanceOf<IllegalArgumentException>()
+        }
+    }
+
+    @Test
+    fun `a capacity is written as a bare number and read back`() {
+        mapper.writeValueAsString(Capacity(CAPACITY)) shouldBe "$CAPACITY"
+        mapper.readValue("$CAPACITY", Capacity::class.java) shouldBe Capacity(CAPACITY)
+        mapper.readValue("${Capacity.MIN}", Capacity::class.java) shouldBe Capacity(Capacity.MIN)
+        mapper.readValue("${Capacity.MAX}", Capacity::class.java) shouldBe Capacity(Capacity.MAX)
+    }
+
+    @Test
+    fun `a capacity outside the bounds fails with the original failure as its cause`() {
+        listOf(0, -1, Capacity.MAX + 1).forEach { number ->
+            val failure = shouldThrow<JacksonException> { mapper.readValue("$number", Capacity::class.java) }
+
+            val invalid = failure.invalidFormat()
+            invalid.value shouldBe number
+            invalid.targetType shouldBe Capacity::class.java
+            invalid.cause.shouldBeInstanceOf<IllegalArgumentException>().message shouldContain "between"
+        }
+    }
+
+    @Test
+    fun `a capacity that is not an integer number fails deserialisation`() {
+        listOf("\"$CAPACITY\"", "30.5", "true", "null", "[]").forEach { json ->
+            shouldThrow<JacksonException> { mapper.readValue(json, Capacity::class.java) }
+        }
+    }
+
+    @Test
+    fun `a course name and a capacity inside a message are validated through their constructors`() {
+        val draft = CourseDraft(CourseName.of("Event Modeling"), Capacity(CAPACITY))
+
+        val json = mapper.writeValueAsString(draft)
+
+        json shouldBe """{"name":"Event Modeling","capacity":$CAPACITY}"""
+        mapper.readValue(json, CourseDraft::class.java) shouldBe draft
+
+        val failure =
+            shouldThrow<JacksonException> {
+                mapper.readValue("""{"name":"Event Modeling","capacity":0}""", CourseDraft::class.java)
+            }
+        failure.invalidFormat().targetType shouldBe Capacity::class.java
+    }
+
+    @Test
+    fun `a register student command round trips unchanged`() {
+        val command = RegisterStudent(TestIds.studentId(1), StudentName.of("Ada Lovelace"))
+
+        val json = mapper.writeValueAsString(command)
+
+        json shouldBe """{"studentId":"${command.studentId}","name":"Ada Lovelace"}"""
+        mapper.readValue(json, RegisterStudent::class.java) shouldBe command
+    }
+
+    @Test
+    fun `a register student command with a control character in the name fails with the original failure as cause`() {
+        val json = """{"studentId":"${TestIds.studentId(1)}","name":"Ada\u0007"}"""
+
+        val failure = shouldThrow<JacksonException> { mapper.readValue(json, RegisterStudent::class.java) }
+
+        val invalid = failure.invalidFormat()
+        invalid.targetType shouldBe StudentName::class.java
+        invalid.cause.shouldBeInstanceOf<IllegalArgumentException>().message shouldContain "control characters"
+    }
+
+    @Test
+    fun `a student registered event round trips unchanged`() {
+        val event = StudentRegistered(TestIds.studentId(1), "Ada Lovelace")
+
+        val json = mapper.writeValueAsString(event)
+
+        json shouldBe """{"studentId":"${event.studentId}","name":"Ada Lovelace"}"""
+        mapper.readValue(json, StudentRegistered::class.java) shouldBe event
+    }
+
+    @Test
+    fun `the registered result is written as its type name alone and reads back as the same singleton`() {
+        val json = mapper.writeValueAsString(RegisterStudentResult.Registered)
+
+        json shouldBe """{"@type":"Registered"}"""
+        (mapper.readValue(json, RegisterStudentResult::class.java) === RegisterStudentResult.Registered) shouldBe true
+    }
+
+    @Test
+    fun `a student-already-registered rejection carries its type name and code and round trips unchanged`() {
+        val rejected = RegisterStudentResult.Rejected(RegisterStudentRejection.STUDENT_ALREADY_REGISTERED)
+
+        val json = mapper.writeValueAsString(rejected)
+
+        json shouldContain "\"@type\":\"Rejected\""
+        json shouldContain "\"code\":\"student-already-registered\""
+        mapper.readValue(json, RegisterStudentResult::class.java) shouldBe rejected
+    }
+
     private fun Throwable.invalidFormat(): InvalidFormatException =
         generateSequence(this) { it.cause }.filterIsInstance<InvalidFormatException>().first()
+
+    private data class CourseDraft(val name: CourseName, val capacity: Capacity)
 
     private companion object {
         const val SUBSCRIBED_JSON = """{"@type":"Subscribed"}"""
