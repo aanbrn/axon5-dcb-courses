@@ -4,6 +4,8 @@ package io.github.aanbrn.courses.command
 import io.github.aanbrn.courses.command.capture.DecisionCaptureEngine
 import io.github.aanbrn.courses.command.capture.DecisionRecorder
 import io.github.aanbrn.courses.command.retry.CONFLICT_RETRY_DECORATION_ORDER
+import io.github.aanbrn.courses.command.retry.CommandOverloadedException
+import io.github.aanbrn.courses.command.retry.ConflictRetryProperties
 import io.github.aanbrn.courses.command.retry.conflictRetryScheduler
 import io.github.aanbrn.courses.serialization.coursesJsonMapper
 import java.util.concurrent.Executors
@@ -35,14 +37,19 @@ import org.axonframework.messaging.commandhandling.retry.RetryingCommandBus
  *   record without any code in a slice (D-13). It reports to the [DecisionRecorder] component, which the application
  *   must register: a missing recorder fails the configuration, so that capture is never silently off.
  * - [RetryingCommandBus] decorates the [CommandBus] at [CONFLICT_RETRY_DECORATION_ORDER] and retries a command whose
- *   append conflicted, up to a bound, on the handling side where the conflict is still a typed exception. No
- *   `RetryScheduler` component is registered, because that would add Axon's own dispatch-side retry.
+ *   append conflicted on the handling side, where the conflict is still a typed exception. The retries are bounded and
+ *   spaced by capped full jitter, both set by [ConflictRetryProperties], and when they run out the caller receives a
+ *   [CommandOverloadedException] instead of the store's own error. No `RetryScheduler` component is registered, because
+ *   that would add Axon's own dispatch-side retry.
  *
  * Applications and tests register the enhancer explicitly, and there is no `META-INF/services` entry: scanning would
  * apply it to every Axon configuration on the classpath, including those of other services. Phase 3 exposes it as a
  * Spring bean.
+ *
+ * @param retry the bound and the back-off of the conflict retry; the defaults suit a service that sets nothing
  */
-class CommandServiceConfigurationEnhancer : ConfigurationEnhancer {
+class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProperties = ConflictRetryProperties()) :
+    ConfigurationEnhancer {
 
     /**
      * Registers the converter, the tag resolver, the capture decorator, the retry executor and the retry decorator.
@@ -86,7 +93,7 @@ class CommandServiceConfigurationEnhancer : ConfigurationEnhancer {
         registry.registerDecorator(CommandBus::class.java, CONFLICT_RETRY_DECORATION_ORDER) { config, _, bus ->
             RetryingCommandBus(
                 bus,
-                conflictRetryScheduler(config.getComponent(ConflictRetryExecutor::class.java).executor),
+                conflictRetryScheduler(config.getComponent(ConflictRetryExecutor::class.java).executor, retry),
             )
         }
     }
