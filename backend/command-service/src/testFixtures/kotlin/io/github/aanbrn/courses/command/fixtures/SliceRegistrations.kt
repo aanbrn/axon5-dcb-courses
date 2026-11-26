@@ -6,6 +6,9 @@ import io.github.aanbrn.courses.command.slice.createcourse.CreateCourseHandler
 import io.github.aanbrn.courses.command.slice.createcourse.NewCourseKey
 import io.github.aanbrn.courses.command.slice.registerstudent.RegisterStudentHandler
 import io.github.aanbrn.courses.command.slice.registerstudent.StudentRegistrationDecision
+import io.github.aanbrn.courses.command.slice.subscribe.SubscribeStudentHandler
+import io.github.aanbrn.courses.command.slice.subscribe.SubscriptionDecision
+import io.github.aanbrn.courses.command.slice.subscribe.SubscriptionId
 import java.util.UUID
 import org.axonframework.eventsourcing.configuration.EventSourcedEntityModule
 import org.axonframework.eventsourcing.configuration.EventSourcingConfigurer
@@ -36,5 +39,14 @@ fun EventSourcingConfigurer.registerCommandSlices(): EventSourcingConfigurer =
         .registerCommandHandlingModule(
             CommandHandlingModule.named("create-course").commandHandlers().autodetectedCommandHandlingComponent {
                 CreateCourseHandler()
+            },
+        )
+        // The decision of a subscription is identified by the course together with the student.
+        .registerEntity(
+            EventSourcedEntityModule.autodetected(SubscriptionId::class.java, SubscriptionDecision::class.java),
+        )
+        .registerCommandHandlingModule(
+            CommandHandlingModule.named("subscribe-student").commandHandlers().autodetectedCommandHandlingComponent {
+                SubscribeStudentHandler()
             },
         )
