@@ -130,9 +130,10 @@ it chose a different one.
   the committed profile. An older image lacks inspections the IDE has. When Renovate proposes a new
   year.minor, update the IDE in the same step; a digest-only update needs nothing.
 - To use the profile in IntelliJ IDEA without committing `.idea/`: Settings | Editor | Inspections, the
-  gear next to Profile, Import Profile..., choose `.qodana/profiles/courses.xml`, then select `courses`
-  as the project profile. IDEA keeps the imported copy under the git-ignored `.idea/inspectionProfiles/`,
-  so import again after the committed file changes. The IDE needs no entry-point configuration, because
+  gear next to Profile, Import Profile..., choose `.qodana/profiles/courses.xml`. The import always stores
+  `courses` in the IDE, so select it, then the gear, Copy to Project, select the copy under Stored in
+  Project, and delete the IDE copy. IDEA keeps the project copy under the git-ignored
+  `.idea/inspectionProfiles/`, so repeat these steps after the committed file changes. The IDE needs no entry-point configuration, because
   its bundled Spring plugin and the Axon Framework plugin already treat these members as used.
 - Two exclusions keep the gate quiet without hiding real findings. Build output and generated Kotlin
   DSL accessors are excluded, and a new module adds its build directory to `qodana.yaml`.
