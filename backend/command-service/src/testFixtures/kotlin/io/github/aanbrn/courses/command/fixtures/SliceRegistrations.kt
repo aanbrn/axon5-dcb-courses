@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.command.fixtures
 
+import io.github.aanbrn.courses.command.slice.createcourse.CreateCourseHandler
 import io.github.aanbrn.courses.command.slice.registerstudent.RegisterStudentHandler
 import io.github.aanbrn.courses.command.slice.registerstudent.StudentRegistrationDecision
 import java.util.UUID
@@ -24,5 +25,10 @@ fun EventSourcingConfigurer.registerCommandSlices(): EventSourcingConfigurer =
         .registerCommandHandlingModule(
             CommandHandlingModule.named("register-student").commandHandlers().autodetectedCommandHandlingComponent {
                 RegisterStudentHandler()
+            },
+        )
+        .registerCommandHandlingModule(
+            CommandHandlingModule.named("create-course").commandHandlers().autodetectedCommandHandlingComponent {
+                CreateCourseHandler()
             },
         )
