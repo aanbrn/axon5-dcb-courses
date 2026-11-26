@@ -19,6 +19,7 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldNotContain
 import java.lang.reflect.Proxy
 import java.time.Duration
 import java.util.UUID
@@ -101,7 +102,6 @@ class DecisionRecordPublisherTest {
         val commandId = domainRecords.records.single().commandId.shouldNotBeNull()
         val recorded = awaitRecords(commandId, count = 1).single()
         recorded.outcome shouldBe DecisionOutcomes.NOTHING_APPENDED
-        recorded.rejectionCode shouldBe RegisterStudentRejection.STUDENT_ALREADY_REGISTERED.toString()
         recorded.knowledgeMarker.shouldNotBeNull()
         recorded.appendedEvents shouldHaveSize 0
         recorded.markerAfterCommit.shouldBeNull()
@@ -143,6 +143,38 @@ class DecisionRecordPublisherTest {
         publisher.record(attempt(commandId, attempt = 2))
 
         awaitRecords(commandId, count = 2).map { it.attempt } shouldContainExactly listOf(1, 2)
+    }
+
+    @Test
+    fun `a conflict, a failure and a rejection are published by type and code, never with event content`() {
+        val typed = "Ada Lovelace"
+        val seen = RecordedEvent("courses.StudentRegistered#1", """{"name":"$typed"}""")
+        val conflict = UUID.randomUUID().toString()
+        val failure = UUID.randomUUID().toString()
+        val rejection = UUID.randomUUID().toString()
+
+        publisher.record(
+            attempt(conflict, attempt = 1)
+                .copy(sourcedEvents = listOf(seen), outcome = DecisionRecord.Outcome.Conflict(seen)),
+        )
+        publisher.record(
+            attempt(failure, attempt = 1)
+                .copy(
+                    sourcedEvents = listOf(seen),
+                    outcome = DecisionRecord.Outcome.Failed("IllegalStateException: $typed is not welcome"),
+                ),
+        )
+        publisher.record(attempt(rejection, attempt = 1).copy(rejectionCode = "course-full"))
+
+        val conflicted = awaitRecords(conflict, count = 1).single()
+        conflicted.outcome shouldBe DecisionOutcomes.CONFLICT
+        val failed = awaitRecords(failure, count = 1).single()
+        failed.outcome shouldBe DecisionOutcomes.FAILED
+        failed.failureType shouldBe "IllegalStateException"
+        val rejected = awaitRecords(rejection, count = 1).single()
+        rejected.outcome shouldBe DecisionOutcomes.NOTHING_APPENDED
+        rejected.rejectionCode shouldBe "course-full"
+        listOf(conflicted, failed, rejected).map { it.toString() }.forEach { it shouldNotContain typed }
     }
 
     @Test
