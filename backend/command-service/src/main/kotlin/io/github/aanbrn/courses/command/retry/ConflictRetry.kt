@@ -55,3 +55,6 @@ fun conflictRetryScheduler(
         ),
         executor,
     )
+
+class OverloadTranslatingRetryScheduler(private val delegate: RetryScheduler, private val maxRetries: Int) :
+    RetryScheduler by delegate

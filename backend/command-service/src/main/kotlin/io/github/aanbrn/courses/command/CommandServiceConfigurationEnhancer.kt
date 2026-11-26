@@ -4,6 +4,7 @@ package io.github.aanbrn.courses.command
 import io.github.aanbrn.courses.command.capture.DecisionCaptureEngine
 import io.github.aanbrn.courses.command.capture.DecisionRecorder
 import io.github.aanbrn.courses.command.retry.CONFLICT_RETRY_DECORATION_ORDER
+import io.github.aanbrn.courses.command.retry.ConflictRetryProperties
 import io.github.aanbrn.courses.command.retry.conflictRetryScheduler
 import io.github.aanbrn.courses.serialization.coursesJsonMapper
 import java.util.concurrent.Executors
@@ -42,7 +43,8 @@ import org.axonframework.messaging.commandhandling.retry.RetryingCommandBus
  * apply it to every Axon configuration on the classpath, including those of other services. Phase 3 exposes it as a
  * Spring bean.
  */
-class CommandServiceConfigurationEnhancer : ConfigurationEnhancer {
+class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProperties = ConflictRetryProperties()) :
+    ConfigurationEnhancer {
 
     /**
      * Registers the converter, the tag resolver, the capture decorator, the retry executor and the retry decorator.
