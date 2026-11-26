@@ -180,7 +180,7 @@ class DecisionRecordPublisherTest {
     @Test
     fun `a record that finds the queue full is dropped and counted, and record returns at once`() {
         val published = CountDownLatch(1)
-        val store = storeAnsweringWith(published) { CompletableFuture<Void>() }
+        val store = storeAnsweringWith(published) { CompletableFuture() }
         DecisionRecordPublisher(
                 eventStore = { store },
                 messageTypeResolver = { ClassBasedMessageTypeResolver() },
@@ -269,8 +269,12 @@ class DecisionRecordPublisherTest {
             outcome = DecisionRecord.Outcome.NothingAppended,
         )
 
-    /** An event store that counts down [published] on every publish and answers with the future [answer] makes. */
-    private fun storeAnsweringWith(published: CountDownLatch, answer: () -> CompletableFuture<Void>): EventStore =
+    /**
+     * An event store that counts down [published] on every publish and answers with the future [answer] makes. The
+     * future is typed [Unit] because neither answer in these tests ever completes with a value, and the publisher only
+     * waits on the future and never reads it.
+     */
+    private fun storeAnsweringWith(published: CountDownLatch, answer: () -> CompletableFuture<Unit>): EventStore =
         Proxy.newProxyInstance(EventStore::class.java.classLoader, arrayOf(EventStore::class.java)) { _, method, _ ->
             when (method.name) {
                 "publish" -> {
