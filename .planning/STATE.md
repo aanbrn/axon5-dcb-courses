@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-26T09:57:58.861Z"
+last_updated: "2026-11-26T13:56:04.361Z"
 last_activity: 2026-11-26
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: fb19fecace9a7b71eadaf9f5e2898c6803f94691
+state_head: 669fdb37caa0a7f2067e6984bee576740863e64e
 progress:
   total_phases: 13
   completed_phases: 2
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-26 — Phase 03 execution resumed (wave continue)
+Last activity: 2026-11-26 - Completed quick task 261126-pf1: Qodana gate at zero findings (ADR-0018)
 
 Progress: [██░░░░░░░░] 15%
 
@@ -126,7 +126,6 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-- [Phase 3, before wave 4]: Extend the Qodana `UnusedSymbol` strategy (D-27, plan 03-25) to Spring. Spring arrived in 03-01 already (`@EventSourced` stereotype, `@Component` handler) and 03-10 adds `@SpringBootApplication`, `@Configuration` and `@Bean` methods; `qodana-jvm-community:2026.3` has no Spring plugin, while the author's IDEA 2026.3 now runs the bundled JetBrains Spring and Spring Boot plugins (module `intellij.spring.core.free` with `SpringImplicitUsageFreeProvider`) and Amplicode 2026.1.7 (no implicit-usage provider found in its descriptors). Right after 03-10 merges: check in the IDE whether `@Bean` members are flagged (toggle Spring and Amplicode to see which plugin answers) and run `scripts/qodana.sh`. Then choose between mounting a pinned JetBrains Spring plugin in Qodana (find a reproducible, checksummed source; bundled plugins are usually not on the Marketplace) and a committed profile with Spring annotations as entry points (possibly one profile for Axon and Spring), and amend D-27, 03-25 and its ADR accordingly.
 - [First ID-keyed map in a contract]: Decide the JSON key form of an ID-keyed map (today jackson-module-kotlin writes the raw UUID and rejects the TypeID form; the TypeID form needs a key serializer and a key deserializer) and record it in an ADR. `CoursesJsonModule` KDoc and `JsonRoundTripTest` pin the current behaviour (review WR-02, quick task 261124-oyk).
 - [Renovate, from 2026-11-28]: Merge the open Renovate PRs by hand (automerge is off for them). #19 now updates `npm:renovate` to 44.257.9 (published 2026-11-21, so the 7-day npm cooldown, CICD-04, ends 2026-11-28) and `uv` to 0.13.9; it needs the `governance-approved` label, because the content of the renovate sidecar `aube-lock.yaml` changes, not only versions. #20 lock file maintenance has every check green except `renovate/stability-days`. Plan: merge both after PR #21 merges (Renovate rebases them); if Phase 2 runs past 2026-11-28, merge them earlier and then merge main into the phase branch.
 - [Phase 6, CICD-02 acceptance]: Run `./gradlew bootBuildImage` and the web image task on the containerd image store, on an engine of Docker 29.9.0 or newer, as an acceptance check of CICD-02, and require the image job to run on such an engine or on the classic store (review IN-02 of 2026-11-25). The UP-0012 removal rests on an export observed on Docker 29.10.0; the 29.5.2 control did not reproduce the defect, and the project's own image build has never run on the containerd store. Locally, `doctor` warns for the containerd store below 29.9.0 (quick task 261125-a09). When CICD-02 is planned, add the check to its acceptance criteria and cite it from the decision paragraph of docs/upstream/0012-docker-containerd-platform-export.md.
@@ -143,7 +142,6 @@ Recent decisions affecting current work:
 - [Phase 8/10]: `EventCriteria` expressiveness for schedule overlap and the waiting-list head is unverified; fallback is passing candidates in the command and re-validating in the decision
 - [Phases 2, 13]: Third-party skills/MCP servers and upstream issue publication need explicit author approval at execution time (Phase 1 repository settings and the `main` ruleset are applied)
 - [Phase 3]: Review WR-01 deferred: conflict retry is fixed at 10 attempts with uncapped, unjittered back-off, so >~11 contenders on one open course end in raw `AppendEventsTransactionRejectedException`. Phase 3 SC2 must make the bound configurable, add capped full-jitter back-off and a 40-way concurrent subscription test. Upstream input (UP-0003, axoniq-framework#811): a dispatch-side `RetryPolicy` can match `AppendEventsTransactionRejectedException` in the `CommandExecutionException` message; the rejection is non-transient on purpose and only re-dispatching the command is retryable; weigh this against the handling-side decorator when the retry becomes configurable
-- [Phase 3]: Qodana `UnusedSymbol` (profile Default, threshold 0) will likely flag production `@CommandHandler`/`@EventSourcingHandler` methods reached only through annotation scanning; choose the approach (explicit registration, entry-point configuration, or other) before the first slice, without suppressions
 - [Optional hardening]: make `scripts/qodana.sh` refuse a `qodana.yml` (the Qodana CLI reads it before `qodana.yaml`; the path is governed since 261124-gju); once a `package.json` lands, decide on `minimumReleaseAgePackageManager: "7 days"` for the npm manager
 - [Upstream]: Author decided (2026-11-24) to contribute pull requests to AxonIQ/AxonFramework after the Phase 2 PR: first #5326 (UP-0001) as an opt-in decorator definition, the public way to observe the conditional append that lets the command service drop its decorator of the `@Internal` `EventStorageEngine` (5.5.0 milestone); then #5328 (UP-0004, Kotlin-aware tag resolver, upstream milestone 5.7.0), starting with where the code belongs (core or the Kotlin extension). Work in a fork cloned outside this repository; show the author the diff and PR text before `gh pr create`; update the UP records on merge and remove workarounds only after a release
 - [Tooling]: GSD hooks fail in Claude Code sessions started inside a git worktree (hooks resolve under `$CLAUDE_PROJECT_DIR`, the worktree has no `.claude/hooks/`); deferred follow-up from UAT test 3
@@ -196,6 +194,7 @@ Recent decisions affecting current work:
 | 42 | Record the PR #5338 triage (assignment, labels, 5.5.0) in UP-0001 and the open core-vs-extension question on #5328 in UP-0004 | 2026-11-26 | f14d517 | — |
 | 43 | Prescribe @ForcedEntityCreator in .planning/research ARCHITECTURE.md and PITFALLS.md (UP-0014) | 2026-11-26 | afa6567 | — |
 | 44 | Record that AxonFramework#5328 is assigned to the author in UP-0004 (waiting for the core-vs-extension answer) | 2026-11-26 | fb19fec | — |
+| 261126-pf1 | Qodana gate at zero findings: committed profile, launcher-installed Spring entry point, pinned Axon Framework plugin, Qodana in the post-merge gate (ADR-0018) | 2026-11-26 | 669fdb3 | [261126-pf1-qodana-inspection-profile-and-qodana-in-](./quick/261126-pf1-qodana-inspection-profile-and-qodana-in-/) |
 
 ## Deferred Items
 
