@@ -459,7 +459,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/qodana/cache
-          key: qodana-${{ runner.os }}-${{ hashFiles('qodana.yaml', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '.java-version', '**/*.gradle.kts') }}
+          key: qodana-${{ runner.os }}-${{ hashFiles('qodana.yaml', '.qodana/entry-points.xml', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '.java-version', '**/*.gradle.kts') }}
           restore-keys: qodana-${{ runner.os }}-
 
       - name: Run Qodana

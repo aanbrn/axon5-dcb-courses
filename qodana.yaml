@@ -15,11 +15,6 @@ linter: jetbrains/qodana-jvm-community:2026.3@sha256:5420d961a4f3a850adc47fc6565
 profile:
   path: .qodana/profiles/courses.xml
 
-# Entry-point annotations are project settings that IntelliJ keeps in `.idea/misc.xml`, not profile
-# settings. The copy happens inside the container, in the analysed directory, after scripts/qodana.sh has
-# refused a directory that already contains `.idea/`.
-bootstrap: mkdir -p .idea && cp .qodana/entry-points.xml .idea/misc.xml
-
 # Any problem fails the gate. There is no baseline.
 failThreshold: 0
 

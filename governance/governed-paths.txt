@@ -78,7 +78,7 @@
 #     the Prettier CLI);
 #   - .idea/: it is git-ignored, and scripts/qodana.sh refuses a project directory that contains it,
 #     so an inspection profile committed under `.idea/` fails the gate; the gate's own profile lives
-#     under the governed `.qodana/`;
+#     under the governed `.qodana/`, and the launcher installs only the committed entry-point list there;
 #   - the shell tests outside scripts/governance (scripts/test-doctor.sh) and the architecture tests
 #     under tooling/architecture: test code, like the functional tests;
 #   - scripts/upstream/**: the upstream-records job is advisory and never fails on a match (UPS-04).
@@ -233,10 +233,9 @@ build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/GitIgnoredPaths.
 .gitleaksignore
 
 # The Qodana gate, which the required `qodana` job of ci-success runs: its configuration (the digest-pinned image, the
-# profile path, the bootstrap, the exclusions and the fail threshold), the committed inspection profile and entry-point
-# list of ADR-0018 under `.qodana/` (and, from plan 03-25, the plugin pin), and the launcher that CI and developers run
-# it with. An edit to any of them alone can switch inspections off, hide findings or make the job pass without
-# analysing. The Qodana CLI reads `qodana.yml` before `qodana.yaml`, so an added `qodana.yml` would replace the governed
+# profile path, the exclusions and the fail threshold), the committed inspection profile and the Spring entry-point list
+# of ADR-0018 and the Axon Framework plugin pin under `.qodana/`, and the launcher that CI and developers run it with.
+# An edit to any of them alone can switch inspections off, hide findings or make the job pass without analysing. The Qodana CLI reads `qodana.yml` before `qodana.yaml`, so an added `qodana.yml` would replace the governed
 # configuration while `scripts/qodana.sh` still validates `qodana.yaml`.
 qodana.yaml
 .qodana/**
