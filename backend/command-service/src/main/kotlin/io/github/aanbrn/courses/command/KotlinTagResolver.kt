@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.command
 
+import io.github.aanbrn.courses.contracts.kernel.MetadataKeys
+import io.github.aanbrn.courses.contracts.kernel.Tags
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
 import kotlin.reflect.jvm.isAccessible
@@ -8,6 +10,9 @@ import kotlin.reflect.jvm.javaField
 import kotlin.reflect.jvm.javaGetter
 import org.axonframework.eventsourcing.annotation.EventTag
 import org.axonframework.eventsourcing.eventstore.TagResolver
+import org.axonframework.messaging.commandhandling.CommandMessage
+import org.axonframework.messaging.core.Message
+import org.axonframework.messaging.core.unitofwork.ProcessingContext
 import org.axonframework.messaging.eventhandling.EventMessage
 import org.axonframework.messaging.eventstreaming.Tag
 
@@ -28,6 +33,13 @@ import org.axonframework.messaging.eventstreaming.Tag
  * Only a property that carries `@EventTag` is made accessible; no other member of a payload is ever opened.
  *
  * An empty `key` falls back to the property name, as Axon's resolver does.
+ *
+ * An event that is appended in the unit of work of a command that carries an idempotency key is tagged with the key as
+ * well: `idempotency=<key>`. The key criterion of the idempotency check selects exactly those events, so the key is
+ * part of the consistency boundary of the decision (D-10). Axon's inherited two-argument `resolve` ignores the context
+ * and caches by event identifier, so it is overridden here; without the override no event would carry the tag, and the
+ * key criterion would silently select nothing. An event published without a unit of work, such as a decision record,
+ * and an event appended while any message other than a command is handled, is never tagged with a key.
  */
 // UPSTREAM: UP-0004 Axon's tag resolver does not box Kotlin value classes; drop this class when it does.
 class KotlinTagResolver : TagResolver {
@@ -39,7 +51,22 @@ class KotlinTagResolver : TagResolver {
      * @return the tags of every `@EventTag`-annotated property of the payload with a value, empty when there is no
      *   payload
      */
-    override fun resolve(event: EventMessage): Set<Tag> {
+    override fun resolve(event: EventMessage): Set<Tag> = payloadTags(event)
+
+    /**
+     * Resolves the tags of [event] from its payload and from the command that is handled in [context].
+     *
+     * @param event the event to tag
+     * @param context the unit of work in which the event is appended, or `null` for an event published outside one
+     * @return the payload tags, plus `idempotency=<key>` when the unit of work handles a command with a key
+     */
+    override fun resolve(event: EventMessage, context: ProcessingContext?): Set<Tag> {
+        val key =
+            (context?.let { Message.fromContext(it) } as? CommandMessage)?.metadata()?.get(MetadataKeys.IDEMPOTENCY_KEY)
+        return if (key == null) payloadTags(event) else payloadTags(event) + Tag.of(Tags.IDEMPOTENCY, key)
+    }
+
+    private fun payloadTags(event: EventMessage): Set<Tag> {
         val payload = event.payload() ?: return emptySet()
         return payload::class
             .memberProperties
