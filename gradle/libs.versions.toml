@@ -81,6 +81,12 @@ axoniq-spring-boot-starter = { module = "io.axoniq.framework:axoniq-spring-boot-
 spring-context = { module = "org.springframework:spring-context" }
 # Governed by the Spring Boot BOM. The service names `@ConfigurationProperties` for its bound settings.
 spring-boot = { module = "org.springframework.boot:spring-boot" }
+# Governed by the Spring Boot BOM. The command service exposes the health endpoints of the actuator and nothing else (D-28).
+spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+# Governed by the Spring Boot BOM. WebFlux serves the actuator without a servlet container, consistent with the BFF.
+spring-boot-starter-webflux = { module = "org.springframework.boot:spring-boot-starter-webflux" }
+# Governed by the Spring Boot BOM. Brings the Spring test support of the component suites.
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
 testcontainers = { module = "org.testcontainers:testcontainers" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
 postgresql = { module = "org.postgresql:postgresql" }

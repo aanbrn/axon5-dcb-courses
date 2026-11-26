@@ -30,7 +30,9 @@ import org.axonframework.messaging.commandhandling.retry.RetryingCommandBus
  * decision and the retry of conflicting commands.
  *
  * - [GeneralConverter] is the Jackson converter over [coursesJsonMapper], the one mapper shared with the BFF, so that
- *   entity IDs are stored and read as TypeID strings (INFRA-06).
+ *   entity IDs are stored and read as TypeID strings (INFRA-06). It is registered only when none is registered yet:
+ *   plain-Java wiring and the tests get the project mapper, and the Spring application keeps Boot's converter, which is
+ *   built from Boot's Jackson mapper with the `CoursesJsonModule` bean and so serialises the same way.
  * - [TagResolver] is [KotlinTagResolver], so that events are tagged with the TypeID of their value-class properties and
  *   the criteria built from the same IDs match them.
  * - [DecisionCaptureEngine] decorates the [EventStorageEngine], so that every command attempt produces a decision
@@ -43,8 +45,8 @@ import org.axonframework.messaging.commandhandling.retry.RetryingCommandBus
  *   that would add Axon's own dispatch-side retry.
  *
  * Applications and tests register the enhancer explicitly, and there is no `META-INF/services` entry: scanning would
- * apply it to every Axon configuration on the classpath, including those of other services. Phase 3 exposes it as a
- * Spring bean.
+ * apply it to every Axon configuration on the classpath, including those of other services. The Spring application
+ * exposes it as a bean of [CommandServiceConfiguration], where the retry settings are bound from the properties.
  *
  * @param retry the bound and the back-off of the conflict retry; the defaults suit a service that sets nothing
  */
@@ -57,7 +59,10 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
      * @param registry the registry of the Axon configuration being built
      */
     override fun enhance(registry: ComponentRegistry) {
-        registry.registerComponent(GeneralConverter::class.java) {
+        // Only when none is registered: Spring Boot's own converter, built from its Jackson mapper with the
+        // `CoursesJsonModule` bean, is already a component of a Spring application, and a second one would collide
+        // with it.
+        registry.registerIfNotPresent(GeneralConverter::class.java) {
             DelegatingGeneralConverter(JacksonConverter(coursesJsonMapper()))
         }
         // UPSTREAM: UP-0004 Axon's default tag resolver tags the raw UUID of a Kotlin value-class property, so the

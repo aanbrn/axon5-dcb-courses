@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+spring:
+  application:
+    name: command-service
+
+axon:
+  converter:
+    # Axon converts message payloads with the Jackson mapper of Spring Boot, which carries the CoursesJsonModule bean.
+    general: jackson
+  axonserver:
+    # Compose and the quick start publish the gRPC port of Axon Server on this address; Phase 6 sets it per environment.
+    servers: localhost:8124
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Health is the only endpoint exposed over HTTP (D-28).
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+courses:
+  command:
+    # The defaults of ConflictRetryProperties, written out as documentation (D-33).
+    retry:
+      base: 5ms
+      cap: 250ms
+      max-retries: 25
