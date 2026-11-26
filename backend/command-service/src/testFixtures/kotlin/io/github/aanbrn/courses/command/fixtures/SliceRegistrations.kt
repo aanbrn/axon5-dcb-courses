@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.command.fixtures
 
+import io.github.aanbrn.courses.command.slice.createcourse.CourseCreationDecision
 import io.github.aanbrn.courses.command.slice.createcourse.CreateCourseHandler
+import io.github.aanbrn.courses.command.slice.createcourse.NewCourseKey
 import io.github.aanbrn.courses.command.slice.registerstudent.RegisterStudentHandler
 import io.github.aanbrn.courses.command.slice.registerstudent.StudentRegistrationDecision
 import java.util.UUID
@@ -26,6 +28,10 @@ fun EventSourcingConfigurer.registerCommandSlices(): EventSourcingConfigurer =
             CommandHandlingModule.named("register-student").commandHandlers().autodetectedCommandHandlingComponent {
                 RegisterStudentHandler()
             },
+        )
+        // The decision of a course creation is identified by the course ID together with the normalised name.
+        .registerEntity(
+            EventSourcedEntityModule.autodetected(NewCourseKey::class.java, CourseCreationDecision::class.java),
         )
         .registerCommandHandlingModule(
             CommandHandlingModule.named("create-course").commandHandlers().autodetectedCommandHandlingComponent {

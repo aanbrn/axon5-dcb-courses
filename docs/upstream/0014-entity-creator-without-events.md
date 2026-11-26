@@ -75,8 +75,11 @@ exist, because a plain identifier-based creator would take precedence over the f
 
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/registerstudent/RegisterStudentSlice.kt`:
   the decision model of the registration slice.
+- `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/createcourse/CreateCourseSlice.kt`:
+  the decision model of the create-course slice, whose forced creator takes the composite `NewCourseKey` through
+  `@InjectEntityId`.
 
-Plans 03-08 and 03-12 add one bullet each for the create-course, subscribe and unsubscribe slices.
+Plan 03-12 adds one bullet each for the subscribe and unsubscribe slices.
 
 ## Removal criteria
 
