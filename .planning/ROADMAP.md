@@ -176,18 +176,18 @@ Plans:
   3. Re-sending a state-changing command with the same idempotency key returns the original outcome and appends no new events; a rejected command changed nothing and is decided afresh.
   4. Every appended event carries the expected tags and its decision record (criteria, consistency marker, outcome, retries). Given-when-then tests assert tags and boundaries, including narrow-boundary no-conflict cases, and a reflection test checks the tags of every event class.
   5. Tests read as a business specification (prose names, business-rule tags), and architecture tests enforce module and slice boundaries. The aggregated Kover report meets the high threshold for decision logic, and every slice has an Event Modeling description.
-**Plans:** 1/25 plans executed
+**Plans:** 6/25 plans executed
 
 Plans:
 **Wave 1**
 - [x] 03-01-PLAN.md — Tracer: register a student end to end on Axon Server (decision model, contracts, slice registration)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 03-02-PLAN.md — Kernel registries, `AxonTestFixture` factory and the register-student specification
-- [ ] 03-03-PLAN.md — `CourseName`/`Capacity`, the one normalisation function, JSON for every value type
-- [ ] 03-04-PLAN.md — Decision record core: knowledge marker and rejection-code slot in the capture
-- [ ] 03-05-PLAN.md — Conflict retry with capped full jitter, configurable bound and typed overload error
-- [ ] 03-06-PLAN.md — Diagram pipeline: stamped SVG via the pinned `mermaid-cli` and a Docker-free drift check
+- [x] 03-02-PLAN.md — Kernel registries, `AxonTestFixture` factory and the register-student specification
+- [x] 03-03-PLAN.md — `CourseName`/`Capacity`, the one normalisation function, JSON for every value type
+- [x] 03-04-PLAN.md — Decision record core: knowledge marker and rejection-code slot in the capture
+- [x] 03-05-PLAN.md — Conflict retry with capped full jitter, configurable bound and typed overload error
+- [x] 03-06-PLAN.md — Diagram pipeline: stamped SVG via the pinned `mermaid-cli` and a Docker-free drift check
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 03-07-PLAN.md — `DecisionRecorded` published by a non-blocking publisher, diagnostics namespace rule
@@ -402,7 +402,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 |-------|----------------|--------|-----------|
 | 1. Repository, Build & CI Foundation | 21/21 | Complete    | 2026-11-22 |
 | 2. Runtime Infrastructure & DCB Spikes | 31/31 | Complete    | 2026-11-25 |
-| 3. Command Walking Skeleton | 1/25 | In Progress | - |
+| 3. Command Walking Skeleton | 6/25 | In Progress | - |
 | 4. Read Side & Live Queries | 0/TBD | Not started | - |
 | 5. BFF & First Live UI | 0/TBD | Not started | - |
 | 6. Containerised System | 0/TBD | Not started | - |
