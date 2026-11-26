@@ -15,12 +15,12 @@ object Tags {
     /** The tag key of a student, equal to [StudentId.PREFIX]. */
     const val STUDENT = StudentId.PREFIX
 
-    /** RED stub. */
-    const val COURSE_NAME = ""
+    /** The tag key of a normalised course name, the consistency boundary of course name uniqueness. */
+    const val COURSE_NAME = "course-name"
 
-    /** RED stub. */
-    const val IDEMPOTENCY = ""
+    /** The tag key of an [IdempotencyKey], carried by every event a keyed command appends. */
+    const val IDEMPOTENCY = "idempotency"
 
-    /** RED stub. */
-    const val DECISION = ""
+    /** The tag key of a decision record, carried only by the diagnostics events that publish the records. */
+    const val DECISION = "decision"
 }
