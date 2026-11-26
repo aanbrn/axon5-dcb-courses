@@ -19,9 +19,10 @@ import org.axonframework.messaging.commandhandling.CommandExecutionException
  * @param attempts how many times the command was dispatched before the retries ran out
  * @param cause the conflict of the last attempt
  */
-class CommandOverloadedException(attempts: Int, cause: Throwable) :
-    CommandExecutionException(
-        "The command was dispatched $attempts times and kept conflicting with concurrent decisions.",
-        cause,
-        CommandOverloaded(attempts),
-    )
+class CommandOverloadedException(
+    attempts: Int,
+    cause: Throwable,
+) : CommandExecutionException(overloadMessage(attempts), cause, CommandOverloaded(attempts))
+
+private fun overloadMessage(attempts: Int) =
+    "The command was dispatched $attempts times and kept conflicting with concurrent decisions."
