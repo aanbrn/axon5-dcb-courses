@@ -14,4 +14,13 @@ object Tags {
 
     /** The tag key of a student, equal to [StudentId.PREFIX]. */
     const val STUDENT = StudentId.PREFIX
+
+    /** RED stub. */
+    const val COURSE_NAME = ""
+
+    /** RED stub. */
+    const val IDEMPOTENCY = ""
+
+    /** RED stub. */
+    const val DECISION = ""
 }

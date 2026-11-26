@@ -11,4 +11,7 @@ package io.github.aanbrn.courses.contracts.kernel
 object MessageNamespace {
     /** The namespace of every message in this system. */
     const val COURSES = "courses"
+
+    /** RED stub. */
+    const val DIAGNOSTICS = ""
 }
