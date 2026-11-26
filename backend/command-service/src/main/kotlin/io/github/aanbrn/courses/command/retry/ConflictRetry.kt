@@ -2,9 +2,9 @@
 package io.github.aanbrn.courses.command.retry
 
 import java.util.concurrent.ScheduledExecutorService
+import java.util.random.RandomGenerator
 import org.axonframework.eventsourcing.eventstore.AppendEventsTransactionRejectedException
 import org.axonframework.messaging.core.retry.AsyncRetryScheduler
-import org.axonframework.messaging.core.retry.ExponentialBackOffRetryPolicy
 import org.axonframework.messaging.core.retry.FilteringRetryPolicy
 import org.axonframework.messaging.core.retry.MaxAttemptsPolicy
 import org.axonframework.messaging.core.retry.RetryScheduler
@@ -24,35 +24,34 @@ import org.axonframework.messaging.core.retry.RetryScheduler
 // UPSTREAM: UP-0003 A remote DCB conflict reaches the dispatcher without its type; retry on the handling side instead.
 const val CONFLICT_RETRY_DECORATION_ORDER = Int.MIN_VALUE + 10
 
-/** The default bound on the retries of a conflicting command, see [conflictRetryScheduler]. */
-const val DEFAULT_MAX_ATTEMPTS = 10
-
-/** The delay before the first retry, which doubles with each further one. */
-private const val INITIAL_BACK_OFF_MILLIS: Long = 5
-
 /**
  * Creates the scheduler that retries a command whose append conflicted, and nothing else.
  *
  * A DCB conflict means that another decision appended an event this decision's criteria match, so the decision has to
  * run again on fresh events. Axon classifies the conflict as non-transient and never retries it by default, hence the
  * filter on the cause chain. Any other failure, including a business failure or a lost connection, is reported at once.
- * Retries are bounded and spaced by exponential back-off.
+ * Retries are bounded by [ConflictRetryProperties.maxRetries] and spaced by [FullJitterRetryPolicy], so that contenders
+ * of the same race back off apart instead of together.
+ *
+ * `maxRetries` counts retries, which is how Axon's `MaxAttemptsPolicy` reads its bound: a command is dispatched at most
+ * `maxRetries + 1` times, and the conflict of the last attempt is reported to the caller.
  *
  * @param executor runs the delayed retries; the caller owns it and shuts it down with the application
- * @param maxAttempts the bound handed to Axon's `MaxAttemptsPolicy`, which counts retries: a command is dispatched at
- *   most `maxAttempts + 1` times, and the conflict of the last attempt is reported to the caller
+ * @param properties the bound and the back-off of the retries
+ * @param random the source of the jitter; a test passes a seeded generator
  * @return the scheduler for a retrying command bus
  */
 fun conflictRetryScheduler(
     executor: ScheduledExecutorService,
-    maxAttempts: Int = DEFAULT_MAX_ATTEMPTS,
+    properties: ConflictRetryProperties = ConflictRetryProperties(),
+    random: RandomGenerator = CurrentThreadRandom,
 ): RetryScheduler =
     AsyncRetryScheduler(
         MaxAttemptsPolicy(
-            FilteringRetryPolicy(ExponentialBackOffRetryPolicy(INITIAL_BACK_OFF_MILLIS)) { failure ->
+            FilteringRetryPolicy(FullJitterRetryPolicy(properties.base, properties.cap, random)) { failure ->
                 generateSequence(failure) { it.cause }.any { it is AppendEventsTransactionRejectedException }
             },
-            maxAttempts,
+            properties.maxRetries,
         ),
         executor,
     )
