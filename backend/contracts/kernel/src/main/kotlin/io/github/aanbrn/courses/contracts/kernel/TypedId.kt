@@ -68,7 +68,7 @@ abstract class TypedIdCompanion<T : TypedId>(val prefix: String, private val wra
     fun parseOrNull(value: String): T? =
         try {
             parse(value)
-        } catch (@Suppress("SwallowedException") ignored: IllegalArgumentException) {
+        } catch (@Suppress("SwallowedException") _: IllegalArgumentException) {
             null
         }
 

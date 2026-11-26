@@ -130,7 +130,7 @@ class DecisionRecordPublisher(
                 queue.drainTo(batch, batchSize - 1)
                 publish(batch)
             }
-        } catch (interrupted: InterruptedException) {
+        } catch (_: InterruptedException) {
             // The interrupt of close() ends the worker; keep the flag for whoever runs it.
             Thread.currentThread().interrupt()
         }
