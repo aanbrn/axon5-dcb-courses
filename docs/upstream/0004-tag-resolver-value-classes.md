@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5328"]
 reported: "2026-11-23"
-updated: "2026-11-26"
+updated: "2026-11-27"
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -110,6 +110,15 @@ getter or `property()` accessor would then win over the raw field value. Option 
 Kotlin extension, leaving core untouched. Status on 2026-11-26: the issue is assigned to the author and is open on
 milestone "Release 5.7.0" with label "Priority 3: Could"; no maintainer answer on where the fix belongs yet, so work on
 the pull request waits for it.
+
+Maintainer answer on 2026-11-26 ([comment](https://github.com/AxonIQ/AxonFramework/issues/5328#issuecomment-7197075967)):
+option 1, the fix in core through the property access strategy, with the explicit condition that no pure Java module of
+Axon Framework gets a Kotlin dependency. Option 1 meets it: the Kotlin-specific reading stays in the extension's
+`KotlinReflectPropertyAccessStrategy`, which core only finds through `META-INF/services`. The answer does not comment on
+the accessor-over-field change for Java payloads, so the pull request description states it explicitly. The issue stays
+assigned to the author and moved to milestone "Release 5.5.0" (due 2027-01-14), the same milestone as the UP-0001 pull
+request (AxonFramework#5338). Next step: the pull request, prepared in a fork cloned outside this repository; the
+author reviews the diff and the description before it is opened.
 
 ### AnnotationBasedTagResolver tags the unboxed value of a Kotlin value-class property
 
