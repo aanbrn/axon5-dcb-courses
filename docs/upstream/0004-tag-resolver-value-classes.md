@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5328"]
 reported: "2026-11-23"
-updated: "2026-11-24"
+updated: "2026-11-26"
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -100,6 +100,15 @@ Decision of the author on 2026-11-24: contribute the Kotlin-aware tag resolver t
 repository's Phase 2 pull request merges and after the UP-0001 pull request (#5326), starting with where the code
 belongs (core or the Kotlin extension). This record is updated when the pull request merges, and the workaround is
 removed only after a release.
+
+Follow-up on 2026-11-25: the author accepted the invitation to contribute and asked where the fix belongs
+([comment](https://github.com/AxonIQ/AxonFramework/issues/5328#issuecomment-7163918508)). Option 1, preferred: core
+keeps finding the `@EventTag` members but reads a tagged field through `PropertyAccessStrategy.getProperty(..)`, with
+today's reflective field read as the fallback, so the `KotlinReflectPropertyAccessStrategy` that the Kotlin extension
+already registers yields the boxed value class with no Kotlin-specific code in core; for Java payloads, a matching
+getter or `property()` accessor would then win over the raw field value. Option 2: a Kotlin-aware tag resolver in the
+Kotlin extension, leaving core untouched. Status on 2026-11-26: no maintainer answer yet; the issue is open on
+milestone "Release 5.7.0" with label "Priority 3: Could".
 
 ### AnnotationBasedTagResolver tags the unboxed value of a Kotlin value-class property
 
