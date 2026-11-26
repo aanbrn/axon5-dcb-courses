@@ -189,6 +189,10 @@ Timeouts:
 - 2700 seconds is 45 minutes. It covers the Gradle build plus a Qodana run whose analysis cache is empty, which is every
   run, because the launcher empties it (ADR-0018), and a first run that also pulls the image and fills the Gradle home,
   which takes about half an hour. A post-merge timeout stays a warning and a regression-gate timeout halts the phase.
+- Measured on 2026-11-26, the configured command ran through `run-with-timeout` exactly as the gates run it and exited 0
+  in 143 seconds with a warm Gradle build cache; the Qodana step alone takes about 100 to 140 seconds with an empty
+  analysis cache. The earlier measurement of the build alone (64 seconds with the build cache off and every task re-run,
+  144 tasks, integration suites included) still applies, so a gate that reaches the limit points to a hung step.
   The regression gate: the end-of-phase regression gate consumes the same keys. It takes its command from
   `workflow.test_command` first and bounds it with `workflow.test_gate_timeout`. With the key set, it runs the whole
   command rather than only the test files of earlier phases, which GSD uses only in its pytest fallback. A timeout there
