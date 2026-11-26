@@ -19,15 +19,24 @@ interface Rejection {
  *
  * A code never changes meaning once it has been released, because API clients and decision records match on it.
  *
+ * It is a regular immutable class, not a value class, on purpose. Kotlin compiles every constructor that takes a value
+ * class to a private constructor with a mangled signature, and the result types of the commands (`Rejected(code)`) take
+ * a code, so the `SameParameterValue` inspection of the Qodana gate judges their public constructors as private and
+ * reports the shared result shape of D-17. Equality is by [value], and [toString] returns [value], which the JSON form
+ * depends on.
+ *
  * @property value the code text
  * @throws IllegalArgumentException if [value] is not lower-case kebab-case
  */
-@JvmInline
-value class RejectionCode(val value: String) {
+class RejectionCode(val value: String) {
 
     init {
         require(REJECTION_CODE_FORMAT.matches(value)) { "Rejection code '$value' is not lower-case kebab-case" }
     }
+
+    override fun equals(other: Any?): Boolean = this === other || (other is RejectionCode && value == other.value)
+
+    override fun hashCode(): Int = value.hashCode()
 
     /** @return the code text */
     override fun toString(): String = value
