@@ -85,7 +85,7 @@ Concurrency conflicts never raised in a race test; errors at context start; diff
 ### Pitfall 4: Missing, wrong or mismatched `@EventTag` produces silently empty state
 
 **What goes wrong:**
-The decision model is built by sourcing events by tag/type criteria. If an event lacks the tag used for loading (or the key differs in case or name), the entity is created from `@EntityCreator` with default values and **no error is raised**. Capacity reads as 0, counts as 0, and an invariant check passes wrongly. Confirmed in three independent sources: the Petr Macek migration write-up ("test fixtures silently fail to reconstruct state"), the forum "silent empty state" thread on the official tutorial's `AllCoursesFullyBookedNotifier` test, and the docs (tag key must match exactly; `TagResolver` fallback returns an empty tag set for unhandled event types). Passing tests can mislead because the fixture never built the intended state.
+The decision model is built by sourcing events by tag/type criteria. If an event lacks the tag used for loading (or the key differs in case or name), the entity is created from its `@ForcedEntityCreator` with default values and **no error is raised**. (With a plain no-payload `@EntityCreator` Axon Framework 5.4.2 creates no entity at all and the handler fails with `EntityNotFoundException`, which is why the project prescribes `@ForcedEntityCreator`; see UP-0014.) Capacity reads as 0, counts as 0, and an invariant check passes wrongly. Confirmed in three independent sources: the Petr Macek migration write-up ("test fixtures silently fail to reconstruct state"), the forum "silent empty state" thread on the official tutorial's `AllCoursesFullyBookedNotifier` test, and the docs (tag key must match exactly; `TagResolver` fallback returns an empty tag set for unhandled event types). Passing tests can mislead because the fixture never built the intended state.
 
 **Why it happens:**
 Tags are semantic (they carry the identity of every subject an event affects), not just indexing. Developers add an event type and forget the tag, or rename a field and the default tag key (taken from the field name) changes. The tag value is taken from `toString()` of the annotated field.
@@ -272,7 +272,7 @@ Developers (and LLMs) write AF4 code against AF5. The traps that matter here:
 
 | AF4 habit | AF5 reality | Source confidence |
 |-----------|-------------|-------------------|
-| `@Aggregate`, `@AggregateIdentifier`, constructor command handlers, `AggregateLifecycle.apply` | `@EventSourced` (Spring) / `@EventSourcedEntity(tagKey=...)`, `@EntityCreator` (**mandatory**), static creational handlers, `EventAppender` parameter | HIGH |
+| `@Aggregate`, `@AggregateIdentifier`, constructor command handlers, `AggregateLifecycle.apply` | `@EventSourced` (Spring) / `@EventSourcedEntity(tagKey=...)`, `@EntityCreator` (**mandatory**; a decision model that must exist before any event needs `@ForcedEntityCreator`, UP-0014), static creational handlers, `EventAppender` parameter | HIGH |
 | `CurrentUnitOfWork`, ThreadLocal | `ProcessingContext` passed as explicit parameter; dispatch interceptors may run with a **null** context | HIGH |
 | Synchronous interceptors | `MessageStream`-returning interceptors; `proceed(message, context)` | HIGH |
 | `CommandGateway.send()` returns `CompletableFuture<R>` | returns `CommandResult` | HIGH (dev.to) |
@@ -330,7 +330,7 @@ Shared `contracts` module containing only commands, events, tag constants and qu
 ### Pitfall 15: Kotlin plugin, nullability and serialisation traps
 
 **What goes wrong:**
-- **all-open / no-arg**: `kotlin-spring` (all-open) is needed for Spring beans using proxies; `kotlin-jpa` (no-arg) for JPA read-model and token entities. Axon entities and event data classes do not need no-arg classes, but `@EntityCreator` must resolve a constructor: prefer a no-arg or ID-only creator, with state set by the first `@EventSourcingHandler`.
+- **all-open / no-arg**: `kotlin-spring` (all-open) is needed for Spring beans using proxies; `kotlin-jpa` (no-arg) for JPA read-model and token entities. Axon entities and event data classes do not need no-arg classes, but the entity creator must resolve a constructor: for a decision model use one ID-based `@ForcedEntityCreator` (a plain no-arg or ID-only `@EntityCreator` yields no entity when no event exists in Axon Framework 5.4.2, UP-0014), with state set by the first `@EventSourcingHandler`.
 - **Immutable entities**: AF5 supports state classes whose `evolve` returns a new instance; Kotlin data classes with `copy` fit (the Kotlin extension docs show `evolveIf`). Mutating `var` fields in entities is the AF4 habit.
 - **Nullability**: Kotlin `T?` is invisible to Java reflection; the `axon-kotlin` module (`KotlinReflectNullabilityResolver`, `KotlinReflectPropertyAccessStrategy`, loaded via ServiceLoader) fixes it. Without it on the classpath, a `State?` parameter may be treated as non-null and creational handlers throw (5.3 change).
 - **JSpecify**: AF5 ships JSpecify annotations; Kotlin 2.x may treat them strictly, producing new compile errors on platform types. **[VERIFY]** against the Kotlin version in use.
