@@ -1,15 +1,19 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.command
 
-import io.github.aanbrn.courses.command.fixtures.CapacityHarness
 import io.github.aanbrn.courses.command.fixtures.CommandServiceTestApplication
-import io.github.aanbrn.courses.contracts.commands.SubscribeResult
-import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.CreateCourse
+import io.github.aanbrn.courses.contracts.commands.CreateCourseRejection
+import io.github.aanbrn.courses.contracts.commands.CreateCourseResult
+import io.github.aanbrn.courses.contracts.commands.RegisterStudent
+import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
 import io.github.aanbrn.courses.contracts.events.CourseCreated
-import io.github.aanbrn.courses.contracts.events.StudentSubscribed
+import io.github.aanbrn.courses.contracts.events.StudentRegistered
+import io.github.aanbrn.courses.contracts.kernel.Capacity
 import io.github.aanbrn.courses.contracts.kernel.CourseId
-import io.github.aanbrn.courses.contracts.kernel.RejectionCode
+import io.github.aanbrn.courses.contracts.kernel.CourseName
 import io.github.aanbrn.courses.contracts.kernel.StudentId
+import io.github.aanbrn.courses.contracts.kernel.StudentName
 import io.github.aanbrn.courses.contracts.kernel.Tags
 import io.github.aanbrn.courses.contracts.kernel.normalizeCourseName
 import io.github.aanbrn.courses.testsupport.AxonServerEnvironment
@@ -42,8 +46,7 @@ class AxonServerSerializationIntegrationTest {
 
     @BeforeAll
     fun startApplication() {
-        application =
-            CommandServiceTestApplication.onAxonServer(AxonServerEnvironment.address, withCapacityHarness = true)
+        application = CommandServiceTestApplication.onAxonServer(AxonServerEnvironment.address)
     }
 
     @AfterAll
@@ -54,19 +57,22 @@ class AxonServerSerializationIntegrationTest {
     @Test
     fun `events are stored under their versioned names and the terminal entry is not an event`() {
         val course = CourseId.random()
-        seedAndSubscribe(course, StudentId.random())
+        val student = StudentId.random()
+        createCourse(course)
+        registerStudent(student)
 
-        val stored = source(Tag.of(Tags.COURSE, course.toString()))
-
-        stored.map { it.type().toString() } shouldBe listOf("courses.CourseCreated#1", "courses.StudentSubscribed#1")
+        source(Tag.of(Tags.COURSE, course.toString())).map { it.type().toString() } shouldBe
+            listOf("courses.CourseCreated#1")
+        source(Tag.of(Tags.STUDENT, student.toString())).map { it.type().toString() } shouldBe
+            listOf("courses.StudentRegistered#1")
     }
 
     @Test
     fun `the TypeID tag finds the events of a course and the raw UUID finds none`() {
         val course = CourseId.random()
-        seedAndSubscribe(course, StudentId.random())
+        createCourse(course)
 
-        source(Tag.of(Tags.COURSE, course.toString())).size shouldBe 2
+        source(Tag.of(Tags.COURSE, course.toString())).size shouldBe 1
         source(Tag.of(Tags.COURSE, course.uuid.toString())).shouldBeEmpty()
     }
 
@@ -74,40 +80,38 @@ class AxonServerSerializationIntegrationTest {
     fun `stored payloads read back equal to the events that were written`() {
         val course = CourseId.random()
         val student = StudentId.random()
-        seedAndSubscribe(course, student)
+        val name = uniqueCourseName()
+        createCourse(course, name)
+        registerStudent(student)
 
-        val (created, subscribed) = source(Tag.of(Tags.COURSE, course.toString()))
+        val created = source(Tag.of(Tags.COURSE, course.toString())).single()
+        val registered = source(Tag.of(Tags.STUDENT, student.toString())).single()
 
         created.payloadAs(CourseCreated::class.java, application.messageConverter) shouldBe
-            CourseCreated(
-                course,
-                CapacityHarness.DEFAULT_COURSE_NAME,
-                normalizeCourseName(CapacityHarness.DEFAULT_COURSE_NAME),
-                capacity = 1,
-            )
-        subscribed.payloadAs(StudentSubscribed::class.java, application.messageConverter) shouldBe
-            StudentSubscribed(course, student)
+            CourseCreated(course, name.value, normalizeCourseName(name.value), capacity = CAPACITY)
+        registered.payloadAs(StudentRegistered::class.java, application.messageConverter) shouldBe
+            StudentRegistered(student, STUDENT_NAME.value)
     }
 
     @Test
     fun `a sealed command result returns as the case the handler produced`() {
-        val course = CourseId.random()
-        application.capacityHarness.seedCourse(course, capacity = 1)
+        val name = uniqueCourseName()
 
-        send(course, StudentId.random()) shouldBe SubscribeResult.Subscribed
-        send(course, StudentId.random()) shouldBe SubscribeResult.Rejected(RejectionCode("course-full"))
+        createCourse(CourseId.random(), name) shouldBe CreateCourseResult.Created
+        createCourse(CourseId.random(), name) shouldBe
+            CreateCourseResult.Rejected(CreateCourseRejection.COURSE_NAME_TAKEN)
     }
 
-    private fun seedAndSubscribe(course: CourseId, student: StudentId) {
-        application.capacityHarness.seedCourse(course, capacity = 1)
-        send(course, student) shouldBe SubscribeResult.Subscribed
+    private fun createCourse(course: CourseId, name: CourseName = uniqueCourseName()): CreateCourseResult =
+        application.send(CreateCourse(course, name, Capacity(CAPACITY)), CreateCourseResult::class.java)
+
+    private fun registerStudent(student: StudentId) {
+        application.send(RegisterStudent(student, STUDENT_NAME), RegisterStudentResult::class.java) shouldBe
+            RegisterStudentResult.Registered
     }
 
-    private fun send(course: CourseId, student: StudentId): SubscribeResult =
-        application.commandGateway
-            .send(SubscribeStudent(course, student))
-            .resultAs(SubscribeResult::class.java)
-            .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+    /** A name no earlier run used, because the store is never purged and a taken name would reject the creation. */
+    private fun uniqueCourseName(): CourseName = CourseName.of("Event Modeling ${CourseId.random()}")
 
     /** The events stored under [tag], read in a new unit of work, without the terminal entry that ends the stream. */
     private fun source(tag: Tag): List<EventMessage> =
@@ -125,5 +129,7 @@ class AxonServerSerializationIntegrationTest {
 
     private companion object {
         const val TIMEOUT_SECONDS = 60L
+        const val CAPACITY = 1
+        val STUDENT_NAME = StudentName.of("Ada Lovelace")
     }
 }
