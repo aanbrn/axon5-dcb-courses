@@ -9,6 +9,7 @@ import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.MessageNamespace
 import io.github.aanbrn.courses.contracts.kernel.RejectionCode
 import io.github.aanbrn.courses.contracts.kernel.Tags
+import io.github.aanbrn.courses.contracts.kernel.normalizeCourseName
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -104,7 +105,8 @@ class CapacityHarness(
         unitOfWorkFactory
             .create()
             .executeWithResult { context ->
-                EventAppender.forContext(context).append(CourseCreated(courseId, name, capacity))
+                EventAppender.forContext(context)
+                    .append(CourseCreated(courseId, name, normalizeCourseName(name), capacity))
                 CompletableFuture.completedFuture(Unit)
             }
             .get(SEED_TIMEOUT_SECONDS, TimeUnit.SECONDS)

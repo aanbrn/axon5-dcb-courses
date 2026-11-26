@@ -6,6 +6,7 @@ import io.github.aanbrn.courses.contracts.events.StudentSubscribed
 import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.Tags
 import io.github.aanbrn.courses.contracts.kernel.fixtures.TestIds
+import io.github.aanbrn.courses.contracts.kernel.normalizeCourseName
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -48,10 +49,13 @@ class KotlinTagResolverTest {
     }
 
     @Test
-    fun `a course creation is tagged with its course only`() {
-        val tags = resolver.resolve(event(CourseCreated(course, "Event Modeling", capacity = 10)))
+    fun `a course creation is tagged with its course and its normalised name`() {
+        val tags =
+            resolver.resolve(
+                event(CourseCreated(course, "Event  Modeling", normalizeCourseName("Event  Modeling"), 10)),
+            )
 
-        tags shouldBe setOf(Tag.of(Tags.COURSE, course.toString()))
+        tags shouldBe setOf(Tag.of(Tags.COURSE, course.toString()), Tag.of(Tags.COURSE_NAME, "event modeling"))
     }
 
     @Test
