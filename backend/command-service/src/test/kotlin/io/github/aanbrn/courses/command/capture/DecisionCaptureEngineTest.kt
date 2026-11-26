@@ -7,6 +7,7 @@ import io.github.aanbrn.courses.contracts.events.CourseCreated
 import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.MessageNamespace
 import io.github.aanbrn.courses.contracts.kernel.Tags
+import io.github.aanbrn.courses.contracts.kernel.normalizeCourseName
 import io.kotest.matchers.shouldBe
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
@@ -59,7 +60,11 @@ class DecisionCaptureEngineTest {
 
         val appended = recorder.records.single().appendedEvents.single()
         appended.type shouldBe COURSE_CREATED_TYPE
-        appended.tags shouldBe setOf(RecordedTag(Tags.COURSE, course.toString()))
+        appended.tags shouldBe
+            setOf(
+                RecordedTag(Tags.COURSE, course.toString()),
+                RecordedTag(Tags.COURSE_NAME, normalizeCourseName("Event Modeling")),
+            )
     }
 
     @Test
@@ -83,9 +88,12 @@ class DecisionCaptureEngineTest {
         GenericTaggedEventMessage(
             GenericEventMessage(
                 MessageType(MessageNamespace.COURSES, "CourseCreated", "1"),
-                CourseCreated(course, "Event Modeling", 10),
+                CourseCreated(course, "Event Modeling", normalizeCourseName("Event Modeling"), 10),
             ),
-            setOf(Tag.of(Tags.COURSE, course.toString())),
+            setOf(
+                Tag.of(Tags.COURSE, course.toString()),
+                Tag.of(Tags.COURSE_NAME, normalizeCourseName("Event Modeling")),
+            ),
         )
 
     private companion object {

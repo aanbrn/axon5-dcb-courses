@@ -42,7 +42,7 @@ class JsonRoundTripTest {
 
     @Test
     fun `a course created event round trips unchanged`() {
-        val event = CourseCreated(TestIds.courseId(1), "Domain-Driven Design", CAPACITY)
+        val event = CourseCreated(TestIds.courseId(1), "Domain-Driven Design", "domain-driven design", CAPACITY)
 
         roundTrip(event) shouldBe event
     }
@@ -51,16 +51,20 @@ class JsonRoundTripTest {
     fun `the JSON of an event holds the canonical TypeID and no UUID text`() {
         val id = TestIds.courseId(1)
 
-        val json = mapper.writeValueAsString(CourseCreated(id, "Domain-Driven Design", CAPACITY))
+        val json =
+            mapper.writeValueAsString(CourseCreated(id, "Domain-Driven Design", "domain-driven design", CAPACITY))
 
-        json shouldBe """{"courseId":"$id","name":"Domain-Driven Design","capacity":$CAPACITY}"""
+        json shouldBe
+            """{"courseId":"$id","name":"Domain-Driven Design","normalizedName":"domain-driven design","capacity":$CAPACITY}"""
         json shouldContain "\"courseId\":\"course_"
+        json shouldContain "\"normalizedName\":\"domain-driven design\""
         json shouldNotContain id.uuid.toString()
     }
 
     @Test
     fun `an ID of another entity type in a course field fails deserialisation`() {
-        val json = """{"courseId":"${TestIds.studentId(1)}","name":"Domain-Driven Design","capacity":$CAPACITY}"""
+        val json =
+            """{"courseId":"${TestIds.studentId(1)}","name":"Domain-Driven Design","normalizedName":"domain-driven design","capacity":$CAPACITY}"""
 
         val failure = shouldThrow<JacksonException> { mapper.readValue(json, CourseCreated::class.java) }
 
@@ -69,7 +73,8 @@ class JsonRoundTripTest {
 
     @Test
     fun `a malformed ID in JSON fails deserialisation`() {
-        val json = """{"courseId":"course_not-a-typeid","name":"Domain-Driven Design","capacity":$CAPACITY}"""
+        val json =
+            """{"courseId":"course_not-a-typeid","name":"Domain-Driven Design","normalizedName":"domain-driven design","capacity":$CAPACITY}"""
 
         val failure = shouldThrow<JacksonException> { mapper.readValue(json, CourseCreated::class.java) }
 
@@ -79,7 +84,7 @@ class JsonRoundTripTest {
     @Test
     fun `IDs built from the nil UUID and from the all-ones UUID round trip`() {
         for (uuid in listOf(UUID(0L, 0L), UUID(-1L, -1L))) {
-            val event = CourseCreated(CourseId(uuid), "Boundary", CAPACITY)
+            val event = CourseCreated(CourseId(uuid), "Boundary", "boundary", CAPACITY)
 
             roundTrip(event).courseId.uuid shouldBe uuid
         }
@@ -89,7 +94,7 @@ class JsonRoundTripTest {
     fun `ten thousand generated UUIDs survive the round trip with full precision`() {
         runBlocking<Unit> {
             checkAll(PRECISION_ROUNDS, Arb.uuid()) { uuid ->
-                roundTrip(CourseCreated(CourseId(uuid), "Precision", CAPACITY)).courseId.uuid shouldBe uuid
+                roundTrip(CourseCreated(CourseId(uuid), "Precision", "precision", CAPACITY)).courseId.uuid shouldBe uuid
             }
         }
     }
@@ -153,7 +158,8 @@ class JsonRoundTripTest {
 
     @Test
     fun `an ID failure keeps the value, the target type and the original failure`() {
-        val json = """{"courseId":"course_not-a-typeid","name":"Domain-Driven Design","capacity":$CAPACITY}"""
+        val json =
+            """{"courseId":"course_not-a-typeid","name":"Domain-Driven Design","normalizedName":"domain-driven design","capacity":$CAPACITY}"""
 
         val failure = shouldThrow<JacksonException> { mapper.readValue(json, CourseCreated::class.java) }
 

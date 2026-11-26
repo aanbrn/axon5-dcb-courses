@@ -11,6 +11,7 @@ import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.RejectionCode
 import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.Tags
+import io.github.aanbrn.courses.contracts.kernel.normalizeCourseName
 import io.github.aanbrn.courses.testsupport.AxonServerEnvironment
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -78,7 +79,12 @@ class AxonServerSerializationIntegrationTest {
         val (created, subscribed) = source(Tag.of(Tags.COURSE, course.toString()))
 
         created.payloadAs(CourseCreated::class.java, application.messageConverter) shouldBe
-            CourseCreated(course, CapacityHarness.DEFAULT_COURSE_NAME, capacity = 1)
+            CourseCreated(
+                course,
+                CapacityHarness.DEFAULT_COURSE_NAME,
+                normalizeCourseName(CapacityHarness.DEFAULT_COURSE_NAME),
+                capacity = 1,
+            )
         subscribed.payloadAs(StudentSubscribed::class.java, application.messageConverter) shouldBe
             StudentSubscribed(course, student)
     }

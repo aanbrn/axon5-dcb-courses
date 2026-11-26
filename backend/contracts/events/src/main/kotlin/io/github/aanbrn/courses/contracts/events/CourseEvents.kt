@@ -12,11 +12,19 @@ import org.axonframework.messaging.eventhandling.annotation.Event
  * A course was created and can accept subscriptions.
  *
  * @property courseId the identity of the new course, which tags the event
- * @property name the display name of the course
+ * @property name the display name of the course, as the administrator wrote it
+ * @property normalizedName the key the uniqueness check used, produced by `normalizeCourseName`; it tags the event with
+ *   the `course-name` key, so the events that touched one normalised name are the consistency boundary of name
+ *   uniqueness (D-21)
  * @property capacity the number of students the course can hold
  */
 @Event(namespace = MessageNamespace.COURSES, name = "CourseCreated", version = "1")
-data class CourseCreated(@EventTag(key = Tags.COURSE) val courseId: CourseId, val name: String, val capacity: Int)
+data class CourseCreated(
+    @EventTag(key = Tags.COURSE) val courseId: CourseId,
+    val name: String,
+    @EventTag(key = Tags.COURSE_NAME) val normalizedName: String,
+    val capacity: Int,
+)
 
 /**
  * A student took a seat in a course.
