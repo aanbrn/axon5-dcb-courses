@@ -49,7 +49,11 @@
     "post_planning_gaps": true,
     "security_enforcement": true,
     "security_asvs_level": 1,
-    "security_block_on": "high"
+    "security_block_on": "high",
+    "_auto_chain_active": false,
+    "build_command": "mise x -- ./gradlew assemble --console=plain",
+    "test_command": "mise x -- ./gradlew build -x :build-logic:functionalTest --console=plain",
+    "test_gate_timeout": 1800
   },
   "ship": {
     "pr_body_sections": [
