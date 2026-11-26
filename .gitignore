@@ -27,6 +27,10 @@
 build/
 .kotlin/
 out/
+# The spike build runs through the root wrapper; IntelliJ IDEA generates a wrapper of its own when it imports it
+/.planning/spikes/gradle/wrapper/
+/.planning/spikes/gradlew
+/.planning/spikes/gradlew.bat
 
 # Node and pnpm
 node_modules/
