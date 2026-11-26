@@ -52,8 +52,8 @@
     "security_block_on": "high",
     "_auto_chain_active": false,
     "build_command": "mise x -- ./gradlew assemble --console=plain",
-    "test_command": "mise x -- ./gradlew build -x :build-logic:functionalTest --console=plain",
-    "test_gate_timeout": 1800
+    "test_command": "mise x -- ./gradlew build -x :build-logic:functionalTest --console=plain && scripts/qodana.sh",
+    "test_gate_timeout": 2700
   },
   "ship": {
     "pr_body_sections": [

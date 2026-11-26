@@ -35,6 +35,8 @@ The chosen options are the two decisions under Decision Outcome. The rejected al
 7. Leaving the auto-chain flag out of the configuration, and declining or reverting execute-phase's `config-set`
    write before every gate. That is a manual step on every run, and forgetting it fails the gate.
 8. Excluding `checkGsdConfigPolicy` from the test command. The gate would then miss real configuration drift.
+9. Leaving Qodana to CI only. A wave that adds a finding then merges and is caught only after the push, by a required
+   job that nobody runs locally before it.
 
 ## Decision Outcome
 
@@ -152,8 +154,8 @@ Caveats:
 Three keys in the `workflow` object tell GSD how to build and test this repository:
 
 - `workflow.build_command` is `mise x -- ./gradlew assemble --console=plain`.
-- `workflow.test_command` is `mise x -- ./gradlew build -x :build-logic:functionalTest --console=plain`.
-- `workflow.test_gate_timeout` is `1800`, a number of seconds.
+- `workflow.test_command` is `mise x -- ./gradlew build -x :build-logic:functionalTest --console=plain && scripts/qodana.sh`.
+- `workflow.test_gate_timeout` is `2700`, a number of seconds.
 
 `/gsd-execute-phase` runs a build gate and a test gate after it merges each wave, and a regression gate before the
 verifier.
@@ -164,29 +166,34 @@ command, and the regression gate ran `true` too. A wave whose plans each passed 
 merge into a tree that does not build. `mise x --` runs the tools pinned in `mise.toml`, as the pre-commit hook does,
 and `--console=plain` keeps the gate log readable.
 
+Qodana joins the gate (quick task 261126-pf1, [ADR-0018](0018-qodana-profile-and-axon-framework-plugin.md)). The
+`qodana` CI job is required through `ci-success`, so without it a wave that adds a finding is caught only after the
+push. `scripts/qodana.sh` analyses the committed HEAD, which after a wave merge is the merge commit, and it downloads
+and verifies the pinned Axon Framework plugin before it starts the container. `&&` works because GSD runs the command
+with `bash -c` and `normalize-test-command` returns it unchanged.
+
 What the test gate covers: `build` runs `check`, and the `courses.test-suites` convention wires every JVM test suite
-into `check`, including `integrationTest`. The test gate therefore covers CI's `build` and `integration-test` jobs
-together, except two things:
+into `check`, including `integrationTest`; `scripts/qodana.sh` then runs the `qodana` job. The test gate therefore
+covers CI's `build`, `integration-test` and `qodana` jobs together, except two things:
 
 - `checkDependencyLicences`, which CI's `build` job names explicitly and `check` does not include;
 - `:build-logic:functionalTest`, which CI runs in its `functional-test` job.
 
-The gate needs a running Docker-compatible engine, because the integration suites use Testcontainers.
+The gate needs a running Docker-compatible engine, because the integration suites use Testcontainers and Qodana runs in
+a container.
 
 Timeouts:
 
 - The post-merge build step has a fixed 300-second limit in GSD that no key changes, and a timeout there is a warning.
 - `workflow.test_gate_timeout` replaces GSD's 600-second default.
-- 1800 seconds matches the 30-minute `timeout-minutes` of CI's `build` and `integration-test` jobs.
-- Measured on 2026-11-26, the test command ran without error in about one minute (64 seconds) with the build cache off
-  and every task re-run (`--no-build-cache --rerun-tasks`, 144 tasks executed, integration suites included). The limit
-  therefore leaves a wide margin, and a gate that reaches it points to a hung build rather than a slow one.
-
-The regression gate: the end-of-phase regression gate consumes the same keys. It takes its command from
-`workflow.test_command` first and bounds it with `workflow.test_gate_timeout`. With the key set, it runs the whole
-command rather than only the test files of earlier phases, which GSD uses only in its pytest fallback. A timeout there
-halts the phase before verification, while in the post-merge gate it is only a warning. `/gsd-audit-fix` reads the same
-two keys.
+- 2700 seconds is 45 minutes. It covers the Gradle build plus a Qodana run whose analysis cache is empty, which is every
+  run, because the launcher empties it (ADR-0018), and a first run that also pulls the image and fills the Gradle home,
+  which takes about half an hour. A post-merge timeout stays a warning and a regression-gate timeout halts the phase.
+  The regression gate: the end-of-phase regression gate consumes the same keys. It takes its command from
+  `workflow.test_command` first and bounds it with `workflow.test_gate_timeout`. With the key set, it runs the whole
+  command rather than only the test files of earlier phases, which GSD uses only in its pytest fallback. A timeout there
+  halts the phase before verification, while in the post-merge gate it is only a warning. `/gsd-audit-fix` reads the same
+  two keys.
 
 The pinned auto-chain flag: the gated `check` includes `checkGsdConfigPolicy`, and `/gsd-execute-phase` started
 without `--auto` always runs `config-set` to set `workflow._auto_chain_active` to `false` before it reads the
@@ -206,6 +213,8 @@ policy check then fails until the key is reset to `false`. The author does not u
 - Plans may cite web sources, and the executors' runs remain the proof.
 - Every post-merge gate (after each wave) and the regression gate run the full Gradle build locally, which lengthens
   phase execution and needs a running Docker engine.
+- Each gate also runs Qodana, which takes a few minutes more, needs the Qodana image and downloads the pinned plugin
+  when it is not cached.
 
 ## More Information
 
@@ -222,7 +231,8 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   maintainer or external contributors arrive (as in [ADR-0003](0003-governance-gate-trust-boundary.md)).
 - The whole-file pin: revisit when transient keys keep failing the check. Decide then, as a policy change,
   whether to ignore them.
-- Gate commands: revisit when a gate times out, when CI's `build` or `integration-test` job changes the tasks it runs,
+- Gate commands: revisit when a gate run approaches the 2700-second limit, when GSD gains a separate gate key for
+  Qodana, when a gate times out, when CI's `build` or `integration-test` job changes the tasks it runs,
   when the build-logic TestKit suite becomes fast enough to join the test gate (the pending STATE.md todo on
   parallelising it), when a GSD update changes how the gates or `config-set` handle these keys (check this during the
   GSD update review in `docs/tooling.md`, section "GSD updates"), or when the author starts using `--auto` or
