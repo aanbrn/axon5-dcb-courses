@@ -13,7 +13,6 @@ import io.github.aanbrn.courses.contracts.kernel.Tags
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicReference
 import org.axonframework.common.configuration.AxonConfiguration
 import org.axonframework.common.configuration.ComponentDefinition
 import org.axonframework.common.configuration.ComponentRegistry
@@ -24,9 +23,7 @@ import org.axonframework.eventsourcing.eventstore.EventStorageEngine
 import org.axonframework.eventsourcing.eventstore.EventStore
 import org.axonframework.eventsourcing.eventstore.SourcingCondition
 import org.axonframework.eventsourcing.eventstore.inmemory.InMemoryEventStorageEngine
-import org.axonframework.messaging.commandhandling.configuration.CommandHandlingModule
 import org.axonframework.messaging.commandhandling.gateway.CommandGateway
-import org.axonframework.messaging.core.MessageTypeResolver
 import org.axonframework.messaging.core.conversion.MessageConverter
 import org.axonframework.messaging.core.unitofwork.UnitOfWorkFactory
 import org.axonframework.messaging.eventhandling.gateway.EventAppender
@@ -45,15 +42,12 @@ import org.axonframework.messaging.eventstreaming.Tag
  * default discards the records. A test that inspects them passes a [CollectingDecisionRecorder]. A test whose recorder
  * needs the configuration, such as the one that publishes the records into the event store, passes a factory instead:
  * the application builds the recorder from the configuration and closes it, when it is [AutoCloseable], before the
- * event store stops. The command slices of the service are always registered (see [registerCommandSlices]). The
- * [CapacityHarness], the placeholder handler of `SubscribeStudent` from before the slices existed, is registered only
- * when a test asks for it.
+ * event store stops. The command slices of the service are always registered (see [registerCommandSlices]), so a test
+ * dispatches the real commands. A test that needs contention to be certain passes an `appendBarrier`, which registers
+ * an [AppendBarrier] around the decision capture: the first append attempt of every command then waits at the barrier,
+ * so all concurrent decisions have decided on the same events before one of them commits.
  */
-class CommandServiceTestApplication
-private constructor(
-    private val configuration: AxonConfiguration,
-    private val harness: AtomicReference<CapacityHarness>,
-) : AutoCloseable {
+class CommandServiceTestApplication private constructor(private val configuration: AxonConfiguration) : AutoCloseable {
 
     /** The event store of the application, over Axon Server or over memory. */
     val eventStore: EventStore = configuration.getComponent(EventStore::class.java)
@@ -66,14 +60,6 @@ private constructor(
 
     /** Dispatches commands to the handlers of the application, over Axon Server or in memory. */
     val commandGateway: CommandGateway = configuration.getComponent(CommandGateway::class.java)
-
-    /**
-     * The capacity harness of the application.
-     *
-     * @throws IllegalStateException when the application was started without the harness
-     */
-    val capacityHarness: CapacityHarness
-        get() = checkNotNull(harness.get()) { "The application was started without the capacity harness" }
 
     /**
      * Dispatches [command] through the [commandGateway], with an idempotency key in its metadata, and waits for its
@@ -151,17 +137,15 @@ private constructor(
          *
          * @param address the gRPC address of the server, as `host:port`
          * @param recorder receives the decision record of every command attempt
-         * @param withCapacityHarness whether to register the [CapacityHarness] as the handler of `SubscribeStudent`
-         * @param beforeAppend the `beforeAppend` hook of the harness; ignored without the harness
+         * @param appendBarrier supplies the barrier that holds the first append attempt of every command, or `null` for
+         *   no hold; the decorator is registered only when a barrier supplier is passed
          * @return the started application
          */
         fun onAxonServer(
             address: String,
             recorder: DecisionRecorder = DecisionRecorder {},
-            withCapacityHarness: Boolean = false,
-            beforeAppend: () -> CompletableFuture<*> = READY,
-        ): CommandServiceTestApplication =
-            start(fixedRecorder(recorder), withCapacityHarness, beforeAppend, axonServer(address))
+            appendBarrier: () -> ArrivalBarrier? = NO_BARRIER,
+        ): CommandServiceTestApplication = start(fixedRecorder(recorder), appendBarrier, axonServer(address))
 
         /**
          * Starts the application against an Axon Server, with a recorder that is built from the configuration.
@@ -169,50 +153,45 @@ private constructor(
          * @param address the gRPC address of the server, as `host:port`
          * @param recorderFactory builds the recorder that receives the decision record of every command attempt; the
          *   application closes the recorder when it is [AutoCloseable]
-         * @param withCapacityHarness whether to register the [CapacityHarness] as the handler of `SubscribeStudent`
-         * @param beforeAppend the `beforeAppend` hook of the harness; ignored without the harness
+         * @param appendBarrier supplies the barrier that holds the first append attempt of every command, or `null` for
+         *   no hold; the decorator is registered only when a barrier supplier is passed
          * @return the started application
          */
         fun onAxonServer(
             address: String,
             recorderFactory: (Configuration) -> DecisionRecorder,
-            withCapacityHarness: Boolean = false,
-            beforeAppend: () -> CompletableFuture<*> = READY,
-        ): CommandServiceTestApplication =
-            start(factoryRecorder(recorderFactory), withCapacityHarness, beforeAppend, axonServer(address))
+            appendBarrier: () -> ArrivalBarrier? = NO_BARRIER,
+        ): CommandServiceTestApplication = start(factoryRecorder(recorderFactory), appendBarrier, axonServer(address))
 
         /**
          * Starts the application over an in-memory event store, with Axon Server's wiring switched off.
          *
          * @param recorder receives the decision record of every command attempt
-         * @param withCapacityHarness whether to register the [CapacityHarness] as the handler of `SubscribeStudent`
-         * @param beforeAppend the `beforeAppend` hook of the harness; ignored without the harness
+         * @param appendBarrier supplies the barrier that holds the first append attempt of every command, or `null` for
+         *   no hold; the decorator is registered only when a barrier supplier is passed
          * @return the started application
          */
         fun inMemory(
             recorder: DecisionRecorder = DecisionRecorder {},
-            withCapacityHarness: Boolean = false,
-            beforeAppend: () -> CompletableFuture<*> = READY,
-        ): CommandServiceTestApplication = start(fixedRecorder(recorder), withCapacityHarness, beforeAppend, memory)
+            appendBarrier: () -> ArrivalBarrier? = NO_BARRIER,
+        ): CommandServiceTestApplication = start(fixedRecorder(recorder), appendBarrier, memory)
 
         /**
          * Starts the application over an in-memory event store, with a recorder that is built from the configuration.
          *
          * @param recorderFactory builds the recorder that receives the decision record of every command attempt; the
          *   application closes the recorder when it is [AutoCloseable]
-         * @param withCapacityHarness whether to register the [CapacityHarness] as the handler of `SubscribeStudent`
-         * @param beforeAppend the `beforeAppend` hook of the harness; ignored without the harness
+         * @param appendBarrier supplies the barrier that holds the first append attempt of every command, or `null` for
+         *   no hold; the decorator is registered only when a barrier supplier is passed
          * @return the started application
          */
         fun inMemory(
             recorderFactory: (Configuration) -> DecisionRecorder,
-            withCapacityHarness: Boolean = false,
-            beforeAppend: () -> CompletableFuture<*> = READY,
-        ): CommandServiceTestApplication =
-            start(factoryRecorder(recorderFactory), withCapacityHarness, beforeAppend, memory)
+            appendBarrier: () -> ArrivalBarrier? = NO_BARRIER,
+        ): CommandServiceTestApplication = start(factoryRecorder(recorderFactory), appendBarrier, memory)
 
         private const val DECISION_TIMEOUT_SECONDS = 60L
-        private val READY: () -> CompletableFuture<*> = { CompletableFuture.completedFuture(Unit) }
+        private val NO_BARRIER: () -> ArrivalBarrier? = { null }
 
         private val memory: (ComponentRegistry) -> Unit = { registry ->
             registry.disableEnhancer(AxonServerConfigurationEnhancer::class.java)
@@ -247,35 +226,23 @@ private constructor(
 
         private fun start(
             registerRecorder: (ComponentRegistry) -> Unit,
-            withCapacityHarness: Boolean,
-            beforeAppend: () -> CompletableFuture<*>,
+            appendBarrier: () -> ArrivalBarrier?,
             configureStore: (ComponentRegistry) -> Unit,
         ): CommandServiceTestApplication {
-            val harness = AtomicReference<CapacityHarness>()
             val configurer =
                 EventSourcingConfigurer.create().componentRegistry { registry ->
                     registry.registerEnhancer(CommandServiceConfigurationEnhancer())
                     registerRecorder(registry)
                     configureStore(registry)
+                    if (appendBarrier !== NO_BARRIER) {
+                        registry.registerDecorator(EventStorageEngine::class.java, APPEND_BARRIER_ORDER) { _, _, engine
+                            ->
+                            AppendBarrier(engine, appendBarrier)
+                        }
+                    }
                 }
             configurer.registerCommandSlices()
-            if (withCapacityHarness) {
-                configurer.registerCommandHandlingModule(
-                    CommandHandlingModule.named("capacity-harness").commandHandlers().commandHandler(
-                        CapacityHarness.SUBSCRIBE_STUDENT_NAME,
-                    ) { configuration ->
-                        CapacityHarness(
-                                configuration.getComponent(EventStore::class.java),
-                                configuration.getComponent(UnitOfWorkFactory::class.java),
-                                configuration.getComponent(MessageConverter::class.java),
-                                configuration.getComponent(MessageTypeResolver::class.java),
-                                beforeAppend,
-                            )
-                            .also(harness::set)
-                    },
-                )
-            }
-            return CommandServiceTestApplication(configurer.start(), harness)
+            return CommandServiceTestApplication(configurer.start())
         }
     }
 }
