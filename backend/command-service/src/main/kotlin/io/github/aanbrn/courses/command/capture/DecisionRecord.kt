@@ -16,10 +16,13 @@ package io.github.aanbrn.courses.command.capture
  * @property sourcedEvents the events the decision saw, in the order the store delivered them
  * @property appendCriteria the criteria of the append condition, as the store received them; `null` when nothing was
  *   appended
- * @property consistencyMarker the consistency marker of the append condition, which is the position the decision's
- *   knowledge ends at; `null` when nothing was appended
+ * @property consistencyMarker the marker of the append condition; `null` when nothing was appended
+ * @property knowledgeMarker the position the decision's knowledge ends at: the lowest consistency marker the store
+ *   reported on the decision's source streams, also when nothing was appended; `null` when it sourced nothing
  * @property appendedEvents the events the decision tried to append, with the tags the store indexes them by
  * @property outcome how the attempt ended
+ * @property rejectionCode the code of the business rule that rejected the command, present only with
+ *   [Outcome.NothingAppended]; `null` otherwise
  */
 data class DecisionRecord(
     val commandId: String?,
@@ -29,8 +32,10 @@ data class DecisionRecord(
     val sourcedEvents: List<RecordedEvent>,
     val appendCriteria: String?,
     val consistencyMarker: String?,
+    val knowledgeMarker: String?,
     val appendedEvents: List<RecordedEvent>,
     val outcome: Outcome,
+    val rejectionCode: String? = null,
 ) {
 
     /** How a command attempt ended. */

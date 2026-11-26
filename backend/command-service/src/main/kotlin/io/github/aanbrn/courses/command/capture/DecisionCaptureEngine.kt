@@ -265,6 +265,7 @@ internal class DecisionDraft(
                 sourcedEvents = sourcedEvents.toList(),
                 appendCriteria = appendCriteria.get(),
                 consistencyMarker = consistencyMarker.get(),
+                knowledgeMarker = null,
                 appendedEvents = appendedEvents.toList(),
                 outcome = outcome,
             )
