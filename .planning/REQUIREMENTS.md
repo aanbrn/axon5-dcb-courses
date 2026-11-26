@@ -31,6 +31,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **COURSE-01**: Admin can create a course with a name and capacity
 - [ ] **COURSE-02**: Course creation is rejected if another course already has the same (normalised) name
+- [ ] **COURSE-07**: Commands referencing a non-existent course are rejected with a clear reason
 - [ ] **COURSE-03**: Admin can rename a course; the old name is released and can be reused; renaming to the course's own name (including case-only changes) is handled by owner check
 - [ ] **COURSE-04**: Renaming a course never conflicts with concurrent subscriptions (rename is outside the subscribe boundary)
 - [ ] **COURSE-05**: Admin can change course capacity; a change to the same value or below the current number of subscribed students is rejected
@@ -39,7 +40,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Students
 
 - [ ] **STUD-01**: Admin can register a student
-- [ ] **STUD-02**: Commands referencing a non-existent student or course are rejected with a clear reason
+- [ ] **STUD-02**: Commands referencing a non-existent student are rejected with a clear reason
 
 ### Subscriptions
 
@@ -289,6 +290,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INFRA-08 | Phase 5 | Pending |
 | COURSE-01 | Phase 3 | Pending |
 | COURSE-02 | Phase 3 | Pending |
+| COURSE-07 | Phase 3 | Pending |
 | COURSE-03 | Phase 8 | Pending |
 | COURSE-04 | Phase 8 | Pending |
 | COURSE-05 | Phase 8 | Pending |
@@ -422,15 +424,18 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AIDEV-08 | Phase 1 | Complete |
 
 **Coverage:**
-- v1 requirements: 150 total
-- Mapped to phases: 150
+- v1 requirements: 151 total
+- Mapped to phases: 151
 - Unmapped: 0 ✓
 
 **Scope notes:**
 - IDEM-04, GH-12 and TEST-14 are Complete for their Phase 2 scope, as recorded in 02-VERIFICATION.md.
 - IDEM-04's PostgreSQL `uuid` storage, API-boundary and `typeid-js` clauses, GH-12's skill-use clause, and TEST-14's
   AxonTestFixture, Awaitility and MockK arrive with the phases that first use them.
+- STUD-02 was split during Phase 3 planning, before any test carried its tag, so that each business rule has its own
+  requirement ID for test tags and the rule catalogue (03-CONTEXT.md D-31): STUD-02 keeps student existence, and
+  course existence became COURSE-07.
 
 ---
 *Requirements defined: 2026-11-20*
-*Last updated: 2026-11-23 after the interim milestone audit (Phase 2 statuses)*
+*Last updated: 2026-11-26 after splitting STUD-02 into STUD-02 and COURSE-07 (Phase 3 planning)*

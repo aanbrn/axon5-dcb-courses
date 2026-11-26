@@ -255,8 +255,9 @@ Numbering restarts at D-01 for Phase 3. "Phase 2 D-nn" refers to `02-CONTEXT.md`
 |----|-------------|------------------|
 | COURSE-01 | Admin can create a course with a name and capacity | `CreateCourse` slice with `@InjectEntity` over a no-payload `@EntityCreator` model so the append carries a condition (Pattern 2, Pitfall 3) |
 | COURSE-02 | Creation rejected if another course has the same normalised name | `course-name` tag with the normalised value; probe shows exact, case-sensitive value matching and no length or charset limit (Tag Limits) |
+| COURSE-07 | Commands referencing a non-existent course are rejected with a clear reason (split from STUD-02 per D-31 during planning) | Subscribe decision model folds `courseExists`; `course-not-found` second in D-16 order; unsubscribe yields `not-subscribed` (Pattern 3) |
 | STUD-01 | Admin can register a student | `RegisterStudent` slice, criteria `student=<id>` restricted to `StudentRegistered` |
-| STUD-02 | Commands referencing a non-existent student or course are rejected with a clear reason | Subscribe decision model folds `courseExists` and `studentExists`; rules in D-16 order; unsubscribe yields `not-subscribed` (Pattern 3) |
+| STUD-02 | Commands referencing a non-existent student are rejected with a clear reason | Subscribe decision model folds `studentExists`; `student-not-found` first in D-16 order; unsubscribe yields `not-subscribed` (Pattern 3) |
 | SUBS-01 | Student can subscribe to a course with a free seat | Subscribe slice, composite boundary (course axis OR student axis) |
 | SUBS-02 | Rejected if already subscribed | `alreadySubscribed` flag folded from events carrying both tags |
 | SUBS-03 | Rejected at 3 courses | Domain constant `MAX_COURSES_PER_STUDENT = 3`, counted on the student axis |
@@ -1145,8 +1146,9 @@ Every question below carries its resolution and the plan that gates it.
 |--------|----------|-----------|-------------------|-------------|
 | COURSE-01 | Course created with name and capacity | unit (fixture) | `./gradlew :command-service:test --tests '*CreateCourse*'` | ❌ Wave 0 |
 | COURSE-02 | Same normalised name rejected, also under concurrency | unit + integration | `…:test --tests '*CreateCourse*'`, `…:integrationTest --tests '*CourseNameRace*'` | ❌ Wave 0 |
+| COURSE-07 | Unknown course rejected after student existence (D-16 order) | unit | `…:test --tests '*SubscribeStudent*'` | ❌ Wave 0 |
 | STUD-01 | Student registered; duplicate rejected | unit | `…:test --tests '*RegisterStudent*'` | ❌ Wave 0 |
-| STUD-02 | Unknown student or course rejected in D-16 order | unit | `…:test --tests '*SubscribeStudent*'` | ❌ Wave 0 |
+| STUD-02 | Unknown student rejected first (D-16 order) | unit | `…:test --tests '*SubscribeStudent*'` | ❌ Wave 0 |
 | SUBS-01..03 | Free seat, duplicate, 3-course limit | unit | `…:test --tests '*SubscribeStudent*'` | ❌ Wave 0 |
 | SUBS-05 | Capacity under 40-way race; no false conflicts | integration | `…:integrationTest --tests '*CapacityRace*' --tests '*NarrowBoundaries*'` | partly (harness-based test exists) |
 | SUBS-06 | Unsubscribe frees a seat | unit | `…:test --tests '*UnsubscribeStudent*'` | ❌ Wave 0 |

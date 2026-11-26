@@ -12,8 +12,9 @@ registration, subscribe and unsubscribe. Proven under real concurrency against A
 records are built in from the first event. Tests read as a business specification, architecture rules guard module and
 slice boundaries, Kover enforces layered coverage, and every slice has an Event Modeling description.
 
-Requirements: COURSE-01, COURSE-02, STUD-01, STUD-02, SUBS-01, SUBS-02, SUBS-03, SUBS-05, SUBS-06, SUBS-07, IDEM-01,
-IDEM-02, DEMO-01, TEST-01, TEST-02, TEST-06, TEST-08, TEST-15, DOC-05.
+Requirements: COURSE-01, COURSE-02, COURSE-07, STUD-01, STUD-02, SUBS-01, SUBS-02, SUBS-03, SUBS-05, SUBS-06, SUBS-07,
+IDEM-01, IDEM-02, DEMO-01, TEST-01, TEST-02, TEST-06, TEST-08, TEST-15, DOC-05. (STUD-02 was split per D-31 during
+planning: STUD-02 keeps student existence, COURSE-07 is course existence.)
 
 Not in this phase: read models and queries (Phase 4), REST/BFF (Phase 5), rename and capacity change (Phase 8), and any
 UI.

@@ -169,7 +169,7 @@ Plans:
 **Goal**: The command service enforces the core multi-entity invariants (unique course name, course capacity, per-student course limit) through DCB decisions, proven under real concurrency. Decision records and idempotency are built in from the very first event.
 **Mode:** mvp
 **Depends on**: Phase 2
-**Requirements**: COURSE-01, COURSE-02, STUD-01, STUD-02, SUBS-01, SUBS-02, SUBS-03, SUBS-05, SUBS-06, SUBS-07, IDEM-01, IDEM-02, DEMO-01, TEST-01, TEST-02, TEST-06, TEST-08, TEST-15, DOC-05
+**Requirements**: COURSE-01, COURSE-02, COURSE-07, STUD-01, STUD-02, SUBS-01, SUBS-02, SUBS-03, SUBS-05, SUBS-06, SUBS-07, IDEM-01, IDEM-02, DEMO-01, TEST-01, TEST-02, TEST-06, TEST-08, TEST-15, DOC-05
 **Success Criteria** (what must be TRUE):
   1. Commands sent to the command service register students, create courses with client-generated TypeIDs, and subscribe and unsubscribe students. Duplicate (normalised) course names, full courses, duplicate subscriptions, the 3-course limit and unknown students or courses are rejected as typed results with stable error codes, never as technical errors.
   2. In a concurrent integration test against real Axon Server, many students race for the last seats, and the run ends with exactly `capacity` subscriptions and zero infrastructure errors. Append conflicts are retried transparently within a bounded policy.
@@ -201,10 +201,10 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 03-13-PLAN.md — Idempotency inside the DCB decision: interceptor, key tag, fingerprint
-- [ ] 03-14-PLAN.md — Event catalogue, golden files, tag reflection test, event-type rules
-- [ ] 03-15-PLAN.md — Slice, command-contract, diagnostics-isolation and `@Suppress` reason rules
 
 **Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 03-14-PLAN.md — Event catalogue, golden files, tag reflection test, event-type rules
+- [ ] 03-15-PLAN.md — Slice, command-contract, diagnostics-isolation and `@Suppress` reason rules
 - [ ] 03-16-PLAN.md — Decision reference on every event and rejection code on every record
 
 **Wave 7** *(blocked on Wave 6 completion)*
@@ -396,7 +396,7 @@ Some requirements are delivered and verified in one phase but set a standing rul
 **Execution Order:**
 Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12 → 13
 
-**Coverage:** 150/150 v1 requirements mapped (see REQUIREMENTS.md Traceability)
+**Coverage:** 151/151 v1 requirements mapped (see REQUIREMENTS.md Traceability)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
