@@ -10,9 +10,9 @@
 # IntelliJ keeps entry-point annotations per project, in `.idea/misc.xml`, not in an inspection profile.
 # The launcher therefore installs the committed .qodana/entry-points.xml as `.idea/misc.xml` of the
 # analysed directory before Qodana starts (with an argument, in that directory). Qodana restores `.idea`
-# settings from its analysis cache before it reads the project (QD-13987), so the analysis cache is keyed
-# by the git blob of that file: another list never meets settings cached for this one. The Gradle home
-# is shared by every key.
+# settings from its analysis cache before it reads the project (QD-13987), so the analysis cache is named
+# by the git blob of that file and emptied before every run: a warm one made Qodana skip the Gradle sync.
+# The Gradle home is shared and kept.
 # QODANA_WORK_DIR defaults to ${XDG_CACHE_HOME:-$HOME/.cache}/axon5-dcb-courses/qodana and holds
 # `cache/analysis/<key>`, `cache/gradle`, `results/` and `project/`. On colima it must be under $HOME,
 # the only directory the VM shares. The exit status is Qodana's own: 0 when clean, 255 when the problems
@@ -81,7 +81,11 @@ fi
 analysis_cache="${work_dir}/cache/analysis/${cache_key}"
 gradle_cache="${work_dir}/cache/gradle"
 
-rm -rf -- "${work_dir}/results"
+# The analysis cache is emptied before every run. Measured on this project: on a warm analysis cache Qodana
+# skips the Gradle sync, keeps the cached project model and reports 93 false "Unresolved reference" findings in
+# the precompiled script plugins of build-logic, while an empty one syncs Gradle in about two minutes and
+# reports none. The Gradle home in `cache/gradle` is what makes a run cheap, and it is kept.
+rm -rf -- "${work_dir}/results" "${analysis_cache}"
 mkdir -p "${work_dir}/results" "${analysis_cache}" "${analysis_cache}/gradle" "${gradle_cache}"
 
 # No -e variables and no token are passed: there is no Qodana Cloud and nothing is uploaded. The profile
