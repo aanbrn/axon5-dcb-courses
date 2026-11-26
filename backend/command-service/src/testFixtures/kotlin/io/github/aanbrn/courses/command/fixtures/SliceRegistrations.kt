@@ -9,6 +9,9 @@ import io.github.aanbrn.courses.command.slice.registerstudent.StudentRegistratio
 import io.github.aanbrn.courses.command.slice.subscribe.SubscribeStudentHandler
 import io.github.aanbrn.courses.command.slice.subscribe.SubscriptionDecision
 import io.github.aanbrn.courses.command.slice.subscribe.SubscriptionId
+import io.github.aanbrn.courses.command.slice.unsubscribe.EnrolmentDecision
+import io.github.aanbrn.courses.command.slice.unsubscribe.EnrolmentKey
+import io.github.aanbrn.courses.command.slice.unsubscribe.UnsubscribeStudentHandler
 import java.util.UUID
 import org.axonframework.eventsourcing.configuration.EventSourcedEntityModule
 import org.axonframework.eventsourcing.configuration.EventSourcingConfigurer
@@ -48,5 +51,12 @@ fun EventSourcingConfigurer.registerCommandSlices(): EventSourcingConfigurer =
         .registerCommandHandlingModule(
             CommandHandlingModule.named("subscribe-student").commandHandlers().autodetectedCommandHandlingComponent {
                 SubscribeStudentHandler()
+            },
+        )
+        // The decision of an unsubscription is identified by the course together with the student, on its own key type.
+        .registerEntity(EventSourcedEntityModule.autodetected(EnrolmentKey::class.java, EnrolmentDecision::class.java))
+        .registerCommandHandlingModule(
+            CommandHandlingModule.named("unsubscribe-student").commandHandlers().autodetectedCommandHandlingComponent {
+                UnsubscribeStudentHandler()
             },
         )
