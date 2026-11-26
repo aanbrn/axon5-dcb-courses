@@ -306,14 +306,17 @@ private fun decide(command: SubscribeStudent, context: ProcessingContext, facts:
     }
 ```
 
-Target shape (03-RESEARCH Patterns 2 and 3): `@EventSourced(idType = ...)` class with no-payload `@EntityCreator constructor()`,
+Target shape (03-RESEARCH Patterns 2 and 3): `@EventSourced(idType = ...)` class with a
+`@ForcedEntityCreator constructor()` (no payload; an `@InjectEntityId` parameter is allowed; the only creator on the
+class; the line above `@EventSourced` carries a `// UPSTREAM: UP-0014` comment, D-26 as amended),
 `companion object { @JvmStatic @EventCriteriaBuilder fun criteria(id) }` using `EventCriteria.either(...)` and
 `andBeingOneOfTypes(eventName<...>())`, `@EventSourcingHandler` folds, and a `@CommandHandler` taking
 `@InjectEntity` plus `EventAppender`, returning the sealed result via a straight `when` in D-16 order with constants from
 the `*Rejection` object. Every slice, creation included, injects a decision (Pitfall 3). Slices never import each other.
 Open Question 1 (composite ID resolver) is a spike test in the first slice. Concrete excerpts for the AF5 annotations come
 from `.claude/skills/dynamic-consistency-boundaries/references/examples.md` section 1 and the spike 001 `Domain.kt` (see
-No Analog Found).
+No Analog Found); both excerpts show the plain `@EntityCreator`, which yields no entity without events in 5.4.2, so
+slices use `@ForcedEntityCreator` instead (UP-0014).
 
 ---
 

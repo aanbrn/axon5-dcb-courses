@@ -253,7 +253,7 @@ Numbering restarts at D-01 for Phase 3. "Phase 2 D-nn" refers to `02-CONTEXT.md`
 
 | ID | Description | Research Support |
 |----|-------------|------------------|
-| COURSE-01 | Admin can create a course with a name and capacity | `CreateCourse` slice with `@InjectEntity` over a no-payload `@EntityCreator` model so the append carries a condition (Pattern 2, Pitfall 3) |
+| COURSE-01 | Admin can create a course with a name and capacity | `CreateCourse` slice with `@InjectEntity` over a `@ForcedEntityCreator` model so the append carries a condition (Pattern 2, Pitfall 3, UP-0014) |
 | COURSE-02 | Creation rejected if another course has the same normalised name | `course-name` tag with the normalised value; probe shows exact, case-sensitive value matching and no length or charset limit (Tag Limits) |
 | COURSE-07 | Commands referencing a non-existent course are rejected with a clear reason (split from STUD-02 per D-31 during planning) | Subscribe decision model folds `courseExists`; `course-not-found` second in D-16 order; unsubscribe yields `not-subscribed` (Pattern 3) |
 | STUD-01 | Admin can register a student | `RegisterStudent` slice, criteria `student=<id>` restricted to `StudentRegistered` |
@@ -586,9 +586,10 @@ knowledge marker (new), append criteria, append marker, outcome with code or mar
 ### Pattern 2: One decision model per slice, with a sourced creation (D-26)
 
 ```kotlin
-// Source: spike 001 Domain.kt (companion + @JvmStatic @EventCriteriaBuilder), AF5 EntityCreator Javadoc
+// Source: spike 001 Domain.kt (companion + @JvmStatic @EventCriteriaBuilder), AF5
+// ForcedEntityCreator Javadoc and AnnotationBasedEventSourcedEntityFactory (5.4.2)
 @EventSourced(idType = SubscriptionId::class)
-class SubscriptionDecision @EntityCreator constructor() {   // no payload: always initialised, never null
+class SubscriptionDecision @ForcedEntityCreator constructor() {   // forced: initialised without events, never null (UP-0014)
     var courseExists = false; var capacity = 0; var seatsTaken = 0
     var studentExists = false; var studentCourses = 0; var alreadySubscribed = false
 
@@ -613,11 +614,17 @@ class SubscriptionDecision @EntityCreator constructor() {   // no payload: alway
 returns `QualifiedName(namespace, name)`; never a string literal, so a rename cannot desynchronise criteria and events.
 
 Key points verified in sources:
-- A no-payload `@EntityCreator` constructor "will always initialize the entity, even if no events are found in the stream.
-  This is useful for entities that are created without an origin event, such as those with a dynamic boundary" [VERIFIED:
-  `EntityCreator.java` Javadoc]. Use it for **every** slice, including `CreateCourse` and `RegisterStudent`: sourcing then
-  happens, so the append has a condition (Pitfall 3). A payload-taking creator yields `null` when no events exist, which
-  was the cause of the spike's `EntityNotFoundException` with a non-null `@InjectEntity`.
+- In 5.4.2 a plain `@EntityCreator` without a payload (no argument, or `@InjectEntityId` only) yields no entity when no
+  event exists. `AnnotationBasedEventSourcedEntityFactory` returns `null` unless the creator is forced [VERIFIED:
+  line 392 of `AnnotationBasedEventSourcedEntityFactory.java`; plan 03-01 `RegisterStudentIntegrationTest`]. The
+  `EntityCreator` Javadoc still says such a creator "will always initialize the entity, even if no events are found in
+  the stream". This is UP-0014; AxonIQ/AxonFramework#5124 dates the change to 5.3.0 and would restore it.
+  `@ForcedEntityCreator` (since 5.3.1) always creates the entity [VERIFIED: `ForcedEntityCreator.java` Javadoc]. Use it
+  for **every** slice, including `CreateCourse` and `RegisterStudent`, as the only creator on the class. Among creators
+  that take no event the one with the most parameters is selected, so a plain identifier-based creator would win over a
+  forced no-argument one. Sourcing then happens, so the append has a condition with a non-null consistency marker (Pitfall 3, proven by plan 03-01). A
+  plain creator yields `null` without events, with or without a payload. That explains the spike's
+  `EntityNotFoundException` with a non-null `@InjectEntity`. (Corrected 2026-11-26 after plan 03-01, deviation 1.)
 - `@EventSourced` is a Spring `@Component` with `@Scope("prototype")`, attributes `type`, `idType`, `tagKey`,
   `criteriaResolverDefinition` and others [VERIFIED: `EventSourced.java`]; the default `idType` is `String`, so set it.
 - Composite ID: `AnnotationBasedEntityIdResolver` needs exactly one `@TargetEntityId` member [VERIFIED source], so for the
@@ -911,11 +918,13 @@ namespaces (domain messages stay `COURSES`; only `diagnostics` events may use `D
 `contracts/events/src/main`).
 
 ### Pitfall 3: A creation or registration slice that sources nothing has no consistency check
-**What goes wrong:** the entity pattern with a payload-taking `@EntityCreator` yields `null` when no event exists, and a
-handler without `@InjectEntity` appends with `AppendCondition.none()`; two concurrent `CreateCourse` with one name both
+**What goes wrong:** the entity pattern with a plain `@EntityCreator`, with or without a payload, yields `null` when no
+event exists (5.4.2, UP-0014), and a handler
+without `@InjectEntity` appends with `AppendCondition.none()`; two concurrent `CreateCourse` with one name both
 commit. `DefaultEventStoreTransaction.appendEvent` only builds an ORIGIN condition from the event tags when
 `EntityMetamodel.CREATE_WITHOUT_LOAD` is set, which this design never relies on [VERIFIED: source].
-**How to avoid:** every slice, creation included, injects a decision model with a no-payload `@EntityCreator` constructor;
+**How to avoid:** every slice, creation included, injects a decision model whose only creator is a `@ForcedEntityCreator` constructor without a payload
+(an `@InjectEntityId` parameter is allowed);
 the condition then exists because sourcing happened. Test it: two concurrent `CreateCourse` with the same normalised name
 and different IDs end with one `CourseCreated` and one `course-name-taken` (after the retry), on Axon Server.
 
@@ -1212,7 +1221,8 @@ HTTP; the surface is the Axon command channel and actuator.
 ### Primary (HIGH confidence)
 - Axon Framework 5.4.2 sources JARs read this session: `DefaultEventStoreTransaction`, `StorageEngineBackedEventStore`,
   `TagResolver`, `MetadataBasedTagResolver`, `SourcingCondition`, `SourcingStrategy`, `GlobalIndexConsistencyMarker`,
-  `EntityCreator`, `EventSourced`, `InjectEntity`, `AnnotationBasedEntityIdResolver`, `RetryPolicy`, `AsyncRetryScheduler`,
+  `EntityCreator`, `ForcedEntityCreator`, `AnnotationBasedEventSourcedEntityFactory`, `EventSourced`, `InjectEntity`,
+  `AnnotationBasedEntityIdResolver`, `RetryPolicy`, `AsyncRetryScheduler`,
   `MaxAttemptsPolicy`, `ExponentialBackOffRetryPolicy`, `RetryingCommandBus`, `InterceptingCommandBus`,
   `CorrelationDataInterceptor`, `HandlerExecutionException`, `CommandExecutionException`, `CommandGateway`,
   `AxonTestFixture`, `AxonTestPhase`, `axon-kotlin-test` `FixtureExtensions.kt`, Spring autoconfigure classes
