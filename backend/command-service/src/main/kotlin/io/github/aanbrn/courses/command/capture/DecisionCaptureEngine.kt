@@ -169,7 +169,7 @@ class DecisionCaptureEngine(
             transaction.commit().exceptionallyCompose { failure -> diagnose(failure, draft, condition, context) }
 
         override fun afterCommit(commitResult: R): CompletableFuture<ConsistencyMarker> =
-            transaction.afterCommit(commitResult).whenComplete { marker, _ ->
+            transaction.afterCommit(commitResult).whenComplete { marker: ConsistencyMarker?, _: Throwable? ->
                 draft.markerAfterCommit.set(marker?.toString())
             }
     }
