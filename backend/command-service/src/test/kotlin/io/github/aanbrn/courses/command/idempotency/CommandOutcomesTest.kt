@@ -84,9 +84,12 @@ class CommandOutcomesTest {
 
     @Test
     fun `a command whose sealed result has no rejection case fails and names the result`() {
+        SuccessOnlyResult::class.sealedSubclasses.map { it.objectInstance } shouldBe listOf(SuccessOnlyResult.Done)
+
         val failure = shouldThrow<IllegalStateException> { outcomes.rejected(SuccessOnlyCommand::class.java, REUSED) }
 
         failure.message.orEmpty() shouldContain SuccessOnlyResult::class.qualifiedName.orEmpty()
+        failure.message.orEmpty() shouldContain "but has 1 and 0"
     }
 
     @Test
