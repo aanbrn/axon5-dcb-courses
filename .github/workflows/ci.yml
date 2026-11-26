@@ -440,8 +440,8 @@ jobs:
       - name: Scan the full history for secrets
         run: gitleaks git --redact --no-banner
 
-  # Runs the IntelliJ IDEA inspections of profile Default over the whole tree; any problem fails the job
-  # (qodana.yaml). The image is pinned once, in qodana.yaml, and scripts/qodana.sh runs it exactly as a
+  # Runs the IntelliJ IDEA inspections of the committed profile of qodana.yaml over the whole tree; any problem
+  # fails the job. The image is pinned once, in qodana.yaml, and scripts/qodana.sh runs it exactly as a
   # local run does. The cache holds Qodana's IDE caches and the container's Gradle home and, like the
   # Gradle cache, is written from main only.
   qodana:

@@ -1,0 +1,22 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!--
+  The framework entry points of the Qodana gate. IntelliJ keeps entry-point annotations per project in `.idea/misc.xml`,
+  not in an inspection profile, so the `bootstrap` of qodana.yaml copies this file there inside the analysed copy. A member
+  that carries one of these annotations is used by its framework, which creates or calls it reflectively. The names are
+  fully qualified and never wildcards; ADR-0018 explains the list and checkQodanaProfile pins it.
+-->
+<project version="4">
+  <component name="EntryPointsManager">
+    <list size="7">
+      <!-- Spring, permanent: the Community image has no Spring plugin. -->
+      <item index="0" class="java.lang.String" itemvalue="org.springframework.context.annotation.Bean" />
+      <item index="1" class="java.lang.String" itemvalue="org.springframework.context.annotation.Configuration" />
+      <item index="2" class="java.lang.String" itemvalue="org.springframework.boot.autoconfigure.SpringBootApplication" />
+      <item index="3" class="java.lang.String" itemvalue="org.springframework.boot.test.context.TestConfiguration" />
+      <!-- Axon, temporary: plan 03-25 mounts the pinned Axon Framework plugin and removes these three in the same change. -->
+      <item index="4" class="java.lang.String" itemvalue="org.axonframework.messaging.commandhandling.annotation.CommandHandler" />
+      <item index="5" class="java.lang.String" itemvalue="org.axonframework.eventsourcing.annotation.EventSourcingHandler" />
+      <item index="6" class="java.lang.String" itemvalue="org.axonframework.eventsourcing.annotation.reflection.InjectEntityId" />
+    </list>
+  </component>
+</project>

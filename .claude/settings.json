@@ -78,6 +78,7 @@
       "Edit(/.gitleaksignore)",
       "Edit(/qodana.yaml)",
       "Edit(/qodana.yml)",
+      "Edit(/.qodana/**)",
       "Edit(/scripts/qodana.sh)",
       "Edit(/scripts/doctor.sh)",
       "Edit(/tooling/doctor/**)",
