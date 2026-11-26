@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-26T23:16:40.518Z"
-last_activity: 2026-11-26
+last_updated: "2026-11-26T23:32:11.159Z"
+last_activity: 2026-11-27
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: 17cd8f2389e46c521c47c6767f528cbc2deb3466
+state_head: 1da5269f6f7c27ca6943e992bcf59c688ef83f9c
 progress:
   total_phases: 13
   completed_phases: 2
@@ -196,6 +196,7 @@ Recent decisions affecting current work:
 | 44 | Record that AxonFramework#5328 is assigned to the author in UP-0004 (waiting for the core-vs-extension answer) | 2026-11-26 | fb19fec | — |
 | 261126-pf1 | Qodana gate at zero findings: committed profile, launcher-installed Spring entry point, pinned Axon Framework plugin, Qodana in the post-merge gate (ADR-0018) | 2026-11-26 | 669fdb3 | [261126-pf1-qodana-inspection-profile-and-qodana-in-](./quick/261126-pf1-qodana-inspection-profile-and-qodana-in-/) |
 | 261127-8ec | Close the detekt ForbiddenVoid finding in DecisionRecordPublisherTest (Unit instead of Void, no suppression) | 2026-11-27 | 17cd8f2 | [261127-8ec-close-the-detekt-forbiddenvoid-finding-i](./quick/261127-8ec-close-the-detekt-forbiddenvoid-finding-i/) |
+| 47 | Record the maintainer's choice of the core fix on AxonFramework#5328 (option 1, 5.5.0) in UP-0004 | 2026-11-27 | 1da5269 | — |
 
 ## Deferred Items
 
