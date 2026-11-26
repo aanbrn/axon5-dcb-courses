@@ -5,17 +5,15 @@ plugins {
 }
 
 dependencies {
-    // The service compiles against the mapper and needs the module on every runtime classpath (the service, the
-    // fixtures and all suites), but no test source compiles against it. `implementation` would also put it on the
-    // unit-test compile classpath, which `testImplementation` inherits. Main does not import it yet.
-    compileOnly(project(":serialization-jackson"))
-    runtimeOnly(project(":serialization-jackson"))
+    // The service registers `CoursesJsonModule` as a Spring bean, so main compiles against the mapper module, and the
+    // module is on every runtime classpath (the service, the fixtures and all suites).
+    implementation(project(":serialization-jackson"))
     // The slices import the commands and the events of the contracts (the kernel arrives through them).
     implementation(project(":contracts-commands"))
     implementation(project(":contracts-events"))
     implementation(libs.axon.eventsourcing)
-    // The decision models are `@EventSourced` Spring stereotypes; the Spring Boot application class itself arrives with
-    // the shell of the service (plan 03-10).
+    // The decision models are `@EventSourced` Spring stereotypes, and the starter configures Axon for the Spring Boot
+    // application of the service.
     implementation(libs.axoniq.spring.boot.starter)
     // The handlers of the slices are `@Component`s; the starter exposes Spring to its consumers at runtime only.
     implementation(libs.spring.context)
@@ -25,6 +23,10 @@ dependencies {
     implementation(libs.axon.kotlin)
     implementation(libs.axon.server.connector)
     implementation(libs.kotlin.reflect)
+    // The only HTTP surface of the service is the health endpoints of the actuator (D-28). WebFlux serves them without
+    // a servlet container, consistent with the BFF. The Spring Boot Gradle plugin and `bootBuildImage` stay in Phase 6.
+    implementation(libs.spring.boot.starter.actuator)
+    implementation(libs.spring.boot.starter.webflux)
 
     // The test application of the fixtures builds on the same Axon artifacts as the service; its public API exposes
     // Axon types (the event store, the unit of work factory and the command gateway), so consumers see them. The
@@ -43,6 +45,10 @@ dependencies {
 
     testImplementation(testFixtures(project(":contracts-kernel")))
     testImplementation(libs.axon.kotlin.test)
+
+    // The component suite starts the Spring Boot application of the service, without Axon Server or PostgreSQL.
+    componentTestImplementation(libs.spring.boot.starter.test)
+    componentTestRuntimeOnly(libs.logback.classic)
 
     integrationTestImplementation(project(":tooling:test-support"))
     integrationTestRuntimeOnly(libs.logback.classic)
