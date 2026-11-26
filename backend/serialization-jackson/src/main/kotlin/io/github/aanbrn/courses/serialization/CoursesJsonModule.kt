@@ -1,15 +1,21 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.serialization
 
+import io.github.aanbrn.courses.contracts.kernel.Capacity
 import io.github.aanbrn.courses.contracts.kernel.CourseId
+import io.github.aanbrn.courses.contracts.kernel.CourseName
 import io.github.aanbrn.courses.contracts.kernel.RejectionCode
 import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.StudentName
 import io.github.aanbrn.courses.contracts.kernel.TypedId
 import io.github.aanbrn.courses.contracts.kernel.TypedIdCompanion
+import tools.jackson.core.JsonGenerator
 import tools.jackson.core.JsonParser
+import tools.jackson.core.JsonToken
 import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.SerializationContext
 import tools.jackson.databind.ValueDeserializer
+import tools.jackson.databind.ValueSerializer
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.module.SimpleModule
 import tools.jackson.databind.ser.std.ToStringSerializer
@@ -18,13 +24,16 @@ import tools.jackson.module.kotlin.KotlinModule
 /**
  * The one Jackson 3 module for the value types of the contracts, shared by the Axon converter and the BFF REST layer.
  *
- * Entity IDs, a [RejectionCode] and a [StudentName] are written through `toString()`, which is their wire form: the
- * canonical TypeID for an ID and the plain text for a code or a name. They are read back through
- * [TypedIdCompanion.parse] and the constructors of [RejectionCode] and [StudentName], so a malformed or wrong-prefix
- * ID, a code that is not lower-case kebab-case, or a name that breaks its rules fails deserialisation. A failure is
- * reported through the [DeserializationContext] as an `InvalidFormatException` that names the value and the target type
- * and keeps the original `IllegalArgumentException` as its cause. The module knows the kernel only: polymorphic results
- * carry their own `@JsonTypeInfo` on the contract type.
+ * Entity IDs, a [RejectionCode], a [StudentName] and a [CourseName] are written through `toString()`, which is their
+ * wire form: the canonical TypeID for an ID and the plain text for a code or a name. A [Capacity] is written as a bare
+ * JSON number. They are read back through [TypedIdCompanion.parse] and the constructors of [RejectionCode],
+ * [StudentName], [CourseName] and [Capacity], so a malformed or wrong-prefix ID, a code that is not lower-case
+ * kebab-case, a name that breaks its rules or a capacity outside its bounds fails deserialisation (D-14). A name is
+ * never trimmed on the way in: a stored or sent name is already trimmed, and one that is not breaks the rule instead of
+ * being repaired silently. A capacity is read only from an integer JSON number, never from text or a fraction. A
+ * failure is reported through the [DeserializationContext] as an `InvalidFormatException` that names the value and the
+ * target type and keeps the original `IllegalArgumentException` as its cause. The module knows the kernel only:
+ * polymorphic results carry their own `@JsonTypeInfo` on the contract type.
  *
  * These types are registered as values, not as map keys. As a map key, jackson-module-kotlin unboxes a value class, so
  * an entity ID key is written as its raw UUID, not as its TypeID, and is read back from that UUID; a key in the TypeID
@@ -47,6 +56,10 @@ class CoursesJsonModule : SimpleModule("courses") {
         // one that is not breaks the rule instead of being repaired silently.
         addSerializer(StudentName::class.java, ToStringSerializer.instance)
         addDeserializer(StudentName::class.java, FromStringDeserializer(StudentName::class.java) { StudentName(it) })
+        addSerializer(CourseName::class.java, ToStringSerializer.instance)
+        addDeserializer(CourseName::class.java, FromStringDeserializer(CourseName::class.java) { CourseName(it) })
+        addSerializer(Capacity::class.java, CapacitySerializer)
+        addDeserializer(Capacity::class.java, CapacityDeserializer)
     }
 
     private fun <T : TypedId> typedId(type: Class<T>, companion: TypedIdCompanion<T>) {
@@ -67,6 +80,34 @@ private class FromStringDeserializer<T : Any>(private val target: Class<T>, priv
             return parse(text)
         } catch (failure: IllegalArgumentException) {
             throw ctxt.weirdStringException(text, target, failure.message.orEmpty()).withCause(failure)
+        }
+    }
+}
+
+/** Writes a [Capacity] as a bare JSON number. */
+private object CapacitySerializer : ValueSerializer<Capacity>() {
+    override fun serialize(value: Capacity, gen: JsonGenerator, ctxt: SerializationContext) {
+        gen.writeNumber(value.value)
+    }
+}
+
+/**
+ * Reads a [Capacity] from an integer JSON number through its validating constructor.
+ *
+ * Text, a fraction, a boolean or an array is not a capacity and is refused by the context's own unexpected-token
+ * handling; a number the constructor rejects is reported like any other invalid value, with the original
+ * `IllegalArgumentException` as cause.
+ */
+private object CapacityDeserializer : ValueDeserializer<Capacity>() {
+    override fun deserialize(p: JsonParser, ctxt: DeserializationContext): Capacity {
+        if (p.currentToken() != JsonToken.VALUE_NUMBER_INT) {
+            return ctxt.handleUnexpectedToken(Capacity::class.java, p) as Capacity
+        }
+        val number = p.intValue
+        try {
+            return Capacity(number)
+        } catch (failure: IllegalArgumentException) {
+            throw ctxt.weirdNumberException(number, Capacity::class.java, failure.message.orEmpty()).withCause(failure)
         }
     }
 }
