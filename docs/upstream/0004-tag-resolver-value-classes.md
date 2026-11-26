@@ -107,8 +107,9 @@ keeps finding the `@EventTag` members but reads a tagged field through `Property
 today's reflective field read as the fallback, so the `KotlinReflectPropertyAccessStrategy` that the Kotlin extension
 already registers yields the boxed value class with no Kotlin-specific code in core; for Java payloads, a matching
 getter or `property()` accessor would then win over the raw field value. Option 2: a Kotlin-aware tag resolver in the
-Kotlin extension, leaving core untouched. Status on 2026-11-26: no maintainer answer yet; the issue is open on
-milestone "Release 5.7.0" with label "Priority 3: Could".
+Kotlin extension, leaving core untouched. Status on 2026-11-26: the issue is assigned to the author and is open on
+milestone "Release 5.7.0" with label "Priority 3: Could"; no maintainer answer on where the fix belongs yet, so work on
+the pull request waits for it.
 
 ### AnnotationBasedTagResolver tags the unboxed value of a Kotlin value-class property
 
