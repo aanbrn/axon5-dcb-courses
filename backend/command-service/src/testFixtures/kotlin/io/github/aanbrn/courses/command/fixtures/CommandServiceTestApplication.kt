@@ -7,6 +7,7 @@ import io.github.aanbrn.courses.command.CommandServiceConfigurationEnhancer
 import io.github.aanbrn.courses.command.capture.DecisionRecorder
 import io.github.aanbrn.courses.contracts.events.StudentSubscribed
 import io.github.aanbrn.courses.contracts.kernel.CourseId
+import io.github.aanbrn.courses.contracts.kernel.IdempotencyKey
 import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.Tags
 import java.util.concurrent.CompletableFuture
@@ -69,15 +70,23 @@ private constructor(
         get() = checkNotNull(harness.get()) { "The application was started without the capacity harness" }
 
     /**
-     * Dispatches [command] through the [commandGateway] and waits for its result.
+     * Dispatches [command] through the [commandGateway], with an idempotency key in its metadata, and waits for its
+     * result.
+     *
+     * Tests generate their keys (D-12): the default is a fresh key for every send, so two sends of the same command are
+     * two different intents, and a test that wants a repeat passes the same [key] twice.
      *
      * @param R the result type of the command
      * @param command the command to dispatch
      * @param resultType the class of the result type
+     * @param key the idempotency key sent in the command metadata
      * @return the result of the handler, which is a rejection value when a business rule refused the command
      */
-    fun <R : Any> send(command: Any, resultType: Class<R>): R =
-        commandGateway.send(command).resultAs(resultType).get(DECISION_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+    fun <R : Any> send(command: Any, resultType: Class<R>, key: IdempotencyKey = IdempotencyKey.random()): R =
+        commandGateway
+            .send(command, CommandServiceFixture.keyed(key))
+            .resultAs(resultType)
+            .get(DECISION_TIMEOUT_SECONDS, TimeUnit.SECONDS)
 
     /**
      * Runs one decision on a thread of [executor], in a new unit of work: source the events tagged with [course], wait

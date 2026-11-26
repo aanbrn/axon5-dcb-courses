@@ -2,9 +2,9 @@
 package io.github.aanbrn.courses.command
 
 import io.github.aanbrn.courses.command.capture.DecisionRecord
-import io.github.aanbrn.courses.command.capture.RecordedTag
 import io.github.aanbrn.courses.command.fixtures.CollectingDecisionRecorder
 import io.github.aanbrn.courses.command.fixtures.CommandServiceTestApplication
+import io.github.aanbrn.courses.command.fixtures.shouldHaveAppended
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentRejection
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
@@ -59,11 +59,8 @@ class RegisterStudentIntegrationTest {
 
         register(student, "Ada Lovelace") shouldBe RegisterStudentResult.Registered
 
+        recorder.shouldHaveAppended(STUDENT_REGISTERED_TYPE, Tags.STUDENT to student.toString())
         val record = recorder.committed().single()
-        val event = record.appendedEvents.single()
-        event.type shouldBe STUDENT_REGISTERED_TYPE
-        event.tags.filterNot { it.key == IDEMPOTENCY_TAG_KEY }.toSet() shouldBe
-            setOf(RecordedTag(Tags.STUDENT, student.toString()))
         record.appendCriteria.orEmpty() shouldContain Tags.STUDENT
         record.appendCriteria.orEmpty() shouldContain student.toString()
         (record.consistencyMarker != null) shouldBe true
@@ -104,6 +101,5 @@ class RegisterStudentIntegrationTest {
 
     private companion object {
         const val STUDENT_REGISTERED_TYPE = "courses.StudentRegistered#1"
-        const val IDEMPOTENCY_TAG_KEY = "idempotency"
     }
 }
