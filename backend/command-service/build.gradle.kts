@@ -30,8 +30,7 @@ dependencies {
 
     // The test application of the fixtures builds on the same Axon artifacts as the service; its public API exposes
     // Axon types (the event store, the unit of work factory and the command gateway), so consumers see them. The
-    // capacity
-    // harness handles a command and appends events of the contracts, so its API exposes those too.
+    // fixtures also send commands and read events of the contracts, so their API exposes those too.
     testFixturesApi(libs.axon.eventsourcing)
     testFixturesApi(project(":contracts-events"))
     testFixturesApi(project(":contracts-commands"))
