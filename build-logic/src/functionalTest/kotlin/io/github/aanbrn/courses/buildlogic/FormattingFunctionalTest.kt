@@ -157,6 +157,25 @@ class FormattingFunctionalTest {
     }
 
     @Test
+    fun `a vendored Vale style is never formatted`() {
+        val fixture = GradleFixture.standard(projectDir)
+        fixture.run("spotlessApply")
+        // The Google style is a byte for byte copy of a release archive: rules that Prettier would reflow and the
+        // empty vocabulary file that the misc target would touch must stay as they are.
+        fixture.file("config/vale/styles/Google/Messy.yml", MESSY_YAML)
+        fixture.file("config/vale/styles/Google/vocab.txt", "")
+
+        // Both checks pass although the vendored files are unformatted, and applying the formatters leaves them as
+        // they are.
+        fixture.run("spotlessPrettierCheck")
+        fixture.run("spotlessMiscCheck")
+        fixture.run("spotlessApply")
+
+        fixture.read("config/vale/styles/Google/Messy.yml") shouldBe MESSY_YAML
+        fixture.read("config/vale/styles/Google/vocab.txt") shouldBe ""
+    }
+
+    @Test
     fun `untracked files that git ignores are never formatted`() {
         git(projectDir, "init")
         val fixture = GradleFixture.standard(projectDir)
@@ -212,6 +231,7 @@ class FormattingFunctionalTest {
 
     private companion object {
         const val MESSY_JSON = "{\"name\":\"x\",   \"items\":[1,2,3]}\n"
+        const val MESSY_YAML = "extends:   existence\nmessage:   'x'\n\n\n\ntokens: [ a,b ]\n"
         const val MESSY_MARKDOWN = "#   Title\n\n\n\n*   first\n*   second\n"
     }
 }

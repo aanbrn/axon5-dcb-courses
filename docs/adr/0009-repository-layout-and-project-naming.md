@@ -138,7 +138,7 @@ place and makes the dependency graph readable.
 
 - Good, because the permanent safeguards (the conflict test, the round trip and the decision-capture test) need a real module
   that `check` runs.
-- Bad, because a module exists before the service it will become. Keeping the wiring in the spike directory would leave the
+- Bad, because a module exists before the service it becomes. Keeping the wiring in the spike directory would leave the
   safeguards outside the build.
 
 ## More Information

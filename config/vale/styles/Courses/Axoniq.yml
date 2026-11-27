@@ -1,0 +1,11 @@
+---
+# The vendor writes its name "Axoniq" (https://www.axoniq.io/); "AxonIQ" survives only in GitHub organisation paths such
+# as AxonIQ/AxonFramework. The token therefore matches "AxonIQ" only when no path or URL segment character follows it.
+# Code spans are never checked by Vale. The vocabulary accepts the name in any case, so this rule is its only check.
+extends: existence
+message: "Write the vendor's name as 'Axoniq' in prose; 'AxonIQ' survives only in GitHub organisation paths (ADR-0019)."
+level: error
+ignorecase: false
+nonword: true
+tokens:
+  - \bAxonIQ(?:[^/A-Za-z0-9._-]|$)

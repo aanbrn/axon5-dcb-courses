@@ -109,7 +109,7 @@ author instead, drop `--template=false`; the throwaway profile then also inherit
 
 ## Upstream issue draft
 
-Colima's tracker is `https://github.com/abiosoft/colima/issues`. A search on 2026-11-23 found related but different
+The colima tracker is `https://github.com/abiosoft/colima/issues`. A search on 2026-11-23 found related but different
 reports: `abiosoft/colima#1275` (AAAA records not resolved in containers with `network.address=true`, which is about
 IPv6 addresses on a dual-stack host) and several general DNS reports (`#711`, `#785`, `#1260`). None describes the
 default forwarder dropping AAAA queries and the resulting 10 second Go lookups. The clean-profile reproduction of

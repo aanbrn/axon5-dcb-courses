@@ -291,7 +291,7 @@ jobs:
         with:
           version: ${{ steps.mise-version.outputs.version }}
           install_args: >-
-            aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate
+            aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale
 
       # Every check below lints all tracked files, whatever the pull request changed.
       - name: Lint workflows (actionlint)
@@ -311,6 +311,15 @@ jobs:
 
       - name: Check licensing metadata (REUSE)
         run: reuse lint
+
+      # typos reads only _typos.toml and applies its exclusions to the files git lists. Vale reads only .vale.ini, whose
+      # section header selects the human-facing documents among the Markdown files; the Google style is vendored, so
+      # nothing is downloaded at lint time (ADR-0019).
+      - name: Check spelling (typos)
+        run: git ls-files -z | xargs -0 -r typos --isolated --config _typos.toml --force-exclude
+
+      - name: Lint prose (Vale)
+        run: git ls-files -z -- '*.md' | xargs -0 -r vale --no-global --config .vale.ini
 
       # Renormalise a copy of the index, never the real one, and fail when that would change anything.
       - name: Check line-ending and attribute normalisation

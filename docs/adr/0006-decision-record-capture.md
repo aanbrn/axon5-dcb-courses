@@ -80,7 +80,7 @@ How the pieces fit:
   decorator breaks.
 - The in-memory `DecisionCaptureTest` checks the record contents, and the plan that built it paired each test with a
   mutation that proves it fails when the decorator is broken.
-- Upstream record [UP-0001](../upstream/0001-decision-capture-extension-point.md) asks AxonIQ for a public extension
+- Upstream record [UP-0001](../upstream/0001-decision-capture-extension-point.md) asks Axoniq for a public extension
   point, and carries the markers at the workaround sites.
 
 ## Pros and Cons of the Options

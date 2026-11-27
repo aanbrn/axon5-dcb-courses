@@ -75,7 +75,12 @@
 #   - configuration names the gates do not read here: `.ecrc` (editorconfig-checker 4 reads only
 #     `.editorconfig-checker.json`), `taplo.toml` (Spotless passes `--config .taplo.toml`), other
 #     Prettier config names and `.prettierignore` (Spotless passes `.prettierrc.yaml` and never runs
-#     the Prettier CLI);
+#     the Prettier CLI), `_vale.ini`, `vale.ini`, `.config/vale.ini` and the global Vale configuration (the job passes
+#     `--no-global --config .vale.ini`), and `typos.toml`, `.typos.toml`, nested typos configuration files and the typos
+#     sections of `Cargo.toml` and `pyproject.toml` (the job passes `--isolated --config _typos.toml`);
+#   - the Vale vocabulary under `config/vale/styles/config/vocabularies`: adding a term needs no approval (author
+#     decision of 2026-11-27). Like a suppression marker, a broad entry shows in the reviewed diff, and a `Vale`
+#     directory in StylesPath does not override the built-in style;
 #   - .idea/: it is git-ignored, and scripts/qodana.sh refuses a project directory that contains it,
 #     so an inspection profile committed under `.idea/` fails the gate; the gate's own profile lives
 #     under the governed `.qodana/`, and the launcher installs only the committed entry-point list there;
@@ -204,7 +209,11 @@ build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts
 #   - reuse lint reads a `REUSE.toml` in any directory, which annotates its subtree, and the deprecated `.reuse/dep5`;
 #   - shellcheck, run directly and by actionlint for workflow scripts, reads `.shellcheckrc` or `shellcheckrc` in a
 #     script's directory or any parent;
-#   - zizmor reads a root `zizmor.yml` or `zizmor.yaml`; the `.github/` names are covered by `.github/**`.
+#   - zizmor reads a root `zizmor.yml` or `zizmor.yaml`; the `.github/` names are covered by `.github/**`;
+#   - Vale reads only `.vale.ini`, which the job passes with `--config` and `--no-global`, and the styles under
+#     `config/vale/styles` that its StylesPath names: the vendored Google style and the project's own `Courses` rules;
+#   - typos reads only `_typos.toml`, which the job passes with `--isolated --config`, so no other configuration file
+#     is read.
 .editorconfig
 **/.editorconfig
 .editorconfig-checker.json
@@ -219,6 +228,10 @@ shellcheckrc
 **/shellcheckrc
 zizmor.yml
 zizmor.yaml
+.vale.ini
+config/vale/styles/Google/**
+config/vale/styles/Courses/**
+_typos.toml
 
 # The build job's formatters. Spotless hands the Prettier and taplo configuration to the tools explicitly from
 # courses.root.gradle.kts, together with the licence header templates; shfmt reads the `.editorconfig` files above.
