@@ -104,11 +104,11 @@ plugin loads: `Axon Framework (io.axoniq.ide.intellij, 0.10.1)` appears in `idea
 
 - Renovate proposes new versions from the JetBrains Marketplace updates API with the 7-day cooldown and no automerge.
   The pull request uses the repository's existing `deps` label, because the `deps:*` labels belong to
-  `.github/labels.yml`; its body note lists the checksum steps. The pin never takes the renovate[bot] governance
+  `.github/labels.yml`; its body note lists the checksum steps. The pin never takes the `renovate[bot]` governance
   exemption, so a bump needs the `governance-approved` label (three cases in `test-check-pr.sh`).
 - **Sentry.** The plugin bundles a Sentry client. Static analysis of the jar: `ReportingService` initialises Sentry with a
-  hard-coded DSN, `sampleRate` 1.0 and `enableUncaughtExceptionHandler` false, and is referenced only by the IDE error
-  dialog's "Report to AxonIQ" button and a Tools-menu action, both user actions. The inspections and the usage provider
+  hard-coded DSN, `sampleRate` 1.0 and `enableUncaughtExceptionHandler` false, and is referenced only by the `Report to AxonIQ`
+  button of the IDE error dialog and a Tools-menu action, both user actions. The inspections and the usage provider
   never touch it, and the word "sentry" does not occur in the run log. The gate sends nothing without a user action.
 - Nine members were reported as unused before the plugin; the plugin clears the eight handlers. The ninth, the stored
   `@InjectEntityId` property of `EnrolmentDecision`, was real dead state (the model never reads the key), so the forced

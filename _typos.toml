@@ -35,3 +35,21 @@ extend-exclude = [
   # Binaries: the Gradle wrapper jar. typos checks a binary that is passed explicitly, so it is excluded here.
   "*.jar",
 ]
+
+[default]
+# Each pattern silences exactly one finding of a correct or deliberate text; none is a word list. Prove a new pattern by
+# counting findings before and after, and check with `git grep` that it matches nothing else.
+extend-ignore-re = [
+  # .claude/CLAUDE.md, stack table written by GSD: `-Pagent` is a Gradle project property, not "Pageant".
+  '`-Pagent`',
+  # .claude/skills/spike-findings-axon5-dcb-courses/sources/004-axon-server-licence-restart-token/README.md: "mis-set"
+  # is the hyphenated prefix "mis-" and the adjective "set".
+  'mis-set',
+  # UnsubscribeStudentSlice.kt (KDoc): "ANDed" is the verb form of the logical operator AND.
+  'are ANDed',
+  # CoursesJsonModule.kt: the imports name the Jackson package tools.jackson.databind.ser.std, where "ser" is not "set".
+  'tools\.jackson\.databind\.ser\.std\.',
+  # scripts/governance/test-ask-governed-merge.sh: "clea\\nup" is a deliberately mangled command that the test feeds
+  # to the hook, with a literal backslash pair inside the word.
+  'clea\\\\nup',
+]

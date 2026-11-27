@@ -10,7 +10,7 @@ decision-makers: ["repository author"]
 
 The project is developed with Claude Code and GSD, and the agents benefit from vetted skills (Axon, Gradle) and from MCP
 servers for library documentation (Context7) and browser checks (Playwright). A skill is an instruction that an agent
-follows, and an MCP server is a program that an agent can call, so both are an input to code changes and a supply-chain
+follows, and an MCP server is a program that an agent can call, so both are an input to code changes and a supply chain
 surface (AIDEV-01, AIDEV-03, AIDEV-04).
 
 Four questions came up in Phase 2:
@@ -34,7 +34,7 @@ Four questions came up in Phase 2:
 - Survey every stack area and install only what Phases 2 to 4 need (chosen), versus install every candidate now.
 - Skills only as marketplace plugins pinned by full commit SHA (chosen), versus copying skills into `.claude/`.
 - Vendoring a skill that no marketplace publishes as a byte-identical copy in `.claude/skills/` at a pinned commit (chosen
-  on 2026-11-25 for `dynamic-consistency-boundaries`), versus waiting until AxonIQ publishes it, versus moving it into the
+  on 2026-11-25 for `dynamic-consistency-boundaries`), versus waiting until Axoniq publishes it, versus moving it into the
   repository-local plugin of Phase 8 (AIDEV-02).
 - MCP servers as exact-version mise `npm:` tools (chosen), versus `npx` with an exact version and a Renovate regex manager.
 - GSD `agent_skills` filled in Phase 2 after the survey (chosen), versus deferred.
@@ -77,7 +77,7 @@ was an option.
 
 - **What.** The `dynamic-consistency-boundaries` skill of `AxonIQ/AxonFramework`, added upstream on 2026-06-16, is copied
   byte for byte at commit `f521585` (the full SHA is in the README beside the copy). The author approved it on 2026-11-25
-  against the review criteria: official AxonIQ repository, Apache-2.0, Markdown only.
+  against the review criteria: official Axoniq repository, Apache-2.0, Markdown only.
 - **Why.** No marketplace publishes it, so the plugin rule of D-40 cannot admit it. Phase 3 designs DCB decisions now.
   Claude Code loads project skills only from `.claude/skills/`, and the repository-local plugin of AIDEV-02 is for the
   project's own skills and arrives in Phase 8.
@@ -85,7 +85,7 @@ was an option.
   `.claude/`, and AIDEV-03 limits the tracked `.claude/` files. Both now allow this one vendored skill.
 - **Controls.** The copy is never edited and sits outside the formatters. Its README is the one place of the pin and holds
   the verify and update steps. The `.gitignore` exception and the `claude-tracking` allow-list of `scripts/doctor.sh` name
-  exactly this directory. `REUSE.toml` resolves the copies to Apache-2.0 with the AxonIQ copyright, and `NOTICE` names
+  exactly this directory. `REUSE.toml` resolves the copies to Apache-2.0 with the Axoniq copyright, and `NOTICE` names
   them. The `agent_skills` mapping is pinned by the whole-file policy of ADR-0004.
 - **Updates.** No Renovate manager tracks the vendored skill. A custom manager could change only the commit in the
   README, because copying the new files needs post-upgrade commands, which Renovate runs only where its operator allows
@@ -190,5 +190,5 @@ was an option.
 - Related: ADR-0004 (the `agent_skills` mapping and the GSD configuration policy) and ADR-0012 (the npm developer tools are outside
   the licence check and pass through the AIDEV-04 gate instead).
 - Revisit a deferred verdict when its phase starts or when its blocker is lifted, for example when the Spring Boot plugin can
-  be pinned by commit. Revisit the exception for the spike-findings skill if GSD changes its wrap-up path. When AxonIQ
+  be pinned by commit. Revisit the exception for the spike-findings skill if GSD changes its wrap-up path. When Axoniq
   publishes the DCB skill in a marketplace, replace the vendored copy with a pinned plugin.

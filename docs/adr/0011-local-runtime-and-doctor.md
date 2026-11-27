@@ -92,9 +92,9 @@ needs no helper container, keeps one source for every version, and tells the con
 - Bad, because Axon Server's own setting creates the context: a defect there cannot be worked around by a script. Upstream
   record UP-0013 shows a related trap, the v1 endpoint `/v1/public/context` reports `dcbContext: false` for the DCB
   context, which only matters to tooling that reads that endpoint.
-- Bad, because of an open concern that is not verified on this version. A forum report (AxonIQ forum topic 6639, February
+- Bad, because of an open concern that is not verified on this version. A forum report (Axoniq forum topic 6639, February
   2026, Axon Server Enterprise 2025.2.4) describes `standalone-dcb=true` together with a valid Platform token on fresh
-  volumes leaving the `_admin` context in a pre-vote loop, so the `default` DCB context is never created; AxonIQ's
+  volumes leaving the `_admin` context in a pre-vote loop, so the `default` DCB context is never created; Axoniq's
   workaround there is `axoniq.axonserver.autocluster.dcb=true`. This compose file uses `standalone-dcb` with an optional token
   on fresh volumes and was tested on 2026.1.8 without a token only. Check this combination before relying on the token with
   empty volumes.

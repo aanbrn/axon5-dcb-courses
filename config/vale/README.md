@@ -75,7 +75,9 @@ gives for the vendored DCB skill.
 ## Vocabulary
 
 `styles/config/vocabularies/Courses/accept.txt` holds the canonical spellings of product names and the accepted domain
-terms, one regular expression per line, sorted case-insensitively. An exact entry such as `Axon Server` makes
-`Vale.Terms` enforce its case everywhere, sentence starts included, and a `(?i)` entry accepts a generic word in any
-case. `reject.txt` holds the forms that are always wrong, which `Vale.Avoid` reports. Commands, paths, flags and
+terms, one regular expression per line, sorted case-insensitively without the `(?i)` prefix. An exact entry such as
+`Axon Server` makes `Vale.Terms` enforce its case everywhere, sentence starts included, and a `(?i)` entry accepts a
+word in any case: a generic word such as `buildpack`, a name whose lowercase form is also a literal value, such as
+`gradle` in the front matter of an upstream record (Vale checks front matter values, and `TokenIgnores` does not reach
+them), and `Axoniq`, whose only check is the `Courses.Axoniq` rule. `reject.txt` holds the forms that are always wrong, which `Vale.Avoid` reports. Commands, paths, flags and
 identifiers belong in code spans, which Vale does not check, and not in the vocabulary.

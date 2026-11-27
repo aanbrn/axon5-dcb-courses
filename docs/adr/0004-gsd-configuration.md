@@ -125,7 +125,7 @@ the plugins approved in plan 02-05: `axoniq-app-dev` from `AxonIQ/agent-skills` 
 `gradle-best-practices` from `gradle/gradle-skills` at commit `00b7790`. The `gradle-wrapper-upgrade` skill of
 the Gradle plugin is deliberately not mapped: no agent needs it, because wrapper upgrades are not agent work.
 
-The DCB skill is `dynamic-consistency-boundaries`, which AxonIQ keeps in the Axon Framework repository but publishes
+The DCB skill is `dynamic-consistency-boundaries`, which Axoniq keeps in the Axon Framework repository but publishes
 in no marketplace, so it is vendored at commit `f521585` under `.claude/skills/`
 ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md); the full SHA lives in the skill's README). The pattern mapper
 and the code reviewer do not get it: they work from the patterns and constraints the project has proven, which the

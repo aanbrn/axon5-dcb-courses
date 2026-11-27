@@ -80,11 +80,11 @@ An issue is published, commented on or reacted to only after the author has appr
 record, in a verbatim publishable block, until then. Publication of the first batch followed this rule: the author approved
 UP-0001, UP-0002, UP-0003, UP-0004 and UP-0007, which became AxonIQ/AxonFramework#5326, #5327 and #5328 and
 AxonIQ/axoniq-framework#811 and #812, and the records moved to `reported` with those links. UP-0005 is `reported` through an
-existing upstream issue (AxonIQ/AxonFramework#3761). UP-0006 and UP-0013 are drafts for the AxonIQ forum, which the author posts
+existing upstream issue (AxonIQ/AxonFramework#3761). UP-0006 and UP-0013 are drafts for the Axoniq forum, which the author posts
 later. UP-0010 and UP-0011 are withheld until their reproductions are re-verified on a clean setup, and UP-0008,
 UP-0009 and UP-0012 link upstream issues that already exist.
 
-A draft for a Discourse forum, such as the AxonIQ forum at `discuss.axoniq.io`, is never filled into the composer in one
+A draft for a Discourse forum, such as the Axoniq forum at `discuss.axoniq.io`, is never filled into the composer in one
 automated action. Discourse sends a post from an account at trust level 0 to the moderation queue when its composer was
 filled faster than the forum's minimum first-post typing time (`min_first_post_typing_time`, about 3 seconds by
 default), and while that post is pending the account cannot open another topic. On 2026-11-25 the UP-0006 topic was held

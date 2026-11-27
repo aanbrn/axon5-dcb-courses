@@ -88,7 +88,7 @@ only where the file lives.
   matches a governed entry, ignoring ASCII case as the default macOS file system does, it asks and names the entry and
   the worktree, except for a match relative to an agent worktree.
   - **Agent worktree.** A worktree that `git worktree list --porcelain -z` of the session's repository reports, that is
-    on a branch (not detached, bare or prunable), whose path both as written and with symbolic links resolved is exactly
+    on a branch (not detached, bare or `prunable`), whose path both as written and with symbolic links resolved is exactly
     `<session root or main worktree root>/.claude/worktrees/agent-<id>` (`<id>` made of A-Z, a-z, 0-9, dot, underscore
     and hyphen, compared byte for byte), whose branch is `agent-<id>` or `worktree-agent-<id>`, and which is neither the
     session root nor the main worktree root. The exemption covers a match relative to that root and a match relative to
@@ -96,7 +96,7 @@ only where the file lives.
     `.claude/worktrees/agent-<id>/<file>`), and only for a path that starts with the agent root followed by a slash,
     byte for byte. Every other match and every resolved spelling is still checked, so a `..` path, a symbolic link into
     the main checkout, a directory replaced by a link, and a different case spelling of the directory all ask. No
-    environment variable and no tool-input field beyond the file path and cwd takes part in the decision.
+    environment variable and no tool-input field beyond the file path and `cwd` takes part in the decision.
   - **Still asking.** The main checkout and a session started inside an agent worktree (its own tree). EnterWorktree
     worktrees (`worktree-<name>`, later renamed to `gsd/phase-*` and pushed as the pull request branch without a merge
     into the main checkout). Worktrees outside `.claude/worktrees/`. Workflow-tool worktrees (`worktree-wf_*`), which
@@ -114,7 +114,7 @@ only where the file lives.
   files changed since the merge base with the target's `HEAD` (`git diff --no-renames --name-only HEAD...<ref>`, so a
   file moved out of a governed path counts) and asks when one is governed, listing them. `git merge --abort` and
   `--quit` pass. It also asks when a shell reads its script from standard input (a pipe, `/dev/stdin`, a process
-  substitution, a heredoc fed to another command), when a script, eval text or program comes from a shell expansion, or
+  substitution, a heredoc fed to another command), when a script, `eval` text or program comes from a shell expansion, or
   when the lexing is left incomplete (an unterminated quote, substitution or heredoc), if the command mentions a merge
   anywhere. Since the amendment it is the single confirmation point for governed work done in an agent worktree.
   - **Shell options.** Behind a shell the hook reads the options the way bash does: a cluster takes a value for each `o`
@@ -229,7 +229,7 @@ only where the file lives.
 ### Confirmation
 
 - `checkClaudeAskRules` (`AskRulesCheck` with `GovernanceHooks`) checks, besides the ask rules, that
-  `.claude/settings.json` registers each hook exactly once with its matcher, command, args and `onFailure: "block"`,
+  `.claude/settings.json` registers each hook exactly once with its matcher, command, `args` and `onFailure: "block"`,
   without `if` or `async`, that `disableAllHooks` is not true, and that both scripts exist and are governed paths. Its
   TestKit tests are in `AskRulesCheckHooksFunctionalTest`.
 - `scripts/governance/test-ask-governed-edit.sh` and `test-ask-governed-merge.sh` run the real hooks against throwaway

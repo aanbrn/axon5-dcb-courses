@@ -1,7 +1,7 @@
 # Build performance
 
 The build is tuned for fast feedback, and its speed is measured with
-[gradle-profiler](https://github.com/gradle/gradle-profiler) scenarios committed in
+[`gradle-profiler`](https://github.com/gradle/gradle-profiler) scenarios committed in
 `performance.scenarios`. The scenarios run manually, never in CI: timings from shared CI runners are
 too noisy to compare, and a scheduled profiler job was considered and not adopted (decision D-20).
 
@@ -13,11 +13,11 @@ mise x -- gradle-profiler --benchmark --project-dir . --scenario-file performanc
   clean_build noop_build abi_change config_cache_hit
 ```
 
-`mise x --` puts the pinned gradle-profiler, Node.js, shfmt and taplo on `PATH`. Name one scenario
+`mise x --` puts the pinned `gradle-profiler`, Node.js, shfmt and taplo on `PATH`. Name one scenario
 instead of four to run only that one, and add `--dry-run` to check that the file parses.
 
 The first run downloads a Gradle distribution and every dependency into `gradle-user-home/`, which
-takes several minutes and about a gigabyte. Later runs reuse it. gradle-profiler writes its results
+takes several minutes and about a gigabyte. Later runs reuse it. `gradle-profiler` writes its results
 into `profile-out/`, or into `profile-out-2/` and so on when that directory already exists, so
 delete it first. Both directories are ignored by git and excluded from every formatter, so they
 never need cleaning up for the build to pass. Remove them when you are done.
@@ -47,7 +47,7 @@ Each of these is a deliberate choice, and the build fails rather than silently l
 - **Tuned JVM arguments** for the daemon and the Kotlin daemon (`org.gradle.jvmargs` and
   `kotlin.daemon.jvmargs`: a 1 GiB heap and the parallel collector). Tune them against the baseline
   below rather than by feel.
-- **No kapt**: annotation processing would force a slow Java stub generation step on every Kotlin
+- **No `kapt`**: annotation processing would force a slow Java stub generation step on every Kotlin
   compile, so mapping and boilerplate are written in plain Kotlin.
 - **Parallel test forks**: every test task uses half of the available processors as forks.
 
@@ -68,12 +68,12 @@ no change to the build. A scan sends build data to an external service, so it is
 Measured on 2026-11-21 on macOS, arm64, 10 cores, with a warm daemon and a warm `gradle-user-home`.
 The value is the median of the measured builds in milliseconds; warm-ups are not counted.
 
-| Scenario         | Median (ms) | Warm-ups | Measured builds | Notes                                                                                                                                                             |
-| ---------------- | ----------- | -------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| clean_build      | 4812        | 1        | 3               | The first warm-up took 115 s because it also ran every TestKit functional test of the included `build-logic` build. A clean root build then reuses those results. |
-| noop_build       | 328         | 2        | 5               | Up-to-date checks only. The first warm-up took 6.8 s, which is configuration and the cold daemon.                                                                 |
-| abi_change       | 448         | 2        | 5               | Re-measured on 2026-11-23 on `contracts-kernel`, which replaced the retired sample module. Recompiles it, rebuilds its jar and runs nothing else (401 to 558 ms). |
-| config_cache_hit | 70          | 2        | 8               | The configuration cache entry is reused. The first warm-up took 5.8 s, because it computed the task graph and stored the entry.                                   |
+| Scenario           | Median (ms) | Warm-ups | Measured builds | Notes                                                                                                                                                             |
+| ------------------ | ----------- | -------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clean_build`      | 4812        | 1        | 3               | The first warm-up took 115 s because it also ran every TestKit functional test of the included `build-logic` build. A clean root build then reuses those results. |
+| `noop_build`       | 328         | 2        | 5               | Up-to-date checks only. The first warm-up took 6.8 s, which is configuration and the cold daemon.                                                                 |
+| `abi_change`       | 448         | 2        | 5               | Re-measured on 2026-11-23 on `contracts-kernel`, which replaced the retired sample module. Recompiles it, rebuilds its jar and runs nothing else (401 to 558 ms). |
+| `config_cache_hit` | 70          | 2        | 8               | The configuration cache entry is reused. The first warm-up took 5.8 s, because it computed the task graph and stored the entry.                                   |
 
 How to read it: `noop_build` is the number to protect, because it is what every contributor pays
 when nothing changed. A rise there usually means a task lost its up-to-date check, so run

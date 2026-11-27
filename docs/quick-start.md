@@ -54,10 +54,10 @@ PostgreSQL already holds port 5432 on your machine, set `POSTGRES_PORT` in `.env
 
 Axon Server runs without a licence for development, with a time limit:
 
-- An Axon Server that is not registered with an AxonIQ Platform workspace shuts down about 12 hours after it starts.
+- An Axon Server that is not registered with an Axoniq Platform workspace shuts down about 12 hours after it starts.
 - Every container restart starts a new window of 12 hours: `docker compose restart axonserver` is the way to get one.
   Recreating the container or wiping the volumes starts a new window as well.
-- An AxonIQ Platform token lifts the limit. Create an environment in an AxonIQ Platform workspace, copy `.env.example`
+- An Axoniq Platform token lifts the limit. Create an environment in an Axoniq Platform workspace, copy `.env.example`
   to `.env` (it is git-ignored), uncomment `AXONIQ_PLATFORM_AUTHENTICATION` and replace the placeholder with
   `<environment-id>:<token>`. Then run `docker compose up -d --wait` again.
 - Never set the variable to an empty value. Axon Server then treats the Platform connection as configured, fails to
@@ -72,7 +72,7 @@ The observations behind these rules, the options that were weighed and the check
 ## Check the connection from inside the network
 
 The `probe` service runs on request. It reaches Axon Server by its service name, on the health endpoint and on the gRPC
-port, the way a service in the compose project will:
+port, the way a service in the compose project does:
 
 ```shell
 docker compose --profile probe run --rm probe

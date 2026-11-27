@@ -12,11 +12,11 @@ reported: "2026-11-25"
 updated: "2026-11-25"
 ---
 
-# UP-0006: An empty AxonIQ Platform token leaves Axon Server running with dead HTTP and gRPC endpoints
+# UP-0006: An empty Axoniq Platform token leaves Axon Server running with dead HTTP and gRPC endpoints
 
 ## Symptom
 
-Axon Server 2026.1.8 treats `AXONIQ_PLATFORM_AUTHENTICATION` as "the AxonIQ Platform is configured" as soon as the
+Axon Server 2026.1.8 treats `AXONIQ_PLATFORM_AUTHENTICATION` as "the Axoniq Platform is configured" as soon as the
 variable is defined, even when its value is empty. It then logs `[LICENSE] Axoniq Platform is configured. Awaiting
 license retrieval...` and fails in a startup runner:
 
@@ -97,8 +97,8 @@ consecutive runs with `AXONIQ_AXONSERVER_STANDALONE_DCB=true`.
 
 ## Upstream issue draft
 
-Axon Server is not open source and has no public issue tracker, so the target is the AxonIQ forum
-(`https://discuss.axoniq.io`, category for Axon Server) or AxonIQ support. A search of the forum on 2026-11-23 found no
+Axon Server is not open source and has no public issue tracker, so the target is the Axoniq forum
+(`https://discuss.axoniq.io`, category for Axon Server) or Axoniq support. A search of the forum on 2026-11-23 found no
 report of this behavior; the one topic about the Platform variable concerns a Raft pre-vote loop with a valid token on
 a fresh volume, which is a different defect.
 
@@ -112,7 +112,7 @@ the forum title adds the `Axon Server 2026.1.8:` prefix to the draft heading. Th
 published text. The same day the author edited the post to add the AI-assistance disclosure line at its end, as in
 UP-0013.
 
-Maintainer response on 2026-11-25 (Marc Gathier, AxonIQ,
+Maintainer response on 2026-11-25 (Marc Gathier, Axoniq,
 [reply](https://discuss.axoniq.io/t/axon-server-2026-1-8-empty-axoniq-platform-authentication-is-treated-as-configured-and-crashes-the-startup-runner/6851/2)):
 "In the next release we will ensure that a blank authentication value is treated the same as when it is not set." The
 record stays `reported` and the workaround stays until an Axon Server release ships the fix and meets the removal

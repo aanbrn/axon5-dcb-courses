@@ -66,7 +66,7 @@ Chosen options: the first of each pair above, for the reasons below.
   `toString()` on it. For a value class over `UUID` that is the unboxed raw UUID, so events are tagged
   `course=01a20333-…` while every criterion built from a `CourseId` asks for `course=course_01…`. The two never match
   and the criteria select nothing: no error, only invariants that silently stop being enforced. The short
-  `KotlinTagResolver` reads the property through kotlin-reflect, so the value class is boxed and the tag is the
+  `KotlinTagResolver` reads the property through `kotlin-reflect`, so the value class is boxed and the tag is the
   canonical TypeID. It is registered as the `TagResolver` component and tracked as UP-0004.
 - **Entities register with `UUID`.** `@TargetEntityId` on a value-class property resolves the unboxed type, so an entity
   module registered with `CourseId::class.java` fails with `MissingRepositoryException … with id type [java.util.UUID]`.

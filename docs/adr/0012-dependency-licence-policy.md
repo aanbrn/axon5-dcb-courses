@@ -73,7 +73,7 @@ lenient. The jk1 report plugin stays the documented fallback and was not needed.
 ### Scope
 
 - **JVM half, now.** Phase 2 delivers the check for every Kotlin module.
-- **npm half, Phase 5.** npm project dependencies join the same policy when the frontend's `package.json` lands. The owner of
+- **npm half, Phase 5.** npm project dependencies join the same policy when the `package.json` of the frontend lands. The owner of
   that half is recorded in the REQUIREMENTS.md traceability row `CICD-09 | Phase 2 (JVM), Phase 5 (npm)` and in the ROADMAP
   Cross-Cutting row `CICD-09 (npm half), UPS-02 (index on the site) | Phase 5`. A second source joins by producing a
   CycloneDX document and registering another instance of the same check against the same policy (D-30).
@@ -84,8 +84,8 @@ lenient. The jk1 report plugin stays the documented fallback and was not needed.
 
 ### Consequences
 
-- Good, because the SBOM that the check reads is the one the image SBOMs will reuse, so the licence statement and the
-  supply-chain statement do not drift.
+- Good, because the SBOM that the check reads is the one the image SBOMs reuse, so the licence statement and the
+  supply chain statement do not drift.
 - Good, because an unknown licence fails the build at the introducing commit, and the exceptions are a short, reasoned,
   mirrored list.
 - Bad, because the check runs once per module, so the SBOM task runs in every module even where the dependency set is the

@@ -54,7 +54,7 @@ what local builds and Renovate read or weakening the cache policy.
   the plugin list, because it is Gradle's implicit default and disappears once that list is not empty. A file the mirror
   lacks (HTTP 404, for example a Plugin Portal marker) is found in the repositories behind it.
 - The local composite action `.github/actions/maven-central-mirror` installs the script into
-  `${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/`, and each of the five Gradle jobs calls it after setup-gradle. A file
+  `${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/`, and each of the five Gradle jobs calls it after `setup-gradle`. A file
   there reaches every Gradle invocation of a job, including the one inside `scripts/doctor.sh --ci`, with no change to
   any command line. One definition replaces five copies, so the step cannot drift between jobs, and the init script's
   contribution to the configuration-cache fingerprint is the same everywhere, on `main` and on pull requests.
