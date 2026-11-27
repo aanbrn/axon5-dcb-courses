@@ -296,6 +296,10 @@ Use these entry points:
 Do not make direct repo edits outside a GSD workflow unless the user explicitly asks to bypass it.
 <!-- GSD:workflow-end -->
 
+**No deviation from GSD.** Every step goes through the GSD command, workflow or `gsd-tools` verb that covers it. When
+GSD has no mechanism for a situation, or a workflow step seems not to fit, stop and ask the author before doing anything
+else; an improvised substitute needs the author's explicit approval.
+
 <!-- GSD:profile-start -->
 
 ## Developer Profile
