@@ -49,4 +49,22 @@ class TypeIdVectorsTest {
             failure.message.orEmpty() shouldStartWith "Malformed TypeID '"
         }
     }
+
+    @Test
+    fun `encoding refuses a malformed prefix and names it`() {
+        listOf("Upper", "_leading", "trailing_", "with-dash").forEach { prefix ->
+            val failure = shouldThrow<IllegalArgumentException> { TypeId.encode(prefix, UUID(0, 0)) }
+
+            failure.message.orEmpty() shouldStartWith "Malformed TypeID '$prefix'"
+        }
+    }
+
+    @Test
+    fun `a suffix with a character outside ASCII is rejected as an invalid character`() {
+        val suffix = "0".repeat(25) + "\u00e9"
+
+        val failure = shouldThrow<IllegalArgumentException> { TypeId.decode("course_$suffix") }
+
+        failure.message.orEmpty() shouldStartWith "Malformed TypeID 'course_$suffix': invalid character"
+    }
 }

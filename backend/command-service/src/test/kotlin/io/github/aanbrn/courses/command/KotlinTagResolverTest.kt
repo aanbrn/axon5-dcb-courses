@@ -126,6 +126,32 @@ class KotlinTagResolverTest {
         tags.none { it.key() == Tags.IDEMPOTENCY } shouldBe true
     }
 
+    @Test
+    @TestTag("IDEM-01")
+    fun `an event appended in a unit of work that handles no message is tagged from its payload only`() {
+        val tags =
+            SimpleUnitOfWorkFactory(EmptyApplicationContext.INSTANCE)
+                .create()
+                .executeWithResult { context ->
+                    CompletableFuture.completedFuture(
+                        resolver.resolve(event(StudentSubscribed(course, student)), context),
+                    )
+                }
+                .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+
+        tags shouldBe setOf(Tag.of(Tags.COURSE, course.toString()), Tag.of(Tags.STUDENT, student.toString()))
+    }
+
+    @Test
+    fun `an event without a payload has no tags`() {
+        resolver.resolve(GenericEventMessage(MessageType("no-payload"), null)).shouldBeEmpty()
+    }
+
+    @Test
+    fun `a tag annotation on the getter of a property without a backing field is read`() {
+        resolver.resolve(event(TaggedOnGetter(course))) shouldBe setOf(Tag.of(Tags.COURSE, course.toString()))
+    }
+
     private fun commandWith(metadata: Metadata) =
         GenericCommandMessage(MessageType(RegisterStudent::class.java), RegisterStudent(student, StudentName.of("Ada")))
             .andMetadata(metadata)
@@ -145,6 +171,12 @@ class KotlinTagResolverTest {
     private companion object {
         const val TIMEOUT_SECONDS = 10L
     }
+}
+
+private class TaggedOnGetter(private val id: CourseId) {
+    @get:EventTag(key = Tags.COURSE)
+    val derived: CourseId
+        get() = id
 }
 
 private class PrivatelyTagged(@EventTag(key = Tags.COURSE) private val course: CourseId) {
