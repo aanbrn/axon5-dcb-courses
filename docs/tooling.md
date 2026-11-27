@@ -150,7 +150,11 @@ it chose a different one.
   `EditorConfigOptionRedundancy` is excluded for `.editorconfig`, because INFRA-14 requires it to
   define settings for every file type explicitly.
 - The policy is to fix a finding. When the fix reads worse, add `@Suppress("<InspectionId>")` with a
-  reason comment.
+  reason comment. Qodana's `RedundantSuppression` reports a suppression of an IntelliJ inspection id
+  (`UnstableApiUsage`, `RedundantVisibilityModifier`) once nothing under it is reported any more, in production
+  code, tests and build scripts alike, so the gate fails. No gate reports a stale suppression of a Kotlin
+  compiler diagnostic (`UNCHECKED_CAST`) or of a detekt rule id (`TooGenericExceptionCaught`): Qodana, the
+  Kotlin compiler and detekt all stay silent. Remove a suppression in the change that makes it unnecessary.
 - Local run: `scripts/qodana.sh` analyses the committed HEAD with the same image and flags as CI, in
   `QODANA_WORK_DIR`. The first run takes about half an hour (a multi-GB image, Gradle and JDK
   downloads), later runs a few minutes. The work directory holds `cache/gradle` (the Gradle home, shared
