@@ -12,6 +12,7 @@ import io.github.aanbrn.courses.contracts.kernel.Tags
 import io.github.aanbrn.courses.contracts.kernel.fixtures.TestIds
 import io.github.aanbrn.courses.contracts.kernel.normalizeCourseName
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldNotContain
@@ -80,6 +81,22 @@ class KotlinTagResolverTest {
         val tags = resolver.resolve(event(PrivatelyTagged(course)))
 
         tags shouldBe setOf(Tag.of(Tags.COURSE, course.toString()))
+    }
+
+    @Test
+    fun `a tagged property whose value is null yields no tag`() {
+        val payload = OptionallyTagged(name = null, course = course)
+        payload.name.shouldBeNull()
+
+        resolver.resolve(event(payload)) shouldBe setOf(Tag.of(Tags.COURSE, payload.course.toString()))
+    }
+
+    @Test
+    fun `a nullable value-class property that holds null yields no tag`() {
+        val payload = OptionallyTagged(name = "event modeling", course = null)
+        payload.course.shouldBeNull()
+
+        resolver.resolve(event(payload)) shouldBe setOf(Tag.of(Tags.COURSE_NAME, "event modeling"))
     }
 
     @Test
@@ -184,3 +201,8 @@ private class TaggedOnGetter(private val id: CourseId) {
 private class PrivatelyTagged(@EventTag(key = Tags.COURSE) private val course: CourseId) {
     override fun toString(): String = "PrivatelyTagged($course)"
 }
+
+private class OptionallyTagged(
+    @EventTag(key = Tags.COURSE_NAME) val name: String?,
+    @EventTag(key = Tags.COURSE) val course: CourseId?,
+)
