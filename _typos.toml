@@ -1,0 +1,37 @@
+# typos configuration of the spelling gate (ADR-0019).
+#
+# The pre-commit hook and the CI Lint job run `typos --isolated --config _typos.toml --force-exclude <files>` from the
+# repository root, so any other typos configuration file, in a parent directory or nested, is ignored. The files passed
+# to typos are the tracked ones (the hook passes the staged ones), and `--force-exclude` applies the exclusions below to
+# them as well. The locale stays at the default `en`, which accepts British and American spellings; the prose is
+# British.
+#
+# This file is governed (governance/governed-paths.txt): a change to it can exclude files or silence findings. Every
+# entry carries the reason it exists.
+
+[files]
+extend-exclude = [
+  # GSD working artifacts: generated planning documents, plans, research and summaries.
+  "/.planning/",
+  # The vendored dynamic-consistency-boundaries skill is a byte for byte copy (its README.md names the pinned commit).
+  "/.claude/skills/dynamic-consistency-boundaries/SKILL.md",
+  "/.claude/skills/dynamic-consistency-boundaries/references/",
+  # The vendored Vale Google style is a byte for byte copy (config/vale/README.md names the pinned release).
+  "/config/vale/styles/Google/",
+  # The official TypeID test vectors are copied byte for byte and contain deliberately invalid identifiers.
+  "/backend/contracts/kernel/src/test/resources/typeid/",
+  # Verbatim licence texts.
+  "/LICENSES/",
+  # Generated lockfiles.
+  "/mise.lock",
+  "/.mise/locks/",
+  # Generated from the version catalog by the generateComposeVersions task.
+  "/compose/versions.env",
+  # Rendered diagrams: the SVG text is generated.
+  "/docs/**/*-light.svg",
+  "/docs/**/*-dark.svg",
+  # Written by release-please on the first release.
+  "/CHANGELOG.md",
+  # Binaries: the Gradle wrapper jar. typos checks a binary that is passed explicitly, so it is excluded here.
+  "*.jar",
+]

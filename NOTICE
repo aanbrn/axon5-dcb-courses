@@ -41,6 +41,12 @@ Agent skill
   Apache-2.0 licence of that project; the README.md beside it names the pinned commit and REUSE.toml records the
   licence.
 
+Vale style
+
+  The style in config/vale/styles/Google/ is copied byte for byte from the Google.zip asset of release v0.7.2 of
+  https://github.com/vale-cli/Google and stays under the MIT licence of that project; the README.md in config/vale/
+  names the pinned release and REUSE.toml records the licence.
+
 Axoniq Framework terms
 
   The Axoniq Framework modules and the Axon Server client are not open source. They are provided under the Axoniq

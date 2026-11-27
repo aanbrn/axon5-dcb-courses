@@ -1,0 +1,37 @@
+actionlint
+Awaitility
+Axon Framework
+Axon Server
+Axoniq
+colima
+Corepack
+detekt
+Develocity
+Docker Compose
+Dokka
+Dynamic Consistency Boundar(?:y|ies)
+gitleaks
+Gradle
+IntelliJ
+Javadoc
+KDoc
+Konsist
+Kotest
+Kotlin
+Kover
+ktfmt
+lefthook
+Liberica
+mise
+Paketo
+Qodana
+Renovate
+Ryuk
+shellcheck
+shfmt
+Structurizr
+taplo
+Temurin
+Testcontainers
+TypeID
+zizmor

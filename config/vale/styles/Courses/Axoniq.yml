@@ -1,0 +1,9 @@
+---
+# The vendor writes its name "Axoniq" (https://www.axoniq.io/); "AxonIQ" survives only in GitHub organisation paths such
+# as AxonIQ/AxonFramework, which .vale.ini lists in TokenIgnores. Code spans and URLs are never checked by Vale.
+extends: existence
+message: "Write the vendor's name as 'Axoniq' instead of '%s' (ADR-0019)."
+level: error
+ignorecase: false
+tokens:
+  - AxonIQ

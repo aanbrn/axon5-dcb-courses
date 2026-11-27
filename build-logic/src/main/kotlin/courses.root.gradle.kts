@@ -23,6 +23,8 @@ val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()
 // `.gsd` holds GSD's self-ignored runtime state, such as dispatch sentinels.
 // `gradle-user-home` and `profile-out*` are written into the project by gradle-profiler.
 // Untracked files that git ignores are skipped as well (`gitIgnored` below); tracked files are always formatted.
+// `LICENSES` holds the verbatim licence texts and `config/vale/styles/Google` the byte for byte copy of a vendored Vale
+// style (config/vale/README.md), so a formatter must never touch either.
 val excludedDirectoryNames =
     listOf(
         "build",
@@ -38,7 +40,9 @@ val excludedDirectoryNames =
         "gradle-user-home",
         "profile-out*",
     )
-val excluded = excludedDirectoryNames.map { "**/$it/**" } + listOf("gradle/wrapper/**", "LICENSES/**")
+val excluded =
+    excludedDirectoryNames.map { "**/$it/**" } +
+        listOf("gradle/wrapper/**", "LICENSES/**", "config/vale/styles/Google/**")
 
 /** The absolute path of [name] on the build's `PATH`, absent when the executable is not installed. */
 fun executableOnPath(name: String): Provider<String> =
@@ -184,6 +188,7 @@ spotless {
                     ".gitignore",
                     ".nvmrc",
                     ".java-version",
+                    ".vale.ini",
                     ".env.example",
                     "NOTICE",
                     "governance/gsd-version",

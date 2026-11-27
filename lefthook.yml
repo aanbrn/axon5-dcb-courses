@@ -17,6 +17,7 @@ pre-commit:
         - ".gitignore"
         - ".nvmrc"
         - ".java-version"
+        - ".vale.ini"
       run: mise x -- scripts/format-staged.sh {staged_files}
       stage_fixed: true
 
