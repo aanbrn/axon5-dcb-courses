@@ -149,7 +149,9 @@ class KotlinTagResolverTest {
 
     @Test
     fun `a tag annotation on the getter of a property without a backing field is read`() {
-        resolver.resolve(event(TaggedOnGetter(course))) shouldBe setOf(Tag.of(Tags.COURSE, course.toString()))
+        val payload = TaggedOnGetter(course)
+
+        resolver.resolve(event(payload)) shouldBe setOf(Tag.of(Tags.COURSE, payload.derived.toString()))
     }
 
     private fun commandWith(metadata: Metadata) =

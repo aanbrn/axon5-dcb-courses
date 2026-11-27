@@ -94,6 +94,14 @@ class CommandOutcomesTest {
 
     @Test
     fun `a command whose sealed result has two successes fails and counts the cases`() {
+        TwoSuccessesResult::class
+            .sealedSubclasses
+            .shouldContainExactlyInAnyOrder(
+                TwoSuccessesResult.First::class,
+                TwoSuccessesResult.Second::class,
+                TwoSuccessesResult.Rejected::class,
+            )
+
         val failure = shouldThrow<IllegalStateException> { outcomes.success(TwoSuccessesCommand::class.java) }
 
         failure.message.orEmpty() shouldContain TwoSuccessesResult::class.qualifiedName.orEmpty()
@@ -110,6 +118,13 @@ class CommandOutcomesTest {
 
     @Test
     fun `a rejection case that is an interface has no primary constructor and is not a rejection case`() {
+        InterfaceRejectionResult::class
+            .sealedSubclasses
+            .shouldContainExactlyInAnyOrder(
+                InterfaceRejectionResult.Done::class,
+                InterfaceRejectionResult.Refused::class,
+            )
+
         val failure = shouldThrow<IllegalStateException> { outcomes.success(InterfaceRejectionCommand::class.java) }
 
         failure.message.orEmpty() shouldContain "but has 1 and 0"
@@ -117,6 +132,13 @@ class CommandOutcomesTest {
 
     @Test
     fun `a rejection case whose constructor takes another type than a rejection code is not a rejection case`() {
+        WrongParameterResult::class
+            .sealedSubclasses
+            .shouldContainExactlyInAnyOrder(
+                WrongParameterResult.Done::class,
+                WrongParameterResult.Rejected::class,
+            )
+
         val failure = shouldThrow<IllegalStateException> { outcomes.success(WrongParameterCommand::class.java) }
 
         failure.message.orEmpty() shouldContain "but has 1 and 0"
@@ -124,6 +146,13 @@ class CommandOutcomesTest {
 
     @Test
     fun `a rejection case whose constructor takes two parameters is not a rejection case`() {
+        TwoParametersResult::class
+            .sealedSubclasses
+            .shouldContainExactlyInAnyOrder(
+                TwoParametersResult.Done::class,
+                TwoParametersResult.Rejected::class,
+            )
+
         val failure = shouldThrow<IllegalStateException> { outcomes.success(TwoParametersCommand::class.java) }
 
         failure.message.orEmpty() shouldContain "but has 1 and 0"
@@ -131,6 +160,13 @@ class CommandOutcomesTest {
 
     @Test
     fun `a rejection case without parameters is not a rejection case`() {
+        NoParameterResult::class
+            .sealedSubclasses
+            .shouldContainExactlyInAnyOrder(
+                NoParameterResult.Done::class,
+                NoParameterResult.Rejected::class,
+            )
+
         val failure = shouldThrow<IllegalStateException> { outcomes.success(NoParameterCommand::class.java) }
 
         failure.message.orEmpty() shouldContain "but has 1 and 0"
@@ -244,8 +280,15 @@ class CommandOutcomesTest {
         /** The success. */
         data object Done : NoParameterResult
 
-        /** A case that takes no parameter. */
-        class Rejected : NoParameterResult
+        /**
+         * A case that takes no parameter. It stays a class, not an object, because the case under test is an empty
+         * primary constructor; equality is by type, as it would be for an object.
+         */
+        class Rejected : NoParameterResult {
+            override fun equals(other: Any?): Boolean = other is Rejected
+
+            override fun hashCode(): Int = Rejected::class.hashCode()
+        }
     }
 
     private companion object {
