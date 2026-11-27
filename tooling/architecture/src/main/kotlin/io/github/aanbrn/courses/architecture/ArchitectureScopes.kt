@@ -5,6 +5,7 @@ import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.container.KoScope
 import java.nio.file.Path
 import kotlin.io.path.Path
+import kotlin.io.path.invariantSeparatorsPathString
 
 /**
  * The scopes, module lists and naming tables that the architecture rules share.
@@ -91,6 +92,25 @@ object ArchitectureScopes {
 
     /** Every source set of every tooling module. */
     fun tooling(): KoScope = Konsist.scopeFromDirectory(TOOLING_ROOT)
+
+    /**
+     * Every Kotlin source file below a `src` directory of the repository: the backend, tooling and build-logic modules,
+     * with every test suite and the functional tests.
+     *
+     * Konsist skips every directory whose name starts with a dot, so the vendored spike sources under `.claude/skills`
+     * and `.planning/spikes`, which are not project code, and the agent worktrees under `.claude/worktrees` are not
+     * scanned. It also skips `node_modules` and build output. It collects only files that end with `.kt`, so Kotlin
+     * scripts are not in it.
+     */
+    fun kotlinSources(): KoScope = Konsist.scopeFromProject()
+
+    /**
+     * The path of a file relative to the repository root.
+     *
+     * @param path the absolute path of a file below the repository root
+     * @return the relative path, with `/` separators on every platform
+     */
+    fun relativePath(path: String): String = repositoryRoot.relativize(Path(path)).invariantSeparatorsPathString
 
     /** The production sources (`src/main/kotlin`) of the command service. */
     fun commandServiceProduction(): KoScope =
