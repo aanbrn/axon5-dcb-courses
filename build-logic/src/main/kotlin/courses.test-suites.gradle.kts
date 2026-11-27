@@ -25,7 +25,11 @@ plugins {
 // Coverage (TEST-11): Kover instruments every `Test` task of the module, so `test`, `componentTest` and
 // `integrationTest` all feed the module's report (`koverXmlReport`, `koverHtmlReport`). No test task is excluded and no
 // class filter is set here. Kover is a Gradle plugin, not a test library: it adds nothing to any suite's dependencies.
-// The cross-module aggregation, the thresholds, the exclusions and the CI reporting are TEST-08 (Phase 3).
+// The cross-module aggregation, the thresholds, the class exclusions and the CI reporting are TEST-08 and live in
+// `courses.coverage`. One thing is decided here, because only the module that registers a suite knows its source set:
+// the source set of every suite is left out of the report. Kover treats only the built-in `test` source set as test
+// code, so without this the classes of `componentTest` and `integrationTest` would count as production code and the
+// tests would measure themselves. The set is derived from the suites, not listed, so a new suite is covered too.
 
 // Container images (INFRA-09, TOOL-04): the two infrastructure suites receive the images of the version catalog as
 // system properties through `ContainerImageArguments`, whose values are task inputs, so a new image re-runs the tests.
@@ -100,6 +104,14 @@ testing {
             }
         }
     }
+}
+
+// The source set of a suite is test code and stays out of the coverage report (see "Coverage" above). The name of a
+// suite is the name of its source set.
+@Suppress("UnstableApiUsage")
+testing.suites.configureEach {
+    val suiteSourceSet = name
+    kover.currentProject { sources { excludedSourceSets.add(suiteSourceSet) } }
 }
 
 // Every test JVM of the module gets native access for the classpath (see "Native access" above). By type, so that

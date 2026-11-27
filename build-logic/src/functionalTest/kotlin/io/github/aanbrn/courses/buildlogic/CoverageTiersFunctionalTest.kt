@@ -51,7 +51,10 @@ class CoverageTiersFunctionalTest {
     fun `a report above every bound passes and its summary lists the whole backend first and the high tier second`() {
         fixture.file(
             REPORT,
-            report(Clazz(SLICE, lines = 98 to 2, branches = 95 to 5), Clazz(OTHER, 85 to 15, 75 to 25)),
+            report(
+                Clazz(SLICE, lines = 98 to 2, branches = 95 to 5),
+                Clazz(OTHER, lines = 85 to 15, branches = 75 to 25),
+            ),
         )
 
         val result = fixture.run(TIERS, SUMMARY)
@@ -82,7 +85,10 @@ class CoverageTiersFunctionalTest {
     fun `a high tier at 94 percent of its lines fails and names the tier and the bound`() {
         fixture.file(
             REPORT,
-            report(Clazz(SLICE, lines = 94 to 6, branches = 95 to 5), Clazz(OTHER, 100 to 0, 100 to 0)),
+            report(
+                Clazz(SLICE, lines = 94 to 6, branches = 95 to 5),
+                Clazz(OTHER, lines = 100 to 0, branches = 100 to 0),
+            ),
         )
 
         val result = fixture.runAndFail(TIERS)
@@ -105,7 +111,10 @@ class CoverageTiersFunctionalTest {
     fun `a whole backend below its bound fails even when the high tier holds`() {
         fixture.file(
             REPORT,
-            report(Clazz(SLICE, lines = 100 to 0, branches = 100 to 0), Clazz(OTHER, 50 to 50, 50 to 50)),
+            report(
+                Clazz(SLICE, lines = 100 to 0, branches = 100 to 0),
+                Clazz(OTHER, lines = 50 to 50, branches = 50 to 50),
+            ),
         )
 
         val result = fixture.runAndFail(TIERS)
