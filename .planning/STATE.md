@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-27T00:25:38.649Z"
+last_updated: "2026-11-27T06:18:38.497Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: 90fe029b5925a80c42ca501d23f797fcb30ab85f
+state_head: 00b53e38ce40da68f4b9eeb18557318c848c9285
 progress:
   total_phases: 13
   completed_phases: 2
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-27 - Completed quick task 261127-8xv: Wire the type-resolved detekt tasks into check and resolve their accumulated findings
+Last activity: 2026-11-27 - Completed quick task 261127-d2o: Add Vale prose linting and typos spell checking as gated checks
 
 Progress: [██░░░░░░░░] 15%
 
@@ -124,6 +124,7 @@ Recent decisions affecting current work:
 - [Phase 01]: 01-21: Spotless gets nodeExecutable only; node, taplo and shfmt resolved by ExecutableOnPath over the build's PATH, relative and empty entries skipped; production wiring stays lazy and the value source's cache precision is proven in fixture scripts (F-1)
 - [Quick 261125-bha]: D-20 extended at the author's request: CI runs the build-logic TestKit suite in a third parallel job `functional-test` (needed by `ci-success`); the `build` job excludes it with `-x :build-logic:functionalTest` and still names `checkDependencyLicences`; local `check` is unchanged (D-19)
 - [Quick 261127-8xv]: `check` runs detekt with type resolution on every Kotlin compilation (`detekt<Compilation>`, wired by name in courses.kotlin-library and build-logic/build.gradle.kts); the plain `detekt` task has no sources (NO-SOURCE); SpreadOperator gets the same test-path exclusions as the four rules of the Phase 01 decision (detekt's own default exempts tests); build-logic's detektMain analyses only `src/main/kotlin` (generated kotlin-dsl sources excluded)
+- [Quick 261127-d2o]: Vale 3.28.1 (Vale core + the Google style v0.7.2 vendored under config/vale, no runtime downloads) lints README.md, docs/**/*.md and .github/**/*.md, and typos 1.52.2 checks every tracked file except planning artifacts, vendored copies, generated files, lockfiles, binaries and licence texts; both gate the pre-commit hook and the CI Lint job (`vale --no-global --config .vale.ini`, `typos --isolated --config _typos.toml --force-exclude`); errors fail, warnings are advisory, every disabled rule carries a reason; .vale.ini, the vendored Google style, project style rules (config/vale/styles/Courses) and _typos.toml are governed, the vocabulary is not; prose writes "Axoniq" (the Courses vocabulary accepts it case-insensitively and the `Courses.Axoniq` rule is its only check) (ADR-0019; Phase 3 ADRs renumbered to 0020..0024)
 
 ### Pending Todos
 
@@ -199,6 +200,7 @@ Recent decisions affecting current work:
 | 261127-8ec | Close the detekt ForbiddenVoid finding in DecisionRecordPublisherTest (Unit instead of Void, no suppression) | 2026-11-27 | 17cd8f2 | [261127-8ec-close-the-detekt-forbiddenvoid-finding-i](./quick/261127-8ec-close-the-detekt-forbiddenvoid-finding-i/) |
 | 47 | Record the maintainer's choice of the core fix on AxonFramework#5328 (option 1, 5.5.0) in UP-0004 | 2026-11-27 | 1da5269 | — |
 | 261127-8xv | Wire the type-resolved detekt tasks into check and resolve their 60 accumulated findings (no suppressions, no baseline) | 2026-11-27 | 90fe029 | [261127-8xv-wire-the-type-resolved-detekt-tasks-into](./quick/261127-8xv-wire-the-type-resolved-detekt-tasks-into/) |
+| 261127-d2o | Add Vale (Google style, vendored) and typos as gated checks in the hook and the CI Lint job; prose normalised to Axoniq (ADR-0019) | 2026-11-27 | 00b53e3 | [261127-d2o-add-vale-prose-linting-and-typos-spell-c](./quick/261127-d2o-add-vale-prose-linting-and-typos-spell-c/) |
 
 ## Deferred Items
 
