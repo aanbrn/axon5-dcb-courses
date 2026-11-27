@@ -75,7 +75,7 @@ class SuppressAnnotationTest {
                 "// @Suppress(\"A\")\nval x = 1",
                 "/** @Suppress(\"A\") */\nval x = 1",
                 "val s = \"@Suppress(\\\"A\\\")\"",
-                "val r = " + quote + "@Suppress(\"A\")" + quote,
+                "val r = ${quote}@Suppress(\"A\")$quote",
             )
 
         sources.forEach { SuppressAnnotation.findIn(it).shouldBeEmpty() }
