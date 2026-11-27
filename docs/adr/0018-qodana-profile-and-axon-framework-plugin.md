@@ -4,7 +4,7 @@ date: "2026-11-26"
 decision-makers: ["repository author (decision D-27 of phase 03, as amended on 2026-11-26)"]
 ---
 
-# ADR-0018: Qodana runs a committed inspection profile, one Spring entry point and the pinned Axon Framework plugin
+# ADR-0018: Qodana runs a committed inspection profile, Spring entry points and the pinned Axon Framework plugin
 
 ## Context and Problem Statement
 
@@ -47,7 +47,7 @@ first (pinned version, checksum, never "latest") and a profile with entry points
 
 ## Decision Outcome
 
-Chosen: a committed XML profile, the one Spring entry point installed by the launcher, and the pinned Axon Framework
+Chosen: a committed XML profile, the Spring entry points installed by the launcher, and the pinned Axon Framework
 plugin as the only mechanism for Axon, with every framework annotation covered by exactly one mechanism.
 
 ### The profile
@@ -74,9 +74,18 @@ pinned by `checkQodanaProfile`:
 ### The Spring entry point
 
 IntelliJ keeps entry-point annotations per project, in `.idea/misc.xml` (component `EntryPointsManager`), not in an
-inspection profile. `.qodana/entry-points.xml` lists one annotation, `org.springframework.context.annotation.Bean`,
-because the Community image has no Spring plugin and only the `@Bean` method of the component test is reported. Other
-Spring names are not listed: nothing reports them today.
+inspection profile. The Community image has no Spring plugin, so `.qodana/entry-points.xml` lists each Spring
+annotation whose members Spring calls reflectively and Qodana reports as unused, by its full name and only once a finding
+proves the need:
+
+- `org.springframework.context.annotation.Bean`, for the `@Bean` methods of the test configurations (the component test
+  first reported it).
+- `org.springframework.test.context.DynamicPropertySource`, for the static method that hands the Testcontainers Axon
+  Server address to the Spring context of `CommandServiceIntegrationTest` (added on 2026-11-27, when wave 7 of phase 03
+  introduced the first such method and the gate reported it as an unused function).
+
+Other Spring names are not listed: nothing reports them today. A new one is added the same way, to the list and to the
+policy of `checkQodanaProfile`, rather than by rewriting test code around the missing plugin.
 
 - **The `bootstrap` route failed.** Copying the file to `.idea/misc.xml` from the `bootstrap` key left Qodana without
   modules ("This project contains no modules. Inspection cannot proceed.", 0 modules against a baseline of 53). The same

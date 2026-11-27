@@ -184,7 +184,7 @@ val checkUpstreamRecords =
     }
 
 // The Qodana gate may run only the committed profile and entry-point list of ADR-0018 (D-27): IntelliJ's `Default`
-// profile plus the SameParameterValue scope and the Annotator options, and the one Spring entry point. This block is
+// profile plus the SameParameterValue scope and the Annotator options, and the two Spring entry points. This block is
 // the policy; an edit to either file that it does not mirror fails the build. Axon annotations are covered by the
 // pinned Axon Framework plugin and must never become an entry point.
 val checkQodanaProfile =
@@ -203,7 +203,10 @@ val checkQodanaProfile =
                 "Annotator.runVisitors" to "true",
             ),
         )
-        entryPoints.add("org.springframework.context.annotation.Bean")
+        entryPoints.addAll(
+            "org.springframework.context.annotation.Bean",
+            "org.springframework.test.context.DynamicPropertySource",
+        )
         report.set(reports.map { it.file("qodana-profile.txt") })
     }
 

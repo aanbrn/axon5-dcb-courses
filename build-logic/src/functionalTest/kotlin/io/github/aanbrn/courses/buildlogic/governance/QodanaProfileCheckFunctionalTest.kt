@@ -141,8 +141,8 @@ class QodanaProfileCheckFunctionalTest {
         committedFiles()
         mutate(
             entryPoints,
-            "<list size=\"1\">",
-            "<list size=\"2\">\n<item index=\"1\" class=\"java.lang.String\" " +
+            "<list size=\"2\">",
+            "<list size=\"3\">\n<item index=\"2\" class=\"java.lang.String\" " +
                 "itemvalue=\"org.springframework.stereotype.Component\" />",
         )
 
@@ -155,8 +155,8 @@ class QodanaProfileCheckFunctionalTest {
         val handler = "org.axonframework.messaging.commandhandling.annotation.CommandHandler"
         mutate(
             entryPoints,
-            "<list size=\"1\">",
-            "<list size=\"2\">\n<item index=\"1\" class=\"java.lang.String\" itemvalue=\"$handler\" />",
+            "<list size=\"2\">",
+            "<list size=\"3\">\n<item index=\"2\" class=\"java.lang.String\" itemvalue=\"$handler\" />",
         )
 
         val output = failureOutput()
@@ -170,12 +170,13 @@ class QodanaProfileCheckFunctionalTest {
         committedFiles()
         mutate(
             entryPoints,
-            "<item index=\"0\" class=\"java.lang.String\" itemvalue=\"org.springframework.context.annotation.Bean\" />",
+            "<item index=\"1\" class=\"java.lang.String\" " +
+                "itemvalue=\"org.springframework.test.context.DynamicPropertySource\" />",
             "",
         )
-        mutate(entryPoints, "<list size=\"1\">", "<list size=\"0\">")
+        mutate(entryPoints, "<list size=\"2\">", "<list size=\"1\">")
 
-        failureOutput() shouldContain "org.springframework.context.annotation.Bean"
+        failureOutput() shouldContain "org.springframework.test.context.DynamicPropertySource"
     }
 
     @Test
@@ -193,7 +194,7 @@ class QodanaProfileCheckFunctionalTest {
     @Test
     fun `a size that differs from the item count fails`() {
         committedFiles()
-        mutate(entryPoints, "<list size=\"1\">", "<list size=\"3\">")
+        mutate(entryPoints, "<list size=\"2\">", "<list size=\"3\">")
 
         failureOutput() shouldContain "size"
     }
