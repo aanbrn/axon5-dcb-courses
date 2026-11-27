@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-27T15:54:09.990Z"
+last_updated: "2026-11-27T23:37:41.724Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: 91319730ad742c9c36812401f1583ddb59753e72
+state_head: fd9a054cec858d35993e298f5c98f22749afa57d
 progress:
   total_phases: 13
   completed_phases: 2
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-27 - Completed quick task 261127-va6: Experiment: which kinds of redundant suppressions the quality gates catch
+Last activity: 2026-11-28 - Completed quick task 261127-vvk: Forbid suppressions of Kotlin compiler diagnostics with an architecture rule
 
 Progress: [██░░░░░░░░] 15%
 
@@ -207,6 +207,7 @@ Recent decisions affecting current work:
 | 261127-txj | Add the general "No deviation from GSD" rule to .claude/CLAUDE.md | 2026-11-27 | 5d7a44d | [261127-txj-add-a-general-no-deviation-from-gsd-rule](./quick/261127-txj-add-a-general-no-deviation-from-gsd-rule/) |
 | 261127-u79 | Pin null tagged properties in KotlinTagResolverTest and fix the null nullable value-class case (UP-0004) | 2026-11-27 | 3ea0e27 | [261127-u79-add-a-kotlintagresolvertest-case-a-tagge](./quick/261127-u79-add-a-kotlintagresolvertest-case-a-tagge/) |
 | 261127-va6 | Experiment: which kinds of redundant suppressions the quality gates catch | 2026-11-27 | 9131973 | [261127-va6-experiment-which-kinds-of-redundant-supp](./quick/261127-va6-experiment-which-kinds-of-redundant-supp/) |
+| 261127-vvk | Forbid suppressions of Kotlin compiler diagnostics with an architecture rule | 2026-11-28 | fd9a054 | [261127-vvk-forbid-suppressions-of-kotlin-compiler-d](./quick/261127-vvk-forbid-suppressions-of-kotlin-compiler-d/) |
 
 ## Deferred Items
 
