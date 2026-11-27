@@ -163,11 +163,17 @@ class EventTagsTest {
 
     @Test
     fun `the declaration order of tagged properties never changes the tags`() {
-        val forward = resolver.resolve(event(CourseThenStudent(course, student)))
-        val backward = resolver.resolve(event(StudentThenCourse(student, course)))
+        val courseFirst = CourseThenStudent(course, student)
+        val studentFirst = StudentThenCourse(student, course)
+
+        val forward = resolver.resolve(event(courseFirst))
+        val backward = resolver.resolve(event(studentFirst))
 
         forward shouldBe backward
-        forward shouldBe setOf(Tag.of(Tags.COURSE, "$course"), Tag.of(Tags.STUDENT, "$student"))
+        forward shouldBe
+            setOf(Tag.of(Tags.COURSE, "${courseFirst.course}"), Tag.of(Tags.STUDENT, "${courseFirst.student}"))
+        backward shouldBe
+            setOf(Tag.of(Tags.COURSE, "${studentFirst.course}"), Tag.of(Tags.STUDENT, "${studentFirst.student}"))
     }
 
     private fun event(payload: Any) = GenericEventMessage(MessageType(payload::class.java), payload)
