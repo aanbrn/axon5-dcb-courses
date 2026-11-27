@@ -65,6 +65,12 @@ maintainer confirmed that this defect is separate from #3761, which concerns `An
 getter, boxes the value and uses its `toString()`. `CommandServiceConfigurationEnhancer` registers it as the
 `TagResolver` component.
 
+A tagged property whose value is null yields no tag. This covers a nullable value-class property too:
+`kotlin-reflect` boxes the null JVM value of a `CourseId?` that holds null into a `CourseId` that wraps null, so the
+resolver checks the JVM value of a nullable property before it boxes the value. The two `KotlinTagResolverTest` tests
+`a tagged property whose value is null yields no tag` and
+`a nullable value-class property that holds null yields no tag` pin both cases.
+
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt`: the resolver, marked
   on the class.
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`: the
@@ -80,9 +86,12 @@ Framework 5.5.0 (milestone moved on 2026-11-26, the author is assigned), earlier
 ## How to verify removal
 
 Run the `KotlinTagResolverTest` against the new release: the test `Axon's own resolver tags the raw UUID...` fails as
-soon as Axon's resolver returns the TypeID, which is the signal. Then delete `KotlinTagResolver`, its registration, its
-test and both markers, and run `mise x -- ./gradlew :command-service:integrationTest`: the capture and conflict tests
-still see their events through criteria built from the TypeIDs.
+soon as Axon's resolver returns the TypeID, which is the signal. Axon's own resolver must also yield no tag for both
+null cases that the two null tests pin, and a release that throws or emits a tag for either case does not meet the
+removal criteria yet. This is how the pin survives the deletion of the test: AxonFramework#4995 and the fork branch of
+#5328 both change how `KotlinReflectPropertyAccessStrategy` reads null values. Then delete `KotlinTagResolver`, its
+registration, its test and both markers, and run `mise x -- ./gradlew :command-service:integrationTest`: the capture and
+conflict tests still see their events through criteria built from the TypeIDs.
 
 ## Upstream issue draft
 
