@@ -93,6 +93,50 @@ class CommandOutcomesTest {
     }
 
     @Test
+    fun `a command whose sealed result has two successes fails and counts the cases`() {
+        val failure = shouldThrow<IllegalStateException> { outcomes.success(TwoSuccessesCommand::class.java) }
+
+        failure.message.orEmpty() shouldContain TwoSuccessesResult::class.qualifiedName.orEmpty()
+        failure.message.orEmpty() shouldContain "but has 2 and 1"
+    }
+
+    @Test
+    fun `a command whose result is a type parameter fails because the result is not a sealed type`() {
+        val failure = shouldThrow<IllegalStateException> { outcomes.success(GenericResultCommand::class.java) }
+
+        failure.message.orEmpty() shouldContain "must be a sealed type"
+        failure.message.orEmpty() shouldContain GenericResultCommand::class.qualifiedName.orEmpty()
+    }
+
+    @Test
+    fun `a rejection case that is an interface has no primary constructor and is not a rejection case`() {
+        val failure = shouldThrow<IllegalStateException> { outcomes.success(InterfaceRejectionCommand::class.java) }
+
+        failure.message.orEmpty() shouldContain "but has 1 and 0"
+    }
+
+    @Test
+    fun `a rejection case whose constructor takes another type than a rejection code is not a rejection case`() {
+        val failure = shouldThrow<IllegalStateException> { outcomes.success(WrongParameterCommand::class.java) }
+
+        failure.message.orEmpty() shouldContain "but has 1 and 0"
+    }
+
+    @Test
+    fun `a rejection case whose constructor takes two parameters is not a rejection case`() {
+        val failure = shouldThrow<IllegalStateException> { outcomes.success(TwoParametersCommand::class.java) }
+
+        failure.message.orEmpty() shouldContain "but has 1 and 0"
+    }
+
+    @Test
+    fun `a rejection case without parameters is not a rejection case`() {
+        val failure = shouldThrow<IllegalStateException> { outcomes.success(NoParameterCommand::class.java) }
+
+        failure.message.orEmpty() shouldContain "but has 1 and 0"
+    }
+
+    @Test
     fun `the list of state changing commands holds every command of the contracts`() {
         STATE_CHANGING_COMMANDS.shouldContainExactlyInAnyOrder(commandsOfTheContracts())
     }
@@ -136,6 +180,72 @@ class CommandOutcomesTest {
     sealed interface SuccessOnlyResult {
         /** The only case. */
         data object Done : SuccessOnlyResult
+    }
+
+    /** A command whose sealed result declares two successes. */
+    data class TwoSuccessesCommand(val id: String) : StateChangingCommand<TwoSuccessesResult>
+
+    /** A sealed result with two success objects and a rejection. */
+    sealed interface TwoSuccessesResult {
+        /** The first success. */
+        data object First : TwoSuccessesResult
+
+        /** The second success. */
+        data object Second : TwoSuccessesResult
+
+        /** The rejection. */
+        data class Rejected(val code: RejectionCode) : TwoSuccessesResult
+    }
+
+    /** A command whose result is a type parameter of its own class. */
+    class GenericResultCommand<R : Any> : StateChangingCommand<R>
+
+    /** A command whose rejection case is an interface. */
+    data class InterfaceRejectionCommand(val id: String) : StateChangingCommand<InterfaceRejectionResult>
+
+    /** A sealed result whose only other case is an interface, which has no primary constructor. */
+    sealed interface InterfaceRejectionResult {
+        /** The success. */
+        data object Done : InterfaceRejectionResult
+
+        /** A case that no constructor builds. */
+        interface Refused : InterfaceRejectionResult
+    }
+
+    /** A command whose rejection case takes a text. */
+    data class WrongParameterCommand(val id: String) : StateChangingCommand<WrongParameterResult>
+
+    /** A sealed result whose other case takes a text instead of a rejection code. */
+    sealed interface WrongParameterResult {
+        /** The success. */
+        data object Done : WrongParameterResult
+
+        /** A case that takes a text. */
+        data class Rejected(val reason: String) : WrongParameterResult
+    }
+
+    /** A command whose rejection case takes two parameters. */
+    data class TwoParametersCommand(val id: String) : StateChangingCommand<TwoParametersResult>
+
+    /** A sealed result whose other case takes a rejection code and a second parameter. */
+    sealed interface TwoParametersResult {
+        /** The success. */
+        data object Done : TwoParametersResult
+
+        /** A case that takes two parameters. */
+        data class Rejected(val code: RejectionCode, val detail: String) : TwoParametersResult
+    }
+
+    /** A command whose other result case takes no parameter. */
+    data class NoParameterCommand(val id: String) : StateChangingCommand<NoParameterResult>
+
+    /** A sealed result whose other case is a class with an empty constructor. */
+    sealed interface NoParameterResult {
+        /** The success. */
+        data object Done : NoParameterResult
+
+        /** A case that takes no parameter. */
+        class Rejected : NoParameterResult
     }
 
     private companion object {

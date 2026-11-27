@@ -42,6 +42,8 @@
       "Edit(/build-logic/src/main/kotlin/courses.governance.gradle.kts)",
       "Edit(/build-logic/src/main/kotlin/courses.licences.gradle.kts)",
       "Edit(/build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/**)",
+      "Edit(/build-logic/src/main/kotlin/courses.coverage.gradle.kts)",
+      "Edit(/build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/**)",
       "Edit(/build.gradle.kts)",
       "Edit(/build.gradle)",
       "Edit(/settings.gradle.kts)",

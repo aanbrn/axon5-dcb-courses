@@ -88,10 +88,13 @@ jobs:
       # `checkDependencyLicences` is named although `check` already runs it in every module: Gradle fails
       # with "Task 'checkDependencyLicences' not found" when no module registers it, so a build that lost
       # the licence gate fails instead of skipping it. The check does not run a second time.
+      # The aggregated coverage verification (`:koverVerify` and `:checkCoverageTiers`, TEST-08) is excluded: it merges
+      # every suite of every module and this job skips the integration suite, so it would measure an incomplete report.
+      # It runs in the `integration-test` job, where all suites run.
       - name: Build
         run: >-
           scripts/ci/retry-on-rate-limit.sh ./gradlew build checkDependencyLicences
-          -x integrationTest -x :build-logic:functionalTest --console=plain
+          -x integrationTest -x :build-logic:functionalTest -x :koverVerify -x :checkCoverageTiers --console=plain
 
       - name: Upload build reports
         if: failure()
@@ -104,9 +107,14 @@ jobs:
 
   # The integration tests against a real Axon Server, in their own job so that they run in parallel with
   # `build` (D-20). The image is pinned by tag and digest in gradle/libs.versions.toml and pulled
-  # anonymously, so the job needs no registry login, no token and no .env file.
+  # anonymously, so the job needs no registry login, no token and no .env file. The same job computes the backend
+  # coverage (TEST-08, D-32): the aggregated Kover report needs the binary results of every suite of every module, so it
+  # belongs where all suites run, and Gradle runs the `test` and `componentTest` suites of each module here as well.
+  # The tasks name the report and the summary first and the two verifications last, so a failed bound still leaves the
+  # table and the HTML report behind. No external coverage service is involved: the table goes to the job summary and
+  # the HTML report is kept as an artifact.
   integration-test:
-    name: Integration tests
+    name: Integration tests and coverage
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -133,8 +141,30 @@ jobs:
       - name: Use the Maven Central mirror (CI only)
         uses: ./.github/actions/maven-central-mirror # zizmor: ignore[self-repository]
 
-      - name: Integration tests
-        run: scripts/ci/retry-on-rate-limit.sh ./gradlew integrationTest --console=plain
+      - name: Integration tests and coverage
+        run: >-
+          scripts/ci/retry-on-rate-limit.sh ./gradlew integrationTest :koverXmlReport :koverHtmlReport :coverageSummary
+          :koverVerify :checkCoverageTiers --console=plain
+
+      - name: Add the coverage table to the job summary
+        if: always()
+        run: |
+          if [ -f build/reports/kover/summary.md ]; then
+            {
+              echo "### Backend coverage"
+              echo
+              cat build/reports/kover/summary.md
+            } >> "${GITHUB_STEP_SUMMARY}"
+          fi
+
+      - name: Upload the HTML coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: build/reports/kover/html
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Upload integration test reports
         if: failure()

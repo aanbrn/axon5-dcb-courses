@@ -4,6 +4,8 @@ package io.github.aanbrn.courses.command.retry
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.comparables.shouldBeBetween
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.long
@@ -80,6 +82,40 @@ class FullJitterRetryPolicyTest {
         }
 
         sequence(SEED) shouldBe sequence(SEED)
+    }
+
+    @Test
+    fun `a policy with a base below one millisecond is rejected and names the base`() {
+        val failure =
+            shouldThrow<IllegalArgumentException> {
+                FullJitterRetryPolicy(Duration.ZERO, Duration.ofMillis(CAP_MILLIS), SplittableRandom(SEED))
+            }
+
+        failure.message.orEmpty() shouldContain "at least 1 ms"
+    }
+
+    @Test
+    fun `a policy with a cap below its base is rejected and names both`() {
+        val failure =
+            shouldThrow<IllegalArgumentException> {
+                FullJitterRetryPolicy(Duration.ofMillis(BASE_MILLIS), Duration.ofMillis(BASE_MILLIS - 1))
+            }
+
+        failure.message.orEmpty() shouldContain "must not be below its base"
+    }
+
+    @Test
+    fun `the default random draws a delay within the ceiling on any thread`() {
+        val policy = FullJitterRetryPolicy(Duration.ofMillis(BASE_MILLIS), Duration.ofMillis(CAP_MILLIS))
+
+        repeat(SAMPLES) { delayAfter(policy, it % MAX_FAILURES).rescheduleInterval().shouldBeBetween(0L, CAP_MILLIS) }
+    }
+
+    @Test
+    fun `the default random draws below a bound and without one from the thread that asks`() {
+        repeat(SAMPLES) { CurrentThreadRandom.nextLong(CAP_MILLIS).shouldBeBetween(0L, CAP_MILLIS - 1) }
+
+        CurrentThreadRandom.nextLong() shouldNotBe CurrentThreadRandom.nextLong()
     }
 
     @Test

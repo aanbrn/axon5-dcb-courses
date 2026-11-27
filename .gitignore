@@ -53,6 +53,8 @@ test-results/
 playwright-report/
 blob-report/
 coverage/
+# The coverage policy of the build is source code (TEST-08), not a coverage report.
+!/build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/
 
 # gradle-profiler output
 profile-out/
