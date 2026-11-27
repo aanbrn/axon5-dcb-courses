@@ -1,0 +1,24 @@
+{
+  "commandId": "0b7c2f3e-6f3a-4d0e-9a53-4d2f6e1c8a11",
+  "commandType": "courses.SubscribeStudent",
+  "attempt": 2,
+  "sourcingCriteria": [
+    "tag(course=course_01hw000000e008000000000001) OR tag(student=student_01hw000000e008000000000001)"
+  ],
+  "knowledgeMarker": "marker-41",
+  "appendCriteria": "tag(course=course_01hw000000e008000000000001) OR tag(student=student_01hw000000e008000000000001)",
+  "appendMarker": "marker-41",
+  "outcome": "committed",
+  "rejectionCode": null,
+  "markerAfterCommit": "marker-42",
+  "failureType": null,
+  "appendedEvents": [
+    {
+      "type": "courses.StudentSubscribed#1",
+      "tags": [
+        { "key": "course", "value": "course_01hw000000e008000000000001" },
+        { "key": "student", "value": "student_01hw000000e008000000000001" }
+      ]
+    }
+  ]
+}
