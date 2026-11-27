@@ -32,6 +32,11 @@ import org.axonframework.messaging.eventstreaming.Tag
  * A non-public annotated property is read too, as Axon's resolver does, so a payload may keep its tagged value private.
  * Only a property that carries `@EventTag` is made accessible; no other member of a payload is ever opened.
  *
+ * A tagged property whose value is null yields no tag. For a nullable property the null JVM value decides:
+ * kotlin-reflect boxes the null JVM value of a nullable value-class property over a reference type, such as a
+ * `CourseId?` that holds null, into a value-class instance that wraps null. That instance is not `null`, and its
+ * `toString()` would fail or produce a tag that matches nothing.
+ *
  * An empty `key` falls back to the property name, as Axon's resolver does.
  *
  * An event that is appended in the unit of work of a command that carries an idempotency key is tagged with the key as
@@ -72,8 +77,7 @@ class KotlinTagResolver : TagResolver {
             .memberProperties
             .flatMap { property ->
                 val annotations = eventTags(property)
-                val value =
-                    if (annotations.isEmpty()) null else property.apply { isAccessible = true }.getter.call(payload)
+                val value = if (annotations.isEmpty()) null else valueOf(property, payload)
                 if (value == null) {
                     emptyList()
                 } else {
@@ -81,6 +85,34 @@ class KotlinTagResolver : TagResolver {
                 }
             }
             .toSet()
+    }
+
+    /**
+     * Reads the boxed Kotlin value of the tagged [property], or `null` when that value is null.
+     *
+     * For a nullable property the JVM value is read first: kotlin-reflect boxes the null JVM value of a nullable
+     * value-class property over a reference type into a value-class instance that wraps null, so the boxed value alone
+     * cannot tell a null property from a set one. A non-nullable property is read once through kotlin-reflect, because
+     * a non-nullable value class over a nullable type can hold a real value whose JVM value is null.
+     */
+    private fun valueOf(property: KProperty1<out Any, *>, payload: Any): Any? {
+        property.isAccessible = true
+        return if (property.returnType.isMarkedNullable && hasNullJvmValue(property, payload)) {
+            null
+        } else {
+            property.getter.call(payload)
+        }
+    }
+
+    /** Reads the JVM value of [property] through its Java getter, or through its field when it has no getter. */
+    private fun hasNullJvmValue(property: KProperty1<out Any, *>, payload: Any): Boolean {
+        val getter = property.javaGetter
+        val field = property.javaField
+        return when {
+            getter != null -> getter.invoke(payload) == null
+            field != null -> field.get(payload) == null
+            else -> false
+        }
     }
 
     private fun eventTags(property: KProperty1<out Any, *>): List<EventTag> = buildList {
