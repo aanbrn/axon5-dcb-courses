@@ -50,6 +50,3 @@ testing {
 // The convention of `courses.test-suites` wires the suites that exist when it is applied; this one is registered after
 // it, so `check` depends on it explicitly.
 tasks.named("check") { dependsOn(tasks.named("architectureTest")) }
-
-// detekt analyses the suite sources like production code; the exclusions for test names live in config/detekt.
-detekt { source.from("src/architectureTest/kotlin") }

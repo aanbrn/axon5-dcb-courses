@@ -85,6 +85,13 @@ repository with Konsist. Its rule classes are `ContractsArchitectureTest` (no fr
 (test suffix per suite, block-bodied tests), `ContainerImageArchitectureTest` (no image literals) and
 `ScopeSanityArchitectureTest` (every rule sees the modules it must). The scanned files are declared task inputs.
 
+detekt runs from `check` with type resolution. Every Kotlin compilation of a module has its own task, `detekt` followed
+by the compilation name (for example `detektMain`, `detektTest`, `detektComponentTest`, and `detektFunctionalTest` in
+`build-logic`), and `check` depends on each of them, so rules that need type information, such as ForbiddenVoid,
+VarCouldBeVal and ImplicitDefaultLocale, fail the build. The plain `detekt` task has no sources of its own and reports
+NO-SOURCE. To run detekt alone, name the compilation tasks, for example `./gradlew detektMain detektTest`. The rule set
+is `config/detekt/detekt.yml`, with no baseline.
+
 ## Planned tools
 
 These tools are named by the tooling requirement but are introduced by later phases. Their
