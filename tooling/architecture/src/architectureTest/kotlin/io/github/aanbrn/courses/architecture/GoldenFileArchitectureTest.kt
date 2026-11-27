@@ -108,12 +108,25 @@ class GoldenFileArchitectureTest {
 
         val STRING_LITERAL = Regex("\"([^\"]*)\"")
 
-        /** The golden files that [events] require and [existing] lacks. */
-        @Suppress("UNUSED_PARAMETER")
-        fun missingGoldenFiles(events: List<EventRef>, existing: Set<String>): List<String> = emptyList()
+        /**
+         * The golden files that [events] require and [existing] lacks.
+         *
+         * A numeric version `N` requires the files of versions 1 to `N`, because a stored event of any earlier version
+         * must stay readable; any other version requires its own file only.
+         */
+        fun missingGoldenFiles(events: List<EventRef>, existing: Set<String>): List<String> =
+            events
+                .flatMap { event ->
+                    val versions =
+                        event.version.toIntOrNull()?.let { (1..it).map(Int::toString) } ?: listOf(event.version)
+                    versions.map { version -> "${event.name}-v$version.json" }
+                }
+                .filterNot { it in existing }
 
         /** The class names of [events] that the masked source of the catalogue does not name. */
-        @Suppress("UNUSED_PARAMETER")
-        fun unlisted(events: List<EventRef>, catalogue: String): List<String> = emptyList()
+        fun unlisted(events: List<EventRef>, catalogue: String): List<String> =
+            events
+                .map { it.className }
+                .filterNot { Regex("\\b${Regex.escape(it)}::class\\b").containsMatchIn(catalogue) }
     }
 }

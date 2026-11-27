@@ -8,6 +8,11 @@ plugins { id("courses.test-suites") }
 // declaration Gradle would serve a cached result after an edit that breaks a rule (RESEARCH Pitfall 5, T-02-22). The
 // patterns cover exactly what the rules scan: the sources and build scripts under `backend`, the sources under
 // `tooling` and the TestKit tests of `build-logic`.
+//
+// Besides the sources, the rules read four kinds of data files: the golden JSON of the events under
+// `backend/**/src/test/resources/golden` (the golden-file rule, D-23), and the Event Modeling pages, the catalogues and
+// `.planning/REQUIREMENTS.md`, which the rules of plans 03-22, 03-23 and 03-24 read. They are declared now, so an edit
+// of one of them re-runs the rules instead of serving a stale cached result (T-03-19).
 
 val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()
 
@@ -35,6 +40,10 @@ testing {
                                     "backend/**/build.gradle.kts",
                                     "tooling/**/src/**/*.kt",
                                     "build-logic/src/functionalTest/**/*.kt",
+                                    "backend/**/src/test/resources/golden/**",
+                                    "docs/event-model/**",
+                                    "docs/catalogues/**",
+                                    ".planning/REQUIREMENTS.md",
                                 )
                                 exclude("**/build/**")
                             },

@@ -100,6 +100,10 @@ class EventsPackageArchitectureTest {
          * @param type the source text of a property type
          * @param local the names of the classes the events module declares
          */
-        @Suppress("UNUSED_PARAMETER") fun isPermissive(type: String, local: Set<String>): Boolean = true
+        fun isPermissive(type: String, local: Set<String>): Boolean {
+            val plain = type.trim().removeSuffix("?")
+            val element = COLLECTION.matchEntire(plain)?.groupValues?.get(1)
+            return if (element != null) isPermissive(element, local) else plain in PERMISSIVE_TYPES || plain in local
+        }
     }
 }
