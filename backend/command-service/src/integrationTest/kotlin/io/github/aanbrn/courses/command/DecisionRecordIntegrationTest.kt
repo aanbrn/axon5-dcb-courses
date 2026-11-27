@@ -221,7 +221,7 @@ class DecisionRecordIntegrationTest {
         send(SubscribeStudent(course, student), SubscribeResult::class.java) shouldBe SubscribeResult.Subscribed
 
         val stored = sourceFromStart(pairCriteria(course, student))
-        stored shouldHaveSize 3
+        stored shouldHaveSize SUBSCRIPTIONS_OF_THE_PAIR
         val marker = positionOf(knowledgeMarker)
         // The convention: an event was known to the decision when its token, the sequence plus one, is at most the
         // marker. The marker is the token of the newest event that existed when the decision sourced, so it is not
@@ -345,6 +345,9 @@ class DecisionRecordIntegrationTest {
         const val CONTENDERS = 2
         const val CONFLICTING = 2
         const val CAPACITY = 5
+
+        /** A subscription, an unsubscription and the subscription that follows the rejected decision. */
+        const val SUBSCRIPTIONS_OF_THE_PAIR = 3
         val TIMEOUT: Duration = Duration.ofSeconds(60)
         val MARKER_POSITION = Regex("""position=(\d+)""")
     }
