@@ -152,9 +152,14 @@ it chose a different one.
 - The policy is to fix a finding. When the fix reads worse, add `@Suppress("<InspectionId>")` with a
   reason comment. Qodana's `RedundantSuppression` reports a suppression of an IntelliJ inspection id
   (`UnstableApiUsage`, `RedundantVisibilityModifier`) once nothing under it is reported any more, in production
-  code, tests and build scripts alike, so the gate fails. No gate reports a stale suppression of a Kotlin
-  compiler diagnostic (`UNCHECKED_CAST`) or of a detekt rule id (`TooGenericExceptionCaught`): Qodana, the
-  Kotlin compiler and detekt all stay silent. Remove a suppression in the change that makes it unnecessary.
+  code, tests and build scripts alike, so the gate fails. A suppression of a Kotlin compiler diagnostic
+  (`UNCHECKED_CAST`, `UNUSED_PARAMETER`) is not allowed, because no gate reports one that has gone stale:
+  Qodana, the Kotlin compiler and detekt all stay silent (quick task 261127-va6). The architecture rule
+  `CompilerSuppressionArchitectureTest` fails `check` on any `@Suppress` or `@file:Suppress` whose id names a
+  compiler diagnostic, in every Kotlin source and script of the repository, in any spelling the compiler
+  matches: any letter case, and the catch-all keys `warnings`, `infos` and `errors`. A real exception goes into
+  the allowlist of that rule with a reason. No gate reports a stale suppression of a detekt rule id
+  (`TooGenericExceptionCaught`) either, so remove a suppression in the change that makes it unnecessary.
 - Local run: `scripts/qodana.sh` analyses the committed HEAD with the same image and flags as CI, in
   `QODANA_WORK_DIR`. The first run takes about half an hour (a multi-GB image, Gradle and JDK
   downloads), later runs a few minutes. The work directory holds `cache/gradle` (the Gradle home, shared
