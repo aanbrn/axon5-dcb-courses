@@ -4,15 +4,15 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-27T06:30:26.907Z"
+last_updated: "2026-11-27T08:24:59.383Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: 36031b8363ff04a8a9b90ad6e549b160b09cdb7f
+state_head: 30075afc32713957d6d659e437957b98434cbe15
 progress:
   total_phases: 13
   completed_phases: 2
   total_plans: 77
-  completed_plans: 64
+  completed_plans: 65
   percent: 15
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-27 - Completed quick task 261127-iih: Record the upstream pull request contribution process in ADR-0013 and the AxonFramework#4995 coordination in UP-0004
+Last activity: 2026-11-27 — Phase 03 execution resumed (wave continue)
 
 Progress: [██░░░░░░░░] 15%
 
@@ -130,6 +130,7 @@ Recent decisions affecting current work:
 
 - [First ID-keyed map in a contract]: Decide the JSON key form of an ID-keyed map (today jackson-module-kotlin writes the raw UUID and rejects the TypeID form; the TypeID form needs a key serializer and a key deserializer) and record it in an ADR. `CoursesJsonModule` KDoc and `JsonRoundTripTest` pin the current behaviour (review WR-02, quick task 261124-oyk).
 - [Renovate, from 2026-11-28]: Merge the open Renovate PRs by hand (automerge is off for them). #19 now updates `npm:renovate` to 44.257.9 (published 2026-11-21, so the 7-day npm cooldown, CICD-04, ends 2026-11-28) and `uv` to 0.13.9; it needs the `governance-approved` label, because the content of the renovate sidecar `aube-lock.yaml` changes, not only versions. #20 lock file maintenance has every check green except `renovate/stability-days`. Plan: merge both after PR #21 merges (Renovate rebases them); if Phase 2 runs past 2026-11-28, merge them earlier and then merge main into the phase branch.
+- [GSD update, between Phase 3 waves or after Phase 3]: Update GSD from 1.22.0 (`governance/gsd-version`) to 1.23.0 (on npm, last modified 2026-11-23; no Renovate PR open on 2026-11-27, probably held by the 7-day npm cooldown). Follow "GSD updates" in docs/tooling.md: review the hooks diff with `npm diff --ignore-scripts`, then install with `npx -y @opengsd/gsd-core@1.23.0 --claude --local` as a quick task. Do not update while a phase wave is running, because the update replaces the workflows, hooks and agents that execute it.
 - [Phase 6, CICD-02 acceptance]: Run `./gradlew bootBuildImage` and the web image task on the containerd image store, on an engine of Docker 29.9.0 or newer, as an acceptance check of CICD-02, and require the image job to run on such an engine or on the classic store (review IN-02 of 2026-11-25). The UP-0012 removal rests on an export observed on Docker 29.10.0; the 29.5.2 control did not reproduce the defect, and the project's own image build has never run on the containerd store. Locally, `doctor` warns for the containerd store below 29.9.0 (quick task 261125-a09). When CICD-02 is planned, add the check to its acceptance criteria and cite it from the decision paragraph of docs/upstream/0012-docker-containerd-platform-export.md.
 - [Before Phase 3, CI and local speed]: Parallelise the build-logic TestKit suite itself: switch the fixtures from `includeBuild` of the real build-logic (`GradleFixture.writeSettings`) to `withPluginClasspath()` or a pre-built plugin, then set `maxParallelForks > 1` on `functionalTest` in `build-logic/build.gradle.kts` (governed). Expected about 9 -> 3-4 minutes, locally and in the CI `functional-test` job (quick task 261125-bha moved the suite into that parallel job).
 - [Phase 4 discuss]: Choose the documentation-site tool. Docusaurus 3.10.2 with Mermaid is only a research recommendation (`.planning/research/STACK.md`, SUMMARY.md); PROJECT.md Key Decisions fixes only "docs site as a Gradle subproject" (Pending), and no ADR exists. Needed by INFRA-08 (docs-site skeleton as a Gradle subproject, Phase 4/5), GH-04 (GitHub Pages publication, Phase 8, with Storybook per UI-08), UPS-02's index on the site (Phase 5) and DOC-02 (final docs phase). Record the choice in an ADR and PROJECT.md.

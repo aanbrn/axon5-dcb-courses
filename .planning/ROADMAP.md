@@ -176,7 +176,7 @@ Plans:
   3. Re-sending a state-changing command with the same idempotency key returns the original outcome and appends no new events; a rejected command changed nothing and is decided afresh.
   4. Every appended event carries the expected tags and its decision record (criteria, consistency marker, outcome, retries). Given-when-then tests assert tags and boundaries, including narrow-boundary no-conflict cases, and a reflection test checks the tags of every event class.
   5. Tests read as a business specification (prose names, business-rule tags), and architecture tests enforce module and slice boundaries. The aggregated Kover report meets the high threshold for decision logic, and every slice has an Event Modeling description.
-**Plans:** 13/25 plans executed
+**Plans:** 16/25 plans executed
 
 Plans:
 **Wave 1**
@@ -203,9 +203,9 @@ Plans:
 - [x] 03-13-PLAN.md — Idempotency inside the DCB decision: interceptor, key tag, fingerprint
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 03-14-PLAN.md — Event catalogue, golden files, tag reflection test, event-type rules
-- [ ] 03-15-PLAN.md — Slice, command-contract, diagnostics-isolation and `@Suppress` reason rules
-- [ ] 03-16-PLAN.md — Decision reference on every event and rejection code on every record
+- [x] 03-14-PLAN.md — Event catalogue, golden files, tag reflection test, event-type rules
+- [x] 03-15-PLAN.md — Slice, command-contract, diagnostics-isolation and `@Suppress` reason rules
+- [x] 03-16-PLAN.md — Decision reference on every event and rejection code on every record
 
 **Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 03-17-PLAN.md — Axon Server proofs: 40-way last-seat race, narrow boundaries, typed overload
@@ -402,7 +402,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 |-------|----------------|--------|-----------|
 | 1. Repository, Build & CI Foundation | 21/21 | Complete    | 2026-11-22 |
 | 2. Runtime Infrastructure & DCB Spikes | 31/31 | Complete    | 2026-11-25 |
-| 3. Command Walking Skeleton | 13/25 | In Progress | - |
+| 3. Command Walking Skeleton | 16/25 | In Progress | - |
 | 4. Read Side & Live Queries | 0/TBD | Not started | - |
 | 5. BFF & First Live UI | 0/TBD | Not started | - |
 | 6. Containerised System | 0/TBD | Not started | - |
