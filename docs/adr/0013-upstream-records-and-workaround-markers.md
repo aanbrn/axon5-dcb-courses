@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-23"
+date: "2026-11-27"
 decision-makers: ["repository author"]
 ---
 
@@ -80,8 +80,8 @@ An issue is published, commented on or reacted to only after the author has appr
 record, in a verbatim publishable block, until then. Publication of the first batch followed this rule: the author approved
 UP-0001, UP-0002, UP-0003, UP-0004 and UP-0007, which became AxonIQ/AxonFramework#5326, #5327 and #5328 and
 AxonIQ/axoniq-framework#811 and #812, and the records moved to `reported` with those links. UP-0005 is `reported` through an
-existing upstream issue (AxonIQ/AxonFramework#3761). UP-0006 and UP-0013 are drafts for the Axoniq forum, which the author posts
-later. UP-0010 and UP-0011 are withheld until their reproductions are re-verified on a clean setup, and UP-0008,
+existing upstream issue (AxonIQ/AxonFramework#3761). UP-0006 and UP-0013 are `reported` through topics that the author posted to
+the Axoniq forum on 2026-11-25 (UP-0006 after moderation released the account, UP-0013 afterwards). UP-0010 and UP-0011 are withheld until their reproductions are re-verified on a clean setup, and UP-0008,
 UP-0009 and UP-0012 link upstream issues that already exist.
 
 A draft for a Discourse forum, such as the Axoniq forum at `discuss.axoniq.io`, is never filled into the composer in one
@@ -91,6 +91,31 @@ default), and while that post is pending the account cannot open another topic. 
 as pending post 70 and opening the UP-0013 topic was then refused with "Access Denied"; the author's assessment is that
 the text had been entered too fast for a person, which matches that setting. So the author enters the approved text in
 the browser, in parts or with a pause before submitting, or it is typed character by character.
+
+Amendment of 2026-11-27 (author decision): a pull request to an upstream project passes the same approval gate as an
+issue and follows these steps, which the first upstream code contribution (the fix for AxonIQ/AxonFramework#5328) showed
+to be necessary.
+
+1. **Fork.** The work happens in a fork cloned outside this repository, on a branch freshly based on the upstream default
+   branch, and the branch is kept in sync with that branch before every verification run and before publication.
+2. **Search first.** Before any code is written, the upstream repository is searched for existing issues and for open and
+   draft pull requests that touch the same code, and an existing draft is joined by a comment instead of a competing
+   pull request. The case in point is AxonIQ/AxonFramework#4995, a maintainer's draft that fixes the same
+   `NullPointerException` and surfaced only during the review of the pull request for AxonIQ/AxonFramework#5328 (UP-0004).
+3. **Code style.** The IntelliJ command-line formatter runs with the upstream scheme (`axon_code_style.xml` for Axon
+   Framework) in dry-run mode, with a separate IDE configuration directory so that a running IDE does not interfere. Only
+   the lines the change adds are judged, and untouched legacy formatting is not reformatted.
+4. **Inspection.** Qodana JVM Community runs with the `qodana.recommended` profile in diff mode (`--diff-start=<merge base>`)
+   on a separate `git worktree` of the fork, because diff mode checks out the base commit, and the git directory of the
+   repository is mounted into the container so that the worktree resolves.
+5. **Review rounds.** Each round is independent: a fresh agent gets the diff and the issue but no earlier conclusions,
+   works read-only and verifies its findings with probes. Rounds repeat until none finds a major defect, and a control
+   review of the whole branch closes them. While the branch is unpublished, each fix is folded into the commit that
+   introduced the code, with a test that fails without the fix.
+6. **Final review.** Once the base and the sync are final, a last review checks the code for regressions after the rebase
+   and checks the pull request text against the code: every claim, table and behaviour list.
+7. **Publication.** The push, the pull request and the comments follow only after the author has approved the final diff
+   and text, and the text ends with the AI-assistance disclosure in the form that the already published texts use.
 
 ### Consequences
 
@@ -143,3 +168,5 @@ the browser, in parts or with a pause before submitting, or it is typed characte
 - The templates are `docs/templates/upstream-record.md` and `docs/templates/upstream-issue.md`.
 - Revisit the advisory when records matching a product without a pinned key become common (then a key for it is needed), and
   the publication gate when a second maintainer joins.
+- The amendment of 2026-11-27 (author decision, recorded by quick task 261127-iih) added the pull request steps under
+  Publication. UP-0004 records the overlap with AxonIQ/AxonFramework#4995 that step 2 guards against.
