@@ -51,25 +51,20 @@ class SuppressReasonArchitectureTest {
 
     /** The offset of the closing parenthesis of the annotation that ends its name at [nameEnd], or of its name. */
     private fun closingOffset(masked: String, nameEnd: Int): Int {
-        var position = nameEnd + 1
-        while (position < masked.length && masked[position].isWhitespace()) position++
-        if (position >= masked.length || masked[position] != '(') return nameEnd
+        val open = (nameEnd + 1 until masked.length).firstOrNull { !masked[it].isWhitespace() }
+        if (open == null || masked[open] != '(') return nameEnd
         var depth = 0
-        while (position < masked.length) {
-            when (masked[position]) {
-                '(' -> depth++
-                ')' -> if (--depth == 0) return position
+        val close =
+            (open until masked.length).firstOrNull { index ->
+                if (masked[index] == '(') depth++ else if (masked[index] == ')') depth--
+                depth == 0
             }
-            position++
-        }
-        return masked.length - 1
+        return close ?: (masked.length - 1)
     }
 
     /**
-     * The lines of a source text beside its masked view, in which every comment and literal content is blank.
-     *
-     * @property source the source text
-     * @property masked the text with the same length and line breaks, where only code is left
+     * The lines of a source text beside its masked view, which has the same length and line breaks as the source and in
+     * which every comment and the content of every literal is blank, so only code is left.
      */
     private class Lines(private val source: String, private val masked: String) {
         private val starts: List<Int> = listOf(0) + source.indices.filter { source[it] == '\n' }.map { it + 1 }
