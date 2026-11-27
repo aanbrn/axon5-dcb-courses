@@ -34,7 +34,7 @@ class DecisionCaptureEngineTest {
     private val recorder = CollectingDecisionRecorder()
     private val course = CourseId.random()
     private val delegate = InMemoryEventStorageEngine()
-    private val engine = DecisionCaptureEngine(delegate, recorder)
+    private val engine = DecisionCaptureEngine(delegate, recorder, AttemptCounter())
     private lateinit var application: CommandServiceTestApplication
 
     @BeforeEach
