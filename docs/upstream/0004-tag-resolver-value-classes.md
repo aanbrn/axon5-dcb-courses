@@ -75,7 +75,7 @@ getter, boxes the value and uses its `toString()`. `CommandServiceConfigurationE
 An Axon Framework or `axon-kotlin` release whose default tag resolution yields `value.toString()` of the Kotlin value
 class for an annotated value-class property, for example through a Kotlin-aware resolver that the Spring Boot starter
 or the Kotlin extension registers. The release notes or the changed resolver show it. Upstream plans it for Axon
-Framework 5.7.0 (milestone on 2026-11-24), earlier if a pull request lands first.
+Framework 5.5.0 (milestone moved on 2026-11-26, the author is assigned), earlier if a pull request lands first.
 
 ## How to verify removal
 
@@ -119,6 +119,20 @@ the accessor-over-field change for Java payloads, so the pull request descriptio
 assigned to the author and moved to milestone "Release 5.5.0" (due 2027-01-14), the same milestone as the UP-0001 pull
 request (AxonFramework#5338). Next step: the pull request, prepared in a fork cloned outside this repository; the
 author reviews the diff and the description before it is opened.
+
+Progress on 2026-11-27: the implementation follows option 1 in a local branch of the author's fork that is not yet
+published. Independent review rounds and a Qodana run found no remaining correctness defect. During that review the
+overlapping maintainer draft [AxonIQ/AxonFramework#4995](https://github.com/AxonIQ/AxonFramework/pull/4995) came to
+light: it changes `KotlinReflectPropertyAccessStrategy` to return `null` instead of throwing a `NullPointerException`,
+has been a draft since 2026-09-01 and sits on milestone "Release 5.5.0".
+
+Coordination on 2026-11-27: the author commented on that draft
+([comment](https://github.com/AxonIQ/AxonFramework/pull/4995#issuecomment-7207641226)), offering the related fixes from
+the branch (property values that are `null`, `null` in a nullable value-class property, `@Nullable` on
+`AbstractMethodPropertyAccessStrategy#propertyFor`, and a `PropertySequencingPolicy` regression test) and asking how to
+proceed. The pull request for #5328 builds on #4995 or on a separate base fix, as the answer decides, and is opened only
+after that answer; the author waits about two days for it. Its description calls out first that the tag values of new
+events can change for some payloads, while stored events keep the tags they were appended with.
 
 ### AnnotationBasedTagResolver tags the unboxed value of a Kotlin value-class property
 
