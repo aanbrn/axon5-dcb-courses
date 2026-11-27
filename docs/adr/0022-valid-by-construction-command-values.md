@@ -1,0 +1,139 @@
+---
+status: "accepted"
+date: "2026-11-27"
+decision-makers: ["repository author (decisions D-13, D-14 and D-15 of phase 03)"]
+---
+
+# ADR-0022: Command input is valid by construction, and course names have one normalisation
+
+## Context and Problem Statement
+
+Two questions come up as soon as the first command reaches the command service. Where is invalid input stopped, and what
+makes two course names "the same name"?
+
+A course name that is empty, far too long or full of control characters is not a business rejection: no rule of the
+domain was broken, the request was malformed. If it travels as a plain string, every decision has to check it, the
+rejection codes fill up with input errors, and a malformed value can reach an event. Uniqueness of the course name
+(COURSE-02) needs a single, precise definition of equality: `Event Modeling`, `event  modeling` and the full-width
+`Ｅvent Modeling` are one name for a reader. Axon Server matches tag values exactly and case-sensitively, so whatever
+produces the value of the `course-name` tag defines uniqueness for every course that is ever created.
+
+## Decision Drivers
+
+- A decision checks business rules only, and a rejection code is a business code only.
+- An invalid value cannot be constructed, so no code below the API boundary meets one.
+- One function defines "the same name", and nothing else may produce the tag value.
+- The tag value stays readable in the event explorer.
+- No heavy dependency for rare cases.
+- The persisted tag value is one-way: changing its definition later breaks uniqueness silently.
+
+## Considered Options
+
+- Valid-by-construction value types in the command contract (`CourseName`, `Capacity`, `StudentName`), with the
+  construction failure mapped to 400 by the BFF (chosen).
+- Rejection codes for invalid input, so that every failure is a typed rejection of the command.
+- Validation in the handler or in the BFF only, with plain strings in the contract.
+- For the uniqueness key: Unicode NFKC, collapsed white space, trim and `Locale.ROOT` lower case, written to the tag in
+  readable form (chosen).
+- For the uniqueness key: ICU4J full case folding (`NFKC_Casefold`).
+- For the uniqueness key: a hash of the normalised string as the tag value, the fallback if the tag limits had been a
+  problem.
+
+## Decision Outcome
+
+Chosen options: "valid-by-construction value types" and "one kernel function with NFKC, white space collapse, trim and
+`Locale.ROOT` lower case", because together they keep input errors out of the domain and keep the definition of
+uniqueness in one place, with no dependency.
+
+- **Validation is not rejection (D-14).** Command contracts carry value types whose constructor refuses an invalid
+  value. A decision never sees a malformed name, so it checks business rules only, and the rejection codes of the
+  contracts are business codes only. The BFF maps a construction failure to 400 in Phase 5. On the Jackson path the
+  values are read only through their validating constructors, so an invalid JSON value fails with the original
+  `IllegalArgumentException` as the cause.
+- **The bounds (D-15).** A course name has 1 to 100 Unicode code points after trimming, counted as code points so that a
+  supplementary character counts once, and no control character; its display form is kept as written, and the
+  constructor refuses an untrimmed value instead of repairing it. A capacity is between 1 and 1000. A student has a
+  display name of 1 to 100 code points under the same rules, no email and no uniqueness. The limit of three courses per
+  student is a constant of the domain code (`MAX_COURSES_PER_STUDENT`), not configuration.
+- **One normalisation (D-13).** `normalizeCourseName` is the only producer of the uniqueness key: NFKC, then every run
+  of white space becomes one space, then trim, then `lowercase(Locale.ROOT)`, so that the result never depends on the
+  default locale of the JVM. The decision that rejects a taken name and the `course-name` tag use this one function,
+  through `CourseName.normalized`.
+- **Where the key lives.** `CourseCreated` carries both the display `name` and the `normalizedName`, and the latter is
+  the value of the `course-name` tag, so the fact records the key its uniqueness was checked with. The create-course
+  decision sources the events that carry the course ID or the normalised name, restricted to course creations, so a
+  creation of any other course is outside its boundary.
+- **The collapse comes before the trim.** The first design trimmed first. Kotlin's `trim` does not treat the next-line
+  character U+0085 as white space, but the Unicode-aware collapse does, so `"a\u0085"` became `"a "` and a second
+  normalisation changed it again. Collapsing first keeps the function idempotent. The flaw was found while the function
+  was designed, before any value was persisted, and the idempotence property now pins the order.
+- **No hash.** A probe against the pinned Axon Server accepted and exactly matched tag values of 70 019 bytes, Unicode,
+  white space, control characters and the empty string. No limit appears in a realistic range, so the readable
+  normalised name goes into the tag and the hash fallback is not needed.
+- **No ICU4J.** Full case folding would also equate spellings such as `Straße` and `STRASSE`. It needs a large
+  dependency for rare cases, and the project accepts that a few such spellings stay different names.
+
+### Consequences
+
+- Good, because a decision and a rejection code deal with business rules only, and an invalid value cannot reach an
+  event, a tag or a decision.
+- Good, because uniqueness has one definition that is a pure function, covered by properties.
+- Good, because the tag value is readable in the explorer and in the decision records.
+- Bad, because the normalised name is persisted in tags, so the function is one-way: Axon Server matches the exact
+  value, so changing the function silently breaks the uniqueness of every course created before the change. A different
+  definition needs a migration, not an edit.
+- Bad, because some spellings that a reader may consider equal stay different names, as the case folding above shows.
+- Bad, because the BFF of Phase 5 must translate a construction failure into a 400 response. Until then the check is a
+  contract of the value types and not an API behaviour.
+
+### Confirmation
+
+- `CourseNameTest` pins the function and the type: examples for trimming, inner white space, full-width letters,
+  non-breaking spaces and compatibility forms, the Turkish dotted capital letter under a `tr-TR` default locale,
+  idempotence over the whole Unicode range and invariance under surrounding white space as properties, the bounds of 1
+  and 100 code points and the refusal of control characters. `CapacityTest` pins 1 and 1000 and the refusal of
+  everything outside. `JsonRoundTripTest` pins the JSON path through the validating constructors.
+- `CreateCourseTest` is the business specification of the decision: a name that differs only in case and white space is
+  taken, full-width letters are the same name, the ID rule wins over the name rule, a creation with another name is
+  outside the boundary, and the created event is tagged with the course and its normalised name.
+- `EventTagsTest` checks that `CourseCreated` resolves the `course-name` tag from `normalizedName`.
+
+## Pros and Cons of the Options
+
+### Valid-by-construction value types (chosen)
+
+- Good, because the invalid state is not representable and the domain code needs no defensive checks.
+- Bad, because every contract that carries such a value needs its Jackson wiring, which `CoursesJsonModule` provides.
+
+### Rejection codes for invalid input
+
+- Good, because every failure of a command would be one typed result.
+- Bad, because input errors and business rules would share one code space and one catalogue, and every decision would
+  carry the validation.
+
+### Validation in the handler or in the BFF only
+
+- Bad, because a second caller, such as an automation, skips the check, and the rule is repeated wherever the string is
+  used.
+
+### NFKC, collapse, trim and `Locale.ROOT` lower case, as a readable tag (chosen)
+
+- Good, because it needs the JDK only and the value stays readable.
+- Bad, because lower casing is not case folding, as noted above.
+
+### ICU4J case folding
+
+- Good, because it is the most complete notion of "the same text".
+- Bad, because of the dependency for rare cases, and because the function would still be one-way.
+
+### A hash as the tag value
+
+- Good, because the length is fixed.
+- Bad, because the tag is unreadable in the explorer, and the probe showed no limit that would need it.
+
+## More Information
+
+- Decisions D-13, D-14 and D-15 of phase 3. The tag limits probe of 2026-11-26 is in the research record of the phase.
+- [ADR-0007](0007-kotlin-ids-tags-and-serialization.md) records the Jackson wiring that the value types rely on.
+- Revisit this decision when a real course name exposes two spellings that must be one name (extend the function and
+  migrate), or when the BFF of Phase 5 shows that 400 is not enough to explain a refused value.
