@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.contracts.events
 
+import io.github.aanbrn.courses.contracts.events.diagnostics.DecisionRecorded
 import kotlin.reflect.KClass
 
 /**
@@ -12,5 +13,12 @@ import kotlin.reflect.KClass
  */
 object EventCatalogue {
     /** Every event class, in no particular order. */
-    val all: List<KClass<*>> = emptyList()
+    val all: List<KClass<*>> =
+        listOf(
+            CourseCreated::class,
+            StudentRegistered::class,
+            StudentSubscribed::class,
+            StudentUnsubscribed::class,
+            DecisionRecorded::class,
+        )
 }
