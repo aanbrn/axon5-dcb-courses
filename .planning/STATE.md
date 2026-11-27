@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-26T23:32:11.159Z"
+last_updated: "2026-11-27T00:25:38.649Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: 1da5269f6f7c27ca6943e992bcf59c688ef83f9c
+state_head: 90fe029b5925a80c42ca501d23f797fcb30ab85f
 progress:
   total_phases: 13
   completed_phases: 2
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-27 - Completed quick task 261127-8ec: Close the detekt ForbiddenVoid finding in DecisionRecordPublisherTest
+Last activity: 2026-11-27 - Completed quick task 261127-8xv: Wire the type-resolved detekt tasks into check and resolve their accumulated findings
 
 Progress: [██░░░░░░░░] 15%
 
@@ -123,6 +123,7 @@ Recent decisions affecting current work:
 - [Phase 01]: WR-06 accepted as a residual for a one-maintainer repository and recorded in ADR-0003: governance.yml keeps pull_request and the merge-ref checkout; revisit on a second maintainer or external contributors
 - [Phase 01]: 01-21: Spotless gets nodeExecutable only; node, taplo and shfmt resolved by ExecutableOnPath over the build's PATH, relative and empty entries skipped; production wiring stays lazy and the value source's cache precision is proven in fixture scripts (F-1)
 - [Quick 261125-bha]: D-20 extended at the author's request: CI runs the build-logic TestKit suite in a third parallel job `functional-test` (needed by `ci-success`); the `build` job excludes it with `-x :build-logic:functionalTest` and still names `checkDependencyLicences`; local `check` is unchanged (D-19)
+- [Quick 261127-8xv]: `check` runs detekt with type resolution on every Kotlin compilation (`detekt<Compilation>`, wired by name in courses.kotlin-library and build-logic/build.gradle.kts); the plain `detekt` task has no sources (NO-SOURCE); SpreadOperator gets the same test-path exclusions as the four rules of the Phase 01 decision (detekt's own default exempts tests); build-logic's detektMain analyses only `src/main/kotlin` (generated kotlin-dsl sources excluded)
 
 ### Pending Todos
 
@@ -197,6 +198,7 @@ Recent decisions affecting current work:
 | 261126-pf1 | Qodana gate at zero findings: committed profile, launcher-installed Spring entry point, pinned Axon Framework plugin, Qodana in the post-merge gate (ADR-0018) | 2026-11-26 | 669fdb3 | [261126-pf1-qodana-inspection-profile-and-qodana-in-](./quick/261126-pf1-qodana-inspection-profile-and-qodana-in-/) |
 | 261127-8ec | Close the detekt ForbiddenVoid finding in DecisionRecordPublisherTest (Unit instead of Void, no suppression) | 2026-11-27 | 17cd8f2 | [261127-8ec-close-the-detekt-forbiddenvoid-finding-i](./quick/261127-8ec-close-the-detekt-forbiddenvoid-finding-i/) |
 | 47 | Record the maintainer's choice of the core fix on AxonFramework#5328 (option 1, 5.5.0) in UP-0004 | 2026-11-27 | 1da5269 | — |
+| 261127-8xv | Wire the type-resolved detekt tasks into check and resolve their 60 accumulated findings (no suppressions, no baseline) | 2026-11-27 | 90fe029 | [261127-8xv-wire-the-type-resolved-detekt-tasks-into](./quick/261127-8xv-wire-the-type-resolved-detekt-tasks-into/) |
 
 ## Deferred Items
 
