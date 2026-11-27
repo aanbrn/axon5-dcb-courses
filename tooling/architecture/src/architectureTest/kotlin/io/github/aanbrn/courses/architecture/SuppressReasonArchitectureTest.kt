@@ -14,10 +14,10 @@ import org.junit.jupiter.api.Test
  *   `@Suppress("TooGenericExceptionCaught") // A failed append must never end the worker.`;
  * - a `//` comment line directly above the line that opens the annotation.
  *
- * A KDoc or block comment is no reason, and neither is a comment further away or an empty `//`. The rule reads the
- * source text through [KotlinCodeView], so an `@Suppress` that only appears in a comment or in a string, such as this
- * KDoc, is not a suppression and a `//` inside a string is not a comment. It covers every source set of the backend and
- * tooling modules.
+ * A KDoc or block comment is no reason, and neither is a comment further away or an empty `//`. The rule finds the
+ * annotations with [SuppressAnnotation], which reads the source text through [KotlinCodeView], so an `@Suppress` that
+ * only appears in a comment or in a string, such as this KDoc, is not a suppression and a `//` inside a string is not a
+ * comment. It covers every source set of the backend and tooling modules.
  */
 class SuppressReasonArchitectureTest {
     private val sourceFiles: List<KoFileDeclaration> =
@@ -38,28 +38,12 @@ class SuppressReasonArchitectureTest {
 
     /** The 1-based line numbers of the `@Suppress` annotations of [source] that carry no reason comment. */
     private fun unexplainedSuppressions(source: String): List<Int> {
-        val masked = KotlinCodeView.of(source)
-        val lines = Lines(source, masked)
-        return SUPPRESS.findAll(masked)
-            .map { match -> match.range.first to closingOffset(masked, match.range.last) }
-            .filterNot { (start, end) ->
-                lines.hasReasonAfter(end) || lines.isReasonLine(lines.lineOf(start) - 1)
+        val lines = Lines(source, KotlinCodeView.of(source))
+        return SuppressAnnotation.findIn(source)
+            .filterNot { annotation ->
+                lines.hasReasonAfter(annotation.end) || lines.isReasonLine(lines.lineOf(annotation.start) - 1)
             }
-            .map { (start, _) -> lines.lineOf(start) + 1 }
-            .toList()
-    }
-
-    /** The offset of the closing parenthesis of the annotation that ends its name at [nameEnd], or of its name. */
-    private fun closingOffset(masked: String, nameEnd: Int): Int {
-        val open = (nameEnd + 1 until masked.length).firstOrNull { !masked[it].isWhitespace() }
-        if (open == null || masked[open] != '(') return nameEnd
-        var depth = 0
-        val close =
-            (open until masked.length).firstOrNull { index ->
-                if (masked[index] == '(') depth++ else if (masked[index] == ')') depth--
-                depth == 0
-            }
-        return close ?: (masked.length - 1)
+            .map { annotation -> annotation.line }
     }
 
     /**
@@ -93,10 +77,5 @@ class SuppressReasonArchitectureTest {
 
         private fun lineEnd(line: Int): Int =
             (if (line + 1 < starts.size) starts[line + 1] - 1 else source.length).coerceAtLeast(starts[line])
-    }
-
-    private companion object {
-        /** The annotation `@Suppress`, with or without a use-site target such as `file:`. */
-        val SUPPRESS = Regex("@(?:[a-z]+:)?(?:kotlin\\.)?Suppress\\b")
     }
 }

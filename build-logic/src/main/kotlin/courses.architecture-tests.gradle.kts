@@ -5,11 +5,14 @@ plugins { id("courses.test-suites") }
 // repository from one module. The suite is wired into `check` like every other suite.
 //
 // The rules read files outside the module, so those files are declared as inputs of the test task. Without the
-// declaration Gradle would serve a cached result after an edit that breaks a rule (RESEARCH Pitfall 5, T-02-22). The
-// patterns cover exactly what the rules scan: the sources and build scripts under `backend`, the sources under
-// `tooling` and the TestKit tests of `build-logic`.
+// declaration Gradle would serve a cached result after an edit that breaks a rule (RESEARCH Pitfall 5, T-02-22). There
+// are two trees. `scannedKotlinFiles` holds the Kotlin files that the rules scan: every `.kt` file below a `src`
+// directory of the repository and every `.kts` script. It skips hidden directories, build output and `node_modules`,
+// the same directories that Konsist's project scan and the script walk of `ArchitectureScopes` skip, so it never
+// fingerprints the agent worktrees under `.claude/`. A gap between the tree and the scans would serve a cached green
+// result after an edit that breaks a rule (T-vvk-03).
 //
-// Besides the sources, the rules read four kinds of data files: the golden JSON of the events under
+// `scannedDataFiles` holds what the rules read besides Kotlin files: the golden JSON of the events under
 // `backend/**/src/test/resources/golden` (the golden-file rule, D-23), and the Event Modeling pages, the catalogues and
 // `.planning/REQUIREMENTS.md`, which the rules of plans 03-22, 03-23 and 03-24 read. They are declared now, so an edit
 // of one of them re-runs the rules instead of serving a stale cached result (T-03-19).
@@ -35,11 +38,16 @@ testing {
                     inputs
                         .files(
                             fileTree(rootDirectory) {
+                                include("**/src/**/*.kt", "**/*.kts")
+                                exclude("**/.*/**", "**/build/**", "**/node_modules/**")
+                            },
+                        )
+                        .withPropertyName("scannedKotlinFiles")
+                        .withPathSensitivity(PathSensitivity.RELATIVE)
+                    inputs
+                        .files(
+                            fileTree(rootDirectory) {
                                 include(
-                                    "backend/**/src/**/*.kt",
-                                    "backend/**/build.gradle.kts",
-                                    "tooling/**/src/**/*.kt",
-                                    "build-logic/src/functionalTest/**/*.kt",
                                     "backend/**/src/test/resources/golden/**",
                                     "docs/event-model/**",
                                     "docs/catalogues/**",
@@ -48,7 +56,7 @@ testing {
                                 exclude("**/build/**")
                             },
                         )
-                        .withPropertyName("scannedSources")
+                        .withPropertyName("scannedDataFiles")
                         .withPathSensitivity(PathSensitivity.RELATIVE)
                 }
             }
