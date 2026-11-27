@@ -105,6 +105,26 @@ object ArchitectureScopes {
     fun kotlinSources(): KoScope = Konsist.scopeFromProject()
 
     /**
+     * Every Kotlin script (`*.kts`) of the repository, sorted: the root and module build scripts, the settings scripts,
+     * the precompiled script plugins of build-logic and the init scripts under `scripts/ci`.
+     *
+     * Konsist collects only files that end with `.kt`, so no Konsist scope holds a script and the scripts need a walk
+     * of their own. The walk never enters a directory below the repository root whose name starts with a dot (the
+     * vendored spike sources and the agent worktrees), or is `build` (build output, including the generated Kotlin DSL
+     * accessors), or is `node_modules`. `courses.architecture-tests` declares the same files as inputs of the
+     * `architectureTest` task, so an edit of a script runs the rules again.
+     */
+    fun kotlinScripts(): List<Path> =
+        repositoryRoot
+            .toFile()
+            .walkTopDown()
+            .onEnter { directory -> directory.toPath() == repositoryRoot || !isSkippedDirectory(directory.name) }
+            .filter { it.isFile && it.name.endsWith(KOTLIN_SCRIPT_EXTENSION) }
+            .map { it.toPath() }
+            .sorted()
+            .toList()
+
+    /**
      * The path of a file relative to the repository root.
      *
      * @param path the absolute path of a file below the repository root
@@ -129,4 +149,10 @@ object ArchitectureScopes {
     fun sourceSetOf(path: String): String? = SOURCE_SET_PATTERN.find(path.replace('\\', '/'))?.groupValues?.get(1)
 
     private val SOURCE_SET_PATTERN = Regex("/src/([A-Za-z]+)/kotlin/")
+
+    private const val KOTLIN_SCRIPT_EXTENSION = ".kts"
+
+    private val SKIPPED_DIRECTORY_NAMES = setOf("build", "node_modules")
+
+    private fun isSkippedDirectory(name: String): Boolean = name.startsWith(".") || name in SKIPPED_DIRECTORY_NAMES
 }

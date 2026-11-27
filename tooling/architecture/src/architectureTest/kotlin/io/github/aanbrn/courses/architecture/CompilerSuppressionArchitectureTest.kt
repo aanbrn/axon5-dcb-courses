@@ -6,9 +6,11 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
+import kotlin.io.path.readText
 import org.junit.jupiter.api.Test
 
 /**
@@ -18,10 +20,12 @@ import org.junit.jupiter.api.Test
  * the compiler with `allWarningsAsErrors` and detekt all stay silent. Such a suppression can therefore outlive its
  * cause and hide the next real diagnostic at the same spot, so the project forbids them instead of trying to detect
  * redundancy. The rule fails on any `@Suppress`, `@file:Suppress` or `@kotlin.Suppress`, with any use-site target,
- * whose string-literal id names a compiler diagnostic. It scans every Kotlin source below a `src` directory of the
- * repository (the backend, tooling and build-logic modules, every test suite and the functional tests). The vendored
- * spike sources and the agent worktrees are below hidden directories, which the scopes skip, and they are not project
- * code.
+ * whose string-literal id names a compiler diagnostic. It scans two scopes: every Kotlin source below a `src` directory
+ * of the repository (the backend, tooling and build-logic modules, every test suite and the functional tests), and
+ * every Kotlin script (the root and module build scripts, the settings scripts, the precompiled script plugins of
+ * build-logic and the CI init scripts), which Konsist does not collect and `ArchitectureScopes.kotlinScripts` finds by
+ * a walk. The vendored spike sources and the agent worktrees are below hidden directories, which both scopes skip, and
+ * they are not project code.
  *
  * Which ids count follows the K2 frontend of Kotlin 2.4.21, which reads only string-literal arguments of
  * `kotlin.Suppress`, keeps the catch-all keys `warnings`, `infos` and `errors` as written and upper-cases every other
@@ -48,11 +52,26 @@ class CompilerSuppressionArchitectureTest {
     }
 
     @Test
+    fun `no Kotlin script suppresses a compiler diagnostic`() {
+        val scripts = ArchitectureScopes.kotlinScripts()
+
+        val violations = scripts.flatMap { script ->
+            violationsIn(ArchitectureScopes.relativePath(script.toString()), script.readText())
+        }
+
+        withClue("no Kotlin script was found") { scripts.shouldNotBeEmpty() }
+        violations.shouldBeEmpty()
+    }
+
+    @Test
     fun `every allowlist entry names a suppression that still exists`() {
         val found =
             ArchitectureScopes.kotlinSources().files.flatMap { file ->
                 foundIn(ArchitectureScopes.relativePath(file.path), file.text)
-            }
+            } +
+                ArchitectureScopes.kotlinScripts().flatMap { script ->
+                    foundIn(ArchitectureScopes.relativePath(script.toString()), script.readText())
+                }
 
         val stale = ALLOWED.filter { entry -> found.none { it.path == entry.path && it.id == entry.id } }
 

@@ -7,14 +7,15 @@ plugins { id("courses.test-suites") }
 // The rules read files outside the module, so those files are declared as inputs of the test task. Without the
 // declaration Gradle would serve a cached result after an edit that breaks a rule (RESEARCH Pitfall 5, T-02-22). There
 // are two trees. `scannedKotlinFiles` holds the Kotlin files that the rules scan: every `.kt` file below a `src`
-// directory of the repository. It skips hidden directories, build output and `node_modules`, the same directories that
-// Konsist's project scan skips, so it never fingerprints the agent worktrees under `.claude/`. A gap between the tree
-// and the scan would serve a cached green result after an edit that breaks a rule (T-vvk-03).
+// directory of the repository and every `.kts` script. It skips hidden directories, build output and `node_modules`,
+// the same directories that Konsist's project scan and the script walk of `ArchitectureScopes` skip, so it never
+// fingerprints the agent worktrees under `.claude/`. A gap between the tree and the scans would serve a cached green
+// result after an edit that breaks a rule (T-vvk-03).
 //
-// `scannedDataFiles` holds what the rules read besides Kotlin sources: the build scripts under `backend`, the golden
-// JSON of the events under `backend/**/src/test/resources/golden` (the golden-file rule, D-23), and the Event Modeling
-// pages, the catalogues and `.planning/REQUIREMENTS.md`, which the rules of plans 03-22, 03-23 and 03-24 read. They are
-// declared now, so an edit of one of them re-runs the rules instead of serving a stale cached result (T-03-19).
+// `scannedDataFiles` holds what the rules read besides Kotlin files: the golden JSON of the events under
+// `backend/**/src/test/resources/golden` (the golden-file rule, D-23), and the Event Modeling pages, the catalogues and
+// `.planning/REQUIREMENTS.md`, which the rules of plans 03-22, 03-23 and 03-24 read. They are declared now, so an edit
+// of one of them re-runs the rules instead of serving a stale cached result (T-03-19).
 
 val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()
 
@@ -37,7 +38,7 @@ testing {
                     inputs
                         .files(
                             fileTree(rootDirectory) {
-                                include("**/src/**/*.kt")
+                                include("**/src/**/*.kt", "**/*.kts")
                                 exclude("**/.*/**", "**/build/**", "**/node_modules/**")
                             },
                         )
@@ -47,7 +48,6 @@ testing {
                         .files(
                             fileTree(rootDirectory) {
                                 include(
-                                    "backend/**/build.gradle.kts",
                                     "backend/**/src/test/resources/golden/**",
                                     "docs/event-model/**",
                                     "docs/catalogues/**",
