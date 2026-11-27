@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.command
 
+import io.github.aanbrn.courses.command.capture.AttemptCounter
 import io.github.aanbrn.courses.command.capture.DecisionCaptureEngine
 import io.github.aanbrn.courses.command.capture.DecisionRecorder
+import io.github.aanbrn.courses.command.capture.DecisionReferenceProvider
+import io.github.aanbrn.courses.command.capture.RejectionCodeInterceptor
 import io.github.aanbrn.courses.command.idempotency.IdempotencyInterceptor
 import io.github.aanbrn.courses.command.idempotency.IdempotencyMetadataProvider
 import io.github.aanbrn.courses.command.retry.CONFLICT_RETRY_DECORATION_ORDER
@@ -33,7 +36,8 @@ import org.axonframework.messaging.core.interception.HandlerInterceptorRegistry
 
 /**
  * Wires Axon for the command service: the converter and the tag resolver that the contracts need, the idempotency of
- * every command, the capture of every decision and the retry of conflicting commands.
+ * every command, the capture of every decision, the reference from every event to its decision record and the retry of
+ * conflicting commands.
  *
  * - [GeneralConverter] is the Jackson converter over [coursesJsonMapper], the one mapper shared with the BFF, so that
  *   entity IDs are stored and read as TypeID strings (INFRA-06). It is registered only when none is registered yet:
@@ -49,6 +53,11 @@ import org.axonframework.messaging.core.interception.HandlerInterceptorRegistry
  * - [DecisionCaptureEngine] decorates the [EventStorageEngine], so that every command attempt produces a decision
  *   record without any code in a slice (D-13). It reports to the [DecisionRecorder] component, which the application
  *   must register: a missing recorder fails the configuration, so that capture is never silently off.
+ * - [AttemptCounter] is one component that numbers the attempts of a command: the capture advances it when an attempt
+ *   ends, and [DecisionReferenceProvider], registered with the [CorrelationDataProviderRegistry], reads it, so that
+ *   every event a command appends carries the `commandId` and the `attempt` of the record of the attempt that committed
+ *   it (D-04). [RejectionCodeInterceptor] is registered before the idempotency interceptor, so it wraps it, and hands
+ *   every rejection code a command returns, the `idempotency-key-reused` included, to the record of the attempt (D-02).
  * - [RetryingCommandBus] decorates the [CommandBus] at [CONFLICT_RETRY_DECORATION_ORDER] and retries a command whose
  *   append conflicted on the handling side, where the conflict is still a typed exception. The retries are bounded and
  *   spaced by capped full jitter, both set by [ConflictRetryProperties], and when they run out the caller receives a
@@ -65,8 +74,9 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
     ConfigurationEnhancer {
 
     /**
-     * Registers the converter, the tag resolver, the idempotency interceptor and metadata provider, the capture
-     * decorator, the retry executor and the retry decorator.
+     * Registers the converter, the tag resolver, the idempotency interceptor and metadata provider, the attempt
+     * counter, the decision reference provider and rejection code interceptor, the capture decorator, the retry
+     * executor and the retry decorator.
      *
      * @param registry the registry of the Axon configuration being built
      */
@@ -83,10 +93,16 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
         // The registries are decorated, not replaced, so that Axon's own interceptors and providers stay in place. The
         // provider is registered in the enhancer and not when the first command arrives, so that the interceptor chain
         // that Axon builds from the registries always contains it.
+        registry.registerComponent(AttemptCounter::class.java) { AttemptCounter() }
         registry.registerDecorator(CorrelationDataProviderRegistry::class.java, 0) { _, _, providers ->
             providers.registerProvider { IdempotencyMetadataProvider() }
+            providers.registerProvider { config ->
+                DecisionReferenceProvider(config.getComponent(AttemptCounter::class.java))
+            }
         }
         registry.registerDecorator(HandlerInterceptorRegistry::class.java, 0) { _, _, interceptors ->
+            // First in the list is outermost: the rejection hook sees the results of every interceptor behind it.
+            interceptors.registerCommandInterceptor { RejectionCodeInterceptor() }
             interceptors.registerCommandInterceptor { config ->
                 IdempotencyInterceptor(
                     config.getComponent(EventStore::class.java),
@@ -97,7 +113,11 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
         // UPSTREAM: UP-0001 Axon has no public extension point to observe the conditional append, so the capture
         // decorates the @Internal EventStorageEngine.
         registry.registerDecorator(EventStorageEngine::class.java, CAPTURE_DECORATION_ORDER) { config, _, engine ->
-            DecisionCaptureEngine(engine, config.getComponent(DecisionRecorder::class.java))
+            DecisionCaptureEngine(
+                engine,
+                config.getComponent(DecisionRecorder::class.java),
+                config.getComponent(AttemptCounter::class.java),
+            )
         }
         // The decorator above resolves the recorder only when the storage engine is first built, which can be long
         // after

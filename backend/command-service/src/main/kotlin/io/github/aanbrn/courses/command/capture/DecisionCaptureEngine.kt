@@ -54,15 +54,16 @@ import org.axonframework.messaging.eventhandling.EventMessage
  *
  * @param delegate the engine that stores the events
  * @param recorder receives the record of each finished attempt
+ * @param attempts numbers the attempts of a command; shared with [DecisionReferenceProvider], so that the `attempt` an
+ *   event carries is the number of the record of the attempt that committed it
  */
 // UPSTREAM: UP-0001 Axon offers no public extension point for decision capture; replace the `@Internal` decoration
 // when it does.
 class DecisionCaptureEngine(
     private val delegate: EventStorageEngine,
     private val recorder: DecisionRecorder,
+    private val attempts: AttemptCounter,
 ) : EventStorageEngine by delegate {
-
-    private val attempts = AttemptCounter()
 
     /**
      * Sources the events for [condition] and notes the criteria and every event the unit of work receives.
@@ -308,11 +309,17 @@ internal class DecisionDraft(
 /**
  * Numbers the attempts of a command by its identifier.
  *
+ * It is one component shared by two parties with different jobs: the [DecisionCaptureEngine] advances it when an
+ * attempt ends ([next]), and the [DecisionReferenceProvider] reads the number of the attempt that is running ([peek]),
+ * so that an event and the record of its attempt agree on the number.
+ *
  * A command that ends without a conflict is forgotten, because it is not retried. A command that conflicts is kept for
  * its retry, and the number of commands kept is bounded: when a retry never comes, for example because the retries ran
  * out, the oldest kept command is dropped first instead of the map growing for the life of the service.
+ *
+ * @param capacity the most commands kept for a retry
  */
-internal class AttemptCounter(private val capacity: Int = DEFAULT_CAPACITY) {
+class AttemptCounter(private val capacity: Int = DEFAULT_CAPACITY) {
     private val attempts = LinkedHashMap<String, Int>()
 
     /**
@@ -334,6 +341,14 @@ internal class AttemptCounter(private val capacity: Int = DEFAULT_CAPACITY) {
         }
         return attempt
     }
+
+    /**
+     * Returns the 1-based number of the attempt that is running now, without ending it: one more than the number of
+     * attempts of the command that ended in a conflict.
+     *
+     * @param commandId the identifier of the command
+     */
+    @Synchronized fun peek(commandId: String): Int = (attempts[commandId] ?: 0) + 1
 
     private companion object {
         const val DEFAULT_CAPACITY = 10_000

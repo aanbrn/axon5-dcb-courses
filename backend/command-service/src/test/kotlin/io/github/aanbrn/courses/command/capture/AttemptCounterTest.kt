@@ -52,4 +52,16 @@ class AttemptCounterTest {
         counter.next("a", retryExpected = true) shouldBe 3
         counter.next("b", retryExpected = true) shouldBe 2
     }
+
+    @Test
+    fun `peeking names the running attempt without ending it`() {
+        val counter = AttemptCounter()
+
+        counter.peek("a") shouldBe 1
+        counter.peek("a") shouldBe 1
+        counter.next("a", retryExpected = true) shouldBe 1
+        counter.peek("a") shouldBe 2
+        counter.next("a", retryExpected = false) shouldBe 2
+        counter.peek("a") shouldBe 1
+    }
 }

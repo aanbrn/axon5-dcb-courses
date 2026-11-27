@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.command
 
+import io.github.aanbrn.courses.command.capture.RejectionCodeInterceptor
 import io.github.aanbrn.courses.command.fixtures.CommandServiceFixture
+import io.github.aanbrn.courses.command.idempotency.IdempotencyInterceptor
 import io.github.aanbrn.courses.command.retry.ConflictRetryProperties
 import io.github.aanbrn.courses.command.slice.eventName
 import io.github.aanbrn.courses.contracts.commands.CreateCourse
@@ -15,9 +17,11 @@ import io.github.aanbrn.courses.contracts.events.diagnostics.DecisionRecorded
 import io.github.aanbrn.courses.contracts.kernel.Capacity
 import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.CourseName
+import io.github.aanbrn.courses.contracts.kernel.IdempotencyKey
 import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.StudentName
 import io.github.aanbrn.courses.contracts.kernel.Tags
+import io.kotest.matchers.collections.shouldContain as shouldContainElement
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -43,6 +47,7 @@ import org.axonframework.eventsourcing.eventstore.inmemory.InMemoryEventStorageE
 import org.axonframework.messaging.commandhandling.CommandBus
 import org.axonframework.messaging.commandhandling.gateway.CommandGateway
 import org.axonframework.messaging.core.conversion.MessageConverter
+import org.axonframework.messaging.core.interception.HandlerInterceptorRegistry
 import org.axonframework.messaging.core.unitofwork.UnitOfWorkFactory
 import org.axonframework.messaging.eventhandling.EventMessage
 import org.axonframework.messaging.eventstreaming.EventCriteria
@@ -91,6 +96,27 @@ constructor(
 
         register(student) shouldBe RegisterStudentResult.Registered
         register(student) shouldBe RegisterStudentResult.Rejected(RegisterStudentRejection.STUDENT_ALREADY_REGISTERED)
+    }
+
+    @Test
+    @Tag("IDEM-01")
+    fun `the command interceptors include idempotency and rejection code, and a resent registration appends once`() {
+        val interceptors =
+            axonConfiguration
+                .getComponent(HandlerInterceptorRegistry::class.java)
+                .commandInterceptors(axonConfiguration, CommandBus::class.java, null)
+                .map { it.javaClass.name }
+        interceptors shouldContainElement IdempotencyInterceptor::class.java.name
+        interceptors shouldContainElement RejectionCodeInterceptor::class.java.name
+        interceptors.indexOf(RejectionCodeInterceptor::class.java.name) shouldBe
+            interceptors.indexOf(IdempotencyInterceptor::class.java.name) - 1
+        val student = StudentId.random()
+        val key = IdempotencyKey.random()
+
+        register(student, key) shouldBe RegisterStudentResult.Registered
+        register(student, key) shouldBe RegisterStudentResult.Registered
+
+        eventsOf(EventTag.of(Tags.STUDENT, student.toString())) shouldHaveSize 1
     }
 
     @Test
@@ -221,15 +247,15 @@ constructor(
     private fun describe(component: DescribableComponent): String =
         component.javaClass.name + FilesystemStyleComponentDescriptor().also { component.describeTo(it) }.describe()
 
-    private fun register(student: StudentId): RegisterStudentResult =
-        send(RegisterStudent(student, StudentName.of("Ada Lovelace")), RegisterStudentResult::class.java)
+    private fun register(student: StudentId, key: IdempotencyKey = IdempotencyKey.random()): RegisterStudentResult =
+        send(RegisterStudent(student, StudentName.of("Ada Lovelace")), RegisterStudentResult::class.java, key)
 
     private fun create(name: String, course: CourseId = CourseId.random()): CreateCourseResult =
         send(CreateCourse(course, CourseName.of(name), Capacity(CAPACITY)), CreateCourseResult::class.java)
 
-    private fun <R : Any> send(command: Any, resultType: Class<R>): R =
+    private fun <R : Any> send(command: Any, resultType: Class<R>, key: IdempotencyKey = IdempotencyKey.random()): R =
         commandGateway
-            .send(command, CommandServiceFixture.keyed())
+            .send(command, CommandServiceFixture.keyed(key))
             .resultAs(resultType)
             .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
 
