@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-27T06:18:38.497Z"
+last_updated: "2026-11-27T06:30:26.907Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: 00b53e38ce40da68f4b9eeb18557318c848c9285
+state_head: 36031b8363ff04a8a9b90ad6e549b160b09cdb7f
 progress:
   total_phases: 13
   completed_phases: 2
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-27 - Completed quick task 261127-d2o: Add Vale prose linting and typos spell checking as gated checks
+Last activity: 2026-11-27 - Completed quick task 261127-iih: Record the upstream pull request contribution process in ADR-0013 and the AxonFramework#4995 coordination in UP-0004
 
 Progress: [██░░░░░░░░] 15%
 
@@ -201,6 +201,7 @@ Recent decisions affecting current work:
 | 47 | Record the maintainer's choice of the core fix on AxonFramework#5328 (option 1, 5.5.0) in UP-0004 | 2026-11-27 | 1da5269 | — |
 | 261127-8xv | Wire the type-resolved detekt tasks into check and resolve their 60 accumulated findings (no suppressions, no baseline) | 2026-11-27 | 90fe029 | [261127-8xv-wire-the-type-resolved-detekt-tasks-into](./quick/261127-8xv-wire-the-type-resolved-detekt-tasks-into/) |
 | 261127-d2o | Add Vale (Google style, vendored) and typos as gated checks in the hook and the CI Lint job; prose normalised to Axoniq (ADR-0019) | 2026-11-27 | 00b53e3 | [261127-d2o-add-vale-prose-linting-and-typos-spell-c](./quick/261127-d2o-add-vale-prose-linting-and-typos-spell-c/) |
+| 261127-iih | Record the upstream pull request process in ADR-0013 (amendment) and the AxonFramework#4995 coordination in UP-0004 | 2026-11-27 | 36031b8 | [261127-iih-record-the-upstream-pull-request-contrib](./quick/261127-iih-record-the-upstream-pull-request-contrib/) |
 
 ## Deferred Items
 
