@@ -23,6 +23,15 @@ object ArchitectureScopes {
     /** The directory of the tooling modules, relative to the repository root. */
     const val TOOLING_ROOT = "tooling"
 
+    /** The directory of the command service, relative to the repository root. */
+    const val COMMAND_SERVICE_ROOT = "backend/command-service"
+
+    /** The package that holds one sub-package per decision slice of the command service (D-26). */
+    const val SLICE_PACKAGE = "io.github.aanbrn.courses.command.slice"
+
+    /** The only package of the events whose messages live in the diagnostics namespace (D-06). */
+    const val DIAGNOSTICS_PACKAGE = "io.github.aanbrn.courses.contracts.events.diagnostics"
+
     /** The directory of the TestKit tests of the build logic, relative to the repository root. */
     const val BUILD_LOGIC_FUNCTIONAL_TEST_ROOT = "build-logic/src/functionalTest"
 
@@ -55,6 +64,17 @@ object ArchitectureScopes {
             "functionalTest" to "FunctionalTest",
         )
 
+    /**
+     * The packages of the command service that apply to every decision from outside its slice: decision capture,
+     * conflict retry and idempotency (D-10, D-26). A slice holds the business rule and never imports one of them.
+     */
+    val CROSS_CUTTING_PACKAGES: List<String> =
+        listOf(
+            "io.github.aanbrn.courses.command.capture",
+            "io.github.aanbrn.courses.command.retry",
+            "io.github.aanbrn.courses.command.idempotency",
+        )
+
     /** The repository root as Konsist resolved it. */
     val repositoryRoot: Path
         get() = Path(Konsist.projectRootPath)
@@ -71,6 +91,10 @@ object ArchitectureScopes {
 
     /** Every source set of every tooling module. */
     fun tooling(): KoScope = Konsist.scopeFromDirectory(TOOLING_ROOT)
+
+    /** The production sources (`src/main/kotlin`) of the command service. */
+    fun commandServiceProduction(): KoScope =
+        Konsist.scopeFromDirectory("$COMMAND_SERVICE_ROOT/src/$PRODUCTION_SOURCE_SET/kotlin")
 
     /** The scope that holds test classes: the backend and tooling modules and the build-logic TestKit tests. */
     fun testSources(): KoScope =
