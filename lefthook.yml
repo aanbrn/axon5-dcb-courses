@@ -1,7 +1,8 @@
 # Fast pre-commit hook (D-08): format and screen the staged files and nothing else. Static analysis,
 # Dokka and tests belong to CI, so there is deliberately no pre-push hook.
 # Install it once per clone with `lefthook install`. Every command runs through `mise x --`, so the
-# tools pinned in mise.toml are used without activating mise in the shell.
+# tools pinned in mise.toml are used without activating mise in the shell. Vale's scope lives in .vale.ini, so the hook
+# passes every staged Markdown file.
 min_version: 2.2.2
 
 pre-commit:
@@ -26,6 +27,13 @@ pre-commit:
 
     - name: reuse
       run: mise x -- reuse lint --quiet
+
+    - name: typos
+      run: mise x -- typos --isolated --config _typos.toml --force-exclude {staged_files}
+
+    - name: vale
+      glob: "*.md"
+      run: mise x -- vale --no-global --config .vale.ini {staged_files}
 
     - name: actionlint
       glob: ".github/workflows/*.{yml,yaml}"

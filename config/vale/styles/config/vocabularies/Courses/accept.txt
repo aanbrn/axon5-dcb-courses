@@ -6,10 +6,12 @@ Axon Server
 (?i)Axoniq
 (?i)buildpacks?
 (?i)classpaths?
+codespell
 colima
 (?i)configurers?
 Corepack
 Crockford
+cspell
 (?i)decompil(?:e|es|ed|ing)
 detekt
 Develocity
@@ -62,6 +64,7 @@ Structurizr
 taplo
 Temurin
 Testcontainers
+textlint
 (?i)todos?
 (?i)trivy
 TypeID

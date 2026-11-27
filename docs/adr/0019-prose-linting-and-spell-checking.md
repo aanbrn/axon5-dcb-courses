@@ -1,0 +1,127 @@
+---
+status: "accepted"
+date: "2026-11-27"
+decision-makers: ["repository author (decision of 2026-11-27, quick task 261127-d2o)"]
+---
+
+# ADR-0019: Vale lints the documentation prose and typos checks the spelling of every tracked file
+
+## Context and Problem Statement
+
+No gate checked prose, spelling or terminology. The project's value is the precise explanation of Dynamic Consistency
+Boundaries, so terminology drift (`AxonServer`, `Axon-Server`, two spellings of the vendor name) and plain misspellings
+in the documentation are a quality risk of their own. The constraints that apply:
+
+- Every tool is pinned through `mise.toml` with `locked = true`, and the configuration of every required gate is a
+  governed path (ADR-0003).
+- The repository has no npm toolchain yet; the first `package.json` arrives with the frontend in Phase 5.
+- The gate must be low-noise: a gate that reports hundreds of findings on the existing text is switched off sooner or
+  later.
+- Prettier owns the layout of Markdown, so a prose gate checks words and not formatting.
+- A lint run must be fast enough for the pre-commit hook and must not run code that is fetched at lint time.
+
+## Decision Drivers
+
+- Terminology is enforced by a project vocabulary, not by convention.
+- The gate is reproducible and offline: exact versions, checksums and no downloads at lint time.
+- Few findings on correct text; every disabled rule has a recorded reason.
+- One entry point for the hook and for CI, so a pass locally means a pass in CI.
+
+## Considered Options
+
+- Vale with one style package (chosen): a prose linter with a vocabulary, per-rule levels and per-path scopes, shipped
+  as one binary.
+- textlint: it needs Node and an npm plugin supply chain, and the repository has no `package.json` yet.
+- LanguageTool: a Java server that is heavy to run and noisy on technical prose.
+- Harper: young and focused on editor use; revisit for the editor only.
+- markdownlint: it checks Markdown structure, which overlaps Prettier.
+- For spelling, typos (chosen): a dictionary of known misspellings that understands identifiers, in one binary.
+- For spelling, cspell: it needs npm, and its word-list approach is noisy on identifiers.
+- For spelling, codespell: it needs Python and is less aware of identifiers.
+- For the style, the Google style (chosen) against the Microsoft style. Over the 41 documents in scope at adoption,
+  Google raised 42 errors that are not spelling errors, 39 of them from `Google.Quotes`, which is switched off below;
+  Microsoft raised 422, 364 of them from `Microsoft.Contractions`, which demands contractions at error level.
+- For distribution, vendoring the style at a pinned release with checksum and blob verification (chosen) against Vale's
+  package download in the hook or in CI, which runs unpinned third-party content at lint time.
+
+## Decision Outcome
+
+Chosen: Vale 3.28.1 with Vale core and the Google style v0.7.2, and typos 1.52.2, both gating the pre-commit hook and
+the CI Lint job, from exact pins in `mise.toml` with checksums in `mise.lock`. Both were the newest releases at least
+seven days old at pinning time, the cooldown that Renovate enforces.
+
+**Scope of Vale.** The section header of `.vale.ini` selects `README.md`, `docs/**/*.md` and `.github/**/*.md`; the
+planning artifacts under `.planning/` and the agent files under `.claude/` are never linted. The scope lives in this one
+governed place: both entry points pass every Markdown file and Vale lints only the matched ones. Both run
+`vale --no-global --config .vale.ini`, so the global Vale configuration and every other configuration file name are
+ignored.
+
+**Scope of typos.** Every tracked file except the exclusions of `_typos.toml`: the GSD planning artifacts, the vendored
+copies (the DCB skill and the Google style), the TypeID test vectors, licence texts, generated files and lockfiles,
+rendered diagrams, the changelog that release-please writes, and `*.jar` binaries. Both entry points run
+`typos --isolated --config _typos.toml --force-exclude`, because without `--isolated` a nested configuration file is
+discovered from each file's parents and can silence findings. The locale stays at the default `en`, which accepts the
+British and American spellings; the prose is British and no variant rule exists.
+
+**Severity.** An error fails the hook and CI; a warning is shown and does not fail. Every rule of the Google style is an
+error, a warning or off, and the reason for each deviation from the defaults is a comment in `.vale.ini`:
+
+- Errors, at the defaults: `Vale.Spelling`, `Vale.Terms`, `Vale.Avoid`, `Vale.Repetition` and the Google rules for
+  spacing, slang, exclamation marks, periods, optional plurals, times, Latin abbreviations, gender and gender bias.
+  `Courses.Axoniq` is an error as well.
+- Warnings: `Google.Will`, `Google.We`, `Google.FirstPerson`, `Google.HeadingPunctuation`, `Google.Ranges`, and three
+  rules lowered because their findings are a matter of taste or valid British usage: `Google.EmDash`, `Google.Units`
+  and `Google.LyHyphens`.
+- Off, with a reason each: the rules that prescribe American spelling, quote punctuation, American dates, the serial
+  comma, Title Case or sentence case headings that MADR fixes, capital letters after colons, Google's product
+  vocabulary, ordinals, ellipses and contractions, and the suggestion-level rules (acronyms, parentheses, passive voice,
+  semicolons, anthropomorphism, timelessness, excessive claims and jargon), which raised 2,222 suggestions over the 41
+  documents.
+
+**Vocabulary.** `config/vale/styles/config/vocabularies/Courses/accept.txt` holds the canonical spellings of product
+names as exact entries, so `Vale.Terms` enforces their case everywhere, and generic domain words as `(?i)` entries that
+accept any case. `reject.txt` holds forms that are always wrong, such as `AxonServer`, which `Vale.Avoid` reports.
+Commands, paths, flags and identifiers belong in code spans, which Vale does not check, and not in the vocabulary.
+
+**Vendor name.** The prose writes the vendor's name as "Axoniq", the spelling on the vendor's own website. The form `AxonIQ`
+survives only in GitHub organisation paths such as `AxonIQ/AxonFramework`. The project rule `Courses.Axoniq` reports
+`AxonIQ` in prose unless a path or URL segment character follows it, and the vocabulary accepts the name in any case so
+that the rule is its only check.
+
+**Governance.** `.vale.ini`, the vendored style `config/vale/styles/Google/**`, the project rules
+`config/vale/styles/Courses/**` and `_typos.toml` are governed paths with one Claude Code ask rule each. The vocabulary
+is not governed (author decision of 2026-11-27): adding a term needs no governance label, and a broad entry shows in the
+reviewed diff like a suppression marker does.
+
+### Consequences
+
+- Good, because terminology is consistent and checked, and the pre-commit hook catches a misspelling before CI does.
+- Good, because a lint run needs no network: the style is a pinned copy in the repository, and the run takes about one
+  second over the whole repository (0.3 s for 309 Markdown files with Vale and 1.1 s for 667 files with typos).
+- Bad, because the vendored style is updated by hand, with the procedure in `config/vale/README.md`.
+- Bad, because a product name that starts a sentence keeps its canonical case, so a name such as "mise" cannot be
+  capitalised there.
+- Bad, because `Vale.Terms` also reads the front matter values of a Markdown file and `TokenIgnores` does not reach
+  them, so a name whose lowercase form is a literal value, such as `gradle` in an upstream record, is accepted in any
+  case.
+- Bad, because Vale 3.28 has no key that excludes paths, so the scope list grows with each new root-level document,
+  such as the community files of GH-03. Verbatim third-party texts, such as a code of conduct, stay outside it.
+
+### Confirmation
+
+The `Check spelling (typos)` and `Lint prose (Vale)` steps of the CI Lint job and the `typos` and `vale` jobs of the
+lefthook pre-commit hook run both tools. `checkClaudeAskRules` checks the ask rules of the governed configuration. A
+deliberately misspelled word and a rejected term in a scratch file under `docs/` fail both entry points, and the same
+text under `.planning/` passes; these probes are never committed.
+
+## More Information
+
+- Research record of 2026-11-27: Vale 3.28.1 (published 2026-11-19), typos 1.52.2 (2026-11-11) and the Google style
+  v0.7.2 (2026-11-12, MIT). The Vale release of 2026-11-26 is inside the cooldown. The vendor name was checked on
+  https://www.axoniq.io/.
+- Vale 3.27 installs tree-sitter grammars and non-English language models through its package download command; neither
+  is needed for English Markdown, so nothing of the kind is vendored.
+- Revisit this decision when Vale's `IgnoredPaths` key and digest-pinned packages (Vale 3.29.0) pass the cooldown, when
+  Harper matures for editor use, and when the documentation site adds MDX in Phase 4 or 5.
+- Quick task 261127-d2o took this number, so the Phase 3 decision records that plan 03-20 reserves move to ADR-0020
+  through ADR-0024.

@@ -213,7 +213,7 @@ Plans:
 
 **Wave 8** *(blocked on Wave 7 completion)*
 - [ ] 03-19-PLAN.md — Event Modeling pages for create-course, subscribe and unsubscribe
-- [ ] 03-20-PLAN.md — ADR-0019..ADR-0023 (decision records, idempotency, values, events, retry)
+- [ ] 03-20-PLAN.md — ADR-0020..ADR-0024 (decision records, idempotency, values, events, retry)
 - [ ] 03-21-PLAN.md — Aggregated Kover verification with layered thresholds, CI summary and artifact
 - [ ] 03-22-PLAN.md — Rejection-code catalogue with drift check
 

@@ -60,9 +60,9 @@ For those rows the `Tool` column also carries the exact `mise.toml` key in backt
 | lefthook (`lefthook`)                                         | Git hook runner                                                                                                                      | `mise`                                     | `mise install`, then `lefthook install` once per clone                                                                                                                                     | local, hook         |
 | zizmor (`zizmor`)                                             | Security linter for GitHub Actions workflows                                                                                         | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI           |
 | editorconfig-checker (`editorconfig-checker`)                 | Checks files against `.editorconfig`                                                                                                 | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
-| Vale (`vale`)                                                 | Prose style and terminology linter for the human-facing documentation                                                                | `mise`                                     | `mise install`                                                                                                                                                                             | local               |
-| typos (`typos`)                                               | Spell checker for code, comments and documentation                                                                                   | `mise`                                     | `mise install`                                                                                                                                                                             | local               |
-| Google Vale style (`config/vale/styles/Google`)               | The style rules that Vale applies to the documentation                                                                               | `config/vale/README.md`                    | Vendored byte for byte from the vale-cli/Google release archive and tracked in git; nothing to install                                                                                     | local               |
+| Vale (`vale`)                                                 | Prose style and terminology linter for the human-facing documentation ([ADR-0019](adr/0019-prose-linting-and-spell-checking.md))     | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
+| typos (`typos`)                                               | Spell checker for code, comments and documentation ([ADR-0019](adr/0019-prose-linting-and-spell-checking.md))                        | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
+| Google Vale style (`config/vale/styles/Google`)               | The style rules that Vale applies to the documentation                                                                               | `config/vale/README.md`                    | Vendored byte for byte from the vale-cli/Google release archive and tracked in git; nothing to install                                                                                     | local, CI, hook     |
 | Python (`python`)                                             | Interpreter for the pipx tools, installed from their dependency locks                                                                | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | uv (`uv`)                                                     | Installs the pipx tools against their committed dependency locks                                                                     | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | reuse (`pipx:reuse`)                                          | REUSE licence-compliance linter                                                                                                      | `mise`                                     | `mise install` (installed with its `charset-normalizer` extra)                                                                                                                             | local, CI, hook     |
@@ -157,6 +157,43 @@ it chose a different one.
   and kept), `cache/analysis/<key>` (Qodana's own cache, named by the git blob of the entry-point list and
   emptied before every run, because a warm one made Qodana skip the Gradle sync), `plugins/` (the
   checksum-verified plugin zip) and `results/`. On colima the work directory must be under `$HOME`.
+
+## Prose and spelling
+
+Two gates check the words of the repository (ADR-0019). Vale lints the human-facing documentation, and typos checks the
+spelling of every tracked file, code and comments included. Both tools are pinned in `mise.toml`, and the Google style
+that Vale applies is vendored under `config/vale/styles/Google`, so a lint run downloads nothing.
+
+- **Where they run.** The pre-commit hook runs both on the staged files (`typos` on every staged file, `vale` on every
+  staged Markdown file). The CI Lint job runs both over every tracked file. A finding that is an error fails the hook
+  and the job; a warning is shown and does not fail.
+- **Run them locally.** From the repository root, as the Lint job does:
+
+  ```shell
+  git ls-files -z | xargs -0 -r mise x -- typos --isolated --config _typos.toml --force-exclude
+  git ls-files -z -- '*.md' | xargs -0 -r mise x -- vale --no-global --config .vale.ini
+  ```
+
+- **Scope of Vale.** `README.md`, `docs/**/*.md` and `.github/**/*.md`, selected by the section header of `.vale.ini`;
+  both entry points pass every Markdown file and Vale lints only the matched ones. A new root-level document, such as a
+  community file, joins the scope by an edit of that header. The planning artifacts under `.planning/` and the agent
+  files under `.claude/` are not linted.
+- **Scope of typos.** Every tracked file except the exclusions of `_typos.toml`: the planning artifacts, the vendored
+  copies (the DCB skill and the Google style), the TypeID test vectors, the licence texts, generated files and
+  lockfiles, rendered diagrams, the changelog and binaries. Each exclusion has its reason in the file.
+- **Severity.** `.vale.ini` sets the level of every Google rule, and a comment gives the reason for each rule that is a
+  warning or off. The Courses rule `Axoniq` and the vocabulary rules are errors.
+- **A finding.** Resolve it in this order: fix the text if it is a real mistake; put a command, path, flag, key or
+  identifier in a code span; add a product, tool or person name to `accept.txt` as an exact entry, spelled as the
+  product's own documentation spells it; add a generic technical word as a `(?i)` entry; add a form that is always
+  wrong to `reject.txt`; for typos, add the narrowest `extend-ignore-re` pattern that silences exactly one finding, with
+  a comment. Never switch off a file or a block.
+- **Governance.** `.vale.ini`, the vendored Google style, the project rules in `config/vale/styles/Courses` and
+  `_typos.toml` are governed paths, so a change needs the `governance-approved` label. The vocabulary under
+  `config/vale/styles/config/vocabularies` is not governed: adding a term needs no label.
+- **Language.** The prose is British English, for example licence, behaviour and analyse. Upstream issue drafts follow
+  the upstream project's templates.
+- **The vendored style.** `config/vale/README.md` holds the pinned release, the verification and the update procedure.
 
 ## Docker engine and Testcontainers
 
