@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-27T15:20:33.188Z"
+last_updated: "2026-11-27T15:54:09.990Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: 3ea0e27b68931a2b9b54356842aac8dde7d967ff
+state_head: 91319730ad742c9c36812401f1583ddb59753e72
 progress:
   total_phases: 13
   completed_phases: 2
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-27 - Completed quick task 261127-u79: Pin null tagged properties in KotlinTagResolverTest and fix the null nullable value-class case (UP-0004)
+Last activity: 2026-11-27 - Completed quick task 261127-va6: Experiment: which kinds of redundant suppressions the quality gates catch
 
 Progress: [██░░░░░░░░] 15%
 
@@ -206,6 +206,7 @@ Recent decisions affecting current work:
 | 261127-iih | Record the upstream pull request process in ADR-0013 (amendment) and the AxonFramework#4995 coordination in UP-0004 | 2026-11-27 | 36031b8 | [261127-iih-record-the-upstream-pull-request-contrib](./quick/261127-iih-record-the-upstream-pull-request-contrib/) |
 | 261127-txj | Add the general "No deviation from GSD" rule to .claude/CLAUDE.md | 2026-11-27 | 5d7a44d | [261127-txj-add-a-general-no-deviation-from-gsd-rule](./quick/261127-txj-add-a-general-no-deviation-from-gsd-rule/) |
 | 261127-u79 | Pin null tagged properties in KotlinTagResolverTest and fix the null nullable value-class case (UP-0004) | 2026-11-27 | 3ea0e27 | [261127-u79-add-a-kotlintagresolvertest-case-a-tagge](./quick/261127-u79-add-a-kotlintagresolvertest-case-a-tagge/) |
+| 261127-va6 | Experiment: which kinds of redundant suppressions the quality gates catch | 2026-11-27 | 9131973 | [261127-va6-experiment-which-kinds-of-redundant-supp](./quick/261127-va6-experiment-which-kinds-of-redundant-supp/) |
 
 ## Deferred Items
 
