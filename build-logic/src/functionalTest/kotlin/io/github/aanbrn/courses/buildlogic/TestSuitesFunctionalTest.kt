@@ -19,7 +19,8 @@ import org.w3c.dom.Element
 
 /**
  * Proves that `courses.test-suites` gives a module three suites that `check` runs, under the configuration cache, and
- * that the JVM of every suite has native access for the classpath, so JDK 25 prints no restricted-method warning.
+ * that the JVM of every suite has native access for the classpath, so JDK 25 prints no restricted-method warning, and
+ * that `check` runs detekt with type resolution on every compilation of the module.
  */
 class TestSuitesFunctionalTest {
     @TempDir lateinit var projectDir: Path
@@ -32,6 +33,17 @@ class TestSuitesFunctionalTest {
 
         withClue(output) {
             SUITE_TASKS.forEach { output shouldContain it }
+        }
+    }
+
+    @Test
+    fun `check runs detekt with type resolution on every compilation`() {
+        val fixture = GradleFixture.testSuites(projectDir)
+
+        val output = fixture.run(":lib:check", "--dry-run").output
+
+        withClue(output) {
+            DETEKT_TASKS.forEach { output shouldContain "$it SKIPPED" }
         }
     }
 
@@ -179,9 +191,12 @@ class TestSuitesFunctionalTest {
     @Test
     fun `prose test names without KDoc pass detekt in the component, integration and architecture suites`() {
         val fixture = GradleFixture.testSuites(projectDir)
+        // `courses.architecture-tests` applies `courses.test-suites` itself and adds the `architectureTest` suite.
         fixture.file(
             "lib/build.gradle.kts",
-            fixture.read("lib/build.gradle.kts") + "\ndetekt { source.from(\"src/architectureTest/kotlin\") }\n",
+            fixture
+                .read("lib/build.gradle.kts")
+                .replace("id(\"courses.test-suites\")", "id(\"courses.architecture-tests\")"),
         )
         listOf("componentTest", "integrationTest", "architectureTest").forEach { suite ->
             fixture.addTest(
@@ -192,9 +207,12 @@ class TestSuitesFunctionalTest {
             )
         }
 
-        val result = fixture.run(":lib:detekt")
+        val result =
+            fixture.run(":lib:detektComponentTest", ":lib:detektIntegrationTest", ":lib:detektArchitectureTest")
 
-        outcome(result, ":lib:detekt") shouldBeIn PASSED
+        listOf("detektComponentTest", "detektIntegrationTest", "detektArchitectureTest").forEach { task ->
+            outcome(result, ":lib:$task") shouldBeIn PASSED
+        }
     }
 
     @Test
@@ -214,8 +232,9 @@ class TestSuitesFunctionalTest {
                 .joinToString("\n", postfix = "\n"),
         )
 
-        val result = fixture.runAndFail(":lib:detekt")
+        val result = fixture.runAndFail(":lib:detektTestFixtures")
 
+        result.task(":lib:detektTestFixtures")?.outcome shouldBe TaskOutcome.FAILED
         result.output shouldContain "UndocumentedPublicFunction"
     }
 
@@ -326,6 +345,8 @@ class TestSuitesFunctionalTest {
     private companion object {
         val SUITES = listOf("test", "componentTest", "integrationTest")
         val SUITE_TASKS = SUITES.map { ":lib:$it" }
+        val DETEKT_TASKS =
+            listOf("Main", "Test", "TestFixtures", "ComponentTest", "IntegrationTest").map { ":lib:detekt$it" }
         val LIBRARIES = listOf("kotest-property", "kotest-assertions-core", "junit-jupiter")
         const val KOVER_REPORT = "lib/build/reports/kover/report.xml"
 

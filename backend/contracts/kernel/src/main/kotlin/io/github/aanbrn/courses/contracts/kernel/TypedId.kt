@@ -18,12 +18,15 @@ interface TypedId {
 /**
  * Companion base class that gives a [TypedId] its factory and parse API.
  *
+ * It is open so that the companion object of each ID type extends it, and having no abstract member, an instance is a
+ * complete factory on its own.
+ *
  * @param T the ID type
  * @property prefix the TypeID prefix of [T]
  * @param wrap creates an ID from a UUID
  * @throws IllegalArgumentException when [prefix] is not a valid TypeID prefix
  */
-abstract class TypedIdCompanion<T : TypedId>(val prefix: String, private val wrap: (UUID) -> T) {
+open class TypedIdCompanion<T : TypedId>(val prefix: String, private val wrap: (UUID) -> T) {
 
     init {
         require(TypeId.isValidPrefix(prefix)) { "Malformed TypeID prefix '$prefix'" }

@@ -102,11 +102,8 @@ class GradleFixture(val projectDir: Path) {
         GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withArguments(
-                *args,
-                "--configuration-cache",
-                "--isolated-projects",
-                "--stacktrace",
-                "--console=plain",
+                args.toList() +
+                    listOf("--configuration-cache", "--isolated-projects", "--stacktrace", "--console=plain"),
             )
             .apply { path?.let { withEnvironment(System.getenv() + ("PATH" to it)) } }
 

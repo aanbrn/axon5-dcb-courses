@@ -141,7 +141,7 @@ private class Problem(val path: String, val line: Int, val message: String) {
 }
 
 /** The index row of a record without problems. */
-private class IndexRow(
+private data class IndexRow(
     val id: String,
     val title: String,
     val product: String,
@@ -171,7 +171,7 @@ private class Checked(
  * @property workaround the `workaround` flag when it is a boolean.
  * @property row the index row, present only when the record has no problems.
  */
-private class ValidatedRecord(
+private data class ValidatedRecord(
     val path: String,
     val problems: List<Problem>,
     val fileId: String?,

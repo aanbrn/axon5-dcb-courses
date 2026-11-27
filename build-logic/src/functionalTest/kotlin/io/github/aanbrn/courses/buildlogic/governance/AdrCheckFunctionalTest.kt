@@ -10,6 +10,7 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldContainInOrder
 import io.kotest.matchers.string.shouldNotContain
 import java.nio.file.Path
+import java.util.Locale
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -163,7 +164,7 @@ class AdrCheckFunctionalTest {
     fun `every allowed status passes`() {
         val fixture = fixture()
         listOf("proposed", "accepted", "rejected", "deprecated").forEachIndexed { index, status ->
-            val number = "%04d".format(index + 1)
+            val number = "%04d".format(Locale.ROOT, index + 1)
             fixture.adr("$number-$status.md", adr("status" to status, title = "ADR-$number: A $status decision"))
         }
 

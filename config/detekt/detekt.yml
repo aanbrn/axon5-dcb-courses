@@ -3,8 +3,9 @@
 # The `excludes` lists below are detekt's own defaults for test source sets plus the test source
 # sets of this repository: the TestKit test classes (`*FunctionalTest.kt`) and the JVM test suites
 # `componentTest`, `integrationTest` and `architectureTest`. The defaults match `**/test/**`, which
-# does not match any of those, and tests are named in backticked prose without KDoc. The shared
-# TestKit fixture and the `testFixtures` source set are not excluded and stay fully documented.
+# does not match any of those, tests are named in backticked prose without KDoc, and they pass test
+# data through spread arguments. The shared TestKit fixture and the `testFixtures` source set are not
+# excluded and stay fully documented.
 comments:
   UndocumentedPublicClass:
     active: true
@@ -70,6 +71,28 @@ complexity:
 
 naming:
   FunctionNaming:
+    excludes:
+      [
+        "**/test/**",
+        "**/androidTest/**",
+        "**/commonTest/**",
+        "**/jvmTest/**",
+        "**/androidUnitTest/**",
+        "**/androidInstrumentedTest/**",
+        "**/jsTest/**",
+        "**/iosTest/**",
+        "**/*FunctionalTest.kt",
+        "**/componentTest/**",
+        "**/integrationTest/**",
+        "**/architectureTest/**",
+      ]
+
+performance:
+  # SpreadOperator is a performance rule: spreading an array into a vararg copies it. detekt's own
+  # default exempts its test source sets, because the copy costs nothing measurable in a test; this
+  # list adds the test source sets of this repository like the lists above. Production code keeps
+  # the rule.
+  SpreadOperator:
     excludes:
       [
         "**/test/**",

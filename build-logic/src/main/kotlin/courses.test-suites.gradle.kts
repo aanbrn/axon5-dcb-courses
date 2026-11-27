@@ -111,7 +111,3 @@ tasks.withType<Test>().configureEach { jvmArgs("--enable-native-access=ALL-UNNAM
 tasks.named("check") {
     dependsOn(testing.suites.withType<JvmTestSuite>().map { suite -> suite.targets.map { target -> target.testTask } })
 }
-
-// detekt analyses `main` and `test` only; the suite and fixture sources are widened in explicitly, so that they get the
-// same analysis as production code (RESEARCH Pitfall 2).
-detekt { source.from("src/componentTest/kotlin", "src/integrationTest/kotlin", "src/testFixtures/kotlin") }

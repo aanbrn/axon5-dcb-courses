@@ -3,6 +3,7 @@ package io.github.aanbrn.courses.buildlogic.governance
 
 import java.time.DateTimeException
 import java.time.LocalDate
+import java.util.Locale
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
@@ -152,7 +153,7 @@ private object AdrRules {
             (1..highest)
                 .filter { it !in numbers }
                 .map { number ->
-                    val name = "%04d".format(number)
+                    val name = "%04d".format(Locale.ROOT, number)
                     AdrProblem(DIRECTORY, 0, "ADR-$name is missing; numbering runs from 0001 without gaps")
                 }
         return zero + missing

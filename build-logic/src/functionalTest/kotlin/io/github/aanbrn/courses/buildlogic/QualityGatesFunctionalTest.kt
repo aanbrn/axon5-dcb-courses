@@ -21,10 +21,36 @@ class QualityGatesFunctionalTest {
             "${GradleFixture.HEADER}\npackage fixture\n\nclass Undocumented\n",
         )
 
-        val result = fixture.runAndFail(":lib:detekt")
+        val result = fixture.runAndFail(":lib:detektMain")
 
-        result.task(":lib:detekt")?.outcome shouldBe TaskOutcome.FAILED
+        result.task(":lib:detektMain")?.outcome shouldBe TaskOutcome.FAILED
         result.output shouldContain "UndocumentedPublicClass"
+    }
+
+    @Test
+    fun `a finding that only type resolution reports fails check`() {
+        val fixture = GradleFixture.standard(projectDir)
+        // A rule the plain detekt task cannot report, because it needs the type of the formatted receiver.
+        fixture.file(
+            "lib/src/main/kotlin/fixture/Padded.kt",
+            "${GradleFixture.HEADER}\npackage fixture\n\n" +
+                "/**\n * Formats [number] with four digits.\n *\n * @param number the number to format.\n" +
+                " * @return the four-digit text.\n */\nfun padded(number: Int): String = \"%04d\".format(number)\n",
+        )
+
+        val result = fixture.runAndFail(":lib:check")
+
+        result.task(":lib:detektMain")?.outcome shouldBe TaskOutcome.FAILED
+        result.output shouldContain "ImplicitDefaultLocale"
+    }
+
+    @Test
+    fun `the plain detekt task has no sources of its own`() {
+        val fixture = GradleFixture.standard(projectDir)
+
+        val result = fixture.run(":lib:detekt")
+
+        result.task(":lib:detekt")?.outcome shouldBe TaskOutcome.NO_SOURCE
     }
 
     @Test
