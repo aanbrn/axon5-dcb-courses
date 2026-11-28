@@ -86,6 +86,7 @@ testing {
                             "../.prettierrc.yaml",
                             "../.taplo.toml",
                             "../.editorconfig",
+                            "../qodana.yaml",
                             "../.nvmrc",
                             "../renovate.json5",
                             "../scripts/ci/maven-central-mirror.init.gradle.kts",
