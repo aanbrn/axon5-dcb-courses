@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-28T02:37:31.257Z"
+last_updated: "2026-11-28T03:03:04.124Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: be8de6dec5162c5c0700af76957a7d8a8c31a70f
+state_head: db42f4881ebe0471d80dadaf21fc810ae7db8d7e
 progress:
   total_phases: 13
   completed_phases: 2
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-28 - Completed quick task 261128-cl6: Amend ADR-0013: acknowledge and answer every maintainer response upstream
+Last activity: 2026-11-28 - Completed quick task 261128-dm9: Refine the ADR-0013 maintainer-answer amendment
 
 Progress: [██░░░░░░░░] 15%
 
@@ -211,6 +211,7 @@ Recent decisions affecting current work:
 | 261128-9ax | Experiment for UP-0003: dispatch-side RetryPolicy matching the conflict by message text | 2026-11-28 | fd1651c | [261128-9ax-experiment-for-up-0003-dispatch-side-ret](./quick/261128-9ax-experiment-for-up-0003-dispatch-side-ret/) |
 | 56 | Record the reply on axoniq-framework#811 (message-validation works; AF PR offered) in UP-0003 | 2026-11-28 | 0d4abcf | — |
 | 261128-cl6 | Amend ADR-0013: acknowledge and answer every maintainer response in the issue, pull request or forum topic | 2026-11-28 | be8de6d | [261128-cl6-amend-adr-0013-answer-every-maintainer-r](./quick/261128-cl6-amend-adr-0013-answer-every-maintainer-r/) |
+| 261128-dm9 | Refine the ADR-0013 maintainer-answer amendment: answer only questions, requests and decisions; no obvious or unverified posts | 2026-11-28 | db42f48 | [261128-dm9-refine-the-adr-0013-maintainer-answer-am](./quick/261128-dm9-refine-the-adr-0013-maintainer-answer-am/) |
 
 ## Deferred Items
 
