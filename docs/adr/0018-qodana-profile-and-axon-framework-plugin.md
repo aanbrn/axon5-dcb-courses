@@ -203,3 +203,20 @@ the gate at the end of Phase 3 and amends this ADR if it changes.
   applied), when the plugin's build range excludes the image, when Qodana offers a configuration key for entry points or
   fixes the warm-cache import, when a Spring plugin becomes mountable, or when a framework annotation appears that
   neither mechanism covers.
+
+Amendment of 2026-11-28 (author decision): a suppression of a detekt rule id that no longer silences anything was the one
+unguarded kind. Qodana's `RedundantSuppression` ignores detekt ids, detekt 2.0.0-alpha.6 has no unused-suppression rule,
+and compiler diagnostics are forbidden outright by `CompilerSuppressionArchitectureTest`, which left D-27's rule that a
+suppression exists only while it is needed unenforced for detekt. Every Kotlin module now runs `checkStaleSuppressions`,
+part of `check` and named by the CI build step. It decides by mutation: for each detekt id it writes a copy of the file
+with only that id switched off and runs the stock detekt task over the copies, so a suppression whose rule reports
+nothing in its copy is stale. Mutation was chosen because detekt applies aliases, prefixes, `excludes` and `active: false`
+itself, and no extension hook sees a suppressed finding. build-logic cannot apply its own task classes in its build
+script, so `BuildLogicDetektSuppressionArchitectureTest` forbids any detekt-id suppression below `build-logic/`, with an
+empty allowlist. Which ids count comes from the `default-detekt-config.yml` of `detekt-core`, and an id that IntelliJ and
+detekt both honour (`unused`, `RedundantVisibilityModifier`, `ALL`) counts as a detekt id, so it must silence a detekt
+finding where it stands. The build scripts of the modules and `scripts/**/*.kts` are not analysed by detekt, so a detekt id
+there never takes effect and no gate reports it; that gap is documented in `docs/tooling.md`, not gated. Confirmation:
+the fixtures of `StaleSuppressionCheckFunctionalTest`, a probe suppression in `tooling/architecture` and one in
+`build-logic` that each failed their gate and passed once removed, and CI naming the task. The first run found a stale
+`SwallowedException` suppression in `TypedId.kt`, which this change removed.

@@ -95,6 +95,25 @@ VarCouldBeVal and ImplicitDefaultLocale, fail the build. The plain `detekt` task
 NO-SOURCE. To run detekt alone, name the compilation tasks, for example `./gradlew detektMain detektTest`. The rule set
 is `config/detekt/detekt.yml`, with no baseline.
 
+A suppression of a detekt rule that no longer silences a finding fails the build. detekt drops suppressed findings
+before any extension can see them and has no unused-suppression rule, so the gate lets detekt itself decide, by
+mutation. Which ids count comes from the catalogue in the `detekt-core` jar of the build's detekt version
+(`default-detekt-config.yml`): a rule id, an alias of a rule, the forms `<ruleSet>.<rule>` and `<ruleSet>:<rule>`, any of
+these behind a `detekt.` or `detekt:` prefix, and `ALL`. For every Kotlin compilation, `staleSuppressionVariants<Name>`
+writes one copy of a file per such id with only that id switched off, `detektStaleSuppression<Name>` runs the stock
+detekt task over the copies with the compilation's own classpath, type resolution and the shared config, and
+`checkStaleSuppressions<Name>` requires a finding of the named rule in each copy. A suppression without one is reported
+as `path:line: @Suppress("id") suppresses nothing`. Because detekt applies its own configuration, a rule that is
+inactive or excluded for the path never reports, so its suppression is stale too. The module task
+`checkStaleSuppressions` bundles the compilations, `check` depends on it in every module, and the CI build step names
+it, so a build in which no module registers it fails instead of skipping the gate. A module without such a suppression
+has no copies: the analysis task reports NO-SOURCE and an unchanged rerun comes from the build cache. A forced rerun of
+the two copies in the command service takes about 8 seconds, and a warm run over the whole build about 2 seconds. The
+analysis task sets `ignoreFailures`, because a copy is meant to produce findings, so a green build still prints their
+`e:` lines. To run the gate alone, use `./gradlew checkStaleSuppressions`; it runs `detektMain` and its siblings first.
+build-logic cannot apply its own task classes, so `BuildLogicDetektSuppressionArchitectureTest` forbids a suppression of
+a detekt rule anywhere under `build-logic/` instead.
+
 ## Planned tools
 
 These tools are named by the tooling requirement but are introduced by later phases. Their
@@ -151,15 +170,20 @@ it chose a different one.
   define settings for every file type explicitly.
 - The policy is to fix a finding. When the fix reads worse, add `@Suppress("<InspectionId>")` with a
   reason comment. Qodana's `RedundantSuppression` reports a suppression of an IntelliJ inspection id
-  (`UnstableApiUsage`, `RedundantVisibilityModifier`) once nothing under it is reported any more, in production
+  (`UnstableApiUsage`, `ConvertCallChainIntoSequence`) once nothing under it is reported any more, in production
   code, tests and build scripts alike, so the gate fails. A suppression of a Kotlin compiler diagnostic
   (`UNCHECKED_CAST`, `UNUSED_PARAMETER`) is not allowed, because no gate reports one that has gone stale:
   Qodana, the Kotlin compiler and detekt all stay silent (quick task 261127-va6). The architecture rule
   `CompilerSuppressionArchitectureTest` fails `check` on any `@Suppress` or `@file:Suppress` whose id names a
   compiler diagnostic, in every Kotlin source and script of the repository, in any spelling the compiler
   matches: any letter case, and the catch-all keys `warnings`, `infos` and `errors`. A real exception goes into
-  the allowlist of that rule with a reason. No gate reports a stale suppression of a detekt rule id
-  (`TooGenericExceptionCaught`) either, so remove a suppression in the change that makes it unnecessary.
+  the allowlist of that rule with a reason. A suppression of a detekt rule id (`TooGenericExceptionCaught`) is verified
+  by `checkStaleSuppressions` in every module, and it is forbidden under `build-logic/` by
+  `BuildLogicDetektSuppressionArchitectureTest`, because build-logic's own build script cannot apply the gate's task
+  classes. An id that IntelliJ and detekt both honour (`unused`, `RedundantVisibilityModifier`, `ALL`) counts as a
+  detekt id, so it must silence a detekt finding where it stands, and a finding that only IntelliJ reports under such an
+  id is fixed in the code. detekt does not analyse module build scripts or `scripts/**/*.kts`, so a detekt id there never
+  takes effect and no gate reports it: do not write one.
 - Local run: `scripts/qodana.sh` analyses the committed HEAD with the same image and flags as CI, in
   `QODANA_WORK_DIR`. The first run takes about half an hour (a multi-GB image, Gradle and JDK
   downloads), later runs a few minutes. The work directory holds `cache/gradle` (the Gradle home, shared
