@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-28T04:11:54.570Z"
+last_updated: "2026-11-28T06:25:47.356Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: 89a7cbfcc6f14cbd5bf641d35c64c907e033066b
+state_head: 3991f72040b2524603b4af49865aaa531f035f83
 progress:
   total_phases: 13
   completed_phases: 2
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-28 - Completed quick task 261128-e19: Bring ADR-0006 and ADR-0024 up to date
+Last activity: 2026-11-28 - Completed quick task 261128-fk7: gates and CI rerun the command service integration suite
 
 Progress: [██░░░░░░░░] 15%
 
@@ -213,6 +213,7 @@ Recent decisions affecting current work:
 | 261128-cl6 | Amend ADR-0013: acknowledge and answer every maintainer response in the issue, pull request or forum topic | 2026-11-28 | be8de6d | [261128-cl6-amend-adr-0013-answer-every-maintainer-r](./quick/261128-cl6-amend-adr-0013-answer-every-maintainer-r/) |
 | 261128-dm9 | Refine the ADR-0013 maintainer-answer amendment: answer only questions, requests and decisions; no obvious or unverified posts | 2026-11-28 | db42f48 | [261128-dm9-refine-the-adr-0013-maintainer-answer-am](./quick/261128-dm9-refine-the-adr-0013-maintainer-answer-am/) |
 | 261128-e19 | Bring ADR-0006, ADR-0024, UP-0003 and the retry comments up to date with the conflict-read fix and the dispatch-side retry experiment | 2026-11-28 | 89a7cbf | [261128-e19-bring-adr-0006-and-adr-0024-up-to-date-w](./quick/261128-e19-bring-adr-0006-and-adr-0024-up-to-date-w/) |
+| 261128-fk7 | Make the GSD gates and the CI Axon Server jobs rerun :command-service:integrationTest instead of replaying a cached result | 2026-11-28 | 3991f72 | [261128-fk7-make-the-post-merge-and-regression-gates](./quick/261128-fk7-make-the-post-merge-and-regression-gates/) |
 
 ## Deferred Items
 
