@@ -139,8 +139,8 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
                 // The executor is the last thing to stop, so that a command handled during shutdown can still retry.
                 .onShutdown(Phase.EXTERNAL_CONNECTIONS) { executor: ConflictRetryExecutor -> executor.close() },
         )
-        // UPSTREAM: UP-0003 A dispatch-side retry cannot classify a DCB conflict that arrives from Axon Server, so the
-        // retry decorates the handling side.
+        // UPSTREAM: UP-0003 A dispatch-side retry sees a DCB conflict from Axon Server only as message text, not as a
+        // type, and matching that text has the drawbacks ADR-0024 names, so the retry decorates the handling side.
         registry.registerDecorator(CommandBus::class.java, CONFLICT_RETRY_DECORATION_ORDER) { config, _, bus ->
             RetryingCommandBus(
                 bus,
