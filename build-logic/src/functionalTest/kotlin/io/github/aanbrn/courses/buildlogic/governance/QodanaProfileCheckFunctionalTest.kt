@@ -6,12 +6,17 @@ import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeIn
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldMatch
+import io.kotest.matchers.string.shouldNotContain
 import java.nio.file.Path
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
-/** Proves `checkQodanaProfile` pins the committed Qodana profile and entry-point list to the ADR-0018 policy. */
+/**
+ * Proves `checkQodanaProfile` pins the committed Qodana profile, entry-point list and `qodana.yaml` exclude list to the
+ * ADR-0018 policy.
+ */
 class QodanaProfileCheckFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
@@ -19,11 +24,13 @@ class QodanaProfileCheckFunctionalTest {
 
     private val profile = ".qodana/profiles/courses.xml"
     private val entryPoints = ".qodana/entry-points.xml"
+    private val config = "qodana.yaml"
 
-    /** Copies the two committed files into the fixture, so each test mutates the real files. */
+    /** Copies the three committed files into the fixture, so each test mutates the real files. */
     private fun committedFiles() {
         fixture.copyFromRepo(profile)
         fixture.copyFromRepo(entryPoints)
+        fixture.copyFromRepo(config)
     }
 
     private fun mutate(path: String, from: String, to: String) {
@@ -224,6 +231,7 @@ class QodanaProfileCheckFunctionalTest {
     @Test
     fun `a missing profile fails naming its path`() {
         fixture.copyFromRepo(entryPoints)
+        fixture.copyFromRepo(config)
 
         failureOutput() shouldContain ".qodana/profiles/courses.xml is missing"
     }
@@ -231,8 +239,106 @@ class QodanaProfileCheckFunctionalTest {
     @Test
     fun `a missing entry-point list fails naming its path`() {
         fixture.copyFromRepo(profile)
+        fixture.copyFromRepo(config)
 
         failureOutput() shouldContain ".qodana/entry-points.xml is missing"
+    }
+
+    @Test
+    fun `a missing qodana yaml fails naming its path`() {
+        fixture.copyFromRepo(profile)
+        fixture.copyFromRepo(entryPoints)
+
+        failureOutput() shouldContain "qodana.yaml is missing"
+    }
+
+    @Test
+    fun `an exclude for a new inspection fails and names the inspection`() {
+        committedFiles()
+        mutate(
+            config,
+            "      - .editorconfig\n",
+            "      - .editorconfig\n  - name: UnusedSymbol\n    paths:\n      - backend/command-service/src\n",
+        )
+
+        failureOutput() shouldContain "UnusedSymbol"
+    }
+
+    @Test
+    fun `a removed exclude fails and names the inspection as missing`() {
+        committedFiles()
+        mutate(config, "  - name: EditorConfigOptionRedundancy\n    paths:\n      - .editorconfig\n", "")
+
+        failureOutput() shouldContain "`EditorConfigOptionRedundancy` is missing"
+    }
+
+    @Test
+    fun `an added excluded path fails and names the path`() {
+        committedFiles()
+        mutate(config, "      - build-logic/.kotlin\n", "      - build-logic/.kotlin\n      - backend/extra/build\n")
+
+        failureOutput() shouldContain "backend/extra/build"
+    }
+
+    @Test
+    fun `a removed excluded path fails and names the path as missing`() {
+        committedFiles()
+        mutate(config, "      - tooling/doctor/build\n", "")
+
+        failureOutput() shouldContain "tooling/doctor/build"
+    }
+
+    @Test
+    fun `a glob path fails and says that only directory prefixes work`() {
+        committedFiles()
+        mutate(config, "      - build-logic/.kotlin\n", "      - build-logic/.kotlin\n      - backend/**/build\n")
+
+        val output = failureOutput()
+
+        output shouldContain "glob"
+        output shouldContain "directory prefixes"
+    }
+
+    @Test
+    fun `an exclude without paths fails and says it excludes the inspection everywhere`() {
+        committedFiles()
+        mutate(config, "    paths:\n      - .editorconfig\n", "")
+
+        failureOutput() shouldContain "whole project"
+    }
+
+    @Test
+    fun `a duplicate exclude name fails and names the inspection`() {
+        committedFiles()
+        mutate(
+            config,
+            "      - .editorconfig\n",
+            "      - .editorconfig\n  - name: EditorConfigOptionRedundancy\n    paths:\n      - .editorconfig\n",
+        )
+
+        failureOutput() shouldContain "`EditorConfigOptionRedundancy` is declared more than once"
+    }
+
+    @Test
+    fun `a YAML anchor fails naming the line and never echoing the text`() {
+        committedFiles()
+        mutate(config, "    paths:\n      - .editorconfig\n", "    paths: &secretAnchor\n      - .editorconfig\n")
+
+        val output = failureOutput()
+
+        output shouldMatch Regex("(?s).*qodana\\.yaml:\\d+: unsupported form.*")
+        output shouldNotContain "secretAnchor"
+    }
+
+    @Test
+    fun `a flow list fails naming the line and never echoing the text`() {
+        committedFiles()
+        mutate(config, "    paths:\n      - .editorconfig\n", "    paths: [secretPath]\n")
+
+        val output = failureOutput()
+
+        output shouldMatch Regex("(?s).*qodana\\.yaml:\\d+: unsupported form.*")
+        output shouldNotContain "secretPath"
     }
 
     @Test

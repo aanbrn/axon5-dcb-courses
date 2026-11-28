@@ -186,13 +186,18 @@ val checkUpstreamRecords =
 // The Qodana gate may run only the committed profile and entry-point list of ADR-0018 (D-27): IntelliJ's `Default`
 // profile plus the SameParameterValue scope and the Annotator options, and the two Spring entry points. This block is
 // the policy; an edit to either file that it does not mirror fails the build. Axon annotations are covered by the
-// pinned Axon Framework plugin and must never become an entry point.
+// pinned Axon Framework plugin and must never become an entry point. The `exclude` list of qodana.yaml is pinned too:
+// a new module adds its build directory both to qodana.yaml and to the `All` entry below in the same pull request, and
+// only directory prefixes work because globs match nothing in this Qodana CLI.
 val checkQodanaProfile =
     tasks.register<QodanaProfileCheck>("checkQodanaProfile") {
         group = "verification"
-        description = "Fails when the Qodana profile or entry-point list deviates from the policy of ADR-0018."
+        description =
+            "Fails when the Qodana profile, entry-point list or qodana.yaml exclude list deviates from the policy of " +
+                "ADR-0018."
         profileFile.from(layout.projectDirectory.file(".qodana/profiles/courses.xml").asFile)
         entryPointsFile.from(layout.projectDirectory.file(".qodana/entry-points.xml").asFile)
+        configFile.from(layout.projectDirectory.file("qodana.yaml").asFile)
         profileName.set("courses")
         toolLevels.putAll(mapOf("SameParameterValue" to "WARNING", "Annotator" to "ERROR"))
         toolOptions.putAll(
@@ -206,6 +211,30 @@ val checkQodanaProfile =
         entryPoints.addAll(
             "org.springframework.context.annotation.Bean",
             "org.springframework.test.context.DynamicPropertySource",
+        )
+        excludes.putAll(
+            mapOf(
+                "All" to
+                    listOf(
+                        "build",
+                        "build-logic/build",
+                        "platform/build",
+                        "backend/contracts/kernel/build",
+                        "backend/contracts/events/build",
+                        "backend/contracts/commands/build",
+                        "backend/contracts/queries/build",
+                        "backend/serialization-jackson/build",
+                        "backend/command-service/build",
+                        "tooling/test-support/build",
+                        "tooling/architecture/build",
+                        "tooling/doctor/build",
+                        ".gradle",
+                        "build-logic/.gradle",
+                        ".kotlin",
+                        "build-logic/.kotlin",
+                    ),
+                "EditorConfigOptionRedundancy" to listOf(".editorconfig"),
+            ),
         )
         report.set(reports.map { it.file("qodana-profile.txt") })
     }
