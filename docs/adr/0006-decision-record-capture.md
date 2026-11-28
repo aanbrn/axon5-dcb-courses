@@ -47,14 +47,22 @@ How the pieces fit:
 - **The conflicting event.** The engine diagnoses a conflict itself: it sources the first event beyond the marker and
   attaches it to the record. Axon's own `ConflictDiagnosingEventStorageEngine` is not used, because on the Axon Server
   path the engine's `commit()` relays the rejection wrapped in a `CompletionException` and the Axon class checks
-  `instanceof` without unwrapping (UP-0002).
+  `instanceof` without unwrapping (UP-0002). Axon Server can also reject the losing append before the winner's events
+  are readable, so a single read right after the rejection can find nothing, and the Axon class, which reads once,
+  would miss the event the same way (UP-0015). The engine therefore reads beyond the marker again while the store shows
+  no event, after waits of 10 ms that double up to 640 ms, about 1.3 s in all, and the waits hold no thread
+  (`firstEventOf`). The original failure is always re-raised. When no event is readable by the last read, or a read
+  fails, the record names no conflicting event and a warning is logged.
 - **Retries on the handling side.** A `RetryingCommandBus` is registered as a `CommandBus` decorator at order
   `Int.MIN_VALUE + 10`, with a filtering policy on `AppendEventsTransactionRejectedException`, a maximum number of
   attempts and exponential backoff. That order puts it below the `DistributedCommandBus`
   (`Int.MIN_VALUE + 50`), so it wraps the local segment and sees the real, typed exception. Axon's default retry sits at
-  the dispatch side and does not retry on Axon Server: the conflict reaches the dispatcher as
-  `CommandExecutionException` carrying AXONIQ-4005 and only the text of the original, the type erased (UP-0003). No
-  `RetryScheduler` component is registered, because that would add the outer, dispatch-side retry as well.
+  the dispatch side, where the conflict arrives as `CommandExecutionException` carrying AXONIQ-4005 and only the text of
+  the original, the type erased (UP-0003): a policy there that checks the type never retries, and one that matches the
+  message text does, as an experiment of 2026-11-28 showed. No `RetryScheduler` component is registered, because that
+  would add the outer, dispatch-side retry as well.
+  [ADR-0024](0024-bounded-conflict-retry-and-typed-overload.md) refines this retry with a configurable bound, capped
+  full-jitter back-off and a typed overload on exhaustion, and weighs the dispatch-side options.
 - **Creation commands.** A command that sources nothing appends with `AppendCondition.none()`, so there is no
   consistency check at all, and two concurrent creations of the same ID both succeed. A creation slice that needs a
   "does not exist yet" guarantee must source its own criteria, for example the course tag.
@@ -70,16 +78,27 @@ How the pieces fit:
   of Axon.
 - Bad, because decisions that source nothing leave a gap that the decorator cannot close: it records them, but no
   invariant protects them.
+- Bad, because a conflict whose event Axon Server does not show yet delays the failure, and with it the retry, by the
+  repeated reads: one wait of 10 ms covered every miss observed, and the waits add up to about 1.3 s at most.
 
 ### Confirmation
 
 - `DecisionCaptureIntegrationTest` in the `integrationTest` suite, which the `integration-test` CI job runs, is the
-  safeguard. It runs 12 concurrent subscriptions against a 3-seat course on a real Axon Server and asserts exactly 3
-  `Subscribed` and 9 `Rejected(course-full)`, a conflict that names `courses.StudentSubscribed#1`, and retry attempts
-  preceded by the conflict of the previous attempt. The Renovate pull request that moves Axon fails here when the
-  decorator breaks.
+  safeguard. On a real Axon Server it sends twelve `CreateCourse` commands with one name and twelve different course
+  IDs from twelve threads, and holds the first append of each command back until all twelve have decided, so the first
+  round conflicts for certain. It asserts exactly one `Created` and 11 `Rejected(course-name-taken)`, one committed
+  record and no failed one, at least one conflict, a conflicting event `courses.CourseCreated#1` with the winner's
+  course ID in its payload on every conflict, retry attempts preceded by a conflict of the previous attempt of the same
+  command, and one stored `CourseCreated` under the normalised name. Before the repeated read, the assertion on the
+  conflicting event failed in three or four of five runs (UP-0015). A second case checks what a committed attempt
+  records: the sourcing criteria with the course-name tag, no sourced event, the append criteria, the consistency
+  marker, the appended event with its two tags and the marker after the commit. The Renovate pull request that moves
+  Axon fails here when the decorator breaks.
 - The in-memory `DecisionCaptureTest` checks the record contents, and the plan that built it paired each test with a
   mutation that proves it fails when the decorator is broken.
+- `DecisionCaptureEngineTest` pins the repeated read with an engine double that hides the conflicting event from the
+  first reads: the record names the event when a later read shows it and when only the last read does, and when the
+  event is still hidden after the last read, the record names none and the rejection is re-raised.
 - Upstream record [UP-0001](../upstream/0001-decision-capture-extension-point.md) asks Axoniq for a public extension
   point, and carries the markers at the workaround sites.
 
@@ -114,8 +133,15 @@ How the pieces fit:
   (the wiring lives in `backend/command-service`).
 - Upstream records: [UP-0001](../upstream/0001-decision-capture-extension-point.md) (public extension point),
   [UP-0002](../upstream/0002-conflict-diagnosis-completion-exception.md) (the diagnosing engine does not unwrap
-  `CompletionException`) and [UP-0003](../upstream/0003-remote-conflict-classification.md) (remote conflicts are not
-  classifiable on the dispatch side).
+  `CompletionException`), [UP-0003](../upstream/0003-remote-conflict-classification.md) (the dispatch side can
+  recognise a remote conflict only by its message text, not by its type) and
+  [UP-0015](../upstream/0015-conflict-read-before-visibility.md) (Axon Server can reject an append before the
+  conflicting event is readable, so the engine reads beyond the marker again).
 - Revisit this decision when Axon publishes a supported extension point (switch the decorator to it and close UP-0001),
   or when an Axon update changes `EventStorageEngine` so that the capture test cannot be repaired cheaply (then evaluate
   per-slice stamping).
+- The update of 2026-11-28 (quick task 261128-e19) changed no decision. It added the repeated read of the conflicting
+  event and the delay it can add, which commit `7941ef2` introduced after `DecisionCaptureIntegrationTest` had failed
+  in four of five runs (UP-0015), stated that a dispatch-side policy can recognise a remote conflict by its message
+  text, as the experiment of quick task 261128-9ax showed (UP-0003), and brought Confirmation in line with the test,
+  which has raced twelve creations of one course name since plan 03-11.
