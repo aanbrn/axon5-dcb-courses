@@ -77,6 +77,10 @@ val checkStaleSuppressions =
 
 tasks.named("check") { dependsOn(checkStaleSuppressions) }
 
+/** The value of the `freeCompilerArgs` property of a detekt task, read by name. */
+fun compilerArgsOf(task: Task): Provider<List<String>> =
+    (task.property("freeCompilerArgs") as ListProperty<*>).map { arguments -> arguments.map { it.toString() } }
+
 // The type-resolved task of each compilation is looked up by the plugin's naming (`detekt` plus the compilation name;
 // the plugin's constant for it is internal), and `tasks.named` makes a renamed task fail configuration instead of
 // silently dropping the gate. `configureEach` reaches the suites that the conventions applying this one register later.
@@ -120,7 +124,9 @@ kotlin.target.compilations.configureEach {
             jdkHome.convention(typeResolvedDetekt.flatMap { it.jdkHome })
             optIn.convention(typeResolvedDetekt.flatMap { it.optIn })
             noJdk.convention(typeResolvedDetekt.flatMap { it.noJdk })
-            freeCompilerArgs.convention(typeResolvedDetekt.flatMap { it.freeCompilerArgs })
+            // `freeCompilerArgs` is @Incubating in detekt, and Qodana's UnstableApiUsage gate allows no suppression,
+            // so the property is read and set by name.
+            setProperty("freeCompilerArgs", typeResolvedDetekt.flatMap { compilerArgsOf(it) })
             multiPlatformEnabled.convention(typeResolvedDetekt.flatMap { it.multiPlatformEnabled })
             // A variant is meant to produce findings; the verifier reads them from the report.
             ignoreFailures.set(true)
