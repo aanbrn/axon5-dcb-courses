@@ -130,6 +130,16 @@ has merit, but it would be an Axon Framework pull request, not an Axoniq Framewo
 
 Status on 2026-11-24: open, milestone "Release 5.8.0", label "Priority 3: Could".
 
+Author reply on 2026-11-28 ([comment](https://github.com/AxonIQ/axoniq-framework/issues/811#issuecomment-7231919104)),
+after the experiment described under Workaround: the message-validation approach works against Axon Server 2026.1.8
+with Axon Framework and Axoniq Framework 5.4.2. Every conflict was recognised and retried, also in the 40-way race, and
+the attempt counts matched the handling-side retry; the reply quotes the matched message verbatim. The author is
+unblocked, still prefers not to depend on the wording, supports the retry-oriented classification in the `details` of
+`HandlerExecutionException`, and offered to look into an Axon Framework pull request for it, asking whether to open an
+Axon Framework issue first to agree on the shape of the enumeration.
+
+Status on 2026-11-28: open, waiting for the maintainer's answer on the Axon Framework issue.
+
 ### A dispatch-side retry cannot recognise a DCB conflict that arrives from Axon Server
 
 #### Environment and versions
