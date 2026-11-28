@@ -58,7 +58,9 @@ val scanExcludes =
 val checkBuildScripts =
     tasks.register<BuildScriptLintCheck>("checkBuildScripts") {
         group = "verification"
-        description = "Fails on version literals and on eager or cross-project APIs in build scripts."
+        description =
+            "Fails on version literals and on eager or cross-project APIs in build scripts, and on build-logic " +
+                "Kotlin sources that pass a lambda to exec, javaexec or visit (UP-0016)."
         sources.from(
             layout.projectDirectory.asFileTree.matching {
                 include(
