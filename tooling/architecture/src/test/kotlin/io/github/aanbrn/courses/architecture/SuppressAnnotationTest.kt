@@ -87,6 +87,39 @@ class SuppressAnnotationTest {
     }
 
     @Test
+    fun `SuppressWarnings is found only when asked for, in every form`() {
+        val source =
+            "@SuppressWarnings(\"A\") val x = 1\n@java.lang.SuppressWarnings(\"B\") val y = 2\n" +
+                "@file:SuppressWarnings(\"C\")\n@Suppress(\"D\") val z = 3"
+
+        val all = SuppressAnnotation.findIn(source, includeSuppressWarnings = true)
+
+        all.map { it.ids } shouldBe listOf(listOf("A"), listOf("B"), listOf("C"), listOf("D"))
+        all.map { it.name } shouldBe
+            listOf("SuppressWarnings", "java.lang.SuppressWarnings", "SuppressWarnings", "Suppress")
+        all.map { it.line } shouldBe listOf(1, 2, 3, 4)
+        SuppressAnnotation.findIn(source).map { it.ids } shouldBe listOf(listOf("D"))
+    }
+
+    @Test
+    fun `SuppressWarnings in a comment or a string is not found even when asked for`() {
+        val sources =
+            listOf(
+                "// @SuppressWarnings(\"A\")\nval x = 1",
+                "val s = \"@SuppressWarnings(\\\"A\\\")\"",
+                "@SuppressFBWarnings(\"A\") val y = 2",
+            )
+
+        sources.forEach { SuppressAnnotation.findIn(it, includeSuppressWarnings = true).shouldBeEmpty() }
+    }
+
+    @Test
+    fun `the name is kept as written`() {
+        SuppressAnnotation.findIn("@kotlin.Suppress(\"A\") val x = 1").single().name shouldBe "kotlin.Suppress"
+        SuppressAnnotation.findIn("@file:Suppress(\"A\")").single().name shouldBe "Suppress"
+    }
+
+    @Test
     fun `a comment inside the argument list hides the ids it contains`() {
         val annotation = SuppressAnnotation.findIn("@Suppress(\"A\" /* \"B\" */, \"C\") val x = 1").single()
 

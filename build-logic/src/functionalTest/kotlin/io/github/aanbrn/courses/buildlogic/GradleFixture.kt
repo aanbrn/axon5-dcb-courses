@@ -153,6 +153,7 @@ class GradleFixture(val projectDir: Path) {
             GradleFixture(projectDir).apply {
                 copyFromRepo("config/spotless/license-header.txt")
                 copyFromRepo("config/detekt/detekt.yml")
+                copyFromRepo("config/detekt/stale-suppression-variants.yml")
                 copyFromRepo(".prettierrc.yaml")
                 copyFromRepo(".taplo.toml")
                 copyFromRepo(".editorconfig")

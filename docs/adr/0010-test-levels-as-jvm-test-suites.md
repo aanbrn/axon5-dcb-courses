@@ -54,7 +54,8 @@ settle the details:
   `componentTest`. The Gradle build cache keeps unchanged integration tests from re-running, with one exception: the
   command service's suite re-runs in the GSD gates ([ADR-0004](0004-gsd-configuration.md)) and in the two CI jobs below.
 - **Parallel CI jobs (D-20).** `build` runs
-  `./gradlew build checkDependencyLicences -x integrationTest -x :build-logic:functionalTest`, `integration-test` runs
+  `./gradlew build checkDependencyLicences checkStaleSuppressions -x integrationTest -x :build-logic:functionalTest -x :koverVerify -x :checkCoverageTiers`,
+  `integration-test` runs
   `./gradlew integrationTest :command-service:integrationTest --rerun` with the Kover tasks, and `functional-test`
   runs `./gradlew :build-logic:functionalTest`; `ci-success` aggregates all three, so together they are `check`. The
   TestKit suite of `build-logic` got its own job on 2026-11-25: it runs its fixtures one at a time and took about 9 of
