@@ -71,10 +71,11 @@ abstract class QodanaProfileCheck : DefaultTask() {
         val entryPointsRoot = parseSecurely(existing(entryPointsFile, ENTRY_POINTS_PATH), ENTRY_POINTS_PATH)
         val configText = existing(configFile, QODANA_CONFIG_PATH).readText()
         val policy = ProfilePolicy(profileName.get(), toolLevels.get(), toolOptions.get())
-        val problems =
-            profileProblems(profileRoot, policy) +
-                entryPointProblems(entryPointsRoot, entryPoints.get()) +
-                excludeProblems(configText, excludes.get())
+        val problems = buildList {
+            addAll(profileProblems(profileRoot, policy))
+            addAll(entryPointProblems(entryPointsRoot, entryPoints.get()))
+            addAll(excludeProblems(configText, excludes.get()))
+        }
         if (problems.isNotEmpty()) {
             throw GradleException(failureMessage(problems))
         }

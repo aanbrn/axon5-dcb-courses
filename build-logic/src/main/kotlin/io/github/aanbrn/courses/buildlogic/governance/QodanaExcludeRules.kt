@@ -8,7 +8,7 @@ private const val EXCLUDE_KEY = "exclude:"
 private const val PATHS_LINE = "    paths:"
 private const val PATH_PREFIX = "      - "
 private const val GLOB_CHARACTERS = "*?[]{}"
-private val NAME_LINE = Regex("  - name: ([A-Za-z0-9_]+)")
+private val NAME_LINE = Regex(" {2}- name: ([A-Za-z0-9_]+)")
 private val PATH_VALUE = Regex("[A-Za-z0-9_./-]+")
 
 /** One `- name:` item of the `exclude` list, with the directory prefixes listed under its `paths:` key. */
