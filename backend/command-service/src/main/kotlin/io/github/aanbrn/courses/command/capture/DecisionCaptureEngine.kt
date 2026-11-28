@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.command.capture
 
+import java.time.Duration
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import org.axonframework.common.infra.ComponentDescriptor
@@ -32,7 +34,8 @@ import org.axonframework.messaging.eventhandling.EventMessage
  *
  * The decorator never changes the outcome of an append. When the store rejects one, it asks the store for the event
  * that caused the conflict, records it and then re-raises the original failure, so the unit of work fails exactly as it
- * would without capture.
+ * would without capture. Axon Server can send the rejection before that event is readable, so the decorator asks again,
+ * after short and growing waits, until the event appears or the waits run out.
  *
  * ### Why this seam, and what keeps it honest
  *
@@ -56,6 +59,8 @@ import org.axonframework.messaging.eventhandling.EventMessage
  * @param recorder receives the record of each finished attempt
  * @param attempts numbers the attempts of a command; shared with [DecisionReferenceProvider], so that the `attempt` an
  *   event carries is the number of the record of the attempt that committed it
+ * @param conflictReadDelays the waits before each further read of the event that caused a conflict, used in turn while
+ *   the store shows none; the default waits 10 ms and doubles up to 640 ms, about 1.3 s in all
  */
 // UPSTREAM: UP-0001 Axon offers no public extension point for decision capture; replace the `@Internal` decoration
 // when it does.
@@ -63,6 +68,7 @@ class DecisionCaptureEngine(
     private val delegate: EventStorageEngine,
     private val recorder: DecisionRecorder,
     private val attempts: AttemptCounter,
+    private val conflictReadDelays: List<Duration> = CONFLICT_READ_DELAYS,
 ) : EventStorageEngine by delegate {
 
     /**
@@ -179,6 +185,12 @@ class DecisionCaptureEngine(
      * When [failure] is a DCB conflict, sources the first event that matches the append criteria beyond the consistency
      * marker and notes it as the conflicting event. Always completes with the original [failure], never with a
      * different outcome.
+     *
+     * Axon Server rejects an append as soon as its condition check sees the competing transaction, and the events of
+     * that transaction become readable only at about the time that transaction is acknowledged, which can be after the
+     * rejection has arrived. A read right after the rejection can therefore end without the event that caused it, so a
+     * read that finds nothing is repeated after each of [conflictReadDelays]. The record names no conflicting event
+     * only when none became readable in that time or a read failed, and a warning says so.
      */
     // UPSTREAM: UP-0002 Axon's ConflictDiagnosingEventStorageEngine does not unwrap CompletionException on the Axon
     // Server path, so this function searches the whole cause chain itself.
@@ -193,17 +205,56 @@ class DecisionCaptureEngine(
         }
         val beyondMarker =
             SourcingCondition.conditionFor(condition.consistencyMarker().position(), condition.criteria())
-        return delegate
-            .source(beyondMarker, context)
-            .filter { it.message() !is TerminalEventMessage }
-            .first()
-            .asCompletableFuture()
-            .handle { entry, _ -> draft.conflictingEvent.set(entry?.message()?.let(::describe)) }
+        return firstEventOf(beyondMarker, context, conflictReadDelays)
+            .handle { event, error ->
+                if (event == null) {
+                    LOGGER.log(
+                        System.Logger.Level.WARNING,
+                        "No event beyond ${condition.consistencyMarker()} that caused the conflict was readable, " +
+                            "so the decision record names none",
+                        error,
+                    )
+                }
+                draft.conflictingEvent.set(event?.let(::describe))
+            }
             .thenCompose { CompletableFuture.failedFuture(failure) }
     }
 
+    /**
+     * Sources the first event that [condition] matches and, while the store shows none, sources again after each of
+     * [delays] in turn. The waits hold no thread.
+     *
+     * @return the first event, or `null` when none was readable by the last read
+     */
+    // UPSTREAM: UP-0015 Axon Server can reject an append before the events that caused the rejection are readable, so
+    // a single read beyond the marker can miss them; the record says when one read suffices again.
+    private fun firstEventOf(
+        condition: SourcingCondition,
+        context: ProcessingContext?,
+        delays: List<Duration>,
+    ): CompletableFuture<EventMessage?> =
+        delegate
+            .source(condition, context)
+            .filter { it.message() !is TerminalEventMessage }
+            .first()
+            .asCompletableFuture()
+            .thenCompose { entry ->
+                val delay = delays.firstOrNull()
+                if (entry != null || delay == null) {
+                    CompletableFuture.completedFuture(entry?.message())
+                } else {
+                    CompletableFuture.completedFuture(Unit)
+                        .thenComposeAsync(
+                            { firstEventOf(condition, context, delays.drop(1)) },
+                            CompletableFuture.delayedExecutor(delay.toNanos(), TimeUnit.NANOSECONDS),
+                        )
+                }
+            }
+
     private companion object {
         val DRAFT_KEY: ResourceKey<DecisionDraft> = ResourceKey.withLabel("decisionDraft")
+        val CONFLICT_READ_DELAYS: List<Duration> = listOf(10L, 20L, 40L, 80L, 160L, 320L, 640L).map(Duration::ofMillis)
+        val LOGGER: System.Logger = System.getLogger(DecisionCaptureEngine::class.java.name)
     }
 }
 
