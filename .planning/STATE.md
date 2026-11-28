@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-28T08:52:37.864Z"
+last_updated: "2026-11-28T10:37:49.806Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: 16e4319b45ee79694877b56c0f6d5f02806ec78e
+state_head: 6f0b1b61bef31922721c4834e3770772feed075b
 progress:
   total_phases: 13
   completed_phases: 2
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-28 - Completed quick task 261128-j6u: Fail the build on a stale suppression of a detekt rule and ban detekt-rule suppressions in build-logic
+Last activity: 2026-11-28 - Completed quick task 261128-m4x: Audit the detekt and Qodana overlap, keep both gates and pin the qodana.yaml exclude list
 
 Progress: [██░░░░░░░░] 15%
 
@@ -216,6 +216,7 @@ Recent decisions affecting current work:
 | 261128-fk7 | Make the GSD gates and the CI Axon Server jobs rerun :command-service:integrationTest instead of replaying a cached result | 2026-11-28 | 3991f72 | [261128-fk7-make-the-post-merge-and-regression-gates](./quick/261128-fk7-make-the-post-merge-and-regression-gates/) |
 | 261128-iov | Fix the Qodana JavaDefaultMethodsNotOverriddenByDelegation finding in DecisionCaptureEngineTest without a suppression | 2026-11-28 | 1c32ae4 | [261128-iov-fix-the-qodana-javadefaultmethodsnotover](./quick/261128-iov-fix-the-qodana-javadefaultmethodsnotover/) |
 | 261128-j6u | Fail the build on a stale suppression of a detekt rule and ban detekt-rule suppressions in build-logic | 2026-11-28 | 16e4319 | [261128-j6u-fail-the-build-on-a-stale-suppression-of](./quick/261128-j6u-fail-the-build-on-a-stale-suppression-of/) |
+| 261128-m4x | Audit the detekt and Qodana overlap, keep both gates and pin the qodana.yaml exclude list | 2026-11-28 | 6f0b1b6 | [261128-m4x-audit-and-remove-the-overlap-between-det](./quick/261128-m4x-audit-and-remove-the-overlap-between-det/) |
 
 ## Deferred Items
 
