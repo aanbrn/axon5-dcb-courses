@@ -112,7 +112,9 @@ jobs:
   # belongs where all suites run, and Gradle runs the `test` and `componentTest` suites of each module here as well.
   # The tasks name the report and the summary first and the two verifications last, so a failed bound still leaves the
   # table and the HTML report behind. No external coverage service is involved: the table goes to the job summary and
-  # the HTML report is kept as an artifact.
+  # the HTML report is kept as an artifact. The command service's suite re-runs on every job run, because the job
+  # restores a build cache written from main, and a replayed pass of a suite that races a real Axon Server proves
+  # nothing. Every other task stays cacheable (ADR-0010).
   integration-test:
     name: Integration tests and coverage
     runs-on: ubuntu-latest
@@ -143,8 +145,8 @@ jobs:
 
       - name: Integration tests and coverage
         run: >-
-          scripts/ci/retry-on-rate-limit.sh ./gradlew integrationTest :koverXmlReport :koverHtmlReport :coverageSummary
-          :koverVerify :checkCoverageTiers --console=plain
+          scripts/ci/retry-on-rate-limit.sh ./gradlew integrationTest :command-service:integrationTest --rerun
+          :koverXmlReport :koverHtmlReport :coverageSummary :koverVerify :checkCoverageTiers --console=plain
 
       - name: Add the coverage table to the job summary
         if: always()
@@ -241,7 +243,8 @@ jobs:
   # Proves both connection scenarios (D-26, D-46) against the compose stack exactly as a contributor starts it: the
   # host scenario through the conditional-append integration test against localhost:8124, and the in-network scenario
   # through the `probe` service on the compose network. No token, no .env file and no secret: an unregistered Axon
-  # Server is enough for a job that lives a few minutes.
+  # Server is enough for a job that lives a few minutes. The test re-runs on every job run, because the running stack is
+  # no task input, so a replay from the restored build cache would skip the host scenario.
   compose-smoke:
     name: Compose smoke test
     runs-on: ubuntu-latest
@@ -276,7 +279,7 @@ jobs:
       # Through the rate-limit wrapper like every Gradle step, see the header of this file.
       - name: Host scenario (test against localhost:8124)
         run: >-
-          scripts/ci/retry-on-rate-limit.sh ./gradlew :command-service:integrationTest
+          scripts/ci/retry-on-rate-limit.sh ./gradlew :command-service:integrationTest --rerun
           -Pcourses.axonserver.external=localhost:8124
           --tests '*ConditionalAppendIntegrationTest*' --console=plain
 

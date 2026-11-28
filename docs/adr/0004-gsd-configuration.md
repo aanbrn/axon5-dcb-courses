@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-26"
+date: "2026-11-28"
 decision-makers: ["repository author (decision D-14 and the planner web-search setting)"]
 ---
 
@@ -37,6 +37,26 @@ The chosen options are the two decisions under Decision Outcome. The rejected al
 8. Excluding `checkGsdConfigPolicy` from the test command. The gate would then miss real configuration drift.
 9. Leaving Qodana to CI only. A wave that adds a finding then merges and is caught only after the push, by a required
    job that nobody runs locally before it.
+10. Leaving the integration suites to the build cache in the gates. In waves 7 and 8 the gate replayed
+    `:command-service:integrationTest` as FROM-CACHE while `DecisionCaptureIntegrationTest` failed in four of five runs,
+    until the fix in `7941ef2`.
+11. `--rerun-tasks`. It re-executes every task, compilation and every other suite included.
+12. `--no-build-cache` for the gate. It stops every cache load, which goes against Gradle's "Use the Build Cache" best
+    practice, and it does not re-run a suite that is already UP-TO-DATE in the checkout.
+13. A property in `courses.test-suites` that switches off caching or the up-to-date check of the suites
+    (`outputs.cacheIf`, `outputs.upToDateWhen`). That is build logic for what a built-in task option does, it goes
+    against the cacheability-annotation best practice, and a permanent switch would drop the cache that local `check`
+    relies on.
+14. The unqualified `integrationTest --rerun`. It also forces the `:tooling:test-support` smoke suite, which has no
+    race, and starts a second Axon Server container in every gate. The planning measurement was 44 seconds against
+    48 seconds for the qualified form, because the suites run in parallel, so the cost is CPU and a container rather
+    than wall time. The author asked for the narrowest selector.
+15. Re-running the component suites too. They run Axon in memory, so the timing of a real Axon Server does not reach
+    them.
+16. Re-running tasks in `workflow.build_command`. `assemble` runs no test task, so a cache hit is correct there.
+17. A `--tests` filter for the race-prone classes only. The filter limits the whole execution to those classes, so the
+    rest of the suite would not run in the gate.
+18. Re-running only in the end-of-phase regression gate. Both gates read the one `workflow.test_command` key.
 
 ## Decision Outcome
 
@@ -154,7 +174,8 @@ Caveats:
 Three keys in the `workflow` object tell GSD how to build and test this repository:
 
 - `workflow.build_command` is `mise x -- ./gradlew assemble --console=plain`.
-- `workflow.test_command` is `mise x -- ./gradlew build -x :build-logic:functionalTest --console=plain && scripts/qodana.sh`.
+- `workflow.test_command` is
+  `mise x -- ./gradlew build -x :build-logic:functionalTest :command-service:integrationTest --rerun --console=plain && scripts/qodana.sh`.
 - `workflow.test_gate_timeout` is `2700`, a number of seconds.
 
 `/gsd-execute-phase` runs a build gate and a test gate after it merges each wave, and a regression gate before the
@@ -172,6 +193,25 @@ push. `scripts/qodana.sh` analyses the committed HEAD, which after a wave merge 
 and verifies the pinned Axon Framework plugin before it starts the container. `&&` works because GSD runs the command
 with `bash -c` and `normalize-test-command` returns it unchanged.
 
+The command service's integration suite re-runs on every gate (quick task 261128-fk7). In waves 7 and 8 of Phase 3 the
+gate log showed `:command-service:integrationTest FROM-CACHE`, so `DecisionCaptureIntegrationTest`, which failed in four
+of five runs until `7941ef2`, never ran in the gate. A cache hit proves little here. Gradle stores only successful task
+results, and every checkout on this machine shares one local build cache through the Gradle user home, so FROM-CACHE
+means that an earlier run with the same inputs passed once, possibly in an executor worktree. The suite races against a
+real Axon Server, and that timing is no task input
+([UP-0015](../upstream/0015-conflict-read-before-visibility.md)), so a replayed pass says nothing about the merged tree.
+
+`:command-service:integrationTest --rerun` is Gradle's built-in task option. It must follow its task selector directly.
+The qualified selector applies it to that task only, while `build` still selects every suite. The option skips the
+up-to-date check and the build-cache load: on Gradle 9.9.2, after `cleanIntegrationTest`, the suite came FROM-CACHE
+without the option and executed with it. Everything else stays cacheable: the `:tooling:test-support` smoke suite, whose
+Axon Server singleton the command service's suite exercises through its `:tooling:test-support` dependency, the unit and
+component suites, compilation and Qodana. Local `check` and `build` are unchanged. One execution per gate is one more
+sample, not a proof that no test is flaky. `workflow.build_command` is unchanged, because `assemble` runs no test task.
+
+CI makes the same change in its `integration-test` and `compose-smoke` jobs, recorded in
+[ADR-0010](0010-test-levels-as-jvm-test-suites.md).
+
 What the test gate covers: `build` runs `check`, and the `courses.test-suites` convention wires every JVM test suite
 into `check`, including `integrationTest`; `scripts/qodana.sh` then runs the `qodana` job. The test gate therefore
 covers CI's `build`, `integration-test` and `qodana` jobs together, except two things:
@@ -181,6 +221,11 @@ covers CI's `build`, `integration-test` and `qodana` jobs together, except two t
 
 The gate needs a running Docker-compatible engine, because the integration suites use Testcontainers and Qodana runs in
 a container.
+
+Cost: measured on Gradle 9.9.2 with unchanged inputs, the Gradle part of the gate took 6 seconds with every task cached
+and 41 seconds with the re-run, so each gate costs about 35 seconds more. That is the price of one real execution of the
+suite, plus a second pass of `koverXmlReport`, which depends on its results. The variants that cost less lose the
+guarantee, as options 14 to 18 show.
 
 Timeouts:
 
@@ -198,6 +243,10 @@ Timeouts:
   command rather than only the test files of earlier phases, which GSD uses only in its pytest fallback. A timeout there
   halts the phase before verification, while in the post-merge gate it is only a warning. `/gsd-audit-fix` reads the same
   two keys.
+- Measured on 2026-11-28, the configured command ran through `run-with-timeout` as the gates run it, with the Gradle
+  part finishing in 42 seconds and the command service's suite executed. The Qodana step then stopped on a finding in
+  committed test code that this change does not touch, and the command ended after 161 seconds in total, so the
+  2700-second limit still fits with a wide margin.
 
 The pinned auto-chain flag: the gated `check` includes `checkGsdConfigPolicy`, and `/gsd-execute-phase` started
 without `--auto` always runs `config-set` to set `workflow._auto_chain_active` to `false` before it reads the
@@ -219,6 +268,8 @@ policy check then fails until the key is reset to `false`. The author does not u
   phase execution and needs a running Docker engine.
 - Each gate also runs Qodana, which takes a few minutes more, needs the Qodana image and downloads the pinned plugin
   when it is not cached.
+- Every gate executes the command service's integration suite, even when nothing it tests changed, which costs about
+  35 seconds per gate.
 
 ## More Information
 
@@ -238,6 +289,9 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
 - Gate commands: revisit when a gate run approaches the 2700-second limit, when GSD gains a separate gate key for
   Qodana, when a gate times out, when CI's `build` or `integration-test` job changes the tasks it runs,
   when the build-logic TestKit suite becomes fast enough to join the test gate (the pending STATE.md todo on
-  parallelising it), when a GSD update changes how the gates or `config-set` handle these keys (check this during the
-  GSD update review in `docs/tooling.md`, section "GSD updates"), or when the author starts using `--auto` or
-  `--chain`, which flips the pinned `workflow._auto_chain_active` flag.
+  parallelising it), when another module gets its own Axon Server integration suite (add its path to the gate command,
+  the policy and both CI jobs of [ADR-0010](0010-test-levels-as-jvm-test-suites.md)), when a component or unit test
+  proves flaky, when a gate replays a cached pass of a test that is later found flaky, when a GSD release offers its own
+  way to bypass the cache in gates, when a GSD update changes how the gates or `config-set` handle these keys (check
+  this during the GSD update review in `docs/tooling.md`, section "GSD updates"), or when the author starts using
+  `--auto` or `--chain`, which flips the pinned `workflow._auto_chain_active` flag.
