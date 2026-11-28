@@ -20,6 +20,7 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
+import org.gradle.process.ExecSpec
 
 /**
  * Renders every Mermaid source to a light and a dark SVG with the pinned `mermaid-cli` image (D-36).
@@ -111,14 +112,17 @@ constructor(private val execOperations: ExecOperations, private val layout: Proj
      */
     private fun runDocker(executable: String, arguments: List<String>, stderr: ByteArrayOutputStream): Int =
         try {
+            // UPSTREAM: UP-0016 Not a lambda: detekt cannot resolve the receiver of an `Action` lambda.
             execOperations
-                .exec {
-                    this.executable = executable
-                    args(arguments)
-                    isIgnoreExitValue = true
-                    standardOutput = ByteArrayOutputStream()
-                    errorOutput = stderr
-                }
+                .exec(
+                    fun ExecSpec.() {
+                        this.executable = executable
+                        args(arguments)
+                        isIgnoreExitValue = true
+                        standardOutput = ByteArrayOutputStream()
+                        errorOutput = stderr
+                    },
+                )
                 .exitValue
         } catch (failure: GradleException) {
             throw GradleException(dockerHint("docker could not be started: ${failure.message}"), failure)

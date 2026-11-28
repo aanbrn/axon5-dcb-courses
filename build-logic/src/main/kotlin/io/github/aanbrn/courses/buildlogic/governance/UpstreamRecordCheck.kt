@@ -7,6 +7,7 @@ import java.time.LocalDate
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.FileVisitDetails
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.CacheableTask
@@ -87,18 +88,24 @@ abstract class UpstreamRecordCheck : DefaultTask() {
 
     private fun recordFiles(): List<RecordFile> {
         val files = mutableListOf<RecordFile>()
-        records.asFileTree.visit {
-            if (!isDirectory) files += RecordFile(relativePath.pathString, file.readLines())
-        }
+        // UPSTREAM: UP-0016 Not a lambda: detekt cannot resolve the receiver of an `Action` lambda.
+        records.asFileTree.visit(
+            fun FileVisitDetails.() {
+                if (!isDirectory) files += RecordFile(relativePath.pathString, file.readLines())
+            },
+        )
         return files.sortedBy { it.path }
     }
 
     private fun scanMarkers(): Markers {
         val found = mutableListOf<Marker>()
         val problems = mutableListOf<Problem>()
-        sources.asFileTree.visit {
-            if (!isDirectory) UpstreamRecords.scan(relativePath.pathString, file.readLines(), found, problems)
-        }
+        // UPSTREAM: UP-0016 Not a lambda: detekt cannot resolve the receiver of an `Action` lambda.
+        sources.asFileTree.visit(
+            fun FileVisitDetails.() {
+                if (!isDirectory) UpstreamRecords.scan(relativePath.pathString, file.readLines(), found, problems)
+            },
+        )
         return Markers(found, problems)
     }
 

@@ -4,6 +4,7 @@ package io.github.aanbrn.courses.buildlogic.governance
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.FileVisitDetails
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.IgnoreEmptyDirectories
@@ -37,13 +38,16 @@ abstract class BuildScriptLintCheck : DefaultTask() {
     @TaskAction
     fun check() {
         val findings = mutableListOf<Finding>()
-        sources.asFileTree.visit {
-            if (!isDirectory) {
-                val path = relativePath.pathString
-                val rules = if (file.name == PROPERTIES_FILE) PROPERTY_RULES else SOURCE_RULES
-                findings += scan(path, file.readLines(), rules)
-            }
-        }
+        // UPSTREAM: UP-0016 Not a lambda: detekt cannot resolve the receiver of an `Action` lambda.
+        sources.asFileTree.visit(
+            fun FileVisitDetails.() {
+                if (!isDirectory) {
+                    val path = relativePath.pathString
+                    val rules = if (file.name == PROPERTIES_FILE) PROPERTY_RULES else SOURCE_RULES
+                    findings += scan(path, file.readLines(), rules)
+                }
+            },
+        )
         val sorted = findings.sortedWith(compareBy({ it.path }, { it.line }, { it.rule }))
         report.get().asFile.apply {
             parentFile.mkdirs()

@@ -15,6 +15,7 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
+import org.gradle.process.ExecSpec
 import org.gradle.work.DisableCachingByDefault
 
 /**
@@ -62,11 +63,14 @@ abstract class VerifyNodeVersion @Inject constructor(private val execOperations:
         val result =
             try {
                 executable.orNull?.let { node ->
-                    execOperations.exec {
-                        commandLine(node, "--version")
-                        standardOutput = stdout
-                        isIgnoreExitValue = true
-                    }
+                    // UPSTREAM: UP-0016 Not a lambda: detekt cannot resolve the receiver of an `Action` lambda.
+                    execOperations.exec(
+                        fun ExecSpec.() {
+                            commandLine(node, "--version")
+                            standardOutput = stdout
+                            isIgnoreExitValue = true
+                        },
+                    )
                 }
             } catch (e: GradleException) {
                 throw missingNode(e)

@@ -107,6 +107,18 @@ impossible cast, and `UnusedUnaryOperator` also reports a unary operator that st
 compilation reports. The reasoning and the probe matrix are in
 [ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#compiler-warnings-in-build-logic).
 
+Type resolution in build-logic is complete in the hand-written `.kt` sources and partial in the precompiled script
+plugins. detekt 2.0.0-alpha.6 has no Gradle script definition, so the implicit `Project` receiver, the Gradle default
+imports and the generated accessors of a `courses.*.gradle.kts` plugin stay unresolved, and `detektMain` of build-logic
+reports compiler errors for them ([UP-0017](upstream/0017-detekt-precompiled-script-plugins.md)). Rules that need type
+information still report the script code whose types resolve without the receiver, which analysis without type
+information would lose, so the scripts stay in the type-resolved task. detekt also does not apply the SAM-with-receiver
+compiler plugin of `kotlin-dsl`, so the `.kt` sources pass an anonymous function with an explicit receiver, such as
+`fun ExecSpec.() { ... }`, where a Gradle `Action` parameter takes a lambda
+([UP-0016](upstream/0016-detekt-compiler-plugins.md)). To list the compiler errors, set `debug.set(true)` in the
+`detekt` block of `build-logic/build.gradle.kts` in a scratch copy and run `./gradlew :build-logic:detektMain --rerun`:
+every listed error must sit in a `*.gradle.kts` file. The modules and the build-logic test compilations report none.
+
 A suppression of a detekt rule that no longer silences a finding fails the build. detekt drops suppressed findings
 before any extension can see them and has no unused-suppression rule, so the gate lets detekt itself decide, by
 mutation. Which ids count comes from the catalogue in the `detekt-core` jar of the build's detekt version

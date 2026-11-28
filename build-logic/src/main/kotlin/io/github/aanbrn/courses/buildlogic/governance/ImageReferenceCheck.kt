@@ -5,6 +5,7 @@ import javax.inject.Inject
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.FileVisitDetails
 import org.gradle.api.file.ProjectLayout
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.tasks.CacheableTask
@@ -61,11 +62,14 @@ abstract class ImageReferenceCheck @Inject constructor(private val layout: Proje
     @TaskAction
     fun check() {
         val findings = buildList {
-            composeFiles.asFileTree.visit {
-                if (!isDirectory) {
-                    addAll(composeProblems(relativePath.pathString, file.readLines()))
-                }
-            }
+            // UPSTREAM: UP-0016 Not a lambda: detekt cannot resolve the receiver of an `Action` lambda.
+            composeFiles.asFileTree.visit(
+                fun FileVisitDetails.() {
+                    if (!isDirectory) {
+                        addAll(composeProblems(relativePath.pathString, file.readLines()))
+                    }
+                },
+            )
             val catalogPath =
                 layout.projectDirectory.asFile.toPath().relativize(catalog.get().asFile.toPath()).joinToString("/")
             addAll(catalogProblems(catalogPath, catalog.get().asFile.readLines()))
