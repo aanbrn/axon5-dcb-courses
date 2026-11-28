@@ -11,6 +11,7 @@ import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
+import org.gradle.process.ExecSpec
 import org.gradle.work.DisableCachingByDefault
 
 /**
@@ -57,12 +58,15 @@ abstract class VerifyFormatterBinary @Inject constructor(private val execOperati
 
     private fun runsVersion(path: String, stdout: ByteArrayOutputStream): Boolean =
         try {
+            // UPSTREAM: UP-0016 Not a lambda: detekt cannot resolve the receiver of an `Action` lambda.
             execOperations
-                .exec {
-                    commandLine(path, "--version")
-                    standardOutput = stdout
-                    isIgnoreExitValue = true
-                }
+                .exec(
+                    fun ExecSpec.() {
+                        commandLine(path, "--version")
+                        standardOutput = stdout
+                        isIgnoreExitValue = true
+                    },
+                )
                 .exitValue == 0
         } catch (_: GradleException) {
             false

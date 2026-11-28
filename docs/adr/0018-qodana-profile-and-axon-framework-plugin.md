@@ -437,6 +437,14 @@ what the rule reports. All four stay active and `config/detekt/detekt.yml` is un
 - `UnusedUnaryOperator` stays. Every compilation now fails on a standalone `+2`, but the continuation form compiles
   without a diagnostic in build-logic and in a module, and detekt reports it.
 
+The reach of that gate in build-logic has two limits, both in detekt 2.0.0-alpha.6 (found on 2026-11-28). detekt
+type-checks without the SAM-with-receiver compiler plugin of `kotlin-dsl`, so the hand-written `.kt` sources pass an
+anonymous function with an explicit receiver where a Gradle `Action` takes a lambda, and the rules see its body
+([UP-0016](../upstream/0016-detekt-compiler-plugins.md)). detekt also has no Gradle script definition, so in the
+precompiled script plugins it misses code that goes through the implicit `Project` receiver, a Gradle default import or
+a generated accessor ([UP-0017](../upstream/0017-detekt-precompiled-script-plugins.md)). `docs/tooling.md` shows how to
+list the remaining compiler errors.
+
 Revisit when a Gradle upgrade raises the language version of the `kotlin-dsl` plugin to 2.3 or later (read the
 compatibility page in the Renovate pull request) or when the detekt version changes, and re-run the probe then. Once
 build-logic fails on the first three constructs, those rules qualify for removal, while `UnusedUnaryOperator` stays as
