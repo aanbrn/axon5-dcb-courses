@@ -19,6 +19,13 @@ dependencies {
     implementation(files(libs.javaClass.superclass.protectionDomain.codeSource.location))
 }
 
+// build-logic follows the module rule that compiler warnings are errors (INFRA-12). The project-level convention
+// reaches every compilation: main with the bodies of the precompiled script plugins, test and functionalTest. The
+// kotlin-dsl plugin keeps its own Kotlin language and API version (2.2, the settings of Kotlin DSL scripts), so the
+// compiler does not report the unnecessary `!!`, the unnecessary `?.` or the impossible cast here, and detekt is the
+// gate for them. See ADR-0018.
+kotlin { compilerOptions { allWarningsAsErrors.set(true) } }
+
 // build-logic is analysed under the same rules as every module (INFRA-12): the strict detekt
 // configuration is shared and Dokka fails the build on warnings.
 detekt {
