@@ -21,6 +21,9 @@ failThreshold: 0
 # Only the profile's inspections run, for IDE parity.
 runPromoInspections: false
 
+# checkQodanaProfile pins this list against the policy in courses.governance.gradle.kts (ADR-0018): a new
+# module adds its build directory both here and there. Only directory prefixes work, because globs match
+# nothing in this Qodana CLI.
 exclude:
   # Build output and Gradle-generated Kotlin DSL accessors (240 findings, none in our code). A new
   # module adds its build directory here. The gate fails closed: a missing entry shows up as findings

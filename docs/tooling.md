@@ -95,6 +95,14 @@ VarCouldBeVal and ImplicitDefaultLocale, fail the build. The plain `detekt` task
 NO-SOURCE. To run detekt alone, name the compilation tasks, for example `./gradlew detektMain detektTest`. The rule set
 is `config/detekt/detekt.yml`, with no baseline.
 
+detekt and Qodana deliberately overlap. detekt is the fast local gate that runs in every build without Docker, and
+Qodana is the safety net with wider forms of the same defect and the build scripts that detekt does not analyse. Both
+gates keep every defect class that both report, so a fix is needed to satisfy both. The ADR-0018 amendment of
+2026-11-28 lists the overlap rule by rule
+([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#duplicates-the-same-defect-in-both-tools-42-rules)).
+Four detekt rules repeat Kotlin compiler warnings, which fail every module compilation. They stay active because
+build-logic compiles without warnings as errors, so detekt is the only gate there.
+
 A suppression of a detekt rule that no longer silences a finding fails the build. detekt drops suppressed findings
 before any extension can see them and has no unused-suppression rule, so the gate lets detekt itself decide, by
 mutation. Which ids count comes from the catalogue in the `detekt-core` jar of the build's detekt version
@@ -143,7 +151,8 @@ it chose a different one.
   private methods (`highestModifier=PRIVATE`; `PACKAGE_LOCAL` and `packageLocal` were dropped from the effective profile), so a public contract is not reported
   because of its in-project call sites, and `Annotator` also reports other highlighting problems
   (`runVisitors=true`), which surfaces compiler-level errors that the IDE shows, such as an inaccessible
-  annotation. `checkQodanaProfile` pins both files and fails on any other tool, option or entry point.
+  annotation. `checkQodanaProfile` pins the profile, the entry-point list and the exclude list of `qodana.yaml`, and
+  fails on any other tool, option, entry point or exclusion.
 - Framework annotations each have exactly one mechanism. Spring `@Bean` and `@DynamicPropertySource` are entry points: IntelliJ keeps
   entry points per project, so `scripts/qodana.sh` installs the committed `.qodana/entry-points.xml` as
   `.idea/misc.xml` of the analysed copy before Qodana starts (the Community image has no Spring plugin).
@@ -166,9 +175,13 @@ it chose a different one.
   `.idea/inspectionProfiles/`, so repeat these steps after the committed file changes. The IDE needs no entry-point configuration, because
   its bundled Spring plugin and the Axon Framework plugin already treat these members as used.
 - Two exclusions keep the gate quiet without hiding real findings. Build output and generated Kotlin
-  DSL accessors are excluded, and a new module adds its build directory to `qodana.yaml`.
-  `EditorConfigOptionRedundancy` is excluded for `.editorconfig`, because INFRA-14 requires it to
-  define settings for every file type explicitly.
+  DSL accessors are excluded, and `EditorConfigOptionRedundancy` is excluded for `.editorconfig`, because INFRA-14
+  requires it to define settings for every file type explicitly. `checkQodanaProfile` pins the exclude list against
+  the policy in `courses.governance.gradle.kts`, so a new module adds its build directory in both places in the same
+  pull request: to `qodana.yaml` and to the `All` entry of the policy. Only directory prefixes work, because a glob
+  excludes nothing in this Qodana CLI and the `inspections:` key aborts the run. The reader accepts one fixed shape
+  and reports any other line by number. The overlap with detekt is not excluded on the Qodana side
+  ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md)).
 - The policy is to fix a finding. When the fix reads worse, add `@Suppress("<InspectionId>")` with a
   reason comment. Qodana's `RedundantSuppression` reports a suppression of an IntelliJ inspection id
   (`UnstableApiUsage`, `ConvertCallChainIntoSequence`) once nothing under it is reported any more, in production
@@ -183,7 +196,9 @@ it chose a different one.
   `BuildLogicDetektSuppressionArchitectureTest`, because build-logic's own build script cannot apply the gate's task
   classes. An id that IntelliJ and detekt both honour (`unused`, `RedundantVisibilityModifier`, `ALL`) counts as a
   detekt id, so it must silence a detekt finding where it stands, and a finding that only IntelliJ reports under such an
-  id is fixed in the code. detekt does not analyse module build scripts or `scripts/**/*.kts`, so a detekt id there never
+  id is fixed in the code. A suppression uses the id of the tool that reports the finding, so where detekt and Qodana
+  both report a site, both ids are needed, each kept honest by its own gate (`checkStaleSuppressions` and
+  `RedundantSuppression`); fixing the finding stays the default. detekt does not analyse module build scripts or `scripts/**/*.kts`, so a detekt id there never
   takes effect and no gate reports it: do not write one.
 - Local run: `scripts/qodana.sh` analyses the committed HEAD with the same image and flags as CI, in
   `QODANA_WORK_DIR`. The first run takes about half an hour (a multi-GB image, Gradle and JDK
