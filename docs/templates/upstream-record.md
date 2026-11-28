@@ -39,10 +39,12 @@ Workaround section.
 Publication: an upstream issue is published, commented on or reacted to only after the author has explicitly
 approved the draft (UPS-03). Until then the draft stays in this record. Keep tokens, local paths with user names and
 e-mail addresses out of the record and the draft.
-A maintainer's response in the upstream issue, pull request or forum topic is answered there, not only logged in this
-record: a short acknowledgment soon after it, then the outcome in a later comment that says what was tried or decided
-and answers any question or request, each passing the same approval, as ADR-0013 prescribes under "Publication
-(UPS-03)".
+A maintainer's response in the upstream issue, pull request or forum topic that contains a question, a request or a
+decision awaiting the author's confirmation is answered there, not only logged in this record. One answer says what
+was tried or decided and answers each of them; when the outcome takes noticeable time, a short acknowledgment comes
+first and the outcome follows in a later comment. No answer states only thanks or what a cross-reference already
+shows. Every statement is verified against the facts before posting, and each comment passes the same approval, as
+ADR-0013 prescribes under "Publication (UPS-03)".
 -->
 
 # UP-NNNN: <short title of the defect>
