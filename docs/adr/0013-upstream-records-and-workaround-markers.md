@@ -117,17 +117,24 @@ to be necessary.
 7. **Publication.** The push, the pull request and the comments follow only after the author has approved the final diff
    and text, and the text ends with the AI-assistance disclosure in the form that the already published texts use.
 
-Amendment of 2026-11-28 (author decision): every maintainer response on an upstream GitHub issue or pull request, or on an
-Axoniq forum topic, gets an answer in that issue, pull request or topic, not only an update of the record. The answer
-acknowledges the response, says what was tried or decided, and answers every question or request in it (for example
-"please give X a try").
+Amendment of 2026-11-28 (author decision): a maintainer response on an upstream GitHub issue or pull request, or on an
+Axoniq forum topic, gets an answer in that issue, pull request or topic, not only an update of the record, when it
+contains a question, a request (for example "please give X a try") or a decision that awaits the author's confirmation.
+A response with none of these needs no answer. The answer says what was tried or decided and answers every question,
+request or pending decision in the response.
 
-Acknowledge first: a short acknowledgment follows soon after the response, thanking the maintainer and naming the next
-step, and the outcome, such as an experiment result or a decision, follows in a later comment. Each of these comments
-follows the rules of this section: it is published only after the author has approved its final text, and it ends with
-the AI-assistance disclosure in the form that the already published texts use. Each is self-contained for maintainers who
-do not know this repository, so it does not point at this repository's internal documents, such as its records, ADRs or
-planning files. An answer on the forum is also posted as the Discourse paragraph above prescribes. The record logs the
+When the outcome takes noticeable time, as on AxonIQ/axoniq-framework#811 (the case below), a short acknowledgment
+follows soon after the response, thanking the maintainer and naming the next step, and the outcome, such as an
+experiment result or a decision, follows in a later comment; otherwise the response gets one answer. No answer states
+the obvious: a thank-you without content is not posted, and neither is what a cross-reference already shows in the
+issue, such as a pull request that says "Resolves #N" or a comment elsewhere that GitHub links into the issue.
+
+Each answer and acknowledgment follows the rules of this section: it is published only after the author has approved its
+final text, and it ends with the AI-assistance disclosure in the form that the already published texts use. Each is
+self-contained for maintainers who do not know this repository, so it does not point at this repository's internal
+documents, such as its records, ADRs or planning files. Every statement in an upstream text, whether an issue, a pull
+request, a comment or a forum post, is verified against the facts (the code, the records, the linked pull request) before
+it is posted. An answer on the forum is also posted as the Discourse paragraph above prescribes. The record logs the
 response and each answer with their dates and links, as UP-0003 does. The case in point is AxonIQ/axoniq-framework#811
 (UP-0003): a maintainer's reply of 2026-11-23 asked the author to try a suggestion and invited a pull request; the record
 was updated on 2026-11-24, but the issue stayed unanswered until 2026-11-28, when the experiment the reply waited for was
@@ -186,6 +193,8 @@ done.
   the publication gate when a second maintainer joins.
 - The amendment of 2026-11-27 (author decision, recorded by quick task 261127-iih) added the pull request steps under
   Publication. UP-0004 records the overlap with AxonIQ/AxonFramework#4995 that step 2 guards against.
-- The amendment of 2026-11-28 (author decision, recorded by quick task 261128-cl6) added under Publication the rule that
-  every maintainer response on an issue, pull request or forum topic is acknowledged soon and answered there. UP-0003 logs
-  the reply on AxonIQ/axoniq-framework#811 that prompted it.
+- The amendment of 2026-11-28 (author decision, recorded by quick task 261128-cl6 and refined the same day by quick task
+  261128-dm9) added under Publication when a maintainer response on an issue, pull request or forum topic is answered
+  there, when a short acknowledgment comes first, that no answer states the obvious, and that every statement in an
+  upstream text is verified against the facts before it is posted. UP-0003 logs the reply on
+  AxonIQ/axoniq-framework#811 that prompted it.
