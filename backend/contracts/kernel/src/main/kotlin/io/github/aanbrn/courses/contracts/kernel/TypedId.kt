@@ -71,7 +71,7 @@ open class TypedIdCompanion<T : TypedId>(val prefix: String, private val wrap: (
     fun parseOrNull(value: String): T? =
         try {
             parse(value)
-        } catch (@Suppress("SwallowedException") _: IllegalArgumentException) { // A bad value is the null result.
+        } catch (_: IllegalArgumentException) { // A bad value is the null result.
             null
         }
 
