@@ -5,20 +5,36 @@ package io.github.aanbrn.courses.architecture
  * One `@Suppress` annotation of a Kotlin source text, with its position and the string-literal ids of its arguments.
  *
  * The suppression rules share this parser. It finds annotations in the [KotlinCodeView] of the text, so an annotation
- * that only appears in a comment or in a string is not found, and `SuppressWarnings` is not a match. The annotation may
- * carry a use-site target (`@file:Suppress`) or the qualified name (`@kotlin.Suppress`).
+ * that only appears in a comment or in a string is not found. The annotation may carry a use-site target
+ * (`@file:Suppress`) or the qualified name (`@kotlin.Suppress`). `SuppressWarnings`, which detekt also honours, is a
+ * match only when [findIn] is asked for it.
  *
  * @property start the offset of the `@` in the source text
  * @property end the offset of the closing parenthesis of the argument list, or of the last character of the name when
  *   the annotation has no argument list
  * @property line the 1-based line of the `@`
  * @property ids the contents of the string-literal arguments, in source order and as written
+ * @property name the annotation name as written, without the `@` and the use-site target: `Suppress`,
+ *   `kotlin.Suppress`, `SuppressWarnings` or `java.lang.SuppressWarnings`
  */
-data class SuppressAnnotation(val start: Int, val end: Int, val line: Int, val ids: List<String>) {
+data class SuppressAnnotation(
+    val start: Int,
+    val end: Int,
+    val line: Int,
+    val ids: List<String>,
+    val name: String = "Suppress",
+) {
     /** The search of a source text for `@Suppress` annotations. */
     companion object {
         /** The annotation name, with or without a use-site target such as `file:` and the `kotlin.` qualifier. */
-        private val NAME = Regex("@(?:[a-z]+:)?(?:kotlin\\.)?Suppress\\b")
+        private val NAME = Regex("@(?:[a-z]+:)?(?<name>(?:kotlin\\.)?Suppress)\\b")
+
+        /**
+         * Like [NAME], and also `SuppressWarnings` with or without the `java.lang.` qualifier. The longer name is
+         * listed before `Suppress`, and the word boundary keeps a still longer name out.
+         */
+        private val NAME_WITH_WARNINGS =
+            Regex("@(?:[a-z]+:)?(?<name>kotlin\\.Suppress|java\\.lang\\.SuppressWarnings|SuppressWarnings|Suppress)\\b")
 
         /**
          * A literal in the masked view, which keeps only the delimiters of a literal: three quotes or one quote around
@@ -30,23 +46,30 @@ data class SuppressAnnotation(val start: Int, val end: Int, val line: Int, val i
         private const val RAW_DELIMITER_LENGTH = 3
 
         /**
-         * Finds the `@Suppress` annotations of [source].
+         * Finds the `@Suppress` annotations of [source], and the `@SuppressWarnings` annotations too when
+         * [includeSuppressWarnings] is set.
          *
          * @param source the Kotlin source text
+         * @param includeSuppressWarnings whether `@SuppressWarnings` and `@java.lang.SuppressWarnings` are found as
+         *   well; off by default, which keeps the rules that name only `@Suppress` unchanged
          * @return the annotations in source order, each with the ids of its string-literal arguments
          */
-        fun findIn(source: String): List<SuppressAnnotation> {
+        fun findIn(source: String, includeSuppressWarnings: Boolean = false): List<SuppressAnnotation> {
             val masked = KotlinCodeView.of(source)
-            return NAME.findAll(masked).map { match -> read(source, masked, match.range) }.toList()
+            val pattern = if (includeSuppressWarnings) NAME_WITH_WARNINGS else NAME
+            return pattern.findAll(masked).map { match -> read(source, masked, match) }.toList()
         }
 
-        private fun read(source: String, masked: String, name: IntRange): SuppressAnnotation {
-            val start = name.first
+        private fun read(source: String, masked: String, match: MatchResult): SuppressAnnotation {
+            val start = match.range.first
+            val name = checkNotNull(match.groups["name"]).value
             val line = 1 + source.take(start).count { it == '\n' }
-            val open = (name.last + 1 until masked.length).firstOrNull { !masked[it].isWhitespace() }
-            if (open == null || masked[open] != '(') return SuppressAnnotation(start, name.last, line, emptyList())
+            val open = (match.range.last + 1 until masked.length).firstOrNull { !masked[it].isWhitespace() }
+            if (open == null || masked[open] != '(') {
+                return SuppressAnnotation(start, match.range.last, line, emptyList(), name)
+            }
             val close = closingParenthesis(masked, open)
-            return SuppressAnnotation(start, close, line, idsIn(source, masked, open, close))
+            return SuppressAnnotation(start, close, line, idsIn(source, masked, open, close), name)
         }
 
         /**
