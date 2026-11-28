@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import org.axonframework.eventsourcing.eventstore.AppendCondition
 import org.axonframework.eventsourcing.eventstore.AppendEventsTransactionRejectedException
 import org.axonframework.eventsourcing.eventstore.EventStorageEngine
+import org.axonframework.eventsourcing.eventstore.EventStorageEngine.AppendTransaction
 import org.axonframework.eventsourcing.eventstore.GenericTaggedEventMessage
 import org.axonframework.eventsourcing.eventstore.SourcingCondition
 import org.axonframework.eventsourcing.eventstore.TaggedEventMessage
@@ -203,6 +204,8 @@ class DecisionCaptureEngineTest {
  *
  * On Axon Server the event that caused a rejection becomes readable at about the time its own append is acknowledged,
  * which can be after the rejection has reached the losing decision.
+ *
+ * Appends pass through to [delegate] unchanged.
  */
 private class LateVisibilityEngine(private val delegate: EventStorageEngine, hiddenReads: Int) :
     EventStorageEngine by delegate {
@@ -213,4 +216,28 @@ private class LateVisibilityEngine(private val delegate: EventStorageEngine, hid
         val hide = hidden.getAndUpdate { maxOf(it - 1, 0) } > 0
         return if (hide) stream.filter { it.message() is TerminalEventMessage } else stream
     }
+
+    /**
+     * Sources [condition] without a unit of work, hiding exactly like the two-argument overload. Kotlin delegation does
+     * not forward Java default methods, so this overload is written out; a forward to [delegate] would skip the hiding.
+     *
+     * @param condition the condition to source events for
+     * @return the stream of the two-argument overload, with `null` as the context
+     */
+    override fun source(condition: SourcingCondition): MessageStream<EventMessage> = source(condition, null)
+
+    /**
+     * Appends [events] through [delegate] unchanged; appends are never hidden or delayed. Kotlin delegation does not
+     * forward Java default methods, so this overload is written out.
+     *
+     * @param condition the condition the store checks the append against
+     * @param context the unit of work that appends, or `null` outside one
+     * @param events the events to append, with their tags
+     * @return the transaction of the delegate's `List` overload
+     */
+    override fun appendEvents(
+        condition: AppendCondition,
+        context: ProcessingContext?,
+        vararg events: TaggedEventMessage<*>,
+    ): CompletableFuture<AppendTransaction<*>> = delegate.appendEvents(condition, context, events.asList())
 }
