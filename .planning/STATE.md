@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-28T11:49:38.874Z"
+last_updated: "2026-11-28T14:29:13.727Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: 09ac4d6b07c1ab9052bff2781310737e8e3d7c86
+state_head: 8b838a4923a1b2816a956b5e5c2a269e2e904f3c
 progress:
   total_phases: 13
   completed_phases: 2
@@ -218,6 +218,7 @@ Recent decisions affecting current work:
 | 261128-j6u | Fail the build on a stale suppression of a detekt rule and ban detekt-rule suppressions in build-logic | 2026-11-28 | 16e4319 | [261128-j6u-fail-the-build-on-a-stale-suppression-of](./quick/261128-j6u-fail-the-build-on-a-stale-suppression-of/) |
 | 261128-m4x | Audit the detekt and Qodana overlap, keep both gates and pin the qodana.yaml exclude list | 2026-11-28 | 6f0b1b6 | [261128-m4x-audit-and-remove-the-overlap-between-det](./quick/261128-m4x-audit-and-remove-the-overlap-between-det/) |
 | 261128-ol9 | Treat compiler warnings as errors in build-logic and keep the four compiler-duplicate detekt rules | 2026-11-28 | 09ac4d6 | [261128-ol9-enable-allwarningsaserrors-for-build-log](./quick/261128-ol9-enable-allwarningsaserrors-for-build-log/) |
+| 65 | Name the action-lambda rule in the checkBuildScripts description | 2026-11-28 | 8b838a4 | — |
 
 ## Deferred Items
 
