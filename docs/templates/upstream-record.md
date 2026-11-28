@@ -39,6 +39,10 @@ Workaround section.
 Publication: an upstream issue is published, commented on or reacted to only after the author has explicitly
 approved the draft (UPS-03). Until then the draft stays in this record. Keep tokens, local paths with user names and
 e-mail addresses out of the record and the draft.
+A maintainer's response in the upstream issue, pull request or forum topic is answered there, not only logged in this
+record: a short acknowledgment soon after it, then the outcome in a later comment that says what was tried or decided
+and answers any question or request, each passing the same approval, as ADR-0013 prescribes under "Publication
+(UPS-03)".
 -->
 
 # UP-NNNN: <short title of the defect>
