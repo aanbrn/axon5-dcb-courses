@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/axoniq-framework/issues/811"]
 reported: "2026-11-23"
-updated: "2026-11-26"
+updated: "2026-11-28"
 ---
 
 # UP-0003: A dispatch-side retry sees a DCB conflict from Axon Server only as message text
@@ -78,8 +78,23 @@ details are `CommandOverloaded`, so that the dispatcher gets a typed, transient 
 The maintainers suggest an alternative: a dispatch-side `RetryPolicy`, registered through the `RetryScheduler` component
 at Axon's default placement, that retries a `CommandExecutionException` whose message contains
 `AppendEventsTransactionRejectedException`. It re-dispatches the command, which is the retryable operation, but it
-matches text rather than a type. The repository has not switched to it, and the handling-side decorator above remains
-the workaround in the code.
+matches text rather than a type.
+
+On 2026-11-28 an experiment tried it against Axon Server 2026.1.8 in the concurrent integration tests, five runs per
+placement. The decorator was removed and a `RetryScheduler` component registered with the same bound, jitter and overload
+translation, and a policy that retries a failure only when it is a `CommandExecutionException` whose message contains
+`AppendEventsTransactionRejectedException`. Every conflict the policy saw matched, and every conflicting command was
+dispatched again: the 40-way race still ended with exactly 10 `Subscribed` and 30 `course-full` and no exception in all
+five runs, with a highest attempt of 7 against 7 or 8 on the handling side, and a similar attempt distribution. At a bound
+of one retry no command was dispatched more than twice, as on the handling side. The text matched is the message
+`org.axonframework.eventsourcing.eventstore.AppendEventsTransactionRejectedException: CANCELLED: io.axoniq.axonserver.eventstore.api.ConsistencyConditionException: Consistency condition is not met.`
+of the `CommandExecutionException`, and it appears there apparently because the handler fails with a wrapper whose
+message is the text of the conflict, since the typed exception's own message does not contain the class name. Two
+things differ. The overload that a caller receives when the retries run out carries the store's exception on its cause
+chain, so `OverloadIntegrationTest`, which expects no store text anywhere in the chain, failed in all five runs, although
+the details read `CommandOverloaded`. Axon's default placement also sends every retry through the interceptor chain and
+over the wire again, which the handling-side placement avoids. The repository has not switched, and the handling-side
+decorator above remains the workaround in the code.
 
 ## Removal criteria
 
