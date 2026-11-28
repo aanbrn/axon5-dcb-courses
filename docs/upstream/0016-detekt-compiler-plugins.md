@@ -64,12 +64,19 @@ Each call site passes an anonymous function with an explicit receiver, `fun Exec
 to the same `Action`, and detekt resolves the body because the receiver type is written in Kotlin. New build-logic code
 that passes a lambda to a Gradle `Action` parameter brings the defect back and uses the same form.
 
+The `action-lambda` rule of `checkBuildScripts` keeps the form in place for the calls this code makes. It fails the
+build on a line of a build-logic `.kt` source under `src/main/kotlin` that passes a lambda to `exec`, `javaexec` or
+`visit`, and its message links to this record. Other `Action` parameters, such as those of `register`, `named`,
+`configureEach` and `copy`, are not checked, because the build-logic `.kt` sources pass no lambda to them. The rule
+covers the `.kt` sources only; the precompiled script plugins are the subject of UP-0017.
+
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/GitIgnoredPaths.kt`: `runGit`.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyFormatterBinary.kt`: `runsVersion`.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyNodeVersion.kt`: `activeNodeVersion`.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/RenderDiagrams.kt`: `runDocker`.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/AdrCheck.kt`: `adrFiles`.
-- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/BuildScriptLintCheck.kt`: `check`.
+- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/BuildScriptLintCheck.kt`: `check` and the
+  `action-lambda` rule, one marker each.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ImageReferenceCheck.kt`: `check`.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/UpstreamRecordCheck.kt`: `recordFiles` and
   `scanMarkers`, one marker each.
@@ -79,14 +86,17 @@ that passes a lambda to a Gradle `Action` parameter brings the defect back and u
 A detekt release that applies the compiler plugins of the analysed compilation, closed through detekt/detekt#7531 or a
 linked change, together with a way for the type-resolved Gradle task to receive the SAM-with-receiver plugin of
 `kotlin-dsl`, whether the detekt Gradle plugin passes it on its own or through a documented option. A Renovate pull
-request that bumps `detekt` shows this record in its advisory.
+request that bumps `detekt` shows this record in its advisory. The `action-lambda` rule and its two functional tests in
+`BuildScriptLintCheckFunctionalTest` exist only to keep the workaround in place, so they go together with the anonymous
+functions.
 
 ## How to verify removal
 
 In a scratch copy, set `debug.set(true)` in the `detekt` block of `build-logic/build.gradle.kts`, turn the marked
 anonymous function in `AdrCheck` back into a lambda (`adrs.asFileTree.visit { ... }`), and run
 `./gradlew :build-logic:detektMain --rerun`. The removal is safe when the debug output lists no compiler error in a
-`.kt` file. Then turn every marked site back into a lambda and run `./gradlew -p build-logic check`.
+`.kt` file. Then remove the `action-lambda` rule from `BuildScriptLintCheck` with its two functional tests, turn every
+other marked site back into a lambda, and run `./gradlew -p build-logic check` and `./gradlew checkBuildScripts`.
 
 ## Upstream issue draft
 

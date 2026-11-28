@@ -16,11 +16,13 @@ import org.gradle.api.tasks.TaskAction
 
 /**
  * Fails the build when a build script or build-logic source holds a version literal or uses an eager or cross-project
- * Gradle API.
+ * Gradle API, or when a build-logic Kotlin source passes a lambda to `exec`, `javaexec` or `visit`.
  *
  * Versions live in the version catalog and `.java-version` only (INFRA-09), and the build must stay compatible with
- * lazy task configuration, the configuration cache and isolated projects (INFRA-10). Each finding is reported as
- * `path:line: [rule] source line`, sorted by path and then line number, so the report is identical on every run.
+ * lazy task configuration, the configuration cache and isolated projects (INFRA-10). detekt cannot resolve the body of
+ * a Gradle `Action` lambda, so the build-logic Kotlin sources pass an anonymous function with an explicit receiver to
+ * those calls instead (UP-0016). Each finding is reported as `path:line: [rule] source line`, sorted by path and then
+ * line number, so the report is identical on every run.
  */
 @CacheableTask
 abstract class BuildScriptLintCheck : DefaultTask() {
@@ -43,8 +45,7 @@ abstract class BuildScriptLintCheck : DefaultTask() {
             fun FileVisitDetails.() {
                 if (!isDirectory) {
                     val path = relativePath.pathString
-                    val rules = if (file.name == PROPERTIES_FILE) PROPERTY_RULES else SOURCE_RULES
-                    findings += scan(path, file.readLines(), rules)
+                    findings += scan(path, file.readLines(), rulesFor(path, file.name))
                 }
             },
         )
@@ -57,6 +58,13 @@ abstract class BuildScriptLintCheck : DefaultTask() {
             throw GradleException(failureMessage(sorted))
         }
     }
+
+    private fun rulesFor(path: String, name: String): List<Rule> =
+        when {
+            name == PROPERTIES_FILE -> PROPERTY_RULES
+            path.startsWith(BUILD_LOGIC_SOURCES) && name.endsWith(KOTLIN_SOURCE_SUFFIX) -> BUILD_LOGIC_SOURCE_RULES
+            else -> SOURCE_RULES
+        }
 
     private fun scan(path: String, lines: List<String>, rules: List<Rule>): List<Finding> =
         lines.withIndex().flatMap { (index, raw) ->
@@ -82,6 +90,14 @@ abstract class BuildScriptLintCheck : DefaultTask() {
             "Use lazy task APIs (register, named, configureEach) and configure each project " +
                 "from its own build script or a convention plugin (INFRA-10).",
         )
+        if (findings.any { it.rule == ACTION_LAMBDA }) {
+            appendLine()
+            append(
+                "In build-logic Kotlin sources, pass an anonymous function with an explicit receiver, such as " +
+                    "fun ExecSpec.() { ... }, where a Gradle Action takes a lambda: detekt cannot resolve the " +
+                    "body of an Action lambda (docs/upstream/0016-detekt-compiler-plugins.md).",
+            )
+        }
     }
 
     /** A rule that flags every line matching [pattern] under the name [name]. */
@@ -94,6 +110,9 @@ abstract class BuildScriptLintCheck : DefaultTask() {
 
     private companion object {
         const val PROPERTIES_FILE = "gradle.properties"
+        const val BUILD_LOGIC_SOURCES = "build-logic/src/main/kotlin/"
+        const val KOTLIN_SOURCE_SUFFIX = ".kt"
+        const val ACTION_LAMBDA = "action-lambda"
         val COMMENT_PREFIXES = listOf("//", "/*", "*", "#")
 
         val SOURCE_RULES =
@@ -111,6 +130,9 @@ abstract class BuildScriptLintCheck : DefaultTask() {
                 Rule("cross-project", Regex("\\bsubprojects\\s*\\{")),
                 Rule("cross-project", Regex("\\bafterEvaluate\\b")),
             )
+
+        // UPSTREAM: UP-0016 Keeps `Action` lambdas, whose bodies detekt cannot resolve, out of build-logic sources.
+        val BUILD_LOGIC_SOURCE_RULES = SOURCE_RULES + Rule(ACTION_LAMBDA, Regex("\\b(exec|javaexec|visit)\\s*\\{"))
 
         val PROPERTY_RULES = listOf(Rule("version-literal", Regex("^[\\w.-]*[vV]ersion\\s*[=:]\\s*\\d")))
     }

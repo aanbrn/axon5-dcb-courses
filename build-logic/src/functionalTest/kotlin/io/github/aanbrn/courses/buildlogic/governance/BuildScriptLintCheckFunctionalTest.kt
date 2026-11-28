@@ -12,7 +12,10 @@ import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
-/** Proves `checkBuildScripts` rejects version literals and eager or cross-project build APIs. */
+/**
+ * Proves `checkBuildScripts` rejects version literals, eager or cross-project build APIs, and Gradle `Action` lambdas
+ * in build-logic Kotlin sources.
+ */
 class BuildScriptLintCheckFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
@@ -135,6 +138,61 @@ class BuildScriptLintCheckFunctionalTest {
                 "lib/build.gradle.kts:5: [cross-project]",
                 "lib/build.gradle.kts:6: [cross-project]",
             )
+    }
+
+    @Test
+    fun `an Action lambda in build-logic sources is reported with a link to the upstream record`() {
+        fixture.file(
+            "build-logic/src/main/kotlin/Tools.kt",
+            """
+            package demo
+
+            fun run(exec: org.gradle.process.ExecOperations, tree: org.gradle.api.file.FileTree) {
+                exec.exec { commandLine("git", "status") }
+                tree.visit {
+                    println(relativePath)
+                }
+            }
+            """
+                .trimIndent(),
+        )
+
+        val output = fixture.runAndFail("checkBuildScripts").output
+
+        findings() shouldBe
+            listOf(
+                "build-logic/src/main/kotlin/Tools.kt:4: [action-lambda]",
+                "build-logic/src/main/kotlin/Tools.kt:5: [action-lambda]",
+            )
+        output shouldContain "docs/upstream/0016-detekt-compiler-plugins.md"
+    }
+
+    @Test
+    fun `an anonymous function with receiver in build-logic sources and an Action lambda in a script pass`() {
+        fixture.file(
+            "build-logic/src/main/kotlin/Tools.kt",
+            """
+            package demo
+
+            import org.gradle.api.file.FileVisitDetails
+            import org.gradle.process.ExecSpec
+
+            fun run(exec: org.gradle.process.ExecOperations, tree: org.gradle.api.file.FileTree) {
+                exec.exec(fun ExecSpec.() { commandLine("git", "status") })
+                tree.visit(
+                    fun FileVisitDetails.() {
+                        println(relativePath)
+                    },
+                )
+            }
+            """
+                .trimIndent(),
+        )
+        fixture.file("lib/build.gradle.kts", "tasks.register(\"walk\") { doLast { fileTree(\"src\").visit { } } }\n")
+
+        val result = fixture.run("checkBuildScripts")
+
+        result.task(":checkBuildScripts")?.outcome shouldBeIn GradleFixture.PASSED
     }
 
     @Test
