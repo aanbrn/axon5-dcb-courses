@@ -16,10 +16,14 @@ attempts and an exponential back-off with no cap and no jitter.
 
 Two facts shape the design:
 
-- A conflict from Axon Server is only retryable on the handling side. After the Axon Server hop the dispatcher sees a
-  `CommandExecutionException` that carries the error code AXONIQ-4005 and the text of the original failure, and the type
-  `AppendEventsTransactionRejectedException` is gone ([UP-0003](../upstream/0003-remote-conflict-classification.md)).
-  The maintainers made this deliberate, because the exception class may be missing on the dispatching instance.
+- A conflict from Axon Server is recognised by its type only on the handling side. After the Axon Server hop the
+  dispatcher sees a `CommandExecutionException` that carries the error code AXONIQ-4005 and the text of the original
+  failure, and the type `AppendEventsTransactionRejectedException` is gone
+  ([UP-0003](../upstream/0003-remote-conflict-classification.md)). The maintainers made this deliberate, because the
+  exception class may be missing on the dispatching instance. A dispatch-side policy can still recognise the conflict by
+  that text, as the maintainers suggested: in an experiment on 2026-11-28 with Axon Framework and Axoniq Framework 5.4.2
+  and Axon Server 2026.1.8, it recognised every conflict and retried it within the bound, with the same attempt
+  behaviour as the handling-side retry.
 - A retry has to dispatch the command again, which sources fresh events and builds a new append condition. Repeating the
   append with the old condition cannot succeed, because the condition is bound to the old consistency marker.
 
@@ -86,7 +90,9 @@ that sees the typed conflict, and because it gives the callers a category of fai
 - **Relation to UP-0003.** The handling-side placement is the workaround for UP-0003, and a marker
   `// UPSTREAM: UP-0003` sits in `ConflictRetry.kt` and in the registration of the enhancer. It refines the retry
   sketched in [ADR-0006](0006-decision-record-capture.md), which had a fixed number of attempts and exponential
-  back-off.
+  back-off. The experiment of 2026-11-28 showed that the dispatch-side retry with a text-matching policy works too, and
+  the decorator stays for the two reasons given under the options below: that policy depends on the wording of a
+  message, and an overload translated on the dispatching side carries the store's text to the caller.
 
 ### Consequences
 
@@ -128,14 +134,25 @@ that sees the typed conflict, and because it gives the callers a category of fai
 ### Axon's retry on the dispatch side
 
 - Good, because it is Axon's default placement and needs no order constant.
-- Bad, because it never retries on Axon Server: the conflict reaches the dispatcher without its type, so a filtering
-  policy that checks the exception type never matches and the loser fails on its first attempt (UP-0003).
+- Bad, because with a policy that checks the exception type it never retries on Axon Server: the conflict reaches the
+  dispatcher without its type, so the filter never matches and the loser fails on its first attempt (UP-0003).
 
 ### The dispatch-side retry that matches the message text
 
 - Good, because it is the alternative the maintainers suggested and it re-dispatches the command.
-- Bad, because it depends on the wording of a message instead of a type. The repository has not switched to it, and the
-  removal criteria of UP-0003 name the release in which a type or a classification makes it unnecessary.
+- Good, because it works on Axon Server. In the experiment of 2026-11-28 (quick task 261128-9ax, five runs per
+  placement against Axon Server 2026.1.8), the policy recognised every conflict, the 40-way race still ended with
+  exactly 10 `Subscribed`, 30 `course-full` and no exception, the highest attempt was 7 against 7 or 8 on the handling
+  side, and at a bound of one retry no command was dispatched more than twice.
+- Bad, because it depends on the wording of a message instead of a type. The matched text is the message of the
+  `CommandExecutionException`, which names `AppendEventsTransactionRejectedException` apparently because the handling
+  side fails with a wrapper whose message is the text of the conflict, since the typed exception's own message does not
+  name the class. A change of that wording or of the wrapping stops the match.
+- Bad, because an overload translated on the dispatching side carries the store's text to the caller on its cause
+  chain. `OverloadIntegrationTest`, which requires that no cause or message after the hop names
+  `AppendEventsTransactionRejectedException`, failed in all five runs, although the details read `CommandOverloaded`.
+  These two drawbacks are why the handling-side decorator stays. The repository has not switched to this option, and
+  the removal criteria of UP-0003 name the release in which a type or a classification makes it unnecessary.
 
 ### `ExponentialBackOffRetryPolicy`
 
@@ -165,3 +182,7 @@ that sees the typed conflict, and because it gives the callers a category of fai
   and its markers go, a `RetryScheduler` component takes over, and the jitter policy and the overload translation move
   with it.
 - Revisit the defaults when the load tests of Phase 9 show a contention shape that the last-seat race does not cover.
+- The update of 2026-11-28 (quick task 261128-e19) changed no decision. It corrected the Context on where a conflict
+  from Axon Server can be retried, after the experiment of quick task 261128-9ax, which UP-0003 describes, had shown
+  that a dispatch-side policy that matches the message text retries it, and it recorded why the handling-side decorator
+  stays. The author reported the result on AxonIQ/axoniq-framework#811 the same day.

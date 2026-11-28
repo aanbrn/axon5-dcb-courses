@@ -20,8 +20,10 @@ import org.axonframework.messaging.core.unitofwork.ProcessingContext
  * A lower order is applied closer to the bus that handles the command. The distributed command bus has order
  * `Int.MIN_VALUE + 50`, so the retry sits below it and wraps the local handling segment. That is the only place where
  * the retry sees the real [AppendEventsTransactionRejectedException]: a retry on the dispatching side, where Axon
- * registers its own at `Int.MIN_VALUE + 1000`, receives a remote error that carries only the text of the original and
- * cannot tell a DCB conflict from any other failure.
+ * registers its own at `Int.MIN_VALUE + 1000`, receives a remote error that carries only the text of the original. A
+ * policy there that checks the type never matches, and one that matches the text does, but it depends on the wording of
+ * a message, and an overload translated there carries the store's text to the caller; ADR-0024 keeps the retry here for
+ * these two reasons.
  *
  * Register the retrying bus as a decorator at this order, and never register a [RetryScheduler] component, because that
  * adds Axon's own dispatch-side retry on top.

@@ -114,8 +114,8 @@ Axon Framework, so check the release notes of both.
 Delete the `Int.MIN_VALUE + 10` decorator and both markers, register a `RetryScheduler` component whose policy filters
 on the new classification, and run
 `mise x -- ./gradlew :command-service:integrationTest --tests '*DecisionCaptureIntegrationTest*'`. The concurrent test
-still ends with exactly 3 `Subscribed` and 9 `Rejected(course-full)`, and every attempt above 1 follows a conflict of
-the same command.
+still ends with exactly one `Created` and 11 `Rejected(course-name-taken)`, and every attempt above 1 follows a
+conflict of the same command.
 
 ## Upstream issue draft
 
