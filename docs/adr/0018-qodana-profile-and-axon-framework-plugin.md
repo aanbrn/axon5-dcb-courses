@@ -363,3 +363,86 @@ redundant-construct inspections (`UnusedImport` among them), the style inspectio
 `TrailingComma`), 15 coroutine inspections, the Java-interop, migration and deprecation checks, the JVM and UAST checks
 (`UnstableApiUsage`, `removal`, `JUnitMalformedDeclaration`, the logging checks), the Gradle best-practice inspections,
 `RedundantSuppression`, the EditorConfig, XML, JSON, RegExp and properties inspections, and the five Axon inspections.
+
+### Compiler warnings in build-logic
+
+Amendment of 2026-11-28 (author decision): build-logic now compiles with warnings as errors, the rule every module
+already follows, and the four compiler-duplicate detekt rules still stay active. The amendment above that probed the four
+rules named "build-logic compiles with warnings as errors" as the condition for revisiting them. This change meets the
+condition, re-runs the probe and records the outcome. The compiler-duplicate paragraph of that amendment, with its
+build-logic row and the statement that build-logic does not set `allWarningsAsErrors`, describes the state before this
+change and is left as written.
+
+The change is one line in `build-logic/build.gradle.kts`: a project-level `kotlin { compilerOptions {
+allWarningsAsErrors.set(true) } }`, the form that `courses.kotlin-library` uses for the modules. It reaches every
+compilation of build-logic: `compileKotlin` (which also compiles the bodies of the precompiled script plugins), the test
+compilation and `compileFunctionalTestKotlin`. The committed sources compiled without a warning.
+
+The probe of the earlier amendment showed that build-logic reported no diagnostic for three of the four constructs. The
+observed cause, on Gradle 9.9.2 with the `kotlin-dsl` plugin 6.7.13 (`gradle-kotlin-dsl-plugins`, confirmed with
+`./gradlew -p build-logic buildEnvironment`) and the Kotlin 2.4.21 compiler that Gradle bundles:
+
+- The `kotlin-dsl` plugin sets Kotlin language version 2.2 and API version 2.2 on every build-logic compile task, the
+  settings that Gradle uses for Kotlin DSL scripts. The compatibility page of the Gradle 9.9.2 user guide lists language
+  version 2.2 for every bundled Kotlin from 2.2.x to 2.4.21.
+- The compiler arguments of the plugin (`-java-parameters`, `-jvm-default=enable`, `-Xjsr305=strict`,
+  `-Xjspecify-annotations=strict` and `-Xsam-conversions=class`) suppress no diagnostic, and the plugin sets no
+  warnings-as-errors flag, so a project-level value reaches the compile tasks.
+- With the language version of the compile tasks raised to 2.3 in a scratch copy, the same compiler reports the
+  unnecessary `!!`, the unnecessary `?.` and the impossible cast as warnings. Raising it to 2.4 gives the same result.
+  At 2.2 it reports none of the three.
+- detekt analyses the same probe in build-logic and reports all three (`UnnecessaryNotNullOperator`,
+  `UnnecessarySafeCall` and `UnsafeCast`).
+
+This ADR states the observation and names no language feature behind it, because no source of the compiler was read.
+
+The probe matrix below shows the diagnostic for one construct per file. The first four columns are the constructs of the
+earlier probe. The last column is the continuation form that `UnusedUnaryOperator` documents: `val x = 1 + 2`, then
+`+ 3 + 4` on the next line. The compiler reads that line as a binary call, not as an unused expression. The evidence logs
+are kept outside the repository, like those of the earlier amendment.
+
+| Compilation                                                     | `!!` on a non-null value | `?.` on a non-null value | impossible cast | unused unary `+2` | continuation `+ 3 + 4` |
+| --------------------------------------------------------------- | ------------------------ | ------------------------ | --------------- | ----------------- | ---------------------- |
+| build-logic `compileKotlin`, language 2.2, without the flag     | no diagnostic            | no diagnostic            | no diagnostic   | warning           | not probed             |
+| build-logic `compileKotlin`, language 2.2, with the flag        | no diagnostic            | no diagnostic            | no diagnostic   | error             | no diagnostic          |
+| build-logic precompiled script plugin, 2.2, with the flag       | not probed               | not probed               | not probed      | error             | not probed             |
+| build-logic `compileTestKotlin`, 2.2, with the flag             | not probed               | not probed               | not probed      | error             | not probed             |
+| build-logic `compileFunctionalTestKotlin`, 2.2, with the flag   | not probed               | not probed               | not probed      | error             | not probed             |
+| build-logic `compileKotlin`, language 2.3, API 2.2 (scratch)    | warning                  | warning                  | warning         | warning           | not probed             |
+| build-logic `compileKotlin`, language and API 2.4 (scratch)     | warning                  | warning                  | warning         | warning           | not probed             |
+| `:contracts-kernel:compileKotlin` (language 2.4, with the flag) | error                    | error                    | error           | error             | no diagnostic          |
+| detekt, `detektMain` of build-logic                             | reported                 | reported                 | reported        | reported          | reported               |
+
+In the precompiled script plugin row the unused `+2` stood at the top level of the script and inside a function, and the
+compiler failed on both. The test and `functionalTest` rows used a function with the unused `+2`. The two scratch rows
+without the flag were built with a task-level override in a copy of the unchanged base commit. The detekt row names the
+rules `UnnecessaryNotNullOperator`, `UnnecessarySafeCall`, `UnsafeCast` and `UnusedUnaryOperator`, one per construct, and
+`UnusedUnaryOperator` for the continuation form.
+
+Rejected alternative: raising the language version, and with it the API version, on the build-logic compile tasks. It
+works today. In a scratch copy build-logic compiled cleanly at 2.4, and a root build script called a public object of
+build-logic and ran (`./gradlew help`). It is rejected because it departs from the configuration of the `kotlin-dsl`
+plugin, which compiles build logic with the same settings as the Kotlin DSL scripts that apply it, and because the
+author's rule for this change is to prefer the supported path and record the limit. It would also make build-logic the
+one place where the compiler version and the Kotlin DSL script version differ, with no documented guarantee from Gradle
+that the override stays safe.
+
+Per-rule outcome, by the rule that a detekt rule is switched off only if every compilation that detekt analyses fails on
+what the rule reports. All four stay active and `config/detekt/detekt.yml` is unchanged.
+
+- `UnnecessaryNotNullOperator`, `UnnecessarySafeCall` and `UnsafeCast` stay. The build-logic compilations report nothing
+  for them at language version 2.2, while detekt reports them there, so detekt remains the only gate in build-logic. The
+  shared rule file serves build-logic and the modules, so a rule switched off for the modules would be off in build-logic
+  too.
+- `UnusedUnaryOperator` stays. Every compilation now fails on a standalone `+2`, but the continuation form compiles
+  without a diagnostic in build-logic and in a module, and detekt reports it.
+
+Revisit when a Gradle upgrade raises the language version of the `kotlin-dsl` plugin to 2.3 or later (read the
+compatibility page in the Renovate pull request) or when the detekt version changes, and re-run the probe then. Once
+build-logic fails on the first three constructs, those rules qualify for removal, while `UnusedUnaryOperator` stays as
+long as the continuation form compiles silently.
+
+Confirmation: the probe logs outside the repository (`~/.cache/axon5-dcb-courses/ol9-evidence/`), the scratch copy of
+the committed change in which each of the four compilations failed on an unused expression, and the green gates of the
+change (the CI build command, `:build-logic:functionalTest`, the lint tools and Qodana with zero findings on the
+committed result).

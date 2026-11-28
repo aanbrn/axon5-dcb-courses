@@ -100,8 +100,12 @@ Qodana is the safety net with wider forms of the same defect and the build scrip
 gates keep every defect class that both report, so a fix is needed to satisfy both. The ADR-0018 amendment of
 2026-11-28 lists the overlap rule by rule
 ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#duplicates-the-same-defect-in-both-tools-42-rules)).
-Four detekt rules repeat Kotlin compiler warnings, which fail every module compilation. They stay active because
-build-logic compiles without warnings as errors, so detekt is the only gate there.
+Four detekt rules repeat Kotlin compiler warnings, which fail every module compilation, and build-logic now compiles
+with warnings as errors like every module. The four rules still stay active. The `kotlin-dsl` plugin compiles build-logic
+at Kotlin language version 2.2, where the compiler does not report the unnecessary `!!`, the unnecessary `?.` or the
+impossible cast, and `UnusedUnaryOperator` also reports a unary operator that starts a continuation line, which no
+compilation reports. The reasoning and the probe matrix are in
+[ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#compiler-warnings-in-build-logic).
 
 A suppression of a detekt rule that no longer silences a finding fails the build. detekt drops suppressed findings
 before any extension can see them and has no unused-suppression rule, so the gate lets detekt itself decide, by
