@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: MIT
+import dev.detekt.gradle.Detekt
+import io.github.aanbrn.courses.buildlogic.governance.StaleSuppressionCheck
+import io.github.aanbrn.courses.buildlogic.governance.StaleSuppressionVariants
 import io.github.aanbrn.courses.buildlogic.readJavaMajorVersion
+import org.gradle.language.base.plugins.LifecycleBasePlugin
 
 plugins {
     `java-library`
@@ -52,12 +56,91 @@ detekt {
     source.setFrom()
 }
 
+// A suppression of a detekt rule that no longer silences a finding is caught by nothing else: Qodana ignores detekt
+// ids,
+// detekt has no unused-suppression rule, and detekt drops suppressed findings before any extension can see them. So
+// detekt itself decides, by mutation. Per Kotlin compilation, `staleSuppressionVariants<Name>` writes one copy of a
+// file
+// per detekt suppression id with only that id switched off, the stock `detektStaleSuppression<Name>` analyses the
+// copies
+// with the compilation's own classpath, type resolution and the shared config, and `checkStaleSuppressions<Name>`
+// requires a finding of the named rule in each copy. Every compilation gets its own set, because the shared config
+// excludes rules per source set. A module without such a suppression has no copies, so the analysis task reports
+// NO-SOURCE and costs nothing; an unchanged rerun comes from the build cache. The module task `checkStaleSuppressions`
+// bundles the compilations, is part of `check`, and is named on the CI command so that a build in which no module
+// registers it fails with task-not-found instead of skipping the gate.
+val checkStaleSuppressions =
+    tasks.register("checkStaleSuppressions") {
+        group = LifecycleBasePlugin.VERIFICATION_GROUP
+        description = "Fails when a suppression of a detekt rule no longer silences a finding of that rule."
+    }
+
+tasks.named("check") { dependsOn(checkStaleSuppressions) }
+
 // The type-resolved task of each compilation is looked up by the plugin's naming (`detekt` plus the compilation name;
 // the plugin's constant for it is internal), and `tasks.named` makes a renamed task fail configuration instead of
 // silently dropping the gate. `configureEach` reaches the suites that the conventions applying this one register later.
 kotlin.target.compilations.configureEach {
-    val typeResolvedDetekt = tasks.named("detekt" + name.replaceFirstChar { it.uppercase() })
+    val compilation = this
+    val compilationName = name
+    val suffix = compilationName.replaceFirstChar { it.uppercase() }
+    val typeResolvedDetekt = tasks.named<Detekt>("detekt$suffix")
     tasks.named("check") { dependsOn(typeResolvedDetekt) }
+
+    val workDirectory = layout.buildDirectory.dir("staleSuppressions/$compilationName")
+    val variants =
+        tasks.register<StaleSuppressionVariants>("staleSuppressionVariants$suffix") {
+            group = LifecycleBasePlugin.VERIFICATION_GROUP
+            description = "Writes one copy of each file per detekt suppression id of the $compilationName sources."
+            sources.from(typeResolvedDetekt.map { it.source })
+            detektClasspath.from(typeResolvedDetekt.map { it.detektClasspath })
+            moduleDirectory.set(layout.projectDirectory)
+            modulePath.set(layout.projectDirectory.asFile.relativeTo(rootDirectory.asFile).invariantSeparatorsPath)
+            sourceRoots.set(
+                providers.provider {
+                    compilation.allKotlinSourceSets
+                        .flatMap { it.kotlin.srcDirs }
+                        .map { it.relativeTo(layout.projectDirectory.asFile).invariantSeparatorsPath }
+                        .sorted()
+                },
+            )
+            variantsDirectory.set(workDirectory.map { it.dir("variants") })
+            manifest.set(workDirectory.map { it.file("manifest.json") })
+        }
+
+    val variantAnalysis =
+        tasks.register<Detekt>("detektStaleSuppression$suffix") {
+            description = "Analyses the $compilationName suppression variants with type resolution."
+            setSource(variants.flatMap { it.variantsDirectory })
+            classpath.from(typeResolvedDetekt.map { it.classpath })
+            friendPaths.from(typeResolvedDetekt.map { it.friendPaths })
+            apiVersion.convention(typeResolvedDetekt.flatMap { it.apiVersion })
+            languageVersion.convention(typeResolvedDetekt.flatMap { it.languageVersion })
+            jvmTarget.convention(typeResolvedDetekt.flatMap { it.jvmTarget })
+            jdkHome.convention(typeResolvedDetekt.flatMap { it.jdkHome })
+            optIn.convention(typeResolvedDetekt.flatMap { it.optIn })
+            noJdk.convention(typeResolvedDetekt.flatMap { it.noJdk })
+            freeCompilerArgs.convention(typeResolvedDetekt.flatMap { it.freeCompilerArgs })
+            multiPlatformEnabled.convention(typeResolvedDetekt.flatMap { it.multiPlatformEnabled })
+            // A variant is meant to produce findings; the verifier reads them from the report.
+            ignoreFailures.set(true)
+            reports.checkstyle.required.set(true)
+            reports.checkstyle.outputLocation.set(workDirectory.map { it.file("detekt.xml") })
+            reports.html.required.set(false)
+            reports.sarif.required.set(false)
+            reports.markdown.required.set(false)
+        }
+
+    val verifier =
+        tasks.register<StaleSuppressionCheck>("checkStaleSuppressions$suffix") {
+            group = LifecycleBasePlugin.VERIFICATION_GROUP
+            description = "Fails when a detekt suppression in the $compilationName sources silences nothing."
+            manifest.set(variants.flatMap { it.manifest })
+            detektReport.from(variantAnalysis.flatMap { it.reports.checkstyle.outputLocation })
+            this.compilation.set(compilationName)
+            report.set(layout.buildDirectory.file("reports/staleSuppressions/$compilationName.txt"))
+        }
+    checkStaleSuppressions { dependsOn(verifier) }
 }
 
 dokka { dokkaPublications.html { failOnWarning.set(true) } }

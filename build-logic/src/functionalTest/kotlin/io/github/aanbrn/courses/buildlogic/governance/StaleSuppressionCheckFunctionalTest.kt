@@ -20,26 +20,24 @@ class StaleSuppressionCheckFunctionalTest {
     @Test
     fun `a suppression that silences a real finding passes`() {
         val fixture = GradleFixture.standard(projectDir)
-        fixture.file(
+        fixture.source(
             "lib/src/main/kotlin/fixture/Catching.kt",
             """
-            $HEADER
             package fixture
 
             /** Catches broadly. */
             class Catching {
-                /** Runs [action] and returns whether it completed. */
+                /** Runs [action] and wraps its failure. */
                 @Suppress("TooGenericExceptionCaught")
-                fun completes(action: () -> Unit): Boolean =
+                fun completes(action: () -> Unit) {
                     try {
                         action()
-                        true
-                    } catch (_: Exception) {
-                        false
+                    } catch (e: Exception) {
+                        throw IllegalStateException("The action failed.", e)
                     }
+                }
             }
-            """
-                .trimIndent() + "\n",
+            """,
         )
 
         val result = fixture.run(":lib:checkStaleSuppressions")
@@ -52,20 +50,18 @@ class StaleSuppressionCheckFunctionalTest {
     @Test
     fun `a suppression that silences nothing fails the check naming its path line and id`() {
         val fixture = GradleFixture.standard(projectDir)
-        fixture.file(
+        fixture.source(
             "lib/src/main/kotlin/fixture/Calm.kt",
             """
-            $HEADER
             package fixture
 
             /** Never catches. */
             class Calm {
-                /** Returns one. */
+                /** Returns [value] plus one. */
                 @Suppress("TooGenericExceptionCaught")
-                fun one(): Int = 1
+                fun next(value: Int): Int = value + 1
             }
-            """
-                .trimIndent() + "\n",
+            """,
         )
 
         val result = fixture.runAndFail(":lib:checkStaleSuppressions")
@@ -77,68 +73,13 @@ class StaleSuppressionCheckFunctionalTest {
     @Test
     fun `every form of a needed detekt id passes and an IntelliJ id or a mention is ignored`() {
         val fixture = GradleFixture.standard(projectDir)
-        fixture.file(
-            "lib/src/main/kotlin/fixture/Forms.kt",
-            """
-            $HEADER
-            package fixture
-
-            /**
-             * Needed suppressions in every form. A mention such as @Suppress("TooGenericExceptionCaught") in
-             * documentation is not a suppression.
-             */
-            class Forms {
-                /** The text of a mention in a string. */
-                val mention: String = "@Suppress(\"TooGenericExceptionCaught\")"
-
-                /** Runs [action] and returns whether it completed. */
-                @Suppress("detekt:TooGenericExceptionCaught")
-                fun prefixed(action: () -> Unit): Boolean =
-                    try {
-                        action()
-                        true
-                    } catch (_: Exception) {
-                        false
-                    }
-
-                /** Runs [action] and returns whether it completed. */
-                @Suppress("exceptions.TooGenericExceptionCaught")
-                fun qualified(action: () -> Unit): Boolean =
-                    try {
-                        action()
-                        true
-                    } catch (_: Exception) {
-                        false
-                    }
-
-                /** Returns one, with a suppression that only IntelliJ knows. */
-                @Suppress("UnstableApiUsage")
-                fun one(): Int = 1
-
-                @Suppress("unused")
-                private fun unusedHelper(): Int = 1
-            }
-            """
-                .trimIndent() + "\n",
-        )
-        fixture.file(
-            "lib/src/main/kotlin/fixture/Matching.kt",
-            """
-            $HEADER
-            @file:Suppress("MatchingDeclarationName")
-
-            package fixture
-
-            /** The only declaration of a file that has another name. */
-            class Other
-            """
-                .trimIndent() + "\n",
-        )
+        fixture.writeNeededForms()
 
         val result = fixture.run(":lib:checkStaleSuppressions")
 
         result.task(":lib:checkStaleSuppressionsMain")?.outcome shouldBe TaskOutcome.SUCCESS
-        Regex("\"index\"").findAll(fixture.read("lib/build/staleSuppressions/main/manifest.json")).count() shouldBe 4
+        Regex("\"index\"").findAll(fixture.read("lib/build/staleSuppressions/main/manifest.json")).count() shouldBe
+            NEEDED_FORM_VARIANTS
 
         val rerun = fixture.run(":lib:checkStaleSuppressions")
 
@@ -149,109 +90,7 @@ class StaleSuppressionCheckFunctionalTest {
     @Test
     fun `every kind of stale suppression is reported and a needed one next to it is not`() {
         val fixture = GradleFixture.standard(projectDir)
-        fixture.file(
-            "lib/src/main/kotlin/fixture/Mixed.kt",
-            """
-            $HEADER
-            package fixture
-
-            /** Rethrows what it catches. */
-            class Mixed {
-                /** Runs [action] and rethrows its failure. */
-                @Suppress("TooGenericExceptionCaught", "SwallowedException") // mixed
-                fun rethrows(action: () -> Unit) {
-                    try {
-                        action()
-                    } catch (e: Exception) {
-                        throw IllegalStateException(e)
-                    }
-                }
-            }
-            """
-                .trimIndent() + "\n",
-        )
-        fixture.file(
-            "lib/src/main/kotlin/fixture/TwoSites.kt",
-            """
-            $HEADER
-            package fixture
-
-            /** One needed and one stale suppression of the same rule in one file. */
-            class TwoSites {
-                /** Runs [action] and returns whether it completed. */
-                @Suppress("TooGenericExceptionCaught")
-                fun needed(action: () -> Unit): Boolean =
-                    try {
-                        action()
-                        true
-                    } catch (_: Exception) {
-                        false
-                    }
-
-                /** Returns one. */
-                @Suppress("TooGenericExceptionCaught") // stale
-                fun one(): Int = 1
-            }
-            """
-                .trimIndent() + "\n",
-        )
-        fixture.file(
-            "lib/src/main/kotlin/fixture/Stale.kt",
-            """
-            $HEADER
-            @file:Suppress("MatchingDeclarationName")
-
-            package fixture
-
-            /** A declaration that matches the name of its file. */
-            class Stale
-            """
-                .trimIndent() + "\n",
-        )
-        fixture.file(
-            "lib/src/main/kotlin/fixture/Inactive.kt",
-            """
-            $HEADER
-            package fixture
-
-            /** A rule that detekt turns off by default. */
-            class Inactive {
-                /** Returns one. */
-                @Suppress("RedundantVisibilityModifier")
-                public fun one(): Int = 1
-            }
-            """
-                .trimIndent() + "\n",
-        )
-        fixture.file(
-            "lib/src/main/kotlin/fixture/Legacy.kt",
-            """
-            $HEADER
-            package fixture
-
-            /** The Java annotation, which detekt also honours. */
-            class Legacy {
-                /** Returns one. */
-                @SuppressWarnings("TooGenericExceptionCaught")
-                fun one(): Int = 1
-            }
-            """
-                .trimIndent() + "\n",
-        )
-        fixture.file(
-            "lib/src/test/kotlin/fixture/Excluded.kt",
-            """
-            $HEADER
-            package fixture
-
-            /** A test helper in a source set where the shared configuration turns the rule off. */
-            class Excluded {
-                @Suppress("UndocumentedPublicFunction")
-                fun one(): Int = 1
-            }
-            """
-                .trimIndent() + "\n",
-        )
+        fixture.writeStaleCases()
 
         val result = fixture.runAndFail(":lib:checkStaleSuppressions", "--continue")
 
@@ -290,6 +129,168 @@ class StaleSuppressionCheckFunctionalTest {
         result.output shouldContain ":lib:checkStaleSuppressionsTest SKIPPED"
     }
 
+    /** Writes `path` below the fixture root, behind the SPDX header every Kotlin file starts with. */
+    private fun GradleFixture.source(path: String, body: String) {
+        file(path, "$HEADER\n" + body.trimIndent() + "\n")
+    }
+
+    /** Writes sources whose suppressions each silence a real finding or are no detekt suppression. */
+    private fun GradleFixture.writeNeededForms() {
+        source(
+            "lib/src/main/kotlin/fixture/Forms.kt",
+            """
+            package fixture
+
+            /**
+             * Needed suppressions in every form. A mention such as @Suppress("TooGenericExceptionCaught") in
+             * documentation is not a suppression.
+             */
+            class Forms {
+                /** The text of a mention in a string. */
+                val mention: String = "@Suppress(\"TooGenericExceptionCaught\")"
+
+                /** Runs [action] and wraps its failure. */
+                @Suppress("detekt:TooGenericExceptionCaught")
+                fun prefixed(action: () -> Unit) {
+                    try {
+                        action()
+                    } catch (e: Exception) {
+                        throw IllegalStateException("The action failed.", e)
+                    }
+                }
+
+                /** Runs [action] and wraps its failure. */
+                @Suppress("exceptions.TooGenericExceptionCaught")
+                fun qualified(action: () -> Unit) {
+                    try {
+                        action()
+                    } catch (e: Exception) {
+                        throw IllegalStateException("The action failed.", e)
+                    }
+                }
+
+                /** Returns [value] plus one, with a suppression that only IntelliJ knows. */
+                @Suppress("UnstableApiUsage")
+                fun next(value: Int): Int = value + 1
+
+                @Suppress("unused")
+                private fun unusedHelper(value: Int): Int = value + 1
+            }
+            """,
+        )
+        source(
+            "lib/src/main/kotlin/fixture/Matching.kt",
+            """
+            @file:Suppress("MatchingDeclarationName")
+
+            package fixture
+
+            /** The only declaration of a file that has another name. */
+            class Other
+            """,
+        )
+    }
+
+    /** Writes sources with one kind of stale suppression each, next to one needed suppression. */
+    private fun GradleFixture.writeStaleCases() {
+        source(
+            "lib/src/main/kotlin/fixture/Mixed.kt",
+            """
+            package fixture
+
+            /** Rethrows what it catches. */
+            class Mixed {
+                /** Runs [action] and rethrows its failure. */
+                @Suppress("TooGenericExceptionCaught", "SwallowedException") // mixed
+                fun rethrows(action: () -> Unit) {
+                    try {
+                        action()
+                    } catch (e: Exception) {
+                        throw IllegalStateException(e)
+                    }
+                }
+            }
+            """,
+        )
+        source(
+            "lib/src/main/kotlin/fixture/TwoSites.kt",
+            """
+            package fixture
+
+            /** One needed and one stale suppression of the same rule in one file. */
+            class TwoSites {
+                /** Runs [action] and wraps its failure. */
+                @Suppress("TooGenericExceptionCaught")
+                fun needed(action: () -> Unit) {
+                    try {
+                        action()
+                    } catch (e: Exception) {
+                        throw IllegalStateException("The action failed.", e)
+                    }
+                }
+
+                /** Returns [value] plus one. */
+                @Suppress("TooGenericExceptionCaught") // stale
+                fun next(value: Int): Int = value + 1
+            }
+            """,
+        )
+        writeInactiveCases()
+    }
+
+    /** Writes the stale suppressions of a matching file name, an inactive rule and an excluded rule. */
+    private fun GradleFixture.writeInactiveCases() {
+        source(
+            "lib/src/main/kotlin/fixture/Stale.kt",
+            """
+            @file:Suppress("MatchingDeclarationName")
+
+            package fixture
+
+            /** A declaration that matches the name of its file. */
+            class Stale
+            """,
+        )
+        source(
+            "lib/src/main/kotlin/fixture/Inactive.kt",
+            """
+            package fixture
+
+            /** A rule that detekt turns off by default. */
+            class Inactive {
+                /** Returns [value] plus one. */
+                @Suppress("RedundantVisibilityModifier")
+                public fun next(value: Int): Int = value + 1
+            }
+            """,
+        )
+        source(
+            "lib/src/main/kotlin/fixture/Legacy.kt",
+            """
+            package fixture
+
+            /** The Java annotation, which detekt also honours. */
+            class Legacy {
+                /** Returns [value] plus one. */
+                @SuppressWarnings("TooGenericExceptionCaught")
+                fun next(value: Int): Int = value + 1
+            }
+            """,
+        )
+        source(
+            "lib/src/test/kotlin/fixture/Excluded.kt",
+            """
+            package fixture
+
+            /** A test helper in a source set where the shared configuration turns the rule off. */
+            class Excluded {
+                @Suppress("UndocumentedPublicFunction")
+                fun next(value: Int): Int = value + 1
+            }
+            """,
+        )
+    }
+
     /** The `path:line: @Annotation("id")` part of each stale suppression the verifier of [compilation] reported. */
     private fun reported(fixture: GradleFixture, compilation: String): List<String> =
         fixture
@@ -300,5 +301,6 @@ class StaleSuppressionCheckFunctionalTest {
 
     private companion object {
         const val HEADER = GradleFixture.HEADER
+        const val NEEDED_FORM_VARIANTS = 4
     }
 }
