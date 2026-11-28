@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-27T23:37:41.724Z"
-last_activity: 2026-11-27
+last_updated: "2026-11-28T01:42:34.700Z"
+last_activity: 2026-11-28
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: fd9a054cec858d35993e298f5c98f22749afa57d
+state_head: fd1651cd32ef44395792882e221e0f5d8a6bbd4e
 progress:
   total_phases: 13
   completed_phases: 2
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-28 - Completed quick task 261127-vvk: Forbid suppressions of Kotlin compiler diagnostics with an architecture rule
+Last activity: 2026-11-28 - Completed quick task 261128-9ax: Experiment for UP-0003: dispatch-side RetryPolicy matching the conflict by message text
 
 Progress: [██░░░░░░░░] 15%
 
@@ -208,6 +208,7 @@ Recent decisions affecting current work:
 | 261127-u79 | Pin null tagged properties in KotlinTagResolverTest and fix the null nullable value-class case (UP-0004) | 2026-11-27 | 3ea0e27 | [261127-u79-add-a-kotlintagresolvertest-case-a-tagge](./quick/261127-u79-add-a-kotlintagresolvertest-case-a-tagge/) |
 | 261127-va6 | Experiment: which kinds of redundant suppressions the quality gates catch | 2026-11-27 | 9131973 | [261127-va6-experiment-which-kinds-of-redundant-supp](./quick/261127-va6-experiment-which-kinds-of-redundant-supp/) |
 | 261127-vvk | Forbid suppressions of Kotlin compiler diagnostics with an architecture rule | 2026-11-28 | fd9a054 | [261127-vvk-forbid-suppressions-of-kotlin-compiler-d](./quick/261127-vvk-forbid-suppressions-of-kotlin-compiler-d/) |
+| 261128-9ax | Experiment for UP-0003: dispatch-side RetryPolicy matching the conflict by message text | 2026-11-28 | fd1651c | [261128-9ax-experiment-for-up-0003-dispatch-side-ret](./quick/261128-9ax-experiment-for-up-0003-dispatch-side-ret/) |
 
 ## Deferred Items
 
