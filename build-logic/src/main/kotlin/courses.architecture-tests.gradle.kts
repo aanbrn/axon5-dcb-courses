@@ -12,12 +12,11 @@ plugins { id("courses.test-suites") }
 // fingerprints the agent worktrees under `.claude/`. A gap between the tree and the scans would serve a cached green
 // result after an edit that breaks a rule (T-vvk-03).
 //
-// `BuildLogicDetektSuppressionArchitectureTest` reads the rule catalogue of detekt, `default-detekt-config.yml`, from
-// the
-// classpath. The `detekt-core` jar that serves it is a non-transitive `runtimeOnly` dependency of the suite: the jar
-// alone is enough, and its compiler dependency tree must not meet Konsist's on the test classpath. The test runtime
-// classpath is an input of the test task, so a detekt upgrade, which changes that jar, runs the rules again. The jar is
-// licensed Apache-2.0, which `checkDependencyLicences` reads from every runtime classpath.
+// `BuildLogicDetektSuppressionArchitectureTest` reads the rule catalogue of detekt, `default-detekt-config.yml`,
+// from the classpath. The `detekt-core` jar that serves it is a non-transitive `runtimeOnly` dependency of the suite:
+// the jar alone is enough, and its compiler dependency tree must not meet Konsist's on the test classpath. The test
+// runtime classpath is an input of the test task, so a detekt upgrade, which changes that jar, runs the rules again.
+// The jar is licensed Apache-2.0, which `checkDependencyLicences` reads from every runtime classpath.
 //
 // `scannedDataFiles` holds what the rules read besides Kotlin files: the golden JSON of the events under
 // `backend/**/src/test/resources/golden` (the golden-file rule, D-23), and the Event Modeling pages, the catalogues and

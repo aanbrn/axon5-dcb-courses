@@ -109,8 +109,9 @@ inactive or excluded for the path never reports, so its suppression is stale too
 it, so a build in which no module registers it fails instead of skipping the gate. A module without such a suppression
 has no copies: the analysis task reports NO-SOURCE and an unchanged rerun comes from the build cache. A forced rerun of
 the two copies in the command service takes about 8 seconds, and a warm run over the whole build about 2 seconds. The
-analysis task sets `ignoreFailures`, because a copy is meant to produce findings, so a green build still prints their
-`e:` lines. To run the gate alone, use `./gradlew checkStaleSuppressions`; it runs `detektMain` and its siblings first.
+analysis task sets `ignoreFailures`, because a copy is meant to produce findings, and layers
+`config/detekt/stale-suppression-variants.yml` over the shared config to switch off its console report, so a green
+build does not print them; the real detekt tasks never load that file and keep reporting. To run the gate alone, use `./gradlew checkStaleSuppressions`; it runs `detektMain` and its siblings first.
 build-logic cannot apply its own task classes, so `BuildLogicDetektSuppressionArchitectureTest` forbids a suppression of
 a detekt rule anywhere under `build-logic/` instead.
 

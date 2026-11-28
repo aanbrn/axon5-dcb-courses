@@ -57,18 +57,15 @@ detekt {
 }
 
 // A suppression of a detekt rule that no longer silences a finding is caught by nothing else: Qodana ignores detekt
-// ids,
-// detekt has no unused-suppression rule, and detekt drops suppressed findings before any extension can see them. So
-// detekt itself decides, by mutation. Per Kotlin compilation, `staleSuppressionVariants<Name>` writes one copy of a
-// file
-// per detekt suppression id with only that id switched off, the stock `detektStaleSuppression<Name>` analyses the
-// copies
-// with the compilation's own classpath, type resolution and the shared config, and `checkStaleSuppressions<Name>`
-// requires a finding of the named rule in each copy. Every compilation gets its own set, because the shared config
-// excludes rules per source set. A module without such a suppression has no copies, so the analysis task reports
-// NO-SOURCE and costs nothing; an unchanged rerun comes from the build cache. The module task `checkStaleSuppressions`
-// bundles the compilations, is part of `check`, and is named on the CI command so that a build in which no module
-// registers it fails with task-not-found instead of skipping the gate.
+// ids, detekt has no unused-suppression rule, and detekt drops suppressed findings before any extension can see them.
+// So detekt itself decides, by mutation. Per Kotlin compilation, `staleSuppressionVariants<Name>` writes one copy of a
+// file per detekt suppression id with only that id switched off, the stock `detektStaleSuppression<Name>` analyses
+// the copies with the compilation's own classpath, type resolution and the shared config, and
+// `checkStaleSuppressions<Name>` requires a finding of the named rule in each copy. Every compilation gets its own
+// set, because the shared config excludes rules per source set. A module without such a suppression has no copies, so
+// the analysis task reports NO-SOURCE and costs nothing; an unchanged rerun comes from the build cache. The module
+// task `checkStaleSuppressions` bundles the compilations, is part of `check`, and is named on the CI command so that a
+// build in which no module registers it fails with task-not-found instead of skipping the gate.
 val checkStaleSuppressions =
     tasks.register("checkStaleSuppressions") {
         group = LifecycleBasePlugin.VERIFICATION_GROUP
@@ -128,7 +125,9 @@ kotlin.target.compilations.configureEach {
             // so the property is read and set by name.
             setProperty("freeCompilerArgs", typeResolvedDetekt.flatMap { compilerArgsOf(it) })
             multiPlatformEnabled.convention(typeResolvedDetekt.flatMap { it.multiPlatformEnabled })
-            // A variant is meant to produce findings; the verifier reads them from the report.
+            // A variant is meant to produce findings; the verifier reads them from the report. The extra config file
+            // switches off the console report, so a green build does not print them; the real tasks never load it.
+            config.setFrom(detekt.config, rootDirectory.file("config/detekt/stale-suppression-variants.yml"))
             ignoreFailures.set(true)
             reports.checkstyle.required.set(true)
             reports.checkstyle.outputLocation.set(workDirectory.map { it.file("detekt.xml") })

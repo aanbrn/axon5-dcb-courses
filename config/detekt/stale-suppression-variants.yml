@@ -1,0 +1,6 @@
+# Layered over detekt.yml for the stale-suppression variant runs only (`detektStaleSuppression<Name>` in
+# courses.kotlin-library). A variant is meant to produce findings, which the verifier reads from the checkstyle report,
+# so the console report that would print each of them on a green build is switched off. The real detekt tasks do not
+# load this file and keep reporting to the console.
+console-reports:
+  active: false

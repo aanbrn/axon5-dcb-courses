@@ -5,6 +5,7 @@ import io.github.aanbrn.courses.buildlogic.GradleFixture
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import java.nio.file.Path
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Test
@@ -45,6 +46,7 @@ class StaleSuppressionCheckFunctionalTest {
         result.task(":lib:checkStaleSuppressionsMain")?.outcome shouldBe TaskOutcome.SUCCESS
         result.task(":lib:detektStaleSuppressionMain")?.outcome shouldBe TaskOutcome.SUCCESS
         fixture.read("lib/build/reports/staleSuppressions/main.txt") shouldBe ""
+        result.output shouldNotContain "[TooGenericExceptionCaught]"
     }
 
     @Test
