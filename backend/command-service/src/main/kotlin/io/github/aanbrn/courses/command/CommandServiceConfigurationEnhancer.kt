@@ -191,12 +191,19 @@ internal class ConflictRetryExecutor : AutoCloseable {
                 executor.shutdownNow()
             }
         } catch (interrupted: InterruptedException) {
-            executor.shutdownNow()
+            val dropped = executor.shutdownNow().size
+            LOGGER.log(
+                System.Logger.Level.WARNING,
+                "Interrupted while waiting for scheduled conflict retries; $dropped dropped",
+                interrupted,
+            )
             Thread.currentThread().interrupt()
         }
     }
 
     private companion object {
+        val LOGGER: System.Logger = System.getLogger(ConflictRetryExecutor::class.java.name)
+
         const val THREADS = 4
 
         /** How long [close] waits for the scheduled retries, in seconds. */
