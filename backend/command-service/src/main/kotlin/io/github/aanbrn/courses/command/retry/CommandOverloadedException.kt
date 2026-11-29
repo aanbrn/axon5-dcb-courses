@@ -16,13 +16,17 @@ import org.axonframework.messaging.core.HandlerExecutionException
  * It also classifies the error by walking the cause chain, so a non-transient cause, as the store's exception is, would
  * turn the error code into the non-transient one. The message names the attempt count and nothing else. The store's
  * exception is logged by [OverloadTranslatingRetryScheduler] and the decision record of the attempt records the
- * conflict, so the failure stays inside the command service.
+ * conflict, so the failure stays inside the command service. It extends [HandlerExecutionException], the base of
+ * `CommandExecutionException` that carries the details, because the constructors of `CommandExecutionException` require
+ * a cause; the dispatcher still receives a `CommandExecutionException` that the connector rebuilds with the same
+ * details.
  *
  * It is deliberately not an `AxonNonTransientException`, for the same reason: a dispatcher would treat the overload as
  * final, although the same command can succeed a moment later, once the contention has passed.
  *
  * @param attempts how many times the command was dispatched before the retries ran out
  */
+// UPSTREAM: UP-0018 CommandExecutionException requires a non-null cause; extend its base until it accepts none.
 class CommandOverloadedException(attempts: Int) :
     HandlerExecutionException(overloadMessage(attempts), null, CommandOverloaded(attempts))
 

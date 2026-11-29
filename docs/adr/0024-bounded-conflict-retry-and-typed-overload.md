@@ -79,11 +79,15 @@ that sees the typed conflict, and because it gives the callers a category of fai
   The maximum attempt of any command was 7, 7, 8, 7 and 8 against the limit of 26, with 191 to 217 recorded conflicts
   per run and no exception in any result. The defaults leave more than a threefold margin over the slowest command seen.
 - **The typed overload (D-34).** `OverloadTranslatingRetryScheduler` maps an exhausted conflict to
-  `CommandOverloadedException`, a `CommandExecutionException` whose details are `CommandOverloaded(attempts)` with the
-  constant code `command-overloaded`. It crosses the Axon Server hop as details, so a caller reads
-  `getDetails(CommandOverloaded::class.java)`. It does not extend `AxonNonTransientException`, so Axon Server reports it
-  as transient. Its message names the number of attempts and nothing the store said, and the store's exception stays on
-  the cause.
+  `CommandOverloadedException`, built from the attempt count without a cause. It extends `HandlerExecutionException`,
+  the base of `CommandExecutionException` that carries the details, because the constructors of
+  `CommandExecutionException` require a cause ([UP-0018](../upstream/0018-command-execution-exception-nullable-cause.md)).
+  The details are `CommandOverloaded(attempts)` with the constant code `command-overloaded`. On the dispatcher the
+  connector rebuilds it as a `CommandExecutionException` with the same details, so a caller reads
+  `getDetails(CommandOverloaded::class.java)`. Its message names the number of attempts only, and it is the only text
+  that crosses the Axon Server hop. With nothing non-transient on its chain, and not being an `AxonNonTransientException`
+  itself, Axon Server reports it as transient (AXONIQ-4002). The scheduler logs the store's exception at `WARNING`, and
+  the decision record of the attempt records the conflict, so the store failure never leaves the service.
 - **Not a business rejection.** The code `command-overloaded` is not a `RejectionCode`: no result type declares it and
   no rule of the domain produces it, so business rejections stay typed results only. The BFF maps the overload to 503
   with `Retry-After` in Phase 5, and an idempotency key makes the client's own retry safe.
@@ -114,14 +118,15 @@ that sees the typed conflict, and because it gives the callers a category of fai
   and that the defaults and the invalid combinations are as above.
 - `ConflictRetryTest` drives the real retrying bus over a scripted command bus with a seeded random generator, never
   timing: a command that conflicts on every attempt is dispatched `maxRetries + 1` times and ends in the overload, a
-  failure that is not a conflict reaches the caller untranslated after one dispatch, the overload is transient and its
-  message holds no store text, and the enhancer registers the bus with the bound of its properties.
+  failure that is not a conflict reaches the caller untranslated after one dispatch, the overload has no cause, holds no
+  store text and is not explicitly non-transient, and the enhancer registers the bus with the bound of its properties.
   `CommandOverloadedJsonTest` pins the round trip of the details.
 - `SubscribeRaceIntegrationTest` holds forty contenders for a capacity of ten at an arrival barrier on a real Axon
   Server and asserts exactly 10 `Subscribed`, 30 `course-full`, 10 stored events, at least one conflict and no
   exception. `OverloadIntegrationTest` repeats the race at a bound of one retry and asserts only results, `course-full`
-  rejections and typed overloads after the hop, with no cause or message that names
-  `AppendEventsTransactionRejectedException`. `NarrowBoundariesIntegrationTest` adds the absence of false conflicts
+  rejections and typed overloads after the hop. For every overload, the remote descriptions and the remote message carry
+  only the overload message, with no Axon Server conflict text and no store class name on the chain, and the failure is
+  transient. `NarrowBoundariesIntegrationTest` adds the absence of false conflicts
   between disjoint decisions.
 
 ## Pros and Cons of the Options
@@ -186,3 +191,12 @@ that sees the typed conflict, and because it gives the callers a category of fai
   from Axon Server can be retried, after the experiment of quick task 261128-9ax, which UP-0003 describes, had shown
   that a dispatch-side policy that matches the message text retries it, and it recorded why the handling-side decorator
   stays. The author reported the result on AxonIQ/axoniq-framework#811 the same day.
+- The update of 2026-11-29 (quick task 261129-ezd) changed no decision. Until then the overload kept the store's
+  exception as its cause. The connector 5.4.2 copies the message of every cause into the error it sends and classifies
+  the error by the cause chain, so a caller received Axon Server's conflict text. Contrary to the earlier wording of
+  this ADR, it also received the non-transient AXONIQ-4005, because the store's exception is an
+  `AxonNonTransientException`: `OverloadIntegrationTest`, extended to read the failure after the hop, showed the
+  dispatcher-side failure as an `AxonServerNonTransientRemoteCommandHandlingException` whose description ended with
+  `ConsistencyConditionException: Consistency condition is not met.`. The overload now has no cause, so it crosses as
+  transient AXONIQ-4002 with its own message only. The update closes T-03-10 of the phase 3 security register. The
+  decision (handling-side retry, typed transient overload) is unchanged.

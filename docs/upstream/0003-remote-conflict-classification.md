@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/axoniq-framework/issues/811"]
 reported: "2026-11-23"
-updated: "2026-11-28"
+updated: "2026-11-29"
 ---
 
 # UP-0003: A dispatch-side retry sees a DCB conflict from Axon Server only as message text
@@ -63,10 +63,12 @@ A `RetryingCommandBus` registered as a `CommandBus` decorator at `Int.MIN_VALUE 
 bus (`Int.MIN_VALUE + 50`), so that it wraps the local handling segment and sees the typed exception. Its policy is a
 `FilteringRetryPolicy` over the cause chain, bounded by `MaxAttemptsPolicy` (`courses.command.retry.max-retries`) and
 spaced by capped full-jitter back-off (`courses.command.retry.base` and `cap`), so that contenders of one race back off
-apart. When the retries run out, an `OverloadTranslatingRetryScheduler` replaces the store's
-`AppendEventsTransactionRejectedException` with a `CommandOverloadedException`, a `CommandExecutionException` whose
-details are `CommandOverloaded`, so that the dispatcher gets a typed, transient error instead of the store's own. No
-`RetryScheduler` component is registered, because that would add Axon's own dispatch-side retry on top.
+apart. When the retries run out, an `OverloadTranslatingRetryScheduler` logs the store's
+`AppendEventsTransactionRejectedException` and replaces it with a `CommandOverloadedException` that carries no cause and
+whose details are `CommandOverloaded`, so that the dispatcher gets a typed, transient error and none of the store's
+text. The class extends `HandlerExecutionException`, because `CommandExecutionException` requires a cause
+([UP-0018](0018-command-execution-exception-nullable-cause.md)). No `RetryScheduler` component is registered, because
+that would add Axon's own dispatch-side retry on top.
 
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`: the decoration
   order, the scheduler and the overload translation.
