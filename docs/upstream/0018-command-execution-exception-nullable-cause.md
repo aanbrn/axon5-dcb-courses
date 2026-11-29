@@ -2,10 +2,10 @@
 id: "UP-0018"
 product: "axon"
 product-version: "5.4.2"
-status: "open"
+status: "reported"
 workaround: true
-upstream: []
-reported: null
+upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5350"]
+reported: "2026-11-29"
 updated: "2026-11-29"
 ---
 
@@ -112,7 +112,9 @@ Target: `AxonIQ/AxonFramework`, as an enhancement request that follows the four 
 `2_enhancement_request.md`, asks whether the non-null cause is intended and offers a pull request if a change is
 wanted.
 
-Status on 2026-11-29: not published. The draft waits for the author's approval (ADR-0013, Publication).
+Status on 2026-11-29: published as AxonIQ/AxonFramework#5350 (<https://github.com/AxonIQ/AxonFramework/issues/5350>)
+after the author approved the text below, which was posted verbatim after two independent reviews. The issue type
+is not set, because maintainers set it when they triage the issue. The pull request gate below still applies.
 
 Gate (author decision of 2026-11-29): no fork, no branch and no pull request before a maintainer has answered the issue.
 The non-null cause may be deliberate, because #4251, which brought the package-level `@NullMarked`, annotated the causes
