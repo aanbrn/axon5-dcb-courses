@@ -13,7 +13,11 @@ import kotlin.io.path.writeText
  *
  * @return the text of each page, keyed by its file name
  */
-fun generatedPages(): Map<String, String> = mapOf(RejectionCatalogue.PAGE_NAME to RejectionCatalogue.page())
+fun generatedPages(): Map<String, String> =
+    mapOf(
+        RejectionCatalogue.PAGE_NAME to RejectionCatalogue.page(),
+        RuleCatalogue.PAGE_NAME to RuleCatalogue.page(),
+    )
 
 /**
  * Writes every generated page into the directory named by the first argument, which it creates when it is missing.
