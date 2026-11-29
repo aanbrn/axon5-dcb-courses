@@ -39,6 +39,7 @@ class EventModelPageArchitectureTest {
     private val handledCommands: List<String> =
         ArchitectureScopes.commandServiceProduction()
             .classes(includeNested = true)
+            .asSequence()
             .flatMap { it.functions() }
             .filter { it.hasAnnotationWithName("CommandHandler") }
             .map { handler ->
@@ -50,6 +51,7 @@ class EventModelPageArchitectureTest {
             }
             .distinct()
             .sorted()
+            .toList()
 
     @Test
     fun `the command service handles the four commands of the phase`() {
@@ -251,7 +253,7 @@ class EventModelPageArchitectureTest {
         val TEST_FUNCTION_ANNOTATIONS = listOf("Test", "ParameterizedTest", "RepeatedTest", "TestFactory")
 
         val CITED_TEST = Regex("""^\s*(?:[-*]\s+)?Test:\s*`([^`]+)`""", RegexOption.MULTILINE)
-        val LINKED_KOTLIN_FILE = Regex("""\]\(([^)\s]+\.kt)\)""")
+        val LINKED_KOTLIN_FILE = Regex("""]\(([^)\s]+\.kt)\)""")
         val FRAME = Regex("""^\s*tf\s+\d+\s+(\w+)\s+(\S+)""", RegexOption.MULTILINE)
         val CAMEL_CASE_BOUNDARY = Regex("(?<=[a-z0-9])(?=[A-Z])")
 

@@ -7,7 +7,6 @@ import com.lemonappdev.konsist.api.declaration.KoFunctionDeclaration
 import com.lemonappdev.konsist.api.provider.KoAnnotationProvider
 import io.github.aanbrn.courses.architecture.ArchitectureScopes
 import io.github.aanbrn.courses.architecture.KotlinCodeView
-import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.io.path.readText
@@ -278,7 +277,7 @@ private object TestReader {
 
     private fun relative(path: String): String {
         val root = ArchitectureScopes.repositoryRoot
-        val file: Path = Path(path)
+        val file = Path(path)
         return (if (file.startsWith(root)) root.relativize(file) else file).invariantSeparatorsPathString
     }
 }
