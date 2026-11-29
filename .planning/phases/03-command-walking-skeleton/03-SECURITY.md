@@ -1,0 +1,117 @@
+---
+phase: "3"
+slug: "command-walking-skeleton"
+status: draft
+# threats_open = count of OPEN threats at or above workflow.security_block_on severity (the blocking gate)
+threats_open: 0
+asvs_level: 1
+created: "2026-11-29"
+---
+
+# Phase 3 — Security
+
+> Per-phase security contract: threat register, accepted risks, and audit trail.
+
+---
+
+## Trust Boundaries
+
+| Boundary | Description | Data Crossing |
+|----------|-------------|---------------|
+| Caller → Axon Server → command service | Commands arrive over the Axon Server channel; results and errors return over it | Command payloads, idempotency keys, typed results and error descriptions |
+| Command service → Axon Server event store (DCB context) | Decisions source and append events with criteria and append conditions | Domain events with tags, diagnostics `DecisionRecorded` events |
+| Command service → actuator HTTP | Health probe for the container runtime | Health status only |
+| Build and CI → third-party artefacts | Diagram renderer image and the Qodana Axon plugin run inside the build gates | Pinned by digest or checksum, governed paths |
+
+---
+
+## Threat Register
+
+T-03-SC (package installs) is declared by every plan with the same mitigation and is listed once.
+
+| Threat ID | Category | Component | Severity | Disposition | Mitigation | Status |
+|-----------|----------|-----------|----------|-------------|------------|--------|
+| T-03-01 | Tampering | `StudentName` input | medium | mitigate | Valid-by-construction value type: trimmed, 1..100 code points, no control characters; deserialisation goes through the validating constructor (Task 1 steps 4 and 7; property test in plan 03-02, JSON test in plan 03-03) | closed |
+| T-03-02 | Spoofing | Client-generated student IDs | low | accept | IDs are TypeIDs validated by prefix and format (Phase 2 codec); a duplicate ID is a typed business rejection, never an overwrite | closed |
+| T-03-03 | Tampering | Silent DCB mismatch through raw UUID tags | high | mitigate | `KotlinTagResolver` stays the resolver; the tracer test asserts the exact `student=<TypeID>` tag set on Axon Server | closed |
+| T-03-32 | Tampering | Idempotency key text in a non-canonical form (upper case, braces) yielding two tags for one key | medium | mitigate | `IdempotencyKey.parse` accepts only the canonical lower-case UUID text; round-trip property test; plan 03-13 parses every key through it | closed |
+| T-03-33 | Tampering | A test fixture wired differently from production, so decision tests prove another system | medium | mitigate | `CommandServiceFixture.create` builds on `CommandServiceConfigurationEnhancer` and `registerCommandSlices`; the component test of plan 03-10 proves Spring discovers the same classes | open — below high threshold (non-blocking) |
+| T-03-07 | Tampering | Name uniqueness bypass through Unicode or case variants | high | mitigate | One kernel normalisation function (NFKC, whitespace collapse, `Locale.ROOT` lower case) used by the decision and the tag of plan 03-08; property tests; exact tag matching on the server (RESEARCH Tag Limits) | closed |
+| T-03-08 | Tampering | Control characters or oversized names in events and logs | medium | mitigate | `CourseName` rejects control characters and more than 100 code points; capacity bounded 1..1000; JSON goes through the validating constructors | closed |
+| T-03-34 | Repudiation | A record that misstates what a decision knew (wrong or missing knowledge marker) | medium | mitigate | Lowest-marker fold with the semantics of `DefaultEventStoreTransaction.updateAppendPosition`; tests for one and two source calls and for a decision that appended nothing; reconstruction from the | closed |
+| T-03-09 | Denial of Service | Retry amplification under contention (self-DoS) | high | mitigate | Bounded retries, capped full-jitter back-off, typed overload on exhaustion; property test of the delay bound; 40-way and tiny-bound proofs in plan 03-17 | closed |
+| T-03-10 | Information Disclosure | Store exception text in errors returned to callers | medium | mitigate | `CommandOverloadedException` message and details carry the attempt count and a code only; the store exception stays the local cause | open — below high threshold (non-blocking) |
+| T-03-20 | Tampering | Floating or substituted renderer image | medium | mitigate | Tag plus digest in the catalog, checked by `checkImageReferences`, tracked by Renovate; the stamp records the image reference and `checkDiagrams` compares it with the catalog | closed |
+| T-03-21 | Tampering | Hand-edited SVG diverging from its reviewed source | low | mitigate | SVG content hash in the stamp; `checkDiagrams` fails on any edit | closed |
+| T-03-04 | Information Disclosure | `DecisionRecorded` payload and publisher logs | medium | mitigate | Record core only: no payloads, no sourced events, no names; failure reduced to its type; acceptance gate greps the event for payload fields | closed |
+| T-03-05 | Denial of Service | Unbounded diagnostics queue or a slow store blocking commands | medium | mitigate | Bounded `ArrayBlockingQueue`, `offer` never blocks, drops counted, one worker, batch publish, bounded shutdown drain | closed |
+| T-03-06 | Tampering | A diagnostics event widening a domain boundary | high | mitigate | Only tag `decision`, distinct namespace, `publish(null, …)` so no idempotency tag and no capture; isolation test sources by a student criterion; Konsist namespace rule | closed |
+| T-03-35 | Tampering | A duplicate course through a decision whose boundary misses the ID or the name criterion | high | mitigate | Criteria on both tags restricted to `CourseCreated`, asserted by containment; precedence and variant-name tests; concurrency proof on Axon Server in plan 03-11 | closed |
+| T-03-36 | Repudiation | A page example that claims behaviour no test proves | low | mitigate | Each example names its proving test on a `Test:` line; plan 03-23 resolves the names against the test sources | closed |
+| T-03-11 | Information Disclosure | Actuator endpoints | medium | mitigate | `management.endpoints.web.exposure.include: health` only; component test asserts `/actuator/env` is 404 | closed |
+| T-03-12 | Tampering | Converter collision silently storing raw UUIDs | high | mitigate | One converter in Spring, `CoursesJsonModule` as a module bean, component test asserts the TypeID text in a stored payload and a single `GeneralConverter` | closed |
+| T-03-37 | Tampering | A test-only append barrier reaching production wiring and stalling appends | medium | mitigate | `AppendBarrier` lives in the `testFixtures` source set, which production sources cannot see, and only `CommandServiceTestApplication` registers it when a test passes a barrier | closed |
+| T-03-13 | Tampering | Capacity or limit bypass by a decision whose boundary misses an event type | high | mitigate | Criteria restricted to exactly the folded types, tested by criteria containment and by the freed-seat and limit cases; concurrency proof in plan 03-17 | closed |
+| T-03-14 | Elevation of Privilege | Unsubscribing another student | low | accept | v1 has no authentication (AUTH-01 is v2); the role switcher of Phase 7 is not an access control | closed |
+| T-03-15 | Tampering | Replay of a key with an altered payload | high | mitigate | Fingerprint stored in event metadata and compared on resend; mismatch is `idempotency-key-reused`; property test on fingerprints | closed |
+| T-03-16 | Spoofing | Key guessing or collision across callers | low | accept | Random UUID keys, global scope in v1 documented in `IdempotencyKey` KDoc; a user-scoped second tag later (D-11) | closed |
+| T-03-17 | Tampering | Duplicate state change through a race of the same key | high | mitigate | Key criterion sourced in the same unit of work joins the append condition, so the second append conflicts and its retry finds the first; Axon Server proof in plan 03-18 | closed |
+| T-03-19 | Tampering | Stale cached architecture results after editing a file a rule reads | medium | mitigate | Every read path declared as an input of `architectureTest` | closed |
+| T-03-38 | Tampering | An event schema change that makes stored facts unreadable | medium | mitigate | Golden JSON per class and version deserialised by `GoldenEventJsonTest`; `GoldenFileArchitectureTest` requires a file per version; a new version adds a file and never regenerates an old one | closed |
+| T-03-18 | Tampering | A domain event gaining the `decision` tag, or a diagnostics event gaining a domain tag | high | mitigate | `DiagnosticsIsolationArchitectureTest` and `EventTagsTest` fail the build | closed |
+| T-03-39 | Repudiation | A fact whose deciding command and attempt cannot be traced | medium | mitigate | `DecisionReferenceProvider` stamps `commandId` and `attempt` on every event appended in a command; `DecisionReferenceTest` covers first and retried attempts; plan 03-18 reads them back from Axon Server | closed |
+| T-03-22 | Denial of Service | Retry storms under a 40-way race | high | mitigate | Race asserts zero exceptions at the default bound; overload test asserts typed failures only at a tiny bound; maximum attempt recorded | closed |
+| T-03-23 | Tampering | Duplicate facts from racing duplicates of a key or client ID | high | mitigate | Idempotency races assert exactly one event; the key criterion is part of the append condition (plan 03-13) | closed |
+| T-03-40 | Repudiation | A boundary or rejection table that differs from the decision model it describes | low | mitigate | Boundary rows copied from the `@EventCriteriaBuilder` of each slice and codes from its `*Rejection` object; examples name their proving tests, resolved by the rule of plan 03-23 | closed |
+| T-03-25 | Information Disclosure | ADR-0020 probe evidence (Platform token, workspace data) | low | mitigate | Quote only the public probe outputs recorded in CONTEXT.md (`maxContexts`, error code); never a token, workspace ID or node name; gitleaks runs in CI | closed |
+| T-03-26 | Tampering | Silent weakening of coverage thresholds or exclusions | medium | mitigate | Convention and tier code are governed paths (author confirmation at merge, governance workflow label); exclusions only by package or class in one place | closed |
+| T-03-27 | Information Disclosure | Coverage data sent to a third party | low | mitigate | No coverage SaaS (TEST-17 approval gate); report stays a GitHub artifact and job summary; actions stay SHA-pinned | closed |
+| T-03-41 | Repudiation | A rejection code documented as a rule without a proving test | low | mitigate | The page lists the tests that reference each constant; a code that no test references fails `CatalogueArchitectureTest` | closed |
+| T-03-24 | Repudiation | Documentation that claims behaviour no test proves | low | mitigate | Every example names a test; the page rule resolves the names against test sources | closed |
+| T-03-28 | Repudiation | A catalogue that claims coverage no test provides | low | mitigate | Pages are generated from tags and references only; drift check in `check`; unknown IDs fail | closed |
+| T-03-29 | Tampering | Plugin artefact and gate configuration | high | mitigate | ADR-0018 and the governed pin: the checksum is verified before the mount, a mismatch fails closed, a bump needs the governance label, and `checkQodanaProfile` rejects an Axon entry point | closed |
+| T-03-SC | Tampering | npm/pip/cargo installs (all 25 plans) | high | mitigate | No package-manager install in the phase; new catalog entries are BOM-managed without versions; third-party binaries are digest- or checksum-pinned | closed |
+
+*Status: open · closed · open — below high threshold (non-blocking)*
+*Severity: critical > high > medium > low — only open threats at or above workflow.security_block_on count toward threats_open*
+*Disposition: mitigate (implementation required) · accept (documented risk) · transfer (third-party)*
+
+### Open Findings (non-blocking)
+
+- **T-03-10.** The overload's message and details are clean, but `ConflictRetry` keeps the store failure as the cause, and the Axon Server connector 5.4.2 sends each cause's message across the hop (`ExceptionConverter.convertToErrorMessage` → `ErrorMessage.details`, rebuilt by `ExceptionFactory` as `AxonServerRemoteCommandHandlingException`). Axon Server's conflict text therefore reaches the caller. `OverloadIntegrationTest` checks only the exception class. Fix scheduled: build the overload without the store cause and assert the remote descriptions in `OverloadIntegrationTest`.
+- **T-03-33.** The fixture builds on the production enhancer and slice registrations, but `CommandServiceComponentTest` sends only `RegisterStudent` and `CreateCourse` through the Spring wiring; subscribe and unsubscribe never run through it. Fix scheduled: dispatch both through the Spring `CommandGateway` in the component test.
+
+### Threat Flags
+
+- **03-07, information disclosure in `DecisionRecordPublisher`.** Maps to T-03-04. Resolved by ADR-0020 (accepted 2026-11-27): the normalised course name in criteria and tags is catalogue data, not personal data, and is not redacted; a later phase that puts personal data into a tag value must redact it before it reaches a record. Today only TypeIDs, the idempotency UUID, the normalised course name and the command ID are tag values.
+
+---
+
+## Accepted Risks Log
+
+| Risk ID | Threat Ref | Rationale | Accepted By | Date |
+|---------|------------|-----------|-------------|------|
+| AR-03-01 | T-03-02 | Client-generated student IDs are TypeIDs validated by prefix and format (Phase 2 codec, `TypedId`), deserialised through `parse`; a duplicate ID is a typed business rejection that appends nothing (`RegisterStudentIntegrationTest`) | Plan 03-01 threat model | 2026-11-29 |
+| AR-03-02 | T-03-14 | v1 has no authentication (AUTH-01 is a v2 requirement); the Phase 7 role switcher is not an access control | Plan 03-12 threat model | 2026-11-29 |
+| AR-03-03 | T-03-16 | Idempotency keys are random UUID v4 with global scope in v1, documented in the `IdempotencyKey` KDoc; a user-scoped second tag comes later (D-11) | Plan 03-13 threat model | 2026-11-29 |
+
+*Accepted risks do not resurface in future audit runs.*
+
+---
+
+## Security Audit Trail
+
+| Audit Date | Threats Total | Closed | Open | Run By |
+|------------|---------------|--------|------|--------|
+| 2026-11-29 | 64 | 62 | 2 (medium, non-blocking) | gsd-security-auditor (ASVS 1, block_on high) |
+
+---
+
+## Sign-Off
+
+- [x] All threats have a disposition (mitigate / accept / transfer)
+- [x] Accepted risks documented in Accepted Risks Log
+- [x] `threats_open: 0` confirmed
+- [ ] `status: verified` set in frontmatter (after T-03-10 and T-03-33 are closed)
+
+**Approval:** pending
