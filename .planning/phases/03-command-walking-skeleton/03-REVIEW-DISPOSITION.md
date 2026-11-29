@@ -5,15 +5,15 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Invisible format characters pass the name rules and defeat course-name uniqueness"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Shutting down the retry executor with `shutdownNow()` strands in-flight conflict retries"
   - id: WR-03
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "String-typed value deserializers accept any JSON scalar and misreport structured tokens"
   - id: IN-01
     severity: info
@@ -35,18 +35,18 @@ findings:
     severity: info
     disposition: open
     title: "The normalised course name can be far longer than the 100-character limit, and is used as a tag value"
-open: 8
+open: 5
 total: 8
-recorded: 2026-11-29T04:30:53.772Z
+recorded: 2026-11-29T04:39:48.970Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
-| WR-02 | warning | open | - |
-| WR-03 | warning | open | - |
+| WR-01 | warning | fixed | 03-REVIEW-FIX.md |
+| WR-02 | warning | fixed | 03-REVIEW-FIX.md |
+| WR-03 | warning | fixed | 03-REVIEW-FIX.md |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
