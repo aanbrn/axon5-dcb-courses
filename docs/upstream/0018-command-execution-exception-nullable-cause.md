@@ -129,33 +129,34 @@ above has opened:
 Title: Should the constructors of `CommandExecutionException` accept a missing cause, as those of `HandlerExecutionException` do?
 
 ````markdown
-#### Environment and versions
+### Enhancement Description
 
-- Product and version: Axon Framework 5.4.2
-- JDK, operating system and build tool: Temurin 25.0.5.1 on macOS (arm64); no build tool, the reproduction is compiled
-  with `kotlinc` 2.4.21 on the command line
+Should the constructors of `CommandExecutionException` accept a `null` cause, as those of its base class
+`HandlerExecutionException` do? A command handler that wants to fail with application-specific `details` and no cause
+chain cannot do so from Kotlin today.
 
-#### Steps to reproduce
+### Current Behaviour
 
-1. Put `axon-messaging`, `axon-common` and `axon-conversion` 5.4.2 and `jspecify` 1.0.0 on the classpath.
-2. Compile the file under "Minimal reproduction" with `kotlinc` 2.4.21 and no compiler flag.
+Axon Framework 5.4.2. The package `org.axonframework.messaging.commandhandling` is `@NullMarked`
+([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/package-info.java#L20)),
+and all four constructors of `CommandExecutionException` declare `Throwable cause` without `@Nullable`
+([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/CommandExecutionException.java#L36-L101)).
+`HandlerExecutionException` declares `@Nullable Throwable cause` on every constructor that takes one
+([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/HandlerExecutionException.java#L70-L135)).
+`QueryExecutionException` has it on its two-argument constructor
+([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/queryhandling/QueryExecutionException.java#L41)),
+which `SimpleQueryBus` calls with `null`
+([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/queryhandling/SimpleQueryBus.java#L229-L230)),
+but not on the other three
+([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/queryhandling/QueryExecutionException.java#L53-L94)).
 
-#### Expected behavior
+These annotations came with #4251 (for #3816), which marked the packages `@NullMarked` and in the same change added
+`@Nullable` to the `HandlerExecutionException` causes and to that one `QueryExecutionException` constructor. The open
+#5208 continues the pattern: its new `CommandExecutionException` constructor takes a non-null cause, its new
+`QueryExecutionException` constructor a nullable one. I could not find a stated reason for the difference.
 
-I am not sure what is intended here. If a missing cause is meant to be allowed, as on the constructors of the base class
-`HandlerExecutionException`, a handler that wants to fail with application-specific `details` and no cause chain could
-throw a `CommandExecutionException`. If a cause is required on purpose, a note in the Javadoc of the constructors would
-make that visible to handler authors.
-
-#### Actual behavior
-
-```text
-error: null cannot be a value of a non-null type 'Throwable'.
-```
-
-The same error is reported with `-Xjspecify-annotations=strict`.
-
-#### Minimal reproduction
+Java callers are unaffected, since `javac` ignores the annotations. Kotlin 2.4.21 (JSpecify strict by default since
+Kotlin 2.1), with `axon-messaging` and `axon-common` 5.4.2 on the classpath, rejects:
 
 ```kotlin
 import org.axonframework.messaging.commandhandling.CommandExecutionException
@@ -163,42 +164,26 @@ import org.axonframework.messaging.commandhandling.CommandExecutionException
 class Overloaded : CommandExecutionException("Too busy", null, mapOf("attempts" to 2))
 ```
 
-Kotlin 2.4.21 reports the error above without any compiler flag.
+```text
+error: null cannot be a value of a non-null type 'Throwable'.
+```
 
-#### Analysis
-
-The package `org.axonframework.messaging.commandhandling` is `@NullMarked`
-([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/package-info.java#L20)),
-and all four constructors of `CommandExecutionException` declare `Throwable cause` without `@Nullable`
-([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/CommandExecutionException.java#L36-L101)).
-`HandlerExecutionException` declares `@Nullable Throwable cause` on every constructor that takes one
-([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/HandlerExecutionException.java#L70-L135)).
-
-`QueryExecutionException` has `@Nullable Throwable cause` on its two-argument constructor
-([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/queryhandling/QueryExecutionException.java#L41))
-but not on the other three
-([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/queryhandling/QueryExecutionException.java#L53-L94)).
-
-`CommandResult` passes `executionException.getCause()` to the constructor, and `Throwable.getCause()` documents that it
-may return `null`
-([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/gateway/CommandResult.java#L179)).
-
-The package-level `@NullMarked` came with #4251, which adopted JSpecify for #3816. Issue #3816 does not mention causes,
-so I cannot tell whether a required cause is intended.
-
-#### Proposed fix
+### Wanted Behaviour
 
 First, a question: is the non-null `cause` of these constructors intended?
 
-If it is not, annotate the `cause` parameter of the four `CommandExecutionException` constructors, and of the three
-`QueryExecutionException` constructors that lack it, with `@Nullable`: seven annotations in total. The change is source
-and binary compatible, because the JSpecify `@Nullable` is a `TYPE_USE` annotation, which leaves the constructor
-descriptors unchanged.
+If it is not, annotate the `cause` parameter of the `CommandExecutionException` constructors, and of the
+`QueryExecutionException` constructors that lack it, with `@Nullable`. Annotations do not change constructor
+descriptors, and widening a parameter to nullable breaks no Java or Kotlin caller, so the change is source and binary
+compatible.
 
-If it is intended, a Javadoc note on the constructors would tell handler authors that a cause is required, and that
-`HandlerExecutionException` is the base to extend for a failure without a cause.
+If it is intended, a Javadoc note on these constructors would tell handler authors that a cause is required.
 
 I am happy to contribute a pull request if a change is wanted.
+
+### Possible Workarounds
+
+Pass a placeholder cause, or extend the abstract `HandlerExecutionException` directly, which accepts a `null` cause.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
