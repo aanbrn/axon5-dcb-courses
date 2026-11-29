@@ -3,10 +3,11 @@ phase: "3"
 slug: "command-walking-skeleton"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
 # audit-milestone §5.5 distinguishes NOT-VALIDATED (draft) from PARTIAL (validated + nyquist_compliant: false) (#2117)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-11-26"
+validated: "2026-11-29"
 ---
 
 # Phase 3 — Validation Strategy
@@ -19,20 +20,20 @@ created: "2026-11-26"
 
 | Property | Value |
 |----------|-------|
-| **Framework** | {pytest 7.x / jest 29.x / vitest / go test / other} |
-| **Config file** | {path or "none — Wave 0 installs"} |
-| **Quick run command** | `{quick command}` |
-| **Full suite command** | `{full command}` |
-| **Estimated runtime** | ~3 seconds |
+| **Framework** | JUnit 6 with Kotest assertions, `AxonTestFixture` (decision tests), Testcontainers with Axon Server (integration), Konsist (architecture), Gradle TestKit (build-logic functional), Kover (coverage), Qodana (static analysis) |
+| **Config file** | Gradle JVM Test Suites in `build-logic` (`courses.test-suites.gradle.kts`), `courses.coverage.gradle.kts`, `qodana.yaml` with `.qodana/profiles/courses.xml` |
+| **Quick run command** | `mise x -- ./gradlew :<module>:test --tests '<Class>' --console=plain` (the per-task `<automated>` command) |
+| **Full suite command** | `mise x -- ./gradlew build -x :build-logic:functionalTest :command-service:integrationTest --rerun --console=plain && scripts/qodana.sh` (`workflow.test_command`) |
+| **Estimated runtime** | Unit and architecture suites under a minute each; full suite with integration tests and Qodana about 10 minutes |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run `{quick run command}`
-- **After every plan wave:** Run `{full suite command}`
+- **After every task commit:** Run the task's `<automated>` command (targeted test class or check task)
+- **After every plan wave:** Run the full suite command (post-merge gate of `/gsd-execute-phase`)
 - **Before `/gsd-verify-work`:** Full suite must be green
-- **Max feedback latency:** 3 seconds
+- **Max feedback latency:** about 1 minute for a targeted test class; the full suite runs once per wave
 
 ---
 
@@ -40,39 +41,83 @@ created: "2026-11-26"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 3-01-01 | 01 | 1 | REQ-{XX} | T-3-01 / — | {expected secure behavior or "N/A"} | unit | `{command}` | ✅ / ❌ W0 | ⬜ pending |
+| 3-01-01 | 01 | 1 | STUD-01, IDEM-02, TEST-01 | — | N/A | integration | `./gradlew :command-service:integrationTest --tests '*RegisterStudentIntegrationTest*'` | ✅ | ✅ green |
+| 3-02-01 | 02 | 2 | IDEM-01 | — | N/A | unit | `./gradlew :contracts-kernel:check` | ✅ | ✅ green |
+| 3-02-02 | 02 | 2 | STUD-01, TEST-01 | — | N/A | unit (decision) | `./gradlew :command-service:test --tests '*RegisterStudentTest*'` | ✅ | ✅ green |
+| 3-03-01 | 03 | 2 | COURSE-01, COURSE-02 | — | Values valid by construction | unit, property | `./gradlew :contracts-kernel:test` | ✅ | ✅ green |
+| 3-03-02 | 03 | 2 | COURSE-01, COURSE-02 | — | JSON constructs only through validating constructors | unit | `./gradlew :serialization-jackson:test` | ✅ | ✅ green |
+| 3-04-01 | 04 | 2 | DEMO-01 | — | N/A | unit | `./gradlew :command-service:test --tests '*DecisionRecordCoreTest*' --tests '*DecisionCapture*'` | ✅ | ✅ green |
+| 3-05-01 | 05 | 2 | SUBS-07 | — | N/A | unit | `./gradlew :command-service:test --tests '*FullJitterRetryPolicyTest*'` | ✅ | ✅ green |
+| 3-05-02 | 05 | 2 | SUBS-07 | — | Exhaustion is a typed overload, no raw store error | unit | `./gradlew :command-service:test --tests '*ConflictRetryTest*'` | ✅ | ✅ green |
+| 3-06-01 | 06 | 2 | DOC-05 | — | Diagram image pinned by digest | functional | `./gradlew :build-logic:functionalTest --tests '*DiagramsFunctionalTest*'` | ✅ | ✅ green |
+| 3-07-01 | 07 | 3 | DEMO-01 | — | N/A | unit, architecture | `./gradlew :command-service:test --tests '*DecisionRecordPublisherTest*' :tooling:architecture:architectureTest` | ✅ | ✅ green |
+| 3-08-01 | 08 | 3 | COURSE-02, IDEM-02 | — | N/A | unit, integration | `./gradlew :command-service:test :command-service:integrationTest :serialization-jackson:test` | ✅ | ✅ green |
+| 3-08-02 | 08 | 3 | COURSE-01, COURSE-02, TEST-01 | — | N/A | unit (decision) | `./gradlew :command-service:test --tests '*CreateCourseTest*'` | ✅ | ✅ green |
+| 3-09-01 | 09 | 3 | DOC-05 | — | N/A | docs check | `./gradlew checkDiagrams checkAdrs spotlessCheck` | ✅ | ✅ green |
+| 3-10-01 | 10 | 4 | STUD-01, COURSE-01 | — | N/A | component | `./gradlew :command-service:componentTest --tests '*CommandServiceComponentTest*'` | ✅ | ✅ green |
+| 3-10-02 | 10 | 4 | DEMO-01, SUBS-07 | — | Health endpoint only, no command REST surface | component | `./gradlew :command-service:componentTest` | ✅ | ✅ green |
+| 3-11-01 | 11 | 4 | COURSE-02, TEST-01 | — | N/A | unit, integration | `./gradlew :command-service:test :command-service:integrationTest` | ✅ | ✅ green |
+| 3-12-01 | 12 | 4 | SUBS-01, SUBS-02, SUBS-03, SUBS-05, SUBS-06, COURSE-07, TEST-01 | — | N/A | unit (decision) | `./gradlew :command-service:test --tests '*SubscribeStudentTest*'` | ✅ | ✅ green |
+| 3-12-02 | 12 | 4 | STUD-02, TEST-01 | — | N/A | unit (decision) | `./gradlew :command-service:test --tests '*UnsubscribeStudentTest*'` | ✅ | ✅ green |
+| 3-13-01 | 13 | 5 | IDEM-01, IDEM-02 | — | Key reuse with a different payload is rejected | unit | `./gradlew :command-service:test --tests '*IdempotencyTest*'` | ✅ | ✅ green |
+| 3-13-02 | 13 | 5 | IDEM-01, IDEM-02 | — | N/A | unit | `./gradlew :command-service:test --tests '*CommandFingerprintTest*' --tests '*CommandOutcomesTest*' --tests '*KotlinTagResolverTest*'` | ✅ | ✅ green |
+| 3-14-01 | 14 | 6 | TEST-02 | — | N/A | unit (golden) | `./gradlew :serialization-jackson:test --tests '*GoldenEventJsonTest*' :command-service:test --tests '*EventTagsTest*'` | ✅ | ✅ green |
+| 3-14-02 | 14 | 6 | TEST-02 | — | N/A | architecture | `./gradlew :tooling:architecture:architectureTest` | ✅ | ✅ green |
+| 3-15-01 | 15 | 6 | TEST-06 | — | Diagnostics isolated from decisions | architecture | `./gradlew :tooling:architecture:architectureTest` | ✅ | ✅ green |
+| 3-15-02 | 15 | 6 | TEST-06 | — | N/A | architecture | `./gradlew :tooling:architecture:architectureTest` | ✅ | ✅ green |
+| 3-16-01 | 16 | 6 | DEMO-01 | — | N/A | unit | `./gradlew :command-service:test --tests '*DecisionReferenceTest*'` | ✅ | ✅ green |
+| 3-17-01 | 17 | 7 | SUBS-05, SUBS-07, TEST-01 | — | N/A | integration (concurrency) | `./gradlew :command-service:integrationTest --tests '*SubscribeRaceIntegrationTest*' --tests '*NarrowBoundariesIntegrationTest*' --tests '*OverloadIntegrationTest*'` | ✅ | ✅ green |
+| 3-18-01 | 18 | 7 | IDEM-01, IDEM-02, DEMO-01 | — | N/A | integration (concurrency) | `./gradlew :command-service:integrationTest --tests '*IdempotencyIntegrationTest*' --tests '*DecisionRecordIntegrationTest*'` | ✅ | ✅ green |
+| 3-18-02 | 18 | 7 | STUD-01 | — | N/A | integration | `./gradlew :command-service:integrationTest --tests '*CommandServiceIntegrationTest*'` | ✅ | ✅ green |
+| 3-19-01 | 19 | 8 | DOC-05 | — | N/A | docs check | `./gradlew checkDiagrams spotlessCheck` | ✅ | ✅ green |
+| 3-19-02 | 19 | 8 | DOC-05 | — | N/A | docs check | `./gradlew checkDiagrams spotlessCheck` | ✅ | ✅ green |
+| 3-19-03 | 19 | 8 | DOC-05 | — | N/A | docs check | `./gradlew checkDiagrams spotlessCheck` | ✅ | ✅ green |
+| 3-20-01 | 20 | 8 | DEMO-01, IDEM-01 | — | N/A | docs check | `./gradlew checkAdrs spotlessCheck` | ✅ | ✅ green |
+| 3-20-02 | 20 | 8 | SUBS-07 | — | N/A | docs check | `./gradlew checkAdrs spotlessCheck` | ✅ | ✅ green |
+| 3-21-01 | 21 | 8 | TEST-08 | — | N/A | coverage gate | `./gradlew :koverVerify :coverageSummary` | ✅ | ✅ green |
+| 3-21-02 | 21 | 8 | TEST-08 | — | CI workflow passes actionlint and zizmor | functional | `./gradlew :build-logic:functionalTest --tests '*CoverageTiersFunctionalTest*'` | ✅ | ✅ green |
+| 3-22-01 | 22 | 8 | TEST-15 | — | N/A | architecture, drift | `./gradlew :tooling:architecture:architectureTest --tests '*CatalogueArchitectureTest*'` | ✅ | ✅ green |
+| 3-23-01 | 23 | 9 | DOC-05 | — | N/A | architecture | `./gradlew :tooling:architecture:architectureTest --tests '*EventModelPageArchitectureTest*'` | ✅ | ✅ green |
+| 3-24-01 | 24 | 9 | TEST-01 | — | N/A | unit | `./gradlew :contracts-kernel:test` | ✅ | ✅ green |
+| 3-24-02 | 24 | 9 | TEST-15, TEST-01 | — | N/A | architecture, drift | `./gradlew :tooling:architecture:test :tooling:architecture:architectureTest` | ✅ | ✅ green |
+| 3-25-01 | 25 | 10 | TEST-06 | — | No suppressions, no baseline | static analysis | `scripts/qodana.sh` | ✅ | ✅ green |
+| 3-25-02 | 25 | 10 | TEST-06 | — | N/A | docs check | `./gradlew checkAdrs checkQodanaProfile` | ✅ | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+
+Every command runs as `mise x -- ./gradlew … --console=plain`. Green means the command passed in the plan's own verification and the suite passed again in the final post-merge gate on HEAD `961f1d3` (Gradle build with `integrationTest`, then Qodana with 0 problems). `:build-logic:functionalTest` is outside that gate command and last passed at the wave 9 base `e7f95dd`.
+
+The requirement → test catalogue `docs/catalogues/business-rules.md` (plan 03-24) lists the tests tagged with each domain requirement and is kept in sync by `CatalogueArchitectureTest`.
 
 ---
 
 ## Wave 0 Requirements
 
-- [ ] `{tests/test_file.py}` — stubs for REQ-{XX}
-- [ ] `{tests/conftest.py}` — shared fixtures
-- [ ] `{framework install}` — if no framework detected
-
-*If none: "Existing infrastructure covers all phase requirements."*
+Existing infrastructure covers all phase requirements.
 
 ---
 
 ## Manual-Only Verifications
 
-| Behavior | Requirement | Why Manual | Test Instructions |
-|----------|-------------|------------|-------------------|
-| {behavior} | REQ-{XX} | {reason} | {steps} |
-
-*If none: "All phase behaviors have automated verification."*
+All phase behaviors have automated verification.
 
 ---
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 3s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [ ] Feedback latency < 3s (targeted test classes take about a minute through Gradle; accepted for a JVM build)
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** {pending / approved YYYY-MM-DD}
+**Approval:** approved 2026-11-29
+
+## Validation Audit 2026-11-29
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
