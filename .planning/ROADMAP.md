@@ -176,7 +176,7 @@ Plans:
   3. Re-sending a state-changing command with the same idempotency key returns the original outcome and appends no new events; a rejected command changed nothing and is decided afresh.
   4. Every appended event carries the expected tags and its decision record (criteria, consistency marker, outcome, retries). Given-when-then tests assert tags and boundaries, including narrow-boundary no-conflict cases, and a reflection test checks the tags of every event class.
   5. Tests read as a business specification (prose names, business-rule tags), and architecture tests enforce module and slice boundaries. The aggregated Kover report meets the high threshold for decision logic, and every slice has an Event Modeling description.
-**Plans:** 22/25 plans executed
+**Plans:** 24/25 plans executed
 
 Plans:
 **Wave 1**
@@ -218,8 +218,8 @@ Plans:
 - [x] 03-22-PLAN.md — Rejection-code catalogue with drift check
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 03-23-PLAN.md — Overview board and the page-per-handler rule
-- [ ] 03-24-PLAN.md — Business-rule catalogue, rule tags and prose-name rules
+- [x] 03-23-PLAN.md — Overview board and the page-per-handler rule
+- [x] 03-24-PLAN.md — Business-rule catalogue, rule tags and prose-name rules
 
 **Wave 10** *(blocked on Wave 9 completion)*
 - [ ] 03-25-PLAN.md — Phase-end Qodana confirmation with the pinned Axon Framework plugin, amends ADR-0018
@@ -402,7 +402,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 |-------|----------------|--------|-----------|
 | 1. Repository, Build & CI Foundation | 21/21 | Complete    | 2026-11-22 |
 | 2. Runtime Infrastructure & DCB Spikes | 31/31 | Complete    | 2026-11-25 |
-| 3. Command Walking Skeleton | 22/25 | In Progress | - |
+| 3. Command Walking Skeleton | 24/25 | In Progress | - |
 | 4. Read Side & Live Queries | 0/TBD | Not started | - |
 | 5. BFF & First Live UI | 0/TBD | Not started | - |
 | 6. Containerised System | 0/TBD | Not started | - |
