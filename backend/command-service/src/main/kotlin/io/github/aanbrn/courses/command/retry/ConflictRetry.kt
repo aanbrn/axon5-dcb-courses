@@ -22,7 +22,7 @@ import org.axonframework.messaging.core.unitofwork.ProcessingContext
  * the retry sees the real [AppendEventsTransactionRejectedException]: a retry on the dispatching side, where Axon
  * registers its own at `Int.MIN_VALUE + 1000`, receives a remote error that carries only the text of the original. A
  * policy there that checks the type never matches, and one that matches the text does, but it depends on the wording of
- * a message, and an overload translated there carries the store's text to the caller; ADR-0024 keeps the retry here for
+ * a message, and the remote error it would see already carries the store's text; ADR-0024 keeps the retry here for
  * these two reasons.
  *
  * Register the retrying bus as a decorator at this order, and never register a [RetryScheduler] component, because that
@@ -68,6 +68,10 @@ fun conflictRetryScheduler(
 /**
  * Turns the conflict that a retry gave up on into a [CommandOverloadedException], and leaves every other failure alone.
  *
+ * The conflict is logged here at `WARNING` with the failure attached, and the overload is built from the attempt count
+ * only. It has no cause on purpose: the connector would copy the store's text into the error it sends to the caller and
+ * would classify the overload as non-transient by the store's exception. The store failure stays in this service's log.
+ *
  * The delegate's stream fails with a conflict only when its policy stopped retrying, because it consumes the failures
  * it retries. So a conflict that reaches this scheduler's stream means the bound of [maxRetries] is exhausted, and the
  * command was dispatched `maxRetries + 1` times. A failure that is not a conflict was never retried and keeps its type,
@@ -97,7 +101,13 @@ class OverloadTranslatingRetryScheduler(private val delegate: RetryScheduler, pr
     ): MessageStream<R> =
         delegate.scheduleRetry(message, processingContext, cause, dispatcher).onErrorContinue { failure ->
             if (isConflict(failure)) {
-                MessageStream.failed(CommandOverloadedException(maxRetries + 1, failure))
+                val attempts = maxRetries + 1
+                LOGGER.log(
+                    System.Logger.Level.WARNING,
+                    "Command ${message.type()} kept conflicting and ran out of retries after $attempts attempts",
+                    failure,
+                )
+                MessageStream.failed(CommandOverloadedException(attempts))
             } else {
                 MessageStream.failed(failure)
             }
@@ -106,6 +116,10 @@ class OverloadTranslatingRetryScheduler(private val delegate: RetryScheduler, pr
     override fun describeTo(descriptor: ComponentDescriptor) {
         descriptor.describeWrapperOf(delegate)
         descriptor.describeProperty("maxRetries", maxRetries)
+    }
+
+    private companion object {
+        private val LOGGER: System.Logger = System.getLogger(OverloadTranslatingRetryScheduler::class.java.name)
     }
 }
 
