@@ -1,0 +1,291 @@
+// SPDX-License-Identifier: MIT
+package io.github.aanbrn.courses.architecture
+
+import com.lemonappdev.konsist.api.Konsist
+import io.kotest.assertions.withClue
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainAll
+import io.kotest.matchers.maps.shouldBeEmpty
+import io.kotest.matchers.shouldBe
+import java.nio.file.Files
+import java.nio.file.Path
+import org.junit.jupiter.api.Test
+
+/**
+ * Every command handler has an Event Modeling page, and every test that a page cites exists (D-35, DOC-05, T-03-24).
+ *
+ * The pages under `docs/event-model` are the public specification of the slices, so a page that no longer matches the
+ * code is a false statement. Nothing generates the pages or the tests from each other; this rule keeps them together:
+ * - The kebab-case of the command class that a `@CommandHandler` of the command service takes names the page
+ *   `docs/event-model/<kebab>.md`, and the same directory holds the diagram source `<kebab>.mmd` and both rendered
+ *   diagrams `<kebab>-light.svg` and `<kebab>-dark.svg`. A handler without its page, or a page without its diagram
+ *   files, fails here; `checkDiagrams` independently fails a committed SVG that no longer matches its source.
+ * - The diagram of a slice has a `cmd` frame for the command of the slice.
+ * - The overview board `overview.md` has its source and both renderings, links the page of every handled command, and
+ *   shows exactly the frames of the slice diagrams, each once. An event that two slices share, such as
+ *   `StudentSubscribed`, is therefore one frame of one timeline position on the overview and carries the same type name
+ *   on the slice pages.
+ * - Every example of a page ends with a line `Test:` followed by the backticked prose name of a test (the convention of
+ *   `docs/templates/event-model-slice.md`), and that name is the name of a test function in one of the test classes
+ *   that the page links.
+ *
+ * The command handlers come from the production sources of the command service, which are non-empty through the four
+ * slices of Phase 3 that the first test names.
+ */
+class EventModelPageArchitectureTest {
+    private val directory: Path = ArchitectureScopes.repositoryRoot.resolve(EVENT_MODEL_DIRECTORY)
+
+    private val handledCommands: List<String> =
+        ArchitectureScopes.commandServiceProduction()
+            .classes(includeNested = true)
+            .flatMap { it.functions() }
+            .filter { it.hasAnnotationWithName("CommandHandler") }
+            .map { handler ->
+                checkNotNull(handler.parameters.firstOrNull()) {
+                        "${handler.containingFile.name}: handler '${handler.name}' takes no command parameter"
+                    }
+                    .type
+                    .name
+            }
+            .distinct()
+            .sorted()
+
+    @Test
+    fun `the command service handles the four commands of the phase`() {
+        handledCommands.shouldContainAll(
+            "CreateCourse",
+            "RegisterStudent",
+            "SubscribeStudent",
+            "UnsubscribeStudent",
+        )
+    }
+
+    @Test
+    fun `every handled command has a page, a diagram source and both rendered diagrams`() {
+        withClue("a command handler has no page or diagram file under $EVENT_MODEL_DIRECTORY (D-35)") {
+            missingArtifacts(handledCommands, existingFiles()).shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun `the diagram of a slice has a frame for its command`() {
+        val withoutCommandFrame = handledCommands.filterNot { command ->
+            Frame("cmd", command) in frames(read("${kebabCase(command)}.mmd"))
+        }
+
+        withClue("the diagram source of a slice has no 'cmd' frame for its command (D-35)") {
+            withoutCommandFrame.shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun `the overview board and its diagrams exist`() {
+        val existing = existingFiles()
+
+        withClue("the overview board lacks a file under $EVENT_MODEL_DIRECTORY (D-35)") {
+            overviewArtifacts().filterNot { it in existing }.shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun `the overview links the page of every handled command`() {
+        val overview = read("overview.md")
+
+        withClue("overview.md does not link the page of a handled command (D-35)") {
+            handledCommands.map { "${kebabCase(it)}.md" }.filterNot { page -> "($page)" in overview }.shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun `the overview shows the frames of the slice diagrams and shows each frame once`() {
+        val overview = frames(read("overview.mmd"))
+        val slices = handledCommands.flatMap { frames(read("${kebabCase(it)}.mmd")) }.toSet()
+
+        withClue("a frame appears twice on the overview, but a shared event has one position on one timeline") {
+            overview.groupBy { it }.filterValues { it.size > 1 }.keys.shouldBeEmpty()
+        }
+        withClue("the overview lacks a frame that a slice diagram has") { (slices - overview.toSet()).shouldBeEmpty() }
+        withClue("the overview shows a frame that no slice diagram has") { (overview.toSet() - slices).shouldBeEmpty() }
+    }
+
+    @Test
+    fun `every example of a page names a test`() {
+        val withoutTest = handledCommands.associateWith { examplesWithoutTest(read("${kebabCase(it)}.md")) }
+
+        withClue("an example of a page has no 'Test:' line (T-03-24)") {
+            withoutTest.filterValues { it.isNotEmpty() }.shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun `every test that an example cites is a test function of a class that the page links`() {
+        val unresolved = handledCommands.associateWith { command ->
+            val page = read("${kebabCase(command)}.md")
+            val sources = linkedSources(page).map { directory.resolve(it).normalize() }
+            val missing = sources.filterNot(Files::isRegularFile).map { "no file at $it" }
+            val available = sources.filter(Files::isRegularFile).flatMap(::testFunctionNames).toSet()
+            missing + unresolvedTests(page, available).map { "no test function named `$it`" }
+        }
+
+        withClue(
+            "a page cites a test that no linked test class declares, or links a file that does not exist (T-03-24)",
+        ) {
+            unresolved.filterValues { it.isNotEmpty() }.shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun `the kebab-case of a command class names its page`() {
+        kebabCase("RegisterStudent") shouldBe "register-student"
+        kebabCase("CreateCourse") shouldBe "create-course"
+        kebabCase("UnsubscribeStudent") shouldBe "unsubscribe-student"
+        kebabCase("Subscribe") shouldBe "subscribe"
+    }
+
+    @Test
+    fun `a command without a page, a diagram source or a rendered diagram is reported by name`() {
+        val complete = artifactsOf("register-student").toSet()
+
+        missingArtifacts(listOf("RegisterStudent"), complete).shouldBeEmpty()
+        missingArtifacts(listOf("RegisterStudent", "Ghost"), complete) shouldBe
+            mapOf("Ghost" to listOf("ghost.md", "ghost.mmd", "ghost-light.svg", "ghost-dark.svg"))
+        missingArtifacts(listOf("RegisterStudent"), complete - "register-student-dark.svg") shouldBe
+            mapOf("RegisterStudent" to listOf("register-student-dark.svg"))
+    }
+
+    @Test
+    fun `a test name is cited by a Test line only`() {
+        val page =
+            """
+            ### A case
+            - Given: `StudentRegistered` for a student.
+            - Test: `the first test`
+            Test: `the second test`
+            - Tests: [`SomeTest`](SomeTest.kt), tagged `STUD-01`.
+            """
+                .trimIndent()
+
+        citedTestNames(page) shouldBe listOf("the first test", "the second test")
+    }
+
+    @Test
+    fun `an example without a Test line is reported by its heading`() {
+        val page =
+            """
+            ## Examples
+
+            ### A named example
+
+            - Given: nothing.
+            - Test: `a named test`
+
+            ### An unnamed example
+
+            - Given: nothing.
+            - Then: something.
+
+            ## Consistency boundary
+
+            ### Not an example
+            """
+                .trimIndent()
+
+        examplesWithoutTest(page) shouldBe listOf("An unnamed example")
+        examplesWithoutTest("## Examples\n\n## Rejection codes") shouldBe emptyList()
+    }
+
+    @Test
+    fun `a cited test that no linked class declares is reported by its name`() {
+        val page = "- Test: `exists`\n- Test: `drifted away`"
+
+        unresolvedTests(page, setOf("exists", "another")) shouldBe listOf("drifted away")
+        unresolvedTests(page, setOf("exists", "drifted away")).shouldBeEmpty()
+    }
+
+    @Test
+    fun `the linked Kotlin files of a page are read from its Markdown links`() {
+        val page =
+            """
+            - Tests: [`AFirstTest`](../../backend/a/FirstTest.kt), tagged `STUD-01`, and
+              [`ASecondTest`](../../backend/b/SecondTest.kt).
+            - Decisions: [ADR-0007](../adr/0007-kotlin-ids-tags-and-serialization.md).
+            """
+                .trimIndent()
+
+        linkedSources(page) shouldBe listOf("../../backend/a/FirstTest.kt", "../../backend/b/SecondTest.kt")
+    }
+
+    @Test
+    fun `the frames of a diagram source are read with their type and name`() {
+        val source = "eventmodeling\n\ntf 01 cmd RegisterStudent\ntf 02 evt StudentRegistered\n"
+
+        frames(source) shouldBe listOf(Frame("cmd", "RegisterStudent"), Frame("evt", "StudentRegistered"))
+    }
+
+    private fun existingFiles(): Set<String> =
+        if (Files.isDirectory(directory)) {
+            Files.list(directory).use { stream -> stream.map { it.fileName.toString() }.toList().toSet() }
+        } else {
+            emptySet()
+        }
+
+    private fun read(fileName: String): String = Files.readString(directory.resolve(fileName))
+
+    /**
+     * A frame of an Event Modeling diagram source.
+     *
+     * @property type the frame type, such as `cmd` or `evt`
+     * @property name the type name that the frame shows
+     */
+    private data class Frame(val type: String, val name: String)
+
+    private companion object {
+        const val EVENT_MODEL_DIRECTORY = "docs/event-model"
+        const val OVERVIEW = "overview"
+
+        val TEST_FUNCTION_ANNOTATIONS = listOf("Test", "ParameterizedTest", "RepeatedTest", "TestFactory")
+
+        val CITED_TEST = Regex("""^\s*(?:[-*]\s+)?Test:\s*`([^`]+)`""", RegexOption.MULTILINE)
+        val LINKED_KOTLIN_FILE = Regex("""\]\(([^)\s]+\.kt)\)""")
+        val FRAME = Regex("""^\s*tf\s+\d+\s+(\w+)\s+(\S+)""", RegexOption.MULTILINE)
+        val CAMEL_CASE_BOUNDARY = Regex("(?<=[a-z0-9])(?=[A-Z])")
+
+        /** The kebab-case of a command class name, which names the page and the diagram files of its slice. */
+        fun kebabCase(className: String): String = className.lowercase()
+
+        /** The files of a slice or of the overview, by the kebab-case name that they share. */
+        fun artifactsOf(name: String): List<String> =
+            listOf("$name.md", "$name.mmd", "$name-light.svg", "$name-dark.svg")
+
+        fun overviewArtifacts(): List<String> = artifactsOf(OVERVIEW)
+
+        /**
+         * The files that each of [commands] lacks among [existing], by command; a command with every file is absent.
+         */
+        fun missingArtifacts(commands: List<String>, existing: Set<String>): Map<String, List<String>> = emptyMap()
+
+        /** The prose names that the `Test:` lines of [page] cite, in page order. */
+        fun citedTestNames(page: String): List<String> = emptyList()
+
+        /** The cited test names of [page] that are not in [available]. */
+        fun unresolvedTests(page: String, available: Set<String>): List<String> = emptyList()
+
+        /** The relative paths of the Kotlin files that [page] links. */
+        fun linkedSources(page: String): List<String> = emptyList()
+
+        /** The headings of the examples of [page] that have no `Test:` line. */
+        fun examplesWithoutTest(page: String): List<String> = emptyList()
+
+        /** The frames of a diagram source, in order. */
+        fun frames(source: String): List<Frame> = emptyList()
+
+        /** The names of the test functions that a Kotlin file declares. */
+        fun testFunctionNames(file: Path): Set<String> =
+            Konsist.scopeFromFile(file.toString())
+                .classes(includeNested = true)
+                .flatMap { it.functions() }
+                .filter { function -> function.hasAnnotationWithName(TEST_FUNCTION_ANNOTATIONS) }
+                .map { it.name }
+                .toSet()
+    }
+}
