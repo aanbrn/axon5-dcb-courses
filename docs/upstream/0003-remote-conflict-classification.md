@@ -57,6 +57,137 @@ command again, which sources fresh events and builds a new condition, is retryab
 [factory]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ExceptionFactory.java#L162-L168
 [retrying]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/retry/RetryingCommandBus.java#L57
 
+## The handler side: the connector sends the whole cause chain
+
+When a command handler fails, the Axon Server connector builds the error it sends to the dispatcher from the whole cause
+chain of the thrown exception. It copies the message of the exception and of every cause into `ErrorMessage.details`,
+and on the dispatching side those details become the description of the remote exception. It also picks the error code
+by walking the chain: AXONIQ-4005 (non-transient) when any cause is an `AxonNonTransientException`, AXONIQ-4002
+(transient) otherwise. A handler that wraps a failure in a typed exception therefore sends the text of the wrapped
+failure and, if that failure is non-transient, a non-transient code, whatever the typed exception says about itself.
+Queries take the same path. This is the handling side of the same hop: #811 shows the same AXONIQ-4005 with the
+original message text, and the message match described under Workaround works only because the copied cause text
+crosses the wire.
+
+The impact here is the typed overload of [ADR-0024](../adr/0024-bounded-conflict-retry-and-typed-overload.md), which
+must be a transient error with no store text (T-03-10). Until quick task 261129-ezd the overload kept the store's
+`AppendEventsTransactionRejectedException` as its cause. `OverloadIntegrationTest`, extended to read the failure after
+the hop, observed against Axon Server 2026.1.8 that the dispatcher received an
+`AxonServerNonTransientRemoteCommandHandlingException` with code AXONIQ-4005 whose description ended with
+`ConsistencyConditionException: Consistency condition is not met.`, as the ADR-0024 update of 2026-11-29 records. The
+overload now has no cause, so the probe below shows both outcomes. Observed with Axoniq Framework 5.4.2
+(`axon-server-connector`) and Axon Framework 5.4.2.
+
+The probe calls the connector's own conversion on both sides of the hop without a server. `CommandConverter` and
+`ExceptionConverter` are `@Internal` and are called directly only to show the conversion without a server. The handler's
+exception is a `HandlerExecutionException` subclass with the details `CommandOverloaded`, once with the store's
+`AppendEventsTransactionRejectedException` as its cause and once without a cause. The store message is the one the store
+exception carried against Axon Server 2026.1.8.
+
+```java
+import io.axoniq.axonserver.grpc.command.CommandResponse;
+import io.axoniq.framework.axonserver.connector.command.CommandConverter;
+import io.axoniq.framework.axonserver.connector.shared.ExceptionConverter;
+import org.axonframework.common.ExceptionUtils;
+import org.axonframework.eventsourcing.eventstore.AppendEventsTransactionRejectedException;
+import org.axonframework.messaging.core.HandlerExecutionException;
+
+public class CauseChainProbe {
+
+    static class Typed extends HandlerExecutionException {
+
+        Typed(String message, Throwable cause) {
+            super(message, cause, "CommandOverloaded");
+        }
+    }
+
+    public static void main(String[] args) {
+        var store = new AppendEventsTransactionRejectedException(
+                "CANCELLED: io.axoniq.axonserver.eventstore.api.ConsistencyConditionException: "
+                        + "Consistency condition is not met.");
+
+        CommandResponse withCause = CommandConverter.convertErrorResponse(
+                "handler", "request-1", new Typed("Too busy", store), null);
+        System.out.println("with cause:    code=" + withCause.getErrorCode());
+        System.out.println("with cause:    message=" + withCause.getErrorMessage().getMessage());
+        System.out.println("with cause:    details=" + withCause.getErrorMessage().getDetailsList());
+
+        CommandResponse withoutCause = CommandConverter.convertErrorResponse(
+                "handler", "request-2", new Typed("Too busy", null), null);
+        System.out.println("without cause: code=" + withoutCause.getErrorCode());
+        System.out.println("without cause: message=" + withoutCause.getErrorMessage().getMessage());
+        System.out.println("without cause: details=" + withoutCause.getErrorMessage().getDetailsList());
+
+        var dispatched = ExceptionConverter.convertToAxonException(
+                withCause.getErrorCode(), withCause.getErrorMessage(), withCause.getPayload(), null);
+        System.out.println("dispatcher:    result=" + dispatched.getClass().getSimpleName());
+        System.out.println("dispatcher:    cause=" + dispatched.getCause().getClass().getSimpleName());
+        System.out.println("dispatcher:    causeMessage=" + dispatched.getCause().getMessage());
+        System.out.println("dispatcher:    isExplicitlyNonTransient=" + ExceptionUtils.isExplicitlyNonTransient(dispatched));
+    }
+}
+```
+
+The probe ran on 2026-11-29 with Temurin 25.0.5.1 on macOS (arm64), as a single source file with the JDK source
+launcher (`java -cp <jars> CauseChainProbe.java`) and no build tool. The classpath held the binary jars
+`io.axoniq.framework:axon-server-connector:5.4.2`, `org.axonframework:axon-messaging:5.4.2`,
+`org.axonframework:axon-common:5.4.2`, `org.axonframework:axon-conversion:5.4.2`,
+`org.axonframework:axon-eventsourcing:5.4.2`, `org.axonframework:axon-modelling:5.4.2`,
+`io.axoniq:axonserver-connector-java:2026.1.1`, `com.google.protobuf:protobuf-java:4.36.2`,
+`org.jspecify:jspecify:1.0.0` and `org.slf4j:slf4j-api:2.0.20`. The output, without the three SLF4J warnings that no
+logging provider was found, reads:
+
+```text
+with cause:    code=AXONIQ-4005
+with cause:    message=Too busy
+with cause:    details=[Too busy, CANCELLED: io.axoniq.axonserver.eventstore.api.ConsistencyConditionException: Consistency condition is not met.]
+without cause: code=AXONIQ-4002
+without cause: message=Too busy
+without cause: details=[Too busy]
+dispatcher:    result=CommandExecutionException
+dispatcher:    cause=AxonServerNonTransientRemoteCommandHandlingException
+dispatcher:    causeMessage=An exception was thrown by the remote message handling component: Too busy
+Caused by CANCELLED: io.axoniq.axonserver.eventstore.api.ConsistencyConditionException: Consistency condition is not met.
+dispatcher:    isExplicitlyNonTransient=true
+```
+
+`ExceptionConverter.convertToErrorMessage` adds the message of the exception, or its class name when it has none, to the
+details, then does the same for every cause ([lines 94-98][chain-converter]). `ErrorCode.getCommandExecutionErrorCode`
+selects AXONIQ-4005 when `ExceptionUtils.isExplicitlyNonTransient` finds an `AxonNonTransientException` anywhere in the
+chain ([lines 117-123][chain-error-code]; [`ExceptionUtils` lines 78-81][chain-utils] in Axon Framework).
+`CommandConverter` uses both when it builds the error response of a failed command
+([lines 277 and 283][chain-command-converter]).
+
+On the dispatching side `ExceptionFactory` rebuilds a `CommandExecutionException` around an
+`AxonServer(NonTransient)RemoteCommandHandlingException` by the error code ([lines 154-168][chain-factory]), and that
+exception takes the details list as its description ([`AxonServerRemoteCommandHandlingException` line 48][chain-remote]).
+Queries do the same: `ErrorCode.getQueryExecutionErrorCode` ([lines 103-109][chain-error-code-query]) and
+`QueryConverter` ([lines 230-231][chain-query-converter] and [line 364][chain-query-converter-update]).
+
+The reference guide's page on exception handling in distributed scenarios says that exception class names, stack traces
+and detailed error information may not be meaningful to the receiving end. It does not say whether the messages of the
+causes are sent, so whether the behaviour is intended is unknown. The message match that the maintainer suggested on
+#811 for the dispatching side, as the Workaround section below records, works because this text crosses the wire, so a
+change here would remove it. The connector files are unchanged on the `main` branch of `AxonIQ/axoniq-framework` as of
+2026-11-24 (research of 2026-11-29).
+
+Because the connector sends the chain, `CommandOverloadedException` has no cause, so the connector sends its own message
+only and a transient code. It extends `HandlerExecutionException` instead of `CommandExecutionException` because of
+[UP-0018](0018-command-execution-exception-nullable-cause.md). `OverloadTranslatingRetryScheduler` logs the store's
+failure locally and builds the overload from the attempt count alone. The marker sites are listed under Workaround.
+
+Publication of these findings is gated, see the status of 2026-11-29 under Upstream issue draft.
+
+[chain-converter]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ExceptionConverter.java#L94-L98
+[chain-error-code]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ErrorCode.java#L117-L123
+[chain-error-code-query]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ErrorCode.java#L103-L109
+[chain-utils]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/common/src/main/java/org/axonframework/common/ExceptionUtils.java#L78-L81
+[chain-command-converter]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/command/CommandConverter.java#L277-L283
+[chain-factory]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ExceptionFactory.java#L154-L168
+[chain-remote]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/api/command/AxonServerRemoteCommandHandlingException.java#L48
+[chain-query-converter]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/query/QueryConverter.java#L230-L231
+[chain-query-converter-update]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/query/QueryConverter.java#L364
+
 ## Workaround
 
 A `RetryingCommandBus` registered as a `CommandBus` decorator at `Int.MIN_VALUE + 10`, below the distributed command
@@ -67,12 +198,17 @@ apart. When the retries run out, an `OverloadTranslatingRetryScheduler` logs the
 `AppendEventsTransactionRejectedException` and replaces it with a `CommandOverloadedException` that carries no cause and
 whose details are `CommandOverloaded`, so that the dispatcher gets a typed, transient error and none of the store's
 text. The class extends `HandlerExecutionException`, because `CommandExecutionException` requires a cause
-([UP-0018](0018-command-execution-exception-nullable-cause.md)). [UP-0019](0019-remote-error-copies-cause-chain.md)
-records why a cause would carry the store's text and the non-transient code. No `RetryScheduler` component is
-registered, because that would add Axon's own dispatch-side retry on top.
+([UP-0018](0018-command-execution-exception-nullable-cause.md)). The section "The handler side: the connector sends the
+whole cause chain" above records why a cause would carry the store's text and the non-transient code. No
+`RetryScheduler` component is registered, because that would add Axon's own dispatch-side retry on top.
 
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`: the decoration
-  order, the scheduler and the overload translation.
+  order, the scheduler and the overload translation, with two markers: `UPSTREAM: UP-0003` on
+  `CONFLICT_RETRY_DECORATION_ORDER` for the retry placement, and `UPSTREAM: UP-0003` on
+  `OverloadTranslatingRetryScheduler` for the cause chain.
+- `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/CommandOverloadedException.kt`: the
+  causeless overload, marked for the cause chain, with the `UPSTREAM: UP-0018` marker on the same class covering its
+  base class.
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/FullJitterRetryPolicy.kt` and
   `ConflictRetryProperties.kt`: the back-off and its settings.
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`: the
@@ -112,13 +248,27 @@ The message-text match available on 5.4.2 does not meet the criterion, because i
 The issue is on the Axoniq Framework 5.8.0 milestone (on 2026-11-24), but the proposed classification would land in
 Axon Framework, so check the release notes of both.
 
+That criterion covers the handling-side retry and its two markers. The two cause-chain markers have their own
+criterion: an Axoniq Framework release in which the connector builds the remote error from the thrown exception's own
+message and transience, or lets the handler control it, shown by the release notes or by `ExceptionConverter` and
+`ErrorCode` in the source. The retry-oriented classification named above would also cover the classification half (the
+dispatcher could judge a retry from the classification instead of the error code), but not the message half, because
+the store's text would still cross the hop (T-03-10). If the reference guide documents instead that the whole chain
+crosses, the causeless overload becomes permanent, those two markers stay (ADR-0013, D-45), and the record cannot reach
+`workaround-removed` while they remain.
+
 ## How to verify removal
 
-Delete the `Int.MIN_VALUE + 10` decorator and both markers, register a `RetryScheduler` component whose policy filters
-on the new classification, and run
-`mise x -- ./gradlew :command-service:integrationTest --tests '*DecisionCaptureIntegrationTest*'`. The concurrent test
-still ends with exactly one `Created` and 11 `Rejected(course-name-taken)`, and every attempt above 1 follows a
-conflict of the same command.
+Delete the `Int.MIN_VALUE + 10` decorator and its two markers (on `CONFLICT_RETRY_DECORATION_ORDER` in `ConflictRetry.kt`
+and in `CommandServiceConfigurationEnhancer.kt`), register a `RetryScheduler` component whose policy filters on the new
+classification, and run `mise x -- ./gradlew :command-service:integrationTest --tests '*DecisionCaptureIntegrationTest*'`.
+The concurrent test still ends with exactly one `Created` and 11 `Rejected(course-name-taken)`, and every attempt above
+1 follows a conflict of the same command.
+
+For the two cause-chain markers, give `CommandOverloadedException` the store failure as its cause again, remove those two
+markers, and run
+`mise x -- ./gradlew :command-service:integrationTest --tests '*OverloadIntegrationTest' --rerun --console=plain`. The
+test must still find no store text on the dispatcher-side chain and a transient classification (AXONIQ-4002).
 
 ## Upstream issue draft
 
@@ -142,6 +292,18 @@ unblocked, still prefers not to depend on the wording, supports the retry-orient
 Axon Framework issue first to agree on the shape of the enumeration.
 
 Status on 2026-11-28: open, waiting for the maintainer's answer on the Axon Framework issue.
+
+Status on 2026-11-29: still open and waiting for the maintainer's answer on the Axon Framework issue. By author decision
+of 2026-11-29 the handler-side findings of the section "The handler side: the connector sends the whole cause chain"
+belong to this topic: #811 shows the same AXONIQ-4005 with the original message text, the maintainer's message match
+depends on the copied cause text, and the retry-oriented classification that the maintainer sees merit in and the author
+supports would also cover the classification half. They are to be raised in the planned Axon Framework issue on the
+retry-oriented classification, or on #811, only after the maintainer has answered the question of 2026-11-28, and no
+text is drafted for posting until then. A separate `AxonIQ/axoniq-framework` issue drafted for them on 2026-11-29 was
+withdrawn unpublished. Before they are raised, re-run the searches of 2026-11-29 on `AxonIQ/axoniq-framework` (issues
+and pull requests for `ExceptionConverter`, `ErrorMessage details`, `AXONIQ-4005`, `non-transient`, `NonTransient cause`,
+`error details message cause`, `convertToErrorMessage`, `exception message leak` and `CommandExecutionException`, and
+the list of open pull requests), re-read #811 with its comments, and re-check the line anchors against the tags.
 
 ### A dispatch-side retry cannot recognise a DCB conflict that arrives from Axon Server
 

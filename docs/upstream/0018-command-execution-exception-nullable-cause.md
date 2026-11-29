@@ -22,7 +22,7 @@ compile without any compiler flag: the parameter is a non-null `Throwable`. This
 The impact here is the typed overload of [ADR-0024](../adr/0024-bounded-conflict-retry-and-typed-overload.md). It must
 carry no cause, because the Axon Server connector copies the message of every cause into the error it sends to the
 caller and classifies the error by the cause chain (T-03-10, see
-[UP-0019](0019-remote-error-copies-cause-chain.md)). So the overload cannot be a `CommandExecutionException`. The
+[UP-0003](0003-remote-conflict-classification.md)). So the overload cannot be a `CommandExecutionException`. The
 dispatcher still receives a `CommandExecutionException`, which the connector rebuilds from the error code and the
 details, so a caller sees no difference.
 
@@ -91,17 +91,22 @@ after the Axon Server hop.
 
 ## Upstream issue draft
 
-Target: `AxonIQ/AxonFramework`, as an enhancement request (upstream template `2_enhancement_request.md`) that offers the
-pull request.
+Target: `AxonIQ/AxonFramework`, as an enhancement request (upstream template `2_enhancement_request.md`) that asks
+whether the non-null cause is intended and offers a pull request if a change is wanted.
 
-Status on 2026-11-29: not published. The draft waits for the author's approval (ADR-0013, Publication). The order is the
-issue first, and the pull request after the maintainer's reaction (assignment and milestone, as on #5328), unless the
-author decides to open both together.
+Status on 2026-11-29: not published. The draft waits for the author's approval (ADR-0013, Publication).
 
-Recorded pull request plan, one item per step of the ADR-0013 amendment of 2026-11-27:
+Gate (author decision of 2026-11-29): no fork, no branch and no pull request before a maintainer has answered the issue.
+The non-null cause may be deliberate, because it came with the blanket `@NullMarked` of the `JSpecify` pull request #4251
+(for #3816, which says nothing about causes), not with a decision about causes. The answer decides whether a pull
+request is wanted at all and what it changes, so the steps below start only after that answer.
 
-1. **Fork.** Clone the fork outside this repository and base a new branch on the upstream `main`. Sync it with upstream
-   before every verification run and before publication.
+Recorded pull request plan, one item per step of the ADR-0013 amendment of 2026-11-27, which applies only once the gate
+above has opened:
+
+1. **Fork.** Starts only after the maintainer's answer asks for or accepts a pull request. Clone the fork outside this
+   repository and base a new branch on the upstream `main`. Sync it with upstream before every verification run and
+   before publication.
 2. **Search first.** Search `AxonIQ/AxonFramework` again for issues and for open and draft pull requests that touch
    `CommandExecutionException`, `QueryExecutionException` or `HandlerExecutionException`. On 2026-11-29 the only hit was
    #5208, which adds constructors to both exception classes for #4949 and is not a competing fix. Expect a textual
@@ -121,7 +126,7 @@ Recorded pull request plan, one item per step of the ADR-0013 amendment of 2026-
    end the text with the footer. The CLA that the upstream `CONTRIBUTING.md` requires comes first. After a release that
    contains the change, run the How to verify removal steps above.
 
-Title: `CommandExecutionException` requires a cause, although `HandlerExecutionException` accepts none
+Title: Should the constructors of `CommandExecutionException` accept a missing cause, as those of `HandlerExecutionException` do?
 
 ````markdown
 #### Environment and versions
@@ -137,8 +142,10 @@ Title: `CommandExecutionException` requires a cause, although `HandlerExecutionE
 
 #### Expected behavior
 
-The constructors accept a missing cause, as the constructors of the base class `HandlerExecutionException` do. A handler
-that wants to fail with application-specific `details` and no cause chain can then throw a `CommandExecutionException`.
+I am not sure what is intended here. If a missing cause is meant to be allowed, as on the constructors of the base class
+`HandlerExecutionException`, a handler that wants to fail with application-specific `details` and no cause chain could
+throw a `CommandExecutionException`. If a cause is required on purpose, a note in the Javadoc of the constructors would
+make that visible to handler authors.
 
 #### Actual behavior
 
@@ -176,12 +183,22 @@ but not on the other three
 may return `null`
 ([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/gateway/CommandResult.java#L179)).
 
+The package-level `@NullMarked` came with #4251, which adopted JSpecify for #3816. Issue #3816 does not mention causes,
+so I cannot tell whether a required cause is intended.
+
 #### Proposed fix
 
-Annotate the `cause` parameter of the four `CommandExecutionException` constructors, and of the three
+First, a question: is the non-null `cause` of these constructors intended?
+
+If it is not, annotate the `cause` parameter of the four `CommandExecutionException` constructors, and of the three
 `QueryExecutionException` constructors that lack it, with `@Nullable`: seven annotations in total. The change is source
 and binary compatible, because the JSpecify `@Nullable` is a `TYPE_USE` annotation, which leaves the constructor
-descriptors unchanged. I am happy to contribute it as a pull request.
+descriptors unchanged.
+
+If it is intended, a Javadoc note on the constructors would tell handler authors that a cause is required, and that
+`HandlerExecutionException` is the base to extend for a failure without a cause.
+
+I am happy to contribute a pull request if a change is wanted.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
