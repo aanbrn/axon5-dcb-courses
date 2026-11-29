@@ -1,7 +1,7 @@
 ---
 phase: "3"
 slug: "command-walking-skeleton"
-status: draft
+status: verified
 # threats_open = count of OPEN threats at or above workflow.security_block_on severity (the blocking gate)
 threats_open: 0
 asvs_level: 1
@@ -35,12 +35,12 @@ T-03-SC (package installs) is declared by every plan with the same mitigation an
 | T-03-02 | Spoofing | Client-generated student IDs | low | accept | IDs are TypeIDs validated by prefix and format (Phase 2 codec); a duplicate ID is a typed business rejection, never an overwrite | closed |
 | T-03-03 | Tampering | Silent DCB mismatch through raw UUID tags | high | mitigate | `KotlinTagResolver` stays the resolver; the tracer test asserts the exact `student=<TypeID>` tag set on Axon Server | closed |
 | T-03-32 | Tampering | Idempotency key text in a non-canonical form (upper case, braces) yielding two tags for one key | medium | mitigate | `IdempotencyKey.parse` accepts only the canonical lower-case UUID text; round-trip property test; plan 03-13 parses every key through it | closed |
-| T-03-33 | Tampering | A test fixture wired differently from production, so decision tests prove another system | medium | mitigate | `CommandServiceFixture.create` builds on `CommandServiceConfigurationEnhancer` and `registerCommandSlices`; the component test of plan 03-10 proves Spring discovers the same classes | open — below high threshold (non-blocking) |
+| T-03-33 | Tampering | A test fixture wired differently from production, so decision tests prove another system | medium | mitigate | `CommandServiceFixture.create` builds on `CommandServiceConfigurationEnhancer` and `registerCommandSlices`; the component test of plan 03-10 proves Spring discovers the same classes | closed |
 | T-03-07 | Tampering | Name uniqueness bypass through Unicode or case variants | high | mitigate | One kernel normalisation function (NFKC, whitespace collapse, `Locale.ROOT` lower case) used by the decision and the tag of plan 03-08; property tests; exact tag matching on the server (RESEARCH Tag Limits) | closed |
 | T-03-08 | Tampering | Control characters or oversized names in events and logs | medium | mitigate | `CourseName` rejects control characters and more than 100 code points; capacity bounded 1..1000; JSON goes through the validating constructors | closed |
 | T-03-34 | Repudiation | A record that misstates what a decision knew (wrong or missing knowledge marker) | medium | mitigate | Lowest-marker fold with the semantics of `DefaultEventStoreTransaction.updateAppendPosition`; tests for one and two source calls and for a decision that appended nothing; reconstruction from the | closed |
 | T-03-09 | Denial of Service | Retry amplification under contention (self-DoS) | high | mitigate | Bounded retries, capped full-jitter back-off, typed overload on exhaustion; property test of the delay bound; 40-way and tiny-bound proofs in plan 03-17 | closed |
-| T-03-10 | Information Disclosure | Store exception text in errors returned to callers | medium | mitigate | `CommandOverloadedException` message and details carry the attempt count and a code only; the store exception stays the local cause | open — below high threshold (non-blocking) |
+| T-03-10 | Information Disclosure | Store exception text in errors returned to callers | medium | mitigate | `CommandOverloadedException` message and details carry the attempt count and a code only; the store exception stays the local cause | closed |
 | T-03-20 | Tampering | Floating or substituted renderer image | medium | mitigate | Tag plus digest in the catalog, checked by `checkImageReferences`, tracked by Renovate; the stamp records the image reference and `checkDiagrams` compares it with the catalog | closed |
 | T-03-21 | Tampering | Hand-edited SVG diverging from its reviewed source | low | mitigate | SVG content hash in the stamp; `checkDiagrams` fails on any edit | closed |
 | T-03-04 | Information Disclosure | `DecisionRecorded` payload and publisher logs | medium | mitigate | Record core only: no payloads, no sourced events, no names; failure reduced to its type; acceptance gate greps the event for payload fields | closed |
@@ -76,10 +76,10 @@ T-03-SC (package installs) is declared by every plan with the same mitigation an
 *Severity: critical > high > medium > low — only open threats at or above workflow.security_block_on count toward threats_open*
 *Disposition: mitigate (implementation required) · accept (documented risk) · transfer (third-party)*
 
-### Open Findings (non-blocking)
+### Resolved Findings (quick task 261129-ezd)
 
-- **T-03-10.** The overload's message and details are clean, but `ConflictRetry` keeps the store failure as the cause, and the Axon Server connector 5.4.2 sends each cause's message across the hop (`ExceptionConverter.convertToErrorMessage` → `ErrorMessage.details`, rebuilt by `ExceptionFactory` as `AxonServerRemoteCommandHandlingException`). Axon Server's conflict text therefore reaches the caller. `OverloadIntegrationTest` checks only the exception class. Fix scheduled: build the overload without the store cause and assert the remote descriptions in `OverloadIntegrationTest`.
-- **T-03-33.** The fixture builds on the production enhancer and slice registrations, but `CommandServiceComponentTest` sends only `RegisterStudent` and `CreateCourse` through the Spring wiring; subscribe and unsubscribe never run through it. Fix scheduled: dispatch both through the Spring `CommandGateway` in the component test.
+- **T-03-10.** The overload's message and details are clean, but `ConflictRetry` keeps the store failure as the cause, and the Axon Server connector 5.4.2 sends each cause's message across the hop (`ExceptionConverter.convertToErrorMessage` → `ErrorMessage.details`, rebuilt by `ExceptionFactory` as `AxonServerRemoteCommandHandlingException`). Axon Server's conflict text therefore reaches the caller. `OverloadIntegrationTest` checks only the exception class. Closed by quick task 261129-ezd (commit 66a6479): `CommandOverloadedException` now extends `HandlerExecutionException` with no cause (UP-0018: `CommandExecutionException` requires a non-null cause), the store failure is logged locally, and `OverloadIntegrationTest` asserts on a real Axon Server that the remote message and every exception description end with the overload message, carry no store text, and that the failure is transient (it was sent as non-transient AXONIQ-4005 before). `ConflictRetryTest` asserts the null cause.
+- **T-03-33.** The fixture builds on the production enhancer and slice registrations, but `CommandServiceComponentTest` sends only `RegisterStudent` and `CreateCourse` through the Spring wiring; subscribe and unsubscribe never run through it. Closed by quick task 261129-ezd (commit cd83045): `CommandServiceComponentTest` sends `SubscribeStudent` and `UnsubscribeStudent` through the Spring `CommandGateway`, and the typed rejection on the second send shows the Spring path sources earlier events by the same criteria and tags.
 
 ### Threat Flags
 
@@ -104,6 +104,7 @@ T-03-SC (package installs) is declared by every plan with the same mitigation an
 | Audit Date | Threats Total | Closed | Open | Run By |
 |------------|---------------|--------|------|--------|
 | 2026-11-29 | 64 | 62 | 2 (medium, non-blocking) | gsd-security-auditor (ASVS 1, block_on high) |
+| 2026-11-29 | 64 | 64 | 0 | orchestrator re-check after quick task 261129-ezd (ASVS 1, L1 evidence) |
 
 ---
 
@@ -112,6 +113,14 @@ T-03-SC (package installs) is declared by every plan with the same mitigation an
 - [x] All threats have a disposition (mitigate / accept / transfer)
 - [x] Accepted risks documented in Accepted Risks Log
 - [x] `threats_open: 0` confirmed
-- [ ] `status: verified` set in frontmatter (after T-03-10 and T-03-33 are closed)
+- [x] `status: verified` set in frontmatter
 
-**Approval:** pending
+**Approval:** verified 2026-11-29
+
+## Security Audit 2026-11-29
+
+| Metric | Count |
+|---|---|
+| Threats found | 64 |
+| Closed | 64 |
+| Open | 0 |
