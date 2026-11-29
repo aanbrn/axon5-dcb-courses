@@ -18,9 +18,11 @@ import org.junit.jupiter.api.io.TempDir
  * requirement as a `@Tag`, and the tests of the decisions are named in business language.
  *
  * - Every test function of a decision test carries at least one requirement tag, on the function or on an enclosing
- *   class. The decision tests are the test classes of the `command.slice` packages and the race, narrow-boundary,
- *   overload and idempotency tests of the command service, at every suite level. Infrastructure tests carry no tag, so
- *   the catalogue shows only the tests that prove a rule.
+ *   class. The decision tests are the test classes of the slice packages, the sub-packages of `command.slice`, and the
+ *   race, narrow-boundary, overload and idempotency tests of the command service, at every suite level. The root
+ *   `command.slice` package belongs to no slice and holds shared helpers, such as the entity ID resolvers and the event
+ *   names, and its tests are infrastructure tests: they carry no tag, so the catalogue shows only the tests that prove
+ *   a rule.
  * - Every test function of a decision test and every `@Nested` class that encloses one has a backticked prose name.
  * - No production source declares a function with a backticked name: prose names belong to test sources only.
  *
@@ -164,7 +166,7 @@ class RuleTagArchitectureTest {
     }
 
     private fun isDecisionTest(declaration: KoClassDeclaration): Boolean =
-        declaration.containingFile.packagee?.name?.startsWith(ArchitectureScopes.SLICE_PACKAGE) == true ||
+        declaration.containingFile.packagee?.name?.startsWith("${ArchitectureScopes.SLICE_PACKAGE}.") == true ||
             DECISION_CLASS_NAME.matches(declaration.name)
 
     private fun probeFunctions(directory: Path, testSource: String): List<RuleCatalogue.TestFunction> {

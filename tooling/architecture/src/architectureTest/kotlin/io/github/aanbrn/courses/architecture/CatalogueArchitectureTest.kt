@@ -190,6 +190,8 @@ class CatalogueArchitectureTest {
         page shouldContain "unit: [TypeIdVectorsTest: "
         page shouldContain "](../../backend/contracts/kernel/src/test/kotlin/"
         page shouldContain "integration: [SubscribeRaceIntegrationTest: "
+        page shouldContain "<!-- vale off -->"
+        page shouldContain "<!-- vale on -->"
     }
 
     @Test
