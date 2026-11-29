@@ -29,10 +29,11 @@ import tools.jackson.module.kotlin.KotlinModule
  * [StudentName], [CourseName] and [Capacity], so a malformed or wrong-prefix ID, a code that is not lower-case
  * kebab-case, a name that breaks its rules or a capacity outside its bounds fails deserialisation (D-14). A name is
  * never trimmed on the way in: a stored or sent name is already trimmed, and one that is not breaks the rule instead of
- * being repaired silently. A capacity is read only from an integer JSON number, never from text or a fraction. A
- * failure is reported through the [DeserializationContext] as an `InvalidFormatException` that names the value and the
- * target type and keeps the original `IllegalArgumentException` as its cause. The module knows the kernel only:
- * polymorphic results carry their own `@JsonTypeInfo` on the contract type.
+ * being repaired silently. An ID, a code or a name is read only from a JSON string, never from a number, a boolean, an
+ * object or an array, and a capacity only from an integer JSON number, never from text or a fraction. A failure is
+ * reported through the [DeserializationContext] as an `InvalidFormatException` that names the value and the target type
+ * and keeps the original `IllegalArgumentException` as its cause. The module knows the kernel only: polymorphic results
+ * carry their own `@JsonTypeInfo` on the contract type.
  *
  * These types are registered as values, not as map keys. As a map key, jackson-module-kotlin unboxes a value class, so
  * an entity ID key is written as its raw UUID, not as its TypeID, and is read back from that UUID; a key in the TypeID
@@ -70,11 +71,18 @@ class CoursesJsonModule : SimpleModule("courses") {
 /**
  * Reads a value of [target] from its JSON string with [parse], and reports text that [parse] rejects through the
  * deserialization context, which is Jackson's own idiom for types that are read from a string.
+ *
+ * Only a JSON string is read, like [CapacityDeserializer] reads only an integer number: a number, a boolean, an object
+ * or an array is not text and is refused by the context's own unexpected-token handling, so `5` never becomes the name
+ * `"5"`.
  */
 private class FromStringDeserializer<T : Any>(private val target: Class<T>, private val parse: (String) -> T) :
     ValueDeserializer<T>() {
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): T {
-        val text = p.valueAsString.orEmpty()
+        if (p.currentToken() != JsonToken.VALUE_STRING) {
+            return target.cast(ctxt.handleUnexpectedToken(target, p))
+        }
+        val text = p.string
         try {
             return parse(text)
         } catch (failure: IllegalArgumentException) {

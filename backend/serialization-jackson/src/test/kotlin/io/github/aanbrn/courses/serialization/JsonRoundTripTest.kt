@@ -12,6 +12,7 @@ import io.github.aanbrn.courses.contracts.kernel.Capacity
 import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.CourseName
 import io.github.aanbrn.courses.contracts.kernel.RejectionCode
+import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.StudentName
 import io.github.aanbrn.courses.contracts.kernel.fixtures.TestIds
 import io.kotest.assertions.throwables.shouldThrow
@@ -27,6 +28,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import tools.jackson.core.JacksonException
 import tools.jackson.databind.exc.InvalidFormatException
+import tools.jackson.databind.exc.MismatchedInputException
 import tools.jackson.module.kotlin.readValue
 
 /**
@@ -249,6 +251,40 @@ class JsonRoundTripTest {
     fun `a capacity that is not an integer number fails deserialisation`() {
         listOf("\"$CAPACITY\"", "30.5", "true", "[]").forEach { json ->
             shouldThrow<JacksonException> { mapper.readValue(json, Capacity::class.java) }
+        }
+    }
+
+    @Test
+    fun `a value read from text is refused for a number, a boolean, an object and an array`() {
+        val targets =
+            listOf(
+                CourseName::class.java,
+                StudentName::class.java,
+                RejectionCode::class.java,
+                CourseId::class.java,
+                StudentId::class.java,
+            )
+
+        targets.forEach { target ->
+            listOf("12345", "7.5", "true", "{}", "[]", """["Event Modeling"]""").forEach { json ->
+                val failure = shouldThrow<JacksonException> { mapper.readValue(json, target) }
+
+                failure.shouldBeInstanceOf<MismatchedInputException>()
+            }
+        }
+    }
+
+    @Test
+    fun `a number or a boolean in the place of a name inside a message is not read as the name`() {
+        val studentId = TestIds.studentId(1)
+
+        listOf("5", "true", "{}").forEach { token ->
+            shouldThrow<MismatchedInputException> {
+                mapper.readValue("""{"studentId":"$studentId","name":$token}""", RegisterStudent::class.java)
+            }
+            shouldThrow<MismatchedInputException> {
+                mapper.readValue("""{"name":$token,"capacity":$CAPACITY}""", CourseDraft::class.java)
+            }
         }
     }
 
