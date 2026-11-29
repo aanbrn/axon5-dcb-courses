@@ -71,6 +71,11 @@ non-null cause on `CommandExecutionException` and a nullable one on `QueryExecut
 difference was found in these pull requests or in #3816. The constructors are unchanged on `main` and on `axon-5.4.x` as
 of 2026-11-29 (research).
 
+The project's own material passes a `null` cause to `CommandExecutionException`: the reference-guide example
+`InventoryAutomation.java` (lines 36 to 44 at `axon-5.4.2`) and `CommandExecutionExceptionTest` (line 38). Both compile
+because `javac` ignores the annotations, and neither can be written that way in Kotlin (second independent review,
+2026-11-29).
+
 [package-info]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/package-info.java#L20
 [command-exception]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/CommandExecutionException.java#L36-L101
 [handler-exception]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/HandlerExecutionException.java#L70-L135
@@ -149,7 +154,7 @@ Title: Should the constructors of `CommandExecutionException` accept a missing c
 
 Should the constructors of `CommandExecutionException` accept a `null` cause, as those of its base class
 `HandlerExecutionException` do? A command handler that wants to fail with application-specific `details` and no cause
-chain cannot do so from Kotlin today.
+chain cannot do so through `CommandExecutionException` from Kotlin today.
 
 ### Current Behaviour
 
@@ -166,10 +171,11 @@ which `SimpleQueryBus` calls with `null`
 but not on the other three
 ([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/queryhandling/QueryExecutionException.java#L53-L94)).
 
-These annotations came with #4251 (for #3816), which marked the packages `@NullMarked` and in the same change added
-`@Nullable` to the `HandlerExecutionException` causes and to that one `QueryExecutionException` constructor. The open
-#5208 continues the pattern: its new `CommandExecutionException` constructor takes a non-null cause, its new
-`QueryExecutionException` constructor a nullable one. I could not find a stated reason for the difference.
+The `@NullMarked` packages and the first of these annotations came with #4251 (for #3816), which in the same change
+added `@Nullable` to the `HandlerExecutionException` causes and to that one `QueryExecutionException` constructor.
+#4867 later added the `@Internal` converter constructors with the same split, and the open #5208 continues it: its new
+`CommandExecutionException` constructor takes a non-null cause, its new `QueryExecutionException` constructor a
+nullable one. I could not find a stated reason for the difference.
 
 Java callers are unaffected, since `javac` ignores the annotations. Kotlin 2.4.21 (JSpecify strict by default since
 Kotlin 2.1), with `axon-messaging` and `axon-common` 5.4.2 on the classpath, rejects:
@@ -184,6 +190,12 @@ class Overloaded : CommandExecutionException("Too busy", null, mapOf("attempts" 
 error: null cannot be a value of a non-null type 'Throwable'.
 ```
 
+The reference guide uses a `null` cause in exactly this situation
+([example](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/docs/reference-guide/modules/messaging-concepts/examples/messagingconcepts/exceptionhandling/details/InventoryAutomation.java#L36-L44)),
+as does `CommandExecutionExceptionTest`
+([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/test/java/org/axonframework/messaging/commandhandling/CommandExecutionExceptionTest.java#L38)),
+so that example cannot be written in Kotlin as shown.
+
 ### Wanted Behaviour
 
 First, a question: is the non-null `cause` of these constructors intended?
@@ -193,7 +205,8 @@ If it is not, annotate the `cause` parameter of the `CommandExecutionException` 
 descriptors, and widening a parameter to nullable breaks no Java or Kotlin caller, so the change is source and binary
 compatible.
 
-If it is intended, a Javadoc note on these constructors would tell handler authors that a cause is required.
+If it is intended, a Javadoc note on these constructors would tell handler authors that a cause is required, and the
+reference-guide example above would need a cause.
 
 I am happy to contribute a pull request if a change is wanted.
 
