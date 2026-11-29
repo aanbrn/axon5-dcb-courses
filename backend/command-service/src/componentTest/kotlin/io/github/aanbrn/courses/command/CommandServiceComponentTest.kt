@@ -12,6 +12,12 @@ import io.github.aanbrn.courses.contracts.commands.CreateCourseResult
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentRejection
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
+import io.github.aanbrn.courses.contracts.commands.SubscribeRejection
+import io.github.aanbrn.courses.contracts.commands.SubscribeResult
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeRejection
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeResult
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudent
 import io.github.aanbrn.courses.contracts.events.diagnostics.DecisionOutcomes
 import io.github.aanbrn.courses.contracts.events.diagnostics.DecisionRecorded
 import io.github.aanbrn.courses.contracts.kernel.Capacity
@@ -65,7 +71,10 @@ import org.springframework.context.annotation.Import
 /**
  * The Spring Boot wiring of the command service, proven without Axon Server or PostgreSQL (D-30): the context starts
  * with Axon Server switched off and the events in memory, the slices are discovered by their stereotypes, and commands
- * dispatched through the Spring-wired [CommandGateway] come back as typed sealed results.
+ * dispatched through the Spring-wired [CommandGateway] come back as typed sealed results. All four command slices are
+ * dispatched here, so the stereotype discovery of the service and `registerCommandSlices` of the test fixture are
+ * proven to agree for every slice: a second send of subscribe and of unsubscribe is rejected only when the Spring path
+ * sources the earlier events by the same criteria and tags as the fixture.
  *
  * The rule tests carry the requirement tags, because they prove the rule through the entry point of the service. The
  * remaining tests prove the infrastructure of the service and carry no requirement tag (D-31): the published decision
@@ -96,6 +105,32 @@ constructor(
 
         register(student) shouldBe RegisterStudentResult.Registered
         register(student) shouldBe RegisterStudentResult.Rejected(RegisterStudentRejection.STUDENT_ALREADY_REGISTERED)
+    }
+
+    @Test
+    @Tag("SUBS-01")
+    @Tag("SUBS-02")
+    fun `subscribing a registered student succeeds once and then rejects the student as already subscribed`() {
+        val student = StudentId.random()
+        val course = CourseId.random()
+        register(student) shouldBe RegisterStudentResult.Registered
+        create("Subscription Modeling $course", course) shouldBe CreateCourseResult.Created
+
+        subscribe(course, student) shouldBe SubscribeResult.Subscribed
+        subscribe(course, student) shouldBe SubscribeResult.Rejected(SubscribeRejection.ALREADY_SUBSCRIBED)
+    }
+
+    @Test
+    @Tag("SUBS-06")
+    fun `unsubscribing a subscribed student succeeds once and then rejects the student as not subscribed`() {
+        val student = StudentId.random()
+        val course = CourseId.random()
+        register(student) shouldBe RegisterStudentResult.Registered
+        create("Unsubscription Modeling $course", course) shouldBe CreateCourseResult.Created
+        subscribe(course, student) shouldBe SubscribeResult.Subscribed
+
+        unsubscribe(course, student) shouldBe UnsubscribeResult.Unsubscribed
+        unsubscribe(course, student) shouldBe UnsubscribeResult.Rejected(UnsubscribeRejection.NOT_SUBSCRIBED)
     }
 
     @Test
@@ -252,6 +287,12 @@ constructor(
 
     private fun create(name: String, course: CourseId = CourseId.random()): CreateCourseResult =
         send(CreateCourse(course, CourseName.of(name), Capacity(CAPACITY)), CreateCourseResult::class.java)
+
+    private fun subscribe(course: CourseId, student: StudentId): SubscribeResult =
+        send(SubscribeStudent(course, student), SubscribeResult::class.java)
+
+    private fun unsubscribe(course: CourseId, student: StudentId): UnsubscribeResult =
+        send(UnsubscribeStudent(course, student), UnsubscribeResult::class.java)
 
     private fun <R : Any> send(command: Any, resultType: Class<R>, key: IdempotencyKey = IdempotencyKey.random()): R =
         commandGateway
