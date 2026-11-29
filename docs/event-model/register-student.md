@@ -73,5 +73,9 @@ condition that rejects a concurrent registration of the same ID.
 
 - Tests: [`RegisterStudentTest`](../../backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/registerstudent/RegisterStudentTest.kt),
   tagged `STUD-01`.
-- Decisions: [ADR-0007: Entity IDs are TypeID value classes, tagged and serialized through Kotlin-aware wiring](../adr/0007-kotlin-ids-tags-and-serialization.md)
-  and [ADR-0017: Documentation diagrams are rendered to stamped SVG with a pinned mermaid-cli and embedded through `<picture>`](../adr/0017-diagrams-rendered-to-svg.md).
+- Decisions: [ADR-0007: Entity IDs are TypeID value classes, tagged and serialized through Kotlin-aware wiring](../adr/0007-kotlin-ids-tags-and-serialization.md),
+  [ADR-0017: Documentation diagrams are rendered to stamped SVG with a pinned mermaid-cli and embedded through `<picture>`](../adr/0017-diagrams-rendered-to-svg.md),
+  [ADR-0020: Decision records are diagnostic events in the DCB context](../adr/0020-decision-records-as-diagnostic-events.md),
+  [ADR-0021: Idempotency keys are enforced inside the DCB decision](../adr/0021-idempotency-keys-inside-the-decision.md),
+  [ADR-0022: Command input is valid by construction; course names have one normalisation](../adr/0022-valid-by-construction-command-values.md) and
+  [ADR-0023: Events are minimal, permissive facts with golden files](../adr/0023-event-catalogue-and-versioning.md).
