@@ -1,0 +1,1 @@
+No external API integration: the task edits one Markdown upstream record (docs/upstream/0018-command-execution-exception-nullable-cause.md); its only GitHub contact is read-only `gh api -X GET` lookups that re-verify facts, and no code consumes or wraps an API.
