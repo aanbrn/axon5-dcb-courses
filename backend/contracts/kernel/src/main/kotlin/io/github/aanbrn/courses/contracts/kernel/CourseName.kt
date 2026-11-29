@@ -8,13 +8,27 @@ import java.util.Locale
 private val WHITESPACE_RUN = Regex("(?U)\\s+")
 
 /**
+ * Whether [codePoint] is an invisible character that a name must not contain: a control character (Unicode category
+ * `Cc`) or a format character (category `Cf`), such as the zero-width space U+200B, the byte order mark U+FEFF or the
+ * bidirectional overrides U+202A to U+202E. Neither `trim` nor the white space collapse treats a format character as
+ * white space and NFKC keeps it, so one would make two spellings of a name look alike but differ, or a name look blank.
+ */
+internal fun isInvisibleCharacter(codePoint: Int): Boolean =
+    Character.getType(codePoint).let { it == Character.CONTROL.toInt() || it == Character.FORMAT.toInt() }
+
+/** A format character (Unicode category `Cf`), which [normalizeCourseName] drops. */
+private fun isFormatCharacter(codePoint: Int): Boolean = Character.getType(codePoint) == Character.FORMAT.toInt()
+
+/**
  * Produces the uniqueness key of a course name: the one definition of "the same name" (D-13).
  *
- * The text is normalised to Unicode NFKC, every run of white space becomes one space, surrounding white space is
- * removed, and the result is lower-cased with [Locale.ROOT], so that the outcome never depends on the default locale of
- * the JVM. ICU4J full case folding is deliberately not used (D-13). The collapse comes before the trim, so a white
- * space character that only the collapse recognises, such as the next-line character U+0085, cannot leave a space at an
- * edge and the function stays idempotent.
+ * Format characters (Unicode category `Cf`, such as the zero-width space) are dropped first, so that a name with an
+ * invisible character is the same name as the one without it, and dropping them before the NFKC step keeps the function
+ * idempotent. The text is then normalised to Unicode NFKC, every run of white space becomes one space, surrounding
+ * white space is removed, and the result is lower-cased with [Locale.ROOT], so that the outcome never depends on the
+ * default locale of the JVM. ICU4J full case folding is deliberately not used (D-13). The collapse comes before the
+ * trim, so a white space character that only the collapse recognises, such as the next-line character U+0085, cannot
+ * leave a space at an edge and the function stays idempotent.
  *
  * The decision that rejects a taken name and the `course-name` tag that records it must both use this function, and
  * nothing else may produce the value. It is **one-way** once a value is persisted: Axon Server matches tag values
@@ -24,20 +38,25 @@ private val WHITESPACE_RUN = Regex("(?U)\\s+")
  * @param text the name as written, in any Unicode form
  * @return the normalised name
  */
-fun normalizeCourseName(text: String): String =
-    Normalizer.normalize(text, Normalizer.Form.NFKC).replace(WHITESPACE_RUN, " ").trim().lowercase(Locale.ROOT)
+fun normalizeCourseName(text: String): String {
+    val visible = text.codePoints().filter { !isFormatCharacter(it) }.toArray()
+    return Normalizer.normalize(String(visible, 0, visible.size), Normalizer.Form.NFKC)
+        .replace(WHITESPACE_RUN, " ")
+        .trim()
+        .lowercase(Locale.ROOT)
+}
 
 /**
  * The display name of a course.
  *
  * A name is valid by construction (D-14, D-15): it is already trimmed, holds 1 to [MAX_LENGTH] Unicode code points,
- * counted after trimming, and contains no control character. The display form is kept as written; two names are the
- * same course name when their [normalized] forms are equal. Use [of] to turn text from a caller into a name; the
- * constructor does not trim, it refuses.
+ * counted after trimming, and contains no control or format character. The display form is kept as written; two names
+ * are the same course name when their [normalized] forms are equal. Use [of] to turn text from a caller into a name;
+ * the constructor does not trim, it refuses.
  *
  * @property value the name text in its display form
  * @throws IllegalArgumentException if [value] is untrimmed, empty, longer than [MAX_LENGTH] code points or holds a
- *   control character
+ *   control or format character
  */
 @JvmInline
 value class CourseName(val value: String) {
@@ -47,8 +66,8 @@ value class CourseName(val value: String) {
         require(value.codePointCount(0, value.length) in 1..MAX_LENGTH) {
             "A course name must hold 1 to $MAX_LENGTH characters"
         }
-        require(value.codePoints().noneMatch { Character.getType(it) == Character.CONTROL.toInt() }) {
-            "A course name must not contain control characters"
+        require(value.codePoints().noneMatch(::isInvisibleCharacter)) {
+            "A course name must not contain control or format characters"
         }
     }
 

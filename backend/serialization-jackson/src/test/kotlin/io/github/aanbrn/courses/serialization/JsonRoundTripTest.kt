@@ -212,7 +212,8 @@ class JsonRoundTripTest {
 
         val invalid = failure.invalidFormat()
         invalid.targetType shouldBe CourseName::class.java
-        invalid.cause.shouldBeInstanceOf<IllegalArgumentException>().message shouldContain "control characters"
+        invalid.cause.shouldBeInstanceOf<IllegalArgumentException>().message shouldContain
+            "control or format characters"
     }
 
     @Test
@@ -292,7 +293,8 @@ class JsonRoundTripTest {
 
         val invalid = failure.invalidFormat()
         invalid.targetType shouldBe StudentName::class.java
-        invalid.cause.shouldBeInstanceOf<IllegalArgumentException>().message shouldContain "control characters"
+        invalid.cause.shouldBeInstanceOf<IllegalArgumentException>().message shouldContain
+            "control or format characters"
     }
 
     @Test

@@ -51,14 +51,15 @@ uniqueness in one place, with no dependency.
   values are read only through their validating constructors, so an invalid JSON value fails with the original
   `IllegalArgumentException` as the cause.
 - **The bounds (D-15).** A course name has 1 to 100 Unicode code points after trimming, counted as code points so that a
-  supplementary character counts once, and no control character; its display form is kept as written, and the
+  supplementary character counts once, and no control or format character (Unicode categories `Cc` and `Cf`, such as the
+  zero-width space or the right-to-left override); its display form is kept as written, and the
   constructor refuses an untrimmed value instead of repairing it. A capacity is between 1 and 1000. A student has a
   display name of 1 to 100 code points under the same rules, no email and no uniqueness. The limit of three courses per
   student is a constant of the domain code (`MAX_COURSES_PER_STUDENT`), not configuration.
-- **One normalisation (D-13).** `normalizeCourseName` is the only producer of the uniqueness key: NFKC, then every run
-  of white space becomes one space, then trim, then `lowercase(Locale.ROOT)`, so that the result never depends on the
-  default locale of the JVM. The decision that rejects a taken name and the `course-name` tag use this one function,
-  through `CourseName.normalized`.
+- **One normalisation (D-13).** `normalizeCourseName` is the only producer of the uniqueness key: format characters
+  (category `Cf`) are dropped, then NFKC, then every run of white space becomes one space, then trim, then
+  `lowercase(Locale.ROOT)`, so that the result never depends on the default locale of the JVM. The decision that
+  rejects a taken name and the `course-name` tag use this one function, through `CourseName.normalized`.
 - **Where the key lives.** `CourseCreated` carries both the display `name` and the `normalizedName`, and the latter is
   the value of the `course-name` tag, so the fact records the key its uniqueness was checked with. The create-course
   decision sources the events that carry the course ID or the normalised name, restricted to course creations, so a
@@ -67,6 +68,12 @@ uniqueness in one place, with no dependency.
   character U+0085 as white space, but the Unicode-aware collapse does, so `"a\u0085"` became `"a "` and a second
   normalisation changed it again. Collapsing first keeps the function idempotent. The flaw was found while the function
   was designed, before any value was persisted, and the idempotence property now pins the order.
+- **Invisible characters are refused and dropped.** Neither `trim` nor the white space collapse treats a format
+  character as white space, and NFKC keeps it, so `Ma\u200Bth` was a different course name from `Math` that no reader
+  can tell apart, and a name of one zero-width space was valid and blank. The value types now refuse a format character
+  like a control character, and `normalizeCourseName` drops them before NFKC (after NFKC a mark could compose with the
+  letter before it and break idempotence), so the validity rule and the uniqueness key agree. The drop was added
+  before any value was persisted.
 - **No hash.** A probe against the pinned Axon Server accepted and exactly matched tag values of 70 019 bytes, Unicode,
   white space, control characters and the empty string. No limit appears in a realistic range, so the readable
   normalised name goes into the tag and the hash fallback is not needed.
@@ -83,6 +90,10 @@ uniqueness in one place, with no dependency.
   value, so changing the function silently breaks the uniqueness of every course created before the change. A different
   definition needs a migration, not an edit.
 - Bad, because some spellings that a reader may consider equal stay different names, as the case folding above shows.
+- Bad, because refusing every format character also refuses the zero-width joiner of emoji sequences such as a family
+  emoji and the zero-width non-joiner that Persian and some Indic scripts need. The project accepts this for the
+  course name, where uniqueness matters, and for the student name, which has no spelling that needs them in the
+  reference domain; revisit it when a real name needs one.
 - Bad, because the BFF of Phase 5 must translate a construction failure into a 400 response. Until then the check is a
   contract of the value types and not an API behaviour.
 
@@ -91,8 +102,10 @@ uniqueness in one place, with no dependency.
 - `CourseNameTest` pins the function and the type: examples for trimming, inner white space, full-width letters,
   non-breaking spaces and compatibility forms, the Turkish dotted capital letter under a `tr-TR` default locale,
   idempotence over the whole Unicode range and invariance under surrounding white space as properties, the bounds of 1
-  and 100 code points and the refusal of control characters. `CapacityTest` pins 1 and 1000 and the refusal of
-  everything outside. `JsonRoundTripTest` pins the JSON path through the validating constructors.
+  and 100 code points and the refusal of control and format characters, including a name of one invisible character and
+  the dropping of format characters by the function. `StudentNameTest` pins the same refusal for student names.
+  `CapacityTest` pins 1 and 1000 and the refusal of everything outside. `JsonRoundTripTest` pins the JSON path through
+  the validating constructors.
 - `CreateCourseTest` is the business specification of the decision: a name that differs only in case and white space is
   taken, full-width letters are the same name, the ID rule wins over the name rule, a creation with another name is
   outside the boundary, and the created event is tagged with the course and its normalised name.

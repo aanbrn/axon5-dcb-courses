@@ -5,11 +5,12 @@ package io.github.aanbrn.courses.contracts.kernel
  * The display name of a student.
  *
  * A name is valid by construction: it is already trimmed, holds 1 to [MAX_LENGTH] Unicode code points and contains no
- * control character. Use [of] to turn text from a caller into a name; the constructor does not trim, it refuses.
+ * control or format character. Use [of] to turn text from a caller into a name; the constructor does not trim, it
+ * refuses.
  *
  * @property value the name text
  * @throws IllegalArgumentException if [value] is untrimmed, empty, longer than [MAX_LENGTH] code points or holds a
- *   control character
+ *   control or format character
  */
 @JvmInline
 value class StudentName(val value: String) {
@@ -19,8 +20,8 @@ value class StudentName(val value: String) {
         require(value.codePointCount(0, value.length) in 1..MAX_LENGTH) {
             "A student name must hold 1 to $MAX_LENGTH characters"
         }
-        require(value.codePoints().noneMatch { Character.getType(it) == Character.CONTROL.toInt() }) {
-            "A student name must not contain control characters"
+        require(value.codePoints().noneMatch(::isInvisibleCharacter)) {
+            "A student name must not contain control or format characters"
         }
     }
 

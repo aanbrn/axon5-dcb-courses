@@ -19,7 +19,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 
 /**
- * Property tests of the student name rules: trimmed, 1 to 100 Unicode code points, no ISO control character.
+ * Property tests of the student name rules: trimmed, 1 to 100 Unicode code points, no ISO control or format character.
  *
  * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
  */
@@ -75,6 +75,19 @@ class StudentNameTest {
     }
 
     @Test
+    fun `a format character inside the text is rejected, a zero-width space and a right-to-left override included`() {
+        runBlocking<Unit> {
+            checkAll(Arb.textWithFormatCharacter()) { text ->
+                shouldThrow<IllegalArgumentException> { StudentName(text) }
+                shouldThrow<IllegalArgumentException> { StudentName.of(text) }
+            }
+        }
+        shouldThrow<IllegalArgumentException> { StudentName.of("\u200B") }
+        shouldThrow<IllegalArgumentException> { StudentName.of("Ada\u202ELovelace") }
+        shouldThrow<IllegalArgumentException> { StudentName.of("\uFEFFAda") }
+    }
+
+    @Test
     fun `of trims the surrounding whitespace and keeps the inner whitespace as typed`() {
         StudentName.of("  Ada  Lovelace ").value shouldBe "Ada  Lovelace"
     }
@@ -94,6 +107,7 @@ class StudentNameTest {
         const val LAST_C0_CONTROL = 31
         const val DELETE = 127
         const val LAST_C1_CONTROL = 159
+        val FORMAT_CHARACTERS = listOf(0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x202A, 0x202E, 0x2066, 0x2069)
 
         /** Printable ASCII, Cyrillic and Katakana text that survives trimming, so that [StudentName] takes it as is. */
         fun Arb.Companion.validNameText(): Arb<String> =
@@ -108,6 +122,14 @@ class StudentNameTest {
             val side = Arb.string(1..MAX_SIDE_LENGTH, Codepoint.alphanumeric())
             val control = Arb.of(listOf(FIRST_C0_CONTROL..LAST_C0_CONTROL, DELETE..LAST_C1_CONTROL).flatten())
             return Arb.bind(side, control, side) { before, code, after ->
+                before + String(Character.toChars(code)) + after
+            }
+        }
+
+        /** Text with one format character between two non-empty alphanumeric parts. */
+        fun Arb.Companion.textWithFormatCharacter(): Arb<String> {
+            val side = Arb.string(1..MAX_SIDE_LENGTH, Codepoint.alphanumeric())
+            return Arb.bind(side, Arb.of(FORMAT_CHARACTERS), side) { before, code, after ->
                 before + String(Character.toChars(code)) + after
             }
         }

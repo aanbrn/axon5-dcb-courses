@@ -155,6 +155,33 @@ class CourseNameTest {
     }
 
     @Test
+    fun `a format character anywhere in a name is rejected, so an invisible character cannot make a second spelling`() {
+        listOf("Ma\u200Bth", "Math\u2060", "\uFEFFMath", "a\u202Eb", "a\u202Ab", "a\u2066b", "a\u200Db", "a\u00ADb")
+            .forEach { text -> shouldThrow<IllegalArgumentException> { CourseName.of(text) } }
+        shouldThrow<IllegalArgumentException> { CourseName("Ma\u200Bth") }.message.orEmpty() shouldContain "format"
+    }
+
+    @Test
+    fun `a name made only of an invisible character is rejected`() {
+        listOf("\u200B", "\u200B\u200B", "\uFEFF", "\u2060").forEach { text ->
+            shouldThrow<IllegalArgumentException> { CourseName.of(text) }
+        }
+    }
+
+    @Test
+    fun `normalisation drops format characters, so a name with an invisible character equals the one without it`() {
+        normalizeCourseName("Ma\u200Bth") shouldBe normalizeCourseName("Math")
+        normalizeCourseName("\uFEFFMath\u200D") shouldBe "math"
+        normalizeCourseName("a\u202E b") shouldBe "a b"
+        normalizeCourseName("\u200B") shouldBe ""
+    }
+
+    @Test
+    fun `a format character between a base letter and a combining mark does not change the normalised form`() {
+        normalizeCourseName("e\u200B\u0301") shouldBe normalizeCourseName("\u00E9")
+    }
+
+    @Test
     fun `the longest name is one hundred code points`() {
         CourseName.MAX_LENGTH shouldBe MAX_NAME_LENGTH
     }
@@ -185,6 +212,9 @@ class CourseNameTest {
                 0x0345,
                 0x0307,
                 0x0323,
+                0x200B,
+                0xFEFF,
+                0x202E,
                 0x1F600,
             )
 
@@ -199,11 +229,13 @@ class CourseNameTest {
 
         val ANY_TEXT: Arb<String> = Arb.list(ANY_CODE_POINT, 0..MAX_CODE_POINTS).map { it.toText() }
 
-        /** Raw text a caller could send for a valid name: no control character, not blank after trimming. */
+        /** Raw text a caller could send for a valid name: no control or format character, not blank after trimming. */
         val VALID_RAW_NAME: Arb<String> =
             Arb.list(
                     ANY_CODE_POINT.filter {
-                        Character.getType(it) != Character.CONTROL.toInt() && Character.isDefined(it)
+                        Character.getType(it) != Character.CONTROL.toInt() &&
+                            Character.getType(it) != Character.FORMAT.toInt() &&
+                            Character.isDefined(it)
                     },
                     1..MAX_CODE_POINTS,
                 )
