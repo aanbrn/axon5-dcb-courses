@@ -9,6 +9,7 @@ import io.kotest.matchers.maps.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlin.io.path.invariantSeparatorsPathString
 import org.junit.jupiter.api.Test
 
 /**
@@ -229,7 +230,11 @@ class EventModelPageArchitectureTest {
             emptySet()
         }
 
-    private fun read(fileName: String): String = Files.readString(directory.resolve(fileName))
+    private fun read(fileName: String): String {
+        val file = directory.resolve(fileName)
+        check(Files.isRegularFile(file)) { "$fileName is missing under $EVENT_MODEL_DIRECTORY" }
+        return Files.readString(file)
+    }
 
     /**
      * A frame of an Event Modeling diagram source.
@@ -251,7 +256,7 @@ class EventModelPageArchitectureTest {
         val CAMEL_CASE_BOUNDARY = Regex("(?<=[a-z0-9])(?=[A-Z])")
 
         /** The kebab-case of a command class name, which names the page and the diagram files of its slice. */
-        fun kebabCase(className: String): String = className.lowercase()
+        fun kebabCase(className: String): String = className.replace(CAMEL_CASE_BOUNDARY, "-").lowercase()
 
         /** The files of a slice or of the overview, by the kebab-case name that they share. */
         fun artifactsOf(name: String): List<String> =
@@ -262,26 +267,67 @@ class EventModelPageArchitectureTest {
         /**
          * The files that each of [commands] lacks among [existing], by command; a command with every file is absent.
          */
-        fun missingArtifacts(commands: List<String>, existing: Set<String>): Map<String, List<String>> = emptyMap()
+        fun missingArtifacts(commands: List<String>, existing: Set<String>): Map<String, List<String>> =
+            commands
+                .associateWith { command -> artifactsOf(kebabCase(command)).filterNot { it in existing } }
+                .filterValues { it.isNotEmpty() }
 
         /** The prose names that the `Test:` lines of [page] cite, in page order. */
-        fun citedTestNames(page: String): List<String> = emptyList()
+        fun citedTestNames(page: String): List<String> = CITED_TEST.findAll(page).map { it.groupValues[1] }.toList()
 
         /** The cited test names of [page] that are not in [available]. */
-        fun unresolvedTests(page: String, available: Set<String>): List<String> = emptyList()
+        fun unresolvedTests(page: String, available: Set<String>): List<String> =
+            citedTestNames(page).filterNot { it in available }
 
         /** The relative paths of the Kotlin files that [page] links. */
-        fun linkedSources(page: String): List<String> = emptyList()
+        fun linkedSources(page: String): List<String> =
+            LINKED_KOTLIN_FILE.findAll(page).map { it.groupValues[1] }.toList()
 
-        /** The headings of the examples of [page] that have no `Test:` line. */
-        fun examplesWithoutTest(page: String): List<String> = emptyList()
+        /**
+         * The headings of the examples of [page] that have no `Test:` line.
+         *
+         * An example is a third-level heading inside the `## Examples` section, and its `Test:` line must come before
+         * the next heading.
+         */
+        fun examplesWithoutTest(page: String): List<String> {
+            val withoutTest = mutableListOf<String>()
+            var inExamples = false
+            var current: String? = null
+            var currentHasTest = false
+
+            fun closeExample() {
+                current?.takeUnless { currentHasTest }?.let(withoutTest::add)
+                current = null
+            }
+            page.lines().forEach { line ->
+                when {
+                    line.startsWith("## ") -> {
+                        closeExample()
+                        inExamples = line.removePrefix("## ").trim() == "Examples"
+                    }
+                    inExamples && line.startsWith("### ") -> {
+                        closeExample()
+                        current = line.removePrefix("### ").trim()
+                        currentHasTest = false
+                    }
+                    CITED_TEST.containsMatchIn(line) -> currentHasTest = true
+                }
+            }
+            closeExample()
+            return withoutTest
+        }
 
         /** The frames of a diagram source, in order. */
-        fun frames(source: String): List<Frame> = emptyList()
+        fun frames(source: String): List<Frame> =
+            FRAME.findAll(source).map { Frame(it.groupValues[1], it.groupValues[2]) }.toList()
 
-        /** The names of the test functions that a Kotlin file declares. */
+        /**
+         * The names of the test functions that a Kotlin file declares.
+         *
+         * Konsist resolves the path of a file against the repository root, so the absolute path is made relative to it.
+         */
         fun testFunctionNames(file: Path): Set<String> =
-            Konsist.scopeFromFile(file.toString())
+            Konsist.scopeFromFile(ArchitectureScopes.repositoryRoot.relativize(file).invariantSeparatorsPathString)
                 .classes(includeNested = true)
                 .flatMap { it.functions() }
                 .filter { function -> function.hasAnnotationWithName(TEST_FUNCTION_ANNOTATIONS) }
