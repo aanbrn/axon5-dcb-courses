@@ -210,7 +210,7 @@ class EventModelPageArchitectureTest {
         val page =
             """
             - Tests: [`AFirstTest`](../../backend/a/FirstTest.kt), tagged `STUD-01`, and
-              [`ASecondTest`](../../backend/b/SecondTest.kt).
+                [`ASecondTest`](../../backend/b/SecondTest.kt).
             - Decisions: [ADR-0007](../adr/0007-kotlin-ids-tags-and-serialization.md).
             """
                 .trimIndent()
