@@ -157,7 +157,9 @@ object RuleCatalogue {
             val tested = section.requirements.filter { it.id in byTag }
             tested
                 .takeIf { it.isNotEmpty() }
-                ?.let { listOf("## ${section.title}", PROSE_LINT_OFF, requirementTable(it, byTag), PROSE_LINT_ON) }
+                ?.let {
+                    listOf("## ${section.title}", PROSE_LINT_OFF, PageTables.requirementTable(it, byTag), PROSE_LINT_ON)
+                }
         }
         return (listOf(GENERATED_NOTE, "# Business rules", INTRODUCTION) + tables.flatten()).joinToString(
             separator = "\n\n",
@@ -181,7 +183,20 @@ object RuleCatalogue {
      */
     fun page(): String = render(requirementSections(), taggedTests(backendTests()))
 
-    private fun requirementTable(requirements: List<Requirement>, byTag: Map<String, List<TaggedTest>>): String =
+    private const val REQUIREMENTS_PATH = ".planning/REQUIREMENTS.md"
+
+    private val BACKTICKED_FUNCTION = Regex("""\bfun\s+(?:<[^>\n]*>\s*)?(?:[\w.?<>, ]+\.)?`([^`\n]+)`""")
+}
+
+/** Renders the tables of the page of the business rules. */
+private object PageTables {
+    private val LEVELS = listOf("unit", "component", "integration")
+
+    /** One table with a row for each requirement: its ID, its text and its tests by level, file and name. */
+    fun requirementTable(
+        requirements: List<Requirement>,
+        byTag: Map<String, List<RuleCatalogue.TaggedTest>>,
+    ): String =
         MarkdownTable.render(
             header = listOf("ID", "Requirement", "Tests"),
             rows =
@@ -190,18 +205,14 @@ object RuleCatalogue {
                 },
         )
 
-    private fun testList(tests: List<TaggedTest>): String =
+    private fun testList(tests: List<RuleCatalogue.TaggedTest>): String =
         tests
-            .sortedWith(compareBy<TaggedTest> { LEVELS.indexOf(it.level) }.thenBy { it.path }.thenBy { it.label })
+            .sortedWith(
+                compareBy<RuleCatalogue.TaggedTest> { LEVELS.indexOf(it.level) }.thenBy { it.path }.thenBy { it.label },
+            )
             .joinToString("<br>") { "${it.level}: [${linkText(it.label)}](../../${it.path})" }
 
     private fun linkText(label: String): String = label.replace("[", "\\[").replace("]", "\\]")
-
-    private const val REQUIREMENTS_PATH = ".planning/REQUIREMENTS.md"
-
-    private val LEVELS = listOf("unit", "component", "integration")
-
-    private val BACKTICKED_FUNCTION = Regex("""\bfun\s+(?:<[^>\n]*>\s*)?(?:[\w.?<>, ]+\.)?`([^`\n]+)`""")
 }
 
 /** Reads test functions, their tags and their name facts out of Konsist declarations. */

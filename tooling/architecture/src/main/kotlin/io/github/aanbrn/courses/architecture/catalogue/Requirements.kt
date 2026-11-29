@@ -46,11 +46,11 @@ object Requirements {
         val sections = mutableListOf<RequirementSection>()
         val seen = mutableSetOf<String>()
         var title: String? = null
-        var current = mutableListOf<Requirement>()
+        val current = mutableListOf<Requirement>()
 
         fun close() {
-            title?.takeIf { current.isNotEmpty() }?.let { sections += RequirementSection(it, current) }
-            current = mutableListOf()
+            title?.takeIf { current.isNotEmpty() }?.let { sections += RequirementSection(it, current.toList()) }
+            current.clear()
         }
 
         markdown.lineSequence().forEach { line ->

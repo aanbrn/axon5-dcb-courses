@@ -247,7 +247,7 @@ class CatalogueArchitectureTest {
         val problems =
             RuleCatalogue.unknownTags(tagged, listOf(Requirement("SUBS-05", complete = true, text = "Capacity")))
 
-        problems.size shouldBe 3
+        problems.size shouldBe UNKNOWN_PROBE_TAGS
         problems.forEach { it shouldContain "ProbeTest.kt" }
         problems.joinToString("\n") shouldContain "'subs-05'"
         problems.joinToString("\n") shouldContain "'SUBS-5'"
@@ -389,5 +389,8 @@ class CatalogueArchitectureTest {
     private companion object {
         /** The format of a rejection code, the same as the check in the `RejectionCode` constructor. */
         val KEBAB_CASE = Regex("^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
+
+        /** The number of probe tags that name no requirement in the probe of the unknown-tag rule. */
+        const val UNKNOWN_PROBE_TAGS = 3
     }
 }
