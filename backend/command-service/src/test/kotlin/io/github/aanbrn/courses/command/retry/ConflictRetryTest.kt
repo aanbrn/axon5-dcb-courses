@@ -6,6 +6,7 @@ import io.github.aanbrn.courses.command.CommandServiceConfigurationEnhancer
 import io.github.aanbrn.courses.command.capture.DecisionRecorder
 import io.github.aanbrn.courses.contracts.commands.CommandOverloaded
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -22,6 +23,7 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import org.axonframework.common.AxonNonTransientException
+import org.axonframework.common.ExceptionUtils
 import org.axonframework.common.infra.FilesystemStyleComponentDescriptor
 import org.axonframework.eventsourcing.configuration.EventSourcingConfigurer
 import org.axonframework.eventsourcing.eventstore.AppendEventsTransactionRejectedException
@@ -119,21 +121,24 @@ class ConflictRetryTest {
     }
 
     @Test
-    fun `the overload is transient for a dispatcher because it is not an Axon non-transient exception`() {
-        val overload = CommandOverloadedException(attempts = 3, cause = conflict())
+    fun `the overload is transient for a dispatcher because nothing on its chain is Axon non-transient`() {
+        val bus = ScriptedBus { CompletableFuture.failedFuture(CompletionException(conflict())) }
 
-        overload.shouldNotBeInstanceOf<AxonNonTransientException>()
+        val failure = failureOf(busFor(maxRetries = 1, bus).dispatch(command, null))
+
+        failure.shouldNotBeInstanceOf<AxonNonTransientException>()
+        ExceptionUtils.isExplicitlyNonTransient(failure) shouldBe false
     }
 
     @Test
-    fun `the overload message names the attempts and nothing the store said, which stays on the cause`() {
+    fun `the overload names the attempts and carries neither the store's text nor its exception`() {
         val bus = ScriptedBus { CompletableFuture.failedFuture(CompletionException(conflict())) }
 
         val failure = failureOf(busFor(maxRetries = 1, bus).dispatch(command, null))
 
         failure.message.orEmpty() shouldContain "2 times"
         failure.message.orEmpty() shouldNotContain STORE_TEXT
-        generateSequence(failure) { it.cause }.any { it is AppendEventsTransactionRejectedException } shouldBe true
+        failure.cause.shouldBeNull()
     }
 
     @Test

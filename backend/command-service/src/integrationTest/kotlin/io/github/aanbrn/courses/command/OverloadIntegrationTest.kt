@@ -4,6 +4,7 @@ package io.github.aanbrn.courses.command
 import io.github.aanbrn.courses.command.fixtures.ArrivalBarrier
 import io.github.aanbrn.courses.command.fixtures.CollectingDecisionRecorder
 import io.github.aanbrn.courses.command.fixtures.CommandServiceTestApplication
+import io.github.aanbrn.courses.command.retry.CommandOverloadedException
 import io.github.aanbrn.courses.command.retry.ConflictRetryProperties
 import io.github.aanbrn.courses.command.slice.eventName
 import io.github.aanbrn.courses.contracts.commands.CommandOverloaded
@@ -24,18 +25,23 @@ import io.github.aanbrn.courses.contracts.kernel.Tags
 import io.github.aanbrn.courses.testsupport.AxonServerEnvironment
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.comparables.shouldBeGreaterThanOrEqualTo
 import io.kotest.matchers.comparables.shouldBeLessThanOrEqualTo
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldEndWith
+import io.kotest.matchers.string.shouldNotContain
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
+import org.axonframework.common.ExceptionUtils
 import org.axonframework.eventsourcing.eventstore.AppendEventsTransactionRejectedException
 import org.axonframework.eventsourcing.eventstore.SourcingCondition
 import org.axonframework.eventsourcing.eventstore.TerminalEventMessage
 import org.axonframework.messaging.commandhandling.CommandExecutionException
+import org.axonframework.messaging.core.RemoteHandlingException
 import org.axonframework.messaging.eventhandling.EventMessage
 import org.axonframework.messaging.eventstreaming.EventCriteria
 import org.axonframework.messaging.eventstreaming.Tag as AxonTag
@@ -47,8 +53,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 
 /**
- * The proof that an exhausted retry is a typed overload and nothing else (D-34, SUBS-07), on a real Axon Server and
- * after the hop through it.
+ * The proof that an exhausted retry is a typed, transient overload and nothing else (D-34, SUBS-07), on a real Axon
+ * Server and after the hop through it.
  *
  * It is the race of [SubscribeRaceIntegrationTest], forty students for ten seats with the first append of every command
  * held at an `AppendBarrier`, with a bound of one retry. A command is dispatched at most twice, so the commands that
@@ -56,6 +62,11 @@ import org.junit.jupiter.api.TestInstance
  * appends nothing. Every caller receives one of three answers: a subscription, the business rejection that the course
  * is full, or a command execution failure whose details read as `CommandOverloaded`. No caller sees the event store's
  * own `AppendEventsTransactionRejectedException`, neither as an exception nor as text in a message.
+ *
+ * The connector copies the message of a failure and of every cause into the error it sends, and it classifies the error
+ * by the cause chain, so the test reads what arrived after the hop. Every remote description and the remote message end
+ * with the message of the overload and hold no text of Axon Server's conflict and no name of the store's exception
+ * (T-03-10), and nothing on the chain is explicitly non-transient, so the error was sent as a transient one (D-34).
  *
  * The run needs at least one overload to prove anything, and it has one for certain: to avoid every overload the thirty
  * commands that fail the first round would have to see the course full, which takes nine further commits before they
@@ -110,6 +121,7 @@ class OverloadIntegrationTest {
         overloaded.forEach { overload ->
             overload.details.code shouldBe CommandOverloaded.CODE
             overload.details.attempts shouldBe 2
+            assertOnlyTheOverloadMessageCrossedTheHop(overload.failure)
         }
         storedSubscriptions(course) shouldHaveSize subscribed
     }
@@ -120,7 +132,7 @@ class OverloadIntegrationTest {
         data class Business(val result: SubscribeResult) : Answer
 
         /** The retries ran out; the failure carries [CommandOverloaded] in its details. */
-        data class Overloaded(val details: CommandOverloaded) : Answer
+        data class Overloaded(val details: CommandOverloaded, val failure: Throwable) : Answer
 
         /** Anything else, which the test treats as a defect. */
         data class Unexpected(val failure: Throwable) : Answer
@@ -130,18 +142,38 @@ class OverloadIntegrationTest {
     private fun answerOf(send: () -> SubscribeResult): Answer =
         runCatching(send).fold(onSuccess = { Answer.Business(it) }, onFailure = ::classify)
 
-    /** An overload is a failure with `CommandOverloaded` in its details and no trace of the store's own exception. */
+    /**
+     * An overload is a failure with `CommandOverloaded` in its details. Whether the store's own text leaked is not
+     * decided here, so that [assertOnlyTheOverloadMessageCrossedTheHop] reports the offending text.
+     */
     private fun classify(failure: Throwable): Answer {
-        val chain = generateSequence(failure) { it.cause }.toList()
         val details =
-            chain.filterIsInstance<CommandExecutionException>().firstNotNullOfOrNull {
-                it.getDetails(CommandOverloaded::class.java).orElse(null)
-            }
-        val storeLeak = chain.any {
-            it is AppendEventsTransactionRejectedException ||
-                it.message.orEmpty().contains(AppendEventsTransactionRejectedException::class.java.simpleName)
+            generateSequence(failure) { it.cause }
+                .filterIsInstance<CommandExecutionException>()
+                .firstNotNullOfOrNull { it.getDetails(CommandOverloaded::class.java).orElse(null) }
+        return if (details != null) Answer.Overloaded(details, failure) else Answer.Unexpected(failure)
+    }
+
+    /**
+     * Asserts what the dispatcher received for an overload: exactly one remote failure whose descriptions and message
+     * end with the overload message, no store text anywhere on the chain, and no non-transient classification.
+     */
+    private fun assertOnlyTheOverloadMessageCrossedTheHop(failure: Throwable) {
+        val overloadMessage = requireNotNull(CommandOverloadedException(attempts = 2).message)
+        val chain = generateSequence(failure) { it.cause }.toList()
+        assertNoStoreText(chain.map { it.message.orEmpty() })
+        ExceptionUtils.isExplicitlyNonTransient(failure) shouldBe false
+        val remote = chain.filterIsInstance<RemoteHandlingException>().single()
+        remote.exceptionDescriptions.shouldNotBeEmpty()
+        assertNoStoreText(remote.exceptionDescriptions)
+        remote.exceptionDescriptions.forEach { it shouldEndWith overloadMessage }
+        remote.message.orEmpty() shouldEndWith overloadMessage
+    }
+
+    private fun assertNoStoreText(texts: List<String>) {
+        STORE_TEXT_MARKERS.forEach { marker ->
+            texts.forEach { text -> text shouldNotContain marker }
         }
-        return if (details != null && !storeLeak) Answer.Overloaded(details) else Answer.Unexpected(failure)
     }
 
     private fun registerStudents(): List<StudentId> =
@@ -204,5 +236,13 @@ class OverloadIntegrationTest {
         const val CAPACITY = 10
         const val TIMEOUT_SECONDS = 90L
         val COURSE_FULL = SubscribeResult.Rejected(SubscribeRejection.COURSE_FULL)
+
+        /** What Axon Server's conflict and the store's exception would leave in a message. */
+        val STORE_TEXT_MARKERS =
+            listOf(
+                "ConsistencyConditionException",
+                "Consistency condition is not met",
+                AppendEventsTransactionRejectedException::class.java.simpleName,
+            )
     }
 }
