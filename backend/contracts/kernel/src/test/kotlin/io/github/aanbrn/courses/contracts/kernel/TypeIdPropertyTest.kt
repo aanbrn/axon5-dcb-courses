@@ -19,6 +19,7 @@ import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 /**
@@ -29,11 +30,13 @@ import org.junit.jupiter.api.Test
 class TypeIdPropertyTest {
 
     @Test
+    @Tag("IDEM-04")
     fun `every generated course id survives a TypeID round trip`() {
         runBlocking<Unit> { checkAll(Arb.courseId()) { id -> CourseId.parse(id.toString()) shouldBe id } }
     }
 
     @Test
+    @Tag("IDEM-04")
     fun `parseOrNull never throws for arbitrary text`() {
         runBlocking<Unit> {
             checkAll(Arb.string()) { text ->
@@ -45,6 +48,7 @@ class TypeIdPropertyTest {
     }
 
     @Test
+    @Tag("IDEM-04")
     fun `one hundred thousand seeded random UUIDs survive a round trip`() {
         val random = Random(SEED)
 
@@ -56,6 +60,7 @@ class TypeIdPropertyTest {
     }
 
     @Test
+    @Tag("IDEM-04")
     fun `a generated course id is a UUIDv7`() {
         CourseId.random().uuid.version() shouldBe UUID_VERSION_7
     }
