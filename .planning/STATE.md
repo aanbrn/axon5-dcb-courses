@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-29T02:27:32.567Z"
+last_updated: "2026-11-29T04:19:57.868Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: e7f95dd2decaf034ff49e5a27ea7564907d743ba
+state_head: 90e2e6175a20659d8e8bb288c1e3c3dba3751241
 progress:
   total_phases: 13
   completed_phases: 2
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-29 — Phase 03 execution resumed (wave continue)
+Last activity: 2026-11-29 - Completed quick task 261129-ezd: Close open Phase 3 threats T-03-10 (overload leaks store text across the hop) and T-03-33 (subscribe/unsubscribe not proven through the Spring wiring)
 
 Progress: [██░░░░░░░░] 15%
 
@@ -219,6 +219,7 @@ Recent decisions affecting current work:
 | 261128-m4x | Audit the detekt and Qodana overlap, keep both gates and pin the qodana.yaml exclude list | 2026-11-28 | 6f0b1b6 | [261128-m4x-audit-and-remove-the-overlap-between-det](./quick/261128-m4x-audit-and-remove-the-overlap-between-det/) |
 | 261128-ol9 | Treat compiler warnings as errors in build-logic and keep the four compiler-duplicate detekt rules | 2026-11-28 | 09ac4d6 | [261128-ol9-enable-allwarningsaserrors-for-build-log](./quick/261128-ol9-enable-allwarningsaserrors-for-build-log/) |
 | 65 | Name the action-lambda rule in the checkBuildScripts description | 2026-11-28 | 8b838a4 | — |
+| 261129-ezd | Close open Phase 3 threats T-03-10 (overload leaks store text across the hop) and T-03-33 (subscribe/unsubscribe not proven through the Spring wiring) | 2026-11-29 | 90e2e61 | [261129-ezd-close-open-phase-3-threats-t-03-10-overl](./quick/261129-ezd-close-open-phase-3-threats-t-03-10-overl/) |
 
 ## Deferred Items
 
