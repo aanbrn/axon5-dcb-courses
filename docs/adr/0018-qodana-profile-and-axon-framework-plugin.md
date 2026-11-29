@@ -163,8 +163,29 @@ because its bundled Spring plugin and the Axon Framework plugin already apply.
 
 `scripts/qodana.sh` exits 0 with zero results on the final commit (53 modules, plugin loaded). `checkQodanaProfile` and its
 functional tests, the probes (a lookalike `Bean`, an unannotated unused function, a private same-value parameter, a bad
-checksum and a different plugin id) and `bash scripts/governance/test-check-pr.sh` pin the behaviour. Plan 03-25 confirms
-the gate at the end of Phase 3 and amends this ADR if it changes.
+checksum and a different plugin id) and `bash scripts/governance/test-check-pr.sh` pin the behaviour.
+
+The phase-end confirmation of Phase 3 (plan 03-25, run on 2026-11-29 at commit `5cef6e0`, the final commit of the phase's
+sources) found the decision unchanged:
+
+- **The gate.** `scripts/qodana.sh` on the committed HEAD exited 0 with "Analysis results: 0 problem detected", with
+  `failThreshold: 0`, no baseline, no suppression and 53 modules in `projectStructure/Modules.json`. The `courses` profile
+  was applied and `Axon Framework (io.axoniq.ide.intellij, 0.10.1)` appeared in `idea.log`. The phase added no new Spring
+  or Axon annotation to the entry-point list: `.qodana/entry-points.xml` still holds `Bean` and `DynamicPropertySource`
+  only, and `grep -c 'itemvalue="org.axonframework' .qodana/entry-points.xml` prints 0.
+- **The probe.** On a copy of the commit outside the repository, one unannotated private function that nothing calls
+  (`private fun probeControlUnused(value: Int): Int = value + 1`) was added to `CreateCourseHandler`, and the launcher ran
+  on the copy. It exited 255 with exactly two results, both for that function (`UnusedSymbol` and its `Annotator`
+  duplicate). No member that carries `@CommandHandler`, `@EventSourcingHandler`, `@EventCriteriaBuilder`,
+  `@ForcedEntityCreator`, `@InjectEntityId` or `@EventSourced` was reported, although the four slices use all six (4
+  `@CommandHandler`, 8 `@EventSourcingHandler`, 4 `@EventCriteriaBuilder`, 4 `@ForcedEntityCreator`, 2 `@InjectEntityId`
+  and 4 `@EventSourced` occurrences), so the pinned plugin covers every Axon annotation of the phase on its own. A first probe whose control returned the constant
+  `42` also reported `SameReturnValue`, which came from the shape of the control, not from the plugin.
+- **No finding was fixed in this plan.** The run reported none, so no source changed and no suppression, baseline,
+  exclusion or entry point was added.
+
+A later change that adds an Axon annotation outside these six, or a Spring annotation whose members Qodana reports, amends
+this ADR the way the entry for `DynamicPropertySource` did.
 
 ## Pros and Cons of the Options
 
