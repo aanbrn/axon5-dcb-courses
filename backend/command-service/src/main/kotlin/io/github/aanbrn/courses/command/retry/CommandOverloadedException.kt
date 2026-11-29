@@ -27,6 +27,7 @@ import org.axonframework.messaging.core.HandlerExecutionException
  * @param attempts how many times the command was dispatched before the retries ran out
  */
 // UPSTREAM: UP-0018 CommandExecutionException requires a non-null cause; extend its base until it accepts none.
+// UPSTREAM: UP-0019 The connector forwards every cause's message and transience; keep the overload causeless.
 class CommandOverloadedException(attempts: Int) :
     HandlerExecutionException(overloadMessage(attempts), null, CommandOverloaded(attempts))
 

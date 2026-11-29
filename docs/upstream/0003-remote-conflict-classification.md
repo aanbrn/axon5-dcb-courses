@@ -67,8 +67,9 @@ apart. When the retries run out, an `OverloadTranslatingRetryScheduler` logs the
 `AppendEventsTransactionRejectedException` and replaces it with a `CommandOverloadedException` that carries no cause and
 whose details are `CommandOverloaded`, so that the dispatcher gets a typed, transient error and none of the store's
 text. The class extends `HandlerExecutionException`, because `CommandExecutionException` requires a cause
-([UP-0018](0018-command-execution-exception-nullable-cause.md)). No `RetryScheduler` component is registered, because
-that would add Axon's own dispatch-side retry on top.
+([UP-0018](0018-command-execution-exception-nullable-cause.md)). [UP-0019](0019-remote-error-copies-cause-chain.md)
+records why a cause would carry the store's text and the non-transient code. No `RetryScheduler` component is
+registered, because that would add Axon's own dispatch-side retry on top.
 
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`: the decoration
   order, the scheduler and the overload translation.

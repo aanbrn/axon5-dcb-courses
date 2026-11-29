@@ -80,6 +80,7 @@ fun conflictRetryScheduler(
  * @param delegate the scheduler that retries and gives up
  * @param maxRetries the bound the delegate retries up to, which fixes the attempt count of the overload
  */
+// UPSTREAM: UP-0019 A cause would carry the store's text and a non-transient code; build the overload without one.
 class OverloadTranslatingRetryScheduler(private val delegate: RetryScheduler, private val maxRetries: Int) :
     RetryScheduler, DescribableComponent {
     /**
