@@ -22,7 +22,7 @@ compile without any compiler flag: the parameter is a non-null `Throwable`. This
 The impact here is the typed overload of [ADR-0024](../adr/0024-bounded-conflict-retry-and-typed-overload.md). It must
 carry no cause, because the Axon Server connector copies the message of every cause into the error it sends to the
 caller and classifies the error by the cause chain (T-03-10, see
-[UP-0019](0019-remote-error-copies-cause-chain.md)). So the overload cannot be a `CommandExecutionException`. The
+[UP-0003](0003-remote-conflict-classification.md)). So the overload cannot be a `CommandExecutionException`. The
 dispatcher still receives a `CommandExecutionException`, which the connector rebuilds from the error code and the
 details, so a caller sees no difference.
 
