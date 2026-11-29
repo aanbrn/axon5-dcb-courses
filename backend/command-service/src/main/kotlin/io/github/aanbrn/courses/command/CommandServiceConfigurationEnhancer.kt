@@ -15,6 +15,7 @@ import io.github.aanbrn.courses.command.retry.conflictRetryScheduler
 import io.github.aanbrn.courses.serialization.coursesJsonMapper
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.function.BiConsumer
 import org.axonframework.common.configuration.ComponentDefinition
@@ -175,12 +176,30 @@ internal class ConflictRetryExecutor : AutoCloseable {
             Thread(task, "conflict-retry-${threadNumber.incrementAndGet()}").apply { isDaemon = true }
         }
 
-    /** Stops the threads and drops the retries that have not run yet. */
+    /**
+     * Stops the threads once the retries that are already scheduled have run.
+     *
+     * Axon completes the result of a retried command only when its task runs, so a task that is dropped leaves the
+     * caller of that command waiting for good. The pool therefore keeps its default policy of running delayed tasks
+     * after `shutdown`, and no new retry is accepted. The wait is bounded by [SHUTDOWN_WAIT_SECONDS], which is far
+     * above the longest retry delay, and when it runs out the remaining tasks are dropped.
+     */
     override fun close() {
-        executor.shutdownNow()
+        executor.shutdown()
+        try {
+            if (!executor.awaitTermination(SHUTDOWN_WAIT_SECONDS, TimeUnit.SECONDS)) {
+                executor.shutdownNow()
+            }
+        } catch (interrupted: InterruptedException) {
+            executor.shutdownNow()
+            Thread.currentThread().interrupt()
+        }
     }
 
     private companion object {
         const val THREADS = 4
+
+        /** How long [close] waits for the scheduled retries, in seconds. */
+        const val SHUTDOWN_WAIT_SECONDS = 10L
     }
 }

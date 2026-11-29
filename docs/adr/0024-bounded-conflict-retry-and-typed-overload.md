@@ -88,6 +88,12 @@ that sees the typed conflict, and because it gives the callers a category of fai
   that crosses the Axon Server hop. With nothing non-transient on its chain, and not being an `AxonNonTransientException`
   itself, Axon Server reports it as transient (AXONIQ-4002). The scheduler logs the store's exception at `WARNING`, and
   the decision record of the attempt records the conflict, so the store failure never leaves the service.
+- **Shutdown lets scheduled retries run.** The retries run on a pool of four daemon threads that the Axon configuration
+  owns and closes in its shutdown phase. Axon completes the result of a retried command only when the retry task runs,
+  so a task that is dropped leaves the caller waiting for good. `close` therefore calls `shutdown` and waits up to ten
+  seconds, far above the longest delay of 250 ms, so that the delayed retries that are already scheduled run, and only
+  then drops what is left. A retry that conflicts again during that wait cannot schedule another one, and its caller
+  gets the rejection of the pool as a failure instead of a hang.
 - **Not a business rejection.** The code `command-overloaded` is not a `RejectionCode`: no result type declares it and
   no rule of the domain produces it, so business rejections stay typed results only. The BFF maps the overload to 503
   with `Retry-After` in Phase 5, and an idempotency key makes the client's own retry safe.
@@ -120,7 +126,8 @@ that sees the typed conflict, and because it gives the callers a category of fai
   timing: a command that conflicts on every attempt is dispatched `maxRetries + 1` times and ends in the overload, a
   failure that is not a conflict reaches the caller untranslated after one dispatch, the overload has no cause, holds no
   store text and is not explicitly non-transient, and the enhancer registers the bus with the bound of its properties.
-  `CommandOverloadedJsonTest` pins the round trip of the details.
+  `CommandOverloadedJsonTest` pins the round trip of the details. `ConflictRetryExecutorTest` pins that closing the
+  executor runs a retry that is scheduled but not yet due, and that it then accepts no new one.
 - `SubscribeRaceIntegrationTest` holds forty contenders for a capacity of ten at an arrival barrier on a real Axon
   Server and asserts exactly 10 `Subscribed`, 30 `course-full`, 10 stored events, at least one conflict and no
   exception. `OverloadIntegrationTest` repeats the race at a bound of one retry and asserts only results, `course-full`
