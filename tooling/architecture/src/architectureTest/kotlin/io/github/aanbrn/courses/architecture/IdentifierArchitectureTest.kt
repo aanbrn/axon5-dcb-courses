@@ -148,12 +148,18 @@ class IdentifierArchitectureTest {
 
             class Derived : DefaultIdentifierFactory()
 
+            class Seeded(val seed: Long = 1L) : IdentifierFactory()
+
+            class Annotated(@Named(name = "x") val value: Int) : IdentifierFactory()
+
             val anonymous = object : IdentifierFactory() {}
 
             class Holder(val factory: IdentifierFactory) {
                 val instance = IdentifierFactory.getInstance()
                 val project = UuidGeneratorIdentifierFactory()
             }
+
+            class Defaulted(val factory: IdentifierFactory = UuidGeneratorIdentifierFactory())
 
             val list = listOf(first, UuidGeneratorIdentifierFactory())
 
@@ -171,14 +177,30 @@ class IdentifierArchitectureTest {
         JUG_REFERENCE.findAll(KotlinCodeView.of(source)).map { it.value.trim() }.toList()
 
     private fun identifierFactorySubclassesIn(source: String): List<String> =
-        IDENTIFIER_FACTORY_SUPERTYPE.findAll(KotlinCodeView.of(source)).map { it.value.trim() }.toList()
+        IDENTIFIER_FACTORY_SUPERTYPE.findAll(withoutArguments(KotlinCodeView.of(source)))
+            .map { it.value.trim() }
+            .toList()
+
+    /**
+     * Empties every parenthesised group of the masked [code], innermost first, so a default value or an annotation
+     * argument in a header or a call cannot hide the supertype list from [IDENTIFIER_FACTORY_SUPERTYPE]: `=` and `{`
+     * inside a parameter list no longer stop the header scan, and the arguments of an ordinary call are not seen.
+     */
+    private fun withoutArguments(code: String): String {
+        var current = code
+        while (true) {
+            val next = INNERMOST_PARENTHESES.replace(current, "()")
+            if (next == current) return current
+            current = next
+        }
+    }
 
     private companion object {
         const val GENERATOR_FILE = "UuidGenerator.kt"
         const val DEFAULT_GENERATOR_PATH =
             "backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGenerator.kt"
         const val FACTORY_FILE = "UuidGeneratorIdentifierFactory.kt"
-        const val PROBED_SUBCLASSES = 4
+        const val PROBED_SUBCLASSES = 6
         const val PROBED_UUID_FACTORIES = 8
         const val PROBED_JUG_REFERENCES = 3
         const val FACTORY_CLASS = "io.github.aanbrn.courses.command.UuidGeneratorIdentifierFactory"
@@ -198,12 +220,17 @@ class IdentifierArchitectureTest {
         /** A reference to a package of the Java UUID Generator, in an import or fully qualified. */
         val JUG_REFERENCE = Regex("\\bcom\\s*\\.\\s*fasterxml\\s*\\.\\s*uuid\\b")
 
+        /** A parenthesised group without a nested one. */
+        val INNERMOST_PARENTHESES = Regex("\\([^()]*\\)")
+
         /**
          * A constructor call of `IdentifierFactory` or of a class whose name ends with it in the supertype list of a
          * `class` or `object` header, that is after a colon or a comma that follows the keyword before any body brace
-         * or initializer. A comma in the argument list of an ordinary call is not a supertype position, so
-         * `listOf(first, UuidGeneratorIdentifierFactory())` is not counted, and neither is `Foo::class` followed by
-         * such an argument. The rule matches names, not resolved types, so a `typealias` is not followed.
+         * or initializer. The rule runs over the code with its parenthesised groups emptied (see `withoutArguments`),
+         * so a parameter with a default value or an annotation argument in the header does not hide the supertype list.
+         * A comma in the argument list of an ordinary call is not a supertype position, so `listOf(first,
+         * UuidGeneratorIdentifierFactory())` is not counted, and neither is `Foo::class` followed by such an argument.
+         * The rule matches names, not resolved types, so a `typealias` is not followed.
          */
         val IDENTIFIER_FACTORY_SUPERTYPE =
             Regex("(?<!::)\\b(?:class|object)\\b[^{=]*?[:,]\\s*[\\w.]*IdentifierFactory\\s*\\(")
