@@ -160,3 +160,7 @@ Chosen options: the first of each pair above, for the reasons below.
 - Revisit the codec decision when a JVM TypeID library has a recent release, several maintainers and the vectors in its own
   tests. Revisit the tag and entity workarounds when UP-0004 and UP-0005 are fixed upstream, and the message naming only
   with upcasters in hand.
+- The update of 2026-11-30 (plan 03-29, UAT gap G-03-114) changed no decision. [ADR-0025](0025-uuidv7-identifiers-from-one-generator.md)
+  extends the UUIDv7 rule of the entity IDs to idempotency keys and Axon message identifiers. The generator that
+  `TypedIdCompanion.random()` used privately became the kernel extension point `UuidGenerator`, whose time-ordered UUIDs
+  entity IDs and Axon message identifiers share.
