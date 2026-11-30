@@ -9,7 +9,7 @@ findings:
     title: "`RANDOM_UUID_CALL` can be bypassed through the `Uuid.Companion` spelling"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`IDENTIFIER_FACTORY_SUPERTYPE` matches any constructor call after a comma, and its KDoc claims otherwise"
   - id: WR-03
     severity: warning
@@ -37,7 +37,7 @@ findings:
     title: "Generality without instantiation — `UuidGenerator` substitution through `ServiceLoader` has one implementation"
   - id: IN-06
     severity: info
-    disposition: open
+    disposition: fixed
     title: "ADR-0025 says `unguessable()` is lock-free, but JUG takes a lock on every call"
   - id: IN-07
     severity: info
@@ -51,9 +51,9 @@ findings:
     severity: info
     disposition: open
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 6
+open: 4
 total: 12
-recorded: 2026-11-30T11:39:48.830Z
+recorded: 2026-11-30T11:40:09.096Z
 ---
 
 # Phase 03: Code Review Disposition
@@ -61,14 +61,14 @@ recorded: 2026-11-30T11:39:48.830Z
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
 | WR-01 | warning | fixed | 03-REVIEW-FIX.md |
-| WR-02 | warning | open | - |
+| WR-02 | warning | fixed | 03-REVIEW-FIX.md |
 | WR-03 | warning | fixed | 03-REVIEW-FIX.md |
 | IN-01 | info | fixed | 03-REVIEW-FIX.md |
 | IN-02 | info | fixed | 03-REVIEW-FIX.md |
 | IN-03 | info | fixed | 03-REVIEW-FIX.md |
 | IN-04 | info | fixed | 03-REVIEW-FIX.md |
 | IN-05 | info | open | - (not in the current review) |
-| IN-06 | info | open | old IN-01 of review 7904197; same defect as WR-03 (not in the current review) |
+| IN-06 | info | fixed | old IN-01 of review 7904197; fixed as WR-03 in 5df682e (not in the current review) |
 | IN-07 | info | open | old IN-02 of review 7904197 (not in the current review) |
 | IN-08 | info | open | old IN-03 of review 7904197 (not in the current review) |
 | IN-09 | info | open | old IN-04 of review 7904197 (not in the current review) |
