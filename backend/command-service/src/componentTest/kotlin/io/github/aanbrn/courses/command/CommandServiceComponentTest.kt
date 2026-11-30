@@ -37,8 +37,10 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import org.awaitility.Awaitility.await
+import org.axonframework.common.IdentifierFactory
 import org.axonframework.common.configuration.AxonConfiguration
 import org.axonframework.common.configuration.ConfigurationEnhancer
 import org.axonframework.common.infra.DescribableComponent
@@ -78,8 +80,8 @@ import org.springframework.context.annotation.Import
  *
  * The rule tests carry the requirement tags, because they prove the rule through the entry point of the service. The
  * remaining tests prove the infrastructure of the service and carry no requirement tag (D-31): the published decision
- * records, the TypeID payloads, the production decorators, the single converter and the health-only HTTP surface. Every
- * test registers fresh IDs and names, so the tests do not see each other's events.
+ * records, the TypeID payloads, the identifier factory, the production decorators, the single converter and the
+ * health-only HTTP surface. Every test registers fresh IDs and names, so the tests do not see each other's events.
  */
 @SpringBootTest(
     classes = [CommandServiceApplication::class],
@@ -196,6 +198,21 @@ constructor(
     }
 
     @Test
+    fun `the identifier factory of the service is the project factory, and a registration's identifiers are UUIDv7`() {
+        IdentifierFactory.getInstance().javaClass shouldBe UuidGeneratorIdentifierFactory::class.java
+        val student = StudentId.random()
+        register(student) shouldBe RegisterStudentResult.Registered
+
+        val stored = eventsOf(EventTag.of(Tags.STUDENT, student.toString())).single()
+        val commandId = awaitRecordOf(student).commandId
+        val journal = eventsOf(EventTag.of(Tags.DECISION, commandId)).single()
+
+        stored.identifier().shouldBeUuidV7()
+        commandId.shouldBeUuidV7()
+        journal.identifier().shouldBeUuidV7()
+    }
+
+    @Test
     fun `the Axon configuration holds the production tag resolver, capture engine and retrying command bus`() {
         axonConfiguration.getComponent(TagResolver::class.java).javaClass shouldBe KotlinTagResolver::class.java
         val engine = describe(axonConfiguration.getComponent(EventStorageEngine::class.java))
@@ -257,6 +274,14 @@ constructor(
         return checkNotNull(found)
     }
 
+    /** Asserts that the text is the canonical lower-case form of a UUID of version 7 with the IETF variant. */
+    private fun String.shouldBeUuidV7() {
+        val uuid = UUID.fromString(this)
+        uuid.version() shouldBe UUID_VERSION_7
+        uuid.variant() shouldBe IETF_VARIANT
+        uuid.toString() shouldBe this
+    }
+
     private fun decisionRecordedOf(event: EventMessage): DecisionRecorded =
         checkNotNull(event.payloadAs(DecisionRecorded::class.java, messageConverter))
 
@@ -316,5 +341,7 @@ constructor(
         const val AWAIT_TIMEOUT_SECONDS = 10L
         const val HTTP_OK = 200
         const val HTTP_NOT_FOUND = 404
+        const val UUID_VERSION_7 = 7
+        const val IETF_VARIANT = 2
     }
 }

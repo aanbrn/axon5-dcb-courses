@@ -31,6 +31,7 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldMatch
 import java.time.Duration
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import org.awaitility.Awaitility.await
 import org.axonframework.common.configuration.ConfigurationEnhancer
@@ -69,6 +70,10 @@ import org.springframework.test.context.DynamicPropertySource
  * A [CollectingDecisionRecorder] sees the same records as the journal does, through a decorator of the recorder of the
  * application, and tells which command produced which record. Every test runs the flow with fresh IDs and keys, and the
  * store is never purged, so the tests do not see each other's events (D-16).
+ *
+ * One test proves where the identifiers come from: every identifier that Axon generated for the flow, that is the
+ * stored events, the command identifiers and the `DecisionRecorded` events, is a UUIDv7 from the one generator of the
+ * kernel (ADR-0025).
  *
  * The context is closed after the class. Spring caches a test context for the life of the JVM, and a live context stays
  * connected to the shared Axon Server with its command handlers registered, so Axon Server would keep routing the
@@ -183,6 +188,30 @@ constructor(
         records.last().knowledgeMarker.shouldNotBeNull()
     }
 
+    @Test
+    fun `every identifier that Axon generated for the flow is a UUIDv7, stored events, command ids and decision records`() {
+        val flow = runFlow()
+
+        val committedKeys = with(flow.keys) { listOf(register, create, subscribe, unsubscribe) }
+        val events = committedKeys.flatMap { key ->
+            eventsOf(EventCriteria.havingTags(DcbTag.of(Tags.IDEMPOTENCY, key.toString())))
+        }
+        events shouldHaveSize committedKeys.size
+        events.forEach { event ->
+            event.identifier().shouldBeUuidV7()
+            event.metadata()[MetadataKeys.COMMAND_ID].shouldNotBeNull().shouldBeUuidV7()
+        }
+
+        val commandIds = flow.records.map { it.commandId.shouldNotBeNull() }
+        commandIds shouldHaveSize COMMANDS
+        commandIds.forEach { commandId ->
+            commandId.shouldBeUuidV7()
+            val journal = decisionEventsOf(commandId)
+            journal shouldHaveSize 1
+            journal.single().identifier().shouldBeUuidV7()
+        }
+    }
+
     /** Sends the five commands of the flow with fresh IDs and keys and returns what they answered and recorded. */
     private fun runFlow(): Flow {
         val student = StudentId.random()
@@ -225,16 +254,27 @@ constructor(
             .get(TIMEOUT.seconds, TimeUnit.SECONDS)
 
     /** Waits until the record of the command is in the journal and returns it, with its only attempt. */
-    private fun recordOfCommand(commandId: String): DecisionRecorded {
-        var found = emptyList<DecisionRecorded>()
+    private fun recordOfCommand(commandId: String): DecisionRecorded =
+        decisionEventsOf(commandId)
+            .map { checkNotNull(it.payloadAs(DecisionRecorded::class.java, messageConverter)) }
+            .single()
+
+    /** Waits until the `DecisionRecorded` events of the command are in the journal and returns them. */
+    private fun decisionEventsOf(commandId: String): List<EventMessage> {
+        var found = emptyList<EventMessage>()
         await().atMost(TIMEOUT).until {
-            found =
-                eventsOf(EventCriteria.havingTags(DcbTag.of(Tags.DECISION, commandId))).map {
-                    checkNotNull(it.payloadAs(DecisionRecorded::class.java, messageConverter))
-                }
+            found = eventsOf(EventCriteria.havingTags(DcbTag.of(Tags.DECISION, commandId)))
             found.isNotEmpty()
         }
-        return found.single()
+        return found
+    }
+
+    /** Asserts that the text is the canonical lower-case form of a UUID of version 7 with the IETF variant. */
+    private fun String.shouldBeUuidV7() {
+        val uuid = UUID.fromString(this)
+        uuid.version() shouldBe UUID_VERSION_7
+        uuid.variant() shouldBe IETF_VARIANT
+        uuid.toString() shouldBe this
     }
 
     /** Sources the events that match [criteria] in a unit of work of its own, the way a projection reads them. */
@@ -332,6 +372,9 @@ constructor(
 
         private const val CAPACITY = 5
         private const val COMMITTED_COMMANDS = 4
+        private const val COMMANDS = 5
+        private const val UUID_VERSION_7 = 7
+        private const val IETF_VARIANT = 2
         private val TIMEOUT: Duration = Duration.ofSeconds(60)
         private val FINGERPRINT_FORMAT = Regex("^courses\\.[A-Za-z]+#sha-256:[0-9a-f]{64}$")
     }
