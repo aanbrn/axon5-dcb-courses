@@ -1,12 +1,17 @@
 ---
 created: 2026-11-30T08:33:32.531Z
-title: Amend the ADR-0009 rationale for flat Gradle project names
+title: Amend the ADR-0009 rationale for flat Gradle project names and regroup tooling
 area: docs
 severity: minor
 files:
+  - docs/adr/0009-repository-layout-and-project-naming.md:14
   - docs/adr/0009-repository-layout-and-project-naming.md:51-57
   - docs/adr/0009-repository-layout-and-project-naming.md:97-113
   - settings.gradle.kts
+  - backend/command-service/build.gradle.kts:58
+  - tooling/test-support/build.gradle.kts
+  - tooling/architecture/build.gradle.kts
+  - tooling/convention-sample/
 ---
 
 ## Problem
@@ -29,6 +34,22 @@ The deciding arguments are not written down:
 - Short task paths such as `:command-service:integrationTest`. CI, the GSD gate commands
   (`workflow.test_command`) and the docs already reference them.
 
+The `tooling/` group itself is imprecise. ADR-0009 (line 14) says the layout was decided when only `platform/` and
+`tooling/` existed, so `tooling` predates the rule that backend code lives under `backend/`. The rule was never applied
+back to it, and it now holds three different kinds of module:
+
+| Module | What it is | Fits "tooling"? |
+|---|---|---|
+| `:tooling:doctor` | Developer environment check | Yes: a tool around the product |
+| `:tooling:architecture` | Konsist tests over the backend structure | Debatable: a test suite about the backend |
+| `:tooling:test-support` | Shared backend test infrastructure: Testcontainers, `AxonServerContainer`, PostgreSQL. `:command-service` uses it through `integrationTestImplementation` | No: a backend (test) library. Under ADR-0009's own rule it belongs in `backend/test-support` as `:test-support`, like `:serialization-jackson`. The name `tooling` also hides that it is JVM-backend only, while the frontend will get its own test support |
+
+`tooling/convention-sample/` also holds only a `build/` directory. It is residue of a removed project and is not in
+`settings.gradle.kts`.
+
+The author wants this regrouping decided together with the rationale fix (2026-11-30). The move is cheapest now, while
+`:command-service` is the only consumer, before the query service and the BFF add more.
+
 ## Solution
 
 After Phase 03 completes, add a dated amendment to ADR-0009. It changes only the ADR text, not the decision.
@@ -38,4 +59,17 @@ After Phase 03 completes, add a dated amendment to ADR-0009. It changes only the
 - State the deciding arguments: unique leaf names and short, already-referenced task paths.
 - Explain why `:tooling:*` stays nested, or record a decision to align it.
 
-Run it as a GSD quick task. The amendment must pass `checkAdrs`, Vale and typos.
+Also, in the same amendment, decide the regrouping of `tooling/`:
+
+- Move `:tooling:test-support` to `backend/test-support`, named `:test-support` and mapped with `projectDir`. Update its
+  consumers, CI path filters, REUSE annotations and docs that name the old path.
+- Decide where `:tooling:architecture` lives: it stays in `tooling/` as "checks over the code", recorded as a deliberate
+  choice, or it moves next to what it checks (for example `backend/architecture-tests`). The author has not decided
+  this yet; ask before planning.
+- Keep `:tooling:doctor` in `tooling/`.
+- Delete the `tooling/convention-sample/` residue.
+
+`settings.gradle.kts` is a governed path, so the PR needs the `governance-approved` label.
+
+Run it as GSD quick tasks: the ADR amendment first, then the move. Both must pass `checkAdrs`, Vale, typos and the
+full build.
