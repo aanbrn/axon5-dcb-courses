@@ -1,5 +1,5 @@
 ---
-status: partial
+status: diagnosed
 phase: 03-command-walking-skeleton
 source: [03-01-SUMMARY.md, 03-02-SUMMARY.md, 03-03-SUMMARY.md, 03-04-SUMMARY.md, 03-05-SUMMARY.md, 03-06-SUMMARY.md, 03-07-SUMMARY.md, 03-08-SUMMARY.md, 03-09-SUMMARY.md, 03-10-SUMMARY.md, 03-11-SUMMARY.md, 03-12-SUMMARY.md, 03-13-SUMMARY.md, 03-14-SUMMARY.md, 03-15-SUMMARY.md, 03-16-SUMMARY.md, 03-17-SUMMARY.md, 03-18-SUMMARY.md, 03-19-SUMMARY.md, 03-20-SUMMARY.md, 03-21-SUMMARY.md, 03-22-SUMMARY.md, 03-23-SUMMARY.md, 03-24-SUMMARY.md, 03-25-SUMMARY.md]
 started: 2026-11-30T02:51:52Z
@@ -667,13 +667,56 @@ blocked: 1
   reason: "User reported: Why do we use UUID v4 when we agreed on v7? Axon has IdentifierFactory and its default implementation generates UUID v4, which means we can provide our own, more correct implementation."
   severity: minor
   test: 114
-  artifacts: []
-  missing: []
+  root_cause: "Two independent causes from one policy gap. IdempotencyKey.random() calls UUID.randomUUID() by plan choice (03-02-PLAN.md:109; IdempotencyKeyTest pins version 4; 03-SECURITY.md AR-03-03 cites random v4). No module registers META-INF/services/org.axonframework.common.IdentifierFactory, so Axon falls back to DefaultIdentifierFactory (v4) for every GenericMessage id, including persisted event identifiers and the commandId in decision=<commandId> tags and metadata. IDEM-04, ADR-0007 and PROJECT.md require UUIDv7 for entity IDs only; D-11, ADR-0020 and ADR-0021 name no version and nothing mentions IdentifierFactory."
+  artifacts:
+    - path: "backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/IdempotencyKey.kt"
+      issue: "KDoc says version 4 and random() uses UUID.randomUUID()"
+    - path: "backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/TypedId.kt"
+      issue: "the only UUIDv7 generator is private to TypedIdCompanion"
+    - path: "backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/IdempotencyKeyTest.kt"
+      issue: "pins UUID_VERSION_4"
+    - path: "backend/command-service/src/main/resources"
+      issue: "no META-INF/services IdentifierFactory registration; contracts cannot host it (Axon compileOnly, ContractsArchitectureTest)"
+    - path: "docs/adr/0007-kotlin-ids-tags-and-serialization.md"
+      issue: "v7 rule scoped to entity IDs only"
+    - path: "docs/adr/0021-idempotency-keys-inside-the-decision.md"
+      issue: "key described as UUID without a version"
+    - path: "docs/adr/0020-decision-records-as-diagnostic-events.md"
+      issue: "commandId version unstated"
+    - path: ".planning/REQUIREMENTS.md"
+      issue: "IDEM-04 covers entity IDs only; docs/catalogues/business-rules.md is generated from it"
+    - path: ".planning/phases/03-command-walking-skeleton/03-SECURITY.md"
+      issue: "T-03-16 / AR-03-03 rationale relies on 122 random bits of v4"
+  missing:
+    - "One shared UUIDv7 generator in the kernel used by TypedIdCompanion.random() and IdempotencyKey.random(); keys need fresh random bits per call (JUG timeBasedEpochRandomGenerator), not the per-millisecond counter generator"
+    - "A public no-arg thread-safe IdentifierFactory subclass producing UUIDv7 plus exactly one META-INF/services/org.axonframework.common.IdentifierFactory file in a module with Axon at runtime (command-service main or a new shared backend module; decide placement)"
+    - "Tests: IdempotencyKeyTest expects version 7; factory unit test (v7, IETF variant, concurrent uniqueness); CommandServiceComponentTest asserts the custom factory is active and stored commandId/event identifiers are v7"
+    - "Docs: extend the v7 rule to idempotency keys and Axon message ids (ADR-0007/0020/0021 amendment or a new ADR) with the documented third-party exceptions (UnitOfWorkFactory, JdbcTokenStore config token, Axon Server connector instruction ids); update IDEM-04 and regenerate business-rules.md; update T-03-16/AR-03-03 rationale"
+  debug_session: .planning/debug/identifiers-not-uuidv7.md
 - gap_id: G-03-20
   truth: "Whether each ADR explains its decision clearly enough for a reader who moves from aggregates to DCB, and whether the prose reads as a reference-quality record Why a human: Clarity and reasoning quality are editorial judgements that Vale, typos, Prettier and checkAdrs cannot assert; the first reader to meet them is the author."
   status: failed
   reason: "User reported: The article Killing the Aggregate explains well why moving from aggregates to DCB is necessary; it is not clear how our ADRs explain it. Resolution chosen: where a decision differs from aggregate practice, ADR-0020 to ADR-0024 get a short bridging paragraph (what one would do with aggregates, why that is worse, what DCB does here: e.g. set validation for course-name uniqueness, deduplication table vs key inside the decision, stream-version conflict vs criteria conflict); the full before/after comparison stays with DOC-07 and DOC-08 in Phase 13."
   severity: major
   test: 20
-  artifacts: []
-  missing: []
+  root_cause: "Nothing required ADR-0020..0024 to compare a decision with aggregate practice: DOC-03 and its ROADMAP cross-cutting row have no content clause and all aggregate comparison was assigned to DOC-07/DOC-08 (Phase 13); docs/templates/adr.md is plain MADR with no prompt about the practice a decision replaces while doc-page.md defers reasoning to ADRs; plan 03-20 must_haves, options and acceptance criteria were DCB-internal mechanism checklists and its read_first skipped the 03-RESEARCH sections that already contrast aggregates."
+  artifacts:
+    - path: "docs/adr/0020-decision-records-as-diagnostic-events.md"
+      issue: "Context lacks bridge: knowledge marker vs aggregate sequence number; tag isolation vs stream membership"
+    - path: "docs/adr/0021-idempotency-keys-inside-the-decision.md"
+      issue: "Context does not name the aggregate habit (processed-keys set or dedup table) and why it fails across two aggregates"
+    - path: "docs/adr/0022-valid-by-construction-command-values.md"
+      issue: "Context does not frame course-name uniqueness as the aggregate set-validation problem (lookup table, registry aggregate, reservation saga)"
+    - path: "docs/adr/0023-event-catalogue-and-versioning.md"
+      issue: "Context does not contrast one-stream aggregate events with multi-tag facts"
+    - path: "docs/adr/0024-bounded-conflict-retry-and-typed-overload.md"
+      issue: "Context does not contrast stream-version conflicts with criteria conflicts"
+    - path: "docs/templates/adr.md"
+      issue: "no guidance to state the practice a decision replaces"
+    - path: ".planning/ROADMAP.md"
+      issue: "DOC-03 cross-cutting convention row has no content clause"
+  missing:
+    - "A short (3-5 sentence) 'Coming from aggregates' subsection at the end of Context in each of ADR-0020..0024, using the per-ADR content in the debug session, plus a More Information update note that no decision changed (status and date kept)"
+    - "Recurrence guard: guidance line in docs/templates/adr.md and a content clause on the DOC-03 row of ROADMAP cross-cutting conventions so later phases carry it into ADR must_haves"
+    - "Keep the full before/after comparison out of scope (DOC-07/DOC-08, Phase 13); do not add aggregates as a Considered Option"
+  debug_session: .planning/debug/adrs-lack-aggregate-bridge.md
