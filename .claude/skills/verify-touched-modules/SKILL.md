@@ -5,7 +5,7 @@ description: >
   sources, Gradle scripts, build-logic or the documents the architecture rules read, before every commit, before
   marking a review finding fixed and before marking a task or plan done. It maps the touched files to the Gradle check
   of each touched module, the architecture suite, the coverage rules and the Qodana gate, forbids suppressions and
-  baselines, and says what to report.
+  baselines, says how to wait for a gate without hanging and says what to report.
 ---
 
 # Verify touched modules
@@ -13,7 +13,8 @@ description: >
 Every agent that changes files in this repository follows this skill: GSD executors, code fixers, quick tasks and
 debug fixes. Follow it before every commit that changes a file named below, before marking a review finding fixed and
 before marking a task or plan done. Every command runs from the repository root through `mise x --`, which uses the
-tools pinned in `mise.toml`, with `--console=plain`.
+tools pinned in `mise.toml`, with `--console=plain`. Every command runs in the foreground, and section 4 says how to
+wait when a run cannot.
 
 ## Why
 
@@ -73,8 +74,9 @@ A check counts for a commit only if it ran on exactly the content being committe
 ## 3. Run Qodana once per unit of work
 
 - When the unit of work (a plan, a quick task or a code-review fix run) changed any Kotlin or Gradle file, run
-  `scripts/qodana.sh` with no argument once. Run it after the last commit that changes code and before the final
-  commit of the unit (the SUMMARY.md or REVIEW-FIX.md commit).
+  `scripts/qodana.sh` with no argument once, in the foreground, or as section 4 says when it can outlast the shell
+  tool's timeout. Run it after the last commit that changes code and before the final commit of the unit (the
+  SUMMARY.md or REVIEW-FIX.md commit).
 - It analyses the committed HEAD, never the working tree, so it sees only committed changes. It needs Docker.
 - Exit 0 means zero problems. Exit 255 means findings: read the problems the run printed, or `results/` under the work
   dir (`${QODANA_WORK_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/axon5-dcb-courses/qodana}/results`), fix them at their cause,
