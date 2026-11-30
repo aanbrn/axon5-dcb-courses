@@ -30,6 +30,16 @@ Two facts shape the design:
 When the retries run out, the caller needs an answer that says "too busy, try again", and that is neither a business
 rejection nor the raw error of the store.
 
+### Coming from aggregates
+
+With aggregates, a conflict means two commands loaded the same aggregate at the same sequence number and both tried to
+append the next one. The stream is the unit of optimistic locking, so commands on one aggregate collide even when they
+touch unrelated state, and a rule over two aggregates cannot conflict at all and needs a saga. In DCB the conflict is a
+criteria conflict: an append fails only when an event that matches the decision's own criteria was stored after its
+consistency marker, so subscriptions of different students to different courses never collide, while a race for the last
+seats of one course, or concurrent subscriptions of one student, do. The retry still has to source fresh events and
+decide again, as an aggregate would be reloaded.
+
 ## Decision Drivers
 
 - The bound and the delays are configuration with defaults, and the defaults are derived and measured, not guessed.
@@ -207,3 +217,6 @@ that sees the typed conflict, and because it gives the callers a category of fai
   `ConsistencyConditionException: Consistency condition is not met.`. The overload now has no cause, so it crosses as
   transient AXONIQ-4002 with its own message only. The update closes T-03-10 of the phase 3 security register. The
   decision (handling-side retry, typed transient overload) is unchanged.
+- The update of 2026-11-30 (plan 03-26, UAT gap G-03-20) changed no decision. It added the subsection Coming from
+  aggregates to the Context for readers who move from aggregates to DCB. The full comparison per scenario follows with
+  DOC-07 and DOC-08 in Phase 13.

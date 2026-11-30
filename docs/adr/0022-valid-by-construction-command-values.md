@@ -18,6 +18,16 @@ rejection codes fill up with input errors, and a malformed value can reach an ev
 `Ｅvent Modeling` are one name for a reader. Axon Server matches tag values exactly and case-sensitively, so whatever
 produces the value of the `course-name` tag defines uniqueness for every course that is ever created.
 
+### Coming from aggregates
+
+Valid-by-construction values are the same practice with aggregates; what differs is the uniqueness of the course name.
+It is the classic set-validation problem: one course aggregate cannot see the others, so the check moves to a lookup
+table filled by an event handler (eventually consistent, or atomic only when it shares the event store's database), to a
+registry aggregate that holds every name and serialises every creation, or to a reservation saga with compensation. Here
+the create-course decision sources the events tagged with the normalised name, so the name check is part of the
+decision's own append condition. The normalisation function therefore defines the key that Axon Server compares, which
+is why it is one-way.
+
 ## Decision Drivers
 
 - A decision checks business rules only, and a rejection code is a business code only.
@@ -150,3 +160,6 @@ uniqueness in one place, with no dependency.
 - [ADR-0007](0007-kotlin-ids-tags-and-serialization.md) records the Jackson wiring that the value types rely on.
 - Revisit this decision when a real course name exposes two spellings that must be one name (extend the function and
   migrate), or when the BFF of Phase 5 shows that 400 is not enough to explain a refused value.
+- The update of 2026-11-30 (plan 03-26, UAT gap G-03-20) changed no decision. It added the subsection Coming from
+  aggregates to the Context for readers who move from aggregates to DCB. The full comparison per scenario follows with
+  DOC-07 and DOC-08 in Phase 13.
