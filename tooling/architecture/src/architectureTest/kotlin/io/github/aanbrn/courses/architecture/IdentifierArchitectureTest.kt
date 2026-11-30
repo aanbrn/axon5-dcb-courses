@@ -170,6 +170,8 @@ class IdentifierArchitectureTest {
                 val project = UuidGeneratorIdentifierFactory()
             }
 
+            class Clocked(val clock: Clock = Clock.systemUTC()) : IdentifierFactory()
+
             class Defaulted(val factory: IdentifierFactory = UuidGeneratorIdentifierFactory())
 
             val list = listOf(first, UuidGeneratorIdentifierFactory())
@@ -193,17 +195,28 @@ class IdentifierArchitectureTest {
             .toList()
 
     /**
-     * Empties every parenthesised group of the masked [code], innermost first, so a default value or an annotation
-     * argument in a header or a call cannot hide the supertype list from [IDENTIFIER_FACTORY_SUPERTYPE]: `=` and `{`
+     * Empties every outermost parenthesised group of the masked [code] and drops whatever is nested in it, tracking the
+     * depth so a call inside a default value or an annotation argument is emptied with its group. A default value or an
+     * annotation argument in a header cannot hide the supertype list from [IDENTIFIER_FACTORY_SUPERTYPE]: `=` and `{`
      * inside a parameter list no longer stop the header scan, and the arguments of an ordinary call are not seen.
      */
     private fun withoutArguments(code: String): String {
-        var current = code
-        while (true) {
-            val next = INNERMOST_PARENTHESES.replace(current, "()")
-            if (next == current) return current
-            current = next
+        val result = StringBuilder(code.length)
+        var depth = 0
+        for (char in code) {
+            when {
+                char == '(' -> {
+                    if (depth == 0) result.append(char)
+                    depth++
+                }
+                char == ')' && depth > 0 -> {
+                    depth--
+                    if (depth == 0) result.append(char)
+                }
+                depth == 0 -> result.append(char)
+            }
         }
+        return result.toString()
     }
 
     private companion object {
@@ -211,7 +224,7 @@ class IdentifierArchitectureTest {
         const val DEFAULT_GENERATOR_PATH =
             "backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGenerator.kt"
         const val FACTORY_FILE = "UuidGeneratorIdentifierFactory.kt"
-        const val PROBED_SUBCLASSES = 6
+        const val PROBED_SUBCLASSES = 7
         const val PROBED_UUID_FACTORIES = 13
         const val PROBED_JUG_REFERENCES = 3
         const val FACTORY_CLASS = "io.github.aanbrn.courses.command.UuidGeneratorIdentifierFactory"
@@ -235,17 +248,14 @@ class IdentifierArchitectureTest {
         /** A reference to a package of the Java UUID Generator, in an import or fully qualified. */
         val JUG_REFERENCE = Regex("\\bcom\\s*\\.\\s*fasterxml\\s*\\.\\s*uuid\\b")
 
-        /** A parenthesised group without a nested one. */
-        val INNERMOST_PARENTHESES = Regex("\\([^()]*\\)")
-
         /**
          * A constructor call of `IdentifierFactory` or of a class whose name ends with it in the supertype list of a
          * `class` or `object` header, that is after a colon or a comma that follows the keyword before any body brace
-         * or initializer. The rule runs over the code with its parenthesised groups emptied (see `withoutArguments`),
-         * so a parameter with a default value or an annotation argument in the header does not hide the supertype list.
-         * A comma in the argument list of an ordinary call is not a supertype position, so `listOf(first,
-         * UuidGeneratorIdentifierFactory())` is not counted, and neither is `Foo::class` followed by such an argument.
-         * The rule matches names, not resolved types, so a `typealias` is not followed.
+         * or initializer. The rule runs over the code with its outermost parenthesised groups emptied (see
+         * `withoutArguments`), so a parameter with a default value or an annotation argument in the header does not
+         * hide the supertype list. A comma in the argument list of an ordinary call is not a supertype position, so
+         * `listOf(first, UuidGeneratorIdentifierFactory())` is not counted, and neither is `Foo::class` followed by
+         * such an argument. The rule matches names, not resolved types, so a `typealias` is not followed.
          */
         val IDENTIFIER_FACTORY_SUPERTYPE =
             Regex("(?<!::)\\b(?:class|object)\\b[^{=]*?[:,]\\s*[\\w.]*IdentifierFactory\\s*\\(")
