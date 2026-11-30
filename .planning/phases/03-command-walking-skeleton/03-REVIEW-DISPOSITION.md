@@ -3,6 +3,26 @@ phase: 03
 review: 03-REVIEW.md
 titles: json
 findings:
+  - id: WR-12
+    severity: warning
+    disposition: open
+    title: "An anonymous `IdentifierFactory` subclass inside an argument list is invisible to the rule"
+  - id: WR-13
+    severity: warning
+    disposition: open
+    title: "An import of `Uuid.Companion` without a member name bypasses the UUID factory rule"
+  - id: WR-14
+    severity: warning
+    disposition: open
+    title: "`inParallel` loses the root cause when an earlier task hangs or fails after a later one"
+  - id: IN-20
+    severity: info
+    disposition: open
+    title: "The probe tests assert a count of matches, not which sources matched"
+  - id: IN-21
+    severity: info
+    disposition: open
+    title: "`inParallel` validates nothing and its timeout is not a per-task deadline"
   - id: WR-08
     severity: warning
     disposition: fixed
@@ -123,23 +143,28 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 1
-total: 30
-recorded: 2026-11-30T15:07:05.299Z
+open: 6
+total: 35
+recorded: 2026-11-30T15:10:22.943Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-08 | warning | fixed | 03-REVIEW-FIX.md |
-| WR-09 | warning | fixed | 03-REVIEW-FIX.md |
-| WR-10 | warning | deferred | necessity finding: the success-path check(terminated) in inParallel cannot fire but costs nothing as a guard; GSD keeps necessity findings out of the default fix scope, and the author's rule of 2026-11-30 ends the phase 03 review and fix loop |
-| WR-11 | warning | fixed | 03-REVIEW-FIX.md |
-| IN-16 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 |
-| IN-17 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 |
-| IN-18 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 |
-| IN-19 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 |
+| WR-12 | warning | open | - |
+| WR-13 | warning | open | - |
+| WR-14 | warning | open | - |
+| IN-20 | info | open | - |
+| IN-21 | info | open | - |
+| WR-08 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| WR-09 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| WR-10 | warning | deferred | necessity finding: the success-path check(terminated) in inParallel cannot fire but costs nothing as a guard; GSD keeps necessity findings out of the default fix scope, and the author's rule of 2026-11-30 ends the phase 03 review and fix loop (not in the current review) |
+| WR-11 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| IN-16 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 (not in the current review) |
+| IN-17 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 (not in the current review) |
+| IN-18 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 (not in the current review) |
+| IN-19 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 (not in the current review) |
 | WR-06 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-07 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | IN-13 | info | fixed | 03-REVIEW-FIX.md (not in the current review) |
