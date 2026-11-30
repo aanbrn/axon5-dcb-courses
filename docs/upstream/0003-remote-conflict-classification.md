@@ -197,8 +197,9 @@ only and a transient code. It extends `HandlerExecutionException` instead of `Co
 [UP-0018](0018-command-execution-exception-nullable-cause.md). `OverloadTranslatingRetryScheduler` logs the store's
 failure locally and builds the overload from the attempt count alone. The marker sites are listed under Workaround.
 
-The status of 2026-11-30 under Upstream issue draft records that the publication gate of these findings is met. They are
-drafted as a comment on #811 at the end of this record and are not posted.
+The status of 2026-11-30 under Upstream issue draft records that the publication gate of these findings is met. They
+were drafted as a comment on #811 at the end of this record and posted there on 2026-11-30; the heading of the draft
+names the comment.
 
 [chain-converter-message]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ExceptionConverter.java#L90
 [chain-converter]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ExceptionConverter.java#L94-L98
@@ -345,8 +346,9 @@ The author decision words the dependency of the maintainer's message match as th
 source and the experiment of 2026-11-28 show a narrower dependency: the suggested match reads the top-level message of
 the dispatched `CommandExecutionException`, which the connector takes from the handler's own top exception, and the
 copying of cause messages into the details feeds only the remote cause and the exception descriptions. The record and
-the draft state this narrower form. The draft sits under the heading at the end of this record and is not posted;
-posting follows an independent review and the author's approval.
+the draft state this narrower form. The draft sits under the heading at the end of this record. Before posting on
+2026-11-30 it went through an independent review and the author's approval, and it was posted the same day (see the
+heading of the draft).
 
 Searches of 2026-11-30 on `AxonIQ/axoniq-framework` (issues and pull requests, merged and closed ones included), one
 per term. `ExceptionConverter`: #326, "`HandlerExecutionException` details are carried over", merged on 2026-08-05

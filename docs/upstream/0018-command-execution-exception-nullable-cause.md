@@ -123,12 +123,13 @@ flow" as its parent `HandlerExecutionException`, and a pull request is welcome i
 answer names `CommandExecutionException` only; it does not mention the `QueryExecutionException` constructors that the
 issue also proposed to annotate.
 
-Status on 2026-11-30: AxonIQ/AxonFramework#5350 is open, with the labels "Priority 4: Would" and "Ideal for
-Contribution", the milestone "Release 5.5.0" and no assignee, and the maintainer response above is its only comment.
+Status on 2026-11-30, before the comment below was posted: AxonIQ/AxonFramework#5350 is open, with the labels "Priority 4: Would" and "Ideal for
+Contribution", the milestone "Release 5.5.0" and no assignee, and the maintainer response above was its only comment.
 Nobody has linked a pull request to it. #5208 is still open, not a draft and not merged. The record stays `reported`,
 because the lifecycle of ADR-0013 and of the record template has no state for an invited pull request. Author decision
-of 2026-11-30: accept the invitation and ask to be assigned in a short comment. The comment is drafted under the heading
-at the end of this record and is not posted; an independent review and the author's approval come before posting.
+of 2026-11-30: accept the invitation and ask to be assigned in a short comment. The comment was drafted under the
+heading at the end of this record and posted there on 2026-11-30, after an independent review and the author's approval
+(see the heading of the draft).
 
 Gate (author decision of 2026-11-29): no fork, no branch and no pull request before a maintainer has answered the issue.
 The non-null cause may be deliberate, because #4251, which brought the package-level `@NullMarked`, annotated the causes
