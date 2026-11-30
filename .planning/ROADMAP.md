@@ -181,9 +181,9 @@ Plans:
 Plans:
 **Gap closure (UAT)**
 - [ ] 03-26-PLAN.md — G-03-20: `Coming from aggregates` subsection in the Context of ADR-0020..ADR-0024 with dated no-decision-changed notes; ADR template guidance and DOC-03 content clause as the recurrence guard (wave 1)
-- [ ] 03-27-PLAN.md — G-03-114: kernel `UuidV7` time-ordered generator for entity IDs, ServiceLoader-registered `UuidV7IdentifierFactory` in the command service, Axon Server and component proofs; no tagged test or requirement text changes, so the wave ends green (wave 1)
-- [ ] 03-28-PLAN.md — G-03-114: UUIDv7 idempotency keys with fresh random bits, unit tests of both generators and the single factory registration, architecture rule, IDEM-04 and the regenerated catalogue (wave 2)
-- [ ] 03-29-PLAN.md — G-03-114: ADR-0025 (UUIDv7 for every generated identifier, third-party exceptions, factory move obligation), pointers in ADR-0007/0020/0021, T-03-16/AR-03-03 rationale, IDEM-04 standing obligation (wave 3)
+- [ ] 03-27-PLAN.md — G-03-114: kernel extension point `UuidGenerator` (one identifier source, ServiceLoader selection, UUIDv7 default `Version7UuidGenerator` with `timeOrdered()` and `unguessable()`), entity IDs and idempotency keys on it, specification tests, kernel clause of IDEM-04 and the regenerated catalogue (wave 1)
+- [ ] 03-28-PLAN.md — G-03-114: ServiceLoader-registered `UuidGeneratorIdentifierFactory` in the command service delegating to `UuidGenerator`, Axon Server, Spring and unit proofs, architecture rule, Axon clause of IDEM-04 and the regenerated catalogue (wave 2)
+- [ ] 03-29-PLAN.md — G-03-114: ADR-0025 (author decisions of 2026-11-30: scope of indexed or persisted identifiers, one source, names; out-of-scope third-party sites; factory move obligation), pointers in ADR-0007/0020/0021, T-03-16/AR-03-03 rationale, IDEM-04 standing obligation (wave 3)
 
 **Wave 1**
 - [x] 03-01-PLAN.md — Tracer: register a student end to end on Axon Server (decision model, contracts, slice registration)
