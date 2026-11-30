@@ -18,15 +18,35 @@ import java.util.UUID
  * public API of the kernel exposes `java.util.UUID` only.
  *
  * JUG reads the clock before it takes its own lock, so two threads that draw at once can swap the order of their
- * timestamps and break the count within a millisecond. [timeOrdered] therefore reads the clock and counts under one
- * lock of its own, which keeps its contract: a UUID sorts after every UUID drawn before it, in every thread. The lock
- * is held for microseconds. [unguessable] promises no order, so it needs no such lock.
+ * timestamps and break the count within a millisecond. JUG also restarts the count with older bits when the wall clock
+ * steps backwards (an NTP step, a VM resume). [timeOrdered] therefore reads the clock and counts under one lock of its
+ * own and never lets the timestamp it hands to JUG go back, which keeps its contract: a UUID sorts after every UUID
+ * drawn before it, in every thread, whatever the wall clock does. The lock is held for microseconds. [unguessable]
+ * promises no order, so it needs no such lock of its own.
  */
 internal object Version7UuidGenerator : UuidGenerator {
-    private val timeOrderedGenerator = Generators.timeBasedEpochGenerator()
+    private val timeOrderedSource = MonotonicVersion7Source(System::currentTimeMillis)
     private val unguessableGenerator = Generators.timeBasedEpochRandomGenerator()
 
-    override fun timeOrdered(): UUID = synchronized(timeOrderedGenerator) { timeOrderedGenerator.generate() }
+    override fun timeOrdered(): UUID = timeOrderedSource.next()
 
     override fun unguessable(): UUID = unguessableGenerator.generate()
+}
+
+/**
+ * Draws version 7 UUIDs that never go back in time: the timestamp of a UUID is the larger of the clock reading and the
+ * timestamp of the UUID before it, and JUG counts upwards while the timestamp stands still.
+ *
+ * @param currentMillis the wall clock in Unix milliseconds; it may step backwards
+ */
+internal class MonotonicVersion7Source(private val currentMillis: () -> Long) {
+    private val generator = Generators.timeBasedEpochGenerator()
+    private var lastMillis = Long.MIN_VALUE // guarded by this
+
+    /** Returns a UUID that sorts after every UUID this source returned before, in every thread. */
+    fun next(): UUID =
+        synchronized(this) {
+            lastMillis = maxOf(currentMillis(), lastMillis)
+            generator.construct(lastMillis)
+        }
 }

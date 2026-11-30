@@ -9,6 +9,7 @@ import java.util.UUID
 import java.util.concurrent.Callable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicLong
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
@@ -36,6 +37,33 @@ class Version7UuidGeneratorTest {
 
         perThread.forEach { it.shouldBeStrictlyIncreasing() }
         perThread.flatten().toSet() shouldHaveSize THREADS * DRAWS_PER_THREAD
+    }
+
+    @Test
+    fun `time-ordered UUIDs keep increasing when the wall clock steps backwards`() {
+        val readings = ArrayDeque(listOf(CLOCK_START, CLOCK_START, CLOCK_START - 1, CLOCK_START - 500, CLOCK_START + 1))
+        val source = MonotonicVersion7Source { readings.removeFirst() }
+
+        val drawn = List(readings.size) { source.next() }
+
+        drawn.map { it.toString() }.shouldBeStrictlyIncreasing()
+        drawn.map { it.unixMillis } shouldBe listOf(CLOCK_START, CLOCK_START, CLOCK_START, CLOCK_START, CLOCK_START + 1)
+    }
+
+    @Test
+    fun `time-ordered UUIDs of eight threads increase in the order of the draws although the clock jumps about`() {
+        val tickets = AtomicLong()
+        val lastTicket = ThreadLocal<Long>()
+        // The clock is read under the lock of the source, so the ticket taken here is the position of the draw.
+        val source = MonotonicVersion7Source {
+            val ticket = tickets.getAndIncrement()
+            lastTicket.set(ticket)
+            CLOCK_START + ticket / CLOCK_STEP_DIVISOR - ticket * CLOCK_JITTER % CLOCK_JITTER_RANGE
+        }
+
+        val ticketed = inParallel { List(DRAWS_PER_THREAD) { source.next() to lastTicket.get() } }.flatten()
+
+        ticketed.sortedBy { it.second }.map { it.first.toString() }.shouldBeStrictlyIncreasing()
     }
 
     @Test
@@ -103,5 +131,9 @@ class Version7UuidGeneratorTest {
         const val DRAWS_PER_THREAD = 5_000
         const val DISTINCT_DRAWS = 100_000
         const val NEIGHBOUR_PAIRS = 300
+        const val CLOCK_START = 1_700_000_000_000L
+        const val CLOCK_STEP_DIVISOR = 64L
+        const val CLOCK_JITTER = 7_919L
+        const val CLOCK_JITTER_RANGE = 50L
     }
 }
