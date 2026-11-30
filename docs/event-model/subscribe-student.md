@@ -258,5 +258,6 @@ subscription.
   tagged `SUBS-07`.
 - Decisions: [ADR-0024: Conflicts are retried on the handling side with capped full jitter; exhaustion is a typed overload](../adr/0024-bounded-conflict-retry-and-typed-overload.md),
   [ADR-0020: Decision records are diagnostic events in the DCB context](../adr/0020-decision-records-as-diagnostic-events.md),
-  [ADR-0021: Idempotency keys are enforced inside the DCB decision](../adr/0021-idempotency-keys-inside-the-decision.md) and
-  [ADR-0023: Events are minimal, permissive facts with golden files](../adr/0023-event-catalogue-and-versioning.md).
+  [ADR-0021: Idempotency keys are enforced inside the DCB decision](../adr/0021-idempotency-keys-inside-the-decision.md),
+  [ADR-0023: Events are minimal, permissive facts with golden files](../adr/0023-event-catalogue-and-versioning.md) and
+  [ADR-0026: One narrow decision model per slice](../adr/0026-one-narrow-decision-model-per-slice.md).
