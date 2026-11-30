@@ -3,6 +3,26 @@ phase: 03
 review: 03-REVIEW.md
 titles: json
 findings:
+  - id: WR-04
+    severity: warning
+    disposition: open
+    title: "`IDENTIFIER_FACTORY_SUPERTYPE` misses a second `IdentifierFactory` whose header contains `=`"
+  - id: WR-05
+    severity: warning
+    disposition: open
+    title: "Upstream records state that the comments are \"not posted\" while the same records say they are published"
+  - id: IN-10
+    severity: info
+    disposition: open
+    title: "`register-student.md` omits the `idempotency-key-reused` row that every other slice page lists"
+  - id: IN-11
+    severity: info
+    disposition: open
+    title: "The UUIDv7 checks and the thread helper are repeated across tests"
+  - id: IN-12
+    severity: info
+    disposition: open
+    title: "The identifier rules block version 4 and 3 factories only, so the \"one source\" claim has unguarded routes"
   - id: WR-01
     severity: warning
     disposition: fixed
@@ -51,22 +71,27 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 1
-total: 12
-recorded: 2026-11-30T12:05:32.080Z
+open: 6
+total: 17
+recorded: 2026-11-30T14:11:10.800Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | 03-REVIEW-FIX.md |
-| WR-02 | warning | fixed | 03-REVIEW-FIX.md |
-| WR-03 | warning | fixed | 03-REVIEW-FIX.md |
-| IN-01 | info | fixed | 03-REVIEW-FIX.md |
-| IN-02 | info | fixed | 03-REVIEW-FIX.md |
-| IN-03 | info | fixed | 03-REVIEW-FIX.md |
-| IN-04 | info | fixed | 03-REVIEW-FIX.md |
+| WR-04 | warning | open | - |
+| WR-05 | warning | open | - |
+| IN-10 | info | open | - |
+| IN-11 | info | open | - |
+| IN-12 | info | open | - |
+| WR-01 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| WR-02 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| WR-03 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| IN-01 | info | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| IN-02 | info | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| IN-03 | info | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| IN-04 | info | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | IN-05 | info | open | - (not in the current review) |
 | IN-06 | info | fixed | old IN-01 of review 7904197; fixed as WR-03 in 5df682e (not in the current review) |
 | IN-07 | info | fixed | old IN-02 of review 7904197; fixed in fb437e3 (quick task 261130-pzs) (not in the current review) |
