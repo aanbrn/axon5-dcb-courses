@@ -19,10 +19,10 @@ import org.junit.jupiter.api.Test
  * first, so documentation that names a forbidden call, such as the KDoc of the factory itself, is not a violation.
  * - No production source uses a UUID factory other than the default generator: the JDK's `randomUUID` (called or taken
  *   as a method reference) and its `nameUUIDFromBytes`, which make version 4 and version 3 UUIDs, or Kotlin's
- *   `Uuid.random`, `Uuid.generateV4` and `Uuid.generateV7`, or an import of `kotlin.uuid.Uuid` under another name. A
- *   use of one would bring back an identifier that the one generator does not produce. The rule reads the Kotlin files
- *   only and names factories, so a UUID that is built from raw bits (`UUID(msb, lsb)`, which decoding needs) and a Java
- *   source file are left to review.
+ *   `Uuid.random`, `Uuid.generateV4` and the `Uuid.generateV7` family, or an import or a `typealias` of
+ *   `kotlin.uuid.Uuid` under another name. A use of one would bring back an identifier that the one generator does not
+ *   produce. The rule reads the Kotlin files only and names factories, so a UUID that is built from raw bits
+ *   (`UUID(msb, lsb)`, which decoding needs) and a Java source file are left to review.
  * - No production source other than the kernel's `Version7UuidGenerator.kt`, which is exempt by its path and not by its
  *   file name, names a package of the Java UUID Generator (JUG), in an import or fully qualified, so the kernel's
  *   default generator stays the only one.
@@ -90,6 +90,9 @@ class IdentifierArchitectureTest {
 
             import kotlin.uuid.Uuid.Companion.generateV4
             import kotlin.uuid.Uuid as Id
+            import kotlin.uuid.Uuid.Companion as U
+
+            typealias Alias = Uuid
 
             // UUID.randomUUID()
             val text = "java.util.UUID.randomUUID()"
@@ -105,6 +108,8 @@ class IdentifierArchitectureTest {
             fun kotlinV4() = Uuid.generateV4()
 
             fun kotlinV7() = Uuid.generateV7()
+
+            fun kotlinV7At() = Uuid.generateV7NonMonotonicAt(now)
 
             fun companionRandom() = Uuid.Companion.random()
 
@@ -207,22 +212,24 @@ class IdentifierArchitectureTest {
             "backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGenerator.kt"
         const val FACTORY_FILE = "UuidGeneratorIdentifierFactory.kt"
         const val PROBED_SUBCLASSES = 6
-        const val PROBED_UUID_FACTORIES = 10
+        const val PROBED_UUID_FACTORIES = 13
         const val PROBED_JUG_REFERENCES = 3
         const val FACTORY_CLASS = "io.github.aanbrn.courses.command.UuidGeneratorIdentifierFactory"
 
         /**
          * A name that makes a UUID outside the default generator: the JDK's `randomUUID` (a call, an import or a method
-         * reference) and `nameUUIDFromBytes`, and Kotlin's `Uuid.random`, `Uuid.generateV4` and `Uuid.generateV7`, with
-         * or without the `Companion` segment, so the import `kotlin.uuid.Uuid.Companion.random` is found too, and an
-         * import of `kotlin.uuid.Uuid` under another name, which would hide those calls behind the alias. A UUID that a
-         * later change needs from another factory must be allowed explicitly, not left unmatched.
+         * reference) and `nameUUIDFromBytes`, and Kotlin's `Uuid.random`, `Uuid.generateV4` and every
+         * `Uuid.generateV7...` function (such as `generateV7NonMonotonicAt`), with or without the `Companion` segment,
+         * so the import `kotlin.uuid.Uuid.Companion.random` is found too, and an import of `kotlin.uuid.Uuid` or
+         * `Uuid.Companion` under another name or a `typealias` of `Uuid`, which would hide those calls behind the
+         * alias. A UUID that a later change needs from another factory must be allowed explicitly, not left unmatched.
          */
         val RANDOM_UUID_CALL =
             Regex(
                 "\\brandomUUID\\b|\\bnameUUIDFromBytes\\b" +
-                    "|\\bUuid\\s*\\.\\s*(?:Companion\\s*\\.\\s*)?(?:random|generateV4|generateV7)\\b" +
-                    "|\\bkotlin\\s*\\.\\s*uuid\\s*\\.\\s*Uuid\\s+as\\b",
+                    "|\\bUuid\\s*\\.\\s*(?:Companion\\s*\\.\\s*)?(?:random|generateV4|generateV7\\w*)\\b" +
+                    "|\\bkotlin\\s*\\.\\s*uuid\\s*\\.\\s*Uuid(?:\\s*\\.\\s*Companion)?\\s+as\\b" +
+                    "|\\btypealias\\b[^=\\n]*=\\s*(?:kotlin\\s*\\.\\s*uuid\\s*\\.\\s*)?Uuid\\b",
             )
 
         /** A reference to a package of the Java UUID Generator, in an import or fully qualified. */

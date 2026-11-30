@@ -205,8 +205,8 @@ class.
   asserts that event identifiers, `commandId` metadata and decision-record identifiers are UUIDv7.
 - `IdentifierArchitectureTest` fails the build on a use of a UUID factory other than the default generator in backend
   production Kotlin sources (`randomUUID` of the JDK, called or taken as a method reference, `nameUUIDFromBytes`, and
-  `Uuid.random`, `Uuid.generateV4` and `Uuid.generateV7` of Kotlin, and an import of `kotlin.uuid.Uuid` under another
-  name), on a JUG import or fully qualified JUG use outside `Version7UuidGenerator`, and on a second `IdentifierFactory`
+  `Uuid.random`, `Uuid.generateV4` and the `Uuid.generateV7` family of Kotlin, and an import or a `typealias` of
+  `kotlin.uuid.Uuid` under another name), on a JUG import or fully qualified JUG use outside `Version7UuidGenerator`, and on a second `IdentifierFactory`
   subclass. A UUID built from raw bits, which decoding needs, and a Java source file are not covered and are left to
   review.
 - IDEM-04 states the rule, and the generated business-rules catalogue lists the tests tagged with it;
