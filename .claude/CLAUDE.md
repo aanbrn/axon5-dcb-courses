@@ -279,6 +279,7 @@ Architecture not yet mapped. Follow existing patterns found in the codebase.
 
 - **Spike findings for axon5-dcb-courses** (implementation patterns, constraints, gotchas) → `Skill("spike-findings-axon5-dcb-courses")`
 - **Dynamic Consistency Boundaries** (DCB concepts and their mapping onto Axon Framework 5 and the Axon Server DCB API; vendored from AxonIQ/AxonFramework, provenance in its README.md) → `Skill("dynamic-consistency-boundaries")`
+- **Verify touched modules** (the Gradle checks, architecture suite, coverage rules and Qodana run an agent makes before it commits; no suppressions, no narrower evidence) → `Skill("verify-touched-modules")`
 <!-- GSD:skills-end -->
 
 <!-- GSD:workflow-start source:GSD defaults -->

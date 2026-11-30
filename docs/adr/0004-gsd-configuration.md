@@ -139,18 +139,20 @@ Mitigations:
 
 `agent_skills` maps a GSD agent to the skills GSD injects into that agent's context at every spawn. The author
 approved the mapping below on 2026-11-23, after the skills survey of plan 02-05 (decision D-41). On 2026-11-25 the
-author added the DCB skill for the planner, the executor, the phase researcher and the verifier. A project skill is
+author added the DCB skill for the planner, the executor, the phase researcher and the verifier. On 2026-11-30 the
+author added the project's `verify-touched-modules` skill for the executor and the code fixer. A project skill is
 referenced by its directory path. A plugin skill is referenced as `global:<plugin>:<skill>`, and GSD emits it on
 the Claude runtime only.
 
-| Agent                  | Skills                                                                         | Reason                                                                                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gsd-planner`          | spike findings, DCB, `axoniq-app-dev` (Axon), `gradle-best-practices` (Gradle) | Plans must reflect the proven Axon, DCB and build facts and conventions, and follow the DCB concepts and the Axon 5 and Axon Server DCB API map.                            |
-| `gsd-executor`         | spike findings, DCB, `axoniq-app-dev`, `gradle-best-practices`                 | It writes the Kotlin and Axon code and the Gradle changes, and follows the DCB concepts and the Axon 5 and Axon Server DCB API map.                                         |
-| `gsd-phase-researcher` | spike findings, DCB, `axoniq-app-dev`                                          | Research starts from verified facts, DCB theory and Axon 5 guidance.                                                                                                        |
-| `gsd-pattern-mapper`   | spike findings                                                                 | It maps new work to the patterns the spikes proved.                                                                                                                         |
-| `gsd-code-reviewer`    | spike findings, `gradle-best-practices`                                        | It reviews code and build files against the proven constraints and build practices.                                                                                         |
-| `gsd-verifier`         | spike findings, DCB                                                            | It checks the result against verified requirements and constraints, and checks DCB semantics, for example that a consistency boundary is as narrow as the invariant allows. |
+| Agent                  | Skills                                                                                 | Reason                                                                                                                                                                                      |
+| ---------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gsd-planner`          | spike findings, DCB, `axoniq-app-dev` (Axon), `gradle-best-practices` (Gradle)         | Plans must reflect the proven Axon, DCB and build facts and conventions, and follow the DCB concepts and the Axon 5 and Axon Server DCB API map.                                            |
+| `gsd-executor`         | spike findings, DCB, verify touched modules, `axoniq-app-dev`, `gradle-best-practices` | It writes the Kotlin and Axon code and the Gradle changes, and follows the DCB concepts and the Axon 5 and Axon Server DCB API map. It verifies every module it touched before each commit. |
+| `gsd-phase-researcher` | spike findings, DCB, `axoniq-app-dev`                                                  | Research starts from verified facts, DCB theory and Axon 5 guidance.                                                                                                                        |
+| `gsd-pattern-mapper`   | spike findings                                                                         | It maps new work to the patterns the spikes proved.                                                                                                                                         |
+| `gsd-code-reviewer`    | spike findings, `gradle-best-practices`                                                | It reviews code and build files against the proven constraints and build practices.                                                                                                         |
+| `gsd-code-fixer`       | verify touched modules                                                                 | It fixes review findings in Kotlin and Gradle files, and its own syntax check has no Kotlin row, so the skill supplies its evidence: the module `check`, the architecture suite and Qodana. |
+| `gsd-verifier`         | spike findings, DCB                                                                    | It checks the result against verified requirements and constraints, and checks DCB semantics, for example that a consistency boundary is as narrow as the invariant allows.                 |
 
 The spike findings skill is the project's own `spike-findings-axon5-dcb-courses`. The two plugin skills come from
 the plugins approved in plan 02-05: `axoniq-app-dev` from `AxonIQ/agent-skills` at commit `59e7beb` and
@@ -164,19 +166,27 @@ and the code reviewer do not get it: they work from the patterns and constraints
 spike findings skill carries, while the DCB skill explains and designs consistency boundaries (its own scope
 statement).
 
+The verification skill is the project's own `verify-touched-modules` in `.claude/skills/`. On 2026-11-30 the phase 03
+regression gate failed twice on a test fixture of `:contracts-kernel`, first in detekt on the `testFixtures` source
+set and then in Qodana, because the code fixers had verified only targeted tests and Spotless. GSD has no
+configuration key for the code fixer's verification command, so the skill gives the executor and the code fixer the
+gate commands scoped to the modules they touch, and forbids marking work fixed or done on narrower evidence. It is
+tracked as a narrow exception until the repository-local plugin of AIDEV-02 exists
+([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)).
+
 Caveats:
 
 - Plugin skills are machine-specific. They resolve only where the plan 02-05 plugins are installed, which each
   contributor does once per clone at project scope (see "How skills are installed" in `docs/tooling.md`), because
   enabling a plugin in `.claude/settings.json` does not install it. `scripts/doctor.sh` warns while one is missing.
   Where they are not installed, the `global:` entries have no effect: GSD still tells the agent to load them, and the
-  load finds no such skill. The project skill and the vendored DCB skill are tracked in the repository and always
+  load finds no such skill. The project skills and the vendored DCB skill are tracked in the repository and always
   resolve.
 - `axoniq-app-dev` targets Axon 5.2.x while the project pins 5.4.2. Where the plugin guidance and the project
   disagree, the spike findings skill and the ADRs win.
 - `dynamic-consistency-boundaries` targets the framework's main branch (5.5.0-SNAPSHOT at the pinned commit) while the
   project pins 5.4.2. Where it and the project disagree, the spike findings skill and the ADRs win.
-- The mapped skills enter every agent spawn, so the mapping is a trust boundary. It is limited to the project skill,
+- The mapped skills enter every agent spawn, so the mapping is a trust boundary. It is limited to the project skills,
   the vendored DCB skill and the approved plugins, and the whole-file policy pin makes any change a reviewed diff. A
   change of the vendored text is a reviewed diff of a byte-identical copy of a pinned upstream commit
   ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)).
@@ -344,6 +354,8 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   way to bypass the cache in gates, when a GSD update changes how the gates or `config-set` handle these keys (check
   this during the GSD update review in `docs/tooling.md`, section "GSD updates"), or when the author starts using
   `--auto` or `--chain`, which flips the pinned `workflow._auto_chain_active` flag.
+- The verification skill: revisit when a GSD release adds a verification-command key or a Kotlin check for the code
+  fixer, and when the repository-local plugin of AIDEV-02 lands in Phase 8, which takes the skill over.
 - Explicit runtime and model-ID keys: revisit when the project runs GSD on a second runtime, when a GSD release changes
   the default of `resolve_model_ids` or the keys it merges from `~/.gsd/defaults.json` (check this during the GSD update
   review in `docs/tooling.md`, section "GSD updates"), or when a key this file leaves unset turns out to be inherited

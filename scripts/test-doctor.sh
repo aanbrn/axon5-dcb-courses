@@ -1014,6 +1014,23 @@ assert_code "tracked lookalike skill" 1
 assert_out "tracked lookalike skill" "^fail  claude-tracking: .claude/skills/dynamic-consistency-boundaries-x/SKILL\\.md is tracked"
 assert_out "tracked lookalike skill" "^      fix: git rm --cached .claude/skills/dynamic-consistency-boundaries-x/SKILL\\.md"
 
+fresh
+mkdir -p "$ENV/repo/.claude/skills/verify-touched-modules"
+echo "skill" >"$ENV/repo/.claude/skills/verify-touched-modules/SKILL.md"
+git -C "$ENV/repo" add -f .claude/skills/verify-touched-modules/SKILL.md
+run_doctor "$ENV"
+assert_code "tracked verification skill" 0
+assert_out "tracked verification skill" "^ok  claude-tracking: "
+
+fresh
+mkdir -p "$ENV/repo/.claude/skills/verify-touched-modules-x"
+echo "skill" >"$ENV/repo/.claude/skills/verify-touched-modules-x/SKILL.md"
+git -C "$ENV/repo" add -f .claude/skills/verify-touched-modules-x/SKILL.md
+run_doctor "$ENV"
+assert_code "tracked lookalike verification skill" 1
+assert_out "tracked lookalike verification skill" "^fail  claude-tracking: .claude/skills/verify-touched-modules-x/SKILL\\.md is tracked"
+assert_out "tracked lookalike verification skill" "^      fix: git rm --cached .claude/skills/verify-touched-modules-x/SKILL\\.md"
+
 # --- upstream-removal ----------------------------------------------------------------------------
 
 # The marker word lives in a variable: written out after a comment opener, it would itself be a marker, and the
