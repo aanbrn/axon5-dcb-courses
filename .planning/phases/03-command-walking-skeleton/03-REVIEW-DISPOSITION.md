@@ -13,7 +13,7 @@ findings:
     title: "`inParallel` returns without error when a worker survives the shutdown of a failed call, contradicting its KDoc"
   - id: WR-10
     severity: warning
-    disposition: open
+    disposition: deferred
     title: "Impossible-state guard — the success-path `check(terminated)` of `inParallel` cannot fire"
   - id: WR-11
     severity: warning
@@ -123,9 +123,9 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 2
+open: 1
 total: 30
-recorded: 2026-11-30T15:06:51.642Z
+recorded: 2026-11-30T15:07:05.299Z
 ---
 
 # Phase 03: Code Review Disposition
@@ -134,7 +134,7 @@ recorded: 2026-11-30T15:06:51.642Z
 |---------|----------|-------------|--------|
 | WR-08 | warning | fixed | 03-REVIEW-FIX.md |
 | WR-09 | warning | fixed | 03-REVIEW-FIX.md |
-| WR-10 | warning | open | - |
+| WR-10 | warning | deferred | necessity finding: the success-path check(terminated) in inParallel cannot fire but costs nothing as a guard; GSD keeps necessity findings out of the default fix scope, and the author's rule of 2026-11-30 ends the phase 03 review and fix loop |
 | WR-11 | warning | fixed | 03-REVIEW-FIX.md |
 | IN-16 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 |
 | IN-17 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 |
