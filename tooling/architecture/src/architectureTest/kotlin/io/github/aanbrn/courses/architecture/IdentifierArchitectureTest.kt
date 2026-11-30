@@ -134,7 +134,7 @@ class IdentifierArchitectureTest {
             """
                 .trimIndent()
 
-        identifierFactorySubclassesIn(source) shouldHaveSize 4
+        identifierFactorySubclassesIn(source) shouldHaveSize PROBED_SUBCLASSES
     }
 
     private fun randomUuidCallsIn(source: String): List<String> =
@@ -150,6 +150,7 @@ class IdentifierArchitectureTest {
         const val GENERATOR_FILE = "UuidGenerator.kt"
         const val DEFAULT_GENERATOR_FILE = "Version7UuidGenerator.kt"
         const val FACTORY_FILE = "UuidGeneratorIdentifierFactory.kt"
+        const val PROBED_SUBCLASSES = 4
         const val FACTORY_CLASS = "io.github.aanbrn.courses.command.UuidGeneratorIdentifierFactory"
 
         /** A call of `randomUUID`, qualified or imported. */
