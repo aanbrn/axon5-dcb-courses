@@ -5,11 +5,11 @@ titles: json
 findings:
   - id: WR-08
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`withoutArguments` does not empty nested parenthesised groups, so a second `IdentifierFactory` with a call in a default parameter is missed"
   - id: WR-09
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`inParallel` returns without error when a worker survives the shutdown of a failed call, contradicting its KDoc"
   - id: WR-10
     severity: warning
@@ -17,7 +17,7 @@ findings:
     title: "Impossible-state guard — the success-path `check(terminated)` of `inParallel` cannot fire"
   - id: WR-11
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`inParallel` waits for the results without a bound, so a deadlock turns a regression into a hanging build"
   - id: IN-16
     severity: info
@@ -123,19 +123,19 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 5
+open: 2
 total: 30
-recorded: 2026-11-30T15:03:29.049Z
+recorded: 2026-11-30T15:06:51.642Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-08 | warning | open | - |
-| WR-09 | warning | open | - |
+| WR-08 | warning | fixed | 03-REVIEW-FIX.md |
+| WR-09 | warning | fixed | 03-REVIEW-FIX.md |
 | WR-10 | warning | open | - |
-| WR-11 | warning | open | - |
+| WR-11 | warning | fixed | 03-REVIEW-FIX.md |
 | IN-16 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 |
 | IN-17 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 |
 | IN-18 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 |
