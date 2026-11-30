@@ -150,6 +150,10 @@ class IdentifierArchitectureTest {
                 val instance = IdentifierFactory.getInstance()
                 val project = UuidGeneratorIdentifierFactory()
             }
+
+            val list = listOf(first, UuidGeneratorIdentifierFactory())
+
+            val registered = register(Named::class, UuidGeneratorIdentifierFactory())
             """
                 .trimIndent()
 
@@ -190,9 +194,13 @@ class IdentifierArchitectureTest {
         val JUG_REFERENCE = Regex("\\bcom\\s*\\.\\s*fasterxml\\s*\\.\\s*uuid\\b")
 
         /**
-         * A constructor call of `IdentifierFactory` or of a class whose name ends with it in the supertype position,
-         * that is after a colon or a comma, which is the only place such a call can stand for a subclass.
+         * A constructor call of `IdentifierFactory` or of a class whose name ends with it in the supertype list of a
+         * `class` or `object` header, that is after a colon or a comma that follows the keyword before any body brace
+         * or initializer. A comma in the argument list of an ordinary call is not a supertype position, so
+         * `listOf(first, UuidGeneratorIdentifierFactory())` is not counted, and neither is `Foo::class` followed by
+         * such an argument. The rule matches names, not resolved types, so a `typealias` is not followed.
          */
-        val IDENTIFIER_FACTORY_SUPERTYPE = Regex("[:,]\\s*[\\w.]*IdentifierFactory\\s*\\(")
+        val IDENTIFIER_FACTORY_SUPERTYPE =
+            Regex("(?<!::)\\b(?:class|object)\\b[^{=]*?[:,]\\s*[\\w.]*IdentifierFactory\\s*\\(")
     }
 }
