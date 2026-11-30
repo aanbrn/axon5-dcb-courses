@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-30T13:50:42.589Z"
+last_updated: "2026-11-30T13:51:42.557Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: c8c78f75d77cb6036d3f6e4258ce3cd2a1d35156
+state_head: 92fbe053d08e0aedd8728b9ca3fb91d2398a3c2f
 progress:
   total_phases: 13
   completed_phases: 2
@@ -235,6 +235,7 @@ Recent decisions affecting current work:
 | 261130-rko | Write ADR-0026 for D-26: one narrow decision model per slice | 2026-11-30 | 62ed9bc | [261130-rko-write-adr-0026-for-d-26-one-narrow-decis](./quick/261130-rko-write-adr-0026-for-d-26-one-narrow-decis/) |
 | 261130-rru | Apply the independent review to the #5350 and #811 comment drafts | 2026-11-30 | 10e283c | [261130-rru-apply-the-independent-review-to-the-5350](./quick/261130-rru-apply-the-independent-review-to-the-5350/) |
 | 79 | Apply the final re-review wording to the #811 and #5350 comment drafts | 2026-11-30 | c8c78f7 | — |
+| 80 | Record the published #5350 and #811 comments in UP-0018 and UP-0003 | 2026-11-30 | 92fbe05 | — |
 
 ## Deferred Items
 
