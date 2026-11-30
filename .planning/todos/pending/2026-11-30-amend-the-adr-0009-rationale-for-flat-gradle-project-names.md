@@ -63,9 +63,31 @@ Also, in the same amendment, decide the regrouping of `tooling/`:
 
 - Move `:tooling:test-support` to `backend/test-support`, named `:test-support` and mapped with `projectDir`. Update its
   consumers, CI path filters, REUSE annotations and docs that name the old path.
-- Decide where `:tooling:architecture` lives: it stays in `tooling/` as "checks over the code", recorded as a deliberate
-  choice, or it moves next to what it checks (for example `backend/architecture-tests`). The author has not decided
-  this yet; ask before planning.
+- Split `:tooling:architecture` into two modules. The author decided this on 2026-11-30 after an inventory of the 21
+  test classes and the `main` code:
+  - `backend/architecture`, named `:architecture` and mapped with `projectDir`. It gets the DCB architecture rules of
+    the backend (`ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`,
+    `EventsPackageArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `SliceArchitectureTest`,
+    `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`,
+    `EventModelPageArchitectureTest`). It also gets the catalogue generator: `catalogue/*` in `main`, the
+    `generateCatalogues` task and `CatalogueArchitectureTest`. The generator reads backend sources and
+    `.planning/REQUIREMENTS.md` and writes `docs/catalogues/`.
+  - `tooling/code-rules`, named `:tooling:code-rules`. It gets the repository-wide Kotlin hygiene rules, which also scan
+    `build-logic`, `scripts/` and `tooling`: `CompilerSuppressionArchitectureTest`,
+    `BuildLogicDetektSuppressionArchitectureTest`, `SuppressReasonArchitectureTest`,
+    `ContainerImageArchitectureTest`, `TestNamingArchitectureTest` and `ScopeSanityArchitectureTest`. Revisit which
+    module owns `ScopeSanity` once the scopes are split.
+  - The shared helpers (`ArchitectureScopes`, `KotlinCodeView`, `SuppressAnnotation`) become `testFixtures` of
+    `:tooling:code-rules`, following the project's Java Test Fixtures convention. `:architecture` uses them through
+    `architectureTestImplementation(testFixtures(...))`; do not duplicate them. If the catalogue generator in `main`
+    needs them as well, give them a home its runtime classpath can reach, and record that choice.
+  - Konsist resolves scopes from the repository root, so the split changes ownership and naming, not what is checked.
+    Both modules must keep every current rule green, and the scope constants (`TOOLING_ROOT` etc.) must follow the new
+    paths.
+  - The frontend stays out: Steiger checks its FSD architecture, and Konsist does not read TypeScript.
+  - References to update: `settings.gradle.kts` (governed), the CI and GSD gate commands that call
+    `generateCatalogues` or the suite, `docs/tooling.md:85`, ADR-0009 line 89, ADR-0010 line 49, and the comment in
+    `gradle/libs.versions.toml:24`.
 - Keep `:tooling:doctor` in `tooling/`.
 - Delete the `tooling/convention-sample/` residue.
 
