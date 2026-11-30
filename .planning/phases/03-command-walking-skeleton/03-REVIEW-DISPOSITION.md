@@ -13,7 +13,7 @@ findings:
     title: "The skill tells agents that every non-zero Qodana exit means findings, but `scripts/qodana.sh` also exits 1 and 2 for launcher errors"
   - id: WR-17
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "The skill contradicts itself on what a `build-logic` change requires"
   - id: IN-22
     severity: info
@@ -179,9 +179,9 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 4
+open: 3
 total: 44
-recorded: 2026-11-30T17:05:52.395Z
+recorded: 2026-11-30T21:32:30.959Z
 ---
 
 # Phase 03: Code Review Disposition
@@ -190,7 +190,7 @@ recorded: 2026-11-30T17:05:52.395Z
 |---------|----------|-------------|--------|
 | WR-15 | warning | open | - |
 | WR-16 | warning | open | - |
-| WR-17 | warning | open | - |
+| WR-17 | warning | fixed | 03-REVIEW-FIX.md |
 | IN-22 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
 | IN-23 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
 | IN-24 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
