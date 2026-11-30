@@ -430,8 +430,10 @@ retry DCB conflicts. Either way, a short section in the reference guide on retry
 
 ### Comment draft for AxonIQ/axoniq-framework#811 (2026-11-30)
 
-Target: one comment on AxonIQ/axoniq-framework#811 that carries the handler-side findings; not posted; posting follows
-an independent review and the author's approval.
+Target: one comment on AxonIQ/axoniq-framework#811 that carries the handler-side findings. Published as
+https://github.com/AxonIQ/axoniq-framework/issues/811#issuecomment-7280460310 on 2026-11-30, after two independent
+reviews and the author's approval, with each prose paragraph joined into one line; the posted body was read back and
+matches the approved text.
 
 Revised on 2026-11-30 after an independent review, which the author accepted in full. The draft now corrects the
 explanation in the author's comment of 2026-11-28

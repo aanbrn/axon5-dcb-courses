@@ -240,8 +240,10 @@ _Prepared with an AI coding agent; I reviewed and approved the text before posti
 
 ### Comment draft for AxonIQ/AxonFramework#5350 (2026-11-30)
 
-Target: a comment on AxonIQ/AxonFramework#5350 that answers the maintainer's invitation of 2026-11-30; not posted;
-posting follows an independent review and the author's approval.
+Target: a comment on AxonIQ/AxonFramework#5350 that answers the maintainer's invitation of 2026-11-30. Published as
+https://github.com/AxonIQ/AxonFramework/issues/5350#issuecomment-7280459478 on 2026-11-30, after two independent
+reviews and the author's approval, with each prose paragraph joined into one line; the posted body was read back and
+matches the approved text.
 
 Revised on 2026-11-30 after an independent review, which the author accepted in full. The draft now also says that the
 pull request will cover the new `CommandExecutionException` constructor of the open #5208 should that pull request be
