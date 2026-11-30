@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5350"]
 reported: "2026-11-29"
-updated: "2026-11-29"
+updated: "2026-11-30"
 ---
 
 # UP-0018: The constructors of CommandExecutionException require a cause, although its base class accepts none
@@ -116,11 +116,27 @@ Status on 2026-11-29: published as AxonIQ/AxonFramework#5350 (<https://github.co
 after the author approved the text below, which was posted verbatim after two independent reviews. The issue type
 is not set, because maintainers set it when they triage the issue. The pull request gate below still applies.
 
+Maintainer response on 2026-11-30
+([comment](https://github.com/AxonIQ/AxonFramework/issues/5350#issuecomment-7275199819)): the discrepancy is
+"simply something we missed out on", the `CommandExecutionException` "should definitely follow the same nullability
+flow" as its parent `HandlerExecutionException`, and a pull request is welcome if the author is up for the fix. The
+answer names `CommandExecutionException` only; it does not mention the `QueryExecutionException` constructors that the
+issue also proposed to annotate.
+
+Status on 2026-11-30: AxonIQ/AxonFramework#5350 is open, with the labels "Priority 4: Would" and "Ideal for
+Contribution", the milestone "Release 5.5.0" and no assignee, and the maintainer response above is its only comment.
+Nobody has linked a pull request to it. #5208 is still open, not a draft and not merged. The record stays `reported`,
+because the lifecycle of ADR-0013 and of the record template has no state for an invited pull request. Author decision
+of 2026-11-30: accept the invitation and ask to be assigned in a short comment. The comment is drafted under the heading
+at the end of this record and is not posted; an independent review and the author's approval come before posting.
+
 Gate (author decision of 2026-11-29): no fork, no branch and no pull request before a maintainer has answered the issue.
 The non-null cause may be deliberate, because #4251, which brought the package-level `@NullMarked`, annotated the causes
 of `HandlerExecutionException` and of one `QueryExecutionException` constructor as nullable in the same change but left
 `CommandExecutionException` without it, and the open #5208 repeats that split (see Root cause). The answer decides
 whether a pull request is wanted at all and what it changes, so the steps below start only after that answer.
+The gate opened on 2026-11-30: the maintainer's answer invited a pull request, so the plan recorded below applies,
+starting with step 1 in a later task, and the CLA of step 7 still comes before publication.
 
 Recorded pull request plan, one item per step of the ADR-0013 amendment of 2026-11-27, which applies only once the gate
 above has opened:
@@ -138,7 +154,10 @@ above has opened:
    every `QueryExecutionException` constructor that lacks it (four and three in 5.4.2), using the
    `org.jspecify.annotations.Nullable` imports that both files already have. There is no behaviour change, because the
    base class already handles a null cause. An annotation-only change has no test that fails without it, so the
-   evidence is the Kotlin reproduction compiling after the change.
+   evidence is the Kotlin reproduction compiling after the change. The maintainer's answer names
+   `CommandExecutionException` only. The `QueryExecutionException` constructors that lack the annotation stay in scope,
+   as the issue proposed, and the reply draft says so, which gives the maintainers a chance to object before the pull
+   request.
 4. **Code style.** Run the IntelliJ command-line formatter in dry-run mode with `axon_code_style.xml` and a separate IDE
    configuration directory, and judge only the lines the change adds.
 5. **Inspection.** Run Qodana JVM Community with the `qodana.recommended` profile in diff mode on a separate
@@ -215,6 +234,21 @@ I am happy to contribute a pull request if a change is wanted.
 ### Possible Workarounds
 
 Pass a placeholder cause, or extend the abstract `HandlerExecutionException` directly, which accepts a `null` cause.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+### Comment draft for AxonIQ/AxonFramework#5350 (2026-11-30)
+
+Target: a comment on AxonIQ/AxonFramework#5350 that answers the maintainer's invitation of 2026-11-30; not posted;
+posting follows an independent review and the author's approval.
+
+<!-- prettier-ignore -->
+````markdown
+I would be glad to provide the fix. The pull request will add `@Nullable` to the `cause` parameter of the
+`CommandExecutionException` constructors and, as proposed in the issue, of the `QueryExecutionException` constructors
+that lack it; please say so if you would rather keep it to `CommandExecutionException`. Could you assign this issue to
+me?
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
