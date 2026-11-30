@@ -35,8 +35,24 @@ findings:
     severity: info
     disposition: open
     title: "Generality without instantiation — `UuidGenerator` substitution through `ServiceLoader` has one implementation"
-open: 8
-total: 8
+  - id: IN-06
+    severity: info
+    disposition: open
+    title: "ADR-0025 says `unguessable()` is lock-free, but JUG takes a lock on every call"
+  - id: IN-07
+    severity: info
+    disposition: open
+    title: "`Both` KDoc states the opposite call order from the code"
+  - id: IN-08
+    severity: info
+    disposition: open
+    title: "The UUIDv7 assertion helper and its constants are duplicated in four places"
+  - id: IN-09
+    severity: info
+    disposition: open
+    title: "Small reliability gaps in `CommandServiceComponentTest`"
+open: 12
+total: 12
 recorded: 2026-11-30T11:09:44.168Z
 ---
 
@@ -52,6 +68,10 @@ recorded: 2026-11-30T11:09:44.168Z
 | IN-03 | info | open | - |
 | IN-04 | info | open | - |
 | IN-05 | info | open | - (not in the current review) |
+| IN-06 | info | open | old IN-01 of review 7904197; same defect as WR-03 |
+| IN-07 | info | open | old IN-02 of review 7904197 |
+| IN-08 | info | open | old IN-03 of review 7904197 |
+| IN-09 | info | open | old IN-04 of review 7904197 |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.
