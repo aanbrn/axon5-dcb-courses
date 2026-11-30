@@ -183,6 +183,9 @@ class.
   - the identifiers of the update checker, which `AXONIQ_UPDATE_CHECKER_DISABLED` switches off.
 - Bad, because an identifier format that is not 128 bits cannot be adopted without changing the identifier type that
   stored events, serializers and SQL types carry.
+- Bad, because the timestamp of a time-ordered UUID can run ahead of the wall clock: after a backward step of the clock,
+  and after one erroneous forward reading, every later UUID of the process carries the larger timestamp until real time
+  catches up or the process restarts. The order holds within one process only, and across a restart it is not kept.
 - Bad, because both operations take a lock: `timeOrdered()` the lock of its own, and both the lock inside JUG, which
   guards the shared entropy of a generator. Each is held for microseconds and serializes only the draws of one process.
 

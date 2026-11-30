@@ -22,8 +22,9 @@ import java.util.UUID
  * timestamps and break the count within a millisecond. JUG also restarts the count with older bits when the wall clock
  * steps backwards (an NTP step, a VM resume). [timeOrdered] therefore reads the clock and counts under one lock of its
  * own and never lets the timestamp it hands to JUG go back, which keeps its contract: a UUID sorts after every UUID
- * drawn before it, in every thread, whatever the wall clock does. The lock is held for microseconds. [unguessable]
- * promises no order, so it needs no such lock of its own.
+ * drawn before it, in every thread, whatever the wall clock does. A clock reading that jumps forward stays, so later
+ * UUIDs carry that timestamp until the clock catches up. The lock is held for microseconds. [unguessable] promises no
+ * order, so it needs no such lock of its own.
  */
 internal object Version7UuidGenerator : UuidGenerator {
     private val timeOrderedSource = MonotonicVersion7Source(System::currentTimeMillis)
@@ -42,11 +43,12 @@ internal object Version7UuidGenerator : UuidGenerator {
  */
 internal class MonotonicVersion7Source(private val currentMillis: () -> Long) {
     private val generator = Generators.timeBasedEpochGenerator()
-    private var lastMillis = Long.MIN_VALUE // guarded by this
+    private val lock = Any()
+    private var lastMillis = Long.MIN_VALUE // guarded by lock
 
     /** Returns a UUID that sorts after every UUID this source returned before, in every thread. */
     fun next(): UUID =
-        synchronized(this) {
+        synchronized(lock) {
             lastMillis = maxOf(currentMillis(), lastMillis)
             generator.construct(lastMillis)
         }
