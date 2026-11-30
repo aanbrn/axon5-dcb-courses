@@ -3,12 +3,14 @@ status: diagnosed
 phase: 03-command-walking-skeleton
 source: [03-01-SUMMARY.md, 03-02-SUMMARY.md, 03-03-SUMMARY.md, 03-04-SUMMARY.md, 03-05-SUMMARY.md, 03-06-SUMMARY.md, 03-07-SUMMARY.md, 03-08-SUMMARY.md, 03-09-SUMMARY.md, 03-10-SUMMARY.md, 03-11-SUMMARY.md, 03-12-SUMMARY.md, 03-13-SUMMARY.md, 03-14-SUMMARY.md, 03-15-SUMMARY.md, 03-16-SUMMARY.md, 03-17-SUMMARY.md, 03-18-SUMMARY.md, 03-19-SUMMARY.md, 03-20-SUMMARY.md, 03-21-SUMMARY.md, 03-22-SUMMARY.md, 03-23-SUMMARY.md, 03-24-SUMMARY.md, 03-25-SUMMARY.md]
 started: 2026-11-30T02:51:52Z
-updated: 2026-11-30T15:33:38.000Z
+updated: 2026-12-01T00:00:00Z
 ---
 
 ## Current Test
 
-[testing complete]
+number: 116
+name: UAT test 20 re-check: read the five `### Coming from aggregates` subsections (ADR-0020 to ADR-0024) as a reader who knows aggregates
+awaiting: user response
 
 ## Tests
 
@@ -652,54 +654,60 @@ severity: minor
 
 ### 115. Decide on WR-01 (clock regression in `Version7UuidGenerator.timeOrdered()`): fix it (keep the last issued millisecond under the existing lock and feed `max(now, last)` to `construct`, plus a regressing-clock test and a global-order test) or narrow the contract wording in `UuidGenerator`, `Version7UuidGenerator`, ADR-0025 and 03-27
 expected: The ordering promise and the code agree.
-result: [pending]
+result: pass
 
 ### 116. UAT test 20 re-check: read the five `### Coming from aggregates` subsections (ADR-0020 to ADR-0024) as a reader who knows aggregates
 expected: Each explains what the aggregate habit is, why it fails here, and what DCB does. Verifier reading: all five do (four sentences each; set validation through lookup table, registry aggregate or reservation saga in ADR-0022; processed-keys set or dedup table in ADR-0021; stream-version versus criteria conflict in ADR-0024; one stream per aggregate versus one fact with several tags in ADR-0023; knowledge marker versus sequence number in ADR-0020).
-result: [pending]
+result: issue
+reported: "ADR-0020: It sounds far too technical. It is very hard for a reader to grasp the point."
+severity: minor
 
 ### 117. Judge prohibition (03-07): a DecisionRecorded event and the publisher log lines must not store event payloads, sourced event content or user-entered names
 expected: Accept that `DecisionRecorded` holds types, tags, criteria, markers and codes only. Verifier verdict (non-authoritative, LLM judgment): PASS. The event has no payload field, the publisher logs batch size and failure type only, and student names never appear. One tension for the author: for `CreateCourse` the criteria strings and the appended-event tags carry `course-name=<normalised course name>`, a transformed user-entered name. The prohibition's second clause allows tags and criteria. (The author ruled PASS on this in UAT test 2.)
-result: [pending]
+result: pass
 
 ### 118. Judge prohibitions (03-17, 03-18): concurrency and idempotency proofs are not weakened
 expected: Verifier verdict (non-authoritative): PASS. The barrier-driven tests assert zero exceptions and exact counts, use the default retry bound, and never purge the store. I re-ran all ten integration classes on this run (29 tests, 0 failures).
-result: [pending]
+result: pass
 
 ### 119. Judge prohibition (03-19): slice pages describe no case, code or boundary criterion that no test proves and no decision model contains
 expected: Verifier verdict (non-authoritative): PASS. `EventModelPageArchitectureTest` is green and fails when a page names a test that does not exist. It proves test names exist, not that every prose sentence matches the test body.
-result: [pending]
+result: pass
 
 ### 120. Judge prohibition (03-24): no test is tagged with a requirement it does not prove, and no infrastructure test is tagged to fill the catalogue
 expected: Verifier verdict (non-authoritative): PASS on a spot check. The new IDEM-04 tags sit on `Version7UuidGeneratorTest`, `UuidGeneratorTest`, `UuidGeneratorIdentifierFactoryTest` and `IdempotencyKeyTest`, which do prove the generator and factory clauses of IDEM-04. Not every tag was read against its test body.
-result: [pending]
+result: pass
 
 ### 121. Judge prohibition (03-21): the coverage gate is not reached by lowering thresholds, adding exclusions or asserting nothing
 expected: Verifier verdict (non-authoritative): PASS. `checkCoverageTiers` and `koverVerify` are green on this run; thresholds are unchanged (95/90 high tier, 80/70 whole backend) and the gap-closure plans added no exclusion.
-result: [pending]
+result: pass
 
 ### 122. Decide how to close the per-student-limit race gap (see `behavior_unverified_items`): add the four-course race test, or accept the unit and overlap evidence
 expected: Either a green real-Axon-Server race test for one student over four courses, or an explicit acceptance recorded in the verification
-result: [pending]
+result: pass
 
 ### 123. UAT test 21: run the phase branch through GitHub Actions and read the `Integration tests and coverage` job
 expected: The job summary shows the coverage table, the `coverage-report` artifact exists, the build job excludes the root `koverVerify`, and the 30 minute job timeout holds
-result: [pending]
+result: blocked
+blocked_by: other
+reason: "123 blocked"
 
 ## Summary
 
 total: 123
-passed: 111
-issues: 2
-pending: 9
+passed: 118
+issues: 3
+pending: 0
 skipped: 0
-blocked: 1
+blocked: 2
 
 ## Gaps
 
 - gap_id: G-03-114
   truth: "Every identifier generated in a service process is a UUIDv7, matching the entity ID policy (IDEM-04, ADR-0007): `IdempotencyKey.random()` (backend/contracts/kernel/.../IdempotencyKey.kt:31, today `UUID.randomUUID()`) and the Axon message identifiers that `GenericMessage` takes from `org.axonframework.common.IdentifierFactory`, whose `DefaultIdentifierFactory` generates UUID v4 unless a custom implementation is registered through `META-INF/services/org.axonframework.common.IdentifierFactory`."
-  status: failed
+  status: resolved
+  resolved_by: 03-29-PLAN.md
+  resolved_at: 2026-12-01
   reason: "User reported: Why do we use UUID v4 when we agreed on v7? Axon has IdentifierFactory and its default implementation generates UUID v4, which means we can provide our own, more correct implementation."
   severity: minor
   test: 114
@@ -736,7 +744,9 @@ blocked: 1
     - Quality: make it elegant, a showcase piece of the reference project.
 - gap_id: G-03-20
   truth: "Whether each ADR explains its decision clearly enough for a reader who moves from aggregates to DCB, and whether the prose reads as a reference-quality record Why a human: Clarity and reasoning quality are editorial judgements that Vale, typos, Prettier and checkAdrs cannot assert; the first reader to meet them is the author."
-  status: failed
+  status: resolved
+  resolved_by: 03-26-PLAN.md
+  resolved_at: 2026-12-01
   reason: "User reported: The article Killing the Aggregate explains well why moving from aggregates to DCB is necessary; it is not clear how our ADRs explain it. Resolution chosen: where a decision differs from aggregate practice, ADR-0020 to ADR-0024 get a short bridging paragraph (what one would do with aggregates, why that is worse, what DCB does here: e.g. set validation for course-name uniqueness, deduplication table vs key inside the decision, stream-version conflict vs criteria conflict); the full before/after comparison stays with DOC-07 and DOC-08 in Phase 13."
   severity: major
   test: 20
@@ -761,3 +771,12 @@ blocked: 1
     - "Recurrence guard: guidance line in docs/templates/adr.md and a content clause on the DOC-03 row of ROADMAP cross-cutting conventions so later phases carry it into ADR must_haves"
     - "Keep the full before/after comparison out of scope (DOC-07/DOC-08, Phase 13); do not add aggregates as a Considered Option"
   debug_session: .planning/debug/adrs-lack-aggregate-bridge.md
+
+- gap_id: G-03-116
+  truth: "Each `### Coming from aggregates` subsection of ADR-0020 to ADR-0024 lets a reader who knows aggregates grasp what the aggregate habit is, why it fails here and what DCB does"
+  status: failed
+  reason: "User reported: ADR-0020: It sounds far too technical. It is very hard for a reader to grasp the point."
+  severity: minor
+  test: 116
+  artifacts: []
+  missing: []
