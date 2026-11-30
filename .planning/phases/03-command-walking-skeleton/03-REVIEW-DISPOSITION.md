@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`RANDOM_UUID_CALL` can be bypassed through the `Uuid.Companion` spelling"
   - id: WR-02
     severity: warning
@@ -13,23 +13,23 @@ findings:
     title: "`IDENTIFIER_FACTORY_SUPERTYPE` matches any constructor call after a comma, and its KDoc claims otherwise"
   - id: WR-03
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "ADR states that `unguessable()` is lock-free; JUG's generator takes a lock"
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: fixed
     title: "\"74 random bits\" is 73 for `timeOrdered()`"
   - id: IN-02
     severity: info
-    disposition: open
+    disposition: fixed
     title: "The generator exemption is by file name only"
   - id: IN-03
     severity: info
-    disposition: open
+    disposition: fixed
     title: "\"whatever the wall clock does\" overpromises; a forward clock jump persists"
   - id: IN-04
     severity: info
-    disposition: open
+    disposition: fixed
     title: "ADR describes the pre-lock design in two places"
   - id: IN-05
     severity: info
@@ -51,27 +51,27 @@ findings:
     severity: info
     disposition: open
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 12
+open: 6
 total: 12
-recorded: 2026-11-30T11:09:44.168Z
+recorded: 2026-11-30T11:39:48.830Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
+| WR-01 | warning | fixed | 03-REVIEW-FIX.md |
 | WR-02 | warning | open | - |
-| WR-03 | warning | open | - |
-| IN-01 | info | open | - |
-| IN-02 | info | open | - |
-| IN-03 | info | open | - |
-| IN-04 | info | open | - |
+| WR-03 | warning | fixed | 03-REVIEW-FIX.md |
+| IN-01 | info | fixed | 03-REVIEW-FIX.md |
+| IN-02 | info | fixed | 03-REVIEW-FIX.md |
+| IN-03 | info | fixed | 03-REVIEW-FIX.md |
+| IN-04 | info | fixed | 03-REVIEW-FIX.md |
 | IN-05 | info | open | - (not in the current review) |
-| IN-06 | info | open | old IN-01 of review 7904197; same defect as WR-03 |
-| IN-07 | info | open | old IN-02 of review 7904197 |
-| IN-08 | info | open | old IN-03 of review 7904197 |
-| IN-09 | info | open | old IN-04 of review 7904197 |
+| IN-06 | info | open | old IN-01 of review 7904197; same defect as WR-03 (not in the current review) |
+| IN-07 | info | open | old IN-02 of review 7904197 (not in the current review) |
+| IN-08 | info | open | old IN-03 of review 7904197 (not in the current review) |
+| IN-09 | info | open | old IN-04 of review 7904197 (not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.
