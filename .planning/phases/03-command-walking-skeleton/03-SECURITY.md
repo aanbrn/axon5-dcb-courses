@@ -70,7 +70,17 @@ T-03-SC (package installs) is declared by every plan with the same mitigation an
 | T-03-24 | Repudiation | Documentation that claims behaviour no test proves | low | mitigate | Every example names a test; the page rule resolves the names against test sources | closed |
 | T-03-28 | Repudiation | A catalogue that claims coverage no test provides | low | mitigate | Pages are generated from tags and references only; drift check in `check`; unknown IDs fail | closed |
 | T-03-29 | Tampering | Plugin artefact and gate configuration | high | mitigate | ADR-0018 and the governed pin: the checksum is verified before the mount, a mismatch fails closed, a bump needs the governance label, and `checkQodanaProfile` rejects an Axon entry point | closed |
-| T-03-SC | Tampering | npm/pip/cargo installs (all 25 plans) | high | mitigate | No package-manager install in the phase; new catalog entries are BOM-managed without versions; third-party binaries are digest- or checksum-pinned | closed |
+| T-03-42 | Tampering | ADR-0020 to ADR-0024 (recorded decisions), plan 03-26 | low | mitigate | One Context subsection and one More Information note per ADR; front matter `status` and `date` unchanged (verified: no `status:`/`date:` line in the diff since `776d5bc`) | closed |
+| T-03-43 | Information Disclosure | ADR and template prose, plan 03-26 | low | mitigate | No person names or private data; Vale and typos run on every edited file in the pre-commit hook and the CI Lint job | closed |
+| T-03-44 | Spoofing | `IdempotencyKey.random()` on UUIDv7 (key timestamp visible) | low | mitigate | `unguessable()` draws 74 fresh SecureRandom bits per key through `Generators.timeBasedEpochRandomGenerator()` in `Version7UuidGenerator`; T-03-16 and AR-03-03 rest on it | closed |
+| T-03-51 | Tampering | `UuidGenerator` selection through `ServiceLoader` | low | mitigate | More than one registration fails with `IllegalStateException` on every access (`check(variants.size <= 1)` in `UuidGenerator.select`); `UuidGeneratorTest` covers it | closed |
+| T-03-47 | Denial of Service | Shared, locked JUG generators for IDs, keys and every Axon message | low | accept | Generation takes microseconds under the lock; see AR-03-04 | closed |
+| T-03-45 | Tampering | `ServiceLoader` registration of `IdentifierFactory` | low | mitigate | `UuidGeneratorIdentifierFactoryTest` asserts exactly one registration and that `getInstance()` is the project factory; `CommandServiceComponentTest` checks the same in the Spring context | closed |
+| T-03-46 | Information Disclosure | Time-ordered message identifiers are predictable within one JVM | low | accept | Message identifiers are no secret; see AR-03-05 | closed |
+| T-03-50 | Tampering | Backend production sources: a reintroduced JDK v4 call, a second generator, a second `IdentifierFactory` | low | mitigate | `IdentifierArchitectureTest` (7 tests) fails the build on each | closed |
+| T-03-48 | Repudiation | T-03-16 and AR-03-03 (accepted key-guessing risk) | low | mitigate | Rationale rewritten on the UUIDv7 basis (`UuidGenerator.unguessable()`, ADR-0025) with a dated rationale update, plan 03-29 | closed |
+| T-03-49 | Elevation of Privilege | A later service JVM without the factory falls back to Axon's v4 default unnoticed | low | mitigate | The IDEM-04 row of the ROADMAP Cross-Cutting Conventions obliges the phase that adds a service JVM to move the factory into a shared module and check the `ServiceLoader` lookups; ADR-0025 records it | closed |
+| T-03-SC | Tampering | npm/pip/cargo installs (all 29 plans) | high | mitigate | No package-manager install in the phase; new catalog entries are BOM-managed without versions; third-party binaries are digest- or checksum-pinned | closed |
 
 *Status: open · closed · open — below high threshold (non-blocking)*
 *Severity: critical > high > medium > low — only open threats at or above workflow.security_block_on count toward threats_open*
@@ -98,6 +108,8 @@ T-03-16 and AR-03-03 rested on random UUID v4 keys. Plan 03-27 moved the keys on
 | AR-03-01 | T-03-02 | Client-generated student IDs are TypeIDs validated by prefix and format (Phase 2 codec, `TypedId`), deserialised through `parse`; a duplicate ID is a typed business rejection that appends nothing (`RegisterStudentIntegrationTest`) | Plan 03-01 threat model | 2026-11-29 |
 | AR-03-02 | T-03-14 | v1 has no authentication (AUTH-01 is a v2 requirement); the Phase 7 role switcher is not an access control | Plan 03-12 threat model | 2026-11-29 |
 | AR-03-03 | T-03-16 | Idempotency keys are UUIDv7 from `UuidGenerator.unguessable()` with global scope in v1 (ADR-0025), documented in the `IdempotencyKey` KDoc. The millisecond timestamp in a key is not secret, so guessing another caller's key still means guessing 74 random bits, which are drawn fresh from a SecureRandom for every key. A user-scoped second tag comes later (D-11) | Plan 03-13 threat model; rationale updated by plan 03-29 (G-03-114) | 2026-11-30 |
+| AR-03-04 | T-03-47 | `Version7UuidGenerator.timeOrdered()` runs under one lock and `unguessable()` draws from one shared SecureRandom for the whole JVM; a generation takes microseconds, far below the cost of an Axon Server round trip, so contention cannot throttle commands in v1 | Plan 03-27 threat model | 2026-11-30 |
+| AR-03-05 | T-03-46 | Axon message identifiers are time-ordered UUIDv7 and so predictable within one JVM; no API authorises by a message identifier, and decision records are diagnostics (ADR-0020) | Plan 03-28 threat model | 2026-11-30 |
 
 *Accepted risks do not resurface in future audit runs.*
 
@@ -109,6 +121,7 @@ T-03-16 and AR-03-03 rested on random UUID v4 keys. Plan 03-27 moved the keys on
 |------------|---------------|--------|------|--------|
 | 2026-11-29 | 64 | 62 | 2 (medium, non-blocking) | gsd-security-auditor (ASVS 1, block_on high) |
 | 2026-11-29 | 64 | 64 | 0 | orchestrator re-check after quick task 261129-ezd (ASVS 1, L1 evidence) |
+| 2026-11-30 | 74 | 74 | 0 | orchestrator L1 check of the gap-closure plans 03-26 to 03-29 (ASVS 1, block_on high; T-03-42 to T-03-51 added) |
 
 ---
 
@@ -119,7 +132,7 @@ T-03-16 and AR-03-03 rested on random UUID v4 keys. Plan 03-27 moved the keys on
 - [x] `threats_open: 0` confirmed
 - [x] `status: verified` set in frontmatter
 
-**Approval:** verified 2026-11-29
+**Approval:** verified 2026-11-30
 
 ## Security Audit 2026-11-29
 
@@ -127,4 +140,12 @@ T-03-16 and AR-03-03 rested on random UUID v4 keys. Plan 03-27 moved the keys on
 |---|---|
 | Threats found | 64 |
 | Closed | 64 |
+| Open | 0 |
+
+## Security Audit 2026-11-30
+
+| Metric | Count |
+|---|---|
+| Threats found | 74 |
+| Closed | 74 |
 | Open | 0 |
