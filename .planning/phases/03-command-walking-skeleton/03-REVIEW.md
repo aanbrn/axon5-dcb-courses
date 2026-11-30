@@ -1,28 +1,17 @@
 ---
 phase: 03-command-walking-skeleton
-reviewed: 2026-11-30T14:00:00Z
+reviewed: 2026-11-30T00:00:00Z
 depth: standard
-files_reviewed: 22
+files_reviewed: 11
 files_reviewed_list:
-  - backend/command-service/build.gradle.kts
-  - backend/command-service/src/componentTest/kotlin/io/github/aanbrn/courses/command/CommandServiceComponentTest.kt
-  - backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/CommandServiceIntegrationTest.kt
   - backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/UuidGeneratorIdentifierFactoryTest.kt
-  - backend/contracts/kernel/build.gradle.kts
-  - backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGenerator.kt
   - backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/IdempotencyKeyTest.kt
   - backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/TypeIdPropertyTest.kt
   - backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/TypedIdTest.kt
-  - backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/UuidV7Bits.kt
   - backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGeneratorTest.kt
-  - backend/contracts/kernel/src/testFixtures/kotlin/io/github/aanbrn/courses/contracts/kernel/fixtures/UuidV7Assertions.kt
+  - backend/contracts/kernel/src/testFixtures/kotlin/io/github/aanbrn/courses/contracts/kernel/fixtures/InParallel.kt
   - docs/adr/0025-uuidv7-identifiers-from-one-generator.md
-  - docs/adr/0026-one-narrow-decision-model-per-slice.md
-  - docs/catalogues/business-rules.md
-  - docs/event-model/create-course.md
   - docs/event-model/register-student.md
-  - docs/event-model/subscribe-student.md
-  - docs/event-model/unsubscribe-student.md
   - docs/upstream/0003-remote-conflict-classification.md
   - docs/upstream/0018-command-execution-exception-nullable-cause.md
   - tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt
@@ -35,137 +24,144 @@ findings:
 status: issues_found
 ---
 
-# Phase 03: Code Review Report
+# Phase 3: Code Review Report
 
-**Reviewed:** 2026-11-30T14:00:00Z
+**Reviewed:** 2026-11-30T00:00:00Z
 **Depth:** standard
-**Files Reviewed:** 22
+**Files Reviewed:** 11
 **Status:** issues_found
 
 ## Summary
 
-Reviewed the Gradle builds of the command service and the kernel, the UUIDv7 generator and its tests, the component and
-integration suites, the identifier architecture rules, ADR-0025 and ADR-0026, the generated business-rules catalogue, the
-four event-model pages and the two upstream records. This is a later pass; finding ids continue after WR-03 and IN-09.
+Reviewed the eleven files of the last fix round: the shared `inParallel` fixture and the five tests that now use it, the
+widened identifier architecture rule, the ADR-0025 confirmation bullet, the register-student event-model page and the
+two upstream records. Finding ids continue after WR-05 and IN-12 of the earlier passes.
 
-The production code holds up. I read the vendored JUG 5.2.0 sources (`TimeBasedEpochGenerator.construct`,
-`TimeBasedEpochRandomGenerator.construct`) and checked the claims of `Version7UuidGenerator` and ADR-0025 against them.
-`MonotonicVersion7Source` never hands JUG a timestamp below its last one, and JUG counts only when the timestamp equals
-its last one. The 73-bit and 74-bit counts are right, and the counter step test reads the bit layout correctly
-(`UuidV7Bits.kt`). No production-code defect was found in the scope. ADR-0026 and the event-model pages match the slice
-classes, the key types and the integration-test constants (12, 40 and 10 contenders). I checked backend production
-sources, build logic and tooling for `randomUUID`, `nameUUIDFromBytes`, `Uuid.random` and JUG imports. None are used
-outside `Version7UuidGenerator.kt`.
+The test refactor is sound on the success path: `inParallel` preserves the latch semantics of the three copies it
+replaces, the removed tests are covered by surviving ones (`TypeIdPropertyTest` keeps the UUIDv7 check of a generated
+course id, `IdempotencyKeyTest` keeps the pairwise-distinct check), and the doc claims I could check against the code
+hold (the `idempotency-key-reused` code, the test files and their tags, the `UPSTREAM` marker sites, the UP-0018
+constructor counts). Two defects remain. The widened architecture rule still lets one Kotlin UUIDv7 factory through,
+although its KDoc and the ADR say it covers them. The shared fixture overstates its failure contract. No security issue
+and no critical defect.
 
-The findings are one regression guard that a plausible subclass slips through, and stale present-tense statements in
-the two upstream records. The three Info items are test duplication, a coverage gap in the identifier rules and a
-documentation inconsistency.
-
-No necessity finding was raised. IN-05 of the earlier passes (generality without instantiation) stays open and is not
-repeated here. `necessity-review.md` was read.
+The ADR-0025 and the event-model Markdown were compared against `.editorconfig-checker.json` (`MaxLineLength` is
+disabled), so the over-120-column lines in those files and the 131-column probe test name in
+`IdentifierArchitectureTest.kt` (ktfmt cannot break a backtick name) are not findings.
 
 ## Warnings
 
-### WR-04: `IDENTIFIER_FACTORY_SUPERTYPE` misses a second `IdentifierFactory` whose header contains `=`
+### WR-06: Identifier architecture rule misses `Uuid.generateV7NonMonotonicAt` and a `Uuid.Companion` alias
 
-**File:** `tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt:208-209`
-**Issue:** The regex `(?<!::)\b(?:class|object)\b[^{=]*?[:,]\s*[\w.]*IdentifierFactory\s*\(` forbids `=` between the
-keyword and the supertype. A class header with a default parameter or an annotation argument therefore never matches. I
-ran the same pattern over probe sources. These are all missed:
+**File:** `tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt:221-226`
+**Issue:** This round widened `RANDOM_UUID_CALL` to `Uuid.generateV7` and to an aliased `kotlin.uuid.Uuid` import, and
+the KDoc (lines 20-25, 214-220) and ADR-0025 (Confirmation, `IdentifierArchitectureTest` bullet) now state that every
+Kotlin UUID factory other than the default generator fails the build. That is not what the regex does:
 
-- `class A(val seed: Long = 1L) : IdentifierFactory() {}`
-- `class I(@Foo(x = 1) val a: Int) : IdentifierFactory()`
+- The alternation ends in `(?:random|generateV4|generateV7)\b`. `\b` needs a non-word character after `generateV7`, so
+  `Uuid.generateV7NonMonotonicAt(instant)` does not match (the next character is `N`). That function exists in the
+  project's Kotlin line: `javap` on `kotlin-stdlib-2.4.0.jar` lists `Uuid$Companion.generateV7NonMonotonicAt(Instant)`
+  next to `random`, `generateV4` and `generateV7`. A production file calling it produces a time-ordered UUID outside
+  `UuidGenerator`, with no monotonic guarantee and no relation to the generator's lock. The rule passes it silently,
+  and the probe test (`PROBED_UUID_FACTORIES = 10`) never exercises the name, so nothing notices.
+- The alias branch only matches `kotlin.uuid.Uuid as X`. `import kotlin.uuid.Uuid.Companion as U` followed by
+  `U.random()`, and `typealias U = kotlin.uuid.Uuid`, hide every call from the other branches the same way the plain
+  alias did.
 
-The first is a legal Axon extension point: Kotlin generates a no-argument constructor for a class whose parameters all
-have defaults, and that is the only thing `ServiceLoader` needs. The rule exists to stop a second subclass that "Axon
-would let the classpath order decide" (the KDoc of the test and ADR-0025, Confirmation). A second factory written this
-way passes `exactly one backend production class extends Axon's IdentifierFactory`, so the guard fails silently exactly
-where it is meant to bite. None of the four probe sources in `a subclass of IdentifierFactory is found...` has a `=` in
-the header, so the probes cannot catch it.
+The KDoc admits that the rule names factories and leaves raw-bit UUIDs to review, but it does not admit these gaps, and
+it presents the Kotlin list as closed.
 
-**Fix:** Stop reading the header by character class. Either use Konsist's declaration model, which resolves the parent
-list, for named classes and objects:
+**Fix:** Match the `generateV7` family by prefix and cover the companion alias, and add both to the probe.
 
 ```kotlin
-private fun KoFileDeclaration.identifierFactorySubclasses() =
-    (classes(includeNested = true) + objects(includeNested = true))
-        .filter { declaration -> declaration.parents().any { it.name.endsWith("IdentifierFactory") } }
+val RANDOM_UUID_CALL =
+    Regex(
+        "\\brandomUUID\\b|\\bnameUUIDFromBytes\\b" +
+            "|\\bUuid\\s*\\.\\s*(?:Companion\\s*\\.\\s*)?(?:random|generateV4|generateV7\\w*)\\b" +
+            "|\\bkotlin\\s*\\.\\s*uuid\\s*\\.\\s*Uuid(?:\\s*\\.\\s*Companion)?\\s+as\\b" +
+            "|\\btypealias\\b[^=\\n]*=\\s*(?:kotlin\\s*\\.\\s*uuid\\s*\\.\\s*)?Uuid\\b",
+    )
 ```
 
-and keep a small regex only for anonymous `object : IdentifierFactory()` expressions. Or match the supertype list at
-parenthesis depth zero, so `=` inside a parameter list is skipped, for example by blanking balanced `(...)` groups in
-the masked view before the regex runs. Add a probe for a default parameter and one for an annotation argument, and
-raise `PROBED_SUBCLASSES` accordingly.
+Probe additions: `fun v7At() = Uuid.generateV7NonMonotonicAt(now)`, `import kotlin.uuid.Uuid.Companion as U`, and
+`typealias Id = Uuid`; raise `PROBED_UUID_FACTORIES` to match. Alternatively, state the remaining holes in the KDoc and
+the ADR bullet as the existing "left to review" sentence does for raw bits.
 
-### WR-05: Upstream records state that the comments are "not posted" while the same records say they are published
+### WR-07: `inParallel` overstates its failure contract, and a failed run leaves workers drawing
 
-**File:** `docs/upstream/0003-remote-conflict-classification.md:200-201`, `docs/upstream/0003-remote-conflict-classification.md:348-349`, `docs/upstream/0018-command-execution-exception-nullable-cause.md:130-131`
-**Issue:** The commit "record the published #5350 and #811 comments" updated the headings of the two comment drafts to
-"Published as ...#issuecomment-7280459478" (UP-0018) and "Published as ...#issuecomment-7280460310" (UP-0003). The prose
-that points at those drafts was left in the present tense and now says the opposite:
+**File:** `backend/contracts/kernel/src/testFixtures/kotlin/io/github/aanbrn/courses/contracts/kernel/fixtures/InParallel.kt:12-14, 33-37`
+**Issue:** The KDoc promises "An exception of a task is rethrown by this call. The pool is shut down before the call
+returns." Neither holds as written:
 
-- UP-0003 line 201: "They are drafted as a comment on #811 at the end of this record and are not posted."
-- UP-0003 lines 348-349: "The draft sits under the heading at the end of this record and is not posted; posting
-  follows an independent review and the author's approval."
-- UP-0018 lines 130-131: "The comment is drafted under the heading at the end of this record and is not posted; an
-  independent review and the author's approval come before posting."
+- `results.map { it.get() }` throws `java.util.concurrent.ExecutionException` with the task's exception as its cause,
+  not the exception itself. A caller that follows the KDoc (`shouldThrow<IllegalStateException> { inParallel(..) { .. } }`)
+  gets a failing test for the wrong reason.
+- `pool.shutdownNow()` only interrupts and returns. Every task in this change is a CPU-bound draw loop that never
+  checks the interrupt flag, so when one task fails the other seven keep drawing up to 5,000 to 12,500 UUIDs from the
+  shared `Version7UuidGenerator.instance` after the call has returned and the test has already failed. The next test of
+  the same JVM then runs against a generator that other threads are still using, which can break assertions that depend
+  on a quiet generator (`sameMillisecondNeighbours` and `isCounterStepOf` assume that two consecutive draws of the
+  calling thread are adjacent) and bury the first failure under a second, unrelated one.
 
-UP-0018 also still says, in the same status paragraph, that "the maintainer response above is its only comment". A
-reader of either record cannot tell whether the comment has been sent. These records are the project's authoritative
-trail for ADR-0013 workarounds, and the maintainers can read the real thread, so a wrong status is an accuracy defect in
-a showcase document.
+The fixture was extracted from three private copies in this round, so every future concurrent test inherits this
+behaviour and this KDoc.
 
-**Fix:** Keep the point-in-time status paragraphs as history, but date them ("On 2026-11-30, before posting: ...") and
-add one sentence after each that names the outcome, for example "The comment was posted later the same day; see the
-draft heading below." Alternatively rewrite the three sentences to the past tense ("was drafted ... and posted as
-...").
+**Fix:** Wait for the pool and correct the KDoc.
+
+```kotlin
+    } finally {
+        pool.shutdownNow()
+        check(pool.awaitTermination(TERMINATION_SECONDS, TimeUnit.SECONDS)) { "A task ignored the shutdown" }
+    }
+```
+
+and in the KDoc: "A task that throws makes this call throw an `ExecutionException` whose cause is the task's exception.
+The pool has terminated before the call returns." Unwrap the cause (`catch (e: ExecutionException) { throw e.cause ?: e }`)
+if the documented behaviour of rethrowing the exception itself is the one wanted.
 
 ## Info
 
-### IN-10: `register-student.md` omits the `idempotency-key-reused` row that every other slice page lists
+### IN-13: `register-student.md` lists `idempotency-key-reused` but never mentions the idempotency criterion of the boundary
 
-**File:** `docs/event-model/register-student.md:59-65`, `docs/event-model/register-student.md:67-69`
-**Issue:** The other three pages list `idempotency-key-reused` in their "Rejection codes" table, with the note "every
-command shares this code" (`create-course.md`, `subscribe-student.md`, `unsubscribe-student.md`). The register page
-lists only `student-already-registered`, although `RegisterStudent` is a state-changing command and
-`IdempotencyTest` sends a reused key for a registration. Its "Related tests" section names only `RegisterStudentTest`,
-while the catalogue lists the `STUD-01` integration tests (`RegisterStudentIntegrationTest`,
-`IdempotencyIntegrationTest`), and the create-course page names its integration test.
-**Fix:** Add the row `idempotency-key-reused | The idempotency key was already used for another command. | IDEM-01; every command shares this code`, and list the tagged integration test classes, so the four pages read the same way.
+**File:** `docs/event-model/register-student.md:49-64`
+**Issue:** This round added the `idempotency-key-reused` row (and the two integration tests) to the page. The sibling
+page `create-course.md` (lines 107-113) explains that "every command also carries one more criterion, the idempotency
+key of the command, which the command service adds to every decision (ADR-0021)". The register-student page keeps the
+older wording: example 4 says the decision sources `StudentRegistered` events of the student "and nothing else", and the
+boundary section says the boundary is "the single student". Read together with the new rejection row, a reader sees a
+rejection that depends on a key and a boundary that has none. The unit test behind example 4 runs without the idempotency
+interceptor, so the statement is true of the slice decision and false of the dispatched command.
+**Fix:** Add the sentence of `create-course.md` to the Consistency boundary section, and qualify example 4 as the
+boundary of the decision model, for example "the decision model sources ... and nothing else; the command service adds
+the idempotency criterion on top (ADR-0021)".
 
-### IN-11: The UUIDv7 checks and the thread helper are repeated across tests
+### IN-14: ADR-0025 does not record that an idempotency key now has 74 random bits and carries its creation time
 
-**File:** `backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/TypedIdTest.kt:89-92`, `backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGeneratorTest.kt:107-126`, `backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/UuidGeneratorIdentifierFactoryTest.kt:61-80`, `backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/TypeIdPropertyTest.kt:79-93`
-**Issue:**
+**File:** `docs/adr/0025-uuidv7-identifiers-from-one-generator.md:164-167`
+**Issue:** Consequences say a key "reveals no other key" and that the accepted risk of AR-03-03 "rests on UUIDv7 keys
+instead of version 4 keys". The change from version 4 to version 7 lowers the unpredictable part of a global-scope key
+from 122 to 74 bits and discloses its creation time to the millisecond to every holder of the key (it is in the
+`idempotency=<key>` tag of every event). Neither is a practical weakness, and 74 bits is far beyond guessing, but the
+ADR lists seven "Bad, because" points and none of them is this one, while AR-03-03 is exactly the place where a reader
+checks the security cost. This rests on judgment, not on a defect.
+**Fix:** Add one Consequence: "Bad, because a UUIDv7 key has 74 unpredictable bits instead of 122 and shows the time at
+which it was created. This stays far from guessable, and the key is not a credential (AR-03-03)."
 
-- `TypedIdTest."a random ID is a version 7 UUID"` repeats `TypeIdPropertyTest."a generated course id is a UUIDv7"`
-  (line 63-67), which carries the `IDEM-04` tag. The untagged copy proves nothing more.
-- `IdempotencyKeyTest."a random key is a version 7 UUID..."` ends with `IdempotencyKey.random() shouldNotBe IdempotencyKey.random()`
-  (line 74), which the `keys.toSet().size shouldBe RANDOM_KEYS` line above it already implies.
-- `inParallel` is copied verbatim into `Version7UuidGeneratorTest` and `UuidGeneratorIdentifierFactoryTest`, and
-  `TypeIdPropertyTest` builds a third pool by hand. They sit in two modules (the kernel and the command service), but the
-  kernel already exports test fixtures to the command service, and the previous pass moved `shouldBeUuidV7` there for
-  the same reason (IN-08).
+### IN-15: UP-0003 does not name the marker in `CommandServiceConfigurationEnhancer.kt` where it lists the marker sites
 
-**Fix:** Delete the two redundant assertions. Move `inParallel` to the kernel's `testFixtures` next to
-`UuidV7Assertions.kt` and use it from all three classes.
-
-### IN-12: The identifier rules block version 4 and 3 factories only, so the "one source" claim has unguarded routes
-
-**File:** `tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt:192-196`
-**Issue:** `RANDOM_UUID_CALL` names `randomUUID`, `nameUUIDFromBytes`, `Uuid.random` and `Uuid.generateV4`, and the
-scope is the Kotlin files of `main`. Other ways to make an identifier outside `UuidGenerator` pass: Kotlin's own
-`Uuid.generateV7()`, which is a UUIDv7 but not from the one generator, an alias import (`import kotlin.uuid.Uuid as Id`
-then `Id.random()`), a UUID built from raw bits (`UUID(msb, lsb)`, as `TypeId.kt` does legitimately for decoding), and a
-Java source file in `src/main/java`. The rule names and ADR-0025 (Confirmation) describe version 4 and version 3
-accurately, but IDEM-04 states the broader rule ("every identifier that project code generates comes from one source"),
-so a reader may assume it is enforced.
-**Fix:** Either add `generateV7` to `RANDOM_UUID_CALL` with an allowance for `Version7UuidGenerator.kt`, and
-ban an `import ... Uuid as`, or state in the KDoc of the test and in ADR-0025 that the rule covers version 4 and
-version 3 factories only and that other constructions are left to review.
+**File:** `docs/upstream/0003-remote-conflict-classification.md:198, 229-239, 286-287`
+**Issue:** Line 198 says "The marker sites are listed under Workaround". The list names markers for `ConflictRetry.kt`
+(two) and `CommandOverloadedException.kt`, but its entry for `CommandServiceConfigurationEnhancer.kt` (lines 238-239)
+says only "the registration of the retrying command bus". The code has a fourth `UPSTREAM: UP-0003` marker there
+(`CommandServiceConfigurationEnhancer.kt:143`), and "How to verify removal" (lines 286-287) relies on it ("its two
+markers (on `CONFLICT_RETRY_DECORATION_ORDER` in `ConflictRetry.kt` and in `CommandServiceConfigurationEnhancer.kt`)").
+A maintainer who removes the workaround from the list alone leaves that marker behind, and the ADR-0013 marker check
+then has no list entry to point at.
+**Fix:** In the Workaround list, mark the enhancer entry the same way as the others: "the registration of the retrying
+command bus, with the `UPSTREAM: UP-0003` marker for the retry placement".
 
 ---
 
-_Reviewed: 2026-11-30T14:00:00Z_
+_Reviewed: 2026-11-30T00:00:00Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
