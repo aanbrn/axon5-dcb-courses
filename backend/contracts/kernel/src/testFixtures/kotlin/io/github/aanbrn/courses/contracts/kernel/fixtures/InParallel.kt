@@ -13,9 +13,11 @@ import java.util.concurrent.TimeUnit
  *
  * The latch makes the threads start their work together, so a test of a concurrent draw sees real contention and not
  * the staggered start of a pool that is still being filled. An exception of a task is rethrown by this call itself, not
- * wrapped in an [ExecutionException]. The pool has terminated before the call returns, so no thread of an earlier call
- * is still working when the next test starts. A task has to finish, or react to the interrupt that stops it, within 30
- * seconds of the end of the call, or the call fails.
+ * wrapped in an [ExecutionException]. The pool is shut down before the call returns and the call waits up to 30 seconds
+ * for its threads to end, so no thread of an earlier call is still working when the next test starts. A task has to
+ * finish, or react to the interrupt that stops it, within that time. A call that has not failed fails itself when a
+ * thread survives; a call that has failed rethrows its own exception and reports the surviving thread as a suppressed
+ * [IllegalStateException] of it.
  *
  * @param threads the number of threads, and so the number of results
  * @param task the work of one thread
@@ -45,9 +47,19 @@ fun <T> inParallel(threads: Int, task: () -> T): List<T> {
         throw e
     } finally {
         pool.shutdownNow()
-        val terminated = pool.awaitTermination(TERMINATION_SECONDS, TimeUnit.SECONDS)
-        // A failed call keeps its own exception; the check only reports a stuck pool of a call that has not failed.
-        if (failure == null) check(terminated) { "A task ignored the shutdown of the pool" }
+        val terminated =
+            try {
+                pool.awaitTermination(TERMINATION_SECONDS, TimeUnit.SECONDS)
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+                false
+            }
+        // A failed call keeps its own exception and carries the stuck pool as a suppressed one.
+        if (failure == null) {
+            check(terminated) { "A task ignored the shutdown of the pool" }
+        } else if (!terminated) {
+            failure.addSuppressed(IllegalStateException("A task ignored the shutdown of the pool"))
+        }
     }
 }
 
