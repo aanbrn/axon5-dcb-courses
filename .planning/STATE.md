@@ -132,6 +132,7 @@ Recent decisions affecting current work:
 - [2026-11-28] [docs] Find a minimal reproduction for UP-0015 — [todo file](.planning/todos/pending/2026-11-28-find-a-minimal-reproduction-for-up-0015.md)
 - [2026-11-30] [docs] Amend the ADR-0009 rationale for flat Gradle project names and regroup tooling — [todo file](.planning/todos/pending/2026-11-30-amend-the-adr-0009-rationale-for-flat-gradle-project-names.md)
 - [2026-11-30] [tooling] Check the CICD-02 image build on the containerd image store — [todo file](.planning/todos/pending/2026-11-30-check-cicd-02-image-build-on-containerd-store.md)
+- [2026-11-30] [tooling] Check the spike-wrap-up output path when adopting the skills plugin — [todo file](.planning/todos/pending/2026-11-30-check-spike-wrap-up-output-path-when-adopting-the-skills-plugin.md)
 - [2026-11-30] [planning] Choose the documentation-site tool and record it in an ADR — [todo file](.planning/todos/pending/2026-11-30-choose-documentation-site-tool.md)
 - [2026-11-30] [docs] Decide the JSON key form of ID-keyed maps — [todo file](.planning/todos/pending/2026-11-30-decide-json-key-form-of-id-keyed-maps.md)
 - [2026-11-30] [docs] Link slice pages to the aggregate comparison in DOC-07 — [todo file](.planning/todos/pending/2026-11-30-link-slice-pages-to-aggregate-comparison.md)
