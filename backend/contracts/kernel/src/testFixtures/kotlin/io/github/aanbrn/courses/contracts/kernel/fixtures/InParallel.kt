@@ -17,7 +17,9 @@ import java.util.concurrent.TimeUnit
  * for its threads to end, so no thread of an earlier call is still working when the next test starts. A task has to
  * finish, or react to the interrupt that stops it, within that time. A call that has not failed fails itself when a
  * thread survives; a call that has failed rethrows its own exception and reports the surviving thread as a suppressed
- * [IllegalStateException] of it.
+ * [IllegalStateException] of it. A task whose result is still missing 60 seconds after the call began to wait for it
+ * fails the call with a [java.util.concurrent.TimeoutException], so a deadlock fails the test and does not hang the
+ * build.
  *
  * @param threads the number of threads, and so the number of results
  * @param task the work of one thread
@@ -38,7 +40,7 @@ fun <T> inParallel(threads: Int, task: () -> T): List<T> {
                 )
             }
         start.countDown()
-        return results.map { it.get() }
+        return results.map { it.get(TASK_TIMEOUT_SECONDS, TimeUnit.SECONDS) }
     } catch (e: ExecutionException) {
         failure = e.cause ?: e
         throw failure
@@ -62,5 +64,7 @@ fun <T> inParallel(threads: Int, task: () -> T): List<T> {
         }
     }
 }
+
+private const val TASK_TIMEOUT_SECONDS = 60L
 
 private const val TERMINATION_SECONDS = 30L
