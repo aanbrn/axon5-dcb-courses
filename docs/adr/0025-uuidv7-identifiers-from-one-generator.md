@@ -114,12 +114,12 @@ class.
   reads `UuidGenerator.instance.timeOrdered()`. `TypedIdCompanion.random()` takes `timeOrdered()` and
   `IdempotencyKey.random()` takes `unguessable()`.
 - `Version7UuidGenerator` is the internal default and returns RFC 9562 version 7 UUIDs from both operations, over the two
-  generators of the Java UUID Generator (JUG) library. `timeOrdered()` uses `Generators.timeBasedEpochGenerator()`, which
-  draws random bits once per millisecond (73 of the 74 stay usable, because JUG clears one for the carry of the counter)
-  and counts upwards within it. `unguessable()` uses
-  `Generators.timeBasedEpochRandomGenerator()`, which draws fresh bits from a shared `SecureRandom` on every call. A
-  counter step of a seen time-ordered UUID is the next valid UUID of the same millisecond, so a key never uses it. The
-  JUG types stay inside this one class.
+  generators of the Java UUID Generator (JUG) library. `timeOrdered()` goes through `MonotonicVersion7Source`, a small
+  class that wraps `Generators.timeBasedEpochGenerator()` (the lock bullet below says why). JUG draws random bits once
+  per millisecond (73 of the 74 stay usable, because JUG clears one for the carry of the counter) and counts upwards
+  within it. `unguessable()` uses `Generators.timeBasedEpochRandomGenerator()` directly, which draws fresh bits from a
+  shared `SecureRandom` on every call. A counter step of a seen time-ordered UUID is the next valid UUID of the same
+  millisecond, so a key never uses it. The JUG types stay inside this one class.
 - The lock around `timeOrdered()`: the JUG `timeBasedEpochGenerator()` reads the clock before it takes its internal lock,
   so a thread that read millisecond T can generate after another thread moved the state to T+1 and receive fresh random
   bits for T. Its UUIDs were therefore not strictly increasing under contention: a standalone reproduction with eight
@@ -171,7 +171,7 @@ class.
 - Good, because the extension point is public and documented, so no upstream record is needed.
 - Bad, because a JVM without the factory on its runtime classpath falls back to Axon's version 4 default unnoticed. The
   IDEM-04 row of the ROADMAP obliges the phase that adds the next JVM to register it, and `IdentifierArchitectureTest`
-  guards the single registration.
+  guards the single subclass.
 - Bad, because neither `ServiceLoader` lookup has run under the Spring Boot launcher of a built image, where the launcher's
   class loader is the context class loader during Axon's static initializer. Phase 6 checks it in the built images.
 - Bad, because some identifiers stay version 4 by the author's decision. Third-party code generates them with the version 4
