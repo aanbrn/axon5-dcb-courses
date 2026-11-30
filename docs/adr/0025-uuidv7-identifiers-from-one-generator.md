@@ -188,6 +188,9 @@ class.
   catches up or the process restarts. The order holds within one process only, and across a restart it is not kept.
 - Bad, because both operations take a lock: `timeOrdered()` the lock of its own, and both the lock inside JUG, which
   guards the shared entropy of a generator. Each is held for microseconds and serializes only the draws of one process.
+- Bad, because a UUIDv7 key has 74 unpredictable bits instead of 122 and shows the time at which it was created, to the
+  millisecond, to every holder of the key, since the key is in the `idempotency=<key>` tag of every event. This stays far
+  from guessable, and the key is not a credential (AR-03-03).
 
 ### Confirmation
 
