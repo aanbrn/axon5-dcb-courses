@@ -9,9 +9,6 @@ import java.util.UUID
  * millisecond timestamp, the 74 random bits and the question whether one UUID is the counter step of another.
  */
 
-internal const val UUID_VERSION_7 = 7
-internal const val IETF_VARIANT = 2
-
 private const val TIMESTAMP_SHIFT = 16
 private const val RAND_A_MASK = 0xFFFL
 private const val RAND_B_MASK = 0x3FFF_FFFF_FFFF_FFFFL

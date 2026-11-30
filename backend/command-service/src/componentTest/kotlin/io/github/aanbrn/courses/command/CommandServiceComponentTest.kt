@@ -27,6 +27,7 @@ import io.github.aanbrn.courses.contracts.kernel.IdempotencyKey
 import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.StudentName
 import io.github.aanbrn.courses.contracts.kernel.Tags
+import io.github.aanbrn.courses.contracts.kernel.fixtures.shouldBeUuidV7
 import io.kotest.matchers.collections.shouldContain as shouldContainElement
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -37,7 +38,7 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
-import java.util.UUID
+import java.time.Duration
 import java.util.concurrent.TimeUnit
 import org.awaitility.Awaitility.await
 import org.axonframework.common.IdentifierFactory
@@ -229,12 +230,14 @@ constructor(
 
     @Test
     fun `the health endpoints answer and no other actuator endpoint is exposed`() {
-        val health = get("/actuator/health")
-        health.statusCode() shouldBe HTTP_OK
-        health.body() shouldContain """"status":"UP""""
-        get("/actuator/health/readiness").statusCode() shouldBe HTTP_OK
-        get("/actuator/health/liveness").statusCode() shouldBe HTTP_OK
-        get("/actuator/env").statusCode() shouldBe HTTP_NOT_FOUND
+        HttpClient.newHttpClient().use { http ->
+            val health = http.get("/actuator/health")
+            health.statusCode() shouldBe HTTP_OK
+            health.body() shouldContain """"status":"UP""""
+            http.get("/actuator/health/readiness").statusCode() shouldBe HTTP_OK
+            http.get("/actuator/health/liveness").statusCode() shouldBe HTTP_OK
+            http.get("/actuator/env").statusCode() shouldBe HTTP_NOT_FOUND
+        }
     }
 
     @Test
@@ -248,38 +251,39 @@ constructor(
             }
     }
 
-    private fun get(path: String): HttpResponse<String> {
+    /**
+     * Sends a GET request for [path] to the local server of the test, and fails if it takes longer than [HTTP_TIMEOUT].
+     */
+    private fun HttpClient.get(path: String): HttpResponse<String> {
         val port = applicationContext.environment.getProperty("local.server.port")
-        return HttpClient.newHttpClient()
-            .send(
-                HttpRequest.newBuilder(URI.create("http://localhost:$port$path")).GET().build(),
-                HttpResponse.BodyHandlers.ofString(),
-            )
+        return send(
+            HttpRequest.newBuilder(URI.create("http://localhost:$port$path")).timeout(HTTP_TIMEOUT).GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
     }
 
-    /** Waits until the decision record of the registration of [student] is in the store and returns it. */
+    /**
+     * Waits until the decision record of the registration of [student] is in the store and returns it.
+     *
+     * @throws IllegalStateException with the command IDs of the records, when more than one record mentions [student]
+     */
     private fun awaitRecordOf(student: StudentId): DecisionRecorded {
-        var found: DecisionRecorded? = null
+        var matches = emptyList<DecisionRecorded>()
         await().atMost(AWAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS).until {
-            found =
+            matches =
                 eventsOf(EventCriteria.havingAnyTag().andBeingOneOfTypes(eventName<DecisionRecorded>()))
                     .map(::decisionRecordedOf)
-                    .singleOrNull { record ->
+                    .filter { record ->
                         record.appendedEvents.any { event ->
                             event.tags.any { it.key == Tags.STUDENT && it.value == student.toString() }
                         }
                     }
-            found != null
+            matches.isNotEmpty()
         }
-        return checkNotNull(found)
-    }
-
-    /** Asserts that the text is the canonical lower-case form of a UUID of version 7 with the IETF variant. */
-    private fun String.shouldBeUuidV7() {
-        val uuid = UUID.fromString(this)
-        uuid.version() shouldBe UUID_VERSION_7
-        uuid.variant() shouldBe IETF_VARIANT
-        uuid.toString() shouldBe this
+        check(matches.size <= 1) {
+            "Duplicate decision records for the registration of $student: ${matches.map { it.commandId }}"
+        }
+        return matches.single()
     }
 
     private fun decisionRecordedOf(event: EventMessage): DecisionRecorded =
@@ -341,7 +345,6 @@ constructor(
         const val AWAIT_TIMEOUT_SECONDS = 10L
         const val HTTP_OK = 200
         const val HTTP_NOT_FOUND = 404
-        const val UUID_VERSION_7 = 7
-        const val IETF_VARIANT = 2
+        private val HTTP_TIMEOUT: Duration = Duration.ofSeconds(10)
     }
 }

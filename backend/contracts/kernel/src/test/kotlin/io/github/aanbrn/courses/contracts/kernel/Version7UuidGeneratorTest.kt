@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.contracts.kernel
 
+import io.github.aanbrn.courses.contracts.kernel.fixtures.shouldBeUuidV7
 import io.kotest.matchers.collections.shouldBeStrictlyIncreasing
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.longs.shouldBeInRange
@@ -26,8 +27,7 @@ class Version7UuidGeneratorTest {
     fun `a time-ordered UUID is version 7 with the IETF variant and carries the current Unix time`() {
         val (uuid, window) = drawnWithin { Version7UuidGenerator.timeOrdered() }
 
-        uuid.version() shouldBe UUID_VERSION_7
-        uuid.variant() shouldBe IETF_VARIANT
+        uuid.shouldBeUuidV7()
         uuid.unixMillis shouldBeInRange window
     }
 
@@ -77,8 +77,7 @@ class Version7UuidGeneratorTest {
     fun `an unguessable UUID is version 7 with the IETF variant and carries the current Unix time`() {
         val (uuid, window) = drawnWithin { Version7UuidGenerator.unguessable() }
 
-        uuid.version() shouldBe UUID_VERSION_7
-        uuid.variant() shouldBe IETF_VARIANT
+        uuid.shouldBeUuidV7()
         uuid.unixMillis shouldBeInRange window
     }
 
