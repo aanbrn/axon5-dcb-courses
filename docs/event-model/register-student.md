@@ -65,14 +65,19 @@ condition that rejects a concurrent registration of the same ID.
 
 ## Rejection codes
 
-| Code                         | Meaning                                    | Business rule |
-| ---------------------------- | ------------------------------------------ | ------------- |
-| `student-already-registered` | A student with this ID is already on file. | STUD-01       |
+| Code                         | Meaning                                                   | Business rule                           |
+| ---------------------------- | --------------------------------------------------------- | --------------------------------------- |
+| `student-already-registered` | A student with this ID is already on file.                | STUD-01                                 |
+| `idempotency-key-reused`     | The idempotency key was already used for another command. | IDEM-01; every command shares this code |
 
 ## Related tests and decisions
 
 - Tests: [`RegisterStudentTest`](../../backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/registerstudent/RegisterStudentTest.kt),
-  tagged `STUD-01`.
+  tagged `STUD-01`;
+  [`RegisterStudentIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/RegisterStudentIntegrationTest.kt),
+  tagged `STUD-01`; and
+  [`IdempotencyIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/IdempotencyIntegrationTest.kt),
+  tagged `IDEM-01`, `IDEM-02` and `STUD-01`.
 - Decisions: [ADR-0007: Entity IDs are TypeID value classes, tagged and serialized through Kotlin-aware wiring](../adr/0007-kotlin-ids-tags-and-serialization.md),
   [ADR-0017: Documentation diagrams are rendered to stamped SVG with a pinned mermaid-cli and embedded through `<picture>`](../adr/0017-diagrams-rendered-to-svg.md),
   [ADR-0020: Decision records are diagnostic events in the DCB context](../adr/0020-decision-records-as-diagnostic-events.md),
