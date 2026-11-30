@@ -7,6 +7,8 @@ files:
   - .planning/phases/03-command-walking-skeleton/03-CONTEXT.md (D-26)
   - docs/templates/adr.md
   - .planning/debug/adrs-lack-aggregate-bridge.md
+completed: 2026-11-30
+status: completed
 ---
 
 ## Problem
