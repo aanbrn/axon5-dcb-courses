@@ -7,7 +7,7 @@ status: validated
 nyquist_compliant: true
 wave_0_complete: true
 created: "2026-11-26"
-validated: "2026-11-29"
+validated: "2026-11-30"
 ---
 
 # Phase 3 — Validation Strategy
@@ -82,10 +82,19 @@ validated: "2026-11-29"
 | 3-24-02 | 24 | 9 | TEST-15, TEST-01 | — | N/A | architecture, drift | `./gradlew :tooling:architecture:test :tooling:architecture:architectureTest` | ✅ | ✅ green |
 | 3-25-01 | 25 | 10 | TEST-06 | — | No suppressions, no baseline | static analysis | `scripts/qodana.sh` | ✅ | ✅ green |
 | 3-25-02 | 25 | 10 | TEST-06 | — | N/A | docs check | `./gradlew checkAdrs checkQodanaProfile` | ✅ | ✅ green |
+| 3-26-01 | 26 | 1 | DOC-03 | — | N/A | docs check | `./gradlew checkAdrs spotlessCheck` plus `vale` on ADR-0021 and the ADR template | ✅ | ✅ green |
+| 3-26-02 | 26 | 1 | DOC-03 | — | N/A | docs check | `./gradlew checkAdrs spotlessCheck` plus `vale` on ADR-0020, 0022, 0023 and 0024 | ✅ | ✅ green |
+| 3-27-01 | 27 | 1 | IDEM-04 | T-03-16 | Idempotency keys carry fresh SecureRandom bits | unit | `./gradlew :contracts-kernel:test` | ✅ | ✅ green |
+| 3-27-02 | 27 | 1 | IDEM-04 | — | N/A | unit, architecture | `./gradlew :contracts-kernel:test :tooling:architecture:architectureTest` | ✅ | ✅ green |
+| 3-28-01 | 28 | 2 | IDEM-04 | — | N/A | integration | `./gradlew :command-service:integrationTest --tests '*CommandServiceIntegrationTest*'` | ✅ | ✅ green |
+| 3-28-02 | 28 | 2 | IDEM-04 | — | N/A | unit, component | `./gradlew :command-service:test --tests '*UuidGeneratorIdentifierFactoryTest*' :command-service:componentTest --tests '*CommandServiceComponentTest*'` | ✅ | ✅ green |
+| 3-28-03 | 28 | 2 | IDEM-04 | — | N/A | architecture | `./gradlew :tooling:architecture:architectureTest` (`IdentifierArchitectureTest`) | ✅ | ✅ green |
+| 3-29-01 | 29 | 3 | IDEM-04, DOC-03 | — | N/A | docs check | `./gradlew checkAdrs spotlessCheck` plus `vale` on ADR-0025 and ADR-0021 | ✅ | ✅ green |
+| 3-29-02 | 29 | 3 | IDEM-04, DOC-03 | T-03-16, AR-03-03 | Security register rests on UUIDv7 keys | docs check | `./gradlew checkAdrs spotlessCheck` plus `vale` on ADR-0007 and ADR-0020 | ✅ | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
-Every command runs as `mise x -- ./gradlew … --console=plain`. Green means the command passed in the plan's own verification and the suite passed again in the final post-merge gate on HEAD `961f1d3` (Gradle build with `integrationTest`, then Qodana with 0 problems). `:build-logic:functionalTest` is outside that gate command and last passed at the wave 9 base `e7f95dd`.
+Every command runs as `mise x -- ./gradlew … --console=plain`. Green means the command passed in the plan's own verification and the suite passed again in the final post-merge gate on HEAD `961f1d3` (Gradle build with `integrationTest`, then Qodana with 0 problems). `:build-logic:functionalTest` is outside that gate command and last passed at the wave 9 base `e7f95dd`. The gap-closure plans 03-26 to 03-29 (2026-11-30) passed their own verification and the post-merge gates of their three waves; the last ran on HEAD `51b23db` (Gradle build with `integrationTest`, then Qodana with 0 problems).
 
 The requirement → test catalogue `docs/catalogues/business-rules.md` (plan 03-24) lists the tests tagged with each domain requirement and is kept in sync by `CatalogueArchitectureTest`.
 
@@ -99,7 +108,10 @@ Existing infrastructure covers all phase requirements.
 
 ## Manual-Only Verifications
 
-All phase behaviors have automated verification.
+All phase behaviors have automated verification. One judgment item stays with the author: whether each
+`Coming from aggregates` subsection of ADR-0020 to ADR-0024 (plan 03-26) serves a reader who moves from aggregates. The
+automated checks confirm that the subsections exist, where they sit and how long they are, but not that they are
+useful. The item is re-verified in UAT test 20 (gap G-03-20).
 
 ---
 
