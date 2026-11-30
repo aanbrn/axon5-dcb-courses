@@ -49,8 +49,9 @@ Source: [`register-student.mmd`](register-student.mmd)
 
 - Given: no student is registered.
 - When: an admin registers a student, "Alan Turing".
-- Then: the decision sources the events of type `StudentRegistered` that carry the tag `student=<id>` of that student,
-  and nothing else.
+- Then: the decision model sources the events of type `StudentRegistered` that carry the tag `student=<id>` of that
+  student, and nothing else. The command service adds the idempotency criterion on top when it dispatches a command
+  (ADR-0021).
 - Test: `the decision sources the registrations of the student and nothing else`
 
 ## Consistency boundary
@@ -61,7 +62,8 @@ Source: [`register-student.mmd`](register-student.mmd)
 
 The boundary is the single student, not the set of all students, so two registrations of different students never
 conflict. The decision is created even when no event exists yet, so the append of a first registration still carries a
-condition that rejects a concurrent registration of the same ID.
+condition that rejects a concurrent registration of the same ID. Every command also carries one more criterion, the
+idempotency key of the command, which the command service adds to every decision (ADR-0021).
 
 ## Rejection codes
 
