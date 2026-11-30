@@ -24,7 +24,7 @@ status: all_fixed
 
 ## Fixed Issues
 
-### WR-15: `inParallel` re-sets the interrupt flag before `awaitTermination`
+### WR-15: `inParallel` re-sets the interrupt flag before `awaitTermination`, so an interrupted call skips the wait and reports a false suppressed exception
 
 **Files modified:**
 `backend/contracts/kernel/src/testFixtures/kotlin/io/github/aanbrn/courses/contracts/kernel/fixtures/InParallel.kt`,
@@ -37,7 +37,7 @@ throws the `InterruptedException`, carries no suppressed exception, returns only
 leaves the interrupt flag set. Against the old fixture the test failed in two of three reruns (it is timing dependent
 there); against the fixed fixture it passes.
 
-### WR-16: The skill says every non-zero Qodana exit means findings
+### WR-16: The skill tells agents that every non-zero Qodana exit means findings, but `scripts/qodana.sh` also exits 1 and 2 for launcher errors
 
 **Files modified:** `.claude/skills/verify-touched-modules/SKILL.md`
 **Commit:** d3950f7
