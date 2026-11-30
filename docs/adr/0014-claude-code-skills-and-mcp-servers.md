@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-25"
+date: "2026-11-30"
 decision-makers: ["repository author"]
 ---
 
@@ -36,6 +36,9 @@ Four questions came up in Phase 2:
 - Vendoring a skill that no marketplace publishes as a byte-identical copy in `.claude/skills/` at a pinned commit (chosen
   on 2026-11-25 for `dynamic-consistency-boundaries`), versus waiting until Axoniq publishes it, versus moving it into the
   repository-local plugin of Phase 8 (AIDEV-02).
+- Tracking the project's `verify-touched-modules` skill in `.claude/skills/` until the repository-local plugin of AIDEV-02
+  exists (chosen on 2026-11-30), versus building that plugin now, ahead of Phase 8, versus a directory outside `.claude/`
+  that only GSD's `agent_skills` reads.
 - MCP servers as exact-version mise `npm:` tools (chosen), versus `npx` with an exact version and a Renovate regex manager.
 - GSD `agent_skills` filled in Phase 2 after the survey (chosen), versus deferred.
 
@@ -46,8 +49,8 @@ every version in one reviewed place and every admission a human decision.
 
 ### Tracked files (D-39, amending AIDEV-03)
 
-`.gitignore` ignores everything under `.claude/` except `settings.json`, `CLAUDE.md` and `.claude/skills/spike-findings-*/` and `.claude/skills/dynamic-consistency-boundaries/` (see the vendored skill below).
-The spike-findings skill is one of two narrow exceptions, because it is a GSD-generated artifact at the path the GSD wrap-up
+`.gitignore` ignores everything under `.claude/` except `settings.json`, `CLAUDE.md`, `.claude/skills/spike-findings-*/`, `.claude/skills/dynamic-consistency-boundaries/` (see the vendored skill below) and `.claude/skills/verify-touched-modules/` (see the project skill below).
+The spike-findings skill is one of three narrow exceptions, because it is a GSD-generated artifact at the path the GSD wrap-up
 expects and appends to. The GSD installation and `settings.local.json` stay ignored. Claude Code documents only
 `.claude/skills/` for project skills, and the GSD wrap-up path is hard-coded, so neither moving the findings nor `.agents/skills`
 was an option.
@@ -98,6 +101,26 @@ was an option.
   pins 5.4.2. The spike findings skill and the ADRs win where they disagree.
 - **Exit.** Once a marketplace publishes the skill, a pinned plugin replaces the copy and both exceptions go.
 
+### Project skill before the plugin (author decision of 2026-11-30, amending AIDEV-02 and AIDEV-03)
+
+- **What.** `verify-touched-modules`, a single project-owned `SKILL.md` in `.claude/skills/verify-touched-modules/`: the
+  Gradle checks, architecture suite, coverage rules and Qodana run an agent makes before it commits, and the rule that
+  nothing is marked fixed or done on narrower evidence. `agent_skills` maps it to `gsd-executor` and `gsd-code-fixer`
+  (ADR-0004).
+- **Why.** On 2026-11-30 the phase 03 regression gate failed twice on a test fixture of `:contracts-kernel`, in detekt on
+  the `testFixtures` source set and then in Qodana, because the code fixers had verified only targeted tests and
+  Spotless. GSD has no configuration key for the code fixer's verification command, and its syntax check has no Kotlin
+  row. The plugin of AIDEV-02 arrives in Phase 8, and Claude Code loads project skills only from `.claude/skills/`.
+- **Amendment.** AIDEV-02 places the project's own skills in a repository-local plugin outside `.claude/`, and AIDEV-03
+  limits the tracked `.claude/` files. Both now allow this one project skill until the plugin exists. The author named
+  the path in the task of 2026-11-30.
+- **Controls.** The skill is Markdown only and project-owned, so the aggregate MIT annotation of `REUSE.toml` covers it.
+  The `.gitignore` exception and the `claude-tracking` allow-list of `scripts/doctor.sh` name exactly this directory.
+  The `agent_skills` mapping is pinned by the whole-file policy of ADR-0004. The skill only tells agents to run the
+  gates that CI runs anyway, so a weakened skill cannot make CI pass.
+- **Exit.** When the plugin of AIDEV-02 lands, the skill moves into it, the mapping changes to the plugin reference and
+  the exception goes.
+
 ### MCP servers (D-42, AIDEV-04)
 
 - **Installed through mise.** Context7 and Playwright MCP are `npm:` tools in `mise.toml` with an exact version, checksums in
@@ -126,8 +149,9 @@ was an option.
 - Good, because the servers need no secret in a tracked file.
 - Bad, because each update costs a manual review, which is the intended price of the control.
 - Good, because the DCB concepts and the API map reach every agent and session with no install step.
-- Bad, because the tracked exceptions are a rule with two holes that a reader must remember, the spike-findings skill and the
-  vendored skill, and the spike-findings skill is generated content in the repository.
+- Good, because the executor and the code fixer run the gate commands, scoped to what they touch, before they commit.
+- Bad, because the tracked exceptions are a rule with three holes that a reader must remember, the spike-findings skill, the
+  vendored skill and the project's verification skill, and the spike-findings skill is generated content in the repository.
 - Bad, because the vendored copy can fall behind upstream unnoticed between manual checks.
 - Bad, because the pinned MCP servers depend on an alpha Playwright build until a release replaces it.
 - Bad, because the `global:` skills of the `agent_skills` mapping have no effect on a machine where the plugins are not yet
@@ -138,7 +162,7 @@ was an option.
 - `checkToolingInventory` keeps `docs/tooling.md` in step with `mise.toml`, and `checkClaudeAskRules` keeps the ask rules for the
   governed files.
 - `scripts/doctor.sh` checks the MCP servers, the tracked `.claude/` files and the Claude Code release against the minimum.
-  Its tracked-file check names the vendored directory, and `reuse lint` checks the licence of the vendored files.
+  Its tracked-file check names the vendored directory and the verification skill's directory, and `reuse lint` checks the licence of the vendored files.
 - Renovate's configuration check (`renovate-config-validator`) runs in CI, and the agent-tooling rule is the last of the
   automerge-related rules.
 
@@ -172,6 +196,13 @@ was an option.
 - Bad, because an update is manual, the tracked `.claude/` files get a second exception, and the upstream skill is
   written for an unreleased framework version.
 
+### Tracking a project skill in `.claude/skills/` before the plugin
+
+- Good, because GSD agents and ordinary sessions get it now with no install step.
+- Bad, because it is a third exception and moves again when the plugin arrives.
+- Building the plugin now would pull Phase 8 work (a marketplace file and a per-clone install) forward for one skill, and
+  a directory outside `.claude/` would reach the GSD agents only.
+
 ### MCP servers through mise `npm:` tools
 
 - Good, because one version source holds the version and the checksums, and Renovate manages it.
@@ -186,9 +217,11 @@ was an option.
 ## More Information
 
 - Decisions: D-39 to D-42, and AIDEV-01, AIDEV-03 and AIDEV-04, and the author decision of 2026-11-25 that vendors the
-  DCB skill. `docs/tooling.md` holds the inventory, the review criteria and the survey verdicts.
+  DCB skill and the author decision of 2026-11-30 that tracks the `verify-touched-modules` project skill.
+  `docs/tooling.md` holds the inventory, the review criteria and the survey verdicts.
 - Related: ADR-0004 (the `agent_skills` mapping and the GSD configuration policy) and ADR-0012 (the npm developer tools are outside
   the licence check and pass through the AIDEV-04 gate instead).
 - Revisit a deferred verdict when its phase starts or when its blocker is lifted, for example when the Spring Boot plugin can
   be pinned by commit. Revisit the exception for the spike-findings skill if GSD changes its wrap-up path. When Axoniq
-  publishes the DCB skill in a marketplace, replace the vendored copy with a pinned plugin.
+  publishes the DCB skill in a marketplace, replace the vendored copy with a pinned plugin. When the repository-local
+  plugin of AIDEV-02 lands, move the `verify-touched-modules` skill into it.

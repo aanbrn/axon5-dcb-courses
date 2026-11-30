@@ -481,9 +481,12 @@ Only these files under `.claude/` are tracked:
   from the rule that ignores everything else there).
 - `.claude/skills/dynamic-consistency-boundaries/`, the vendored DCB skill of [Vendored skills](#vendored-skills), a
   second narrow exception.
+- `.claude/skills/verify-touched-modules/`, the project's verification skill for GSD executors and code fixers
+  ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md)), a third narrow exception until the repository-local
+  plugin exists.
 
 The GSD installation and `settings.local.json` stay ignored. The project's own skills are to live in a
-repository-local plugin outside `.claude/`, introduced in Phase 8.
+repository-local plugin outside `.claude/`, introduced in Phase 8. The `verify-touched-modules` skill moves there then.
 
 ## Notes
 
