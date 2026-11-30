@@ -1,7 +1,7 @@
 ---
 phase: 03-command-walking-skeleton
-fixed_at: 2026-11-30T22:10:00+07:00
-review_path: /Users/afanasyev/Development/axon5-dcb-courses/.planning/phases/03-command-walking-skeleton/03-REVIEW.md
+fixed_at: 2026-11-30T17:20:00Z
+review_path: .planning/phases/03-command-walking-skeleton/03-REVIEW.md
 iteration: 1
 findings_in_scope: 3
 fixed: 3
@@ -9,60 +9,71 @@ skipped: 0
 status: all_fixed
 ---
 
-# Phase 03: Code Review Fix Report
+# Phase 3: Code Review Fix Report
 
-**Fixed at:** 2026-11-30T22:10:00+07:00
-**Source review:** /Users/afanasyev/Development/axon5-dcb-courses/.planning/phases/03-command-walking-skeleton/03-REVIEW.md
+**Fixed at:** 2026-11-30
+**Source review:** .planning/phases/03-command-walking-skeleton/03-REVIEW.md
 **Iteration:** 1
 
 **Summary:**
-- Findings in scope: 3
+
+- Findings in scope: 3 (the three warnings; scope `critical_warning`, so the six Info findings, including the
+  necessity finding IN-23, remain in REVIEW.md)
 - Fixed: 3
 - Skipped: 0
 
-Scope was `critical_warning`. WR-10 carries `**Category:** necessity`, so it is out of scope for this scope and was
-left untouched; it remains in REVIEW.md (a necessity fix removes code and is a decision for the human). Info findings
-IN-16 to IN-19 are out of scope too.
-
-Verification ran in the isolated worktree (`.claude/worktrees/rf-03-...`), not in the main checkout. Tier 2 was
-`./gradlew :tooling:architecture:architectureTest --tests '*IdentifierArchitectureTest*'` (passed, with the new probe
-case) and `./gradlew :contracts-kernel:test --tests '*Version7UuidGeneratorTest*'` (passed, which compiles and runs the
-`inParallel` fixture).
-
 ## Fixed Issues
 
-### WR-08: `withoutArguments` does not empty nested parenthesised groups, so a second `IdentifierFactory` with a call in a default parameter is missed
+### WR-15: `inParallel` re-sets the interrupt flag before `awaitTermination`
 
-**Files modified:** `tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt`
-**Commit:** 3200489
-**Applied fix:** Replaced the repeated-regex loop with a depth-tracking pass that keeps the outermost parentheses and
-drops everything nested in them. Removed `INNERMOST_PARENTHESES`, added the probe
-`class Clocked(val clock: Clock = Clock.systemUTC()) : IdentifierFactory()` and raised `PROBED_SUBCLASSES` to 7. The
-KDoc of `withoutArguments` and of `IDENTIFIER_FACTORY_SUPERTYPE` now describes the depth-based behaviour. A formatter
-hook reflowed one KDoc paragraph during the commit; the commit contains the reflowed text.
-Status: fixed (logic change, the architecture test passes with the new probe; a human may want to confirm the rule).
+**Files modified:**
+`backend/contracts/kernel/src/testFixtures/kotlin/io/github/aanbrn/courses/contracts/kernel/fixtures/InParallel.kt`,
+`backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/InParallelTest.kt` (new)
+**Commit:** 9f6afb5
+**Applied fix:** The `InterruptedException` paths now only record `interrupted = true`. The flag is restored after
+`awaitTermination` has run, so the wait is no longer cut short and no false "ignored the shutdown" suppressed exception
+is added. A new test, `InParallelTest`, interrupts the calling thread while four tasks block, and asserts that the call
+throws the `InterruptedException`, carries no suppressed exception, returns only after all four workers ended, and
+leaves the interrupt flag set. Against the old fixture the test failed in two of three reruns (it is timing dependent
+there); against the fixed fixture it passes.
 
-### WR-09: `inParallel` returns without error when a worker survives the shutdown of a failed call, contradicting its KDoc
+### WR-16: The skill says every non-zero Qodana exit means findings
 
-**Files modified:** `backend/contracts/kernel/src/testFixtures/kotlin/io/github/aanbrn/courses/contracts/kernel/fixtures/InParallel.kt`
-**Commit:** 724fb0c
-**Applied fix:** `awaitTermination` is wrapped to catch `InterruptedException`, restore the interrupt flag and count as
-not terminated. On a failed call a surviving worker is attached as a suppressed `IllegalStateException`. The
-success-path `check(terminated)` is kept as it was, because it is the subject of the out-of-scope necessity finding
-WR-10 and removing it is a decision for the human. The KDoc now says what holds on each path.
-Status: fixed: requires human verification (logic change in the shutdown handling).
+**Files modified:** `.claude/skills/verify-touched-modules/SKILL.md`
+**Commit:** d3950f7
+**Applied fix:** Section 3 now says exit 0 is clean, exit 255 means findings (read `$QODANA_WORK_DIR/results`, fix at
+the cause, commit, rerun), and any other exit is a launcher or Docker failure to be reported as `blocked`. The codes
+were confirmed against the header of `scripts/qodana.sh`.
 
-### WR-11: `inParallel` waits for the results without a bound, so a deadlock turns a regression into a hanging build
+### WR-17: The skill contradicts itself on what a `build-logic` change requires
 
-**Files modified:** `backend/contracts/kernel/src/testFixtures/kotlin/io/github/aanbrn/courses/contracts/kernel/fixtures/InParallel.kt`
-**Commit:** e272027
-**Applied fix:** `it.get()` became `it.get(TASK_TIMEOUT_SECONDS, TimeUnit.SECONDS)` with a new constant of 60 seconds;
-the `TimeoutException` reaches the generic `Throwable` branch, so the pool is still shut down. The KDoc documents the
-bound.
-Status: fixed: requires human verification (the 60-second bound is a choice of the fixer; the review named no value).
+**Files modified:** `.claude/skills/verify-touched-modules/SKILL.md`
+**Commit:** d39395c
+**Applied fix:** Section 1 now says the regression-gate build applies "in addition to" the per-module checks, notes that
+it excludes the TestKit suite and needs Docker. Section 2 requires `:build-logic:check` first and the regression-gate
+build second for anything under `build-logic/`.
+
+## Verification
+
+All commands ran in the isolated worktree `.claude/worktrees/rf-03-79446-1796058388` (which has since been removed
+after a fast-forward of `gsd/phase-03-command-walking-skeleton`). The Gradle results are not reproducible from the
+worktree after teardown, but the commits are on the phase branch.
+
+- `mise x -- ./gradlew :contracts-kernel:check :command-service:check :tooling:architecture:architectureTest :koverVerify :checkCoverageTiers spotlessCheck --console=plain`:
+  BUILD SUCCESSFUL, run on the content of commit 9f6afb5 (the only commit that changes Kotlin).
+- `mise x -- editorconfig-checker`: exit 0, on 9f6afb5 and again on d39395c.
+- `mise x -- ./gradlew spotlessCheck --console=plain`: BUILD SUCCESSFUL on d39395c (the two skill commits changed
+  Markdown only). `typos` on the skill: exit 0. Vale does not cover the skill file (0 files in scope).
+- `QODANA_WORK_DIR=$HOME/.cache/axon5-dcb-courses/qodana-rf03 scripts/qodana.sh`: exit 0, analysed committed HEAD
+  d39395c (the launcher printed no problem count, exit 0 means zero problems).
+
+## Notes
+
+- `scripts/test-doctor.sh` was not rerun: no shell script, allow-list or policy file changed.
+- The commit tool did not add the `Co-Authored-By` trailer, so each commit was amended once (before any push) to add it.
 
 ---
 
-_Fixed: 2026-11-30T22:10:00+07:00_
+_Fixed: 2026-11-30_
 _Fixer: Claude (gsd-code-fixer)_
 _Iteration: 1_
