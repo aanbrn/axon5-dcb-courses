@@ -123,7 +123,9 @@ class.
   so a thread that read millisecond T can generate after another thread moved the state to T+1 and receive fresh random
   bits for T. Its UUIDs were therefore not strictly increasing under contention: a standalone reproduction with eight
   threads and 5,000 draws each showed 26 per-thread order violations (plan 03-27, deviation 1). `timeOrdered()` reads the
-  clock and counts under one lock of its own, held for microseconds, so its contract holds in every thread.
+  clock and counts under one lock of its own, held for microseconds, so its contract holds in every thread. The same
+  lock keeps the last timestamp and hands JUG the larger of it and the clock reading, because JUG restarts the count
+  with older bits when the wall clock steps backwards. The contract therefore holds whatever the wall clock does.
   `unguessable()` promises no order and stays lock-free.
 - The selection: `UuidGenerator.instance` is resolved through `ServiceLoader`. No registration selects the default, one
   registration in `META-INF/services/io.github.aanbrn.courses.contracts.kernel.UuidGenerator` replaces it, and more than
@@ -185,8 +187,8 @@ class.
 ### Confirmation
 
 - `Version7UuidGeneratorTest` specifies the default: version, variant and timestamp of both operations, the counter step
-  of neighbouring time-ordered UUIDs, and distinct unguessable UUIDs. Its eight-thread order test confirms the lock around
-  `timeOrdered()`.
+  of neighbouring time-ordered UUIDs, and distinct unguessable UUIDs. Its eight-thread order tests confirm the lock around
+  `timeOrdered()`, and a test with a stepping-back clock confirms that the order survives it.
 - `UuidGeneratorTest` specifies the selection: the default without a registration, one registered variant replacing it,
   and the refusal of two. Its two-registration test confirms the message that names both variants.
 - `IdempotencyKeyTest` pins that a random key is a version 7 UUID with the IETF variant, and `TypeIdPropertyTest` that a
