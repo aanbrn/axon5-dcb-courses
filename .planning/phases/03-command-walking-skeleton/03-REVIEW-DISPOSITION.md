@@ -5,23 +5,23 @@ titles: json
 findings:
   - id: WR-12
     severity: warning
-    disposition: open
+    disposition: deferred
     title: "An anonymous `IdentifierFactory` subclass inside an argument list is invisible to the rule"
   - id: WR-13
     severity: warning
-    disposition: open
+    disposition: deferred
     title: "An import of `Uuid.Companion` without a member name bypasses the UUID factory rule"
   - id: WR-14
     severity: warning
-    disposition: open
+    disposition: deferred
     title: "`inParallel` loses the root cause when an earlier task hangs or fails after a later one"
   - id: IN-20
     severity: info
-    disposition: open
+    disposition: deferred
     title: "The probe tests assert a count of matches, not which sources matched"
   - id: IN-21
     severity: info
-    disposition: open
+    disposition: deferred
     title: "`inParallel` validates nothing and its timeout is not a per-task deadline"
   - id: WR-08
     severity: warning
@@ -143,20 +143,20 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 6
+open: 1
 total: 35
-recorded: 2026-11-30T15:10:22.943Z
+recorded: 2026-11-30T15:16:00.301Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-12 | warning | open | - |
-| WR-13 | warning | open | - |
-| WR-14 | warning | open | - |
-| IN-20 | info | open | - |
-| IN-21 | info | open | - |
+| WR-12 | warning | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports |
+| WR-13 | warning | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports |
+| WR-14 | warning | deferred | test-helper refinement of inParallel; the author stopped the phase 03 review and fix loop on 2026-11-30 after five rounds, production code is unaffected |
+| IN-20 | info | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports |
+| IN-21 | info | deferred | test-helper refinement of inParallel; the author stopped the phase 03 review and fix loop on 2026-11-30 after five rounds, production code is unaffected |
 | WR-08 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-09 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-10 | warning | deferred | necessity finding: the success-path check(terminated) in inParallel cannot fire but costs nothing as a guard; GSD keeps necessity findings out of the default fix scope, and the author's rule of 2026-11-30 ends the phase 03 review and fix loop (not in the current review) |
