@@ -419,3 +419,121 @@ the dispatching side.
 Let a remote command failure carry the type or a classification of the original exception, so that a `RetryPolicy`
 can filter on it on the dispatching side, or document handling-side placement of `RetryingCommandBus` as the way to
 retry DCB conflicts. Either way, a short section in the reference guide on retrying DCB conflicts would help.
+
+### Comment draft for AxonIQ/axoniq-framework#811 (2026-11-30)
+
+Target: one comment on AxonIQ/axoniq-framework#811 that carries the handler-side findings; not posted; posting follows
+an independent review and the author's approval.
+
+````markdown
+Since the Framework team plans to pick this up for 5.8.0, here are two findings from the handling side of the same hop
+that may matter for the design.
+
+**The text of the causes crosses the hop.** `ExceptionConverter.convertToErrorMessage` sets the error message from the
+message of the thrown exception ([source](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ExceptionConverter.java#L90)) and adds the message of the
+exception and of every cause to `ErrorMessage.details`
+([source](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ExceptionConverter.java#L94-L98)). On the dispatching side `ExceptionFactory` rebuilds a
+`CommandExecutionException` with that error message and a cause of type `AxonServerRemoteCommandHandlingException` or
+`AxonServerNonTransientRemoteCommandHandlingException`
+([source](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ExceptionFactory.java#L154-L168)), and that cause takes the details as its description
+([source](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/api/command/AxonServerRemoteCommandHandlingException.java#L48)). So the text of a cause, such as the
+`ConsistencyConditionException` text of the store, reaches the dispatcher.
+
+This relates to the message match suggested earlier in this issue. That match reads the top-level message of the
+`CommandExecutionException`, which the connector takes from the handler's top exception. In my runs the top-level
+message carried the class name and the text of the conflict, apparently because the handler's top exception is a wrapper
+whose message is the text of its cause. The same text also arrived in the message of the remote cause and in the
+exception descriptions, which come from the copied cause messages. So a change that stops sending exception text across
+the hop would remove what that match reads, while a change limited to the copying of cause messages would not affect a
+match on the top-level message.
+
+**The error code follows the whole cause chain.** `ErrorCode.getCommandExecutionErrorCode` selects AXONIQ-4005
+(non-transient) when `ExceptionUtils.isExplicitlyNonTransient` finds an `AxonNonTransientException` anywhere in the
+chain, and AXONIQ-4002 otherwise
+([`ErrorCode`](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ErrorCode.java#L117-L123),
+[`ExceptionUtils`](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/common/src/main/java/org/axonframework/common/ExceptionUtils.java#L78-L81),
+[`CommandConverter`](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/command/CommandConverter.java#L277-L283)). A typed exception that is not itself
+non-transient, wrapped around a non-transient cause, therefore arrives as non-transient. For the retry-oriented
+classification you plan, this raises the question whether a classification should follow the thrown exception or its
+cause chain. Queries take the same path
+([`ErrorCode`](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ErrorCode.java#L103-L109),
+[`QueryConverter`](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/query/QueryConverter.java#L230-L231) and
+[line 364](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/query/QueryConverter.java#L364)).
+
+To see this without a server, the probe below calls the `@Internal` `CommandConverter` and `ExceptionConverter` directly
+on both sides of the hop. The handler's exception has the exception of the store as its cause once and no cause once.
+It ran as a single source file with the JDK source launcher against Axoniq Framework 5.4.2 (`axon-server-connector`),
+Axon Framework 5.4.2, `axonserver-connector-java` 2026.1.1 and JDK 25. The store message is the one observed against
+Axon Server 2026.1.8. The output, without the SLF4J warnings, follows the code.
+
+```java
+import io.axoniq.axonserver.grpc.command.CommandResponse;
+import io.axoniq.framework.axonserver.connector.command.CommandConverter;
+import io.axoniq.framework.axonserver.connector.shared.ExceptionConverter;
+import org.axonframework.common.ExceptionUtils;
+import org.axonframework.eventsourcing.eventstore.AppendEventsTransactionRejectedException;
+import org.axonframework.messaging.core.HandlerExecutionException;
+
+public class CauseChainProbe {
+
+    static class Typed extends HandlerExecutionException {
+
+        Typed(String message, Throwable cause) {
+            super(message, cause, "CommandOverloaded");
+        }
+    }
+
+    public static void main(String[] args) {
+        var store = new AppendEventsTransactionRejectedException(
+                "CANCELLED: io.axoniq.axonserver.eventstore.api.ConsistencyConditionException: "
+                        + "Consistency condition is not met.");
+
+        CommandResponse withCause = CommandConverter.convertErrorResponse(
+                "handler", "request-1", new Typed("Too busy", store), null);
+        System.out.println("with cause:    code=" + withCause.getErrorCode());
+        System.out.println("with cause:    message=" + withCause.getErrorMessage().getMessage());
+        System.out.println("with cause:    details=" + withCause.getErrorMessage().getDetailsList());
+
+        CommandResponse withoutCause = CommandConverter.convertErrorResponse(
+                "handler", "request-2", new Typed("Too busy", null), null);
+        System.out.println("without cause: code=" + withoutCause.getErrorCode());
+        System.out.println("without cause: message=" + withoutCause.getErrorMessage().getMessage());
+        System.out.println("without cause: details=" + withoutCause.getErrorMessage().getDetailsList());
+
+        var dispatched = ExceptionConverter.convertToAxonException(
+                withCause.getErrorCode(), withCause.getErrorMessage(), withCause.getPayload(), null);
+        System.out.println("dispatcher:    result=" + dispatched.getClass().getSimpleName());
+        System.out.println("dispatcher:    cause=" + dispatched.getCause().getClass().getSimpleName());
+        System.out.println("dispatcher:    causeMessage=" + dispatched.getCause().getMessage());
+        System.out.println("dispatcher:    isExplicitlyNonTransient=" + ExceptionUtils.isExplicitlyNonTransient(dispatched));
+    }
+}
+```
+
+```text
+with cause:    code=AXONIQ-4005
+with cause:    message=Too busy
+with cause:    details=[Too busy, CANCELLED: io.axoniq.axonserver.eventstore.api.ConsistencyConditionException: Consistency condition is not met.]
+without cause: code=AXONIQ-4002
+without cause: message=Too busy
+without cause: details=[Too busy]
+dispatcher:    result=CommandExecutionException
+dispatcher:    cause=AxonServerNonTransientRemoteCommandHandlingException
+dispatcher:    causeMessage=An exception was thrown by the remote message handling component: Too busy
+Caused by CANCELLED: io.axoniq.axonserver.eventstore.api.ConsistencyConditionException: Consistency condition is not met.
+dispatcher:    isExplicitlyNonTransient=true
+```
+
+Is sending the messages of the causes across the service boundary intended? The reference guide's page on
+[exception handling](https://docs.axoniq.io/axon-framework-reference/5.4/messaging-concepts/exception-handling/) says
+that class names, stack traces and detailed error information may not be meaningful to the receiving end, but I could
+not find whether the messages of the causes are sent.
+
+This does not block me: my handler now throws its typed overload error without a cause, so only its own message and a
+transient code cross the hop.
+
+I am happy to test a fix against a 40-way concurrent race in my application: forty commands compete for ten places
+against Axon Server 2026.1.8, with conflicts retried.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
