@@ -1,97 +1,104 @@
 ---
 phase: 03-command-walking-skeleton
-fixed_at: 2026-11-30T19:00:00Z
+fixed_at: 2026-11-30T21:30:00Z
 review_path: .planning/phases/03-command-walking-skeleton/03-REVIEW.md
 iteration: 1
-findings_in_scope: 7
-fixed: 7
+findings_in_scope: 5
+fixed: 5
 skipped: 0
 status: all_fixed
 ---
 
 # Phase 3: Code Review Fix Report
 
-**Fixed at:** 2026-11-30T19:00:00Z
+**Fixed at:** 2026-11-30T21:30:00Z
 **Source review:** .planning/phases/03-command-walking-skeleton/03-REVIEW.md
 **Iteration:** 1
 
 **Summary:**
-- Findings in scope: 7
-- Fixed: 7
+- Findings in scope: 5 (WR-04, WR-05, IN-10, IN-11, IN-12)
+- Fixed: 5
 - Skipped: 0
 
 **Verification environment:** the fixes were edited, verified and committed in an isolated git worktree
 (`.claude/worktrees/rf-03-...`, removed afterwards) through `mise x -- ./gradlew --offline`. The branch was then
-fast-forwarded, so the commits below are on `gsd/phase-03-command-walking-skeleton`. Gates run per fix:
-`:tooling:architecture:architectureTest` (the full suite ran once at the end, all green), `:contracts-kernel:test`
-(`Version7UuidGeneratorTest`, 8 tests), `spotlessCheck`, `vale` and `typos` on the ADR. Every gate is reproducible from
-the main checkout.
+fast-forwarded, so the commits below are on `gsd/phase-03-command-walking-skeleton`. Gates run: `spotlessApply` and
+`spotlessCheck`; `:tooling:architecture:architectureTest` (WR-04, IN-11, IN-12; the full suite was green after IN-11 and
+the `IdentifierArchitectureTest` class after IN-12); `:contracts-kernel:test` and
+`:command-service:test --tests '*UuidGeneratorIdentifierFactoryTest*'` (IN-11); `typos` and `vale` on the changed
+Markdown files (WR-05, IN-10, IN-12). The integration and component suites were not run; no production code changed.
+Every gate is reproducible from the main checkout.
 
 ## Fixed Issues
 
-### WR-01: `RANDOM_UUID_CALL` can be bypassed through the `Uuid.Companion` spelling
+### WR-04: `IDENTIFIER_FACTORY_SUPERTYPE` misses a second `IdentifierFactory` whose header contains `=`
 
 **Files modified:** `tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt`
-**Commit:** 5b970d5
-**Applied fix:** The regex accepts an optional `Companion` segment between `Uuid.` and `random` / `generateV4`, which
-also catches the import `kotlin.uuid.Uuid.Companion.random`. The reviewer's extra import alternative was dropped as
-redundant, because the first alternative already matches the import text. The probe source gained
-`Uuid.Companion.random()` and `import kotlin.uuid.Uuid.Companion.generateV4`, and `PROBED_UUID_FACTORIES` went from 6 to 8.
+**Commit:** 0f2761a
+**Applied fix:** The regex stays name-based, but it now runs over the masked code with every parenthesised group
+emptied, innermost first (`withoutArguments`). A default value or an annotation argument in a class header can no
+longer stop the header scan on `=` or `{`, and the arguments of an ordinary call are not seen either. This was chosen
+over the Konsist declaration model because the rule must also see anonymous `object : IdentifierFactory()` expressions
+and the existing probe design is regex-based. Two probes were added that were missed before (`class Seeded(val seed: Long = 1L) : IdentifierFactory()`
+and `class Annotated(@Named(name = "x") val value: Int) : IdentifierFactory()`), plus a negative probe
+(`class Defaulted(val factory: IdentifierFactory = UuidGeneratorIdentifierFactory())`), and `PROBED_SUBCLASSES` went from
+4 to 6. The test over the real production scope still finds exactly the project factory.
+Status: fixed, requires human verification (regex logic; the probes and the real scope pass, but the rule remains
+name-based, not resolved-type-based).
 
-### WR-02: `IDENTIFIER_FACTORY_SUPERTYPE` matches any constructor call after a comma, and its KDoc claims otherwise
+### WR-05: Upstream records state that the comments are "not posted" while the same records say they are published
 
-**Files modified:** `tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt`
-**Commit:** 6f9f747
-**Applied fix:** The regex is anchored to a `class` or `object` header: `(?<!::)\b(?:class|object)\b[^{=]*?[:,]\s*[\w.]*IdentifierFactory\s*\(`.
-The `(?<!::)` lookbehind keeps `Foo::class, UuidGeneratorIdentifierFactory()` in call arguments from matching. The KDoc
-was corrected and states that a `typealias` is not followed. The probe gained `listOf(first, UuidGeneratorIdentifierFactory())`
-and `register(Named::class, UuidGeneratorIdentifierFactory())`, neither of which is counted (`PROBED_SUBCLASSES` stays 4).
-Status: fixed, requires human verification (regex logic; the probe test and the real scope pass, but the pattern is
-name-based, not resolved-type-based, as before).
+**Files modified:** `docs/upstream/0003-remote-conflict-classification.md`, `docs/upstream/0018-command-execution-exception-nullable-cause.md`
+**Commit:** 647b592
+**Applied fix:** The three present-tense sentences were rewritten in the past tense and point at the heading of the
+draft, which names the posted comment. The UP-0018 status paragraph is dated "before the comment below was posted", and
+"is its only comment" became "was its only comment". The point-in-time history stays.
 
-### WR-03: ADR states that `unguessable()` is lock-free; JUG's generator takes a lock
+### IN-10: `register-student.md` omits the `idempotency-key-reused` row that every other slice page lists
 
-**Files modified:** `docs/adr/0025-uuidv7-identifiers-from-one-generator.md`
-**Commit:** 5df682e
-**Applied fix:** The design bullet now says `unguessable()` "adds no lock of its own beyond the one inside JUG", and the
-Consequences bullet says both operations take a lock (`timeOrdered()` its own, both the one inside JUG), each held for
-microseconds. The claim about JUG internals comes from the review and was not re-derived from the JUG source.
+**Files modified:** `docs/event-model/register-student.md`
+**Commit:** 36d2aea
+**Applied fix:** Added the `idempotency-key-reused` row with "IDEM-01; every command shares this code" (the table was
+re-aligned by Prettier). The related tests now name `RegisterStudentIntegrationTest` (tagged `STUD-01`) and
+`IdempotencyIntegrationTest` (tagged `IDEM-01`, `IDEM-02` and `STUD-01`, checked against the test source).
 
-### IN-01: "74 random bits" is 73 for `timeOrdered()`
+### IN-11: The UUIDv7 checks and the thread helper are repeated across tests
 
-**Files modified:** `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGenerator.kt`, `docs/adr/0025-uuidv7-identifiers-from-one-generator.md`
-**Commit:** 704c98a
-**Applied fix:** The KDoc and the ADR design bullet say that `timeOrdered()` has 73 usable random bits because JUG
-clears one for the counter carry. The structural "74 random bits" of the version 7 layout and the `unguessable()` figure
-in the ADR stay. The Kotlin KDoc was re-wrapped by `spotlessApply`.
+**Files modified:** `backend/contracts/kernel/src/testFixtures/kotlin/io/github/aanbrn/courses/contracts/kernel/fixtures/InParallel.kt` (new), `backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGeneratorTest.kt`, `backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/TypeIdPropertyTest.kt`, `backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/TypedIdTest.kt`, `backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/IdempotencyKeyTest.kt`, `backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/UuidGeneratorIdentifierFactoryTest.kt`
+**Commit:** 2bb68bd
+**Applied fix:** `inParallel(threads, task)` moved to the kernel's `testFixtures` (a new file, as the review asked) and is
+used by `Version7UuidGeneratorTest`, `UuidGeneratorIdentifierFactoryTest` and `TypeIdPropertyTest`, which no longer
+builds its own pool. The untagged `TypedIdTest."a random ID is a version 7 UUID"` and the redundant
+`IdempotencyKey.random() shouldNotBe IdempotencyKey.random()` line were deleted, with the imports that became unused.
+Kernel tests (all green) and `UuidGeneratorIdentifierFactoryTest` (5 tests) pass.
 
-### IN-02: The generator exemption is by file name only
+### IN-12: The identifier rules block version 4 and 3 factories only, so the "one source" claim has unguarded routes
 
-**Files modified:** `tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt`
-**Commit:** 73be75a
-**Applied fix:** `DEFAULT_GENERATOR_FILE` became `DEFAULT_GENERATOR_PATH` (the kernel's relative path). The JUG rule
-exempts a file only when `ArchitectureScopes.relativePath(it.path)` equals it, and the scope test asserts that exact
-path is in the production scope. The test KDoc says the exemption is by path.
+**Files modified:** `tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt`, `docs/adr/0025-uuidv7-identifiers-from-one-generator.md`
+**Commit:** fe2aaeb
+**Applied fix:** Both of the review's alternatives were combined where cheap. `RANDOM_UUID_CALL` now also matches
+`Uuid.generateV7` (no allowance was needed, because production uses nothing from `kotlin.uuid`) and an import of
+`kotlin.uuid.Uuid` under another name. The two probe sources gained one case each (`PROBED_UUID_FACTORIES` 8 to 10),
+the rule tests were renamed from "version 4 or version 3 UUID factory" to "UUID factory other than the default
+generator", and the KDoc and the Confirmation bullet of ADR-0025 say that a UUID built from raw bits and a Java source
+file are not covered and are left to review.
+Status: fixed, requires human verification (the rule's scope and wording were widened; the reviewer should confirm the
+intended boundary of what is "left to review").
 
-### IN-03: "whatever the wall clock does" overpromises; a forward clock jump persists
+## Earlier pass (retained for the record)
 
-**Files modified:** `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGenerator.kt`, `docs/adr/0025-uuidv7-identifiers-from-one-generator.md`
-**Commit:** 16dfefb
-**Applied fix:** `MonotonicVersion7Source` locks on a private `lock = Any()` instead of `this`. The KDoc gained a
-sentence that a forward-jumping reading stays until the clock catches up, and the ADR Consequences gained a "Bad,
-because" bullet on the timestamp running ahead of the wall clock, with order holding within one process only.
-`Version7UuidGeneratorTest` (8 tests) passes with the new lock object.
+The first iteration of this phase fixed WR-01, WR-02, WR-03 and IN-01 to IN-04 of the earlier review passes, in the
+commits 5b970d5, 6f9f747, 5df682e, 704c98a, 73be75a, 16dfefb and ebba55b. Their details are in the git history and in
+`03-REVIEW-DISPOSITION.md`.
 
-### IN-04: ADR describes the pre-lock design in two places
+## Notes for the orchestrator
 
-**Files modified:** `docs/adr/0025-uuidv7-identifiers-from-one-generator.md`
-**Commit:** ebba55b
-**Applied fix:** The design bullet names `MonotonicVersion7Source` as the wrapper around
-`Generators.timeBasedEpochGenerator()` and points to the lock bullet. The Consequences line says
-`IdentifierArchitectureTest` "guards the single subclass".
+- The `gsd-tools query commit` verb creates the commit without a body, so each commit message was amended in the
+  worktree to carry the `Co-Authored-By` trailer. The five commits are not pushed.
+- `03-REVIEW-DISPOSITION.md` still lists WR-04, WR-05 and IN-10 to IN-12 as `open`; the orchestrator should update it.
 
 ---
 
-_Fixed: 2026-11-30T19:00:00Z_
+_Fixed: 2026-11-30T21:30:00Z_
 _Fixer: Claude (gsd-code-fixer)_
 _Iteration: 1_
