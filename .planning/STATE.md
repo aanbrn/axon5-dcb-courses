@@ -4,15 +4,15 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-30T06:55:15.795Z"
-last_activity: 2026-11-29
+last_updated: "2026-11-30T07:23:43.420Z"
+last_activity: 2026-11-30
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: 88321a79c32a7cce80656bd94523b0c853e27aef
+state_head: 776d5bcb1d6cae0205516b8f8d41bac2264c5d39
 progress:
   total_phases: 13
   completed_phases: 2
-  total_plans: 77
-  completed_plans: 74
+  total_plans: 81
+  completed_plans: 77
   percent: 15
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-30 - Completed quick task 261130-irc: Set runtime claude and resolve_model_ids false explicitly in the GSD config and its policy
+Last activity: 2026-11-30 — Phase 03 execution resumed (wave continue)
 
 Progress: [██░░░░░░░░] 15%
 
@@ -137,6 +137,7 @@ Recent decisions affecting current work:
 - [2026-11-30] [tooling] Merge Renovate lock file maintenance PR #20 — [todo file](.planning/todos/pending/2026-11-30-merge-renovate-lock-file-maintenance-pr-20.md)
 - [2026-11-30] [tooling] Parallelise the build-logic TestKit suite — [todo file](.planning/todos/pending/2026-11-30-parallelise-build-logic-testkit-suite.md)
 - [2026-11-30] [tooling] Pin the Claude Code settings schema for the Qodana gate — [todo file](.planning/todos/pending/2026-11-30-pin-the-claude-code-settings-schema-for-qodana.md)
+- [2026-11-30] [planning] Rename the interim milestone audit to v1.0 at the v1 audit — [todo file](.planning/todos/pending/2026-11-30-rename-the-interim-milestone-audit-to-v1-0-at-the-v1-audit.md)
 - [2026-11-30] [tooling] Update GSD from 1.23.0 to 1.24.0 after its cooldown — [todo file](.planning/todos/pending/2026-11-30-update-gsd-to-1-24-0-after-cooldown.md)
 - [2026-11-30] [docs] Write ADR-0026 for narrow decision models per slice — [todo file](.planning/todos/pending/2026-11-30-write-adr-0026-for-narrow-decision-models.md)
 
