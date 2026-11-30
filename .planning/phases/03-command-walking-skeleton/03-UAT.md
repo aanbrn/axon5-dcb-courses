@@ -1,5 +1,5 @@
 ---
-status: partial
+status: diagnosed
 phase: 03-command-walking-skeleton
 source: [03-01-SUMMARY.md, 03-02-SUMMARY.md, 03-03-SUMMARY.md, 03-04-SUMMARY.md, 03-05-SUMMARY.md, 03-06-SUMMARY.md, 03-07-SUMMARY.md, 03-08-SUMMARY.md, 03-09-SUMMARY.md, 03-10-SUMMARY.md, 03-11-SUMMARY.md, 03-12-SUMMARY.md, 03-13-SUMMARY.md, 03-14-SUMMARY.md, 03-15-SUMMARY.md, 03-16-SUMMARY.md, 03-17-SUMMARY.md, 03-18-SUMMARY.md, 03-19-SUMMARY.md, 03-20-SUMMARY.md, 03-21-SUMMARY.md, 03-22-SUMMARY.md, 03-23-SUMMARY.md, 03-24-SUMMARY.md, 03-25-SUMMARY.md]
 started: 2026-11-30T02:51:52Z
@@ -776,5 +776,26 @@ blocked: 2
   reason: "User reported: ADR-0020: It sounds far too technical. It is very hard for a reader to grasp the point. ADR-0021: Slightly clearer, but still too technical. A reader will find it hard to take in from this one paragraph alone. ADR-0022: Correct in principle, but probably clear only to someone who has already built this with aggregates on the previous Axon version; for everyone else the pain of the problem will not be obvious. ADR-0023: The same here: too technical, the pain is not obvious. ADR-0024: Too technical here as well, the pain is not obvious."
   severity: minor
   test: 116
-  artifacts: []
-  missing: []
+  root_cause: "The brief, not the wording: the G-03-20 diagnosis drafted each bridge as an abstract comparison of mechanisms in DCB vocabulary and plan 03-26 dictated it nearly verbatim, with no reader definition, no concrete courses-domain scenario, no visible consequence and no definition of DCB terms; the template, the plan and the ROADMAP deferred per-scenario comparison to DOC-07/DOC-08, and a three-to-five-sentence cap (gated by counting sentences) squeezed the content into 50-70-word sentences. Every check tested presence, position and sentence count, none tested comprehension."
+  artifacts:
+    - path: "docs/adr/0020-decision-records-as-diagnostic-events.md"
+      issue: "Abstract mechanism comparison, undefined DCB terms; the contrast runs the other way (a decision record is a cost DCB adds)"
+    - path: "docs/adr/0021-idempotency-keys-inside-the-decision.md"
+      issue: "Abstract mechanism comparison, undefined DCB terms, no visible consequence"
+    - path: "docs/adr/0022-valid-by-construction-command-values.md"
+      issue: "Set-validation pain named but not shown"
+    - path: "docs/adr/0023-event-catalogue-and-versioning.md"
+      issue: "Abstract mechanism comparison, undefined DCB terms, no visible consequence"
+    - path: "docs/adr/0024-bounded-conflict-retry-and-typed-overload.md"
+      issue: "Abstract mechanism comparison, undefined DCB terms, no visible consequence"
+    - path: "docs/adr/0026-one-narrow-decision-model-per-slice.md"
+      issue: "Same defect, written later from the same template (outside the UAT 116 scope)"
+    - path: "docs/templates/adr.md"
+      issue: "Sentence cap, slot-only guidance, scenarios deferred to DOC-07/DOC-08"
+    - path: ".planning/ROADMAP.md"
+      issue: "DOC-03 row carries the same content clause into later plans"
+  missing:
+    - "A reader definition (knows Axon 4 aggregates, does not know DCB terms) and a scenario-first shape: a concrete courses-domain moment, the aggregate design, the visible consequence, the DCB answer with every DCB term avoided or explained"
+    - "ADR-0020 framed as the cost DCB adds rather than as an aggregate failure"
+    - "The same guidance in the template and the ROADMAP DOC-03 clause, replacing the sentence-count gate with an independent fresh-agent reader test and an undefined-term check"
+  debug_session: .planning/debug/coming-from-aggregates-sections-too-technical.md
