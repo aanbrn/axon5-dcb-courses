@@ -5,7 +5,7 @@ description: >
   sources, Gradle scripts, build-logic or the documents the architecture rules read, before every commit, before
   marking a review finding fixed and before marking a task or plan done. It maps the touched files to the Gradle check
   of each touched module, the architecture suite, the coverage rules and the Qodana gate, forbids suppressions and
-  baselines, and says what to report.
+  baselines, says how to wait for a gate without hanging and says what to report.
 ---
 
 # Verify touched modules
@@ -13,7 +13,8 @@ description: >
 Every agent that changes files in this repository follows this skill: GSD executors, code fixers, quick tasks and
 debug fixes. Follow it before every commit that changes a file named below, before marking a review finding fixed and
 before marking a task or plan done. Every command runs from the repository root through `mise x --`, which uses the
-tools pinned in `mise.toml`, with `--console=plain`.
+tools pinned in `mise.toml`, with `--console=plain`. Every command runs in the foreground, and section 4 says how to
+wait when a run cannot.
 
 ## Why
 
@@ -73,18 +74,42 @@ A check counts for a commit only if it ran on exactly the content being committe
 ## 3. Run Qodana once per unit of work
 
 - When the unit of work (a plan, a quick task or a code-review fix run) changed any Kotlin or Gradle file, run
-  `scripts/qodana.sh` with no argument once. Run it after the last commit that changes code and before the final
-  commit of the unit (the SUMMARY.md or REVIEW-FIX.md commit).
+  `scripts/qodana.sh` with no argument once, in the foreground, or as section 4 says when it can outlast the shell
+  tool's timeout. Run it after the last commit that changes code and before the final commit of the unit (the
+  SUMMARY.md or REVIEW-FIX.md commit).
 - It analyses the committed HEAD, never the working tree, so it sees only committed changes. It needs Docker.
 - Exit 0 means zero problems. Exit 255 means findings: read the problems the run printed, or `results/` under the work
   dir (`${QODANA_WORK_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/axon5-dcb-courses/qodana}/results`), fix them at their cause,
-  commit and run it again until it exits 0. Any other exit is a launcher or Docker failure and no analysis ran: report the unit
-  as `blocked` with the output (section 5).
+  commit and run it again until it exits 0. Any other exit is a launcher or Docker failure and no analysis ran: report
+  the unit as `blocked` with the output (section 6).
 - The launcher empties `$QODANA_WORK_DIR/project` on every run. When another agent may run Qodana at the same time
   (parallel plans of a wave), set `QODANA_WORK_DIR` to a directory of your own under `$HOME`, because colima shares
   only `$HOME`.
 
-## 4. Fix every finding
+## 4. Wait for a gate without hanging
+
+- Run every command whose result the unit needs in the foreground: the checks of sections 2 and 3 and the
+  regression-gate build of section 1. Give the call a tool timeout that covers the run, and take the exit status and
+  the output from that call.
+- Run a gate in the background only when it can outlast the longest timeout that the shell tool allows. When the tool
+  itself runs the command in the background and reports its end (the Claude Code Bash tool with `run_in_background`
+  does), that report is the wait: start no wait loop next to it.
+- Otherwise launch the command so that its log ends with its exit status, for example
+  `scripts/qodana.sh >"$log" 2>&1; echo "exit $?" >>"$log"`, and wait for that last line. Or wait on the process id
+  captured at launch (`$!`) with `kill -0`, because `wait` works only in the shell that started the process. Section 3
+  decides on the exit status, so a wait that loses it is not enough. Give every wait loop an upper bound. When a loop
+  reaches its bound, the status is `blocked` (section 6).
+- A pattern over process command lines is the last resort, and it must not match itself:
+  `pgrep -f '[s]cripts/qodana.sh'`. The bracket class matches the text `scripts/qodana.sh` but not the text
+  `[s]cripts/qodana.sh` in the loop's own command line. It still matches any other process whose command line names
+  the script in plain text, including another agent's Qodana run.
+- Never poll with a pattern that the loop's own command line matches.
+  `while pgrep -f "scripts/qodana.sh"; do sleep 15; done` never ends. On Linux, `pgrep` matches the shell that runs the
+  loop. On macOS, whose `pgrep` skips its own ancestors, it matches every other loop that polls the same text, so such
+  loops keep each other alive. `ps | grep` has the same flaw. On 2026-11-30 the executor of quick task 261130-w50 left
+  five such loops spinning for over five hours after Qodana had finished, and they kept its agent "waiting on 5 shells".
+
+## 5. Fix every finding
 
 - Fix each finding at its cause before committing.
 - Never add a suppression annotation of any kind, a detekt or Qodana baseline, an inspection-disabling comment, an
@@ -95,7 +120,7 @@ A check counts for a commit only if it ran on exactly the content being committe
   a decision outside your task, stop and report it as a blocker.
 - After a fix, run the failing command again together with the other commands of section 2.
 
-## 5. Evidence and status
+## 6. Evidence and status
 
 - Mark a review finding `fixed` in REVIEW-FIX.md, or a task or plan done in SUMMARY.md, only after every command that
   sections 2 and 3 require passed on the committed content.
@@ -107,7 +132,7 @@ A check counts for a commit only if it ran on exactly the content being committe
 - When a required command cannot run (no Docker, a timeout, a missing tool), the status is `blocked`, with the command
   and the reason, not fixed or done.
 
-## 6. Report
+## 7. Report
 
 In SUMMARY.md or REVIEW-FIX.md, add a Verification list. For every command give:
 
