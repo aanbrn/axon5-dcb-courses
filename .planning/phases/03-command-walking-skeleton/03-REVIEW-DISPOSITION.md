@@ -5,11 +5,11 @@ titles: json
 findings:
   - id: WR-18
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "An interrupt during the pool wait is reported as \"A task ignored the shutdown of the pool\""
   - id: WR-19
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "SKILL.md names `$QODANA_WORK_DIR/results` but the variable is normally unset"
   - id: IN-28
     severity: info
@@ -199,17 +199,17 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 6
+open: 4
 total: 49
-recorded: 2026-11-30T21:41:20.997Z
+recorded: 2026-11-30T21:57:41.735Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-18 | warning | open | - |
-| WR-19 | warning | open | - |
+| WR-18 | warning | fixed | 03-REVIEW-FIX.md |
+| WR-19 | warning | fixed | 03-REVIEW-FIX.md |
 | IN-28 | info | open | - |
 | IN-29 | info | open | - |
 | IN-30 | info | open | - |
