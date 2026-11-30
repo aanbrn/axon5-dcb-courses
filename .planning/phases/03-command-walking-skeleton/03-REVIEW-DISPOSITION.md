@@ -3,6 +3,38 @@ phase: 03
 review: 03-REVIEW.md
 titles: json
 findings:
+  - id: WR-08
+    severity: warning
+    disposition: open
+    title: "`withoutArguments` does not empty nested parenthesised groups, so a second `IdentifierFactory` with a call in a default parameter is missed"
+  - id: WR-09
+    severity: warning
+    disposition: open
+    title: "`inParallel` returns without error when a worker survives the shutdown of a failed call, contradicting its KDoc"
+  - id: WR-10
+    severity: warning
+    disposition: open
+    title: "Impossible-state guard — the success-path `check(terminated)` of `inParallel` cannot fire"
+  - id: WR-11
+    severity: warning
+    disposition: open
+    title: "`inParallel` waits for the results without a bound, so a deadlock turns a regression into a hanging build"
+  - id: IN-16
+    severity: info
+    disposition: open
+    title: "ADR-0025 says \"the JUG types stay inside this one class\", but two classes use them"
+  - id: IN-17
+    severity: info
+    disposition: open
+    title: "ADR-0025 has ragged wrapping with lines of 136 and 137 characters"
+  - id: IN-18
+    severity: info
+    disposition: open
+    title: "UP-0003 records the maintainer's reply and the number of reviews inconsistently"
+  - id: IN-19
+    severity: info
+    disposition: open
+    title: "register-student.md leaves a name that breaks the rules without a stated outcome"
   - id: WR-06
     severity: warning
     disposition: fixed
@@ -91,20 +123,28 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 1
-total: 22
-recorded: 2026-11-30T14:58:31.823Z
+open: 9
+total: 30
+recorded: 2026-11-30T15:03:16.029Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-06 | warning | fixed | 03-REVIEW-FIX.md |
-| WR-07 | warning | fixed | 03-REVIEW-FIX.md |
-| IN-13 | info | fixed | 03-REVIEW-FIX.md |
-| IN-14 | info | fixed | 03-REVIEW-FIX.md |
-| IN-15 | info | fixed | 03-REVIEW-FIX.md |
+| WR-08 | warning | open | - |
+| WR-09 | warning | open | - |
+| WR-10 | warning | open | - |
+| WR-11 | warning | open | - |
+| IN-16 | info | open | - |
+| IN-17 | info | open | - |
+| IN-18 | info | open | - |
+| IN-19 | info | open | - |
+| WR-06 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| WR-07 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| IN-13 | info | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| IN-14 | info | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| IN-15 | info | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-04 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-05 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | IN-10 | info | fixed | 03-REVIEW-FIX.md (not in the current review) |
