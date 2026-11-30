@@ -73,7 +73,9 @@ A check counts for a commit only if it ran on exactly the content being committe
   `scripts/qodana.sh` with no argument once. Run it after the last commit that changes code and before the final
   commit of the unit (the SUMMARY.md or REVIEW-FIX.md commit).
 - It analyses the committed HEAD, never the working tree, so it sees only committed changes. It needs Docker.
-- Exit 0 means zero problems. Any other exit means findings: fix them, commit, and run it again until it exits 0.
+- Exit 0 means zero problems. Exit 255 means findings: read `$QODANA_WORK_DIR/results`, fix them at their cause, commit
+  and run it again until it exits 0. Any other exit is a launcher or Docker failure and no analysis ran: report the unit
+  as `blocked` with the output (section 5).
 - The launcher empties `$QODANA_WORK_DIR/project` on every run. When another agent may run Qodana at the same time
   (parallel plans of a wave), set `QODANA_WORK_DIR` to a directory of your own under `$HOME`, because colima shares
   only `$HOME`.
