@@ -5,23 +5,23 @@ titles: json
 findings:
   - id: WR-06
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Identifier architecture rule misses `Uuid.generateV7NonMonotonicAt` and a `Uuid.Companion` alias"
   - id: WR-07
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`inParallel` overstates its failure contract, and a failed run leaves workers drawing"
   - id: IN-13
     severity: info
-    disposition: open
+    disposition: fixed
     title: "`register-student.md` lists `idempotency-key-reused` but never mentions the idempotency criterion of the boundary"
   - id: IN-14
     severity: info
-    disposition: open
+    disposition: fixed
     title: "ADR-0025 does not record that an idempotency key now has 74 random bits and carries its creation time"
   - id: IN-15
     severity: info
-    disposition: open
+    disposition: fixed
     title: "UP-0003 does not name the marker in `CommandServiceConfigurationEnhancer.kt` where it lists the marker sites"
   - id: WR-04
     severity: warning
@@ -91,20 +91,20 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 6
+open: 1
 total: 22
-recorded: 2026-11-30T14:47:07.472Z
+recorded: 2026-11-30T14:58:31.823Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-06 | warning | open | - |
-| WR-07 | warning | open | - |
-| IN-13 | info | open | - |
-| IN-14 | info | open | - |
-| IN-15 | info | open | - |
+| WR-06 | warning | fixed | 03-REVIEW-FIX.md |
+| WR-07 | warning | fixed | 03-REVIEW-FIX.md |
+| IN-13 | info | fixed | 03-REVIEW-FIX.md |
+| IN-14 | info | fixed | 03-REVIEW-FIX.md |
+| IN-15 | info | fixed | 03-REVIEW-FIX.md |
 | WR-04 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-05 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | IN-10 | info | fixed | 03-REVIEW-FIX.md (not in the current review) |
