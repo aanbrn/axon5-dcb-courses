@@ -60,7 +60,7 @@ fun <T> inParallel(threads: Int, task: () -> T): List<T> {
             val terminated =
                 try {
                     pool.awaitTermination(TERMINATION_SECONDS, TimeUnit.SECONDS)
-                } catch (e: InterruptedException) {
+                } catch (_: InterruptedException) {
                     Thread.currentThread().interrupt()
                     false
                 }
