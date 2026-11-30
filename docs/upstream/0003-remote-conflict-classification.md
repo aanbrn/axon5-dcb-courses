@@ -236,7 +236,7 @@ whole cause chain" above records why a cause would carry the store's text and th
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/FullJitterRetryPolicy.kt` and
   `ConflictRetryProperties.kt`: the back-off and its settings.
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`: the
-  registration of the retrying command bus.
+  registration of the retrying command bus, with the `UPSTREAM: UP-0003` marker for the retry placement.
 
 The maintainers suggest an alternative: a dispatch-side `RetryPolicy`, registered through the `RetryScheduler` component
 at Axon's default placement, that retries a `CommandExecutionException` whose message contains
