@@ -448,8 +448,8 @@ single newline in a comment as a line break (`<br>`), so each prose paragraph is
 posted; the fenced blocks and the `<details>` lines stay as they are.
 
 ````markdown
-Since this stays on the 5.8.0 milestone for the Framework team, here are two findings from the handling side of
-commands sent across Axon Server that may matter for the design.
+Since this stays on the 5.8.0 milestone for the Framework team, here are two findings from the handling side of a
+command sent through Axon Server that may matter for the design.
 
 **The text of the causes reaches the dispatcher.** `ExceptionConverter.convertToErrorMessage` sets the error message from the
 message of the thrown exception ([source](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ExceptionConverter.java#L90)) and adds the message of the
@@ -462,10 +462,10 @@ exception and of every cause to `ErrorMessage.details`
 `ConsistencyConditionException` text of the store, reaches the dispatcher.
 
 This relates to the message match suggested earlier in this issue. That match reads the top-level message of the
-`CommandExecutionException`, which the connector takes from the handler's top exception. To correct my earlier note on
-this issue, where I wrote that the class name only appears in the remote message because it is "prepended there": the
-connector does not prepend the class name; the top-level message is simply the message of the handler's top exception.
-In my runs that message carried the class name and the text of the conflict, apparently because the handler's top
+`CommandExecutionException`, which the connector takes from the handler's top exception. A correction to my earlier
+comment: I wrote that the class name is "prepended there", but the connector prepends nothing; the top-level message is
+simply the message of the handler's top exception. In my runs that message carried the class name and the text of the
+conflict, apparently because the handler's top
 exception is a wrapper whose message is its cause's `toString()`, that is, the class name followed by the message (an
 inference; I did not identify the wrapper). The same text also arrived in the message of the remote cause and in the
 exception descriptions, which come from the copied cause messages. So a change that stops sending exception text across
@@ -563,7 +563,8 @@ that class names, stack traces and detailed error information may not be meaning
 not find whether the messages of the causes are sent.
 
 This does not block me: my handler, when its own conflict retries run out, now throws a custom
-`HandlerExecutionException` subclass with no cause, so only its own message and a transient code reach the dispatcher.
+`HandlerExecutionException` subclass with no cause, so no store text reaches the dispatcher and the error code is
+transient.
 
 I am happy to test a fix against the 40-way race I mentioned earlier.
 

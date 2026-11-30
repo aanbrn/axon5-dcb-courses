@@ -253,10 +253,10 @@ posted, and the footer stays its own paragraph.
 
 <!-- prettier-ignore -->
 ````markdown
-I would be glad to provide the fix. If #5208 lands first, I will annotate its new `CommandExecutionException`
-constructor as well. The pull request will add `@Nullable` to the `cause` parameter of the `CommandExecutionException`
-constructors and, as proposed in the issue, of the `QueryExecutionException` constructors that lack it; please say so if
-you would rather keep it to `CommandExecutionException`. Could you assign this issue to me?
+I would be glad to provide the fix. The pull request will add `@Nullable` to the `cause` parameter of the
+`CommandExecutionException` constructors and, as proposed in the issue, of the `QueryExecutionException` constructors
+that lack it; please say so if you would rather keep it to `CommandExecutionException`. If #5208 lands first, I will
+annotate its new `CommandExecutionException` constructor as well. Could you assign this issue to me?
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
