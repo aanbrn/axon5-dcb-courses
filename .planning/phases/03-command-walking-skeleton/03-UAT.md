@@ -1,16 +1,14 @@
 ---
-status: diagnosed
+status: partial
 phase: 03-command-walking-skeleton
 source: [03-01-SUMMARY.md, 03-02-SUMMARY.md, 03-03-SUMMARY.md, 03-04-SUMMARY.md, 03-05-SUMMARY.md, 03-06-SUMMARY.md, 03-07-SUMMARY.md, 03-08-SUMMARY.md, 03-09-SUMMARY.md, 03-10-SUMMARY.md, 03-11-SUMMARY.md, 03-12-SUMMARY.md, 03-13-SUMMARY.md, 03-14-SUMMARY.md, 03-15-SUMMARY.md, 03-16-SUMMARY.md, 03-17-SUMMARY.md, 03-18-SUMMARY.md, 03-19-SUMMARY.md, 03-20-SUMMARY.md, 03-21-SUMMARY.md, 03-22-SUMMARY.md, 03-23-SUMMARY.md, 03-24-SUMMARY.md, 03-25-SUMMARY.md]
 started: 2026-11-30T02:51:52Z
-updated: 2026-12-01T00:00:00Z
+updated: 2026-11-30T22:56:31.136Z
 ---
 
 ## Current Test
 
-number: 116
-name: UAT test 20 re-check: read the five `### Coming from aggregates` subsections (ADR-0020 to ADR-0024) as a reader who knows aggregates
-awaiting: user response
+[testing complete]
 
 ## Tests
 
@@ -659,7 +657,7 @@ result: pass
 ### 116. UAT test 20 re-check: read the five `### Coming from aggregates` subsections (ADR-0020 to ADR-0024) as a reader who knows aggregates
 expected: Each explains what the aggregate habit is, why it fails here, and what DCB does. Verifier reading: all five do (four sentences each; set validation through lookup table, registry aggregate or reservation saga in ADR-0022; processed-keys set or dedup table in ADR-0021; stream-version versus criteria conflict in ADR-0024; one stream per aggregate versus one fact with several tags in ADR-0023; knowledge marker versus sequence number in ADR-0020).
 result: issue
-reported: "ADR-0020: It sounds far too technical. It is very hard for a reader to grasp the point."
+reported: "ADR-0020: It sounds far too technical. It is very hard for a reader to grasp the point. ADR-0021: Slightly clearer, but still too technical. A reader will find it hard to take in from this one paragraph alone. ADR-0022: Correct in principle, but probably clear only to someone who has already built this with aggregates on the previous Axon version; for everyone else the pain of the problem will not be obvious. ADR-0023: The same here: too technical, the pain is not obvious. ADR-0024: Too technical here as well, the pain is not obvious."
 severity: minor
 
 ### 117. Judge prohibition (03-07): a DecisionRecorded event and the publisher log lines must not store event payloads, sourced event content or user-entered names
@@ -775,7 +773,7 @@ blocked: 2
 - gap_id: G-03-116
   truth: "Each `### Coming from aggregates` subsection of ADR-0020 to ADR-0024 lets a reader who knows aggregates grasp what the aggregate habit is, why it fails here and what DCB does"
   status: failed
-  reason: "User reported: ADR-0020: It sounds far too technical. It is very hard for a reader to grasp the point."
+  reason: "User reported: ADR-0020: It sounds far too technical. It is very hard for a reader to grasp the point. ADR-0021: Slightly clearer, but still too technical. A reader will find it hard to take in from this one paragraph alone. ADR-0022: Correct in principle, but probably clear only to someone who has already built this with aggregates on the previous Axon version; for everyone else the pain of the problem will not be obvious. ADR-0023: The same here: too technical, the pain is not obvious. ADR-0024: Too technical here as well, the pain is not obvious."
   severity: minor
   test: 116
   artifacts: []
