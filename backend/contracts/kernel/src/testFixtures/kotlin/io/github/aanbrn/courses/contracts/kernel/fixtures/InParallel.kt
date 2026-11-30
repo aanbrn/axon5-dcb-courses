@@ -31,6 +31,7 @@ fun <T> inParallel(threads: Int, task: () -> T): List<T> {
     val pool = Executors.newFixedThreadPool(threads)
     var failure: Throwable? = null
     var succeeded = false
+    var interrupted = false
     val values =
         try {
             val start = CountDownLatch(1)
@@ -52,7 +53,8 @@ fun <T> inParallel(threads: Int, task: () -> T): List<T> {
             failure = e
             null
         } catch (e: InterruptedException) {
-            Thread.currentThread().interrupt()
+            // The flag stays clear until the wait below is over, because a set flag ends awaitTermination at once.
+            interrupted = true
             failure = e
             null
         } finally {
@@ -61,9 +63,10 @@ fun <T> inParallel(threads: Int, task: () -> T): List<T> {
                 try {
                     pool.awaitTermination(TERMINATION_SECONDS, TimeUnit.SECONDS)
                 } catch (_: InterruptedException) {
-                    Thread.currentThread().interrupt()
+                    interrupted = true
                     false
                 }
+            if (interrupted) Thread.currentThread().interrupt()
             // A failed call keeps its own exception and carries the stuck pool as a suppressed one.
             if (!terminated) {
                 failure?.addSuppressed(IllegalStateException("A task ignored the shutdown of the pool"))
