@@ -5,23 +5,23 @@ titles: json
 findings:
   - id: WR-04
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`IDENTIFIER_FACTORY_SUPERTYPE` misses a second `IdentifierFactory` whose header contains `=`"
   - id: WR-05
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Upstream records state that the comments are \"not posted\" while the same records say they are published"
   - id: IN-10
     severity: info
-    disposition: open
+    disposition: fixed
     title: "`register-student.md` omits the `idempotency-key-reused` row that every other slice page lists"
   - id: IN-11
     severity: info
-    disposition: open
+    disposition: fixed
     title: "The UUIDv7 checks and the thread helper are repeated across tests"
   - id: IN-12
     severity: info
-    disposition: open
+    disposition: fixed
     title: "The identifier rules block version 4 and 3 factories only, so the \"one source\" claim has unguarded routes"
   - id: WR-01
     severity: warning
@@ -71,20 +71,20 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 6
+open: 1
 total: 17
-recorded: 2026-11-30T14:11:10.800Z
+recorded: 2026-11-30T14:20:57.473Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-04 | warning | open | - |
-| WR-05 | warning | open | - |
-| IN-10 | info | open | - |
-| IN-11 | info | open | - |
-| IN-12 | info | open | - |
+| WR-04 | warning | fixed | 03-REVIEW-FIX.md |
+| WR-05 | warning | fixed | 03-REVIEW-FIX.md |
+| IN-10 | info | fixed | 03-REVIEW-FIX.md |
+| IN-11 | info | fixed | 03-REVIEW-FIX.md |
+| IN-12 | info | fixed | 03-REVIEW-FIX.md |
 | WR-01 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-02 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-03 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
