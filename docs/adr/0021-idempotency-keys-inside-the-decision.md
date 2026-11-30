@@ -174,3 +174,7 @@ not needed.
 - The update of 2026-11-30 (plan 03-26, UAT gap G-03-20) changed no decision. It added the subsection Coming from
   aggregates to the Context for readers who move from aggregates to DCB. The full comparison per scenario follows with
   DOC-07 and DOC-08 in Phase 13.
+- The update of 2026-11-30 (plan 03-29, UAT gap G-03-114) changed no decision. A key that project code generates
+  (`IdempotencyKey.random()` today, the frontend later) is a UUIDv7 with unguessable random bits, drawn from
+  `UuidGenerator.unguessable()` ([ADR-0025](0025-uuidv7-identifiers-from-one-generator.md)). The service still accepts any
+  canonical UUID, so the key format of this ADR is unchanged.
