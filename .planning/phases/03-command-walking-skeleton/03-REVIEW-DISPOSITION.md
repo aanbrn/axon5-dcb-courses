@@ -5,11 +5,11 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`timeOrdered()` violates its strict-ordering contract when the clock steps backwards"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`IdentifierArchitectureTest` rules can be bypassed in ways that bring back version 4 UUIDs"
   - id: IN-01
     severity: info
@@ -35,17 +35,17 @@ findings:
     severity: warning
     disposition: fixed
     title: "String-typed value deserializers accept any JSON scalar and misreport structured tokens"
-open: 7
+open: 5
 total: 8
-recorded: 2026-11-30T09:01:53.059Z
+recorded: 2026-11-30T09:23:04.203Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
-| WR-02 | warning | open | - |
+| WR-01 | warning | fixed | 03-REVIEW-FIX.md |
+| WR-02 | warning | fixed | 03-REVIEW-FIX.md |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
