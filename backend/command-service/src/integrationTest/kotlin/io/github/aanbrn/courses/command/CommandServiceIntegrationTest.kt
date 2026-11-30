@@ -336,7 +336,14 @@ constructor(
             }
     }
 
-    /** Hands every record to the journal publisher first and to memory second, and closes what it wraps. */
+    /**
+     * Hands every record to memory first and to the journal publisher second, and closes what it wraps.
+     *
+     * Memory goes first because `DecisionDraft.finish` of the capture engine catches a recorder failure only around the
+     * whole call. If the publisher went first and ever failed, the test would lose its copy, although the publisher is
+     * built never to throw. Memory first also collects every record before its journal event can be queued for
+     * publication.
+     */
     private class Both(private val journal: DecisionRecorder, private val memory: DecisionRecorder) :
         DecisionRecorder, AutoCloseable {
         override fun record(record: DecisionRecord) {
