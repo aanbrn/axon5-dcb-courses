@@ -19,6 +19,16 @@ command is safe: it returns the original outcome and appends no new events. Two 
 The question is where the memory of "this key has been used" lives, what a repeat returns, and what happens to a key
 that is used again for something else.
 
+### Coming from aggregates
+
+With aggregates, the memory of used keys lives in one of two places. It is either the state of the one aggregate the
+command targets, a set of processed keys that grows with the aggregate and has no owner when a command concerns two
+aggregates, as a subscription concerns a student and a course, or a deduplication table beside the event store, which is
+the second source of truth named above, because Axon Server cannot write that table in the same transaction as the
+append. A repeated creation then meets the aggregate that already exists and ends as a technical failure instead of the
+original success. In DCB the key is a tag, so sourcing it adds one criterion to the decision's own boundary. The key
+check and the business rules are therefore one conditional append, whatever entities the decision spans.
+
 ## Decision Drivers
 
 - The check for a used key lies inside the DCB boundary of the command, so two concurrent requests with the same key
@@ -161,3 +171,6 @@ not needed.
 - Phase 5 decides the BFF behaviour without an `Idempotency-Key` header and maps `idempotency-key-reused` to 422.
 - Revisit this decision when a command must return data in its success (store the outcome), when a user scope for keys
   is needed (a second tag), or when the extra sourcing round trip shows up in the load tests of Phase 9.
+- The update of 2026-11-30 (plan 03-26, UAT gap G-03-20) changed no decision. It added the subsection Coming from
+  aggregates to the Context for readers who move from aggregates to DCB. The full comparison per scenario follows with
+  DOC-07 and DOC-08 in Phase 13.
