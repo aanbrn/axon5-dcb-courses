@@ -13,15 +13,15 @@ findings:
     title: "SKILL.md names `$QODANA_WORK_DIR/results` but the variable is normally unset"
   - id: IN-28
     severity: info
-    disposition: open
+    disposition: deferred
     title: "The `inParallel` KDoc omits the interrupt contract that the new test pins"
   - id: IN-29
     severity: info
-    disposition: open
+    disposition: deferred
     title: "The test covers only the interrupt path, and the other KDoc promises are untested"
   - id: IN-30
     severity: info
-    disposition: open
+    disposition: deferred
     title: "The \"regression-gate build\" in SKILL.md is not the command of `workflow.test_command`"
   - id: WR-15
     severity: warning
@@ -210,9 +210,9 @@ recorded: 2026-11-30T21:57:41.735Z
 |---------|----------|-------------|--------|
 | WR-18 | warning | fixed | 03-REVIEW-FIX.md |
 | WR-19 | warning | fixed | 03-REVIEW-FIX.md |
-| IN-28 | info | open | - |
-| IN-29 | info | open | - |
-| IN-30 | info | open | - |
+| IN-28 | info | deferred | info finding of the seventh review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
+| IN-29 | info | deferred | info finding of the seventh review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
+| IN-30 | info | deferred | info finding of the seventh review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
 | WR-15 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-16 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-17 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
