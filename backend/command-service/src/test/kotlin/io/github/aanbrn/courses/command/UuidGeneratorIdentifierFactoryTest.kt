@@ -2,11 +2,11 @@
 package io.github.aanbrn.courses.command
 
 import io.github.aanbrn.courses.contracts.kernel.UuidGenerator
+import io.github.aanbrn.courses.contracts.kernel.fixtures.shouldBeUuidV7
 import io.kotest.matchers.collections.shouldBeStrictlyIncreasing
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import java.util.ServiceLoader
-import java.util.UUID
 import java.util.concurrent.Callable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -40,12 +40,7 @@ class UuidGeneratorIdentifierFactoryTest {
 
     @Test
     fun `an identifier is the canonical lower-case text of a UUIDv7 with the IETF variant`() {
-        val identifier = factory.generateIdentifier()
-
-        val uuid = UUID.fromString(identifier)
-        uuid.version() shouldBe UUID_VERSION_7
-        uuid.variant() shouldBe IETF_VARIANT
-        uuid.toString() shouldBe identifier
+        factory.generateIdentifier().shouldBeUuidV7()
     }
 
     @Test
@@ -85,8 +80,6 @@ class UuidGeneratorIdentifierFactoryTest {
     }
 
     private companion object {
-        const val UUID_VERSION_7 = 7
-        const val IETF_VARIANT = 2
         const val SEQUENTIAL_DRAWS = 5_000
         const val THREADS = 8
         const val DRAWS_PER_THREAD = 5_000

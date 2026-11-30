@@ -43,7 +43,10 @@ dependencies {
     // `shouldHaveAppended` is an assertion that every decision test shares, so it lives in the fixtures.
     testFixturesImplementation(libs.kotest.assertions.core)
 
+    // The kernel fixtures carry the shared UUIDv7 assertion that all three suites use.
     testImplementation(testFixtures(project(":contracts-kernel")))
+    componentTestImplementation(testFixtures(project(":contracts-kernel")))
+    integrationTestImplementation(testFixtures(project(":contracts-kernel")))
     // The unit suite sees the commands through main; the infrastructure suites send them and name them themselves.
     componentTestImplementation(project(":contracts-commands"))
     integrationTestImplementation(project(":contracts-commands"))

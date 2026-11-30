@@ -27,6 +27,7 @@ import io.github.aanbrn.courses.contracts.kernel.IdempotencyKey
 import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.StudentName
 import io.github.aanbrn.courses.contracts.kernel.Tags
+import io.github.aanbrn.courses.contracts.kernel.fixtures.shouldBeUuidV7
 import io.kotest.matchers.collections.shouldContain as shouldContainElement
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -37,7 +38,6 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
-import java.util.UUID
 import java.util.concurrent.TimeUnit
 import org.awaitility.Awaitility.await
 import org.axonframework.common.IdentifierFactory
@@ -274,14 +274,6 @@ constructor(
         return checkNotNull(found)
     }
 
-    /** Asserts that the text is the canonical lower-case form of a UUID of version 7 with the IETF variant. */
-    private fun String.shouldBeUuidV7() {
-        val uuid = UUID.fromString(this)
-        uuid.version() shouldBe UUID_VERSION_7
-        uuid.variant() shouldBe IETF_VARIANT
-        uuid.toString() shouldBe this
-    }
-
     private fun decisionRecordedOf(event: EventMessage): DecisionRecorded =
         checkNotNull(event.payloadAs(DecisionRecorded::class.java, messageConverter))
 
@@ -341,7 +333,5 @@ constructor(
         const val AWAIT_TIMEOUT_SECONDS = 10L
         const val HTTP_OK = 200
         const val HTTP_NOT_FOUND = 404
-        const val UUID_VERSION_7 = 7
-        const val IETF_VARIANT = 2
     }
 }

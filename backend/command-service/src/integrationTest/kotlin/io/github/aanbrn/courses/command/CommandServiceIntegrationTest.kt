@@ -24,6 +24,7 @@ import io.github.aanbrn.courses.contracts.kernel.MetadataKeys
 import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.StudentName
 import io.github.aanbrn.courses.contracts.kernel.Tags
+import io.github.aanbrn.courses.contracts.kernel.fixtures.shouldBeUuidV7
 import io.github.aanbrn.courses.testsupport.AxonServerEnvironment
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
@@ -31,7 +32,6 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldMatch
 import java.time.Duration
-import java.util.UUID
 import java.util.concurrent.TimeUnit
 import org.awaitility.Awaitility.await
 import org.axonframework.common.configuration.ConfigurationEnhancer
@@ -269,14 +269,6 @@ constructor(
         return found
     }
 
-    /** Asserts that the text is the canonical lower-case form of a UUID of version 7 with the IETF variant. */
-    private fun String.shouldBeUuidV7() {
-        val uuid = UUID.fromString(this)
-        uuid.version() shouldBe UUID_VERSION_7
-        uuid.variant() shouldBe IETF_VARIANT
-        uuid.toString() shouldBe this
-    }
-
     /** Sources the events that match [criteria] in a unit of work of its own, the way a projection reads them. */
     private fun eventsOf(criteria: EventCriteria): List<EventMessage> =
         unitOfWorkFactory
@@ -373,8 +365,6 @@ constructor(
         private const val CAPACITY = 5
         private const val COMMITTED_COMMANDS = 4
         private const val COMMANDS = 5
-        private const val UUID_VERSION_7 = 7
-        private const val IETF_VARIANT = 2
         private val TIMEOUT: Duration = Duration.ofSeconds(60)
         private val FINGERPRINT_FORMAT = Regex("^courses\\.[A-Za-z]+#sha-256:[0-9a-f]{64}$")
     }

@@ -4,6 +4,7 @@ package io.github.aanbrn.courses.contracts.kernel
 import io.github.aanbrn.courses.contracts.kernel.fixtures.ClockedUuidV7Generator
 import io.github.aanbrn.courses.contracts.kernel.fixtures.TestIds
 import io.github.aanbrn.courses.contracts.kernel.fixtures.courseId
+import io.github.aanbrn.courses.contracts.kernel.fixtures.shouldBeUuidV7
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeStrictlyIncreasing
 import io.kotest.matchers.shouldBe
@@ -62,7 +63,7 @@ class TypeIdPropertyTest {
     @Test
     @Tag("IDEM-04")
     fun `a generated course id is a UUIDv7`() {
-        CourseId.random().uuid.version() shouldBe UUID_VERSION_7
+        CourseId.random().uuid.shouldBeUuidV7()
     }
 
     @Test
@@ -116,10 +117,7 @@ class TypeIdPropertyTest {
 
         courses.toSet().size shouldBe courses.size
         students.toSet().size shouldBe students.size
-        (courses.map { it.uuid } + students.map { it.uuid }).forEach { uuid ->
-            uuid.version() shouldBe UUID_VERSION_7
-            uuid.variant() shouldBe IETF_VARIANT
-        }
+        (courses.map { it.uuid } + students.map { it.uuid }).forEach { uuid -> uuid.shouldBeUuidV7() }
     }
 
     @Test
@@ -135,8 +133,6 @@ class TypeIdPropertyTest {
         const val ROUNDS = 100_000
         const val THREADS = 8
         const val CLOCKED_IDS = 1_000
-        const val UUID_VERSION_7 = 7
-        const val IETF_VARIANT = 2
         const val TEST_ID_MID = 500
         const val TEST_ID_MAX = 9_999
     }

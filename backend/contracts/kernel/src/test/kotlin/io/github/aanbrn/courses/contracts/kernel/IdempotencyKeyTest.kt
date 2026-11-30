@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.contracts.kernel
 
+import io.github.aanbrn.courses.contracts.kernel.fixtures.shouldBeUuidV7
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -68,10 +69,7 @@ class IdempotencyKeyTest {
     fun `a random key is a version 7 UUID with the IETF variant and no two random keys are equal`() {
         val keys = List(RANDOM_KEYS) { IdempotencyKey.random() }
 
-        keys.forEach {
-            it.value.version() shouldBe UUID_VERSION_7
-            it.value.variant() shouldBe IETF_VARIANT
-        }
+        keys.forEach { it.value.shouldBeUuidV7() }
         keys.toSet().size shouldBe RANDOM_KEYS
         IdempotencyKey.random() shouldNotBe IdempotencyKey.random()
     }
