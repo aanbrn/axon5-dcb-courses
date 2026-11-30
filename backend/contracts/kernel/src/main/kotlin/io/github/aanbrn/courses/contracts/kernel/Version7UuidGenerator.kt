@@ -9,8 +9,9 @@ import java.util.UUID
  *
  * A version 7 UUID holds a 48-bit Unix millisecond timestamp, the version, the variant and 74 random bits. The two
  * operations differ in how they fill the random bits:
- * - [timeOrdered] draws the 74 bits once per millisecond and counts upwards within it, so the UUIDs of a process
- *   increase strictly (RFC 9562 section 6.2, monotonicity);
+ * - [timeOrdered] draws the random bits once per millisecond, 73 of them usable because JUG clears one for the carry of
+ *   the counter, and counts upwards within it, so the UUIDs of a process increase strictly (RFC 9562 section 6.2,
+ *   monotonicity);
  * - [unguessable] draws fresh bits from a shared `SecureRandom` on every call, so no UUID reveals another (RFC 9562
  *   section 6.9, unguessability).
  *

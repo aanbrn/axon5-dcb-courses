@@ -115,7 +115,8 @@ class.
   `IdempotencyKey.random()` takes `unguessable()`.
 - `Version7UuidGenerator` is the internal default and returns RFC 9562 version 7 UUIDs from both operations, over the two
   generators of the Java UUID Generator (JUG) library. `timeOrdered()` uses `Generators.timeBasedEpochGenerator()`, which
-  draws 74 random bits once per millisecond and counts upwards within it. `unguessable()` uses
+  draws random bits once per millisecond (73 of the 74 stay usable, because JUG clears one for the carry of the counter)
+  and counts upwards within it. `unguessable()` uses
   `Generators.timeBasedEpochRandomGenerator()`, which draws fresh bits from a shared `SecureRandom` on every call. A
   counter step of a seen time-ordered UUID is the next valid UUID of the same millisecond, so a key never uses it. The
   JUG types stay inside this one class.
