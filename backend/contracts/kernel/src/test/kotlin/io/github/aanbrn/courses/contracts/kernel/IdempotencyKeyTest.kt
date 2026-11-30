@@ -4,7 +4,6 @@ package io.github.aanbrn.courses.contracts.kernel
 import io.github.aanbrn.courses.contracts.kernel.fixtures.shouldBeUuidV7
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.bind
 import io.kotest.property.arbitrary.filter
@@ -71,7 +70,6 @@ class IdempotencyKeyTest {
 
         keys.forEach { it.value.shouldBeUuidV7() }
         keys.toSet().size shouldBe RANDOM_KEYS
-        IdempotencyKey.random() shouldNotBe IdempotencyKey.random()
     }
 
     @Test

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.contracts.kernel
 
-import io.github.aanbrn.courses.contracts.kernel.fixtures.shouldBeUuidV7
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -84,11 +83,6 @@ class TypedIdTest {
     fun `IDs over the same UUID are equal and IDs over different UUIDs are not`() {
         CourseId.of(uuid) shouldBe CourseId.of(uuid)
         CourseId.of(uuid) shouldNotBe CourseId.of(UUID(uuid.mostSignificantBits, uuid.leastSignificantBits + 1))
-    }
-
-    @Test
-    fun `a random ID is a version 7 UUID`() {
-        CourseId.random().uuid.shouldBeUuidV7()
     }
 
     @Test

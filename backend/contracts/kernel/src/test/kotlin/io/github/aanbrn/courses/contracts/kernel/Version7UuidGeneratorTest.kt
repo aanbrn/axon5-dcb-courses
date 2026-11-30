@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.contracts.kernel
 
+import io.github.aanbrn.courses.contracts.kernel.fixtures.inParallel
 import io.github.aanbrn.courses.contracts.kernel.fixtures.shouldBeUuidV7
 import io.kotest.matchers.collections.shouldBeStrictlyIncreasing
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.longs.shouldBeInRange
 import io.kotest.matchers.shouldBe
 import java.util.UUID
-import java.util.concurrent.Callable
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -33,7 +31,8 @@ class Version7UuidGeneratorTest {
 
     @Test
     fun `time-ordered UUIDs increase strictly in each of eight threads that draw them at once and are all distinct`() {
-        val perThread = inParallel { List(DRAWS_PER_THREAD) { Version7UuidGenerator.timeOrdered().toString() } }
+        val perThread =
+            inParallel(THREADS) { List(DRAWS_PER_THREAD) { Version7UuidGenerator.timeOrdered().toString() } }
 
         perThread.forEach { it.shouldBeStrictlyIncreasing() }
         perThread.flatten().toSet() shouldHaveSize THREADS * DRAWS_PER_THREAD
@@ -61,7 +60,7 @@ class Version7UuidGeneratorTest {
             CLOCK_START + ticket / CLOCK_STEP_DIVISOR - ticket * CLOCK_JITTER % CLOCK_JITTER_RANGE
         }
 
-        val ticketed = inParallel { List(DRAWS_PER_THREAD) { source.next() to lastTicket.get() } }.flatten()
+        val ticketed = inParallel(THREADS) { List(DRAWS_PER_THREAD) { source.next() to lastTicket.get() } }.flatten()
 
         ticketed.sortedBy { it.second }.map { it.first.toString() }.shouldBeStrictlyIncreasing()
     }
@@ -90,7 +89,8 @@ class Version7UuidGeneratorTest {
 
     @Test
     fun `one hundred thousand unguessable UUIDs drawn by eight threads at once are pairwise distinct`() {
-        val drawn = inParallel { List(DISTINCT_DRAWS / THREADS) { Version7UuidGenerator.unguessable() } }.flatten()
+        val drawn =
+            inParallel(THREADS) { List(DISTINCT_DRAWS / THREADS) { Version7UuidGenerator.unguessable() } }.flatten()
 
         drawn shouldHaveSize DISTINCT_DRAWS
         drawn.toSet() shouldHaveSize DISTINCT_DRAWS
@@ -102,27 +102,6 @@ class Version7UuidGeneratorTest {
         val uuid = draw()
         val after = System.currentTimeMillis()
         return uuid to before..after
-    }
-
-    /** Runs [task] in each of [THREADS] threads, all released at once behind a latch, and returns their results. */
-    private fun <T> inParallel(task: () -> T): List<T> {
-        val pool = Executors.newFixedThreadPool(THREADS)
-        try {
-            val start = CountDownLatch(1)
-            val results =
-                List(THREADS) {
-                    pool.submit(
-                        Callable {
-                            start.await()
-                            task()
-                        },
-                    )
-                }
-            start.countDown()
-            return results.map { it.get() }
-        } finally {
-            pool.shutdownNow()
-        }
     }
 
     private companion object {

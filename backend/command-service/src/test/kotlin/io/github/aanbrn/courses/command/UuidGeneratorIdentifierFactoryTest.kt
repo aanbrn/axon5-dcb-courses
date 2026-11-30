@@ -2,14 +2,12 @@
 package io.github.aanbrn.courses.command
 
 import io.github.aanbrn.courses.contracts.kernel.UuidGenerator
+import io.github.aanbrn.courses.contracts.kernel.fixtures.inParallel
 import io.github.aanbrn.courses.contracts.kernel.fixtures.shouldBeUuidV7
 import io.kotest.matchers.collections.shouldBeStrictlyIncreasing
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import java.util.ServiceLoader
-import java.util.concurrent.Callable
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.Executors
 import org.axonframework.common.IdentifierFactory
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -52,31 +50,10 @@ class UuidGeneratorIdentifierFactoryTest {
 
     @Test
     fun `identifiers drawn by eight threads at once are pairwise distinct`() {
-        val drawn = inParallel { List(DRAWS_PER_THREAD) { factory.generateIdentifier() } }.flatten()
+        val drawn = inParallel(THREADS) { List(DRAWS_PER_THREAD) { factory.generateIdentifier() } }.flatten()
 
         drawn shouldHaveSize THREADS * DRAWS_PER_THREAD
         drawn.toSet() shouldHaveSize THREADS * DRAWS_PER_THREAD
-    }
-
-    /** Runs [task] in each of [THREADS] threads, all released at once behind a latch, and returns their results. */
-    private fun <T> inParallel(task: () -> T): List<T> {
-        val pool = Executors.newFixedThreadPool(THREADS)
-        try {
-            val start = CountDownLatch(1)
-            val results =
-                List(THREADS) {
-                    pool.submit(
-                        Callable {
-                            start.await()
-                            task()
-                        },
-                    )
-                }
-            start.countDown()
-            return results.map { it.get() }
-        } finally {
-            pool.shutdownNow()
-        }
     }
 
     private companion object {

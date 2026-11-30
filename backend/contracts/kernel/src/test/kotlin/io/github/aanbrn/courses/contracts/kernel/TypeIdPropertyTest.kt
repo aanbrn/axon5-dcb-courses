@@ -4,6 +4,7 @@ package io.github.aanbrn.courses.contracts.kernel
 import io.github.aanbrn.courses.contracts.kernel.fixtures.ClockedUuidV7Generator
 import io.github.aanbrn.courses.contracts.kernel.fixtures.TestIds
 import io.github.aanbrn.courses.contracts.kernel.fixtures.courseId
+import io.github.aanbrn.courses.contracts.kernel.fixtures.inParallel
 import io.github.aanbrn.courses.contracts.kernel.fixtures.shouldBeUuidV7
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeStrictlyIncreasing
@@ -16,8 +17,6 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.UUID
-import java.util.concurrent.Callable
-import java.util.concurrent.Executors
 import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Tag
@@ -78,18 +77,10 @@ class TypeIdPropertyTest {
 
     @Test
     fun `one hundred thousand random course ids from eight threads are pairwise distinct`() {
-        val pool = Executors.newFixedThreadPool(THREADS)
-        try {
-            val ids =
-                List(THREADS) { Callable { List(ROUNDS / THREADS) { CourseId.random() } } }
-                    .let(pool::invokeAll)
-                    .flatMap { it.get() }
+        val ids = inParallel(THREADS) { List(ROUNDS / THREADS) { CourseId.random() } }.flatten()
 
-            ids.size shouldBe ROUNDS
-            ids.toSet().size shouldBe ROUNDS
-        } finally {
-            pool.shutdownNow()
-        }
+        ids.size shouldBe ROUNDS
+        ids.toSet().size shouldBe ROUNDS
     }
 
     @Test
