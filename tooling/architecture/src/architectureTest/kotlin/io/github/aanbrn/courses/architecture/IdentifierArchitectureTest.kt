@@ -16,10 +16,11 @@ import org.junit.jupiter.api.Test
  * The rules read the production source set (`main`) of every backend module. Test sources and test fixtures are out of
  * their scope: they keep their seeded generators. Comments and the contents of literals are masked by [KotlinCodeView]
  * first, so documentation that names a forbidden call, such as the KDoc of the factory itself, is not a violation.
- * - No production source calls the JDK's random UUID factory, which returns version 4 UUIDs. A call of it would bring
- *   back an identifier that the one generator does not produce.
- * - No production source other than `Version7UuidGenerator.kt` imports a package of the Java UUID Generator (JUG), so
- *   the kernel's default generator stays the only one.
+ * - No production source uses a factory of version 4 or version 3 UUIDs: the JDK's `randomUUID` (called or taken as a
+ *   method reference), its `nameUUIDFromBytes`, or Kotlin's `Uuid.random` and `Uuid.generateV4`. A use of one would
+ *   bring back an identifier that the one generator does not produce.
+ * - No production source other than `Version7UuidGenerator.kt` names a package of the Java UUID Generator (JUG), in an
+ *   import or fully qualified, so the kernel's default generator stays the only one.
  * - Exactly one production class extends Axon's `IdentifierFactory`, and it is
  *   `io.github.aanbrn.courses.command.UuidGeneratorIdentifierFactory`. A second subclass could be registered too, and
  *   Axon would let the classpath order decide every message identifier.
@@ -43,7 +44,7 @@ class IdentifierArchitectureTest {
     }
 
     @Test
-    fun `no backend production source calls the JDK's random UUID factory`() {
+    fun `no backend production source uses a version 4 or version 3 UUID factory`() {
         val violations = production.flatMap { file ->
             randomUuidCallsIn(file.text).map { "${ArchitectureScopes.relativePath(file.path)}: '$it'" }
         }
@@ -52,12 +53,12 @@ class IdentifierArchitectureTest {
     }
 
     @Test
-    fun `no backend production source other than the default generator imports the Java UUID Generator`() {
+    fun `no backend production source other than the default generator names the Java UUID Generator`() {
         val violations =
             production
                 .filter { it.nameWithExtension != DEFAULT_GENERATOR_FILE }
                 .flatMap { file ->
-                    jugImportsIn(file.text).map { "${ArchitectureScopes.relativePath(file.path)}: '$it'" }
+                    jugReferencesIn(file.text).map { "${ArchitectureScopes.relativePath(file.path)}: '$it'" }
                 }
 
         violations shouldBe emptyList()
@@ -75,7 +76,7 @@ class IdentifierArchitectureTest {
     }
 
     @Test
-    fun `a call of the random UUID factory is found, and a comment, a string and a similar name are not`() {
+    fun `a use of a version 4 or version 3 UUID factory is found, and a comment, a string and a similar name are not`() {
         val source =
             """
             package probe
@@ -87,15 +88,25 @@ class IdentifierArchitectureTest {
 
             fun imported() = randomUUID()
 
+            val reference = UUID::randomUUID
+
+            fun kotlinRandom() = kotlin.uuid.Uuid.random()
+
+            fun kotlinV4() = Uuid.generateV4()
+
+            fun nameBased() = UUID.nameUUIDFromBytes(ByteArray(0))
+
             fun similar() = Generator.randomUuids()
+
+            fun otherUuid() = Uuid.parse("00000000-0000-7000-8000-000000000000")
             """
                 .trimIndent()
 
-        randomUuidCallsIn(source) shouldHaveSize 2
+        randomUuidCallsIn(source) shouldHaveSize PROBED_UUID_FACTORIES
     }
 
     @Test
-    fun `an import of the Java UUID Generator is found, and a comment and a string are not`() {
+    fun `an import or a qualified use of the Java UUID Generator is found, and a comment and a string are not`() {
         val source =
             """
             package probe
@@ -104,12 +115,16 @@ class IdentifierArchitectureTest {
             import com.fasterxml.uuid.impl.TimeBasedEpochGenerator
             import java.util.UUID
 
+            val qualified = com.fasterxml.uuid.Generators.randomBasedGenerator().generate()
+
+            val jackson = com.fasterxml.jackson.databind.ObjectMapper()
+
             // import com.fasterxml.uuid.NoArgGenerator
             val text = "import com.fasterxml.uuid.Other"
             """
                 .trimIndent()
 
-        jugImportsIn(source) shouldHaveSize 2
+        jugReferencesIn(source) shouldHaveSize PROBED_JUG_REFERENCES
     }
 
     @Test
@@ -140,8 +155,8 @@ class IdentifierArchitectureTest {
     private fun randomUuidCallsIn(source: String): List<String> =
         RANDOM_UUID_CALL.findAll(KotlinCodeView.of(source)).map { it.value.trim() }.toList()
 
-    private fun jugImportsIn(source: String): List<String> =
-        JUG_IMPORT.findAll(KotlinCodeView.of(source)).map { it.value.trim() }.toList()
+    private fun jugReferencesIn(source: String): List<String> =
+        JUG_REFERENCE.findAll(KotlinCodeView.of(source)).map { it.value.trim() }.toList()
 
     private fun identifierFactorySubclassesIn(source: String): List<String> =
         IDENTIFIER_FACTORY_SUPERTYPE.findAll(KotlinCodeView.of(source)).map { it.value.trim() }.toList()
@@ -151,13 +166,20 @@ class IdentifierArchitectureTest {
         const val DEFAULT_GENERATOR_FILE = "Version7UuidGenerator.kt"
         const val FACTORY_FILE = "UuidGeneratorIdentifierFactory.kt"
         const val PROBED_SUBCLASSES = 4
+        const val PROBED_UUID_FACTORIES = 6
+        const val PROBED_JUG_REFERENCES = 3
         const val FACTORY_CLASS = "io.github.aanbrn.courses.command.UuidGeneratorIdentifierFactory"
 
-        /** A call of `randomUUID`, qualified or imported. */
-        val RANDOM_UUID_CALL = Regex("\\brandomUUID\\s*\\(")
+        /**
+         * A name that produces a version 4 or version 3 UUID: the JDK's `randomUUID` (a call, an import or a method
+         * reference) and `nameUUIDFromBytes`, and Kotlin's `Uuid.random` and `Uuid.generateV4`. A name-based UUID that
+         * a later change needs must be allowed explicitly, not left unmatched.
+         */
+        val RANDOM_UUID_CALL =
+            Regex("\\brandomUUID\\b|\\bnameUUIDFromBytes\\b|\\bUuid\\s*\\.\\s*(?:random|generateV4)\\b")
 
-        /** An import of a package of the Java UUID Generator, at the start of a line. */
-        val JUG_IMPORT = Regex("(?m)^[ \\t]*import\\s+com\\.fasterxml\\.uuid\\b[^\\n]*")
+        /** A reference to a package of the Java UUID Generator, in an import or fully qualified. */
+        val JUG_REFERENCE = Regex("\\bcom\\s*\\.\\s*fasterxml\\s*\\.\\s*uuid\\b")
 
         /**
          * A constructor call of `IdentifierFactory` or of a class whose name ends with it in the supertype position,

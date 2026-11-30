@@ -196,8 +196,10 @@ class.
   proves inside the Spring context that Axon resolves to the project factory.
 - `CommandServiceIntegrationTest` reads every event and decision record of a command flow back from Axon Server and
   asserts that event identifiers, `commandId` metadata and decision-record identifiers are UUIDv7.
-- `IdentifierArchitectureTest` fails the build on a call of the random UUID factory of the JDK in backend production sources,
-  on a JUG import outside `Version7UuidGenerator`, and on a second `IdentifierFactory` subclass.
+- `IdentifierArchitectureTest` fails the build on a use of a version 4 or version 3 UUID factory in backend production
+  sources (`randomUUID` of the JDK, called or taken as a method reference, `nameUUIDFromBytes`, and `Uuid.random` and
+  `Uuid.generateV4` of Kotlin), on a JUG import or fully qualified JUG use outside `Version7UuidGenerator`, and on a second
+  `IdentifierFactory` subclass.
 - IDEM-04 states the rule, and the generated business-rules catalogue lists the tests tagged with it;
   `CatalogueArchitectureTest` fails on drift.
 
