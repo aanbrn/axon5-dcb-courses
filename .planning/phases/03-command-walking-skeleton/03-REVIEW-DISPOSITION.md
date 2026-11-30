@@ -17,27 +17,27 @@ findings:
     title: "The skill contradicts itself on what a `build-logic` change requires"
   - id: IN-22
     severity: info
-    disposition: open
+    disposition: deferred
     title: "`inParallel` ignores a stuck pool silently when an unexpected `Throwable` ends the call"
   - id: IN-23
     severity: info
-    disposition: open
+    disposition: deferred
     title: "`checkNotNull(failure)` in `inParallel` guards a state that cannot occur"
   - id: IN-24
     severity: info
-    disposition: open
+    disposition: deferred
     title: "The skill says every command runs through `mise x --`, then lists commands that do not"
   - id: IN-25
     severity: info
-    disposition: open
+    disposition: deferred
     title: "ADR-0014 overwrites its acceptance date, and `REQUIREMENTS.md` still states the narrow `.claude/` rule"
   - id: IN-26
     severity: info
-    disposition: open
+    disposition: deferred
     title: "The skill, which every executor and fixer obeys, is not a governed path"
   - id: IN-27
     severity: info
-    disposition: open
+    disposition: deferred
     title: "A timeout in one race test leaves its commands blocked at the barrier and starves the next test"
   - id: WR-12
     severity: warning
@@ -179,9 +179,9 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 10
+open: 4
 total: 44
-recorded: 2026-11-30T17:05:48.457Z
+recorded: 2026-11-30T17:05:52.395Z
 ---
 
 # Phase 03: Code Review Disposition
@@ -191,12 +191,12 @@ recorded: 2026-11-30T17:05:48.457Z
 | WR-15 | warning | open | - |
 | WR-16 | warning | open | - |
 | WR-17 | warning | open | - |
-| IN-22 | info | open | - |
-| IN-23 | info | open | - |
-| IN-24 | info | open | - |
-| IN-25 | info | open | - |
-| IN-26 | info | open | - |
-| IN-27 | info | open | - |
+| IN-22 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
+| IN-23 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
+| IN-24 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
+| IN-25 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
+| IN-26 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
+| IN-27 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
 | WR-12 | warning | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports (not in the current review) |
 | WR-13 | warning | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports (not in the current review) |
 | WR-14 | warning | deferred | test-helper refinement of inParallel; the author stopped the phase 03 review and fix loop on 2026-11-30 after five rounds, production code is unaffected (not in the current review) |
