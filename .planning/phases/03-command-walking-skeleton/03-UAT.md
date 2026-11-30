@@ -3,7 +3,7 @@ status: diagnosed
 phase: 03-command-walking-skeleton
 source: [03-01-SUMMARY.md, 03-02-SUMMARY.md, 03-03-SUMMARY.md, 03-04-SUMMARY.md, 03-05-SUMMARY.md, 03-06-SUMMARY.md, 03-07-SUMMARY.md, 03-08-SUMMARY.md, 03-09-SUMMARY.md, 03-10-SUMMARY.md, 03-11-SUMMARY.md, 03-12-SUMMARY.md, 03-13-SUMMARY.md, 03-14-SUMMARY.md, 03-15-SUMMARY.md, 03-16-SUMMARY.md, 03-17-SUMMARY.md, 03-18-SUMMARY.md, 03-19-SUMMARY.md, 03-20-SUMMARY.md, 03-21-SUMMARY.md, 03-22-SUMMARY.md, 03-23-SUMMARY.md, 03-24-SUMMARY.md, 03-25-SUMMARY.md]
 started: 2026-11-30T02:51:52Z
-updated: 2026-11-30T09:10:30.124Z
+updated: 2026-11-30T15:33:38.000Z
 ---
 
 ## Current Test
@@ -678,12 +678,20 @@ result: [pending]
 expected: Verifier verdict (non-authoritative): PASS. `checkCoverageTiers` and `koverVerify` are green on this run; thresholds are unchanged (95/90 high tier, 80/70 whole backend) and the gap-closure plans added no exclusion.
 result: [pending]
 
+### 122. Decide how to close the per-student-limit race gap (see `behavior_unverified_items`): add the four-course race test, or accept the unit and overlap evidence
+expected: Either a green real-Axon-Server race test for one student over four courses, or an explicit acceptance recorded in the verification
+result: [pending]
+
+### 123. UAT test 21: run the phase branch through GitHub Actions and read the `Integration tests and coverage` job
+expected: The job summary shows the coverage table, the `coverage-report` artifact exists, the build job excludes the root `koverVerify`, and the 30 minute job timeout holds
+result: [pending]
+
 ## Summary
 
-total: 121
+total: 123
 passed: 111
 issues: 2
-pending: 7
+pending: 9
 skipped: 0
 blocked: 1
 
