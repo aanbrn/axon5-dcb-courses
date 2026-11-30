@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-28"
+date: "2026-11-30"
 decision-makers: ["repository author (decision D-14 and the planner web-search setting)"]
 ---
 
@@ -11,14 +11,15 @@ decision-makers: ["repository author (decision D-14 and the planner web-search s
 GSD reads `.planning/config.json` in every workflow, so a changed key changes how later phases are planned,
 executed and verified. GSD also writes keys at runtime through `config-set`, for example
 `workflow._auto_chain_active` while it chains phases automatically (Phase 1 research, finding 8), and a GSD
-update can add keys.
+update can add keys. Since GSD 1.23.0, a key the file leaves unset can also come from the machine-wide
+`~/.gsd/defaults.json`.
 
 Requirement AIDEV-05 asks for the project settings to be enforced as policy: a check must fail on any deviation
 until the policy itself is changed deliberately.
 
 ## Considered Options
 
-The chosen options are the two decisions under Decision Outcome. The rejected alternatives:
+The chosen options are the decisions under Decision Outcome. The rejected alternatives:
 
 1. Pinning only selected keys, as the examples in AIDEV-05 suggest. Unlisted keys, and keys added by a GSD
    update, could then change silently.
@@ -57,6 +58,17 @@ The chosen options are the two decisions under Decision Outcome. The rejected al
 17. A `--tests` filter for the race-prone classes only. The filter limits the whole execution to those classes, so the
     rest of the suite would not run in the gate.
 18. Re-running only in the end-of-phase regression gate. Both gates read the one `workflow.test_command` key.
+19. Leaving both keys unset and relying on a clean `~/.gsd/defaults.json` on every machine, guarded only by doctor's
+    `gsd-defaults` warning. The warning is local and advisory, and `checkGsdConfigPolicy` reads the project file alone,
+    so an inherited value never shows up in a diff.
+20. `resolve_model_ids: "omit"`, the value GSD's installer writes into the shared file for runtimes without native
+    model aliases. On Claude Code it also yields the tier alias, but elsewhere it yields another runtime's tier map or
+    an empty string, so the agent model would depend on where GSD runs instead of on this file.
+21. `resolve_model_ids: true`. It maps the tier aliases to the full Claude model IDs in GSD's own catalogue, so the
+    model an agent gets would follow the GSD release instead of Claude Code's mapping of the aliases.
+22. Leaving `runtime` to GSD's inference from the per-install marker. It resolves to Claude Code today, but only as a
+    property of the installation; the 1.23.0 loader leaves `runtime` out of its per-key merge, yet the install-time
+    model resolver of the OpenCode and Kilo agent converters still falls back to the shared file.
 
 ## Decision Outcome
 
@@ -258,6 +270,41 @@ green.
 Known limit: a run started with `--auto`, or a plan or discuss run with `--chain`, sets the key to `true`, and the
 policy check then fails until the key is reset to `false`. The author does not use those modes.
 
+### Decision: the runtime and the model-ID mode are explicit
+
+Two top-level keys are set: `runtime` is `"claude"` and `resolve_model_ids` is `false`. The author decided this on
+2026-11-30.
+
+Why: since GSD 1.23.0 (`governance/gsd-version`), the configuration loader fills a fixed list of keys that
+`.planning/config.json` leaves unset from `~/.gsd/defaults.json`, one key at a time (`GLOBAL_DEFAULTS_RESOLUTION_KEYS`
+in GSD's `config-loader.cjs`, GSD change #4071). `resolve_model_ids` is on the list, and GSD's installer writes `"omit"`
+for it into that shared file whenever it installs GSD for a runtime without native model aliases (#1156); the installer
+also stamps `runtime` there with the first runtime it installed. The author's machine held `"omit"` and `"opencode"`
+from such an install. Doctor's `gsd-defaults` step flagged them and they are now removed, but any contributor machine
+that installs GSD for another runtime gets them back.
+
+The measurement of 2026-11-30: with a scratch GSD home (`GSD_HOME`) whose `defaults.json` held
+`"resolve_model_ids": "omit"` and `"runtime": "opencode"`, `config-get resolve_model_ids` returned `omit` and
+`config-get runtime` found no key before the change, and `false` and `claude` after it. A key the project sets is never
+outranked by the global layer.
+
+What the values mean:
+
+- `false` is GSD's documented default. GSD passes Claude Code the tier aliases (`opus`, `sonnet`, `haiku`) that
+  `model_profile` selects per agent, and Claude Code maps them to its current models.
+- `claude` is the runtime this repository installs GSD for (`--claude --local`, `docs/tooling.md`). Its runtime
+  descriptor declares `dispatch.isolation: harness-worktree`, which the isolated executor dispatches of
+  `.claude/CLAUDE.md` ("Agent Git Workflow") rely on. The project key comes before the per-install marker wherever GSD
+  resolves the runtime.
+
+No behaviour change today: with a clean `~/.gsd/defaults.json` GSD already resolved both values, and `resolve-model`
+returns `opus` for `gsd-planner`, `sonnet` for `gsd-executor` and `haiku` for `gsd-plan-checker` before and after.
+
+The residual: the other keys of the merge list that this file leaves unset, for example `context_window`, `effort`,
+`model_overrides` and `response_language`, can still come from a machine's defaults. `checkGsdConfigPolicy` compares the
+two files only, so it cannot see an inherited value; doctor's `gsd-defaults` step (AIDEV-07) remains the guard and warns
+while the shared file sets any key.
+
 ### Consequences
 
 - Every configuration change is a reviewed two-file pull request that carries the `governance-approved` label.
@@ -270,6 +317,8 @@ policy check then fails until the key is reset to `false`. The author does not u
   when it is not cached.
 - Every gate executes the command service's integration suite, even when nothing it tests changed, which costs about
   35 seconds per gate.
+- `runtime` and `resolve_model_ids` no longer depend on the machine that runs GSD. The other keys GSD merges from
+  `~/.gsd/defaults.json` still do, and only doctor's warning shows them.
 
 ## More Information
 
@@ -295,3 +344,7 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   way to bypass the cache in gates, when a GSD update changes how the gates or `config-set` handle these keys (check
   this during the GSD update review in `docs/tooling.md`, section "GSD updates"), or when the author starts using
   `--auto` or `--chain`, which flips the pinned `workflow._auto_chain_active` flag.
+- Explicit runtime and model-ID keys: revisit when the project runs GSD on a second runtime, when a GSD release changes
+  the default of `resolve_model_ids` or the keys it merges from `~/.gsd/defaults.json` (check this during the GSD update
+  review in `docs/tooling.md`, section "GSD updates"), or when a key this file leaves unset turns out to be inherited
+  from a machine's defaults. Decide then, as a policy change, whether to set it too.

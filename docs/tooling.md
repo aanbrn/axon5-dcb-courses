@@ -311,6 +311,11 @@ absent). It runs as many checks as it can instead of stopping at the first failu
   machine: GSD, the global GSD defaults, the MCP servers, the Platform token, colima, the Claude Code release, the
   Claude Code plugins and the git release the governance hooks need. The tracked-file checks (`.claude/` and upstream-removal) read only repository
   files, so they run in `--ci` too.
+- The `gsd-defaults` step warns while `~/.gsd/defaults.json` sets any key. Since GSD 1.23.0, GSD fills several keys that
+  `.planning/config.json` leaves unset from that machine-wide file, and installing GSD for another runtime writes keys
+  such as `runtime` and `resolve_model_ids` into it. The project sets those two keys explicitly
+  ([ADR-0004](adr/0004-gsd-configuration.md)), so they never come from the machine. Review the other keys the step lists
+  and delete those this project must not inherit, as the fix hint says.
 
 ## MCP servers
 

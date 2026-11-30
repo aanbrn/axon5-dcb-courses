@@ -128,5 +128,7 @@
     ]
   },
   "mode": "interactive",
-  "granularity": "standard"
+  "granularity": "standard",
+  "runtime": "claude",
+  "resolve_model_ids": false
 }
