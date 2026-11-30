@@ -38,7 +38,7 @@ also catches the import `kotlin.uuid.Uuid.Companion.random`. The reviewer's extr
 redundant, because the first alternative already matches the import text. The probe source gained
 `Uuid.Companion.random()` and `import kotlin.uuid.Uuid.Companion.generateV4`, and `PROBED_UUID_FACTORIES` went from 6 to 8.
 
-### WR-02: `IDENTIFIER_FACTORY_SUPERTYPE` matches any constructor call after a comma
+### WR-02: `IDENTIFIER_FACTORY_SUPERTYPE` matches any constructor call after a comma, and its KDoc claims otherwise
 
 **Files modified:** `tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt`
 **Commit:** 6f9f747
