@@ -20,7 +20,8 @@ import java.util.concurrent.TimeoutException
  * thread survives; a call that has failed rethrows its own exception and reports the surviving thread as a suppressed
  * [IllegalStateException] of it. A task whose result is still missing 60 seconds after the call began to wait for it
  * fails the call with a [java.util.concurrent.TimeoutException], so a deadlock fails the test and does not hang the
- * build.
+ * build. When the calling thread is interrupted during the final wait for the threads, after every result is in, the
+ * call returns the results and leaves the interrupt flag set, and does not report a surviving thread.
  *
  * @param T the result type of a task
  * @param threads the number of threads, and so the number of results
@@ -64,11 +65,12 @@ fun <T> inParallel(threads: Int, task: () -> T): List<T> {
                     pool.awaitTermination(TERMINATION_SECONDS, TimeUnit.SECONDS)
                 } catch (_: InterruptedException) {
                     interrupted = true
-                    false
+                    // The wait was cut short, so it is unknown whether a thread survives.
+                    null
                 }
             if (interrupted) Thread.currentThread().interrupt()
             // A failed call keeps its own exception and carries the stuck pool as a suppressed one.
-            if (!terminated) {
+            if (terminated == false) {
                 failure?.addSuppressed(IllegalStateException("A task ignored the shutdown of the pool"))
                 check(!succeeded) { "A task ignored the shutdown of the pool" }
             }
