@@ -122,6 +122,7 @@ public class CauseChainProbe {
         var dispatched = ExceptionConverter.convertToAxonException(
                 withCause.getErrorCode(), withCause.getErrorMessage(), withCause.getPayload(), null);
         System.out.println("dispatcher:    result=" + dispatched.getClass().getSimpleName());
+        System.out.println("dispatcher:    message=" + dispatched.getMessage());
         System.out.println("dispatcher:    cause=" + dispatched.getCause().getClass().getSimpleName());
         System.out.println("dispatcher:    causeMessage=" + dispatched.getCause().getMessage());
         System.out.println("dispatcher:    isExplicitlyNonTransient=" + ExceptionUtils.isExplicitlyNonTransient(dispatched));
@@ -135,8 +136,8 @@ launcher (`java -cp <jars> CauseChainProbe.java`) and no build tool. The classpa
 `org.axonframework:axon-common:5.4.2`, `org.axonframework:axon-conversion:5.4.2`,
 `org.axonframework:axon-eventsourcing:5.4.2`, `org.axonframework:axon-modelling:5.4.2`,
 `io.axoniq:axonserver-connector-java:2026.1.1`, `com.google.protobuf:protobuf-java:4.36.2`,
-`org.jspecify:jspecify:1.0.0` and `org.slf4j:slf4j-api:2.0.20`. The output, without the three SLF4J warnings that no
-logging provider was found, reads:
+`org.jspecify:jspecify:1.0.0` and `org.slf4j:slf4j-api:2.0.20`. The output of the latest run, described after the block
+and without the three SLF4J warnings that no logging provider was found, reads:
 
 ```text
 with cause:    code=AXONIQ-4005
@@ -146,6 +147,7 @@ without cause: code=AXONIQ-4002
 without cause: message=Too busy
 without cause: details=[Too busy]
 dispatcher:    result=CommandExecutionException
+dispatcher:    message=Too busy
 dispatcher:    cause=AxonServerNonTransientRemoteCommandHandlingException
 dispatcher:    causeMessage=An exception was thrown by the remote message handling component: Too busy
 Caused by CANCELLED: io.axoniq.axonserver.eventstore.api.ConsistencyConditionException: Consistency condition is not met.
@@ -153,8 +155,12 @@ dispatcher:    isExplicitlyNonTransient=true
 ```
 
 The probe ran again on 2026-11-30 with Temurin 25.0.5.1 on macOS (arm64), on the same ten jars from the local Gradle
-cache and the same source file, extracted byte for byte from the block above; its output, without the three SLF4J
-warnings, was identical to the output above.
+cache and the source file of 2026-11-29; its output, without the three SLF4J warnings, was identical to that of
+2026-11-29. Later on 2026-11-30 the probe gained the line that prints the message of the dispatched
+`CommandExecutionException` (`dispatched.getMessage()`), which is the message that the match under Workaround reads. It
+ran once more with the same JDK and jars, from the source extracted byte for byte from the block above, and the block
+above is the output of that run: the new line follows the `result=` line, and every other line is identical to the
+earlier runs.
 
 `ExceptionConverter.convertToErrorMessage` takes the error message from the message of the thrown exception, or from its
 class name when it has none ([line 90][chain-converter-message]). It adds the message of the exception, or its class
@@ -503,6 +509,7 @@ public class CauseChainProbe {
         var dispatched = ExceptionConverter.convertToAxonException(
                 withCause.getErrorCode(), withCause.getErrorMessage(), withCause.getPayload(), null);
         System.out.println("dispatcher:    result=" + dispatched.getClass().getSimpleName());
+        System.out.println("dispatcher:    message=" + dispatched.getMessage());
         System.out.println("dispatcher:    cause=" + dispatched.getCause().getClass().getSimpleName());
         System.out.println("dispatcher:    causeMessage=" + dispatched.getCause().getMessage());
         System.out.println("dispatcher:    isExplicitlyNonTransient=" + ExceptionUtils.isExplicitlyNonTransient(dispatched));
@@ -518,6 +525,7 @@ without cause: code=AXONIQ-4002
 without cause: message=Too busy
 without cause: details=[Too busy]
 dispatcher:    result=CommandExecutionException
+dispatcher:    message=Too busy
 dispatcher:    cause=AxonServerNonTransientRemoteCommandHandlingException
 dispatcher:    causeMessage=An exception was thrown by the remote message handling component: Too busy
 Caused by CANCELLED: io.axoniq.axonserver.eventstore.api.ConsistencyConditionException: Consistency condition is not met.
