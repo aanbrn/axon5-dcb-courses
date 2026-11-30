@@ -21,19 +21,19 @@ findings:
     title: "`inParallel` waits for the results without a bound, so a deadlock turns a regression into a hanging build"
   - id: IN-16
     severity: info
-    disposition: open
+    disposition: deferred
     title: "ADR-0025 says \"the JUG types stay inside this one class\", but two classes use them"
   - id: IN-17
     severity: info
-    disposition: open
+    disposition: deferred
     title: "ADR-0025 has ragged wrapping with lines of 136 and 137 characters"
   - id: IN-18
     severity: info
-    disposition: open
+    disposition: deferred
     title: "UP-0003 records the maintainer's reply and the number of reviews inconsistently"
   - id: IN-19
     severity: info
-    disposition: open
+    disposition: deferred
     title: "register-student.md leaves a name that breaks the rules without a stated outcome"
   - id: WR-06
     severity: warning
@@ -123,9 +123,9 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 9
+open: 5
 total: 30
-recorded: 2026-11-30T15:03:16.029Z
+recorded: 2026-11-30T15:03:29.049Z
 ---
 
 # Phase 03: Code Review Disposition
@@ -136,10 +136,10 @@ recorded: 2026-11-30T15:03:16.029Z
 | WR-09 | warning | open | - |
 | WR-10 | warning | open | - |
 | WR-11 | warning | open | - |
-| IN-16 | info | open | - |
-| IN-17 | info | open | - |
-| IN-18 | info | open | - |
-| IN-19 | info | open | - |
+| IN-16 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 |
+| IN-17 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 |
+| IN-18 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 |
+| IN-19 | info | deferred | info finding of the fourth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) that ends the review and fix loop of phase 03 |
 | WR-06 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-07 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | IN-13 | info | fixed | 03-REVIEW-FIX.md (not in the current review) |
