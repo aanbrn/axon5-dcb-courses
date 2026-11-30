@@ -136,6 +136,7 @@ Recent decisions affecting current work:
 - [2026-11-30] [docs] Link slice pages to the aggregate comparison in DOC-07 — [todo file](.planning/todos/pending/2026-11-30-link-slice-pages-to-aggregate-comparison.md)
 - [2026-11-30] [tooling] Merge Renovate lock file maintenance PR #20 — [todo file](.planning/todos/pending/2026-11-30-merge-renovate-lock-file-maintenance-pr-20.md)
 - [2026-11-30] [tooling] Parallelise the build-logic TestKit suite — [todo file](.planning/todos/pending/2026-11-30-parallelise-build-logic-testkit-suite.md)
+- [2026-11-30] [tooling] Pin the Claude Code settings schema for the Qodana gate — [todo file](.planning/todos/pending/2026-11-30-pin-the-claude-code-settings-schema-for-qodana.md)
 - [2026-11-30] [tooling] Update GSD from 1.23.0 to 1.24.0 after its cooldown — [todo file](.planning/todos/pending/2026-11-30-update-gsd-to-1-24-0-after-cooldown.md)
 - [2026-11-30] [docs] Write ADR-0026 for narrow decision models per slice — [todo file](.planning/todos/pending/2026-11-30-write-adr-0026-for-narrow-decision-models.md)
 
