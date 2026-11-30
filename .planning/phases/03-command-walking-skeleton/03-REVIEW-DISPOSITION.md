@@ -5,15 +5,15 @@ titles: json
 findings:
   - id: IN-31
     severity: info
-    disposition: open
+    disposition: deferred
     title: "New SKILL.md line exceeds the 120-column wrap used by the rest of the file"
   - id: IN-32
     severity: info
-    disposition: open
+    disposition: deferred
     title: "SKILL.md still describes the work directory only through the unset variable"
   - id: IN-33
     severity: info
-    disposition: open
+    disposition: deferred
     title: "KDoc names TimeoutException by its fully qualified name although it is imported"
   - id: WR-18
     severity: warning
@@ -220,9 +220,9 @@ recorded: 2026-11-30T22:03:42.225Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| IN-31 | info | open | - |
-| IN-32 | info | open | - |
-| IN-33 | info | open | - |
+| IN-31 | info | deferred | info finding of the eighth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
+| IN-32 | info | deferred | info finding of the eighth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
+| IN-33 | info | deferred | info finding of the eighth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
 | WR-18 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-19 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | IN-28 | info | deferred | info finding of the seventh review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
