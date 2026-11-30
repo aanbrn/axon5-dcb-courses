@@ -1,196 +1,140 @@
 ---
 phase: 03-command-walking-skeleton
-reviewed: 2026-11-30T12:00:00Z
+reviewed: 2026-11-30T00:00:00Z
 depth: standard
-files_reviewed: 23
+files_reviewed: 4
 files_reviewed_list:
-  - backend/command-service/src/componentTest/kotlin/io/github/aanbrn/courses/command/CommandServiceComponentTest.kt
-  - backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/CommandServiceIntegrationTest.kt
-  - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/UuidGeneratorIdentifierFactory.kt
-  - backend/command-service/src/main/resources/META-INF/services/org.axonframework.common.IdentifierFactory
-  - backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/UuidGeneratorIdentifierFactoryTest.kt
-  - backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/IdempotencyKey.kt
-  - backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/TypedId.kt
-  - backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/UuidGenerator.kt
   - backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGenerator.kt
-  - backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/IdempotencyKeyTest.kt
-  - backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/UuidGeneratorTest.kt
-  - backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/UuidV7Bits.kt
   - backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGeneratorTest.kt
-  - docs/adr/0007-kotlin-ids-tags-and-serialization.md
-  - docs/adr/0020-decision-records-as-diagnostic-events.md
-  - docs/adr/0021-idempotency-keys-inside-the-decision.md
-  - docs/adr/0022-valid-by-construction-command-values.md
-  - docs/adr/0023-event-catalogue-and-versioning.md
-  - docs/adr/0024-bounded-conflict-retry-and-typed-overload.md
   - docs/adr/0025-uuidv7-identifiers-from-one-generator.md
-  - docs/catalogues/business-rules.md
-  - docs/templates/adr.md
   - tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt
 findings:
   critical: 0
-  warning: 2
-  info: 5
+  warning: 3
+  info: 4
   total: 7
-  necessity: 1
+  necessity: 0
 status: issues_found
 ---
 
-# Phase 3: Code Review Report
+# Phase 03: Code Review Report
 
-**Reviewed:** 2026-11-30T12:00:00Z
+**Reviewed:** 2026-11-30
 **Depth:** standard
-**Files Reviewed:** 23
+**Files Reviewed:** 4
 **Status:** issues_found
 
 ## Summary
 
-This review covers the gap-closure change G-03-114: the kernel `UuidGenerator` extension point, its UUIDv7 default, the
-`IdempotencyKey` and `TypedIdCompanion` rewiring, the Axon `IdentifierFactory` adapter, their tests, the architecture
-rule and the ADR updates. I checked the code against the source of Java UUID Generator (JUG) 5.2.0, the pinned version.
-I did not check `docs/catalogues/business-rules.md`, which is generated.
+The monotonic source is correct against JUG 5.2.0 (`TimeBasedEpochGenerator.construct` takes an internal lock, counts
+when the timestamp equals its last one and redraws otherwise). Because `MonotonicVersion7Source` never hands JUG a
+timestamp below its last, the "restart with older bits" path is closed, and the overflow guard in JUG cannot be reached
+in practice. The kernel tests are sound: no test returns a value, the clock-stepping tests are deterministic, the
+ticket-under-lock test orders draws correctly, and JUnit parallel execution is not configured, so the neighbour tests do
+not interleave.
 
-The design holds up. `IdempotencyKey.parse` is strict and round-trips. The `ServiceLoader` selection fails closed on
-two registrations. The lock around `timeOrdered()` addresses a real JUG race. The ADR claims about the retry executor
-shutdown (ADR-0024) and about format characters in course names (ADR-0022) match the code. The `necessity-review.md`
-reference was read.
-
-Two defects remain. Both are provable from the repository.
-
-- **`timeOrdered()` promises more than it delivers.** It does not keep its documented "sorts after every earlier UUID"
-  contract when the wall clock moves backwards.
-- **`IdentifierArchitectureTest` rules are bypassable.** The regexes miss several ways to bring back version 4 UUIDs.
-
-The remaining findings are documentation drift, small test-reliability issues and one judgment-based necessity note.
+No blockers. The findings are: two holes in the architecture rules (a bypass of the version 4 rule and a false-positive
+shape of the `IdentifierFactory` rule), a factually wrong "lock-free" claim in the ADR, and several documentation
+accuracy points. Necessity was not assessed beyond what the review surfaced; no necessity findings.
 
 ## Warnings
 
-### WR-01: `timeOrdered()` violates its strict-ordering contract when the clock steps backwards
+### WR-01: `RANDOM_UUID_CALL` can be bypassed through the `Uuid.Companion` spelling
 
-**File:** `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGenerator.kt:25-29`
-**Issue:** The KDoc of `Version7UuidGenerator` and `UuidGenerator.timeOrdered()` (`UuidGenerator.kt:37-45`) guarantee "a
-UUID sorts after every UUID drawn before it, in every thread". The synchronized block removes the thread race, but it
-does not cover a backwards step of `System.currentTimeMillis()` (NTP step, VM resume, manual correction). In JUG 5.2.0,
-`TimeBasedEpochGenerator.construct(rawTimestamp)` only counts when `rawTimestamp == _lastTimestamp`. For any other
-timestamp, including an older one, it overwrites `_lastTimestamp`, draws fresh random entropy and emits a UUID with the
-older timestamp. That UUID sorts before UUIDs already handed out.
-
-Entity IDs and every Axon message identifier come from this operation, and the explorer, logs and ADR-0025 rely on that
-ordering. The test suite cannot catch the gap. `Version7UuidGeneratorTest` only asserts order per thread
-(`perThread.forEach { it.shouldBeStrictlyIncreasing() }`, line 37) and never injects a regressing clock.
-
-**Fix:** Keep the last issued millisecond under the existing lock and feed `max(now, last)` to JUG's public
-`construct`, so the timestamp never goes backwards. This also makes the lock-based ordering independent of the clock.
-Add a test that injects a regressing clock; `Generators.timeBasedEpochGenerator(random, clock)` takes a `UUIDClock`.
-Also add a test that asserts global order, not only per-thread order.
-
+**File:** `tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt:178-179`
+**Issue:** The regex `\bUuid\s*\.\s*(?:random|generateV4)\b` requires `random` or `generateV4` to follow `Uuid.` directly.
+`Uuid.Companion.random()` is valid Kotlin and yields a version 4 UUID, but does not match. The import form
+`import kotlin.uuid.Uuid.Companion.random` followed by a bare `random()` does not match either (the other imported
+spelling, `import java.util.UUID.randomUUID`, is caught because the rule matches the bare name `randomUUID`). The KDoc
+of the test says these rules "fail the build" on the Kotlin factories, and WR-02 of the earlier fix round was meant to
+close the bypasses, so this is a remaining gap in a guard whose whole value is completeness. The probe test
+(`PROBED_UUID_FACTORIES = 6`) has no case for it.
+**Fix:**
 ```kotlin
-internal object Version7UuidGenerator : UuidGenerator {
-    private val timeOrderedGenerator = Generators.timeBasedEpochGenerator()
-    private val unguessableGenerator = Generators.timeBasedEpochRandomGenerator()
-    private var lastMillis = Long.MIN_VALUE // guarded by timeOrderedGenerator
-
-    override fun timeOrdered(): UUID =
-        synchronized(timeOrderedGenerator) {
-            lastMillis = maxOf(System.currentTimeMillis(), lastMillis)
-            timeOrderedGenerator.construct(lastMillis)
-        }
-    ...
-}
+val RANDOM_UUID_CALL =
+    Regex(
+        "\\brandomUUID\\b|\\bnameUUIDFromBytes\\b" +
+            "|\\bUuid\\s*\\.\\s*(?:Companion\\s*\\.\\s*)?(?:random|generateV4)\\b" +
+            "|\\bimport\\s+kotlin\\.uuid\\.Uuid\\.Companion\\.(?:random|generateV4)\\b",
+    )
 ```
+Add `Uuid.Companion.random()` and the Companion import to the probe source and raise `PROBED_UUID_FACTORIES`.
 
-### WR-02: `IdentifierArchitectureTest` rules can be bypassed in ways that bring back version 4 UUIDs
+### WR-02: `IDENTIFIER_FACTORY_SUPERTYPE` matches any constructor call after a comma, and its KDoc claims otherwise
 
-**File:** `tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt:157-160`
-**Issue:** The test exists to guarantee that no backend production source produces an identifier outside the one
-generator. Its patterns have holes that leave that guarantee unproven.
+**File:** `tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt:184-188`
+**Issue:** The KDoc says a colon or comma "is the only place such a call can stand for a subclass". The converse is not
+true: the comma also precedes ordinary call arguments, so `listOf(first, UuidGeneratorIdentifierFactory())` or
+`register(name, UuidGeneratorIdentifierFactory())` in any production file (a Spring configuration, a test-support
+helper in `main`) is counted as a subclass and fails the "exactly one class extends IdentifierFactory" test with a
+message about subclasses. The probe test only covers `=`-position uses, so it hides this. The regex also does not check
+that the name resolves to Axon's type (any `FooIdentifierFactory` from another library matches), and a `typealias`
+bypasses it. The rule's failure mode today is a false positive, which pushes a future maintainer to loosen it.
+**Fix:** Anchor the match to a class or object header instead of a bare separator, for example
+`(?:\\bclass\\s+\\w+[^{=]*?|\\bobject\\s*\\w*\\s*)[:,]\\s*[\\w.]*IdentifierFactory\\s*\\(` with `DOT_MATCHES_ALL` off, or
+use Konsist's `KoClassDeclaration.parents()` / `objects()` over the `KoFileDeclaration` so that supertypes are read from
+the declaration. Add a probe line `val list = listOf(a, UuidGeneratorIdentifierFactory())` that must not be counted, and
+correct the KDoc.
 
-- `RANDOM_UUID_CALL = \brandomUUID\s*\(` requires an opening parenthesis. The method reference `UUID::randomUUID`
-  (for example `val newId = UUID::randomUUID`, or a `Supplier` field) has none and passes.
-- Nothing matches `kotlin.uuid.Uuid.random()` or `Uuid.generateV4()`, the Kotlin standard library's version 4 factory.
-  Those names are idiomatic in Kotlin 2.4. A project that prefers idiomatic Kotlin is likely to reach for them.
-- `JUG_IMPORT` only matches lines that start with `import`. A fully qualified use, such as
-  `com.fasterxml.uuid.Generators.randomBasedGenerator().generate()`, passes.
+### WR-03: ADR states that `unguessable()` is lock-free; JUG's generator takes a lock
 
-The KDoc and ADR-0025 ("fails the build on a call of the random UUID factory of the JDK in backend production sources")
-read as complete. They are not.
-
-**Fix:** Widen the patterns and add probe cases for each form.
-
-```kotlin
-val RANDOM_UUID_CALL = Regex("\\brandomUUID\\b|\\bUuid\\s*\\.\\s*(random|generateV4)\\b|\\bnameUUIDFromBytes\\b")
-val JUG_REFERENCE = Regex("\\bcom\\s*\\.\\s*fasterxml\\s*\\.\\s*uuid\\b") // import or fully qualified use
-```
-
-If `nameUUIDFromBytes` (version 3) is legitimate later, allow-list it explicitly instead of leaving it unmatched.
+**File:** `docs/adr/0025-uuidv7-identifiers-from-one-generator.md:129`
+**Issue:** "`unguessable()` promises no order and stays lock-free." In JUG 5.2.0, `TimeBasedEpochRandomGenerator.construct`
+wraps `_random.nextBytes(_lastEntropy)` in a `ReentrantLock`, over a single shared `_lastEntropy` array. So
+`unguessable()` serializes every draw of the process too, behind a `SecureRandom`. The statement is a stated fact of an
+accepted ADR, and the Consequences line "Bad, because `timeOrdered()` takes a lock" implies the other operation does
+not. The kernel KDoc phrase "needs no such lock of its own" is accurate, the ADR phrase is not.
+**Fix:** Reword to "`unguessable()` promises no order, so it adds no lock of its own beyond the one inside JUG", and in
+Consequences say that both operations serialize the draws of one process for microseconds.
 
 ## Info
 
-### IN-01: ADR-0025 says `unguessable()` is lock-free, but JUG takes a lock on every call
+### IN-01: "74 random bits" is 73 for `timeOrdered()`
 
-**File:** `docs/adr/0025-uuidv7-identifiers-from-one-generator.md:127`
-**Issue:** The ADR says "`unguessable()` promises no order and stays lock-free". In JUG 5.2.0,
-`TimeBasedEpochRandomGenerator.construct` holds a `ReentrantLock` (and the shared `SecureRandom`) for every draw. The
-call is not lock-free. The statement is a documentation error, not a behaviour error. The Consequences entry ("`timeOrdered()`
-takes a lock ... serializes only the draws of one process") also leaves out that `unguessable()` serializes its own
-draws.
-**Fix:** Reword to "needs no lock of its own; JUG serializes its draws internally".
+**File:** `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGenerator.kt:10-13`
+(also ADR line 118)
+**Issue:** JUG 5.2.0 executes `_lastEntropy[0] &= 0x01` after drawing the entropy, to leave headroom for the counter
+carry. The first draw of a millisecond therefore carries 73 random bits, not 74. `unguessable()` does carry 74. The KDoc
+and the ADR describe "draws the 74 bits once per millisecond". The security argument is unaffected (only `unguessable()`
+serves keys), but the number is wrong for the operation it is attached to.
+**Fix:** Say "the 73 usable random bits (JUG clears one for the counter carry)" for `timeOrdered()`, or drop the number
+for that operation.
 
-### IN-02: `Both` KDoc states the opposite call order from the code
+### IN-02: The generator exemption is by file name only
 
-**File:** `backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/CommandServiceIntegrationTest.kt:347-353`
-**Issue:** The KDoc says "Hands every record to the journal publisher first and to memory second". The code calls
-`memory.record(record)` first and `journal.record(record)` second. The mismatch will mislead anyone who debugs the
-ordering between the collected records and the published journal events. Memory first may be deliberate, because the
-engine's `finish` catches recorder exceptions only around the whole call. Either way, the comment and the code disagree.
-**Fix:** Change the KDoc to "to memory first and to the journal second", or swap the calls. State the reason for the
-order if it matters.
+**File:** `tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt:59`
+**Issue:** `.filter { it.nameWithExtension != DEFAULT_GENERATOR_FILE }` exempts every production file called
+`Version7UuidGenerator.kt` in any module and package. A copy in another module would be allowed to import JUG, which
+defeats "stays the only one".
+**Fix:** Compare `ArchitectureScopes.relativePath(it.path)` with the kernel path, or also assert in the scope test that
+exactly one production file has that name.
 
-### IN-03: The UUIDv7 assertion helper and its constants are duplicated in four places
+### IN-03: "whatever the wall clock does" overpromises; a forward clock jump persists
 
-**File:** `backend/command-service/src/componentTest/kotlin/io/github/aanbrn/courses/command/CommandServiceComponentTest.kt:278-283`
-(also `CommandServiceIntegrationTest.kt:273-278`, `UuidGeneratorIdentifierFactoryTest.kt:42-48,88-89` and
-`UuidV7Bits.kt:12-13`)
-**Issue:** `UUID_VERSION_7 = 7`, `IETF_VARIANT = 2` and the three-line "is canonical UUIDv7" assertion are copied into
-the component test, the integration test, the factory unit test and the kernel test helper. A change to the
-definition of the rule, for example also asserting the timestamp window, needs four edits.
-**Fix:** Put `String.shouldBeUuidV7()` and the constants into the command service's `testFixtures`, or into a shared
-fixture that the kernel `testFixtures` already offers. Have the tests import it.
+**File:** `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGenerator.kt:20-25,
+47-50`
+**Issue:** `lastMillis = maxOf(currentMillis(), lastMillis)` keeps the order after a backward step, by design, but it
+also means a single erroneous forward reading (a bad NTP step, a VM resume with a wrong clock) pins every later UUID of
+the process to the future timestamp until real time catches up or the process restarts, and the order across the
+restart is not kept at all. The KDoc and the ADR present the contract as holding "whatever the wall clock does" and list
+no downside. The trade-off is reasonable, but it is a decision that belongs in the ADR's Consequences. Also,
+`synchronized(this)` locks on an object that other code can lock on; a private lock object makes the guarantee
+local.
+**Fix:** Add a Consequences bullet ("the timestamp of a UUID can run ahead of the wall clock after a backward step or a
+forward jump; order holds within a process only") and use `private val lock = Any()`.
 
-### IN-04: Small reliability gaps in `CommandServiceComponentTest`
+### IN-04: ADR describes the pre-lock design in two places
 
-**File:** `backend/command-service/src/componentTest/kotlin/io/github/aanbrn/courses/command/CommandServiceComponentTest.kt:251-275`
-**Issue:**
-- `get()` builds a new `HttpClient.newHttpClient()` for every request, never closes it, and sets no request timeout.
-  Each client keeps its selector thread, and a hung actuator endpoint hangs the test until the Gradle timeout instead
-  of failing with a message.
-- `awaitRecordOf` uses `singleOrNull`. If two `DecisionRecorded` events ever mention the same student (a retry, or
-  a duplicated record), `found` stays `null` and the test ends in an Awaitility timeout with no hint that the cause
-  was a duplicate.
-
-**Fix:** Use one shared client with `HttpRequest.newBuilder(...).timeout(Duration.ofSeconds(10))`. In `awaitRecordOf`,
-filter to the matching records and fail with an explicit `check(matches.size <= 1) { "Duplicate decision records ..." }`
-once something has matched.
-
-### IN-05: Generality without instantiation — `UuidGenerator` substitution through `ServiceLoader` has one implementation
-
-**File:** `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/UuidGenerator.kt:58-79`
-**Category:** necessity
-**Issue:** The mechanism supports a substitutable generator: `ServiceLoader` selection, the at-most-one-variant check
-and the substitution prose about a ULID-style variant. The repository has exactly one implementation, `Version7UuidGenerator`.
-`UuidGeneratorIdentifierFactoryTest` asserts that no variant is registered in the service, and `UuidGeneratorTest` exercises
-the selection only with private stub classes. No caller, ADR or plan needs a second variant today, and ADR-0025 itself says
-it "names no hypothetical variant class". This rests on judgment, so it is Info. The selection is a test seam only in the
-loosest sense, because the tests construct stubs and call `select` directly, never the registration path. ADR-0025
-records that the author chose and accepted the option, so no change is required. The cost is a small amount of
-untested production behaviour, the `ServiceLoader` registration path in `instance`.
-**Fix:** Either keep it as the ADR decided, or drop the `ServiceLoader` indirection until a second variant exists
-(a plain `UuidGenerator.instance = Version7UuidGenerator` is enough, and the interface keeps the contract). If you keep it,
-add one test that registers a variant through a real `META-INF/services` file in a test classpath to cover the path
-that `instance` takes.
+**File:** `docs/adr/0025-uuidv7-identifiers-from-one-generator.md:116-121,171-173`
+**Issue:** The design bullet says `timeOrdered()` "uses `Generators.timeBasedEpochGenerator()`", while the code uses
+`MonotonicVersion7Source` (named nowhere in the ADR) around it; the lock bullet two lines later corrects this, but the
+first bullet reads as the implementation. Separately, the Consequences say `IdentifierArchitectureTest` "guards the
+single registration", but the test guards the single subclass; the service-file registration is pinned by
+`UuidGeneratorIdentifierFactoryTest` (as the Confirmation section says correctly).
+**Fix:** Name `MonotonicVersion7Source` in the design bullet and say "guards the single subclass" in Consequences.
 
 ---
 
-_Reviewed: 2026-11-30T12:00:00Z_
+_Reviewed: 2026-11-30_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
