@@ -3,6 +3,42 @@ phase: 03
 review: 03-REVIEW.md
 titles: json
 findings:
+  - id: WR-15
+    severity: warning
+    disposition: open
+    title: "`inParallel` re-sets the interrupt flag before `awaitTermination`, so an interrupted call skips the wait and reports a false suppressed exception"
+  - id: WR-16
+    severity: warning
+    disposition: open
+    title: "The skill tells agents that every non-zero Qodana exit means findings, but `scripts/qodana.sh` also exits 1 and 2 for launcher errors"
+  - id: WR-17
+    severity: warning
+    disposition: open
+    title: "The skill contradicts itself on what a `build-logic` change requires"
+  - id: IN-22
+    severity: info
+    disposition: open
+    title: "`inParallel` ignores a stuck pool silently when an unexpected `Throwable` ends the call"
+  - id: IN-23
+    severity: info
+    disposition: open
+    title: "`checkNotNull(failure)` in `inParallel` guards a state that cannot occur"
+  - id: IN-24
+    severity: info
+    disposition: open
+    title: "The skill says every command runs through `mise x --`, then lists commands that do not"
+  - id: IN-25
+    severity: info
+    disposition: open
+    title: "ADR-0014 overwrites its acceptance date, and `REQUIREMENTS.md` still states the narrow `.claude/` rule"
+  - id: IN-26
+    severity: info
+    disposition: open
+    title: "The skill, which every executor and fixer obeys, is not a governed path"
+  - id: IN-27
+    severity: info
+    disposition: open
+    title: "A timeout in one race test leaves its commands blocked at the barrier and starves the next test"
   - id: WR-12
     severity: warning
     disposition: deferred
@@ -143,20 +179,29 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 1
-total: 35
-recorded: 2026-11-30T15:16:00.301Z
+open: 10
+total: 44
+recorded: 2026-11-30T17:05:48.457Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-12 | warning | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports |
-| WR-13 | warning | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports |
-| WR-14 | warning | deferred | test-helper refinement of inParallel; the author stopped the phase 03 review and fix loop on 2026-11-30 after five rounds, production code is unaffected |
-| IN-20 | info | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports |
-| IN-21 | info | deferred | test-helper refinement of inParallel; the author stopped the phase 03 review and fix loop on 2026-11-30 after five rounds, production code is unaffected |
+| WR-15 | warning | open | - |
+| WR-16 | warning | open | - |
+| WR-17 | warning | open | - |
+| IN-22 | info | open | - |
+| IN-23 | info | open | - |
+| IN-24 | info | open | - |
+| IN-25 | info | open | - |
+| IN-26 | info | open | - |
+| IN-27 | info | open | - |
+| WR-12 | warning | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports (not in the current review) |
+| WR-13 | warning | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports (not in the current review) |
+| WR-14 | warning | deferred | test-helper refinement of inParallel; the author stopped the phase 03 review and fix loop on 2026-11-30 after five rounds, production code is unaffected (not in the current review) |
+| IN-20 | info | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports (not in the current review) |
+| IN-21 | info | deferred | test-helper refinement of inParallel; the author stopped the phase 03 review and fix loop on 2026-11-30 after five rounds, production code is unaffected (not in the current review) |
 | WR-08 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-09 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-10 | warning | deferred | necessity finding: the success-path check(terminated) in inParallel cannot fire but costs nothing as a guard; GSD keeps necessity findings out of the default fix scope, and the author's rule of 2026-11-30 ends the phase 03 review and fix loop (not in the current review) |
