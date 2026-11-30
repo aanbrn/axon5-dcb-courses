@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-29T06:48:25.760Z"
+last_updated: "2026-11-30T06:55:15.795Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: 672cf60eea4a464f68cfe8d121575fffc60f67c1
+state_head: 88321a79c32a7cce80656bd94523b0c853e27aef
 progress:
   total_phases: 13
   completed_phases: 2
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-29 - Completed quick task 261129-ig3: Apply the independent review to the UP-0018 issue draft
+Last activity: 2026-11-30 - Completed quick task 261130-irc: Set runtime claude and resolve_model_ids false explicitly in the GSD config and its policy
 
 Progress: [██░░░░░░░░] 15%
 
@@ -225,6 +225,7 @@ Recent decisions affecting current work:
 | 261129-ig3 | Apply the independent review to the UP-0018 issue draft | 2026-11-29 | dd78497 | [261129-ig3-apply-the-independent-review-to-the-up-0](./quick/261129-ig3-apply-the-independent-review-to-the-up-0/) |
 | 70 | Apply the second independent review to the UP-0018 issue draft | 2026-11-29 | d5496db | — |
 | 71 | Record UP-0018 as reported in AxonIQ/AxonFramework#5350 | 2026-11-29 | 672cf60 | — |
+| 261130-irc | Set runtime claude and resolve_model_ids false explicitly in the GSD config and its policy | 2026-11-30 | 88321a7 | [261130-irc-set-runtime-claude-and-resolve-model-ids](./quick/261130-irc-set-runtime-claude-and-resolve-model-ids/) |
 
 ## Deferred Items
 
