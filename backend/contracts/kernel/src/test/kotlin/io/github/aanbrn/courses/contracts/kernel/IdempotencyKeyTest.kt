@@ -11,6 +11,7 @@ import io.kotest.property.arbitrary.long
 import io.kotest.property.checkAll
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 /**
@@ -63,17 +64,29 @@ class IdempotencyKeyTest {
     }
 
     @Test
-    fun `a random key is a version 4 UUID and no two random keys are equal`() {
+    @Tag("IDEM-04")
+    fun `a random key is a version 7 UUID with the IETF variant and no two random keys are equal`() {
         val keys = List(RANDOM_KEYS) { IdempotencyKey.random() }
 
-        keys.forEach { it.value.version() shouldBe UUID_VERSION_4 }
+        keys.forEach {
+            it.value.version() shouldBe UUID_VERSION_7
+            it.value.variant() shouldBe IETF_VARIANT
+        }
         keys.toSet().size shouldBe RANDOM_KEYS
         IdempotencyKey.random() shouldNotBe IdempotencyKey.random()
     }
 
+    @Test
+    @Tag("IDEM-04")
+    fun `random keys of one millisecond are not counter steps of each other, so a seen key reveals no other key`() {
+        val neighbours = sameMillisecondNeighbours(NEIGHBOUR_PAIRS) { IdempotencyKey.random().value }
+
+        neighbours.forEach { (first, second) -> (second isCounterStepOf first) shouldBe false }
+    }
+
     private companion object {
         const val RANDOM_KEYS = 1_000
-        const val UUID_VERSION_4 = 4
+        const val NEIGHBOUR_PAIRS = 300
 
         fun Arb.Companion.idempotencyKey(): Arb<IdempotencyKey> =
             Arb.bind(Arb.long(), Arb.long()) { most, least -> IdempotencyKey(UUID(most, least)) }
