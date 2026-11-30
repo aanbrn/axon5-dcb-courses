@@ -16,6 +16,16 @@ before a second author or a second phase adds an event that follows another habi
 The questions are how events are named, which types their fields may use, how much data a fact carries, how an event
 changes without breaking the stored history, and where the actor that a later phase needs for a role switcher goes.
 
+### Coming from aggregates
+
+Naming, versioning, upcasters and golden files work the same with aggregates; what differs is the shape of a fact. With
+aggregates an event belongs to the stream of exactly one aggregate, so a fact that concerns a course and a student is
+split into one event per aggregate and joined by a saga, and an aggregate copies data of other aggregates into its own
+events to check a rule locally. A DCB event is one fact tagged with every entity it concerns (`StudentSubscribed` carries
+`course` and `student`), and a decision reads the facts of other entities by their tags, so a copy of data becomes the
+one exception that D-22 allows, a value a decision needs, instead of the habit. The tags take the place of the stream
+identity and become part of the stored contract that this ADR governs.
+
 ## Decision Drivers
 
 - A fact stays readable after the validation rules of the domain change.
@@ -146,3 +156,6 @@ Chosen options: the first of each pair, because together they keep the stored hi
   diagnostics event: [ADR-0020](0020-decision-records-as-diagnostic-events.md).
 - Revisit this decision when a real change needs a version 2 (this ADR then gains the first upcaster as its worked
   example), or when the minimal facts make a projection unreasonably expensive.
+- The update of 2026-11-30 (plan 03-26, UAT gap G-03-20) changed no decision. It added the subsection Coming from
+  aggregates to the Context for readers who move from aggregates to DCB. The full comparison per scenario follows with
+  DOC-07 and DOC-08 in Phase 13.

@@ -26,6 +26,13 @@ options (the chosen one included) and state the outcome with its consequences. K
 is a trade-off between named forces, Pros and Cons of the Options when the options need a closer comparison, and More
 Information for evidence, links and the criteria that make you revisit the decision.
 
+Coming from aggregates: when the decision departs from what an aggregate-based design would do, end Context and Problem
+Statement with a level-3 subsection `### Coming from aggregates` of three to five sentences: what one would do with
+aggregates, why that is worse here, and what the DCB design does instead. Aggregates are not a Considered Option,
+because the project excludes them. The full comparison per scenario belongs to the documentation (DOC-07, DOC-08). Leave
+the subsection out when an aggregate-based design would decide the same way, as for most tooling and infrastructure
+decisions.
+
 Confirmation says how compliance with the decision is checked (a test, a Gradle check, a review duty). Put the
 criteria for revisiting the decision there or under More Information.
 -->
@@ -35,6 +42,11 @@ criteria for revisiting the decision there or under More Information.
 ## Context and Problem Statement
 
 What forces the decision: the situation, the problem in two or three sentences, and the constraints that apply.
+
+### Coming from aggregates
+
+<only for a decision that departs from aggregate practice: what one would do with aggregates, why that is worse here and
+what the DCB design does instead; delete this subsection otherwise>
 
 ## Decision Drivers
 

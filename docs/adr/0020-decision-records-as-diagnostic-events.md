@@ -25,6 +25,15 @@ engine, and left the question of where a record is stored to this phase. The con
 - The shape of the first record that is stored is read by the Phase 4 projection and the Phase 11 explorer, so the event
   type, its namespace and its tag key are one-way choices.
 
+### Coming from aggregates
+
+With aggregates, what a decision knew is implicit: the aggregate identifier and the sequence number it was loaded at name
+exactly the events it saw. A technical event appended to that stream would raise the sequence number and make the next
+command on the aggregate conflict, so a record cannot live beside the events it explains. A DCB decision sees the result
+of a query across several entities, so its knowledge is a set of criteria plus a global position that has to be written
+down, the knowledge marker. Because a tag, not a stream, decides membership of a boundary, a record that carries only its
+own decision tag can live in the same journal without entering any business decision.
+
 ## Decision Drivers
 
 - A record exists for every attempt, including the rejections and the conflicts of a retried command.
@@ -170,3 +179,6 @@ How the pieces fit:
 - Revisit this decision when the licence allows a second context at no cost to the contributor, when records become
   evidence that a loss window cannot be allowed for, or when Axon publishes the extension point that
   [ADR-0006](0006-decision-record-capture.md) asks for and the capture changes.
+- The update of 2026-11-30 (plan 03-26, UAT gap G-03-20) changed no decision. It added the subsection Coming from
+  aggregates to the Context for readers who move from aggregates to DCB. The full comparison per scenario follows with
+  DOC-07 and DOC-08 in Phase 13.
