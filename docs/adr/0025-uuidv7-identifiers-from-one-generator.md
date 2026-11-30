@@ -126,7 +126,7 @@ class.
   clock and counts under one lock of its own, held for microseconds, so its contract holds in every thread. The same
   lock keeps the last timestamp and hands JUG the larger of it and the clock reading, because JUG restarts the count
   with older bits when the wall clock steps backwards. The contract therefore holds whatever the wall clock does.
-  `unguessable()` promises no order and stays lock-free.
+  `unguessable()` promises no order, so it adds no lock of its own beyond the one inside JUG.
 - The selection: `UuidGenerator.instance` is resolved through `ServiceLoader`. No registration selects the default, one
   registration in `META-INF/services/io.github.aanbrn.courses.contracts.kernel.UuidGenerator` replaces it, and more than
   one fails. `ServiceLoader` fits because the callers are companion functions and Axon's static factory, so there is no
@@ -182,7 +182,8 @@ class.
   - the identifiers of the update checker, which `AXONIQ_UPDATE_CHECKER_DISABLED` switches off.
 - Bad, because an identifier format that is not 128 bits cannot be adopted without changing the identifier type that
   stored events, serializers and SQL types carry.
-- Bad, because `timeOrdered()` takes a lock. It is held for microseconds and serializes only the draws of one process.
+- Bad, because both operations take a lock: `timeOrdered()` the lock of its own, and both the lock inside JUG, which
+  guards the shared entropy of a generator. Each is held for microseconds and serializes only the draws of one process.
 
 ### Confirmation
 
