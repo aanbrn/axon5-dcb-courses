@@ -1,6 +1,6 @@
 ---
 title: "Subscribe student"
-description: "A student subscribes to a course; the decision keeps the capacity of the course and the limit of three courses per student, even under concurrent attempts for the last seat (SUBS-01, SUBS-02, SUBS-03, SUBS-05)."
+description: "A student subscribes to a course; the decision keeps the capacity of the course and the limit of three courses per student, even under concurrent attempts for the last seat or for the last course of a student (SUBS-01, SUBS-02, SUBS-03, SUBS-05)."
 ---
 
 # Subscribe student
@@ -199,6 +199,17 @@ Source: [`subscribe-student.mmd`](subscribe-student.mmd)
   subscriptions for the course, so the capacity is never exceeded.
 - Test: `forty students race for ten seats and exactly ten are subscribed without an error`
 
+### One student races for four courses
+
+- Given: a registered student and four courses with free seats, each created through a command, on a real Axon Server.
+- When: the student subscribes to the four courses at the same time, every command held back until all four have decided
+  that the student holds no course yet.
+- Then: exactly three are `Subscribed` and one is rejected with `student-course-limit-reached`. The four decisions share
+  only the student axis, so the first round conflicts for certain on it: one subscription is stored, the three other
+  commands are retried transparently, and no caller sees a technical error. The store holds exactly three subscriptions
+  for the student, so the limit is never exceeded.
+- Test: `one student races for four courses and exactly three are subscribed without an error`
+
 ### An exhausted retry is a typed overload and nothing else
 
 - Given: the same race, with the conflict retry bounded to a single retry.
@@ -251,7 +262,7 @@ subscription.
 - Tests: [`SubscribeStudentTest`](../../backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentTest.kt),
   tagged `SUBS-01`, `SUBS-02`, `SUBS-03`, `SUBS-05`, `SUBS-06`, `STUD-02` and `COURSE-07`;
   [`SubscribeRaceIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/SubscribeRaceIntegrationTest.kt),
-  tagged `SUBS-05` and `SUBS-07`;
+  tagged `SUBS-03`, `SUBS-05` and `SUBS-07`;
   [`NarrowBoundariesIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/NarrowBoundariesIntegrationTest.kt),
   tagged `SUBS-01` and `SUBS-06`; and
   [`OverloadIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/OverloadIntegrationTest.kt),
