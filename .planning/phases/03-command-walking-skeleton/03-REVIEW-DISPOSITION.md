@@ -5,11 +5,11 @@ titles: json
 findings:
   - id: WR-15
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`inParallel` re-sets the interrupt flag before `awaitTermination`, so an interrupted call skips the wait and reports a false suppressed exception"
   - id: WR-16
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "The skill tells agents that every non-zero Qodana exit means findings, but `scripts/qodana.sh` also exits 1 and 2 for launcher errors"
   - id: WR-17
     severity: warning
@@ -179,17 +179,17 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 3
+open: 1
 total: 44
-recorded: 2026-11-30T21:32:30.959Z
+recorded: 2026-11-30T21:32:49.076Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-15 | warning | open | - |
-| WR-16 | warning | open | - |
+| WR-15 | warning | fixed | 03-REVIEW-FIX.md |
+| WR-16 | warning | fixed | 03-REVIEW-FIX.md |
 | WR-17 | warning | fixed | 03-REVIEW-FIX.md |
 | IN-22 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
 | IN-23 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
