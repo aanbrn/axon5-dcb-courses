@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/axoniq-framework/issues/811"]
 reported: "2026-11-23"
-updated: "2026-11-29"
+updated: "2026-11-30"
 ---
 
 # UP-0003: A dispatch-side retry sees a DCB conflict from Axon Server only as message text
@@ -66,8 +66,9 @@ by walking the chain: AXONIQ-4005 (non-transient) when any cause is an `AxonNonT
 (transient) otherwise. A handler that wraps a failure in a typed exception therefore sends the text of the wrapped
 failure and, if that failure is non-transient, a non-transient code, whatever the typed exception says about itself.
 Queries take the same path. This is the handling side of the same hop: #811 shows the same AXONIQ-4005 with the
-original message text, and the message match described under Workaround works only because the copied cause text
-crosses the wire.
+original message text. The message match described under Workaround reads the top-level message of the dispatched
+`CommandExecutionException`, which the connector takes from the handler's own top exception, so it depends on the
+connector sending exception text across the hop, not on the copying of cause messages into the details.
 
 The impact here is the typed overload of [ADR-0024](../adr/0024-bounded-conflict-retry-and-typed-overload.md), which
 must be a transient error with no store text (T-03-10). Until quick task 261129-ezd the overload kept the store's
@@ -151,12 +152,17 @@ Caused by CANCELLED: io.axoniq.axonserver.eventstore.api.ConsistencyConditionExc
 dispatcher:    isExplicitlyNonTransient=true
 ```
 
-`ExceptionConverter.convertToErrorMessage` adds the message of the exception, or its class name when it has none, to the
-details, then does the same for every cause ([lines 94-98][chain-converter]). `ErrorCode.getCommandExecutionErrorCode`
-selects AXONIQ-4005 when `ExceptionUtils.isExplicitlyNonTransient` finds an `AxonNonTransientException` anywhere in the
-chain ([lines 117-123][chain-error-code]; [`ExceptionUtils` lines 78-81][chain-utils] in Axon Framework).
-`CommandConverter` uses both when it builds the error response of a failed command
-([lines 277 and 283][chain-command-converter]).
+The probe ran again on 2026-11-30 with Temurin 25.0.5.1 on macOS (arm64), on the same ten jars from the local Gradle
+cache and the same source file, extracted byte for byte from the block above; its output, without the three SLF4J
+warnings, was identical to the output above.
+
+`ExceptionConverter.convertToErrorMessage` takes the error message from the message of the thrown exception, or from its
+class name when it has none ([line 90][chain-converter-message]). It adds the message of the exception, or its class
+name when it has none, to the details, then does the same for every cause ([lines 94-98][chain-converter]).
+`ErrorCode.getCommandExecutionErrorCode` selects AXONIQ-4005 when `ExceptionUtils.isExplicitlyNonTransient` finds an
+`AxonNonTransientException` anywhere in the chain ([lines 117-123][chain-error-code];
+[`ExceptionUtils` lines 78-81][chain-utils] in Axon Framework). `CommandConverter` uses both when it builds the error
+response of a failed command ([lines 277 and 283][chain-command-converter]).
 
 On the dispatching side `ExceptionFactory` rebuilds a `CommandExecutionException` around an
 `AxonServer(NonTransient)RemoteCommandHandlingException` by the error code ([lines 154-168][chain-factory]), and that
@@ -164,20 +170,29 @@ exception takes the details list as its description ([`AxonServerRemoteCommandHa
 Queries do the same: `ErrorCode.getQueryExecutionErrorCode` ([lines 103-109][chain-error-code-query]) and
 `QueryConverter` ([lines 230-231][chain-query-converter] and [line 364][chain-query-converter-update]).
 
-The reference guide's page on exception handling in distributed scenarios says that exception class names, stack traces
-and detailed error information may not be meaningful to the receiving end. It does not say whether the messages of the
-causes are sent, so whether the behaviour is intended is unknown. The message match that the maintainer suggested on
-#811 for the dispatching side, as the Workaround section below records, works because this text crosses the wire, so a
-change here would remove it. The connector files are unchanged on the `main` branch of `AxonIQ/axoniq-framework` as of
-2026-11-24 (research of 2026-11-29).
+The reference guide's page on exception handling says that exception class names, stack traces and detailed error
+information may not be meaningful to the receiving end. It does not say whether the messages of the causes are sent, so
+whether the behaviour is intended is unknown. The message match that the maintainer suggested on #811 for the
+dispatching side, as the Workaround section below records, reads the top-level message of the dispatched
+`CommandExecutionException`. `ExceptionFactory` takes that message from the error message
+([lines 162-168][factory]), and `ExceptionConverter` takes the error message from the handler's top exception (see
+above). In the experiment of 2026-11-28 the top-level message carried the conflict's class name and text, apparently
+because the handler's top exception is a wrapper whose message is the text of its cause (an inference, not a
+measurement). The same text also reached the message of the remote cause and the exception descriptions, which come
+from the copied cause messages. So a connector change that stops sending exception text would remove what the suggested
+match reads, while a change limited to the copying of cause messages would affect a match on the remote cause or on the
+descriptions, not the match on the top-level message. All the connector and Axon Framework files anchored in this record
+are identical on the `main` branches to the tags, as checked on 2026-11-30.
 
 Because the connector sends the chain, `CommandOverloadedException` has no cause, so the connector sends its own message
 only and a transient code. It extends `HandlerExecutionException` instead of `CommandExecutionException` because of
 [UP-0018](0018-command-execution-exception-nullable-cause.md). `OverloadTranslatingRetryScheduler` logs the store's
 failure locally and builds the overload from the attempt count alone. The marker sites are listed under Workaround.
 
-Publication of these findings is gated, see the status of 2026-11-29 under Upstream issue draft.
+The status of 2026-11-30 under Upstream issue draft records that the publication gate of these findings is met. They are
+drafted as a comment on #811 at the end of this record and are not posted.
 
+[chain-converter-message]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ExceptionConverter.java#L90
 [chain-converter]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ExceptionConverter.java#L94-L98
 [chain-error-code]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ErrorCode.java#L117-L123
 [chain-error-code-query]: https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ErrorCode.java#L103-L109
@@ -245,8 +260,8 @@ retries `AppendEventsTransactionRejectedException` on the handling side by defau
 exception mapping show it.
 
 The message-text match available on 5.4.2 does not meet the criterion, because it depends on the wording of a message.
-The issue is on the Axoniq Framework 5.8.0 milestone (on 2026-11-24), but the proposed classification would land in
-Axon Framework, so check the release notes of both.
+The issue is on the Axoniq Framework 5.8.0 milestone (on 2026-11-24, confirmed by the maintainer on 2026-11-30), but the
+proposed classification would land in Axon Framework, so check the release notes of both.
 
 That criterion covers the handling-side retry and its two markers. The two cause-chain markers have their own
 criterion: an Axoniq Framework release in which the connector builds the remote error from the thrown exception's own
@@ -304,6 +319,53 @@ withdrawn unpublished. Before they are raised, re-run the searches of 2026-11-29
 and pull requests for `ExceptionConverter`, `ErrorMessage details`, `AXONIQ-4005`, `non-transient`, `NonTransient cause`,
 `error details message cause`, `convertToErrorMessage`, `exception message leak` and `CommandExecutionException`, and
 the list of open pull requests), re-read #811 with its comments, and re-check the line anchors against the tags.
+
+Maintainer response on 2026-11-30
+([comment](https://github.com/AxonIQ/axoniq-framework/issues/811#issuecomment-7275051216)): thanks for circling back,
+it is great to hear that the suggested workaround does as planned. The issue stays under 5.8.0, and the Framework team
+is hoped to have time to pick it up by then. The question of 2026-11-28, whether to open an Axon Framework issue first
+to agree on the shape of the enumeration, was not answered directly; the reply indicates that the Framework team will
+pick the issue up.
+
+Status on 2026-11-30: open, milestone "Release 5.8.0", label "Priority 3: Could", no assignee, and three comments, of
+which the response above is the newest. Besides the author's own commit of 2026-11-23 no other issue or pull request
+refers to it. Author decision of 2026-11-30: no standalone thank-you reply. The handler-side findings of the section
+"The handler side: the connector sends the whole cause chain" go to #811 as one comment, not as a new issue, because the
+Framework team takes #811 for 5.8.0 and the findings help it design the fix. The publication gate of 2026-11-29 is met
+by this reply (author decision), and the re-verification that the gate required is recorded in the two paragraphs below.
+The author decision words the dependency of the maintainer's message match as the copied cause text. The connector
+source and the experiment of 2026-11-28 show a narrower dependency: the suggested match reads the top-level message of
+the dispatched `CommandExecutionException`, which the connector takes from the handler's own top exception, and the
+copying of cause messages into the details feeds only the remote cause and the exception descriptions. The record and
+the draft state this narrower form. The draft sits under the heading at the end of this record and is not posted;
+posting follows an independent review and the author's approval.
+
+Searches of 2026-11-30 on `AxonIQ/axoniq-framework` (issues and pull requests, merged and closed ones included), one
+per term. `ExceptionConverter`: #326, "`HandlerExecutionException` details are carried over", merged on 2026-08-05
+before 5.4.2, whose description concerns the carrying over of the details, not the copying of cause messages or the
+error code selection, and #568, which by its title splits the Spring Cloud connector into packages, merged, not
+relevant. `ErrorMessage details`: no hit. `AXONIQ-4005`: #811 only. `non-transient`: no relevant hit (by their titles,
+#792 and merged pull requests that bump dependencies or touch unrelated components). `NonTransient cause`: no hit.
+`error details message cause`: no hit. `convertToErrorMessage`: no hit. `exception message leak`: no hit.
+`CommandExecutionException`: #811, #323 (closed, "`HandlerExecutionException` details lost for command and query in Axon
+Server", fixed by #326) and #637 (merged, empty command results), none of which changes the cause copying or the error
+code selection. Of the 22 open pull requests none has a title about error conversion, and the file lists of #542, #656,
+#683, #753 and #799 contain none of `ExceptionConverter`, `ErrorCode`, `ExceptionFactory`, `CommandConverter` and
+`QueryConverter`. On `AxonIQ/AxonFramework`: `retry classification`: no hit; `HandlerExecutionException details`: #4867
+and #2796, both merged, neither of which adds a retry classification by its title; `RetryPolicy`: #4662 (merged, the
+decoration of `RetryingCommandBus` when a `RetryScheduler` is present) and dependency bumps;
+`axoniq-framework/issues/811`: no hit. No issue or pull request for the retry-oriented classification exists in either
+repository, and the timeline of #811 shows no cross-reference.
+
+Line anchors re-checked on 2026-11-30: for each of the eleven link labels that point at a source file and for the new
+label `[chain-converter-message]`, the file was fetched at its tag (`axoniq-5.4.2` or `axon-5.4.2`) and the anchored
+lines show what this record says of them; `ExceptionConverter` line 90 sets the error message from the message of the
+thrown exception, or its class name. The same files were fetched from `main` and are identical to the tags, so the line
+numbers are unchanged. The reference guide's page on exception handling (fetched on 2026-11-30) still says nothing on
+whether the messages of the causes are sent. Its section "Results or exceptions" carries the sentence on class names,
+stack traces and detailed error information, and its section on distributed scenarios says, among other things, that
+Axon wraps an exception from a handler in a `CommandExecutionException` or `QueryExecutionException` that can be
+transmitted safely.
 
 ### A dispatch-side retry cannot recognise a DCB conflict that arrives from Axon Server
 
