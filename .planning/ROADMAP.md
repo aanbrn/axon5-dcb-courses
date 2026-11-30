@@ -184,8 +184,8 @@ Plans:
 - [x] 03-27-PLAN.md — G-03-114: kernel extension point `UuidGenerator` (one identifier source, ServiceLoader selection, UUIDv7 default `Version7UuidGenerator` with `timeOrdered()` and `unguessable()`), entity IDs and idempotency keys on it, specification tests, kernel clause of IDEM-04 and the regenerated catalogue (wave 1)
 - [x] 03-28-PLAN.md — G-03-114: ServiceLoader-registered `UuidGeneratorIdentifierFactory` in the command service delegating to `UuidGenerator`, Axon Server, Spring and unit proofs, architecture rule, Axon clause of IDEM-04 and the regenerated catalogue (wave 2)
 - [x] 03-29-PLAN.md — G-03-114: ADR-0025 (author decisions of 2026-11-30: scope of indexed or persisted identifiers, one source, names; out-of-scope third-party sites; factory move obligation), pointers in ADR-0007/0020/0021, T-03-16/AR-03-03 rationale, IDEM-04 standing obligation (wave 3)
-- [ ] 03-30-PLAN.md — G-03-116: scenario-led `Coming from aggregates` subsection at the start of the Context of ADR-0022 (tracer), ADR-0021 and ADR-0024, gated by a fresh-agent reader test and a shape check; reader, room, placement and reader-test gate in the ADR template and the DOC-03 clause (wave 1)
-- [ ] 03-31-PLAN.md — G-03-116: the same for ADR-0020 (framed as the cost DCB adds), ADR-0023 and ADR-0026 with the harness of 03-30; shape check over all six ADRs (wave 2)
+- [ ] 03-30-PLAN.md — G-03-116: scenario-led `Coming from aggregates` subsection at the start of the Context of ADR-0022 (tracer), ADR-0021 and ADR-0024, gated by a fresh-agent reader test and a shape check committed as the standing scripts `scripts/adr/reader-test.sh` and `scripts/adr/shape-check.sh`; reader, room, placement and the reader-test gate (naming the scripts) in the ADR template and the DOC-03 clause (wave 1)
+- [ ] 03-31-PLAN.md — G-03-116: the same for ADR-0020 (framed as the cost DCB adds), ADR-0023 and ADR-0026 with the `scripts/adr/` gate that 03-30 adds; shape check over all six ADRs (wave 2)
 
 **Wave 1**
 - [x] 03-01-PLAN.md — Tracer: register a student end to end on Axon Server (decision model, contracts, slice registration)
