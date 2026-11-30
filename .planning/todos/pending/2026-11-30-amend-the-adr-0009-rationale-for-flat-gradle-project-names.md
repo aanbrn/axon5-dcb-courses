@@ -65,7 +65,11 @@ Also, in the same amendment, decide the regrouping of `tooling/`:
   consumers, CI path filters, REUSE annotations and docs that name the old path.
 - Split `:tooling:architecture` into two modules. The author decided this on 2026-11-30 after an inventory of the 21
   test classes and the `main` code:
-  - `backend/architecture`, named `:architecture` and mapped with `projectDir`. It gets the DCB architecture rules of
+  - `backend/architecture-rules`, named `:architecture-rules` and mapped with `projectDir` (author's choice of name,
+    2026-11-30). The bare name `architecture` reads as a module that holds the architecture itself. `architecture-tests`
+    names the mechanism, which the `architectureTest` suite and the `courses.architecture-tests` plugin already show, and
+    it would not cover the catalogue generator. `-rules` pairs with `:tooling:code-rules`. It also fits the generator,
+    which builds the business-rule and rejection catalogues from the same rules and `RuleTag` tags. It gets the DCB architecture rules of
     the backend (`ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`,
     `EventsPackageArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `SliceArchitectureTest`,
     `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`,
@@ -78,7 +82,7 @@ Also, in the same amendment, decide the regrouping of `tooling/`:
     `ContainerImageArchitectureTest`, `TestNamingArchitectureTest` and `ScopeSanityArchitectureTest`. Revisit which
     module owns `ScopeSanity` once the scopes are split.
   - The shared helpers (`ArchitectureScopes`, `KotlinCodeView`, `SuppressAnnotation`) become `testFixtures` of
-    `:tooling:code-rules`, following the project's Java Test Fixtures convention. `:architecture` uses them through
+    `:tooling:code-rules`, following the project's Java Test Fixtures convention. `:architecture-rules` uses them through
     `architectureTestImplementation(testFixtures(...))`; do not duplicate them. If the catalogue generator in `main`
     needs them as well, give them a home its runtime classpath can reach, and record that choice.
   - Konsist resolves scopes from the repository root, so the split changes ownership and naming, not what is checked.
