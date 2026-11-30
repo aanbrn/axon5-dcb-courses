@@ -6,6 +6,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /**
  * Runs [task] in each of [threads] threads, all released at once behind a latch, and returns their results in thread
@@ -21,6 +22,7 @@ import java.util.concurrent.TimeUnit
  * fails the call with a [java.util.concurrent.TimeoutException], so a deadlock fails the test and does not hang the
  * build.
  *
+ * @param T the result type of a task
  * @param threads the number of threads, and so the number of results
  * @param task the work of one thread
  * @return the results of the tasks, one per thread
@@ -28,41 +30,47 @@ import java.util.concurrent.TimeUnit
 fun <T> inParallel(threads: Int, task: () -> T): List<T> {
     val pool = Executors.newFixedThreadPool(threads)
     var failure: Throwable? = null
-    try {
-        val start = CountDownLatch(1)
-        val results =
-            List(threads) {
-                pool.submit(
-                    Callable {
-                        start.await()
-                        task()
-                    },
-                )
+    var succeeded = false
+    val values =
+        try {
+            val start = CountDownLatch(1)
+            val results =
+                List(threads) {
+                    pool.submit(
+                        Callable {
+                            start.await()
+                            task()
+                        },
+                    )
+                }
+            start.countDown()
+            results.map { it.get(TASK_TIMEOUT_SECONDS, TimeUnit.SECONDS) }.also { succeeded = true }
+        } catch (e: ExecutionException) {
+            failure = e.cause ?: e
+            null
+        } catch (e: TimeoutException) {
+            failure = e
+            null
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            failure = e
+            null
+        } finally {
+            pool.shutdownNow()
+            val terminated =
+                try {
+                    pool.awaitTermination(TERMINATION_SECONDS, TimeUnit.SECONDS)
+                } catch (e: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    false
+                }
+            // A failed call keeps its own exception and carries the stuck pool as a suppressed one.
+            if (!terminated) {
+                failure?.addSuppressed(IllegalStateException("A task ignored the shutdown of the pool"))
+                check(!succeeded) { "A task ignored the shutdown of the pool" }
             }
-        start.countDown()
-        return results.map { it.get(TASK_TIMEOUT_SECONDS, TimeUnit.SECONDS) }
-    } catch (e: ExecutionException) {
-        failure = e.cause ?: e
-        throw failure
-    } catch (e: Throwable) {
-        failure = e
-        throw e
-    } finally {
-        pool.shutdownNow()
-        val terminated =
-            try {
-                pool.awaitTermination(TERMINATION_SECONDS, TimeUnit.SECONDS)
-            } catch (e: InterruptedException) {
-                Thread.currentThread().interrupt()
-                false
-            }
-        // A failed call keeps its own exception and carries the stuck pool as a suppressed one.
-        if (failure == null) {
-            check(terminated) { "A task ignored the shutdown of the pool" }
-        } else if (!terminated) {
-            failure.addSuppressed(IllegalStateException("A task ignored the shutdown of the pool"))
         }
-    }
+    return values ?: throw checkNotNull(failure)
 }
 
 private const val TASK_TIMEOUT_SECONDS = 60L
