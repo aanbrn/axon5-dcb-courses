@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-30T12:50:46.026Z"
+last_updated: "2026-11-30T13:12:25.216Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: 6746816e1fb244b774c6358e066623ec388abf5c
+state_head: 62ed9bc4486f67ade1cde06896b3ed659b4ae986
 progress:
   total_phases: 13
   completed_phases: 2
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-22)
 Phase: 03 (Command Walking Skeleton) — EXECUTING
 Plan: 1 of 25
 Status: Executing Phase 03
-Last activity: 2026-11-30 - Completed quick task 261130-qiz: Record the Axon maintainer replies and draft the upstream comments
+Last activity: 2026-11-30 - Completed quick task 261130-rko: Write ADR-0026 for D-26: one narrow decision model per slice
 
 Progress: [██░░░░░░░░] 15%
 
@@ -140,7 +140,6 @@ Recent decisions affecting current work:
 - [2026-11-30] [tooling] Pin the Claude Code settings schema for the Qodana gate — [todo file](.planning/todos/pending/2026-11-30-pin-the-claude-code-settings-schema-for-qodana.md)
 - [2026-11-30] [planning] Rename the interim milestone audit to v1.0 at the v1 audit — [todo file](.planning/todos/pending/2026-11-30-rename-the-interim-milestone-audit-to-v1-0-at-the-v1-audit.md)
 - [2026-11-30] [tooling] Update GSD from 1.23.0 to 1.24.0 after its cooldown — [todo file](.planning/todos/pending/2026-11-30-update-gsd-to-1-24-0-after-cooldown.md)
-- [2026-11-30] [docs] Write ADR-0026 for narrow decision models per slice — [todo file](.planning/todos/pending/2026-11-30-write-adr-0026-for-narrow-decision-models.md)
 
 ### Blockers/Concerns
 
@@ -233,6 +232,7 @@ Recent decisions affecting current work:
 | 74 | Restore the open Info findings IN-01..IN-04 of review 7904197 to the phase 03 disposition ledger as IN-06..IN-09 | 2026-11-30 | 6022e1c | — |
 | 261130-pzs | Close phase 03 code review findings IN-07, IN-08 and IN-09 (old IN-02..IN-04 of review 7904197) | 2026-11-30 | c9d72fa | [261130-pzs-close-phase-03-code-review-findings-in-0](./quick/261130-pzs-close-phase-03-code-review-findings-in-0/) |
 | 261130-qiz | Record the 2026-11-30 Axon maintainer replies in UP-0018 and UP-0003 and draft the #5350 reply and the #811 findings comment | 2026-11-30 | 6746816 | [261130-qiz-record-the-2026-11-30-axon-maintainer-re](./quick/261130-qiz-record-the-2026-11-30-axon-maintainer-re/) |
+| 261130-rko | Write ADR-0026 for D-26: one narrow decision model per slice | 2026-11-30 | 62ed9bc | [261130-rko-write-adr-0026-for-d-26-one-narrow-decis](./quick/261130-rko-write-adr-0026-for-d-26-one-narrow-decis/) |
 
 ## Deferred Items
 
