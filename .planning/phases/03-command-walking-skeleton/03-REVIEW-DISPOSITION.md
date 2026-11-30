@@ -5,53 +5,53 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: fixed
-    title: "`timeOrdered()` violates its strict-ordering contract when the clock steps backwards"
+    disposition: open
+    title: "`RANDOM_UUID_CALL` can be bypassed through the `Uuid.Companion` spelling"
   - id: WR-02
     severity: warning
-    disposition: fixed
-    title: "`IdentifierArchitectureTest` rules can be bypassed in ways that bring back version 4 UUIDs"
+    disposition: open
+    title: "`IDENTIFIER_FACTORY_SUPERTYPE` matches any constructor call after a comma, and its KDoc claims otherwise"
+  - id: WR-03
+    severity: warning
+    disposition: open
+    title: "ADR states that `unguessable()` is lock-free; JUG's generator takes a lock"
   - id: IN-01
     severity: info
     disposition: open
-    title: "ADR-0025 says `unguessable()` is lock-free, but JUG takes a lock on every call"
+    title: "\"74 random bits\" is 73 for `timeOrdered()`"
   - id: IN-02
     severity: info
     disposition: open
-    title: "`Both` KDoc states the opposite call order from the code"
+    title: "The generator exemption is by file name only"
   - id: IN-03
     severity: info
     disposition: open
-    title: "The UUIDv7 assertion helper and its constants are duplicated in four places"
+    title: "\"whatever the wall clock does\" overpromises; a forward clock jump persists"
   - id: IN-04
     severity: info
     disposition: open
-    title: "Small reliability gaps in `CommandServiceComponentTest`"
+    title: "ADR describes the pre-lock design in two places"
   - id: IN-05
     severity: info
     disposition: open
     title: "Generality without instantiation — `UuidGenerator` substitution through `ServiceLoader` has one implementation"
-  - id: WR-03
-    severity: warning
-    disposition: fixed
-    title: "String-typed value deserializers accept any JSON scalar and misreport structured tokens"
-open: 5
+open: 8
 total: 8
-recorded: 2026-11-30T09:23:04.203Z
+recorded: 2026-11-30T11:09:44.168Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | 03-REVIEW-FIX.md |
-| WR-02 | warning | fixed | 03-REVIEW-FIX.md |
+| WR-01 | warning | open | - |
+| WR-02 | warning | open | - |
+| WR-03 | warning | open | - |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
 | IN-04 | info | open | - |
-| IN-05 | info | open | - |
-| WR-03 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| IN-05 | info | open | - (not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.
