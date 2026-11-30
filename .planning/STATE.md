@@ -4,10 +4,10 @@ current_phase: 03
 current_phase_name: Command Walking Skeleton
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-30T08:32:14.725Z"
+last_updated: "2026-11-30T11:26:46.682Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: f3c10ed4b0708806694606208b32c831fdb518ce
+state_head: 6022e1cdbb082af12a0971bb1f5fe8ddd0326168
 progress:
   total_phases: 13
   completed_phases: 2
@@ -230,6 +230,7 @@ Recent decisions affecting current work:
 | 71 | Record UP-0018 as reported in AxonIQ/AxonFramework#5350 | 2026-11-29 | 672cf60 | — |
 | 261130-irc | Set runtime claude and resolve_model_ids false explicitly in the GSD config and its policy | 2026-11-30 | 88321a7 | [261130-irc-set-runtime-claude-and-resolve-model-ids](./quick/261130-irc-set-runtime-claude-and-resolve-model-ids/) |
 | 261130-l83 | Amend plan 03-29 so ADR-0025 covers ULID and rejects KSUID among its considered options | 2026-11-30 | f3c10ed | [261130-l83-amend-plan-03-29-so-adr-0025-covers-ulid](./quick/261130-l83-amend-plan-03-29-so-adr-0025-covers-ulid/) |
+| 74 | Restore the open Info findings IN-01..IN-04 of review 7904197 to the phase 03 disposition ledger as IN-06..IN-09 | 2026-11-30 | 6022e1c | — |
 
 ## Deferred Items
 
