@@ -81,6 +81,8 @@ class IdentifierArchitectureTest {
             """
             package probe
 
+            import kotlin.uuid.Uuid.Companion.generateV4
+
             // UUID.randomUUID()
             val text = "java.util.UUID.randomUUID()"
 
@@ -93,6 +95,8 @@ class IdentifierArchitectureTest {
             fun kotlinRandom() = kotlin.uuid.Uuid.random()
 
             fun kotlinV4() = Uuid.generateV4()
+
+            fun companionRandom() = Uuid.Companion.random()
 
             fun nameBased() = UUID.nameUUIDFromBytes(ByteArray(0))
 
@@ -166,17 +170,21 @@ class IdentifierArchitectureTest {
         const val DEFAULT_GENERATOR_FILE = "Version7UuidGenerator.kt"
         const val FACTORY_FILE = "UuidGeneratorIdentifierFactory.kt"
         const val PROBED_SUBCLASSES = 4
-        const val PROBED_UUID_FACTORIES = 6
+        const val PROBED_UUID_FACTORIES = 8
         const val PROBED_JUG_REFERENCES = 3
         const val FACTORY_CLASS = "io.github.aanbrn.courses.command.UuidGeneratorIdentifierFactory"
 
         /**
          * A name that produces a version 4 or version 3 UUID: the JDK's `randomUUID` (a call, an import or a method
-         * reference) and `nameUUIDFromBytes`, and Kotlin's `Uuid.random` and `Uuid.generateV4`. A name-based UUID that
-         * a later change needs must be allowed explicitly, not left unmatched.
+         * reference) and `nameUUIDFromBytes`, and Kotlin's `Uuid.random` and `Uuid.generateV4`, with or without the
+         * `Companion` segment, so the import `kotlin.uuid.Uuid.Companion.random` is found too. A name-based UUID that a
+         * later change needs must be allowed explicitly, not left unmatched.
          */
         val RANDOM_UUID_CALL =
-            Regex("\\brandomUUID\\b|\\bnameUUIDFromBytes\\b|\\bUuid\\s*\\.\\s*(?:random|generateV4)\\b")
+            Regex(
+                "\\brandomUUID\\b|\\bnameUUIDFromBytes\\b" +
+                    "|\\bUuid\\s*\\.\\s*(?:Companion\\s*\\.\\s*)?(?:random|generateV4)\\b",
+            )
 
         /** A reference to a package of the Java UUID Generator, in an import or fully qualified. */
         val JUG_REFERENCE = Regex("\\bcom\\s*\\.\\s*fasterxml\\s*\\.\\s*uuid\\b")
