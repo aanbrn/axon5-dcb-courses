@@ -161,22 +161,22 @@ class SubscribeRaceIntegrationTest {
                 }
                 .toSet()
         recorder.records.none { it.outcome is DecisionRecord.Outcome.Failed } shouldBe true
-        recorder.shouldHaveOneCommitAndConflictsOtherwiseInTheFirstRound(COURSES_RACED)
+        recorder.shouldHaveOneCommitAndConflictsOtherwiseInTheFirstRound()
         recorder.shouldHaveConflictedOnlyOnTheStudentAxis()
         reporter.publishEntry("maxAttempt", recorder.records.maxOf { it.attempt }.toString())
         reporter.publishEntry("conflicts", recorder.conflicts().size.toString())
     }
 
     /**
-     * Among the first attempts of the subscription commands, exactly one committed and the other [commands] minus one
-     * conflicted, which shows that the barrier made the race real. The read of the store that the test makes afterwards
-     * is recorded too, but it belongs to no command, so it is left out.
+     * Among the first attempts of the subscription commands, exactly one committed and the other [COURSES_RACED] minus
+     * one conflicted, which shows that the barrier made the race real. The read of the store that the test makes
+     * afterwards is recorded too, but it belongs to no command, so it is left out.
      */
-    private fun CollectingDecisionRecorder.shouldHaveOneCommitAndConflictsOtherwiseInTheFirstRound(commands: Int) {
+    private fun CollectingDecisionRecorder.shouldHaveOneCommitAndConflictsOtherwiseInTheFirstRound() {
         val firstRound = records.filter { it.commandType == SUBSCRIBE_STUDENT_TYPE && it.attempt == 1 }
-        firstRound shouldHaveSize commands
+        firstRound shouldHaveSize COURSES_RACED
         firstRound.count { it.outcome is DecisionRecord.Outcome.Committed } shouldBe 1
-        firstRound.count { it.outcome is DecisionRecord.Outcome.Conflict } shouldBe commands - 1
+        firstRound.count { it.outcome is DecisionRecord.Outcome.Conflict } shouldBe COURSES_RACED - 1
     }
 
     /**
