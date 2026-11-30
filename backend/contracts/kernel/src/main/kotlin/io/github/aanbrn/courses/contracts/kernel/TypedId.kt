@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.contracts.kernel
 
-import com.fasterxml.uuid.Generators
-import com.fasterxml.uuid.impl.TimeBasedEpochGenerator
 import java.util.UUID
 
 /**
@@ -41,11 +39,11 @@ open class TypedIdCompanion<T : TypedId>(val prefix: String, private val wrap: (
     fun of(uuid: UUID): T = wrap(uuid)
 
     /**
-     * Generates a new ID over a UUIDv7, which sorts by creation time.
+     * Generates a new ID over a time-ordered UUID of the project's [UuidGenerator], which sorts by creation time.
      *
      * @return a new, unique ID
      */
-    fun random(): T = wrap(uuidV7.generate())
+    fun random(): T = wrap(UuidGenerator.instance.timeOrdered())
 
     /**
      * Parses the canonical TypeID text of this ID type.
@@ -74,9 +72,4 @@ open class TypedIdCompanion<T : TypedId>(val prefix: String, private val wrap: (
         } catch (_: IllegalArgumentException) { // A bad value is the null result.
             null
         }
-
-    private companion object {
-        /** One generator for all IDs: it is thread-safe and keeps the UUIDs it hands out ordered. */
-        val uuidV7: TimeBasedEpochGenerator = Generators.timeBasedEpochGenerator()
-    }
 }

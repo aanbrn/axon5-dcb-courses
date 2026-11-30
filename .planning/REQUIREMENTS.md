@@ -81,7 +81,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **IDEM-01**: Every state-changing API call accepts an idempotency key (`Idempotency-Key`); retrying the same command returns the original outcome without appending duplicate events, enforced inside the DCB decision (key tag in the consistency boundary) rather than a separate dedup table
 - [ ] **IDEM-02**: Entity IDs (courses, students) are client-generated so that create commands are safely repeatable
-- [x] **IDEM-04**: Entity IDs use the TypeID format (type prefix + UUIDv7 in Crockford base32, e.g. `course_01jdq8x6v2f3k9m4r7t5w0y1zb`), modelled as Kotlin value classes with validation of prefix and format; the canonical TypeID string is the only representation used in DCB tags, events, API and UI (never `toString()` of a wrapper); read models store IDs as native PostgreSQL `uuid` with the prefix implied by the column (any text storage uses `COLLATE "C"`); the Kotlin codec is the project's own, verified against the official TypeID test vectors because no mature JVM library exists (ADR-0007), and TypeScript uses the official `typeid-js` library, and validation rejects malformed or wrong-type IDs at the API boundary
+- [x] **IDEM-04**: Entity IDs use the TypeID format (type prefix + UUIDv7 in Crockford base32, e.g. `course_01jdq8x6v2f3k9m4r7t5w0y1zb`), modelled as Kotlin value classes with validation of prefix and format; the canonical TypeID string is the only representation used in DCB tags, events, API and UI (never `toString()` of a wrapper); read models store IDs as native PostgreSQL `uuid` with the prefix implied by the column (any text storage uses `COLLATE "C"`); the Kotlin codec is the project's own, verified against the official TypeID test vectors because no mature JVM library exists (ADR-0007), and TypeScript uses the official `typeid-js` library, and validation rejects malformed or wrong-type IDs at the API boundary; every identifier that project code generates comes from one source, the kernel's `UuidGenerator` (ADR-0025): its UUIDv7 default gives entity IDs time-ordered UUIDs and idempotency keys unguessable ones, with random bits drawn fresh for every key
 - [ ] **IDEM-03**: Projections are idempotent under at-least-once delivery and replay (token and projection updated in one transaction, upsert semantics)
 
 ### Resilience
@@ -432,6 +432,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 - IDEM-04, GH-12 and TEST-14 are Complete for their Phase 2 scope, as recorded in 02-VERIFICATION.md.
 - IDEM-04's PostgreSQL `uuid` storage, API-boundary and `typeid-js` clauses, GH-12's skill-use clause, and TEST-14's
   AxonTestFixture, Awaitility and MockK arrive with the phases that first use them.
+- IDEM-04's clauses on the one identifier source and on Axon message identifiers were added in Phase 3 (UAT gap
+  G-03-114, plans 03-27 to 03-29), with the scope the author decided on 2026-11-30 (identifiers that are indexed or
+  persisted).
 - STUD-02 was split during Phase 3 planning, before any test carried its tag, so that each business rule has its own
   requirement ID for test tags and the rule catalogue (03-CONTEXT.md D-31): STUD-02 keeps student existence, and
   course existence became COURSE-07.
