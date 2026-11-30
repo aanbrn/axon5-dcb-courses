@@ -3,6 +3,18 @@ phase: 03
 review: 03-REVIEW.md
 titles: json
 findings:
+  - id: IN-31
+    severity: info
+    disposition: open
+    title: "New SKILL.md line exceeds the 120-column wrap used by the rest of the file"
+  - id: IN-32
+    severity: info
+    disposition: open
+    title: "SKILL.md still describes the work directory only through the unset variable"
+  - id: IN-33
+    severity: info
+    disposition: open
+    title: "KDoc names TimeoutException by its fully qualified name although it is imported"
   - id: WR-18
     severity: warning
     disposition: fixed
@@ -200,19 +212,22 @@ findings:
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
 open: 4
-total: 49
-recorded: 2026-11-30T21:57:41.735Z
+total: 52
+recorded: 2026-11-30T22:03:42.225Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-18 | warning | fixed | 03-REVIEW-FIX.md |
-| WR-19 | warning | fixed | 03-REVIEW-FIX.md |
-| IN-28 | info | deferred | info finding of the seventh review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
-| IN-29 | info | deferred | info finding of the seventh review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
-| IN-30 | info | deferred | info finding of the seventh review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
+| IN-31 | info | open | - |
+| IN-32 | info | open | - |
+| IN-33 | info | open | - |
+| WR-18 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| WR-19 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| IN-28 | info | deferred | info finding of the seventh review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
+| IN-29 | info | deferred | info finding of the seventh review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
+| IN-30 | info | deferred | info finding of the seventh review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
 | WR-15 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-16 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-17 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
