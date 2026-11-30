@@ -1,182 +1,194 @@
 ---
 phase: 03-command-walking-skeleton
-verified: 2026-11-29T05:00:00Z
+verified: 2026-11-30T09:20:00Z
 status: human_needed
-score: 5/5 must-haves verified
-covered_files: [".planning/phases/03-command-walking-skeleton/03-01-PLAN.md",".planning/phases/03-command-walking-skeleton/03-01-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-02-PLAN.md",".planning/phases/03-command-walking-skeleton/03-02-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-03-PLAN.md",".planning/phases/03-command-walking-skeleton/03-03-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-04-PLAN.md",".planning/phases/03-command-walking-skeleton/03-04-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-05-PLAN.md",".planning/phases/03-command-walking-skeleton/03-05-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-06-PLAN.md",".planning/phases/03-command-walking-skeleton/03-06-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-07-PLAN.md",".planning/phases/03-command-walking-skeleton/03-07-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-08-PLAN.md",".planning/phases/03-command-walking-skeleton/03-08-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-09-PLAN.md",".planning/phases/03-command-walking-skeleton/03-09-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-10-PLAN.md",".planning/phases/03-command-walking-skeleton/03-10-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-11-PLAN.md",".planning/phases/03-command-walking-skeleton/03-11-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-12-PLAN.md",".planning/phases/03-command-walking-skeleton/03-12-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-13-PLAN.md",".planning/phases/03-command-walking-skeleton/03-13-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-14-PLAN.md",".planning/phases/03-command-walking-skeleton/03-14-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-15-PLAN.md",".planning/phases/03-command-walking-skeleton/03-15-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-16-PLAN.md",".planning/phases/03-command-walking-skeleton/03-16-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-17-PLAN.md",".planning/phases/03-command-walking-skeleton/03-17-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-18-PLAN.md",".planning/phases/03-command-walking-skeleton/03-18-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-19-PLAN.md",".planning/phases/03-command-walking-skeleton/03-19-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-20-PLAN.md",".planning/phases/03-command-walking-skeleton/03-20-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-21-PLAN.md",".planning/phases/03-command-walking-skeleton/03-21-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-22-PLAN.md",".planning/phases/03-command-walking-skeleton/03-22-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-23-PLAN.md",".planning/phases/03-command-walking-skeleton/03-23-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-24-PLAN.md",".planning/phases/03-command-walking-skeleton/03-24-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-25-PLAN.md",".planning/phases/03-command-walking-skeleton/03-25-SUMMARY.md","backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/SubscribeRaceIntegrationTest.kt","backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/IdempotencyInterceptor.kt","backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt","backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/createcourse/CreateCourseSlice.kt","backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt"]
-covered_digest: "v4:sha256:d7a40dfb0eca660fe444589da179ffb262757a179e5c8993cd6e8205ef69d099"
-behavior_unverified: 0
+score: 14/15 must-haves verified
+covered_files: [".planning/phases/03-command-walking-skeleton/03-01-PLAN.md",".planning/phases/03-command-walking-skeleton/03-01-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-02-PLAN.md",".planning/phases/03-command-walking-skeleton/03-02-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-03-PLAN.md",".planning/phases/03-command-walking-skeleton/03-03-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-04-PLAN.md",".planning/phases/03-command-walking-skeleton/03-04-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-05-PLAN.md",".planning/phases/03-command-walking-skeleton/03-05-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-06-PLAN.md",".planning/phases/03-command-walking-skeleton/03-06-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-07-PLAN.md",".planning/phases/03-command-walking-skeleton/03-07-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-08-PLAN.md",".planning/phases/03-command-walking-skeleton/03-08-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-09-PLAN.md",".planning/phases/03-command-walking-skeleton/03-09-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-10-PLAN.md",".planning/phases/03-command-walking-skeleton/03-10-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-11-PLAN.md",".planning/phases/03-command-walking-skeleton/03-11-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-12-PLAN.md",".planning/phases/03-command-walking-skeleton/03-12-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-13-PLAN.md",".planning/phases/03-command-walking-skeleton/03-13-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-14-PLAN.md",".planning/phases/03-command-walking-skeleton/03-14-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-15-PLAN.md",".planning/phases/03-command-walking-skeleton/03-15-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-16-PLAN.md",".planning/phases/03-command-walking-skeleton/03-16-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-17-PLAN.md",".planning/phases/03-command-walking-skeleton/03-17-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-18-PLAN.md",".planning/phases/03-command-walking-skeleton/03-18-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-19-PLAN.md",".planning/phases/03-command-walking-skeleton/03-19-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-20-PLAN.md",".planning/phases/03-command-walking-skeleton/03-20-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-21-PLAN.md",".planning/phases/03-command-walking-skeleton/03-21-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-22-PLAN.md",".planning/phases/03-command-walking-skeleton/03-22-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-23-PLAN.md",".planning/phases/03-command-walking-skeleton/03-23-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-24-PLAN.md",".planning/phases/03-command-walking-skeleton/03-24-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-25-PLAN.md",".planning/phases/03-command-walking-skeleton/03-25-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-26-PLAN.md",".planning/phases/03-command-walking-skeleton/03-26-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-27-PLAN.md",".planning/phases/03-command-walking-skeleton/03-27-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-28-PLAN.md",".planning/phases/03-command-walking-skeleton/03-28-SUMMARY.md",".planning/phases/03-command-walking-skeleton/03-29-PLAN.md",".planning/phases/03-command-walking-skeleton/03-29-SUMMARY.md","backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/SubscribeRaceIntegrationTest.kt","backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/UuidGeneratorIdentifierFactory.kt","backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/IdempotencyInterceptor.kt","backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt","backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/createcourse/CreateCourseSlice.kt","backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt","backend/command-service/src/main/resources/META-INF/services/org.axonframework.common.IdentifierFactory","backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/IdempotencyKey.kt","backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/TypedId.kt","backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/UuidGenerator.kt","backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGenerator.kt","docs/adr/0020-decision-records-as-diagnostic-events.md","docs/adr/0021-idempotency-keys-inside-the-decision.md","docs/adr/0022-valid-by-construction-command-values.md","docs/adr/0023-event-catalogue-and-versioning.md","docs/adr/0024-bounded-conflict-retry-and-typed-overload.md","docs/adr/0025-uuidv7-identifiers-from-one-generator.md","docs/templates/adr.md","tooling/architecture/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt"]
+covered_digest: "v4:sha256:a97d12a664f3f9da41aa71c78039c9dc6ed8ae1097bd253cc389f56ddb517aee"
+behavior_unverified: 1
 overrides_applied: 0
+re_verification:
+  previous_status: human_needed
+  previous_score: 5/5
+  gaps_closed:
+    - "G-03-20: ADR-0020..ADR-0024 carry a `Coming from aggregates` bridge, with the template guidance and the DOC-03 ROADMAP clause as recurrence guard (plan 03-26)"
+    - "G-03-114: one UUIDv7 source (`UuidGenerator`) for entity IDs, idempotency keys and Axon message identifiers, with the ADR-0025 record (plans 03-27, 03-28, 03-29)"
+  gaps_remaining: []
+  regressions: []
 advisory:
-  - finding: "IN-05 (03-REVIEW.md, open in 03-REVIEW-DISPOSITION.md): a valid 100-code-point course name can NFKC-normalise to well over 100 characters (U+FDFA expands to 18), and the normalised name is used as the `course-name` tag value and in the criteria. Whether Axon Server limits tag size is unverified; if it does, such a CreateCourse would fail as a technical error instead of a typed result."
+  - finding: "WR-02 (03-REVIEW.md, open): `IdentifierArchitectureTest` patterns miss `UUID::randomUUID` (method reference), `kotlin.uuid.Uuid.random()` / `generateV4()` and a fully qualified JUG use. The three rules named in the 03-28 truth hold as written, and a grep over every backend, tooling and build-logic production source finds no bypass today."
     category: other
-    reason: "Not confirmed as a defect and not covered by any test; no phase success criterion names it, but it touches SC1 ('never as technical errors'). Resolve by pinning a test that creates a course with a maximal expanding name, or by bounding the normalised length."
+    reason: "The guard is weaker than ADR-0025 and the rule KDoc read. Widen the regexes and add probe cases; no current violation exists, so it blocks nothing."
+    evidence_status: "grep over production sources: no violation"
+  - finding: "IN-05 of the previous report (normalised course name unbounded as a tag value, U+FDFA expands to 18 code points under NFKC) is still unresolved. The id IN-05 was reused by a different finding in 03-REVIEW.md, so the disposition file no longer tracks it. No test creates a course with a maximal expanding name on Axon Server."
+    category: other
+    reason: "Not confirmed as a defect and outside every success criterion, but it touches SC1 ('never as technical errors'). Resolve with a test on Axon Server or a bound on the normalised length, and give it an id that is tracked."
     evidence_status: "none provided"
+  - finding: "IN-01 to IN-04 and IN-05 (generality of the ServiceLoader selection) of 03-REVIEW.md: documentation drift (ADR-0025 calls `unguessable()` lock-free), a KDoc that states the opposite call order from the code, a UUIDv7 assertion helper copied four times, and small reliability gaps in `CommandServiceComponentTest`."
+    category: other
+    reason: "Info level, recorded as open by the author; none touches a must-have."
+    evidence_status: "03-REVIEW.md"
+behavior_unverified_items:
+  - truth: "`Version7UuidGenerator.timeOrdered()` increases strictly within the process (03-27 must-have, `UuidGenerator.timeOrdered` KDoc: 'sorts after every UUID this operation returned before')"
+    test: "Make the wall clock step backwards between two `timeOrdered()` draws (the generator can be built over a `UUIDClock`), or draw from eight threads and assert the global order of all results."
+    expected: "Every UUID sorts after every UUID drawn before it, in the process, including across a backwards clock step."
+    why_human: "The lock fixes the thread race, and the per-thread order test is green, but no test asserts global order across threads or injects a regressing clock. I read JUG 5.2.0 `TimeBasedEpochGenerator.construct`: it counts only when the timestamp equals the last one, and for an older timestamp it overwrites the last timestamp, draws fresh entropy and returns a UUID that sorts before earlier ones. So the stated invariant fails on a backwards clock step (review finding WR-01, open). Uniqueness and every DCB invariant are unaffected; only the ordering promise of the KDoc, the ADR and 03-27 is."
 human_verification:
+  - test: "Decide on WR-01 (clock regression in `Version7UuidGenerator.timeOrdered()`): fix it (keep the last issued millisecond under the existing lock and feed `max(now, last)` to `construct`, plus a regressing-clock test and a global-order test) or narrow the contract wording in `UuidGenerator`, `Version7UuidGenerator`, ADR-0025 and 03-27"
+    expected: "The ordering promise and the code agree."
+    why_human: "Behavior-unverified truth; the choice between a small fix and a weaker promise is the author's. Recommended before phase completion because the violation is confirmed from the JUG source."
+  - test: "UAT test 20 re-check: read the five `### Coming from aggregates` subsections (ADR-0020 to ADR-0024) as a reader who knows aggregates"
+    expected: "Each explains what the aggregate habit is, why it fails here, and what DCB does. Verifier reading: all five do (four sentences each; set validation through lookup table, registry aggregate or reservation saga in ADR-0022; processed-keys set or dedup table in ADR-0021; stream-version versus criteria conflict in ADR-0024; one stream per aggregate versus one fact with several tags in ADR-0023; knowledge marker versus sequence number in ADR-0020)."
+    why_human: "The plan 03-26 `<human-check>` and the original UAT gap are an editorial judgment that Vale, typos, Prettier and `checkAdrs` cannot make."
   - test: "Judge prohibition (03-07): a DecisionRecorded event and the publisher log lines must not store event payloads, sourced event content or user-entered names"
-    expected: "Accept that `DecisionRecorded` holds types, tags, criteria, markers and codes only. Verifier verdict (non-authoritative, LLM judgment): the event has no payload field, the publisher logs batch size and failure type only, and student names never appear (the student tag is a TypeID). One tension for the author to rule on: for `CreateCourse` the criteria strings and the appended-event tags contain `course-name=<normalised course name>`, a transformed user-entered course name. The prohibition's second clause allows tags and criteria, so the verifier reads it as permitted."
-    why_human: "Judgment-tier prohibition, unverified-prohibition: human review recommended. Whether a normalised course name inside a tag counts as a 'user-entered name' is a policy call."
+    expected: "Accept that `DecisionRecorded` holds types, tags, criteria, markers and codes only. Verifier verdict (non-authoritative, LLM judgment): PASS. The event has no payload field, the publisher logs batch size and failure type only, and student names never appear. One tension for the author: for `CreateCourse` the criteria strings and the appended-event tags carry `course-name=<normalised course name>`, a transformed user-entered name. The prohibition's second clause allows tags and criteria. (The author ruled PASS on this in UAT test 2.)"
+    why_human: "Judgment-tier prohibition, unverified-prohibition: human review recommended."
   - test: "Judge prohibitions (03-17, 03-18): concurrency and idempotency proofs are not weakened"
-    expected: "Verifier verdict (non-authoritative): PASS. SubscribeRaceIntegrationTest, IdempotencyIntegrationTest, NarrowBoundariesIntegrationTest and DecisionCaptureIntegrationTest dispatch from a fixed thread pool through an ArrivalBarrier that holds the first append of every command, assert that no result is an exception, assert exact counts, assert a recorded conflict, use the default retry bound (25), and never purge the store. The 90 s `get` timeout is a hang guard, not a timing assertion. The retry bound of one appears only in OverloadIntegrationTest, whose subject is the bound."
+    expected: "Verifier verdict (non-authoritative): PASS. The barrier-driven tests assert zero exceptions and exact counts, use the default retry bound, and never purge the store. I re-ran all ten integration classes on this run (29 tests, 0 failures)."
     why_human: "Judgment-tier prohibition, unverified-prohibition: human review recommended."
   - test: "Judge prohibition (03-19): slice pages describe no case, code or boundary criterion that no test proves and no decision model contains"
-    expected: "Verifier verdict (non-authoritative): PASS. Four slice pages plus the overview exist; the Konsist `EventModelPageArchitectureTest` (part of the 111 passing architecture tests) fails when a page names a test that does not exist; the rejection-code catalogue lists every code with a referencing test."
-    why_human: "Judgment-tier prohibition, unverified-prohibition: human review recommended. The Konsist rule proves test names exist, not that every prose Given/When/Then sentence matches the test body."
+    expected: "Verifier verdict (non-authoritative): PASS. `EventModelPageArchitectureTest` is green and fails when a page names a test that does not exist. It proves test names exist, not that every prose sentence matches the test body."
+    why_human: "Judgment-tier prohibition, unverified-prohibition: human review recommended."
   - test: "Judge prohibition (03-24): no test is tagged with a requirement it does not prove, and no infrastructure test is tagged to fill the catalogue"
-    expected: "Verifier verdict (non-authoritative): PASS on a spot check. Tags sit on slice tests and on the race, idempotency and typed-result integration tests; component, serialization, conditional-append and record-journal tests carry none. Not every tag was read against its test body."
+    expected: "Verifier verdict (non-authoritative): PASS on a spot check. The new IDEM-04 tags sit on `Version7UuidGeneratorTest`, `UuidGeneratorTest`, `UuidGeneratorIdentifierFactoryTest` and `IdempotencyKeyTest`, which do prove the generator and factory clauses of IDEM-04. Not every tag was read against its test body."
     why_human: "Judgment-tier prohibition, unverified-prohibition: human review recommended."
   - test: "Judge prohibition (03-21): the coverage gate is not reached by lowering thresholds, adding exclusions or asserting nothing"
-    expected: "Verifier verdict (non-authoritative): PASS. `CoverageTiers` holds 95/90 (high tier) and 80/70 (whole backend); the exclusion list holds the Spring Boot entry point, the Spring and Axon wiring classes and test-fixture packages, each with a reason; no exclusion annotation exists. Measured on the verifier's own run: whole backend 97.0 % lines and 90.1 % branches, high tier 98.1 % lines and 91.0 % branches."
-    why_human: "Judgment-tier prohibition, unverified-prohibition: human review recommended. Whether the tests assert behaviour and do not merely execute lines is a judgment."
+    expected: "Verifier verdict (non-authoritative): PASS. `checkCoverageTiers` and `koverVerify` are green on this run; thresholds are unchanged (95/90 high tier, 80/70 whole backend) and the gap-closure plans added no exclusion."
+    why_human: "Judgment-tier prohibition, unverified-prohibition: human review recommended. Whether the tests assert behaviour and do not only execute lines is a judgment."
 ---
 
 # Phase 3: Command Walking Skeleton Verification Report
 
 **Phase Goal:** The command service enforces the core multi-entity invariants (unique course name, course capacity, per-student course limit) through DCB decisions, proven under real concurrency. Decision records and idempotency are built in from the very first event.
-**Verified:** 2026-11-29
+**Verified:** 2026-11-30
 **Status:** human_needed
-**Re-verification:** No, initial verification
+**Re-verification:** Yes, after UAT gap closure (G-03-20, G-03-114; plans 03-26 to 03-29). The whole phase was re-checked, not only the gap-closure must-haves.
 
-The goal is achieved in the code. Every roadmap success criterion is backed by implementation I read and by tests I ran or whose fresh results I read. The status is `human_needed` only because five judgment-tier prohibitions from the plan frontmatter must be flagged for human review (ADR-550 D4), and one open review finding (IN-05) is an unverified edge. There are no gaps and no blockers.
+The phase goal is achieved and the gap closure is real. The five roadmap success criteria still hold on HEAD: I re-ran the full Axon Server integration suite on this run (10 classes, 29 tests, 0 failures, 0 errors), plus the kernel, command-service unit, component and architecture suites. The gap-closure code exists, is wired and is covered by tests I ran. There are no blockers. The status is `human_needed` for two reasons: one gap-closure truth, the strict ordering of `timeOrdered()`, is behaviour-unverified and I confirmed from the JUG source that it breaks on a backwards clock step (WR-01), and the judgment-tier prohibitions and the UAT-20 editorial check remain human items.
 
 ## Goal Achievement
 
-### Observable Truths (ROADMAP success criteria)
+### Observable Truths
+
+Roadmap success criteria (the contract) first, then the must-haves of the four gap-closure plans.
 
 | #   | Truth | Status | Evidence |
 | --- | ----- | ------ | -------- |
-| 1 | Commands register students, create courses with client-generated TypeIDs, subscribe and unsubscribe students; duplicate normalised names, full courses, duplicate subscriptions, the 3-course limit and unknown students or courses are rejected as typed results with stable codes, never technical errors | ✓ VERIFIED | `CreateCourseSlice.kt` (course-already-exists, then course-name-taken, from a two-axis `either` criteria); `SubscribeStudentSlice.kt` (fixed D-16 order: student-not-found, course-not-found, already-subscribed, student-course-limit-reached with `MAX_COURSES_PER_STUDENT = 3`, course-full); handlers return sealed results, never throw. `SubscribeStudentTest` has 22 prose cases covering every rule and every precedence pair. `docs/catalogues/rejection-codes.md` lists 10 business codes, each referenced by a test. `CommandServiceIntegrationTest` answers all four commands with typed results on Axon Server (result file: 3 tests, 0 failures). Test result reads: unit 176, component 12, architecture 111, serialization 38, 0 failed and 0 skipped. |
-| 2 | In a concurrent integration test against real Axon Server many students race for the last seats; the run ends with exactly `capacity` subscriptions and zero infrastructure errors; append conflicts are retried transparently within a bounded policy | ✓ VERIFIED | `SubscribeRaceIntegrationTest`: 40 threads, capacity 10, `ArrivalBarrier` holds every first append, asserts zero exceptions, exactly 10 `Subscribed`, 30 `course-full`, exactly 10 stored `StudentSubscribed`, at least one conflict recorded. I re-ran it on my own run (`:command-service:integrationTest --rerun`, fresh XML at 11:49): 1 test, 0 failures, 0 errors. The earlier run showed 202 conflicts and a maximum of 7 attempts, so the retry works under real contention. `ConflictRetry.kt`: `FilteringRetryPolicy(FullJitterRetryPolicy)` inside `MaxAttemptsPolicy`, filtered on `AppendEventsTransactionRejectedException` in the cause chain, registered at order `Int.MIN_VALUE + 10` on the handling side; exhaustion becomes a typed `CommandOverloadedException`. `OverloadIntegrationTest` (bound = 1) proves the bound ends in typed overloads only. |
-| 3 | Re-sending a state-changing command with the same idempotency key returns the original outcome and appends no new events; a rejected command changed nothing and is decided afresh | ✓ VERIFIED | `IdempotencyInterceptor.kt` sources `idempotency=<key>` inside the command's own unit of work (so the key joins the append condition), restores the success of the sealed result type on a matching fingerprint, returns `idempotency-key-reused` on a different fingerprint, and proceeds on no events (a rejection leaves none). `KotlinTagResolver` adds the `idempotency` tag to every event of a keyed command. `IdempotencyIntegrationTest` (5 tests, all green on my re-run): ten concurrent registrations with one key append one event and all return `Registered`; subscribe, unsubscribe, then the same subscribe key returns `Subscribed` and appends nothing; key reuse with another payload is rejected. `IdempotencyTest` covers the rejected-then-succeeds path at unit level. |
-| 4 | Every appended event carries the expected tags and its decision record (criteria, consistency marker, outcome, retries); given-when-then tests assert tags and boundaries, including narrow-boundary no-conflict cases; a reflection test checks the tags of every event class | ✓ VERIFIED | `DecisionRecorded` (diagnostics namespace, single `decision` tag) carries sourcing criteria, knowledge marker, append criteria and marker, outcome (committed, nothing-appended, conflict, failed), attempt, rejection code and the type and tags of appended events. `DecisionRecordPublisher` publishes outside the unit of work through `EventStore.publish(null, …)`. Every appended event carries the metadata `commandId` and `attempt` plus the key and fingerprint (`IdempotencyMetadataProvider`). `DecisionRecordIntegrationTest` (committed, rejected with code and knowledge marker, conflict then retry attempt, no domain criterion returns a record, replay reproduces what the decision saw) and `CommandServiceIntegrationTest` (tags and four metadata entries) are green. `EventTagsTest` is the reflection test over the whole event catalogue and checks the exact tag table. `NarrowBoundariesIntegrationTest` covers the narrow-boundary no-conflict cases on Axon Server; `SubscribeStudentTest` has "subscriptions of other students to other courses are outside the boundary". |
-| 5 | Tests read as a business specification (prose names, business-rule tags), architecture tests enforce module and slice boundaries, the aggregated Kover report meets the high threshold for decision logic, and every slice has an Event Modeling description | ✓ VERIFIED | Prose backtick names throughout, `@Tag("<REQ-ID>")` on slice and integration tests (13 domain IDs tagged), `docs/catalogues/business-rules.md` and `rejection-codes.md` generated and drift-checked. Konsist suite of 16 classes (111 tests, all green) covers `SliceArchitectureTest`, `CommandContractArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `TestNamingArchitectureTest`, `RuleTagArchitectureTest`, `EventModelPageArchitectureTest`, `GoldenFileArchitectureTest` and more. Kover: `checkCoverageTiers` and `koverVerify` exit clean on my run; whole backend 97.0 % lines and 90.1 % branches against 80/70; high tier 98.1 % lines and 91.0 % branches against 95/90. `docs/event-model/` holds register-student, create-course, subscribe-student, unsubscribe-student and overview pages, each with rendered light and dark SVG and a `.mmd` source; `checkDiagrams` is green. |
+| 1 | SC1: commands register students, create courses (client-generated TypeIDs), subscribe and unsubscribe; duplicate normalised names, full courses, duplicate subscriptions, the 3-course limit and unknown students or courses are rejected as typed results with stable codes, never technical errors | ✓ VERIFIED | Unchanged since the previous verification except the identifier source. Slices and handlers read again; unit suite 181 tests (176 before plus 5 for the factory), 0 failed, rerun on this run. `CommandServiceIntegrationTest` (4 tests) and `RegisterStudentIntegrationTest` (3) green on Axon Server. |
+| 2 | SC2: a real-Axon-Server race for the last seats ends with exactly `capacity` subscriptions, zero infrastructure errors; conflicts retried within a bounded policy | ✓ VERIFIED | `SubscribeRaceIntegrationTest` (1 test) and `OverloadIntegrationTest` (1) green on my `--rerun` of the whole integration suite on Docker Axon Server. The retry code changed only by an UPSTREAM comment line since the previous verification. |
+| 3 | SC3: a re-sent keyed command returns the original outcome and appends nothing; a rejected command is decided afresh | ✓ VERIFIED | `IdempotencyIntegrationTest` (5 tests) green on this run. `IdempotencyKey.random()` now takes `UuidGenerator.instance.unguessable()`; `parse` is version-agnostic, so existing keys of any UUID version still match. |
+| 4 | SC4: every appended event carries its tags and its decision record; tag reflection test; narrow-boundary tests | ✓ VERIFIED | `DecisionRecordIntegrationTest` (5), `DecisionCaptureIntegrationTest` (2), `NarrowBoundariesIntegrationTest` (2), `ConditionalAppendIntegrationTest` (2), `AxonServerSerializationIntegrationTest` (4) green. `EventTagsTest` inside the 118 architecture/43 tooling tests green. |
+| 5 | SC5: prose tests with rule tags, architecture tests, Kover high threshold, Event Modeling per slice | ✓ VERIFIED | Architecture suite 118 tests (111 before plus 7 `IdentifierArchitectureTest`), 0 failed. `checkAdrs checkDiagrams spotlessCheck checkCoverageTiers koverVerify` all succeed on this run. `docs/catalogues/business-rules.md` equals the generated page (drift test in the architecture suite is green). |
+| 6 | G-03-20 (03-26): ADR-0020 to ADR-0024 each end Context with `### Coming from aggregates` (3 to 5 sentences: aggregate practice, why worse, what DCB does) carrying the five per-ADR contrasts, with no decision changed (status `accepted` and date `2026-11-27` kept, no Considered Option names aggregates, dated no-decision-changed note in More Information) | ✓ VERIFIED | Read each subsection: all five exist, four sentences each, and carry exactly the contrasts the plan names (ADR-0020 knowledge marker vs sequence number, tag vs stream; ADR-0021 processed-keys set / dedup table; ADR-0022 lookup table, registry aggregate, reservation saga; ADR-0023 one stream per aggregate vs multi-tag fact; ADR-0024 stream-version vs criteria conflict). `status`/`date` unchanged; 0 mentions of aggregates inside any `## Considered Options`; each More Information ends with the dated note pointing to DOC-07 and DOC-08 (ADR-0020 and ADR-0021 carry the ADR-0025 note after it). Whether they explain it well is the human item below. |
+| 7 | G-03-20 recurrence guard (03-26): `docs/templates/adr.md` tells later ADR authors to add the subsection when a decision departs from aggregate practice; the DOC-03 ROADMAP row carries the content clause | ✓ VERIFIED | `docs/templates/adr.md:29-33,46-48` holds the guidance and the heading; `.planning/ROADMAP.md` DOC-03 cross-cutting row (line 384) carries the clause. |
+| 8 | G-03-114 one source (03-27): `TypedIdCompanion.random()` takes `UuidGenerator.instance.timeOrdered()`, `IdempotencyKey.random()` takes `UuidGenerator.instance.unguessable()`, and no other production source of the kernel, command service, tooling or build-logic generates a UUID | ✓ VERIFIED | `TypedId.kt:46`, `IdempotencyKey.kt:36`. Grep for `randomUUID`, `Uuid.random`, `randomBasedGenerator`, `nameUUIDFromBytes`, `com.fasterxml.uuid`, `UUID::` over all production sources: only the JUG import in `Version7UuidGenerator.kt`; `RegisterStudentSlice` uses `UUID::class` as a type only. The old private JUG generator in `TypedId.kt` is gone. |
+| 9 | 03-27: `Version7UuidGenerator` returns RFC 9562 version 7 UUIDs with the IETF variant from both operations; `unguessable()` draws its 74 random bits fresh from a SecureRandom on every call | ✓ VERIFIED | `Version7UuidGenerator.kt` uses `Generators.timeBasedEpochGenerator()` and `Generators.timeBasedEpochRandomGenerator()`. `Version7UuidGeneratorTest` (6 tests) asserts version, variant, timestamp window, counter steps for `timeOrdered` and none for `unguessable`, 100 000 distinct draws across 8 threads. Kernel suite 97 tests, 0 failed, rerun. |
+| 10 | 03-27: `timeOrdered()` increases strictly within the process | ⚠️ PRESENT_BEHAVIOR_UNVERIFIED | Present and wired (a lock of its own around clock read and count). The test asserts order per thread only, and no test asserts global order or a regressing clock. JUG 5.2.0 `construct()` returns an older-timestamp UUID after a backwards clock step (source read, WR-01 open). Holds on a monotonic clock; the unconditional wording of the contract does not. Human item 1. |
+| 11 | 03-27: `UuidGenerator.instance` is selected once through `ServiceLoader`: none registered selects the default, one replaces it, more than one fails and names them; the kernel registers none and imports no Axon package | ✓ VERIFIED | `UuidGenerator.kt` (`by lazy`, `select`, `check(variants.size <= 1)` naming the classes). `UuidGeneratorTest` (4 tests) covers default, one variant, two variants with both names, kernel registers none. No `org.axonframework` import in the kernel main source set. The real registration path of `instance` is untested (IN-05 of the review, info). |
+| 12 | G-03-114 Axon half (03-28): every identifier Axon takes from `IdentifierFactory` in a command-service JVM is a UUIDv7 from the kernel generator (command id as `decision=<commandId>` tag and `commandId` metadata, domain event ids, `DecisionRecorded` ids); exactly one `IdentifierFactory` and no `UuidGenerator` variant on the classpath, proven by tagged unit tests | ✓ VERIFIED | `UuidGeneratorIdentifierFactory` returns `UuidGenerator.instance.timeOrdered().toString()`; `META-INF/services/org.axonframework.common.IdentifierFactory` names it (only registration in the repo). `UuidGeneratorIdentifierFactoryTest` (5) asserts exactly one `ServiceLoader` registration and that `IdentifierFactory.getInstance()` resolves to it, no `UuidGenerator` variant, canonical v7 text, ordered, distinct across 8 threads. `CommandServiceComponentTest` (13 tests incl. the new one, Spring context) asserts the stored event id, the command id and the journal event id are UUIDv7. `CommandServiceIntegrationTest` (4 tests incl. the new one) asserts it on Axon Server for all four committed events, five command ids and five decision-record events. All green on this run. |
+| 13 | 03-28: an architecture rule fails the build on a call of the JDK's random UUID factory in a backend production source, on a JUG import outside `Version7UuidGenerator.kt`, and on a second `IdentifierFactory` subclass | ✓ VERIFIED | `IdentifierArchitectureTest` (7 tests: scope guard, three rules, three probe tests) green. The rules fire on exactly what the truth lists; bypass forms (method reference, `kotlin.uuid`, fully qualified JUG use) are outside the truth's wording and are advisory WR-02. |
+| 14 | IDEM-04 and the catalogue (03-27, 03-28): IDEM-04 states the one-source rule and the Axon clause, and the regenerated `docs/catalogues/business-rules.md` equals the committed page | ✓ VERIFIED | `.planning/REQUIREMENTS.md:84` carries both clauses; the catalogue diff shows the new text and the four tagged test classes; the drift test in the architecture suite is green and `./gradlew build`-level checks pass. |
+| 15 | G-03-114 record (03-29): ADR-0025 records the author's decisions (scope, one source, names, `lazy` instance and the lock, ULID covered and KSUID rejected, factory placement and move obligation, Confirmation naming the tests and rule); ADR-0007, ADR-0020 and ADR-0021 point to it with a no-decision-changed note; the security register rests T-03-16 and AR-03-03 on UUIDv7 keys; the ROADMAP IDEM-04 row carries the standing obligation | ✓ VERIFIED | `docs/adr/0025-uuidv7-identifiers-from-one-generator.md` (287 lines; ULID and KSUID sections at lines 60-93 and 258-273); pointers at ADR-0007:163, ADR-0020:188, ADR-0021:179; `03-SECURITY.md` T-03-16, T-03-44, T-03-48, AR-03-03 and AR-03-05 on `UuidGenerator.unguessable()`; `ROADMAP.md:387` row names the one-generator rule, the one factory registration per JVM and the Phase 4 move. `checkAdrs` and `spotlessCheck` green on this run. |
 
-**Score:** 5/5 truths verified (0 present and behavior-unverified)
+**Score:** 14/15 truths verified (1 present, behavior-unverified)
 
 ### Required Artifacts
 
 | Artifact | Expected | Status | Details |
 | -------- | -------- | ------ | ------- |
-| `slice/createcourse/CreateCourseSlice.kt` | Name and ID uniqueness decision | ✓ VERIFIED | Forced creator model, two-tag `either` criteria, handler returns typed results; wired by `@EventSourced` and `@Component`. |
-| `slice/subscribe/SubscribeStudentSlice.kt` | Capacity and per-student limit decision | ✓ VERIFIED | Two-axis boundary (course and student), counts both subscription and unsubscription events. |
-| `slice/registerstudent`, `slice/unsubscribe` | Remaining two slices | ✓ VERIFIED | Present, with unit and integration tests. |
-| `idempotency/IdempotencyInterceptor.kt` | Key check inside the DCB boundary | ✓ VERIFIED | Sources through the command's transaction; fingerprint compare; used by the integration tests that pass. |
-| `retry/ConflictRetry.kt` | Bounded retry with typed overload | ✓ VERIFIED | Wired through the command bus decorator order constant; exercised by the race and overload tests. |
-| `capture/*` | Decision capture and journal | ✓ VERIFIED | Capture engine, publisher, rejection-code interceptor, reference provider; DecisionRecord integration tests green. |
-| `KotlinTagResolver.kt` | Boxed-value-class tags plus idempotency tag | ✓ VERIFIED | `EventTagsTest` and `AxonServerSerializationIntegrationTest` ("the TypeID tag finds the events of a course and the raw UUID finds none"). |
-| `docs/event-model/*`, `docs/catalogues/*` | DOC-05, TEST-15 pages | ✓ VERIFIED | Exist, non-stub, drift-checked by the build. |
-| `courses.coverage.gradle.kts`, `CoverageTiers.kt` | TEST-08 gate | ✓ VERIFIED | Runs in `check`; thresholds 95/90 and 80/70. |
+| `contracts/kernel/.../UuidGenerator.kt` | Extension point with `ServiceLoader` selection | ✓ VERIFIED | Interface plus `instance`/`select`; wired by `TypedId.kt`, `IdempotencyKey.kt`, the factory. |
+| `contracts/kernel/.../Version7UuidGenerator.kt` | UUIDv7 default, only JUG user | ✓ VERIFIED | Both operations; ordering claim carries WR-01. |
+| `command-service/.../UuidGeneratorIdentifierFactory.kt` and the `META-INF/services` file | Axon factory over the one generator | ✓ VERIFIED | Public, no-arg, stateless; registered; resolved in unit, component and integration JVMs. |
+| `tooling/architecture/.../IdentifierArchitectureTest.kt` | Build guard | ✓ VERIFIED | 7 tests, scope guard names the three files. Weak against bypass forms (WR-02). |
+| `Version7UuidGeneratorTest`, `UuidGeneratorTest`, `UuidV7Bits`, `UuidGeneratorIdentifierFactoryTest` | Specifications | ✓ VERIFIED | Substantive; `@Tag("IDEM-04")`; block bodies. |
+| `docs/adr/0020`..`0024` (bridges), `0025`, `docs/templates/adr.md` | Gap G-03-20 and G-03-114 records | ✓ VERIFIED | See truths 6, 7, 15. |
+| Phase 3 artifacts of the earlier verification (slices, interceptor, retry, capture, tag resolver, event-model pages, coverage gate) | Phase goal | ✓ VERIFIED | Spot regression: unchanged source plus green suites. |
 
 ### Key Link Verification
 
 | From | To | Via | Status | Details |
 | ---- | -- | --- | ------ | ------- |
-| Handler injection | Slice decision model | `@InjectEntity(idResolver = …)` | WIRED | Component and integration tests start the real context and dispatch through the gateway. |
-| Command bus | Conflict retry | decorator at `CONFLICT_RETRY_DECORATION_ORDER` | WIRED | Race test conflicts (202) end in the exact count, so the retry is in the path. |
-| Command handling | Idempotency check | handler interceptor | WIRED | `IdempotencyIntegrationTest` resend cases return the restored outcome with no append. |
-| Storage engine | Decision capture | `DecisionCaptureEngine` decorator | WIRED | `DecisionRecordIntegrationTest` reads the records from the journal. |
-| Capture | Journal | `DecisionRecordPublisher` as `DecisionRecorder` | WIRED | `CommandServiceIntegrationTest`: a record is in the journal for each of five commands. |
+| `TypedIdCompanion.random()` | `UuidGenerator.instance.timeOrdered()` | direct call | WIRED | `TypedId.kt:46` |
+| `IdempotencyKey.random()` | `UuidGenerator.instance.unguessable()` | direct call | WIRED | `IdempotencyKey.kt:36` |
+| `UuidGenerator.select` | `Version7UuidGenerator` | default when `ServiceLoader` finds none | WIRED | `UuidGeneratorTest` |
+| Axon `IdentifierFactory` | `UuidGeneratorIdentifierFactory` | `META-INF/services` | WIRED | Unit test, Spring context test and Axon Server test all see UUIDv7 ids |
+| `UuidGeneratorIdentifierFactory` | `UuidGenerator` | `generateIdentifier()` | WIRED | `UuidGeneratorIdentifierFactory.kt:41` |
+| ROADMAP DOC-03 row | `docs/templates/adr.md` | shared heading and clause | WIRED | grep |
+| ADR-0007, ADR-0020, ADR-0021 | ADR-0025 | dated More Information note | WIRED | grep |
+| Phase 3 core links (retry decorator, idempotency interceptor, capture engine, journal) | | | WIRED | Unchanged; exercised by the green integration suite |
 
 ### Data-Flow Trace (Level 4)
 
-No rendered UI in this phase (03-UI-REVIEW.md: not applicable). Backend data flow was traced instead: events written by handlers reach Axon Server and are read back by the next decision's criteria. Real data flows (counts and flags are folded from sourced events and never hard-coded).
+No rendered UI. Identifier flow traced end to end: `UuidGenerator` to the factory to the command message id to the `decision` tag and `commandId` metadata to the stored event, read back from Axon Server by `CommandServiceIntegrationTest` and shown to be UUIDv7. Flowing, not hard-coded.
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 | -------- | ------- | ------ | ------ |
-| 40-way race ends in exactly 10 subscriptions, no exception | `./gradlew :command-service:integrationTest --tests '*SubscribeRaceIntegrationTest' --tests '*IdempotencyIntegrationTest' --rerun` against Docker Axon Server | 1 + 5 tests, 0 failures, 0 errors (fresh XML) | ✓ PASS |
-| Coverage tiers and Kover verify | `./gradlew checkCoverageTiers koverVerify coverageSummary` | exit clean; 97.0 / 90.1 and 98.1 / 91.0 | ✓ PASS |
-| Unit, component, architecture and serialization suites | read result XMLs (written at HEAD by the orchestrator's regression gate) | 176, 12, 111, 38 tests; 0 failed; 0 skipped | ✓ PASS |
-| Diagrams not drifted | `./gradlew checkDiagrams` | success | ✓ PASS |
-| Rest of the integration suite | read result XMLs written at 11:45, one minute after HEAD | 10 classes, 28 tests, 0 failures | ✓ PASS (read, not re-run) |
+| Kernel, command-service unit, component, architecture suites | `./gradlew :contracts-kernel:test :command-service:test :command-service:componentTest :tooling:architecture:architectureTest --rerun` | kernel 97, unit 181, component 13, architecture 118 (and 43 tooling), 0 failed, 0 skipped | ✓ PASS |
+| Full Axon Server integration suite | `./gradlew :command-service:integrationTest --rerun` on Docker | 10 classes, 29 tests, 0 failures, 0 errors, 0 skipped | ✓ PASS |
+| ADR, diagram, format and coverage gates | `./gradlew checkAdrs checkDiagrams spotlessCheck checkCoverageTiers koverVerify` | BUILD SUCCESSFUL | ✓ PASS |
+| No version 4 generation or second factory in production sources | grep over backend, tooling and build-logic production sources | only `Version7UuidGenerator.kt` imports JUG; one factory registration | ✓ PASS |
+| JUG behaviour on a backwards clock step | read `TimeBasedEpochGenerator.construct` of 5.2.0 | older timestamp emitted without the max guard | ✗ confirms WR-01 (see behavior-unverified item) |
 
 ### Probe Execution
 
-Step 7c: SKIPPED. No `probe-*.sh` is declared by any phase plan, and none exists under `scripts/*/tests/`.
+Step 7c: SKIPPED. No `probe-*.sh` is declared by any phase plan and none exists under `scripts/*/tests/`.
 
 ### Requirements Coverage
 
-All 20 phase requirement IDs appear in at least one PLAN `requirements:` field, and all 20 are in REQUIREMENTS.md mapped to Phase 3. No orphaned requirement (SUBS-04 is Phase 8 and correctly absent).
+All 20 phase requirement IDs appear in a PLAN `requirements:` field and in REQUIREMENTS.md mapped to Phase 3. The gap-closure plans also declare DOC-03 (03-26, 03-29) and IDEM-04 (03-27, 03-28, 03-29). Both are mapped to Phase 2 and Complete in REQUIREMENTS.md, and the scope note at the end of the file records that the Phase 3 gap closure extended IDEM-04. No orphaned requirement.
 
-| Requirement | Source Plan(s) | Description | Status | Evidence |
-| ----------- | -------------- | ----------- | ------ | -------- |
-| COURSE-01 | 03-03, 03-08, 03-10 | Admin can create a course with name and capacity | ✓ SATISFIED | `CreateCourseSlice`, `CreateCourseTest`, race on one name |
-| COURSE-02 | 03-03, 03-08, 03-11 | Duplicate normalised name rejected | ✓ SATISFIED | `course-name-taken`; concurrent creations end with one `CourseCreated` |
-| COURSE-07 | 03-12 | Unknown course rejected with a reason | ✓ SATISFIED | `course-not-found`, in the catalogue |
-| STUD-01 | 03-01, 03-02, 03-10, 03-18 | Admin can register a student | ✓ SATISFIED | `RegisterStudentSlice`, unit and integration tests |
-| STUD-02 | 03-12 | Unknown student rejected | ✓ SATISFIED | `student-not-found` |
-| SUBS-01 | 03-12 | Subscribe with a free seat | ✓ SATISFIED | `SubscribeStudentTest` |
-| SUBS-02 | 03-12 | Duplicate subscription rejected | ✓ SATISFIED | `already-subscribed` |
-| SUBS-03 | 03-12 | 3-course limit | ✓ SATISFIED | `MAX_COURSES_PER_STUDENT = 3`, tests at 2, 3 and 3-with-one-given-up |
-| SUBS-05 | 03-12, 03-17 | Capacity never exceeded under contention | ✓ SATISFIED | Race test green on my run |
-| SUBS-06 | 03-12 | Unsubscribe | ✓ SATISFIED | `UnsubscribeStudentSlice`, `not-subscribed` |
-| SUBS-07 | 03-05, 03-10, 03-17, 03-20 | Retried conflicts, typed rejections | ✓ SATISFIED | `ConflictRetry`, overload and race tests |
-| IDEM-01 | 03-02, 03-13, 03-18, 03-20 | Idempotency key enforced inside the DCB decision | ✓ SATISFIED | Interceptor and key tag. The HTTP `Idempotency-Key` header belongs to the BFF phase; this phase's requirement text is met at the command level through metadata. |
-| IDEM-02 | 03-01, 03-08, 03-13, 03-18 | Client-generated IDs | ✓ SATISFIED | `CourseId`/`StudentId` TypeIDs on commands; same-ID concurrent creations append one event |
-| DEMO-01 | 03-04, 03-07, 03-10, 03-16, 03-18, 03-20 | Decision record captured at append time | ✓ SATISFIED | `DecisionRecorded` journal tests |
-| TEST-01 | 03-01, 03-02, 03-08, 03-11, 03-12, 03-17, 03-24 | Given-when-then tests with tags and narrow-boundary cases | ✓ SATISFIED | Slice tests and `NarrowBoundariesIntegrationTest` |
-| TEST-02 | 03-14 | Reflection test for event tags | ✓ SATISFIED | `EventTagsTest` |
-| TEST-06 | 03-15, 03-25 | Architecture tests | ✓ SATISFIED | 111 Konsist tests green |
-| TEST-08 | 03-21 | Aggregated Kover with layered thresholds | ✓ SATISFIED | Gate in `check`, numbers above |
-| TEST-15 | 03-22, 03-24 | Prose names and rule tags | ✓ SATISFIED | `TestNamingArchitectureTest`, `RuleTagArchitectureTest`, catalogues |
-| DOC-05 | 03-06, 03-09, 03-19, 03-23 | Event Modeling for every slice | ✓ SATISFIED | Four slice pages and the overview |
+| Requirement | Source Plan(s) | Status | Evidence |
+| ----------- | -------------- | ------ | -------- |
+| COURSE-01, COURSE-02, COURSE-07 | 03-03, 03-08, 03-10, 03-11, 03-12 | ✓ SATISFIED | Slice tests and Axon Server tests, rerun green |
+| STUD-01, STUD-02 | 03-01, 03-02, 03-10, 03-12, 03-18 | ✓ SATISFIED | `RegisterStudent*` tests |
+| SUBS-01, SUBS-02, SUBS-03, SUBS-06 | 03-12 | ✓ SATISFIED | `SubscribeStudentTest`, unsubscribe tests |
+| SUBS-05, SUBS-07 | 03-05, 03-10, 03-12, 03-17, 03-20 | ✓ SATISFIED | `SubscribeRaceIntegrationTest`, `OverloadIntegrationTest` |
+| IDEM-01 | 03-02, 03-13, 03-18, 03-20 | ✓ SATISFIED | Interceptor and `IdempotencyIntegrationTest`; the HTTP header belongs to the BFF phase |
+| IDEM-02 | 03-01, 03-08, 03-13, 03-18 | ✓ SATISFIED | Client-generated TypeIDs, one event per concurrent same-ID creation |
+| DEMO-01 | 03-04, 03-07, 03-10, 03-16, 03-18, 03-20 | ✓ SATISFIED | `DecisionRecorded` journal tests |
+| TEST-01, TEST-02, TEST-06, TEST-08, TEST-15 | 03-01 to 03-25 | ✓ SATISFIED | Given-when-then and narrow-boundary tests, `EventTagsTest`, 118 Konsist tests, coverage gate, rule tags |
+| DOC-05 | 03-06, 03-09, 03-19, 03-23 | ✓ SATISFIED | Four slice pages and overview |
+| DOC-03 (gap closure) | 03-26, 03-29 | ✓ SATISFIED | ADR-0025 plus the five bridges, template and ROADMAP clause; editorial quality is a human item |
+| IDEM-04 (gap closure) | 03-27, 03-28, 03-29 | ✓ SATISFIED for the one-source and Axon clauses | Truths 8, 9, 11 to 15; the strict-ordering clause carries item 10 |
 
-**Bookkeeping drift (WARNING, not a gap):** `.planning/REQUIREMENTS.md` still shows 14 of the 20 IDs unchecked and `Pending` in the traceability table (COURSE-01, COURSE-02, STUD-01, SUBS-05, SUBS-07, IDEM-01, IDEM-02, DEMO-01, TEST-01, TEST-02, TEST-06, TEST-08, TEST-15, DOC-05), while COURSE-07, STUD-02, SUBS-01, SUBS-02, SUBS-03 and SUBS-06 are marked `Complete`. The code satisfies all 20. The phase-completion step should mark the 14 complete.
+**Bookkeeping drift (WARNING, not a gap):** `.planning/REQUIREMENTS.md` still shows 14 of the 20 phase IDs unchecked and `Pending` (COURSE-01, COURSE-02, STUD-01, SUBS-05, SUBS-07, IDEM-01, IDEM-02, DEMO-01, TEST-01, TEST-02, TEST-06, TEST-08, TEST-15, DOC-05), as in the previous report. The code satisfies all 20; the phase-completion step should tick them. The ROADMAP header line `[ ] Phase 3` also stays open until completion.
 
 ### Anti-Patterns Found
 
 | File | Line | Pattern | Severity | Impact |
 | ---- | ---- | ------- | -------- | ------ |
-| (none) | - | `TBD`, `FIXME`, `XXX`, `TODO`, `HACK` grep over `backend`, `tooling`, `build-logic/src` and `docs` returned nothing | ℹ️ Info | No unreferenced debt markers. |
-| `CourseName.kt` | 27-28 | IN-05, open: normalised name unbounded as a tag value | ⚠️ Warning | See advisory; unconfirmed. |
-| `DecisionRecorder` KDoc and other IN-01..IN-04 | - | Open info findings from 03-REVIEW-DISPOSITION.md | ℹ️ Info | Documentation and edge-accounting only; recorded by the author. |
-
-The three warnings WR-01..WR-03 were fixed (`03-REVIEW-FIX.md`, commits in `git log`), and the open findings are info level only.
+| `Version7UuidGenerator.kt` | 25-29 | No guard against a backwards clock step (WR-01) | ⚠️ Warning | Ordering promise overstated; see behavior-unverified item |
+| `IdentifierArchitectureTest.kt` | 157-160 | Bypassable patterns (WR-02) | ⚠️ Warning | Guard weaker than documented; no violation exists now |
+| `TBD`, `FIXME`, `XXX`, `TODO`, `HACK` grep over the gap-closure source, test and ADR files | - | none found | ℹ️ Info | No unreferenced debt markers |
+| `CommandServiceIntegrationTest` KDoc, `ADR-0025` lock-free wording, duplicated v7 helper | - | IN-01 to IN-04 | ℹ️ Info | Documentation and test-hygiene only |
 
 ### Human Verification Required
 
-#### 1. Prohibition 03-07: no payloads or user-entered names in a decision record
+#### 1. WR-01: decide between fixing `timeOrdered()` and narrowing its contract
 
-**Test:** Read `DecisionRecorded.kt`, `DecisionRecordPublisher.kt` and the record of a `CreateCourse` in the journal.
-**Expected:** Rule on whether `course-name=<normalised name>` inside the criteria strings and the appended-event tags is allowed. The verifier reads the prohibition's second clause (tags and criteria are allowed) as permitting it. Student names never appear.
-**Why human:** Judgment-tier prohibition; unverified-prohibition, human review recommended.
+**Test:** Choose one. Either keep the last issued millisecond under the existing lock and feed `max(now, last)` to JUG's `construct`, and add a regressing-clock test and a global-order test; or reword the contract in `UuidGenerator`, `Version7UuidGenerator`, ADR-0025 and plan 03-27 to hold on a monotonic clock.
+**Expected:** Code and promise agree.
+**Why human:** Behaviour-unverified truth; confirmed from the JUG source that a backwards clock step emits an older timestamp. It does not touch uniqueness or any DCB invariant, so it is not a phase blocker. Recommended before phase completion.
 
-#### 2. Prohibitions 03-17 and 03-18: concurrency and idempotency proofs not weakened
+#### 2. UAT test 20 re-check: do the five aggregate bridges read well?
 
-**Test:** Read the barrier-driven integration tests listed above.
-**Expected:** Verifier verdict PASS (barrier-held first appends, asserted zero exceptions and exact counts, default retry bound, no purge).
-**Why human:** Judgment-tier prohibition; unverified-prohibition, human review recommended.
+**Test:** Read the `### Coming from aggregates` subsection of ADR-0020 to ADR-0024.
+**Expected:** Each tells a reader who knows aggregates what the aggregate habit is, why it fails here, and what DCB does. My reading: they do.
+**Why human:** The plan 03-26 human check and the original gap are editorial judgments.
 
-#### 3. Prohibition 03-19: slice pages claim nothing unproven
+#### 3. Judgment-tier prohibitions (03-07, 03-17/03-18, 03-19, 03-24, 03-21)
 
-**Test:** Skim the four `docs/event-model/*.md` pages against their tests.
-**Expected:** Verifier verdict PASS; Konsist proves test names exist, not that prose matches the test body.
-**Why human:** Judgment-tier prohibition; unverified-prohibition, human review recommended.
-
-#### 4. Prohibition 03-24: no test carries a requirement tag it does not prove
-
-**Test:** Skim `docs/catalogues/business-rules.md` against the tagged tests.
-**Expected:** Verifier verdict PASS on a spot check; not every tag was read against its test body.
-**Why human:** Judgment-tier prohibition; unverified-prohibition, human review recommended.
-
-#### 5. Prohibition 03-21: coverage not bought by weakening the gate
-
-**Test:** Review `CoverageTiers.kt` exclusions and thresholds.
-**Expected:** Verifier verdict PASS: 95/90 and 80/70, five exclusion patterns each with a reason, no exclusion annotation.
-**Why human:** Judgment-tier prohibition; unverified-prohibition, human review recommended.
-
-#### 6. Open review finding IN-05 (advisory)
-
-**Test:** Decide whether to pin a test that creates a course with a maximal NFKC-expanding name (for example 100 copies of U+FDFA) on Axon Server, or to bound the normalised length.
-**Expected:** Either a typed result or a validation error, never a technical append failure.
-**Why human:** Unconfirmed edge outside the success criteria; the author already marked it open.
+**Test:** Review the five non-authoritative verifier verdicts in the frontmatter (all PASS).
+**Expected:** Accept or overrule. These are `unverified-prohibition` flags, not silent passes.
+**Why human:** Judgment-tier prohibitions need explicit human resolution (ADR-550 D4).
 
 ### Gaps Summary
 
-No gaps. All five roadmap success criteria are verified against code and tests, including a fresh real-Axon-Server run of the 40-way race and the idempotency suite on this verifier's own run. All 20 requirement IDs are claimed by plans and satisfied. The only open items are the flagged judgment-tier prohibitions, the open IN-05 edge and the stale REQUIREMENTS.md checkboxes. Qodana (orchestrator evidence: 0 problems) was not re-run by the verifier.
+No gaps and no blockers. Both UAT gaps (G-03-20 and G-03-114) are closed in the code and the documentation, and I confirmed that on my own run: 14 of 15 truths verified, the whole phase re-checked against HEAD with every suite green. The single behaviour-unverified item is the strict-ordering promise of `timeOrdered()` (WR-01), which I confirmed breaks on a backwards clock step; it is an author decision between a small fix and a narrower promise. WR-02 and the previous report's NFKC name-length edge remain advisory. Qodana (orchestrator evidence: 0 problems) was not re-run by the verifier.
 
 ---
 
-_Verified: 2026-11-29_
+_Verified: 2026-11-30_
 _Verifier: Claude (gsd-verifier)_
