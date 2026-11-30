@@ -243,12 +243,20 @@ _Prepared with an AI coding agent; I reviewed and approved the text before posti
 Target: a comment on AxonIQ/AxonFramework#5350 that answers the maintainer's invitation of 2026-11-30; not posted;
 posting follows an independent review and the author's approval.
 
+Revised on 2026-11-30 after an independent review, which the author accepted in full. The draft now also says that the
+pull request will cover the new `CommandExecutionException` constructor of the open #5208 should that pull request be
+merged first.
+
+Publication note: the draft is hand-wrapped like the rest of the record so that diffs stay small. GitHub renders every
+single newline in a comment as a line break (`<br>`), so each prose paragraph is joined into one line when the comment is
+posted, and the footer stays its own paragraph.
+
 <!-- prettier-ignore -->
 ````markdown
-I would be glad to provide the fix. The pull request will add `@Nullable` to the `cause` parameter of the
-`CommandExecutionException` constructors and, as proposed in the issue, of the `QueryExecutionException` constructors
-that lack it; please say so if you would rather keep it to `CommandExecutionException`. Could you assign this issue to
-me?
+I would be glad to provide the fix. If #5208 lands first, I will annotate its new `CommandExecutionException`
+constructor as well. The pull request will add `@Nullable` to the `cause` parameter of the `CommandExecutionException`
+constructors and, as proposed in the issue, of the `QueryExecutionException` constructors that lack it; please say so if
+you would rather keep it to `CommandExecutionException`. Could you assign this issue to me?
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````

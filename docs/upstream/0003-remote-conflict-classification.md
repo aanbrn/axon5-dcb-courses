@@ -65,10 +65,11 @@ and on the dispatching side those details become the description of the remote e
 by walking the chain: AXONIQ-4005 (non-transient) when any cause is an `AxonNonTransientException`, AXONIQ-4002
 (transient) otherwise. A handler that wraps a failure in a typed exception therefore sends the text of the wrapped
 failure and, if that failure is non-transient, a non-transient code, whatever the typed exception says about itself.
-Queries take the same path. This is the handling side of the same hop: #811 shows the same AXONIQ-4005 with the
-original message text. The message match described under Workaround reads the top-level message of the dispatched
-`CommandExecutionException`, which the connector takes from the handler's own top exception, so it depends on the
-connector sending exception text across the hop, not on the copying of cause messages into the details.
+Query responses take the same path, and subscription-query updates copy the cause messages the same way. This is the
+handling side of the same hop: #811 shows the same AXONIQ-4005 with the original message text. The message match
+described under Workaround reads the top-level message of the dispatched `CommandExecutionException`, which the
+connector takes from the handler's own top exception, so it depends on the connector sending exception text across the
+hop, not on the copying of cause messages into the details.
 
 The impact here is the typed overload of [ADR-0024](../adr/0024-bounded-conflict-retry-and-typed-overload.md), which
 must be a transient error with no store text (T-03-10). Until quick task 261129-ezd the overload kept the store's
@@ -122,6 +123,7 @@ public class CauseChainProbe {
         var dispatched = ExceptionConverter.convertToAxonException(
                 withCause.getErrorCode(), withCause.getErrorMessage(), withCause.getPayload(), null);
         System.out.println("dispatcher:    result=" + dispatched.getClass().getSimpleName());
+        System.out.println("dispatcher:    message=" + dispatched.getMessage());
         System.out.println("dispatcher:    cause=" + dispatched.getCause().getClass().getSimpleName());
         System.out.println("dispatcher:    causeMessage=" + dispatched.getCause().getMessage());
         System.out.println("dispatcher:    isExplicitlyNonTransient=" + ExceptionUtils.isExplicitlyNonTransient(dispatched));
@@ -135,8 +137,8 @@ launcher (`java -cp <jars> CauseChainProbe.java`) and no build tool. The classpa
 `org.axonframework:axon-common:5.4.2`, `org.axonframework:axon-conversion:5.4.2`,
 `org.axonframework:axon-eventsourcing:5.4.2`, `org.axonframework:axon-modelling:5.4.2`,
 `io.axoniq:axonserver-connector-java:2026.1.1`, `com.google.protobuf:protobuf-java:4.36.2`,
-`org.jspecify:jspecify:1.0.0` and `org.slf4j:slf4j-api:2.0.20`. The output, without the three SLF4J warnings that no
-logging provider was found, reads:
+`org.jspecify:jspecify:1.0.0` and `org.slf4j:slf4j-api:2.0.20`. The output of the latest run, described after the block
+and without the three SLF4J warnings that no logging provider was found, reads:
 
 ```text
 with cause:    code=AXONIQ-4005
@@ -146,6 +148,7 @@ without cause: code=AXONIQ-4002
 without cause: message=Too busy
 without cause: details=[Too busy]
 dispatcher:    result=CommandExecutionException
+dispatcher:    message=Too busy
 dispatcher:    cause=AxonServerNonTransientRemoteCommandHandlingException
 dispatcher:    causeMessage=An exception was thrown by the remote message handling component: Too busy
 Caused by CANCELLED: io.axoniq.axonserver.eventstore.api.ConsistencyConditionException: Consistency condition is not met.
@@ -153,8 +156,12 @@ dispatcher:    isExplicitlyNonTransient=true
 ```
 
 The probe ran again on 2026-11-30 with Temurin 25.0.5.1 on macOS (arm64), on the same ten jars from the local Gradle
-cache and the same source file, extracted byte for byte from the block above; its output, without the three SLF4J
-warnings, was identical to the output above.
+cache and the source file of 2026-11-29; its output, without the three SLF4J warnings, was identical to that of
+2026-11-29. Later on 2026-11-30 the probe gained the line that prints the message of the dispatched
+`CommandExecutionException` (`dispatched.getMessage()`), which is the message that the match under Workaround reads. It
+ran once more with the same JDK and jars, from the source extracted byte for byte from the block above, and the block
+above is the output of that run: the new line follows the `result=` line, and every other line is identical to the
+earlier runs.
 
 `ExceptionConverter.convertToErrorMessage` takes the error message from the message of the thrown exception, or from its
 class name when it has none ([line 90][chain-converter-message]). It adds the message of the exception, or its class
@@ -167,8 +174,9 @@ response of a failed command ([lines 277 and 283][chain-command-converter]).
 On the dispatching side `ExceptionFactory` rebuilds a `CommandExecutionException` around an
 `AxonServer(NonTransient)RemoteCommandHandlingException` by the error code ([lines 154-168][chain-factory]), and that
 exception takes the details list as its description ([`AxonServerRemoteCommandHandlingException` line 48][chain-remote]).
-Queries do the same: `ErrorCode.getQueryExecutionErrorCode` ([lines 103-109][chain-error-code-query]) and
-`QueryConverter` ([lines 230-231][chain-query-converter] and [line 364][chain-query-converter-update]).
+Query responses do the same: `ErrorCode.getQueryExecutionErrorCode` ([lines 103-109][chain-error-code-query]) and
+`QueryConverter` ([lines 230-231][chain-query-converter]), and subscription-query updates copy the cause messages the
+same way (`QueryConverter` [line 364][chain-query-converter-update]), with an error code that the caller passes in.
 
 The reference guide's page on exception handling says that exception class names, stack traces and detailed error
 information may not be meaningful to the receiving end. It does not say whether the messages of the causes are sent, so
@@ -177,8 +185,8 @@ dispatching side, as the Workaround section below records, reads the top-level m
 `CommandExecutionException`. `ExceptionFactory` takes that message from the error message
 ([lines 162-168][factory]), and `ExceptionConverter` takes the error message from the handler's top exception (see
 above). In the experiment of 2026-11-28 the top-level message carried the conflict's class name and text, apparently
-because the handler's top exception is a wrapper whose message is the text of its cause (an inference, not a
-measurement). The same text also reached the message of the remote cause and the exception descriptions, which come
+because the handler's top exception is a wrapper whose message is its cause's `toString()`, that is, the class name
+followed by the message (an inference, not a measurement; the wrapper was not identified). The same text also reached the message of the remote cause and the exception descriptions, which come
 from the copied cause messages. So a connector change that stops sending exception text would remove what the suggested
 match reads, while a change limited to the copying of cause messages would affect a match on the remote cause or on the
 descriptions, not the match on the top-level message. All the connector and Axon Framework files anchored in this record
@@ -243,8 +251,8 @@ five runs, with a highest attempt of 7 against 7 or 8 on the handling side, and 
 of one retry no command was dispatched more than twice, as on the handling side. The text matched is the message
 `org.axonframework.eventsourcing.eventstore.AppendEventsTransactionRejectedException: CANCELLED: io.axoniq.axonserver.eventstore.api.ConsistencyConditionException: Consistency condition is not met.`
 of the `CommandExecutionException`, and it appears there apparently because the handler fails with a wrapper whose
-message is the text of the conflict, since the typed exception's own message does not contain the class name. Two
-things differ. The overload that a caller receives when the retries run out carries the store's exception on its cause
+message is its cause's `toString()`, that is, the class name followed by the message (an inference; the wrapper was not
+identified), since the typed exception's own message does not contain the class name. Two things differ. The overload that a caller receives when the retries run out carries the store's exception on its cause
 chain, so `OverloadIntegrationTest`, which expects no store text anywhere in the chain, failed in all five runs, although
 the details read `CommandOverloaded`. Axon's default placement also sends every retry through the interceptor chain and
 over the wire again, which the handling-side placement avoids. The repository has not switched, and the handling-side
@@ -425,11 +433,25 @@ retry DCB conflicts. Either way, a short section in the reference guide on retry
 Target: one comment on AxonIQ/axoniq-framework#811 that carries the handler-side findings; not posted; posting follows
 an independent review and the author's approval.
 
-````markdown
-Since the Framework team plans to pick this up for 5.8.0, here are two findings from the handling side of the same hop
-that may matter for the design.
+Revised on 2026-11-30 after an independent review, which the author accepted in full. The draft now corrects the
+explanation in the author's comment of 2026-11-28
+(https://github.com/AxonIQ/axoniq-framework/issues/811#issuecomment-7231919104), read live on 2026-11-30, which says
+that the class name "only appears in the remote message because the class name is prepended there". The connector
+prepends nothing: `ExceptionConverter` line 90 takes the error message from the top exception's own message, and
+`ExceptionFactory` lines 162-168 build the `CommandExecutionException` from that message. The other changes: the wrapper
+is explained as its cause's `toString()` and marked as an inference, the maintainer's intent is worded as he wrote it,
+internal jargon is gone, the query sentence is narrowed to what the code shows, the probe with the message line is
+folded into a `<details>` block, and the offer to test is shorter.
 
-**The text of the causes crosses the hop.** `ExceptionConverter.convertToErrorMessage` sets the error message from the
+Publication note: the draft is hand-wrapped like the rest of the record so that diffs stay small. GitHub renders every
+single newline in a comment as a line break (`<br>`), so each prose paragraph is joined into one line when the comment is
+posted; the fenced blocks and the `<details>` lines stay as they are.
+
+````markdown
+Since this stays on the 5.8.0 milestone for the Framework team, here are two findings from the handling side of
+commands sent across Axon Server that may matter for the design.
+
+**The text of the causes reaches the dispatcher.** `ExceptionConverter.convertToErrorMessage` sets the error message from the
 message of the thrown exception ([source](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ExceptionConverter.java#L90)) and adds the message of the
 exception and of every cause to `ErrorMessage.details`
 ([source](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ExceptionConverter.java#L94-L98)). On the dispatching side `ExceptionFactory` rebuilds a
@@ -440,12 +462,15 @@ exception and of every cause to `ErrorMessage.details`
 `ConsistencyConditionException` text of the store, reaches the dispatcher.
 
 This relates to the message match suggested earlier in this issue. That match reads the top-level message of the
-`CommandExecutionException`, which the connector takes from the handler's top exception. In my runs the top-level
-message carried the class name and the text of the conflict, apparently because the handler's top exception is a wrapper
-whose message is the text of its cause. The same text also arrived in the message of the remote cause and in the
+`CommandExecutionException`, which the connector takes from the handler's top exception. To correct my earlier note on
+this issue, where I wrote that the class name only appears in the remote message because it is "prepended there": the
+connector does not prepend the class name; the top-level message is simply the message of the handler's top exception.
+In my runs that message carried the class name and the text of the conflict, apparently because the handler's top
+exception is a wrapper whose message is its cause's `toString()`, that is, the class name followed by the message (an
+inference; I did not identify the wrapper). The same text also arrived in the message of the remote cause and in the
 exception descriptions, which come from the copied cause messages. So a change that stops sending exception text across
-the hop would remove what that match reads, while a change limited to the copying of cause messages would not affect a
-match on the top-level message.
+Axon Server would remove what that match reads, while a change limited to the copying of cause messages would not
+affect a match on the top-level message.
 
 **The error code follows the whole cause chain.** `ErrorCode.getCommandExecutionErrorCode` selects AXONIQ-4005
 (non-transient) when `ExceptionUtils.isExplicitlyNonTransient` finds an `AxonNonTransientException` anywhere in the
@@ -454,17 +479,21 @@ chain, and AXONIQ-4002 otherwise
 [`ExceptionUtils`](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/common/src/main/java/org/axonframework/common/ExceptionUtils.java#L78-L81),
 [`CommandConverter`](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/command/CommandConverter.java#L277-L283)). A typed exception that is not itself
 non-transient, wrapped around a non-transient cause, therefore arrives as non-transient. For the retry-oriented
-classification you plan, this raises the question whether a classification should follow the thrown exception or its
-cause chain. Queries take the same path
+classification you mentioned, this raises the question whether a classification should follow the thrown exception or
+its cause chain. Query responses take the same path
 ([`ErrorCode`](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/shared/ErrorCode.java#L103-L109),
-[`QueryConverter`](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/query/QueryConverter.java#L230-L231) and
-[line 364](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/query/QueryConverter.java#L364)).
+[`QueryConverter`](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/query/QueryConverter.java#L230-L231)),
+and subscription-query updates copy the cause messages the same way
+([line 364](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/query/QueryConverter.java#L364)).
 
 To see this without a server, the probe below calls the `@Internal` `CommandConverter` and `ExceptionConverter` directly
-on both sides of the hop. The handler's exception has the exception of the store as its cause once and no cause once.
+on the handling and the dispatching side of a call across Axon Server. The handler's exception has the exception of the
+store as its cause once and no cause once.
 It ran as a single source file with the JDK source launcher against Axoniq Framework 5.4.2 (`axon-server-connector`),
 Axon Framework 5.4.2, `axonserver-connector-java` 2026.1.1 and JDK 25. The store message is the one observed against
 Axon Server 2026.1.8. The output, without the SLF4J warnings, follows the code.
+
+<details><summary>Probe without a server (JDK 25 source launcher)</summary>
 
 ```java
 import io.axoniq.axonserver.grpc.command.CommandResponse;
@@ -503,6 +532,7 @@ public class CauseChainProbe {
         var dispatched = ExceptionConverter.convertToAxonException(
                 withCause.getErrorCode(), withCause.getErrorMessage(), withCause.getPayload(), null);
         System.out.println("dispatcher:    result=" + dispatched.getClass().getSimpleName());
+        System.out.println("dispatcher:    message=" + dispatched.getMessage());
         System.out.println("dispatcher:    cause=" + dispatched.getCause().getClass().getSimpleName());
         System.out.println("dispatcher:    causeMessage=" + dispatched.getCause().getMessage());
         System.out.println("dispatcher:    isExplicitlyNonTransient=" + ExceptionUtils.isExplicitlyNonTransient(dispatched));
@@ -518,22 +548,24 @@ without cause: code=AXONIQ-4002
 without cause: message=Too busy
 without cause: details=[Too busy]
 dispatcher:    result=CommandExecutionException
+dispatcher:    message=Too busy
 dispatcher:    cause=AxonServerNonTransientRemoteCommandHandlingException
 dispatcher:    causeMessage=An exception was thrown by the remote message handling component: Too busy
 Caused by CANCELLED: io.axoniq.axonserver.eventstore.api.ConsistencyConditionException: Consistency condition is not met.
 dispatcher:    isExplicitlyNonTransient=true
 ```
 
+</details>
+
 Is sending the messages of the causes across the service boundary intended? The reference guide's page on
 [exception handling](https://docs.axoniq.io/axon-framework-reference/5.4/messaging-concepts/exception-handling/) says
 that class names, stack traces and detailed error information may not be meaningful to the receiving end, but I could
 not find whether the messages of the causes are sent.
 
-This does not block me: my handler now throws its typed overload error without a cause, so only its own message and a
-transient code cross the hop.
+This does not block me: my handler, when its own conflict retries run out, now throws a custom
+`HandlerExecutionException` subclass with no cause, so only its own message and a transient code reach the dispatcher.
 
-I am happy to test a fix against a 40-way concurrent race in my application: forty commands compete for ten places
-against Axon Server 2026.1.8, with conflicts retried.
+I am happy to test a fix against the 40-way race I mentioned earlier.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
