@@ -693,6 +693,11 @@ blocked: 1
     - "Tests: IdempotencyKeyTest expects version 7; factory unit test (v7, IETF variant, concurrent uniqueness); CommandServiceComponentTest asserts the custom factory is active and stored commandId/event identifiers are v7"
     - "Docs: extend the v7 rule to idempotency keys and Axon message ids (ADR-0007/0020/0021 amendment or a new ADR) with the documented third-party exceptions (UnitOfWorkFactory, JdbcTokenStore config token, Axon Server connector instruction ids); update IDEM-04 and regenerate business-rules.md; update T-03-16/AR-03-03 rationale"
   debug_session: .planning/debug/identifiers-not-uuidv7.md
+  author_decisions: |
+    2026-11-30, given by the author in the UAT session:
+    - Scope: UUIDv7 is required where an identifier is indexed or persisted, not everywhere: every identifier Axon takes from IdentifierFactory and every identifier our own code generates. Third-party transient ids (Axon Server connector instruction and result ids, UnitOfWorkFactory, JdbcTokenStore config token) are out of scope; no upstream record.
+    - One source: our own UUIDv7 generation mechanism, designed as an extension point in the manner of Axon's IdentifierFactory, with a properly descriptive name; the project IdentifierFactory delegates to it and application code uses it too.
+    - Quality: make it elegant, a showcase piece of the reference project.
 - gap_id: G-03-20
   truth: "Whether each ADR explains its decision clearly enough for a reader who moves from aggregates to DCB, and whether the prose reads as a reference-quality record Why a human: Clarity and reasoning quality are editorial judgements that Vale, typos, Prettier and checkAdrs cannot assert; the first reader to meet them is the author."
   status: failed
