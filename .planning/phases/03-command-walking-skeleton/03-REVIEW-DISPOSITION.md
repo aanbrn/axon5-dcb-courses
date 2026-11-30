@@ -3,6 +3,26 @@ phase: 03
 review: 03-REVIEW.md
 titles: json
 findings:
+  - id: WR-18
+    severity: warning
+    disposition: open
+    title: "An interrupt during the pool wait is reported as \"A task ignored the shutdown of the pool\""
+  - id: WR-19
+    severity: warning
+    disposition: open
+    title: "SKILL.md names `$QODANA_WORK_DIR/results` but the variable is normally unset"
+  - id: IN-28
+    severity: info
+    disposition: open
+    title: "The `inParallel` KDoc omits the interrupt contract that the new test pins"
+  - id: IN-29
+    severity: info
+    disposition: open
+    title: "The test covers only the interrupt path, and the other KDoc promises are untested"
+  - id: IN-30
+    severity: info
+    disposition: open
+    title: "The \"regression-gate build\" in SKILL.md is not the command of `workflow.test_command`"
   - id: WR-15
     severity: warning
     disposition: fixed
@@ -179,24 +199,29 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 1
-total: 44
-recorded: 2026-11-30T21:32:49.076Z
+open: 6
+total: 49
+recorded: 2026-11-30T21:41:20.997Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-15 | warning | fixed | 03-REVIEW-FIX.md |
-| WR-16 | warning | fixed | 03-REVIEW-FIX.md |
-| WR-17 | warning | fixed | 03-REVIEW-FIX.md |
-| IN-22 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
-| IN-23 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
-| IN-24 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
-| IN-25 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
-| IN-26 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
-| IN-27 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) |
+| WR-18 | warning | open | - |
+| WR-19 | warning | open | - |
+| IN-28 | info | open | - |
+| IN-29 | info | open | - |
+| IN-30 | info | open | - |
+| WR-15 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| WR-16 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| WR-17 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| IN-22 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
+| IN-23 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
+| IN-24 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
+| IN-25 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
+| IN-26 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
+| IN-27 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
 | WR-12 | warning | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports (not in the current review) |
 | WR-13 | warning | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports (not in the current review) |
 | WR-14 | warning | deferred | test-helper refinement of inParallel; the author stopped the phase 03 review and fix loop on 2026-11-30 after five rounds, production code is unaffected (not in the current review) |
