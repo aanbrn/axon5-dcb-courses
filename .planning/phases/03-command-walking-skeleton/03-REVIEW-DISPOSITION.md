@@ -41,19 +41,19 @@ findings:
     title: "ADR-0025 says `unguessable()` is lock-free, but JUG takes a lock on every call"
   - id: IN-07
     severity: info
-    disposition: open
+    disposition: fixed
     title: "`Both` KDoc states the opposite call order from the code"
   - id: IN-08
     severity: info
-    disposition: open
+    disposition: fixed
     title: "The UUIDv7 assertion helper and its constants are duplicated in four places"
   - id: IN-09
     severity: info
-    disposition: open
+    disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 4
+open: 1
 total: 12
-recorded: 2026-11-30T11:40:09.096Z
+recorded: 2026-11-30T12:05:32.080Z
 ---
 
 # Phase 03: Code Review Disposition
@@ -69,9 +69,9 @@ recorded: 2026-11-30T11:40:09.096Z
 | IN-04 | info | fixed | 03-REVIEW-FIX.md |
 | IN-05 | info | open | - (not in the current review) |
 | IN-06 | info | fixed | old IN-01 of review 7904197; fixed as WR-03 in 5df682e (not in the current review) |
-| IN-07 | info | open | old IN-02 of review 7904197 (not in the current review) |
-| IN-08 | info | open | old IN-03 of review 7904197 (not in the current review) |
-| IN-09 | info | open | old IN-04 of review 7904197 (not in the current review) |
+| IN-07 | info | fixed | old IN-02 of review 7904197; fixed in fb437e3 (quick task 261130-pzs) (not in the current review) |
+| IN-08 | info | fixed | old IN-03 of review 7904197; fixed in 237c8bc (quick task 261130-pzs) (not in the current review) |
+| IN-09 | info | fixed | old IN-04 of review 7904197; fixed in 11abf1d (quick task 261130-pzs) (not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.
