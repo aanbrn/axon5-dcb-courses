@@ -3,6 +3,7 @@ package io.github.aanbrn.courses.architecture
 
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import io.kotest.assertions.withClue
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -19,8 +20,9 @@ import org.junit.jupiter.api.Test
  * - No production source uses a factory of version 4 or version 3 UUIDs: the JDK's `randomUUID` (called or taken as a
  *   method reference), its `nameUUIDFromBytes`, or Kotlin's `Uuid.random` and `Uuid.generateV4`. A use of one would
  *   bring back an identifier that the one generator does not produce.
- * - No production source other than `Version7UuidGenerator.kt` names a package of the Java UUID Generator (JUG), in an
- *   import or fully qualified, so the kernel's default generator stays the only one.
+ * - No production source other than the kernel's `Version7UuidGenerator.kt`, which is exempt by its path and not by its
+ *   file name, names a package of the Java UUID Generator (JUG), in an import or fully qualified, so the kernel's
+ *   default generator stays the only one.
  * - Exactly one production class extends Axon's `IdentifierFactory`, and it is
  *   `io.github.aanbrn.courses.command.UuidGeneratorIdentifierFactory`. A second subclass could be registered too, and
  *   Axon would let the classpath order decide every message identifier.
@@ -37,9 +39,11 @@ class IdentifierArchitectureTest {
     @Test
     fun `the scope finds the generator, its default and the identifier factory`() {
         val names = production.map { it.nameWithExtension }
+        val paths = production.map { ArchitectureScopes.relativePath(it.path) }
 
         withClue("the production scope of the backend lacks a file that the identifier rules name") {
-            names shouldContainAll listOf(GENERATOR_FILE, DEFAULT_GENERATOR_FILE, FACTORY_FILE)
+            names shouldContainAll listOf(GENERATOR_FILE, FACTORY_FILE)
+            paths shouldContain DEFAULT_GENERATOR_PATH
         }
     }
 
@@ -56,7 +60,7 @@ class IdentifierArchitectureTest {
     fun `no backend production source other than the default generator names the Java UUID Generator`() {
         val violations =
             production
-                .filter { it.nameWithExtension != DEFAULT_GENERATOR_FILE }
+                .filter { ArchitectureScopes.relativePath(it.path) != DEFAULT_GENERATOR_PATH }
                 .flatMap { file ->
                     jugReferencesIn(file.text).map { "${ArchitectureScopes.relativePath(file.path)}: '$it'" }
                 }
@@ -171,7 +175,8 @@ class IdentifierArchitectureTest {
 
     private companion object {
         const val GENERATOR_FILE = "UuidGenerator.kt"
-        const val DEFAULT_GENERATOR_FILE = "Version7UuidGenerator.kt"
+        const val DEFAULT_GENERATOR_PATH =
+            "backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGenerator.kt"
         const val FACTORY_FILE = "UuidGeneratorIdentifierFactory.kt"
         const val PROBED_SUBCLASSES = 4
         const val PROBED_UUID_FACTORIES = 8
