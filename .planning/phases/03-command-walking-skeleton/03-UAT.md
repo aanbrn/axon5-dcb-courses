@@ -3,7 +3,7 @@ status: diagnosed
 phase: 03-command-walking-skeleton
 source: [03-01-SUMMARY.md, 03-02-SUMMARY.md, 03-03-SUMMARY.md, 03-04-SUMMARY.md, 03-05-SUMMARY.md, 03-06-SUMMARY.md, 03-07-SUMMARY.md, 03-08-SUMMARY.md, 03-09-SUMMARY.md, 03-10-SUMMARY.md, 03-11-SUMMARY.md, 03-12-SUMMARY.md, 03-13-SUMMARY.md, 03-14-SUMMARY.md, 03-15-SUMMARY.md, 03-16-SUMMARY.md, 03-17-SUMMARY.md, 03-18-SUMMARY.md, 03-19-SUMMARY.md, 03-20-SUMMARY.md, 03-21-SUMMARY.md, 03-22-SUMMARY.md, 03-23-SUMMARY.md, 03-24-SUMMARY.md, 03-25-SUMMARY.md]
 started: 2026-11-30T02:51:52Z
-updated: 2026-11-30T22:56:31.136Z
+updated: 2026-12-01T12:00:00Z
 ---
 
 ## Current Test
@@ -690,12 +690,16 @@ result: blocked
 blocked_by: other
 reason: "123 blocked"
 
+### 124. UAT test 116 (UAT test 20 re-check): read the six rewritten `### Coming from aggregates` subsections (ADR-0020 to ADR-0024 and ADR-0026) as a reader who knows aggregates and has not met DCB terms
+expected: Each tells one concrete moment of the courses domain, how an aggregate design models it, what visibly goes wrong (or, for ADR-0020, what the cost of DCB is) and what DCB does, with no unexplained DCB term. This is the author's reading that closes G-03-116 (UAT gap status is still `failed` in 03-UAT.md until then).
+result: [pending]
+
 ## Summary
 
-total: 123
+total: 124
 passed: 118
 issues: 3
-pending: 0
+pending: 1
 skipped: 0
 blocked: 2
 
