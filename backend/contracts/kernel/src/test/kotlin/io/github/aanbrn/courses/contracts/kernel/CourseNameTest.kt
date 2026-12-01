@@ -182,6 +182,64 @@ class CourseNameTest {
     }
 
     @Test
+    fun `a compatibility character that NFKC turns into a capital letter is lower-cased`() {
+        normalizeCourseName("\uA7F2") shouldBe "c"
+        normalizeCourseName("\u1D2C") shouldBe "a"
+        normalizeCourseName("\u03D2").toCodePointNotation() shouldBe "U+03C5"
+    }
+
+    @Test
+    fun `a capital spelling is the same name where only the lower case has a precomposed letter`() {
+        mapOf(
+                "H\u0331" to "\u1E96",
+                "J\u030C" to "\u01F0",
+                "T\u0308" to "\u1E97",
+                "W\u030A" to "\u1E98",
+                "Y\u030A" to "\u1E99",
+                "\u0386\u0345" to "\u1FB4",
+            )
+            .forEach { (capital, lower) ->
+                normalizeCourseName(capital).toCodePointNotation() shouldBe lower.toCodePointNotation()
+                normalizeCourseName(lower).toCodePointNotation() shouldBe lower.toCodePointNotation()
+            }
+    }
+
+    @Test
+    fun `the dotted capital I lower-cases to marks in canonical order, whatever the class of the mark after it`() {
+        mapOf(
+                "\u0130" to "U+0069 U+0307",
+                "\u0130\u0334" to "U+0069 U+0334 U+0307",
+                "\u0130\u0316" to "U+0069 U+0316 U+0307",
+                "\u0130\u0301" to "U+0069 U+0307 U+0301",
+                "\u0130\u0345" to "U+0069 U+0307 U+0345",
+            )
+            .forEach { (text, normalized) -> normalizeCourseName(text).toCodePointNotation() shouldBe normalized }
+    }
+
+    @Test
+    fun `every capital followed by every non-spacing mark is idempotent and the same name in lower case`() {
+        val capitals = allCodePoints().filter { it.toText().run { lowercase(Locale.ROOT) != this } }.toList()
+        val marks = allCodePoints().filter { Character.getType(it) == Character.NON_SPACING_MARK.toInt() }.toList()
+        val changedAgain = mutableListOf<String>()
+        val unlikeLowerCase = mutableListOf<String>()
+
+        capitals.forEach { capital ->
+            val lowerCase = capital.toText().lowercase(Locale.ROOT)
+            marks.forEach { mark ->
+                val text = capital.toText() + mark.toText()
+                val key = normalizeCourseName(text)
+                if (normalizeCourseName(key) != key) changedAgain += text.toCodePointNotation()
+                if (capital != CAPITAL_LUNATE_SIGMA_SYMBOL && normalizeCourseName(lowerCase + mark.toText()) != key) {
+                    unlikeLowerCase += text.toCodePointNotation()
+                }
+            }
+        }
+
+        changedAgain shouldBe emptyList()
+        unlikeLowerCase shouldBe emptyList()
+    }
+
+    @Test
     fun `the longest name is one hundred code points`() {
         CourseName.MAX_LENGTH shouldBe MAX_NAME_LENGTH
     }
@@ -190,6 +248,13 @@ class CourseNameTest {
         const val MAX_NAME_LENGTH = 100
         const val MAX_PROPERTY_LENGTH = 60
         const val MAX_CODE_POINTS = 20
+
+        /**
+         * The Greek capital lunate sigma symbol U+03F9, the one capital whose spelling and lower-case spelling stay two
+         * names. NFKC turns it into the capital sigma, which lower-cases to `σ`, while its lower case U+03F2 becomes
+         * the final sigma `ς` under NFKC. Lower casing is not case folding, a limit that ADR-0022 accepts.
+         */
+        const val CAPITAL_LUNATE_SIGMA_SYMBOL = 0x03F9
 
         /** Code points that are likely to break a naive normalisation: spaces of every kind, case and form quirks. */
         val TRICKY_CODE_POINTS =
@@ -212,6 +277,9 @@ class CourseNameTest {
                 0x0345,
                 0x0307,
                 0x0323,
+                0x0316,
+                0x0331,
+                0x0386,
                 0x200B,
                 0xFEFF,
                 0x202E,
@@ -242,6 +310,13 @@ class CourseNameTest {
                 .map { it.toText() }
                 .filter { it.trim().isNotEmpty() }
 
-        fun List<Int>.toText(): String = joinToString("") { String(Character.toChars(it)) }
+        fun Int.toText(): String = Character.toString(this)
+
+        fun List<Int>.toText(): String = joinToString("") { it.toText() }
+
+        fun String.toCodePointNotation(): String =
+            codePoints().toArray().joinToString(" ") { "U+%04X".format(Locale.ROOT, it) }
+
+        fun allCodePoints(): Sequence<Int> = (0..Character.MAX_CODE_POINT).asSequence()
     }
 }
