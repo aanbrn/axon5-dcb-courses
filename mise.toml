@@ -17,7 +17,7 @@ gitleaks = "8.30.1"
 # Explicit backend: the registry alias for actionlint points to an unvetted fork.
 "aqua:rhysd/actionlint" = "1.7.12"
 shellcheck = "0.11.0"
-lefthook = "2.2.2"
+lefthook = "2.2.3"
 zizmor = "1.33.1"
 editorconfig-checker = "4.0.2"
 # Prose and spelling gates (ADR-0019): Vale lints the human-facing documentation with the Google style
