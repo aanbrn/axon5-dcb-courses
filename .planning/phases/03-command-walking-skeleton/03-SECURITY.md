@@ -80,7 +80,20 @@ T-03-SC (package installs) is declared by every plan with the same mitigation an
 | T-03-50 | Tampering | Backend production sources: a reintroduced JDK v4 call, a second generator, a second `IdentifierFactory` | low | mitigate | `IdentifierArchitectureTest` (7 tests) fails the build on each | closed |
 | T-03-48 | Repudiation | T-03-16 and AR-03-03 (accepted key-guessing risk) | low | mitigate | Rationale rewritten on the UUIDv7 basis (`UuidGenerator.unguessable()`, ADR-0025) with a dated rationale update, plan 03-29 | closed |
 | T-03-49 | Elevation of Privilege | A later service JVM without the factory falls back to Axon's v4 default unnoticed | low | mitigate | The IDEM-04 row of the ROADMAP Cross-Cutting Conventions obliges the phase that adds a service JVM to move the factory into a shared module and check the `ServiceLoader` lookups; ADR-0025 records it | closed |
-| T-03-SC | Tampering | npm/pip/cargo installs (all 29 plans) | high | mitigate | No package-manager install in the phase; new catalog entries are BOM-managed without versions; third-party binaries are digest- or checksum-pinned | closed |
+| T-03-52 | Tampering | ADR-0022 (recorded decision), plan 03-30 | low | mitigate | `scripts/adr/shape-check.sh` against base `2fa353d`: front matter, title, the rest of the Context under `### In this project` and every section from Decision Drivers on unchanged; passed for ADR-0022 | closed |
+| T-03-53 | Elevation of privilege | reader and judge agents (`claude -p`) | low | mitigate | `scripts/adr/reader-test.sh` runs every agent with `--tools ""`, `--safe-mode` and `--no-session-persistence` from its output directory; `test-reader-test.sh` asserts these flags and that the judge never sees the subsection | closed |
+| T-03-54 | Information disclosure | reader-test prompts | low | accept | See AR-03-06 | closed |
+| T-03-55 | Repudiation | reader-test verdicts, plan 03-30 | low | mitigate | 03-30-SUMMARY.md records every round's compact verdict, the one-reader reports and a passing retelling | closed |
+| T-03-56 | Tampering | ADR-0020, ADR-0023, ADR-0026 (recorded decisions), plan 03-32 | low | mitigate | Shape check against `2fa353d` passed for all three and, in the set-wide check, for all six ADRs | closed |
+| T-03-57 | Elevation of privilege | reader and judge agents, plan 03-32 | low | mitigate | Same unchanged script as T-03-53 (`cmp` against the plan 03-30 blocks passed) | closed |
+| T-03-58 | Repudiation | reader-test verdicts, plan 03-32 | low | mitigate | 03-32-SUMMARY.md records the verdicts of every round, including the two halted ADR-0023 attempts | closed |
+| T-03-59 | Tampering | `scripts/adr/` (the standing DOC-03 gate) | low | mitigate | Byte-for-byte `cmp` against the plan 03-30 blocks in plans 03-30 to 03-32; the shell tests run in the required lint job | closed |
+| T-03-60 | Tampering | ADR-0021, ADR-0024 (recorded decisions), plan 03-31 | low | mitigate | Shape check against `2fa353d` passed for both | closed |
+| T-03-61 | Tampering | `docs/templates/adr.md` and the ROADMAP DOC-03 row (the standing rule) | low | mitigate | Plan 03-31 Task 1 acceptance criteria require the reader, room, placement, boundary and both script paths, and forbid the old sentence cap and any plan id; all passed | closed |
+| T-03-62 | Elevation of privilege | reader and judge agents, plan 03-31 | low | mitigate | Same unchanged script as T-03-53 | closed |
+| T-03-63 | Repudiation | reader-test verdicts, plan 03-31 | low | mitigate | 03-31-SUMMARY.md records the verdicts of every round per ADR | closed |
+| T-03-64 | Tampering | `scripts/adr/test-reader-test.sh`, `scripts/adr/test-shape-check.sh` | low | mitigate | Byte-for-byte comparison with their plan blocks; 51 and 58 cases pass, and weakened copies of the scripts fail at least one case | closed |
+| T-03-SC | Tampering | npm/pip/cargo installs (all 32 plans) | high | mitigate | No package-manager install in the phase; new catalog entries are BOM-managed without versions; third-party binaries are digest- or checksum-pinned | closed |
 
 *Status: open · closed · open — below high threshold (non-blocking)*
 *Severity: critical > high > medium > low — only open threats at or above workflow.security_block_on count toward threats_open*
@@ -114,6 +127,7 @@ T-03-16 and AR-03-03 rested on random UUID v4 keys. Plan 03-27 moved the keys on
 | AR-03-03 | T-03-16 | Idempotency keys are UUIDv7 from `UuidGenerator.unguessable()` with global scope in v1 (ADR-0025), documented in the `IdempotencyKey` KDoc. The millisecond timestamp in a key is not secret, so guessing another caller's key still means guessing 74 random bits, which are drawn fresh from a SecureRandom for every key. A user-scoped second tag comes later (D-11) | Plan 03-13 threat model; rationale updated by plan 03-29 (G-03-114) | 2026-11-30 |
 | AR-03-04 | T-03-47 | `Version7UuidGenerator.timeOrdered()` runs under one lock and `unguessable()` draws from one shared SecureRandom for the whole JVM; a generation takes microseconds, far below the cost of an Axon Server round trip, so contention cannot throttle commands in v1 | Plan 03-27 threat model | 2026-11-30 |
 | AR-03-05 | T-03-46 | Axon message identifiers are time-ordered UUIDv7 and so predictable within one JVM; no API authorises by a message identifier, and decision records are diagnostics (ADR-0020) | Plan 03-28 threat model | 2026-11-30 |
+| AR-03-06 | T-03-54 | The reader-test prompts carry only an ADR subsection, which is public repository text, and fixed instructions that name no person and no private data; they go to the Claude service the author already uses for this repository | Plans 03-30 to 03-32 threat models | 2026-12-01 |
 
 *Accepted risks do not resurface in future audit runs.*
 
@@ -126,6 +140,7 @@ T-03-16 and AR-03-03 rested on random UUID v4 keys. Plan 03-27 moved the keys on
 | 2026-11-29 | 64 | 62 | 2 (medium, non-blocking) | gsd-security-auditor (ASVS 1, block_on high) |
 | 2026-11-29 | 64 | 64 | 0 | orchestrator re-check after quick task 261129-ezd (ASVS 1, L1 evidence) |
 | 2026-11-30 | 74 | 74 | 0 | orchestrator L1 check of the gap-closure plans 03-26 to 03-29 (ASVS 1, block_on high; T-03-42 to T-03-51 added) |
+| 2026-12-01 | 87 | 87 | 0 | orchestrator L1 check of the gap-closure plans 03-30 to 03-32 (ASVS 1, block_on high; T-03-52 to T-03-64 added) |
 
 ---
 
@@ -152,4 +167,12 @@ T-03-16 and AR-03-03 rested on random UUID v4 keys. Plan 03-27 moved the keys on
 |---|---|
 | Threats found | 74 |
 | Closed | 74 |
+| Open | 0 |
+
+## Security Audit 2026-12-01
+
+| Metric | Count |
+|---|---|
+| Threats found | 87 |
+| Closed | 87 |
 | Open | 0 |
