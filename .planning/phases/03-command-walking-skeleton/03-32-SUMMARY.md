@@ -12,12 +12,12 @@ provides:
 affects: [03-command-walking-skeleton, phase-13-documentation]
 
 actuals:
-  tokens: 1000
+  tokens: 2000
   tasks: 1
-  commits: 1
+  commits: 3
 
 plan_head_before: 6676abb56b841045d6be2ba5814ed3588bda2384
-plan_head_after: 2a53831e27f010b55186770540832c8173d8d821
+plan_head_after: 1dda6b24ae3383f8e97862fafcccb3092106b13b
 
 tech-stack:
   added: []
@@ -30,7 +30,7 @@ key-files:
     - docs/adr/0020-decision-records-as-diagnostic-events.md
 
 key-decisions:
-  - "ADR-0023 stays unchanged in this branch: its reader test failed three rounds, so Task 2 is blocked at the cap and Task 3 was not started"
+  - "ADR-0023 stays unchanged in this branch: its reader test failed three rounds in the first attempt and three more in the second (a fresh cap after the author's decision), so Task 2 is blocked at the cap and Task 3 was not started"
 
 requirements-completed: []
 
@@ -55,7 +55,7 @@ coverage:
     requirement: DOC-03
     verification: []
     human_judgment: true
-    rationale: "Not delivered: the ADR-0023 reader test failed three rounds (Task 2 blocked at the cap) and Task 3 was not started"
+    rationale: "Not delivered: the ADR-0023 reader test failed three rounds in each of two attempts (Task 2 blocked at the cap) and Task 3 was not started"
 
 duration: 45min
 completed: 2026-12-01
@@ -64,13 +64,14 @@ status: halted
 
 # Phase 03 Plan 32: Remaining Coming-from-aggregates rewrites (ADR-0020, 0023, 0026) Summary
 
-**ADR-0020 now opens with the thirty-first rejected student and shows the decision record as the cost DCB adds over an aggregate stream, reader-tested; ADR-0023 is blocked at the three-round cap and ADR-0026 was not started.**
+**ADR-0020 now opens with the thirty-first rejected student and shows the decision record as the cost DCB adds over an aggregate stream, reader-tested; ADR-0023 is blocked at the three-round cap in two attempts (six rounds) and ADR-0026 was not started.**
 
 ## Status
 
 `status: halted`. Task 1 (ADR-0020, tracer) is complete and committed. Task 2 (ADR-0023) failed its reader test in three
-rounds, which is the cap of the plan ("After three failed rounds stop and report the task blocked with the last text and
-verdict"). Task 3 (ADR-0026, and the set-wide check of all six ADRs) has the precondition "Task 2 passed its reader test
+rounds in the first attempt and, after the author chose to retry in a fresh agent with a fresh cap (gate, scripts,
+points blocks and AD-5 pass rule unchanged), in three more rounds in the second attempt. That is the cap of the plan
+("After three failed rounds stop and report the task blocked with the last text and verdict") reached twice. Task 3 (ADR-0026, and the set-wide check of all six ADRs) has the precondition "Task 2 passed its reader test
 in this worktree" and was not started. G-03-116 is therefore not closed: ADR-0023 and ADR-0026 still carry the old
 subsection. The failing ADR-0023 text was reverted (`git checkout -- docs/adr/0023-event-catalogue-and-versioning.md`)
 so the branch holds a consistent state; the last text is recorded below.
@@ -152,7 +153,9 @@ DCB terms that remain in the subsection, with the words that explain them where 
   decision asked for". No DCB term (tag, criteria, consistency marker, append condition, sourcing, consistency boundary)
   and no word "DCB" appears.
 
-### ADR-0023 (blocked: three failed rounds)
+### ADR-0023 (blocked: three failed rounds in each of two attempts)
+
+#### First attempt
 
 | Round | Directory | Result |
 |-------|-----------|--------|
@@ -196,6 +199,65 @@ in the future. This project therefore sets its own rules for how events are name
 cover the labels as well as the fields: a wrong label costs a migration, just as a wrong field does.
 ```
 
+#### Second attempt (continuation agent, fresh three-round cap)
+
+Applied the untried suggestion of the first attempt: the closing point no longer refers to "rules"; it says in plain
+words what the care requires. No prompt, point or script was touched; the shape check passed in every round.
+
+| Round | Directory | Result |
+|-------|-----------|--------|
+| 1 | `/var/folders/rd/nw7pt03523dc_z_pzq1_rdjw0000gn/T/tmp.qFrmLkRhf7` | FAIL: outside reference "This ADR therefore asks the same care of all three" (counted, the writer's own wording); "decision", "decisions" and "labels" counted as unexplained terms; 2 of 3 clear; 0 of 3 judges found the With DCB points conveyed (the last paragraph was left out of every retelling) |
+| 2 | `/var/folders/rd/nw7pt03523dc_z_pzq1_rdjw0000gn/T/tmp.Y3QuFhMSro` | FAIL: no counted term or reference, 3 of 3 clear, but only 1 of 3 judges found the With DCB points conveyed (two retellings stopped after the lookup mechanism and dropped the closing paragraph about labels being stored once) |
+| 3 | `/var/folders/rd/nw7pt03523dc_z_pzq1_rdjw0000gn/T/tmp.sHM0co8yiZ` | FAIL: outside reference "the way events are named, shaped and versioned" (counted by two readers); no counted term; 2 of 3 clear; 3 of 3 judges found every heading conveyed |
+
+Compact verdicts:
+
+- Round 1: `{"pass":false,"unexplained_terms":["decision","decisions","labels"],"outside_references":["this adr therefore asks","this adr therefore asks the same care of all three"],"reported_by_one_reader_only":["adr"],"clear_runs":2,"scenario_conveyed_runs":3,"with_aggregates_conveyed_runs":3,"with_dcb_conveyed_runs":0}`
+- Round 2: `{"pass":false,"unexplained_terms":[],"outside_references":[],"reported_by_one_reader_only":[],"clear_runs":3,"scenario_conveyed_runs":3,"with_aggregates_conveyed_runs":3,"with_dcb_conveyed_runs":1}`
+- Round 3 (last): `{"pass":false,"unexplained_terms":[],"outside_references":["the way events are named, shaped and versioned","the way events are named, shaped and versioned has to cover the labels too"],"reported_by_one_reader_only":[],"clear_runs":2,"scenario_conveyed_runs":3,"with_aggregates_conveyed_runs":3,"with_dcb_conveyed_runs":3}`
+
+What the second attempt shows, over both attempts:
+
+- The scenario and With aggregates halves pass in all six rounds. The With DCB half is conveyed by the judges only when
+  the closing point (the labels are stored with the event and cannot change, so they fall under the same care as the
+  name, fields and version) sits inside the paragraph that tells the mechanism and the readers keep it in their
+  retelling. Placed in its own paragraph (round 2), readers dropped it from the retelling.
+- The closing point is the one sentence that names naming, shaping and versioning. Whenever it names them as
+  something the project does elsewhere ("the rules for ...", "this project sets its own rules ...", "the way events are
+  named, shaped and versioned has to cover ..."), two of three readers count it as an outside reference, in four of the
+  six rounds. Round 3 of the second attempt had no counted term, with-DCB conveyed by 3 of 3 judges and only that one
+  reference failing the round.
+- Untried: state the requirements as the care a label is held to (an event is named for what happened, its fields stay
+  readable when business rules change, a change that would break reading an old event gets a new version, and a label
+  is chosen once and never edited) without any noun phrase that names a body of rules or a process, in the same
+  paragraph as the mechanism. The count of clear readers also varies run to run (2 or 3 with similar wording), so a
+  further attempt may need more than one try.
+
+Last text of the subsection (second attempt, round 3, reverted, not committed):
+
+```text
+Alice subscribes to the course Event Modeling. That is one fact, and it concerns two things at once: the course now has
+one more student, and Alice now has one more course.
+
+With aggregates, an event belongs to the stream of exactly one aggregate, so it is stored either with the course or with
+Alice. Whichever side gets it, the other side learns of the subscription only through a second event, usually raised by
+a saga, or keeps its own copy of the other side's data to check its rules. Between the two events, or after one of them
+fails, the course and the student disagree about whether Alice is subscribed. A copy goes stale as soon as the original
+data changes.
+
+In this project the system stores one event for the fact and attaches two labels to it, one naming the course and one
+naming the student. A label is a short name with a value, stored on the event, and it is how the system finds events
+later. When it decides whether the course can take one more student, it looks up the events labelled with that course;
+when it decides whether Alice may take one more course, it looks up the events labelled with Alice. Both find the same
+event, so no second event, no saga and no copy are needed.
+
+The design has a price: everything the system finds events by is now stored in the event itself and cannot be changed
+afterwards. A label is therefore part of what an event promises to everybody who reads it in the future, just like its
+name and its fields, and it needs the same care. That is why the way events are named, shaped and versioned has to cover
+the labels too: a name that says what happened, fields that stay readable when business rules change, a new version for
+any change that would break reading an old event, and labels that are chosen once and never edited.
+```
+
 ADR-0026: not started.
 
 ## Verification
@@ -219,12 +281,13 @@ None - followed plan as specified. The stop at ADR-0023 is the plan's own cap.
 None - plan executed exactly as written, up to the cap. One execution note, not a deviation of the plan text: the
 per-plan commit ledger of protocol 0c could not be written (the shared git directory is outside the worktree for the
 file tools), so `commits:` and `plan_head_before` were measured against the known base `6676abb` (the base the
-orchestrator asserted) with `git rev-list --count 6676abb..HEAD` (1 before the SUMMARY commit).
+orchestrator asserted) with `git rev-list --count 6676abb..HEAD` (3 before the final SUMMARY commit: the ADR-0020
+commit, the first halt record and the orchestrator's merge commit; `plan_head_after` is the continuation base `1dda6b2`).
 
 ## Issues Encountered
 
-- ADR-0023 reader test blocked at the three-round cap, as described above. Nothing was weakened: no prompt, point or
-  script was touched.
+- ADR-0023 reader test blocked at the three-round cap in the first attempt and again in the second attempt (a fresh
+  cap, by the author's decision), as described above. Nothing was weakened: no prompt, point or script was touched.
 - The sandbox refuses git commands compounded with `;`, `&&` or loops in a worktree, so git commands ran one per call.
 
 ## Known Stubs
@@ -237,15 +300,17 @@ None.
 
 ## Next Phase Readiness
 
-- Plan 03-32 is not finished. A new dispatch can resume at Task 2 (ADR-0023) from `2a53831` with the findings above, and
-  then run Task 3 (ADR-0026 and the set-wide check). ADR-0020 does not need to be redone.
+- Plan 03-32 is not finished. Two attempts (six rounds) on ADR-0023 failed, so a further dispatch needs an author
+  decision on how to proceed (for example a third attempt with the untried wording above, or a change of the points
+  block of ADR-0023, which the executor may not make). Task 3 (ADR-0026 and the set-wide check) has the precondition
+  that Task 2 passed, so it stays not started. ADR-0020 does not need to be redone.
 - UAT gap G-03-116 stays open for ADR-0023 and ADR-0026; ADR-0020 is ready for the author's re-reading at UAT test 116.
 
 ## Self-Check: PASSED
 
 - `docs/adr/0020-decision-records-as-diagnostic-events.md` exists and holds the new subsection.
 - Commit `2a53831` is an ancestor of HEAD.
-- The three round directories of ADR-0023 and the four of ADR-0020 are recorded above; the working tree was clean before this SUMMARY was written.
+- The six round directories of ADR-0023 (three per attempt) and the four of ADR-0020 are recorded above; the working tree was clean (ADR-0023 reverted with `git checkout -- docs/adr/0023-event-catalogue-and-versioning.md`) before this SUMMARY was rewritten.
 
 ---
 *Phase: 03-command-walking-skeleton*
