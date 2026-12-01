@@ -311,16 +311,16 @@ backend = "npm:@playwright/mcp"
 specifiers = ["0.0.86"]
 
 [[tools."npm:@upstash/context7-mcp"]]
-version = "4.7.3"
-aube = { path = ".mise/locks/npm-upstash-context7-mcp/4.7.3", digest = "sha256:4cd8060ba2bbf544383b25a3b0695c743a4ea59b4b0d8be485e9bf4366dcefc9" }
+version = "4.8.0"
+aube = { path = ".mise/locks/npm-upstash-context7-mcp/4.8.0", digest = "sha256:74ab8835a10c56ef4da51b04c520c865a50a953a72d004537a8d636ebb08dbd2" }
 backend = "npm:@upstash/context7-mcp"
-specifiers = ["4.7.3"]
+specifiers = ["4.8.0"]
 
 [[tools."npm:renovate"]]
-version = "44.259.1"
-aube = { path = ".mise/locks/npm-renovate/44.259.1~aa673d8d", digest = "sha256:5116020ea7210ff85b9f2466ee39e16a5cd231b91f9be55737754f6ecf3bc4cc" }
+version = "44.260.3"
+aube = { path = ".mise/locks/npm-renovate/44.260.3~aa673d8d", digest = "sha256:5e2dd8924aeea77f935fe743b8f75025f2ce66f354dd9eedb5478bfe84f5e361" }
 backend = "npm:renovate"
-specifiers = ["44.259.1"]
+specifiers = ["44.260.3"]
 
 [tools."npm:renovate".options]
 trust_policy_excludes = '["@yarnpkg/libzip@3.2.2"]'
