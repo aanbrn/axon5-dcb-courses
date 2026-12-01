@@ -9,19 +9,19 @@ findings:
     title: "Base comparison false-FAILs `rest-of-context-unchanged` when the base is already in the new shape"
   - id: IN-38
     severity: info
-    disposition: open
+    disposition: deferred
     title: "`date:` exemption is unconditional, and nothing ties the new date to the update note"
   - id: IN-39
     severity: info
-    disposition: open
+    disposition: deferred
     title: "IN-37 wording \"turned away with nothing stored\" still reads as a rejection"
   - id: IN-40
     severity: info
-    disposition: open
+    disposition: skipped
     title: "The two self-test scripts are not run by CI or by the Gradle build"
   - id: IN-41
     severity: info
-    disposition: open
+    disposition: deferred
     title: "Comment lines overrun the column limit that surrounding lines keep"
   - id: WR-20
     severity: warning
@@ -273,10 +273,10 @@ recorded: 2026-12-01T04:07:29.405Z
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
 | WR-24 | warning | open | - |
-| IN-38 | info | open | - |
-| IN-39 | info | open | - |
-| IN-40 | info | open | - |
-| IN-41 | info | open | - |
+| IN-38 | info | deferred | info finding of the tenth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) |
+| IN-39 | info | deferred | info finding of the tenth review round; deferred under the author's rule of 2026-11-30; the ADR-0020 reader test was rerun after IN-37 and passed in round 1, and the wording stays for the author's reading at UAT test 116 |
+| IN-40 | info | skipped | not a defect: the required lint job's step "Run shell tests" in .github/workflows/ci.yml runs every scripts/*/test-*.sh, including both scripts/adr tests |
+| IN-41 | info | deferred | info finding of the tenth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) |
 | WR-20 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-21 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-22 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
