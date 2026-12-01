@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-01T15:55:00.913Z"
+last_updated: "2026-12-01T16:34:15.937Z"
 last_activity: 2026-12-01
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 522e9fa93d645273b2b8bf37a0c0103796817c6c
+state_head: 37f52202d801d383be341f59622b7a3405fd7e3a
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-01 - Completed quick task 261201-vdf: Stop Renovate from flooding CI with rebases of pull requests it will not automerge
+Last activity: 2026-12-01 - Completed quick task 261201-vss: Prepare the upstream pull request for UP-0018
 
 Progress: [██░░░░░░░░] 23%
 
@@ -252,6 +252,7 @@ Recent decisions affecting current work:
 | 87 | Upload the CI test and Qodana reports on a cancelled (timed-out) job too | 2026-12-01 | b4c0882 | — |
 | 85 | Record the 2026-12-01 maintainer comment on AxonFramework#5350 (assigned, #5208 not first) in UP-0018 | 2026-12-01 | d3fb7ab | — |
 | 261201-vdf | Stop Renovate from flooding CI with rebases of pull requests it will not automerge | 2026-12-01 | 522e9fa | [261201-vdf-stop-renovate-from-flooding-ci-with-reba](./quick/261201-vdf-stop-renovate-from-flooding-ci-with-reba/) |
+| 261201-vss | Prepare the upstream pull request for UP-0018 (AxonIQ/AxonFramework#5350), steps 1-5 and the draft | 2026-12-01 | 37f5220 | [261201-vss-prepare-the-upstream-pull-request-for-up](./quick/261201-vss-prepare-the-upstream-pull-request-for-up/) |
 
 ## Deferred Items
 
