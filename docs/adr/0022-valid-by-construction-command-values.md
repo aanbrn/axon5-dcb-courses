@@ -82,13 +82,13 @@ definition of uniqueness in one place, with no dependency.
   values are read only through their validating constructors, so an invalid JSON value fails with the original
   `IllegalArgumentException` as the cause.
 - **The bounds (D-15).** A course name has 1 to 100 Unicode code points after trimming, counted as code points so that a
-  supplementary character counts once, and no control or format character (Unicode categories `Cc` and `Cf`, such as the
-  zero-width space or the right-to-left override); its display form is kept as written, and the
-  constructor refuses an untrimmed value instead of repairing it. A capacity is between 1 and 1000. A student has a
-  display name of 1 to 100 code points under the same rules, no email and no uniqueness. The limit of three courses per
-  student is a constant of the domain code (`MAX_COURSES_PER_STUDENT`), not configuration.
-- **One normalisation (D-13).** `normalizeCourseName` is the only producer of the uniqueness key: format characters
-  (category `Cf`) are dropped, then NFKC, then `lowercase(Locale.ROOT)`, so that the result never depends on the
+  supplementary character counts once, no control character (Unicode category `Cc`) and no invisible or unassigned code
+  point (see below), such as the zero-width space, the right-to-left override or a variation selector; its display form
+  is kept as written, and the constructor refuses an untrimmed value instead of repairing it. A capacity is between 1
+  and 1000. A student has a display name of 1 to 100 code points under the same rules, no email and no uniqueness. The
+  limit of three courses per student is a constant of the domain code (`MAX_COURSES_PER_STUDENT`), not configuration.
+- **One normalisation (D-13).** `normalizeCourseName` is the only producer of the uniqueness key: invisible and
+  unassigned code points are dropped, then NFKC, then `lowercase(Locale.ROOT)`, so that the result never depends on the
   default locale of the JVM, then NFKC again, then every run of white space becomes one space, then trim. The decision
   that rejects a taken name and the `course-name` tag use this one function, through `CourseName.normalized`.
 - **Where the key lives.** `CourseCreated` carries both the display `name` and the `normalizedName`, and the latter is
@@ -114,6 +114,31 @@ definition of uniqueness in one place, with no dependency.
   like a control character, and `normalizeCourseName` drops them before NFKC (after NFKC a mark could compose with the
   letter before it and break idempotence), so the validity rule and the uniqueness key agree. The drop was added
   before any value was persisted.
+- **Invisible means default-ignorable, and unassigned code points count too.** A format character is not the only code
+  point that renders as nothing. The Unicode property `Default_Ignorable_Code_Point` also holds, outside `Cf`, the
+  combining grapheme joiner U+034F, the Hangul fillers U+115F, U+1160, U+3164 and U+FFA0, the Khmer inherent vowels
+  U+17B4 and U+17B5, the variation selectors U+FE00 to U+FE0F and U+E0100 to U+E01EF, the four Mongolian free
+  variation selectors, and reserved code points. They passed both rules, so `Math` followed by U+FE0F was a second
+  spelling of `Math`, and a name of one U+3164 was valid and looked blank. One kernel predicate now holds the format
+  characters, the other default-ignorable code points, every code point that the Unicode version of the JDK leaves
+  unassigned, including the ones that Unicode never assigns such as U+FFFF, and a surrogate code point without its
+  other half, which encodes no character. Both value types refuse it next to the control characters, and
+  `normalizeCourseName` drops it before the first NFKC, where the format characters were dropped: an ignorable code
+  point between a letter and a mark, or between two letters of a Hangul syllable, blocks their composition, so dropping
+  it after NFKC would leave text that is not NFKC. This follows the PRECIS framework (RFC 8264) in disallowing
+  default-ignorable and unassigned code points in a free-form string, and the `NFKC_Casefold` mapping of Unicode in
+  removing default-ignorable code points from a comparison form. PRECIS disallows more, such as private use code
+  points, which stay valid here (see the known limits under Consequences). Refusing unassigned code points also means
+  that a JDK upgrade cannot change a valid key by assigning a code point the key holds, as Unicode promises nothing
+  about an unassigned code point. For an assigned character, Unicode guarantees that its NFKC form stays stable but not
+  its lower-case mapping: Unicode 5.0 gave the capital A with stroke U+023A, assigned in Unicode 4.1, a lower-case
+  mapping. So before the JDK moves to another Unicode version, the lower-case mappings and the NFKC forms of the
+  characters assigned before are checked for changes, and a change needs a migration of the keys. The JDK has no
+  predicate for the property, so the kernel writes out its assigned part outside `Cf` from the data of Unicode 16.0,
+  the version of JDK 25. The property has no stability guarantee (Unicode 14.0 added a Mongolian free variation
+  selector), so `IgnorableCodePointsTest` fails as soon as the JDK implements a Unicode version other than 16.0, and
+  its message asks for the list to be derived again from the data of the new version and for the checks of lower-case
+  mappings and NFKC forms. A review found the gap, and it was closed before any value was persisted.
 - **No hash.** A probe against the pinned Axon Server accepted and exactly matched tag values of 70 019 bytes, Unicode,
   white space, control characters and the empty string. No limit appears in a realistic range, so the readable
   normalised name goes into the tag and the hash fallback is not needed.
@@ -138,6 +163,21 @@ definition of uniqueness in one place, with no dependency.
   emoji and the zero-width non-joiner that Persian and some Indic scripts need. The project accepts this for the
   course name, where uniqueness matters, and for the student name, which has no spelling that needs them in the
   reference domain; revisit it when a real name needs one.
+- Bad, because refusing the variation selectors refuses every spelling that needs one: the 207 emoji whose default
+  presentation is text, such as the heart U+2764, the copyright sign and the trade mark sign, when they are typed with
+  U+FE0F to show as emoji, the emoji keys made of a digit, U+FE0F and U+20E3, the ideographic variation sequences of
+  Japanese and Chinese names, and Mongolian text with free variation selectors. The Hangul fillers are refused too. The
+  project accepts this for both names, as for the zero-width joiner; the same emoji and ideographs stay valid without
+  the selector. Revisit it when a real name needs one.
+- Bad, because a character that Unicode assigned after the Unicode version of the JDK is refused until the JDK moves to
+  that version, and the written-out default-ignorable code points must be derived again when it does.
+- Bad, because a few characters look blank and are neither default-ignorable nor white space, such as U+2800
+  `BRAILLE PATTERN BLANK`, U+1D159 `MUSICAL SYMBOL NULL NOTEHEAD` and U+16FE4 `KHITAN SMALL SCRIPT FILLER`. They stay
+  valid, so a name of one of them looks blank. No Unicode property singles them out, and the project keeps no
+  hand-picked list; it accepts this known limit.
+- Bad, because a private use code point (Unicode category `Co`), such as U+E000, stays valid although PRECIS disallows
+  it. It is assigned and not default-ignorable, but it means nothing outside a private agreement, so a reader may see
+  no glyph, a placeholder box or a font's own symbol. The project accepts this known limit too.
 - Bad, because the BFF of Phase 5 must translate a construction failure into a 400 response. Until then the check is a
   contract of the value types and not an API behaviour.
 
@@ -150,9 +190,17 @@ definition of uniqueness in one place, with no dependency.
   non-spacing mark and the same key for it as for its lower-case spelling, except U+03F9 of the sigma limit above,
   idempotence over the whole Unicode range and invariance under surrounding white space as properties, the bounds of 1
   and 100 code points and the refusal of control and format characters, including a name of one invisible character
-  and the dropping of format characters by the function. `StudentNameTest` pins the same refusal for student names.
-  `CapacityTest` pins 1 and 1000 and the refusal of everything outside. `JsonRoundTripTest` pins the JSON path through
-  the validating constructors.
+  and the dropping of format characters by the function. It pins the refusal and the dropping of the first and the
+  last code point of every default-ignorable range outside `Cf`, of unassigned code points and of lone surrogates, the
+  assigned code points right next to each range staying valid, an ignorable code point before a mark or a Hangul
+  vowel, an emoji with a variation selector, the blank-looking characters of the known limit and, over every code
+  point, that a name refuses a code point exactly when the function drops it. `StudentNameTest` pins the same refusal
+  for student names and that a student name refuses exactly the code points that a course name refuses.
+  `IgnorableCodePointsTest` fails when the JDK implements a Unicode version other than 16.0, checks the samples of the
+  tests against the Unicode data of the JDK and checks, over every code point, that the kernel refuses exactly the code
+  points that the samples refuse and drops all of them but the control characters. `CapacityTest` pins 1 and 1000 and
+  the refusal of everything outside.
+  `JsonRoundTripTest` pins the JSON path through the validating constructors.
 - `CreateCourseTest` is the business specification of the decision: a name that differs only in case and white space is
   taken, full-width letters are the same name, the ID rule wins over the name rule, a creation with another name is
   outside the boundary, and the created event is tagged with the course and its normalised name.
@@ -208,3 +256,10 @@ definition of uniqueness in one place, with no dependency.
   `Locale.ROOT` lower case, NFKC again, collapse and trim. Lower casing NFKC text does not always give NFKC text, so the
   old order gave a key that a second normalisation changed and gave different keys to two spellings that differ only in
   case.
+- The update of 2026-12-01 (debug session course-name-ignorables) widened the invisible characters from the category
+  `Cf` to every default-ignorable code point of Unicode 16.0, every unassigned code point and every surrogate code point
+  without its other half. Both value types refuse them and `normalizeCourseName` drops them before the first NFKC, and
+  the messages of the value types now name control, invisible, unassigned or malformed characters. Nothing had been
+  persisted, so no key needed a migration. The review of the change corrected the stability claim (Unicode keeps NFKC
+  forms stable, not lower-case mappings), named private use code points as a known limit and pinned the Unicode
+  version of the JDK to exactly 16.0.
