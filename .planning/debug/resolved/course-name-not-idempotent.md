@@ -9,7 +9,7 @@ updated: 2026-12-01T09:30:00Z (system clock)
 
 bug_class: Bohrbug (deterministic for a given input; intermittent only because the random generator rarely produces the input)
 hypothesis: CONFIRMED - lowercase(Locale.ROOT) is the last step, and lower-casing NFKC text does not always give NFKC text, so pass 2's NFKC changes pass 1's output
-next_action: archive_session - author confirmed fixed and asked for the ADR-0022 update note (added, doc gates green); branch gsd/phase-4-course-name-idempotence created; commit the named files by explicit path, then scripts/qodana.sh on the committed HEAD
+next_action: none - session resolved and archived on branch gsd/phase-4-course-name-idempotence (not pushed); Qodana clean on b8f7636
 after_confirmation: archive_session per the author decision below - git checkout -b gsd/phase-4-course-name-idempotence from current main in the main checkout; commit only CourseName.kt, CourseNameTest.kt, ADR-0022, docs/event-model/create-course.md, the resolved debug file and the knowledge-base entry (explicit paths, never git add -A, never push); then scripts/qodana.sh on the committed HEAD
 
 reasoning_checkpoint:
@@ -185,7 +185,8 @@ verification:
   no_op_deletion: { result: pass, deletion_justified_by_rca: n/a - the diff adds a normalisation step and moves lower-casing; no behaviour deleted }
   adjacent_tests: { result: pass, suites_run: [":contracts-kernel:check", ":contracts-events:check", ":command-service:check (test 181, componentTest 13, integrationTest 30)", ":tooling:architecture:architectureTest", "checkAdrs", "spotlessCheck", ":koverVerify", ":checkCoverageTiers", "vale", "typos", "reuse lint", "editorconfig-checker", "scripts/adr/shape-check.sh ADR-0022"], rerun_after_follow_ups: "2026-12-01T09:15Z, BUILD SUCCESSFUL on the final content" }
   stability: { result: pass, runs: "CourseNameTest x10 with --rerun before the follow-ups and x5 after; harness 200 M random strings, 0 failures" }
-  qodana: { result: pending, reason: "scripts/qodana.sh analyses the committed HEAD; it runs right after the archive_session commit on branch gsd/phase-4-course-name-idempotence, and its result is reported in the DEBUG COMPLETE return" }
+  qodana: { result: pass, command: "mise x -- scripts/qodana.sh", head: b8f7636, exit: 0, problems: 0, note: "run on branch gsd/phase-4-course-name-idempotence after the fix commit f88e7da and the session/KB commits 5ed606b, b8f7636; no finding, so no fix" }
+  head_gates: { result: pass, head: b8f7636, commands: ["mise x -- ./gradlew :contracts-kernel:check :contracts-events:check :command-service:check :tooling:architecture:architectureTest checkAdrs spotlessCheck :koverVerify :checkCoverageTiers --console=plain (BUILD SUCCESSFUL)", "mise x -- ./gradlew :tooling:architecture:architectureTest --rerun --console=plain (BUILD SUCCESSFUL, 118 tests, 0 failures)"] }
   human_verify: { result: confirmed, by: author, timestamp: "2026-12-01T09:25:00Z (system clock)" }
   revert_and_reconfirm: { result: pass, bug_returned_on_revert: true, fixed_on_reapply: true }
   guardrail_verdict: accepted
