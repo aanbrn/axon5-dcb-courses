@@ -8,6 +8,33 @@ decision-makers: ["repository author (decisions D-33 and D-34 of phase 03)"]
 
 ## Context and Problem Statement
 
+### Coming from aggregates
+
+Forty students press Subscribe on the same course at the same moment, and only ten seats are left. When the dust
+settles there must be exactly ten subscriptions. Each of the thirty who lost must get a clear answer, not a raw error
+from the event store.
+
+With aggregates, the course is one aggregate with one stream of events. All forty commands load it in the same state,
+and each tries to add the next event after the same version number. The store accepts one and refuses the other
+thirty-nine, which are retried, so the seat count is protected. The price is that the whole course is one unit of
+locking: any other change to that course, such as correcting its title, collides in the same way even though it cannot
+affect the seats. The rule that a student takes at most three courses is worse off. It lives in the student aggregate,
+and a subscription changes the course's stream, not the student's, so nothing makes two subscriptions of one student
+collide. A student who subscribes to two courses at the same moment can end up over the limit. Teams then add a saga
+that checks afterwards and undoes the extra subscription, so the system shows for a while a state that breaks the rule.
+
+Here a command is refused only when something it actually read has changed. Each subscription reads the facts that its
+decision depends on: the seats taken in this course and the courses this student already holds. Two commands collide
+only if one of them wrote a fact that the other read. The forty students for one course do collide, and so do two
+subscriptions of one student at the same moment, but a subscription of another student to another course waits for
+nobody. A command that loses the race is not failed at once. It reads the facts again and decides again, so the first
+ten get their seats and the others now find the course full. Retrying has to stop somewhere. Each retry waits a short
+random time that grows with the attempt number, so that the contenders do not collide again in step, and a command gives
+up after a fixed number of attempts. When the attempts run out, the caller gets a clear "too busy, try again" answer. It
+never gets an overbooked course and never a raw error of the event store.
+
+### In this project
+
 A DCB decision that loses a race to a concurrent decision on the same data is rejected by the event store, and the only
 correct reaction is to decide again on fresh events. SUBS-07 and success criterion 2 of phase 3 ask that a burst of
 concurrent subscriptions ends with exactly as many subscriptions as the course has seats and with no infrastructure
@@ -29,16 +56,6 @@ Two facts shape the design:
 
 When the retries run out, the caller needs an answer that says "too busy, try again", and that is neither a business
 rejection nor the raw error of the store.
-
-### Coming from aggregates
-
-With aggregates, a conflict means two commands loaded the same aggregate at the same sequence number and both tried to
-append the next one. The stream is the unit of optimistic locking, so commands on one aggregate collide even when they
-touch unrelated state, and a rule over two aggregates cannot conflict at all and needs a saga. In DCB the conflict is a
-criteria conflict: an append fails only when an event that matches the decision's own criteria was stored after its
-consistency marker, so subscriptions of different students to different courses never collide, while a race for the last
-seats of one course, or concurrent subscriptions of one student, do. The retry still has to source fresh events and
-decide again, as an aggregate would be reloaded.
 
 ## Decision Drivers
 
@@ -220,3 +237,7 @@ that sees the typed conflict, and because it gives the callers a category of fai
 - The update of 2026-11-30 (plan 03-26, UAT gap G-03-20) changed no decision. It added the subsection Coming from
   aggregates to the Context for readers who move from aggregates to DCB. The full comparison per scenario follows with
   DOC-07 and DOC-08 in Phase 13.
+- The update of 2026-12-01 (plan 03-31, UAT gap G-03-116) changed no decision. It rewrote the subsection Coming from
+  aggregates as a scenario for a reader who knows aggregates and not DCB, moved it to the start of the Context and put
+  the rest of the Context, unchanged, under In this project. Diagrams, code and the comparison across scenarios follow
+  with DOC-07 and DOC-08 in Phase 13.
