@@ -24,8 +24,8 @@ private val ASSIGNED_DEFAULT_IGNORABLES: List<IntRange> =
     )
 
 /**
- * Whether [codePoint] is ignorable: a code point that shows nothing, or that the JDK cannot tell anything about. A name
- * must not hold one, and [normalizeCourseName] drops it, so the validity rule and the uniqueness key agree. It is
+ * Whether [codePoint] is ignorable: a code point that shows nothing, or that stands for no character the JDK knows. A
+ * name must not hold one, and [normalizeCourseName] drops it, so the validity rule and the uniqueness key agree. It is
  * - a format character (category `Cf`), such as the zero-width space U+200B, the byte order mark U+FEFF or the
  *   bidirectional overrides U+202A to U+202E;
  * - another default-ignorable code point that Unicode 16.0 assigns: the combining grapheme joiner U+034F, the Hangul
