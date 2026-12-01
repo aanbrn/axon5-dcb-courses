@@ -310,7 +310,10 @@ classes, and every sentence of the body matched the code and the issue. That com
 Step 7 on 2026-12-01: after the author approved the final diff and text, the branch was pushed to the author's fork and
 pull request #5359 (<https://github.com/AxonIQ/AxonFramework/pull/5359>) was opened against `main` from commit
 `ca8f376338`, with each prose paragraph and list item joined into one line; the posted body was read back and matches
-the approved text. The record stays `reported`, because the lifecycle has no state for an open fix pull request.
+the approved text. Later on 2026-12-01 the author reversed the decision of the publication note below and had the
+"Generated with Claude Code" line removed from the bodies of #5359 and #5338, because the ADR-0013 footer already says
+the text was prepared with an AI coding agent; both bodies now end with that footer alone. The record stays
+`reported`, because the lifecycle has no state for an open fix pull request.
 
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
@@ -354,8 +357,6 @@ Verification:
 There is no new test: the change has no runtime behaviour, and the existing Java tests already pass a `null` cause. If
 you would like a compile-time guard, I can add a test to `extensions/kotlin` that constructs both exceptions with a
 `null` cause and would not compile without these annotations.
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
