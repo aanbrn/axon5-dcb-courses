@@ -100,8 +100,10 @@ jobs:
           scripts/ci/retry-on-rate-limit.sh ./gradlew build checkDependencyLicences checkStaleSuppressions
           -x integrationTest -x :build-logic:functionalTest -x :koverVerify -x :checkCoverageTiers --console=plain
 
+      # On a failure and on a cancellation, which is how a job ends that hits its timeout, so the reports of a hung run
+      # are kept too.
       - name: Upload build reports
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build-reports
@@ -172,8 +174,9 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # On a failure and on a cancellation (a timeout), like the build reports.
       - name: Upload integration test reports
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: integration-test-reports
@@ -256,8 +259,10 @@ jobs:
         if: steps.suite-inputs.outputs.skip != 'true'
         run: scripts/ci/retry-on-rate-limit.sh ./gradlew :build-logic:functionalTest --console=plain
 
+      # On a failure and on a cancellation (a timeout), like the build reports: the TestKit reports hold the output of
+      # every failing fixture build, which the job log does not. Nothing to upload when the suite was skipped.
       - name: Upload functional test reports
-        if: failure()
+        if: (failure() || cancelled()) && steps.suite-inputs.outputs.skip != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: functional-test-reports
@@ -541,8 +546,9 @@ jobs:
           path: ${{ runner.temp }}/qodana/cache/gradle
           key: ${{ steps.qodana-cache.outputs.cache-primary-key }}
 
+      # On a failure and on a cancellation (a timeout), like the build reports.
       - name: Upload Qodana results
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: qodana-results

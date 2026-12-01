@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-01T15:13:25.679Z"
+last_updated: "2026-12-01T15:18:02.525Z"
 last_activity: 2026-12-01
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 4f2e9078b6d5ba1025d061d918f3fc0842aa1c9e
+state_head: b4c0882716b48af445075abb8a3e7238f5634947
 progress:
   total_phases: 13
   completed_phases: 3
@@ -249,6 +249,7 @@ Recent decisions affecting current work:
 | 261201-hgj | Audit the explanatory documentation against the reader-first rule with the reader test, without rewriting | 2026-12-01 | 3671b3f | [261201-hgj-audit-the-explanatory-documentation-agai](./quick/261201-hgj-audit-the-explanatory-documentation-agai/) |
 | 261201-s93 | Upgrade the Gradle wrapper from 9.9.2 to 9.9.3 as an author-approved cooldown exception | 2026-12-01 | 585821e | [261201-s93-upgrade-the-gradle-wrapper-from-9-9-2-to](./quick/261201-s93-upgrade-the-gradle-wrapper-from-9-9-2-to/) |
 | 261201-u51 | Skip the build-logic TestKit suite in the CI functional-test job on pull requests that cannot affect it | 2026-12-01 | 4f2e907 | [261201-u51-skip-the-build-logic-testkit-suite-in-th](./quick/261201-u51-skip-the-build-logic-testkit-suite-in-th/) |
+| 87 | Upload the CI test and Qodana reports on a cancelled (timed-out) job too | 2026-12-01 | b4c0882 | — |
 
 ## Deferred Items
 
