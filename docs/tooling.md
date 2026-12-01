@@ -507,3 +507,12 @@ repository-local plugin outside `.claude/`, introduced in Phase 8. The `verify-t
 - `renovate` (`npm:renovate`) is installed under the npm trust policy of mise, with one narrow,
   exact-version exception for a transitive dependency that was published without provenance. The
   reason and the removal condition are documented next to the entry in `mise.toml`.
+- Renovate holds every release back for seven days (CICD-04). A release inside that cooldown is adopted by
+  hand only as an exception that the author approves. There are two such exceptions. The Qodana image 2026.3
+  was adopted three days after its push, for IDE parity (see [Qodana](#qodana)). The Gradle wrapper 9.9.3 was
+  adopted on 2026-12-01, four days after its release on 2026-11-27. Qodana's `LatestMinorVersion` inspection,
+  part of IntelliJ's Gradle best practices and enabled by the committed profile, reports a wrapper that is
+  behind the newest Gradle release as a problem in `gradle/wrapper/gradle-wrapper.properties`. The gate fails
+  on any problem, and a finding is never suppressed, excluded or hidden in a baseline, so every pull request
+  failed until the wrapper moved. After the bump, Renovate has nothing to propose, so it neither reopens the update
+  nor reverts it. A later Gradle release fails the gate the same way while its cooldown runs.

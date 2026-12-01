@@ -6,7 +6,8 @@
   // Never propose a release younger than seven days. Set at the top level so it applies to every
   // manager, including GitHub Actions digest updates (CICD-04). Package rules override it, and
   // `config:best-practices` lowers npm packages to three days through one, so the first package rule
-  // below restores seven days for them.
+  // below restores seven days for them. A release inside the cooldown is adopted by hand only as an
+  // exception approved by the author, and the Notes of docs/tooling.md list each such exception with its reason.
   minimumReleaseAge: "7 days",
   // Do not let a pending minimum-release-age check create a branch or PR early.
   internalChecksFilter: "strict",
@@ -29,8 +30,8 @@
   automergeType: "pr",
   automergeStrategy: "squash",
   // Renovate waives the cooldown for vulnerability fixes, so a security PR can appear before the
-  // release is seven days old. That is the one deliberate exception to the cooldown: such a PR is
-  // never merged by a rule, a human always reviews it.
+  // release is seven days old. That is the only exception Renovate itself makes: such a PR is never
+  // merged by a rule, a human always reviews it.
   vulnerabilityAlerts: { addLabels: ["security"], automerge: false },
 
   // The JetBrains Marketplace has no built-in datasource. Its updates API lists every release of a plugin by numeric

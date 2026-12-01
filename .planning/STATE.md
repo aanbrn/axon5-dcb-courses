@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-01T14:06:41.320Z"
+last_updated: "2026-12-01T14:05:15.245Z"
 last_activity: 2026-12-01
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: d3fb7abe4ea65a9f704f637f8ba8ce3fc37bd063
+state_head: 585821e80b061c22a89f16b4a94f6fe81ff4a6d3
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-01 - Completed quick task 261201-hgj: Audit the explanatory documentation against the reader-first rule with the reader test, without rewriting
+Last activity: 2026-12-01 - Completed quick task 261201-s93: Upgrade the Gradle wrapper from 9.9.2 to 9.9.3 as an author-approved cooldown exception
 
 Progress: [██░░░░░░░░] 23%
 
@@ -246,6 +246,7 @@ Recent decisions affecting current work:
 | 261130-w50 | Prove the per-student course limit under real concurrency on Axon Server (one student, four courses) | 2026-11-30 | 112e606 | [261130-w50-prove-the-per-student-course-limit-under](./quick/261130-w50-prove-the-per-student-course-limit-under/) |
 | 261201-747 | Teach the verify-touched-modules skill to wait for a gate without a self-matching pgrep loop | 2026-12-01 | f40f639 | [261201-747-teach-the-verify-touched-modules-skill-h](./quick/261201-747-teach-the-verify-touched-modules-skill-h/) |
 | 261201-hgj | Audit the explanatory documentation against the reader-first rule with the reader test, without rewriting | 2026-12-01 | 3671b3f | [261201-hgj-audit-the-explanatory-documentation-agai](./quick/261201-hgj-audit-the-explanatory-documentation-agai/) |
+| 261201-s93 | Upgrade the Gradle wrapper from 9.9.2 to 9.9.3 as an author-approved cooldown exception | 2026-12-01 | 585821e | [261201-s93-upgrade-the-gradle-wrapper-from-9-9-2-to](./quick/261201-s93-upgrade-the-gradle-wrapper-from-9-9-2-to/) |
 | 85 | Record the 2026-12-01 maintainer comment on AxonFramework#5350 (assigned, #5208 not first) in UP-0018 | 2026-12-01 | d3fb7ab | — |
 
 ## Deferred Items
