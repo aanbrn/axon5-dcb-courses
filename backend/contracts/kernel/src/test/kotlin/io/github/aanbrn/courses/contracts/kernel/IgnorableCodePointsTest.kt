@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test
  *
  * The JDK has no predicate for the Unicode property `Default_Ignorable_Code_Point`, and the property has no stability
  * guarantee: a new Unicode version may add code points to it, as Unicode 14.0 added U+180F. Both lists hold Unicode
- * 16.0, the version of JDK 25, so these tests fail when the JDK moves to another version or when a sample stops
- * matching the Unicode data of the JDK.
+ * 16.0, the version of JDK 25, so these tests fail when the JDK moves to another version, when a sample stops matching
+ * the Unicode data of the JDK or when the production predicate and the samples disagree on any code point.
  *
  * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
  */
@@ -24,10 +24,38 @@ class IgnorableCodePointsTest {
         withClue(
             "U+088F, a code point that Unicode 17.0 assigns, is assigned: the JDK moved to a newer Unicode version. " +
                 "Re-derive the default-ignorable ranges outside Cf in IgnorableCodePoints.kt and in IgnorableSamples " +
-                "from DerivedCoreProperties.txt of that version, then move this check to a code point of the next one",
+                "from DerivedCoreProperties.txt of that version. Before the JDK moves, also check that no character " +
+                "assigned in Unicode 16.0 changes its lower case (Locale.ROOT) or its NFKC form in that version: " +
+                "Unicode guarantees stable NFKC forms but not stable lower-case mappings, and a change of either " +
+                "changes the persisted course-name keys and needs a migration. Then move these checks to code points " +
+                "of the new version and of the next one",
         ) {
             Character.isDefined(UNICODE_17_CODE_POINT) shouldBe false
         }
+    }
+
+    @Test
+    fun `the JDK implements no Unicode version before 16, the source of the written-out ignorable code points`() {
+        withClue(
+            "U+0897, a code point that Unicode 16.0 assigns, is unassigned: the JDK implements an older Unicode " +
+                "version than the written-out default-ignorable ranges of IgnorableCodePoints.kt and IgnorableSamples",
+        ) {
+            Character.isDefined(UNICODE_16_CODE_POINT) shouldBe true
+        }
+    }
+
+    @Test
+    fun `over every code point, the kernel refuses and drops exactly what the samples refuse`() {
+        val disagreements =
+            (0..Character.MAX_CODE_POINT)
+                .filter { codePoint ->
+                    val refused = !IgnorableSamples.isAllowedInName(codePoint)
+                    val control = Character.getType(codePoint) == Character.CONTROL.toInt()
+                    isRefusedInName(codePoint) != refused || isIgnorableCodePoint(codePoint) != (refused && !control)
+                }
+                .map { it.toCodePointNotation() }
+
+        disagreements.shouldBeEmpty()
     }
 
     @Test
@@ -56,6 +84,9 @@ class IgnorableCodePointsTest {
     }
 
     private companion object {
+        /** U+0897 ARABIC PEPET, assigned by Unicode 16.0. */
+        const val UNICODE_16_CODE_POINT = 0x0897
+
         /** U+088F ARABIC LETTER NOON WITH RING ABOVE, assigned by Unicode 17.0. */
         const val UNICODE_17_CODE_POINT = 0x088F
 

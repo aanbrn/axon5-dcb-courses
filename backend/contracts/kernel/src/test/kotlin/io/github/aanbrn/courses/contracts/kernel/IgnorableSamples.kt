@@ -7,7 +7,8 @@ package io.github.aanbrn.courses.contracts.kernel
  * of JDK 25.
  *
  * The tests read these lists instead of the production predicate, so a code point that the production list loses or
- * gains fails a test. [IgnorableCodePointsTest] checks the lists against the Unicode data of the JDK.
+ * gains fails a test. [IgnorableCodePointsTest] checks the lists against the Unicode data of the JDK and, over every
+ * code point, against the production predicate.
  */
 internal object IgnorableSamples {
 

@@ -25,7 +25,9 @@ private val WHITESPACE_RUN = Regex("(?U)\\s+")
  * spelling would be two names, and the function would not be idempotent. Last, every run of white space becomes one
  * space and surrounding white space is removed. The collapse comes before the trim, so a white space character that
  * only the collapse recognises, such as the next-line character U+0085, cannot leave a space at an edge and the
- * function stays idempotent.
+ * function stays idempotent. Control characters (Unicode category `Cc`) are outside the input domain of the function,
+ * because a [CourseName] refuses them; the function keeps them, and a white space control such as the tab collapses
+ * into one space like any other white space.
  *
  * The decision that rejects a taken name and the `course-name` tag that records it must both use this function, and
  * nothing else may produce the value. It is **one-way** once a value is persisted: Axon Server matches tag values

@@ -125,15 +125,20 @@ definition of uniqueness in one place, with no dependency.
   other half, which encodes no character. Both value types refuse it next to the control characters, and
   `normalizeCourseName` drops it before the first NFKC, where the format characters were dropped: an ignorable code
   point between a letter and a mark, or between two letters of a Hangul syllable, blocks their composition, so dropping
-  it after NFKC would leave text that is not NFKC. This matches the PRECIS framework (RFC 8264), which disallows
-  default-ignorable and unassigned code points in a free-form string, and the `NFKC_Casefold` mapping of Unicode, which
-  removes default-ignorable code points from a comparison form. Refusing unassigned code points also keeps every valid
-  key stable when the JDK moves to a newer Unicode version, because Unicode keeps normalisation and case mappings stable
-  for assigned characters only. The JDK has no predicate for the property, so the kernel writes out its assigned part
-  outside `Cf` from the data of Unicode 16.0, the version of JDK 25. The property has no stability guarantee (Unicode
-  14.0 added a Mongolian free variation selector), so `IgnorableCodePointsTest` fails as soon as the JDK assigns a
-  Unicode 17.0 code point, and the list is then derived again from the data of that version. A review found the gap,
-  and it was closed before any value was persisted.
+  it after NFKC would leave text that is not NFKC. This follows the PRECIS framework (RFC 8264) in disallowing
+  default-ignorable and unassigned code points in a free-form string, and the `NFKC_Casefold` mapping of Unicode in
+  removing default-ignorable code points from a comparison form. PRECIS disallows more, such as private use code
+  points, which stay valid here (see the known limits under Consequences). Refusing unassigned code points also means
+  that a JDK upgrade cannot change a valid key by assigning a code point the key holds, as Unicode promises nothing
+  about an unassigned code point. For an assigned character, Unicode guarantees that its NFKC form stays stable but not
+  its lower-case mapping: Unicode 5.0 gave the capital A with stroke U+023A, assigned in Unicode 4.1, a lower-case
+  mapping. So before the JDK moves to another Unicode version, the lower-case mappings and the NFKC forms of the
+  characters assigned before are checked for changes, and a change needs a migration of the keys. The JDK has no
+  predicate for the property, so the kernel writes out its assigned part outside `Cf` from the data of Unicode 16.0,
+  the version of JDK 25. The property has no stability guarantee (Unicode 14.0 added a Mongolian free variation
+  selector), so `IgnorableCodePointsTest` fails as soon as the JDK implements a Unicode version other than 16.0, and
+  its message asks for the list to be derived again from the data of the new version and for the checks of lower-case
+  mappings and NFKC forms. A review found the gap, and it was closed before any value was persisted.
 - **No hash.** A probe against the pinned Axon Server accepted and exactly matched tag values of 70 019 bytes, Unicode,
   white space, control characters and the empty string. No limit appears in a realistic range, so the readable
   normalised name goes into the tag and the hash fallback is not needed.
@@ -170,6 +175,9 @@ definition of uniqueness in one place, with no dependency.
   `BRAILLE PATTERN BLANK`, U+1D159 `MUSICAL SYMBOL NULL NOTEHEAD` and U+16FE4 `KHITAN SMALL SCRIPT FILLER`. They stay
   valid, so a name of one of them looks blank. No Unicode property singles them out, and the project keeps no
   hand-picked list; it accepts this known limit.
+- Bad, because a private use code point (Unicode category `Co`), such as U+E000, stays valid although PRECIS disallows
+  it. It is assigned and not default-ignorable, but it means nothing outside a private agreement, so a reader may see
+  no glyph, a placeholder box or a font's own symbol. The project accepts this known limit too.
 - Bad, because the BFF of Phase 5 must translate a construction failure into a 400 response. Until then the check is a
   contract of the value types and not an API behaviour.
 
@@ -188,8 +196,10 @@ definition of uniqueness in one place, with no dependency.
   vowel, an emoji with a variation selector, the blank-looking characters of the known limit and, over every code
   point, that a name refuses a code point exactly when the function drops it. `StudentNameTest` pins the same refusal
   for student names and that a student name refuses exactly the code points that a course name refuses.
-  `IgnorableCodePointsTest` fails when the JDK implements a Unicode version after 16.0 and checks the samples of the
-  tests against the Unicode data of the JDK. `CapacityTest` pins 1 and 1000 and the refusal of everything outside.
+  `IgnorableCodePointsTest` fails when the JDK implements a Unicode version other than 16.0, checks the samples of the
+  tests against the Unicode data of the JDK and checks, over every code point, that the kernel refuses exactly the code
+  points that the samples refuse and drops all of them but the control characters. `CapacityTest` pins 1 and 1000 and
+  the refusal of everything outside.
   `JsonRoundTripTest` pins the JSON path through the validating constructors.
 - `CreateCourseTest` is the business specification of the decision: a name that differs only in case and white space is
   taken, full-width letters are the same name, the ID rule wins over the name rule, a creation with another name is
@@ -250,4 +260,6 @@ definition of uniqueness in one place, with no dependency.
   `Cf` to every default-ignorable code point of Unicode 16.0, every unassigned code point and every surrogate code point
   without its other half. Both value types refuse them and `normalizeCourseName` drops them before the first NFKC, and
   the messages of the value types now name control, invisible, unassigned or malformed characters. Nothing had been
-  persisted, so no key needed a migration.
+  persisted, so no key needed a migration. The review of the change corrected the stability claim (Unicode keeps NFKC
+  forms stable, not lower-case mappings), named private use code points as a known limit and pinned the Unicode
+  version of the JDK to exactly 16.0.
