@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-01T07:19:25.625Z"
+last_updated: "2026-12-01T14:06:41.320Z"
 last_activity: 2026-12-01
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 3671b3ff3c758ea180490fda855d430a8dde6e01
+state_head: d3fb7abe4ea65a9f704f637f8ba8ce3fc37bd063
 progress:
   total_phases: 13
   completed_phases: 3
@@ -246,6 +246,7 @@ Recent decisions affecting current work:
 | 261130-w50 | Prove the per-student course limit under real concurrency on Axon Server (one student, four courses) | 2026-11-30 | 112e606 | [261130-w50-prove-the-per-student-course-limit-under](./quick/261130-w50-prove-the-per-student-course-limit-under/) |
 | 261201-747 | Teach the verify-touched-modules skill to wait for a gate without a self-matching pgrep loop | 2026-12-01 | f40f639 | [261201-747-teach-the-verify-touched-modules-skill-h](./quick/261201-747-teach-the-verify-touched-modules-skill-h/) |
 | 261201-hgj | Audit the explanatory documentation against the reader-first rule with the reader test, without rewriting | 2026-12-01 | 3671b3f | [261201-hgj-audit-the-explanatory-documentation-agai](./quick/261201-hgj-audit-the-explanatory-documentation-agai/) |
+| 85 | Record the 2026-12-01 maintainer comment on AxonFramework#5350 (assigned, #5208 not first) in UP-0018 | 2026-12-01 | d3fb7ab | — |
 
 ## Deferred Items
 
