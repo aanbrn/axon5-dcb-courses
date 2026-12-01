@@ -1,6 +1,6 @@
 ---
 phase: 03-command-walking-skeleton
-reviewed: 2026-12-01T10:45:00Z
+reviewed: 2026-12-01T00:00:00Z
 depth: standard
 files_reviewed: 11
 files_reviewed_list:
@@ -17,159 +17,122 @@ files_reviewed_list:
   - scripts/adr/test-shape-check.sh
 findings:
   critical: 0
-  warning: 4
+  warning: 1
   info: 4
-  total: 8
+  total: 5
   necessity: 0
 status: issues_found
 ---
 
-# Phase 03: Code Review Report
+# Phase 3: Code Review Report
 
-**Reviewed:** 2026-12-01T10:45:00Z
+**Reviewed:** 2026-12-01
 **Depth:** standard
 **Files Reviewed:** 11
 **Status:** issues_found
 
 ## Summary
 
-This is the incremental review of the gap closure of G-03-116 (plans 03-30 to 03-32): the six rewritten ADR Contexts, the
-template rule and the DOC-03 gate scripts with their shell tests.
+This is an incremental review of the diff since `70c1638`, which fixes WR-20 to WR-23 and IN-37. I read both scripts and
+both self-test scripts in full, plus the template and the ADR-0020 diff, and I ran the checks. Both self-tests pass
+under bash 3.2.57 (`/bin/bash`) and bash 5.3 (68 and 61 cases), and shellcheck is clean on `scripts/adr/*.sh`. No Mise
+`jq` or `claude` was needed for the self-tests, which stub the agent.
 
-What was checked:
+The WR-20, WR-21 and WR-22 fixes hold up when traced:
 
-- Both shell tests pass on macOS (bash 3.2.57, BSD awk and grep): 58 and 51 cases. `shellcheck` is clean on all four
-  scripts. The scripts use no bash 4 feature, and the `awk` programs use nothing that `mawk` lacks, so Ubuntu CI should
-  behave the same. I could not run them on bash 5.
-- `shape-check.sh` against `e9597c5` passes for all six ADRs.
-- The flags `reader-test.sh` passes to `claude` (`--safe-mode`, `--tools ""`, `--no-session-persistence`,
-  `--json-schema`) exist in the installed CLI and mean what the header says.
-- The numbers and mechanisms the ADR subsections state agree with the code and with each ADR's own decision: the queue of
-  10 000 records, batches of 100, the four outcomes, the 25 retries, the criteria table of ADR-0026 and the two tags of a
-  subscription.
+- **WR-20:** the prefix-at-a-line-boundary test in `shape-check.sh` catches text appended to the last base line.
+- **WR-21:** `decision_tail` starts at the first `##` heading after Context, so an ADR without Decision Drivers passes.
+- **WR-22:** the `conforms` jq filter checks the schema's required fields and their types, and a malformed answer is
+  retried once and then exits 2.
+- **WR-23:** the date exemption works as intended, and all six bumped ADRs carry an update note dated 2026-12-01.
 
-No security issue and no necessity finding. Four warnings concern the gate scripts and the front matter convention. Each
-of the first three was reproduced in a scratch repository.
+One real defect remains, in the base comparison that WR-20 to WR-23 touched. It is a false FAIL on any ADR that is
+already in the new shape, which is the situation of the IN-37 edit in this very diff. The other findings are
+maintainability and wording points.
 
 ## Warnings
 
-### WR-20: `decision-sections-unchanged` passes when the last line of the ADR is altered by appended text
+### WR-24: Base comparison false-FAILs `rest-of-context-unchanged` when the base is already in the new shape
 
-**File:** `scripts/adr/shape-check.sh:72-75`
-**Issue:** `tail_then` and `tail_now` come from command substitution, which strips the trailing newline. The test
-`"${tail_now#"$tail_then"}" != "$tail_now"` is a plain string-prefix test, so it also holds when the base's last line
-continues with more characters on the same line. Reproduced: an ADR whose last line `Chosen A.` becomes
-`Chosen A. Actually B instead.` reports `PASS decision-sections-unchanged`. That is a changed decision, the one thing the
-check exists to catch. In practice the last line of an ADR is a bullet of More Information, and an edit that extends it
-passes. The header promises only "lines appended at the end". `test-shape-check.sh` case 8 covers a change in the middle
-and an inserted line, but not this one.
-**Fix:** Require the remainder to be empty or to start with a newline, and add a test case:
-```bash
-rest=${tail_now#"$tail_then"}
-if [ -n "$tail_then" ] && [ "$rest" != "$tail_now" ] && { [ -z "$rest" ] || [ "${rest#"$NL"}" != "$rest" ]; }; then
-  tail_state=same
-else
-  tail_state=changed
-fi
+**File:** `scripts/adr/shape-check.sh:63-66`
+**Issue:** `context_rest_then` strips the `### Coming from aggregates` subsection, which ends at the next `#` line. In
+a base that is already in the new shape, that next line is `### In this project`. The `s && /^#/ { s = 0 }` rule clears
+the flag and the line then falls through to `c && !s && NF`, so the heading is printed. `context_rest_now` skips the
+heading (`i = 1; next`), so the two sides always differ by that one line.
+
+Reproduced on this branch. ADR-0020 was rewritten in `2a53831`, then updated by IN-37 in `eadc38f`, which is the
+update the script is meant to verify:
+
 ```
-with `NL=$'\n'` defined earlier. Test: replace `Chosen option: Option one.` with `Chosen option: Option one, changed.`
-and expect `FAIL decision-sections-unchanged`.
-
-### WR-21: A valid ADR without a `## Decision Drivers` section always fails the base comparison
-
-**File:** `scripts/adr/shape-check.sh:72-75`
-**Issue:** `docs/templates/adr.md` says Decision Drivers is optional ("a small decision can stay small"). `tail_then` and
-`tail_now` start at `## Decision Drivers`, so for an ADR without that section both are empty. `[ -n "$tail_then" ]` is then
-false and the check reports `FAIL decision-sections-unchanged`, although nothing changed. Reproduced with an ADR that has
-only Context, Considered Options and Decision Outcome. All six ADRs reviewed here have the section, so the gate is green
-today, but the first small ADR rewritten with a base commit fails for no reason.
-**Fix:** Start both tails at the first level-2 heading after Context and Problem Statement:
-```bash
-tail_of() { awk '/^## Context and Problem Statement$/ { c = 1; next } c && /^## / { d = 1 } d'; }
-tail_then="$(git show "$base:$f" | tail_of)"
-tail_now="$(tail_of <"$f")"
+$ scripts/adr/shape-check.sh docs/adr/0020-decision-records-as-diagnostic-events.md eadc38f^
+FAIL rest-of-context-unchanged: got [changed], want [same]
+shape: FAIL (1)
 ```
-and add a test with a Decision-Drivers-free fixture.
 
-### WR-22: A structured answer with the wrong shape exits 5 and leaves an empty verdict file
+The same call against `2a53831^`, the old shape, passes. So the base comparison works once per ADR. Every later
+subsection-only update, such as IN-37 or any future wording fix, makes the gate fail for a reason that has nothing to do
+with the ADR. The fix then is to skip the gate or hand-edit the script, which defeats the guard. The self-test cannot
+see this because its base fixture is always in the old shape.
 
-**File:** `scripts/adr/reader-test.sh:169, 193-196`
-**Issue:** The header says the answer is "checked with jq before any field is read" and that the script exits 0, 1 or 2.
-The check is only `jq -e '.structured_output'`, which is true for any non-null, non-false value, for example
-`{"scenario":"s"}`. The later `jq` calls then read fields that are not there. Reproduced with a stand-in `claude` that
-returns `{"structured_output":{"scenario":"s"}}`: `jq: error ... Cannot iterate over null`, exit status 5, and an empty
-`verdict-0099.json` in the output directory. The exit status is outside the documented contract, and a caller that treats
-anything other than 1 as an infrastructure problem and anything other than 0 as a failed test cannot tell the cases
-apart. The CLI enforces `--json-schema` only in the normal case, so a rare malformed answer is exactly the case the
-script claims to guard.
-**Fix:** Validate the required keys and types in the `ask` loop so a malformed answer gets the same one retry and then exit
-2. Pass the required fields per role, for example
-`jq -e '.structured_output | (type == "object") and all($keys[]; . as $k | has($k))' --argjson keys '["scenario", ...]'`.
-Add the case to `test-reader-test.sh` (case 9).
+**Fix:** Skip the `### In this project` line when reading the base, as `context_rest_now` does, and add a self-test case
+whose base is already in the new shape:
 
-### WR-23: The front matter `date` is defined as the day of the last update, and the gate pins it to the old value
+```awk
+/^### Coming from aggregates$/ { s = 1; next } s && /^#/ { s = 0 } /^### In this project$/ { next } c && !s && NF
+```
 
-**File:** `docs/templates/adr.md:18`, `scripts/adr/shape-check.sh:70-71, 77`
-**Issue:** The template defines `date` as "the day the decision was last updated". `shape-check.sh` requires the front matter
-to equal the base (`front-matter-and-title-unchanged`), and the six rewrites leave it untouched. As a result the six
-ADRs carry dates older than their own update notes: ADR-0020 to ADR-0024 say `date: "2026-11-27"` and ADR-0026 says
-`"2026-11-30"`, while each note records an update on 2026-12-01 (ADR-0021, -0022, -0023 and -0024 also on 2026-11-30 or
-2026-11-28 and -29). Either the template definition or the gate is wrong, and the gate makes it impossible to follow the
-template for exactly the kind of edit it was written for. The "changed no decision" notes already state when a text
-changed, so the field is least useful as "last updated".
-**Fix:** Decide one meaning. Either redefine the field in the template as the day the decision was made (the
-decision-making date, which is what the six files hold) and say that an update note carries later dates, or keep the
-definition, bump `date` in the six ADRs and let `shape-check.sh` compare front matter without the `date:` line.
+I applied this to a scratch copy and `shape-check.sh <ADR-0020> eadc38f^` then prints `shape: PASS`. For the test, commit
+`rewritten` output as a second base and run `run_check "$ADR" "$NEW_SHAPE_BASE"` after changing only a subsection line.
+Expect `shape: PASS`, and expect `FAIL rest-of-context-unchanged` when a line under `### In this project` changes.
 
 ## Info
 
-### IN-34: A failed run leaves the verdict of an earlier run in the output directory
+### IN-38: `date:` exemption is unconditional, and nothing ties the new date to the update note
 
-**File:** `scripts/adr/reader-test.sh:145-203`
-**Issue:** The script writes `verdict-$n.json` only at the end. A rerun into the same output directory that stops earlier
-(exit 2 after a missing answer, or WR-22) leaves the previous `verdict-$n.json` next to the new retellings, and a reader
-of the directory sees a stale verdict. The shell tests avoid it by using a fresh directory per case, so they do not
-notice.
-**Fix:** `rm -f "$out/verdict-$n.json" "$out/answers-$n.json"` right after `mkdir -p "$out"`. The `--model sonnet` alias
-is unpinned, so the same ADR text may get different verdicts across time. Naming that in the header ("the alias moves
-with Claude Code releases") would be honest.
+**File:** `scripts/adr/shape-check.sh:71-76`, `docs/templates/adr.md:18-19`
+**Issue:** `head_of` drops every top-level `date:` line from both sides, so the check passes when the date moves
+backwards, takes a non-date value, or is deleted. The template now says "An update note under More Information and a
+new date go together", but nothing checks it. The `decision-sections-unchanged` check accepts any appended line, so an
+update note without a date bump passes as well. The template's gate paragraph (lines 42-46) also does not mention the
+optional `<base commit>` argument, so a plan author reading only the template does not learn that the comparison exists.
+**Fix:** Either compare the dates (`date_now >= date_then` as strings in `YYYY-MM-DD` form, and a `^date: "[0-9-]{10}"$`
+match), or state in the template that the date is left to `checkAdrs`. Add the base argument to the template's gate
+paragraph.
 
-### IN-35: The pointer patterns have no word boundary and cover only some identifier families
+### IN-39: IN-37 wording "turned away with nothing stored" still reads as a rejection
 
-**File:** `scripts/adr/shape-check.sh:46`
-**Issue:** `D-[0-9]+` and `ADR-[0-9]{4}` have no leading `\b`, so a word such as `UUID-7` or `MD-5` matches as a decision
-identifier. Requirement and register identifiers that appear in the same ADRs (`DOC-07`, `IDEM-01`, `SUBS-07`, `T-03-10`,
-`WR-01`, plan numbers such as `03-26`) are not caught. The template names only decision, upstream, gap and ADR
-identifiers, so this is within the stated rule, but the false positive is real and the gap invites a later subsection to
-cite `COURSE-02`.
-**Fix:** Anchor the patterns: `\b(ADR-[0-9]{4}|D-[0-9]+|UP-[0-9]{4}|G-[0-9]{2}-[0-9]+)\b`. Decide whether `[A-Z]+-[0-9]{2}`
-requirement identifiers are meant to be barred too and extend the template sentence if so.
+**File:** `docs/adr/0020-decision-records-as-diagnostic-events.md:32`, `:210-212`
+**Issue:** The update note says the wording changed because "an attempt can end without an appended event for a reason
+other than a rejection". `DecisionOutcomes.NOTHING_APPENDED` (`DecisionRecorded.kt:75-77`) is documented the same way:
+"completed without appending an event, for example because it rejected the command". But "turned away" is a synonym
+for rejection, and the opening paragraph uses it for the rejected 31st student. Also, "lost to another command" and
+"failed" store nothing either, so "with nothing stored" does not set the outcome apart from them. A reader who has not
+met the outcome names cannot tell the three apart.
+**Fix:** Name the case by what happened, for example "finished without storing a business event (for instance because a
+rule said no)". The ADR text changed, so rerun `reader-test.sh` for ADR-0020 locally, as the template requires, before
+the finding is closed. I cannot run it because it needs a Claude Code session.
 
-### IN-36: `shape-check.sh` is not run on the committed ADRs by any standing check
+### IN-40: The two self-test scripts are not run by CI or by the Gradle build
 
-**File:** `scripts/adr/shape-check.sh:1-16`, `docs/templates/adr.md:41-45`
-**Issue:** CI runs only the tests of the scripts (`scripts/*/test-*.sh`), never `shape-check.sh` on the six ADRs. Unlike
-the reader test, the shape check needs no Claude session and runs in a fraction of a second, so the "standing gate" for
-placement and pointers can drift unnoticed when an ADR is edited later. Running it on every ADR also fails for an ADR
-without the subsection (four FAIL lines, exit 1), while `reader-test.sh` exits 2 for the same input, so a sweep needs a
-guard first.
-**Fix:** Add a lint step that runs `shape-check.sh` (without a base) for each ADR that contains
-`### Coming from aggregates`, or give the script a clean "no subsection, nothing to check" exit for ADRs that omit it.
+**File:** `scripts/adr/test-shape-check.sh`, `scripts/adr/test-reader-test.sh`
+**Issue:** `.github/workflows/ci.yml` shell-lints every `*.sh` but never executes either self-test. A grep across the
+repository finds no caller other than the template's prose. `test-shape-check.sh` needs only git and bash, and
+`test-reader-test.sh` stubs the agent, so neither needs a Claude Code session. The WR-24 gap shows what a gate with
+unrun tests lets through.
+**Fix:** Add a step to the lint job (or a Gradle `Exec` task under `checkAdrs`) that runs `scripts/adr/test-shape-check.sh`
+and `scripts/adr/test-reader-test.sh`, on both ubuntu bash 5 and the local macOS bash 3.2 where possible.
 
-### IN-37: ADR-0020 says "rejected" for the outcome that is really "nothing appended"
+### IN-41: Comment lines overrun the column limit that surrounding lines keep
 
-**File:** `docs/adr/0020-decision-records-as-diagnostic-events.md:31`
-**Issue:** The subsection lists the endings as "stored, rejected, lost to another command or failed for a technical reason".
-The outcome constants are `committed`, `nothing-appended`, `conflict` and `failed`, and `DecisionOutcomes.NOTHING_APPENDED`
-is documented as any attempt that "completed without appending an event, for example because it rejected the command".
-An attempt can also end without appending when it is not a rejection, so a reader who learns the four words from the
-subsection and then meets `nothing-appended` in the explorer has to relearn one of them. The subsection is otherwise
-accurate against the code (queue size, batch size, one record per attempt).
-**Fix:** Say "stored, turned away with nothing stored, lost to another command or failed for a technical reason", or name
-the rejection as the example. This changes wording only and needs a new reader-test run to stay inside the DOC-03 gate.
+**File:** `scripts/adr/test-shape-check.sh:7`, `scripts/adr/test-reader-test.sh:9-12`
+**Issue:** The WR-23 edit inserted "(its date aside)" into a header comment that was wrapped at 120 columns, and left
+the line at 132 columns with a short line after it. The WR-22 edit in `test-reader-test.sh` rewrapped lines 9 to 12 to
+uneven widths. The scripts are not subject to a hard limit (shfmt does not wrap comments), but the files otherwise keep
+their prose at about 118-120 columns.
+**Fix:** Rewrap both comments at 120 columns.
 
 ---
 
-_Reviewed: 2026-12-01T10:45:00Z_
+_Reviewed: 2026-12-01_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
