@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-27"
+date: "2026-12-01"
 decision-makers: ["repository author (decisions D-19 to D-25 of phase 03)"]
 ---
 

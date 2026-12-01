@@ -15,7 +15,8 @@ Front matter: only flat `key: value` lines and lists, on one line or in the mult
 list, are accepted, with double-quoted strings. `status`, `date` and `decision-makers` are required; `consulted` and
 `informed` are optional.
 - status: one of proposed, accepted, rejected, deprecated, or `superseded by ADR-NNNN`, where that ADR exists.
-- date: YYYY-MM-DD, the day the decision was last updated.
+- date: YYYY-MM-DD, the day the decision was last updated. An update note under More Information and a new date go
+  together. `scripts/adr/shape-check.sh` leaves this line out when it compares the front matter with a base commit.
 - decision-makers: who made the decision, for example the repository author and the decision identifier.
 
 Title: `# ADR-NNNN: <short title>` carries the file's number.

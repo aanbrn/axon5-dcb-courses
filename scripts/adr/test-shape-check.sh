@@ -4,7 +4,7 @@
 # commit, the base, holds a small ADR in the old shape: the Context first, then a `### Coming from aggregates`
 # subsection at its end that points elsewhere. The cases prove that the old shape fails and the new one passes against
 # the base: the subsection opens the Context and is the only one there, `### In this project` follows it, it has two to
-# four paragraphs, it reads on its own and no Considered Option is an aggregate design, while the front matter, the
+# four paragraphs, it reads on its own and no Considered Option is an aggregate design, while the front matter (its date aside), the
 # title, the rest of the Context and everything from Decision Drivers on equal the base apart from lines appended at
 # the end. They also prove that each kind of pointer fails reads-on-its-own while plain words of place and time do not,
 # and that a usage error, a missing file or a base commit without the file exits 2.
@@ -26,9 +26,13 @@ failed=0
 
 REPO="$TMP/repo"
 ADR=docs/adr/0099-test-decision.md
-HEAD_PART='# 0099. Test decision
+HEAD_PART='---
+status: "accepted"
+date: "2026-11-27"
+decision-makers: ["test"]
+---
 
-Status: accepted.'
+# 0099. Test decision'
 CONTEXT_REST='The project checks course names when a course is created.
 
 - A bullet of the Context.'
@@ -231,6 +235,22 @@ rewritten
 insert_after '- A driver.' '- A driver added in the middle.'
 run_check
 expect "line inserted before the end: fails" contains 'FAIL decision-sections-unchanged'
+# The front matter may change only in its date, the day of the last update.
+rewritten
+replace_line 'date: "2026-11-27"' 'date: "2026-12-01"'
+run_check
+expect "changed date: passes" last_line_is 'shape: PASS'
+rewritten
+replace_line 'status: "accepted"' 'status: "proposed"'
+run_check
+expect "changed status: fails" contains 'FAIL front-matter-and-title-unchanged'
+expect "changed status: only that check fails" last_line_is 'shape: FAIL (1)'
+rewritten
+replace_line 'date: "2026-11-27"' 'date: "2026-12-01"'
+replace_line 'decision-makers: ["test"]' 'decision-makers: ["someone else"]'
+run_check
+expect "changed date and decision-makers: fails" contains 'FAIL front-matter-and-title-unchanged'
+
 # Text added to the last line of the base is a change, not a line appended at the end; no appended line at all is none.
 rewritten
 sed '$d' "$REPO/$ADR" >"$TMP/edited"
