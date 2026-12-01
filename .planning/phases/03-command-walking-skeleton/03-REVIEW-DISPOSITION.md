@@ -265,18 +265,18 @@ findings:
     title: "Small reliability gaps in `CommandServiceComponentTest`"
 open: 1
 total: 65
-recorded: 2026-12-01T04:10:05.107Z
+recorded: 2026-12-01T04:12:29.559Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-24 | warning | fixed | 03-REVIEW-FIX.md |
-| IN-38 | info | deferred | info finding of the tenth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) |
-| IN-39 | info | deferred | info finding of the tenth review round; deferred under the author's rule of 2026-11-30; the ADR-0020 reader test was rerun after IN-37 and passed in round 1, and the wording stays for the author's reading at UAT test 116 |
-| IN-40 | info | skipped | not a defect: the required lint job's step "Run shell tests" in .github/workflows/ci.yml runs every scripts/*/test-*.sh, including both scripts/adr tests |
-| IN-41 | info | deferred | info finding of the tenth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) |
+| WR-24 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| IN-38 | info | deferred | info finding of the tenth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) (not in the current review) |
+| IN-39 | info | deferred | info finding of the tenth review round; deferred under the author's rule of 2026-11-30; the ADR-0020 reader test was rerun after IN-37 and passed in round 1, and the wording stays for the author's reading at UAT test 116 (not in the current review) |
+| IN-40 | info | skipped | not a defect: the required lint job's step "Run shell tests" in .github/workflows/ci.yml runs every scripts/*/test-*.sh, including both scripts/adr tests (not in the current review) |
+| IN-41 | info | deferred | info finding of the tenth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) (not in the current review) |
 | WR-20 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-21 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-22 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
