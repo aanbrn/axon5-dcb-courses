@@ -166,6 +166,44 @@ With DCB
   each command get one?".
 - Outcome: local gaps
 
+#### 9012 Event model overview, Board
+
+- Counted unexplained terms (AD-5): "board", "frames", "position", "slice"
+- Counted outside references (AD-5): "on every page that names it", "overview.mmd", "source:
+  [overview.mmd](overview.mmd)"
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 3 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 0 of 3
+- Missed points: 3 of 3 judges: an event that other slices read appears once on the board, where it is first appended,
+  and keeps one type name on every page; 1 of 3 judges: a command decides from events that other commands appended
+- Reported by one reader only: "overview-dark.svg", "overview-light.svg", "overview.mmd", "timeline"
+- Reported but not in the text (not counted): "reads (as in 'subscribestudent reads studentregistered')", "source:
+  overview.mmd"
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 1: "What does it mean for a
+  command to 'read' events, and how does it read them?"
+- Outcome: content does not get across
+
+#### 9013 Event model overview, Slices
+
+- Counted unexplained terms (AD-5): "axis", "boundary of the decision", "normalised name", "slice", "slices"
+- Counted outside references (AD-5): "[create course](create-course.md)", "[register student](register-student.md)",
+  "[subscribe student](subscribe-student.md)", "[unsubscribe student](unsubscribe-student.md)"
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 1 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 2 of 3
+- Missed points: 2 of 3 judges: four commands, each with its own page; 1 of 3 judges: each command's decision covers
+  only a narrow part of the history
+- Reported by one reader only: "seats"
+- Reported but not in the text (not counted): "create course (create-course.md)", "register student
+  (register-student.md)", "subscribe student (subscribe-student.md)", "unsubscribe student (unsubscribe-student.md)"
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 1: "How is the boundary of a
+  decision defined and enforced technically?"
+- Outcome: content does not get across
+
 ## Page: docs/event-model/create-course.md
 
 ### Sections
@@ -236,6 +274,62 @@ With DCB
 
 ### Results
 
+#### 9021 Create course, Command
+
+- Counted unexplained terms (AD-5): "bff", "decision", "phase 5", "stable code", "the bff from phase 5", "the decision"
+- Counted outside references (AD-5): "the bff from phase 5"
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 3 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 2 of 3
+- Missed points: 1 of 3 judges: two rules guard the creation, checked in a fixed order
+- Reported by one reader only: "created", "nfkc", "until then the command is sent directly"
+- Reported but not in the text (not counted): none
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 1: "What is Phase 5 and what does
+  the BFF do?"
+- Outcome: local gaps
+
+#### 9022 Create course, Examples
+
+- Counted unexplained terms (AD-5): "appends conflict", "axon server", "boundary", "conflict", "course-name=event
+  modeling", "course=<id>", "created", "nfkc", "real axon server", "sources", "tags", "the decision", "the decision
+  sources no event at all"
+- Counted outside references (AD-5): none
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 0 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 0 of 3
+- Missed points: 3 of 3 judges: admins create courses in several cases (a new name, another spelling, an existing ID, a
+  repeated command, twelve admins at once); 3 of 3 judges: a creation with an existing ID is rejected with
+  course-already-exists and one with a taken normalised name with course-name-taken, and a rejection appends no event
+- Reported by one reader only: "normalised", "tagged"
+- Reported but not in the text (not counted): "normalises", "sourcing"
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 1: "What exactly is the boundary
+  and how is it defined from the tags?"
+- Outcome: content does not get across
+
+#### 9023 Create course, Consistency boundary
+
+- Counted unexplained terms (AD-5): "boundary", "carries a condition", "command service", "consistency boundary",
+  "course-name=<normalised name>", "course=<id>", "criterion (tag or event type)", "decision", "idempotency key",
+  "normalised name", "source events", "tag", "the append of a first creation still carries a condition", "the decision
+  is created"
+- Counted outside references (AD-5): "(adr-0021)", "adr-0021"
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 2 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 3 of 3
+- Missed points: 1 of 3 judges: two creations at the same time, with the same course ID, the same normalised name or
+  neither
+- Reported by one reader only: none
+- Reported but not in the text (not counted): none
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 3: "What is a tag and how do tags
+  get attached to events?"
+- Outcome: local gaps
+
 ## Page: docs/event-model/register-student.md
 
 ### Sections
@@ -297,6 +391,59 @@ With DCB
 ```
 
 ### Results
+
+#### 9031 Register student, Command
+
+- Counted unexplained terms (AD-5): "bff", "phase 5", "stable code", "the decision"
+- Counted outside references (AD-5): "the bff from phase 5"
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 3 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 1 of 3
+- Missed points: 2 of 3 judges: the name is trimmed and limited to 100 characters before the command exists
+- Reported by one reader only: none
+- Reported but not in the text (not counted): none
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 1: "What is the BFF and what does
+  it do between the admin and the command service?"
+- Outcome: content does not get across
+
+#### 9032 Register student, Examples
+
+- Counted unexplained terms (AD-5): "boundary", "command service", "decision model", "idempotency criterion", "outside
+  the boundary", "registered", "sources", "sources no event at all", "sources the events of type",
+  "student-already-registered", "student=<id>", "tag", "tagged", "the boundary", "the decision sources", "the decision
+  sources no event at all"
+- Counted outside references (AD-5): "adr-0021"
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 3 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 3 of 3
+- Missed points: none
+- Reported by one reader only: "dispatches a command"
+- Reported but not in the text (not counted): none
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 2: "How is the boundary defined
+  and who defines it?"
+- Outcome: local gaps
+
+#### 9033 Register student, Consistency boundary
+
+- Counted unexplained terms (AD-5): "boundary", "command service", "condition", "consistency boundary", "criterion",
+  "criterion (tag or event type)", "decision", "idempotency key", "source events", "student=<id>", "tag", "the append of
+  a first registration still carries a condition", "the decision is created"
+- Counted outside references (AD-5): "(adr-0021)", "adr-0021"
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 3 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 3 of 3
+- Missed points: none
+- Reported by one reader only: "consistency boundary", "studentregistered"
+- Reported but not in the text (not counted): none
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 1: "What is the condition on the
+  append and how is it checked against concurrent writes?"
+- Outcome: local gaps
 
 ## Page: docs/event-model/subscribe-student.md
 
@@ -371,6 +518,66 @@ With DCB
 
 ### Results
 
+#### 9041 Subscribe student, Command
+
+- Counted unexplained terms (AD-5): "adr-0024", "axes", "axis", "bff", "conflict retries", "phase 5", "stable code",
+  "subs-07", "typed overload"
+- Counted outside references (AD-5): "(subs-07, adr-0024)", "adr-0024", "subs-07", "the bff from phase 5"
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 2 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 0 of 3
+- Missed points: 3 of 3 judges: a command that runs out of conflict retries gets a typed overload; 2 of 3 judges: one
+  decision spans one course and one student, because it protects two rules at once; 2 of 3 judges: the rules are checked
+  in a fixed order; 1 of 3 judges: a student subscribes to a course, and gets Subscribed or a rejection with a stable
+  code
+- Reported by one reader only: "command service"
+- Reported but not in the text (not counted): none
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 1: "How are conflicts detected
+  between two concurrent commands touching the same course or the same student?"
+- Outcome: content does not get across
+
+#### 9042 Subscribe student, Examples
+
+- Counted unexplained terms (AD-5): "axis", "axon server", "boundary", "commandoverloaded", "conflict retry",
+  "course=<id>", "decision record", "every command held back until all ten have decided", "first round conflicts",
+  "fold", "folds", "held back until all ten have decided", "real axon server", "share no tag", "sources", "student
+  axis", "student=<id>", "tag", "tagged", "tags", "the boundary", "the decision", "the decision record", "the facts it
+  folds", "the first round", "the first round conflicts", "the student axis", "typed overload"
+- Counted outside references (AD-5): none
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 3 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 0 of 3
+- Missed points: 3 of 3 judges: a rejection appends nothing, and when several rules are broken the first in a fixed
+  order is reported
+- Reported by one reader only: "axes", "decided that a seat is free", "subscribed"
+- Reported but not in the text (not counted): "sourcing"
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 1: "What does 'folds' mean for
+  the events read, and how is the state computed?"
+- Outcome: content does not get across
+
+#### 9043 Subscribe student, Consistency boundary
+
+- Counted unexplained terms (AD-5): "axis", "command service", "consistency boundary", "course=<id>", "criterion (tag or
+  event type)", "folds", "idempotency key", "phase 8", "source events", "student=<id>", "tag", "the condition", "the
+  condition that rejects", "the condition that rejects a concurrent subscription", "the decision is created", "the
+  decision is created even when no event exists yet"
+- Counted outside references (AD-5): "(adr-0021)", "adr-0021", "phase 8"
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 3 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 3 of 3
+- Missed points: none
+- Reported by one reader only: none
+- Reported but not in the text (not counted): none
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 1: "What is a 'decision' and how
+  is it created when no events exist?"
+- Outcome: local gaps
+
 ## Page: docs/event-model/unsubscribe-student.md
 
 ### Sections
@@ -438,6 +645,62 @@ With DCB
 
 ### Results
 
+#### 9051 Unsubscribe student, Command
+
+- Counted unexplained terms (AD-5): "bff", "command service", "holds a seat", "phase 5", "slice", "subscribe slice",
+  "the command service", "the subscribe slice"
+- Counted outside references (AD-5): "belong to the subscribe slice", "the bff from phase 5", "the existence rules,
+  student-not-found and course-not-found, belong to the subscribe slice."
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 3 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 3 of 3
+- Missed points: none
+- Reported by one reader only: "rule stays as narrow as it can be", "the pair"
+- Reported but not in the text (not counted): none
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 1: "How is the last subscription
+  event of a course-student pair found, given there is no aggregate for the pair?"
+- Outcome: local gaps
+
+#### 9052 Unsubscribe student, Examples
+
+- Counted unexplained terms (AD-5): "append conflicts", "axon server", "created", "criterion", "decision",
+  "not-subscribed", "outside the boundary", "restricted to the types", "sources", "subscribed", "tag", "tags", "the
+  boundary", "the decision", "unsubscribed"
+- Counted outside references (AD-5): none
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 3 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 2 of 3
+- Missed points: 1 of 3 judges: only the last subscription event of the pair counts
+- Reported by one reader only: "course=<id>", "every attempt is the first one", "held back until all three have
+  decided", "student=<id>"
+- Reported but not in the text (not counted): none
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 2: "How does the append decide
+  that two decisions conflict? Is it by shared tags?"
+- Outcome: local gaps
+
+#### 9053 Unsubscribe student, Consistency boundary
+
+- Counted unexplained terms (AD-5): "boundary", "command service", "consistency boundary", "course=<id> and
+  student=<id>", "criterion", "criterion (tag or event type)", "idempotency key", "one criterion", "source events",
+  "tag", "tag criterion", "the condition that rejects a concurrent change", "the decision", "the decision is created",
+  "the decision is created even when no event exists yet", "the idempotency key of the command"
+- Counted outside references (AD-5): "(adr-0021)", "adr-0021"
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 2 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 3 of 3
+- Missed points: 1 of 3 judges: one student unsubscribes from one course while other changes happen at the same time
+- Reported by one reader only: "studentsubscribed", "studentunsubscribed"
+- Reported but not in the text (not counted): none
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 1: "What are tags and how are
+  they attached to events?"
+- Outcome: local gaps
+
 ## Page: README.md
 
 ### Sections
@@ -467,3 +730,22 @@ With DCB
 ```
 
 ### Results
+
+#### 9061 Axon 5 DCB Courses, lead
+
+- Counted unexplained terms (AD-5): "axon framework 5", "dcb", "dynamic consistency boundaries (dcb)", "production-grade
+  standards", "reuse status"
+- Counted outside references (AD-5): "inspired by the article killing the aggregate"
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 2 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 2 of 3
+- Missed points: 1 of 3 judges: the project is a reference implementation of the domain where students subscribe to
+  courses, built on Axon Framework 5 to production-grade standards; 1 of 3 judges: the project uses Dynamic Consistency
+  Boundaries (DCB) instead of aggregates, inspired by the article
+- Reported by one reader only: "killing the aggregate", "observability"
+- Reported but not in the text (not counted): none
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, and each gave both reasons: the text tells nothing about
+  an aggregate design (missing aggregate contrast), and their open questions ask what the terms and mechanisms of the
+  section mean (section content). Classification: both. One open question, from reader 1: "What is a concrete scenario,
+  such as two students subscribing at the same time, and how does each approach handle it?"
+- Outcome: local gaps
