@@ -8,6 +8,33 @@ decision-makers: ["repository author (decisions D-07 to D-12 of phase 03)"]
 
 ## Context and Problem Statement
 
+### Coming from aggregates
+
+Alice subscribes to the course Event Modeling in a web form. The client sends one command, "subscribe Alice to Event
+Modeling", together with an idempotency key: a unique number that it makes up for this one intention, so that the server
+can recognise a resend. The network times out and no answer arrives. The client cannot know whether the subscription
+happened, so it sends the same command with the same key again. The second request must return the original success. It
+must not create a second subscription, and it must not fail with a confusing error.
+
+With aggregates, the command touches two things at once: the course, which has seats, and the student, who has a limit
+of courses. Each is its own aggregate with its own stream of events, and neither is the natural place to remember that
+this key was used. So teams often keep the used keys in a deduplication table next to the event store. Then one command
+makes two separate writes, the key into the table and the subscription event into the store, and no transaction covers
+both. If the service crashes between them, there are two bad endings. When the key was written first, the table says
+"done" but the event was never stored, so the repeat is answered with success for a subscription that does not exist.
+When the event was written first, the repeat runs a second time, the aggregate says that Alice is already subscribed,
+and the client gets an "already subscribed" error instead of the success it should have received.
+
+Here the key is stored on the subscription event itself, as one more label next to the course and the student. A label
+is a short name and value attached to an event, by which events can be found later. When the command runs, it reads the
+earlier events of that course and that student to count the seats, and in the same read it looks for events that carry
+this key. It then writes its own new event only if nothing that the read covered has changed in the meantime, and the
+store checks that at the moment of writing and refuses the write otherwise. The check of the key and the write of the
+event are therefore one step, which a crash or two requests at the same instant cannot pull apart. The repeat finds the
+first subscription event under its key, returns the original success and appends nothing.
+
+### In this project
+
 A state-changing command can reach the command service more than once: the BFF retries after a timeout, a user double
 clicks, an automation processes the same event again. IDEM-01 and success criterion 3 of phase 3 ask that a repeated
 command is safe: it returns the original outcome and appends no new events. Two constraints shape the answer:
@@ -18,16 +45,6 @@ command is safe: it returns the original outcome and appends no new events. Two 
 
 The question is where the memory of "this key has been used" lives, what a repeat returns, and what happens to a key
 that is used again for something else.
-
-### Coming from aggregates
-
-With aggregates, the memory of used keys lives in one of two places. It is either the state of the one aggregate the
-command targets, a set of processed keys that grows with the aggregate and has no owner when a command concerns two
-aggregates, as a subscription concerns a student and a course, or a deduplication table beside the event store, which is
-the second source of truth named above, because Axon Server cannot write that table in the same transaction as the
-append. A repeated creation then meets the aggregate that already exists and ends as a technical failure instead of the
-original success. In DCB the key is a tag, so sourcing it adds one criterion to the decision's own boundary. The key
-check and the business rules are therefore one conditional append, whatever entities the decision spans.
 
 ## Decision Drivers
 
@@ -178,3 +195,7 @@ not needed.
   (`IdempotencyKey.random()` today, the frontend later) is a UUIDv7 with unguessable random bits, drawn from
   `UuidGenerator.unguessable()` ([ADR-0025](0025-uuidv7-identifiers-from-one-generator.md)). The service still accepts any
   canonical UUID, so the key format of this ADR is unchanged.
+- The update of 2026-12-01 (plan 03-31, UAT gap G-03-116) changed no decision. It rewrote the subsection Coming from
+  aggregates as a scenario for a reader who knows aggregates and not DCB, moved it to the start of the Context and put
+  the rest of the Context, unchanged, under In this project. Diagrams, code and the comparison across scenarios follow
+  with DOC-07 and DOC-08 in Phase 13.
