@@ -22,11 +22,13 @@ course slips through. One registry aggregate that holds every name in the system
 line behind all the others, whatever its name. A reservation saga reserves the name, creates the course and releases the
 name again if the creation fails, which adds extra steps and extra states to design, test and repair.
 
-Here the decision to create a course reads the facts that matter to it, the earlier creations of a course under this
-name, and asks whether any exists. When it writes the new "course created" fact to the event store, it tells the store
-what it looked at, and the store refuses the write if a matching fact was added since. So the first administrator gets
-the course and the second is told that the name is taken. There is no registry, no second table and no saga: the rule
-lives in the one decision and the one write that creates the course.
+Here the decision to create a course first reads the event store for every earlier "course created" fact that carries
+this name. If it finds one, it rejects the command. If it finds none, it writes the new "course created" fact with a
+condition attached: write this only if no other course has been created under this name since the read. The store checks
+that condition at the moment of writing and refuses the write when it fails. So when the two administrators race, the
+first gets the course, the second write is refused, and the second administrator is told that the name is taken. There
+is no registry, no second table and no saga: the rule lives in the one decision and the one write that creates the
+course.
 
 All of this rests on what "the same name" means. The decision does not compare the text as typed. It compares one
 canonical form of it, with surrounding spaces removed, runs of spaces reduced to one, letters in lower case and
