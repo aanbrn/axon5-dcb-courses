@@ -252,6 +252,10 @@ Recent decisions affecting current work:
 | 87 | Upload the CI test and Qodana reports on a cancelled (timed-out) job too | 2026-12-01 | b4c0882 | — |
 | 85 | Record the 2026-12-01 maintainer comment on AxonFramework#5350 (assigned, #5208 not first) in UP-0018 | 2026-12-01 | d3fb7ab | — |
 | 261201-vdf | Stop Renovate from flooding CI with rebases of pull requests it will not automerge | 2026-12-01 | 522e9fa | [261201-vdf-stop-renovate-from-flooding-ci-with-reba](./quick/261201-vdf-stop-renovate-from-flooding-ci-with-reba/) |
+| 261201-vss | Prepare the upstream pull request for UP-0018 (AxonIQ/AxonFramework#5350), steps 1-5 and the draft | 2026-12-01 | 37f5220 | [261201-vss-prepare-the-upstream-pull-request-for-up](./quick/261201-vss-prepare-the-upstream-pull-request-for-up/) |
+| 91 | Apply review round 1 wording nits to the UP-0018 pull request draft | 2026-12-01 | 8d288e4 | — |
+| 92 | Record the published UP-0018 upstream pull request AxonIQ/AxonFramework#5359 | 2026-12-01 | 2a41c74 | — |
+| 93 | Remove the Generated-with line from the UP-0018 draft and record its removal from AxonFramework #5338 and #5359 | 2026-12-01 | 3fc2903 | — |
 | 261201-x8d | Raise the Scorecard Security-Policy and Binary-Artifacts checks | 2026-12-02 | fe195f1 | [261201-x8d-raise-the-scorecard-security-policy-and-](./quick/261201-x8d-raise-the-scorecard-security-policy-and-/) |
 
 ## Deferred Items
