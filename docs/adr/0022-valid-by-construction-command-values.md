@@ -64,17 +64,17 @@ produces the value of the `course-name` tag defines uniqueness for every course 
   construction failure mapped to 400 by the BFF (chosen).
 - Rejection codes for invalid input, so that every failure is a typed rejection of the command.
 - Validation in the handler or in the BFF only, with plain strings in the contract.
-- For the uniqueness key: Unicode NFKC, collapsed white space, trim and `Locale.ROOT` lower case, written to the tag in
-  readable form (chosen).
+- For the uniqueness key: Unicode NFKC, `Locale.ROOT` lower case, NFKC again, collapsed white space and trim, written to
+  the tag in readable form (chosen).
 - For the uniqueness key: ICU4J full case folding (`NFKC_Casefold`).
 - For the uniqueness key: a hash of the normalised string as the tag value, the fallback if the tag limits had been a
   problem.
 
 ## Decision Outcome
 
-Chosen options: "valid-by-construction value types" and "one kernel function with NFKC, white space collapse, trim and
-`Locale.ROOT` lower case", because together they keep input errors out of the domain and keep the definition of
-uniqueness in one place, with no dependency.
+Chosen options: "valid-by-construction value types" and "one kernel function with NFKC, `Locale.ROOT` lower case, NFKC
+again, white space collapse and trim", because together they keep input errors out of the domain and keep the
+definition of uniqueness in one place, with no dependency.
 
 - **Validation is not rejection (D-14).** Command contracts carry value types whose constructor refuses an invalid
   value. A decision never sees a malformed name, so it checks business rules only, and the rejection codes of the
@@ -88,9 +88,9 @@ uniqueness in one place, with no dependency.
   display name of 1 to 100 code points under the same rules, no email and no uniqueness. The limit of three courses per
   student is a constant of the domain code (`MAX_COURSES_PER_STUDENT`), not configuration.
 - **One normalisation (D-13).** `normalizeCourseName` is the only producer of the uniqueness key: format characters
-  (category `Cf`) are dropped, then NFKC, then every run of white space becomes one space, then trim, then
-  `lowercase(Locale.ROOT)`, so that the result never depends on the default locale of the JVM. The decision that
-  rejects a taken name and the `course-name` tag use this one function, through `CourseName.normalized`.
+  (category `Cf`) are dropped, then NFKC, then `lowercase(Locale.ROOT)`, so that the result never depends on the
+  default locale of the JVM, then NFKC again, then every run of white space becomes one space, then trim. The decision
+  that rejects a taken name and the `course-name` tag use this one function, through `CourseName.normalized`.
 - **Where the key lives.** `CourseCreated` carries both the display `name` and the `normalizedName`, and the latter is
   the value of the `course-name` tag, so the fact records the key its uniqueness was checked with. The create-course
   decision sources the events that carry the course ID or the normalised name, restricted to course creations, so a
@@ -99,6 +99,15 @@ uniqueness in one place, with no dependency.
   character U+0085 as white space, but the Unicode-aware collapse does, so `"a\u0085"` became `"a "` and a second
   normalisation changed it again. Collapsing first keeps the function idempotent. The flaw was found while the function
   was designed, before any value was persisted, and the idempotence property now pins the order.
+- **Lower casing sits between two NFKC passes.** The first design lower-cased last, after the trim. Lower casing NFKC
+  text does not always give NFKC text. The Turkish dotted capital letter U+0130 becomes `i` and a combining dot above,
+  which NFKC moves behind a following mark below such as U+0316. Some letters with a mark have a composed form only in
+  lower case, such as `h` with a line below (U+1E96) or the Greek alpha with an accent and an iota below (U+1FB4). So
+  `H` followed by a combining macron below and U+1E96 were two names, and a second normalisation changed the first
+  result. An NFKC pass after the lower casing removes both flaws. The first NFKC stays before the lower casing, because
+  NFKC turns compatibility characters such as the modifier letter capital C U+A7F2 into capital letters. The white space
+  collapse and the trim now run last, on the final text. The idempotence property found the flaw in CI, before any value
+  was persisted.
 - **Invisible characters are refused and dropped.** Neither `trim` nor the white space collapse treats a format
   character as white space, and NFKC keeps it, so `Ma\u200Bth` was a different course name from `Math` that no reader
   can tell apart, and a name of one zero-width space was valid and blank. The value types now refuse a format character
@@ -108,8 +117,12 @@ uniqueness in one place, with no dependency.
 - **No hash.** A probe against the pinned Axon Server accepted and exactly matched tag values of 70 019 bytes, Unicode,
   white space, control characters and the empty string. No limit appears in a realistic range, so the readable
   normalised name goes into the tag and the hash fallback is not needed.
-- **No ICU4J.** Full case folding would also equate spellings such as `Straße` and `STRASSE`. It needs a large
-  dependency for rare cases, and the project accepts that a few such spellings stay different names.
+- **No ICU4J.** Lower casing is not case folding, so a few spellings that differ only in case stay different names.
+  Full case folding would equate `Straße` and `STRASSE`. It would also equate the two small Greek sigmas. Lower casing
+  turns a capital sigma at the end of a word into the final sigma `ς` and anywhere else into `σ`, so `ΑΣ` gives `ας`
+  while `Ασ` gives `ασ`. The symbol form of the capital sigma, U+03F9, lower-cases to its small symbol form U+03F2,
+  which NFKC turns into `ς`, while NFKC turns U+03F9 itself into the plain capital sigma, which lower-cases to `σ`. Case
+  folding needs a large dependency for rare cases, and the project accepts that such spellings stay different names.
 
 ### Consequences
 
@@ -131,10 +144,13 @@ uniqueness in one place, with no dependency.
 ### Confirmation
 
 - `CourseNameTest` pins the function and the type: examples for trimming, inner white space, full-width letters,
-  non-breaking spaces and compatibility forms, the Turkish dotted capital letter under a `tr-TR` default locale,
+  non-breaking spaces and compatibility forms, the Turkish dotted capital letter under a `tr-TR` default locale and
+  before marks of a lower, the same and a higher combining class, capitals whose composed form exists only in lower
+  case, compatibility characters that NFKC turns into capitals, idempotence for every capital followed by every
+  non-spacing mark and the same key for it as for its lower-case spelling, except U+03F9 of the sigma limit above,
   idempotence over the whole Unicode range and invariance under surrounding white space as properties, the bounds of 1
-  and 100 code points and the refusal of control and format characters, including a name of one invisible character and
-  the dropping of format characters by the function. `StudentNameTest` pins the same refusal for student names.
+  and 100 code points and the refusal of control and format characters, including a name of one invisible character
+  and the dropping of format characters by the function. `StudentNameTest` pins the same refusal for student names.
   `CapacityTest` pins 1 and 1000 and the refusal of everything outside. `JsonRoundTripTest` pins the JSON path through
   the validating constructors.
 - `CreateCourseTest` is the business specification of the decision: a name that differs only in case and white space is
@@ -160,7 +176,7 @@ uniqueness in one place, with no dependency.
 - Bad, because a second caller, such as an automation, skips the check, and the rule is repeated wherever the string is
   used.
 
-### NFKC, collapse, trim and `Locale.ROOT` lower case, as a readable tag (chosen)
+### NFKC, `Locale.ROOT` lower case, NFKC, collapse and trim, as a readable tag (chosen)
 
 - Good, because it needs the JDK only and the value stays readable.
 - Bad, because lower casing is not case folding, as noted above.
@@ -188,3 +204,7 @@ uniqueness in one place, with no dependency.
   aggregates as a scenario for a reader who knows aggregates and not DCB, moved it to the start of the Context and put
   the rest of the Context, unchanged, under In this project. Diagrams, code and the comparison across scenarios follow
   with DOC-07 and DOC-08 in Phase 13.
+- The update of 2026-12-01 (debug session course-name-not-idempotent) changed the normalisation order to NFKC,
+  `Locale.ROOT` lower case, NFKC again, collapse and trim. Lower casing NFKC text does not always give NFKC text, so the
+  old order gave a key that a second normalisation changed and gave different keys to two spellings that differ only in
+  case.
