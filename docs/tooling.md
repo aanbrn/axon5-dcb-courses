@@ -530,3 +530,21 @@ repository-local plugin outside `.claude/`, introduced in Phase 8. The `verify-t
   `prHourlyLimit` and `prConcurrentLimit` stay at Renovate's defaults. The first limits only how fast pull requests
   are created, not rebases. The second limits only how many are open, by holding updates back. `commitHourlyLimit`,
   which caps every push including automatic rebases, is the next step if CI still queues.
+- Gradle wrapper validation. `.github/workflows/gradle-wrapper-validation.yml` checks
+  `gradle/wrapper/gradle-wrapper.jar` against the wrapper checksums that Gradle publishes, with
+  `gradle/actions/wrapper-validation`, on every pull request, every push to `main` and on manual dispatch. `setup-gradle` already validates the wrapper in every Gradle job of
+  `ci.yml` (its `validate-wrappers` input defaults to true), and that stays the merge gate through `ci-success`. The
+  separate workflow is for OpenSSF Scorecard: its Binary-Artifacts check accepts the committed jar only when a workflow
+  uses the dedicated action and a run of that workflow file succeeded on the newest commit of `main` (see
+  [`binary_artifact.go`](https://github.com/ossf/scorecard/blob/main/checks/raw/binary_artifact.go)). Hence it has no
+  path filter, lives apart from `ci.yml` (whose run succeeds only when every job does, up to an hour after the push) and
+  is not a required context (ADR-0001). A Scorecard run that the same push starts counts the jar only if the validation
+  run finished first; otherwise the next weekly or manually dispatched Scorecard run does. After a failed run on `main`,
+  rerun it or dispatch the workflow, or Scorecard reports the jar again.
+- Security policy. The policy is `.github/SECURITY.md`. GitHub reads `.github/` before the root and `docs/`, and
+  Scorecard's Security-Policy check accepts all three and reads only the first match, so it stays the only policy file.
+  Under `.github/` it is in Vale's scope and governed, so a pull request cannot change where reports go without the
+  `governance-approved` label. Reports go only through private vulnerability reporting, declared as
+  `private_vulnerability_reporting` in `.github/repository-settings.json`, applied by `scripts/apply-github-settings.sh`
+  and compared by the Settings drift workflow. Scorecard scores the file on its links, its free text and its words about
+  vulnerabilities and disclosure, so the policy keeps its link to the private reporting form.
