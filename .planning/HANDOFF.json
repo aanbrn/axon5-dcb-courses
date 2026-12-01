@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-12-01T05:49:35.534Z",
+  "phase": "03",
+  "phase_name": "Command Walking Skeleton",
+  "phase_dir": ".planning/phases/03-command-walking-skeleton",
+  "plan": null,
+  "task": 0,
+  "total_tasks": 3,
+  "status": "paused",
+  "completed_tasks": [
+    {"id": 0, "name": "Quick task 261201-hgj planned (documentation reader audit); plan committed as the pre-dispatch artifact", "status": "done", "commit": "ebeb231"}
+  ],
+  "remaining_tasks": [
+    {"id": 1, "name": "261201-hgj Task 1 (tracer): temporary harness outside the repository, extract the 16 sections, run the overview lead, create the report skeleton", "status": "not_started"},
+    {"id": 2, "name": "261201-hgj Task 2: run the remaining 15 sections in five foreground batches of three", "status": "not_started"},
+    {"id": 3, "name": "261201-hgj Task 3: per-page recommendations, summary, consistency check, reuse lint, editorconfig-checker, spotlessCheck, scope check", "status": "not_started"}
+  ],
+  "blockers": [],
+  "async_jobs": [],
+  "human_actions_pending": [
+    {"action": "Review the audit report once quick task 261201-hgj finishes and decide per page (keep, light edit, scenario-first rewrite), including whether a missing aggregate contrast alone should change a recommendation", "context": "The audit only reports; it rewrites nothing", "blocking": false},
+    {"action": "Approve publication of the AxonFramework#5328 question (UP-0004) and the #5350 pull request (UP-0018) before anything is posted", "context": "Upstream work queued after phase 03", "blocking": false},
+    {"action": "Approve each Renovate merge (#31, #32 first; investigate #33; decide #27 Spring Boot 4.2.0; #35, #28, #20 after stability-days)", "context": "Agreed order from 2026-12-01", "blocking": false}
+  ],
+  "decisions": [
+    {"decision": "Phase 03 completed, verified (20/20), UAT 121/121, shipped as PR #36 and squash-merged into main (d1cfa67)", "rationale": "All gates green; CI ran on the branch via workflow_dispatch before /gsd-ship", "phase": "03"},
+    {"decision": "Reader-first rule for explanatory documentation: Phase 13 site via seed SEED-261201-dw3, a generalized reader gate via todo 2026-12-01-generalize-the-reader-gate-beyond-adrs, and an audit of existing explanatory docs (quick task 261201-hgj) after phase 03", "rationale": "The scenario-led ADR rewrite (G-03-116) worked; the author asked to extend it", "phase": "03"},
+    {"decision": "Audit runs a temporary copy of scripts/adr/reader-test.sh outside the repository (only the section-extraction line differs); scripts/adr/ stays untouched; points blocks are fixed in the plan", "rationale": "The standing script accepts ADRs only; the generalization is a separate todo", "phase": "03"}
+  ],
+  "uncommitted_files": [],
+  "next_action": "Run /gsd-resume-work, then continue /gsd-quick 261201-hgj at Step 6: dispatch the worktree-isolated gsd-executor for .planning/quick/261201-hgj-audit-the-explanatory-documentation-agai/261201-hgj-PLAN.md on branch gsd/phase-3-reader-audit (plan commit ebeb231, parent d1cfa67)",
+  "context_notes": "Phase 03 is closed and merged; the active work is quick task 261201-hgj on the unpushed branch gsd/phase-3-reader-audit (one commit ahead of origin/main). The handoff sits in the phase 03 directory only because pause-work detects the newest PLAN.md there; the paused item is the quick task, not the phase. Queue after the audit: Renovate PRs in the agreed order, then the upstream question on AxonFramework#5328 and the #5350 PR."
+}
