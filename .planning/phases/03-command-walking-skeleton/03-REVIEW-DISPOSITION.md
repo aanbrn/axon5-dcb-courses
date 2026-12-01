@@ -3,6 +3,26 @@ phase: 03
 review: 03-REVIEW.md
 titles: json
 findings:
+  - id: WR-24
+    severity: warning
+    disposition: open
+    title: "Base comparison false-FAILs `rest-of-context-unchanged` when the base is already in the new shape"
+  - id: IN-38
+    severity: info
+    disposition: open
+    title: "`date:` exemption is unconditional, and nothing ties the new date to the update note"
+  - id: IN-39
+    severity: info
+    disposition: open
+    title: "IN-37 wording \"turned away with nothing stored\" still reads as a rejection"
+  - id: IN-40
+    severity: info
+    disposition: open
+    title: "The two self-test scripts are not run by CI or by the Gradle build"
+  - id: IN-41
+    severity: info
+    disposition: open
+    title: "Comment lines overrun the column limit that surrounding lines keep"
   - id: WR-20
     severity: warning
     disposition: fixed
@@ -243,23 +263,28 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 4
-total: 60
-recorded: 2026-12-01T03:55:52.816Z
+open: 6
+total: 65
+recorded: 2026-12-01T04:07:29.405Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-20 | warning | fixed | 03-REVIEW-FIX.md |
-| WR-21 | warning | fixed | 03-REVIEW-FIX.md |
-| WR-22 | warning | fixed | 03-REVIEW-FIX.md |
-| WR-23 | warning | fixed | 03-REVIEW-FIX.md |
-| IN-34 | info | deferred | info finding of the ninth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) |
-| IN-35 | info | deferred | info finding of the ninth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) |
-| IN-36 | info | deferred | info finding of the ninth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) |
-| IN-37 | info | fixed | 03-REVIEW-FIX.md |
+| WR-24 | warning | open | - |
+| IN-38 | info | open | - |
+| IN-39 | info | open | - |
+| IN-40 | info | open | - |
+| IN-41 | info | open | - |
+| WR-20 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| WR-21 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| WR-22 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| WR-23 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
+| IN-34 | info | deferred | info finding of the ninth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) (not in the current review) |
+| IN-35 | info | deferred | info finding of the ninth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) (not in the current review) |
+| IN-36 | info | deferred | info finding of the ninth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) (not in the current review) |
+| IN-37 | info | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | IN-31 | info | deferred | info finding of the eighth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
 | IN-32 | info | deferred | info finding of the eighth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
 | IN-33 | info | deferred | info finding of the eighth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
