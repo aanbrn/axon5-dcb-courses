@@ -1,5 +1,30 @@
 # Reader-first audit of the explanatory documentation
 
+## Summary
+
+| Page                                    | Type                                  | Tested sections                  | Outcomes                                                                  | Aggregate contrast | Recommendation          |
+| --------------------------------------- | ------------------------------------- | -------------------------------- | ------------------------------------------------------------------------- | ------------------ | ----------------------- |
+| docs/event-model/overview.md            | explanatory                           | 3 (9011, 9012, 9013)             | reaches the reader 0, local gaps 1, content does not get across 2         | absent             | scenario-first rewrite  |
+| docs/event-model/create-course.md       | explanatory                           | 3 (9021, 9022, 9023)             | reaches the reader 0, local gaps 2, content does not get across 1         | absent             | scenario-first rewrite  |
+| docs/event-model/register-student.md    | explanatory                           | 3 (9031, 9032, 9033)             | reaches the reader 0, local gaps 2, content does not get across 1         | absent             | scenario-first rewrite  |
+| docs/event-model/subscribe-student.md   | explanatory                           | 3 (9041, 9042, 9043)             | reaches the reader 0, local gaps 1, content does not get across 2         | absent             | scenario-first rewrite  |
+| docs/event-model/unsubscribe-student.md | explanatory                           | 3 (9051, 9052, 9053)             | reaches the reader 0, local gaps 3, content does not get across 0         | absent             | light edit              |
+| README.md                               | reference apart from the lead         | 1 (9061, the lead paragraph)     | reaches the reader 0, local gaps 1, content does not get across 0         | absent             | light edit              |
+
+Totals: 16 sections were tested, each by three readers and three judges in one round. None reaches the reader: 10 have
+local gaps and 6 do not get across. Every section has at least one counted term, and no reader in any of the 48 runs
+called a section clear after one reading, so all 16 fail the AD-5 verdict as the script computes it and on the headings
+with page content. The 48 reader runs agree on the reason: each says the section tells nothing about an aggregate design,
+and each also asks what the section's terms mean. The terms that recur across pages are tag, criterion, consistency
+boundary, decision, sourcing, the idempotency key, "command service", "BFF" and "Phase 5", and "slice". Four of the six
+pages (overview, create-course, register-student, subscribe-student) have a section that does not get across, and for
+register-student that rests on one point of the Command section. The pages unsubscribe-student and README need
+explanations only.
+
+The rule asks an explanatory page for the visible consequence of an aggregate design. No event-model page carries one,
+and the README lead names aggregates only as what the project replaces. Whether the slice pages should carry that
+consequence, or leave it to the per-scenario comparison of DOC-07 (the AD-3 boundary), is the author's decision.
+
 ## Method
 
 - Date: 2026-12-01.
@@ -204,6 +229,32 @@ With DCB
   decision defined and enforced technically?"
 - Outcome: content does not get across
 
+### Recommendation
+
+Recommendation: scenario-first rewrite. Two of the three tested sections, 9012 (Board) and 9013 (Slices), are "content
+does not get across".
+
+Aggregate contrast: absent. The page says nothing about an aggregate design.
+
+Evidence:
+
+- 9012 Board: With DCB was conveyed by 0 of 3 judges. All three missed that an event other slices read appears once on
+  the board, where it is first appended, and keeps one type name on every page, and one also missed that a command
+  decides from events that other commands appended. Counted terms "board", "frames", "position", "slice" and the counted
+  outside reference "on every page that names it". All three readers asked what it means for a command to "read" events
+  and which scenario the page illustrates.
+- 9013 Slices: Scenario was conveyed by 1 of 3 judges. Two missed that each of the four commands has its own page (the
+  retellings list the four commands but not the pages), and one missed that each decision covers only a narrow part of
+  the history. Counted terms "axis", "boundary of the decision", "normalised name", "slice", "slices"; the four page
+  links count as outside references. All three readers asked how a boundary is defined and what a conflict leads to.
+- 9011 lead (local gaps): counted terms "command service", "consistency boundary", "decision model", "phase 3", "slice"
+  and outside references "each one is a slice with its own page" and "the command service of phase 3". All of them sit
+  in the first two sentences of the page (lines 8 and 9), so each term needs its explanation in place there.
+- What the rule's shape would add: a concrete courses-domain moment before the table of slices (the student who registers,
+  the course that is created, the subscription that two people race for), the visible consequence of an aggregate design
+  for that moment, and then the DCB answer, with "slice", "decision model", "consistency boundary" and the command
+  service explained where they first appear.
+
 ## Page: docs/event-model/create-course.md
 
 ### Sections
@@ -330,6 +381,35 @@ With DCB
   get attached to events?"
 - Outcome: local gaps
 
+### Recommendation
+
+Recommendation: scenario-first rewrite. Section 9022 (Examples) is "content does not get across".
+
+Aggregate contrast: absent. The page says nothing about an aggregate design.
+
+Evidence:
+
+- 9022 Examples: Scenario and With DCB were each conveyed by 0 of 3 judges. All three judges missed the cases of the
+  section (a new name, another spelling, an existing ID, a repeated command, twelve admins at once) and the point that
+  an existing ID is rejected with `course-already-exists`, a taken normalised name with `course-name-taken`, and a
+  rejection appends no event. The retellings reduce 71 lines of Given, When and Then to the two rules and the twelve-admin
+  race. 13 counted terms, among them "tags", "boundary", "sources", "the decision", "appends conflicts", "real axon
+  server" and "nfkc"; no counted outside reference. The readers asked how a conflict between appends is detected and what
+  the boundary and the tags are.
+- 9021 Command (local gaps): counted terms "bff", "decision", "phase 5", "stable code", "the bff from phase 5", "the
+  decision"; counted outside reference "the bff from phase 5", which first appears in the second sentence (line 11).
+  One of three judges missed the fixed order of the two rules.
+- 9023 Consistency boundary (local gaps): Scenario was conveyed by 2 of 3 judges (one missed the case of a different ID
+  and a different name). 14 counted terms. The first ones in the section are in the table header, "Criterion (tag or
+  event type)" and "Source events", and in the sentence on the decision that is created before any event exists (line
+  110). The counted outside reference "ADR-0021" sits in the last sentence (line 112): state in place that every
+  decision also carries an idempotency criterion and what it protects. Open questions to answer: what a tag is and how
+  events get one, what the decision is when no event exists yet, and what the caller of a rejected command sees.
+- What the rule's shape would add: a concrete courses-domain moment first (the page's own case of two admins creating the
+  same course name in two spellings), the visible consequence of an aggregate design for it (what a course-ID aggregate
+  sees of a name held by another course), and then the DCB answer, with tag, boundary, sourcing, decision and the
+  condition on the append explained where they first appear.
+
 ## Page: docs/event-model/register-student.md
 
 ### Sections
@@ -444,6 +524,34 @@ With DCB
   section mean (section content). Classification: both. One open question, from reader 1: "What is the condition on the
   append and how is it checked against concurrent writes?"
 - Outcome: local gaps
+
+### Recommendation
+
+Recommendation: scenario-first rewrite. Section 9031 (Command) is "content does not get across".
+
+Aggregate contrast: absent. The page says nothing about an aggregate design.
+
+Evidence:
+
+- 9031 Command: With DCB was conveyed by 1 of 3 judges. Two missed that the name is trimmed and limited to 100 characters
+  before the command exists, so the decision never sees a blank name, and the readers wrote that the text does not say
+  what the DCB design does. Counted terms "bff", "phase 5", "stable code", "the decision"; counted outside reference
+  "the bff from phase 5" (line 11). Caveat: the section is a command description and holds one DCB-related point, so the
+  rewrite verdict rests on that single point. The author may weigh this against the planner's points (see Limitations).
+- 9032 Examples (local gaps): all three headings were conveyed by 3 of 3 judges. 16 counted terms, among them "boundary",
+  "command service", "decision model", "idempotency criterion", "sources", "tag", "tagged" and "student-already-registered";
+  counted outside reference "ADR-0021", in the last example (line 54): state in place that the command service adds an
+  idempotency criterion to every decision and what it does. Open questions to answer: what the boundary is and who
+  defines it, what it means for a decision to source events, and what happens when two registrations of one ID race.
+- 9033 Consistency boundary (local gaps): all three headings were conveyed by 3 of 3 judges. 13 counted terms, the first
+  ones in the table header ("Criterion (tag or event type)", "Source events") and in the sentence that says the decision
+  is created before any event exists (line 64). The counted outside reference "ADR-0021" sits in the last sentence (line
+  66). Open questions to answer: which business rule the boundary protects, how the condition on the append detects a
+  concurrent registration when no event exists yet, and what happens to the losing command.
+- What the rule's shape would add: a concrete courses-domain moment first (two admins registering the same student ID at
+  once), the visible consequence of an aggregate design for it (the student ID names the aggregate, so the two collide on
+  its version), and then the DCB answer, with the decision, the boundary, tags and the condition on the append explained
+  where they first appear.
 
 ## Page: docs/event-model/subscribe-student.md
 
@@ -578,6 +686,36 @@ With DCB
   is it created when no events exist?"
 - Outcome: local gaps
 
+### Recommendation
+
+Recommendation: scenario-first rewrite. Sections 9041 (Command) and 9042 (Examples) are "content does not get across".
+
+Aggregate contrast: absent. The page says nothing about an aggregate design, although its two invariants lie across a
+course and a student, the case an aggregate design handles worst.
+
+Evidence:
+
+- 9041 Command: Scenario was conveyed by 2 of 3 judges and With DCB by 0 of 3. Missed points: a command that runs out of
+  conflict retries gets a typed overload (3 of 3 judges), one decision spans one course and one student because it
+  protects two rules at once (2 of 3), the rules are checked in a fixed order (2 of 3), and the result is Subscribed or
+  a rejection with a stable code (1 of 3). Counted terms "adr-0024", "axes", "axis", "bff", "conflict retries", "phase
+  5", "stable code", "subs-07", "typed overload"; counted outside references "(subs-07, adr-0024)", "adr-0024",
+  "subs-07", "the bff from phase 5". The readers asked how conflicts between concurrent subscriptions are detected and
+  how many retries happen.
+- 9042 Examples: With DCB was conveyed by 0 of 3 judges. All three missed that a rejection appends nothing and that
+  the first of several broken rules in a fixed order is reported. 28 counted terms, the most of any section, among them
+  "axis", "boundary", "commandoverloaded", "conflict retry", "decision record", "folds", "tags", "typed overload" and "real
+  axon server"; no counted outside reference. The readers asked how a conflict between appends is detected and what
+  "folds" means.
+- 9043 Consistency boundary (local gaps): all three headings were conveyed by 3 of 3 judges. 16 counted terms and the
+  counted outside references "ADR-0021" (the last sentence of the first paragraph) and "phase 8" (the sentence on
+  `CourseRenamed`): state in place that the idempotency criterion is added to every decision and that the course rename
+  arrives in a later phase.
+- What the rule's shape would add: a concrete courses-domain moment first (the page's own case of forty students for ten
+  seats, or one student for four courses), the visible consequence of an aggregate design for it (a rule across a course
+  and a student that no single aggregate guards alone), and then the DCB answer, with axis, boundary, tags, folding and
+  the typed overload explained where they first appear.
+
 ## Page: docs/event-model/unsubscribe-student.md
 
 ### Sections
@@ -701,6 +839,42 @@ With DCB
   they attached to events?"
 - Outcome: local gaps
 
+### Recommendation
+
+Recommendation: light edit. No tested section is "content does not get across"; all three have local gaps (9051, 9052
+and 9053), because every section has counted terms, and 9051 and 9053 also have counted outside references.
+
+Aggregate contrast: absent. The page says nothing about an aggregate design.
+
+Evidence:
+
+- 9051 Command: Scenario, With aggregates and With DCB were conveyed by 3 of 3 judges. Counted terms "bff", "command
+  service", "holds a seat", "phase 5", "slice", "subscribe slice", "the command service", "the subscribe slice". Where
+  they first appear: "command service" (line 10), "BFF from Phase 5" (line 11), "holds a seat" (line 14) and "subscribe
+  slice" (line 17). Counted outside references "the BFF from Phase 5" (state in place what the BFF is and that it arrives
+  in Phase 5) and "the existence rules, student-not-found and course-not-found, belong to the subscribe slice" (state in
+  place what the subscribe decision checks). Open questions to answer: how the last subscription event of the pair is
+  found, what happens when two unsubscribes or an unsubscribe and a subscribe of one pair race, what a seat is, and how
+  this design differs from an aggregate-based one.
+- 9052 Examples: Scenario and With aggregates were conveyed by 3 of 3 judges and With DCB by 2 of 3 (one missed that only
+  the last subscription event of the pair counts). 15 counted terms: "append conflicts", "axon server", "created",
+  "criterion", "decision", "not-subscribed", "outside the boundary", "restricted to the types", "sources",
+  "subscribed", "tag", "tags", "the boundary", "the decision", "unsubscribed". Where they first appear: "tags" (line 34,
+  the first example), "outside the boundary" (the heading at line 73), "criterion" and "restricted to the types" (line
+  87), "Axon Server" (line 94) and "append conflicts" (lines 97 and 98). No counted outside reference. Open questions to answer:
+  how the append decides that two decisions conflict, who assigns tags and why these two, why an unknown student or
+  course gets the same rejection, and what "every attempt is the first one" means.
+- 9053 Consistency boundary: Scenario was conveyed by 2 of 3 judges (one missed the case of other changes at the same
+  time) and With DCB by 3 of 3. 16 counted terms: the first are in the table header ("Criterion (tag or event type)",
+  "Source events", line 103), then "the decision is created even when no event exists yet" and "the condition that
+  rejects a concurrent change" (lines 109 and 110) and "idempotency key" (lines 110 and 111). The counted outside reference
+  "ADR-0021" (line 111): state in place that the command service adds an idempotency criterion to every decision and
+  what it protects. Open questions to answer: how the condition on the append detects a concurrent change of the pair
+  when no event exists yet, what tags are and how events get them, and what happens to the losing command.
+- Across the three sections the readers asked for the same missing pieces as on the other pages: what a tag, a
+  criterion, the boundary and the decision are, and what an aggregate design would have done. None of that needs more
+  than an explanation where the term first appears, because the Scenario and With DCB points were conveyed.
+
 ## Page: README.md
 
 ### Sections
@@ -749,3 +923,63 @@ With DCB
   section mean (section content). Classification: both. One open question, from reader 1: "What is a concrete scenario,
   such as two students subscribing at the same time, and how does each approach handle it?"
 - Outcome: local gaps
+
+### Recommendation
+
+Recommendation: light edit. The only tested section, the lead paragraph (9061), has local gaps: Scenario and With DCB
+were each conveyed by 2 of 3 judges, but terms and a reference are counted. The page is otherwise reference material
+(Quick start and Licence), and DOC-01 (Phase 13) plans its "why DCB" pitch, so a larger rewrite belongs there.
+
+Aggregate contrast: absent. The lead names aggregates only as what the project replaces and says nothing about what
+happens with them.
+
+Evidence:
+
+- 9061 lead: counted terms "axon framework 5", "dcb", "dynamic consistency boundaries (dcb)", "production-grade
+  standards", "reuse status". "Axon Framework 5", "Dynamic Consistency Boundaries (DCB)" and "production-grade
+  standards" first appear in the paragraph at line 5, so each needs its explanation there; "REUSE status" is the alt
+  text of the badge at line 3, which a reader of the raw text meets before the paragraph.
+- Counted outside reference: "inspired by the article Killing the Aggregate" (line 5): state in place what the article
+  argues, in a sentence, so the paragraph stands without it.
+- Missed points: one judge missed that the project is built to production-grade standards, and another that it was
+  inspired by the article. Reported by one reader only: "killing the aggregate", "observability".
+- Open questions to answer: which concrete scenario in the courses domain DCB handles differently from aggregates (two
+  students subscribing at the same time), what goes wrong with aggregates there, what a Dynamic Consistency Boundary
+  consists of, and what Axon 5 changes compared with Axon 4. A one-sentence moment of this kind is the "concrete
+  scenario" that the rule asks for first, and DOC-01 can carry the full contrast.
+
+## Exempt reference material
+
+Reference and generated pages need accuracy and completeness, not a story, so the reader-first rule exempts them. The
+README is reference apart from its lead paragraph.
+
+| Page                                    | Section                                  | Reason                                                                       |
+| --------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------- |
+| every audited page                      | YAML front matter                        | metadata                                                                     |
+| docs/event-model/overview.md            | `## Checks`                              | maintainer reference: the build checks that guard the pages                  |
+| docs/event-model/create-course.md       | `## Diagram`                             | an image with its alt text and a source link; a text-only reader cannot see it |
+| docs/event-model/create-course.md       | `## Rejection codes`                     | a lookup table                                                               |
+| docs/event-model/create-course.md       | `## Related tests and decisions`         | links to tests and ADRs                                                      |
+| docs/event-model/register-student.md    | `## Diagram`                             | an image with its alt text and a source link; a text-only reader cannot see it |
+| docs/event-model/register-student.md    | `## Rejection codes`                     | a lookup table                                                               |
+| docs/event-model/register-student.md    | `## Related tests and decisions`         | links to tests and ADRs                                                      |
+| docs/event-model/subscribe-student.md   | `## Diagram`                             | an image with its alt text and a source link; a text-only reader cannot see it |
+| docs/event-model/subscribe-student.md   | `## Rejection codes`                     | a lookup table                                                               |
+| docs/event-model/subscribe-student.md   | `## Related tests and decisions`         | links to tests and ADRs                                                      |
+| docs/event-model/unsubscribe-student.md | `## Diagram`                             | an image with its alt text and a source link; a text-only reader cannot see it |
+| docs/event-model/unsubscribe-student.md | `## Rejection codes`                     | a lookup table                                                               |
+| docs/event-model/unsubscribe-student.md | `## Related tests and decisions`         | links to tests and ADRs                                                      |
+| README.md                               | `## Quick start`                         | setup steps, reference material                                              |
+| README.md                               | `## Licence`                             | licence terms, reference material                                            |
+
+The README lead paragraph, the one prose passage a reader meets first, is not exempt: the plan tests it as 9061, on the
+planner's choice, because six agent calls buy evidence on the first text every visitor reads.
+
+## Raw output
+
+- `$H` is `/var/folders/rd/nw7pt03523dc_z_pzq1_rdjw0000gn/T/261201-hgj-reader-audit` on the machine that ran the audit.
+  It holds the harness copy, the extraction script, the 16 section files and the prompts, answers and verdicts of every
+  section under `$H/out/NNNN/`. It is temporary and not committed.
+- Attempts per section: 1 for every one of the 16 sections (9011, 9012, 9013, 9021, 9022, 9023, 9031, 9032, 9033, 9041,
+  9042, 9043, 9051, 9052, 9053 and 9061). No section ended with exit status 2 and no tool timeout forced a second
+  attempt. Every run ended with exit status 1, a failed AD-5 verdict, which is a result and was never retried.
