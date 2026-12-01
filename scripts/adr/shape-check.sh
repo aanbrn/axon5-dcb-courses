@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Shape check for an ADR with a `### Coming from aggregates` subsection (DOC-03, docs/templates/adr.md).
+#
+# Usage: shape-check.sh <ADR file> [<base commit>]
+#   Always: the subsection opens Context and Problem Statement and is the only one there, `### In this project`
+#   follows it, it has two to four paragraphs, it names no decision, upstream, gap or ADR identifier and points to no
+#   other section (a phrase such as "named above", "see below", "the Context above" or "the paragraph before"), and no
+#   Considered Option is an aggregate design.
+#   With a base commit, for an ADR whose subsection is rewritten without changing its decision: the front matter, the
+#   title and the rest of the Context (now under `### In this project`) equal the base, and everything from Decision
+#   Drivers on equals the base apart from lines appended at the end, such as a dated update note.
+#
+# Prints one PASS or FAIL line per check and a last line `shape: PASS` or `shape: FAIL (<count>)`. Exit status: 0 when
+# every check passes, 1 on any FAIL, 2 on a usage error or an ADR file that the base commit does not hold. Run it from
+# the repository root with the ADR file as a repository-relative path.
+set -uo pipefail
+
+if [[ $# -lt 1 || $# -gt 2 ]]; then
+  echo "usage: shape-check.sh <ADR file> [<base commit>]" >&2
+  exit 2
+fi
+f=$1 base=${2:-} fails=0
+if [[ ! -f $f ]]; then
+  echo "no file $f" >&2
+  exit 2
+fi
+if [[ -n $base ]] && ! git cat-file -e "$base:$f" 2>/dev/null; then
+  echo "the base commit $base holds no file $f" >&2
+  exit 2
+fi
+
+check() {
+  if [ "$2" = "$3" ]; then
+    echo "PASS $1"
+  else
+    echo "FAIL $1: got [$2], want [$3]"
+    fails=$((fails + 1))
+  fi
+}
+subsection() { awk '/^### Coming from aggregates$/ { s = 1; next } s && /^#/ { exit } s' "$f"; }
+# pointers: decision, upstream, gap and ADR identifiers, names of other sections of the ADR, and words that point up
+# or down the document, such as "named above", "see below", "the Context above", "the paragraph before" or "the next
+# section". A plain "above", "below", "before", "after" or "next" in a sentence is no pointer.
+pointers() {
+  subsection | tr '\n' ' ' | grep -oE 'ADR-[0-9]{4}|D-[0-9]+|UP-[0-9]{4}|G-[0-9]{2}-[0-9]+|Decision Drivers|Considered Options|Decision Outcome|More Information|Pros and Cons'
+  subsection | tr '\n' ' ' | grep -oiE '\b(see|named|described|mentioned|shown|listed|given|defined|explained|discussed|as|context|section|sections|subsection|table|list|paragraph|paragraphs|heading) (above|below)\b'
+  subsection | tr '\n' ' ' | grep -oiE '\b(section|sections|subsection|paragraph|paragraphs|heading) (before|after)\b|\b(previous|preceding|next|following) (paragraph|paragraphs|section|sections|subsection|heading)\b'
+}
+
+check opens-context "$(awk '/^## Context and Problem Statement$/ { c = 1; next } c && NF { print; exit }' "$f")" \
+  '### Coming from aggregates'
+check one-subsection "$(awk '/^## Context and Problem Statement$/ { c = 1; next } /^## / { c = 0 }
+  c && /^### Coming from aggregates$/ { n++ } END { print n + 0 }' "$f")" 1
+check rest-under-in-this-project "$(awk '/^### Coming from aggregates$/ { s = 1; next } s && /^#/ { print; exit }' "$f")" \
+  '### In this project'
+check two-to-four-paragraphs "$(subsection | awk 'NF { if (!p) n++; p = 1; next } { p = 0 } END { print (n >= 2 && n <= 4) }')" 1
+check reads-on-its-own "$(pointers | wc -l | tr -d ' ')" 0
+check no-aggregates-option "$(awk '/^## Considered Options$/ { c = 1; next } /^## / { c = 0 } c' "$f" | grep -ci 'aggregat')" 0
+
+if [[ -n $base ]]; then
+  context_rest_then() {
+    git show "$base:$f" | awk '/^## Context and Problem Statement$/ { c = 1; next } /^## / { c = 0 }
+      /^### Coming from aggregates$/ { s = 1; next } s && /^#/ { s = 0 } c && !s && NF'
+  }
+  context_rest_now() {
+    awk '/^## Context and Problem Statement$/ { c = 1; next } /^## / { c = 0 }
+      /^### In this project$/ { i = 1; next } c && i && NF' "$f"
+  }
+  head_then() { git show "$base:$f" | awk '/^## Context and Problem Statement$/ { exit } 1'; }
+  head_now() { awk '/^## Context and Problem Statement$/ { exit } 1' "$f"; }
+  tail_then="$(git show "$base:$f" | awk '/^## Decision Drivers$/ { d = 1 } d')"
+  tail_now="$(awk '/^## Decision Drivers$/ { d = 1 } d' "$f")"
+  # Unchanged from Decision Drivers on, except for lines appended at the end.
+  if [ -n "$tail_then" ] && [ "${tail_now#"$tail_then"}" != "$tail_now" ]; then tail_state=same; else tail_state=changed; fi
+  check rest-of-context-unchanged "$(diff <(context_rest_then) <(context_rest_now) >/dev/null && echo same || echo changed)" same
+  check front-matter-and-title-unchanged "$(diff <(head_then) <(head_now) >/dev/null && echo same || echo changed)" same
+  check decision-sections-unchanged "$tail_state" same
+fi
+
+if [ "$fails" -eq 0 ]; then
+  echo "shape: PASS"
+else
+  echo "shape: FAIL ($fails)"
+  exit 1
+fi
