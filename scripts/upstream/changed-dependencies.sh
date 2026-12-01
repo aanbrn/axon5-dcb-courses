@@ -10,6 +10,7 @@
 # change is not a change):
 #   <key>             a changed, added or removed key of [versions] in gradle/libs.versions.toml
 #   <key>             a changed, added or removed key of [tools] in mise.toml (quotes removed)
+#   mise              the top-level `min_version` of mise.toml differs, the mise version that CI installs
 #   gradle            gradle/wrapper/gradle-wrapper.properties differs
 #   java              .java-version differs
 #   node              .nvmrc differs
@@ -91,9 +92,11 @@ function strip_comment(s,    i, c, q) {
 AWK
 readonly AWK_LIB
 
-# Prints `<tag> TAB <key> TAB <value>` for every `key = value` line inside [<section>] of a TOML file.
+# Prints `<tag> TAB <key> TAB <value>` for every `key = value` line inside [<section>] of a TOML file. An empty
+# section name selects the top-level lines before the first table header.
 AWK_TOML=''
 read -r -d '' AWK_TOML <<'AWK' || true
+BEGIN { in_section = (section == "") }
 {
   sub(/\r$/, "")
   line = strip_comment($0)
@@ -273,6 +276,7 @@ action_changed() {
 collect_changed_keys() {
   toml_changed gradle/libs.versions.toml versions
   toml_changed mise.toml tools
+  if grep -Fxq min_version <<<"$(toml_changed mise.toml '')"; then echo mise; fi
   if file_changed gradle/wrapper/gradle-wrapper.properties; then echo gradle; fi
   if file_changed .java-version; then echo java; fi
   if file_changed .nvmrc; then echo node; fi

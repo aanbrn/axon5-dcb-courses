@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-28"
+date: "2026-12-01"
 decision-makers: ["repository author"]
 ---
 
@@ -44,8 +44,9 @@ the build at the introducing commit and into a reminder at the moment a dependen
 - **Records.** `docs/upstream/NNNN-<slug>.md`, from `docs/templates/upstream-record.md`, has front matter with the eight keys
   `id`, `product`, `product-version`, `status`, `workaround`, `upstream`, `reported` and `updated`, a `# UP-NNNN: <title>`
   heading and the sections Symptom, Minimal reproduction, Root cause, Workaround, Removal criteria and How to verify removal.
-  The `product` names a version key of the catalog, a tool key of `mise.toml`, or `gradle`, `java`, `node` or
-  `action:<owner>/<repo>`, which is what the advisory matches.
+  The `product` names a version key of the catalog, a tool key of `mise.toml`, or `mise` (the mise version, the
+  top-level `min_version` of `mise.toml`), `gradle`, `java`, `node` or `action:<owner>/<repo>`, which is what the
+  advisory matches.
 - **Lifecycle.** `open`, then `reported`, then `fixed-upstream`, then `workaround-removed`, or `wont-fix`. A `reported` record
   needs a non-empty `upstream` list with the issue or pull request URL and the `reported` date; a link to an existing
   upstream issue counts, with that issue's opening date.
@@ -66,7 +67,8 @@ the build at the introducing commit and into a reminder at the moment a dependen
 ### The dependency-update advisory (UPS-04, D-32)
 
 `scripts/upstream/changed-dependencies.sh`, run by the `Upstream records advisory` job of `ci.yml`, compares the pinned
-versions between the base and the head revision: the keys of the catalog and of `mise.toml`, the Gradle wrapper, `.java-version`,
+versions between the base and the head revision: the keys of the catalog and of the `[tools]` table of `mise.toml`, the
+mise version (`min_version` of `mise.toml`, reported as the key `mise`), the Gradle wrapper, `.java-version`,
 `.nvmrc` and the `uses:` lines of the workflows. For each record whose `status` is `open`, `reported` or `fixed-upstream` and
 whose `product` equals a changed key, it prints the removal criteria in the job summary and as a warning annotation. It
 has read-only permissions, never fails on a match and posts no comment. Records are read from the head revision, so a
@@ -198,3 +200,7 @@ done.
   there, when a short acknowledgment comes first, that no answer states the obvious, and that every statement in an
   upstream text is verified against the facts before it is posted. UP-0003 logs the reply on
   AxonIQ/axoniq-framework#811 that prompted it.
+- The amendment of 2026-12-01 (author decision, recorded by debug session ci-tool-download-checksum) made the advisory
+  report a changed top-level `min_version` of `mise.toml` as the key `mise`. Before it, the advisory compared only the
+  `[tools]` table of `mise.toml`, so a pull request that bumps mise changed no key and a record about mise itself, such
+  as UP-0019, never showed.
