@@ -80,7 +80,9 @@ For those rows the `Tool` column also carries the exact `mise.toml` key in backt
 
 For a fast loop while developing, run `./gradlew test` or `./gradlew componentTest`; `./gradlew check` and
 `./gradlew build` run every suite, including the integration tests and the TestKit functional tests of `build-logic` (CI
-runs each of these in a parallel job of its own).
+runs each of these in a parallel job of its own, and skips the TestKit suite on a pull request that changes none of its
+inputs, as `scripts/ci/functional-test-inputs.sh` decides; see
+[ADR-0010](adr/0010-test-levels-as-jvm-test-suites.md)).
 
 The `architectureTest` suite of `:tooling:architecture` runs from `check` and scans the Kotlin sources of the whole
 repository with Konsist. Its rule classes are `ContractsArchitectureTest` (no framework logic in the contracts),

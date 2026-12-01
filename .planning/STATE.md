@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-01T14:05:15.245Z"
+last_updated: "2026-12-01T15:18:02.525Z"
 last_activity: 2026-12-01
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 585821e80b061c22a89f16b4a94f6fe81ff4a6d3
+state_head: b4c0882716b48af445075abb8a3e7238f5634947
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-01 - Completed quick task 261201-s93: Upgrade the Gradle wrapper from 9.9.2 to 9.9.3 as an author-approved cooldown exception
+Last activity: 2026-12-01 - Completed quick task 261201-u51: Skip the build-logic TestKit suite in the CI functional-test job on pull requests that cannot affect it
 
 Progress: [██░░░░░░░░] 23%
 
@@ -124,6 +124,7 @@ Recent decisions affecting current work:
 - [Phase 01]: WR-06 accepted as a residual for a one-maintainer repository and recorded in ADR-0003: governance.yml keeps pull_request and the merge-ref checkout; revisit on a second maintainer or external contributors
 - [Phase 01]: 01-21: Spotless gets nodeExecutable only; node, taplo and shfmt resolved by ExecutableOnPath over the build's PATH, relative and empty entries skipped; production wiring stays lazy and the value source's cache precision is proven in fixture scripts (F-1)
 - [Quick 261125-bha]: D-20 extended at the author's request: CI runs the build-logic TestKit suite in a third parallel job `functional-test` (needed by `ci-success`); the `build` job excludes it with `-x :build-logic:functionalTest` and still names `checkDependencyLicences`; local `check` is unchanged (D-19)
+- [Quick 261201-u51]: The CI functional-test job skips the build-logic TestKit suite on a pull request whose merge commit changes none of its inputs (scripts/ci/functional-test-inputs.sh: build-logic and the Gradle build that runs it, the repository files functionalTest declares as inputs, the job's environment); the job always ends success, every push to main and every other event run the suite, and missing merge parents or a missing step output run it (ADR-0010 amendment of 2026-12-01; D-19 unchanged)
 - [Quick 261127-8xv]: `check` runs detekt with type resolution on every Kotlin compilation (`detekt<Compilation>`, wired by name in courses.kotlin-library and build-logic/build.gradle.kts); the plain `detekt` task has no sources (NO-SOURCE); SpreadOperator gets the same test-path exclusions as the four rules of the Phase 01 decision (detekt's own default exempts tests); build-logic's detektMain analyses only `src/main/kotlin` (generated kotlin-dsl sources excluded)
 - [Quick 261127-d2o]: Vale 3.28.1 (Vale core + the Google style v0.7.2 vendored under config/vale, no runtime downloads) lints README.md, docs/**/*.md and .github/**/*.md, and typos 1.52.2 checks every tracked file except planning artifacts, vendored copies, generated files, lockfiles, binaries and licence texts; both gate the pre-commit hook and the CI Lint job (`vale --no-global --config .vale.ini`, `typos --isolated --config _typos.toml --force-exclude`); errors fail, warnings are advisory, every disabled rule carries a reason; .vale.ini, the vendored Google style, project style rules (config/vale/styles/Courses) and _typos.toml are governed, the vocabulary is not; prose writes "Axoniq" (the Courses vocabulary accepts it case-insensitively and the `Courses.Axoniq` rule is its only check) (ADR-0019; Phase 3 ADRs renumbered to 0020..0024)
 - [Phase 03]: Every DCB invariant of the walking skeleton lives in one narrow decision per command slice (ADR-0026); unique name, capacity and the per-student limit are proven under real concurrency on Axon Server
@@ -247,6 +248,8 @@ Recent decisions affecting current work:
 | 261201-747 | Teach the verify-touched-modules skill to wait for a gate without a self-matching pgrep loop | 2026-12-01 | f40f639 | [261201-747-teach-the-verify-touched-modules-skill-h](./quick/261201-747-teach-the-verify-touched-modules-skill-h/) |
 | 261201-hgj | Audit the explanatory documentation against the reader-first rule with the reader test, without rewriting | 2026-12-01 | 3671b3f | [261201-hgj-audit-the-explanatory-documentation-agai](./quick/261201-hgj-audit-the-explanatory-documentation-agai/) |
 | 261201-s93 | Upgrade the Gradle wrapper from 9.9.2 to 9.9.3 as an author-approved cooldown exception | 2026-12-01 | 585821e | [261201-s93-upgrade-the-gradle-wrapper-from-9-9-2-to](./quick/261201-s93-upgrade-the-gradle-wrapper-from-9-9-2-to/) |
+| 261201-u51 | Skip the build-logic TestKit suite in the CI functional-test job on pull requests that cannot affect it | 2026-12-01 | 4f2e907 | [261201-u51-skip-the-build-logic-testkit-suite-in-th](./quick/261201-u51-skip-the-build-logic-testkit-suite-in-th/) |
+| 87 | Upload the CI test and Qodana reports on a cancelled (timed-out) job too | 2026-12-01 | b4c0882 | — |
 
 ## Deferred Items
 
