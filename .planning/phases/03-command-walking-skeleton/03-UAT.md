@@ -1,9 +1,9 @@
 ---
-status: partial
+status: complete
 phase: 03-command-walking-skeleton
 source: [03-01-SUMMARY.md, 03-02-SUMMARY.md, 03-03-SUMMARY.md, 03-04-SUMMARY.md, 03-05-SUMMARY.md, 03-06-SUMMARY.md, 03-07-SUMMARY.md, 03-08-SUMMARY.md, 03-09-SUMMARY.md, 03-10-SUMMARY.md, 03-11-SUMMARY.md, 03-12-SUMMARY.md, 03-13-SUMMARY.md, 03-14-SUMMARY.md, 03-15-SUMMARY.md, 03-16-SUMMARY.md, 03-17-SUMMARY.md, 03-18-SUMMARY.md, 03-19-SUMMARY.md, 03-20-SUMMARY.md, 03-21-SUMMARY.md, 03-22-SUMMARY.md, 03-23-SUMMARY.md, 03-24-SUMMARY.md, 03-25-SUMMARY.md]
 started: 2026-11-30T02:51:52Z
-updated: 2026-12-01T04:34:15.979Z
+updated: 2026-12-01T05:00:34.204Z
 ---
 
 ## Current Test
@@ -96,9 +96,7 @@ severity: major
 
 ### 21. CI aggregated coverage verification in the integration-test job
 expected: CI computes the aggregated verification in the integration-test job, writes the table to the job summary and uploads the HTML report; the build job excludes the root verification Why a human: The workflow can only be exercised by a real GitHub Actions run; the first pull request run must confirm the summary table, the artifact and that the 30 minute job timeout still holds.
-result: blocked
-blocked_by: other
-reason: "Needs a real GitHub Actions run; the phase branch has not been pushed yet, so no CI run exists to confirm the job summary table, the coverage-report artifact and the 30 minute timeout."
+result: pass
 
 ### 22. Generated rejection-code catalogue page reads well
 expected: The generated page reads well as published documentation (prose, table width, test lists) Why a human: Readability of the rendered page is a judgment no test asserts; the Tests column is wide by design (one table, prose test names).
@@ -686,9 +684,7 @@ result: pass
 
 ### 123. UAT test 21: run the phase branch through GitHub Actions and read the `Integration tests and coverage` job
 expected: The job summary shows the coverage table, the `coverage-report` artifact exists, the build job excludes the root `koverVerify`, and the 30 minute job timeout holds
-result: blocked
-blocked_by: other
-reason: "123 blocked"
+result: pass
 
 ### 124. UAT test 116 (UAT test 20 re-check): read the six rewritten `### Coming from aggregates` subsections (ADR-0020 to ADR-0024 and ADR-0026) as a reader who knows aggregates and has not met DCB terms
 expected: Each tells one concrete moment of the courses domain, how an aggregate design models it, what visibly goes wrong (or, for ADR-0020, what the cost of DCB is) and what DCB does, with no unexplained DCB term. This is the author's reading that closes G-03-116 (UAT gap status is still `failed` in 03-UAT.md until then).
@@ -697,11 +693,11 @@ result: pass
 ## Summary
 
 total: 124
-passed: 119
+passed: 121
 issues: 3
 pending: 0
 skipped: 0
-blocked: 2
+blocked: 0
 
 ## Gaps
 
