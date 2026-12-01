@@ -5,19 +5,19 @@ titles: json
 findings:
   - id: WR-20
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`decision-sections-unchanged` passes when the last line of the ADR is altered by appended text"
   - id: WR-21
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "A valid ADR without a `## Decision Drivers` section always fails the base comparison"
   - id: WR-22
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "A structured answer with the wrong shape exits 5 and leaves an empty verdict file"
   - id: WR-23
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "The front matter `date` is defined as the day of the last update, and the gate pins it to the old value"
   - id: IN-34
     severity: info
@@ -33,7 +33,7 @@ findings:
     title: "`shape-check.sh` is not run on the committed ADRs by any standing check"
   - id: IN-37
     severity: info
-    disposition: open
+    disposition: fixed
     title: "ADR-0020 says \"rejected\" for the outcome that is really \"nothing appended\""
   - id: IN-31
     severity: info
@@ -243,23 +243,23 @@ findings:
     severity: info
     disposition: fixed
     title: "Small reliability gaps in `CommandServiceComponentTest`"
-open: 9
+open: 4
 total: 60
-recorded: 2026-12-01T03:42:31.814Z
+recorded: 2026-12-01T03:55:52.816Z
 ---
 
 # Phase 03: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-20 | warning | open | - |
-| WR-21 | warning | open | - |
-| WR-22 | warning | open | - |
-| WR-23 | warning | open | - |
+| WR-20 | warning | fixed | 03-REVIEW-FIX.md |
+| WR-21 | warning | fixed | 03-REVIEW-FIX.md |
+| WR-22 | warning | fixed | 03-REVIEW-FIX.md |
+| WR-23 | warning | fixed | 03-REVIEW-FIX.md |
 | IN-34 | info | open | - |
 | IN-35 | info | open | - |
 | IN-36 | info | open | - |
-| IN-37 | info | open | - |
+| IN-37 | info | fixed | 03-REVIEW-FIX.md |
 | IN-31 | info | deferred | info finding of the eighth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
 | IN-32 | info | deferred | info finding of the eighth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
 | IN-33 | info | deferred | info finding of the eighth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
