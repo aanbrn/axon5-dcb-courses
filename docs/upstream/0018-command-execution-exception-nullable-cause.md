@@ -4,7 +4,7 @@ product: "axon"
 product-version: "5.4.2"
 status: "reported"
 workaround: true
-upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5350"]
+upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5350", "https://github.com/AxonIQ/AxonFramework/pull/5359"]
 reported: "2026-11-29"
 updated: "2026-12-01"
 ---
@@ -304,9 +304,13 @@ author's CLA with Axoniq is signed (author statement of 2026-12-01).
 Review round 1 on 2026-12-01 (a full review by a fresh agent) found no major defect; its two wording nits on the second
 paragraph and on the #5208 paragraph were applied, and its optional nit to name #5208 in the commit message was left
 out because the commit does not depend on #5208.
-Step 6 continues before the author sees the draft: independent review rounds, a control review, and a final review after
-the last sync that also checks the text against the code. Step 7 follows only after the author approves the final diff
-and text.
+The control review and the final review on 2026-12-01 (one fresh agent) found no major defect: upstream `main` was
+still at `24867d5533`, the commit merged without conflict, #5208 was still the only pull request touching the three
+classes, and every sentence of the body matched the code and the issue. That completed step 6.
+Step 7 on 2026-12-01: after the author approved the final diff and text, the branch was pushed to the author's fork and
+pull request #5359 (<https://github.com/AxonIQ/AxonFramework/pull/5359>) was opened against `main` from commit
+`ca8f376338`, with each prose paragraph and list item joined into one line; the posted body was read back and matches
+the approved text. The record stays `reported`, because the lifecycle has no state for an open fix pull request.
 
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
