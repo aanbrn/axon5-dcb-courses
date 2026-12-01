@@ -65,7 +65,11 @@ internal object IgnorableSamples {
         (ASSIGNED_DEFAULT_IGNORABLES + RESERVED_DEFAULT_IGNORABLES).flatMap { listOf(it.first, it.last) }.distinct()
 
     /** Every sample that a name refuses and the uniqueness key drops, apart from the format characters. */
-    val IGNORABLE: List<Int> = DEFAULT_IGNORABLE_ENDS + OTHER_UNASSIGNED + SURROGATES
+    val IGNORABLE: List<Int> = buildList {
+        addAll(DEFAULT_IGNORABLE_ENDS)
+        addAll(OTHER_UNASSIGNED)
+        addAll(SURROGATES)
+    }
 
     /**
      * Whether a name may hold [codePoint], decided from the lists above and the Unicode data of the JDK, independently
