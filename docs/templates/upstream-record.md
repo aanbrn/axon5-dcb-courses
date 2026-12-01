@@ -1,6 +1,6 @@
 ---
 id: "UP-NNNN"
-product: "<catalog version key, mise tool key, gradle, java, node or action:<owner>/<repo>>"
+product: "<catalog version key, mise tool key, mise, gradle, java, node or action:<owner>/<repo>>"
 product-version: "<version>"
 status: "open"
 workaround: true
@@ -18,9 +18,9 @@ list, are accepted, with double-quoted or bare strings, `true`, `false` and `nul
 must be UP-NNNN with the file's number.
 
 Product key: name the key the dependency-update advisory matches, that is a version alias of
-gradle/libs.versions.toml, a tool key of mise.toml, or `gradle`, `java`, `node`, or `action:<owner>/<repo>` for a GitHub
-action. A record whose product has no pinned key, such as colima, never matches the advisory; that is fine, say so in
-the Symptom section.
+gradle/libs.versions.toml, a tool key of mise.toml, `mise` for the mise version (the top-level `min_version` of
+mise.toml), or `gradle`, `java`, `node`, or `action:<owner>/<repo>` for a GitHub action. A record whose product has no
+pinned key, such as colima, never matches the advisory; that is fine, say so in the Symptom section.
 
 Status lifecycle: open -> reported -> fixed-upstream -> workaround-removed, or wont-fix.
 - open: found and recorded, not yet reported upstream.

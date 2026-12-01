@@ -163,6 +163,8 @@ YAML
   write_record "$dir" 0005 gradle open "Gradle defect" "A Gradle release with the fix."
   write_record "$dir" 0006 java wont-fix "Java defect" "Never."
   write_record "$dir" 0007 node fixed-upstream "Node defect" "Drop the flag."
+  # The numbers 0008 to 0010 belong to the records that single cases add below.
+  write_record "$dir" 0011 mise fixed-upstream "mise defect" "A mise release with the fix."
   commit_all "$dir" baseline
 }
 
@@ -248,6 +250,24 @@ replace_in "$CASE_DIR/mise.toml" 'locked = true' 'locked = false'
 commit_all "$CASE_DIR" "comment and settings"
 run_advisory "$BASE_SHA" HEAD
 expect "a comment or [settings] change matches nothing" contains "$SUMMARY" "No upstream records affected."
+expect "a [settings] change is no mise version change" contains "$SUMMARY" "No dependency version changed."
+
+new_case
+replace_in "$CASE_DIR/mise.toml" 'min_version = "2026.11.11"' 'min_version = "2026.12.0"'
+commit_all "$CASE_DIR" "bump mise"
+run_advisory "$BASE_SHA" HEAD
+expect "a min_version bump exits 0" exit_code_is 0
+expect "a min_version bump names the key mise" contains "$SUMMARY" "Changed keys: ${BT}mise${BT}"
+expect "a min_version bump names the mise record" contains "$SUMMARY" "### UP-0011: mise defect"
+expect "a min_version bump prints the removal criteria" contains "$SUMMARY" "> A mise release with the fix."
+expect "a min_version bump names no tool record" absent "$SUMMARY" "UP-0002"
+expect "a min_version bump emits a warning annotation" matches "$OUT" '^::warning title=Upstream record UP-0011::mise defect'
+
+new_case
+replace_in "$CASE_DIR/mise.toml" 'min_version = "2026.11.11"' 'min_version = "2026.11.11" # read by CI'
+commit_all "$CASE_DIR" "comment on min_version"
+run_advisory "$BASE_SHA" HEAD
+expect "a comment on min_version is no mise version change" contains "$SUMMARY" "No dependency version changed."
 
 # --- single-value files -------------------------------------------------------------------------
 
