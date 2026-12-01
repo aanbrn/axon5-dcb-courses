@@ -7,7 +7,8 @@
 # four paragraphs, it reads on its own and no Considered Option is an aggregate design, while the front matter (its date aside), the
 # title, the rest of the Context and everything from Decision Drivers on equal the base apart from lines appended at
 # the end. They also prove that each kind of pointer fails reads-on-its-own while plain words of place and time do not,
-# and that a usage error, a missing file or a base commit without the file exits 2.
+# and that a usage error, a missing file or a base commit without the file exits 2. A base that is already in the new
+# shape passes after a change of the subsection alone.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -281,6 +282,25 @@ expect "no Decision Drivers: the decision check passes" contains 'PASS decision-
 replace_line 'Chosen option: Option one.' 'Chosen option: Option two.'
 run_check "$ADR" "$SMALL_BASE"
 expect "no Decision Drivers, changed decision: fails" contains 'FAIL decision-sections-unchanged'
+
+# A base that is already in the new shape, as after an earlier rewrite: a later update of the subsection alone passes,
+# and a change under In this project still fails.
+rewritten
+git -C "$REPO" add "$ADR"
+git -C "$REPO" -c user.name=test -c user.email=test@example.invalid -c commit.gpgsign=false commit -q -m 'new shape ADR'
+NEW_SHAPE_BASE=$(git -C "$REPO" rev-parse HEAD)
+rewritten "$SUBSECTION
+
+A fourth paragraph that rewords the subsection."
+replace_line 'date: "2026-11-27"' 'date: "2026-12-02"'
+run_check "$ADR" "$NEW_SHAPE_BASE"
+expect "new-shape base, subsection reworded: passes" last_line_is 'shape: PASS'
+expect "new-shape base, subsection reworded: nine PASS lines" line_count_is 'PASS ' 9
+rewritten
+replace_line '- A bullet of the Context.' '- A changed bullet of the Context.'
+run_check "$ADR" "$NEW_SHAPE_BASE"
+expect "new-shape base, changed Context: fails" contains 'FAIL rest-of-context-unchanged'
+expect "new-shape base, changed Context: only that check fails" last_line_is 'shape: FAIL (1)'
 
 # 9. A usage error, a missing file or a base commit without the file exits 2.
 CODE=0

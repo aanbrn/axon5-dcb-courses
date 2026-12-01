@@ -11,6 +11,7 @@
 #   from its `date:` line (the day of the last update), the title and the rest of the Context (now under `### In this
 #   project`) equal the base, and everything after the Context (from Decision Drivers, or from Considered Options when
 #   the ADR has no Decision Drivers) equals the base apart from lines appended at the end, such as a dated update note.
+#   The base may be in the old shape or already in the new one, so a later update of the subsection alone also passes.
 #
 # Prints one PASS or FAIL line per check and a last line `shape: PASS` or `shape: FAIL (<count>)`. Exit status: 0 when
 # every check passes, 1 on any FAIL, 2 on a usage error or an ADR file that the base commit does not hold. Run it from
@@ -60,9 +61,11 @@ check reads-on-its-own "$(pointers | wc -l | tr -d ' ')" 0
 check no-aggregates-option "$(awk '/^## Considered Options$/ { c = 1; next } /^## / { c = 0 } c' "$f" | grep -ci 'aggregat')" 0
 
 if [[ -n $base ]]; then
+  # The base may be in the old shape (the subsection at the end of the Context) or already in the new one (the rest of
+  # the Context under `### In this project`), so the heading that ends the subsection is not part of the rest.
   context_rest_then() {
     git show "$base:$f" | awk '/^## Context and Problem Statement$/ { c = 1; next } /^## / { c = 0 }
-      /^### Coming from aggregates$/ { s = 1; next } s && /^#/ { s = 0 } c && !s && NF'
+      /^### Coming from aggregates$/ { s = 1; next } s && /^#/ { s = 0 } /^### In this project$/ { next } c && !s && NF'
   }
   context_rest_now() {
     awk '/^## Context and Problem Statement$/ { c = 1; next } /^## / { c = 0 }
