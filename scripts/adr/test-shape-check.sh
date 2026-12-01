@@ -242,6 +242,26 @@ run_check
 expect "last line of the base extended: fails" contains 'FAIL decision-sections-unchanged'
 expect "last line of the base extended: only that check fails" last_line_is 'shape: FAIL (1)'
 
+# A small ADR has no Decision Drivers: the base comparison starts at Considered Options and passes when nothing changed.
+SMALL_TAIL=${TAIL_PART#"## Decision Drivers
+
+- A driver.
+
+"}
+printf '%s\n\n## Context and Problem Statement\n\n%s\n\n### Coming from aggregates\n\n%s\n\n%s\n' "$HEAD_PART" \
+  "$CONTEXT_REST" 'An aggregate sees only itself, as named above (D-22).' "$SMALL_TAIL" >"$REPO/$ADR"
+git -C "$REPO" add "$ADR"
+git -C "$REPO" -c user.name=test -c user.email=test@example.invalid -c commit.gpgsign=false commit -q -m 'small ADR'
+SMALL_BASE=$(git -C "$REPO" rev-parse HEAD)
+printf '%s\n\n## Context and Problem Statement\n\n### Coming from aggregates\n\n%s\n\n### In this project\n\n%s\n\n%s\n%s\n' \
+  "$HEAD_PART" "$SUBSECTION" "$CONTEXT_REST" "$SMALL_TAIL" '- The update of 2026-12-01 changed no decision.' >"$REPO/$ADR"
+run_check "$ADR" "$SMALL_BASE"
+expect "no Decision Drivers: passes against the base" last_line_is 'shape: PASS'
+expect "no Decision Drivers: the decision check passes" contains 'PASS decision-sections-unchanged'
+replace_line 'Chosen option: Option one.' 'Chosen option: Option two.'
+run_check "$ADR" "$SMALL_BASE"
+expect "no Decision Drivers, changed decision: fails" contains 'FAIL decision-sections-unchanged'
+
 # 9. A usage error, a missing file or a base commit without the file exits 2.
 CODE=0
 OUT=$(cd "$REPO" && "$SCRIPT" 2>&1) || CODE=$?

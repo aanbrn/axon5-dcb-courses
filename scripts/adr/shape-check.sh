@@ -8,8 +8,9 @@
 #   other section (a phrase such as "named above", "see below", "the Context above" or "the paragraph before"), and no
 #   Considered Option is an aggregate design.
 #   With a base commit, for an ADR whose subsection is rewritten without changing its decision: the front matter, the
-#   title and the rest of the Context (now under `### In this project`) equal the base, and everything from Decision
-#   Drivers on equals the base apart from lines appended at the end, such as a dated update note.
+#   title and the rest of the Context (now under `### In this project`) equal the base, and everything after the Context
+#   (from Decision Drivers, or from Considered Options when the ADR has no Decision Drivers) equals the base apart from
+#   lines appended at the end, such as a dated update note.
 #
 # Prints one PASS or FAIL line per check and a last line `shape: PASS` or `shape: FAIL (<count>)`. Exit status: 0 when
 # every check passes, 1 on any FAIL, 2 on a usage error or an ADR file that the base commit does not hold. Run it from
@@ -69,8 +70,10 @@ if [[ -n $base ]]; then
   }
   head_then() { git show "$base:$f" | awk '/^## Context and Problem Statement$/ { exit } 1'; }
   head_now() { awk '/^## Context and Problem Statement$/ { exit } 1' "$f"; }
-  tail_then="$(git show "$base:$f" | awk '/^## Decision Drivers$/ { d = 1 } d')"
-  tail_now="$(awk '/^## Decision Drivers$/ { d = 1 } d' "$f")"
+  # Everything from the first level-2 heading after Context and Problem Statement on; Decision Drivers is optional.
+  decision_tail() { awk '/^## Context and Problem Statement$/ { c = 1; next } c && /^## / { d = 1 } d'; }
+  tail_then="$(git show "$base:$f" | decision_tail)"
+  tail_now="$(decision_tail <"$f")"
   # Unchanged from Decision Drivers on, except for lines appended at the end. The base must be a prefix of the present
   # text that ends at a line boundary, so that text appended to the last line of the base counts as a change.
   NL=$'\n'
