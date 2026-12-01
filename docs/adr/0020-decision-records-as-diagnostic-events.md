@@ -29,8 +29,8 @@ lost a race against another one, so without a written note nothing would even sh
 So the project pays that price with a written record. For every command attempt it stores one small event of its own,
 which is no business fact but a note about the attempt. The note says which events the decision asked for, the number of
 the newest event it had seen (the event store numbers every event in the order it was stored), and how the attempt
-ended: stored, rejected, lost to another command or failed for a technical reason. No business decision ever looks at
-these notes, so writing one never makes a business command collide, wait or decide differently.
+ended: stored, turned away with nothing stored, lost to another command or failed for a technical reason. No business
+decision ever looks at these notes, so writing one never makes a business command collide, wait or decide differently.
 
 ### In this project
 
@@ -207,3 +207,6 @@ How the pieces fit:
   aggregates as a scenario for a reader who knows aggregates and not DCB, moved it to the start of the Context and put
   the rest of the Context, unchanged, under In this project. Diagrams, code and the comparison across scenarios follow
   with DOC-07 and DOC-08 in Phase 13.
+- The update of 2026-12-01 (code review of plan 03-32, finding IN-37) changed no decision. The subsection now says
+  "turned away with nothing stored" for the outcome that the record names `nothing-appended`, because an attempt can end
+  without an appended event for a reason other than a rejection.
