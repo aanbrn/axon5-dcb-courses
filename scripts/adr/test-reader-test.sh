@@ -6,10 +6,10 @@
 # the three readers report it, in the same words or one inside the other, and the subsection contains it (letter case,
 # spacing and Markdown emphasis aside); a report of one reader only, or of words the subsection does not contain, is
 # listed in the verdict and fails nothing; at least two readers must find the text clear and at least two judges each
-# heading conveyed. They also prove that an answer without structured output is asked for once more and a second one
-# exits 2, that a usage error or a missing input exits 2, and that every agent runs without tools, in safe mode, without
-# session persistence and from the output directory, with the reader seeing only the subsection and the judge never
-# seeing it.
+# heading conveyed. They also prove that an answer without structured output, or with a missing field or a field of
+# the wrong type, is asked for once more and a second one exits 2 without a verdict, that a usage error or a
+# missing input exits 2, and that every agent runs without tools, in safe mode, without session persistence and from
+# the output directory, with the reader seeing only the subsection and the judge never seeing it.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -341,6 +341,41 @@ rm "$STANDIN_DIR/judge.1.json" "$STANDIN_DIR/judge.2.json"
 run_test
 expect "two missing judge answers: exits 2" exit_code_is 2
 expect "two missing judge answers: no verdict" no_verdict
+
+# A structured answer with a missing field or a field of the wrong type is no answer: it is asked for once more, and a
+# second one exits 2 without a verdict.
+new_case
+all_good
+echo '{"scenario":"s"}' >"$STANDIN_DIR/reader.1.json"
+for k in 1 2 3; do
+  reader "$((k + 1))" '[]' '[]' true
+done
+run_test
+expect "one answer with missing fields: asked again and passes" exit_code_is 0
+expect "one answer with missing fields: four reader calls" calls_are reader 4
+new_case
+all_good
+echo '{"scenario":"s"}' >"$STANDIN_DIR/reader.1.json"
+echo '{"scenario":"s"}' >"$STANDIN_DIR/reader.2.json"
+run_test
+expect "two answers with missing fields: exits 2" exit_code_is 2
+expect "two answers with missing fields: says so" contains 'no structured answer that fits the schema'
+expect "two answers with missing fields: no verdict" no_verdict
+expect "two answers with missing fields: no jq error" eval '! contains "jq: error"'
+new_case
+all_good
+reader 1 '[]' '[]' '"yes"'
+reader 2 '[]' '["a", 1]' true
+run_test
+expect "answers with fields of the wrong type: exits 2" exit_code_is 2
+expect "answers with fields of the wrong type: no verdict" no_verdict
+new_case
+all_good
+echo '{"scenario_conveyed":true}' >"$STANDIN_DIR/judge.1.json"
+echo '[]' >"$STANDIN_DIR/judge.2.json"
+run_test
+expect "two judge answers with the wrong shape: exits 2" exit_code_is 2
+expect "two judge answers with the wrong shape: no verdict" no_verdict
 
 # 10. A usage error or a missing input exits 2 before any agent runs.
 new_case

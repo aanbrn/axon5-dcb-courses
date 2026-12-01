@@ -15,9 +15,10 @@
 # the headings Scenario, With aggregates and With DCB at least two judges find every point conveyed.
 #
 # The agents run without tools, in safe mode (no CLAUDE.md, skills, plugins, hooks or MCP servers), without session
-# persistence and from the output directory, and answer through a fixed JSON schema that is checked with jq before any
-# field is read; an answer without structured output is asked for once more. CI has no Claude Code session, so the plan
-# that writes or rewrites such an ADR runs the test locally.
+# persistence and from the output directory, and answer through a fixed JSON schema. jq checks each answer against the
+# schema (every required field present, with its type) before any field is read, and an answer that fails the check is
+# asked for once more. CI has no Claude Code session, so the plan that writes or rewrites such an ADR runs the test
+# locally.
 #
 # Usage: reader-test.sh <ADR file> <points file> <output directory>
 #   <ADR file>          docs/adr/NNNN-<slug>.md; its four-digit number NNNN names the points block
@@ -27,8 +28,9 @@
 #   <output directory>  receives the prompts, the answers of all three runs and the verdict
 #
 # Exit status: 0 when the test passes, 1 when it fails, 2 on a usage error, a missing input or tool, or an agent that
-# gives no structured answer twice. Run it from the repository root through `mise x --`, which provides jq; claude is
-# the installed Claude Code. A failing test is fixed in the ADR text, never in the prompts, the points or this script.
+# gives no structured answer that fits the schema twice. Run it from the repository root through `mise x --`, which
+# provides jq; claude is the installed Claude Code. A failing test is fixed in the ADR text, never in the prompts, the
+# points or this script.
 set -euo pipefail
 
 if [[ $# -ne 3 ]]; then
@@ -159,15 +161,28 @@ test -s "$out/text-$n.md" || {
   printf 'END TEXT\n'
 } >"$out/reader-prompt-$n.txt"
 
+# conforms <schema file> <answer file>: the structured output of the answer holds every field that the schema requires,
+# each with the type the schema gives it (an array property holds strings). The CLI enforces the schema only in the
+# normal case, so the script checks it again before any field is read.
+conforms() {
+  jq -e --slurpfile schema "$1" '
+    def typed($p): if $p.type == "array" then type == "array" and all(.[]; type == "string") else type == $p.type end;
+    .structured_output as $o
+    | ($o | type) == "object"
+      and all($schema[0].required[]; . as $k | ($o | has($k)) and ($o[$k] | typed($schema[0].properties[$k])))' \
+    "$2" >/dev/null 2>&1
+}
+
 # ask <system file> <schema file> <prompt file> <answer file>, all relative to the output directory. An answer without
-# structured output is asked for once more before the test gives up.
+# structured output, or whose structured output lacks a required field or has one of the wrong type, is asked for once
+# more before the test gives up.
 ask() {
   local attempt
   for attempt in 1 2; do
     (cd "$out" && claude -p --safe-mode --tools "" --no-session-persistence --model sonnet --output-format json \
       --system-prompt "$(cat "$1")" --json-schema "$(cat "$2")" "$(cat "$3")" </dev/null) >"$out/$4" || true
-    jq -e '.structured_output' "$out/$4" >/dev/null 2>&1 && return 0
-    echo "no structured answer in $out/$4 (attempt $attempt of 2)" >&2
+    conforms "$out/$2" "$out/$4" && return 0
+    echo "no structured answer that fits the schema in $out/$4 (attempt $attempt of 2)" >&2
   done
   exit 2
 }
