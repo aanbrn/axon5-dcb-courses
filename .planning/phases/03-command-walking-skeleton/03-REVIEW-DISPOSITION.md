@@ -21,15 +21,15 @@ findings:
     title: "The front matter `date` is defined as the day of the last update, and the gate pins it to the old value"
   - id: IN-34
     severity: info
-    disposition: open
+    disposition: deferred
     title: "A failed run leaves the verdict of an earlier run in the output directory"
   - id: IN-35
     severity: info
-    disposition: open
+    disposition: deferred
     title: "The pointer patterns have no word boundary and cover only some identifier families"
   - id: IN-36
     severity: info
-    disposition: open
+    disposition: deferred
     title: "`shape-check.sh` is not run on the committed ADRs by any standing check"
   - id: IN-37
     severity: info
@@ -256,9 +256,9 @@ recorded: 2026-12-01T03:55:52.816Z
 | WR-21 | warning | fixed | 03-REVIEW-FIX.md |
 | WR-22 | warning | fixed | 03-REVIEW-FIX.md |
 | WR-23 | warning | fixed | 03-REVIEW-FIX.md |
-| IN-34 | info | open | - |
-| IN-35 | info | open | - |
-| IN-36 | info | open | - |
+| IN-34 | info | deferred | info finding of the ninth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) |
+| IN-35 | info | deferred | info finding of the ninth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) |
+| IN-36 | info | deferred | info finding of the ninth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) and folded into the todo "Generalize the reader gate beyond ADRs" (2026-12-01) |
 | IN-37 | info | fixed | 03-REVIEW-FIX.md |
 | IN-31 | info | deferred | info finding of the eighth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
 | IN-32 | info | deferred | info finding of the eighth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
