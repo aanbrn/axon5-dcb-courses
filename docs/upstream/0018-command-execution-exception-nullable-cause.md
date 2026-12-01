@@ -4,7 +4,7 @@ product: "axon"
 product-version: "5.4.2"
 status: "reported"
 workaround: true
-upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5350"]
+upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5350", "https://github.com/AxonIQ/AxonFramework/pull/5359"]
 reported: "2026-11-29"
 updated: "2026-12-01"
 ---
@@ -268,6 +268,95 @@ I would be glad to provide the fix. The pull request will add `@Nullable` to the
 `CommandExecutionException` constructors and, as proposed in the issue, of the `QueryExecutionException` constructors
 that lack it; please say so if you would rather keep it to `CommandExecutionException`. If #5208 lands first, I will
 annotate its new `CommandExecutionException` constructor as well. Could you assign this issue to me?
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+### Pull request draft for AxonIQ/AxonFramework#5350 (2026-12-01)
+
+Target: a pull request to `AxonIQ/AxonFramework` `main` (the milestone of #5350 is "Release 5.5.0") from the branch
+`enhancement/5350/nullable-execution-exception-cause` of the author's fork, which is not pushed yet. The branch holds
+one commit, `ca8f376338` "[#5350] Accept a null cause in command and query execution exceptions", on upstream `main`
+at `24867d5533`, the state of the last sync on 2026-12-01.
+
+Progress on 2026-12-01: the search of step 2 ran again before any code was written. The open pull requests of
+`AxonIQ/AxonFramework`, drafts included, were listed with their changed files, and `gh search` looked for
+`CommandExecutionException`, `QueryExecutionException` and `HandlerExecutionException` in open pull requests and issues
+and in those updated or closed since 2026-11-29. The only pull request that touches the three classes is #5208, still
+open, not a draft and not merged (last updated on 2026-11-19); its diff confirms a non-null cause on its new
+`CommandExecutionException` constructor and a nullable one on its new `QueryExecutionException` constructor. The text
+search also found the open #3944, which changes none of the three files. The issue hits were #5350 itself, #4949 (the
+issue of #5208) and the unrelated #1415, and none of the three files changed upstream since 2026-11-29. The commit
+adds `@Nullable` to the `cause` of the four `CommandExecutionException` constructors and the three
+`QueryExecutionException` constructors that lacked it, seven changed lines and nothing else. A Kotlin file
+with the reproduction line of this record and a call of each changed constructor with a `null` cause failed to compile
+with `kotlinc` 2.4.21 against `axon-messaging` built from the base, with 8 occurrences of the error above, and compiled
+against the branch, both without flags and with `-Xjspecify-annotations=strict`; the classpath came from the same
+Maven reactor build, with no Axon Framework artifact from the local Maven repository. On the branch,
+`./mvnw -pl messaging -am verify` passed on Temurin 21.0.13.1, with the `checkstyle` check in all five modules and
+6,443 tests run without failure (625 skipped), and `CommandExecutionExceptionTest` and `QueryExecutionExceptionTest`
+passed on Temurin 25.0.5.1. The IntelliJ IDEA 2026.3 command-line formatter with `axon_code_style.xml` and a separate
+IDE configuration directory found both changed files formatted well. Qodana for JVM 2026.3 (Community, the image of
+this repository's `qodana.yaml`) in diff mode against the base, with the `qodana.recommended` profile, on a separate
+worktree of the fork reported 0 problems. The modules of `extensions/kotlin` compile with Kotlin 2.4.21 and no
+`-Xjspecify-annotations` option, so `JSpecify` is strict there and the draft offers a Kotlin compile-time test. The
+author's CLA with Axoniq is signed (author statement of 2026-12-01).
+Review round 1 on 2026-12-01 (a full review by a fresh agent) found no major defect; its two wording nits on the second
+paragraph and on the #5208 paragraph were applied, and its optional nit to name #5208 in the commit message was left
+out because the commit does not depend on #5208.
+The control review and the final review on 2026-12-01 (one fresh agent) found no major defect: upstream `main` was
+still at `24867d5533`, the commit merged without conflict, #5208 was still the only pull request touching the three
+classes, and every sentence of the body matched the code and the issue. That completed step 6.
+Step 7 on 2026-12-01: after the author approved the final diff and text, the branch was pushed to the author's fork and
+pull request #5359 (<https://github.com/AxonIQ/AxonFramework/pull/5359>) was opened against `main` from commit
+`ca8f376338`, with each prose paragraph and list item joined into one line; the posted body was read back and matches
+the approved text. Later on 2026-12-01 the author reversed the decision of the publication note below and had the
+"Generated with Claude Code" line removed from the bodies of #5359 and #5338, because the ADR-0013 footer already says
+the text was prepared with an AI coding agent; both bodies now end with that footer alone. The record stays
+`reported`, because the lifecycle has no state for an open fix pull request.
+
+Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
+request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
+the pull request is opened, code blocks keep their lines, and the footer stays its own paragraph. Author decision of
+2026-12-01: like the author's earlier pull request #5338, the body carries the line "Generated with Claude Code" with
+its robot emoji and link as its own paragraph directly before the footer; it is the only non-ASCII line of the body.
+
+Title: Accept a `null` cause in the `CommandExecutionException` and `QueryExecutionException` constructors
+
+<!-- prettier-ignore -->
+````markdown
+Resolves #5350
+
+This adds `@Nullable` to the `cause` parameter of the four `CommandExecutionException` constructors and of the three
+`QueryExecutionException` constructors that lacked it. Both classes now accept a `null` cause like
+`HandlerExecutionException`, to which each of these constructors delegates and which already declares its cause
+`@Nullable`. Nothing else changes.
+
+As described in the issue, Kotlin reads the JSpecify annotations of the `@NullMarked` packages strictly, so it rejected
+a `null` cause for these constructors, while Java callers were unaffected because `javac` ignores the annotations.
+
+Annotations do not change constructor descriptors, and widening a parameter to nullable breaks no Java or Kotlin
+caller, so the change is source and binary compatible and changes no behaviour.
+
+The three `QueryExecutionException` constructors are included as proposed in the issue, so that all four agree with
+its two-argument constructor, which already declares the cause `@Nullable`. They are easy to drop if you would rather
+keep this to `CommandExecutionException`.
+
+#5208 adds a `CommandExecutionException` constructor whose cause is not annotated; its new `QueryExecutionException`
+constructor already has `@Nullable`. If this pull request is merged first, the new `CommandExecutionException`
+constructor in #5208 needs the same annotation; if #5208 lands first, I will add it here.
+
+Verification:
+
+- The Kotlin snippet from the issue, plus a call of each changed constructor with a `null` cause, compiles with Kotlin
+  2.4.21 against `axon-messaging` built from this branch, with and without `-Xjspecify-annotations=strict`. On the base
+  commit, the same file reports the error from the issue for the snippet and for each of the seven constructors.
+- `./mvnw -pl messaging -am verify` passes on JDK 21, and `CommandExecutionExceptionTest` and
+  `QueryExecutionExceptionTest` pass on JDK 25.
+
+There is no new test: the change has no runtime behaviour, and the existing Java tests already pass a `null` cause. If
+you would like a compile-time guard, I can add a test to `extensions/kotlin` that constructs both exceptions with a
+`null` cause and would not compile without these annotations.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
