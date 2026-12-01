@@ -29,8 +29,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Courses
 
-- [ ] **COURSE-01**: Admin can create a course with a name and capacity
-- [ ] **COURSE-02**: Course creation is rejected if another course already has the same (normalised) name
+- [x] **COURSE-01**: Admin can create a course with a name and capacity
+- [x] **COURSE-02**: Course creation is rejected if another course already has the same (normalised) name
+- [x] **COURSE-07**: Commands referencing a non-existent course are rejected with a clear reason
 - [ ] **COURSE-03**: Admin can rename a course; the old name is released and can be reused; renaming to the course's own name (including case-only changes) is handled by owner check
 - [ ] **COURSE-04**: Renaming a course never conflicts with concurrent subscriptions (rename is outside the subscribe boundary)
 - [ ] **COURSE-05**: Admin can change course capacity; a change to the same value or below the current number of subscribed students is rejected
@@ -38,18 +39,18 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Students
 
-- [ ] **STUD-01**: Admin can register a student
-- [ ] **STUD-02**: Commands referencing a non-existent student or course are rejected with a clear reason
+- [x] **STUD-01**: Admin can register a student
+- [x] **STUD-02**: Commands referencing a non-existent student are rejected with a clear reason
 
 ### Subscriptions
 
-- [ ] **SUBS-01**: Student can subscribe to a course with a free seat
-- [ ] **SUBS-02**: Subscription is rejected if the student is already subscribed to that course
-- [ ] **SUBS-03**: Subscription is rejected if the student is already subscribed to 3 courses
+- [x] **SUBS-01**: Student can subscribe to a course with a free seat
+- [x] **SUBS-02**: Subscription is rejected if the student is already subscribed to that course
+- [x] **SUBS-03**: Subscription is rejected if the student is already subscribed to 3 courses
 - [ ] **SUBS-04**: Subscription is rejected if the course's schedule overlaps a course the student is already subscribed to
-- [ ] **SUBS-05**: Course capacity is never exceeded, even under many concurrent subscription attempts for the last seat
-- [ ] **SUBS-06**: Student can unsubscribe from a course they are subscribed to
-- [ ] **SUBS-07**: Append conflicts are retried transparently with a bounded policy; business rejections are returned as typed (sealed) results with stable error codes, never as technical errors
+- [x] **SUBS-05**: Course capacity is never exceeded, even under many concurrent subscription attempts for the last seat
+- [x] **SUBS-06**: Student can unsubscribe from a course they are subscribed to
+- [x] **SUBS-07**: Append conflicts are retried transparently with a bounded policy; business rejections are returned as typed (sealed) results with stable error codes, never as technical errors
 
 ### Transfer
 
@@ -78,9 +79,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Idempotency
 
-- [ ] **IDEM-01**: Every state-changing API call accepts an idempotency key (`Idempotency-Key`); retrying the same command returns the original outcome without appending duplicate events, enforced inside the DCB decision (key tag in the consistency boundary) rather than a separate dedup table
-- [ ] **IDEM-02**: Entity IDs (courses, students) are client-generated so that create commands are safely repeatable
-- [x] **IDEM-04**: Entity IDs use the TypeID format (type prefix + UUIDv7 in Crockford base32, e.g. `course_01jdq8x6v2f3k9m4r7t5w0y1zb`), modelled as Kotlin value classes with validation of prefix and format; the canonical TypeID string is the only representation used in DCB tags, events, API and UI (never `toString()` of a wrapper); read models store IDs as native PostgreSQL `uuid` with the prefix implied by the column (any text storage uses `COLLATE "C"`); the Kotlin codec is the project's own, verified against the official TypeID test vectors because no mature JVM library exists (ADR-0007), and TypeScript uses the official `typeid-js` library, and validation rejects malformed or wrong-type IDs at the API boundary
+- [x] **IDEM-01**: Every state-changing API call accepts an idempotency key (`Idempotency-Key`); retrying the same command returns the original outcome without appending duplicate events, enforced inside the DCB decision (key tag in the consistency boundary) rather than a separate dedup table
+- [x] **IDEM-02**: Entity IDs (courses, students) are client-generated so that create commands are safely repeatable
+- [x] **IDEM-04**: Entity IDs use the TypeID format (type prefix + UUIDv7 in Crockford base32, e.g. `course_01jdq8x6v2f3k9m4r7t5w0y1zb`), modelled as Kotlin value classes with validation of prefix and format; the canonical TypeID string is the only representation used in DCB tags, events, API and UI (never `toString()` of a wrapper); read models store IDs as native PostgreSQL `uuid` with the prefix implied by the column (any text storage uses `COLLATE "C"`); the Kotlin codec is the project's own, verified against the official TypeID test vectors because no mature JVM library exists (ADR-0007), and TypeScript uses the official `typeid-js` library, and validation rejects malformed or wrong-type IDs at the API boundary; every identifier that project code generates comes from one source, the kernel's `UuidGenerator` (ADR-0025): its UUIDv7 default gives entity IDs time-ordered UUIDs and idempotency keys unguessable ones, with random bits drawn fresh for every key; Axon takes its message identifiers from the same generator through the project's `IdentifierFactory`, registered through `META-INF/services` (ADR-0025)
 - [ ] **IDEM-03**: Projections are idempotent under at-least-once delivery and replay (token and projection updated in one transaction, upsert semantics)
 
 ### Resilience
@@ -114,7 +115,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### DCB Teaching Tools
 
-- [ ] **DEMO-01**: Each command's decision record (criteria, consistency marker, appended events, outcome, retries) is captured at append time
+- [x] **DEMO-01**: Each command's decision record (criteria, consistency marker, appended events, outcome, retries) is captured at append time
 - [ ] **DEMO-02**: User can browse the event log with tags and filter by tag and event type
 - [ ] **DEMO-03**: User can open any command's "consistency boundary" view showing which events formed its decision
 - [ ] **DEMO-04**: User can run a concurrency race (many students for the last seat) and see the outcome per participant and that the invariant held
@@ -123,14 +124,14 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Testing & Quality
 
-- [ ] **TEST-01**: Every DCB decision has given-when-then unit tests, including assertions on appended event tags and narrow-boundary no-conflict tests
-- [ ] **TEST-02**: A reflection test ensures every event class carries the expected tags
+- [x] **TEST-01**: Every DCB decision has given-when-then unit tests, including assertions on appended event tags and narrow-boundary no-conflict tests
+- [x] **TEST-02**: A reflection test ensures every event class carries the expected tags
 - [ ] **TEST-03**: Each service has component tests
 - [ ] **TEST-04**: Integration tests run services against real Axon Server and PostgreSQL via Testcontainers, including an N-thread capacity invariant test
 - [ ] **TEST-05**: End-to-end tests drive the UI in a browser (Playwright) against the composed system built from release images
-- [ ] **TEST-06**: Architecture tests enforce module and slice boundaries
+- [x] **TEST-06**: Architecture tests enforce module and slice boundaries
 - [ ] **TEST-07**: A load test of concurrent subscriptions asserts that the invariant holds after the run
-- [ ] **TEST-08**: Backend code coverage is measured with Kover as one aggregated report across all modules and all test suites (unit, component, integration), with line and branch coverage, layered thresholds (high for DCB decision and automation logic, moderate overall) and explicit, justified exclusions (generated code, configuration, entry points)
+- [x] **TEST-08**: Backend code coverage is measured with Kover as one aggregated report across all modules and all test suites (unit, component, integration), with line and branch coverage, layered thresholds (high for DCB decision and automation logic, moderate overall) and explicit, justified exclusions (generated code, configuration, entry points)
 - [ ] **TEST-16**: Frontend code coverage is measured with Vitest (v8 provider) with thresholds per FSD layer (higher for `shared`/`entities`/`features`, lower for `app`/`pages`) and the generated API client excluded
 - [ ] **TEST-17**: Coverage is reported for backend and frontend as CI artifacts (HTML plus XML/LCOV), in the job summary and as a PR comment, with a self-generated README badge (no external coverage SaaS without the author's approval); thresholds only ratchet upwards unless deliberately changed
 - [x] **TEST-09**: All produced artifacts (Kotlin, Gradle KTS, TS/TSX, JSON, YAML, Markdown) are automatically formatted by one command and checked for style compliance, with a shared `.editorconfig`, a pre-commit hook formatting changed files, CI failing on violations, and generated code excluded
@@ -140,7 +141,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **TEST-12**: Shared test data builders and test helpers are published via Gradle Java Test Fixtures (`testFixtures`) instead of being duplicated across modules
 - [x] **TEST-13**: Static analysis runs for Kotlin (detekt or equivalent) and TypeScript (Biome) with the build failing on violations
 - [x] **TEST-14**: Test toolchain is standardised: JUnit 6 (Jupiter) as the only JVM runner, Kotest Assertions for assertions, `kotest-property` for property-based invariant tests, AxonTestFixture for DCB decisions, MockK (minimal mocking), Awaitility for async, Testcontainers for infrastructure; frontend uses Vitest, Testing Library and MSW
-- [ ] **TEST-15**: Tests read as a business specification: Kotlin test methods and `@Nested` classes use backticked prose names in business language (no JVM-forbidden characters; prose names only in test sources, enforced by static analysis/Konsist); tests are tagged with the business rule ID they prove (`@Tag`) to feed the rule → test catalogue
+- [x] **TEST-15**: Tests read as a business specification: Kotlin test methods and `@Nested` classes use backticked prose names in business language (no JVM-forbidden characters; prose names only in test sources, enforced by static analysis/Konsist); tests are tagged with the business rule ID they prove (`@Tag`) to feed the rule → test catalogue
 
 ### CI/CD & Supply Chain
 
@@ -167,7 +168,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **DOC-02**: Documentation site explaining DCB concepts as applied in this project
 - [x] **DOC-03**: ADRs record every significant decision
 - [ ] **DOC-04**: C4 diagrams as code (context, container, component)
-- [ ] **DOC-05**: Event Modeling artifacts describe every slice
+- [x] **DOC-05**: Event Modeling artifacts describe every slice
 - [ ] **DOC-06**: Consistency boundary table: for each command, which tags and event types form its boundary and why
 - [ ] **DOC-07**: Comparison with the Axon 4 aggregate approach for each scenario (diagrams and snippets, documentation only)
 - [ ] **DOC-08**: Axon 4 → Axon 5/DCB migration guide (concept mapping and traps)
@@ -287,21 +288,22 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INFRA-06 | Phase 2 | Complete |
 | INFRA-07 | Phase 6 | Pending |
 | INFRA-08 | Phase 5 | Pending |
-| COURSE-01 | Phase 3 | Pending |
-| COURSE-02 | Phase 3 | Pending |
+| COURSE-01 | Phase 3 | Complete |
+| COURSE-02 | Phase 3 | Complete |
+| COURSE-07 | Phase 3 | Complete |
 | COURSE-03 | Phase 8 | Pending |
 | COURSE-04 | Phase 8 | Pending |
 | COURSE-05 | Phase 8 | Pending |
 | COURSE-06 | Phase 8 | Pending |
-| STUD-01 | Phase 3 | Pending |
-| STUD-02 | Phase 3 | Pending |
-| SUBS-01 | Phase 3 | Pending |
-| SUBS-02 | Phase 3 | Pending |
-| SUBS-03 | Phase 3 | Pending |
+| STUD-01 | Phase 3 | Complete |
+| STUD-02 | Phase 3 | Complete |
+| SUBS-01 | Phase 3 | Complete |
+| SUBS-02 | Phase 3 | Complete |
+| SUBS-03 | Phase 3 | Complete |
 | SUBS-04 | Phase 8 | Pending |
-| SUBS-05 | Phase 3 | Pending |
-| SUBS-06 | Phase 3 | Pending |
-| SUBS-07 | Phase 3 | Pending |
+| SUBS-05 | Phase 3 | Complete |
+| SUBS-06 | Phase 3 | Complete |
+| SUBS-07 | Phase 3 | Complete |
 | XFER-01 | Phase 9 | Pending |
 | XFER-02 | Phase 9 | Pending |
 | XFER-03 | Phase 9 | Pending |
@@ -318,8 +320,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | READ-04 | Phase 4 | Pending |
 | READ-05 | Phase 4 | Pending |
 | READ-06 | Phase 4 | Pending |
-| IDEM-01 | Phase 3 | Pending |
-| IDEM-02 | Phase 3 | Pending |
+| IDEM-01 | Phase 3 | Complete |
+| IDEM-02 | Phase 3 | Complete |
 | IDEM-04 | Phase 2 | Complete |
 | IDEM-03 | Phase 4 | Pending |
 | RES-01 | Phase 6 | Pending |
@@ -342,20 +344,20 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UI-07 | Phase 7 | Pending |
 | UI-08 | Phase 7 | Pending |
 | UI-09 | Phase 7 | Pending |
-| DEMO-01 | Phase 3 | Pending |
+| DEMO-01 | Phase 3 | Complete |
 | DEMO-02 | Phase 11 | Pending |
 | DEMO-03 | Phase 11 | Pending |
 | DEMO-04 | Phase 11 | Pending |
 | DEMO-05 | Phase 11 | Pending |
 | DEMO-06 | Phase 11 | Pending |
-| TEST-01 | Phase 3 | Pending |
-| TEST-02 | Phase 3 | Pending |
+| TEST-01 | Phase 3 | Complete |
+| TEST-02 | Phase 3 | Complete |
 | TEST-03 | Phase 10 | Pending |
 | TEST-04 | Phase 4 | Pending |
 | TEST-05 | Phase 6 | Pending |
-| TEST-06 | Phase 3 | Pending |
+| TEST-06 | Phase 3 | Complete |
 | TEST-07 | Phase 12 | Pending |
-| TEST-08 | Phase 3 | Pending |
+| TEST-08 | Phase 3 | Complete |
 | TEST-16 | Phase 7 | Pending |
 | TEST-17 | Phase 7 | Pending |
 | TEST-09 | Phase 1 | Complete |
@@ -365,7 +367,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TEST-12 | Phase 2 | Complete |
 | TEST-13 | Phase 1 | Complete |
 | TEST-14 | Phase 2 | Complete |
-| TEST-15 | Phase 3 | Pending |
+| TEST-15 | Phase 3 | Complete |
 | CICD-01 | Phase 1 | Complete |
 | CICD-02 | Phase 6 | Pending |
 | CICD-10 | Phase 6 | Pending |
@@ -383,7 +385,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DOC-02 | Phase 13 | Pending |
 | DOC-03 | Phase 2 | Complete |
 | DOC-04 | Phase 13 | Pending |
-| DOC-05 | Phase 3 | Pending |
+| DOC-05 | Phase 3 | Complete |
 | DOC-06 | Phase 11 | Pending |
 | DOC-07 | Phase 13 | Pending |
 | DOC-08 | Phase 13 | Pending |
@@ -422,15 +424,21 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AIDEV-08 | Phase 1 | Complete |
 
 **Coverage:**
-- v1 requirements: 150 total
-- Mapped to phases: 150
+- v1 requirements: 151 total
+- Mapped to phases: 151
 - Unmapped: 0 ✓
 
 **Scope notes:**
 - IDEM-04, GH-12 and TEST-14 are Complete for their Phase 2 scope, as recorded in 02-VERIFICATION.md.
 - IDEM-04's PostgreSQL `uuid` storage, API-boundary and `typeid-js` clauses, GH-12's skill-use clause, and TEST-14's
   AxonTestFixture, Awaitility and MockK arrive with the phases that first use them.
+- IDEM-04's clauses on the one identifier source and on Axon message identifiers were added in Phase 3 (UAT gap
+  G-03-114, plans 03-27 to 03-29), with the scope the author decided on 2026-11-30 (identifiers that are indexed or
+  persisted).
+- STUD-02 was split during Phase 3 planning, before any test carried its tag, so that each business rule has its own
+  requirement ID for test tags and the rule catalogue (03-CONTEXT.md D-31): STUD-02 keeps student existence, and
+  course existence became COURSE-07.
 
 ---
 *Requirements defined: 2026-11-20*
-*Last updated: 2026-11-23 after the interim milestone audit (Phase 2 statuses)*
+*Last updated: 2026-11-26 after splitting STUD-02 into STUD-02 and COURSE-07 (Phase 3 planning)*

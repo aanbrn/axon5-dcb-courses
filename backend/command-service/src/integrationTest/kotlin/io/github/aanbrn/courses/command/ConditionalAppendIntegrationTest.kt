@@ -7,6 +7,7 @@ import io.github.aanbrn.courses.contracts.events.CourseCreated
 import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.Tags
+import io.github.aanbrn.courses.contracts.kernel.normalizeCourseName
 import io.github.aanbrn.courses.testsupport.AxonServerEnvironment
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
@@ -55,7 +56,7 @@ class ConditionalAppendIntegrationTest {
     @Test
     fun `an append with an outdated marker for overlapping criteria is rejected`() {
         val course = CourseId.random()
-        seed(CourseCreated(course, "Event Modeling", capacity = CAPACITY))
+        seed(CourseCreated(course, "Event Modeling", normalizeCourseName("Event Modeling"), capacity = CAPACITY))
         val barrier = ArrivalBarrier(CONCURRENT_UNITS)
 
         val outcomes =
@@ -74,8 +75,8 @@ class ConditionalAppendIntegrationTest {
         val courseA = CourseId.random()
         val courseB = CourseId.random()
         seed(
-            CourseCreated(courseA, "Aggregates", capacity = CAPACITY),
-            CourseCreated(courseB, "Dynamic Boundaries", CAPACITY),
+            CourseCreated(courseA, "Aggregates", normalizeCourseName("Aggregates"), capacity = CAPACITY),
+            CourseCreated(courseB, "Dynamic Boundaries", normalizeCourseName("Dynamic Boundaries"), CAPACITY),
         )
         val barrier = ArrivalBarrier(CONCURRENT_UNITS)
 

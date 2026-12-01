@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5328"]
 reported: "2026-11-23"
-updated: "2026-11-24"
+updated: "2026-11-27"
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -65,6 +65,12 @@ maintainer confirmed that this defect is separate from #3761, which concerns `An
 getter, boxes the value and uses its `toString()`. `CommandServiceConfigurationEnhancer` registers it as the
 `TagResolver` component.
 
+A tagged property whose value is null yields no tag. This covers a nullable value-class property too:
+`kotlin-reflect` boxes the null JVM value of a `CourseId?` that holds null into a `CourseId` that wraps null, so the
+resolver checks the JVM value of a nullable property before it boxes the value. The two `KotlinTagResolverTest` tests
+`a tagged property whose value is null yields no tag` and
+`a nullable value-class property that holds null yields no tag` pin both cases.
+
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt`: the resolver, marked
   on the class.
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`: the
@@ -75,14 +81,17 @@ getter, boxes the value and uses its `toString()`. `CommandServiceConfigurationE
 An Axon Framework or `axon-kotlin` release whose default tag resolution yields `value.toString()` of the Kotlin value
 class for an annotated value-class property, for example through a Kotlin-aware resolver that the Spring Boot starter
 or the Kotlin extension registers. The release notes or the changed resolver show it. Upstream plans it for Axon
-Framework 5.7.0 (milestone on 2026-11-24), earlier if a pull request lands first.
+Framework 5.5.0 (milestone moved on 2026-11-26, the author is assigned), earlier if a pull request lands first.
 
 ## How to verify removal
 
 Run the `KotlinTagResolverTest` against the new release: the test `Axon's own resolver tags the raw UUID...` fails as
-soon as Axon's resolver returns the TypeID, which is the signal. Then delete `KotlinTagResolver`, its registration, its
-test and both markers, and run `mise x -- ./gradlew :command-service:integrationTest`: the capture and conflict tests
-still see their events through criteria built from the TypeIDs.
+soon as Axon's resolver returns the TypeID, which is the signal. Axon's own resolver must also yield no tag for both
+null cases that the two null tests pin, and a release that throws or emits a tag for either case does not meet the
+removal criteria yet. This is how the pin survives the deletion of the test: AxonFramework#4995 and the fork branch of
+#5328 both change how `KotlinReflectPropertyAccessStrategy` reads null values. Then delete `KotlinTagResolver`, its
+registration, its test and both markers, and run `mise x -- ./gradlew :command-service:integrationTest`: the capture and
+conflict tests still see their events through criteria built from the TypeIDs.
 
 ## Upstream issue draft
 
@@ -100,6 +109,39 @@ Decision of the author on 2026-11-24: contribute the Kotlin-aware tag resolver t
 repository's Phase 2 pull request merges and after the UP-0001 pull request (#5326), starting with where the code
 belongs (core or the Kotlin extension). This record is updated when the pull request merges, and the workaround is
 removed only after a release.
+
+Follow-up on 2026-11-25: the author accepted the invitation to contribute and asked where the fix belongs
+([comment](https://github.com/AxonIQ/AxonFramework/issues/5328#issuecomment-7163918508)). Option 1, preferred: core
+keeps finding the `@EventTag` members but reads a tagged field through `PropertyAccessStrategy.getProperty(..)`, with
+today's reflective field read as the fallback, so the `KotlinReflectPropertyAccessStrategy` that the Kotlin extension
+already registers yields the boxed value class with no Kotlin-specific code in core; for Java payloads, a matching
+getter or `property()` accessor would then win over the raw field value. Option 2: a Kotlin-aware tag resolver in the
+Kotlin extension, leaving core untouched. Status on 2026-11-26: the issue is assigned to the author and is open on
+milestone "Release 5.7.0" with label "Priority 3: Could"; no maintainer answer on where the fix belongs yet, so work on
+the pull request waits for it.
+
+Maintainer answer on 2026-11-26 ([comment](https://github.com/AxonIQ/AxonFramework/issues/5328#issuecomment-7197075967)):
+option 1, the fix in core through the property access strategy, with the explicit condition that no pure Java module of
+Axon Framework gets a Kotlin dependency. Option 1 meets it: the Kotlin-specific reading stays in the extension's
+`KotlinReflectPropertyAccessStrategy`, which core only finds through `META-INF/services`. The answer does not comment on
+the accessor-over-field change for Java payloads, so the pull request description states it explicitly. The issue stays
+assigned to the author and moved to milestone "Release 5.5.0" (due 2027-01-14), the same milestone as the UP-0001 pull
+request (AxonFramework#5338). Next step: the pull request, prepared in a fork cloned outside this repository; the
+author reviews the diff and the description before it is opened.
+
+Progress on 2026-11-27: the implementation follows option 1 in a local branch of the author's fork that is not yet
+published. Independent review rounds and a Qodana run found no remaining correctness defect. During that review the
+overlapping maintainer draft [AxonIQ/AxonFramework#4995](https://github.com/AxonIQ/AxonFramework/pull/4995) came to
+light: it changes `KotlinReflectPropertyAccessStrategy` to return `null` instead of throwing a `NullPointerException`,
+has been a draft since 2026-09-01 and sits on milestone "Release 5.5.0".
+
+Coordination on 2026-11-27: the author commented on that draft
+([comment](https://github.com/AxonIQ/AxonFramework/pull/4995#issuecomment-7207641226)), offering the related fixes from
+the branch (property values that are `null`, `null` in a nullable value-class property, `@Nullable` on
+`AbstractMethodPropertyAccessStrategy#propertyFor`, and a `PropertySequencingPolicy` regression test) and asking how to
+proceed. The pull request for #5328 builds on #4995 or on a separate base fix, as the answer decides, and is opened only
+after that answer; the author waits about two days for it. Its description calls out first that the tag values of new
+events can change for some payloads, while stored events keep the tags they were appended with.
 
 ### AnnotationBasedTagResolver tags the unboxed value of a Kotlin value-class property
 

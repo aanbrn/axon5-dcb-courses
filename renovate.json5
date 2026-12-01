@@ -33,7 +33,29 @@
   // never merged by a rule, a human always reviews it.
   vulnerabilityAlerts: { addLabels: ["security"], automerge: false },
 
+  // The JetBrains Marketplace has no built-in datasource. Its updates API lists every release of a plugin by numeric
+  // id; each entry has a `version`, a `channel` (empty for stable releases) and a `cdate` in epoch milliseconds, which
+  // the 7-day cooldown needs as the release timestamp.
+  customDatasources: {
+    "jetbrains-marketplace": {
+      defaultRegistryUrlTemplate: "https://plugins.jetbrains.com/api/plugins/{{packageName}}/updates",
+      format: "json",
+      transformTemplates: [
+        '{ "releases": $map($[channel = ""], function($update) { { "version": $update.version, "releaseTimestamp": $fromMillis($number($update.cdate)) } }) }',
+      ],
+    },
+  },
+
   customManagers: [
+    {
+      customType: "regex",
+      description: "Axon Framework IntelliJ plugin version in .qodana/axon-plugin.properties (ADR-0018)",
+      managerFilePatterns: ["/^\\.qodana/axon-plugin\\.properties$/"],
+      matchStrings: ["(?:^|\\n)version=(?<currentValue>\\d+(?:\\.\\d+)+)\\s*(?:\\n|$)"],
+      depNameTemplate: "io.axoniq.ide.intellij",
+      packageNameTemplate: "18628",
+      datasourceTemplate: "custom.jetbrains-marketplace",
+    },
     {
       customType: "regex",
       description: "JDK major version in .java-version (no built-in Renovate manager covers it)",
@@ -320,6 +342,17 @@
       description: "PostgreSQL: stay on the current major (a major upgrade is a deliberate decision)",
       matchDepNames: ["postgres"],
       allowedVersions: "/^18\\./",
+    },
+
+    // The Axon Framework plugin runs third-party code inside the required Qodana gate, so a release is reviewed by hand
+    // like the GSD pin: never automerged, never exempt from the governance label (scripts/governance/check-pr.sh).
+    {
+      description: "Axon Framework IntelliJ plugin: never automerge, with the checksum steps",
+      matchDepNames: ["io.axoniq.ide.intellij"],
+      automerge: false,
+      prBodyNotes: [
+        "This pull request changes only the `version` in `.qodana/axon-plugin.properties`. Before merging, download `https://plugins.jetbrains.com/plugin/download?pluginId=io.axoniq.ide.intellij&version={{{newVersion}}}`, compute `shasum -a 256` of the zip, and update `sha256` in the same file by hand: `scripts/qodana.sh` refuses a zip that does not match the pin. Read the release notes, run `scripts/qodana.sh` on this branch (the plugin must load and Axon handlers must stay unreported), and update the IDE plugin to the same version. The pin never takes the governance exemption, so add the `governance-approved` label and merge by hand.",
+      ],
     },
 
     // Qodana: the image tag must match the IntelliJ IDEA release used for development (docs/tooling.md).

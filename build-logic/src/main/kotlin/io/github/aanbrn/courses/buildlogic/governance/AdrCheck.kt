@@ -3,9 +3,11 @@ package io.github.aanbrn.courses.buildlogic.governance
 
 import java.time.DateTimeException
 import java.time.LocalDate
+import java.util.Locale
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.FileVisitDetails
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.IgnoreEmptyDirectories
@@ -62,9 +64,12 @@ abstract class AdrCheck : DefaultTask() {
 
     private fun adrFiles(): List<AdrFile> {
         val files = mutableListOf<AdrFile>()
-        adrs.asFileTree.visit {
-            if (!isDirectory) files += AdrFile(relativePath.pathString, file.readLines())
-        }
+        // UPSTREAM: UP-0016 Not a lambda: detekt cannot resolve the receiver of an `Action` lambda.
+        adrs.asFileTree.visit(
+            fun FileVisitDetails.() {
+                if (!isDirectory) files += AdrFile(relativePath.pathString, file.readLines())
+            },
+        )
         return files.sortedBy { it.path }
     }
 
@@ -152,7 +157,7 @@ private object AdrRules {
             (1..highest)
                 .filter { it !in numbers }
                 .map { number ->
-                    val name = "%04d".format(number)
+                    val name = "%04d".format(Locale.ROOT, number)
                     AdrProblem(DIRECTORY, 0, "ADR-$name is missing; numbering runs from 0001 without gaps")
                 }
         return zero + missing

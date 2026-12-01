@@ -1,43 +1,43 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 3
-current_phase_name: Command Walking Skeleton
+current_phase: 4
+current_phase_name: Read Side & Live Queries
 status: planning
-stopped_at: Phase 02 complete, ready to plan Phase 3
-last_updated: "2026-11-25T12:56:27.211Z"
-last_activity: 2026-11-25
-last_activity_desc: Phase 02 complete, transitioned to Phase 3
-state_head: 2a6d163a575ac2bcb3b6df8d35ab0959bf2e268e
+stopped_at: Phase 03 complete, ready to plan Phase 4
+last_updated: "2026-12-01T05:19:54.165Z"
+last_activity: 2026-12-01
+last_activity_desc: "Phase 03 shipped as PR #36"
+state_head: 77185866116ed25ec1473a96c5b7fb8b8aa02f97
 progress:
   total_phases: 13
-  completed_phases: 2
-  total_plans: 52
-  completed_plans: 52
-  percent: 15
+  completed_phases: 3
+  total_plans: 84
+  completed_plans: 84
+  percent: 23
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-22)
+See: .planning/PROJECT.md (updated 2026-12-01)
 
 **Core value:** Show convincingly, in working, tested and documented code, how DCB enforces business invariants that span multiple entities without aggregates, and why that beats the aggregate-based approach.
-**Current focus:** Phase 02 — Runtime Infrastructure & DCB Spikes
+**Current focus:** Phase 4 — Read Side & Live Queries
 
 ## Current Position
 
-Phase: 3 — Command Walking Skeleton
+Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-11-25 - Completed quick task 261125-pep: vendored the AxonFramework DCB skill (pinned) and amended ADR-0014
+Last activity: 2026-12-01 -- Phase 03 shipped as PR #36
 
-Progress: [██░░░░░░░░] 15%
+Progress: [██░░░░░░░░] 23%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 52
+- Total plans completed: 84
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -47,6 +47,7 @@ Progress: [██░░░░░░░░] 15%
 |-------|-------|-------|----------|
 | 01 | 21 | - | - |
 | 02 | 31 | - | - |
+| 03 | 32 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: -
@@ -123,17 +124,29 @@ Recent decisions affecting current work:
 - [Phase 01]: WR-06 accepted as a residual for a one-maintainer repository and recorded in ADR-0003: governance.yml keeps pull_request and the merge-ref checkout; revisit on a second maintainer or external contributors
 - [Phase 01]: 01-21: Spotless gets nodeExecutable only; node, taplo and shfmt resolved by ExecutableOnPath over the build's PATH, relative and empty entries skipped; production wiring stays lazy and the value source's cache precision is proven in fixture scripts (F-1)
 - [Quick 261125-bha]: D-20 extended at the author's request: CI runs the build-logic TestKit suite in a third parallel job `functional-test` (needed by `ci-success`); the `build` job excludes it with `-x :build-logic:functionalTest` and still names `checkDependencyLicences`; local `check` is unchanged (D-19)
+- [Quick 261127-8xv]: `check` runs detekt with type resolution on every Kotlin compilation (`detekt<Compilation>`, wired by name in courses.kotlin-library and build-logic/build.gradle.kts); the plain `detekt` task has no sources (NO-SOURCE); SpreadOperator gets the same test-path exclusions as the four rules of the Phase 01 decision (detekt's own default exempts tests); build-logic's detektMain analyses only `src/main/kotlin` (generated kotlin-dsl sources excluded)
+- [Quick 261127-d2o]: Vale 3.28.1 (Vale core + the Google style v0.7.2 vendored under config/vale, no runtime downloads) lints README.md, docs/**/*.md and .github/**/*.md, and typos 1.52.2 checks every tracked file except planning artifacts, vendored copies, generated files, lockfiles, binaries and licence texts; both gate the pre-commit hook and the CI Lint job (`vale --no-global --config .vale.ini`, `typos --isolated --config _typos.toml --force-exclude`); errors fail, warnings are advisory, every disabled rule carries a reason; .vale.ini, the vendored Google style, project style rules (config/vale/styles/Courses) and _typos.toml are governed, the vocabulary is not; prose writes "Axoniq" (the Courses vocabulary accepts it case-insensitively and the `Courses.Axoniq` rule is its only check) (ADR-0019; Phase 3 ADRs renumbered to 0020..0024)
+- [Phase 03]: Every DCB invariant of the walking skeleton lives in one narrow decision per command slice (ADR-0026); unique name, capacity and the per-student limit are proven under real concurrency on Axon Server
+- [Phase 03]: Decision records are diagnostic events kept out of business criteria (ADR-0020); idempotency keys are tags inside the decision (ADR-0021); conflicts retry with capped full jitter and end in a typed overload (ADR-0024)
+- [Phase 03]: ADRs that depart from aggregate practice open their Context with a scenario-led `Coming from aggregates` subsection, gated by `scripts/adr/reader-test.sh` and `scripts/adr/shape-check.sh` (DOC-03, G-03-116); the rule is to reach the Phase 13 site (SEED-261201-dw3)
 
 ### Pending Todos
 
-- [First ID-keyed map in a contract]: Decide the JSON key form of an ID-keyed map (today jackson-module-kotlin writes the raw UUID and rejects the TypeID form; the TypeID form needs a key serializer and a key deserializer) and record it in an ADR. `CoursesJsonModule` KDoc and `JsonRoundTripTest` pin the current behaviour (review WR-02, quick task 261124-oyk).
-- [Renovate, from 2026-11-28]: Merge the open Renovate PRs by hand (automerge is off for them). #19 now updates `npm:renovate` to 44.257.9 (published 2026-11-21, so the 7-day npm cooldown, CICD-04, ends 2026-11-28) and `uv` to 0.13.9; it needs the `governance-approved` label, because the content of the renovate sidecar `aube-lock.yaml` changes, not only versions. #20 lock file maintenance has every check green except `renovate/stability-days`. Plan: merge both after PR #21 merges (Renovate rebases them); if Phase 2 runs past 2026-11-28, merge them earlier and then merge main into the phase branch.
-- [Phase 6, CICD-02 acceptance]: Run `./gradlew bootBuildImage` and the web image task on the containerd image store, on an engine of Docker 29.9.0 or newer, as an acceptance check of CICD-02, and require the image job to run on such an engine or on the classic store (review IN-02 of 2026-11-25). The UP-0012 removal rests on an export observed on Docker 29.10.0; the 29.5.2 control did not reproduce the defect, and the project's own image build has never run on the containerd store. Locally, `doctor` warns for the containerd store below 29.9.0 (quick task 261125-a09). When CICD-02 is planned, add the check to its acceptance criteria and cite it from the decision paragraph of docs/upstream/0012-docker-containerd-platform-export.md.
-- [Before Phase 3, CI and local speed]: Parallelise the build-logic TestKit suite itself: switch the fixtures from `includeBuild` of the real build-logic (`GradleFixture.writeSettings`) to `withPluginClasspath()` or a pre-built plugin, then set `maxParallelForks > 1` on `functionalTest` in `build-logic/build.gradle.kts` (governed). Expected about 9 -> 3-4 minutes, locally and in the CI `functional-test` job (quick task 261125-bha moved the suite into that parallel job).
-- [Phase 4 discuss]: Choose the documentation-site tool. Docusaurus 3.10.2 with Mermaid is only a research recommendation (`.planning/research/STACK.md`, SUMMARY.md); PROJECT.md Key Decisions fixes only "docs site as a Gradle subproject" (Pending), and no ADR exists. Needed by INFRA-08 (docs-site skeleton as a Gradle subproject, Phase 4/5), GH-04 (GitHub Pages publication, Phase 8, with Storybook per UI-08), UPS-02's index on the site (Phase 5) and DOC-02 (final docs phase). Record the choice in an ADR and PROJECT.md.
-
-
-- [Quick, after the Phase 2 PR merges]: Pull forward the GitHub presentation items that do not depend on the UI (author decision 2026-11-24), as quick tasks: (1) GH-01 repository metadata as code without the social preview image and homepage (description, topics, unused features disabled; applied via `gh` after author approval); (2) GH-03 community health files (CONTRIBUTING, CODE_OF_CONDUCT, SUPPORT, CODEOWNERS, SECURITY.md with the stated policy); (3) GH-13 `CITATION.cff`; (4) an honest work-in-progress README with CI, OpenSSF Scorecard and licence badges (the full showcase README, GH-02/DOC-01, stays in Phase 13). Update REQUIREMENTS.md traceability for each item delivered (GH-01 becomes partial until the social preview and homepage land in Phase 13). While there, reconcile the GH-04 phase: REQUIREMENTS.md says Phase 7, the Phase 4 discuss todo above says Phase 8.
+- [2026-11-27] [planning] Choose frontend state management by weighing all alternatives — [todo file](.planning/todos/pending/2026-11-27-choose-frontend-state-management-by-weighing-all-alternative.md)
+- [2026-11-28] [docs] Find a minimal reproduction for UP-0015 — [todo file](.planning/todos/pending/2026-11-28-find-a-minimal-reproduction-for-up-0015.md)
+- [2026-11-30] [docs] Amend the ADR-0009 rationale for flat Gradle project names and regroup tooling — [todo file](.planning/todos/pending/2026-11-30-amend-the-adr-0009-rationale-for-flat-gradle-project-names.md)
+- [2026-11-30] [tooling] Check the CICD-02 image build on the containerd image store — [todo file](.planning/todos/pending/2026-11-30-check-cicd-02-image-build-on-containerd-store.md)
+- [2026-11-30] [tooling] Check the spike-wrap-up output path when adopting the skills plugin — [todo file](.planning/todos/pending/2026-11-30-check-spike-wrap-up-output-path-when-adopting-the-skills-plugin.md)
+- [2026-11-30] [planning] Choose the documentation-site tool and record it in an ADR — [todo file](.planning/todos/pending/2026-11-30-choose-documentation-site-tool.md)
+- [2026-11-30] [docs] Decide the JSON key form of ID-keyed maps — [todo file](.planning/todos/pending/2026-11-30-decide-json-key-form-of-id-keyed-maps.md)
+- [2026-11-30] [docs] Link slice pages to the aggregate comparison in DOC-07 — [todo file](.planning/todos/pending/2026-11-30-link-slice-pages-to-aggregate-comparison.md)
+- [2026-11-30] [tooling] Merge Renovate lock file maintenance PR #20 — [todo file](.planning/todos/pending/2026-11-30-merge-renovate-lock-file-maintenance-pr-20.md)
+- [2026-11-30] [tooling] Parallelise the build-logic TestKit suite — [todo file](.planning/todos/pending/2026-11-30-parallelise-build-logic-testkit-suite.md)
+- [2026-11-30] [tooling] Pin the Claude Code settings schema for the Qodana gate — [todo file](.planning/todos/pending/2026-11-30-pin-the-claude-code-settings-schema-for-qodana.md)
+- [2026-11-30] [planning] Rename the interim milestone audit to v1.0 at the v1 audit — [todo file](.planning/todos/pending/2026-11-30-rename-the-interim-milestone-audit-to-v1-0-at-the-v1-audit.md)
+- [2026-11-30] [tooling] Replace the identifier rule's regular expressions with type-resolved checks — [todo file](.planning/todos/pending/2026-11-30-replace-identifier-rule-regexes-with-type-resolved-checks.md)
+- [2026-11-30] [tooling] Update GSD from 1.23.0 to 1.24.0 after its cooldown — [todo file](.planning/todos/pending/2026-11-30-update-gsd-to-1-24-0-after-cooldown.md)
+- [2026-12-01] [tooling] Generalize the reader gate beyond ADRs — [todo file](.planning/todos/pending/2026-12-01-generalize-the-reader-gate-beyond-adrs.md)
 
 ### Blockers/Concerns
 
@@ -141,8 +154,6 @@ Recent decisions affecting current work:
 - [Phase 2/3]: Decision-record capture relies on an `@Internal` Axon SPI; fallback is explicit per-slice stamping plus an architecture rule. The AxonFramework maintainer (#5326, UP-0001) states `@Internal` means "may change", not experimental, and `EventStorageEngine` stays in Axon Framework 5
 - [Phase 8/10]: `EventCriteria` expressiveness for schedule overlap and the waiting-list head is unverified; fallback is passing candidates in the command and re-validating in the decision
 - [Phases 2, 13]: Third-party skills/MCP servers and upstream issue publication need explicit author approval at execution time (Phase 1 repository settings and the `main` ruleset are applied)
-- [Phase 3]: Review WR-01 deferred: conflict retry is fixed at 10 attempts with uncapped, unjittered back-off, so >~11 contenders on one open course end in raw `AppendEventsTransactionRejectedException`. Phase 3 SC2 must make the bound configurable, add capped full-jitter back-off and a 40-way concurrent subscription test. Upstream input (UP-0003, axoniq-framework#811): a dispatch-side `RetryPolicy` can match `AppendEventsTransactionRejectedException` in the `CommandExecutionException` message; the rejection is non-transient on purpose and only re-dispatching the command is retryable; weigh this against the handling-side decorator when the retry becomes configurable
-- [Phase 3]: Qodana `UnusedSymbol` (profile Default, threshold 0) will likely flag production `@CommandHandler`/`@EventSourcingHandler` methods reached only through annotation scanning; choose the approach (explicit registration, entry-point configuration, or other) before the first slice, without suppressions
 - [Optional hardening]: make `scripts/qodana.sh` refuse a `qodana.yml` (the Qodana CLI reads it before `qodana.yaml`; the path is governed since 261124-gju); once a `package.json` lands, decide on `minimumReleaseAgePackageManager: "7 days"` for the npm manager
 - [Upstream]: Author decided (2026-11-24) to contribute pull requests to AxonIQ/AxonFramework after the Phase 2 PR: first #5326 (UP-0001) as an opt-in decorator definition, the public way to observe the conditional append that lets the command service drop its decorator of the `@Internal` `EventStorageEngine` (5.5.0 milestone); then #5328 (UP-0004, Kotlin-aware tag resolver, upstream milestone 5.7.0), starting with where the code belongs (core or the Kotlin extension). Work in a fork cloned outside this repository; show the author the diff and PR text before `gh pr create`; update the UP records on merge and remove workarounds only after a release
 - [Tooling]: GSD hooks fail in Claude Code sessions started inside a git worktree (hooks resolve under `$CLAUDE_PROJECT_DIR`, the worktree has no `.claude/hooks/`); deferred follow-up from UAT test 3
@@ -190,6 +201,50 @@ Recent decisions affecting current work:
 | 37 | Record the AxonIQ maintainer replies on UP-0006 and UP-0013 (fixes promised for the next Axon Server release) | 2026-11-25 | dd0bf7a | — |
 | 261125-pep | Vendor the AxonFramework dynamic-consistency-boundaries skill (pinned f521585), map it to planner/executor/researcher/verifier, amend ADR-0014 | 2026-11-25 | da6cdc4 | [261125-pep-vendor-the-axonframework-dynamic-consist](./quick/261125-pep-vendor-the-axonframework-dynamic-consist/) |
 | 39 | Record the AxonFramework#5338 draft pull request (issue #5326) in UP-0001 | 2026-11-25 | 2a6d163 | — |
+| 261126-jzf | Configure the execute-phase post-merge and regression gates for Gradle (build/test commands, 1800 s timeout, pinned _auto_chain_active=false; ADR-0004) | 2026-11-26 | a7ae74b | [261126-jzf-configure-the-gsd-post-merge-gate-comman](./quick/261126-jzf-configure-the-gsd-post-merge-gate-comman/) |
+| 261126-lvr | Prescribe @ForcedEntityCreator instead of the no-payload @EntityCreator in the phase 3 artifacts (D-26, research, patterns, plans 03-08/03-12/03-25); record UP-0014 | 2026-11-26 | 5b3d92c | [261126-lvr-replace-the-no-payload-entitycreator-wit](./quick/261126-lvr-replace-the-no-payload-entitycreator-wit/) |
+| 42 | Record the PR #5338 triage (assignment, labels, 5.5.0) in UP-0001 and the open core-vs-extension question on #5328 in UP-0004 | 2026-11-26 | f14d517 | — |
+| 43 | Prescribe @ForcedEntityCreator in .planning/research ARCHITECTURE.md and PITFALLS.md (UP-0014) | 2026-11-26 | afa6567 | — |
+| 44 | Record that AxonFramework#5328 is assigned to the author in UP-0004 (waiting for the core-vs-extension answer) | 2026-11-26 | fb19fec | — |
+| 261126-pf1 | Qodana gate at zero findings: committed profile, launcher-installed Spring entry point, pinned Axon Framework plugin, Qodana in the post-merge gate (ADR-0018) | 2026-11-26 | 669fdb3 | [261126-pf1-qodana-inspection-profile-and-qodana-in-](./quick/261126-pf1-qodana-inspection-profile-and-qodana-in-/) |
+| 261127-8ec | Close the detekt ForbiddenVoid finding in DecisionRecordPublisherTest (Unit instead of Void, no suppression) | 2026-11-27 | 17cd8f2 | [261127-8ec-close-the-detekt-forbiddenvoid-finding-i](./quick/261127-8ec-close-the-detekt-forbiddenvoid-finding-i/) |
+| 47 | Record the maintainer's choice of the core fix on AxonFramework#5328 (option 1, 5.5.0) in UP-0004 | 2026-11-27 | 1da5269 | — |
+| 261127-8xv | Wire the type-resolved detekt tasks into check and resolve their 60 accumulated findings (no suppressions, no baseline) | 2026-11-27 | 90fe029 | [261127-8xv-wire-the-type-resolved-detekt-tasks-into](./quick/261127-8xv-wire-the-type-resolved-detekt-tasks-into/) |
+| 261127-d2o | Add Vale (Google style, vendored) and typos as gated checks in the hook and the CI Lint job; prose normalised to Axoniq (ADR-0019) | 2026-11-27 | 00b53e3 | [261127-d2o-add-vale-prose-linting-and-typos-spell-c](./quick/261127-d2o-add-vale-prose-linting-and-typos-spell-c/) |
+| 261127-iih | Record the upstream pull request process in ADR-0013 (amendment) and the AxonFramework#4995 coordination in UP-0004 | 2026-11-27 | 36031b8 | [261127-iih-record-the-upstream-pull-request-contrib](./quick/261127-iih-record-the-upstream-pull-request-contrib/) |
+| 261127-txj | Add the general "No deviation from GSD" rule to .claude/CLAUDE.md | 2026-11-27 | 5d7a44d | [261127-txj-add-a-general-no-deviation-from-gsd-rule](./quick/261127-txj-add-a-general-no-deviation-from-gsd-rule/) |
+| 261127-u79 | Pin null tagged properties in KotlinTagResolverTest and fix the null nullable value-class case (UP-0004) | 2026-11-27 | 3ea0e27 | [261127-u79-add-a-kotlintagresolvertest-case-a-tagge](./quick/261127-u79-add-a-kotlintagresolvertest-case-a-tagge/) |
+| 261127-va6 | Experiment: which kinds of redundant suppressions the quality gates catch | 2026-11-27 | 9131973 | [261127-va6-experiment-which-kinds-of-redundant-supp](./quick/261127-va6-experiment-which-kinds-of-redundant-supp/) |
+| 261127-vvk | Forbid suppressions of Kotlin compiler diagnostics with an architecture rule | 2026-11-28 | fd9a054 | [261127-vvk-forbid-suppressions-of-kotlin-compiler-d](./quick/261127-vvk-forbid-suppressions-of-kotlin-compiler-d/) |
+| 261128-9ax | Experiment for UP-0003: dispatch-side RetryPolicy matching the conflict by message text | 2026-11-28 | fd1651c | [261128-9ax-experiment-for-up-0003-dispatch-side-ret](./quick/261128-9ax-experiment-for-up-0003-dispatch-side-ret/) |
+| 56 | Record the reply on axoniq-framework#811 (message-validation works; AF PR offered) in UP-0003 | 2026-11-28 | 0d4abcf | — |
+| 261128-cl6 | Amend ADR-0013: acknowledge and answer every maintainer response in the issue, pull request or forum topic | 2026-11-28 | be8de6d | [261128-cl6-amend-adr-0013-answer-every-maintainer-r](./quick/261128-cl6-amend-adr-0013-answer-every-maintainer-r/) |
+| 261128-dm9 | Refine the ADR-0013 maintainer-answer amendment: answer only questions, requests and decisions; no obvious or unverified posts | 2026-11-28 | db42f48 | [261128-dm9-refine-the-adr-0013-maintainer-answer-am](./quick/261128-dm9-refine-the-adr-0013-maintainer-answer-am/) |
+| 261128-e19 | Bring ADR-0006, ADR-0024, UP-0003 and the retry comments up to date with the conflict-read fix and the dispatch-side retry experiment | 2026-11-28 | 89a7cbf | [261128-e19-bring-adr-0006-and-adr-0024-up-to-date-w](./quick/261128-e19-bring-adr-0006-and-adr-0024-up-to-date-w/) |
+| 261128-fk7 | Make the GSD gates and the CI Axon Server jobs rerun :command-service:integrationTest instead of replaying a cached result | 2026-11-28 | 3991f72 | [261128-fk7-make-the-post-merge-and-regression-gates](./quick/261128-fk7-make-the-post-merge-and-regression-gates/) |
+| 261128-iov | Fix the Qodana JavaDefaultMethodsNotOverriddenByDelegation finding in DecisionCaptureEngineTest without a suppression | 2026-11-28 | 1c32ae4 | [261128-iov-fix-the-qodana-javadefaultmethodsnotover](./quick/261128-iov-fix-the-qodana-javadefaultmethodsnotover/) |
+| 261128-j6u | Fail the build on a stale suppression of a detekt rule and ban detekt-rule suppressions in build-logic | 2026-11-28 | 16e4319 | [261128-j6u-fail-the-build-on-a-stale-suppression-of](./quick/261128-j6u-fail-the-build-on-a-stale-suppression-of/) |
+| 261128-m4x | Audit the detekt and Qodana overlap, keep both gates and pin the qodana.yaml exclude list | 2026-11-28 | 6f0b1b6 | [261128-m4x-audit-and-remove-the-overlap-between-det](./quick/261128-m4x-audit-and-remove-the-overlap-between-det/) |
+| 261128-ol9 | Treat compiler warnings as errors in build-logic and keep the four compiler-duplicate detekt rules | 2026-11-28 | 09ac4d6 | [261128-ol9-enable-allwarningsaserrors-for-build-log](./quick/261128-ol9-enable-allwarningsaserrors-for-build-log/) |
+| 65 | Name the action-lambda rule in the checkBuildScripts description | 2026-11-28 | 8b838a4 | — |
+| 261129-ezd | Close open Phase 3 threats T-03-10 (overload leaks store text across the hop) and T-03-33 (subscribe/unsubscribe not proven through the Spring wiring) | 2026-11-29 | 90e2e61 | [261129-ezd-close-open-phase-3-threats-t-03-10-overl](./quick/261129-ezd-close-open-phase-3-threats-t-03-10-overl/) |
+| 261129-gpj | Prepare upstream reports for the Axon defects found while closing T-03-10 (UP-0018 and the Axon Server connector cause handling) | 2026-11-29 | ea112f1 | [261129-gpj-prepare-upstream-reports-for-the-axon-de](./quick/261129-gpj-prepare-upstream-reports-for-the-axon-de/) |
+| 261129-hsq | Fold UP-0019 into UP-0003 and gate the UP-0018 pull request on a maintainer reply | 2026-11-29 | 93ec874 | [261129-hsq-fold-up-0019-into-up-0003-and-gate-the-u](./quick/261129-hsq-fold-up-0019-into-up-0003-and-gate-the-u/) |
+| 261129-ig3 | Apply the independent review to the UP-0018 issue draft | 2026-11-29 | dd78497 | [261129-ig3-apply-the-independent-review-to-the-up-0](./quick/261129-ig3-apply-the-independent-review-to-the-up-0/) |
+| 70 | Apply the second independent review to the UP-0018 issue draft | 2026-11-29 | d5496db | — |
+| 71 | Record UP-0018 as reported in AxonIQ/AxonFramework#5350 | 2026-11-29 | 672cf60 | — |
+| 261130-irc | Set runtime claude and resolve_model_ids false explicitly in the GSD config and its policy | 2026-11-30 | 88321a7 | [261130-irc-set-runtime-claude-and-resolve-model-ids](./quick/261130-irc-set-runtime-claude-and-resolve-model-ids/) |
+| 261130-l83 | Amend plan 03-29 so ADR-0025 covers ULID and rejects KSUID among its considered options | 2026-11-30 | f3c10ed | [261130-l83-amend-plan-03-29-so-adr-0025-covers-ulid](./quick/261130-l83-amend-plan-03-29-so-adr-0025-covers-ulid/) |
+| 74 | Restore the open Info findings IN-01..IN-04 of review 7904197 to the phase 03 disposition ledger as IN-06..IN-09 | 2026-11-30 | 6022e1c | — |
+| 261130-pzs | Close phase 03 code review findings IN-07, IN-08 and IN-09 (old IN-02..IN-04 of review 7904197) | 2026-11-30 | c9d72fa | [261130-pzs-close-phase-03-code-review-findings-in-0](./quick/261130-pzs-close-phase-03-code-review-findings-in-0/) |
+| 261130-qiz | Record the 2026-11-30 Axon maintainer replies in UP-0018 and UP-0003 and draft the #5350 reply and the #811 findings comment | 2026-11-30 | 6746816 | [261130-qiz-record-the-2026-11-30-axon-maintainer-re](./quick/261130-qiz-record-the-2026-11-30-axon-maintainer-re/) |
+| 261130-rko | Write ADR-0026 for D-26: one narrow decision model per slice | 2026-11-30 | 62ed9bc | [261130-rko-write-adr-0026-for-d-26-one-narrow-decis](./quick/261130-rko-write-adr-0026-for-d-26-one-narrow-decis/) |
+| 261130-rru | Apply the independent review to the #5350 and #811 comment drafts | 2026-11-30 | 10e283c | [261130-rru-apply-the-independent-review-to-the-5350](./quick/261130-rru-apply-the-independent-review-to-the-5350/) |
+| 79 | Apply the final re-review wording to the #811 and #5350 comment drafts | 2026-11-30 | c8c78f7 | — |
+| 80 | Record the published #5350 and #811 comments in UP-0018 and UP-0003 | 2026-11-30 | 92fbe05 | — |
+| 261130-vcj | Add the verify-touched-modules skill and map it to gsd-executor and gsd-code-fixer | 2026-11-30 | 9e4151e | [261130-vcj-add-a-verify-touched-modules-skill-for-c](./quick/261130-vcj-add-a-verify-touched-modules-skill-for-c/) |
+| 261130-w50 | Prove the per-student course limit under real concurrency on Axon Server (one student, four courses) | 2026-11-30 | 112e606 | [261130-w50-prove-the-per-student-course-limit-under](./quick/261130-w50-prove-the-per-student-course-limit-under/) |
+| 261201-747 | Teach the verify-touched-modules skill to wait for a gate without a self-matching pgrep loop | 2026-12-01 | f40f639 | [261201-747-teach-the-verify-touched-modules-skill-h](./quick/261201-747-teach-the-verify-touched-modules-skill-h/) |
 
 ## Deferred Items
 
@@ -201,6 +256,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-22T11:11:47.170Z
-Stopped at: Phase 02 complete, ready to plan Phase 3
-Resume file: .planning/phases/02-runtime-infrastructure-dcb-spikes/02-CONTEXT.md
+Last session: 2026-12-01T05:00:00.000Z
+Stopped at: Phase 03 complete, ready to plan Phase 4
+Resume file: None

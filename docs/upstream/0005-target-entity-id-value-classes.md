@@ -3,10 +3,10 @@ id: "UP-0005"
 product: "axon"
 product-version: "5.4.2"
 status: "reported"
-workaround: false
+workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/3761"]
 reported: "2025-10-08"
-updated: "2026-11-23"
+updated: "2026-11-26"
 ---
 
 # UP-0005: @TargetEntityId on a Kotlin value-class property resolves the unboxed UUID
@@ -58,17 +58,21 @@ lookup by the value-class type fails. It is the same unboxing as in [UP-0004](00
 
 ## Workaround
 
-None in the code yet, which is why `workaround` is false. The entities that need it arrive with the command service
-of Phase 3, which registers them with the underlying `UUID` as the id type, as described in the reproduction. That
-change sets `workaround` to true, adds an `UPSTREAM` marker with this record's number at each registration and lists
-the locations here.
+The entities that target a student by a value-class ID are registered with the underlying `UUID` as the id type, as
+described in the reproduction. The criteria builder of the entity takes the value class, which the JVM erases to the
+same `UUID`, so Kotlin code inside the entity still sees the value class. Every registration carries an `UPSTREAM`
+marker with this record's number.
+
+- `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/registerstudent/RegisterStudentSlice.kt`:
+  `@EventSourced(idType = UUID::class)` on the decision model of the register-student slice, marked above the annotation.
+- `backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/SliceRegistrations.kt`:
+  the plain-Java registration of the same entity with `EventSourcedEntityModule.autodetected(UUID::class.java, ...)`.
 
 ## Removal criteria
 
 A released Axon Framework version that closes issue 3761 so that `@TargetEntityId` on a value-class property resolves
-the value class, and `EventSourcedEntityModule.autodetected(CourseId::class.java, ...)` finds the repository. While the
-workaround does not exist yet, the same release lets Phase 3 register the entities with the value-class ID type from the
-start.
+the value class, and `EventSourcedEntityModule.autodetected(CourseId::class.java, ...)` finds the repository. The same
+release lets every slice register its entity with the value-class ID type, which removes the markers above.
 
 ## How to verify removal
 

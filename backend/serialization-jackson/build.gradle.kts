@@ -11,4 +11,7 @@ dependencies {
     testImplementation(project(":contracts-events"))
     testImplementation(project(":contracts-commands"))
     testImplementation(testFixtures(project(":contracts-kernel")))
+    // The golden-file test reads the name and the version of each event from its `@Event` annotation, which the
+    // contracts carry as compile-only metadata (D-04, D-23).
+    testImplementation(libs.axon.messaging)
 }

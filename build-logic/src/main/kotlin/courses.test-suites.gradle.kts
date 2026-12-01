@@ -11,10 +11,11 @@ plugins {
 //   componentTest   one service: Spring context, a PostgreSQL container, Axon in memory
 //   integrationTest the real Axon Server (and whatever else the scenario needs)
 // Gradle wires only `test` into `check`; this convention wires all three, so that `check` is the one command that
-// runs every level (D-19). Every suite sees its module and the same assertion libraries (D-21); the two infrastructure
-// suites run on a single fork (D-22) and after the preceding suite. The order uses
-// `mustRunAfter`: `shouldRunAfter` is only a hint, and Gradle ran `integrationTest` before `test` in a `check` build
-// (TestSuitesFunctionalTest). `mustRunAfter` adds no dependency, so running one suite alone still runs only that suite.
+// runs every level (D-19). Every suite sees its module and the same assertion and polling libraries (Kotest, and
+// Awaitility for results that arrive eventually, D-21); the two infrastructure suites run on a single fork (D-22) and
+// after the preceding suite. The order uses `mustRunAfter`: `shouldRunAfter` is only a hint, and Gradle ran
+// `integrationTest` before `test` in a `check` build (TestSuitesFunctionalTest). `mustRunAfter` adds no dependency, so
+// running one suite alone still runs only that suite.
 
 // Test fixtures are opt-in. A module that has fixtures applies `java-test-fixtures` in its own plugins block, and then
 // every suite of the module, including `architectureTest`, sees them. A module without fixtures gets no empty
@@ -24,7 +25,11 @@ plugins {
 // Coverage (TEST-11): Kover instruments every `Test` task of the module, so `test`, `componentTest` and
 // `integrationTest` all feed the module's report (`koverXmlReport`, `koverHtmlReport`). No test task is excluded and no
 // class filter is set here. Kover is a Gradle plugin, not a test library: it adds nothing to any suite's dependencies.
-// The cross-module aggregation, the thresholds, the exclusions and the CI reporting are TEST-08 (Phase 3).
+// The cross-module aggregation, the thresholds, the class exclusions and the CI reporting are TEST-08 and live in
+// `courses.coverage`. One thing is decided here, because only the module that registers a suite knows its source set:
+// the source set of every suite is left out of the report. Kover treats only the built-in `test` source set as test
+// code, so without this the classes of `componentTest` and `integrationTest` would count as production code and the
+// tests would measure themselves. The set is derived from the suites, not listed, so a new suite is covered too.
 
 // Container images (INFRA-09, TOOL-04): the two infrastructure suites receive the images of the version catalog as
 // system properties through `ContainerImageArguments`, whose values are task inputs, so a new image re-runs the tests.
@@ -70,6 +75,7 @@ testing {
                 implementation(project())
                 implementation(libs.kotest.assertions.core)
                 implementation(libs.kotest.property)
+                implementation(libs.awaitility)
             }
             pluginManager.withPlugin("java-test-fixtures") {
                 suite.dependencies { implementation(testFixtures(project())) }
@@ -100,6 +106,14 @@ testing {
     }
 }
 
+// The source set of a suite is test code and stays out of the coverage report (see "Coverage" above). The name of a
+// suite is the name of its source set.
+@Suppress("UnstableApiUsage")
+testing.suites.configureEach {
+    val suiteSourceSet = name
+    kover.currentProject { sources { excludedSourceSets.add(suiteSourceSet) } }
+}
+
 // Every test JVM of the module gets native access for the classpath (see "Native access" above). By type, so that
 // `architectureTest` and any later suite is covered, and lazy, so that no task is created for it.
 tasks.withType<Test>().configureEach { jvmArgs("--enable-native-access=ALL-UNNAMED") }
@@ -109,7 +123,3 @@ tasks.withType<Test>().configureEach { jvmArgs("--enable-native-access=ALL-UNNAM
 tasks.named("check") {
     dependsOn(testing.suites.withType<JvmTestSuite>().map { suite -> suite.targets.map { target -> target.testTask } })
 }
-
-// detekt analyses `main` and `test` only; the suite and fixture sources are widened in explicitly, so that they get the
-// same analysis as production code (RESEARCH Pitfall 2).
-detekt { source.from("src/componentTest/kotlin", "src/integrationTest/kotlin", "src/testFixtures/kotlin") }

@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.contracts.kernel
 
-import com.fasterxml.uuid.Generators
-import com.fasterxml.uuid.impl.TimeBasedEpochGenerator
 import java.util.UUID
 
 /**
@@ -18,12 +16,15 @@ interface TypedId {
 /**
  * Companion base class that gives a [TypedId] its factory and parse API.
  *
+ * It is open so that the companion object of each ID type extends it, and having no abstract member, an instance is a
+ * complete factory on its own.
+ *
  * @param T the ID type
  * @property prefix the TypeID prefix of [T]
  * @param wrap creates an ID from a UUID
  * @throws IllegalArgumentException when [prefix] is not a valid TypeID prefix
  */
-abstract class TypedIdCompanion<T : TypedId>(val prefix: String, private val wrap: (UUID) -> T) {
+open class TypedIdCompanion<T : TypedId>(val prefix: String, private val wrap: (UUID) -> T) {
 
     init {
         require(TypeId.isValidPrefix(prefix)) { "Malformed TypeID prefix '$prefix'" }
@@ -38,11 +39,11 @@ abstract class TypedIdCompanion<T : TypedId>(val prefix: String, private val wra
     fun of(uuid: UUID): T = wrap(uuid)
 
     /**
-     * Generates a new ID over a UUIDv7, which sorts by creation time.
+     * Generates a new ID over a time-ordered UUID of the project's [UuidGenerator], which sorts by creation time.
      *
      * @return a new, unique ID
      */
-    fun random(): T = wrap(uuidV7.generate())
+    fun random(): T = wrap(UuidGenerator.instance.timeOrdered())
 
     /**
      * Parses the canonical TypeID text of this ID type.
@@ -68,12 +69,7 @@ abstract class TypedIdCompanion<T : TypedId>(val prefix: String, private val wra
     fun parseOrNull(value: String): T? =
         try {
             parse(value)
-        } catch (@Suppress("SwallowedException") ignored: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) { // A bad value is the null result.
             null
         }
-
-    private companion object {
-        /** One generator for all IDs: it is thread-safe and keeps the UUIDs it hands out ordered. */
-        val uuidV7: TimeBasedEpochGenerator = Generators.timeBasedEpochGenerator()
-    }
 }

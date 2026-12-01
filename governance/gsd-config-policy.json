@@ -49,7 +49,11 @@
     "post_planning_gaps": true,
     "security_enforcement": true,
     "security_asvs_level": 1,
-    "security_block_on": "high"
+    "security_block_on": "high",
+    "_auto_chain_active": false,
+    "build_command": "mise x -- ./gradlew assemble --console=plain",
+    "test_command": "mise x -- ./gradlew build -x :build-logic:functionalTest :command-service:integrationTest --rerun --console=plain && scripts/qodana.sh",
+    "test_gate_timeout": 2700
   },
   "ship": {
     "pr_body_sections": [
@@ -93,6 +97,7 @@
     "gsd-executor": [
       ".claude/skills/spike-findings-axon5-dcb-courses",
       ".claude/skills/dynamic-consistency-boundaries",
+      ".claude/skills/verify-touched-modules",
       "global:axoniq-app-development:axoniq-app-dev",
       "global:gradle-skills:gradle-best-practices"
     ],
@@ -106,6 +111,7 @@
       ".claude/skills/spike-findings-axon5-dcb-courses",
       "global:gradle-skills:gradle-best-practices"
     ],
+    "gsd-code-fixer": [".claude/skills/verify-touched-modules"],
     "gsd-verifier": [".claude/skills/spike-findings-axon5-dcb-courses", ".claude/skills/dynamic-consistency-boundaries"]
   },
   "claude_md_path": "./.claude/CLAUDE.md",
@@ -117,5 +123,7 @@
     "gsd-planner": ["WebSearch"]
   },
   "mode": "interactive",
-  "granularity": "standard"
+  "granularity": "standard",
+  "runtime": "claude",
+  "resolve_model_ids": false
 }

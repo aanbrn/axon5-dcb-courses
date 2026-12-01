@@ -1,0 +1,16 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!--
+  The inspection profile of the Qodana gate: IntelliJ IDEA's `Default` profile plus the deviations recorded in ADR-0018.
+  checkQodanaProfile pins the tools and options below, and docs/tooling.md describes how to import this file into the IDE.
+-->
+<profile version="1.0">
+  <option name="myName" value="courses" />
+  <inspection_tool class="SameParameterValue" enabled="true" level="WARNING" enabled_by_default="true">
+    <option name="highestModifier" value="PRIVATE" />
+  </inspection_tool>
+  <inspection_tool class="Annotator" enabled="true" level="ERROR" enabled_by_default="true">
+    <option name="highlightErrorElements" value="true" />
+    <option name="runAnnotators" value="true" />
+    <option name="runVisitors" value="true" />
+  </inspection_tool>
+</profile>

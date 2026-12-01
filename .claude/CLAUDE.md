@@ -279,6 +279,7 @@ Architecture not yet mapped. Follow existing patterns found in the codebase.
 
 - **Spike findings for axon5-dcb-courses** (implementation patterns, constraints, gotchas) → `Skill("spike-findings-axon5-dcb-courses")`
 - **Dynamic Consistency Boundaries** (DCB concepts and their mapping onto Axon Framework 5 and the Axon Server DCB API; vendored from AxonIQ/AxonFramework, provenance in its README.md) → `Skill("dynamic-consistency-boundaries")`
+- **Verify touched modules** (the Gradle checks, architecture suite, coverage rules and Qodana run an agent makes before it commits; no suppressions, no narrower evidence) → `Skill("verify-touched-modules")`
 <!-- GSD:skills-end -->
 
 <!-- GSD:workflow-start source:GSD defaults -->
@@ -295,6 +296,10 @@ Use these entry points:
 
 Do not make direct repo edits outside a GSD workflow unless the user explicitly asks to bypass it.
 <!-- GSD:workflow-end -->
+
+**No deviation from GSD.** Every step goes through the GSD command, workflow or `gsd-tools` verb that covers it. When
+GSD has no mechanism for a situation, or a workflow step seems not to fit, stop and ask the author before doing anything
+else; an improvised substitute needs the author's explicit approval.
 
 <!-- GSD:profile-start -->
 

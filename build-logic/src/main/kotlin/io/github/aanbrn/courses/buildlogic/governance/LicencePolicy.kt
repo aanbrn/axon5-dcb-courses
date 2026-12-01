@@ -118,7 +118,7 @@ internal class LicencePolicy(
             (root[key] as? List<*>).orEmpty().map { "$it" }
 
         private fun exceptionOf(entry: Any?): LicenceException {
-            val map = entry as? Map<*, *> ?: emptyMap<Any?, Any?>()
+            val map = (entry as? Map<*, *>).orEmpty()
             return LicenceException(
                 artifact = "${map["artifact"] ?: ""}",
                 license = "${map["license"] ?: ""}",

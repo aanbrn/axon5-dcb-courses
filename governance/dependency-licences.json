@@ -19,6 +19,16 @@
       "reason": "Commercial terms, free for development and CI, a licence is required in production. Distributed command, event and query routing through Axon Server; see the Axoniq Framework terms in NOTICE."
     },
     {
+      "artifact": "io.axoniq.framework:axoniq-spring-boot-starter",
+      "license": "Axoniq Terms of Service",
+      "reason": "Commercial terms, free for development and CI, a licence is required in production. The Spring Boot starter of the Axoniq Framework, which gives the command service its Axon Server wiring and the `@EventSourced` stereotype; see the Axoniq Framework terms in NOTICE."
+    },
+    {
+      "artifact": "io.axoniq.framework:axoniq-spring-boot-autoconfigure",
+      "license": "Axoniq Terms of Service",
+      "reason": "Commercial terms, free for development and CI, a licence is required in production. The auto-configuration the Axoniq Spring Boot starter brings transitively; see the Axoniq Framework terms in NOTICE."
+    },
+    {
       "artifact": "io.axoniq.framework:axoniq-framework-bom",
       "license": "Axoniq Terms of Service",
       "reason": "Commercial terms, free for development and CI, a licence is required in production. The bill of materials that aligns every Axoniq Framework artifact; see the Axoniq Framework terms in NOTICE."

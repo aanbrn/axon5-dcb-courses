@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-23"
+date: "2026-11-28"
 decision-makers: ["repository author"]
 ---
 
@@ -51,13 +51,15 @@ settle the details:
   migrations, and it gives false confidence.
 - **`check` and `build` run every suite (D-19).** The convention adds every suite's test task to `check`, and orders them
   with `mustRunAfter`. There is no `quickCheck` and no `fullCheck`. A human who wants a fast loop runs `./gradlew test` or
-  `componentTest`. The Gradle build cache keeps unchanged integration tests from re-running.
+  `componentTest`. The Gradle build cache keeps unchanged integration tests from re-running, with one exception: the
+  command service's suite re-runs in the GSD gates ([ADR-0004](0004-gsd-configuration.md)) and in the two CI jobs below.
 - **Parallel CI jobs (D-20).** `build` runs
-  `./gradlew build checkDependencyLicences -x integrationTest -x :build-logic:functionalTest`, `integration-test` runs
-  `./gradlew integrationTest` and `functional-test` runs `./gradlew :build-logic:functionalTest`; `ci-success`
-  aggregates all three, so together they are `check`. The TestKit suite of `build-logic` got its own job on 2026-11-25:
-  it runs its fixtures one at a time and took about 9 of the 13.5 minutes of the `build` job (CI run 45507745588).
-  Locally, `check` still runs it (D-19).
+  `./gradlew build checkDependencyLicences checkStaleSuppressions -x integrationTest -x :build-logic:functionalTest -x :koverVerify -x :checkCoverageTiers`,
+  `integration-test` runs
+  `./gradlew integrationTest :command-service:integrationTest --rerun` with the Kover tasks, and `functional-test`
+  runs `./gradlew :build-logic:functionalTest`; `ci-success` aggregates all three, so together they are `check`. The
+  TestKit suite of `build-logic` got its own job on 2026-11-25: it runs its fixtures one at a time and took about 9 of
+  the 13.5 minutes of the `build` job (CI run 45507745588). Locally, `check` still runs it (D-19).
 - **Shared infrastructure.** Testcontainers singletons live in a small `:tooling:test-support` module (D-18), because
   they belong to no module's types. Helpers for a module's own types live in that module's `testFixtures`: ID fixtures and
   `Arb` generators in the kernel, builders in events, the capture fixtures in the command service. The module owns its
@@ -72,7 +74,8 @@ settle the details:
   measurements.
 - **Libraries (D-21).** Only what a suite uses is added: `kotest-property` and the assertion library of Kotest under the
   JUnit runner (the Kotest runner is not used, so JUnit and `AxonTestFixture` stay the one style), Testcontainers and
-  Awaitility if needed. MockK and `AxonTestFixture` arrive in Phase 3 with the first decisions.
+  Awaitility. Awaitility joined every suite in Phase 3 with the first eventually consistent test, the publication of
+  decision records. MockK and `AxonTestFixture` arrive in Phase 3 with the first decisions.
 - **Naming and style.** A test class ends with the suffix of its suite: `*Test`, `*ComponentTest`, `*IntegrationTest`,
   `*ArchitectureTest`, `*FunctionalTest`. A test function has a block body, because an expression-bodied test that returns
   a value is not run by JUnit and is skipped without a signal.
@@ -80,6 +83,23 @@ settle the details:
   `test`, `componentTest` and `integrationTest` all feed the module's coverage report. Aggregation across modules,
   thresholds and the CI reporting are left to TEST-08 in Phase 3. Leaving Kover itself to Phase 3, as RESEARCH first
   proposed, was rejected because TEST-11 is a Phase 2 requirement.
+
+Amendment of 2026-11-28 (author decision): CI's Gradle jobs restore a Gradle user home that `setup-gradle` wrote from
+main with `cache-provider: basic`. Its `~/.gradle/caches` includes the local build cache and cannot be narrowed (the
+integration job of main push run 45839542899 loaded build-logic tasks FROM-CACHE). A pull request that leaves the
+command service unchanged could therefore replay main's result, and a replayed pass of a suite that races a real
+Axon Server proves nothing. The `integration-test` and `compose-smoke` jobs now name
+`:command-service:integrationTest --rerun`. In `compose-smoke` a replay would also skip the host scenario against the
+stack the job starts, because the running stack is no task input. The `:tooling:test-support` smoke suite, the unit and
+component suites and compilation stay cacheable.
+
+The cost is none for a pull request that changes the command service, because the suite executes anyway. Otherwise it
+is about one minute in `integration-test` (the Phase 2 suite took about 57 seconds in CI run 46099471930) and a JVM
+and Spring start in `compose-smoke`. Locally, the job command took 40 seconds warm with the re-run. The re-run cannot
+make a job slower than a run in which every task executes. The cold local run of the job command took 71 seconds, and
+cold CI runs of the Phase 2 job took 2 minutes 31 seconds to 3 minutes 8 seconds. So `timeout-minutes` stays 30 for
+`integration-test` and 20 for `compose-smoke`. The gate side of the change is in
+[ADR-0004](0004-gsd-configuration.md).
 
 ### Consequences
 
@@ -153,5 +173,8 @@ settle the details:
 
 - Decisions: D-15 to D-22, D-11 (test ID sources) and TEST-11, TEST-12, TEST-14.
 - Upstream record: [UP-0007](../upstream/0007-shared-testcontainer-latest-image.md), reported as AxonIQ/axoniq-framework#812.
+- The amendment of 2026-11-28 (author decision, recorded by quick task 261128-fk7) changes the `integration-test` and
+  `compose-smoke` jobs. Revisit it when another module gets an Axon Server integration suite (add its path to both jobs
+  and to the gate command of ADR-0004) and when a job approaches its timeout.
 - Revisit the fork settings when measurements justify in-fork parallelism, the level boundaries when the Axon Server
   boundary stops being the cost driver, and the convention when the JVM Test Suite API leaves incubation.

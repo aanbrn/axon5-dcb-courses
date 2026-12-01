@@ -75,9 +75,15 @@
 #   - configuration names the gates do not read here: `.ecrc` (editorconfig-checker 4 reads only
 #     `.editorconfig-checker.json`), `taplo.toml` (Spotless passes `--config .taplo.toml`), other
 #     Prettier config names and `.prettierignore` (Spotless passes `.prettierrc.yaml` and never runs
-#     the Prettier CLI);
+#     the Prettier CLI), `_vale.ini`, `vale.ini`, `.config/vale.ini` and the global Vale configuration (the job passes
+#     `--no-global --config .vale.ini`), and `typos.toml`, `.typos.toml`, nested typos configuration files and the typos
+#     sections of `Cargo.toml` and `pyproject.toml` (the job passes `--isolated --config _typos.toml`);
+#   - the Vale vocabulary under `config/vale/styles/config/vocabularies`: adding a term needs no approval (author
+#     decision of 2026-11-27). Like a suppression marker, a broad entry shows in the reviewed diff, and a `Vale`
+#     directory in StylesPath does not override the built-in style;
 #   - .idea/: it is git-ignored, and scripts/qodana.sh refuses a project directory that contains it,
-#     so a committed inspection profile fails the gate;
+#     so an inspection profile committed under `.idea/` fails the gate; the gate's own profile lives
+#     under the governed `.qodana/`, and the launcher installs only the committed entry-point list there;
 #   - the shell tests outside scripts/governance (scripts/test-doctor.sh) and the architecture tests
 #     under tooling/architecture: test code, like the functional tests;
 #   - scripts/upstream/**: the upstream-records job is advisory and never fails on a match (UPS-04).
@@ -159,6 +165,13 @@ build-logic/src/main/kotlin/courses.governance.gradle.kts
 build-logic/src/main/kotlin/courses.licences.gradle.kts
 build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/**
 
+# The coverage gate (TEST-08, D-32). courses.coverage applies the aggregated Kover verification, lists the excluded
+# classes and registers the tier check that `check` and CI run; CoverageTiers holds the bounds, the high-tier class
+# patterns and the exclusions with their reasons. An edit to either alone can lower a bound, add an exclusion or drop
+# the tier check from `check` while CI stays green.
+build-logic/src/main/kotlin/courses.coverage.gradle.kts
+build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/**
+
 # Root build configuration. It applies the checks, selects the build that provides them and
 # holds the isolated-projects switch. Gradle reads a Groovy script before the Kotlin one when
 # both exist, and a buildSrc build adds plugins to every build script's classpath.
@@ -203,7 +216,11 @@ build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts
 #   - reuse lint reads a `REUSE.toml` in any directory, which annotates its subtree, and the deprecated `.reuse/dep5`;
 #   - shellcheck, run directly and by actionlint for workflow scripts, reads `.shellcheckrc` or `shellcheckrc` in a
 #     script's directory or any parent;
-#   - zizmor reads a root `zizmor.yml` or `zizmor.yaml`; the `.github/` names are covered by `.github/**`.
+#   - zizmor reads a root `zizmor.yml` or `zizmor.yaml`; the `.github/` names are covered by `.github/**`;
+#   - Vale reads only `.vale.ini`, which the job passes with `--config` and `--no-global`, and the styles under
+#     `config/vale/styles` that its StylesPath names: the vendored Google style and the project's own `Courses` rules;
+#   - typos reads only `_typos.toml`, which the job passes with `--isolated --config`, so no other configuration file
+#     is read.
 .editorconfig
 **/.editorconfig
 .editorconfig-checker.json
@@ -218,6 +235,10 @@ shellcheckrc
 **/shellcheckrc
 zizmor.yml
 zizmor.yaml
+.vale.ini
+config/vale/styles/Google/**
+config/vale/styles/Courses/**
+_typos.toml
 
 # The build job's formatters. Spotless hands the Prettier and taplo configuration to the tools explicitly from
 # courses.root.gradle.kts, together with the licence header templates; shfmt reads the `.editorconfig` files above.
@@ -232,11 +253,12 @@ build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/GitIgnoredPaths.
 .gitleaksignore
 
 # The Qodana gate, which the required `qodana` job of ci-success runs: its configuration (the digest-pinned image, the
-# inspection profile, the exclusions and the fail threshold) and the launcher that CI and developers run it with. An
-# edit to either alone can switch inspections off or make the job pass without analysing. The Qodana CLI reads
-# `qodana.yml` before `qodana.yaml`, so an added `qodana.yml` would replace the governed configuration while
-# `scripts/qodana.sh` still validates `qodana.yaml`.
+# profile path, the exclusions and the fail threshold), the committed inspection profile and the Spring entry-point list
+# of ADR-0018 and the Axon Framework plugin pin under `.qodana/`, and the launcher that CI and developers run it with.
+# An edit to any of them alone can switch inspections off, hide findings or make the job pass without analysing. The Qodana CLI reads `qodana.yml` before `qodana.yaml`, so an added `qodana.yml` would replace the governed
+# configuration while `scripts/qodana.sh` still validates `qodana.yaml`.
 qodana.yaml
+.qodana/**
 qodana.yml
 scripts/qodana.sh
 

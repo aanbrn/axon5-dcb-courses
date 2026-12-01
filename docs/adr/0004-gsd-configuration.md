@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-25"
+date: "2026-11-30"
 decision-makers: ["repository author (decision D-14 and the planner web-search setting)"]
 ---
 
@@ -11,14 +11,15 @@ decision-makers: ["repository author (decision D-14 and the planner web-search s
 GSD reads `.planning/config.json` in every workflow, so a changed key changes how later phases are planned,
 executed and verified. GSD also writes keys at runtime through `config-set`, for example
 `workflow._auto_chain_active` while it chains phases automatically (Phase 1 research, finding 8), and a GSD
-update can add keys.
+update can add keys. Since GSD 1.23.0, a key the file leaves unset can also come from the machine-wide
+`~/.gsd/defaults.json`.
 
 Requirement AIDEV-05 asks for the project settings to be enforced as policy: a check must fail on any deviation
 until the policy itself is changed deliberately.
 
 ## Considered Options
 
-The chosen options are the two decisions under Decision Outcome. The rejected alternatives:
+The chosen options are the decisions under Decision Outcome. The rejected alternatives:
 
 1. Pinning only selected keys, as the examples in AIDEV-05 suggest. Unlisted keys, and keys added by a GSD
    update, could then change silently.
@@ -28,6 +29,46 @@ The chosen options are the two decisions under Decision Outcome. The rejected al
    not in the repository.
 4. Web access for every agent. It would widen the channel through which outside content can steer code changes
    without a gain, because executors prove facts by running tools.
+5. Leaving the gate keys unset. GSD detects no Gradle build, so the post-merge gate skips its build step, and both
+   the post-merge gate and the regression gate run `true`.
+6. Including `:build-logic:functionalTest` in the test command. The TestKit suite takes about nine minutes, CI runs
+   it in its own `functional-test` job (quick task 261125-bha), and the post-merge gate runs after every wave.
+7. Leaving the auto-chain flag out of the configuration, and declining or reverting execute-phase's `config-set`
+   write before every gate. That is a manual step on every run, and forgetting it fails the gate.
+8. Excluding `checkGsdConfigPolicy` from the test command. The gate would then miss real configuration drift.
+9. Leaving Qodana to CI only. A wave that adds a finding then merges and is caught only after the push, by a required
+   job that nobody runs locally before it.
+10. Leaving the integration suites to the build cache in the gates. In waves 7 and 8 the gate replayed
+    `:command-service:integrationTest` as FROM-CACHE while `DecisionCaptureIntegrationTest` failed in four of five runs,
+    until the fix in `7941ef2`.
+11. `--rerun-tasks`. It re-executes every task, compilation and every other suite included.
+12. `--no-build-cache` for the gate. It stops every cache load, which goes against Gradle's "Use the Build Cache" best
+    practice, and it does not re-run a suite that is already UP-TO-DATE in the checkout.
+13. A property in `courses.test-suites` that switches off caching or the up-to-date check of the suites
+    (`outputs.cacheIf`, `outputs.upToDateWhen`). That is build logic for what a built-in task option does, it goes
+    against the cacheability-annotation best practice, and a permanent switch would drop the cache that local `check`
+    relies on.
+14. The unqualified `integrationTest --rerun`. It also forces the `:tooling:test-support` smoke suite, which has no
+    race, and starts a second Axon Server container in every gate. The planning measurement was 44 seconds against
+    48 seconds for the qualified form, because the suites run in parallel, so the cost is CPU and a container rather
+    than wall time. The author asked for the narrowest selector.
+15. Re-running the component suites too. They run Axon in memory, so the timing of a real Axon Server does not reach
+    them.
+16. Re-running tasks in `workflow.build_command`. `assemble` runs no test task, so a cache hit is correct there.
+17. A `--tests` filter for the race-prone classes only. The filter limits the whole execution to those classes, so the
+    rest of the suite would not run in the gate.
+18. Re-running only in the end-of-phase regression gate. Both gates read the one `workflow.test_command` key.
+19. Leaving both keys unset and relying on a clean `~/.gsd/defaults.json` on every machine, guarded only by doctor's
+    `gsd-defaults` warning. The warning is local and advisory, and `checkGsdConfigPolicy` reads the project file alone,
+    so an inherited value never shows up in a diff.
+20. `resolve_model_ids: "omit"`, the value GSD's installer writes into the shared file for runtimes without native
+    model aliases. On Claude Code it also yields the tier alias, but elsewhere it yields another runtime's tier map or
+    an empty string, so the agent model would depend on where GSD runs instead of on this file.
+21. `resolve_model_ids: true`. It maps the tier aliases to the full Claude model IDs in GSD's own catalogue, so the
+    model an agent gets would follow the GSD release instead of Claude Code's mapping of the aliases.
+22. Leaving `runtime` to GSD's inference from the per-install marker. It resolves to Claude Code today, but only as a
+    property of the installation; the 1.23.0 loader leaves `runtime` out of its per-key merge, yet the install-time
+    model resolver of the OpenCode and Kilo agent converters still falls back to the shared file.
 
 ## Decision Outcome
 
@@ -57,9 +98,10 @@ This implements decision D-14.
    so the label guards against accidental change and the maintainer's reading of the diff remains the control.
 4. Record the reason for a non-obvious key in this ADR.
 
-Transient runtime keys such as `workflow._auto_chain_active` are never committed. Reset them before committing,
-and never copy them into the policy to make the check pass. The failure message of the check names the
-offending key path.
+`workflow._auto_chain_active` is committed at `false` on purpose, for the reason given in
+[the execute-phase gates decision](#decision-the-execute-phase-gates-run-the-gradle-build). A `true` value is still
+never committed. Every other transient runtime key is still reset before committing, and is never copied into the
+policy to make the check pass. The failure message of the check names the offending key path.
 
 ### Decision: the planner may search the web
 
@@ -97,30 +139,40 @@ Mitigations:
 
 `agent_skills` maps a GSD agent to the skills GSD injects into that agent's context at every spawn. The author
 approved the mapping below on 2026-11-23, after the skills survey of plan 02-05 (decision D-41). On 2026-11-25 the
-author added the DCB skill for the planner, the executor, the phase researcher and the verifier. A project skill is
+author added the DCB skill for the planner, the executor, the phase researcher and the verifier. On 2026-11-30 the
+author added the project's `verify-touched-modules` skill for the executor and the code fixer. A project skill is
 referenced by its directory path. A plugin skill is referenced as `global:<plugin>:<skill>`, and GSD emits it on
 the Claude runtime only.
 
-| Agent                  | Skills                                                                         | Reason                                                                                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gsd-planner`          | spike findings, DCB, `axoniq-app-dev` (Axon), `gradle-best-practices` (Gradle) | Plans must reflect the proven Axon, DCB and build facts and conventions, and follow the DCB concepts and the Axon 5 and Axon Server DCB API map.                            |
-| `gsd-executor`         | spike findings, DCB, `axoniq-app-dev`, `gradle-best-practices`                 | It writes the Kotlin and Axon code and the Gradle changes, and follows the DCB concepts and the Axon 5 and Axon Server DCB API map.                                         |
-| `gsd-phase-researcher` | spike findings, DCB, `axoniq-app-dev`                                          | Research starts from verified facts, DCB theory and Axon 5 guidance.                                                                                                        |
-| `gsd-pattern-mapper`   | spike findings                                                                 | It maps new work to the patterns the spikes proved.                                                                                                                         |
-| `gsd-code-reviewer`    | spike findings, `gradle-best-practices`                                        | It reviews code and build files against the proven constraints and build practices.                                                                                         |
-| `gsd-verifier`         | spike findings, DCB                                                            | It checks the result against verified requirements and constraints, and checks DCB semantics, for example that a consistency boundary is as narrow as the invariant allows. |
+| Agent                  | Skills                                                                                 | Reason                                                                                                                                                                                      |
+| ---------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gsd-planner`          | spike findings, DCB, `axoniq-app-dev` (Axon), `gradle-best-practices` (Gradle)         | Plans must reflect the proven Axon, DCB and build facts and conventions, and follow the DCB concepts and the Axon 5 and Axon Server DCB API map.                                            |
+| `gsd-executor`         | spike findings, DCB, verify touched modules, `axoniq-app-dev`, `gradle-best-practices` | It writes the Kotlin and Axon code and the Gradle changes, and follows the DCB concepts and the Axon 5 and Axon Server DCB API map. It verifies every module it touched before each commit. |
+| `gsd-phase-researcher` | spike findings, DCB, `axoniq-app-dev`                                                  | Research starts from verified facts, DCB theory and Axon 5 guidance.                                                                                                                        |
+| `gsd-pattern-mapper`   | spike findings                                                                         | It maps new work to the patterns the spikes proved.                                                                                                                                         |
+| `gsd-code-reviewer`    | spike findings, `gradle-best-practices`                                                | It reviews code and build files against the proven constraints and build practices.                                                                                                         |
+| `gsd-code-fixer`       | verify touched modules                                                                 | It fixes review findings in Kotlin and Gradle files, and its own syntax check has no Kotlin row, so the skill supplies its evidence: the module `check`, the architecture suite and Qodana. |
+| `gsd-verifier`         | spike findings, DCB                                                                    | It checks the result against verified requirements and constraints, and checks DCB semantics, for example that a consistency boundary is as narrow as the invariant allows.                 |
 
 The spike findings skill is the project's own `spike-findings-axon5-dcb-courses`. The two plugin skills come from
 the plugins approved in plan 02-05: `axoniq-app-dev` from `AxonIQ/agent-skills` at commit `59e7beb` and
 `gradle-best-practices` from `gradle/gradle-skills` at commit `00b7790`. The `gradle-wrapper-upgrade` skill of
 the Gradle plugin is deliberately not mapped: no agent needs it, because wrapper upgrades are not agent work.
 
-The DCB skill is `dynamic-consistency-boundaries`, which AxonIQ keeps in the Axon Framework repository but publishes
+The DCB skill is `dynamic-consistency-boundaries`, which Axoniq keeps in the Axon Framework repository but publishes
 in no marketplace, so it is vendored at commit `f521585` under `.claude/skills/`
 ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md); the full SHA lives in the skill's README). The pattern mapper
 and the code reviewer do not get it: they work from the patterns and constraints the project has proven, which the
 spike findings skill carries, while the DCB skill explains and designs consistency boundaries (its own scope
 statement).
+
+The verification skill is the project's own `verify-touched-modules` in `.claude/skills/`. On 2026-11-30 the phase 03
+regression gate failed twice on a test fixture of `:contracts-kernel`, first in detekt on the `testFixtures` source
+set and then in Qodana, because the code fixers had verified only targeted tests and Spotless. GSD has no
+configuration key for the code fixer's verification command, so the skill gives the executor and the code fixer the
+gate commands scoped to the modules they touch, and forbids marking work fixed or done on narrower evidence. It is
+tracked as a narrow exception until the repository-local plugin of AIDEV-02 exists
+([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)).
 
 Caveats:
 
@@ -128,16 +180,140 @@ Caveats:
   contributor does once per clone at project scope (see "How skills are installed" in `docs/tooling.md`), because
   enabling a plugin in `.claude/settings.json` does not install it. `scripts/doctor.sh` warns while one is missing.
   Where they are not installed, the `global:` entries have no effect: GSD still tells the agent to load them, and the
-  load finds no such skill. The project skill and the vendored DCB skill are tracked in the repository and always
+  load finds no such skill. The project skills and the vendored DCB skill are tracked in the repository and always
   resolve.
 - `axoniq-app-dev` targets Axon 5.2.x while the project pins 5.4.2. Where the plugin guidance and the project
   disagree, the spike findings skill and the ADRs win.
 - `dynamic-consistency-boundaries` targets the framework's main branch (5.5.0-SNAPSHOT at the pinned commit) while the
   project pins 5.4.2. Where it and the project disagree, the spike findings skill and the ADRs win.
-- The mapped skills enter every agent spawn, so the mapping is a trust boundary. It is limited to the project skill,
+- The mapped skills enter every agent spawn, so the mapping is a trust boundary. It is limited to the project skills,
   the vendored DCB skill and the approved plugins, and the whole-file policy pin makes any change a reviewed diff. A
   change of the vendored text is a reviewed diff of a byte-identical copy of a pinned upstream commit
   ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)).
+
+### Decision: the execute-phase gates run the Gradle build
+
+Three keys in the `workflow` object tell GSD how to build and test this repository:
+
+- `workflow.build_command` is `mise x -- ./gradlew assemble --console=plain`.
+- `workflow.test_command` is
+  `mise x -- ./gradlew build -x :build-logic:functionalTest :command-service:integrationTest --rerun --console=plain && scripts/qodana.sh`.
+- `workflow.test_gate_timeout` is `2700`, a number of seconds.
+
+`/gsd-execute-phase` runs a build gate and a test gate after it merges each wave, and a regression gate before the
+verifier.
+
+Why: GSD 1.22.0 (`governance/gsd-version`) detects Xcode, Makefile, Justfile, Cargo, Go, Python and `package.json`
+projects, and never Gradle. Without the keys, the post-merge gate skipped its build step and ran `true` as its test
+command, and the regression gate ran `true` too. A wave whose plans each passed in their own worktree could therefore
+merge into a tree that does not build. `mise x --` runs the tools pinned in `mise.toml`, as the pre-commit hook does,
+and `--console=plain` keeps the gate log readable.
+
+Qodana joins the gate (quick task 261126-pf1, [ADR-0018](0018-qodana-profile-and-axon-framework-plugin.md)). The
+`qodana` CI job is required through `ci-success`, so without it a wave that adds a finding is caught only after the
+push. `scripts/qodana.sh` analyses the committed HEAD, which after a wave merge is the merge commit, and it downloads
+and verifies the pinned Axon Framework plugin before it starts the container. `&&` works because GSD runs the command
+with `bash -c` and `normalize-test-command` returns it unchanged.
+
+The command service's integration suite re-runs on every gate (quick task 261128-fk7). In waves 7 and 8 of Phase 3 the
+gate log showed `:command-service:integrationTest FROM-CACHE`, so `DecisionCaptureIntegrationTest`, which failed in four
+of five runs until `7941ef2`, never ran in the gate. A cache hit proves little here. Gradle stores only successful task
+results, and every checkout on this machine shares one local build cache through the Gradle user home, so FROM-CACHE
+means that an earlier run with the same inputs passed once, possibly in an executor worktree. The suite races against a
+real Axon Server, and that timing is no task input
+([UP-0015](../upstream/0015-conflict-read-before-visibility.md)), so a replayed pass says nothing about the merged tree.
+
+`:command-service:integrationTest --rerun` is Gradle's built-in task option. It must follow its task selector directly.
+The qualified selector applies it to that task only, while `build` still selects every suite. The option skips the
+up-to-date check and the build-cache load: on Gradle 9.9.2, after `cleanIntegrationTest`, the suite came FROM-CACHE
+without the option and executed with it. Everything else stays cacheable: the `:tooling:test-support` smoke suite, whose
+Axon Server singleton the command service's suite exercises through its `:tooling:test-support` dependency, the unit and
+component suites, compilation and Qodana. Local `check` and `build` are unchanged. One execution per gate is one more
+sample, not a proof that no test is flaky. `workflow.build_command` is unchanged, because `assemble` runs no test task.
+
+CI makes the same change in its `integration-test` and `compose-smoke` jobs, recorded in
+[ADR-0010](0010-test-levels-as-jvm-test-suites.md).
+
+What the test gate covers: `build` runs `check`, and the `courses.test-suites` convention wires every JVM test suite
+into `check`, including `integrationTest`; `scripts/qodana.sh` then runs the `qodana` job. The test gate therefore
+covers CI's `build`, `integration-test` and `qodana` jobs together, except two things:
+
+- `checkDependencyLicences`, which CI's `build` job names explicitly and `check` does not include;
+- `:build-logic:functionalTest`, which CI runs in its `functional-test` job.
+
+The gate needs a running Docker-compatible engine, because the integration suites use Testcontainers and Qodana runs in
+a container.
+
+Cost: measured on Gradle 9.9.2 with unchanged inputs, the Gradle part of the gate took 6 seconds with every task cached
+and 41 seconds with the re-run, so each gate costs about 35 seconds more. That is the price of one real execution of the
+suite, plus a second pass of `koverXmlReport`, which depends on its results. The variants that cost less lose the
+guarantee, as options 14 to 18 show.
+
+Timeouts:
+
+- The post-merge build step has a fixed 300-second limit in GSD that no key changes, and a timeout there is a warning.
+- `workflow.test_gate_timeout` replaces GSD's 600-second default.
+- 2700 seconds is 45 minutes. It covers the Gradle build plus a Qodana run whose analysis cache is empty, which is every
+  run, because the launcher empties it (ADR-0018), and a first run that also pulls the image and fills the Gradle home,
+  which takes about half an hour. A post-merge timeout stays a warning and a regression-gate timeout halts the phase.
+- Measured on 2026-11-26, the configured command ran through `run-with-timeout` exactly as the gates run it and exited 0
+  in 143 seconds with a warm Gradle build cache; the Qodana step alone takes about 100 to 140 seconds with an empty
+  analysis cache. The earlier measurement of the build alone (64 seconds with the build cache off and every task re-run,
+  144 tasks, integration suites included) still applies, so a gate that reaches the limit points to a hung step.
+  The regression gate: the end-of-phase regression gate consumes the same keys. It takes its command from
+  `workflow.test_command` first and bounds it with `workflow.test_gate_timeout`. With the key set, it runs the whole
+  command rather than only the test files of earlier phases, which GSD uses only in its pytest fallback. A timeout there
+  halts the phase before verification, while in the post-merge gate it is only a warning. `/gsd-audit-fix` reads the same
+  two keys.
+- Measured on 2026-11-28, the configured command ran through `run-with-timeout` as the gates run it, with the Gradle
+  part finishing in 42 seconds and the command service's suite executed. The Qodana step then stopped on a finding in
+  committed test code that this change does not touch, and the command ended after 161 seconds in total, so the
+  2700-second limit still fits with a wide margin.
+
+The pinned auto-chain flag: the gated `check` includes `checkGsdConfigPolicy`, and `/gsd-execute-phase` started
+without `--auto` always runs `config-set` to set `workflow._auto_chain_active` to `false` before it reads the
+configuration. Without the key in the file, that write appends it, the policy check then sees an added key, and the gate
+fails on a change the author never made. The configuration and the policy therefore carry the key at `false`, at the
+position where `config-set` appends it. The write then changes no byte, so the policy check in the gated build stays
+green.
+
+Known limit: a run started with `--auto`, or a plan or discuss run with `--chain`, sets the key to `true`, and the
+policy check then fails until the key is reset to `false`. The author does not use those modes.
+
+### Decision: the runtime and the model-ID mode are explicit
+
+Two top-level keys are set: `runtime` is `"claude"` and `resolve_model_ids` is `false`. The author decided this on
+2026-11-30.
+
+Why: since GSD 1.23.0 (`governance/gsd-version`), the configuration loader fills a fixed list of keys that
+`.planning/config.json` leaves unset from `~/.gsd/defaults.json`, one key at a time (`GLOBAL_DEFAULTS_RESOLUTION_KEYS`
+in GSD's `config-loader.cjs`, GSD change #4071). `resolve_model_ids` is on the list, and GSD's installer writes `"omit"`
+for it into that shared file whenever it installs GSD for a runtime without native model aliases (#1156); the installer
+also stamps `runtime` there with the first runtime it installed. The author's machine held `"omit"` and `"opencode"`
+from such an install. Doctor's `gsd-defaults` step flagged them and they are now removed, but any contributor machine
+that installs GSD for another runtime gets them back.
+
+The measurement of 2026-11-30: with a scratch GSD home (`GSD_HOME`) whose `defaults.json` held
+`"resolve_model_ids": "omit"` and `"runtime": "opencode"`, `config-get resolve_model_ids` returned `omit` and
+`config-get runtime` found no key before the change, and `false` and `claude` after it. A key the project sets is never
+outranked by the global layer.
+
+What the values mean:
+
+- `false` is GSD's documented default. GSD passes Claude Code the tier aliases (`opus`, `sonnet`, `haiku`) that
+  `model_profile` selects per agent, and Claude Code maps them to its current models.
+- `claude` is the runtime this repository installs GSD for (`--claude --local`, `docs/tooling.md`). Its runtime
+  descriptor declares `dispatch.isolation: harness-worktree`, which the isolated executor dispatches of
+  `.claude/CLAUDE.md` ("Agent Git Workflow") rely on. The project key comes before the per-install marker wherever GSD
+  resolves the runtime.
+
+No behaviour change today: with a clean `~/.gsd/defaults.json` GSD already resolved both values, and `resolve-model`
+returns `opus` for `gsd-planner`, `sonnet` for `gsd-executor` and `haiku` for `gsd-plan-checker` before and after.
+
+The residual: the other keys of the merge list that this file leaves unset, for example `context_window`, `effort`,
+`model_overrides` and `response_language`, can still come from a machine's defaults. `checkGsdConfigPolicy` compares the
+two files only, so it cannot see an inherited value; doctor's `gsd-defaults` step (AIDEV-07) remains the guard and warns
+while the shared file sets any key.
 
 ### Consequences
 
@@ -145,6 +321,14 @@ Caveats:
 - A GSD update that adds keys fails `check` until the policy is updated deliberately.
 - Planning runs cost more.
 - Plans may cite web sources, and the executors' runs remain the proof.
+- Every post-merge gate (after each wave) and the regression gate run the full Gradle build locally, which lengthens
+  phase execution and needs a running Docker engine.
+- Each gate also runs Qodana, which takes a few minutes more, needs the Qodana image and downloads the pinned plugin
+  when it is not cached.
+- Every gate executes the command service's integration suite, even when nothing it tests changed, which costs about
+  35 seconds per gate.
+- `runtime` and `resolve_model_ids` no longer depend on the machine that runs GSD. The other keys GSD merges from
+  `~/.gsd/defaults.json` still do, and only doctor's warning shows them.
 
 ## More Information
 
@@ -161,3 +345,18 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   maintainer or external contributors arrive (as in [ADR-0003](0003-governance-gate-trust-boundary.md)).
 - The whole-file pin: revisit when transient keys keep failing the check. Decide then, as a policy change,
   whether to ignore them.
+- Gate commands: revisit when a gate run approaches the 2700-second limit, when GSD gains a separate gate key for
+  Qodana, when a gate times out, when CI's `build` or `integration-test` job changes the tasks it runs,
+  when the build-logic TestKit suite becomes fast enough to join the test gate (the pending STATE.md todo on
+  parallelising it), when another module gets its own Axon Server integration suite (add its path to the gate command,
+  the policy and both CI jobs of [ADR-0010](0010-test-levels-as-jvm-test-suites.md)), when a component or unit test
+  proves flaky, when a gate replays a cached pass of a test that is later found flaky, when a GSD release offers its own
+  way to bypass the cache in gates, when a GSD update changes how the gates or `config-set` handle these keys (check
+  this during the GSD update review in `docs/tooling.md`, section "GSD updates"), or when the author starts using
+  `--auto` or `--chain`, which flips the pinned `workflow._auto_chain_active` flag.
+- The verification skill: revisit when a GSD release adds a verification-command key or a Kotlin check for the code
+  fixer, and when the repository-local plugin of AIDEV-02 lands in Phase 8, which takes the skill over.
+- Explicit runtime and model-ID keys: revisit when the project runs GSD on a second runtime, when a GSD release changes
+  the default of `resolve_model_ids` or the keys it merges from `~/.gsd/defaults.json` (check this during the GSD update
+  review in `docs/tooling.md`, section "GSD updates"), or when a key this file leaves unset turns out to be inherited
+  from a machine's defaults. Decide then, as a policy change, whether to set it too.

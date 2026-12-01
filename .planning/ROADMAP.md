@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Repository, Build & CI Foundation** - Reference-quality build, formatting, CI and governance before any runtime code (completed 2026-11-22)
 - [x] **Phase 2: Runtime Infrastructure & DCB Spikes** - Axon Server DCB proven, test infrastructure ready, high-risk unknowns resolved in ADRs (completed 2026-11-25)
-- [ ] **Phase 3: Command Walking Skeleton** - Core invariants (unique name, capacity, per-student limit) enforced by DCB under real concurrency
+- [x] **Phase 3: Command Walking Skeleton** - Core invariants (unique name, capacity, per-student limit) enforced by DCB under real concurrency (completed 2026-12-01)
 - [ ] **Phase 4: Read Side & Live Queries** - Query service with idempotent PostgreSQL projections, QueryBus queries and subscription queries
 - [ ] **Phase 5: BFF & First Live UI** - End-to-end path from the browser through REST/OpenAPI to SSE live updates
 - [ ] **Phase 6: Containerised System** - Whole system from buildpack images with one `docker compose up`, healthy and restart-safe
@@ -169,14 +169,69 @@ Plans:
 **Goal**: The command service enforces the core multi-entity invariants (unique course name, course capacity, per-student course limit) through DCB decisions, proven under real concurrency. Decision records and idempotency are built in from the very first event.
 **Mode:** mvp
 **Depends on**: Phase 2
-**Requirements**: COURSE-01, COURSE-02, STUD-01, STUD-02, SUBS-01, SUBS-02, SUBS-03, SUBS-05, SUBS-06, SUBS-07, IDEM-01, IDEM-02, DEMO-01, TEST-01, TEST-02, TEST-06, TEST-08, TEST-15, DOC-05
+**Requirements**: COURSE-01, COURSE-02, COURSE-07, STUD-01, STUD-02, SUBS-01, SUBS-02, SUBS-03, SUBS-05, SUBS-06, SUBS-07, IDEM-01, IDEM-02, DEMO-01, TEST-01, TEST-02, TEST-06, TEST-08, TEST-15, DOC-05
 **Success Criteria** (what must be TRUE):
   1. Commands sent to the command service register students, create courses with client-generated TypeIDs, and subscribe and unsubscribe students. Duplicate (normalised) course names, full courses, duplicate subscriptions, the 3-course limit and unknown students or courses are rejected as typed results with stable error codes, never as technical errors.
   2. In a concurrent integration test against real Axon Server, many students race for the last seats, and the run ends with exactly `capacity` subscriptions and zero infrastructure errors. Append conflicts are retried transparently within a bounded policy.
-  3. Re-sending any command with the same idempotency key returns the original outcome and appends no new events.
+  3. Re-sending a state-changing command with the same idempotency key returns the original outcome and appends no new events; a rejected command changed nothing and is decided afresh.
   4. Every appended event carries the expected tags and its decision record (criteria, consistency marker, outcome, retries). Given-when-then tests assert tags and boundaries, including narrow-boundary no-conflict cases, and a reflection test checks the tags of every event class.
   5. Tests read as a business specification (prose names, business-rule tags), and architecture tests enforce module and slice boundaries. The aggregated Kover report meets the high threshold for decision logic, and every slice has an Event Modeling description.
-**Plans**: TBD
+**Plans:** 32/32 plans complete (7 gap-closure plans from UAT: G-03-20, G-03-114, G-03-116)
+
+Plans:
+**Gap closure (UAT)**
+- [x] 03-26-PLAN.md — G-03-20: `Coming from aggregates` subsection in the Context of ADR-0020..ADR-0024 with dated no-decision-changed notes; ADR template guidance and DOC-03 content clause as the recurrence guard (wave 1)
+- [x] 03-27-PLAN.md — G-03-114: kernel extension point `UuidGenerator` (one identifier source, ServiceLoader selection, UUIDv7 default `Version7UuidGenerator` with `timeOrdered()` and `unguessable()`), entity IDs and idempotency keys on it, specification tests, kernel clause of IDEM-04 and the regenerated catalogue (wave 1)
+- [x] 03-28-PLAN.md — G-03-114: ServiceLoader-registered `UuidGeneratorIdentifierFactory` in the command service delegating to `UuidGenerator`, Axon Server, Spring and unit proofs, architecture rule, Axon clause of IDEM-04 and the regenerated catalogue (wave 2)
+- [x] 03-29-PLAN.md — G-03-114: ADR-0025 (author decisions of 2026-11-30: scope of indexed or persisted identifiers, one source, names; out-of-scope third-party sites; factory move obligation), pointers in ADR-0007/0020/0021, T-03-16/AR-03-03 rationale, IDEM-04 standing obligation (wave 3)
+- [x] 03-30-PLAN.md — G-03-116: the fresh-agent reader test (majority of three runs, author decision AD-5) and the shape check committed as the standing scripts `scripts/adr/reader-test.sh` and `scripts/adr/shape-check.sh`; tracer: scenario-led `Coming from aggregates` subsection at the start of the Context of ADR-0022, gated by both (wave 1)
+- [x] 03-31-PLAN.md — G-03-116: reader, room, placement, inverted case and the reader-test gate (naming the scripts) in the ADR template and the DOC-03 clause; then ADR-0021 and ADR-0024 in the same shape with the `scripts/adr/` gate (wave 2)
+- [x] 03-32-PLAN.md — G-03-116: the same for ADR-0020 (framed as the cost DCB adds), ADR-0023 and ADR-0026; shape check over all six ADRs (wave 3)
+
+**Wave 1**
+- [x] 03-01-PLAN.md — Tracer: register a student end to end on Axon Server (decision model, contracts, slice registration)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 03-02-PLAN.md — Kernel registries, `AxonTestFixture` factory and the register-student specification
+- [x] 03-03-PLAN.md — `CourseName`/`Capacity`, the one normalisation function, JSON for every value type
+- [x] 03-04-PLAN.md — Decision record core: knowledge marker and rejection-code slot in the capture
+- [x] 03-05-PLAN.md — Conflict retry with capped full jitter, configurable bound and typed overload error
+- [x] 03-06-PLAN.md — Diagram pipeline: stamped SVG via the pinned `mermaid-cli` and a Docker-free drift check
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 03-07-PLAN.md — `DecisionRecorded` published by a non-blocking publisher, diagnostics namespace rule
+- [x] 03-08-PLAN.md — Create a course: new `CourseCreated`, create-course slice and decision tests
+- [x] 03-09-PLAN.md — Fixed slice template, register-student Event Modeling page, ADR-0017
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [x] 03-10-PLAN.md — Spring Boot command service (actuator health only), publisher as recorder, component test of the wiring
+- [x] 03-11-PLAN.md — Capacity harness retired: capture and retry proven on real decisions with an append barrier
+- [x] 03-12-PLAN.md — Subscribe and unsubscribe slices
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [x] 03-13-PLAN.md — Idempotency inside the DCB decision: interceptor, key tag, fingerprint
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [x] 03-14-PLAN.md — Event catalogue, golden files, tag reflection test, event-type rules
+- [x] 03-15-PLAN.md — Slice, command-contract, diagnostics-isolation and `@Suppress` reason rules
+- [x] 03-16-PLAN.md — Decision reference on every event and rejection code on every record
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [x] 03-17-PLAN.md — Axon Server proofs: 40-way last-seat race, narrow boundaries, typed overload
+- [x] 03-18-PLAN.md — Axon Server proofs: idempotency races, decision records, Spring service end to end
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [x] 03-19-PLAN.md — Event Modeling pages for create-course, subscribe and unsubscribe
+- [x] 03-20-PLAN.md — ADR-0020..ADR-0024 (decision records, idempotency, values, events, retry)
+- [x] 03-21-PLAN.md — Aggregated Kover verification with layered thresholds, CI summary and artifact
+- [x] 03-22-PLAN.md — Rejection-code catalogue with drift check
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [x] 03-23-PLAN.md — Overview board and the page-per-handler rule
+- [x] 03-24-PLAN.md — Business-rule catalogue, rule tags and prose-name rules
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [x] 03-25-PLAN.md — Phase-end Qodana confirmation with the pinned Axon Framework plugin, amends ADR-0018
 **Research**: Yes. Topics: decision-record capture on `EventStorageEngine` (an `@Internal` SPI; fallback is explicit per-slice stamping), conflict retry after the Axon Server hop (`AsyncRetryScheduler`, `FilteringRetryPolicy`, `RetryingCommandBus` in the Spring starter), tag value length and charset.
 
 ### Phase 4: Read Side & Live Queries
@@ -329,10 +384,10 @@ Some requirements are delivered and verified in one phase but set a standing rul
 | INFRA-09, INFRA-10 | Phase 1 | New versions (compose images, buildpacks, `.nvmrc`, `packageManager`, npm packages) go only to their single source and are covered by Renovate. New tasks are cacheable, with declared inputs and outputs, and every task a convention plugin registers has a group and a description. Sub-scopes delivered by the phase that introduces the artefact: Phase 2 — compose and Testcontainers images (Axon Server, PostgreSQL, etc.) as catalog entries with tag and digest, passed to integration tests as task-input system properties and to compose through a Gradle-generated versions env file, with no image literals and both checked in CI (INFRA-09), plus Testcontainers singletons with local reuse (INFRA-10); Phase 5 — `packageManager` in `package.json`, exact npm versions with `pnpm-lock.yaml`, and the Gradle Node plugin convention reading `.nvmrc` (INFRA-09); Phase 6 — Paketo builder/run images and buildpacks with tag and digest (INFRA-09) and reused buildpack caches (INFRA-10). |
 | INFRA-16, TEST-09, TEST-10, TEST-13 | Phase 1 | Every new file carries an SPDX header and is auto-formatted. Public contracts and decision logic have KDoc. Biome lints TypeScript from the moment the frontend exists (Phase 5). |
 | CICD-01, CICD-08 | Phase 1 | Every new test level, analysis and report joins the CI workflow; coverage reporting joins in Phase 3 with Kover (TEST-08). Every new workflow, script and compose file is linted locally and in CI; `docker compose config` validation joins with the first compose file in Phase 2 (CICD-08). |
-| DOC-03, UPS-01..04 | Phase 2 | Every significant decision gets an ADR in the phase that makes it. Every upstream defect gets a record, and every workaround gets a marker. |
+| DOC-03, UPS-01..04 | Phase 2 | Every significant decision gets an ADR in the phase that makes it. An ADR whose decision departs from aggregate practice starts its Context with a `Coming from aggregates` subsection that reads on its own, two to four short paragraphs for a developer who knows Axon Framework 4 aggregates and has not met DCB terms (one concrete moment of the courses domain, how an aggregate design models it, what visibly goes wrong, what DCB does, every DCB term avoided or explained where it appears), with the rest of the Context under `In this project`, as `docs/templates/adr.md` describes; the plan that writes such an ADR puts the subsection into its must-haves, routes the research rows that contrast aggregates (Don't Hand-Roll, State of the Art) into `read_first`, gives the writer the reader, the shape and the points to convey but no drafted text, and gates the subsection with an independent fresh-agent reader test instead of a sentence count (a reader agent gets only the subsection and the reader definition and retells the scenario, the aggregate outcome and the DCB answer, a judge agent checks the retelling against the points, and over three runs no term or outside reference may be reported by two readers, while two readers must find the text clear and two judges every point conveyed; `scripts/adr/reader-test.sh` runs it with the points the plan keeps in a `points-NNNN` block, and `scripts/adr/shape-check.sh` checks the shape); the ADR tells its scenario in words, and DOC-07 and DOC-08 (Phase 13) add diagrams, code and the comparison across scenarios. Every upstream defect gets a record, and every workaround gets a marker. |
 | TEST-11, TEST-12, TEST-14 | Phase 2 | New tests go into the right suite, shared helpers live in `testFixtures`, and the standard toolchain applies (frontend: Vitest, Testing Library, MSW). A JVM test class name ends with the suffix of its suite: `*Test` (`test`), `*ComponentTest` (`componentTest`), `*IntegrationTest` (`integrationTest`), `*ArchitectureTest` (architecture rules), `*FunctionalTest` (`functionalTest`, Gradle TestKit); a Konsist rule enforces it per source set. Other runners keep their own convention: Playwright `*.spec.ts` in `e2e/`, Vitest `*.test.ts(x)` next to the code, Gatling `*Simulation`. Every module that applies `courses.test-suites` gets Kover coverage of all three JVM suites automatically. |
 | CICD-09 (npm half), UPS-02 (index on the site) | Phase 5 | Phase 2 delivers the JVM half of the licence check and the generated upstream index. With `package.json` and `pnpm-lock.yaml` (Phase 5), npm dependencies join the same licence policy (D-30); the documentation-site skeleton publishes the generated upstream index with statuses. |
-| IDEM-04 | Phase 2 | TypeID everywhere. Read models store native `uuid`, and the API boundary rejects malformed or wrong-type IDs (Phase 5 onward). |
+| IDEM-04 | Phase 2 | TypeID everywhere. Read models store native `uuid`, and the API boundary rejects malformed or wrong-type IDs (Phase 5 onward). Project code generates identifiers only through the kernel's `UuidGenerator`, whose default is UUIDv7 (ADR-0025). Every JVM that builds Axon messages has exactly one registration of the project `IdentifierFactory` (`UuidGeneratorIdentifierFactory`) on its runtime classpath, and the phase that adds the second such JVM (the query service, Phase 4) moves the factory and its service file from the command service into a shared backend module that every service depends on. The frontend generates idempotency keys as UUIDv7 with unguessable random bits (Phase 5). Phase 6 proves both ServiceLoader lookups in the built images. |
 | IDEM-01, IDEM-02, DEMO-01 | Phase 3 | Every new state-changing command accepts an idempotency key, uses client-generated IDs and stamps its decision record. |
 | TEST-01, TEST-02, TEST-06, TEST-08, TEST-15 | Phase 3 | Every new decision gets given-when-then tests with tag assertions, prose names and rule tags. Architecture rules grow with new modules and slices. Every `@Suppress` carries a comment with its reason, checked by a Konsist rule. Coverage thresholds hold, and automation logic gets the high threshold in Phase 10. |
 | TEST-03 | Phase 3 onward (verified in Phase 10) | Every service gets component tests from the phase that creates it. |
@@ -350,13 +405,13 @@ Some requirements are delivered and verified in one phase but set a standing rul
 **Execution Order:**
 Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12 → 13
 
-**Coverage:** 150/150 v1 requirements mapped (see REQUIREMENTS.md Traceability)
+**Coverage:** 151/151 v1 requirements mapped (see REQUIREMENTS.md Traceability)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Repository, Build & CI Foundation | 21/21 | Complete    | 2026-11-22 |
 | 2. Runtime Infrastructure & DCB Spikes | 31/31 | Complete    | 2026-11-25 |
-| 3. Command Walking Skeleton | 0/TBD | Not started | - |
+| 3. Command Walking Skeleton | 32/32 | Complete    | 2026-12-01 |
 | 4. Read Side & Live Queries | 0/TBD | Not started | - |
 | 5. BFF & First Live UI | 0/TBD | Not started | - |
 | 6. Containerised System | 0/TBD | Not started | - |

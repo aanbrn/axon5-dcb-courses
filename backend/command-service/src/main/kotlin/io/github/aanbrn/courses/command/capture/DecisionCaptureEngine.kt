@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.command.capture
 
+import java.time.Duration
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import org.axonframework.common.infra.ComponentDescriptor
@@ -32,7 +34,8 @@ import org.axonframework.messaging.eventhandling.EventMessage
  *
  * The decorator never changes the outcome of an append. When the store rejects one, it asks the store for the event
  * that caused the conflict, records it and then re-raises the original failure, so the unit of work fails exactly as it
- * would without capture.
+ * would without capture. Axon Server can send the rejection before that event is readable, so the decorator asks again,
+ * after short and growing waits, until the event appears or the waits run out.
  *
  * ### Why this seam, and what keeps it honest
  *
@@ -54,15 +57,19 @@ import org.axonframework.messaging.eventhandling.EventMessage
  *
  * @param delegate the engine that stores the events
  * @param recorder receives the record of each finished attempt
+ * @param attempts numbers the attempts of a command; shared with [DecisionReferenceProvider], so that the `attempt` an
+ *   event carries is the number of the record of the attempt that committed it
+ * @param conflictReadDelays the waits before each further read of the event that caused a conflict, used in turn while
+ *   the store shows none; the default waits 10 ms and doubles up to 640 ms, about 1.3 s in all
  */
 // UPSTREAM: UP-0001 Axon offers no public extension point for decision capture; replace the `@Internal` decoration
 // when it does.
 class DecisionCaptureEngine(
     private val delegate: EventStorageEngine,
     private val recorder: DecisionRecorder,
+    private val attempts: AttemptCounter,
+    private val conflictReadDelays: List<Duration> = CONFLICT_READ_DELAYS,
 ) : EventStorageEngine by delegate {
-
-    private val attempts = AttemptCounter()
 
     /**
      * Sources the events for [condition] and notes the criteria and every event the unit of work receives.
@@ -77,9 +84,13 @@ class DecisionCaptureEngine(
         val draft = draftOf(context)
         draft.sourcingCriteria += condition.criteria().toString()
         return stream.onNext { entry ->
-            // The entry that carries the consistency marker is not an event, so it is not part of what was seen.
-            if (entry.getResource(ConsistencyMarker.RESOURCE_KEY) == null) {
+            val marker = entry.getResource(ConsistencyMarker.RESOURCE_KEY)
+            if (marker == null) {
                 draft.sourcedEvents += describe(entry.message())
+            } else {
+                // The entry that carries the consistency marker is not an event, so it is not part of what was seen. It
+                // tells where what was seen ends.
+                draft.noteSourcedUpTo(marker)
             }
         }
     }
@@ -165,7 +176,7 @@ class DecisionCaptureEngine(
             transaction.commit().exceptionallyCompose { failure -> diagnose(failure, draft, condition, context) }
 
         override fun afterCommit(commitResult: R): CompletableFuture<ConsistencyMarker> =
-            transaction.afterCommit(commitResult).whenComplete { marker, _ ->
+            transaction.afterCommit(commitResult).whenComplete { marker: ConsistencyMarker?, _: Throwable? ->
                 draft.markerAfterCommit.set(marker?.toString())
             }
     }
@@ -174,6 +185,12 @@ class DecisionCaptureEngine(
      * When [failure] is a DCB conflict, sources the first event that matches the append criteria beyond the consistency
      * marker and notes it as the conflicting event. Always completes with the original [failure], never with a
      * different outcome.
+     *
+     * Axon Server rejects an append as soon as its condition check sees the competing transaction, and the events of
+     * that transaction become readable only at about the time that transaction is acknowledged, which can be after the
+     * rejection has arrived. A read right after the rejection can therefore end without the event that caused it, so a
+     * read that finds nothing is repeated after each of [conflictReadDelays]. The record names no conflicting event
+     * only when none became readable in that time or a read failed, and a warning says so.
      */
     // UPSTREAM: UP-0002 Axon's ConflictDiagnosingEventStorageEngine does not unwrap CompletionException on the Axon
     // Server path, so this function searches the whole cause chain itself.
@@ -188,17 +205,56 @@ class DecisionCaptureEngine(
         }
         val beyondMarker =
             SourcingCondition.conditionFor(condition.consistencyMarker().position(), condition.criteria())
-        return delegate
-            .source(beyondMarker, context)
-            .filter { it.message() !is TerminalEventMessage }
-            .first()
-            .asCompletableFuture()
-            .handle { entry, _ -> draft.conflictingEvent.set(entry?.message()?.let(::describe)) }
+        return firstEventOf(beyondMarker, context, conflictReadDelays)
+            .handle { event, error ->
+                if (event == null) {
+                    LOGGER.log(
+                        System.Logger.Level.WARNING,
+                        "No event beyond ${condition.consistencyMarker()} that caused the conflict was readable, " +
+                            "so the decision record names none",
+                        error,
+                    )
+                }
+                draft.conflictingEvent.set(event?.let(::describe))
+            }
             .thenCompose { CompletableFuture.failedFuture(failure) }
     }
 
+    /**
+     * Sources the first event that [condition] matches and, while the store shows none, sources again after each of
+     * [delays] in turn. The waits hold no thread.
+     *
+     * @return the first event, or `null` when none was readable by the last read
+     */
+    // UPSTREAM: UP-0015 Axon Server can reject an append before the events that caused the rejection are readable, so
+    // a single read beyond the marker can miss them; the record says when one read suffices again.
+    private fun firstEventOf(
+        condition: SourcingCondition,
+        context: ProcessingContext?,
+        delays: List<Duration>,
+    ): CompletableFuture<EventMessage?> =
+        delegate
+            .source(condition, context)
+            .filter { it.message() !is TerminalEventMessage }
+            .first()
+            .asCompletableFuture()
+            .thenCompose { entry ->
+                val delay = delays.firstOrNull()
+                if (entry != null || delay == null) {
+                    CompletableFuture.completedFuture(entry?.message())
+                } else {
+                    CompletableFuture.completedFuture(Unit)
+                        .thenComposeAsync(
+                            { firstEventOf(condition, context, delays.drop(1)) },
+                            CompletableFuture.delayedExecutor(delay.toNanos(), TimeUnit.NANOSECONDS),
+                        )
+                }
+            }
+
     private companion object {
         val DRAFT_KEY: ResourceKey<DecisionDraft> = ResourceKey.withLabel("decisionDraft")
+        val CONFLICT_READ_DELAYS: List<Duration> = listOf(10L, 20L, 40L, 80L, 160L, 320L, 640L).map(Duration::ofMillis)
+        val LOGGER: System.Logger = System.getLogger(DecisionCaptureEngine::class.java.name)
     }
 }
 
@@ -207,7 +263,7 @@ class DecisionCaptureEngine(
  * unit of work ends. The unit of work completes or fails exactly once, so exactly one record is made.
  */
 internal class DecisionDraft(
-    context: ProcessingContext,
+    private val context: ProcessingContext,
     private val recorder: DecisionRecorder,
     attempts: AttemptCounter,
 ) {
@@ -219,6 +275,7 @@ internal class DecisionDraft(
     val appendedEvents = CopyOnWriteArrayList<RecordedEvent>()
     val appendCriteria = AtomicReference<String?>()
     val consistencyMarker = AtomicReference<String?>()
+    private val knowledgeMarker = AtomicReference<ConsistencyMarker?>()
     val markerAfterCommit = AtomicReference<String?>()
     val conflictingEvent = AtomicReference<RecordedEvent?>()
 
@@ -234,6 +291,21 @@ internal class DecisionDraft(
             )
         }
         context.onError { _, _, error -> finish(attempts, outcomeOf(error)) }
+    }
+
+    /**
+     * Folds the consistency marker of a finished source stream into the position the decision's knowledge ends at.
+     *
+     * The first marker is kept, and a later one lowers it, because the lowest marker is the safest position to claim
+     * knowledge up to. This is the rule Axon's `DefaultEventStoreTransaction` uses for the marker of the append
+     * condition, so a decision that appends carries the same position in both places.
+     *
+     * @param marker the marker the store reported at the end of a source stream
+     */
+    fun noteSourcedUpTo(marker: ConsistencyMarker) {
+        knowledgeMarker.updateAndGet { current ->
+            if (current == null || current == ConsistencyMarker.ORIGIN) marker else current.lowerBound(marker)
+        }
     }
 
     /** Notes what the append asked the store to check and what it carries. */
@@ -265,8 +337,10 @@ internal class DecisionDraft(
                 sourcedEvents = sourcedEvents.toList(),
                 appendCriteria = appendCriteria.get(),
                 consistencyMarker = consistencyMarker.get(),
+                knowledgeMarker = knowledgeMarker.get()?.toString(),
                 appendedEvents = appendedEvents.toList(),
                 outcome = outcome,
+                rejectionCode = context.getResource(DecisionCaptureKeys.REJECTION_CODE),
             )
         @Suppress(
             "TooGenericExceptionCaught",
@@ -286,18 +360,22 @@ internal class DecisionDraft(
 /**
  * Numbers the attempts of a command by its identifier.
  *
+ * It is one component shared by two parties with different jobs: the [DecisionCaptureEngine] advances it when an
+ * attempt ends ([next]), and the [DecisionReferenceProvider] reads the number of the attempt that is running ([peek]),
+ * so that an event and the record of its attempt agree on the number.
+ *
  * A command that ends without a conflict is forgotten, because it is not retried. A command that conflicts is kept for
  * its retry, and the number of commands kept is bounded: when a retry never comes, for example because the retries ran
  * out, the oldest kept command is dropped first instead of the map growing for the life of the service.
+ *
+ * @param capacity the most commands kept for a retry
  */
-internal class AttemptCounter(private val capacity: Int = DEFAULT_CAPACITY) {
-    private val attempts =
-        object : LinkedHashMap<String, Int>() {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Int>): Boolean = size > capacity
-        }
+class AttemptCounter(private val capacity: Int = DEFAULT_CAPACITY) {
+    private val attempts = LinkedHashMap<String, Int>()
 
     /**
-     * Returns the 1-based number of the attempt that just ended.
+     * Returns the 1-based number of the attempt that just ended. When keeping the command exceeds the capacity, it
+     * drops the command kept longest.
      *
      * @param commandId the identifier of the command, or `null` outside a command, which is always attempt 1
      * @param retryExpected whether the command is retried after this attempt
@@ -306,9 +384,22 @@ internal class AttemptCounter(private val capacity: Int = DEFAULT_CAPACITY) {
     fun next(commandId: String?, retryExpected: Boolean): Int {
         if (commandId == null) return 1
         val attempt = (attempts[commandId] ?: 0) + 1
-        if (retryExpected) attempts[commandId] = attempt else attempts.remove(commandId)
+        if (retryExpected) {
+            attempts[commandId] = attempt
+            while (attempts.size > capacity) attempts.pollFirstEntry()
+        } else {
+            attempts.remove(commandId)
+        }
         return attempt
     }
+
+    /**
+     * Returns the 1-based number of the attempt that is running now, without ending it: one more than the number of
+     * attempts of the command that ended in a conflict.
+     *
+     * @param commandId the identifier of the command
+     */
+    @Synchronized fun peek(commandId: String): Int = (attempts[commandId] ?: 0) + 1
 
     private companion object {
         const val DEFAULT_CAPACITY = 10_000

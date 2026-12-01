@@ -1,0 +1,477 @@
+---
+status: "accepted"
+date: "2026-11-26"
+decision-makers: ["repository author (decision D-27 of phase 03, as amended on 2026-11-26)"]
+---
+
+# ADR-0018: Qodana runs a committed inspection profile, Spring entry points and the pinned Axon Framework plugin
+
+## Context and Problem Statement
+
+The required `qodana` job runs the IntelliJ IDEA inspections of the Community image with `failThreshold: 0`, no baseline
+and no suppression (D-27). At commit `6a9b2e6` it reported 12 findings that the author's IDE did not show:
+
+- 10 `UnusedSymbol` on members that only a framework calls: four `@CommandHandler` `handle` methods, four
+  `@EventSourcingHandler(payloadType = ...)` handlers, the `@InjectEntityId` constructor property of `EnrolmentDecision`
+  and the `@Bean` method of the test configuration of `CommandServiceComponentTest`.
+- 2 `SameParameterValue` on the public contract constructors `RegisterStudentResult.Rejected(code)` and
+  `UnsubscribeResult.Rejected(code)`; `code` is the shared result shape of D-17.
+
+The IDE has the bundled Spring plugins and the Axon Framework plugin, which mark those members as used. The Community
+image has neither. The IDE also showed an error that Qodana never reported, at `DecisionCaptureEngine.kt:172`: an
+inaccessible `org.jetbrains.annotations.UnknownNullability` annotation on an inferred type. D-27 named the plugin route
+first (pinned version, checksum, never "latest") and a profile with entry points as the fallback.
+
+## Decision Drivers
+
+- Zero findings with `failThreshold: 0`, no baseline and no suppression.
+- The gate and the IDE agree, so the committed profile is also importable into the IDE.
+- Third-party code that runs inside a required gate is pinned, verified and reviewed on every bump.
+- A mechanism that silently stops working turns the gate red instead of leaving it green.
+
+## Considered Options
+
+- Suppressions in the code. Rejected by D-27.
+- A baseline. Rejected by D-27.
+- Registering the handlers explicitly instead of by annotation. A design change of the framework wiring to please an
+  inspection.
+- Entry points through the `bootstrap` key of `qodana.yaml`. Tried and failed in this repository (see Outcome).
+- Entry points installed by the launcher, with an analysis cache that is emptied every run (chosen, for Spring).
+- Spring by a code change to the test bean. Not needed once the entry point exists.
+- The `plugins:` key of `qodana.yaml` for Axon. Rejected: Qodana installs whatever version the Marketplace resolves at
+  run time, which does not meet D-27 (pinned version and checksum).
+- The pinned Axon Framework plugin, downloaded by version, verified and mounted read-only by the launcher (chosen, for
+  Axon).
+- Axon annotations as entry points. Rejected: a duplicate mechanism hides a plugin that fails to load.
+- A YAML profile or an XML profile. XML chosen, because the IDE can import it.
+
+## Decision Outcome
+
+Chosen: a committed XML profile, the Spring entry points installed by the launcher, and the pinned Axon Framework
+plugin as the only mechanism for Axon, with every framework annotation covered by exactly one mechanism.
+
+### The profile
+
+`.qodana/profiles/courses.xml` is loaded by `profile.path` in `qodana.yaml` (Qodana logs "Inspecting with the 'courses'
+profile"; the launcher passes no profile flag, which would override it). It is IntelliJ's `Default` plus two deviations,
+pinned by `checkQodanaProfile`:
+
+- **`SameParameterValue.highestModifier` is `PRIVATE`.** The inspection skips a method whose visibility sorts before the
+  option (the enum order is `PUBLIC`, `PROTECTED`, `PACKAGE_LOCAL`, `PRIVATE`, default `PROTECTED`), so public API is not
+  reported because of its in-project call sites, which say nothing about a public contract, while private methods are.
+  Measured: with `PRIVATE`, public and `internal` methods and public constructors called with one constant are skipped
+  and a private function is reported. `PACKAGE_LOCAL` and `packageLocal` are dropped by Qodana (an empty option in
+  `effective.profile.xml`, so the default applies); only `PRIVATE` is applied. Kotlin has no package-level visibility, so
+  for this code base `PRIVATE` is the same scope.
+- **`Annotator` runs with `highlightErrorElements`, `runAnnotators` and `runVisitors` all `true`.** Their 2026.3
+  defaults are `true`, `true` and `false`; `runVisitors` adds compiler-level diagnostics such as the IDE's
+  inaccessible-annotation error. Experiment on the commit with line 172 unchanged: it reports the
+  `UnknownNullability` annotation at `DecisionCaptureEngine.kt:172` (twice) and adds findings that are all real: two
+  unused catch parameters (`DecisionRecordPublisher.kt:133`, `TypedId.kt:71`) and "never used" duplicates of the
+  framework members. Fixes, each in its own commit: explicit lambda parameter types at line 172, and `_` for the two
+  catch parameters. No finding was left to tool noise.
+
+### The Spring entry point
+
+IntelliJ keeps entry-point annotations per project, in `.idea/misc.xml` (component `EntryPointsManager`), not in an
+inspection profile. The Community image has no Spring plugin, so `.qodana/entry-points.xml` lists each Spring
+annotation whose members Spring calls reflectively and Qodana reports as unused, by its full name and only once a finding
+proves the need:
+
+- `org.springframework.context.annotation.Bean`, for the `@Bean` methods of the test configurations (the component test
+  first reported it).
+- `org.springframework.test.context.DynamicPropertySource`, for the static method that hands the Testcontainers Axon
+  Server address to the Spring context of `CommandServiceIntegrationTest` (added on 2026-11-27, when wave 7 of phase 03
+  introduced the first such method and the gate reported it as an unused function).
+
+Other Spring names are not listed: nothing reports them today. A new one is added the same way, to the list and to the
+policy of `checkQodanaProfile`, rather than by rewriting test code around the missing plugin.
+
+- **The `bootstrap` route failed.** Copying the file to `.idea/misc.xml` from the `bootstrap` key left Qodana without
+  modules ("This project contains no modules. Inspection cannot proceed.", 0 modules against a baseline of 53). The same
+  happened with an empty `.idea/` created by the bootstrap and with a copy of Qodana's own `gradle.xml`.
+- **The launcher route works.** `scripts/qodana.sh` writes the committed file to `.idea/misc.xml` of the exported
+  project before `docker run`, refuses a project that already has `.idea/` or a symlinked list, and names an analysis
+  cache by the git blob of the list. Measured: 53 modules, the `@Bean` finding gone, the test file unchanged, a
+  lookalike private annotation named `Bean` still reported (the entry point matches the full name only).
+- **A warm analysis cache breaks the import.** With the same key and the cache left by the previous run, Qodana skipped
+  the Gradle sync, kept the cached project model and reported 93 false "Unresolved reference" findings in the precompiled
+  script plugins of `build-logic` (53 modules either way). Qodana restores `.idea` settings from its analysis cache
+  before it reads the project (QD-13987). The launcher therefore empties the analysis cache before every run and keeps
+  the shared Gradle home, which is what makes a run cheap: a run takes about two minutes. CI caches only
+  `cache/gradle`.
+
+### The Axon Framework plugin
+
+`.qodana/axon-plugin.properties` pins `io.axoniq.ide.intellij` 0.10.1 (Marketplace id 18628) and the SHA-256 of its zip,
+`20836a04198db59ddb5e958076cb364d15ce85f6ca30055c839a47cd7ecb695f`; the plugin jar inside is
+`924cb8f1ba3c30e0d3970191d2adbbf2b2ab7e9d2012f355f100bdfa44181fef`, and both were verified. The launcher owns the
+endpoint and the one allowed id, validates the pin (one `id`, a dotted version, 64 lower-case hex digits), downloads
+exactly that version over HTTPS, verifies the zip before it unpacks anything, and mounts the unpacked directory read-only
+at `/opt/idea/plugins/IdeaPlugin`. A wrong checksum or a different id exits 1 before Docker starts (both probed). The
+plugin loads: `Axon Framework (io.axoniq.ide.intellij, 0.10.1)` appears in `idea.log`.
+
+- Renovate proposes new versions from the JetBrains Marketplace updates API with the 7-day cooldown and no automerge.
+  The pull request uses the repository's existing `deps` label, because the `deps:*` labels belong to
+  `.github/labels.yml`; its body note lists the checksum steps. The pin never takes the `renovate[bot]` governance
+  exemption, so a bump needs the `governance-approved` label (three cases in `test-check-pr.sh`).
+- **Sentry.** The plugin bundles a Sentry client. Static analysis of the jar: `ReportingService` initialises Sentry with a
+  hard-coded DSN, `sampleRate` 1.0 and `enableUncaughtExceptionHandler` false, and is referenced only by the `Report to AxonIQ`
+  button of the IDE error dialog and a Tools-menu action, both user actions. The inspections and the usage provider
+  never touch it, and the word "sentry" does not occur in the run log. The gate sends nothing without a user action.
+- Nine members were reported as unused before the plugin; the plugin clears the eight handlers. The ninth, the stored
+  `@InjectEntityId` property of `EnrolmentDecision`, was real dead state (the model never reads the key), so the forced
+  creator now takes no parameter, like `StudentRegistrationDecision`, and `UnsubscribeStudentTest` stays green.
+
+### One mechanism per annotation
+
+Spring is covered by the entry point, Axon by the plugin only. If the profile and the plugin both covered an annotation,
+a plugin that failed to load would leave the gate green and the failure invisible. With one mechanism a plugin that does
+not load brings the Axon findings back and fails the gate. `checkQodanaProfile` therefore rejects any Axon name in the
+entry-point list.
+
+### `RejectionCode` is not a value class
+
+Even with `PRIVATE`, the two `Rejected(code)` constructors stayed reported. A probe with the same shape but an `Int`
+parameter was not reported, so the cause is the parameter type: Kotlin compiles every constructor that takes a value
+class to a private constructor with a mangled signature, and Qodana's reference graph sees that as a private method.
+No `highestModifier` value can tell it from a private method that is meant to be reported. The author decided that
+`RejectionCode` becomes a regular immutable class (equality by value, `toString()` returns the value, the same format rule
+and JSON form), which keeps the shared result shape of D-17 and the public API.
+
+### The guard and the IDE
+
+`checkQodanaProfile` (part of `check`; 20 functional tests) parses both files with an XXE-hardened DOM parser and fails on
+any other tool, attribute, option, entry point or wildcard, with a DOCTYPE, or with a missing file. The policy is written
+in the governed `courses.governance.gradle.kts`. To use the profile in IntelliJ IDEA without committing `.idea/`, import it
+(Settings | Editor | Inspections | Import Profile...) and select `courses`; the IDE needs no entry-point configuration
+because its bundled Spring plugin and the Axon Framework plugin already apply.
+
+### Consequences
+
+- Good, because the gate reports zero findings with no suppression, no baseline and no exclusion change, and the IDE and
+  the gate agree.
+- Good, because third-party code in the gate is pinned by version and checksum, verified before it is unpacked, mounted
+  read-only and reviewed on every bump.
+- Good, because a mechanism that stops working fails the gate.
+- Bad, because the gate downloads the plugin on a cold work directory and needs `curl` and `unzip`.
+- Bad, because the analysis cache is rebuilt on every run (about two minutes) to avoid the stale project model.
+- Bad, because `RejectionCode` loses the inline representation of a value class; it is a small immutable class used in a
+  handful of result types.
+
+### Confirmation
+
+`scripts/qodana.sh` exits 0 with zero results on the final commit (53 modules, plugin loaded). `checkQodanaProfile` and its
+functional tests, the probes (a lookalike `Bean`, an unannotated unused function, a private same-value parameter, a bad
+checksum and a different plugin id) and `bash scripts/governance/test-check-pr.sh` pin the behaviour.
+
+The phase-end confirmation of Phase 3 (plan 03-25, run on 2026-11-29 at commit `5cef6e0`, the final commit of the phase's
+sources) found the decision unchanged:
+
+- **The gate.** `scripts/qodana.sh` on the committed HEAD exited 0 with "Analysis results: 0 problem detected", with
+  `failThreshold: 0`, no baseline, no suppression and 53 modules in `projectStructure/Modules.json`. The `courses` profile
+  was applied and `Axon Framework (io.axoniq.ide.intellij, 0.10.1)` appeared in `idea.log`. The phase added no new Spring
+  or Axon annotation to the entry-point list: `.qodana/entry-points.xml` still holds `Bean` and `DynamicPropertySource`
+  only, and `grep -c 'itemvalue="org.axonframework' .qodana/entry-points.xml` prints 0.
+- **The probe.** On a copy of the commit outside the repository, one unannotated private function that nothing calls
+  (`private fun probeControlUnused(value: Int): Int = value + 1`) was added to `CreateCourseHandler`, and the launcher ran
+  on the copy. It exited 255 with exactly two results, both for that function (`UnusedSymbol` and its `Annotator`
+  duplicate). No member that carries `@CommandHandler`, `@EventSourcingHandler`, `@EventCriteriaBuilder`,
+  `@ForcedEntityCreator`, `@InjectEntityId` or `@EventSourced` was reported, although the four slices use all six (4
+  `@CommandHandler`, 8 `@EventSourcingHandler`, 4 `@EventCriteriaBuilder`, 4 `@ForcedEntityCreator`, 2 `@InjectEntityId`
+  and 4 `@EventSourced` occurrences), so the pinned plugin covers every Axon annotation of the phase on its own. A first probe whose control returned the constant
+  `42` also reported `SameReturnValue`, which came from the shape of the control, not from the plugin.
+- **No finding was fixed in this plan.** The run reported none, so no source changed and no suppression, baseline,
+  exclusion or entry point was added.
+
+A later change that adds an Axon annotation outside these six, or a Spring annotation whose members Qodana reports, amends
+this ADR the way the entry for `DynamicPropertySource` did.
+
+## Pros and Cons of the Options
+
+### Entry points through the `bootstrap` key
+
+- Bad, because it produced a project without modules in every variant tried here, so no inspection ran.
+
+### Entry points installed by the launcher
+
+- Good, because Qodana reads a project that already has the settings when it opens it, and the Gradle import still
+  yields every module once the analysis cache is empty.
+- Bad, because the launcher owns a file copy and a cache rule that Qodana does not document as a contract.
+
+### The `plugins:` key of `qodana.yaml`
+
+- Good, because it needs no launcher code.
+- Bad, because the compatible version can change when the Marketplace publishes an update, which does not meet the
+  pinned-version-and-checksum condition of D-27.
+
+### The pinned plugin mounted by the launcher
+
+- Good, because the version and checksum are the pin, the download is verified, and the mount is read-only.
+- Bad, because the launcher has more code to maintain and a bump needs a manual checksum update.
+
+### Axon annotations as entry points
+
+- Good, because no third-party code runs in the gate.
+- Bad, because it duplicates the plugin and hides a plugin that fails to load, and the list grows with every Axon
+  annotation the code uses.
+
+## More Information
+
+- This ADR amends the Qodana Key Decision in `.planning/PROJECT.md` and D-27 in `03-CONTEXT.md`; plan 03-25 shrinks to a
+  phase-end confirmation that amends this ADR.
+- Revisit when the image's year.minor changes (re-check the option names, their defaults and whether `PACKAGE_LOCAL` is
+  applied), when the plugin's build range excludes the image, when Qodana offers a configuration key for entry points or
+  fixes the warm-cache import, when a Spring plugin becomes mountable, or when a framework annotation appears that
+  neither mechanism covers.
+
+Amendment of 2026-11-28 (author decision): a suppression of a detekt rule id that no longer silences anything was the one
+unguarded kind. Qodana's `RedundantSuppression` ignores detekt ids, detekt 2.0.0-alpha.6 has no unused-suppression rule,
+and compiler diagnostics are forbidden outright by `CompilerSuppressionArchitectureTest`, which left D-27's rule that a
+suppression exists only while it is needed unenforced for detekt. Every Kotlin module now runs `checkStaleSuppressions`,
+part of `check` and named by the CI build step. It decides by mutation: for each detekt id it writes a copy of the file
+with only that id switched off and runs the stock detekt task over the copies, so a suppression whose rule reports
+nothing in its copy is stale. Mutation was chosen because detekt applies aliases, prefixes, `excludes` and `active: false`
+itself, and no extension hook sees a suppressed finding. build-logic cannot apply its own task classes in its build
+script, so `BuildLogicDetektSuppressionArchitectureTest` forbids any detekt-id suppression below `build-logic/`, with an
+empty allowlist. Which ids count comes from the `default-detekt-config.yml` of `detekt-core`, and an id that IntelliJ and
+detekt both honour (`unused`, `RedundantVisibilityModifier`, `ALL`) counts as a detekt id, so it must silence a detekt
+finding where it stands. The build scripts of the modules and `scripts/**/*.kts` are not analysed by detekt, so a detekt id
+there never takes effect and no gate reports it; that gap is documented in `docs/tooling.md`, not gated. Confirmation:
+the fixtures of `StaleSuppressionCheckFunctionalTest`, a probe suppression in `tooling/architecture` and one in
+`build-logic` that each failed their gate and passed once removed, and CI naming the task. The first run found a stale
+`SwallowedException` suppression in `TypedId.kt`, which this change removed.
+
+Amendment of 2026-11-28 (author decision): the 125 active detekt rules and the inspections of the committed Qodana
+profile overlap, and both gates keep every overlapping defect class. The audit ran a probe corpus of 160 one-construct
+Kotlin files through both tools (detekt 2.0.0-alpha.6 with `config/detekt/detekt.yml`, Qodana image 2026.3, five Qodana
+runs and four detekt runs, evidence kept outside the repository). Of the 125 rules, 42 have a Qodana inspection that
+reports the same defect, 11 overlap only in part and 72 are detekt-only; the tables below record the verdict of each.
+Both gates stay because they answer different needs: detekt gives Gradle-level feedback in every local build without
+Docker, and Qodana is the safety net with wider forms of the same defect and the build scripts that detekt does not
+analyse. A wholesale de-duplication was considered and rejected: switching off 20 detekt rules (the control-flow empty
+bodies, the `unused` family and the naming rules that Qodana reports more widely) and excluding 22 Qodana inspections
+for the detekt source directories. It would have cost the fast local feedback for the most frequent finding class,
+forced a rewrite of the `unused` fixture of `StaleSuppressionCheckFunctionalTest` and left a 22-entry exclude list to
+keep in step with the module list. No Qodana exclude is added and no detekt rule is switched off for overlap.
+
+The suppression rule follows from this. A suppression uses the id of the tool that reports the finding, so where both
+tools report the same site, both ids are needed to silence it. `checkStaleSuppressions` keeps a detekt id honest and
+Qodana's `RedundantSuppression` keeps an IntelliJ id honest, each only for its own ids. A shared id such as `unused`
+counts as a detekt id and must silence a detekt finding where it stands, as the previous amendment says. Fixing the
+finding stays the default; no suppression of an overlapping class exists today.
+
+Contradiction check: configuration changes only where one tool's configured scope or strictness deliberately allows
+something that the other still flags and the difference bites today. None does. The one configured detekt scope with a
+Qodana twin is the `naming.FunctionNaming` exclude for test sources; Qodana's `FunctionName` and `TestFunctionName` also
+cover tests, accept the prose names in backticks that the exclude exists for and report nothing at HEAD, so Qodana is
+stricter there, not contradictory. The other differences are latent and do not bite: detekt `UnusedVariable` and
+`UnusedParameter` exempt the names `ignored` and `_` where Qodana flags `val ignored` (no such name exists in the
+sources), detekt `UnusedPrivate*` has no entry points where Qodana has the Spring entry points and the Axon plugin (no
+private function carries a framework annotation), and detekt `PackageNaming` is stricter than IntelliJ while detekt
+`EnumNaming` is looser than `EnumEntryName`. When one of them first bites, the stricter verdict stands and the code
+changes. A framework-invoked member that only detekt flags gets a narrow detekt `ignoreAnnotated` configuration that
+mirrors the Qodana entry points, never a suppression, and each such change gets its own amendment.
+
+Compiler-duplicate probe: four detekt rules repeat K2 compiler warnings (`UnnecessaryNotNullOperator`,
+`UnnecessarySafeCall`, `UnsafeCast`, `UnusedUnaryOperator`). A rule is switched off only if `allWarningsAsErrors` fails
+every compilation on its warning. A probe on an unmodified copy of the base commit put the four constructs in one file
+per compilation:
+
+| Compilation                                   | `!!` on a non-null value | `?.` on a non-null value | impossible cast | unused unary `+`        |
+| --------------------------------------------- | ------------------------ | ------------------------ | --------------- | ----------------------- |
+| `:contracts-kernel:compileKotlin`             | error                    | error                    | error           | error                   |
+| `:contracts-kernel:compileTestKotlin`         | error                    | error                    | error           | error                   |
+| `:command-service:compileComponentTestKotlin` | error                    | error                    | error           | error                   |
+| `:build-logic:compileKotlin`                  | no diagnostic            | no diagnostic            | no diagnostic   | warning, build succeeds |
+
+Every module compilation fails with `warnings found and -Werror specified`, but build-logic does not set
+`allWarningsAsErrors` and reports no diagnostic for three of the constructs and a plain warning for the fourth. In
+build-logic detekt is therefore the only gate for those three and the second gate for the fourth, and the four rules
+share one configuration file across modules and build-logic, so all four stay active and `config/detekt/detekt.yml` is
+unchanged. The condition for revisiting is that build-logic compiles with warnings as errors, which is a compiler-flag
+change outside this amendment.
+
+The `exclude` list of `qodana.yaml` is now pinned like the profile and the entry-point list: `checkQodanaProfile`
+compares it with the policy in `courses.governance.gradle.kts` and fails on an added, removed or duplicated name, an
+added or removed path, a name without paths (which excludes the inspection for the whole project), a glob and any YAML
+form outside the fixed shape. Only directory prefixes work in this Qodana CLI: a glob excludes nothing, and the
+`inspections:` key that the current Qodana documentation shows aborts the run. A new module adds its build directory both
+to `qodana.yaml` and to the policy in the same pull request. The earlier sentence "no exclusion change" stays true,
+because the pin mirrors the two entries that exist.
+
+Confirmation: the probe corpus above, the fixtures of `QodanaProfileCheckFunctionalTest` that each failed before the
+pin existed, the compiler probe matrix, and the green gates of the change (the CI build command, the functional tests,
+the lint tools and Qodana with zero findings on the committed result). Revisit when the detekt version or the year.minor
+of the Qodana image changes: run the corpus again.
+
+### Duplicates: the same defect in both tools (42 rules)
+
+Verdicts: EXACT means the same defect on every probed form, D>Q means detekt reports forms that Qodana does not, and
+Q>D means Qodana reports forms that detekt does not or covers more source sets. Both gates keep every row.
+
+| detekt rule                                                                                                 | Qodana inspection                                          | Verdict | Probe evidence                                                                                                                                            |
+| ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EmptyClassBlock`                                                                                           | `RemoveEmptyClassBody`                                     | D>Q     | detekt also flags `enum class E { ; }`                                                                                                                    |
+| `EmptyDefaultConstructor`                                                                                   | `RemoveEmptyPrimaryConstructor`                            | EXACT   | `class A()` and `class B constructor()` flagged by both, `private constructor()` by neither                                                               |
+| `EmptyInitBlock`                                                                                            | `RedundantEmptyInitializerBlock`                           | EXACT   | empty `init` block                                                                                                                                        |
+| `EmptySecondaryConstructor`                                                                                 | `RemoveEmptySecondaryConstructorBody`                      | EXACT   | empty secondary constructor body                                                                                                                          |
+| `ReturnFromFinally`                                                                                         | `ReturnFromFinallyBlock`                                   | EXACT   | `return` inside `finally`                                                                                                                                 |
+| `ClassNaming`                                                                                               | `ClassName`                                                | EXACT   | `lowerClass` and `Bad_Class`                                                                                                                              |
+| `InvalidPackageDeclaration`                                                                                 | `PackageDirectoryMismatch`                                 | EXACT   | package that differs from the directory                                                                                                                   |
+| `ObjectPropertyNaming`                                                                                      | `ObjectPropertyName`                                       | EXACT   | `_bad` in an object; detekt `TopLevelPropertyNaming` still covers top-level properties                                                                    |
+| `AvoidReferentialEquality`                                                                                  | `StringReferentialEquality`                                | EXACT   | `===` on `String`; both default to `kotlin.String` only, so `Any === Any` is flagged by neither                                                           |
+| `EqualsWithHashCodeExist`                                                                                   | `EqualsOrHashCode`                                         | EXACT   | `equals` without `hashCode` and the reverse                                                                                                               |
+| `HasPlatformType`                                                                                           | `HasPlatformType`                                          | EXACT   | public property flagged, internal and private functions not, by both                                                                                      |
+| `UnreachableCode`                                                                                           | `KotlinUnreachableCode`                                    | EXACT   | after `throw`, after `while (true)`, after `break`                                                                                                        |
+| `WrongEqualsTypeParameter`                                                                                  | `KotlinCovariantEquals`                                    | EXACT   | `equals(other: A)`                                                                                                                                        |
+| `MayBeConstant`                                                                                             | `MayBeConstant`                                            | EXACT   | three companion-object forms                                                                                                                              |
+| `ModifierOrder`                                                                                             | `SortModifiers`                                            | EXACT   | `lateinit private`, `override final`; ktfmt does not sort modifiers, so no third gate covers this class                                                   |
+| `ObjectLiteralToLambda`                                                                                     | `ObjectLiteralToLambda`                                    | EXACT   | `Runnable` and `Comparator` object literals                                                                                                               |
+| `ProtectedMemberInFinalClass`                                                                               | `ProtectedInFinal`                                         | EXACT   | `protected` member of a final class                                                                                                                       |
+| `UnusedVariable`                                                                                            | `UnusedVariable`                                           | EXACT   | Qodana also flags `val ignored`, which detekt exempts through `allowedNames`; the rule also keeps the `unused` alias alive for the stale-suppression gate |
+| `UselessCallOnNotNull`                                                                                      | `UselessCallOnNotNull`                                     | D>Q     | detekt also flags `listOfNotNull(1)`                                                                                                                      |
+| `UseArrayLiteralsInAnnotations`                                                                             | `ReplaceArrayOfWithLiteral`                                | EXACT   | `arrayOf` inside an annotation                                                                                                                            |
+| `VarCouldBeVal`                                                                                             | `CanBeVal`                                                 | D>Q     | detekt also flags `private var` class properties, Qodana only locals                                                                                      |
+| `RedundantSuspendModifier`                                                                                  | `RedundantSuspendModifier`                                 | EXACT   | `suspend` function without a suspending call                                                                                                              |
+| `EmptyIfBlock`, `EmptyElseBlock`, `EmptyWhileBlock`, `EmptyForBlock`, `EmptyDoWhileBlock`, `EmptyWhenBlock` | `ControlFlowWithEmptyBody`                                 | Q>D     | Qodana also flags `while (x) ;` and `for (...) ;`, which detekt misses                                                                                    |
+| `InvalidRange`                                                                                              | `EmptyRange`                                               | Q>D     | Qodana also flags `5.rangeTo(1)`; detekt covers `2..1`, `1 until 1`, `1 downTo 2` and `3..<3`                                                             |
+| `SleepInsteadOfDelay`                                                                                       | `BlockingMethodInNonBlockingContext`                       | Q>D     | Qodana flags `Thread.sleep` in a `suspend` function without a coroutines library, and every other blocking call                                           |
+| `OptionalAbstractKeyword`                                                                                   | `RedundantModalityModifier`                                | Q>D     | Qodana also reports a redundant `final` and `open`                                                                                                        |
+| `SafeCast`                                                                                                  | `IfThenToSafeAccess`                                       | Q>D     | same form flagged; the Qodana inspection is the wider family                                                                                              |
+| `UseIsNullOrEmpty`                                                                                          | `VerboseNullabilityAndEmptiness`                           | Q>D     | Qodana flags all six probed forms, detekt three                                                                                                           |
+| `UnusedPrivateClass`, `UnusedPrivateFunction`, `UnusedPrivateProperty`, `UnusedParameter`                   | `UnusedSymbol` (alias `unused`)                            | Q>D     | Qodana also reports public, internal and open members and the `ignored` names; detekt reports private members and parameters only                         |
+| `ConstructorParameterNaming`, `FunctionParameterNaming`, `VariableNaming`                                   | `PropertyName`, `PrivatePropertyName`, `LocalVariableName` | Q>D     | Qodana also flags lambda parameters, `for` variables, `catch` parameters and destructuring entries, which detekt flags in none of four forms              |
+| `FunctionNaming`                                                                                            | `FunctionName`, `TestFunctionName`                         | Q>D     | equal on `Bad_Name`, `_underscore` and local functions; Qodana also covers the test source sets that detekt excludes                                      |
+| `EnumNaming`                                                                                                | `EnumEntryName`                                            | Q>D     | Qodana also flags `Bad_Entry`, which the detekt pattern allows                                                                                            |
+
+### Partial or disjoint overlaps (11 rules)
+
+| detekt rule                                         | Qodana inspection                                      | Why the two cannot be separated                                                                                                                                  |
+| --------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EmptyFunctionBlock`                                | `EmptyMethod`                                          | detekt flags empty `override` bodies, Qodana flags empty `open`, interface and abstract-class bodies; both flag final, private and top-level functions           |
+| `UnnecessaryFilter`                                 | `SimplifiableCallChain`                                | the Qodana inspection is a broad family; detekt also flags `.filter { }.size`                                                                                    |
+| `ExplicitItLambdaParameter`                         | `RedundantLambdaArrow`                                 | the Qodana inspection is broader; detekt also flags `{ it: Int -> }`                                                                                             |
+| `PackageNaming`                                     | `PackageName`                                          | detekt is stricter: it rejects `bad_pkg` and digits in the first segment, while IntelliJ accepts underscores                                                     |
+| `TopLevelPropertyNaming`                            | `ObjectPropertyName`, `ConstPropertyName`              | disjoint: detekt flags a top-level `const val Mixed_Case`, Qodana's `ConstPropertyName` only `object { const val badConst }`                                     |
+| `EqualsNullCall`                                    | `ReplaceCallWithBinaryOperator`                        | disjoint: detekt flags `x.equals(null)`, Qodana flags `x.equals(y)`                                                                                              |
+| `UselessPostfixExpression`                          | `AssignedValueIsNeverRead`, `KotlinConstantConditions` | Qodana reports the probe only through data flow, with different messages                                                                                         |
+| `UnnecessaryNotNullOperator`, `UnnecessarySafeCall` | `KotlinDeprecation` (carries compiler diagnostics)     | the Kotlin compiler also reports both; see the compiler probe above                                                                                              |
+| `UnsafeCast`                                        | none                                                   | the compiler reports "This cast can never succeed."; see the compiler probe above                                                                                |
+| `UnusedUnaryOperator`                               | `UnusedUnaryOperator`, `UnusedExpression`              | Qodana reports the same site under two inspections and the compiler reports "Expression is unused."; excluding one Qodana id would not remove the Qodana finding |
+
+### Rules that only detekt has (72 rules)
+
+No Qodana inspection reported any probe of these rules.
+
+| Rule set            | Rules                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| comments (6)        | `UndocumentedPublicClass`, `UndocumentedPublicFunction`, `UndocumentedPublicProperty`, `OutdatedDocumentation`, `KDocReferencesNonPublicProperty`, `EndOfSentenceFormat` (Qodana only has `KDocUnresolvedReference`, a different defect)                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| complexity (7)      | `ComplexCondition`, `CyclomaticComplexMethod`, `LargeClass`, `LongMethod`, `LongParameterList`, `NestedBlockDepth`, `TooManyFunctions`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| coroutines (2)      | `InjectDispatcher`, `SuspendFunWithFlowReturnType` (not probed: no module has kotlinx.coroutines, and the performed Qodana inspections have no twin)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| empty-blocks (4)    | `EmptyCatchBlock`, `EmptyFinallyBlock`, `EmptyKotlinFile`, `EmptyTryBlock`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| exceptions (10)     | `ExceptionRaisedInUnexpectedLocation`, `InstanceOfCheckForException`, `PrintStackTrace`, `RethrowCaughtException`, `SwallowedException`, `ThrowingExceptionFromFinally`, `ThrowingExceptionsWithoutMessageOrCause`, `ThrowingNewInstanceOfSameException`, `TooGenericExceptionCaught`, `TooGenericExceptionThrown`                                                                                                                                                                                                                                                                                                                                                         |
+| naming (3)          | `MatchingDeclarationName`, `MemberNameEqualsClassName`, `NoNameShadowing`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| performance (4)     | `ArrayPrimitive`, `ForEachOnRange`, `SpreadOperator`, `UnnecessaryTemporaryInstantiation`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| potential-bugs (10) | `DoubleMutabilityForCollection`, `EqualsAlwaysReturnsTrueOrFalse`, `ExplicitGarbageCollectionCall`, `IgnoredReturnValue`, `ImplicitDefaultLocale`, `IteratorHasNextCallsNextMethod`, `IteratorNotThrowingNoSuchElementException`, `MapGetWithNotNullAssertionOperator`, `UnreachableCatchBlock`, `UnsafeCallOnNullableType`                                                                                                                                                                                                                                                                                                                                                |
+| style (26)          | `AbstractClassCanBeConcreteClass`, `AbstractClassCanBeInterface`, `DestructuringDeclarationWithTooManyEntries`, `ExplicitItLambdaMultipleParameters`, `ForbiddenComment`, `ForbiddenVoid`, `FunctionOnlyReturningConstant`, `LoopWithTooManyJumpStatements`, `MagicNumber`, `MaxLineLength`, `NestedClassesVisibility`, `NewLineAtEndOfFile`, `RedundantHigherOrderMapUsage`, `ReturnCount`, `SerialVersionUIDInSerializableClass`, `ThrowsCount`, `UnnecessaryApply`, `UnnecessaryInheritance`, `UseAnyOrNoneInsteadOfFind`, `UseCheckNotNull`, `UseCheckOrError`, `UseOrEmpty`, `UseRequire`, `UseRequireNotNull`, `UtilityClassWithPublicConstructor`, `WildcardImport` |
+
+### Qodana-only inspections
+
+Of the 238 Kotlin inspections that ran, about 190 have no detekt twin. They stay as they are: the Kotlin probable-bug
+inspections (`KotlinConstantConditions`, `KDocUnresolvedReference`, `VariableNeverRead`, `ThrowableNotThrown`), the
+redundant-construct inspections (`UnusedImport` among them), the style inspections (`ConvertCallChainIntoSequence`,
+`TrailingComma`), 15 coroutine inspections, the Java-interop, migration and deprecation checks, the JVM and UAST checks
+(`UnstableApiUsage`, `removal`, `JUnitMalformedDeclaration`, the logging checks), the Gradle best-practice inspections,
+`RedundantSuppression`, the EditorConfig, XML, JSON, RegExp and properties inspections, and the five Axon inspections.
+
+### Compiler warnings in build-logic
+
+Amendment of 2026-11-28 (author decision): build-logic now compiles with warnings as errors, the rule every module
+already follows, and the four compiler-duplicate detekt rules still stay active. The amendment above that probed the four
+rules named "build-logic compiles with warnings as errors" as the condition for revisiting them. This change meets the
+condition, re-runs the probe and records the outcome. The compiler-duplicate paragraph of that amendment, with its
+build-logic row and the statement that build-logic does not set `allWarningsAsErrors`, describes the state before this
+change and is left as written.
+
+The change is one line in `build-logic/build.gradle.kts`: a project-level `kotlin { compilerOptions {
+allWarningsAsErrors.set(true) } }`, the form that `courses.kotlin-library` uses for the modules. It reaches every
+compilation of build-logic: `compileKotlin` (which also compiles the bodies of the precompiled script plugins), the test
+compilation and `compileFunctionalTestKotlin`. The committed sources compiled without a warning.
+
+The probe of the earlier amendment showed that build-logic reported no diagnostic for three of the four constructs. The
+observed cause, on Gradle 9.9.2 with the `kotlin-dsl` plugin 6.7.13 (`gradle-kotlin-dsl-plugins`, confirmed with
+`./gradlew -p build-logic buildEnvironment`) and the Kotlin 2.4.21 compiler that Gradle bundles:
+
+- The `kotlin-dsl` plugin sets Kotlin language version 2.2 and API version 2.2 on every build-logic compile task, the
+  settings that Gradle uses for Kotlin DSL scripts. The compatibility page of the Gradle 9.9.2 user guide lists language
+  version 2.2 for every bundled Kotlin from 2.2.x to 2.4.21.
+- The compiler arguments of the plugin (`-java-parameters`, `-jvm-default=enable`, `-Xjsr305=strict`,
+  `-Xjspecify-annotations=strict` and `-Xsam-conversions=class`) suppress no diagnostic, and the plugin sets no
+  warnings-as-errors flag, so a project-level value reaches the compile tasks.
+- With the language version of the compile tasks raised to 2.3 in a scratch copy, the same compiler reports the
+  unnecessary `!!`, the unnecessary `?.` and the impossible cast as warnings. Raising it to 2.4 gives the same result.
+  At 2.2 it reports none of the three.
+- detekt analyses the same probe in build-logic and reports all three (`UnnecessaryNotNullOperator`,
+  `UnnecessarySafeCall` and `UnsafeCast`).
+
+This ADR states the observation and names no language feature behind it, because no source of the compiler was read.
+
+The probe matrix below shows the diagnostic for one construct per file. The first four columns are the constructs of the
+earlier probe. The last column is the continuation form that `UnusedUnaryOperator` documents: `val x = 1 + 2`, then
+`+ 3 + 4` on the next line. The compiler reads that line as a binary call, not as an unused expression. The evidence logs
+are kept outside the repository, like those of the earlier amendment.
+
+| Compilation                                                     | `!!` on a non-null value | `?.` on a non-null value | impossible cast | unused unary `+2` | continuation `+ 3 + 4` |
+| --------------------------------------------------------------- | ------------------------ | ------------------------ | --------------- | ----------------- | ---------------------- |
+| build-logic `compileKotlin`, language 2.2, without the flag     | no diagnostic            | no diagnostic            | no diagnostic   | warning           | not probed             |
+| build-logic `compileKotlin`, language 2.2, with the flag        | no diagnostic            | no diagnostic            | no diagnostic   | error             | no diagnostic          |
+| build-logic precompiled script plugin, 2.2, with the flag       | not probed               | not probed               | not probed      | error             | not probed             |
+| build-logic `compileTestKotlin`, 2.2, with the flag             | not probed               | not probed               | not probed      | error             | not probed             |
+| build-logic `compileFunctionalTestKotlin`, 2.2, with the flag   | not probed               | not probed               | not probed      | error             | not probed             |
+| build-logic `compileKotlin`, language 2.3, API 2.2 (scratch)    | warning                  | warning                  | warning         | warning           | not probed             |
+| build-logic `compileKotlin`, language and API 2.4 (scratch)     | warning                  | warning                  | warning         | warning           | not probed             |
+| `:contracts-kernel:compileKotlin` (language 2.4, with the flag) | error                    | error                    | error           | error             | no diagnostic          |
+| detekt, `detektMain` of build-logic                             | reported                 | reported                 | reported        | reported          | reported               |
+
+In the precompiled script plugin row the unused `+2` stood at the top level of the script and inside a function, and the
+compiler failed on both. The test and `functionalTest` rows used a function with the unused `+2`. The two scratch rows
+without the flag were built with a task-level override in a copy of the unchanged base commit. The detekt row names the
+rules `UnnecessaryNotNullOperator`, `UnnecessarySafeCall`, `UnsafeCast` and `UnusedUnaryOperator`, one per construct, and
+`UnusedUnaryOperator` for the continuation form.
+
+Rejected alternative: raising the language version, and with it the API version, on the build-logic compile tasks. It
+works today. In a scratch copy build-logic compiled cleanly at 2.4, and a root build script called a public object of
+build-logic and ran (`./gradlew help`). It is rejected because it departs from the configuration of the `kotlin-dsl`
+plugin, which compiles build logic with the same settings as the Kotlin DSL scripts that apply it, and because the
+author's rule for this change is to prefer the supported path and record the limit. It would also make build-logic the
+one place where the compiler version and the Kotlin DSL script version differ, with no documented guarantee from Gradle
+that the override stays safe.
+
+Per-rule outcome, by the rule that a detekt rule is switched off only if every compilation that detekt analyses fails on
+what the rule reports. All four stay active and `config/detekt/detekt.yml` is unchanged.
+
+- `UnnecessaryNotNullOperator`, `UnnecessarySafeCall` and `UnsafeCast` stay. The build-logic compilations report nothing
+  for them at language version 2.2, while detekt reports them there, so detekt remains the only gate in build-logic. The
+  shared rule file serves build-logic and the modules, so a rule switched off for the modules would be off in build-logic
+  too.
+- `UnusedUnaryOperator` stays. Every compilation now fails on a standalone `+2`, but the continuation form compiles
+  without a diagnostic in build-logic and in a module, and detekt reports it.
+
+The reach of that gate in build-logic has two limits, both in detekt 2.0.0-alpha.6 (found on 2026-11-28). detekt
+type-checks without the SAM-with-receiver compiler plugin of `kotlin-dsl`, so the hand-written `.kt` sources pass an
+anonymous function with an explicit receiver where a Gradle `Action` takes a lambda, and the rules see its body
+([UP-0016](../upstream/0016-detekt-compiler-plugins.md)). detekt also has no Gradle script definition, so in the
+precompiled script plugins it misses code that goes through the implicit `Project` receiver, a Gradle default import or
+a generated accessor ([UP-0017](../upstream/0017-detekt-precompiled-script-plugins.md)). `docs/tooling.md` shows how to
+list the remaining compiler errors.
+
+Revisit when a Gradle upgrade raises the language version of the `kotlin-dsl` plugin to 2.3 or later (read the
+compatibility page in the Renovate pull request) or when the detekt version changes, and re-run the probe then. Once
+build-logic fails on the first three constructs, those rules qualify for removal, while `UnusedUnaryOperator` stays as
+long as the continuation form compiles silently.
+
+Confirmation: the probe logs outside the repository (`~/.cache/axon5-dcb-courses/ol9-evidence/`), the scratch copy of
+the committed change in which each of the four compilations failed on an unused expression, and the green gates of the
+change (the CI build command, `:build-logic:functionalTest`, the lint tools and Qodana with zero findings on the
+committed result).

@@ -4,6 +4,8 @@ package io.github.aanbrn.courses.contracts.kernel
 import io.github.aanbrn.courses.contracts.kernel.fixtures.ClockedUuidV7Generator
 import io.github.aanbrn.courses.contracts.kernel.fixtures.TestIds
 import io.github.aanbrn.courses.contracts.kernel.fixtures.courseId
+import io.github.aanbrn.courses.contracts.kernel.fixtures.inParallel
+import io.github.aanbrn.courses.contracts.kernel.fixtures.shouldBeUuidV7
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeStrictlyIncreasing
 import io.kotest.matchers.shouldBe
@@ -15,10 +17,9 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.UUID
-import java.util.concurrent.Callable
-import java.util.concurrent.Executors
 import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 /**
@@ -29,11 +30,13 @@ import org.junit.jupiter.api.Test
 class TypeIdPropertyTest {
 
     @Test
+    @Tag("IDEM-04")
     fun `every generated course id survives a TypeID round trip`() {
         runBlocking<Unit> { checkAll(Arb.courseId()) { id -> CourseId.parse(id.toString()) shouldBe id } }
     }
 
     @Test
+    @Tag("IDEM-04")
     fun `parseOrNull never throws for arbitrary text`() {
         runBlocking<Unit> {
             checkAll(Arb.string()) { text ->
@@ -45,6 +48,7 @@ class TypeIdPropertyTest {
     }
 
     @Test
+    @Tag("IDEM-04")
     fun `one hundred thousand seeded random UUIDs survive a round trip`() {
         val random = Random(SEED)
 
@@ -56,8 +60,9 @@ class TypeIdPropertyTest {
     }
 
     @Test
+    @Tag("IDEM-04")
     fun `a generated course id is a UUIDv7`() {
-        CourseId.random().uuid.version() shouldBe UUID_VERSION_7
+        CourseId.random().uuid.shouldBeUuidV7()
     }
 
     @Test
@@ -72,18 +77,10 @@ class TypeIdPropertyTest {
 
     @Test
     fun `one hundred thousand random course ids from eight threads are pairwise distinct`() {
-        val pool = Executors.newFixedThreadPool(THREADS)
-        try {
-            val ids =
-                List(THREADS) { Callable { List(ROUNDS / THREADS) { CourseId.random() } } }
-                    .let(pool::invokeAll)
-                    .flatMap { it.get() }
+        val ids = inParallel(THREADS) { List(ROUNDS / THREADS) { CourseId.random() } }.flatten()
 
-            ids.size shouldBe ROUNDS
-            ids.toSet().size shouldBe ROUNDS
-        } finally {
-            pool.shutdownNow()
-        }
+        ids.size shouldBe ROUNDS
+        ids.toSet().size shouldBe ROUNDS
     }
 
     @Test
@@ -111,10 +108,7 @@ class TypeIdPropertyTest {
 
         courses.toSet().size shouldBe courses.size
         students.toSet().size shouldBe students.size
-        (courses.map { it.uuid } + students.map { it.uuid }).forEach { uuid ->
-            uuid.version() shouldBe UUID_VERSION_7
-            uuid.variant() shouldBe IETF_VARIANT
-        }
+        (courses.map { it.uuid } + students.map { it.uuid }).forEach { uuid -> uuid.shouldBeUuidV7() }
     }
 
     @Test
@@ -130,8 +124,6 @@ class TypeIdPropertyTest {
         const val ROUNDS = 100_000
         const val THREADS = 8
         const val CLOCKED_IDS = 1_000
-        const val UUID_VERSION_7 = 7
-        const val IETF_VARIANT = 2
         const val TEST_ID_MID = 500
         const val TEST_ID_MAX = 9_999
     }

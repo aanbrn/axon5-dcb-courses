@@ -86,11 +86,6 @@ class TypedIdTest {
     }
 
     @Test
-    fun `a random ID is a version 7 UUID`() {
-        CourseId.random().uuid.version() shouldBe 7
-    }
-
-    @Test
     fun `random IDs differ from one another`() {
         CourseId.random() shouldNotBe CourseId.random()
     }

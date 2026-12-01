@@ -22,7 +22,7 @@ fun main() {
         try {
             println(describeConnection())
             0
-        } catch (@Suppress("TooGenericExceptionCaught") failure: RuntimeException) {
+        } catch (@Suppress("TooGenericExceptionCaught") failure: RuntimeException) { // The probe reports every failure.
             // The probe exists to turn any failure of Testcontainers' discovery or of the Docker call into a diagnosis.
             println(describeFailure(failure))
             1

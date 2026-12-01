@@ -6,6 +6,7 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
 import java.util.UUID
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import tools.jackson.dataformat.yaml.YAMLMapper
 
@@ -25,6 +26,7 @@ class TypeIdVectorsTest {
     }
 
     @Test
+    @Tag("IDEM-04")
     fun `every official valid vector decodes to its prefix and UUID and re-encodes to the same string`() {
         val valid = vectors("valid.yml")
 
@@ -39,6 +41,7 @@ class TypeIdVectorsTest {
     }
 
     @Test
+    @Tag("IDEM-04")
     fun `every official invalid vector is rejected as malformed`() {
         val invalid = vectors("invalid.yml")
 
@@ -48,5 +51,25 @@ class TypeIdVectorsTest {
 
             failure.message.orEmpty() shouldStartWith "Malformed TypeID '"
         }
+    }
+
+    @Test
+    @Tag("IDEM-04")
+    fun `encoding refuses a malformed prefix and names it`() {
+        listOf("Upper", "_leading", "trailing_", "with-dash").forEach { prefix ->
+            val failure = shouldThrow<IllegalArgumentException> { TypeId.encode(prefix, UUID(0, 0)) }
+
+            failure.message.orEmpty() shouldStartWith "Malformed TypeID '$prefix'"
+        }
+    }
+
+    @Test
+    @Tag("IDEM-04")
+    fun `a suffix with a character outside ASCII is rejected as an invalid character`() {
+        val suffix = "0".repeat(25) + "\u00e9"
+
+        val failure = shouldThrow<IllegalArgumentException> { TypeId.decode("course_$suffix") }
+
+        failure.message.orEmpty() shouldStartWith "Malformed TypeID 'course_$suffix': invalid character"
     }
 }

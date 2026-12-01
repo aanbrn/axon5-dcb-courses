@@ -102,11 +102,8 @@ class GradleFixture(val projectDir: Path) {
         GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withArguments(
-                *args,
-                "--configuration-cache",
-                "--isolated-projects",
-                "--stacktrace",
-                "--console=plain",
+                args.toList() +
+                    listOf("--configuration-cache", "--isolated-projects", "--stacktrace", "--console=plain"),
             )
             .apply { path?.let { withEnvironment(System.getenv() + ("PATH" to it)) } }
 
@@ -156,6 +153,7 @@ class GradleFixture(val projectDir: Path) {
             GradleFixture(projectDir).apply {
                 copyFromRepo("config/spotless/license-header.txt")
                 copyFromRepo("config/detekt/detekt.yml")
+                copyFromRepo("config/detekt/stale-suppression-variants.yml")
                 copyFromRepo(".prettierrc.yaml")
                 copyFromRepo(".taplo.toml")
                 copyFromRepo(".editorconfig")

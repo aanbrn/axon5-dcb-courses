@@ -9,7 +9,7 @@ decision-makers: ["repository author"]
 ## Context and Problem Statement
 
 The system needs a DCB-capable Axon Server on every contributor's machine and in CI (INFRA-05). Axon Server 2026.1 is one
-artifact with a licence check: an instance that is not registered with an AxonIQ Platform workspace runs for a limited
+artifact with a licence check: an instance that is not registered with an Axoniq Platform workspace runs for a limited
 time, and a Platform token lifts the limit. Three questions had to be answered before the compose file and the quick
 start could be written:
 
@@ -118,7 +118,7 @@ is limited to 12 hours.` and `Shutdown scheduled at <boot + 12 h>`. The limit is
 - Decisions: D-14 (author-verified licence behaviour), D-25 (optional token in `.env`), D-47 (commented example line, bare
   pass-through, `doctor` fails on an empty definition).
 - Upstream record: [UP-0006](../upstream/0006-empty-platform-token.md), an empty token counts as configured. The report
-  for the AxonIQ forum is left to the author.
-- Revisit this decision when AxonIQ changes the unregistered window or the licence model of Axon Server, when UP-0006 is
+  for the Axoniq forum is left to the author.
+- Revisit this decision when Axoniq changes the unregistered window or the licence model of Axon Server, when UP-0006 is
   fixed upstream (the commented line and the `doctor` failure can then relax), or when a service of this repository needs
   a long-running server in CI.

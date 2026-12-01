@@ -88,10 +88,15 @@ jobs:
       # `checkDependencyLicences` is named although `check` already runs it in every module: Gradle fails
       # with "Task 'checkDependencyLicences' not found" when no module registers it, so a build that lost
       # the licence gate fails instead of skipping it. The check does not run a second time.
+      # `checkStaleSuppressions` is named for the same reason: no module registering it fails the build with
+      # task-not-found instead of skipping the gate, and it runs once, because `check` already depends on it.
+      # The aggregated coverage verification (`:koverVerify` and `:checkCoverageTiers`, TEST-08) is excluded: it merges
+      # every suite of every module and this job skips the integration suite, so it would measure an incomplete report.
+      # It runs in the `integration-test` job, where all suites run.
       - name: Build
         run: >-
-          scripts/ci/retry-on-rate-limit.sh ./gradlew build checkDependencyLicences
-          -x integrationTest -x :build-logic:functionalTest --console=plain
+          scripts/ci/retry-on-rate-limit.sh ./gradlew build checkDependencyLicences checkStaleSuppressions
+          -x integrationTest -x :build-logic:functionalTest -x :koverVerify -x :checkCoverageTiers --console=plain
 
       - name: Upload build reports
         if: failure()
@@ -104,9 +109,16 @@ jobs:
 
   # The integration tests against a real Axon Server, in their own job so that they run in parallel with
   # `build` (D-20). The image is pinned by tag and digest in gradle/libs.versions.toml and pulled
-  # anonymously, so the job needs no registry login, no token and no .env file.
+  # anonymously, so the job needs no registry login, no token and no .env file. The same job computes the backend
+  # coverage (TEST-08, D-32): the aggregated Kover report needs the binary results of every suite of every module, so it
+  # belongs where all suites run, and Gradle runs the `test` and `componentTest` suites of each module here as well.
+  # The tasks name the report and the summary first and the two verifications last, so a failed bound still leaves the
+  # table and the HTML report behind. No external coverage service is involved: the table goes to the job summary and
+  # the HTML report is kept as an artifact. The command service's suite re-runs on every job run, because the job
+  # restores a build cache written from main, and a replayed pass of a suite that races a real Axon Server proves
+  # nothing. Every other task stays cacheable (ADR-0010).
   integration-test:
-    name: Integration tests
+    name: Integration tests and coverage
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -133,8 +145,30 @@ jobs:
       - name: Use the Maven Central mirror (CI only)
         uses: ./.github/actions/maven-central-mirror # zizmor: ignore[self-repository]
 
-      - name: Integration tests
-        run: scripts/ci/retry-on-rate-limit.sh ./gradlew integrationTest --console=plain
+      - name: Integration tests and coverage
+        run: >-
+          scripts/ci/retry-on-rate-limit.sh ./gradlew integrationTest :command-service:integrationTest --rerun
+          :koverXmlReport :koverHtmlReport :coverageSummary :koverVerify :checkCoverageTiers --console=plain
+
+      - name: Add the coverage table to the job summary
+        if: always()
+        run: |
+          if [ -f build/reports/kover/summary.md ]; then
+            {
+              echo "### Backend coverage"
+              echo
+              cat build/reports/kover/summary.md
+            } >> "${GITHUB_STEP_SUMMARY}"
+          fi
+
+      - name: Upload the HTML coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: build/reports/kover/html
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Upload integration test reports
         if: failure()
@@ -211,7 +245,8 @@ jobs:
   # Proves both connection scenarios (D-26, D-46) against the compose stack exactly as a contributor starts it: the
   # host scenario through the conditional-append integration test against localhost:8124, and the in-network scenario
   # through the `probe` service on the compose network. No token, no .env file and no secret: an unregistered Axon
-  # Server is enough for a job that lives a few minutes.
+  # Server is enough for a job that lives a few minutes. The test re-runs on every job run, because the running stack is
+  # no task input, so a replay from the restored build cache would skip the host scenario.
   compose-smoke:
     name: Compose smoke test
     runs-on: ubuntu-latest
@@ -246,7 +281,7 @@ jobs:
       # Through the rate-limit wrapper like every Gradle step, see the header of this file.
       - name: Host scenario (test against localhost:8124)
         run: >-
-          scripts/ci/retry-on-rate-limit.sh ./gradlew :command-service:integrationTest
+          scripts/ci/retry-on-rate-limit.sh ./gradlew :command-service:integrationTest --rerun
           -Pcourses.axonserver.external=localhost:8124
           --tests '*ConditionalAppendIntegrationTest*' --console=plain
 
@@ -291,7 +326,7 @@ jobs:
         with:
           version: ${{ steps.mise-version.outputs.version }}
           install_args: >-
-            aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate
+            aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale
 
       # Every check below lints all tracked files, whatever the pull request changed.
       - name: Lint workflows (actionlint)
@@ -311,6 +346,15 @@ jobs:
 
       - name: Check licensing metadata (REUSE)
         run: reuse lint
+
+      # typos reads only _typos.toml and applies its exclusions to the files git lists. Vale reads only .vale.ini, whose
+      # section header selects the human-facing documents among the Markdown files; the Google style is vendored, so
+      # nothing is downloaded at lint time (ADR-0019).
+      - name: Check spelling (typos)
+        run: git ls-files -z | xargs -0 -r typos --isolated --config _typos.toml --force-exclude
+
+      - name: Lint prose (Vale)
+        run: git ls-files -z -- '*.md' | xargs -0 -r vale --no-global --config .vale.ini
 
       # Renormalise a copy of the index, never the real one, and fail when that would change anything.
       - name: Check line-ending and attribute normalisation
@@ -440,10 +484,10 @@ jobs:
       - name: Scan the full history for secrets
         run: gitleaks git --redact --no-banner
 
-  # Runs the IntelliJ IDEA inspections of profile Default over the whole tree; any problem fails the job
-  # (qodana.yaml). The image is pinned once, in qodana.yaml, and scripts/qodana.sh runs it exactly as a
-  # local run does. The cache holds Qodana's IDE caches and the container's Gradle home and, like the
-  # Gradle cache, is written from main only.
+  # Runs the IntelliJ IDEA inspections of the committed profile of qodana.yaml over the whole tree; any problem
+  # fails the job. The image is pinned once, in qodana.yaml, and scripts/qodana.sh runs it exactly as a
+  # local run does. The cache holds the container's Gradle home and, like the Gradle cache, is written from main
+  # only; the launcher empties Qodana's own analysis cache before every run, so that one is not saved.
   qodana:
     name: Qodana
     runs-on: ubuntu-latest
@@ -458,8 +502,8 @@ jobs:
       - id: qodana-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ runner.temp }}/qodana/cache
-          key: qodana-${{ runner.os }}-${{ hashFiles('qodana.yaml', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '.java-version', '**/*.gradle.kts') }}
+          path: ${{ runner.temp }}/qodana/cache/gradle
+          key: qodana-${{ runner.os }}-${{ hashFiles('qodana.yaml', '.qodana/entry-points.xml', '.qodana/axon-plugin.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '.java-version', '**/*.gradle.kts') }}
           restore-keys: qodana-${{ runner.os }}-
 
       - name: Run Qodana
@@ -471,7 +515,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && steps.qodana-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ runner.temp }}/qodana/cache
+          path: ${{ runner.temp }}/qodana/cache/gradle
           key: ${{ steps.qodana-cache.outputs.cache-primary-key }}
 
       - name: Upload Qodana results

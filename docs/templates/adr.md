@@ -15,7 +15,8 @@ Front matter: only flat `key: value` lines and lists, on one line or in the mult
 list, are accepted, with double-quoted strings. `status`, `date` and `decision-makers` are required; `consulted` and
 `informed` are optional.
 - status: one of proposed, accepted, rejected, deprecated, or `superseded by ADR-NNNN`, where that ADR exists.
-- date: YYYY-MM-DD, the day the decision was last updated.
+- date: YYYY-MM-DD, the day the decision was last updated. An update note under More Information and a new date go
+  together. `scripts/adr/shape-check.sh` leaves this line out when it compares the front matter with a base commit.
 - decision-makers: who made the decision, for example the repository author and the decision identifier.
 
 Title: `# ADR-NNNN: <short title>` carries the file's number.
@@ -26,6 +27,24 @@ options (the chosen one included) and state the outcome with its consequences. K
 is a trade-off between named forces, Pros and Cons of the Options when the options need a closer comparison, and More
 Information for evidence, links and the criteria that make you revisit the decision.
 
+Coming from aggregates: add this level-3 subsection when the decision departs from what an aggregate-based design would
+do, and leave it out when an aggregate design would decide the same way, as for most tooling and infrastructure
+decisions. Then the Context has neither `### Coming from aggregates` nor `### In this project`. When the subsection is
+there, it is the first part of Context and Problem Statement, and the heading `### In this project` follows it and holds
+the rest of the Context. It is written for a developer who knows Axon Framework 4 aggregates (one aggregate per entity,
+one stream each, version conflicts, sagas) and has not met DCB terms such as tag, criteria, consistency marker, append
+condition, sourcing or consistency boundary. It takes two to four short paragraphs and tells one concrete moment of the
+courses domain: how an aggregate design models it, what visibly goes wrong, and what the DCB design does. Every DCB term
+is avoided or explained in plain words where it appears. It reads on its own: it cites no decision, upstream, gap or ADR
+identifier and points to no other section of the ADR. When DCB adds a cost that an aggregate design does not have, show
+that cost the same way: the moment, what aggregates give for free, and what DCB has to add. Aggregates are not a
+Considered Option, because the project excludes them. The ADR tells its scenario in words; diagrams, code and the
+comparison across scenarios belong to the documentation (DOC-07, DOC-08). The gate is two scripts, run from the
+repository root: `scripts/adr/shape-check.sh <ADR file>` checks the placement, the room and that the subsection reads on
+its own, and `scripts/adr/reader-test.sh <ADR file> <points file> <output directory>` runs a fresh-agent reader test
+against the points the subsection must convey, kept in a `points-NNNN` block of the plan that writes the ADR. The reader
+test decides by the majority of three runs, as the header comment of the script describes.
+
 Confirmation says how compliance with the decision is checked (a test, a Gradle check, a review duty). Put the
 criteria for revisiting the decision there or under More Information.
 -->
@@ -33,6 +52,13 @@ criteria for revisiting the decision there or under More Information.
 # ADR-NNNN: <short title of the problem and its solution>
 
 ## Context and Problem Statement
+
+### Coming from aggregates
+
+<only for a decision that departs from aggregate practice: the moment, how an aggregate design models it, what goes
+wrong and what DCB does; delete this subsection and the heading In this project otherwise>
+
+### In this project
 
 What forces the decision: the situation, the problem in two or three sentences, and the constraints that apply.
 

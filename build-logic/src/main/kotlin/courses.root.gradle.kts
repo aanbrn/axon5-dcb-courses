@@ -5,6 +5,8 @@ import io.github.aanbrn.courses.buildlogic.GenerateComposeVersions
 import io.github.aanbrn.courses.buildlogic.GitIgnoredPaths
 import io.github.aanbrn.courses.buildlogic.VerifyFormatterBinary
 import io.github.aanbrn.courses.buildlogic.VerifyNodeVersion
+import io.github.aanbrn.courses.buildlogic.diagrams.CheckDiagrams
+import io.github.aanbrn.courses.buildlogic.diagrams.RenderDiagrams
 import io.github.aanbrn.courses.buildlogic.readJavaMajorVersion
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.jvm.toolchain.JavaLanguageVersion
@@ -21,6 +23,8 @@ val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()
 // `.gsd` holds GSD's self-ignored runtime state, such as dispatch sentinels.
 // `gradle-user-home` and `profile-out*` are written into the project by gradle-profiler.
 // Untracked files that git ignores are skipped as well (`gitIgnored` below); tracked files are always formatted.
+// `LICENSES` holds the verbatim licence texts and `config/vale/styles/Google` the byte for byte copy of a vendored Vale
+// style (config/vale/README.md), so a formatter must never touch either.
 val excludedDirectoryNames =
     listOf(
         "build",
@@ -36,7 +40,9 @@ val excludedDirectoryNames =
         "gradle-user-home",
         "profile-out*",
     )
-val excluded = excludedDirectoryNames.map { "**/$it/**" } + listOf("gradle/wrapper/**", "LICENSES/**")
+val excluded =
+    excludedDirectoryNames.map { "**/$it/**" } +
+        listOf("gradle/wrapper/**", "LICENSES/**", "config/vale/styles/Google/**")
 
 /** The absolute path of [name] on the build's `PATH`, absent when the executable is not installed. */
 fun executableOnPath(name: String): Provider<String> =
@@ -182,6 +188,7 @@ spotless {
                     ".gitignore",
                     ".nvmrc",
                     ".java-version",
+                    ".vale.ini",
                     ".env.example",
                     "NOTICE",
                     "governance/gsd-version",
@@ -230,6 +237,42 @@ tasks.register<GenerateComposeVersions>("generateComposeVersions") {
     images.set(composeImages)
     target.set(layout.projectDirectory.file("compose/versions.env"))
 }
+
+// Documentation diagrams are Mermaid sources (`.mmd`) rendered to a light and a dark SVG by the `mermaid-cli` image of
+// the catalog, pinned by tag and digest (D-36). `renderDiagrams` runs Docker on demand and is not part of `check`;
+// `checkDiagrams` needs no Docker and fails `check` when a source, an SVG or the pinned image no longer agree with the
+// stamp of the committed SVGs. `docker` is resolved from the build's `PATH` through `ExecutableOnPath`, like `node`,
+// and absent when Docker is not installed, which fails only `renderDiagrams`, with a hint.
+val docsDirectory = layout.projectDirectory.dir("docs")
+val diagramSources = docsDirectory.asFileTree.matching { include("**/*.mmd") }
+val diagramFileTree =
+    docsDirectory.asFileTree.matching {
+        include("**/*.mmd", "**/*-light.svg", "**/*-dark.svg")
+        exclude("**/node_modules/**", "**/build/**")
+    }
+
+val renderDiagrams =
+    tasks.register<RenderDiagrams>("renderDiagrams") {
+        group = "documentation"
+        description =
+            "Renders every docs/**/*.mmd to a light and a dark SVG with the pinned mermaid-cli image (Docker)."
+        sources.from(diagramSources)
+        image.set(libs.versions.image.mermaid.cli)
+        docker.set(executableOnPath("docker"))
+    }
+
+val checkDiagrams =
+    tasks.register<CheckDiagrams>("checkDiagrams") {
+        group = "verification"
+        description = "Fails when a committed diagram SVG differs from its .mmd source or the pinned renderer image."
+        diagramFiles.from(diagramFileTree)
+        image.set(libs.versions.image.mermaid.cli)
+        report.set(layout.buildDirectory.file("reports/diagrams/check-diagrams.txt"))
+        // Rendering rewrites the SVGs this task reads; when both are requested, the check sees the fresh files.
+        mustRunAfter(renderDiagrams)
+    }
+
+tasks.named("check") { dependsOn(checkDiagrams) }
 
 // build-logic is a separate included build: root `check` reaches its detekt, Dokka and TestKit
 // checks through it.

@@ -101,7 +101,7 @@ These are the facts most likely to change roadmap decisions. They are verified u
 | Event tag | `@EventTag(key = "course")` on event properties (key defaults to the property name); or a custom `TagResolver` | An event can have 0..N tags. Every property that should be a tag needs the annotation. |
 | Event type name | `@Event(name = "...")` on the event class | Give every event an explicit stable name. It is the identity used in criteria and the event store. |
 | Criteria | `EventCriteria.havingTags(Tag.of(k, v)).andBeingOneOfTypes(...)`; combine alternatives with `EventCriteria.either(...)` | Within one criterion, **all tags must match** and **types are OR-ed**. Across criteria in `either`, any match counts. |
-| Decision model | An `@EventSourced` (Spring) / `@EventSourcedEntity` (plain) class with `@EntityCreator` constructor and `@EventSourcingHandler` methods | State holds only what the rules need. Handlers may mutate or return a new instance (records are fine). |
+| Decision model | An `@EventSourced` (Spring) / `@EventSourcedEntity` (plain) class with a `@ForcedEntityCreator` constructor (a plain no-payload `@EntityCreator` yields no entity before the first event, UP-0014) and `@EventSourcingHandler` methods | State holds only what the rules need. Handlers may mutate or return a new instance (records are fine). |
 | Boundary declaration | A static `@EventCriteriaBuilder` method taking the entity id and returning `EventCriteria` (or a `CriteriaResolver`) | **This method is the consistency boundary.** Without it AF falls back to the `tagKey` (single-tag, aggregate-like) or the class simple name. |
 | Entity id | `@TargetEntityId` on a command property or method (can be private); composite ids such as `SubscriptionId(studentId, courseId)` are normal | Used to call the criteria builder. |
 | Handler | `@CommandHandler fun handle(cmd, @InjectEntity state: State, appender: EventAppender)` | `EventAppender.append(events)` stages events; they are published only if the handler succeeds. |
@@ -137,7 +137,7 @@ internal class SubscribeStudentToCourseHandler {
 }
 
 @EventSourced(idType = SubscriptionId::class)       // Spring Boot; plain AF uses @EventSourcedEntity
-internal class State @EntityCreator constructor() {
+internal class State @ForcedEntityCreator constructor(@InjectEntityId id: SubscriptionId) { // UP-0014
     companion object {
         @JvmStatic @EventCriteriaBuilder
         fun criteria(id: SubscriptionId): EventCriteria = EventCriteria.either(

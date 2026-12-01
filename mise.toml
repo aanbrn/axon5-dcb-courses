@@ -20,6 +20,12 @@ shellcheck = "0.11.0"
 lefthook = "2.2.2"
 zizmor = "1.32.0"
 editorconfig-checker = "4.0.2"
+# Prose and spelling gates (ADR-0019): Vale lints the human-facing documentation with the Google style
+# vendored under config/vale, typos spell-checks every tracked file. The registry names resolve to the
+# official aqua packages `aqua:vale-cli/vale` and `aqua:crate-ci/typos`. Newest releases at least seven
+# days old at pinning time.
+typos = "1.52.2"
+vale = "3.28.1"
 # uv and Python install the pipx tools from their committed dependency locks (.mise/locks): such
 # installs need uv >= 0.12.10 and a mise-installed interpreter, so both are pinned here instead of
 # relying on whatever uv or Python the machine or runner happens to have.

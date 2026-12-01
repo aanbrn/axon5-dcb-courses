@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5326"]
 reported: "2026-11-23"
-updated: "2026-11-25"
+updated: "2026-11-26"
 ---
 
 # UP-0001: No public extension point to observe the conditional append of a decision
@@ -131,6 +131,10 @@ resulting marker, rejected, failed, or rolled back). A `LoggingAppendObserver` i
 `source()` or a unit of work that fails before the append phase, so after a release with the change the command service
 can replace the append half of its decorator, and the sourced-events part of a decision record needs another route.
 The pull request lists the open design questions for the maintainers. The record stays `reported` until it merges.
+
+Status on 2026-11-26: the maintainer assigned #5338 to the author, labelled it "Priority 4: Would" and "Type:
+Enhancement" and put it on milestone "Release 5.5.0". The author then marked the pull request ready for review the same
+day; no review yet.
 
 ### Public extension point to observe the conditional append of a decision
 

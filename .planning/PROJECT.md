@@ -17,16 +17,19 @@ Show convincingly — in working, tested, documented code — how DCB enforces b
 - ✓ Secret leak detection in the repository (gitleaks over the full history in CI and on staged files in the pre-commit hook) — Phase 1
 - ✓ Automated dependency and tool version update tracking (Renovate with grouping and a 7-day minimum release age) — Phase 1
 - ✓ Repository governance as code: `main` ruleset, settings drift check, `governance-approved` label gate and GSD config policy — Phase 1
+- ✓ Course creation with a unique course name, compared in a canonical normalised form and enforced by one DCB decision without a registry or saga — Phase 3
+- ✓ Student registration — Phase 3
+- ✓ Subscribe student to course / unsubscribe student from course — Phase 3
+- ✓ Invariant: course capacity is never exceeded, proven under real concurrent subscriptions on Axon Server — Phase 3
+- ✓ Invariant: per-student limit on the number of subscribed courses, proven under real concurrency — Phase 3
+- ✓ Command service (DCB decision logic) with decision records, idempotency keys inside the decision and bounded conflict retry with a typed overload — Phase 3
+- ✓ Unit tests (given-when-then for DCB decisions), integration tests on Axon Server, architecture tests and code coverage measurement with tiered gates and a CI coverage report — Phase 3
 
 ### Active
 
 **Domain (write side, DCB):**
-- [ ] Course lifecycle: create course, rename course, change course capacity
-- [ ] Student registration
-- [ ] Subscribe student to course / unsubscribe student from course
-- [ ] Invariant: course capacity is never exceeded, including under concurrent subscriptions
-- [ ] Invariant: per-student limit on the number of subscribed courses
-- [ ] Invariant: course name is unique; a renamed course releases its old name
+- [ ] Course lifecycle: rename course, change course capacity (creation shipped in Phase 3)
+- [ ] Invariant: a renamed course releases its old name (uniqueness on creation shipped in Phase 3)
 - [ ] Atomic transfer of a student from one course to another (one decision spanning three entities)
 - [ ] Waiting list: subscribing to a full course enqueues the student; a freed seat automatically subscribes the next student
 - [ ] Course schedule slots; a student cannot subscribe to courses with overlapping schedules
@@ -36,7 +39,6 @@ Show convincingly — in working, tested, documented code — how DCB enforces b
 - [ ] Queries served via QueryBus; live updates via subscription queries
 
 **Services:**
-- [ ] Command service (DCB decision logic)
 - [ ] Query/projection service (read models)
 - [ ] Automation service (event-driven processes such as the waiting list)
 - [ ] API gateway/BFF exposing a REST API with OpenAPI specification
@@ -50,13 +52,10 @@ Show convincingly — in working, tested, documented code — how DCB enforces b
 - [ ] Demo role switcher (admin / student X) instead of real authentication
 
 **Quality & testing:**
-- [ ] Unit tests (given-when-then for DCB decisions)
-- [ ] Component tests per service
-- [ ] Integration tests (Testcontainers with Axon Server and databases)
+- [ ] Component tests per service (command service covered since Phase 3)
+- [ ] Integration tests with databases for the read side (Axon Server integration tests live since Phase 3)
 - [ ] End-to-end tests through the browser (Playwright)
-- [ ] Architecture tests (module/slice boundaries)
 - [ ] Load test of concurrent subscriptions (Gatling or k6)
-- [ ] Code coverage measurement and reporting
 - [ ] Documented, idiomatic Kotlin code
 
 **CI/CD & supply chain:**
@@ -109,10 +108,13 @@ Show convincingly — in working, tested, documented code — how DCB enforces b
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| DCB instead of aggregates | Core subject of the project; invariants span multiple entities | — Pending |
+| DCB instead of aggregates | Core subject of the project; invariants span multiple entities | ✓ Good — Phase 3 enforces unique name, capacity and the per-student limit in single decisions, proven under real concurrency |
 | Kotlin + Spring Boot | Author preference; concise, modern | — Pending |
 | Axon Server as event store | Native DCB support from AxonIQ | — Pending |
 | Services split by CQRS role (command / query / automation + BFF), not by entity | DCB invariants span courses and students; role split showcases CQRS | — Pending |
+| One narrow decision model per command slice (ADR-0026) | A shared model reads everything its commands need and collides as often as an aggregate | ✓ Good — Phase 3 |
+| Decision records as diagnostic events, idempotency keys inside the decision (ADR-0020, ADR-0021) | DCB decisions have no single stream to replay; a resend must not need a second source of truth | ✓ Good — Phase 3 |
+| Scenario-led `Coming from aggregates` sections gated by a fresh-agent reader test (DOC-03, `scripts/adr/`) | Correct but abstract ADR bridges did not reach a reader who knows aggregates (UAT gap G-03-116) | ✓ Good — Phase 3; to extend to the Phase 13 site (SEED-261201-dw3) |
 | Aggregate comparison only in docs | Keeps scope manageable while preserving the "before/after" story | — Pending |
 | No auth in v1, demo role switcher | Keeps focus on DCB; auth deferred to v2 | — Pending |
 | AI-assisted process documented as part of the reference | Second learning goal of the author | — Pending |
@@ -141,7 +143,7 @@ Show convincingly — in working, tested, documented code — how DCB enforces b
 | Maximum line width 120 for every formatted artifact: Kotlin and KTS through ktfmt (kotlinlang style, `maxWidth` 120), TOML through taplo (`column_width`), JSON, YAML and Markdown through Prettier (`printWidth`, with prose kept by `proseWrap: preserve`); detekt `MaxLineLength` 140 as a backstop for lines no formatter can break | Long DCB and Axon type names and annotations wrap badly at 100 columns; 120 is the IntelliJ, Spring and Axon convention; switching before any domain code exists is the cheapest point. Trade-off: less room for side-by-side diffs and wider code blocks on the docs site | ✓ 2026-11-22 (author decision) |
 | The `renovate[bot]` version-only governance exemption covers mise sidecar lockfiles: a move under `.mise/locks/` whose paths differ only in the tool version counts as modified, and npm integrity hashes, uv upload times and PyPI path segments normalise like digests | Every `npm:renovate` or `pipx:reuse` bump moved its sidecar lock to a new versioned directory and needed the label by hand, which also stopped the mise patch automerge (the cost recorded when WR-07 closed). An added or removed dependency, another tool's or hash's directory, a human author and every other governed file still need `governance-approved` | ✓ 2026-11-22 (author decision) |
 | A JVM test class name ends with the suffix of its Gradle test suite: `*Test`, `*ComponentTest`, `*IntegrationTest`, `*ArchitectureTest`, `*FunctionalTest` (no Maven-style `*IT`); Playwright `*.spec.ts`, Vitest `*.test.ts(x)` and Gatling `*Simulation` keep their runners' conventions; a Konsist rule checks the suffix per source set | One subject is tested at several levels (`SubscribeDecisionTest`, `SubscribeDecisionIntegrationTest`), so suffixes keep class names unique across suites and show the level in IDE, CI reports, Kover and stack traces; full words match the existing `*FunctionalTest` and need no decoding, and Gradle suites do not need an `IT` marker to select tests | ✓ 2026-11-22 (author decision; applied from Phase 2, TEST-11) |
-| Qodana JVM Community is a required CI gate (`qodana` job aggregated by `ci-success`) for the inspections only IntelliJ IDEA reports. It uses profile `Default` and `failThreshold: 0` with no baseline. The image is pinned once as tag + digest in `qodana.yaml` (`linter:`), run by `scripts/qodana.sh` locally and in CI, and updated by Renovate (year.minor tags only, manual merge). Its year.minor must equal the IntelliJ IDEA release used for development. `EditorConfigOptionRedundancy` is excluded for `.editorconfig` (INFRA-14), and build output is excluded | The compiler, detekt and ktfmt cannot see IDE inspections. The local evaluation found 12 findings in our code (6 fixed, 1 suppressed with a reason, 6 deliberate EditorConfig repetitions) and 240 only in generated build output, so the gate starts at zero without a baseline. Profile `Default` on the matching image reproduced exactly the IDE view, while `qodana.recommended` hid IDE-default inspections and image 2026.2 lacked one. The pin lives in `qodana.yaml`, not the catalog, because Gradle does not consume it. The 2026.3 image was adopted three days after its push, an exception to the seven-day cooldown approved by the author because IDE parity wins | ✓ 2026-11-22 (author decision) |
+| Qodana JVM Community is a required CI gate (`qodana` job aggregated by `ci-success`) for the inspections only IntelliJ IDEA reports. It runs the committed profile `.qodana/profiles/courses.xml` (`Default` plus the deviations of ADR-0018), the Spring `@Bean` entry point that `scripts/qodana.sh` installs, and the pinned Axon Framework plugin (ADR-0018), with `failThreshold: 0` and no baseline. The image is pinned once as tag + digest in `qodana.yaml` (`linter:`), run by `scripts/qodana.sh` locally and in CI, and updated by Renovate (year.minor tags only, manual merge). Its year.minor must equal the IntelliJ IDEA release used for development. `EditorConfigOptionRedundancy` is excluded for `.editorconfig` (INFRA-14), and build output is excluded | The compiler, detekt and ktfmt cannot see IDE inspections. The local evaluation found 12 findings in our code (6 fixed, 1 suppressed with a reason, 6 deliberate EditorConfig repetitions) and 240 only in generated build output, so the gate starts at zero without a baseline. Profile `Default` on the matching image reproduced exactly the IDE view, while `qodana.recommended` hid IDE-default inspections and image 2026.2 lacked one. The pin lives in `qodana.yaml`, not the catalog, because Gradle does not consume it. The 2026.3 image was adopted three days after its push, an exception to the seven-day cooldown approved by the author because IDE parity wins | ✓ 2026-11-22 (author decision) |
 
 ## Evolution
 
@@ -161,4 +163,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-22 after Phase 1*
+*Last updated: 2026-12-01 after Phase 3*

@@ -15,6 +15,7 @@ import org.gradle.api.provider.SetProperty
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
 import org.gradle.process.ExecOperations
+import org.gradle.process.ExecSpec
 
 /**
  * Lists the untracked paths that git ignores, as Ant exclude patterns relative to the project directory.
@@ -71,15 +72,17 @@ abstract class GitIgnoredPaths @Inject constructor(private val exec: ExecOperati
     /** The standard output of `git -C [root] [args]`, or null when the command fails. */
     private fun runGit(git: String, root: File, vararg args: String): String? {
         val output = ByteArrayOutputStream()
+        // UPSTREAM: UP-0016 Not a lambda: detekt cannot resolve the receiver of an `Action` lambda.
         val result =
-            // The kotlin-dsl plugin makes the receiver of a Gradle `Action` lambda `this`.
-            exec.exec {
-                executable = git
-                args("-C", root.absolutePath, *args)
-                standardOutput = output
-                errorOutput = ByteArrayOutputStream()
-                isIgnoreExitValue = true
-            }
+            exec.exec(
+                fun ExecSpec.() {
+                    executable = git
+                    args("-C", root.absolutePath, *args)
+                    standardOutput = output
+                    errorOutput = ByteArrayOutputStream()
+                    isIgnoreExitValue = true
+                },
+            )
         return if (result.exitValue == 0) output.toString(Charsets.UTF_8) else null
     }
 

@@ -9,6 +9,7 @@ import io.github.aanbrn.courses.buildlogic.governance.GeneratedFileCheck
 import io.github.aanbrn.courses.buildlogic.governance.ImageReferenceCheck
 import io.github.aanbrn.courses.buildlogic.governance.NoticeCheck
 import io.github.aanbrn.courses.buildlogic.governance.PrTemplateCheck
+import io.github.aanbrn.courses.buildlogic.governance.QodanaProfileCheck
 import io.github.aanbrn.courses.buildlogic.governance.ToolingTableCheck
 import io.github.aanbrn.courses.buildlogic.governance.UpstreamRecordCheck
 import org.gradle.api.artifacts.VersionCatalogsExtension
@@ -57,7 +58,9 @@ val scanExcludes =
 val checkBuildScripts =
     tasks.register<BuildScriptLintCheck>("checkBuildScripts") {
         group = "verification"
-        description = "Fails on version literals and on eager or cross-project APIs in build scripts."
+        description =
+            "Fails on version literals and on eager or cross-project APIs in build scripts, and on build-logic " +
+                "Kotlin sources that pass a lambda to exec, javaexec or visit (UP-0016)."
         sources.from(
             layout.projectDirectory.asFileTree.matching {
                 include(
@@ -182,6 +185,62 @@ val checkUpstreamRecords =
         report.set(reports.map { it.file("upstream-records.txt") })
     }
 
+// The Qodana gate may run only the committed profile and entry-point list of ADR-0018 (D-27): IntelliJ's `Default`
+// profile plus the SameParameterValue scope and the Annotator options, and the two Spring entry points. This block is
+// the policy; an edit to either file that it does not mirror fails the build. Axon annotations are covered by the
+// pinned Axon Framework plugin and must never become an entry point. The `exclude` list of qodana.yaml is pinned too:
+// a new module adds its build directory both to qodana.yaml and to the `All` entry below in the same pull request, and
+// only directory prefixes work because globs match nothing in this Qodana CLI.
+val checkQodanaProfile =
+    tasks.register<QodanaProfileCheck>("checkQodanaProfile") {
+        group = "verification"
+        description =
+            "Fails when the Qodana profile, entry-point list or qodana.yaml exclude list deviates from the policy of " +
+                "ADR-0018."
+        profileFile.from(layout.projectDirectory.file(".qodana/profiles/courses.xml").asFile)
+        entryPointsFile.from(layout.projectDirectory.file(".qodana/entry-points.xml").asFile)
+        configFile.from(layout.projectDirectory.file("qodana.yaml").asFile)
+        profileName.set("courses")
+        toolLevels.putAll(mapOf("SameParameterValue" to "WARNING", "Annotator" to "ERROR"))
+        toolOptions.putAll(
+            mapOf(
+                "SameParameterValue.highestModifier" to "PRIVATE",
+                "Annotator.highlightErrorElements" to "true",
+                "Annotator.runAnnotators" to "true",
+                "Annotator.runVisitors" to "true",
+            ),
+        )
+        entryPoints.addAll(
+            "org.springframework.context.annotation.Bean",
+            "org.springframework.test.context.DynamicPropertySource",
+        )
+        excludes.putAll(
+            mapOf(
+                "All" to
+                    listOf(
+                        "build",
+                        "build-logic/build",
+                        "platform/build",
+                        "backend/contracts/kernel/build",
+                        "backend/contracts/events/build",
+                        "backend/contracts/commands/build",
+                        "backend/contracts/queries/build",
+                        "backend/serialization-jackson/build",
+                        "backend/command-service/build",
+                        "tooling/test-support/build",
+                        "tooling/architecture/build",
+                        "tooling/doctor/build",
+                        ".gradle",
+                        "build-logic/.gradle",
+                        ".kotlin",
+                        "build-logic/.kotlin",
+                    ),
+                "EditorConfigOptionRedundancy" to listOf(".editorconfig"),
+            ),
+        )
+        report.set(reports.map { it.file("qodana-profile.txt") })
+    }
+
 tasks.named("check") {
     dependsOn(
         checkGsdConfigPolicy,
@@ -195,5 +254,6 @@ tasks.named("check") {
         checkNotice,
         checkUpstreamRecords,
         checkAdrs,
+        checkQodanaProfile,
     )
 }

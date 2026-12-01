@@ -1,11 +1,13 @@
 {
   "Exclude": [
     "^LICENSES/",
+    "^config/vale/styles/Google/",
     "gradle/wrapper/gradle-wrapper\\.jar$",
     "^\\.planning/",
     "^\\.claude/",
     "^mise\\.lock$",
-    "^\\.mise/locks/"
+    "^\\.mise/locks/",
+    "^docs/.*-(light|dark)\\.svg$"
   ],
   "Disable": {
     "MaxLineLength": true

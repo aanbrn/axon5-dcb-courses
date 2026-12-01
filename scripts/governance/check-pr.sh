@@ -7,8 +7,9 @@
 #      carries the tool version counts as modified, not renamed, when its old and new paths differ
 #      only in that version. A list at the files API limit (3000 entries) may hide a governed
 #      file, so it needs the label and is never exempt. A list that cannot be read completely fails,
-#      with or without the label. The paths in NEVER_EXEMPT_PATHS (the GSD version pin) never take the
-#      exemption, because a new GSD release changes hooks that execute in the maintainer's session.
+#      with or without the label. The paths in NEVER_EXEMPT_PATHS (the GSD version pin and the Axon Framework plugin
+#      pin) never take the exemption, because a new GSD release changes hooks that execute in the maintainer's
+#      session and a new plugin release is third-party code that runs inside the required Qodana gate.
 #   2. A PR from a branch of this repository must come from a GSD phase branch or a bot branch.
 # All inputs arrive through environment variables, never arguments:
 #   PR_FILES_JSON        path to the JSON array returned by the pull request files API
@@ -32,8 +33,9 @@ readonly APPROVAL_LABEL="governance-approved"
 readonly BOT_AUTHOR="renovate[bot]"
 # Governed paths that never take the renovate[bot] exemption, compared byte for byte as whole paths. The GSD pin
 # selects the release whose hooks and agents run in the maintainer's Claude Code session, so its bump is reviewed like
-# code (docs/tooling.md, GSD updates; ADR-0003).
-readonly NEVER_EXEMPT_PATHS=(governance/gsd-version)
+# code (docs/tooling.md, GSD updates; ADR-0003). The Axon Framework plugin pin selects third-party code that runs inside
+# the required Qodana gate, so a new plugin release is reviewed like the GSD pin (ADR-0018).
+readonly NEVER_EXEMPT_PATHS=(governance/gsd-version .qodana/axon-plugin.properties)
 readonly PHASE_BRANCH_PATTERN='^gsd/phase-[0-9]+(\.[0-9]+)?-[a-z0-9][a-z0-9-]*$'
 readonly RENOVATE_BRANCH_PATTERN='^renovate/.+$'
 readonly RELEASE_BRANCH_PATTERN='^release-please--.+$'
