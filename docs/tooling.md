@@ -516,3 +516,15 @@ repository-local plugin outside `.claude/`, introduced in Phase 8. The `verify-t
   on any problem, and a finding is never suppressed, excluded or hidden in a baseline, so every pull request
   failed until the wrapper moved. After the bump, Renovate has nothing to propose, so it neither reopens the update
   nor reverts it. A later Gradle release fails the gate the same way while its cooldown runs.
+- Renovate rebases a pull request that it does not automerge only when the pull request conflicts with `main`. The
+  setting is `rebaseWhen: "conflicted"`, set by the last package rule of `renovate.json5` and in
+  `vulnerabilityAlerts`. Renovate's default, `auto`, rebased every open pull request whenever `main` moved, because the
+  `main` ruleset requires up-to-date branches. Each rebase reran every CI job, including the build-logic TestKit suite
+  of about 14 minutes, and on 2026-12-01 Renovate runs queued ahead of project pull requests. Pull requests that
+  automerge (D-12) still rebase whenever they fall behind, because platform automerge merges only an up-to-date
+  branch. To merge a manual Renovate pull request, tick its rebase/retry checkbox, wait for CI, then merge. GitHub's
+  Update branch button adds a commit by another author, and Renovate then stops updating the branch. A group pull
+  request that mixes an automerge update with a manual one is never automerged and rebases like its first update.
+  `prHourlyLimit` and `prConcurrentLimit` stay at Renovate's defaults. The first limits only how fast pull requests
+  are created, not rebases. The second limits only how many are open, by holding updates back. `commitHourlyLimit`,
+  which caps every push including automatic rebases, is the next step if CI still queues.
