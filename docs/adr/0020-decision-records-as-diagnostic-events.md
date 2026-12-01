@@ -8,6 +8,32 @@ decision-makers: ["repository author (decisions D-01 to D-06 of phase 03)"]
 
 ## Context and Problem Statement
 
+### Coming from aggregates
+
+A course has thirty seats, and the thirty-first student who tries to subscribe is turned away. Later someone asks why: a
+developer who reads a bug report, a support person who answers an upset student, or the demo screen that lists every
+attempt. The question behind it is what the system knew at the moment it said no.
+
+With aggregates, that answer comes almost for free. The command loaded one aggregate, the course, as one stream of
+events up to a known version number. Replaying that stream up to that version shows exactly the thirty subscriptions
+the command saw, and nothing else could have influenced it. The version number is the memory of the decision and the
+stream is the evidence.
+
+This project decides differently. A subscription reads events about a course and about a student at once: the seats
+taken in the course and the courses the student already holds. Nothing ties a decision to one stream, which is what
+makes that possible, and it is also the price: no single stream and version number describe what the decision saw, and
+as soon as newer events arrive, the picture it worked from is gone unless somebody wrote it down at the time. A
+rejection makes it worse. The thirty-first student's "no" stores no business event, and neither does a command that
+lost a race against another one, so without a written note nothing would even show that the attempt happened.
+
+So the project pays that price with a written record. For every command attempt it stores one small event of its own,
+which is no business fact but a note about the attempt. The note says which events the decision asked for, the number of
+the newest event it had seen (the event store numbers every event in the order it was stored), and how the attempt
+ended: stored, rejected, lost to another command or failed for a technical reason. No business decision ever looks at
+these notes, so writing one never makes a business command collide, wait or decide differently.
+
+### In this project
+
 The event explorer and the concurrency demo (DEMO-01) need a record of every command attempt, and success criterion 4 of
 phase 3 asks that every appended event can be traced to its decision record. A record must answer a question such as
 "the 31st student was rejected because the decision saw these 30 subscriptions up to position 1042", also for a
@@ -24,15 +50,6 @@ engine, and left the question of where a record is stored to this phase. The con
   [ADR-0005](0005-axon-server-licence-and-platform-token.md) rules out.
 - The shape of the first record that is stored is read by the Phase 4 projection and the Phase 11 explorer, so the event
   type, its namespace and its tag key are one-way choices.
-
-### Coming from aggregates
-
-With aggregates, what a decision knew is implicit: the aggregate identifier and the sequence number it was loaded at name
-exactly the events it saw. A technical event appended to that stream would raise the sequence number and make the next
-command on the aggregate conflict, so a record cannot live beside the events it explains. A DCB decision sees the result
-of a query across several entities, so its knowledge is a set of criteria plus a global position that has to be written
-down, the knowledge marker. Because a tag, not a stream, decides membership of a boundary, a record that carries only its
-own decision tag can live in the same journal without entering any business decision.
 
 ## Decision Drivers
 
@@ -186,3 +203,7 @@ How the pieces fit:
   message that names a record in its decision tag and every event in its metadata, is a UUIDv7 that the project
   `IdentifierFactory` draws from the kernel's `UuidGenerator` in the JVM that sends the command
   ([ADR-0025](0025-uuidv7-identifiers-from-one-generator.md)).
+- The update of 2026-12-01 (plan 03-32, UAT gap G-03-116) changed no decision. It rewrote the subsection Coming from
+  aggregates as a scenario for a reader who knows aggregates and not DCB, moved it to the start of the Context and put
+  the rest of the Context, unchanged, under In this project. Diagrams, code and the comparison across scenarios follow
+  with DOC-07 and DOC-08 in Phase 13.
