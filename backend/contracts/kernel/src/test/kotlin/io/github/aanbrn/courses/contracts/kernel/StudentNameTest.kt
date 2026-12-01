@@ -2,7 +2,9 @@
 package io.github.aanbrn.courses.contracts.kernel
 
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.Codepoint
 import io.kotest.property.arbitrary.alphanumeric
@@ -15,11 +17,13 @@ import io.kotest.property.arbitrary.of
 import io.kotest.property.arbitrary.printableAscii
 import io.kotest.property.arbitrary.string
 import io.kotest.property.checkAll
+import java.util.Locale
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 
 /**
- * Property tests of the student name rules: trimmed, 1 to 100 Unicode code points, no ISO control or format character.
+ * Property tests of the student name rules: trimmed, 1 to 100 Unicode code points, no control character and no
+ * invisible, unassigned or lone surrogate code point, the same code points that a course name refuses.
  *
  * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
  */
@@ -85,6 +89,39 @@ class StudentNameTest {
         shouldThrow<IllegalArgumentException> { StudentName.of("\u200B") }
         shouldThrow<IllegalArgumentException> { StudentName.of("Ada\u202ELovelace") }
         shouldThrow<IllegalArgumentException> { StudentName.of("\uFEFFAda") }
+    }
+
+    @Test
+    fun `an ignorable code point outside the format category is rejected alone, inside a name and at its end`() {
+        IgnorableSamples.IGNORABLE.forEach { codePoint ->
+            val text = String(Character.toChars(codePoint))
+            listOf(text, "Ada${text}Lovelace", "Ada Lovelace$text").forEach { name ->
+                withClue(name.codePoints().toArray().joinToString(" ") { "U+%04X".format(Locale.ROOT, it) }) {
+                    shouldThrow<IllegalArgumentException> { StudentName.of(name) }.message.orEmpty() shouldContain
+                        "control, invisible, unassigned or malformed characters"
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the code points next to each assigned ignorable range stay valid`() {
+        IgnorableSamples.NEIGHBOURS.forEach { codePoint ->
+            val name = "Ada${String(Character.toChars(codePoint))}Lovelace"
+
+            StudentName.of(name).value shouldBe name
+        }
+    }
+
+    @Test
+    fun `a student name refuses a code point exactly when a course name refuses it`() {
+        val disagreements =
+            (0..Character.MAX_CODE_POINT).filter { codePoint ->
+                val text = "Ma${String(Character.toChars(codePoint))}th"
+                runCatching { StudentName(text) }.isSuccess != runCatching { CourseName(text) }.isSuccess
+            }
+
+        disagreements shouldBe emptyList()
     }
 
     @Test

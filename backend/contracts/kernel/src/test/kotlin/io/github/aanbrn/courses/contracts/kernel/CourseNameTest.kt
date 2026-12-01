@@ -2,7 +2,9 @@
 package io.github.aanbrn.courses.contracts.kernel
 
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.Codepoint
@@ -158,7 +160,81 @@ class CourseNameTest {
     fun `a format character anywhere in a name is rejected, so an invisible character cannot make a second spelling`() {
         listOf("Ma\u200Bth", "Math\u2060", "\uFEFFMath", "a\u202Eb", "a\u202Ab", "a\u2066b", "a\u200Db", "a\u00ADb")
             .forEach { text -> shouldThrow<IllegalArgumentException> { CourseName.of(text) } }
-        shouldThrow<IllegalArgumentException> { CourseName("Ma\u200Bth") }.message.orEmpty() shouldContain "format"
+        shouldThrow<IllegalArgumentException> { CourseName("Ma\u200Bth") }.message.orEmpty() shouldContain "invisible"
+    }
+
+    @Test
+    fun `an ignorable code point outside the format category is rejected alone, inside a name and at its end`() {
+        IgnorableSamples.IGNORABLE.forEach { codePoint ->
+            val text = codePoint.toText()
+            listOf(text, "Ma${text}th", "Math$text").forEach { name ->
+                withClue(name.toCodePointNotation()) {
+                    shouldThrow<IllegalArgumentException> { CourseName.of(name) }.message.orEmpty() shouldContain
+                        "control, invisible, unassigned or malformed characters"
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `normalisation drops every ignorable code point, so a name with one equals the name without it`() {
+        IgnorableSamples.IGNORABLE.forEach { codePoint ->
+            val text = codePoint.toText()
+            withClue(text.toCodePointNotation()) {
+                normalizeCourseName("Math$text") shouldBe "math"
+                normalizeCourseName("Ma${text}th") shouldBe "math"
+                normalizeCourseName(text) shouldBe ""
+            }
+        }
+    }
+
+    @Test
+    fun `an ignorable code point before a combining mark or a vowel jamo does not change the normalised form`() {
+        normalizeCourseName("e\u034F\u0301") shouldBe normalizeCourseName("\u00E9")
+        normalizeCourseName("e\uFE0F\u0301") shouldBe normalizeCourseName("\u00E9")
+        normalizeCourseName("\u1100\u1160\u1161").toCodePointNotation() shouldBe "U+AC00"
+    }
+
+    @Test
+    fun `the code points next to each assigned ignorable range stay valid and stay in the normalised form`() {
+        IgnorableSamples.NEIGHBOURS.forEach { codePoint ->
+            val name = "Ma${codePoint.toText()}th"
+            withClue(name.toCodePointNotation()) {
+                CourseName.of(name).value shouldBe name
+                normalizeCourseName(name) shouldNotBe "math"
+            }
+        }
+    }
+
+    @Test
+    fun `an emoji or an ideograph with a variation selector is rejected, and the same text without it is a name`() {
+        shouldThrow<IllegalArgumentException> { CourseName.of("I \u2764\uFE0F Kotlin") }
+        CourseName.of("I \u2764 Kotlin").normalized shouldBe "i \u2764 kotlin"
+        shouldThrow<IllegalArgumentException> { CourseName.of("\u845B\uDB40\uDD00\u98FE") }
+        CourseName.of("\u845B\u98FE").normalized shouldBe "\u845B\u98FE"
+    }
+
+    @Test
+    fun `a blank-looking character that is not default-ignorable stays a valid name, a limit that ADR-0022 accepts`() {
+        IgnorableSamples.BLANK_LOOKING.forEach { codePoint ->
+            val text = codePoint.toText()
+            CourseName.of(text).normalized shouldBe text
+        }
+    }
+
+    @Test
+    fun `for every code point but a control character, a name refuses it exactly when the normalised form drops it`() {
+        val disagreements =
+            allCodePoints()
+                .filter { Character.getType(it) != Character.CONTROL.toInt() }
+                .filter { codePoint ->
+                    val text = "Ma${codePoint.toText()}th"
+                    runCatching { CourseName(text) }.isFailure != (normalizeCourseName(text) == "math")
+                }
+                .map { it.toText().toCodePointNotation() }
+                .toList()
+
+        disagreements shouldBe emptyList()
     }
 
     @Test
@@ -256,7 +332,10 @@ class CourseNameTest {
          */
         const val CAPITAL_LUNATE_SIGMA_SYMBOL = 0x03F9
 
-        /** Code points that are likely to break a naive normalisation: spaces of every kind, case and form quirks. */
+        /**
+         * Code points that are likely to break a naive normalisation: spaces of every kind, case and form quirks, and
+         * invisible, unassigned and lone surrogate code points.
+         */
         val TRICKY_CODE_POINTS =
             listOf(
                 0x0020,
@@ -284,6 +363,14 @@ class CourseNameTest {
                 0xFEFF,
                 0x202E,
                 0x1F600,
+                0x034F,
+                0x1160,
+                0x3164,
+                0xFE0F,
+                0xE0100,
+                0x0378,
+                0xD800,
+                0xDC00,
             )
 
         val ANY_CODE_POINT: Arb<Int> =
@@ -297,16 +384,9 @@ class CourseNameTest {
 
         val ANY_TEXT: Arb<String> = Arb.list(ANY_CODE_POINT, 0..MAX_CODE_POINTS).map { it.toText() }
 
-        /** Raw text a caller could send for a valid name: no control or format character, not blank after trimming. */
+        /** Raw text a caller could send for a valid name: no refused code point, not blank after trimming. */
         val VALID_RAW_NAME: Arb<String> =
-            Arb.list(
-                    ANY_CODE_POINT.filter {
-                        Character.getType(it) != Character.CONTROL.toInt() &&
-                            Character.getType(it) != Character.FORMAT.toInt() &&
-                            Character.isDefined(it)
-                    },
-                    1..MAX_CODE_POINTS,
-                )
+            Arb.list(ANY_CODE_POINT.filter(IgnorableSamples::isAllowedInName), 1..MAX_CODE_POINTS)
                 .map { it.toText() }
                 .filter { it.trim().isNotEmpty() }
 
