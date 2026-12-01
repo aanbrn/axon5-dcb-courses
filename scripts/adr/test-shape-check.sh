@@ -231,6 +231,16 @@ rewritten
 insert_after '- A driver.' '- A driver added in the middle.'
 run_check
 expect "line inserted before the end: fails" contains 'FAIL decision-sections-unchanged'
+# Text added to the last line of the base is a change, not a line appended at the end; no appended line at all is none.
+rewritten
+sed '$d' "$REPO/$ADR" >"$TMP/edited"
+mv "$TMP/edited" "$REPO/$ADR"
+run_check
+expect "nothing appended: passes" last_line_is 'shape: PASS'
+replace_line '- An earlier note.' '- An earlier note. And now more.'
+run_check
+expect "last line of the base extended: fails" contains 'FAIL decision-sections-unchanged'
+expect "last line of the base extended: only that check fails" last_line_is 'shape: FAIL (1)'
 
 # 9. A usage error, a missing file or a base commit without the file exits 2.
 CODE=0

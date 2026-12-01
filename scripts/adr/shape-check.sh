@@ -71,8 +71,15 @@ if [[ -n $base ]]; then
   head_now() { awk '/^## Context and Problem Statement$/ { exit } 1' "$f"; }
   tail_then="$(git show "$base:$f" | awk '/^## Decision Drivers$/ { d = 1 } d')"
   tail_now="$(awk '/^## Decision Drivers$/ { d = 1 } d' "$f")"
-  # Unchanged from Decision Drivers on, except for lines appended at the end.
-  if [ -n "$tail_then" ] && [ "${tail_now#"$tail_then"}" != "$tail_now" ]; then tail_state=same; else tail_state=changed; fi
+  # Unchanged from Decision Drivers on, except for lines appended at the end. The base must be a prefix of the present
+  # text that ends at a line boundary, so that text appended to the last line of the base counts as a change.
+  NL=$'\n'
+  rest=${tail_now#"$tail_then"}
+  if [ -n "$tail_then" ] && [ "$rest" != "$tail_now" ] && { [ -z "$rest" ] || [ "${rest#"$NL"}" != "$rest" ]; }; then
+    tail_state=same
+  else
+    tail_state=changed
+  fi
   check rest-of-context-unchanged "$(diff <(context_rest_then) <(context_rest_now) >/dev/null && echo same || echo changed)" same
   check front-matter-and-title-unchanged "$(diff <(head_then) <(head_now) >/dev/null && echo same || echo changed)" same
   check decision-sections-unchanged "$tail_state" same
