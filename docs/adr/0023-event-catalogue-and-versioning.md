@@ -8,6 +8,29 @@ decision-makers: ["repository author (decisions D-19 to D-25 of phase 03)"]
 
 ## Context and Problem Statement
 
+### Coming from aggregates
+
+Alice subscribes to the course Event Modeling. That is one fact, and it concerns two things at once: the course now has
+one more student, and Alice now has one more course.
+
+With aggregates, an event belongs to the stream of exactly one aggregate, so it is stored either with the course or with
+Alice. Whichever side gets it, the other side learns of the subscription only through a second event, usually raised by
+a saga, or keeps its own copy of the other side's data to check its rules. Between the two events, or after one of them
+fails, the course and the student disagree about whether Alice is subscribed. A copy goes stale as soon as the original
+data changes.
+
+Here the system stores one event for the fact and attaches two labels to it, one naming the course and one naming the
+student. A label is a short name with a value, stored on the event, and it is how the system finds events later. When it
+checks whether the course can take one more student, it looks up the events labelled with that course; when it checks
+whether Alice may take one more course, it looks up the events labelled with Alice. Both checks find the same event, so
+no second event, no saga and no copy are needed. The labels are stored with the event and never rewritten, and that has
+a consequence which is easy to miss. If the label that names the student were renamed or reshaped later, the checks
+would look for the new label and no longer find the old events, which keep the old one. Alice's earlier subscriptions
+would stop counting towards her limit of three courses, and she could subscribe to a fourth one. A label therefore needs
+the same care as the fields of an event, because a mistake in either stays in the stored history.
+
+### In this project
+
 An event is the one thing this system can never change after it is stored. Its type name, its fields and its version are
 persisted with the first event (Phase 2 D-03), and every projection, decision and explorer that comes later reads what
 was written then. Phase 3 stores the first events, so the rules for naming, shaping and evolving them have to exist now,
@@ -15,16 +38,6 @@ before a second author or a second phase adds an event that follows another habi
 
 The questions are how events are named, which types their fields may use, how much data a fact carries, how an event
 changes without breaking the stored history, and where the actor that a later phase needs for a role switcher goes.
-
-### Coming from aggregates
-
-Naming, versioning, upcasters and golden files work the same with aggregates; what differs is the shape of a fact. With
-aggregates an event belongs to the stream of exactly one aggregate, so a fact that concerns a course and a student is
-split into one event per aggregate and joined by a saga, and an aggregate copies data of other aggregates into its own
-events to check a rule locally. A DCB event is one fact tagged with every entity it concerns (`StudentSubscribed` carries
-`course` and `student`), and a decision reads the facts of other entities by their tags, so a copy of data becomes the
-one exception that D-22 allows, a value a decision needs, instead of the habit. The tags take the place of the stream
-identity and become part of the stored contract that this ADR governs.
 
 ## Decision Drivers
 
@@ -159,3 +172,7 @@ Chosen options: the first of each pair, because together they keep the stored hi
 - The update of 2026-11-30 (plan 03-26, UAT gap G-03-20) changed no decision. It added the subsection Coming from
   aggregates to the Context for readers who move from aggregates to DCB. The full comparison per scenario follows with
   DOC-07 and DOC-08 in Phase 13.
+- The update of 2026-12-01 (plan 03-32, UAT gap G-03-116) changed no decision. It rewrote the subsection Coming from
+  aggregates as a scenario for a reader who knows aggregates and not DCB, moved it to the start of the Context and put
+  the rest of the Context, unchanged, under In this project. Diagrams, code and the comparison across scenarios follow
+  with DOC-07 and DOC-08 in Phase 13.

@@ -8,6 +8,27 @@ decision-makers: ["repository author (decision D-26 of phase 03)"]
 
 ## Context and Problem Statement
 
+### Coming from aggregates
+
+A popular course opens for subscriptions, and a rush of students subscribes at the same moment. In the middle of the
+rush Bob, who joined the course earlier, leaves it.
+
+With aggregates, creating the course, subscribing a student and unsubscribing one all go to the one course aggregate.
+Every one of those commands loads the whole history of the course and then writes against the version it loaded, so any
+two commands on the course that run at the same time collide. Bob's leave collides with the subscriptions of the rush
+and is retried, or ends in a "too busy" answer, although none of those subscriptions changes whether Bob may leave. The
+limit of three courses per student lives in a different aggregate, the student, so a subscription cannot check it in the
+same step and needs a saga, which settles the matter only eventually.
+
+Here every command gets its own small piece of code: it reads the past events that its own rule needs, decides, and
+writes its new event only if none of the events it read has been added to since. Bob's leave reads only the subscription
+events of that one course and that one student, so the rush never blocks it. A subscription reads that course and that
+student and nothing else, a combination that no single aggregate covers, so the seat limit and the limit of three
+courses are both checked in one step. No such piece of code is shared between commands: a shared one would have to read
+everything all of its commands need, and it would then collide as often as the aggregate did.
+
+### In this project
+
 Phase 3 brings the first four command slices: `CreateCourse`, `RegisterStudent`, `SubscribeStudent` and
 `UnsubscribeStudent`. Every command needs a model that sources exactly the events its rules read, decides, and appends
 on the condition that no matching event was stored since: source, decide, append. Two questions follow. How many
@@ -21,19 +42,6 @@ they written, the Axon Framework 5 annotation model or a functional core of the 
 - The rules are checked in the fixed order of D-16, so the same repeated command always yields the same rejection code.
 - The project shows Axon Framework 5 to developers who move from Axon 4 aggregates to DCB, so the code has to read like
   the reference guide of the framework.
-
-### Coming from aggregates
-
-With aggregates these four commands go to a course aggregate and a student aggregate: the course aggregate loads its
-whole stream to create the course, to subscribe a student and to unsubscribe one, and the limit of courses per student
-lives in another stream, so a subscription cannot check it in the same transaction and needs a saga with eventual
-consistency. A DCB decision model that several commands share is that aggregate rebuilt from tags: its criteria is the
-union of what every one of its commands reads, so each command sources and locks the union, unsubscribing conflicts
-with every subscription to the same course, and every new rule edits the one class that all those commands depend on,
-which is the caveat of a criteria so broad that it behaves like an over-large aggregate. One model per slice keeps every
-criteria to the facts of its own rule: `EnrolmentDecision` reads only the subscription events that carry both tags of
-one pair of course and student, so it ignores every other pair. `SubscriptionDecision` spans a course axis and a student
-axis, a boundary that no single aggregate has, and still ignores every other course and every other student.
 
 ## Decision Drivers
 
@@ -167,3 +175,7 @@ tests exercise, and shows the framework without a layer of the project's own bet
 - Revisit this decision when a rule must span the facts that two slices fold, when shared fold code grows enough to
   justify a helper in the root `slice` package (which belongs to no slice), or when the removal criteria of UP-0014 are
   met: the creators then change, the decision does not.
+- The update of 2026-12-01 (plan 03-32, UAT gap G-03-116) changed no decision. It rewrote the subsection Coming from
+  aggregates as a scenario for a reader who knows aggregates and not DCB, moved it to the start of the Context and put
+  the rest of the Context, unchanged, under In this project. Diagrams, code and the comparison across scenarios follow
+  with DOC-07 and DOC-08 in Phase 13.
