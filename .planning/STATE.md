@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-01T16:34:15.937Z"
+last_updated: "2026-12-01T16:37:40.794Z"
 last_activity: 2026-12-01
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 37f52202d801d383be341f59622b7a3405fd7e3a
+state_head: 8d288e43e2fa4e87632f38f803ece020bca4d0e7
 progress:
   total_phases: 13
   completed_phases: 3
@@ -253,6 +253,7 @@ Recent decisions affecting current work:
 | 85 | Record the 2026-12-01 maintainer comment on AxonFramework#5350 (assigned, #5208 not first) in UP-0018 | 2026-12-01 | d3fb7ab | — |
 | 261201-vdf | Stop Renovate from flooding CI with rebases of pull requests it will not automerge | 2026-12-01 | 522e9fa | [261201-vdf-stop-renovate-from-flooding-ci-with-reba](./quick/261201-vdf-stop-renovate-from-flooding-ci-with-reba/) |
 | 261201-vss | Prepare the upstream pull request for UP-0018 (AxonIQ/AxonFramework#5350), steps 1-5 and the draft | 2026-12-01 | 37f5220 | [261201-vss-prepare-the-upstream-pull-request-for-up](./quick/261201-vss-prepare-the-upstream-pull-request-for-up/) |
+| 91 | Apply review round 1 wording nits to the UP-0018 pull request draft | 2026-12-01 | 8d288e4 | — |
 
 ## Deferred Items
 

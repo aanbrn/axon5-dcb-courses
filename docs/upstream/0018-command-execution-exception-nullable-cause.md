@@ -301,7 +301,10 @@ this repository's `qodana.yaml`) in diff mode against the base, with the `qodana
 worktree of the fork reported 0 problems. The modules of `extensions/kotlin` compile with Kotlin 2.4.21 and no
 `-Xjspecify-annotations` option, so `JSpecify` is strict there and the draft offers a Kotlin compile-time test. The
 author's CLA with Axoniq is signed (author statement of 2026-12-01).
-Step 6 follows before the author sees the draft: independent review rounds, a control review, and a final review after
+Review round 1 on 2026-12-01 (a full review by a fresh agent) found no major defect; its two wording nits on the second
+paragraph and on the #5208 paragraph were applied, and its optional nit to name #5208 in the commit message was left
+out because the commit does not depend on #5208.
+Step 6 continues before the author sees the draft: independent review rounds, a control review, and a final review after
 the last sync that also checks the text against the code. Step 7 follows only after the author approves the final diff
 and text.
 
@@ -322,8 +325,8 @@ This adds `@Nullable` to the `cause` parameter of the four `CommandExecutionExce
 `HandlerExecutionException`, to which each of these constructors delegates and which already declares its cause
 `@Nullable`. Nothing else changes.
 
-As described in the issue, Kotlin reads the JSpecify annotations of the `@NullMarked` packages strictly and rejected a
-`null` cause for these constructors, while Java callers were unaffected because `javac` ignores the annotations.
+As described in the issue, Kotlin reads the JSpecify annotations of the `@NullMarked` packages strictly, so it rejected
+a `null` cause for these constructors, while Java callers were unaffected because `javac` ignores the annotations.
 
 Annotations do not change constructor descriptors, and widening a parameter to nullable breaks no Java or Kotlin
 caller, so the change is source and binary compatible and changes no behaviour.
@@ -333,8 +336,8 @@ its two-argument constructor, which already declares the cause `@Nullable`. They
 keep this to `CommandExecutionException`.
 
 #5208 adds a `CommandExecutionException` constructor whose cause is not annotated; its new `QueryExecutionException`
-constructor already has `@Nullable`. Whichever of the two pull requests is merged second should annotate it, and if
-#5208 lands first, I will update this pull request to do so.
+constructor already has `@Nullable`. If this pull request is merged first, the new `CommandExecutionException`
+constructor in #5208 needs the same annotation; if #5208 lands first, I will add it here.
 
 Verification:
 
