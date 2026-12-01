@@ -1,9 +1,9 @@
 ---
-status: diagnosed
+status: partial
 phase: 03-command-walking-skeleton
 source: [03-01-SUMMARY.md, 03-02-SUMMARY.md, 03-03-SUMMARY.md, 03-04-SUMMARY.md, 03-05-SUMMARY.md, 03-06-SUMMARY.md, 03-07-SUMMARY.md, 03-08-SUMMARY.md, 03-09-SUMMARY.md, 03-10-SUMMARY.md, 03-11-SUMMARY.md, 03-12-SUMMARY.md, 03-13-SUMMARY.md, 03-14-SUMMARY.md, 03-15-SUMMARY.md, 03-16-SUMMARY.md, 03-17-SUMMARY.md, 03-18-SUMMARY.md, 03-19-SUMMARY.md, 03-20-SUMMARY.md, 03-21-SUMMARY.md, 03-22-SUMMARY.md, 03-23-SUMMARY.md, 03-24-SUMMARY.md, 03-25-SUMMARY.md]
 started: 2026-11-30T02:51:52Z
-updated: 2026-12-01T12:00:00Z
+updated: 2026-12-01T04:34:15.979Z
 ---
 
 ## Current Test
@@ -692,14 +692,14 @@ reason: "123 blocked"
 
 ### 124. UAT test 116 (UAT test 20 re-check): read the six rewritten `### Coming from aggregates` subsections (ADR-0020 to ADR-0024 and ADR-0026) as a reader who knows aggregates and has not met DCB terms
 expected: Each tells one concrete moment of the courses domain, how an aggregate design models it, what visibly goes wrong (or, for ADR-0020, what the cost of DCB is) and what DCB does, with no unexplained DCB term. This is the author's reading that closes G-03-116 (UAT gap status is still `failed` in 03-UAT.md until then).
-result: [pending]
+result: pass
 
 ## Summary
 
 total: 124
-passed: 118
+passed: 119
 issues: 3
-pending: 1
+pending: 0
 skipped: 0
 blocked: 2
 
@@ -776,7 +776,9 @@ blocked: 2
 
 - gap_id: G-03-116
   truth: "Each `### Coming from aggregates` subsection of ADR-0020 to ADR-0024 lets a reader who knows aggregates grasp what the aggregate habit is, why it fails here and what DCB does"
-  status: failed
+  status: resolved
+  resolved_by: 03-32-PLAN.md
+  resolved_at: 2026-12-01
   reason: "User reported: ADR-0020: It sounds far too technical. It is very hard for a reader to grasp the point. ADR-0021: Slightly clearer, but still too technical. A reader will find it hard to take in from this one paragraph alone. ADR-0022: Correct in principle, but probably clear only to someone who has already built this with aggregates on the previous Axon version; for everyone else the pain of the problem will not be obvious. ADR-0023: The same here: too technical, the pain is not obvious. ADR-0024: Too technical here as well, the pain is not obvious."
   severity: minor
   test: 116
