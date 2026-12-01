@@ -1,43 +1,43 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 03
-current_phase_name: Command Walking Skeleton
-status: executing
-stopped_at: Phase 3 context gathered
-last_updated: "2026-12-01T02:24:08.333Z"
+current_phase: 4
+current_phase_name: Read Side & Live Queries
+status: planning
+stopped_at: Phase 03 complete, ready to plan Phase 4
+last_updated: "2026-12-01T05:01:23.681Z"
 last_activity: 2026-12-01
-last_activity_desc: Phase 03 execution resumed (wave continue)
-state_head: 3a61b632696b4793989b4fcbe70625a7af9f7f8c
+last_activity_desc: Phase 03 complete, transitioned to Phase 4
+state_head: 14af40d60895d07e29a7df4e4ddba7c4150dbde1
 progress:
   total_phases: 13
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 84
-  completed_plans: 81
-  percent: 15
+  completed_plans: 84
+  percent: 23
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-22)
+See: .planning/PROJECT.md (updated 2026-12-01)
 
 **Core value:** Show convincingly, in working, tested and documented code, how DCB enforces business invariants that span multiple entities without aggregates, and why that beats the aggregate-based approach.
-**Current focus:** Phase 03 — Command Walking Skeleton
+**Current focus:** Phase 4 — Read Side & Live Queries
 
 ## Current Position
 
-Phase: 03 (Command Walking Skeleton) — EXECUTING
-Plan: 1 of 25
-Status: Executing Phase 03
-Last activity: 2026-12-01 — Phase 03 execution resumed (wave continue)
+Phase: 4 — Read Side & Live Queries
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-01 — Phase 03 complete, transitioned to Phase 4
 
-Progress: [██░░░░░░░░] 15%
+Progress: [██░░░░░░░░] 23%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 52
+- Total plans completed: 84
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -47,6 +47,7 @@ Progress: [██░░░░░░░░] 15%
 |-------|-------|-------|----------|
 | 01 | 21 | - | - |
 | 02 | 31 | - | - |
+| 03 | 32 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: -
@@ -125,6 +126,9 @@ Recent decisions affecting current work:
 - [Quick 261125-bha]: D-20 extended at the author's request: CI runs the build-logic TestKit suite in a third parallel job `functional-test` (needed by `ci-success`); the `build` job excludes it with `-x :build-logic:functionalTest` and still names `checkDependencyLicences`; local `check` is unchanged (D-19)
 - [Quick 261127-8xv]: `check` runs detekt with type resolution on every Kotlin compilation (`detekt<Compilation>`, wired by name in courses.kotlin-library and build-logic/build.gradle.kts); the plain `detekt` task has no sources (NO-SOURCE); SpreadOperator gets the same test-path exclusions as the four rules of the Phase 01 decision (detekt's own default exempts tests); build-logic's detektMain analyses only `src/main/kotlin` (generated kotlin-dsl sources excluded)
 - [Quick 261127-d2o]: Vale 3.28.1 (Vale core + the Google style v0.7.2 vendored under config/vale, no runtime downloads) lints README.md, docs/**/*.md and .github/**/*.md, and typos 1.52.2 checks every tracked file except planning artifacts, vendored copies, generated files, lockfiles, binaries and licence texts; both gate the pre-commit hook and the CI Lint job (`vale --no-global --config .vale.ini`, `typos --isolated --config _typos.toml --force-exclude`); errors fail, warnings are advisory, every disabled rule carries a reason; .vale.ini, the vendored Google style, project style rules (config/vale/styles/Courses) and _typos.toml are governed, the vocabulary is not; prose writes "Axoniq" (the Courses vocabulary accepts it case-insensitively and the `Courses.Axoniq` rule is its only check) (ADR-0019; Phase 3 ADRs renumbered to 0020..0024)
+- [Phase 03]: Every DCB invariant of the walking skeleton lives in one narrow decision per command slice (ADR-0026); unique name, capacity and the per-student limit are proven under real concurrency on Axon Server
+- [Phase 03]: Decision records are diagnostic events kept out of business criteria (ADR-0020); idempotency keys are tags inside the decision (ADR-0021); conflicts retry with capped full jitter and end in a typed overload (ADR-0024)
+- [Phase 03]: ADRs that depart from aggregate practice open their Context with a scenario-led `Coming from aggregates` subsection, gated by `scripts/adr/reader-test.sh` and `scripts/adr/shape-check.sh` (DOC-03, G-03-116); the rule is to reach the Phase 13 site (SEED-261201-dw3)
 
 ### Pending Todos
 
@@ -150,7 +154,6 @@ Recent decisions affecting current work:
 - [Phase 2/3]: Decision-record capture relies on an `@Internal` Axon SPI; fallback is explicit per-slice stamping plus an architecture rule. The AxonFramework maintainer (#5326, UP-0001) states `@Internal` means "may change", not experimental, and `EventStorageEngine` stays in Axon Framework 5
 - [Phase 8/10]: `EventCriteria` expressiveness for schedule overlap and the waiting-list head is unverified; fallback is passing candidates in the command and re-validating in the decision
 - [Phases 2, 13]: Third-party skills/MCP servers and upstream issue publication need explicit author approval at execution time (Phase 1 repository settings and the `main` ruleset are applied)
-- [Phase 3]: Review WR-01 deferred: conflict retry is fixed at 10 attempts with uncapped, unjittered back-off, so >~11 contenders on one open course end in raw `AppendEventsTransactionRejectedException`. Phase 3 SC2 must make the bound configurable, add capped full-jitter back-off and a 40-way concurrent subscription test. Upstream input (UP-0003, axoniq-framework#811): a dispatch-side `RetryPolicy` can match `AppendEventsTransactionRejectedException` in the `CommandExecutionException` message; the rejection is non-transient on purpose and only re-dispatching the command is retryable; weigh this against the handling-side decorator when the retry becomes configurable
 - [Optional hardening]: make `scripts/qodana.sh` refuse a `qodana.yml` (the Qodana CLI reads it before `qodana.yaml`; the path is governed since 261124-gju); once a `package.json` lands, decide on `minimumReleaseAgePackageManager: "7 days"` for the npm manager
 - [Upstream]: Author decided (2026-11-24) to contribute pull requests to AxonIQ/AxonFramework after the Phase 2 PR: first #5326 (UP-0001) as an opt-in decorator definition, the public way to observe the conditional append that lets the command service drop its decorator of the `@Internal` `EventStorageEngine` (5.5.0 milestone); then #5328 (UP-0004, Kotlin-aware tag resolver, upstream milestone 5.7.0), starting with where the code belongs (core or the Kotlin extension). Work in a fork cloned outside this repository; show the author the diff and PR text before `gh pr create`; update the UP records on merge and remove workarounds only after a release
 - [Tooling]: GSD hooks fail in Claude Code sessions started inside a git worktree (hooks resolve under `$CLAUDE_PROJECT_DIR`, the worktree has no `.claude/hooks/`); deferred follow-up from UAT test 3
@@ -253,6 +256,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-26T03:26:10.628Z
-Stopped at: Phase 3 context gathered
-Resume file: .planning/phases/03-command-walking-skeleton/03-CONTEXT.md
+Last session: 2026-12-01T05:00:00.000Z
+Stopped at: Phase 03 complete, ready to plan Phase 4
+Resume file: None

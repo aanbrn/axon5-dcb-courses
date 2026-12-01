@@ -17,16 +17,19 @@ Show convincingly — in working, tested, documented code — how DCB enforces b
 - ✓ Secret leak detection in the repository (gitleaks over the full history in CI and on staged files in the pre-commit hook) — Phase 1
 - ✓ Automated dependency and tool version update tracking (Renovate with grouping and a 7-day minimum release age) — Phase 1
 - ✓ Repository governance as code: `main` ruleset, settings drift check, `governance-approved` label gate and GSD config policy — Phase 1
+- ✓ Course creation with a unique course name, compared in a canonical normalised form and enforced by one DCB decision without a registry or saga — Phase 3
+- ✓ Student registration — Phase 3
+- ✓ Subscribe student to course / unsubscribe student from course — Phase 3
+- ✓ Invariant: course capacity is never exceeded, proven under real concurrent subscriptions on Axon Server — Phase 3
+- ✓ Invariant: per-student limit on the number of subscribed courses, proven under real concurrency — Phase 3
+- ✓ Command service (DCB decision logic) with decision records, idempotency keys inside the decision and bounded conflict retry with a typed overload — Phase 3
+- ✓ Unit tests (given-when-then for DCB decisions), integration tests on Axon Server, architecture tests and code coverage measurement with tiered gates and a CI coverage report — Phase 3
 
 ### Active
 
 **Domain (write side, DCB):**
-- [ ] Course lifecycle: create course, rename course, change course capacity
-- [ ] Student registration
-- [ ] Subscribe student to course / unsubscribe student from course
-- [ ] Invariant: course capacity is never exceeded, including under concurrent subscriptions
-- [ ] Invariant: per-student limit on the number of subscribed courses
-- [ ] Invariant: course name is unique; a renamed course releases its old name
+- [ ] Course lifecycle: rename course, change course capacity (creation shipped in Phase 3)
+- [ ] Invariant: a renamed course releases its old name (uniqueness on creation shipped in Phase 3)
 - [ ] Atomic transfer of a student from one course to another (one decision spanning three entities)
 - [ ] Waiting list: subscribing to a full course enqueues the student; a freed seat automatically subscribes the next student
 - [ ] Course schedule slots; a student cannot subscribe to courses with overlapping schedules
@@ -36,7 +39,6 @@ Show convincingly — in working, tested, documented code — how DCB enforces b
 - [ ] Queries served via QueryBus; live updates via subscription queries
 
 **Services:**
-- [ ] Command service (DCB decision logic)
 - [ ] Query/projection service (read models)
 - [ ] Automation service (event-driven processes such as the waiting list)
 - [ ] API gateway/BFF exposing a REST API with OpenAPI specification
@@ -50,13 +52,10 @@ Show convincingly — in working, tested, documented code — how DCB enforces b
 - [ ] Demo role switcher (admin / student X) instead of real authentication
 
 **Quality & testing:**
-- [ ] Unit tests (given-when-then for DCB decisions)
-- [ ] Component tests per service
-- [ ] Integration tests (Testcontainers with Axon Server and databases)
+- [ ] Component tests per service (command service covered since Phase 3)
+- [ ] Integration tests with databases for the read side (Axon Server integration tests live since Phase 3)
 - [ ] End-to-end tests through the browser (Playwright)
-- [ ] Architecture tests (module/slice boundaries)
 - [ ] Load test of concurrent subscriptions (Gatling or k6)
-- [ ] Code coverage measurement and reporting
 - [ ] Documented, idiomatic Kotlin code
 
 **CI/CD & supply chain:**
@@ -109,10 +108,13 @@ Show convincingly — in working, tested, documented code — how DCB enforces b
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| DCB instead of aggregates | Core subject of the project; invariants span multiple entities | — Pending |
+| DCB instead of aggregates | Core subject of the project; invariants span multiple entities | ✓ Good — Phase 3 enforces unique name, capacity and the per-student limit in single decisions, proven under real concurrency |
 | Kotlin + Spring Boot | Author preference; concise, modern | — Pending |
 | Axon Server as event store | Native DCB support from AxonIQ | — Pending |
 | Services split by CQRS role (command / query / automation + BFF), not by entity | DCB invariants span courses and students; role split showcases CQRS | — Pending |
+| One narrow decision model per command slice (ADR-0026) | A shared model reads everything its commands need and collides as often as an aggregate | ✓ Good — Phase 3 |
+| Decision records as diagnostic events, idempotency keys inside the decision (ADR-0020, ADR-0021) | DCB decisions have no single stream to replay; a resend must not need a second source of truth | ✓ Good — Phase 3 |
+| Scenario-led `Coming from aggregates` sections gated by a fresh-agent reader test (DOC-03, `scripts/adr/`) | Correct but abstract ADR bridges did not reach a reader who knows aggregates (UAT gap G-03-116) | ✓ Good — Phase 3; to extend to the Phase 13 site (SEED-261201-dw3) |
 | Aggregate comparison only in docs | Keeps scope manageable while preserving the "before/after" story | — Pending |
 | No auth in v1, demo role switcher | Keeps focus on DCB; auth deferred to v2 | — Pending |
 | AI-assisted process documented as part of the reference | Second learning goal of the author | — Pending |
@@ -161,4 +163,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-22 after Phase 1*
+*Last updated: 2026-12-01 after Phase 3*
