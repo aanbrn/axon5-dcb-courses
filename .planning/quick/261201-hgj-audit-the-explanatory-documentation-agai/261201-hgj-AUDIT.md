@@ -1,0 +1,469 @@
+# Reader-first audit of the explanatory documentation
+
+## Method
+
+- Date: 2026-12-01.
+- Audited HEAD: `b1c33df`. The audited pages (`docs/event-model/` and `README.md`) last changed in `d1cfa67` (Phase 03
+  merge), which is the HEAD the plan was written on, so the text read is the text of `d1cfa67`.
+- Tool: `claude --version` printed `2.1.333 (Claude Code)`. Every agent ran with the model alias `sonnet`; the answer
+  JSON names the model id `claude-sonnet-5-5` under `modelUsage`.
+- Test: the reader test of `scripts/adr/reader-test.sh` (DOC-03), run over each explanatory section instead of over the
+  `### Coming from aggregates` subsection of an ADR. Three fresh print-mode agents (`claude -p --safe-mode --tools ""
+  --no-session-persistence --model sonnet`) read the section as the reader below, each retold it, and a fresh judge for
+  each retelling compared the retelling with the points of the section. The judge never sees the section.
+- Rule (AD-5, author decision of 2026-12-01, plan 03-30): a term or outside reference counts only when the section
+  contains it and at least two of the three readers report it, in the same words or one inside the other. A report of
+  one reader only is listed and fails nothing. A section passes the script's own test when no term and no outside
+  reference counts, at least two readers call it clear after one reading, and at least two judges find every point of
+  each of the three headings conveyed.
+- Rounds: each section got exactly one round of three reader runs and three judge runs, with three sections running in
+  parallel (the overview lead alone first, as the tracer).
+
+Reader definition, a fenced copy of `reader-system.txt` of section 9011 (the same file in every section):
+
+```text
+You are a backend developer who has built event-sourced systems with Axon Framework 4. You know aggregates well: one
+aggregate per entity, each with its own stream of events; a command loads one aggregate, changes it and appends new
+events; two commands that change the same aggregate at the same time collide on its version number, so one of them
+fails or is retried; a rule that spans several aggregates needs extra machinery such as a saga or a lookup table.
+
+You have never read about Dynamic Consistency Boundaries (DCB) and you do not know its vocabulary, for example: tag,
+criteria or criterion, consistency marker, knowledge marker, append condition, conditional append, sourcing or to
+source events, consistency boundary, decision model. You know nothing about the project the text comes from beyond
+what the text itself says.
+
+Answer from the text only. Do not fill a gap with what you might know about DCB or guess about the project. When the
+text does not explain something you need, report it.
+```
+
+Harness: a temporary copy of the script differs from `scripts/adr/reader-test.sh` in exactly one line, the text
+extraction. The prompts, schemas, agent flags, retry, majority rule and `verdict.jq` are byte-identical. The output of
+`diff scripts/adr/reader-test.sh "$H/reader-test-section.sh"`:
+
+```diff
+152c152
+< awk '/^### Coming from aggregates$/ { s = 1; next } s && /^#/ { exit } s' "$adr" >"$out/text-$n.md"
+---
+> cp "$adr" "$out/text-$n.md"
+```
+
+Extraction rule, implemented by `extract.sh <page> <section>`, where `<section>` is an exact heading line or `lead`:
+
+- Skip the YAML front matter: a first line `---` and everything up to and including the next `---` line.
+- A named section runs from its exact heading line, included, up to the line before the next line that starts with
+  `## `, or to the end of the file. Its `###` subsections are included.
+- `lead` runs from the first line that starts with `# `, included, up to the line before the first line that starts
+  with `## `.
+- The Markdown stays raw and unchanged, including HTML `<picture>` elements, link targets and the trailing blank line.
+
+Section numbering: `90PS`, where `P` is the page (1 overview, 2 create-course, 3 register-student, 4 subscribe-student,
+5 unsubscribe-student, 6 README) and `S` the section on the page in reading order (1 to 3). For example 9042 is the
+`## Examples` section of `subscribe-student.md`.
+
+Points convention: the planner wrote one block of points per tested section from the section's own content, before any
+run, and committed it in `261201-hgj-PLAN.md`. Each block has the three headings Scenario, With aggregates and With DCB.
+No audited section says anything about an aggregate design (the README lead names aggregates only as what the project
+replaces), so under With aggregates every block holds the single point `Nothing to convey: ...`. This is the
+nothing-to-convey marker. The report writes "n/a: nothing to convey" next to the With aggregates judge count, and its
+second verdict, "on the headings with page content", leaves that heading out.
+
+## Limitations
+
+- The reader task is byte-identical to the ADR one. It calls every section "one subsection of an architecture decision
+  record" and asks for `scenario`, `with_aggregates` and `with_dcb`. The audit therefore measures the shape of the
+  reader-first rule, not a genre-neutral reading. The genre line is a known distortion of the test.
+- `clear_after_one_reading` asks whether the reader could also explain what happens with aggregates to a colleague.
+  Where a section says nothing about aggregates, a reader can answer false for that reason alone. The report separates
+  that cause from content gaps for every section that is not clear (the "Why readers were not clear" bullet).
+- Readers see raw Markdown, including the `<picture>` HTML and the alt text of a diagram, not the rendered diagram.
+- Each section is read without the rest of its page and without the other pages, so a term that another section of the
+  page explains still counts as unexplained here.
+- The points were written by the planner from the page content, not by the page author. A point can be stricter or
+  looser than what the page means to convey.
+- One round of three runs per section carries run-to-run variance. A section near a threshold could land on the other
+  side in a second round. The plan fixes one round to keep the evidence uniform.
+- The front matter descriptions were not tested, and neither was any exempt reference material (see the exempt table).
+
+## Page: docs/event-model/overview.md
+
+### Sections
+
+| Section                | Status                                                              |
+| ---------------------- | ------------------------------------------------------------------- |
+| lead (title paragraph) | tested as 9011                                                      |
+| `## Board`             | tested as 9012                                                      |
+| `## Slices`            | tested as 9013                                                      |
+| `## Checks`            | exempt: maintainer reference, the build checks that guard the pages |
+
+### Points checklist
+
+**9011 lead**
+
+```text
+Scenario
+- In the order a user meets them: a student is registered, a course is created, the student subscribes to the course,
+  and the student gives the seat up again.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- Each of the four commands is a separate slice with its own decision model and its own consistency boundary, and the
+  page lays them out on one timeline.
+```
+
+**9012 `## Board`**
+
+```text
+Scenario
+- One timeline shows each of the four commands followed by the event it records: RegisterStudent then
+  StudentRegistered, CreateCourse then CourseCreated, SubscribeStudent then StudentSubscribed, UnsubscribeStudent then
+  StudentUnsubscribed.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- A command decides from events that other commands appended: SubscribeStudent reads the earlier StudentRegistered and
+  CourseCreated, and UnsubscribeStudent reads the subscription of the student to the course.
+- An event that other slices read appears once on the board, where it is first appended, and keeps one type name on
+  every page.
+```
+
+**9013 `## Slices`**
+
+```text
+Scenario
+- Four commands, each with its own page: register a student, create a course, subscribe a student to a course and
+  unsubscribe a student from a course.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- Each command's decision covers only a narrow part of the history: the registrations of one student; the creations of
+  one course ID and of one normalised name; the seats of one course and the courses of one student; the subscriptions
+  of one pair of course and student.
+- So only commands on the same student, course ID, name, course or pair conflict, and commands on different ones never
+  do.
+```
+
+### Results
+
+#### 9011 Event model overview, lead
+
+- Counted unexplained terms (AD-5): "command service", "consistency boundary", "decision model", "phase 3", "slice"
+- Counted outside references (AD-5): "each one is a slice with its own page", "the command service of phase 3"
+- Clear after one reading: 0 of 3 readers
+- Judges: Scenario 3 of 3, With aggregates 3 of 3 (n/a: nothing to convey), With DCB 3 of 3
+- Missed points: none
+- Reported by one reader only: "this page puts them on one timeline"
+- Reported but not in the text (not counted): none
+- AD-5 verdict as computed: fail; on the headings with page content: fail
+- Why readers were not clear: all three readers answered false, for both reasons. Each reader says the text gives no
+  aggregate version and names no consequence (missing aggregate contrast), and each asks what a slice, a decision model
+  and a consistency boundary are (section content). One open question, from reader 1: "What is a slice, and why does
+  each command get one?".
+- Outcome: local gaps
+
+## Page: docs/event-model/create-course.md
+
+### Sections
+
+| Section                          | Status                                                                                    |
+| -------------------------------- | ----------------------------------------------------------------------------------------- |
+| `## Command`                     | tested as 9021                                                                            |
+| `## Diagram`                     | exempt: an image with its alt text and a source link, which a text-only reader cannot see |
+| `## Examples`                    | tested as 9022                                                                            |
+| `## Consistency boundary`        | tested as 9023                                                                            |
+| `## Rejection codes`             | exempt: a lookup table                                                                    |
+| `## Related tests and decisions` | exempt: links to tests and ADRs                                                           |
+
+### Points checklist
+
+**9021 `## Command`**
+
+```text
+Scenario
+- An admin creates a course with a client-generated ID, a name and a capacity between 1 and 1000, and gets Created or a
+  rejection with a stable code.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- Two rules guard the creation, checked in a fixed order: an existing course ID is reported before a taken name, so a
+  repeated command always gets the same code.
+- Names are compared in one normalised form (NFKC, white space collapsed, trimmed, lower case), so "Event Modeling",
+  "event MODELING" and the same words in full-width letters are one name.
+```
+
+**9022 `## Examples`**
+
+```text
+Scenario
+- Admins create courses: with a new name, with a name another course holds in another spelling, with an ID that
+  exists, by repeating the same command, and twelve admins creating one name at the same time.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- A creation with an existing ID is rejected with course-already-exists and one with a taken normalised name with
+  course-name-taken; the ID rule is reported first, and a rejection appends no event.
+- A course of another name does not affect the decision, because the decision reads only the creations of its own ID
+  and its own normalised name.
+- When twelve admins create one name at once, exactly one course is created: the other attempts conflict, are retried
+  transparently, see the winner and are rejected with course-name-taken.
+```
+
+**9023 `## Consistency boundary`**
+
+```text
+Scenario
+- Two creations at the same time, with the same course ID or with names that normalise to the same name, or with a
+  different ID and a different name.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- The decision reads only the course creations that carry this ID or this normalised name, so two creations with
+  different IDs and different names never conflict, while a concurrent creation of the same ID or name does.
+- Even the very first creation of an ID or a name is written on a condition that rejects a concurrent creation of the
+  same ID or name.
+```
+
+### Results
+
+## Page: docs/event-model/register-student.md
+
+### Sections
+
+| Section                          | Status                                                                                    |
+| -------------------------------- | ----------------------------------------------------------------------------------------- |
+| `## Command`                     | tested as 9031                                                                            |
+| `## Diagram`                     | exempt: an image with its alt text and a source link, which a text-only reader cannot see |
+| `## Examples`                    | tested as 9032                                                                            |
+| `## Consistency boundary`        | tested as 9033                                                                            |
+| `## Rejection codes`             | exempt: a lookup table                                                                    |
+| `## Related tests and decisions` | exempt: links to tests and ADRs                                                           |
+
+### Points checklist
+
+**9031 `## Command`**
+
+```text
+Scenario
+- An admin registers a student with an ID and a name, and gets Registered or a rejection with a stable code.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- The name is trimmed and limited to 100 characters before the command exists, so the decision never sees a blank
+  name.
+```
+
+**9032 `## Examples`**
+
+```text
+Scenario
+- An admin registers a new student, a student whose ID is already registered, and a student while another student is
+  registered.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- A second registration of the same ID is rejected with student-already-registered and appends no event.
+- Another student's registration does not affect the decision, because the decision reads only the registrations of
+  this one student ID.
+```
+
+**9033 `## Consistency boundary`**
+
+```text
+Scenario
+- Two registrations at the same time, of the same student ID or of different students.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- The decision reads only the registrations of this one student, so registrations of different students never
+  conflict, while a concurrent registration of the same ID does.
+- Even the very first registration is written on a condition that rejects a concurrent registration of the same ID.
+```
+
+### Results
+
+## Page: docs/event-model/subscribe-student.md
+
+### Sections
+
+| Section                          | Status                                                                                    |
+| -------------------------------- | ----------------------------------------------------------------------------------------- |
+| `## Command`                     | tested as 9041                                                                            |
+| `## Diagram`                     | exempt: an image with its alt text and a source link, which a text-only reader cannot see |
+| `## Examples`                    | tested as 9042                                                                            |
+| `## Consistency boundary`        | tested as 9043                                                                            |
+| `## Rejection codes`             | exempt: a lookup table                                                                    |
+| `## Related tests and decisions` | exempt: links to tests and ADRs                                                           |
+
+### Points checklist
+
+**9041 `## Command`**
+
+```text
+Scenario
+- A student subscribes to a course, and gets Subscribed or a rejection with a stable code.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- One decision spans one course and one student, because it protects two rules at once: a course never holds more
+  students than its capacity, and a student never holds more than three courses at the same time.
+- The rules are checked in a fixed order (unknown student, unknown course, already subscribed, three-course limit,
+  full course), and a command that breaks several gets the first.
+- A command that runs out of conflict retries gets a typed overload, a failure of the infrastructure and not a
+  business rejection.
+```
+
+**9042 `## Examples`**
+
+```text
+Scenario
+- Students subscribe to courses: with a free seat, for the last seat, to a full course, to a fourth course, as unknown
+  students or to unknown courses, and in races such as forty students for ten seats and one student for four courses
+  at the same time.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- A rejection appends nothing, and when several rules are broken the first in a fixed order is reported.
+- Subscriptions of other students to other courses do not affect the decision and never conflict with it.
+- In a race, conflicting attempts are retried without the caller noticing: forty students for ten seats end with
+  exactly ten subscribed and thirty rejected as course-full, and one student racing for four courses ends with exactly
+  three, with no technical error for any caller.
+```
+
+**9043 `## Consistency boundary`**
+
+```text
+Scenario
+- Two subscriptions at the same time compete for the last seat of a course, or for the third course of one student,
+  while other students subscribe to other courses.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- The decision reads the events of one course (its creation, the subscriptions to it and the seats given up) and of
+  one student (the registration, the student's subscriptions and the seats given up).
+- A subscription conflicts only with a concurrent change of the seats taken in this course or of the courses held by
+  this student; subscriptions of other students to other courses never cause a retry.
+- A course rename that a coming phase adds is not among the event types the decision reads, so it never conflicts with
+  a subscription.
+```
+
+### Results
+
+## Page: docs/event-model/unsubscribe-student.md
+
+### Sections
+
+| Section                          | Status                                                                                    |
+| -------------------------------- | ----------------------------------------------------------------------------------------- |
+| `## Command`                     | tested as 9051                                                                            |
+| `## Diagram`                     | exempt: an image with its alt text and a source link, which a text-only reader cannot see |
+| `## Examples`                    | tested as 9052                                                                            |
+| `## Consistency boundary`        | tested as 9053                                                                            |
+| `## Rejection codes`             | exempt: a lookup table                                                                    |
+| `## Related tests and decisions` | exempt: links to tests and ADRs                                                           |
+
+### Points checklist
+
+**9051 `## Command`**
+
+```text
+Scenario
+- A student gives up a seat in a course, and gets Unsubscribed or the rejection not-subscribed.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- The only rule is that this pair of course and student holds a seat now, which means its last subscription event is a
+  subscription.
+- An unknown student or an unknown course gets the same answer, not-subscribed, on purpose, because the decision
+  checks no existence; the existence rules belong to subscribing.
+```
+
+**9052 `## Examples`**
+
+```text
+Scenario
+- A student unsubscribes after subscribing, without ever having subscribed, a second time, after subscribing again,
+  and at the same moment as another pair subscribes and a course is created.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- Only the last subscription event of the pair counts: when it is a subscription the result is Unsubscribed;
+  otherwise, including for an unknown student or course, the result is not-subscribed and nothing is appended.
+- The decision does not read the student's other courses or the course's other students, and an unsubscribe, a
+  subscription of another pair and a course creation at the same moment conflict with nothing.
+```
+
+**9053 `## Consistency boundary`**
+
+```text
+Scenario
+- One student unsubscribes from one course while other changes happen at the same time, to the same pair or to other
+  students and courses.
+
+With aggregates
+- Nothing to convey: the section says nothing about an aggregate design.
+
+With DCB
+- The decision reads only the subscription and unsubscription events of exactly this pair, so it conflicts only with a
+  concurrent change of the same pair, never with the student's other courses or the course's other students.
+- It never reads the course or the student themselves, and even with no events yet the write carries the condition
+  that rejects a concurrent change of the pair.
+```
+
+### Results
+
+## Page: README.md
+
+### Sections
+
+| Section                | Status                                  |
+| ---------------------- | --------------------------------------- |
+| lead (title paragraph) | tested as 9061                          |
+| `## Quick start`       | exempt: setup steps, reference material |
+| `## Licence`           | exempt: licence terms, reference material |
+
+### Points checklist
+
+**9061 lead**
+
+```text
+Scenario
+- The project is a reference implementation of the domain where students subscribe to courses, built on Axon
+  Framework 5 to production-grade standards and aimed at developers moving from Axon 4 aggregates.
+
+With aggregates
+- Nothing to convey: the section names aggregates only as what the project replaces and says nothing about what
+  happens with them.
+
+With DCB
+- The project uses Dynamic Consistency Boundaries (DCB) instead of aggregates, inspired by the article "Killing the
+  Aggregate".
+```
+
+### Results
