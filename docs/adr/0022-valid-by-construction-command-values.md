@@ -8,6 +8,37 @@ decision-makers: ["repository author (decisions D-13, D-14 and D-15 of phase 03)
 
 ## Context and Problem Statement
 
+### Coming from aggregates
+
+Two administrators open the course form at the same moment. One types "Event Modeling". The other types "event
+modeling" with a double space and a small first letter. To a person these are one name, and the system must never hold
+two courses under the same name. Both press Create within the same instant.
+
+With aggregates, every course is an aggregate with its own stream of events, and a command loads only the aggregate it
+changes. Each create command starts a brand-new course, so it finds nothing to collide with, and both succeed. The
+catalogue now lists two courses with one name. Teams usually patch this in one of three ways, and each has a visible
+price. A table of names, filled by an event handler after the course is created, leaves a short window in which a second
+course slips through. One registry aggregate that holds every name in the system makes every course creation wait in
+line behind all the others, whatever its name. A reservation saga reserves the name, creates the course and releases the
+name again if the creation fails, which adds extra steps and extra states to design, test and repair.
+
+Here the decision to create a course first reads the event store for every earlier "course created" fact that carries
+this name. If it finds one, it rejects the command. If it finds none, it writes the new "course created" fact with a
+condition attached: write this only if no other course has been created under this name since the read. The store checks
+that condition at the moment of writing and refuses the write when it fails. So when the two administrators race, the
+first gets the course, the second write is refused, and the second administrator is told that the name is taken. There
+is no registry, no second table and no saga: the rule lives in the one decision and the one write that creates the
+course.
+
+All of this rests on what "the same name" means. The decision does not compare the text as typed. It compares one
+canonical form of it, with surrounding spaces removed, runs of spaces reduced to one, letters in lower case and
+look-alike characters such as full-width letters made plain, so that both spellings above give the same value. The store
+compares that value exactly, so two spellings are the same name only when they produce an identical value. The value is
+stored with every course that exists, so the rule that produces it cannot change later: a changed rule would give old
+courses a different value, and duplicates of them would slip in unnoticed.
+
+### In this project
+
 Two questions come up as soon as the first command reaches the command service. Where is invalid input stopped, and what
 makes two course names "the same name"?
 
@@ -17,16 +48,6 @@ rejection codes fill up with input errors, and a malformed value can reach an ev
 (COURSE-02) needs a single, precise definition of equality: `Event Modeling`, `event  modeling` and the full-width
 `Ｅvent Modeling` are one name for a reader. Axon Server matches tag values exactly and case-sensitively, so whatever
 produces the value of the `course-name` tag defines uniqueness for every course that is ever created.
-
-### Coming from aggregates
-
-Valid-by-construction values are the same practice with aggregates; what differs is the uniqueness of the course name.
-It is the classic set-validation problem: one course aggregate cannot see the others, so the check moves to a lookup
-table filled by an event handler (eventually consistent, or atomic only when it shares the event store's database), to a
-registry aggregate that holds every name and serialises every creation, or to a reservation saga with compensation. Here
-the create-course decision sources the events tagged with the normalised name, so the name check is part of the
-decision's own append condition. The normalisation function therefore defines the key that Axon Server compares, which
-is why it is one-way.
 
 ## Decision Drivers
 
@@ -163,3 +184,7 @@ uniqueness in one place, with no dependency.
 - The update of 2026-11-30 (plan 03-26, UAT gap G-03-20) changed no decision. It added the subsection Coming from
   aggregates to the Context for readers who move from aggregates to DCB. The full comparison per scenario follows with
   DOC-07 and DOC-08 in Phase 13.
+- The update of 2026-12-01 (plan 03-30, UAT gap G-03-116) changed no decision. It rewrote the subsection Coming from
+  aggregates as a scenario for a reader who knows aggregates and not DCB, moved it to the start of the Context and put
+  the rest of the Context, unchanged, under In this project. Diagrams, code and the comparison across scenarios follow
+  with DOC-07 and DOC-08 in Phase 13.
