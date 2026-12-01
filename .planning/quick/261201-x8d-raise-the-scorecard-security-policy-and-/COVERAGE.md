@@ -1,0 +1,1 @@
+No external API integration: the task adds a security policy file, a GitHub Actions workflow that runs the existing `gradle/actions/wrapper-validation` action, a governance comment and documentation; the GitHub API appears only as read-only `gh api` GET calls that confirm existing settings, so no API surface is integrated.

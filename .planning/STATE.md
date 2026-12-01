@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-01T16:48:48.304Z"
-last_activity: 2026-12-01
+last_updated: "2026-12-01T23:41:33.356Z"
+last_activity: 2026-12-02
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 3fc2903fbd1fbcf4897d7010fb92a9326123c0ca
+state_head: fe195f1a593a52d65dcf3cdee61cced04ccb2c90
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-01 - Completed quick task 261201-vss: Prepare the upstream pull request for UP-0018
+Last activity: 2026-12-02 - Completed quick task 261201-x8d: Raise the Scorecard Security-Policy and Binary-Artifacts checks
 
 Progress: [██░░░░░░░░] 23%
 
@@ -256,6 +256,7 @@ Recent decisions affecting current work:
 | 91 | Apply review round 1 wording nits to the UP-0018 pull request draft | 2026-12-01 | 8d288e4 | — |
 | 92 | Record the published UP-0018 upstream pull request AxonIQ/AxonFramework#5359 | 2026-12-01 | 2a41c74 | — |
 | 93 | Remove the Generated-with line from the UP-0018 draft and record its removal from AxonFramework #5338 and #5359 | 2026-12-01 | 3fc2903 | — |
+| 261201-x8d | Raise the Scorecard Security-Policy and Binary-Artifacts checks | 2026-12-02 | fe195f1 | [261201-x8d-raise-the-scorecard-security-policy-and-](./quick/261201-x8d-raise-the-scorecard-security-policy-and-/) |
 
 ## Deferred Items
 

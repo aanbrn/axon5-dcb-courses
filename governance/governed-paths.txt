@@ -152,7 +152,8 @@ renovate.json5
 .renovaterc.json5
 package.json
 
-# CI workflows, and the only writer of the repository settings and ruleset.
+# CI workflows, the security policy (.github/SECURITY.md, so that a pull request cannot change where vulnerability
+# reports go without the governance-approved label), and the only writer of the repository settings and ruleset.
 .github/**
 scripts/apply-github-settings.sh
 
