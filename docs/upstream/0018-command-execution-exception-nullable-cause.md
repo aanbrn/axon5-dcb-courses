@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5350"]
 reported: "2026-11-29"
-updated: "2026-11-30"
+updated: "2026-12-01"
 ---
 
 # UP-0018: The constructors of CommandExecutionException require a cause, although its base class accepts none
@@ -131,6 +131,13 @@ of 2026-11-30: accept the invitation and ask to be assigned in a short comment. 
 heading at the end of this record and posted there on 2026-11-30, after an independent review and the author's approval
 (see the heading of the draft).
 
+Maintainer response on 2026-12-01
+([comment](https://github.com/AxonIQ/AxonFramework/issues/5350#issuecomment-7305927572)): the issue is assigned to the
+author. The team's reviews focus on the open priority 1 pull requests of this repository and of Axoniq Framework, so
+contributions wait for a review, and #5208 is not expected to land before the author works on this issue. The answer
+does not object to covering the `QueryExecutionException` constructors as well. Author decision of 2026-12-01: no reply
+in the issue, because the comment asks nothing; the pull request is the next contribution. The record stays `reported`.
+
 Gate (author decision of 2026-11-29): no fork, no branch and no pull request before a maintainer has answered the issue.
 The non-null cause may be deliberate, because #4251, which brought the package-level `@NullMarked`, annotated the causes
 of `HandlerExecutionException` and of one `QueryExecutionException` constructor as nullable in the same change but left
@@ -148,9 +155,10 @@ above has opened:
 2. **Search first.** Search `AxonIQ/AxonFramework` again for issues and for open and draft pull requests that touch
    `CommandExecutionException`, `QueryExecutionException` or `HandlerExecutionException`. On 2026-11-29 the only hit was
    #5208, which adds a `VersionedType` constructor to both exception classes for #4949, with a non-null cause on
-   `CommandExecutionException` and a nullable one on `QueryExecutionException`, and is not a competing fix. Expect a
-   textual conflict with it, cover its new `CommandExecutionException` constructor too if it merges first, and keep the
-   diff to the annotation lines.
+   `CommandExecutionException` and a nullable one on `QueryExecutionException`, and is not a competing fix. The
+   maintainer does not expect #5208 to land first (2026-12-01), so the pull request covers the existing constructors;
+   if #5208 does merge first, cover its new `CommandExecutionException` constructor too, as the comment of 2026-11-30
+   promised. Keep the diff to the annotation lines.
 3. **The change.** Add `@Nullable` to the `cause` parameter of every `CommandExecutionException` constructor and of
    every `QueryExecutionException` constructor that lacks it (four and three in 5.4.2), using the
    `org.jspecify.annotations.Nullable` imports that both files already have. There is no behaviour change, because the

@@ -250,6 +250,7 @@ Recent decisions affecting current work:
 | 261201-s93 | Upgrade the Gradle wrapper from 9.9.2 to 9.9.3 as an author-approved cooldown exception | 2026-12-01 | 585821e | [261201-s93-upgrade-the-gradle-wrapper-from-9-9-2-to](./quick/261201-s93-upgrade-the-gradle-wrapper-from-9-9-2-to/) |
 | 261201-u51 | Skip the build-logic TestKit suite in the CI functional-test job on pull requests that cannot affect it | 2026-12-01 | 4f2e907 | [261201-u51-skip-the-build-logic-testkit-suite-in-th](./quick/261201-u51-skip-the-build-logic-testkit-suite-in-th/) |
 | 87 | Upload the CI test and Qodana reports on a cancelled (timed-out) job too | 2026-12-01 | b4c0882 | — |
+| 85 | Record the 2026-12-01 maintainer comment on AxonFramework#5350 (assigned, #5208 not first) in UP-0018 | 2026-12-01 | d3fb7ab | — |
 
 ## Deferred Items
 
