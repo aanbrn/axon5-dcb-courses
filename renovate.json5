@@ -31,8 +31,9 @@
   automergeStrategy: "squash",
   // Renovate waives the cooldown for vulnerability fixes, so a security PR can appear before the
   // release is seven days old. That is the only exception Renovate itself makes: such a PR is never
-  // merged by a rule, a human always reviews it.
-  vulnerabilityAlerts: { addLabels: ["security"], automerge: false },
+  // merged by a rule, a human always reviews it. Security PRs are manual too, so like the other manual PRs they are
+  // rebased only when they conflict (see the last package rule).
+  vulnerabilityAlerts: { addLabels: ["security"], automerge: false, rebaseWhen: "conflicted" },
 
   // The JetBrains Marketplace has no built-in datasource. Its updates API lists every release of a plugin by numeric
   // id; each entry has a `version`, a `channel` (empty for stable releases) and a `cdate` in epoch milliseconds, which
@@ -118,7 +119,7 @@
   ],
 
   // Rules apply in order and later rules win, so the npm cooldown comes first, then labels and groups,
-  // then automerge, then the JDK restrictions.
+  // then automerge, then the JDK restrictions, and the rebase rule comes last.
   packageRules: [
     // Cooldown (CICD-04). The package rules of extended presets come before these and later rules win,
     // so this rule overrides the three days that `security:minimumReleaseAgeNpm` (part of
@@ -364,6 +365,22 @@
       prBodyNotes: [
         "The Qodana tag must equal the IntelliJ IDEA year.minor used for development (docs/tooling.md). If this PR changes the year.minor, update IntelliJ IDEA to the same release, run `scripts/qodana.sh`, and fix or justify every new finding in this PR before merging. A digest-only update needs no IDE change.",
       ],
+    },
+
+    // Rebasing. The default setting, `auto`, rebases a branch whenever it falls behind main if the PR automerges or if
+    // the repository requires up-to-date branches. The main ruleset requires them, so every merge to main rebased every
+    // open Renovate PR and reran every CI job. This rule keeps `auto` for the PRs that automerge (D-12), because
+    // platform automerge merges them only once they are up to date, and rebases every other PR only when it conflicts.
+    // Before merging such a PR by hand, tick its rebase/retry checkbox and let CI run. Do not use GitHub's Update
+    // branch button: Renovate stops updating a branch that another author changed. The rule reads the automerge value
+    // that the rules above settle, so it must stay the last rule. A group PR that mixes an automerge update with a
+    // manual one is never automerged and rebases like its first update. The PR and commit limits stay at their
+    // defaults: `prHourlyLimit` limits only PR creation, and `prConcurrentLimit` only how many PRs are open (see
+    // docs/tooling.md, Notes).
+    {
+      description: "Pull requests Renovate does not automerge: rebase only when conflicted",
+      matchJsonata: ["automerge = false"],
+      rebaseWhen: "conflicted",
     },
   ],
 }
