@@ -4,11 +4,12 @@
 # (`./gradlew :build-logic:functionalTest`), and writes `skip=true` or `skip=false` to GITHUB_OUTPUT. The later steps of
 # the job run on `skip != 'true'`, so only a proven skip skips anything.
 #
-# Why. The suite takes about 14 minutes and is the longest job of the workflow, and most pull requests (documentation,
-# upstream records, domain code) change nothing it reads. The job still has to end with `success`: the required
-# `ci-success` context counts a job that was skipped as a whole as a failure (docs/adr/0001-workflow-permissions-and-
-# required-checks.md), so the skip happens step by step inside a job that always runs. docs/adr/0010-test-levels-as-
-# jvm-test-suites.md records the decision (amendment of 2026-12-01).
+# Why. The suite took about 14 minutes while it ran serially, the longest job of the workflow, and it still costs
+# minutes in four forks, while most pull requests (documentation, upstream records, domain code) change nothing it
+# reads. The job still has to end with `success`: the required `ci-success` context counts a job that was skipped as a
+# whole as a failure (docs/adr/0001-workflow-permissions-and-required-checks.md), so the skip happens step by step
+# inside a job that always runs. docs/adr/0010-test-levels-as-jvm-test-suites.md records the decision (amendment of
+# 2026-12-01) and the four forks (amendment of 2026-12-02).
 #
 # The base. For a `pull_request` event actions/checkout checks out a merge commit of the pull request into its base
 # branch. Its first parent is that base, and `fetch-depth: 2` is enough to have both parents. Comparing HEAD with its
@@ -17,8 +18,9 @@
 # the tip of main, whose push run executed the full suite on the same inputs.
 #
 # The inputs, in three groups, derived from what the suite reads:
-#   1. The suite and the build that compiles and runs it. The fixtures include the real build-logic as an included
-#      build, whose settings read the version catalog, and Gradle's wrapper, daemon JVM, properties and settings decide
+#   1. The suite and the build that compiles and runs it. Most fixtures load build-logic from the jar its own build
+#      produces, and that build reads the version catalog through its settings, while a few fixtures include the real
+#      build-logic directory, so the group is unchanged. Gradle's wrapper, daemon JVM, properties and settings decide
 #      how that build runs.
 #   2. The repository files the `functionalTest` task of build-logic/build.gradle.kts declares as inputs, which are the
 #      files the fixtures copy (GradleFixture.copyFromRepo) or read. scripts/ci is a directory input because the mirror

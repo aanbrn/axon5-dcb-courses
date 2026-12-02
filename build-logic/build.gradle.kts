@@ -64,9 +64,38 @@ dokka {
 
 tasks.named("check") { dependsOn(tasks.named("dokkaGeneratePublicationHtml")) }
 
-// TestKit suite proving the conventions in isolation (INFRA-12). Fixtures include this same
-// build-logic directory, so they must not run concurrently with one another. Gradle still marks the
-// JVM Test Suite API @Incubating; it is the documented way to declare test levels (TEST-11), and a
+/**
+ * Hands the plugin-under-test classpath of the TestKit fixtures to the test JVM as the system property
+ * `pluginClasspath`. Gradle calls it when the Test task runs, so the runtime classpath is resolved then and never at
+ * configuration time, and the `@Classpath` input keeps the Test task's cache key exact. A plain `systemProperty` would
+ * stringify a provider instead of resolving it.
+ */
+class PluginClasspath(@get:Classpath val classpath: FileCollection) : CommandLineArgumentProvider {
+    override fun asArguments(): List<String> =
+        listOf("-DpluginClasspath=" + classpath.files.joinToString(File.pathSeparator))
+}
+
+// A frozen copy of this build's jar for the TestKit fixtures that load the conventions from an injected classpath.
+// Fixtures that include this directory as a build rebuild its `build/libs` and `build/classes` while other forks run,
+// so the injected forks read this copy, which only this task writes, and before the Test task starts.
+val syncPluginUnderTest =
+    tasks.register<Sync>("syncPluginUnderTest") {
+        description = "Copies the build-logic jar to the frozen plugin-under-test classpath of the TestKit fixtures."
+        from(tasks.named("jar"))
+        into(layout.buildDirectory.dir("plugin-under-test"))
+    }
+
+// What the conventions need next to their own classes. It carries the typed accessor classes from the outer Gradle
+// home, which is why the typed `libs` accessor resolves under an injected classpath.
+val pluginDependencies: FileCollection = sourceSets["main"].runtimeClasspath - sourceSets["main"].output
+
+// TestKit suite proving the conventions in isolation (INFRA-12). It runs in four forks, which is safe because
+// default-mode fixtures read only the snapshot jar, which only syncPluginUnderTest writes and before the Test task
+// starts; the few fixtures that include this directory as a build hold an exclusive lock across forks; and the shared
+// TestKit home is safe for several processes. Four because a fork mostly waits on its fixture daemon; the measured
+// numbers and memory are in the ADR-0010 amendment of 2026-12-02. Lower it to 3 or 2 if CI shows memory pressure.
+// Gradle still marks the JVM Test Suite API @Incubating; it is the documented way to declare test levels (TEST-11), and
+// a
 // Gradle upgrade that changes it fails this build in its Renovate pull request.
 @Suppress("UnstableApiUsage")
 testing {
@@ -81,7 +110,7 @@ testing {
             targets.configureEach {
                 testTask.configure {
                     shouldRunAfter("test")
-                    maxParallelForks = 1
+                    maxParallelForks = 4
                     // Declared as inputs so that the task stays cacheable. Files that later plans
                     // create are simply absent until then.
                     inputs
@@ -118,6 +147,14 @@ testing {
                         "catalog",
                         layout.projectDirectory.file("../gradle/libs.versions.toml").asFile.absolutePath,
                     )
+                    // The snapshot jar first, then the plugin dependencies. The jar comes from the outputs of
+                    // syncPluginUnderTest, so Gradle infers that the sync runs before this task.
+                    jvmArgumentProviders +=
+                        PluginClasspath(files(files(syncPluginUnderTest).asFileTree, pluginDependencies))
+                    // Every fixture build reads the outer Gradle home's dependency cache read-only through
+                    // GRADLE_RO_DEP_CACHE, so a fresh TestKit home does not download what the outer build already
+                    // has. ADR-0010 records the trade-off against Gradle's guidance on live caches.
+                    systemProperty("outerGradleCaches", gradle.gradleUserHomeDir.resolve("caches").absolutePath)
                 }
             }
         }
