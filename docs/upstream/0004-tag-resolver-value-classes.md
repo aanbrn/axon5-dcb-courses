@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5328"]
 reported: "2026-11-23"
-updated: "2026-11-27"
+updated: "2026-12-02"
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -195,3 +195,142 @@ For a value-class property that member holds the underlying `UUID`. A `TagResolv
 Provide a Kotlin-aware `TagResolver` in the Kotlin extension and register it when the extension is on the classpath,
 in the way `KotlinReflectPropertyAccessStrategy` is registered, or make the default resolver read properties through
 the configured property access strategy. We can contribute the resolver (about 25 lines) as a pull request.
+
+### Pull request draft for AxonIQ/AxonFramework#5328 (2026-12-02)
+
+Target: a pull request to `AxonIQ/AxonFramework` `main` (the milestone of #5328 is "Release 5.5.0") from the branch
+`enhancement/5328/event-tag-property-access` of the author's fork, which is not pushed yet and has no upstream tracking.
+The branch holds seven commits, the reworded first commit `205a3a39b9` and the head `664a668830`, on upstream `main` at
+`24867d5533`, the state of the last sync on 2026-12-02. The reviewed pre-rebase branch
+`enhancement/5328/tag-resolver-property-access-strategy` at `02a61bbd5f` stays unchanged in the clone, also under the
+backup ref `refs/backup/enhancement/5328/tag-resolver-property-access-strategy`.
+
+Progress on 2026-12-02: the author decided on 2026-12-02 (option A) to open a self-contained pull request now, including
+the base fix that overlaps #4995 and stating the overlap, because #4995 had no answer in the five days since the comment
+of 2026-11-27. The search of step 2 ran again live before the branch work. The 29 open pull requests of
+`AxonIQ/AxonFramework`, drafts included, were listed with their changed files: only #4995 touches any of the 17 files of
+the branch. `gh search` for `AnnotationBasedTagResolver`, `KotlinReflectPropertyAccessStrategy`,
+`PropertyAccessStrategy`, `EventTag`, `TagResolver` and "value class" in open pull requests and issues, and in those
+updated since 2026-11-27, found #4995, the unrelated open pull request #4334 (test isolation based on event tags, none
+of the 17 files) and the issues #5328, #3761, #4177, #5313 and #4735, none of which proposes the same change. #4995 is
+still an open draft at head `fcd62f6b81` with two comments and one review, last updated on 2026-11-27; its diff changes
+`propertyFor` of `KotlinReflectPropertyAccessStrategy` to return `null`, declares the nullable return of
+`PropertyAccessStrategy#propertyFor` and adds two tests. #5328 is open, assigned to the author, on milestone "Release
+5.5.0" with three comments. No upstream commit since the old base `dabd5dccad` touched the 17 files. The author created
+the backup ref at `02a61bbd5f` by hand, because the sandbox refused the agent's `update-ref`. The seven commits were
+replayed on upstream `main` with identical combined and per-commit patch IDs. The `[#TBD]` commit became `205a3a39b9`
+"[#5328] Let KotlinReflectPropertyAccessStrategy defer to other strategies", with a new paragraph that explains why
+#5328 needs it and references #4995; the other six messages are unchanged. The reproduction of this record, extended by
+the placement of `@EventTag` on the constructor property, compiled with `kotlinc` 2.4.21 and run on Temurin 21 against
+classpaths of the same Maven reactor build (no Axon Framework artifact from the local Maven repository), tagged both
+events with the raw `UUID` on the base, with `course_<uuid>` on the branch with the Kotlin extension, and with the raw
+`UUID` on the branch without the extension. Each of the seven commits passed
+`./mvnw -pl common,eventsourcing,test,extensions/kotlin/kotlin,extensions/kotlin/kotlin-test -am verify -DskipTests`,
+with the `checkstyle` check, on its own. On the head, the same `verify` with tests passed on Temurin 21.0.13.1, with
+8,087 tests run in the reactor modules without failure (682 skipped), and the five changed test classes passed on
+Temurin 25.0.5.1 (104 tests). The IntelliJ IDEA 2026.3 command-line formatter with `axon_code_style.xml` and a separate
+IDE configuration directory reformats no added Kotlin line; a Kotlin count would not gate anyway, because the scheme
+defines no Kotlin settings. It reformats 10 added Java lines, 2 in `DirectlyAccessedProperty.java` and 8 in
+`DirectPropertyAccessStrategyTest.java`, which differ from its output only in tab versus space indentation: both files
+are tab-indented throughout at the base, and the formatter would re-indent the whole files with spaces. Author decision
+of 2026-12-02: keep the tabs, an exception to the zero-line gate of the formatter step, and say so in the body with an
+offer to switch the lines to spaces or to reformat the files in a separate change. Qodana for JVM 2026.3 (Community, the
+image of this repository's `qodana.yaml`) in diff mode against the base, with the `qodana.recommended` profile, on a
+separate worktree of the fork reported 0 problems. The author's CLA with Axoniq is signed (author statement of
+2026-12-01). Steps 5 and 6 of ADR-0013 (independent review rounds, a control review, and a final review after the last
+sync that also checks the text against the code) follow before the author sees the draft, and step 7 only after the
+author approves the final diff and text.
+
+Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
+request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
+the pull request is opened, code blocks keep their lines, and the footer stays its own paragraph. Per the author's
+decision of 2026-12-01, the body ends with the ADR-0013 footer alone, without a line that names the coding tool. The
+review rounds check the formatting note of the body, the author-approved exception of 2026-12-02 for the tab-indented
+lines.
+
+Title: Read `@EventTag` fields through the `PropertyAccessStrategy`
+
+<!-- prettier-ignore -->
+````markdown
+Resolves #5328
+
+This changes the tag values of new events for some payloads, while stored events keep the tags they were appended with.
+`EventCriteria` built from the old tag values then stop matching part of the history, without any error. The affected
+cases, as the new IMPORTANT admonition on the event publishing page of the reference guide lists them:
+
+- Kotlin `value class` properties with the Kotlin extension (`axon-kotlin`) on the classpath, which are now tagged with
+  the `toString()` of the value class instead of the one of its underlying value. This is the fix for the issue. Without
+  an override of `toString()`, the tag holds the generated form such as `CourseId(value=...)`, so value classes used as
+  tags should override it.
+- Java fields with a public `getX()` or `x()` method, which are now tagged with the value of that method.
+- Kotlin properties with a custom getter, and overridden `open val` properties, which are now tagged with the value of
+  the getter, also without the Kotlin extension.
+- Java records with an explicitly declared accessor, which is now used instead of the component field.
+- Throwing getters and uninitialized `lateinit` properties, which now make tag resolution fail instead of producing no
+  tag.
+
+The admonition advises checking the tags events produce before upgrading, and adjusting criteria, or upcasting or
+re-tagging stored events, where needed.
+
+What changes, following option 1 of the issue: `AnnotationBasedTagResolver` keeps finding the tagged fields and methods
+as before, but now reads a tagged field through `PropertyAccessStrategy.getProperty`, by the name of the field and on
+the class that declares the field. It reads the field directly when no strategy resolves the property, and also when
+resolving it fails, after logging a warning, so a faulty strategy cannot break tagging that worked before. Tagged
+methods are invoked as before. The property is resolved once per payload type and cached together with the tagged
+members.
+
+For Java payloads this means that a public accessor of a tagged field, such as a getter `getId()` or a record-style
+`id()`, now provides the tag value instead of the raw field value. An accessor is any public instance method of the
+class declaring the field, including inherited ones, with that name, no parameters and a return type other than `void`.
+A field of a superclass is never read through an accessor that only a subclass declares, while an accessor that a
+subclass overrides still provides the value. The Javadoc of `AnnotationBasedTagResolver` and `@EventTag` and the event
+publishing page describe these rules.
+
+As requested in the issue, no pure Java module gets a Kotlin dependency: there are no POM changes, and `common` and
+`eventsourcing` gain no Kotlin import. The Kotlin-specific reading stays in `KotlinReflectPropertyAccessStrategy` of the
+Kotlin extension, which core finds through `ServiceLoader` (`META-INF/services`) and which takes precedence over the
+default strategies. That strategy now also reads private and internal properties, and reads a property typed as a value
+class as an instance of the value class, boxing the underlying value the way `kotlin-reflect` does. A nullable value
+class property that holds `null` is read as `null`, not as a value class wrapping `null`. The strategy returns `null`,
+so the other strategies or the direct field read apply, when a property or the `box-impl` method of its value class
+cannot be made accessible, or when `kotlin-reflect` fails internally.
+
+The supporting commits:
+
+- `KotlinReflectPropertyAccessStrategy` returns `null` instead of throwing a `NullPointerException` for classes that are
+  not Kotlin classes and for unknown property names, and reads property values that are `null` instead of throwing.
+- `DirectlyAccessedProperty` makes its field accessible with `Field.trySetAccessible`, so a public field of a non-public
+  type, such as a nested or package-private event class, stays readable from another package.
+- `AbstractMethodPropertyAccessStrategy` no longer treats static methods as accessors, so a static factory method such
+  as `empty()` cannot provide the value of a tagged field named `empty`.
+- The reference guide: the event publishing page and the Kotlin property access page describe how tagged fields and
+  properties are read.
+
+The first commit overlaps with the draft pull request #4995: both make `KotlinReflectPropertyAccessStrategy.propertyFor`
+return `null` instead of throwing a `NullPointerException`, and both declare the nullable return of
+`PropertyAccessStrategy.propertyFor`. This change needs that fix. Without it, with the Kotlin extension on the
+classpath, a tagged field of a Java payload would be read directly, with a warning, instead of through its accessor, and
+a tagged Kotlin property holding `null` would fail tag resolution instead of resulting in no tag. The first commit also
+covers what #4995 does not: property values that are `null`, the nullable return of
+`AbstractMethodPropertyAccessStrategy.propertyFor`, and a regression test for `PropertySequencingPolicy` on a Java
+class. This keeps the pull request self-contained. If #4995 is merged first, I will rebase this pull request onto it and
+drop the overlap; alternatively, this pull request can supersede #4995. Either is fine with me.
+
+Formatting: the added lines in `DirectlyAccessedProperty` and `DirectPropertyAccessStrategyTest` are indented with tabs,
+following the existing indentation of those two files, rather than with the spaces of `axon_code_style.xml`, which would
+re-indent both files completely. I can switch the added lines to spaces, or reformat both files in a separate change, if
+you prefer.
+
+Verification:
+
+- In the reproduction from the issue, plus the same event with `@EventTag` on the constructor property, both events are
+  tagged with the underlying UUID on the base commit and with the `toString()` of the value class on this branch with
+  `axon-kotlin` on the classpath. Without `axon-kotlin`, the branch still tags the underlying UUID.
+- Each commit builds on its own, with its tests compiled and checkstyle checked.
+- `./mvnw -pl common,eventsourcing,test,extensions/kotlin/kotlin,extensions/kotlin/kotlin-test -am verify` passes on JDK
+  21, and the five changed test classes pass on JDK 25.
+
+`AnnotationBasedEntityIdResolver` is unchanged, so the `@TargetEntityId` side discussed in #3761 is not covered here.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
