@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-02T13:10:03.998Z"
+last_updated: "2026-12-02T15:05:20.476Z"
 last_activity: 2026-12-02
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: d2c3096eb6bcd5e67d57f02a8e7666ad87a4be93
+state_head: 1e8c27c298f5ad6df89357e993fb57e185bb2ed8
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-02 - Completed quick task 261202-ov2: Balance the TestKit forks, make hangs diagnosable and narrow the mise suite inputs
+Last activity: 2026-12-02 - Completed quick task 261202-tld: Reword the save condition of the README lead in plain terms and pass the reader test
 
 Progress: [██░░░░░░░░] 23%
 
@@ -148,6 +148,7 @@ Recent decisions affecting current work:
 - [2026-11-30] [tooling] Replace the identifier rule's regular expressions with type-resolved checks — [todo file](.planning/todos/pending/2026-11-30-replace-identifier-rule-regexes-with-type-resolved-checks.md)
 - [2026-11-30] [tooling] Update GSD from 1.23.0 to 1.24.0 after its cooldown — [todo file](.planning/todos/pending/2026-11-30-update-gsd-to-1-24-0-after-cooldown.md)
 - [2026-12-01] [tooling] Generalize the reader gate beyond ADRs — [todo file](.planning/todos/pending/2026-12-01-generalize-the-reader-gate-beyond-adrs.md)
+- [2026-12-02] [tooling] Tell a cited source from reliance on outside reading in the reader test — [todo file](.planning/todos/pending/2026-12-02-tell-a-cited-source-from-reliance-on-outside-reading.md)
 
 ### Blockers/Concerns
 
@@ -268,6 +269,14 @@ Recent decisions affecting current work:
 | 261202-edw | Leave Gradle version freshness to Renovate: switch off the Qodana LatestMinorVersion inspection | 2026-12-02 | ec08369 | [261202-edw-leave-gradle-version-freshness-to-renova](./quick/261202-edw-leave-gradle-version-freshness-to-renova/) |
 | 104 | Move the UP-0018 record to fixed-upstream after AxonIQ/AxonFramework#5359 was merged | 2026-12-02 | 256439f | — |
 | 261202-ov2 | Balance the TestKit forks, make hangs diagnosable and narrow the mise suite inputs | 2026-12-02 | d2c3096 | [261202-ov2-balance-the-testkit-forks-make-hangs-dia](./quick/261202-ov2-balance-the-testkit-forks-make-hangs-dia/) |
+| 261202-eq0 | Rewrite the README lead for a reader coming from Axon 4 aggregates (reader test not passed; finished by 261202-tld) | 2026-12-02 | 1e8c27c | [261202-eq0-rewrite-the-readme-lead-paragraph-for-a-](./quick/261202-eq0-rewrite-the-readme-lead-paragraph-for-a-/) |
+| 261202-idv | Make the README lead pass a sound reader test (link-aware verdict norm, corrected points) | 2026-12-02 | 1e8c27c | [261202-idv-make-the-readme-lead-pass-a-sound-reader](./quick/261202-idv-make-the-readme-lead-pass-a-sound-reader/) |
+| 261202-jsj | Calibrate the reader-test persona (persona P2 rejected by calibration) | 2026-12-02 | 1e8c27c | [261202-jsj-calibrate-the-reader-test-persona-and-pa](./quick/261202-jsj-calibrate-the-reader-test-persona-and-pa/) |
+| 261202-kmv | Find what readers need to accept the DCB name (diagnostic; definition change rejected) | 2026-12-02 | 1e8c27c | [261202-kmv-find-what-readers-need-to-accept-the-dcb](./quick/261202-kmv-find-what-readers-need-to-accept-the-dcb/) |
+| 261202-p44 | Name DCB as an established approach with sourced origin in the README lead | 2026-12-02 | 1e8c27c | [261202-p44-name-dcb-as-an-established-approach-in-t](./quick/261202-p44-name-dcb-as-an-established-approach-in-t/) |
+| 261202-qiy | Count an unexplained term only on a reader's own missing-definition answer (rejected by calibration) | 2026-12-02 | 1e8c27c | [261202-qiy-count-an-unexplained-term-only-when-the-](./quick/261202-qiy-count-an-unexplained-term-only-when-the-/) |
+| 261202-ryw | Let a judge of the reader's follow-up words decide whether an unexplained term counts | 2026-12-02 | 1e8c27c | [261202-ryw-decide-the-missing-definition-count-by-a](./quick/261202-ryw-decide-the-missing-definition-count-by-a/) |
+| 261202-tld | Reword the save condition of the README lead in plain terms and pass the reader test | 2026-12-02 | 1e8c27c | [261202-tld-reword-the-save-condition-of-the-readme-](./quick/261202-tld-reword-the-save-condition-of-the-readme-/) |
 
 ## Deferred Items
 
