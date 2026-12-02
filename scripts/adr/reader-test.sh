@@ -8,11 +8,12 @@
 # reference. The judge sees only that retelling and the points the subsection must convey, never the subsection.
 #
 # The agents answer a little differently from run to run, so the verdict is a majority of the three runs. A quoted term
-# or outside reference counts only when the subsection contains it (letter case, spacing and Markdown emphasis aside)
-# and at least two of the three readers report it, in the same words or one inside the other; a report of one reader
-# only, or of words the subsection does not contain, is printed in the verdict and fails nothing. The test passes when
-# no term and no outside reference counts, at least two readers call the text clear after one reading, and for each of
-# the headings Scenario, With aggregates and With DCB at least two judges find every point conveyed.
+# or outside reference counts only when the subsection contains it (letter case, spacing and Markdown emphasis aside,
+# and a Markdown link read as its text) and at least two of the three readers report it, in the same words or one
+# inside the other; a report of one reader only, or of words the subsection does not contain, is printed in the verdict
+# and fails nothing. The test passes when no term and no outside reference counts, at least two readers call the text
+# clear after one reading, and for each of the headings Scenario, With aggregates and With DCB at least two judges find
+# every point conveyed.
 #
 # The agents run without tools, in safe mode (no CLAUDE.md, skills, plugins, hooks or MCP servers), without session
 # persistence and from the output directory, and answer through a fixed JSON schema. jq checks each answer against the
@@ -115,10 +116,10 @@ cat >"$out/judge-schema.txt" <<'EOF'
 {"type":"object","additionalProperties":false,"required":["scenario_conveyed","with_aggregates_conveyed","with_dcb_conveyed","missed_points"],"properties":{"scenario_conveyed":{"type":"boolean"},"with_aggregates_conveyed":{"type":"boolean"},"with_dcb_conveyed":{"type":"boolean"},"missed_points":{"type":"array","items":{"type":"string"}}}}
 EOF
 
-# The verdict over the three runs. Reports and the subsection are compared in one form: lower case, no Markdown
-# emphasis, backticks or straight double quotes, single spaces.
+# The verdict over the three runs. Reports and the subsection are compared in one form: lower case, every Markdown link
+# reduced to its text, no Markdown emphasis, backticks or straight double quotes, single spaces.
 cat >"$out/verdict.jq" <<'EOF'
-def norm: ascii_downcase | gsub("[`*_\"]"; "") | gsub("\\s+"; " ") | sub("^ "; "") | sub(" $"; "");
+def norm: ascii_downcase | gsub("\\[(?<t>[^\\]]*)\\]\\([^)]*\\)"; "\(.t)") | gsub("[`*_\"]"; "") | gsub("\\s+"; " ") | sub("^ "; "") | sub(" $"; "");
 def quoted($t): [.[] | norm | select(length > 0) | . as $x | select($t | contains($x))] | unique;
 def missing($t): [.[] | norm | select(length > 0) | . as $x | select($t | contains($x) | not)] | unique;
 def agreed: . as $l
