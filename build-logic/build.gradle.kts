@@ -234,7 +234,7 @@ check(listedFunctionalTestClasses.size == listedFunctionalTestClasses.toSet().si
 }
 
 // The class file patterns of a test class by simple name, its nested and anonymous classes included.
-fun classFilePatterns(simpleName: String): List<String> = listOf("**/$simpleName.class", "**/$simpleName\$*.class")
+fun classFilePatterns(simpleName: String): List<String> = listOf("**/$simpleName.class", $$"**/$$simpleName$*.class")
 
 val functionalTestLaneTasks =
     (1..functionalTestLaneClasses.size + 1).map { lane ->
