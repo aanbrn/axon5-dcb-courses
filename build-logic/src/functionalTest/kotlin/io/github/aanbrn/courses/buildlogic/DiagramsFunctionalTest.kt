@@ -28,12 +28,13 @@ import org.junit.jupiter.api.io.TempDir
 class DiagramsFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
-    private val fixture by lazy {
-        GradleFixture(projectDir).apply {
+    private val fixture by lazy { diagramsFixture(includeBuildLogic = false) }
+
+    private fun diagramsFixture(includeBuildLogic: Boolean): GradleFixture =
+        GradleFixture(projectDir, includeBuildLogic).apply {
             file("build.gradle.kts", "${GradleFixture.HEADER}\nplugins { id(\"courses.root\") }\n")
             changeCatalog { catalog -> catalog.replace(MERMAID_ENTRY, "image-mermaid-cli = \"$IMAGE\"") }
         }
-    }
 
     @Test
     fun `sources with matching light and dark SVG stamps pass`() {
@@ -149,6 +150,8 @@ class DiagramsFunctionalTest {
 
     @Test
     fun `check depends on checkDiagrams`() {
+        // courses.root wires the root `check` to the `check` of the included build-logic, so this fixture includes it.
+        val includedFixture = diagramsFixture(includeBuildLogic = true)
         // The dry run still builds the whole task graph, so the formatting tasks need the files they are configured
         // with.
         listOf(
@@ -159,9 +162,9 @@ class DiagramsFunctionalTest {
                 ".editorconfig",
                 ".nvmrc",
             )
-            .forEach { fixture.copyFromRepo(it) }
+            .forEach { includedFixture.copyFromRepo(it) }
 
-        val output = fixture.run("check", "--dry-run").output
+        val output = includedFixture.run("check", "--dry-run").output
 
         output shouldContain ":$CHECK "
     }

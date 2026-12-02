@@ -185,8 +185,9 @@ jobs:
           if-no-files-found: ignore
 
   # The TestKit tests of build-logic, in their own job so that they run in parallel with `build` (D-20). The suite
-  # runs its fixtures one at a time because each includes the real build-logic, and at about 14 minutes it is the
-  # longest job. Locally, `check` still runs it (D-19).
+  # runs in four forks, its default fixtures loading build-logic from its jar (the reason is in the amendment of
+  # 2026-12-02 of docs/adr/0010-test-levels-as-jvm-test-suites.md); while it ran serially it took about 14 minutes and
+  # was the longest job. Locally, `check` still runs it (D-19).
   # A pull request runs the suite only when its merge commit changes an input of it. The first step after the checkout
   # runs scripts/ci/functional-test-inputs.sh, and every step after that one carries
   # `if: steps.suite-inputs.outputs.skip != 'true'`, so the job still runs and ends with `success`. A job-level `if:`

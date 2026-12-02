@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-01"
+date: "2026-12-02"
 decision-makers: ["repository author"]
 ---
 
@@ -59,8 +59,9 @@ settle the details:
   `./gradlew integrationTest :command-service:integrationTest --rerun` with the Kover tasks, and `functional-test`
   runs `./gradlew :build-logic:functionalTest`, on a pull request only when it changes an input of the suite
   (amendment of 2026-12-01); `ci-success` aggregates all three, so together they are `check`. The
-  TestKit suite of `build-logic` got its own job on 2026-11-25: it runs its fixtures one at a time and took about 9 of
-  the 13.5 minutes of the `build` job (CI run 45507745588). Locally, `check` still runs it (D-19).
+  TestKit suite of `build-logic` got its own job on 2026-11-25: it ran its fixtures one at a time then and took about 9
+  of the 13.5 minutes of the `build` job (CI run 45507745588). It runs in four forks since the amendment of 2026-12-02.
+  Locally, `check` still runs it (D-19).
 - **Shared infrastructure.** Testcontainers singletons live in a small `:tooling:test-support` module (D-18), because
   they belong to no module's types. Helpers for a module's own types live in that module's `testFixtures`: ID fixtures and
   `Arb` generators in the kernel, builders in events, the capture fixtures in the command service. The module owns its
@@ -135,6 +136,52 @@ rule of the `main` ruleset makes the tip of main the base, and every push to mai
 the repository, such as the runner image or a remote repository, shows on the next push to main, and `workflow_dispatch`
 on a branch forces a full run. Locally, `check` still runs the suite (D-19), so no Gradle file changed.
 
+Amendment of 2026-12-02 (quick task 261201-x4k): the TestKit suite of `build-logic` runs in four forks. It ran serially
+because every fixture included the real `build-logic` directory through `includeBuild`. Those nested builds compile that
+directory into its own build directory, so two fixtures running at once would rewrite the classes the other one loads,
+and in a fresh TestKit home, as on every CI runner, each fixture resolved the plugin classpath of `build-logic` again.
+The Phase 1 finding that an injected plugin classpath cannot resolve the typed `libs` accessor no longer holds on Gradle
+9.9.3: the runtime classpath of `build-logic` carries the accessor classes, and with them the accessor resolves.
+
+The fixture now has two modes. By default it loads `build-logic` through `GradleRunner.withPluginClasspath` from a
+frozen copy of its jar, which the `syncPluginUnderTest` task writes into `build-logic/build/plugin-under-test` before the
+Test task starts, followed by the runtime dependencies of `build-logic`. The Test task gets that classpath as a
+`@Classpath` input of a `CommandLineArgumentProvider`, so Gradle infers that the sync runs first. Six tests keep the
+included mode, because their subject is the included build itself: the four tests of `CiMavenMirrorFunctionalTest`
+assert the repositories of the included `build-logic` build; `different majors fail and name the regeneration command`
+of `DaemonJvmCheckFunctionalTest` runs its fixture daemon on JDK 21, which cannot load classes compiled for the build
+JDK; and `check depends on checkDiagrams` of `DiagramsFunctionalTest` runs the root `check`, which `courses.root` wires
+to the `check` of the included `build-logic`. Every included-mode run holds an exclusive `FileChannel` lock on a file
+under `build-logic/build/tmp/functionalTest`, across forks. The lock must stay: the JDK 21 test and the others compile
+the same directory on JDK 21 and JDK 25, and the configuration cache test holds it across both of its runs.
+
+Every fixture build also reads the outer Gradle user home's `caches` directory as a read-only dependency cache through
+`GRADLE_RO_DEP_CACHE`, which halved the cold suite in the research for this task (505 seconds to 254 seconds). Gradle's
+documentation advises against pointing the read-only cache at the cache of a Gradle installation in use, because that
+cache may be written while it is read. That risk is accepted (author decision of 2026-12-02): Gradle never writes to a
+read-only cache, a torn read can only fail a fixture build and never make one pass, the CI job runs no other Gradle work
+while the Test task runs, and one line of `GradleFixture` reverts it. The forks are a fixed four rather than a share of
+the processors, because a fork mostly waits on its fixture daemon.
+
+No test may pass because the plugin is loaded differently. `GradleFixture.runAndFail` fails a test whose build output
+carries a plugin-load failure (`was not found in any of the following sources`, a missing `LibrariesForLibs`
+extension, `UnsupportedClassVersionError`, `NoClassDefFoundError`, or a missing included `build-logic`), so such a
+failure cannot satisfy a test that expects some other failure. A canary test proves that a default fixture includes no
+build and applies `courses.root` from a jar with the content of the frozen jar (Gradle loads it from a copy in its
+transforms cache). A one-off mutation of a message in `JavaVersionFile.kt` failed the test that asserts that message
+and re-ran `syncPluginUnderTest`, and every run counts exactly 308 tests: the 307 that existed before and the canary.
+
+Measured locally on a 10-core Mac with 32 GB of memory, macOS 27.2.1, Temurin 25.0.5.1 and Gradle 9.9.3, each run with
+`--rerun`: one fork with a cold TestKit home, on the code before this amendment, took 13 minutes 25 seconds (the test
+window was 804 seconds) for 307 tests. Four forks with a cold TestKit home took 3 minutes 41 seconds (window 219
+seconds), and with a warm one 3 minutes 51 seconds (window 229 seconds), each for 308 tests. The machine ran other work
+during the four-fork runs (load average 6 to 11, against 3 at the start of the serial run), so the four-fork times are,
+if anything, pessimistic. The summed resident memory of all `java` processes, sampled every 20 seconds, peaked at 5.9 GiB
+in the cold run, 3.9 GiB above the sample taken before it. The research for
+this task measured a warm serial run at 718 seconds. The CI wall time of the four-fork suite is not known yet; it is to
+be read from the first CI run that executes the suite and recorded here then. The inputs in
+`scripts/ci/functional-test-inputs.sh`, the skip rule, D-19 and the job's `timeout-minutes: 30` do not change.
+
 ### Consequences
 
 - Good, because there is one command, `./gradlew check`, that runs every level, and an executor cannot report green
@@ -160,6 +207,9 @@ on a branch forces a full run. Locally, `check` still runs the suite (D-19), so 
 - `ci.yml` has the three jobs and the `ci-success` aggregate, which makes all three required through ADR-0001.
 - `scripts/ci/test-functional-test-inputs.sh`, run by the `lint` job, proves the decision on real merge commits and
   shallow clones and fails when the list misses a declared `functionalTest` input or a file a fixture copies.
+- The canary test of `ConventionsFunctionalTest` proves that a default-mode fixture includes no build and applies
+  `courses.root` from a jar with the content of the frozen `plugin-under-test` jar, and `GradleFixture.runAndFail` fails
+  a test whose build could not load the conventions, so the parallel suite cannot pass on a fixture that loads nothing.
 
 ## Pros and Cons of the Options
 
@@ -184,8 +234,8 @@ on a branch forces a full run. Locally, `check` still runs the suite (D-19), so 
 ### One CI job, or one job per suite
 
 - A single job would serialize the unit and integration levels, and a job per suite would repeat the checkout and Gradle
-  setup for every level. Parallel jobs split the cost where the cost is: at the Axon Server boundary, and at the serial
-  TestKit suite of `build-logic`, which alone was about two thirds of a single `build` job.
+  setup for every level. Parallel jobs split the cost where the cost is: at the Axon Server boundary, and at the TestKit
+  suite of `build-logic`, which alone was about two thirds of a single `build` job while it ran serially.
 
 ### The shared container holder of `axoniq-testcontainer`
 
@@ -212,5 +262,8 @@ on a branch forces a full run. Locally, `check` still runs the suite (D-19), so 
 - The amendment of 2026-11-28 (author decision, recorded by quick task 261128-fk7) changes the `integration-test` and
   `compose-smoke` jobs. Revisit it when another module gets an Axon Server integration suite (add its path to both jobs
   and to the gate command of ADR-0004) and when a job approaches its timeout.
+- The amendment of 2026-12-02 (quick task 261201-x4k) runs the TestKit suite in four forks. Lower the forks to 3 or 2
+  when a CI run shows memory pressure, drop the read-only dependency cache if a fixture build ever fails reading it,
+  and revisit the list of included-mode tests when `courses.root` stops reaching the included build.
 - Revisit the fork settings when measurements justify in-fork parallelism, the level boundaries when the Axon Server
   boundary stops being the cost driver, and the convention when the JVM Test Suite API leaves incubation.
