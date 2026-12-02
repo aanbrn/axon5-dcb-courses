@@ -97,6 +97,15 @@ the boundary from the stream to a set of events selected by a query" without the
 | 1 | 460ef70 (Draft lead verbatim) | 1 | `boundary`, `dynamic consistency boundaries (dcb)` | none | none | 3 | 3 | 3 | 3 | fail | fail (same terms) |
 | 2 | 6610086 | 1 | `dynamic consistency boundaries (dcb)` | none | none | 3 | 3 | 3 | 2 | fail | fail (same term) |
 | 3 | 911a47d (final) | 1 | `dynamic consistency boundaries` | none | none | 3 | 3 | 3 | 1 | fail | fail (same term) |
+| 4 | 35e33e5 (after the independent read of this task) | 1 | `boundary`, `dynamic consistency boundaries`, `dynamic consistency boundaries (dcb)`, `sequence number` | none | none | 3 | 3 | 3 | 1 | fail | fail (same terms; `reported_but_not_in_the_text`: `sara pellegrini's series killing the aggregate`) |
+
+Round 4 (added by quick task 261202-idv from `9061-r4/prose-verdict-9061.json` and `9061-r4/verdict-9061.json`) read
+the text of 35e33e5, which merged the drafts and fixed the claims the orchestrator's independent read found misleading.
+Missed points: judges 1 and 3, With DCB, the boundary point. All three readers quoted "Sara Pellegrini's series
+\"Killing the Aggregate\"" as an outside reference; the verdict could not match a quote across a Markdown link and filed
+it as not in the text (fixed in `scripts/adr/reader-test.sh` by 261202-idv). The final lead shown above was superseded
+by 35e33e5 and then by quick task 261202-idv. The points block of this plan was replaced, for the README lead, by the
+corrected `points-9061` block of the 261202-idv plan.
 
 Per round:
 
@@ -124,6 +133,12 @@ Per round:
   its own boundary."
 
 ## Open item for the author
+
+Taken up by quick task 261202-idv
+(`.planning/quick/261202-idv-make-the-readme-lead-pass-a-sound-reader/261202-idv-SUMMARY.md`), and not resolved there:
+it made the verdict compare Markdown links by their text and corrected the points, but five more revisions of the lead
+still had the DCB name counted by two or three readers each, and its evidence places the cause in the reader persona,
+which needs a new decision of the author. The original text of this item follows.
 
 The reader test reached its three-round cap without the prose verdict passing. In all three rounds two of three
 readers counted the name Dynamic Consistency Boundaries as unexplained, although rounds 2 and 3 explain each word of it
