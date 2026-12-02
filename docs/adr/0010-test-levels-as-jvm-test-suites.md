@@ -180,10 +180,15 @@ if anything, pessimistic. The summed resident memory of all `java` processes, sa
 in the cold run, 3.9 GiB above the sample taken before it. The research for
 this task measured a warm serial run at 718 seconds. In CI the gain is smaller: the first run of the four-fork suite (pull
 request #53, 2026-12-02) took 8 minutes 9 seconds for the `Functional tests` step on the 4-vCPU GitHub-hosted runner,
-against 10 minutes 46 seconds for the serial suite in main run 46665561582 (2026-12-01), about 25 percent less. The
-likely reasons, still to be confirmed by a follow-up investigation, are forks that compete for four virtual CPUs and a
-read-only dependency cache that on the runner holds only the outer build's artifacts, not the ones only the fixtures
-resolve. The inputs in
+against 10 minutes 46 seconds for the serial suite in main run 46665561582 (2026-12-01). That single comparison
+understates the gain: over 51 serial CI runs the median test window was 637 seconds, and the two first four-fork runs
+had windows of 413 and 437 seconds, about a third less. Debug session `testkit-ci-speedup-gap` found why CI gains less
+than a local machine. First, the read-only dependency cache serves the fixtures nothing on the runner: the outer Gradle
+home there holds only what the outer build resolves, and it resolved that through the CI-only Maven Central mirror,
+while the fixtures resolve from `mavenCentral()`, and Gradle keys its cache per repository; so every run downloads the
+fixture dependencies again. Second, Gradle deals the test classes to the four forks up front, and the fork that gets
+`CiMavenMirrorFunctionalTest` and its compiles of the real build logic finishes last at about twice the balanced time.
+The CPU count matters little: four instead of ten CPUs cost only 4 to 11 percent in the same container. The inputs in
 `scripts/ci/functional-test-inputs.sh`, the skip rule, D-19 and the job's `timeout-minutes: 30` do not change.
 
 ### Consequences
