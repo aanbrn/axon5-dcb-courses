@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-02T06:08:17.740Z"
+last_updated: "2026-12-02T07:03:45.489Z"
 last_activity: 2026-12-02
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: f1689459b428d6e14f09ed96f7cc3e96965d30ba
+state_head: aa59f755dacc31bbc92e4e1b79fb1c025856e847
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-02 - Completed quick task 261202-egt: Prepare the upstream pull request for UP-0004
+Last activity: 2026-12-02 - Completed quick task 261202-i96: Fix the review round 1 findings on the UP-0004 upstream pull request
 
 Progress: [██░░░░░░░░] 23%
 
@@ -264,6 +264,7 @@ Recent decisions affecting current work:
 | 99 | Record the testkit-ci-speedup-gap diagnosis in the ADR-0010 amendment | 2026-12-02 | d59cdaa | — |
 | 100 | Add the OpenSSF Best Practices and Scorecard badges to the README | 2026-12-02 | 90e6a1b | — |
 | 261202-egt | Prepare the upstream pull request for UP-0004 | 2026-12-02 | f168945 | [261202-egt-prepare-the-upstream-pull-request-for-up](./quick/261202-egt-prepare-the-upstream-pull-request-for-up/) |
+| 261202-i96 | Fix the review round 1 findings on the UP-0004 upstream pull request | 2026-12-02 | aa59f75 | [261202-i96-fix-the-review-round-1-findings-on-the-u](./quick/261202-i96-fix-the-review-round-1-findings-on-the-u/) |
 
 ## Deferred Items
 
