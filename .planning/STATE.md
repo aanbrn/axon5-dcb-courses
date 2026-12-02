@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-02T01:20:44.093Z"
+last_updated: "2026-12-02T01:41:19.579Z"
 last_activity: 2026-12-02
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 6def2ea486e5d45bcd58718cef355f420b356dba
+state_head: b8c2c6accde8042a7536c414892ca6dbd0ce9e20
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-02 - Completed quick task 261201-x4k: Parallelise the build-logic TestKit suite
+Last activity: 2026-12-02 - Completed quick task 261202-ar2: Add a feedback and contributing section to the README and a CONTRIBUTING guide
 
 Progress: [██░░░░░░░░] 23%
 
@@ -127,6 +127,7 @@ Recent decisions affecting current work:
 - [Quick 261201-u51]: The CI functional-test job skips the build-logic TestKit suite on a pull request whose merge commit changes none of its inputs (scripts/ci/functional-test-inputs.sh: build-logic and the Gradle build that runs it, the repository files functionalTest declares as inputs, the job's environment); the job always ends success, every push to main and every other event run the suite, and missing merge parents or a missing step output run it (ADR-0010 amendment of 2026-12-01; D-19 unchanged)
 - [Quick 261127-8xv]: `check` runs detekt with type resolution on every Kotlin compilation (`detekt<Compilation>`, wired by name in courses.kotlin-library and build-logic/build.gradle.kts); the plain `detekt` task has no sources (NO-SOURCE); SpreadOperator gets the same test-path exclusions as the four rules of the Phase 01 decision (detekt's own default exempts tests); build-logic's detektMain analyses only `src/main/kotlin` (generated kotlin-dsl sources excluded)
 - [Quick 261127-d2o]: Vale 3.28.1 (Vale core + the Google style v0.7.2 vendored under config/vale, no runtime downloads) lints README.md, docs/**/*.md and .github/**/*.md, and typos 1.52.2 checks every tracked file except planning artifacts, vendored copies, generated files, lockfiles, binaries and licence texts; both gate the pre-commit hook and the CI Lint job (`vale --no-global --config .vale.ini`, `typos --isolated --config _typos.toml --force-exclude`); errors fail, warnings are advisory, every disabled rule carries a reason; .vale.ini, the vendored Google style, project style rules (config/vale/styles/Courses) and _typos.toml are governed, the vocabulary is not; prose writes "Axoniq" (the Courses vocabulary accepts it case-insensitively and the `Courses.Axoniq` rule is its only check) (ADR-0019; Phase 3 ADRs renumbered to 0020..0024)
+- [Quick 261202-ar2]: the contributing guide lives at .github/CONTRIBUTING.md (GitHub reads .github/ first, Vale lints it, governed through .github/**), with absolute blob/main links like the security policy; the README links it, the issue tracker and the security policy.
 - [Phase 03]: Every DCB invariant of the walking skeleton lives in one narrow decision per command slice (ADR-0026); unique name, capacity and the per-student limit are proven under real concurrency on Axon Server
 - [Phase 03]: Decision records are diagnostic events kept out of business criteria (ADR-0020); idempotency keys are tags inside the decision (ADR-0021); conflicts retry with capped full jitter and end in a typed overload (ADR-0024)
 - [Phase 03]: ADRs that depart from aggregate practice open their Context with a scenario-led `Coming from aggregates` subsection, gated by `scripts/adr/reader-test.sh` and `scripts/adr/shape-check.sh` (DOC-03, G-03-116); the rule is to reach the Phase 13 site (SEED-261201-dw3)
@@ -258,6 +259,7 @@ Recent decisions affecting current work:
 | 261201-x8d | Raise the Scorecard Security-Policy and Binary-Artifacts checks | 2026-12-02 | fe195f1 | [261201-x8d-raise-the-scorecard-security-policy-and-](./quick/261201-x8d-raise-the-scorecard-security-policy-and-/) |
 | 261202-9ls | Enforce the main ruleset for administrators and dismiss stale reviews | 2026-12-02 | 2648ce7 | [261202-9ls-enforce-the-main-ruleset-for-administrat](./quick/261202-9ls-enforce-the-main-ruleset-for-administrat/) |
 | 261201-x4k | Parallelise the build-logic TestKit suite (13m25s to 3m41s locally, four forks) | 2026-12-02 | 489aec4 | [261201-x4k-parallelise-the-build-logic-testkit-suit](./quick/261201-x4k-parallelise-the-build-logic-testkit-suit/) |
+| 261202-ar2 | Add a feedback and contributing section to the README and a CONTRIBUTING guide | 2026-12-02 | b8c2c6a | [261202-ar2-add-a-feedback-and-contributing-section-](./quick/261202-ar2-add-a-feedback-and-contributing-section-/) |
 | 97 | Record the first CI wall time of the four-fork TestKit suite in ADR-0010 | 2026-12-02 | 6def2ea | — |
 
 ## Deferred Items
