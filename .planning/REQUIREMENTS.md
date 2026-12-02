@@ -190,7 +190,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **GH-13**: `CITATION.cff` enables GitHub's "Cite this repository" for references from articles and talks
 - [ ] **GH-04**: Documentation site is published to GitHub Pages automatically from CI
 - [ ] **GH-05**: Commits and PR titles follow Conventional Commits (checked locally by the pre-commit tooling and in CI); release-please exclusively owns version tags (`vX.Y.Z`), changelogs and GitHub Releases (GSD milestone tagging disabled); release images are published to GHCR, signed and attested
-- [x] **GH-06**: Repository security settings are enabled: `main` protected by a ruleset (changes only via PR, required status checks, linear history, no force-push or deletion, 0 required approvals for the solo author, bypass for admins only), secret scanning with push protection, Dependabot alerts, private vulnerability reporting, CodeQL, OpenSSF Scorecard workflow
+- [x] **GH-06**: Repository security settings are enabled: `main` protected by a ruleset (changes only via PR, required status checks, linear history, no force-push or deletion, 0 required approvals for the solo author, no bypass actors so that the rules apply to administrators too, stale reviews dismissed on push), secret scanning with push protection, Dependabot alerts, private vulnerability reporting, CodeQL, OpenSSF Scorecard workflow
 - [x] **GH-07**: Repository is configured for the GSD workflow: one branch per phase (`gsd/phase-{N}-{slug}`), each phase shipped via `/gsd-ship` as a PR; only squash merge is enabled, using the PR title as the commit title and the PR body (GSD planning summary) as the commit message; head branches are deleted after merge
 
 ### Upstream-first
