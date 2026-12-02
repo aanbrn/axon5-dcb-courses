@@ -200,7 +200,7 @@ the configured property access strategy. We can contribute the resolver (about 2
 
 Target: a pull request to `AxonIQ/AxonFramework` `main` (the milestone of #5328 is "Release 5.5.0") from the branch
 `enhancement/5328/event-tag-property-access` of the author's fork, which is not pushed yet and has no upstream tracking.
-The branch holds seven commits, the reworded first commit `f8dabc6052` and the head `57de7086a5`, on upstream `main` at
+The branch holds seven commits, the reworded first commit `fc56f9c08e` and the head `c810d847a2`, on upstream `main` at
 `24867d5533`, the state of the last sync on 2026-12-02. The reviewed pre-rebase branch
 `enhancement/5328/tag-resolver-property-access-strategy` at `02a61bbd5f` stays unchanged in the clone, also under the
 backup ref `refs/backup/enhancement/5328/tag-resolver-property-access-strategy`.
@@ -361,6 +361,57 @@ problems; the reproduction again tagged both events with the raw `UUID` on the b
 and with the raw `UUID` on the branch without the extension. `upstream/main` was still at `24867d5533` at both fetches.
 Review round 4 by a fresh agent with the same brief follows, because round 3 found a major finding.
 
+Review round 4 on 2026-12-02: a fresh agent reviewed the branch and the draft in full with the review brief and reported
+one minor finding and three nits, no major finding. Minor: the users paragraph of the body and the supporting commits
+did not say that, with the Kotlin extension, an exception thrown by a getter now reaches the caller as is instead of
+wrapped in an `InvocationTargetException`. Nit: the formatting note cited only `CONTRIBUTING.md` for the 4-space
+indentation, not `axon_code_style.xml`, and did not say what the scheme would produce. Nit: the fourth paragraph of the
+first commit's message opened with "The following commits for #5328", which no longer fits once that commit is split out
+or the branch is rebased onto #4995. Nit: the body did not say that, with `axon-kotlin`, a tagged Kotlin property that
+is not a value class is now read per event through `kotlin-reflect` instead of `Field.get`. By the author's standard of
+full quality, all four were fixed. A probe compiled with `kotlinc` 2.4.21 and run on Temurin 21 against the same-reactor
+classpaths, reading a `String` property and a value class property with throwing getters through `Property.getValue` and
+`PropertyBasedEntityIdResolver`, confirmed the minor finding first: with the extension both reads failed with an
+`InvocationTargetException` wrapping the `IllegalStateException` of the getter on the base, and with the
+`IllegalStateException` itself on the old head; without the extension the results were equal on both sides, a
+`PropertyAccessException` for the `String` property and no resolved property, so a
+`TargetEntityIdMemberMismatchException` from the resolver, for the value class property, whose getter name is mangled.
+In the same probe, tag resolution tagged the field values on the base and failed on the old head wherever the getter is
+called, as the affected-cases list already says. The clause went into the users paragraph and one sentence into the
+Kotlin strategy item of the supporting commits. The read path was checked in the code: on the base the resolver reads
+each tagged field per resolution through `ReflectionUtils.getFieldValue`, that is `ensureAccessible` and `Field.get` on
+the cached `Field`; on the branch it caches a `Property` per payload type and calls its `getValue` per resolution, which
+for a Kotlin property that is not a value class runs `kProperty.call` of `kotlin-reflect` with the extension (line 103
+of `KotlinReflectPropertyAccessStrategy.kt`) and `Method.invoke` of the getter without it. A benchmark without JMH, on a
+data class with one tagged `String` property, ran on Temurin 21 with a 512 MB heap against the four classpaths of the
+base and the old head with and without the extension, in three interleaved forks per classpath of 5 warm-up and 10
+measured iterations of 1,000,000 calls. The median of the fork medians of a full tag resolution, in nanoseconds, was
+115.5 on the base and 202.9 on the old head with the extension, and 135.5 and 124.9 without it; the fork medians with
+the extension overlapped, 94.0 to 131.5 on the base and 129.9 to 242.2 on the old head. The isolated reads took 6.6
+nanoseconds for `Field.get` through `ReflectionUtils` in every configuration, 20.3 on the base and 13.0 on the old head
+for the property read with the extension, and 7.2 and 8.6 without it. Because the forks overlapped, the new sentence of
+the "What changes" paragraph names the read through `kotlin-reflect` and says that the difference stayed within the
+noise of that rough measurement, without a number. The indentation sources were checked: `CONTRIBUTING.md` asks for
+"indenting using 4 spaces", and the Java section of `axon_code_style.xml` sets no indentation option and the scheme has
+no `OTHER_INDENT_OPTIONS`, so IntelliJ's Java default of 4 spaces without tabs applies; the formatter output on the new
+head adds no line indented with a tab. The formatting note now names both sources and says that reformatting the added
+lines with the scheme would produce spaces. The first sentence of the fourth paragraph of the first commit's message now
+starts "Fixing #5328 means letting AnnotationBasedTagResolver read tagged fields", with the rest of the message
+unchanged, through one empty `amend!` commit and a non-interactive `rebase --autosquash` on the same base `24867d5533`:
+seven commits with unchanged subjects and trees, the messages of commits 2-7 unchanged, and the head moved from
+`57de7086a5` to `c810d847a2`. #4995, read live with GET requests only, is still an open draft at `fcd62f6b81`, with
+nothing posted after the comment of 2026-11-27. The evidence was re-run on the new head: the hiding probe of round 3 and
+the getter probe gave the same results as on the old head; each commit passed `verify -DskipTests` with the `checkstyle`
+check on its own; the `verify` with tests passed on Temurin 21.0.13.1 with 8,093 tests run without failure (682
+skipped); the five changed test classes passed on Temurin 25.0.5.1 (110 tests); the formatter still reformats only the
+10 tab-indented Java lines of the author-approved exception and no Kotlin line; Qodana in diff mode reported 0 problems;
+the reproduction again tagged both events with the raw `UUID` on the base, with `course_<uuid>` on the branch and with
+the raw `UUID` on the branch without the extension. `upstream/main` was at `24867d5533` at the first fetch and at
+`38ec72fd61` at the second, which changes only `CommandExecutionException` and `QueryExecutionException`, none of the 17
+files of the branch; the branch stays on `24867d5533` until the final sync. With no major finding in round 4, step 6 of
+ADR-0013 follows: the control review, the final sync and the final review, and step 7 only after the author approves the
+final diff and text.
+
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
 the pull request is opened, code blocks keep their lines, and the footer stays its own paragraph. Per the author's
@@ -400,8 +451,9 @@ re-tagging stored events, where needed.
 The property access changes below also apply to the other users of `PropertyAccessStrategy`, namely
 `PropertyBasedEntityIdResolver`, `PropertySequencingPolicy` and `AnnotatedEntityModelRoutingKeyMatcher`. With the Kotlin
 extension, a nullable value class property holding `null` now resolves to `null`, so `PropertyBasedEntityIdResolver`
-rejects it instead of returning a value class instance wrapping `null`, and private Kotlin properties become readable;
-static no-argument methods are no longer accessors, and public fields of non-public types become readable.
+rejects it instead of returning a value class instance wrapping `null`, private Kotlin properties become readable, and
+an exception thrown by a getter is rethrown as is instead of wrapped in an `InvocationTargetException`; static
+no-argument methods are no longer accessors, and public fields of non-public types become readable.
 
 What changes, following option 1 of the issue: `AnnotationBasedTagResolver` keeps finding the tagged fields and methods
 as before, but now reads a tagged field through `PropertyAccessStrategy.getProperty`, by the name of the field and on
@@ -410,7 +462,10 @@ resolving it fails, after logging a warning, so a faulty strategy cannot break t
 a non-public tagged field directly when the strategies resolve only a public field of the same name that the tagged
 field hides, such as a field of a superclass or an interface constant, so such a field is never tagged with the hidden
 value. Tagged methods are invoked as before. The property is resolved once per payload type and cached together with the
-tagged members.
+tagged members. The value is still read on every resolution, and with `axon-kotlin` a tagged Kotlin property that is not
+a value class is now read through the `call` of `kotlin-reflect` instead of `Field.get`; in a rough measurement without
+JMH on JDK 21, the difference in the time to resolve the tags of such a payload stayed within the noise of that
+measurement.
 
 For Java payloads, and for Kotlin payloads without the Kotlin extension, this means that a public accessor of a tagged
 field, such as a getter `getId()` or a record-style `id()`, now provides the tag value instead of the raw field value.
@@ -447,8 +502,9 @@ The supporting commits:
 - `AbstractMethodPropertyAccessStrategy` no longer treats static methods as accessors, so a static factory method such
   as `empty()` cannot provide the value of a tagged field named `empty`.
 - `KotlinReflectPropertyAccessStrategy` reads private properties and boxes value class properties itself, as described
-  above. This commit stands on its own on top of the first commit and can be split into a separate pull request if you
-  prefer, merged before or together with this change: the tagging commits need it, because without it tagging a private
+  above. It also rethrows the exception of a getter as is, rather than wrapped in an `InvocationTargetException`. This
+  commit stands on its own on top of the first commit and can be split into a separate pull request if you prefer,
+  merged before or together with this change: the tagging commits need it, because without it tagging a private
   property would fail and a nullable value class property holding `null` would be tagged `course_null`, where today the
   first is tagged and the second is not.
 - The reference guide: the event publishing page and the Kotlin property access page describe how tagged fields and
@@ -467,9 +523,10 @@ there has been no answer there yet. If #4995 is merged first, I will rebase this
 overlap; alternatively, this pull request can supersede #4995. Either is fine with me.
 
 Formatting: the added lines in `DirectlyAccessedProperty` and `DirectPropertyAccessStrategyTest` are indented with tabs,
-following the existing indentation of those two files, rather than with the 4-space indentation of the project code
-style (`CONTRIBUTING.md`): spaces would either mix indentation within each file or require re-indenting both files
-completely. I can switch the added lines to spaces, or reformat both files in a separate change, if you prefer.
+following the existing indentation of those two files, rather than with the 4-space indentation of
+`axon_code_style.xml` and `CONTRIBUTING.md`: reformatting the added lines with that IntelliJ scheme would produce
+spaces, and spaces would either mix indentation within each file or require re-indenting both files completely. I can
+switch the added lines to spaces, or reformat both files in a separate change, if you prefer.
 
 Verification:
 
