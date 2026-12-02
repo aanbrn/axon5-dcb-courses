@@ -243,7 +243,8 @@ CI makes the same change in its `integration-test` and `compose-smoke` jobs, rec
 
 The build-logic TestKit suite joins the test gate (quick task 261202-eop, author decision of 2026-12-02). The command
 drops only the exclusion of the suite. `build` reaches the suite because `courses.root` makes the root `check` depend on
-the `check` of the included `build-logic`, whose `check` depends on `functionalTest`. `--rerun` stays on
+the `check` of the included `build-logic`, whose `check` depends on `functionalTestLanes`, which runs the suite in four
+lanes ([ADR-0010](0010-test-levels-as-jvm-test-suites.md), second amendment of 2026-12-02). `--rerun` stays on
 `:command-service:integrationTest` alone. Why now: the revisit trigger about the suite's speed fired. Since the
 [ADR-0010](0010-test-levels-as-jvm-test-suites.md) amendment of 2026-12-02 the suite runs in four forks, locally 3
 minutes 41 seconds with a cold TestKit home and 3 minutes 51 seconds with a warm one, and a wave that breaks a
@@ -254,7 +255,7 @@ with it up to date, 49 seconds with it loaded from the build cache and 255 secon
 Gradle and Qodana on the same machine at the time, and a second sample took 52, 43 and 55 seconds for the first three
 cases, so a replay of the suite costs no measurable time and only the real run counts. A gate pays the real run only
 after a wave that changes an input of the suite: the `build-logic` sources, the version catalog, the Gradle version, or
-a repository file that `functionalTest` declares as an input. Every other gate replays it.
+a repository file that the functional-test tasks declare as an input. Every other gate replays it.
 
 The replay is the checkout's own. The Test task passes absolute paths of the checkout as the system properties
 `buildLogic`, `repoRoot` and `catalog`, and Gradle's guide
