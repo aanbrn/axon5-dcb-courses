@@ -187,7 +187,9 @@ jobs:
   # The TestKit tests of build-logic, in their own job so that they run in parallel with `build` (D-20). The suite
   # runs in four forks, its default fixtures loading build-logic from its jar (the reason is in the amendment of
   # 2026-12-02 of docs/adr/0010-test-levels-as-jvm-test-suites.md); while it ran serially it took about 14 minutes and
-  # was the longest job. Locally, `check` still runs it (D-19).
+  # was the longest job. Locally, `check` still runs it (D-19). The job restores the fixtures' own dependency cache into
+  # a TestKit home of its own before the suite, saves it from main only, and keeps the XML results of every run that
+  # executes the suite as the `functional-test-results` artifact (the same amendment of ADR-0010).
   # A pull request runs the suite only when its merge commit changes an input of it. The first step after the checkout
   # runs scripts/ci/functional-test-inputs.sh, and every step after that one carries
   # `if: steps.suite-inputs.outputs.skip != 'true'`, so the job still runs and ends with `success`. A job-level `if:`
@@ -256,9 +258,54 @@ jobs:
         if: steps.suite-inputs.outputs.skip != 'true'
         uses: ./.github/actions/maven-central-mirror # zizmor: ignore[self-repository]
 
+      # The fixtures' own dependency cache, about 430 MB. It must be theirs: they resolve from `mavenCentral()`, Gradle
+      # keys its dependency cache per repository, and the outer Gradle home resolved everything through the mirror, so
+      # its read-only cache serves the fixtures nothing. The mirror init script is not installed into the TestKit home,
+      # because CiMavenMirrorFunctionalTest proves the declared repositories without it and the cached entries were
+      # written under `mavenCentral()`. Lock files and `gc.properties` stay out, as Gradle's guidance for copying the
+      # dependency cache says. See the ADR-0010 amendment of 2026-12-02.
+      - id: testkit-deps
+        if: steps.suite-inputs.outputs.skip != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/gradle-test-kit/caches/modules-2
+            !${{ runner.temp }}/gradle-test-kit/caches/modules-2/*.lock
+            !${{ runner.temp }}/gradle-test-kit/caches/modules-2/gc.properties
+          key: testkit-deps-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'platform/build.gradle.kts', 'build-logic/*.gradle.kts', 'build-logic/src/**') }}
+          restore-keys: testkit-deps-${{ runner.os }}-
+
       - name: Functional tests
         if: steps.suite-inputs.outputs.skip != 'true'
+        env:
+          # Step level, because job-level `env` cannot read the `runner` context. build-logic/build.gradle.kts hands it
+          # to the fixtures as their TestKit home.
+          COURSES_TESTKIT_DIR: ${{ runner.temp }}/gradle-test-kit
         run: scripts/ci/retry-on-rate-limit.sh ./gradlew :build-logic:functionalTest --console=plain
+
+      # The cache is written from main only, so a pull request can never poison what main restores; an exact hit saves
+      # nothing. The path list must equal the restore step's, because a different list is a different cache version.
+      - name: Save the TestKit dependency cache
+        if: steps.suite-inputs.outputs.skip != 'true' && github.ref == 'refs/heads/main' && steps.testkit-deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/gradle-test-kit/caches/modules-2
+            !${{ runner.temp }}/gradle-test-kit/caches/modules-2/*.lock
+            !${{ runner.temp }}/gradle-test-kit/caches/modules-2/gc.properties
+          key: ${{ steps.testkit-deps.outputs.cache-primary-key }}
+
+      # Every run that executes the suite keeps its per-class XML results, so the CI test windows can be compared over
+      # runs (debug session `testkit-ci-speedup-gap` had only job logs). 30 days, because such a comparison spans weeks,
+      # unlike the failure reports below.
+      - name: Upload functional test results
+        if: always() && steps.suite-inputs.outputs.skip != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: functional-test-results
+          path: build-logic/build/test-results/functionalTest/*.xml
+          retention-days: 30
+          if-no-files-found: warn
 
       # On a failure and on a cancellation (a timeout), like the build reports: the TestKit reports hold the output of
       # every failing fixture build, which the job log does not. Nothing to upload when the suite was skipped.
