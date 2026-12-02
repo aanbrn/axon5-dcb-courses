@@ -451,7 +451,12 @@ implemented the author's decision that a separate judge of the reader's follow-u
 counts, with the ADR condition "no ADR gets worse"; the calibration adopted the rule, and in the README rounds it ran on
 E7 by the author's direction no reader counted the name, but the rounds stopped because the save-condition clause,
 reworded after independent read 1 found three claims misleading, was counted in rounds r3 and r4 (README at 68b6f6d,
-not passed). The original text of this item follows.
+not passed). Then taken up by quick task 261202-tld
+(`.planning/quick/261202-tld-reword-the-save-condition-of-the-readme-/261202-tld-SUMMARY.md`), resolved. It
+implemented the orchestrator decision to keep bd4bfc1's corrected claims, reword the save condition from the code with
+no back-reference to an earlier read, use the committed reader test (12109a1) unchanged and run N1 and N2 once (both
+still fail with the name counted); the lead passed round r1, independent read 2 after the two read-1 claim fixes, and
+the confirming round r3 (README at 9c11332, passed). The original text of this item follows.
 
 The reader test still cannot pass any text that names DCB. Over about 47 reader-test runs of eq0, idv, jsj and this
 task and the 36 diagnostic readers, under four instruments (P0, P1, P2, T1), most readers list "Dynamic Consistency Boundaries (DCB)" on every lead text,

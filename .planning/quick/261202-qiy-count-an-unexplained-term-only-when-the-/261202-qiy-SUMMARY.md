@@ -327,6 +327,14 @@ ADR-0020 phrase as `not-reproduced` (`0 1 1 not-reproduced`). In the README roun
 direction no reader counted the name, but the rounds stopped because the save-condition clause, reworded after
 independent read 1 found three claims misleading, was counted in rounds r3 and r4 (README at 68b6f6d, not passed).
 
+Then taken up by quick task 261202-tld
+(`.planning/quick/261202-tld-reword-the-save-condition-of-the-readme-/261202-tld-SUMMARY.md`), resolved. It
+implemented the orchestrator decision to keep bd4bfc1's corrected claims, reword the save condition from the code with
+no back-reference to an earlier read, use the committed reader test (12109a1) unchanged and run N1 and N2 once (both
+still fail with the name counted); the lead passed round r1, independent read 2 after the two read-1 claim fixes, and
+the confirming round r3 (README at 9c11332, passed). The README part of this item is closed: under the adopted judge
+rule no reader counted the name in r1 to r3.
+
 ## Commits
 
 None by the executor: the rule was rejected, so neither the rule commit nor any README commit was made, and HEAD is

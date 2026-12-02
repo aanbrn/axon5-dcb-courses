@@ -526,6 +526,13 @@ in r1 to r4 all three readers listed it and the judge dropped it, twelve of twel
   to keep bd4bfc1's accurate claims and choose new wording for the save condition, which the read-1 fix made the
   failing item. Each needs a new plan with its own budget, since this task's stop rule excludes further revision here.
 
+Then taken up by quick task 261202-tld
+(`.planning/quick/261202-tld-reword-the-save-condition-of-the-readme-/261202-tld-SUMMARY.md`), resolved, answering the
+README decision above with its third option. It implemented the orchestrator decision to keep bd4bfc1's corrected
+claims, reword the save condition from the code with no back-reference to an earlier read, use the committed reader
+test (12109a1) unchanged and run N1 and N2 once (both still fail with the name counted); the lead passed round r1,
+independent read 2 after the two read-1 claim fixes, and the confirming round r3 (README at 9c11332, passed).
+
 ## Commits
 
 - 12109a1 `feat(quick-261202-ryw): let a judge of the reader's follow-up words decide whether an unexplained term
