@@ -262,6 +262,7 @@ Recent decisions affecting current work:
 | 261202-ar2 | Add a feedback and contributing section to the README and a CONTRIBUTING guide | 2026-12-02 | b8c2c6a | [261202-ar2-add-a-feedback-and-contributing-section-](./quick/261202-ar2-add-a-feedback-and-contributing-section-/) |
 | 97 | Record the first CI wall time of the four-fork TestKit suite in ADR-0010 | 2026-12-02 | 6def2ea | — |
 | 99 | Record the testkit-ci-speedup-gap diagnosis in the ADR-0010 amendment | 2026-12-02 | d59cdaa | — |
+| 100 | Add the OpenSSF Best Practices and Scorecard badges to the README | 2026-12-02 | 90e6a1b | — |
 | 261202-dsd | Warm the TestKit fixture dependency cache in CI and drop the JDK 21 fixture daemon | 2026-12-02 | 6570fa4 | [261202-dsd-warm-the-testkit-fixture-dependency-cach](./quick/261202-dsd-warm-the-testkit-fixture-dependency-cach/) |
 
 ## Deferred Items
