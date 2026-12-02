@@ -1,0 +1,40 @@
+name: Gradle wrapper validation
+
+# Checks gradle/wrapper/gradle-wrapper.jar against the wrapper checksums that Gradle publishes. `setup-gradle` already
+# validates the wrapper in every Gradle job of ci.yml, and that stays the merge gate through `ci-success`. This workflow
+# exists because OpenSSF Scorecard's Binary-Artifacts check accepts the committed jar only when a workflow uses the
+# dedicated action and a run of that workflow file succeeded on the newest commit of `main`
+# (https://github.com/ossf/scorecard/blob/main/checks/raw/binary_artifact.go).
+#
+# It is a workflow of its own because a run of ci.yml succeeds only when every one of its jobs does, up to an hour after
+# the push, and because ci.yml is an input of the build-logic TestKit suite decision
+# (scripts/ci/functional-test-inputs.sh). It declares no `paths` filter on either trigger, so every commit of `main`
+# gets its own successful run. It is deliberately not a required context
+# (docs/adr/0001-workflow-permissions-and-required-checks.md). A Scorecard run that the same push starts sees the jar as
+# validated only if this run finished first; otherwise the next Scorecard run, weekly or dispatched by hand, does.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: gradle-wrapper-validation-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  validation:
+    name: Gradle wrapper validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate the Gradle wrapper jar
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1

@@ -255,6 +255,8 @@ Recent decisions affecting current work:
 | 91 | Apply review round 1 wording nits to the UP-0018 pull request draft | 2026-12-01 | 8d288e4 | — |
 | 92 | Record the published UP-0018 upstream pull request AxonIQ/AxonFramework#5359 | 2026-12-01 | 2a41c74 | — |
 | 93 | Remove the Generated-with line from the UP-0018 draft and record its removal from AxonFramework #5338 and #5359 | 2026-12-01 | 3fc2903 | — |
+| 261201-x8d | Raise the Scorecard Security-Policy and Binary-Artifacts checks | 2026-12-02 | fe195f1 | [261201-x8d-raise-the-scorecard-security-policy-and-](./quick/261201-x8d-raise-the-scorecard-security-policy-and-/) |
+| 261202-9ls | Enforce the main ruleset for administrators and dismiss stale reviews | 2026-12-02 | 2648ce7 | [261202-9ls-enforce-the-main-ruleset-for-administrat](./quick/261202-9ls-enforce-the-main-ruleset-for-administrat/) |
 | 261201-x4k | Parallelise the build-logic TestKit suite (13m25s to 3m41s locally, four forks) | 2026-12-02 | 489aec4 | [261201-x4k-parallelise-the-build-logic-testkit-suit](./quick/261201-x4k-parallelise-the-build-logic-testkit-suit/) |
 
 ## Deferred Items

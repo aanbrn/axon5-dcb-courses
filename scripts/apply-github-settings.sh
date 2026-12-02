@@ -341,14 +341,18 @@ apply_changes() {
   done
 }
 
+# Runs only after the deltas are zero, so the printed list equals the declared one; an empty list
+# means the ruleset applies to administrators too.
 print_bypass_actors() {
   local name id
   name=$(jq -r '.name' "$RULESET_FILE")
   id=$(ruleset_id "$name")
   [[ -n $id ]] || die "ruleset $name not found after apply"
-  echo "ruleset $name bypass actors (confirm the repository admin role):"
+  echo "ruleset $name bypass actors:"
   api_get "repos/$REPO/rulesets/$id" |
-    jq -r '(.bypass_actors // [])[] | "  \(.actor_type) \(.actor_id) mode=\(.bypass_mode)"'
+    jq -r '(.bypass_actors // []) as $a
+      | if ($a | length) == 0 then "  none"
+        else $a[] | "  \(.actor_type) \(.actor_id) mode=\(.bypass_mode)" end'
 }
 
 # --- main ---------------------------------------------------------------------------------------

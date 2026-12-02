@@ -216,7 +216,9 @@ make_state "$FX"
 run_apply "$FX" --apply --repo owner/repo
 assert_code "matching state, --apply" 0
 assert_out "matching state, --apply" "nothing to apply"
-assert_out "matching state, --apply" "RepositoryRole 5 mode=pull_request"
+assert_out "matching state, --apply" "^ruleset main bypass actors:$"
+assert_out "matching state, --apply" "^  none$"
+assert_no_out "matching state, --apply" "RepositoryRole"
 assert_writes "matching state, --apply is idempotent" ""
 
 fresh
@@ -267,7 +269,9 @@ assert_called "starting point, --apply" "PUT $R/private-vulnerability-reporting"
 assert_not_called "starting point, --apply" "DELETE $R/automated-security-fixes"
 assert_not_called "starting point, --apply" "PUT $R/rulesets/42"
 assert_out "starting point, --apply" "applied; the live settings match"
-assert_out "starting point, --apply" "RepositoryRole 5 mode=pull_request"
+assert_out "starting point, --apply" "^ruleset main bypass actors:$"
+assert_out "starting point, --apply" "^  none$"
+assert_no_out "starting point, --apply" "RepositoryRole"
 assert_body "starting point, --apply patches only differences" "PATCH $R" \
   '(keys | sort) == ["allow_auto_merge","allow_merge_commit","allow_rebase_merge","allow_update_branch","delete_branch_on_merge","squash_merge_commit_message","squash_merge_commit_title"]
     and .allow_merge_commit == false and .squash_merge_commit_title == "PR_TITLE"'
@@ -335,9 +339,26 @@ run_apply "$FX" --check --repo owner/repo
 assert_code "an extra merge method is drift" 1
 
 fresh
-make_state "$FX" . '.bypass_actors = []'
+make_state "$FX" . '.bypass_actors = [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "pull_request"}]'
 run_apply "$FX" --check --repo owner/repo
-assert_code "a missing bypass actor is drift" 1
+assert_code "a bypass actor on the live ruleset is drift" 1
+assert_out "a bypass actor on the live ruleset is drift" "ruleset main: update"
+assert_out "a bypass actor on the live ruleset is drift" "RepositoryRole"
+
+# GitHub returns the field only to a token with write access to the ruleset, and a token that
+# cannot see the list cannot prove it empty.
+fresh
+make_state "$FX" . 'del(.bypass_actors)'
+run_apply "$FX" --check --repo owner/repo
+assert_code "a live ruleset without the bypass_actors field is drift" 1
+assert_out "a live ruleset without the bypass_actors field is drift" "ruleset main: update"
+
+fresh
+make_state "$FX" . '.rules |= map(if .type == "pull_request"
+  then .parameters.dismiss_stale_reviews_on_push = false else . end)'
+run_apply "$FX" --check --repo owner/repo
+assert_code "stale review dismissal switched off is drift" 1
+assert_out "stale review dismissal switched off is drift" "dismiss_stale_reviews_on_push"
 
 fresh
 make_state "$FX" . '.rules |= map(select(.type != "non_fast_forward"))'
@@ -355,6 +376,26 @@ echo '[{"id": 9, "name": "main", "source_type": "Organization"}]' >"$FX/repos__o
 run_apply "$FX" --check --only ruleset --repo owner/repo
 assert_code "an organisation ruleset of the same name does not count" 1
 assert_out "an organisation ruleset of the same name does not count" "ruleset main: create"
+
+# --- the live ruleset before admin enforcement ---------------------------------------------------
+
+before_enforcement='.bypass_actors = [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "pull_request"}]
+  | .rules |= map(if .type == "pull_request" then .parameters.dismiss_stale_reviews_on_push = false else . end)'
+
+fresh
+make_state "$FX" . "$before_enforcement"
+make_state "$FX/after"
+run_apply "$FX" --dry-run --only ruleset --repo owner/repo
+assert_code "the live ruleset before admin enforcement, --dry-run" 0
+assert_out "the live ruleset before admin enforcement, --dry-run" "ruleset main: update"
+assert_writes "the live ruleset before admin enforcement, --dry-run" ""
+
+run_apply "$FX" --apply --only ruleset --repo owner/repo
+assert_code "the live ruleset before admin enforcement, --apply" 0
+assert_writes "the live ruleset before admin enforcement, --apply" "PUT $R/rulesets/42"
+assert_out "the live ruleset before admin enforcement, --apply" "applied; the live settings match"
+assert_out "the live ruleset before admin enforcement, --apply" "^ruleset main bypass actors:$"
+assert_out "the live ruleset before admin enforcement, --apply" "^  none$"
 
 # --- security toggles and secret scanning ---------------------------------------------------------
 
