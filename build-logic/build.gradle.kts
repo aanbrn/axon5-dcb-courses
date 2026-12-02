@@ -80,6 +80,7 @@ class PluginClasspath(@get:Classpath val classpath: FileCollection) : CommandLin
 // so the injected forks read this copy, which only this task writes, and before the Test task starts.
 val syncPluginUnderTest =
     tasks.register<Sync>("syncPluginUnderTest") {
+        description = "Copies the build-logic jar to the frozen plugin-under-test classpath of the TestKit fixtures."
         from(tasks.named("jar"))
         into(layout.buildDirectory.dir("plugin-under-test"))
     }
