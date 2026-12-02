@@ -4,12 +4,12 @@
 # on PATH that returns scripted structured answers, so no Claude Code session is needed and CI can run them. The cases
 # prove the pass rule of the script's header: a term or an outside reference fails the test only when at least two of
 # the three readers report it, in the same words or one inside the other, and the subsection contains it (letter case,
-# spacing and Markdown emphasis aside); a report of one reader only, or of words the subsection does not contain, is
-# listed in the verdict and fails nothing; at least two readers must find the text clear and at least two judges each
-# heading conveyed. They also prove that an answer without structured output, or with a missing field or a field of
-# the wrong type, is asked for once more and a second one exits 2 without a verdict, that a usage error or a
-# missing input exits 2, and that every agent runs without tools, in safe mode, without session persistence and from
-# the output directory, with the reader seeing only the subsection and the judge never seeing it.
+# spacing and Markdown emphasis aside, and a Markdown link read as its text); a report of one reader only, or of words
+# the subsection does not contain, is listed in the verdict and fails nothing; at least two readers must find the text
+# clear and at least two judges each heading conveyed. They also prove that an answer without structured output, or
+# with a missing field or a field of the wrong type, is asked for once more and a second one exits 2 without a verdict,
+# that a usage error or a missing input exits 2, and that every agent runs without tools, in safe mode, without session
+# persistence and from the output directory, with the reader seeing only the subsection and the judge never seeing it.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -401,6 +401,31 @@ run_test "$CASE/0099-no-subsection.md" "$POINTS" "$CASE/out"
 expect "no subsection: exits 2" exit_code_is 2
 expect "no subsection: says so" contains 'no Coming from aggregates subsection'
 expect "no subsection: no agent ran" no_agent_ran
+
+# 11. A Markdown link compares as its text, so an outside reference that two readers quote across a link counts.
+mkdir -p "$TMP/adr-link"
+LINK_ADR="$TMP/adr-link/0099-link-decision.md"
+cat >"$LINK_ADR" <<'ADR'
+# Link decision
+
+## Context and Problem Statement
+
+### Coming from aggregates
+
+Two administrators create the course "Event Modeling" at the same moment; for the naming rules,
+see [the course guide](https://example.org/guide).
+
+## Decision Drivers
+
+- A driver.
+ADR
+new_case
+all_good
+reader 1 '[]' '["see the course guide"]' true
+reader 2 '[]' '["see the course guide"]' true
+run_test "$LINK_ADR" "$POINTS" "$CASE/out"
+expect "two readers' reference across a link: exits 1" exit_code_is 1
+expect "two readers' reference across a link: counted" verdict '.outside_references == ["see the course guide"]'
 
 echo
 echo "$passed passed, $failed failed"
