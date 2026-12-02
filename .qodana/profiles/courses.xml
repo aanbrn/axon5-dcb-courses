@@ -2,6 +2,8 @@
 <!--
   The inspection profile of the Qodana gate: IntelliJ IDEA's `Default` profile plus the deviations recorded in ADR-0018.
   checkQodanaProfile pins the tools and options below, and docs/tooling.md describes how to import this file into the IDE.
+  LatestMinorVersion is off because Renovate keeps the Gradle wrapper current with its seven-day cooldown (ADR-0018,
+  amendment of 2026-12-02).
 -->
 <profile version="1.0">
   <option name="myName" value="courses" />
@@ -13,4 +15,5 @@
     <option name="runAnnotators" value="true" />
     <option name="runVisitors" value="true" />
   </inspection_tool>
+  <inspection_tool class="LatestMinorVersion" enabled="false" level="WARNING" enabled_by_default="false" />
 </profile>

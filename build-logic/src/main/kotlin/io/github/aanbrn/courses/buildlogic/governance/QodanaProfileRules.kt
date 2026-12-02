@@ -15,11 +15,13 @@ private val OPTION_ATTRIBUTES = setOf("name", "value")
  * @property name the value of the `myName` option
  * @property levels the allowed inspection tools, each with the `level` it must keep
  * @property options the exact option of every tool, keyed `<tool>.<option>`
+ * @property disabled the allowed tools the profile must switch off, a subset of the keys of [levels]
  */
 internal class ProfilePolicy(
     val name: String,
     val levels: Map<String, String>,
     val options: Map<String, String>,
+    val disabled: Set<String>,
 )
 
 /** Every way the root element of the profile differs from [policy]. */
@@ -82,7 +84,8 @@ private fun toolsProblems(tools: List<Element>, policy: ProfilePolicy): List<Str
 
 private fun toolProblems(name: String, tool: Element, policy: ProfilePolicy): List<String> {
     val problems = tool.attributeProblems("inspection tool `$name`", TOOL_ATTRIBUTES).toMutableList()
-    val expectedAttributes = mapOf("enabled" to "true", "enabled_by_default" to "true", "level" to policy.levels[name])
+    val state = (name !in policy.disabled).toString()
+    val expectedAttributes = mapOf("enabled" to state, "enabled_by_default" to state, "level" to policy.levels[name])
     for ((attribute, expected) in expectedAttributes) {
         if (tool.hasAttribute(attribute) && tool.getAttribute(attribute) != expected) {
             problems += "inspection tool `$name`: $attribute is `${tool.getAttribute(attribute)}`, expected `$expected`"
