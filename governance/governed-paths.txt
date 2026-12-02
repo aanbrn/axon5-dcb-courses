@@ -153,7 +153,9 @@ renovate.json5
 package.json
 
 # CI workflows, the security policy (.github/SECURITY.md, so that a pull request cannot change where vulnerability
-# reports go without the governance-approved label), and the only writer of the repository settings and ruleset.
+# reports go without the governance-approved label), the contributing guide (.github/CONTRIBUTING.md, which states the
+# merge requirements and sends vulnerability reports to the security policy, so an unreviewed edit could misstate the
+# first or redirect the second), and the only writer of the repository settings and ruleset.
 .github/**
 scripts/apply-github-settings.sh
 

@@ -2,6 +2,9 @@
 
 Prepared 2026-12-02 against `origin/main` (head `#52`, "ci(ruleset): apply the main ruleset to administrators...").
 
+Updated 2026-12-02 by quick task 261202-ar2, which adds the README section and `.github/CONTRIBUTING.md`; the three
+affected rows, the summary and G-1 and G-2 describe the state once that change is on `main`.
+
 **Criteria source.** The authoritative criteria file
 [`criteria/criteria.yml`](https://github.com/coreinfrastructure/best-practices-badge/blob/main/criteria/criteria.yml) and the
 English texts in
@@ -22,19 +25,19 @@ link in the tables is written out in full).
 
 | Section        | Criteria | Met | Unmet | N/A |
 | -------------- | -------: | --: | ----: | --: |
-| Basics         |       13 |  10 |     3 |   0 |
+| Basics         |       13 |  13 |     0 |   0 |
 | Change Control |        9 |   5 |     2 |   2 |
 | Reporting      |        8 |   7 |     0 |   1 |
 | Quality        |       13 |  13 |     0 |   0 |
 | Security       |       16 |  12 |     0 |   4 |
 | Analysis       |        8 |   5 |     1 |   2 |
-| **Total**      |   **67** |**52**| **6** | **9** |
+| **Total**      |   **67** |**55**| **3** | **9** |
 
-Unmet by level: 2 MUST (`interact`, `contribution`), 1 SHOULD (`contribution_requirements`), 3 SUGGESTED
-(`version_semver`, `version_tags`, `dynamic_analysis`).
+Unmet by level: 3 SUGGESTED (`version_semver`, `version_tags`, `dynamic_analysis`).
 
-**Today the project does not qualify for "passing":** two MUST criteria are Unmet, and `release_notes` rests on an N/A
-whose official condition fits only loosely. See [Blocking gaps](#blocking-gaps-and-smallest-fixes).
+**Once this change is on `main`, every MUST is Met or N/A, so the project qualifies for "passing".** `release_notes`
+still rests on an N/A whose official condition fits only loosely (G-3). See
+[Blocking gaps](#blocking-gaps-and-smallest-fixes).
 
 ## Project-level fields
 
@@ -61,9 +64,9 @@ filling the description in makes `description_good` stronger on the repository p
 | Id | Level | N/A allowed | URL required | Verdict | Justification (ready to paste) | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | `description_good` | MUST | no | no | **Met** | The README opens with a short description: a reference implementation of the "students subscribe to courses" domain on Axon Framework 5 that enforces business rules across several entities with Dynamic Consistency Boundaries instead of aggregates, aimed at developers moving from Axon 4. | https://github.com/aanbrn/axon5-dcb-courses/blob/main/README.md |
-| `interact` | MUST | no | no | **Unmet** | (After the fix) The README explains how to obtain the software (clone and quick start), how to give feedback (GitHub issues for bugs and enhancement requests, the private advisory form for vulnerabilities) and how to contribute (CONTRIBUTING.md). | Today the README covers only obtaining and building. It does not mention issues or contributing, and there is no CONTRIBUTING file. Fix: G-1. |
-| `contribution` | MUST | no | **yes** | **Unmet** | (After the fix) Contributions are made as pull requests against `main`. Every pull request is squash-merged, must pass the required `ci-success` and `governance-success` checks and follows the pull request template; bugs and ideas go to the GitHub issue tracker first. | Planned URL: https://github.com/aanbrn/axon5-dcb-courses/blob/main/CONTRIBUTING.md (does not exist yet). Fix: G-2. |
-| `contribution_requirements` | SHOULD | no | **yes** | **Unmet** | (After the fix) CONTRIBUTING.md lists the requirements: `./gradlew build` passes (formatting by Spotless with ktfmt, detekt and the compiler with warnings as errors, all tests and coverage bounds), new behaviour comes with tests, documentation is updated, files carry REUSE licence information and commits follow Conventional Commits. | Planned URL: https://github.com/aanbrn/axon5-dcb-courses/blob/main/CONTRIBUTING.md. Partial evidence today: https://github.com/aanbrn/axon5-dcb-courses/blob/main/.github/PULL_REQUEST_TEMPLATE.md and https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/tooling.md. Fix: G-2. |
+| `interact` | MUST | no | no | **Met** | The README explains how to obtain the software (`git clone` and the quick start), how to give feedback (the GitHub issue tracker for bugs and enhancement requests, private vulnerability reporting through the security policy for vulnerabilities) and how to contribute (the contributing guide). | https://github.com/aanbrn/axon5-dcb-courses/blob/main/README.md#feedback-and-contributing, https://github.com/aanbrn/axon5-dcb-courses/blob/main/.github/CONTRIBUTING.md |
+| `contribution` | MUST | no | **yes** | **Met** | The contributing guide describes the process: an issue first for anything beyond a small fix, then a fork and a pull request against `main` with the pull request template filled in and a Conventional Commits title. Every pull request is squash-merged and must pass the required `ci-success` and `governance-success` checks. A change to a governed path also needs the maintainer's `governance-approved` label. | https://github.com/aanbrn/axon5-dcb-courses/blob/main/.github/CONTRIBUTING.md#propose-a-change |
+| `contribution_requirements` | SHOULD | no | **yes** | **Met** | The contributing guide lists what a contribution must meet: `./gradlew build` passes (formatting by Spotless with ktfmt, detekt, the compiler with warnings as errors, every test suite and the coverage bounds), the Qodana gate reports nothing, findings are fixed rather than hidden, new behaviour comes with tests, documentation is updated, files carry REUSE licence information, dependencies have an allowed licence, commits follow Conventional Commits and everything is in English. | https://github.com/aanbrn/axon5-dcb-courses/blob/main/.github/CONTRIBUTING.md#requirements-for-a-contribution, https://github.com/aanbrn/axon5-dcb-courses/blob/main/.github/PULL_REQUEST_TEMPLATE.md |
 
 ### FLOSS license
 
@@ -80,8 +83,8 @@ filling the description in makes `description_good` stronger on the repository p
 | `documentation_basics` | MUST | yes | no | **Met** | The README and the quick start explain how to install the tools (mise), build (`./gradlew build`), start the local runtime (`docker compose up -d --wait`), run the tests and stop it. Secure use is covered: all ports are bound to the loopback interface, development passwords are defaults and not secrets, and SECURITY.md states that the first version has no authentication and must not be exposed. | https://github.com/aanbrn/axon5-dcb-courses/blob/main/README.md, https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/quick-start.md, https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/tooling.md, https://github.com/aanbrn/axon5-dcb-courses/blob/main/.github/SECURITY.md |
 | `documentation_interface` | MUST | yes | no | **Met** | The external interface is the set of commands and events. Each one is documented in KDoc in the contracts modules, the event model pages describe every command, event and rule per slice, and generated catalogues list the business rules and rejection codes. There is no REST API yet. | https://github.com/aanbrn/axon5-dcb-courses/tree/main/docs/event-model, https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/catalogues/business-rules.md, https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/catalogues/rejection-codes.md, https://github.com/aanbrn/axon5-dcb-courses/tree/main/backend/contracts |
 
-Note on `documentation_basics`: `docs/quick-start.md` is not linked from the README today (only `docs/tooling.md` is).
-A one-line link in the README makes the answer much easier for a reviewer to verify (part of G-1).
+Note on `documentation_basics`: the README now links `docs/quick-start.md` from its Quick start section (G-1), which
+makes the answer easier for a reviewer to verify.
 
 ### Other
 
@@ -268,18 +271,24 @@ CONTRIBUTING.md may be governed paths (see `governance/governed-paths.txt`).
 
 ### G-1. `interact` (MUST, Unmet): the README does not say how to give feedback or contribute
 
-Smallest change: a "Feedback and contributing" section in `README.md`, for example:
+**Status:** addressed by quick task 261202-ar2: the README has a "Feedback and contributing" section and links
+`docs/quick-start.md`.
+
+Smallest change (as proposed before the fix): a "Feedback and contributing" section in `README.md`, for example:
 
 > - **Get it:** clone the repository and follow the [quick start](docs/quick-start.md).
 > - **Report a bug or request an enhancement:** open an issue at https://github.com/aanbrn/axon5-dcb-courses/issues.
 > - **Report a vulnerability:** privately, as described in [SECURITY.md](.github/SECURITY.md). Never in a public issue.
-> - **Contribute:** see [CONTRIBUTING.md](CONTRIBUTING.md).
+> - **Contribute:** see [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
 The same edit adds the missing README link to `docs/quick-start.md`, which strengthens `documentation_basics`.
 
 ### G-2. `contribution` (MUST, Unmet, URL required) and `contribution_requirements` (SHOULD, Unmet, URL required)
 
-Smallest change: a short `CONTRIBUTING.md` at the repository root (GitHub also surfaces it from `.github/`). Content:
+**Status:** addressed by quick task 261202-ar2: the guide is `.github/CONTRIBUTING.md`, not a file at the root, because
+GitHub reads `.github/` first, Vale already lints it and the governance gate covers it.
+
+Smallest change (as proposed before the fix): a short `CONTRIBUTING.md`. Content:
 
 1. **Process.** Open an issue first for anything larger than a small fix. Changes are proposed as pull requests against
    `main` and are squash-merged. The pull request template must be filled in. Merging requires the `ci-success` and
