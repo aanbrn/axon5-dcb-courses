@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-01T23:41:33.356Z"
+last_updated: "2026-12-02T00:21:45.281Z"
 last_activity: 2026-12-02
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: fe195f1a593a52d65dcf3cdee61cced04ccb2c90
+state_head: 2648ce7e7635eee8d30111527be1fae929956064
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-02 - Completed quick task 261201-x8d: Raise the Scorecard Security-Policy and Binary-Artifacts checks
+Last activity: 2026-12-02 - Completed quick task 261202-9ls: Enforce the main ruleset for administrators and dismiss stale reviews
 
 Progress: [██░░░░░░░░] 23%
 
@@ -257,6 +257,7 @@ Recent decisions affecting current work:
 | 92 | Record the published UP-0018 upstream pull request AxonIQ/AxonFramework#5359 | 2026-12-01 | 2a41c74 | — |
 | 93 | Remove the Generated-with line from the UP-0018 draft and record its removal from AxonFramework #5338 and #5359 | 2026-12-01 | 3fc2903 | — |
 | 261201-x8d | Raise the Scorecard Security-Policy and Binary-Artifacts checks | 2026-12-02 | fe195f1 | [261201-x8d-raise-the-scorecard-security-policy-and-](./quick/261201-x8d-raise-the-scorecard-security-policy-and-/) |
+| 261202-9ls | Enforce the main ruleset for administrators and dismiss stale reviews | 2026-12-02 | 2648ce7 | [261202-9ls-enforce-the-main-ruleset-for-administrat](./quick/261202-9ls-enforce-the-main-ruleset-for-administrat/) |
 
 ## Deferred Items
 
