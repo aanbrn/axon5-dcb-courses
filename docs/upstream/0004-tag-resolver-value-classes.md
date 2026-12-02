@@ -200,7 +200,7 @@ the configured property access strategy. We can contribute the resolver (about 2
 
 Target: a pull request to `AxonIQ/AxonFramework` `main` (the milestone of #5328 is "Release 5.5.0") from the branch
 `enhancement/5328/event-tag-property-access` of the author's fork, which is not pushed yet and has no upstream tracking.
-The branch holds seven commits, the reworded first commit `fc56f9c08e` and the head `c810d847a2`, on upstream `main` at
+The branch holds seven commits, the reworded first commit `fc56f9c08e` and the head `29ac5ccabd`, on upstream `main` at
 `24867d5533`, the state of the last sync on 2026-12-02. The reviewed pre-rebase branch
 `enhancement/5328/tag-resolver-property-access-strategy` at `02a61bbd5f` stays unchanged in the clone, also under the
 backup ref `refs/backup/enhancement/5328/tag-resolver-property-access-strategy`.
@@ -412,6 +412,95 @@ files of the branch; the branch stays on `24867d5533` until the final sync. With
 ADR-0013 follows: the control review, the final sync and the final review, and step 7 only after the author approves the
 final diff and text.
 
+Cost measurement on 2026-12-02: round 4 had measured the cost of the new read path without JMH and found fork medians of
+94.0 to 131.5 nanoseconds on the base against 129.9 to 242.2 on the old head for a Kotlin payload with `axon-kotlin`, so
+its sentence that the difference stayed within the noise was not supported well enough to publish. A standalone JMH 1.37
+harness outside every repository, built from the `jmh-core`, `jmh-generator-annprocess`, `jopt-simple` and
+`commons-math3` jars of the local Maven repository, each equal to the SHA-1 published on Maven Central, and compiled
+once with `kotlinc` 2.4.21 and `javac` annotation processing, measured `AnnotationBasedTagResolver.resolve` against
+same-reactor `clean package` builds of the base `24867d5533` and the head `c810d847a2`, with no Maven install. Five
+payload kinds each carried one tagged member `courseId` holding `c-1`: a Kotlin property that is not a value class, a
+Kotlin value class property, a Java field without an accessor, a Java field with a getter and a Java record. Every
+configuration, with and without the classes of the Kotlin extension, first resolved the expected tags, `course_c-1` for
+the value class property only on the branch with the extension. Each run measured the average time per resolution in a
+single fork of 5 warm-up and 10 measured one-second iterations with `-prof gc` and a fixed 512 MB heap: six rounds of
+the four configurations on Temurin 21.0.13.1+2-LTS and four rounds of the two configurations with the extension on
+Temurin 25.0.5.1+2-LTS, alternating base first and head first, while other agents loaded the machine (one-minute load
+average 1.83 to 7.83 on Temurin 21 and 1.85 to 3.30 on Temurin 25). A run is the unit: the summary gives the mean of the
+run means with a 99% Student t interval and the allocation per resolution, and the head-minus-base difference with a 99%
+unequal-variance t interval, slower or faster when that interval excludes 0. The first measurement found the head slower
+with the extension for the Kotlin property (21.7 +/- 9.7 nanoseconds on Temurin 21, 10.1 +/- 3.9 on Temurin 25), the
+value class property (34.3 +/- 6.5 and 23.4 +/- 5.8), the Java getter on Temurin 21 (6.5 +/- 3.8) and the record on
+Temurin 25 (44.5 +/- 6.0), and no significant difference elsewhere. Profiles with `-prof gc`, `-prof stack`,
+`async-profiler` 4.6 and `PrintInlining` showed that the Kotlin property was read through `KProperty1.call` of
+`kotlin-reflect`, about 34 nanoseconds per read against about 7 for `Field.get` on Temurin 21, an avoidable cost. The
+value class property pays by design for the getter call, `box-impl` and a longer tag value, and the Java getter for the
+getter call; the record, whose accessor is tagged as well, calls that accessor twice, and the rest of its Temurin 25
+difference came from a JIT compilation of the unchanged stream pipeline of `resolve` that did not reproduce in single
+profiled runs. The fix went into the fourth commit through an `amend!` commit and a non-interactive `rebase
+--autosquash` on `24867d5533`: `KotlinReflectPropertyAccessStrategy` now reads a property that is not typed as a value
+class through the JVM member that `kotlin-reflect` calls, its getter or else its backing field, with the result
+`kotlin-reflect` returns, including an `IllegalCallableAccessException` for a member that is not accessible, and keeps
+`kotlin-reflect` for static members and for members of value classes and of classes in named modules. The internal
+reader types were renamed to match, the KDoc and the commit message describe the new read, and five focused tests in
+`KotlinReflectPropertyAccessStrategyTest` compare such properties with `kotlin-reflect` and passed before and after the
+change. Commits 1 to 3 keep their SHAs, all subjects and the other six messages are unchanged, and the head moved from
+`c810d847a2` to `29ac5ccabd`. The re-measurement with the same protocol found the Kotlin property at 126.1 +/- 1.8
+nanoseconds on Temurin 21, down from 137.3 +/- 9.7, still 14.1 +/- 7.9 above the base for the getter call, and no longer
+slower on Temurin 25; the value class property and the Java getter on Temurin 21 stayed slower for the reasons above,
+and the record and every Temurin 25 case showed no significant difference, with the load reaching 12.70 during two
+Temurin 25 rounds. On the new head the hiding and getter probes printed the same results as on `c810d847a2`, the
+reproduction again tagged the raw `UUID` on the base, `course_<uuid>` on the branch and the raw `UUID` on the branch
+without the extension, each commit passed `verify -DskipTests` with the `checkstyle` check on its own, `verify` with
+tests passed on Temurin 21 with 8,098 tests run without failure (682 skipped, the five new tests included), the five
+changed test classes passed on Temurin 25 (115 tests), the formatter still reformats only the 10 lines of the
+author-approved exception and no Kotlin line, and Qodana in diff mode reported 0 problems. The cost sentence of the body
+now names the read through the getter or backing field and states the JMH result for JDK 21 and 25 with the 99%
+intervals. `upstream/main` moved from `38ec72fd61` to `0aaf78b8e3`, which adds changes to
+`SnapshottingEntityLifecycleHandler` and its test, none of the 17 files of the branch; the branch stays on `24867d5533`
+until the final sync. The control review of step 6 of ADR-0013 follows.
+
+The first measurement compared the base `24867d5533` with the old head `c810d847a2`, in nanoseconds per resolution with
+99% intervals and bytes allocated per resolution:
+
+| JDK | Payload                     | Kotlin extension | Base           | Head           | Difference    | Allocation base / head (bytes) | Verdict |
+| --- | --------------------------- | ---------------- | -------------- | -------------- | ------------- | ------------------------------ | ------- |
+| 21  | Kotlin property             | with             | 115.5 +/- 6.5  | 137.3 +/- 9.7  | 21.7 +/- 9.7  | 720 / 703                      | slower  |
+| 21  | Kotlin value class property | with             | 115.9 +/- 6.5  | 150.3 +/- 4.4  | 34.3 +/- 6.5  | 693 / 752                      | slower  |
+| 21  | Java field without accessor | with             | 113.2 +/- 2.7  | 113.8 +/- 3.1  | 0.5 +/- 3.3   | 680 / 680                      | same    |
+| 21  | Java field with getter      | with             | 114.1 +/- 3.6  | 120.6 +/- 3.0  | 6.5 +/- 3.8   | 680 / 683                      | slower  |
+| 21  | Java record                 | with             | 167.0 +/- 31.3 | 176.5 +/- 31.7 | 9.5 +/- 35.9  | 1011 / 992                     | same    |
+| 21  | Kotlin property             | without          | 114.0 +/- 6.0  | 121.0 +/- 12.9 | 7.1 +/- 12.3  | 691 / 704                      | same    |
+| 21  | Kotlin value class property | without          | 114.2 +/- 4.5  | 115.5 +/- 7.1  | 1.3 +/- 7.0   | 680 / 683                      | same    |
+| 21  | Java field without accessor | without          | 111.5 +/- 9.5  | 109.8 +/- 19.5 | -1.8 +/- 18.8 | 697 / 680                      | same    |
+| 21  | Java field with getter      | without          | 115.1 +/- 7.6  | 118.6 +/- 2.8  | 3.5 +/- 7.4   | 680 / 685                      | same    |
+| 21  | Java record                 | without          | 181.0 +/- 6.7  | 179.8 +/- 14.7 | -1.2 +/- 14.8 | 1013 / 1003                    | same    |
+| 25  | Kotlin property             | with             | 85.8 +/- 3.8   | 95.9 +/- 4.2   | 10.1 +/- 3.9  | 704 / 736                      | slower  |
+| 25  | Kotlin value class property | with             | 86.6 +/- 5.3   | 110.1 +/- 6.5  | 23.4 +/- 5.8  | 720 / 800                      | slower  |
+| 25  | Java field without accessor | with             | 88.0 +/- 6.2   | 85.0 +/- 4.4   | -3.0 +/- 5.3  | 728 / 704                      | same    |
+| 25  | Java field with getter      | with             | 86.8 +/- 5.9   | 89.5 +/- 1.4   | 2.7 +/- 6.1   | 720 / 752                      | same    |
+| 25  | Java record                 | with             | 126.1 +/- 6.7  | 170.6 +/- 3.5  | 44.5 +/- 6.0  | 968 / 992                      | slower  |
+
+The re-measurement compared the base `24867d5533` with the new head `29ac5ccabd`, in the same units:
+
+| JDK | Payload                     | Kotlin extension | Base           | Head           | Difference    | Allocation base / head (bytes) | Verdict |
+| --- | --------------------------- | ---------------- | -------------- | -------------- | ------------- | ------------------------------ | ------- |
+| 21  | Kotlin property             | with             | 112.0 +/- 7.7  | 126.1 +/- 1.8  | 14.1 +/- 7.9  | 699 / 680                      | slower  |
+| 21  | Kotlin value class property | with             | 114.9 +/- 7.8  | 145.9 +/- 8.7  | 31.1 +/- 9.4  | 701 / 763                      | slower  |
+| 21  | Java field without accessor | with             | 117.7 +/- 15.3 | 115.2 +/- 5.1  | -2.5 +/- 14.8 | 699 / 704                      | same    |
+| 21  | Java field with getter      | with             | 113.3 +/- 5.3  | 122.5 +/- 4.8  | 9.2 +/- 5.8   | 691 / 707                      | slower  |
+| 21  | Java record                 | with             | 163.3 +/- 31.0 | 178.0 +/- 12.6 | 14.8 +/- 30.8 | 1003 / 992                     | same    |
+| 21  | Kotlin property             | without          | 114.1 +/- 4.9  | 116.0 +/- 5.5  | 1.9 +/- 5.9   | 691 / 685                      | same    |
+| 21  | Kotlin value class property | without          | 113.1 +/- 2.4  | 116.7 +/- 8.1  | 3.6 +/- 8.5   | 688 / 704                      | same    |
+| 21  | Java field without accessor | without          | 116.0 +/- 9.3  | 115.8 +/- 4.3  | -0.2 +/- 8.9  | 691 / 701                      | same    |
+| 21  | Java field with getter      | without          | 115.0 +/- 6.6  | 118.3 +/- 7.9  | 3.3 +/- 8.3   | 717 / 691                      | same    |
+| 21  | Java record                 | without          | 162.5 +/- 33.5 | 179.8 +/- 6.1  | 17.3 +/- 34.1 | 1008 / 1003                    | same    |
+| 25  | Kotlin property             | with             | 89.3 +/- 9.2   | 93.5 +/- 15.9  | 4.2 +/- 14.5  | 736 / 740                      | same    |
+| 25  | Kotlin value class property | with             | 96.5 +/- 34.5  | 112.0 +/- 15.2 | 15.5 +/- 29.7 | 736 / 808                      | same    |
+| 25  | Java field without accessor | with             | 89.4 +/- 7.4   | 88.1 +/- 9.9   | -1.2 +/- 8.6  | 720 / 736                      | same    |
+| 25  | Java field with getter      | with             | 94.9 +/- 22.1  | 85.8 +/- 2.0   | -9.0 +/- 22.1 | 736 / 688                      | same    |
+| 25  | Java record                 | with             | 141.0 +/- 77.5 | 172.0 +/- 4.9  | 31.0 +/- 77.7 | 968 / 992                      | same    |
+
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
 the pull request is opened, code blocks keep their lines, and the footer stays its own paragraph. Per the author's
@@ -463,9 +552,14 @@ a non-public tagged field directly when the strategies resolve only a public fie
 field hides, such as a field of a superclass or an interface constant, so such a field is never tagged with the hidden
 value. Tagged methods are invoked as before. The property is resolved once per payload type and cached together with the
 tagged members. The value is still read on every resolution, and with `axon-kotlin` a tagged Kotlin property that is not
-a value class is now read through the `call` of `kotlin-reflect` instead of `Field.get`; in a rough measurement without
-JMH on JDK 21, the difference in the time to resolve the tags of such a payload stayed within the noise of that
-measurement.
+a value class is now read through its getter, or through its backing field when it has none, instead of `Field.get`.
+Measured with JMH as the mean time to resolve the tags of a payload with one tagged member, with 99% confidence
+intervals over six single-fork runs per side on JDK 21 and four on JDK 25, the time rose on JDK 21 with `axon-kotlin`
+from 112.0 +/- 7.7 ns to 126.1 +/- 1.8 ns for a Kotlin property, from 114.9 +/- 7.8 ns to 145.9 +/- 8.7 ns for a Kotlin
+value class property, and from 113.3 +/- 5.3 ns to 122.5 +/- 4.8 ns for a Java field with a getter, which is the cost of
+calling the getter, and for the value class of boxing its value, instead of reading the field. Java fields without an
+accessor and Java records on JDK 21, every payload on JDK 21 without `axon-kotlin`, and every payload on JDK 25 with
+`axon-kotlin` showed no significant difference.
 
 For Java payloads, and for Kotlin payloads without the Kotlin extension, this means that a public accessor of a tagged
 field, such as a getter `getId()` or a record-style `id()`, now provides the tag value instead of the raw field value.
