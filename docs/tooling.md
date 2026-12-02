@@ -548,3 +548,15 @@ repository-local plugin outside `.claude/`, introduced in Phase 8. The `verify-t
   `private_vulnerability_reporting` in `.github/repository-settings.json`, applied by `scripts/apply-github-settings.sh`
   and compared by the Settings drift workflow. Scorecard scores the file on its links, its free text and its words about
   vulnerabilities and disclosure, so the policy keeps its link to the private reporting form.
+- Branch protection. The `main` ruleset (`.github/rulesets/main.json`) declares no bypass actor, so its rules, the two
+  required contexts included, apply to administrators too, and it dismisses stale approvals when new commits are pushed.
+  It requires no approving review, no code-owner review and no approval of the last push, because with one maintainer
+  GitHub does not accept an author's approval of their own pull request; the reasoning and the consequence for a
+  required check that cannot pass are in [ADR-0003](adr/0003-governance-gate-trust-boundary.md) (amendment of
+  2026-12-02). OpenSSF Scorecard's Branch-Protection check therefore stays at 4 and its alert stays open: Scorecard
+  counts a tier only when every earlier tier is fully met, tier 2 asks for a required approval and approval of the last
+  push, and administrators and stale review dismissal belong to tier 5 (see
+  [Branch-Protection](https://github.com/ossf/scorecard/blob/main/docs/checks.md#branch-protection)). A change to the
+  declared ruleset takes effect only when the author runs
+  `scripts/apply-github-settings.sh --apply --only ruleset` after the merge; until then the Settings drift run that
+  the merge push starts reports `ruleset main: update`.

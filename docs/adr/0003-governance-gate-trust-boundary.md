@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-23"
+date: "2026-12-02"
 decision-makers: ["repository author (gap-closure decision on review finding WR-06)"]
 ---
 
@@ -52,7 +52,9 @@ The rejected alternatives:
    close.
 3. A CODEOWNERS file with required code-owner review on the governed paths. With one maintainer, the only code
    owner is also the author of the pull requests, and GitHub does not accept an author's approval of their own
-   pull request. Every governed change would need the admin bypass, and the rule adds no second reviewer.
+   pull request. Every governed change would need an administrator to bypass the rule, which the ruleset no longer
+   allows (amendment of 2026-12-02), so such a rule would block every governed change, and it adds no second
+   reviewer.
 
 ## Decision Outcome
 
@@ -77,6 +79,31 @@ Reasons:
   the maintainer's review of the diff remains the control.
 - T-01-20 already accepted the residual at ASVS L1. The alternatives under Considered Options either run pull
   request-adjacent logic in a privileged context or do not close the gap.
+
+Amendment of 2026-12-02 (author decision): the `main` ruleset in `.github/rulesets/main.json` declares no bypass actor
+(`"bypass_actors": []`), so its rules apply to administrators too, and it sets `dismiss_stale_reviews_on_push` to
+true. Until then the repository admin role (`RepositoryRole` 5, bypass mode `pull_request`) could merge a pull request
+whose required contexts had failed or never reported. `required_approving_review_count` stays 0, and
+`require_code_owner_review` and `require_last_push_approval` stay false, for the reason of option 3: GitHub does not
+accept an author's approval of their own pull request, and with no bypass a required approval would block every pull
+request of the one maintainer. Stale review dismissal changes no merge while no approval is required, and takes effect
+once approvals are. The amendment changes GH-06, which listed a bypass for administrators.
+
+The consequence is that `ci-success` and `governance-success` now bind everyone, administrators included
+([ADR-0001](0001-workflow-permissions-and-required-checks.md)). A required context that cannot pass could be worked
+around only by an administrator editing the ruleset for the time being, and the project rule is never to bypass a
+required check, so that edit is not a way to merge. Every `pull_request` workflow runs from the pull request's own
+tree (see Consequences), so a pull request that repairs a broken workflow or gate script runs the repaired version and
+can turn its own contexts green; an outage of an outside service is waited out.
+
+The amendment answers two of the five warnings of OpenSSF Scorecard's Branch-Protection check (code-scanning alert #1):
+administrators and stale review dismissal. The score stays 4. Scorecard scores its tiers in order and counts a tier
+only when every earlier tier is fully met
+([Branch-Protection](https://github.com/ossf/scorecard/blob/main/docs/checks.md#branch-protection)). Tier 2 asks for at
+least one required approval and for approval of the most recent push, which a single maintainer cannot give, and both
+settings changed here belong to tier 5. The alert stays open and is not dismissed. The author applies the declared
+ruleset with `scripts/apply-github-settings.sh --apply --only ruleset` after the merge; until then the Settings drift
+workflow reports the difference.
 
 ### Consequences
 
@@ -113,6 +140,10 @@ Reasons:
 
 ## More Information
 
+- The amendment of 2026-12-02 (author decision, recorded by quick task 261202-9ls) removed the admin bypass from the
+  `main` ruleset and turned on stale review dismissal, in answer to the Branch-Protection warnings of OpenSSF
+  Scorecard.
+
 ### When to revisit
 
 Revisit this decision when either of these holds:
@@ -120,6 +151,7 @@ Revisit this decision when either of these holds:
 - a second person gets merge rights;
 - pull requests from external contributors, including forks, become a regular way to contribute.
 
-Then evaluate the three alternatives again. With two maintainers, CODEOWNERS with required code-owner review
-becomes meaningful. With outside contributors, a base-only `pull_request_target` gate, reviewed under zizmor,
+Then evaluate the three alternatives again. With two maintainers, CODEOWNERS with required code-owner review, a
+required approval and approval of the most recent push become meaningful, and they are what raises the Scorecard
+Branch-Protection score. With outside contributors, a base-only `pull_request_target` gate, reviewed under zizmor,
 becomes worth evaluating.
