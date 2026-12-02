@@ -200,7 +200,7 @@ the configured property access strategy. We can contribute the resolver (about 2
 
 Target: a pull request to `AxonIQ/AxonFramework` `main` (the milestone of #5328 is "Release 5.5.0") from the branch
 `enhancement/5328/event-tag-property-access` of the author's fork, which is not pushed yet and has no upstream tracking.
-The branch holds seven commits, the reworded first commit `b364acab75` and the head `50bae3c231`, on upstream `main` at
+The branch holds seven commits, the reworded first commit `f8dabc6052` and the head `57de7086a5`, on upstream `main` at
 `24867d5533`, the state of the last sync on 2026-12-02. The reviewed pre-rebase branch
 `enhancement/5328/tag-resolver-property-access-strategy` at `02a61bbd5f` stays unchanged in the clone, also under the
 backup ref `refs/backup/enhancement/5328/tag-resolver-property-access-strategy`.
@@ -314,6 +314,53 @@ the raw `UUID` on the base, with `course_<uuid>` on the branch and with the raw 
 extension. `upstream/main` was still at `24867d5533` at both fetches. Review round 3 by a fresh agent with the same
 brief follows, because round 2 found a major finding.
 
+Review round 3 on 2026-12-02: a fresh agent reviewed the branch and the draft in full with the review brief and reported
+one major finding, two minor findings and three nits. Major: the resolver resolves the property of a tagged field on its
+declaring class, and `DirectPropertyAccessStrategy` takes the first match of that name in `Class.getFields()`, which
+holds only public fields, inherited ones and interface constants included, so a private tagged field that hides a public
+superclass field or an interface constant was tagged with the hidden value. Minor: the body did not say why the simpler
+route, making the property accessible and checking for `null`, does not cover the cases the Kotlin strategy commit
+handles. Minor: the #4995 paragraph did not say that the first commit credits the author of #4995 as a co-author. Nit:
+the accessor item of the affected-cases list lacked inherited accessors such as `Enum.name()`. Nit: the formatting note
+cited the spaces of the scheme rather than the 4-space indentation of the project code style in `CONTRIBUTING.md`. Nit:
+the Kotlin property access page said that private properties are readable for each use, without the condition of the
+strategy's KDoc for a named module. The author approved a code fix for the major finding on 2026-12-02. The resolver now
+also reads a tagged field directly when the strategies resolve it to a `DirectlyAccessedProperty` and the tagged field
+is not public, without a change to the `Property` API. This is narrower than the reviewer's suggestion to read the field
+directly for every `DirectlyAccessedProperty`: a public tagged field resolves to itself, because the own public fields
+of a class come first, so public fields keep the read that `[#5328] Make public fields of non-public types readable`
+makes accessible, and a guard test pins it. Six new tests in `AnnotationBasedTagResolverTest`, the two hiding cases and
+guards for a public field without an accessor, a public field hiding a public field, a private field under an inherited
+public getter and an enum field named `name`, ran on the old head with the 50 tests of the class and exactly the two
+hiding tests failing (tagged `baseValue` and `CONSTANT`), and all 50 passed with the fix. A probe compiled with
+`kotlinc` 2.4.21 and run on Temurin 21 against the same-reactor classpaths, with and without the extension, tagged the
+field values on the base, the hidden superclass field and the interface constant on the old head, and the field values
+again on the new head; a Kotlin class whose private property hides a public field of its Java superclass behaved the
+same, tagged with the hidden field on the old head and with its own value on the base and the new head. The guards were
+the same on the old and new head: the public field hiding a public field tagged its own value, the private field under
+an inherited getter the value of the getter, and the enum field named `name` the constant name through `Enum.name()`,
+where the base tags the field value. Through `PropertyBasedEntityIdResolver`, the probe read the hidden public field and
+the interface constant on the base without the extension, on the old head and on the new head alike;
+`PropertySequencingPolicy` and `AnnotatedEntityModelRoutingKeyMatcher` look the property up by name the same way, so
+this is pre-existing on upstream `main` and not changed here. The statements that the property is resolved on the class
+that declares the field and the accessor rules of the Javadoc, the page and the body were checked and kept; the class
+Javadoc and the `fieldReader` Javadoc of the resolver now name the new case. The admonition of the event publishing page
+got the same `Enum.name()` clause as the body, and the Kotlin property access page the condition for a class in a named
+module: its package must be opened, unconditionally or to both the Kotlin extension and `kotlin.reflect`. The fix and
+its tests went into `[#5328] Read tagged fields through the PropertyAccessStrategy` and the page fixes into `[#5328]
+Document how tagged fields and properties are read`, each with insertions to its message, and the word "only" left the
+sentence of the first commit on when a field is read directly, by three `amend!` commits and a non-interactive `rebase
+--autosquash` on the same base `24867d5533`: seven commits with unchanged subjects, commits 1-4 with unchanged trees,
+the messages of commits 2, 3, 4 and 6 unchanged, and the head moved from `50bae3c231` to `57de7086a5`. #4995, read live
+with GET requests only, is still an open draft at `fcd62f6b81`, with nothing posted after the comment of 2026-11-27. The
+evidence was re-run on the new head: each commit passed `verify -DskipTests` with the `checkstyle` check on its own; the
+`verify` with tests passed on Temurin 21.0.13.1 with 8,093 tests run without failure (682 skipped); the five changed
+test classes passed on Temurin 25.0.5.1 (110 tests); the formatter still reformats only the 10 tab-indented Java lines
+of the author-approved exception and no Kotlin line, and none of the lines of this round; Qodana in diff mode reported 0
+problems; the reproduction again tagged both events with the raw `UUID` on the base, with `course_<uuid>` on the branch
+and with the raw `UUID` on the branch without the extension. `upstream/main` was still at `24867d5533` at both fetches.
+Review round 4 by a fresh agent with the same brief follows, because round 3 found a major finding.
+
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
 the pull request is opened, code blocks keep their lines, and the footer stays its own paragraph. Per the author's
@@ -336,8 +383,8 @@ cases, as the new IMPORTANT admonition on the event publishing page of the refer
   the extension, the same happens to a value class property that also has a public getter returning the value class
   instance, such as a property overriding a property of a generic interface. Without an override of `toString()`, the
   tag holds the generated form such as `CourseId(value=...)`, so value classes used as tags should override it.
-- Java fields, and Kotlin properties without the Kotlin extension, with a public `getX()` or `x()` method, which are now
-  tagged with the value of that method.
+- Java fields, and Kotlin properties without the Kotlin extension, with a public `getX()` or `x()` method, including
+  inherited ones such as `Enum.name()`, which are now tagged with the value of that method.
 - Kotlin properties with a custom getter, and overridden `open val` properties, which are now tagged with the value of
   the getter, also without the Kotlin extension.
 - Java records with an explicitly declared accessor, which is now used instead of the component field.
@@ -359,9 +406,11 @@ static no-argument methods are no longer accessors, and public fields of non-pub
 What changes, following option 1 of the issue: `AnnotationBasedTagResolver` keeps finding the tagged fields and methods
 as before, but now reads a tagged field through `PropertyAccessStrategy.getProperty`, by the name of the field and on
 the class that declares the field. It reads the field directly when no strategy resolves the property, and also when
-resolving it fails, after logging a warning, so a faulty strategy cannot break tagging that worked before. Tagged
-methods are invoked as before. The property is resolved once per payload type and cached together with the tagged
-members.
+resolving it fails, after logging a warning, so a faulty strategy cannot break tagging that worked before. It also reads
+a non-public tagged field directly when the strategies resolve only a public field of the same name that the tagged
+field hides, such as a field of a superclass or an interface constant, so such a field is never tagged with the hidden
+value. Tagged methods are invoked as before. The property is resolved once per payload type and cached together with the
+tagged members.
 
 For Java payloads, and for Kotlin payloads without the Kotlin extension, this means that a public accessor of a tagged
 field, such as a getter `getId()` or a record-style `id()`, now provides the tag value instead of the raw field value.
@@ -377,14 +426,17 @@ Kotlin extension, which core finds through `ServiceLoader` (`META-INF/services`)
 default strategies. Since the resolver now reads tagged fields through that strategy first, the strategy has to handle
 the cases that tagging handles today through the field read. It now also reads private properties, which
 `kotlin-reflect` refuses with an `IllegalCallableAccessException` unless they are made accessible, and it boxes value
-class properties itself, through the `box-impl` method of the value class, instead of relying on `kotlin-reflect`. For
-a nullable value class property that holds `null`, `kotlin-reflect` returns an instance wrapping `null`, such as
+class properties itself, through the `box-impl` method of the value class, instead of relying on `kotlin-reflect`. For a
+nullable value class property that holds `null`, `kotlin-reflect` returns an instance wrapping `null`, such as
 `CourseId(null)`, which would be tagged `course_null`; the strategy reads it as `null`. For a property typed as a
 private nested or file-private value class, `kotlin-reflect` fails with an `IllegalCallableAccessException` even when
 the property is made accessible, and for a property inherited from a generic superclass with a value class as its type
-argument it fails with an `IllegalArgumentException`; the strategy reads both. The strategy returns `null`, so the other
-strategies or the direct field read apply, when a property or the `box-impl` method of its value class cannot be made
-accessible, or when `kotlin-reflect` fails internally.
+argument it fails with an `IllegalArgumentException`; the strategy reads both. The simpler route, making the property
+accessible and checking for `null`, does not cover these cases: with the property made accessible, `kotlin-reflect`
+still returns the instance wrapping `null`, which a `null` check does not catch, and still fails for the private nested,
+file-private and generic superclass cases. The strategy returns `null`, so the other strategies or the direct field read
+apply, when a property or the `box-impl` method of its value class cannot be made accessible, or when `kotlin-reflect`
+fails internally.
 
 The supporting commits:
 
@@ -409,15 +461,15 @@ classpath, a tagged field of a Java payload would be read directly, with a warni
 first commit also covers what #4995 does not: property values that are `null` (without that fix, a tagged Kotlin
 property holding `null` would fail tag resolution instead of resulting in no tag, because the value is cast to a
 non-null type), the nullable return of `AbstractMethodPropertyAccessStrategy.propertyFor`, and a regression test for
-`PropertySequencingPolicy` on a Java class. This keeps the pull request self-contained. I asked on #4995 on 2026-11-27
-how its author would like to combine the two changes, and there has been no answer there yet. If #4995 is merged first,
-I will rebase this pull request onto it and drop the overlap; alternatively, this pull request can supersede #4995.
-Either is fine with me.
+`PropertySequencingPolicy` on a Java class. This keeps the pull request self-contained, and the first commit credits the
+author of #4995 as a co-author. I asked on #4995 on 2026-11-27 how its author would like to combine the two changes, and
+there has been no answer there yet. If #4995 is merged first, I will rebase this pull request onto it and drop the
+overlap; alternatively, this pull request can supersede #4995. Either is fine with me.
 
 Formatting: the added lines in `DirectlyAccessedProperty` and `DirectPropertyAccessStrategyTest` are indented with tabs,
-following the existing indentation of those two files, rather than with the spaces of `axon_code_style.xml`: spaces
-would either mix indentation within each file or require re-indenting both files completely. I can switch the added
-lines to spaces, or reformat both files in a separate change, if you prefer.
+following the existing indentation of those two files, rather than with the 4-space indentation of the project code
+style (`CONTRIBUTING.md`): spaces would either mix indentation within each file or require re-indenting both files
+completely. I can switch the added lines to spaces, or reformat both files in a separate change, if you prefer.
 
 Verification:
 
