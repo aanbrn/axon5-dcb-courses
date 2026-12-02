@@ -200,7 +200,7 @@ the configured property access strategy. We can contribute the resolver (about 2
 
 Target: a pull request to `AxonIQ/AxonFramework` `main` (the milestone of #5328 is "Release 5.5.0") from the branch
 `enhancement/5328/event-tag-property-access` of the author's fork, which is not pushed yet and has no upstream tracking.
-The branch holds seven commits, the reworded first commit `205a3a39b9` and the head `664a668830`, on upstream `main` at
+The branch holds seven commits, the reworded first commit `205a3a39b9` and the head `faeffdf437`, on upstream `main` at
 `24867d5533`, the state of the last sync on 2026-12-02. The reviewed pre-rebase branch
 `enhancement/5328/tag-resolver-property-access-strategy` at `02a61bbd5f` stays unchanged in the clone, also under the
 backup ref `refs/backup/enhancement/5328/tag-resolver-property-access-strategy`.
@@ -241,6 +241,38 @@ separate worktree of the fork reported 0 problems. The author's CLA with Axoniq 
 sync that also checks the text against the code) follow before the author sees the draft, and step 7 only after the
 author approves the final diff and text.
 
+Review round 1 on 2026-12-02: a fresh agent reviewed the branch and the draft in full with the review brief and reported
+one major finding, two minor findings, one nit and a fifth finding. Major: the affected-cases list of the body and the
+IMPORTANT admonition of the event publishing page claimed that throwing getters, like uninitialized `lateinit`
+properties, used to produce no tag, while the base read the field without calling the getter and tagged its value.
+Minor: the list missed the changes that happen without `axon-kotlin`, a value class property overriding a property of a
+generic interface, tagged through its public bridge getter with the `toString()` of the value class, and a private
+Kotlin property next to a public `getId()` function, tagged with the value of the function. Minor: the Javadoc and the
+page did not say that `getX()` takes precedence over `x()`. Nit: the supporting commits lacked a bullet for `507568a031`
+"Read private and value class properties in the Kotlin strategy". The fifth finding, that the long message of that
+commit describes what it does more than how and why, stays as it is by the author's decision of 2026-12-02, which also
+chose to fix the other four. A probe compiled with `kotlinc` 2.4.21 and run on Temurin 21 against the same-reactor
+classpaths confirmed each premise before the text changed: on the base a Java field and a Kotlin property with a
+throwing getter were tagged with the field value and a `null` field produced no tag, while on the branch both fail tag
+resolution with or without the extension; on the branch without the extension the generic interface override was tagged
+`course_<uuid>` (the bytecode shows a public `getId()` bridge next to the mangled getter) and the private property with
+the value of `getId()`; a Java class with both `getId()` and `id()` was tagged with `getId()`; an uninitialized public
+`lateinit` property fails on the branch with or without the extension, a private one still produces no tag. The
+precedence sentence went into the Javadoc of `AnnotationBasedTagResolver` and `@EventTag` and onto the page, the
+admonition now has six items, with the throwing-getter and `lateinit` cases split and the accessor and value class items
+generalised, and the body got the same fixes plus the fifth bullet. The Java and page changes were folded into `[#5328]
+Read tagged fields through the PropertyAccessStrategy` and `[#5328] Document how tagged fields and properties are read`
+by `fixup` commits and a non-interactive `rebase -i --autosquash` on the same base `24867d5533`: seven commits with
+unchanged messages, the first four unchanged, the Java changes limited to Javadoc lines, and the head moved from
+`664a668830` to `faeffdf437`. The evidence of the pull request preparation was re-run on the new head: each commit
+passed `verify -DskipTests` with the `checkstyle` check on its own; the `verify` with tests passed on Temurin 21.0.13.1
+with 8,087 tests run without failure (682 skipped); the five changed test classes passed on Temurin 25.0.5.1 (104
+tests); the formatter still reformats only the 10 tab-indented Java lines of the author-approved exception and no Kotlin
+line, and reformats none of the new Javadoc lines; Qodana in diff mode reported 0 problems; the reproduction again
+tagged both events with the raw `UUID` on the base, with `course_<uuid>` on the branch and with the raw `UUID` on the
+branch without the extension. `upstream/main` was still at `24867d5533` at both fetches. Review round 2 by a fresh agent
+with the same brief follows, because round 1 found a major finding.
+
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
 the pull request is opened, code blocks keep their lines, and the footer stays its own paragraph. Per the author's
@@ -260,14 +292,19 @@ cases, as the new IMPORTANT admonition on the event publishing page of the refer
 
 - Kotlin `value class` properties with the Kotlin extension (`axon-kotlin`) on the classpath, which are now tagged with
   the `toString()` of the value class instead of the one of its underlying value. This is the fix for the issue. Without
-  an override of `toString()`, the tag holds the generated form such as `CourseId(value=...)`, so value classes used as
-  tags should override it.
-- Java fields with a public `getX()` or `x()` method, which are now tagged with the value of that method.
+  the extension, the same happens to a value class property that also has a public getter returning the value class
+  instance, such as a property overriding a property of a generic interface. Without an override of `toString()`, the
+  tag holds the generated form such as `CourseId(value=...)`, so value classes used as tags should override it.
+- Java fields, and Kotlin properties without the Kotlin extension, with a public `getX()` or `x()` method, which are now
+  tagged with the value of that method.
 - Kotlin properties with a custom getter, and overridden `open val` properties, which are now tagged with the value of
   the getter, also without the Kotlin extension.
 - Java records with an explicitly declared accessor, which is now used instead of the component field.
-- Throwing getters and uninitialized `lateinit` properties, which now make tag resolution fail instead of producing no
-  tag.
+- Java fields and Kotlin properties whose getter throws an exception, which now make tag resolution fail, with or
+  without the Kotlin extension. Before, the getter was not called and the field value was tagged, or no tag was produced
+  when the field was `null`.
+- Uninitialized `lateinit` properties that are read through a getter, such as public ones, which now make tag resolution
+  fail instead of producing no tag, with or without the Kotlin extension.
 
 The admonition advises checking the tags events produce before upgrading, and adjusting criteria, or upcasting or
 re-tagging stored events, where needed.
@@ -279,12 +316,13 @@ resolving it fails, after logging a warning, so a faulty strategy cannot break t
 methods are invoked as before. The property is resolved once per payload type and cached together with the tagged
 members.
 
-For Java payloads this means that a public accessor of a tagged field, such as a getter `getId()` or a record-style
-`id()`, now provides the tag value instead of the raw field value. An accessor is any public instance method of the
-class declaring the field, including inherited ones, with that name, no parameters and a return type other than `void`.
-A field of a superclass is never read through an accessor that only a subclass declares, while an accessor that a
-subclass overrides still provides the value. The Javadoc of `AnnotationBasedTagResolver` and `@EventTag` and the event
-publishing page describe these rules.
+For Java payloads, and for Kotlin payloads without the Kotlin extension, this means that a public accessor of a tagged
+field, such as a getter `getId()` or a record-style `id()`, now provides the tag value instead of the raw field value.
+An accessor is any public instance method of the class declaring the field, including inherited ones, with that name, no
+parameters and a return type other than `void`. When both exist, `getId()` takes precedence over `id()`. A field of a
+superclass is never read through an accessor that only a subclass declares, while an accessor that a subclass overrides
+still provides the value. The Javadoc of `AnnotationBasedTagResolver` and `@EventTag` and the event publishing page
+describe these rules.
 
 As requested in the issue, no pure Java module gets a Kotlin dependency: there are no POM changes, and `common` and
 `eventsourcing` gain no Kotlin import. The Kotlin-specific reading stays in `KotlinReflectPropertyAccessStrategy` of the
@@ -303,6 +341,8 @@ The supporting commits:
   type, such as a nested or package-private event class, stays readable from another package.
 - `AbstractMethodPropertyAccessStrategy` no longer treats static methods as accessors, so a static factory method such
   as `empty()` cannot provide the value of a tagged field named `empty`.
+- `KotlinReflectPropertyAccessStrategy` reads private and internal properties, and reads a property typed as a value
+  class as an instance of the value class, as described above.
 - The reference guide: the event publishing page and the Kotlin property access page describe how tagged fields and
   properties are read.
 
@@ -325,7 +365,8 @@ Verification:
 
 - In the reproduction from the issue, plus the same event with `@EventTag` on the constructor property, both events are
   tagged with the underlying UUID on the base commit and with the `toString()` of the value class on this branch with
-  `axon-kotlin` on the classpath. Without `axon-kotlin`, the branch still tags the underlying UUID.
+  `axon-kotlin` on the classpath. Without `axon-kotlin`, the branch still tags both events of the reproduction with the
+  underlying UUID.
 - Each commit builds on its own, with its tests compiled and checkstyle checked.
 - `./mvnw -pl common,eventsourcing,test,extensions/kotlin/kotlin,extensions/kotlin/kotlin-test -am verify` passes on JDK
   21, and the five changed test classes pass on JDK 25.
