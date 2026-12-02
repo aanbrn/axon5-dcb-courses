@@ -347,8 +347,9 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   whether to ignore them.
 - Gate commands: revisit when a gate run approaches the 2700-second limit, when GSD gains a separate gate key for
   Qodana, when a gate times out, when CI's `build` or `integration-test` job changes the tasks it runs,
-  when the build-logic TestKit suite becomes fast enough to join the test gate (the pending STATE.md todo on
-  parallelising it), when another module gets its own Axon Server integration suite (add its path to the gate command,
+  when the build-logic TestKit suite becomes fast enough to join the test gate (it runs in four forks since the
+  amendment of 2026-12-02 of [ADR-0010](0010-test-levels-as-jvm-test-suites.md); whether it joins the gate is a
+  separate decision), when another module gets its own Axon Server integration suite (add its path to the gate command,
   the policy and both CI jobs of [ADR-0010](0010-test-levels-as-jvm-test-suites.md)), when a component or unit test
   proves flaky, when a gate replays a cached pass of a test that is later found flaky, when a GSD release offers its own
   way to bypass the cache in gates, when a GSD update changes how the gates or `config-set` handle these keys (check
