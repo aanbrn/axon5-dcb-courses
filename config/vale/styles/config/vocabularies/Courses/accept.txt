@@ -45,6 +45,7 @@ Liskov
 logback
 mise
 Paketo
+Pellegrini
 (?i)pipx
 POMs
 Qodana
