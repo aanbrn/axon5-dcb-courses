@@ -43,17 +43,16 @@ class DaemonJvmCheckFunctionalTest {
 
     @Test
     fun `different majors fail and name the regeneration command`() {
-        // The fixture daemon runs on JDK 21, which cannot load the injected classes compiled for the build JDK, so this
-        // fixture includes the real build-logic, which its daemon compiles for itself.
-        val includedFixture = GradleFixture.governance(projectDir, includeBuildLogic = true)
-        includedFixture.file(".java-version", "25\n")
-        includedFixture.properties("21")
+        // The mismatch comes from .java-version, so the fixture daemon stays on the build JDK and loads the injected
+        // classes, and the test needs no included build, no cross-fork lock and no second JDK.
+        fixture.file(".java-version", "21\n")
+        fixture.properties("25")
 
-        val output = includedFixture.runAndFail("checkDaemonJvm").output
+        val output = fixture.runAndFail("checkDaemonJvm").output
 
         output shouldContain "updateDaemonJvm"
-        output shouldContain "toolchainVersion=21"
-        output shouldContain "JDK 25"
+        output shouldContain "toolchainVersion=25"
+        output shouldContain "JDK 21"
     }
 
     @Test

@@ -19,11 +19,12 @@ import org.gradle.testkit.runner.TaskOutcome
  * precompiled script plugins too, because its classes are among those dependencies. No fixture build writes the copy,
  * so fixtures in this mode run in parallel test forks.
  *
- * A test opts into the included mode when it asserts something about the included build itself, needs its fixture
- * daemon on a JDK older than the one build-logic is compiled for, or runs a convention that reaches
- * `gradle.includedBuild("build-logic")`. The fixture then includes the actual `build-logic` directory through
- * `pluginManagement { includeBuild }`. Such builds compile that directory into its own build directory, on whatever JDK
- * their daemon runs, so every included-mode run holds an exclusive lock across the test forks (see [exclusively]).
+ * A test opts into the included mode when it asserts something about the included build itself or runs a convention
+ * that reaches `gradle.includedBuild("build-logic")`. The fixture then includes the actual `build-logic` directory
+ * through `pluginManagement { includeBuild }`. Such builds compile that directory into its own build directory, and two
+ * of them in different forks would write it at the same time, so every included-mode run holds an exclusive lock across
+ * the test forks (see [exclusively]). A test about a JDK mismatch needs no included mode: it keeps the fixture daemon
+ * on the build JDK and creates the mismatch in the files it checks.
  *
  * Every fixture build reads the outer Gradle user home's dependency cache read-only through `GRADLE_RO_DEP_CACHE`, so a
  * fresh TestKit home does not download what the outer build already has. When the test JVM has the system property
@@ -299,10 +300,10 @@ class GradleFixture(val projectDir: Path, private val includeBuildLogic: Boolean
          * Creates a fixture in [projectDir] whose root project applies only `courses.governance`.
          *
          * Governance checks read plain repository files, so the fixture carries none of them; each test writes the
-         * files its check reads. [includeBuildLogic] selects the fixture mode as it does for the constructor.
+         * files its check reads. The fixture runs in the default mode.
          */
-        fun governance(projectDir: Path, includeBuildLogic: Boolean = false): GradleFixture =
-            GradleFixture(projectDir, includeBuildLogic).apply {
+        fun governance(projectDir: Path): GradleFixture =
+            GradleFixture(projectDir).apply {
                 file("build.gradle.kts", "$HEADER\nplugins { id(\"courses.governance\") }\n")
             }
 
