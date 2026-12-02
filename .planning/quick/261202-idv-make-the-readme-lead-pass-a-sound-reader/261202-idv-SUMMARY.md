@@ -385,7 +385,11 @@ independent read. Then taken up by quick task 261202-kmv
 diagnostic asked the readers why they list the name: all 22 who listed it on an explained text coded it as the name of
 an approach they had not met and said they can say its meaning, so it calibrated a changed reader-task definition (T1)
 instead of revising the lead. T1 was not adopted (`keep-p0 stop`), because it still counted the name in 6 of 6 runs on
-the explained texts; the script and the lead are unchanged. The original text of this item follows.
+the explained texts; the script and the lead are unchanged. Then taken up by quick task 261202-p44
+(`.planning/quick/261202-p44-name-dcb-as-an-established-approach-in-t/261202-p44-SUMMARY.md`), not resolved. It
+answered the readers' requests in the lead under P0, with quoted sources for the name's origin and use, but all three
+readers still listed the name in both of its rounds (r1 on 9818b84, r2 on f6bbf00), so its stop rule ended it with no
+independent read; the README now holds the r2 text, not passed. The original text of this item follows.
 
 The README lead did not pass and the task stopped after round 5. The evidence (D1 and its update) says the remaining
 failure is the instrument, not the text: the shared persona's sentence "You have never read about Dynamic Consistency

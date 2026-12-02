@@ -431,6 +431,15 @@ verbatim into a script file in the session scratchpad and run with `bash`:
 
 ## Open item for the author
 
+Taken up by quick task 261202-p44
+(`.planning/quick/261202-p44-name-dcb-as-an-established-approach-in-t/261202-p44-SUMMARY.md`), not resolved. It took up
+the first decision below: answer the readers' requests in the lead under the unchanged P0 instrument. From quoted
+primary sources it named DCB in the first sentence of the mechanism paragraph, with Sara Pellegrini's 2023 series as
+its origin and dcb.events and Axon Framework 5 as uses beyond the project, then explained all three words of the name
+before it in the same sentence. Both negative controls still failed with the name counted, but all three readers listed
+the name in round r1 (E6, 9818b84) and again in round r2 (E7, f6bbf00), so its stop rule ended the task with no
+independent read. The README now holds E7, not passed. The original text of this item follows.
+
 The reader test still cannot pass any text that names DCB. Over about 47 reader-test runs of eq0, idv, jsj and this
 task and the 36 diagnostic readers, under four instruments (P0, P1, P2, T1), most readers list "Dynamic Consistency Boundaries (DCB)" on every lead text,
 explained or not. This task adds two facts:

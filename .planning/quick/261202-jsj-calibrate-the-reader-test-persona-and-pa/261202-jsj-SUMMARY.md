@@ -282,8 +282,12 @@ listed the name on E2, E3 and E5 coded it `name-of-approach` and said they can s
 route rule chose `b` (the reader task's definition). Candidate T1, which counts a term only when the reader cannot say
 from the text what it means, was calibrated by a rule fixed before any run and not adopted (`keep-p0 stop`): it kept N1
 and N2 failing with the name counted, but still counted the name in 6 of its 6 runs on the explained texts (16 of 18
-readers). The script is unchanged, the README lead is still r5 (b1a894c), and no round or independent read ran. The
-original text of this item follows.
+readers). The script is unchanged, the README lead is still r5 (b1a894c), and no round or independent read ran. Then
+taken up by quick task 261202-p44
+(`.planning/quick/261202-p44-name-dcb-as-an-established-approach-in-t/261202-p44-SUMMARY.md`), not resolved. It
+answered the readers' requests in the lead under P0, with quoted sources for the name's origin and use, but all three
+readers still listed the name in both of its rounds (r1 on 9818b84, r2 on f6bbf00), so its stop rule ended it with no
+independent read; the README now holds the r2 text, not passed. The original text of this item follows.
 
 The reader test still cannot pass any text that names DCB, and this task shows the cause is not the persona's naming of
 DCB. The facts now on record, over 31 runs of 261202-eq0, 261202-idv and this task:
