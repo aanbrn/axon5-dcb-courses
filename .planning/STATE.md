@@ -266,6 +266,7 @@ Recent decisions affecting current work:
 | 261202-eop | Include the build-logic TestKit suite in the GSD test gate | 2026-12-02 | 210272a | [261202-eop-include-the-build-logic-testkit-suite-in](./quick/261202-eop-include-the-build-logic-testkit-suite-in/) |
 | 261202-dsd | Warm the TestKit fixture dependency cache in CI and drop the JDK 21 fixture daemon | 2026-12-02 | 6570fa4 | [261202-dsd-warm-the-testkit-fixture-dependency-cach](./quick/261202-dsd-warm-the-testkit-fixture-dependency-cach/) |
 | 261202-edw | Leave Gradle version freshness to Renovate: switch off the Qodana LatestMinorVersion inspection | 2026-12-02 | ec08369 | [261202-edw-leave-gradle-version-freshness-to-renova](./quick/261202-edw-leave-gradle-version-freshness-to-renova/) |
+| 104 | Move the UP-0018 record to fixed-upstream after AxonIQ/AxonFramework#5359 was merged | 2026-12-02 | 256439f | — |
 | 261202-ov2 | Balance the TestKit forks, make hangs diagnosable and narrow the mise suite inputs | 2026-12-02 | d2c3096 | [261202-ov2-balance-the-testkit-forks-make-hangs-dia](./quick/261202-ov2-balance-the-testkit-forks-make-hangs-dia/) |
 
 ## Deferred Items
