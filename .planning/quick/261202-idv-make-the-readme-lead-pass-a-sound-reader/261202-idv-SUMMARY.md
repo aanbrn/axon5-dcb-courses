@@ -380,7 +380,12 @@ alternating P0 and P2 runs on N1, N2 and the explained texts r2, r3 and r5. P2 w
 N2 failing with the name counted, but still counted the name in 5 of its 6 runs on the explained texts (15 of 18
 readers, against 17 of 18 under P0). So the persona's naming of DCB, the cause this item names below, is refuted as the
 main cause. The script is unchanged, and the lead in the tree is still r5 (b1a894c), with no passing round and no
-independent read. The original text of this item follows.
+independent read. Then taken up by quick task 261202-kmv
+(`.planning/quick/261202-kmv-find-what-readers-need-to-accept-the-dcb/261202-kmv-SUMMARY.md`), not resolved. Its
+diagnostic asked the readers why they list the name: all 22 who listed it on an explained text coded it as the name of
+an approach they had not met and said they can say its meaning, so it calibrated a changed reader-task definition (T1)
+instead of revising the lead. T1 was not adopted (`keep-p0 stop`), because it still counted the name in 6 of 6 runs on
+the explained texts; the script and the lead are unchanged. The original text of this item follows.
 
 The README lead did not pass and the task stopped after round 5. The evidence (D1 and its update) says the remaining
 failure is the instrument, not the text: the shared persona's sentence "You have never read about Dynamic Consistency

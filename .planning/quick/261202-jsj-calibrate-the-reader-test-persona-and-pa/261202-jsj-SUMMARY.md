@@ -275,6 +275,16 @@ Run on the final tree (HEAD a3d934b, working tree clean outside the three SUMMAR
 
 ## Open item for the author
 
+Taken up by quick task 261202-kmv
+(`.planning/quick/261202-kmv-find-what-readers-need-to-accept-the-dcb/261202-kmv-SUMMARY.md`), not resolved. It asked
+the readers why: 36 diagnostic readers under P0, each asked in a follow-up why it listed each term. All 22 readers who
+listed the name on E2, E3 and E5 coded it `name-of-approach` and said they can say its meaning from the text, so the
+route rule chose `b` (the reader task's definition). Candidate T1, which counts a term only when the reader cannot say
+from the text what it means, was calibrated by a rule fixed before any run and not adopted (`keep-p0 stop`): it kept N1
+and N2 failing with the name counted, but still counted the name in 6 of its 6 runs on the explained texts (16 of 18
+readers). The script is unchanged, the README lead is still r5 (b1a894c), and no round or independent read ran. The
+original text of this item follows.
+
 The reader test still cannot pass any text that names DCB, and this task shows the cause is not the persona's naming of
 DCB. The facts now on record, over 31 runs of 261202-eq0, 261202-idv and this task:
 
