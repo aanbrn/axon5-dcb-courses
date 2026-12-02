@@ -96,9 +96,14 @@ class GradleFixture(val projectDir: Path, private val includeBuildLogic: Boolean
     /**
      * Runs Gradle with [args] under the same flags as [run] and expects the build to fail. The optional [path] replaces
      * `PATH` as it does for [run].
+     *
+     * A build that failed because it could not load the conventions at all fails the test instead, naming the matched
+     * text, so that such a failure can never satisfy what a test asserts about the failure it expects.
      */
-    fun runAndFail(vararg args: String, path: String? = null): BuildResult = exclusively {
-        runner(args, path).buildAndFail()
+    fun runAndFail(vararg args: String, path: String? = null): BuildResult {
+        val result = exclusively { runner(args, path).buildAndFail() }
+        requireConventionsLoaded(result.output)
+        return result
     }
 
     /**
@@ -133,13 +138,6 @@ class GradleFixture(val projectDir: Path, private val includeBuildLogic: Boolean
 
     /** Like [runWithout], but expects the build to fail. */
     fun runAndFailWithout(tool: String, vararg args: String): BuildResult = runAndFail(*args, path = pathWithout(tool))
-
-    private fun pathWithout(tool: String): String =
-        System.getenv("PATH")
-            .orEmpty()
-            .split(File.pathSeparator)
-            .filterNot { directory -> File(directory, tool).exists() }
-            .joinToString(File.pathSeparator)
 
     private fun runner(args: Array<out String>, path: String?): GradleRunner =
         GradleRunner.create()
@@ -310,6 +308,40 @@ class GradleFixture(val projectDir: Path, private val includeBuildLogic: Boolean
             }
     }
 }
+
+/** Output text that means a fixture build could not load the conventions, which [GradleFixture.runAndFail] rejects. */
+private val PLUGIN_LOAD_FAILURES =
+    listOf(
+        // A plugin id that neither the injected classpath nor the included build provides.
+        "was not found in any of the following sources",
+        // The typed `libs` accessor of the conventions is not the one the fixture build registered.
+        "Extension of type 'LibrariesForLibs' does not exist",
+        // Convention classes compiled for a newer JDK than the fixture daemon runs on.
+        "UnsupportedClassVersionError",
+        // A class missing from the plugin classpath, or rewritten by a nested build while it was loaded.
+        "NoClassDefFoundError",
+        // A convention that reaches the included build-logic in a fixture that does not include it.
+        "Included build 'build-logic' not found",
+    )
+
+/**
+ * Fails the test when the [output] of a failed fixture build carries one of [PLUGIN_LOAD_FAILURES], because such a
+ * build failed before any convention could run and so proves nothing about the failure a test expects.
+ */
+private fun requireConventionsLoaded(output: String) {
+    val signature = PLUGIN_LOAD_FAILURES.firstOrNull { it in output }
+    check(signature == null) {
+        "The fixture build could not load the conventions ('$signature'), so its failure proves nothing:\n$output"
+    }
+}
+
+/** The test JVM's `PATH` without every directory that contains an executable named [tool]. */
+private fun pathWithout(tool: String): String =
+    System.getenv("PATH")
+        .orEmpty()
+        .split(File.pathSeparator)
+        .filterNot { directory -> File(directory, tool).exists() }
+        .joinToString(File.pathSeparator)
 
 /**
  * Writes a JUnit test class with one test to the source set of the suite [suite] of the `:lib` project, and returns the

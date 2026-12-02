@@ -88,9 +88,13 @@ val syncPluginUnderTest =
 // home, which is why the typed `libs` accessor resolves under an injected classpath.
 val pluginDependencies: FileCollection = sourceSets["main"].runtimeClasspath - sourceSets["main"].output
 
-// TestKit suite proving the conventions in isolation (INFRA-12). Fixtures include this same
-// build-logic directory, so they must not run concurrently with one another. Gradle still marks the
-// JVM Test Suite API @Incubating; it is the documented way to declare test levels (TEST-11), and a
+// TestKit suite proving the conventions in isolation (INFRA-12). It runs in four forks, which is safe because
+// default-mode fixtures read only the snapshot jar, which only syncPluginUnderTest writes and before the Test task
+// starts; the few fixtures that include this directory as a build hold an exclusive lock across forks; and the shared
+// TestKit home is safe for several processes. Four because a fork mostly waits on its fixture daemon; the measured
+// numbers and memory are in the ADR-0010 amendment of 2026-12-02. Lower it to 3 or 2 if CI shows memory pressure.
+// Gradle still marks the JVM Test Suite API @Incubating; it is the documented way to declare test levels (TEST-11), and
+// a
 // Gradle upgrade that changes it fails this build in its Renovate pull request.
 @Suppress("UnstableApiUsage")
 testing {
@@ -105,7 +109,7 @@ testing {
             targets.configureEach {
                 testTask.configure {
                     shouldRunAfter("test")
-                    maxParallelForks = 1
+                    maxParallelForks = 4
                     // Declared as inputs so that the task stays cacheable. Files that later plans
                     // create are simply absent until then.
                     inputs
