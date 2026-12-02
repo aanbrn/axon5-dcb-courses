@@ -83,7 +83,9 @@ For a fast loop while developing, run `./gradlew test` or `./gradlew componentTe
 runs each of these in a parallel job of its own, and skips the TestKit suite on a pull request that changes none of its
 inputs, as `scripts/ci/functional-test-inputs.sh` decides; see
 [ADR-0010](adr/0010-test-levels-as-jvm-test-suites.md)). The TestKit suite of `build-logic` runs in four forks, locally
-and in CI (ADR-0010).
+and in CI (ADR-0010). In CI the `functional-test` job gives the fixtures a TestKit home of their own through
+`COURSES_TESTKIT_DIR` and restores its dependency cache, which only main writes; locally the variable stays unset and
+nothing changes. Every CI run that executes the suite uploads its XML results as the `functional-test-results` artifact.
 
 The `architectureTest` suite of `:tooling:architecture` runs from `check` and scans the Kotlin sources of the whole
 repository with Konsist. Its rule classes are `ContractsArchitectureTest` (no framework logic in the contracts),

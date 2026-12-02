@@ -75,6 +75,16 @@ class PluginClasspath(@get:Classpath val classpath: FileCollection) : CommandLin
         listOf("-DpluginClasspath=" + classpath.files.joinToString(File.pathSeparator))
 }
 
+/**
+ * Hands an optional TestKit home for the fixtures to the test JVM as the system property `testKitDir`, and nothing when
+ * [directory] has no value. Gradle calls it when the Test task runs, so the value is read then and never at
+ * configuration time. The location is `@Internal`: where the fixtures keep their dependency cache does not change what
+ * the tests prove, so it must not enter the Test task's cache key.
+ */
+class TestKitHome(@get:Internal val directory: Provider<String>) : CommandLineArgumentProvider {
+    override fun asArguments(): List<String> = directory.map { listOf("-DtestKitDir=$it") }.getOrElse(emptyList())
+}
+
 // A frozen copy of this build's jar for the TestKit fixtures that load the conventions from an injected classpath.
 // Fixtures that include this directory as a build rebuild its `build/libs` and `build/classes` while other forks run,
 // so the injected forks read this copy, which only this task writes, and before the Test task starts.
@@ -155,6 +165,11 @@ testing {
                     // GRADLE_RO_DEP_CACHE, so a fresh TestKit home does not download what the outer build already
                     // has. ADR-0010 records the trade-off against Gradle's guidance on live caches.
                     systemProperty("outerGradleCaches", gradle.gradleUserHomeDir.resolve("caches").absolutePath)
+                    // CI only: the `functional-test` job sets COURSES_TESTKIT_DIR and restores the `caches/modules-2`
+                    // of that TestKit home, because on the runner the read-only cache above serves the fixtures
+                    // nothing (the ADR-0010 amendment of 2026-12-02 says why). Local runs leave the variable unset,
+                    // so the fixtures keep TestKit's default home under the Test task's temporary directory.
+                    jvmArgumentProviders += TestKitHome(providers.environmentVariable("COURSES_TESTKIT_DIR"))
                 }
             }
         }
