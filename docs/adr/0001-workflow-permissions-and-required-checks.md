@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-21"
+date: "2026-12-02"
 decision-makers: ["repository author (decision D-21)"]
 ---
 
@@ -52,3 +52,13 @@ Two findings from the Phase 1 prototype contradict that wording:
 - The required `governance-success` context is evaluated by code from the pull request's own tree.
   [ADR-0003](0003-governance-gate-trust-boundary.md) records why that residual is accepted and when to revisit
   it.
+- The ruleset declares no bypass actor ([ADR-0003](0003-governance-gate-trust-boundary.md), amendment of
+  2026-12-02), so the two contexts bind administrators too: no pull request reaches `main` while either has failed or
+  not reported. A context that cannot pass could be worked around only by an administrator editing the ruleset for the
+  time being, which the project never does to merge; the repair arrives in a pull request, whose own tree runs the
+  repaired workflow.
+
+## More Information
+
+- Updated on 2026-12-02 (author decision, recorded by quick task 261202-9ls): the consequence that the required
+  contexts bind administrators, after the `main` ruleset lost its bypass actor.
