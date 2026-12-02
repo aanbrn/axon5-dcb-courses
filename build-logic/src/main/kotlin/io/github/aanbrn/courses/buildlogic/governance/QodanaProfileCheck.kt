@@ -21,14 +21,14 @@ import org.gradle.api.tasks.TaskAction
  * Fails the build when the committed Qodana profile, entry-point list or exclude list drifts from the policy of
  * ADR-0018.
  *
- * The profile `.qodana/profiles/courses.xml` must differ from IntelliJ's `Default` profile only in the listed tools and
- * options, `.qodana/entry-points.xml` must hold exactly the listed annotations, and the `exclude` list of `qodana.yaml`
- * must name exactly the listed inspections and directory prefixes. Any of the three files alone can switch an
- * inspection off or hide findings behind a broad entry point or exclusion while the required Qodana job stays green, so
- * the policy lives in the governed `courses.governance.gradle.kts`. All inputs are declared as file collections, which
- * tolerate a missing file, so that a missing file produces a message that names it. Every difference is collected and
- * reported once; the XML files are never parsed with a DOCTYPE or an external entity, and `qodana.yaml` is read with a
- * fixed-shape line reader instead of a YAML library.
+ * The profile `.qodana/profiles/courses.xml` must differ from IntelliJ's `Default` profile only in the listed tools,
+ * their options and the listed switched-off tools, `.qodana/entry-points.xml` must hold exactly the listed annotations,
+ * and the `exclude` list of `qodana.yaml` must name exactly the listed inspections and directory prefixes. Any of the
+ * three files alone can switch an inspection off or hide findings behind a broad entry point or exclusion while the
+ * required Qodana job stays green, so the policy lives in the governed `courses.governance.gradle.kts`. All inputs are
+ * declared as file collections, which tolerate a missing file, so that a missing file produces a message that names it.
+ * Every difference is collected and reported once; the XML files are never parsed with a DOCTYPE or an external entity,
+ * and `qodana.yaml` is read with a fixed-shape line reader instead of a YAML library.
  */
 @CacheableTask
 abstract class QodanaProfileCheck : DefaultTask() {
@@ -50,6 +50,13 @@ abstract class QodanaProfileCheck : DefaultTask() {
     /** The allowed inspection tools, each with the `level` it must keep. */
     @get:Input abstract val toolLevels: MapProperty<String, String>
 
+    /**
+     * The allowed tools that the profile must switch off, with `enabled` and `enabled_by_default` both `false`. Each
+     * name is also a key of [toolLevels], which pins its level. A name that is not a key of [toolLevels] can never
+     * appear in the profile, so that inspection keeps its `Default` state, which only makes the gate stricter.
+     */
+    @get:Input abstract val disabledTools: SetProperty<String>
+
     /** The exact option values of the allowed tools, keyed `<tool>.<option>`. */
     @get:Input abstract val toolOptions: MapProperty<String, String>
 
@@ -70,7 +77,7 @@ abstract class QodanaProfileCheck : DefaultTask() {
         val profileRoot = parseSecurely(existing(profileFile, PROFILE_PATH), PROFILE_PATH)
         val entryPointsRoot = parseSecurely(existing(entryPointsFile, ENTRY_POINTS_PATH), ENTRY_POINTS_PATH)
         val configText = existing(configFile, QODANA_CONFIG_PATH).readText()
-        val policy = ProfilePolicy(profileName.get(), toolLevels.get(), toolOptions.get())
+        val policy = ProfilePolicy(profileName.get(), toolLevels.get(), toolOptions.get(), disabledTools.get())
         val problems = buildList {
             addAll(profileProblems(profileRoot, policy))
             addAll(entryPointProblems(entryPointsRoot, entryPoints.get()))
@@ -82,8 +89,8 @@ abstract class QodanaProfileCheck : DefaultTask() {
         report.get().asFile.apply {
             parentFile.mkdirs()
             writeText(
-                "profile ${policy.name}: ${policy.levels.size} tools, ${entryPoints.get().size} entry points, " +
-                    "${excludes.get().size} excludes\n",
+                "profile ${policy.name}: ${policy.levels.size} tools (${policy.disabled.size} switched off), " +
+                    "${entryPoints.get().size} entry points, ${excludes.get().size} excludes\n",
             )
         }
     }

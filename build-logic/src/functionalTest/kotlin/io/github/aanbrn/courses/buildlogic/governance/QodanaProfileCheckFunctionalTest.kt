@@ -105,7 +105,7 @@ class QodanaProfileCheckFunctionalTest {
     }
 
     @Test
-    fun `a disabled tool fails and names the tool and the attribute`() {
+    fun `switching off a tool the policy keeps on fails and names the tool and the attribute`() {
         committedFiles()
         mutate(profile, "class=\"Annotator\" enabled=\"true\"", "class=\"Annotator\" enabled=\"false\"")
 
@@ -113,6 +113,49 @@ class QodanaProfileCheckFunctionalTest {
 
         output shouldContain "Annotator"
         output shouldContain "enabled"
+    }
+
+    @Test
+    fun `switching LatestMinorVersion back on fails and names the tool and the attribute`() {
+        committedFiles()
+        mutate(
+            profile,
+            "class=\"LatestMinorVersion\" enabled=\"false\"",
+            "class=\"LatestMinorVersion\" enabled=\"true\"",
+        )
+
+        val output = failureOutput()
+
+        output shouldContain "LatestMinorVersion"
+        output shouldContain "enabled"
+    }
+
+    @Test
+    fun `LatestMinorVersion enabled by default fails and names the attribute`() {
+        committedFiles()
+        mutate(
+            profile,
+            "level=\"WARNING\" enabled_by_default=\"false\"",
+            "level=\"WARNING\" enabled_by_default=\"true\"",
+        )
+
+        val output = failureOutput()
+
+        output shouldContain "LatestMinorVersion"
+        output shouldContain "enabled_by_default"
+    }
+
+    @Test
+    fun `a removed LatestMinorVersion element fails and names the tool as missing`() {
+        committedFiles()
+        mutate(
+            profile,
+            "  <inspection_tool class=\"LatestMinorVersion\" enabled=\"false\" level=\"WARNING\" " +
+                "enabled_by_default=\"false\" />\n",
+            "",
+        )
+
+        failureOutput() shouldContain "inspection tool `LatestMinorVersion` is missing"
     }
 
     @Test
