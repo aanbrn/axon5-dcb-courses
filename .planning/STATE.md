@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-02T02:48:55.706Z"
+last_updated: "2026-12-02T03:02:56.943Z"
 last_activity: 2026-12-02
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: d59cdaa74f38c4918b3cedfde578e332cdc1facc
+state_head: 90e6a1bb0fa1af0f8a2b4d904d7062f07ab98378
 progress:
   total_phases: 13
   completed_phases: 3
@@ -262,6 +262,7 @@ Recent decisions affecting current work:
 | 261202-ar2 | Add a feedback and contributing section to the README and a CONTRIBUTING guide | 2026-12-02 | b8c2c6a | [261202-ar2-add-a-feedback-and-contributing-section-](./quick/261202-ar2-add-a-feedback-and-contributing-section-/) |
 | 97 | Record the first CI wall time of the four-fork TestKit suite in ADR-0010 | 2026-12-02 | 6def2ea | — |
 | 99 | Record the testkit-ci-speedup-gap diagnosis in the ADR-0010 amendment | 2026-12-02 | d59cdaa | — |
+| 100 | Add the OpenSSF Best Practices and Scorecard badges to the README | 2026-12-02 | 90e6a1b | — |
 
 ## Deferred Items
 

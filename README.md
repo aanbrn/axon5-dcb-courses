@@ -1,6 +1,8 @@
 # Axon 5 DCB Courses
 
 [![REUSE status](https://api.reuse.software/badge/github.com/aanbrn/axon5-dcb-courses)](https://api.reuse.software/info/github.com/aanbrn/axon5-dcb-courses)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17370/badge)](https://www.bestpractices.dev/projects/17370)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/aanbrn/axon5-dcb-courses/badge)](https://scorecard.dev/viewer/?uri=github.com/aanbrn/axon5-dcb-courses)
 
 A reference implementation of the classic "students subscribe to courses" domain built on Axon Framework 5 using Dynamic Consistency Boundaries (DCB) instead of aggregates, inspired by the article "Killing the Aggregate". It is a learning example engineered to production-grade standards: architecture, code, tests, documentation, CI/CD and observability. It is aimed at developers moving from Axon 4 aggregates to DCB.
 
