@@ -373,6 +373,15 @@ design", and the student who already holds two courses and subscribes to two mor
 
 ## Open item for the author
 
+Taken up by quick task 261202-jsj
+(`.planning/quick/261202-jsj-calibrate-the-reader-test-persona-and-pa/261202-jsj-SUMMARY.md`), not resolved. It
+calibrated persona P2, which describes the approach without naming it. The rule was fixed before any run: sixteen
+alternating P0 and P2 runs on N1, N2 and the explained texts r2, r3 and r5. P2 was not adopted (keep-p0): it kept N1 and
+N2 failing with the name counted, but still counted the name in 5 of its 6 runs on the explained texts (15 of 18
+readers, against 17 of 18 under P0). So the persona's naming of DCB, the cause this item names below, is refuted as the
+main cause. The script is unchanged, and the lead in the tree is still r5 (b1a894c), with no passing round and no
+independent read. The original text of this item follows.
+
 The README lead did not pass and the task stopped after round 5. The evidence (D1 and its update) says the remaining
 failure is the instrument, not the text: the shared persona's sentence "You have never read about Dynamic Consistency
 Boundaries (DCB)" makes readers list the name whether or not the text explains it, so the reader test cannot pass any

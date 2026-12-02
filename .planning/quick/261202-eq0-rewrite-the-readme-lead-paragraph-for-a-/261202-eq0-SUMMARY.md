@@ -138,7 +138,11 @@ Taken up by quick task 261202-idv
 (`.planning/quick/261202-idv-make-the-readme-lead-pass-a-sound-reader/261202-idv-SUMMARY.md`), and not resolved there:
 it made the verdict compare Markdown links by their text and corrected the points, but five more revisions of the lead
 still had the DCB name counted by two or three readers each, and its evidence places the cause in the reader persona,
-which needs a new decision of the author. The original text of this item follows.
+which needs a new decision of the author. Then taken up by quick task 261202-jsj
+(`.planning/quick/261202-jsj-calibrate-the-reader-test-persona-and-pa/261202-jsj-SUMMARY.md`), not resolved. Its
+calibrated persona P2 never names DCB. P2 was not adopted, because it still counted the name on 5 of 6 runs over the
+explained lead texts. That refutes the persona's naming of DCB as the main cause, and the lead was not changed. The
+original text of this item follows.
 
 The reader test reached its three-round cap without the prose verdict passing. In all three rounds two of three
 readers counted the name Dynamic Consistency Boundaries as unexplained, although rounds 2 and 3 explain each word of it
