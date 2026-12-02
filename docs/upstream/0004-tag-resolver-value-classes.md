@@ -200,7 +200,7 @@ the configured property access strategy. We can contribute the resolver (about 2
 
 Target: a pull request to `AxonIQ/AxonFramework` `main` (the milestone of #5328 is "Release 5.5.0") from the branch
 `enhancement/5328/event-tag-property-access` of the author's fork, which is not pushed yet and has no upstream tracking.
-The branch holds seven commits, the reworded first commit `205a3a39b9` and the head `faeffdf437`, on upstream `main` at
+The branch holds seven commits, the reworded first commit `b364acab75` and the head `50bae3c231`, on upstream `main` at
 `24867d5533`, the state of the last sync on 2026-12-02. The reviewed pre-rebase branch
 `enhancement/5328/tag-resolver-property-access-strategy` at `02a61bbd5f` stays unchanged in the clone, also under the
 backup ref `refs/backup/enhancement/5328/tag-resolver-property-access-strategy`.
@@ -273,6 +273,47 @@ tagged both events with the raw `UUID` on the base, with `course_<uuid>` on the 
 branch without the extension. `upstream/main` was still at `24867d5533` at both fetches. Review round 2 by a fresh agent
 with the same brief follows, because round 1 found a major finding.
 
+Review round 2 on 2026-12-02: a fresh agent reviewed the branch and the draft in full with the review brief and reported
+one major finding, three minor findings and two nits. Major: the body said that the Kotlin strategy now also reads
+private and internal properties and boxes value class properties the way `kotlin-reflect` does, while on the base it
+already read public and internal properties as value class instances, and the reasons for reading private properties
+and boxing them itself stood only in the message of the commit. Minor: the #4995 paragraph tied the failure of a tagged
+Kotlin property holding `null` to the `propertyFor` fix, while it comes from the unchecked cast in `getValue`. Minor:
+the body did not say that the property access changes also reach the other users of `PropertyAccessStrategy`. Minor:
+the body did not say that the Kotlin strategy commit can be split out, nor what the tagging commits need from it. Nit:
+the formatting note said only that the scheme would re-indent both files. Nit: the new tests use JUnit assertions where
+upstream prefers AssertJ. The author decided on 2026-12-02 to fix the first five and to add a `Co-authored-by` trailer
+for the author of #4995 to the first commit, with the name and email address of his commit there; the sixth stays,
+because the new tests follow the assertion style of each file. A probe compiled with `kotlinc` 2.4.21 and run on
+Temurin 21 against the same-reactor classpaths of the base and the old head, with and without the extension, confirmed
+each premise before the text changed: public and internal value class properties read the same on the base and on the
+branch; private properties fail with an `IllegalCallableAccessException` on the base and are read on the branch; a
+nullable value class property holding `null` reads as `CourseId(null)` on the base and as `null` on the branch, and a
+`null` Kotlin property value throws a `NullPointerException` on the base; through `PropertyBasedEntityIdResolver` that
+`null` case now fails resolution, private Kotlin properties become readable with the extension, and without it a static
+`id()` is no longer used as the accessor of a public field and a public field of a package-private class becomes
+readable. Beyond those premises, plain `kotlin-reflect` with the property made accessible fails with an
+`IllegalCallableAccessException` for properties typed as a private nested or file-private value class, and with an
+`IllegalArgumentException` for a property inherited from a generic superclass with a value class as its type argument,
+where the base strategy fails the same way and the branch reads the value; the body names all three cases. The probe
+reads with plain `kotlin-reflect` last for each payload, because making a cached property accessible would otherwise
+let the strategy read private properties in the later reads. #4995, read live with GET requests only, is still an open
+draft at `fcd62f6b81` with one commit, nothing was posted there after the comment of 2026-11-27, and its diff does not
+change `getValue`. The Kotlin strategy commit, placed alone on top of the first commit, built with the `checkstyle`
+check and passed all tests of the Kotlin module; the head without it built, but 12 tests of `EventTagValueClassTest`
+failed, and the probe there failed tag resolution for a private property and tagged a nullable value class property
+holding `null` as `course_null`, where the base tags the first and leaves the second untagged. The trailer went into
+`[#5328] Let KotlinReflectPropertyAccessStrategy defer to other strategies` through an empty `amend!` commit and a
+non-interactive `rebase --autosquash` on the same base `24867d5533`: seven commits with unchanged subjects and trees,
+the messages of commits 2-7 unchanged, and the head moved from `faeffdf437` to `50bae3c231`. The evidence was re-run on
+the new head: each commit passed `verify -DskipTests` with the `checkstyle` check on its own; the `verify` with tests
+passed on Temurin 21.0.13.1 with 8,087 tests run without failure (682 skipped); the five changed test classes passed on
+Temurin 25.0.5.1 (104 tests); the formatter still reformats only the 10 tab-indented Java lines of the author-approved
+exception and no Kotlin line; Qodana in diff mode reported 0 problems; the reproduction again tagged both events with
+the raw `UUID` on the base, with `course_<uuid>` on the branch and with the raw `UUID` on the branch without the
+extension. `upstream/main` was still at `24867d5533` at both fetches. Review round 3 by a fresh agent with the same
+brief follows, because round 2 found a major finding.
+
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
 the pull request is opened, code blocks keep their lines, and the footer stays its own paragraph. Per the author's
@@ -309,6 +350,12 @@ cases, as the new IMPORTANT admonition on the event publishing page of the refer
 The admonition advises checking the tags events produce before upgrading, and adjusting criteria, or upcasting or
 re-tagging stored events, where needed.
 
+The property access changes below also apply to the other users of `PropertyAccessStrategy`, namely
+`PropertyBasedEntityIdResolver`, `PropertySequencingPolicy` and `AnnotatedEntityModelRoutingKeyMatcher`. With the Kotlin
+extension, a nullable value class property holding `null` now resolves to `null`, so `PropertyBasedEntityIdResolver`
+rejects it instead of returning a value class instance wrapping `null`, and private Kotlin properties become readable;
+static no-argument methods are no longer accessors, and public fields of non-public types become readable.
+
 What changes, following option 1 of the issue: `AnnotationBasedTagResolver` keeps finding the tagged fields and methods
 as before, but now reads a tagged field through `PropertyAccessStrategy.getProperty`, by the name of the field and on
 the class that declares the field. It reads the field directly when no strategy resolves the property, and also when
@@ -327,11 +374,17 @@ describe these rules.
 As requested in the issue, no pure Java module gets a Kotlin dependency: there are no POM changes, and `common` and
 `eventsourcing` gain no Kotlin import. The Kotlin-specific reading stays in `KotlinReflectPropertyAccessStrategy` of the
 Kotlin extension, which core finds through `ServiceLoader` (`META-INF/services`) and which takes precedence over the
-default strategies. That strategy now also reads private and internal properties, and reads a property typed as a value
-class as an instance of the value class, boxing the underlying value the way `kotlin-reflect` does. A nullable value
-class property that holds `null` is read as `null`, not as a value class wrapping `null`. The strategy returns `null`,
-so the other strategies or the direct field read apply, when a property or the `box-impl` method of its value class
-cannot be made accessible, or when `kotlin-reflect` fails internally.
+default strategies. Since the resolver now reads tagged fields through that strategy first, the strategy has to handle
+the cases that tagging handles today through the field read. It now also reads private properties, which
+`kotlin-reflect` refuses with an `IllegalCallableAccessException` unless they are made accessible, and it boxes value
+class properties itself, through the `box-impl` method of the value class, instead of relying on `kotlin-reflect`. For
+a nullable value class property that holds `null`, `kotlin-reflect` returns an instance wrapping `null`, such as
+`CourseId(null)`, which would be tagged `course_null`; the strategy reads it as `null`. For a property typed as a
+private nested or file-private value class, `kotlin-reflect` fails with an `IllegalCallableAccessException` even when
+the property is made accessible, and for a property inherited from a generic superclass with a value class as its type
+argument it fails with an `IllegalArgumentException`; the strategy reads both. The strategy returns `null`, so the other
+strategies or the direct field read apply, when a property or the `box-impl` method of its value class cannot be made
+accessible, or when `kotlin-reflect` fails internally.
 
 The supporting commits:
 
@@ -341,25 +394,30 @@ The supporting commits:
   type, such as a nested or package-private event class, stays readable from another package.
 - `AbstractMethodPropertyAccessStrategy` no longer treats static methods as accessors, so a static factory method such
   as `empty()` cannot provide the value of a tagged field named `empty`.
-- `KotlinReflectPropertyAccessStrategy` reads private and internal properties, and reads a property typed as a value
-  class as an instance of the value class, as described above.
+- `KotlinReflectPropertyAccessStrategy` reads private properties and boxes value class properties itself, as described
+  above. This commit stands on its own on top of the first commit and can be split into a separate pull request if you
+  prefer, merged before or together with this change: the tagging commits need it, because without it tagging a private
+  property would fail and a nullable value class property holding `null` would be tagged `course_null`, where today the
+  first is tagged and the second is not.
 - The reference guide: the event publishing page and the Kotlin property access page describe how tagged fields and
   properties are read.
 
 The first commit overlaps with the draft pull request #4995: both make `KotlinReflectPropertyAccessStrategy.propertyFor`
 return `null` instead of throwing a `NullPointerException`, and both declare the nullable return of
-`PropertyAccessStrategy.propertyFor`. This change needs that fix. Without it, with the Kotlin extension on the
-classpath, a tagged field of a Java payload would be read directly, with a warning, instead of through its accessor, and
-a tagged Kotlin property holding `null` would fail tag resolution instead of resulting in no tag. The first commit also
-covers what #4995 does not: property values that are `null`, the nullable return of
-`AbstractMethodPropertyAccessStrategy.propertyFor`, and a regression test for `PropertySequencingPolicy` on a Java
-class. This keeps the pull request self-contained. If #4995 is merged first, I will rebase this pull request onto it and
-drop the overlap; alternatively, this pull request can supersede #4995. Either is fine with me.
+`PropertyAccessStrategy.propertyFor`. This change needs that fix: without it, with the Kotlin extension on the
+classpath, a tagged field of a Java payload would be read directly, with a warning, instead of through its accessor. The
+first commit also covers what #4995 does not: property values that are `null` (without that fix, a tagged Kotlin
+property holding `null` would fail tag resolution instead of resulting in no tag, because the value is cast to a
+non-null type), the nullable return of `AbstractMethodPropertyAccessStrategy.propertyFor`, and a regression test for
+`PropertySequencingPolicy` on a Java class. This keeps the pull request self-contained. I asked on #4995 on 2026-11-27
+how its author would like to combine the two changes, and there has been no answer there yet. If #4995 is merged first,
+I will rebase this pull request onto it and drop the overlap; alternatively, this pull request can supersede #4995.
+Either is fine with me.
 
 Formatting: the added lines in `DirectlyAccessedProperty` and `DirectPropertyAccessStrategyTest` are indented with tabs,
-following the existing indentation of those two files, rather than with the spaces of `axon_code_style.xml`, which would
-re-indent both files completely. I can switch the added lines to spaces, or reformat both files in a separate change, if
-you prefer.
+following the existing indentation of those two files, rather than with the spaces of `axon_code_style.xml`: spaces
+would either mix indentation within each file or require re-indenting both files completely. I can switch the added
+lines to spaces, or reformat both files in a separate change, if you prefer.
 
 Verification:
 
