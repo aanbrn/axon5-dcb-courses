@@ -264,6 +264,11 @@ Recent decisions affecting current work:
 | 97 | Record the first CI wall time of the four-fork TestKit suite in ADR-0010 | 2026-12-02 | 6def2ea | — |
 | 99 | Record the testkit-ci-speedup-gap diagnosis in the ADR-0010 amendment | 2026-12-02 | d59cdaa | — |
 | 100 | Add the OpenSSF Best Practices and Scorecard badges to the README | 2026-12-02 | 90e6a1b | — |
+| 261202-eop | Include the build-logic TestKit suite in the GSD test gate | 2026-12-02 | 210272a | [261202-eop-include-the-build-logic-testkit-suite-in](./quick/261202-eop-include-the-build-logic-testkit-suite-in/) |
+| 261202-dsd | Warm the TestKit fixture dependency cache in CI and drop the JDK 21 fixture daemon | 2026-12-02 | 6570fa4 | [261202-dsd-warm-the-testkit-fixture-dependency-cach](./quick/261202-dsd-warm-the-testkit-fixture-dependency-cach/) |
+| 261202-edw | Leave Gradle version freshness to Renovate: switch off the Qodana LatestMinorVersion inspection | 2026-12-02 | ec08369 | [261202-edw-leave-gradle-version-freshness-to-renova](./quick/261202-edw-leave-gradle-version-freshness-to-renova/) |
+| 104 | Move the UP-0018 record to fixed-upstream after AxonIQ/AxonFramework#5359 was merged | 2026-12-02 | 256439f | — |
+| 261202-ov2 | Balance the TestKit forks, make hangs diagnosable and narrow the mise suite inputs | 2026-12-02 | d2c3096 | [261202-ov2-balance-the-testkit-forks-make-hangs-dia](./quick/261202-ov2-balance-the-testkit-forks-make-hangs-dia/) |
 | 261202-eq0 | Rewrite the README lead for a reader coming from Axon 4 aggregates (reader test not passed; finished by 261202-tld) | 2026-12-02 | 1e8c27c | [261202-eq0-rewrite-the-readme-lead-paragraph-for-a-](./quick/261202-eq0-rewrite-the-readme-lead-paragraph-for-a-/) |
 | 261202-idv | Make the README lead pass a sound reader test (link-aware verdict norm, corrected points) | 2026-12-02 | 1e8c27c | [261202-idv-make-the-readme-lead-pass-a-sound-reader](./quick/261202-idv-make-the-readme-lead-pass-a-sound-reader/) |
 | 261202-jsj | Calibrate the reader-test persona (persona P2 rejected by calibration) | 2026-12-02 | 1e8c27c | [261202-jsj-calibrate-the-reader-test-persona-and-pa](./quick/261202-jsj-calibrate-the-reader-test-persona-and-pa/) |

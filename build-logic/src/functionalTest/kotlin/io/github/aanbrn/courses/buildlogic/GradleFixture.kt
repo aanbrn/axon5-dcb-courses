@@ -19,14 +19,19 @@ import org.gradle.testkit.runner.TaskOutcome
  * precompiled script plugins too, because its classes are among those dependencies. No fixture build writes the copy,
  * so fixtures in this mode run in parallel test forks.
  *
- * A test opts into the included mode when it asserts something about the included build itself, needs its fixture
- * daemon on a JDK older than the one build-logic is compiled for, or runs a convention that reaches
- * `gradle.includedBuild("build-logic")`. The fixture then includes the actual `build-logic` directory through
- * `pluginManagement { includeBuild }`. Such builds compile that directory into its own build directory, on whatever JDK
- * their daemon runs, so every included-mode run holds an exclusive lock across the test forks (see [exclusively]).
+ * A test opts into the included mode when it asserts something about the included build itself or runs a convention
+ * that reaches `gradle.includedBuild("build-logic")`. The fixture then includes the actual `build-logic` directory
+ * through `pluginManagement { includeBuild }`. Such builds compile that directory into its own build directory, and two
+ * of them in different forks would write it at the same time, so every included-mode run holds an exclusive lock across
+ * the test forks (see [exclusively]). A test about a JDK mismatch needs no included mode: it keeps the fixture daemon
+ * on the build JDK and creates the mismatch in the files it checks.
  *
  * Every fixture build reads the outer Gradle user home's dependency cache read-only through `GRADLE_RO_DEP_CACHE`, so a
- * fresh TestKit home does not download what the outer build already has.
+ * fresh TestKit home does not download what the outer build already has. Every fixture build uses the TestKit home that
+ * the system property `testKitDir` names. The functional-test tasks always set it: on CI to `COURSES_TESTKIT_DIR`,
+ * whose dependency cache the CI job restores, and otherwise to one default home under
+ * `build-logic/build/tmp/functionalTest/work` that the lanes and `functionalTest` share. Without it, in a run outside
+ * Gradle, TestKit keeps its own default home.
  *
  * @property projectDir the empty directory the fixture build is written to, normally a JUnit temporary directory.
  * @param includeBuildLogic whether the fixture includes the real `build-logic` directory as a build instead of loading
@@ -146,6 +151,7 @@ class GradleFixture(val projectDir: Path, private val includeBuildLogic: Boolean
                 if (!includeBuildLogic) {
                     withPluginClasspath(requiredProperty("pluginClasspath").split(File.pathSeparator).map(::File))
                 }
+                testKitDir()?.let(::withTestKitDir)
             }
             .withArguments(
                 args.toList() +
@@ -295,10 +301,10 @@ class GradleFixture(val projectDir: Path, private val includeBuildLogic: Boolean
          * Creates a fixture in [projectDir] whose root project applies only `courses.governance`.
          *
          * Governance checks read plain repository files, so the fixture carries none of them; each test writes the
-         * files its check reads. [includeBuildLogic] selects the fixture mode as it does for the constructor.
+         * files its check reads. The fixture runs in the default mode.
          */
-        fun governance(projectDir: Path, includeBuildLogic: Boolean = false): GradleFixture =
-            GradleFixture(projectDir, includeBuildLogic).apply {
+        fun governance(projectDir: Path): GradleFixture =
+            GradleFixture(projectDir).apply {
                 file("build.gradle.kts", "$HEADER\nplugins { id(\"courses.governance\") }\n")
             }
 
@@ -334,6 +340,16 @@ private fun requireConventionsLoaded(output: String) {
         "The fixture build could not load the conventions ('$signature'), so its failure proves nothing:\n$output"
     }
 }
+
+/**
+ * The TestKit home named by the optional system property `testKitDir`, or null when it is not set, in which case
+ * TestKit keeps its default home. The property must hold an absolute path, so a fixture can never put its home relative
+ * to whatever directory the test JVM happens to run in.
+ */
+private fun testKitDir(): File? =
+    System.getProperty("testKitDir")?.let { value ->
+        File(value).also { check(it.isAbsolute) { "System property 'testKitDir' must be an absolute path: '$value'" } }
+    }
 
 /** The test JVM's `PATH` without every directory that contains an executable named [tool]. */
 private fun pathWithout(tool: String): String =

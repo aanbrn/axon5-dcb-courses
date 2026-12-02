@@ -33,11 +33,13 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
   `:build-logic`. Read the file rather than trusting these examples: phases add modules.
 - A module that uses a declaration you changed (public API, test fixtures) is touched too.
 - A change to a file that every module reads means the regression-gate build in addition to the per-module checks:
-  `mise x -- ./gradlew build -x :build-logic:functionalTest --console=plain`. Those files are the convention plugins
-  in `build-logic/src/main/kotlin/**`, `platform/**`, `gradle/libs.versions.toml`, `config/detekt/**`, the root
+  `mise x -- ./gradlew build --console=plain`. Those files are the convention plugins in
+  `build-logic/src/main/kotlin/**`, `platform/**`, `gradle/libs.versions.toml`, `config/detekt/**`, the root
   `build.gradle.kts`, `settings.gradle.kts` and `gradle.properties`. Use the same build when you doubt the reach of a
-  change. The build excludes the slow TestKit suite, so a change under `build-logic/` also needs the check of section
-  2, and the regression-gate build needs Docker, because `:command-service:check` runs inside it.
+  change. Like the gate since 2026-12-02 (ADR-0004), the build runs the TestKit suite through `:build-logic:check`,
+  whose `functionalTestLanes` runs it in four lanes: the suite executes, about three to four minutes, when one of its
+  inputs changed, and is up to date or comes from the build cache otherwise. The build needs Docker, because `:command-service:check`
+  runs inside it.
 
 ## 2. Run the checks before each commit
 
@@ -50,8 +52,9 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
   Docker.
 - Anything under `build-logic/`: `mise x -- ./gradlew :build-logic:check --console=plain`, and then the
   regression-gate build of section 1. Run the regression-gate build second, because it consumes the plugins that the
-  first one just tested. The `:build-logic:check` includes the slow TestKit suite `:build-logic:functionalTest`, which
-  CI runs in its own job, and the only suite that exercises a convention plugin end to end.
+  first one just tested. The `:build-logic:check` includes the slow TestKit suite through `functionalTestLanes`, which
+  CI runs in its own job, and the only suite that exercises a convention plugin end to end. A focused
+  `:build-logic:functionalTest --tests ...` run is narrower evidence (section 6).
 - The architecture suite, `mise x -- ./gradlew :tooling:architecture:architectureTest --console=plain`, when anything
   under `docs/event-model/`, `docs/catalogues/`, `docs/adr/` or `tooling/` changes. Run it also when any `.kt` file
   below a `src` directory, any `.kts` script, golden JSON under `backend/**/src/test/resources/golden/` or
