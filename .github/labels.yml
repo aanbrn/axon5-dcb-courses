@@ -2,7 +2,7 @@
 # requests and syncs it to GitHub from `main`; the sync is exact, so a label that is not listed
 # here is deleted. Names that contain `:` or a space are quoted so that they parse as strings.
 # Community labels (`good first issue`, `help wanted`, ...) are deliberately absent: Phase 13
-# adds them together with the contribution guide.
+# adds them with the remaining community health files and the issue forms.
 
 # Conventional Commit type of the change.
 - name: "type:feat"

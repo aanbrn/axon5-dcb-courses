@@ -560,3 +560,12 @@ repository-local plugin outside `.claude/`, introduced in Phase 8. The `verify-t
   declared ruleset takes effect only when the author runs
   `scripts/apply-github-settings.sh --apply --only ruleset` after the merge; until then the Settings drift run that
   the merge push starts reports `ruleset main: update`.
+- Contributing guide. The guide for outside contributors is `.github/CONTRIBUTING.md`, and the README links it from its
+  Feedback and contributing section, together with the issue tracker and the security policy. GitHub reads `.github/`
+  before the root and `docs/` and links the guide from the new issue and pull request pages, the Contributing tab and
+  the sidebar. Under `.github/` it is in Vale's scope with no change to `.vale.ini`, and it is governed, so a pull
+  request cannot change the merge requirements it states or where it sends vulnerability reports without the
+  `governance-approved` label. Its links are absolute `blob/main` URLs, as in the security policy, because GitHub also
+  renders it outside the file view. It restates for contributors what the `main` ruleset, the pull request template,
+  `ci-success` and the governance gate enforce, so a change to the required contexts, the template or the label rule
+  updates the guide in the same pull request.
