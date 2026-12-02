@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-02T01:41:19.579Z"
+last_updated: "2026-12-02T02:48:55.706Z"
 last_activity: 2026-12-02
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: b8c2c6accde8042a7536c414892ca6dbd0ce9e20
+state_head: d59cdaa74f38c4918b3cedfde578e332cdc1facc
 progress:
   total_phases: 13
   completed_phases: 3
@@ -260,6 +260,8 @@ Recent decisions affecting current work:
 | 261202-9ls | Enforce the main ruleset for administrators and dismiss stale reviews | 2026-12-02 | 2648ce7 | [261202-9ls-enforce-the-main-ruleset-for-administrat](./quick/261202-9ls-enforce-the-main-ruleset-for-administrat/) |
 | 261201-x4k | Parallelise the build-logic TestKit suite (13m25s to 3m41s locally, four forks) | 2026-12-02 | 489aec4 | [261201-x4k-parallelise-the-build-logic-testkit-suit](./quick/261201-x4k-parallelise-the-build-logic-testkit-suit/) |
 | 261202-ar2 | Add a feedback and contributing section to the README and a CONTRIBUTING guide | 2026-12-02 | b8c2c6a | [261202-ar2-add-a-feedback-and-contributing-section-](./quick/261202-ar2-add-a-feedback-and-contributing-section-/) |
+| 97 | Record the first CI wall time of the four-fork TestKit suite in ADR-0010 | 2026-12-02 | 6def2ea | — |
+| 99 | Record the testkit-ci-speedup-gap diagnosis in the ADR-0010 amendment | 2026-12-02 | d59cdaa | — |
 
 ## Deferred Items
 

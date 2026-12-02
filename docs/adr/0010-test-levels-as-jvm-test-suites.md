@@ -178,8 +178,17 @@ seconds), and with a warm one 3 minutes 51 seconds (window 229 seconds), each fo
 during the four-fork runs (load average 6 to 11, against 3 at the start of the serial run), so the four-fork times are,
 if anything, pessimistic. The summed resident memory of all `java` processes, sampled every 20 seconds, peaked at 5.9 GiB
 in the cold run, 3.9 GiB above the sample taken before it. The research for
-this task measured a warm serial run at 718 seconds. The CI wall time of the four-fork suite is not known yet; it is to
-be read from the first CI run that executes the suite and recorded here then. The inputs in
+this task measured a warm serial run at 718 seconds. In CI the gain is smaller: the first run of the four-fork suite (pull
+request #53, 2026-12-02) took 8 minutes 9 seconds for the `Functional tests` step on the 4-vCPU GitHub-hosted runner,
+against 10 minutes 46 seconds for the serial suite in main run 46665561582 (2026-12-01). That single comparison
+understates the gain: over 51 serial CI runs the median test window was 637 seconds, and the two first four-fork runs
+had windows of 413 and 437 seconds, about a third less. Debug session `testkit-ci-speedup-gap` found why CI gains less
+than a local machine. First, the read-only dependency cache serves the fixtures nothing on the runner: the outer Gradle
+home there holds only what the outer build resolves, and it resolved that through the CI-only Maven Central mirror,
+while the fixtures resolve from `mavenCentral()`, and Gradle keys its cache per repository; so every run downloads the
+fixture dependencies again. Second, Gradle deals the test classes to the four forks up front, and the fork that gets
+`CiMavenMirrorFunctionalTest` and its compiles of the real build logic finishes last at about twice the balanced time.
+The CPU count matters little: four instead of ten CPUs cost only 4 to 11 percent in the same container. The inputs in
 `scripts/ci/functional-test-inputs.sh`, the skip rule, D-19 and the job's `timeout-minutes: 30` do not change.
 
 ### Consequences
