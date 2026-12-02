@@ -187,11 +187,12 @@ jobs:
   # The TestKit tests of build-logic, in their own job so that they run in parallel with `build` (D-20). The suite
   # runs in four balanced single-fork lanes through `functionalTestLanes`, its default fixtures loading build-logic from
   # its jar (the reasons are in the two amendments of 2026-12-02 of docs/adr/0010-test-levels-as-jvm-test-suites.md);
-  # while it ran serially it took about 14 minutes and was the longest job. Locally, `check` still runs it (D-19). The job restores the fixtures' own dependency cache into
-  # a TestKit home of its own before the suite, saves it from main only, and keeps the XML results of every run that
-  # executes the suite as the `functional-test-results` artifact (the same amendment of ADR-0010). A run that fails,
-  # is cancelled or hangs past the step timeout leaves thread dumps of every JVM, the TestKit daemon logs and the binary
-  # test results as the `functional-test-diagnostics` artifact (the second amendment of 2026-12-02).
+  # while it ran serially it took about 14 minutes and was the longest job. Locally, `check` still runs it (D-19). The
+  # job restores the fixtures' own dependency cache into a TestKit home of its own before the suite, saves it from main
+  # only, and keeps the XML results of every run that executes the suite as the `functional-test-results` artifact (the
+  # same amendment of ADR-0010). A run that fails, is cancelled or hangs past the step timeout leaves thread dumps of
+  # every JVM, the TestKit daemon logs and the binary test results as the `functional-test-diagnostics` artifact (the
+  # second amendment of 2026-12-02).
   # A pull request runs the suite only when its merge commit changes an input of it. The first step after the checkout
   # runs scripts/ci/functional-test-inputs.sh, and every step after that one carries
   # `if: steps.suite-inputs.outputs.skip != 'true'`, so the job still runs and ends with `success`. A job-level `if:`
