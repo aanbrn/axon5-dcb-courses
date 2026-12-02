@@ -98,7 +98,7 @@ jobs:
       - name: Build
         run: >-
           scripts/ci/retry-on-rate-limit.sh ./gradlew build checkDependencyLicences checkStaleSuppressions
-          -x integrationTest -x :build-logic:functionalTest -x :koverVerify -x :checkCoverageTiers --console=plain
+          -x integrationTest -x :build-logic:functionalTestLanes -x :koverVerify -x :checkCoverageTiers --console=plain
 
       # On a failure and on a cancellation, which is how a job ends that hits its timeout, so the reports of a hung run
       # are kept too.
@@ -185,11 +185,14 @@ jobs:
           if-no-files-found: ignore
 
   # The TestKit tests of build-logic, in their own job so that they run in parallel with `build` (D-20). The suite
-  # runs in four forks, its default fixtures loading build-logic from its jar (the reason is in the amendment of
-  # 2026-12-02 of docs/adr/0010-test-levels-as-jvm-test-suites.md); while it ran serially it took about 14 minutes and
-  # was the longest job. Locally, `check` still runs it (D-19). The job restores the fixtures' own dependency cache into
-  # a TestKit home of its own before the suite, saves it from main only, and keeps the XML results of every run that
-  # executes the suite as the `functional-test-results` artifact (the same amendment of ADR-0010).
+  # runs in four balanced single-fork lanes through `functionalTestLanes`, its default fixtures loading build-logic from
+  # its jar (the reasons are in the two amendments of 2026-12-02 of docs/adr/0010-test-levels-as-jvm-test-suites.md);
+  # while it ran serially it took about 14 minutes and was the longest job. Locally, `check` still runs it (D-19). The
+  # job restores the fixtures' own dependency cache into a TestKit home of its own before the suite, saves it from main
+  # only, and keeps the XML results of every run that executes the suite as the `functional-test-results` artifact (the
+  # same amendment of ADR-0010). A run that fails, is cancelled or hangs past the step timeout leaves thread dumps of
+  # every JVM, the TestKit daemon logs and the binary test results as the `functional-test-diagnostics` artifact (the
+  # second amendment of 2026-12-02).
   # A pull request runs the suite only when its merge commit changes an input of it. The first step after the checkout
   # runs scripts/ci/functional-test-inputs.sh, and every step after that one carries
   # `if: steps.suite-inputs.outputs.skip != 'true'`, so the job still runs and ends with `success`. A job-level `if:`
@@ -262,26 +265,56 @@ jobs:
       # keys its dependency cache per repository, and the outer Gradle home resolved everything through the mirror, so
       # its read-only cache serves the fixtures nothing. The mirror init script is not installed into the TestKit home,
       # because CiMavenMirrorFunctionalTest proves the declared repositories without it and the cached entries were
-      # written under `mavenCentral()`. Lock files and `gc.properties` stay out, as Gradle's guidance for copying the
-      # dependency cache says. See the ADR-0010 amendment of 2026-12-02.
+      # written under `mavenCentral()`. On the runner it saves only about 10 s of downloads per fork, net about 15 s on
+      # the critical fork, and the summed class time normalised by each run's speed factor is the same cold and warm
+      # (927 s against 925 s, debug session `testkit-warm-cache-no-gain`), because the runner reaches Maven Central at
+      # data-centre speed. It is kept because it spares Maven Central about 400 MB per run. The lock and cleanup files
+      # are deleted before the save. See the two ADR-0010 amendments of 2026-12-02.
       - id: testkit-deps
         if: steps.suite-inputs.outputs.skip != 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ${{ runner.temp }}/gradle-test-kit/caches/modules-2
-            !${{ runner.temp }}/gradle-test-kit/caches/modules-2/*.lock
-            !${{ runner.temp }}/gradle-test-kit/caches/modules-2/gc.properties
           key: testkit-deps-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'platform/build.gradle.kts', 'build-logic/*.gradle.kts', 'build-logic/src/**') }}
           restore-keys: testkit-deps-${{ runner.os }}-
 
+      # A watchdog dumps every live JVM, the test workers included, once 18 minutes into the step, beyond any normal run
+      # (about 12.5 minutes at most), and before the step timeout ends the Gradle client, whose cancellation stops the
+      # test workers. 22 minutes leave the job's 30 minutes room for the dumps and the uploads. The EXIT trap ends the
+      # watchdog when Gradle ends first.
       - name: Functional tests
         if: steps.suite-inputs.outputs.skip != 'true'
+        timeout-minutes: 22
         env:
           # Step level, because job-level `env` cannot read the `runner` context. build-logic/build.gradle.kts hands it
           # to the fixtures as their TestKit home.
           COURSES_TESTKIT_DIR: ${{ runner.temp }}/gradle-test-kit
-        run: scripts/ci/retry-on-rate-limit.sh ./gradlew :build-logic:functionalTest --console=plain
+        run: |
+          scripts/ci/dump-java-processes.sh --after 1080 \
+            build-logic/build/functional-test-diagnostics/watchdog "$COURSES_TESTKIT_DIR" &
+          watchdog=$!
+          trap 'kill "$watchdog" 2>/dev/null || true' EXIT
+          scripts/ci/retry-on-rate-limit.sh ./gradlew :build-logic:functionalTestLanes --console=plain
+
+      # On a failure and on a cancellation (a timeout), a second dump of whatever JVMs are left and of the TestKit
+      # daemon logs.
+      - name: Dump the Java processes
+        if: (failure() || cancelled()) && steps.suite-inputs.outputs.skip != 'true'
+        env:
+          COURSES_TESTKIT_DIR: ${{ runner.temp }}/gradle-test-kit
+        run: >-
+          scripts/ci/dump-java-processes.sh build-logic/build/functional-test-diagnostics/after-failure
+          "$COURSES_TESTKIT_DIR"
+
+      # Gradle's guidance for copying the dependency cache leaves out the lock files and `gc.properties`. A negated
+      # entry in the cache steps' `path` cannot do that, because actions/cache archives a listed directory whole
+      # (actions/toolkit#713, actions/cache#494), so this step deletes them first.
+      - name: Delete the lock files of the TestKit dependency cache
+        if: steps.suite-inputs.outputs.skip != 'true' && github.ref == 'refs/heads/main' && steps.testkit-deps.outputs.cache-hit != 'true'
+        env:
+          TESTKIT_MODULES: ${{ runner.temp }}/gradle-test-kit/caches/modules-2
+        run: find "$TESTKIT_MODULES" -type f \( -name '*.lock' -o -name gc.properties \) -delete
 
       # The cache is written from main only, so a pull request can never poison what main restores; an exact hit saves
       # nothing. The path list must equal the restore step's, because a different list is a different cache version.
@@ -291,19 +324,17 @@ jobs:
         with:
           path: |
             ${{ runner.temp }}/gradle-test-kit/caches/modules-2
-            !${{ runner.temp }}/gradle-test-kit/caches/modules-2/*.lock
-            !${{ runner.temp }}/gradle-test-kit/caches/modules-2/gc.properties
           key: ${{ steps.testkit-deps.outputs.cache-primary-key }}
 
       # Every run that executes the suite keeps its per-class XML results, so the CI test windows can be compared over
-      # runs (debug session `testkit-ci-speedup-gap` had only job logs). 30 days, because such a comparison spans weeks,
-      # unlike the failure reports below.
+      # runs (debug session `testkit-ci-speedup-gap` had only job logs). The artifact holds one directory per lane. 30
+      # days, because such a comparison spans weeks, unlike the failure reports below.
       - name: Upload functional test results
         if: always() && steps.suite-inputs.outputs.skip != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: functional-test-results
-          path: build-logic/build/test-results/functionalTest/*.xml
+          path: build-logic/build/test-results/functionalTestLane*/*.xml
           retention-days: 30
           if-no-files-found: warn
 
@@ -315,6 +346,21 @@ jobs:
         with:
           name: functional-test-reports
           path: "**/build/reports/**"
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # Run 282 hung for more than 29 minutes and left nothing that showed where. This keeps the dumps of both dump
+      # steps, the TestKit daemon logs and the lanes' binary test results. Gradle writes a lane's XML only when the lane
+      # ends; while it runs, the lane's results so far sit in `binary/in-progress-results-generic.bin`, and a finished
+      # lane has `binary/results-generic.bin`, so a hung run still shows which lanes ended and what the hung one ran.
+      - name: Upload functional test diagnostics
+        if: (failure() || cancelled()) && steps.suite-inputs.outputs.skip != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: functional-test-diagnostics
+          path: |
+            build-logic/build/functional-test-diagnostics/
+            build-logic/build/test-results/*/binary/
           retention-days: 7
           if-no-files-found: ignore
 
