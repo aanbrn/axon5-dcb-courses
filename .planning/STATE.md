@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-01T16:48:48.304Z"
-last_activity: 2026-12-01
+last_updated: "2026-12-02T01:06:28.136Z"
+last_activity: 2026-12-02
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 3fc2903fbd1fbcf4897d7010fb92a9326123c0ca
+state_head: 489aec405102caeeda6af02cbf74c068055755c9
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-01 - Completed quick task 261201-vss: Prepare the upstream pull request for UP-0018
+Last activity: 2026-12-02 - Completed quick task 261201-x4k: Parallelise the build-logic TestKit suite
 
 Progress: [██░░░░░░░░] 23%
 
@@ -142,7 +142,6 @@ Recent decisions affecting current work:
 - [2026-11-30] [docs] Decide the JSON key form of ID-keyed maps — [todo file](.planning/todos/pending/2026-11-30-decide-json-key-form-of-id-keyed-maps.md)
 - [2026-11-30] [docs] Link slice pages to the aggregate comparison in DOC-07 — [todo file](.planning/todos/pending/2026-11-30-link-slice-pages-to-aggregate-comparison.md)
 - [2026-11-30] [tooling] Merge Renovate lock file maintenance PR #20 — [todo file](.planning/todos/pending/2026-11-30-merge-renovate-lock-file-maintenance-pr-20.md)
-- [2026-11-30] [tooling] Parallelise the build-logic TestKit suite — [todo file](.planning/todos/pending/2026-11-30-parallelise-build-logic-testkit-suite.md)
 - [2026-11-30] [tooling] Pin the Claude Code settings schema for the Qodana gate — [todo file](.planning/todos/pending/2026-11-30-pin-the-claude-code-settings-schema-for-qodana.md)
 - [2026-11-30] [planning] Rename the interim milestone audit to v1.0 at the v1 audit — [todo file](.planning/todos/pending/2026-11-30-rename-the-interim-milestone-audit-to-v1-0-at-the-v1-audit.md)
 - [2026-11-30] [tooling] Replace the identifier rule's regular expressions with type-resolved checks — [todo file](.planning/todos/pending/2026-11-30-replace-identifier-rule-regexes-with-type-resolved-checks.md)
@@ -256,6 +255,7 @@ Recent decisions affecting current work:
 | 91 | Apply review round 1 wording nits to the UP-0018 pull request draft | 2026-12-01 | 8d288e4 | — |
 | 92 | Record the published UP-0018 upstream pull request AxonIQ/AxonFramework#5359 | 2026-12-01 | 2a41c74 | — |
 | 93 | Remove the Generated-with line from the UP-0018 draft and record its removal from AxonFramework #5338 and #5359 | 2026-12-01 | 3fc2903 | — |
+| 261201-x4k | Parallelise the build-logic TestKit suite (13m25s to 3m41s locally, four forks) | 2026-12-02 | 489aec4 | [261201-x4k-parallelise-the-build-logic-testkit-suit](./quick/261201-x4k-parallelise-the-build-logic-testkit-suit/) |
 
 ## Deferred Items
 
