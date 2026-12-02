@@ -43,7 +43,9 @@ comparison across scenarios belong to the documentation (DOC-07, DOC-08). The ga
 repository root: `scripts/adr/shape-check.sh <ADR file>` checks the placement, the room and that the subsection reads on
 its own, and `scripts/adr/reader-test.sh <ADR file> <points file> <output directory>` runs a fresh-agent reader test
 against the points the subsection must convey, kept in a `points-NNNN` block of the plan that writes the ADR. The reader
-test decides by the majority of three runs, as the header comment of the script describes.
+test decides by the majority of three runs, and a term that a reader quotes counts as unexplained unless a separate
+judge, reading the reader's answer to a follow-up, finds that the reader does not ask for a definition the subsection
+lacks, as the header comment of the script describes.
 
 Confirmation says how compliance with the decision is checked (a test, a Gradle check, a review duty). Put the
 criteria for revisiting the decision there or under More Information.
