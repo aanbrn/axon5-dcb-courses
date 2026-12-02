@@ -438,7 +438,14 @@ primary sources it named DCB in the first sentence of the mechanism paragraph, w
 its origin and dcb.events and Axon Framework 5 as uses beyond the project, then explained all three words of the name
 before it in the same sentence. Both negative controls still failed with the name counted, but all three readers listed
 the name in round r1 (E6, 9818b84) and again in round r2 (E7, f6bbf00), so its stop rule ended the task with no
-independent read. The README now holds E7, not passed. The original text of this item follows.
+independent read. The README now holds E7, not passed. Then taken up by quick task 261202-qiy
+(`.planning/quick/261202-qiy-count-an-unexplained-term-only-when-the-/261202-qiy-SUMMARY.md`), not resolved. It
+implemented the author's decision of 2026-12-02, that a listed term counts as unexplained only when the reader, asked a
+follow-up, requests a definition the text lacks (the third decision below, with the reader's own follow-up in place of
+a judge), and was to run the README rounds on E7 by the author's direction. Its calibration, fixed before any run,
+rejected the rule by condition Q2 (in run cal-n2-a only one of the three N2 readers kept the name counted) and by
+condition Q4 (ADR-0020 failed), so both scripts were restored to 020e417, no round ran, and the README still holds E7
+(f6bbf00), not passed. The original text of this item follows.
 
 The reader test still cannot pass any text that names DCB. Over about 47 reader-test runs of eq0, idv, jsj and this
 task and the 36 diagnostic readers, under four instruments (P0, P1, P2, T1), most readers list "Dynamic Consistency Boundaries (DCB)" on every lead text,

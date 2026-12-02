@@ -287,7 +287,13 @@ taken up by quick task 261202-p44
 (`.planning/quick/261202-p44-name-dcb-as-an-established-approach-in-t/261202-p44-SUMMARY.md`), not resolved. It
 answered the readers' requests in the lead under P0, with quoted sources for the name's origin and use, but all three
 readers still listed the name in both of its rounds (r1 on 9818b84, r2 on f6bbf00), so its stop rule ended it with no
-independent read; the README now holds the r2 text, not passed. The original text of this item follows.
+independent read; the README now holds the r2 text, not passed. Then taken up by quick task 261202-qiy
+(`.planning/quick/261202-qiy-count-an-unexplained-term-only-when-the-/261202-qiy-SUMMARY.md`), not resolved. It
+implemented the author's decision of 2026-12-02, that a listed term counts as unexplained only when the reader, asked a
+follow-up, requests a definition the text lacks, and was to run the README rounds on E7 by the author's direction. Its
+calibration, fixed before any run, rejected the rule by condition Q2 (in run cal-n2-a only one of the three N2 readers
+kept the name counted) and by condition Q4 (ADR-0020 failed), so both scripts were restored to 020e417, no round ran,
+and the README still holds E7 (f6bbf00), not passed. The original text of this item follows.
 
 The reader test still cannot pass any text that names DCB, and this task shows the cause is not the persona's naming of
 DCB. The facts now on record, over 31 runs of 261202-eq0, 261202-idv and this task:
