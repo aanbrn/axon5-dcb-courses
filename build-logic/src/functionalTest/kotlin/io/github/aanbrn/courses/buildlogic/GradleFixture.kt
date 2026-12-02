@@ -27,10 +27,11 @@ import org.gradle.testkit.runner.TaskOutcome
  * on the build JDK and creates the mismatch in the files it checks.
  *
  * Every fixture build reads the outer Gradle user home's dependency cache read-only through `GRADLE_RO_DEP_CACHE`, so a
- * fresh TestKit home does not download what the outer build already has. When the test JVM has the system property
- * `testKitDir`, which the functionalTest task sets from `COURSES_TESTKIT_DIR` and only the CI job sets, every fixture
- * build uses that TestKit home, whose dependency cache the CI job restores; without it TestKit keeps its default home
- * under the Test task's temporary directory.
+ * fresh TestKit home does not download what the outer build already has. Every fixture build uses the TestKit home that
+ * the system property `testKitDir` names. The functional-test tasks always set it: on CI to `COURSES_TESTKIT_DIR`,
+ * whose dependency cache the CI job restores, and otherwise to one default home under
+ * `build-logic/build/tmp/functionalTest/work` that the lanes and `functionalTest` share. Without it, in a run outside
+ * Gradle, TestKit keeps its own default home.
  *
  * @property projectDir the empty directory the fixture build is written to, normally a JUnit temporary directory.
  * @param includeBuildLogic whether the fixture includes the real `build-logic` directory as a build instead of loading
