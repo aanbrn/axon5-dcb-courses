@@ -178,8 +178,12 @@ seconds), and with a warm one 3 minutes 51 seconds (window 229 seconds), each fo
 during the four-fork runs (load average 6 to 11, against 3 at the start of the serial run), so the four-fork times are,
 if anything, pessimistic. The summed resident memory of all `java` processes, sampled every 20 seconds, peaked at 5.9 GiB
 in the cold run, 3.9 GiB above the sample taken before it. The research for
-this task measured a warm serial run at 718 seconds. The CI wall time of the four-fork suite is not known yet; it is to
-be read from the first CI run that executes the suite and recorded here then. The inputs in
+this task measured a warm serial run at 718 seconds. In CI the gain is smaller: the first run of the four-fork suite (pull
+request #53, 2026-12-02) took 8 minutes 9 seconds for the `Functional tests` step on the 4-vCPU GitHub-hosted runner,
+against 10 minutes 46 seconds for the serial suite in main run 46665561582 (2026-12-01), about 25 percent less. The
+likely reasons, still to be confirmed by a follow-up investigation, are forks that compete for four virtual CPUs and a
+read-only dependency cache that on the runner holds only the outer build's artifacts, not the ones only the fixtures
+resolve. The inputs in
 `scripts/ci/functional-test-inputs.sh`, the skip rule, D-19 and the job's `timeout-minutes: 30` do not change.
 
 ### Consequences

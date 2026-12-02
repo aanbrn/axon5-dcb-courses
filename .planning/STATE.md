@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-02T01:06:28.136Z"
+last_updated: "2026-12-02T01:20:44.093Z"
 last_activity: 2026-12-02
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 489aec405102caeeda6af02cbf74c068055755c9
+state_head: 6def2ea486e5d45bcd58718cef355f420b356dba
 progress:
   total_phases: 13
   completed_phases: 3
@@ -258,6 +258,7 @@ Recent decisions affecting current work:
 | 261201-x8d | Raise the Scorecard Security-Policy and Binary-Artifacts checks | 2026-12-02 | fe195f1 | [261201-x8d-raise-the-scorecard-security-policy-and-](./quick/261201-x8d-raise-the-scorecard-security-policy-and-/) |
 | 261202-9ls | Enforce the main ruleset for administrators and dismiss stale reviews | 2026-12-02 | 2648ce7 | [261202-9ls-enforce-the-main-ruleset-for-administrat](./quick/261202-9ls-enforce-the-main-ruleset-for-administrat/) |
 | 261201-x4k | Parallelise the build-logic TestKit suite (13m25s to 3m41s locally, four forks) | 2026-12-02 | 489aec4 | [261201-x4k-parallelise-the-build-logic-testkit-suit](./quick/261201-x4k-parallelise-the-build-logic-testkit-suit/) |
+| 97 | Record the first CI wall time of the four-fork TestKit suite in ADR-0010 | 2026-12-02 | 6def2ea | — |
 
 ## Deferred Items
 
