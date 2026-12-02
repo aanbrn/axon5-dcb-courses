@@ -23,8 +23,12 @@ import org.junit.jupiter.api.io.TempDir
 class CiMavenMirrorFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
+    // The subject is the repositories of the real included build-logic build, so every test includes it, the
+    // configuration cache test too: the init script must also be compatible with the included build.
     private val fixture by lazy {
-        GradleFixture(projectDir).apply { file("build.gradle.kts", "${GradleFixture.HEADER}\n") }
+        GradleFixture(projectDir, includeBuildLogic = true).apply {
+            file("build.gradle.kts", "${GradleFixture.HEADER}\n")
+        }
     }
 
     private val mirrorScript: Path by lazy {
@@ -65,9 +69,12 @@ class CiMavenMirrorFunctionalTest {
 
     @Test
     fun `a second run with the init script reuses the configuration cache`() {
-        runHelp(withMirror = true)
+        // Both runs hold the included-build lock together, so that no other fork recompiles build-logic between them.
+        fixture.exclusively {
+            runHelp(withMirror = true)
 
-        runHelp(withMirror = true) shouldContain REUSED
+            runHelp(withMirror = true) shouldContain REUSED
+        }
     }
 
     private fun runHelp(withMirror: Boolean): String {

@@ -2,25 +2,42 @@
 package io.github.aanbrn.courses.buildlogic
 
 import java.io.File
+import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardOpenOption
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.TaskOutcome
 
 /**
- * A throwaway Gradle build in [projectDir] that applies the real conventions from this repository.
+ * A throwaway Gradle build in [projectDir] that applies the real conventions from this repository, in one of two modes.
  *
- * The fixture includes the actual `build-logic` directory through `pluginManagement { includeBuild }` instead of
- * injecting a plugin classpath, because the typed `libs` accessor used by the precompiled script plugins fails to
- * resolve with an injected classpath.
+ * By default the build-logic classes come from the frozen copy of the build-logic jar that the `syncPluginUnderTest`
+ * task writes before the suite starts, followed by the runtime dependencies of build-logic, and the fixture injects
+ * them with `GradleRunner.withPluginClasspath`. On Gradle 9.9.3 that resolves the typed `libs` accessor of the
+ * precompiled script plugins too, because its classes are among those dependencies. No fixture build writes the copy,
+ * so fixtures in this mode run in parallel test forks.
+ *
+ * A test opts into the included mode when it asserts something about the included build itself, needs its fixture
+ * daemon on a JDK older than the one build-logic is compiled for, or runs a convention that reaches
+ * `gradle.includedBuild("build-logic")`. The fixture then includes the actual `build-logic` directory through
+ * `pluginManagement { includeBuild }`. Such builds compile that directory into its own build directory, on whatever JDK
+ * their daemon runs, so every included-mode run holds an exclusive lock across the test forks (see [exclusively]).
+ *
+ * Every fixture build reads the outer Gradle user home's dependency cache read-only through `GRADLE_RO_DEP_CACHE`, so a
+ * fresh TestKit home does not download what the outer build already has.
  *
  * @property projectDir the empty directory the fixture build is written to, normally a JUnit temporary directory.
+ * @param includeBuildLogic whether the fixture includes the real `build-logic` directory as a build instead of loading
+ *   the injected classpath.
  */
-class GradleFixture(val projectDir: Path) {
+class GradleFixture(val projectDir: Path, private val includeBuildLogic: Boolean = false) {
     private val buildLogic = requiredProperty("buildLogic")
     private val repoRoot = Path.of(requiredProperty("repoRoot"))
+    private val includedBuildLock = Path.of(buildLogic, "build", "tmp", "functionalTest", "included-build.lock")
     private val includedProjects = mutableListOf<String>()
+    private var holdsLock = false
 
     /**
      * The absolute path of the version catalog the fixture build reads as `libs`: the repository's own until a test
@@ -74,13 +91,39 @@ class GradleFixture(val projectDir: Path) {
      * test that exercised it. When [path] is not null, the build runs in the test JVM's environment with `PATH`
      * replaced by it, which must be passed by name.
      */
-    fun run(vararg args: String, path: String? = null): BuildResult = runner(args, path).build()
+    fun run(vararg args: String, path: String? = null): BuildResult = exclusively { runner(args, path).build() }
 
     /**
      * Runs Gradle with [args] under the same flags as [run] and expects the build to fail. The optional [path] replaces
      * `PATH` as it does for [run].
      */
-    fun runAndFail(vararg args: String, path: String? = null): BuildResult = runner(args, path).buildAndFail()
+    fun runAndFail(vararg args: String, path: String? = null): BuildResult = exclusively {
+        runner(args, path).buildAndFail()
+    }
+
+    /**
+     * Runs [action] while this fixture holds the included-build lock, and returns its result.
+     *
+     * In the included mode every [run] and [runAndFail] holds an exclusive lock on a file under the build directory of
+     * build-logic, so that no two included-mode builds of any test fork compile that directory at the same time. A test
+     * whose assertion spans several runs, such as a configuration cache reuse, wraps them in this function, so that no
+     * other fork recompiles build-logic between them; the runs inside it do not lock again. In the default mode it only
+     * runs [action].
+     */
+    fun <T> exclusively(action: () -> T): T {
+        if (!includeBuildLogic || holdsLock) return action()
+        Files.createDirectories(includedBuildLock.parent)
+        return FileChannel.open(includedBuildLock, StandardOpenOption.CREATE, StandardOpenOption.WRITE).use { channel ->
+            channel.lock().use {
+                holdsLock = true
+                try {
+                    action()
+                } finally {
+                    holdsLock = false
+                }
+            }
+        }
+    }
 
     /**
      * Runs Gradle with [args] like [run], in an environment whose `PATH` has no directory that contains an executable
@@ -101,19 +144,31 @@ class GradleFixture(val projectDir: Path) {
     private fun runner(args: Array<out String>, path: String?): GradleRunner =
         GradleRunner.create()
             .withProjectDir(projectDir.toFile())
+            .apply {
+                if (!includeBuildLogic) {
+                    withPluginClasspath(requiredProperty("pluginClasspath").split(File.pathSeparator).map(::File))
+                }
+            }
             .withArguments(
                 args.toList() +
                     listOf("--configuration-cache", "--isolated-projects", "--stacktrace", "--console=plain"),
             )
-            .apply { path?.let { withEnvironment(System.getenv() + ("PATH" to it)) } }
+            .withEnvironment(
+                System.getenv() +
+                    ("GRADLE_RO_DEP_CACHE" to requiredProperty("outerGradleCaches")) +
+                    path?.let { mapOf("PATH" to it) }.orEmpty(),
+            )
 
     private fun writeSettings() {
         val includes = includedProjects.joinToString(separator = "\n") { "include(\"$it\")" }
+        // In the default mode `courses.settings` resolves from the injected classpath, so no pluginManagement is
+        // needed.
+        val pluginManagement = if (includeBuildLogic) "pluginManagement { includeBuild(\"$buildLogic\") }" else ""
         file(
             "settings.gradle.kts",
             """
             $HEADER
-            pluginManagement { includeBuild("$buildLogic") }
+            $pluginManagement
 
             plugins { id("courses.settings") }
 
@@ -242,10 +297,10 @@ class GradleFixture(val projectDir: Path) {
          * Creates a fixture in [projectDir] whose root project applies only `courses.governance`.
          *
          * Governance checks read plain repository files, so the fixture carries none of them; each test writes the
-         * files its check reads.
+         * files its check reads. [includeBuildLogic] selects the fixture mode as it does for the constructor.
          */
-        fun governance(projectDir: Path): GradleFixture =
-            GradleFixture(projectDir).apply {
+        fun governance(projectDir: Path, includeBuildLogic: Boolean = false): GradleFixture =
+            GradleFixture(projectDir, includeBuildLogic).apply {
                 file("build.gradle.kts", "$HEADER\nplugins { id(\"courses.governance\") }\n")
             }
 
