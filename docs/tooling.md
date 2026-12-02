@@ -168,12 +168,15 @@ it chose a different one.
   `.qodana/profiles/courses.xml` over the whole tree and fails on any problem (`failThreshold: 0`, no
   baseline). It is required through `ci-success`. The execute-phase post-merge and regression gates run
   `scripts/qodana.sh` after the Gradle build (ADR-0004).
-- The profile is IntelliJ's `Default` plus two deviations (ADR-0018): `SameParameterValue` reports only
+- The profile is IntelliJ's `Default` plus three deviations (ADR-0018): `SameParameterValue` reports only
   private methods (`highestModifier=PRIVATE`; `PACKAGE_LOCAL` and `packageLocal` were dropped from the effective profile), so a public contract is not reported
   because of its in-project call sites, and `Annotator` also reports other highlighting problems
   (`runVisitors=true`), which surfaces compiler-level errors that the IDE shows, such as an inaccessible
-  annotation. `checkQodanaProfile` pins the profile, the entry-point list and the exclude list of `qodana.yaml`, and
-  fails on any other tool, option, entry point or exclusion.
+  annotation. `LatestMinorVersion` (Gradle best practices) is off, because Renovate keeps the Gradle wrapper
+  current with its seven-day cooldown and the inspection failed every pull request on the day a newer Gradle
+  appeared (see the [Notes](#notes)). Every other Gradle inspection stays on. `checkQodanaProfile` pins the profile,
+  the entry-point list and the exclude list of `qodana.yaml`, and fails on any other tool, option, switched-off
+  inspection, entry point or exclusion.
 - Framework annotations each have exactly one mechanism. Spring `@Bean` and `@DynamicPropertySource` are entry points: IntelliJ keeps
   entry points per project, so `scripts/qodana.sh` installs the committed `.qodana/entry-points.xml` as
   `.idea/misc.xml` of the analysed copy before Qodana starts (the Community image has no Spring plugin).
@@ -513,14 +516,14 @@ repository-local plugin outside `.claude/`, introduced in Phase 8. The `verify-t
   exact-version exception for a transitive dependency that was published without provenance. The
   reason and the removal condition are documented next to the entry in `mise.toml`.
 - Renovate holds every release back for seven days (CICD-04). A release inside that cooldown is adopted by
-  hand only as an exception that the author approves. There are two such exceptions. The Qodana image 2026.3
+  hand only as an exception that the author approves. There have been two such exceptions. The Qodana image 2026.3
   was adopted three days after its push, for IDE parity (see [Qodana](#qodana)). The Gradle wrapper 9.9.3 was
-  adopted on 2026-12-01, four days after its release on 2026-11-27. Qodana's `LatestMinorVersion` inspection,
-  part of IntelliJ's Gradle best practices and enabled by the committed profile, reports a wrapper that is
-  behind the newest Gradle release as a problem in `gradle/wrapper/gradle-wrapper.properties`. The gate fails
-  on any problem, and a finding is never suppressed, excluded or hidden in a baseline, so every pull request
-  failed until the wrapper moved. After the bump, Renovate has nothing to propose, so it neither reopens the update
-  nor reverts it. A later Gradle release fails the gate the same way while its cooldown runs.
+  adopted on 2026-12-01, four days after its release on 2026-11-27. It happened because Qodana's
+  `LatestMinorVersion` inspection, then enabled by the committed profile, reported the older wrapper and the gate
+  failed on every pull request. Since 2026-12-02 the profile switches that inspection off
+  ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md)). Keeping the wrapper current is Renovate's job
+  alone. A new Gradle release waits out its cooldown like every other dependency and no longer fails unrelated pull
+  requests. Renovate's `gradle-wrapper` manager proposes it, and a person merges that pull request.
 - Renovate rebases a pull request that it does not automerge only when the pull request conflicts with `main`. The
   setting is `rebaseWhen: "conflicted"`, set by the last package rule of `renovate.json5` and in
   `vulnerabilityAlerts`. Renovate's default, `auto`, rebased every open pull request whenever `main` moved, because the

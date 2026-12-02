@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-02T05:37:15.022Z"
+last_updated: "2026-12-02T05:34:06.520Z"
 last_activity: 2026-12-02
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 6570fa434da5a2d560dac64154dedd53e103739c
+state_head: ec083692489641538f48f4f4ac42a1a937641caa
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-02 - Completed quick task 261202-dsd: Warm the TestKit fixture dependency cache in CI and drop the JDK 21 fixture daemon
+Last activity: 2026-12-02 - Completed quick task 261202-edw: Leave Gradle version freshness to Renovate: switch off the Qodana LatestMinorVersion inspection
 
 Progress: [██░░░░░░░░] 23%
 
@@ -265,6 +265,7 @@ Recent decisions affecting current work:
 | 100 | Add the OpenSSF Best Practices and Scorecard badges to the README | 2026-12-02 | 90e6a1b | — |
 | 261202-eop | Include the build-logic TestKit suite in the GSD test gate | 2026-12-02 | 210272a | [261202-eop-include-the-build-logic-testkit-suite-in](./quick/261202-eop-include-the-build-logic-testkit-suite-in/) |
 | 261202-dsd | Warm the TestKit fixture dependency cache in CI and drop the JDK 21 fixture daemon | 2026-12-02 | 6570fa4 | [261202-dsd-warm-the-testkit-fixture-dependency-cach](./quick/261202-dsd-warm-the-testkit-fixture-dependency-cach/) |
+| 261202-edw | Leave Gradle version freshness to Renovate: switch off the Qodana LatestMinorVersion inspection | 2026-12-02 | ec08369 | [261202-edw-leave-gradle-version-freshness-to-renova](./quick/261202-edw-leave-gradle-version-freshness-to-renova/) |
 
 ## Deferred Items
 
