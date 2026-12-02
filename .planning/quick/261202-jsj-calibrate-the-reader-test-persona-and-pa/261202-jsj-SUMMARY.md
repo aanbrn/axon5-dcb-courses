@@ -293,7 +293,13 @@ implemented the author's decision of 2026-12-02, that a listed term counts as un
 follow-up, requests a definition the text lacks, and was to run the README rounds on E7 by the author's direction. Its
 calibration, fixed before any run, rejected the rule by condition Q2 (in run cal-n2-a only one of the three N2 readers
 kept the name counted) and by condition Q4 (ADR-0020 failed), so both scripts were restored to 020e417, no round ran,
-and the README still holds E7 (f6bbf00), not passed. The original text of this item follows.
+and the README still holds E7 (f6bbf00), not passed. Then taken up by quick task 261202-ryw
+(`.planning/quick/261202-ryw-decide-the-missing-definition-count-by-a/261202-ryw-SUMMARY.md`), not resolved. It
+implemented the author's decision that a separate judge of the reader's follow-up words decides whether a listed term
+counts, with the ADR condition "no ADR gets worse"; the calibration adopted the rule, and in the README rounds it ran on
+E7 by the author's direction no reader counted the name, but the rounds stopped because the save-condition clause,
+reworded after independent read 1 found three claims misleading, was counted in rounds r3 and r4 (README at 68b6f6d,
+not passed). The original text of this item follows.
 
 The reader test still cannot pass any text that names DCB, and this task shows the cause is not the persona's naming of
 DCB. The facts now on record, over 31 runs of 261202-eq0, 261202-idv and this task:

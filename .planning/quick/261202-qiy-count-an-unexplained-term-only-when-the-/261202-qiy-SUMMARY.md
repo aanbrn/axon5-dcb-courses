@@ -317,6 +317,16 @@ that this is what the name means"), and the E5 and E7 follow-ups said the text g
 plan could fix a different deterministic or judged reading of that free text, calibrated by the same Q1 to Q4; the
 ADR-0020 failure also says that Q4 on a single run per ADR is sensitive to reader sampling under any rule.
 
+Then taken up by quick task 261202-ryw
+(`.planning/quick/261202-ryw-decide-the-missing-definition-count-by-a/261202-ryw-SUMMARY.md`), not resolved. It
+implemented the author's decision that replaced both things this item named: a separate judge of the reader's
+follow-up words, never the boolean, decides whether a listed term counts, and the ADR condition became "no ADR gets
+worse", checked by an offline re-verdict of the 020e417 verdict over the same answers. The calibration adopted the
+rule (`adopt rounds`: Q1 to Q4 held on all fourteen runs), and four runs of the unchanged 020e417 test classified the
+ADR-0020 phrase as `not-reproduced` (`0 1 1 not-reproduced`). In the README rounds it ran on E7 by the author's
+direction no reader counted the name, but the rounds stopped because the save-condition clause, reworded after
+independent read 1 found three claims misleading, was counted in rounds r3 and r4 (README at 68b6f6d, not passed).
+
 ## Commits
 
 None by the executor: the rule was rejected, so neither the rule commit nor any README commit was made, and HEAD is
