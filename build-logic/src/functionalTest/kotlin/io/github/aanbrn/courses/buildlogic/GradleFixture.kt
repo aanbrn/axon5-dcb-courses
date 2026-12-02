@@ -26,7 +26,10 @@ import org.gradle.testkit.runner.TaskOutcome
  * their daemon runs, so every included-mode run holds an exclusive lock across the test forks (see [exclusively]).
  *
  * Every fixture build reads the outer Gradle user home's dependency cache read-only through `GRADLE_RO_DEP_CACHE`, so a
- * fresh TestKit home does not download what the outer build already has.
+ * fresh TestKit home does not download what the outer build already has. When the test JVM has the system property
+ * `testKitDir`, which the functionalTest task sets from `COURSES_TESTKIT_DIR` and only the CI job sets, every fixture
+ * build uses that TestKit home, whose dependency cache the CI job restores; without it TestKit keeps its default home
+ * under the Test task's temporary directory.
  *
  * @property projectDir the empty directory the fixture build is written to, normally a JUnit temporary directory.
  * @param includeBuildLogic whether the fixture includes the real `build-logic` directory as a build instead of loading
@@ -146,6 +149,7 @@ class GradleFixture(val projectDir: Path, private val includeBuildLogic: Boolean
                 if (!includeBuildLogic) {
                     withPluginClasspath(requiredProperty("pluginClasspath").split(File.pathSeparator).map(::File))
                 }
+                testKitDir()?.let(::withTestKitDir)
             }
             .withArguments(
                 args.toList() +
@@ -334,6 +338,16 @@ private fun requireConventionsLoaded(output: String) {
         "The fixture build could not load the conventions ('$signature'), so its failure proves nothing:\n$output"
     }
 }
+
+/**
+ * The TestKit home named by the optional system property `testKitDir`, or null when it is not set, in which case
+ * TestKit keeps its default home. The property must hold an absolute path, so a fixture can never put its home relative
+ * to whatever directory the test JVM happens to run in.
+ */
+private fun testKitDir(): File? =
+    System.getProperty("testKitDir")?.let { value ->
+        File(value).also { check(it.isAbsolute) { "System property 'testKitDir' must be an absolute path: '$value'" } }
+    }
 
 /** The test JVM's `PATH` without every directory that contains an executable named [tool]. */
 private fun pathWithout(tool: String): String =
