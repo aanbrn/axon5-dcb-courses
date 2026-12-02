@@ -263,6 +263,7 @@ Recent decisions affecting current work:
 | 97 | Record the first CI wall time of the four-fork TestKit suite in ADR-0010 | 2026-12-02 | 6def2ea | — |
 | 99 | Record the testkit-ci-speedup-gap diagnosis in the ADR-0010 amendment | 2026-12-02 | d59cdaa | — |
 | 100 | Add the OpenSSF Best Practices and Scorecard badges to the README | 2026-12-02 | 90e6a1b | — |
+| 261202-eop | Include the build-logic TestKit suite in the GSD test gate | 2026-12-02 | 210272a | [261202-eop-include-the-build-logic-testkit-suite-in](./quick/261202-eop-include-the-build-logic-testkit-suite-in/) |
 | 261202-edw | Leave Gradle version freshness to Renovate: switch off the Qodana LatestMinorVersion inspection | 2026-12-02 | ec08369 | [261202-edw-leave-gradle-version-freshness-to-renova](./quick/261202-edw-leave-gradle-version-freshness-to-renova/) |
 
 ## Deferred Items

@@ -33,11 +33,13 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
   `:build-logic`. Read the file rather than trusting these examples: phases add modules.
 - A module that uses a declaration you changed (public API, test fixtures) is touched too.
 - A change to a file that every module reads means the regression-gate build in addition to the per-module checks:
-  `mise x -- ./gradlew build -x :build-logic:functionalTest --console=plain`. Those files are the convention plugins
-  in `build-logic/src/main/kotlin/**`, `platform/**`, `gradle/libs.versions.toml`, `config/detekt/**`, the root
+  `mise x -- ./gradlew build --console=plain`. Those files are the convention plugins in
+  `build-logic/src/main/kotlin/**`, `platform/**`, `gradle/libs.versions.toml`, `config/detekt/**`, the root
   `build.gradle.kts`, `settings.gradle.kts` and `gradle.properties`. Use the same build when you doubt the reach of a
-  change. The build excludes the slow TestKit suite, so a change under `build-logic/` also needs the check of section
-  2, and the regression-gate build needs Docker, because `:command-service:check` runs inside it.
+  change. Like the gate since 2026-12-02 (ADR-0004), the build runs the TestKit suite `:build-logic:functionalTest`
+  through `:build-logic:check`: the suite executes, about four minutes in four forks, when one of its inputs changed,
+  and is up to date or comes from the build cache otherwise. The build needs Docker, because `:command-service:check`
+  runs inside it.
 
 ## 2. Run the checks before each commit
 
