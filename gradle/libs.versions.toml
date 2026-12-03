@@ -33,7 +33,7 @@ konsist = "1.0.0-beta.1"
 # the multi-architecture index of the tag, so the same reference resolves on arm64 and amd64.
 image-axonserver = "docker.axoniq.io/axoniq/axonserver:2026.1.8-nonroot@sha256:90a477bc9c51d56b18778f16fe1ccd6d0f614e9ec7bcbf0a9b99b3fbad768577"
 image-mermaid-cli = "ghcr.io/mermaid-js/mermaid-cli/mermaid-cli:12.0.1@sha256:18938e53497376d524e04b1fc0bf7b6d61a491ce9ff7032bb2855d57155acb10"
-image-postgres = "postgres:18.7@sha256:eb63372c1e05c755f55fa30cbd07aecc443676fc6c0fa90b9002d01537841e1a"
+image-postgres = "postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328"
 image-ryuk = "testcontainers/ryuk:0.14.0@sha256:7c1a8a9a47c780ed0f983770a662f80deb115d95cce3e2daa3d12115b8cd28f0"
 
 [libraries]
