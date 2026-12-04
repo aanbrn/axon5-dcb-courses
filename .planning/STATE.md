@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-04T12:45:52.734Z"
+last_updated: "2026-12-04T14:49:26.365Z"
 last_activity: 2026-12-04
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: ce6f2aafe957edf068f629c23b88db2dbaa0963b
+state_head: 4dd7efe746b75c4345fb61d2685438d1d928b7ef
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-04 - Published the #5328 pull request as AxonIQ/AxonFramework#5374 and recorded it in UP-0004
+Last activity: 2026-12-04 - Completed quick task 261204-t8e: verified the CodeRabbit findings on AxonIQ/AxonFramework#5374; author decision on fixes next
 
 Progress: [██░░░░░░░░] 23%
 
@@ -282,6 +282,7 @@ Recent decisions affecting current work:
 | 261204-q3x | Shorten the #5328 pull request body to the seven-part structure with a claim map | 2026-12-04 | 2324001 | [261204-q3x-shorten-the-5328-pull-request-body-in-do](./quick/261204-q3x-shorten-the-5328-pull-request-body-in-do/) |
 | 118 | Apply the claim check wording fixes to the shortened #5328 pull request body | 2026-12-04 | 1077f07 | — |
 | 119 | Publish the #5328 pull request as AxonIQ/AxonFramework#5374 and record it in UP-0004 | 2026-12-04 | ce6f2aa | — |
+| 261204-t8e | Verify the CodeRabbit review findings on AxonIQ/AxonFramework#5374 with probes on head and base | 2026-12-04 | 4dd7efe | [261204-t8e-verify-the-coderabbit-review-findings-on](./quick/261204-t8e-verify-the-coderabbit-review-findings-on/) |
 
 ## Deferred Items
 
