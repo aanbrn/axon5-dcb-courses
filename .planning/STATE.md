@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-04T05:48:43.276Z"
-last_activity: 2026-12-02
+last_updated: "2026-12-04T07:09:16.623Z"
+last_activity: 2026-12-04
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: b6bcbf1ed0458ef9282bdb96c2ab91d985ec195a
+state_head: fa39c3ac8a11ab0b5951ab1de297b2968a6124b5
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-04 - Completed quick task 261202-vo2: Fix the control review findings on the UP-0004 branch and sync it onto upstream main
+Last activity: 2026-12-04 - Completed quick task 261204-i2i: Close the final-review findings on the UP-0004 pull request draft
 
 Progress: [██░░░░░░░░] 23%
 
@@ -270,6 +270,7 @@ Recent decisions affecting current work:
 | 261202-pwi | Fix the review round 4 findings on the UP-0004 upstream pull request | 2026-12-02 | 4f2cf17 | [261202-pwi-fix-the-review-round-4-findings-on-the-u](./quick/261202-pwi-fix-the-review-round-4-findings-on-the-u/) |
 | 261202-r60 | Measure the tag resolution cost of the UP-0004 branch with JMH and remove the avoidable regression | 2026-12-02 | 924a7f6 | [261202-r60-measure-the-tag-resolution-cost-of-the-u](./quick/261202-r60-measure-the-tag-resolution-cost-of-the-u/) |
 | 261202-vo2 | Fix the control review findings on the UP-0004 branch and sync it onto upstream main | 2026-12-04 | b6bcbf1 | [261202-vo2-fix-the-control-review-findings-on-the-u](./quick/261202-vo2-fix-the-control-review-findings-on-the-u/) |
+| 261204-i2i | Close the final-review findings on the UP-0004 pull request draft | 2026-12-04 | fa39c3a | [261204-i2i-close-the-final-review-findings-on-the-u](./quick/261204-i2i-close-the-final-review-findings-on-the-u/) |
 
 ## Deferred Items
 
