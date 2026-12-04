@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-04T10:42:16.984Z"
+last_updated: "2026-12-04T11:15:48.978Z"
 last_activity: 2026-12-04
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 81dc01313ca8fffaf87448e18cb45cdc64c6c941
+state_head: 1cdc1586265c58c70ce657ec001662507d9c65cf
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-04 - Posted UP-0020 upstream as AxonFramework#5372; next: #5328 PR text referencing it
+Last activity: 2026-12-04 - Completed quick task 261204-oo3: #5328 pull request text figure-free with #5372 reference; final review next
 
 Progress: [██░░░░░░░░] 23%
 
@@ -277,6 +277,7 @@ Recent decisions affecting current work:
 | 261204-njn | Rewrite the Wanted Behaviour section of the UP-0020 issue draft into one coherent proposal | 2026-12-04 | 921da62 | [261204-njn-rewrite-the-wanted-behaviour-section-of-](./quick/261204-njn-rewrite-the-wanted-behaviour-section-of-/) |
 | 113 | Drop the main timing from the UP-0020 issue draft | 2026-12-04 | cdc3a01 | — |
 | 114 | Post UP-0020 upstream as AxonFramework#5372 and record it | 2026-12-04 | 81dc013 | — |
+| 261204-oo3 | Update the #5328 pull request text: figure-free, truthful Java record statement, reference AxonFramework#5372 | 2026-12-04 | 1cdc158 | [261204-oo3-update-the-5328-pull-request-text-with-a](./quick/261204-oo3-update-the-5328-pull-request-text-with-a/) |
 
 ## Deferred Items
 
