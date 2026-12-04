@@ -648,6 +648,15 @@ the body references #5372. Every other paragraph of the body, the title, the rev
 and the clone and the evidence were only read. The final review by a fresh agent with the unchanged review brief (step
 6 of ADR-0013) follows, and step 7 only after the author approves the final diff and text.
 
+Final review on 2026-12-04 after the figure-free body: 0 major, 2 minor, 1 nit; the reviewer built the branch on JDK 21
+with tests and found the claims about #5328, #4995 and #5372 accurate. The author approved closing all three in the
+text. First, a record that also declares a public `getX()` for a tagged component gets the value of `getX()` as an
+additional tag at the branch (probe: `get-c-1` and `c-1`, where `main` gives one tag), so the affected-cases bullet and
+the record paragraph now say so. Second, the getter call does not explain why the three slower Temurin 21 cases are
+slower only with `axon-kotlin`, because the read path of a Java payload is the same with and without the extension, so
+the body no longer states a cause and says the Java record took longer in some runs on Temurin 25. Third, the record
+paragraph opens with the existing inefficiency. No new review round runs, by the author's cap of 2026-12-04.
+
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
 the pull request is opened, code blocks keep their lines, and the footer stays its own paragraph. Per the author's
@@ -674,7 +683,9 @@ cases, as the new IMPORTANT admonition on the event publishing page of the refer
   inherited ones such as `Enum.name()`, which are now tagged with the value of that method.
 - Kotlin properties with a custom getter, and overridden `open val` properties, which are now tagged with the value of
   the getter, also without the Kotlin extension.
-- Java records with an explicitly declared accessor, which is now used instead of the component field.
+- Java records with an explicitly declared accessor, which is now used instead of the component field. A record that
+  also declares a public `getX()` for a tagged component now gets the value of `getX()` as an additional tag, next to
+  the value of the component, because the implicitly declared accessor stays a tagged member of its own.
 - Java fields and Kotlin properties whose getter throws an exception, which now make tag resolution fail, with or
   without the Kotlin extension. Before, the getter was not called and the field value was tagged, or no tag was produced
   when the field was `null`.
@@ -703,14 +714,15 @@ a value class is now read through its getter, when it has one, instead of its ba
 
 Measured with JMH on JDK 21 and JDK 25, each with and without `axon-kotlin`, for a Kotlin property, a Kotlin value class
 property, a Java field without an accessor, a Java field with a getter and a Java record: on JDK 21 with `axon-kotlin`,
-resolving the tags of the Kotlin property, the Kotlin value class property and the Java field with a getter took longer,
-which is the cost of calling the getter, and for the value class of boxing its value, instead of reading the field.
-Every other case except the Java record showed no significant difference; the Java record is covered in the next
-paragraph. The JMH benchmark is not included, because the repository has no JMH setup; it is available on request.
+resolving the tags of the Kotlin property, the Kotlin value class property and the Java field with a getter took longer;
+I have not isolated the cause, and in the other configurations these cases showed no significant difference. The Java
+record took longer in some runs on JDK 25, as the next paragraph explains, and every other case showed no significant
+difference. The JMH benchmark is not included, because the repository has no JMH setup; it is available on request.
 
-For Java records, this change cannot be as efficient as it could be. `javac` copies the `@EventTag` of a record
-component to the private field and to the implicitly declared accessor, so the resolver treats each tagged component as
-two tagged members and evaluates both on every call, and with this change it reads both through the accessor. That
+For Java records, the cost of this change is bounded by an existing inefficiency. `javac` copies the `@EventTag` of a
+record component to the private field and to the implicitly declared accessor, so the resolver treats each tagged
+component as two tagged members and evaluates both on every call, and with this change it reads both through the
+accessor, or the field through `getX()` when the record also declares one. That
 double evaluation already happens on `main` and is reported in #5372, which proposes to evaluate each record component
 once. This pull request does not change that and adds only a small cost of its own.
 
