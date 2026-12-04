@@ -572,6 +572,42 @@ head, with the one-minute load average between 1.45 and 2.49. The mean times per
 measurement sentences stay as they are. The final review by a fresh agent (step 6 of ADR-0013) follows, and step 7 only
 after the author approves the final diff and text.
 
+Final review on 2026-12-04: a fresh agent reviewed the whole branch and the draft with the unchanged review brief, as
+the final review of step 6 of ADR-0013, and reported no major finding, one minor finding and one nit. Minor: the
+no-difference sentence of the body left out Temurin 25 without `axon-kotlin`, a configuration that the cost measurement
+never ran, because Temurin 25 ran only the two configurations with the extension. Nit: the "Measured with JMH" sentences
+continued the "What changes" paragraph instead of standing in their own paragraph. The reviewer also suggested,
+optionally, offering the benchmark as a gist. That was not adopted: the body already offers the benchmark on request,
+and a gist would be a publication that needs the author's approval. The author decided on 2026-12-04 to measure the
+missing configuration rather than say that it was not measured, and to put the measurement sentences in their own
+paragraph. `upstream/main`, read with `ls-remote` and without a fetch, was `1f080bdd91` before and after the measurement,
+and the branch head was `c3ecd4a9cb` with the same seven commits and 17 files. The measurement used the harness of the
+cost measurement, compiled again with Kotlin 2.4.21 from the local Maven repository into class files byte-identical to
+those of 2026-12-02, and same-reactor `clean package` builds of `1f080bdd91` and `c3ecd4a9cb` with no Maven install. The
+two configurations without the Kotlin extension first resolved on Temurin 25 the same tags as on Temurin 21, and then ran
+four interleaved single-fork rounds per side on Temurin 25.0.5.1+2-LTS, base first in the odd rounds and head first in
+the even ones, over all five payloads, with the settings and the 99% intervals of the cost measurement and a one-minute
+load average between 2.46 and 4.98. No payload was slower or faster, so the body now counts every payload on JDK 25
+without `axon-kotlin` among the cases that showed no significant difference. The interval of the Java record, 33.2 +/-
+74.1 nanoseconds, is wide and contains 0, so the measurement does not rule out a difference of that size for it. The
+other numbers of the body come from the measurement of 2026-12-02 on `24867d5533` and `29ac5ccabd`, whose Temurin 21
+numbers with the extension the re-check of the final sync confirmed on the synced state. That re-check compiled its
+harness with Kotlin 2.5.0, which had replaced 2.4.21 as the `kotlinc` of the machine on 2026-12-03, so its four Kotlin
+classes differ from those of the cost measurement in their metadata (`mv=[2,5,0]` against `[2,4,0]`) while their method
+code is equal and its Java classes are byte-identical, so it timed the same code. A fresh final review of the changed
+text follows, and step 7 only after the author approves the final diff and text.
+
+The measurement without the Kotlin extension on Temurin 25 compared the base `1f080bdd91` with the synced head
+`c3ecd4a9cb`, in nanoseconds per resolution with 99% intervals and bytes allocated per resolution:
+
+| JDK | Payload                     | Kotlin extension | Base           | Head          | Difference    | Allocation base / head (bytes) | Verdict |
+| --- | --------------------------- | ---------------- | -------------- | ------------- | ------------- | ------------------------------ | ------- |
+| 25  | Kotlin property             | without          | 87.5 +/- 4.2   | 89.7 +/- 4.7  | 2.2 +/- 4.4   | 720 / 752                      | same    |
+| 25  | Kotlin value class property | without          | 88.1 +/- 1.8   | 86.7 +/- 5.0  | -1.4 +/- 5.3  | 744 / 736                      | same    |
+| 25  | Java field without accessor | without          | 88.7 +/- 8.3   | 88.0 +/- 10.0 | -0.6 +/- 9.0  | 720 / 736                      | same    |
+| 25  | Java field with getter      | without          | 86.8 +/- 6.4   | 86.9 +/- 5.2  | 0.1 +/- 5.7   | 704 / 696                      | same    |
+| 25  | Java record                 | without          | 138.6 +/- 73.8 | 171.8 +/- 6.2 | 33.2 +/- 74.1 | 968 / 992                      | same    |
+
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
 the pull request is opened, code blocks keep their lines, and the footer stays its own paragraph. Per the author's
@@ -624,14 +660,15 @@ field hides, such as a field of a superclass or an interface constant, so such a
 value. Tagged methods are invoked as before. The property is resolved once per payload type and cached together with the
 tagged members. The value is still read on every resolution, and with `axon-kotlin` a tagged Kotlin property that is not
 a value class is now read through its getter, when it has one, instead of its backing field.
+
 Measured with JMH as the mean time to resolve the tags of a payload with one tagged member, with 99% confidence
 intervals over six single-fork runs per side on JDK 21 and four on JDK 25, the time rose on JDK 21 with `axon-kotlin`
 from 112.0 +/- 7.7 ns to 126.1 +/- 1.8 ns for a Kotlin property, from 114.9 +/- 7.8 ns to 145.9 +/- 8.7 ns for a Kotlin
 value class property, and from 113.3 +/- 5.3 ns to 122.5 +/- 4.8 ns for a Java field with a getter, which is the cost of
 calling the getter, and for the value class of boxing its value, instead of reading the field. Java fields without an
-accessor and Java records on JDK 21, every payload on JDK 21 without `axon-kotlin`, and every payload on JDK 25 with
-`axon-kotlin` showed no significant difference. The JMH benchmark behind these numbers is not included, because the
-repository has no JMH setup; it is available on request.
+accessor and Java records on JDK 21, every payload on JDK 25 with `axon-kotlin`, and every payload on JDK 21 and JDK 25
+without `axon-kotlin` showed no significant difference. The JMH benchmark behind these numbers is not included, because
+the repository has no JMH setup; it is available on request.
 
 For Java payloads, and for Kotlin payloads without the Kotlin extension, this means that a public accessor of a tagged
 field, such as a getter `getId()` or a record-style `id()`, now provides the tag value instead of the raw field value.
