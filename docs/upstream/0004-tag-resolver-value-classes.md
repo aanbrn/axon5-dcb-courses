@@ -4,7 +4,7 @@ product: "axon"
 product-version: "5.4.2"
 status: "reported"
 workaround: true
-upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5328"]
+upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5328", "https://github.com/AxonIQ/AxonFramework/pull/5374"]
 reported: "2026-11-23"
 updated: "2026-12-04"
 ---
@@ -681,6 +681,13 @@ the performance paragraph names the read through `getX()` again, the long perfor
 the #4995 overlap sentence is the first commit and the co-author credit is its own sentence, and three clauses with an
 unclear reference (the `kotlin-reflect` commit details, the nullable value class case and the first verification item)
 are reworded. No claim was added or removed.
+
+Step 7 on 2026-12-04: after the author approved the shorter body with the claim check wording fixes, the branch
+`enhancement/5328/event-tag-property-access` was pushed to the author's fork and pull request #5374
+(<https://github.com/AxonIQ/AxonFramework/pull/5374>) was opened against `main` from commit `c3ecd4a9cb`, with each
+prose paragraph and list item joined into one line; the posted body was read back and has the same words as the
+approved text. GitHub reports the pull request as mergeable. The record stays `reported`, because the lifecycle has no
+state for an open fix pull request.
 
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
