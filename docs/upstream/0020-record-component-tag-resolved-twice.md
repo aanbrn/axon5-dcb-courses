@@ -110,8 +110,8 @@ AccessorOnly: @EventTag on field false, on accessor true, on record component fa
   tags: [Tag[key=courseId, value=c-1]]
 ```
 
-A longer probe with the same jars, run earlier the same day, printed what the options of the issue draft depend on. The
-cases of `ExplicitAccessor` and `AccessorOnly`, which it also covered, are in the reproducer output above.
+A longer probe with the same jars, run earlier the same day, printed facts that the proposal of the issue draft relies
+on. The cases of `ExplicitAccessor` and `AccessorOnly`, which it also covered, are in the reproducer output above.
 
 - For `CourseCreated`, a scan that mirrors `taggedMembersOf` (the field loop, then the method loop) over
   `ReflectionUtils.fieldsOf` and `ReflectionUtils.methodsOf` finds two members, the field `courseId` and the method
@@ -223,6 +223,15 @@ Axon Framework 5.4.2 by source and `main` as reproduced with the 5.4.2 links on 
 `@JvmRecord` case in one line, extends option 3 to `@EventTags`, says that the case came up while working on #5328, and
 shows a reproducer that includes the two workaround records, re-run without any measurement. No further review round
 runs before the author reads the text.
+
+Revised again on 2026-12-04 by the author's decision: the Wanted Behaviour section of the issue now proposes one
+coherent approach, to resolve a tagged record component as one unit, in place of the three alternatives it listed
+before. The approach adds `RECORD_COMPONENT` to the targets of `@EventTag` and `@EventTags`, walks
+`Class.getRecordComponents()` once per payload type, takes the tag keys from the component, its field and its accessor,
+reads the value once through the accessor and reports a failing read as a record component. The section names the
+behaviour change for a record like `UpperCased`, which would yield only the value of its accessor, and asks the
+maintainers whether they agree. The approach was neither built nor run, the section gives no figures, and the other
+sections of the issue are unchanged.
 
 Duplicate search on 2026-12-04, GET requests only, over issues and pull requests of every state of
 `AxonIQ/AxonFramework`. `AnnotationBasedTagResolver` found 8 hits: #5328 (open, the Kotlin value class issue), #5172
@@ -359,24 +368,31 @@ member and resolve the same tag as `CourseCreated`.
 
 ### Wanted Behaviour
 
-Each record component evaluated once. I see three ways, listed without a preference, and would like to hear which one
-you would accept, or another:
+Resolve a tagged record component as one unit:
 
-1. Skip the field of a record component when the accessor of that component carries the same tag keys. On `main` the
-   field is read through `Field.get` and the accessor is invoked, and the two agree for an implicitly declared accessor.
-   An explicitly declared accessor with the same key may return another value, as `UpperCased` does above, and then
-   skipping the field changes the tags from both values to the value of the accessor. A failing read would also be
-   reported as `method: ...` instead of `field: ...` in `TagResolutionException`.
-2. Resolve the record components once through `Class.getRecordComponents()`, taking the tag keys from the field and the
-   accessor of each component and reading the value once. This needs a separate path for records next to the field and
-   method loops, and a rule for a field and an explicitly declared accessor that carry different keys or return
-   different values.
-3. Add `RECORD_COMPONENT` to the targets of `@EventTag` (and to `@EventTags` for repeated tags) and read the components
-   through their accessors. `javac` still places the annotation on the field and on the accessor as well (a local
-   annotation with the shape of `@EventTag` and that target was present on the field, on the accessor and on the record
-   component), so the resolver would still have to skip those two members. It also changes a public annotation, and a
-   custom annotation that is meta-annotated with `@EventTag` does not benefit unless its own targets include
-   `RECORD_COMPONENT`.
+1. Add `RECORD_COMPONENT` to the targets of `@EventTag` and `@EventTags`, so that the annotation is present where it is
+   written and reflection over the record components sees it.
+2. For a record payload, walk `Class.getRecordComponents()` once and cache the result per payload type, as the tagged
+   members are cached today. For each component, collect the tag keys from the component itself, its field and its
+   accessor, and no longer add that field and that accessor as separate tagged members. A custom annotation that is
+   meta-annotated with `@EventTag` but lacks the `RECORD_COMPONENT` target keeps working, because `javac` still places
+   it on the field and on the accessor. Other tagged methods of a record, and all classes that are not records, are
+   resolved as today.
+3. Read the value of each component once, through the accessor, which is the public contract of a record component.
+4. Report a failing read as a record component, for example `record component: courseId`, instead of
+   `field: courseId` or `method: courseId` in `TagResolutionException`.
+
+Adding `RECORD_COMPONENT` alone does not remove the duplicate. `@EventTag` must keep its `FIELD` and `METHOD` targets
+for classes that are not records, so `javac` still places the annotation on the field and on the accessor as well: a
+local annotation with the shape of `@EventTag` and that target was present on the field, on the accessor and on the
+record component.
+
+This changes the result for one kind of record. A record whose explicitly declared accessor returns something other than
+the stored field, such as `UpperCased` above, yields both values today (`c-1` and `C-1`) and would yield only the value
+of the accessor (`C-1`). I see this as a correction, because the value of the accessor is the value of the record
+component, but it is a behaviour change, so I name it here for you to judge.
+
+Do you agree with this approach, including that change?
 
 Kotlin `@JvmRecord` classes may need the same treatment.
 
