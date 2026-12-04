@@ -18,8 +18,9 @@ courseId)`, `AnnotationBasedTagResolver` finds two tagged members for the one co
 accessor method, because `javac` copies the annotation of a record component to the field and to the implicitly declared
 accessor. On every `resolve` call it reads both members, one through `Field.get` and one by invoking the accessor,
 builds a tag set for each and lets `Collectors.toSet()` remove the duplicate tag. The resolved tags of a plain record
-are correct, so the defect is the doubled work per call. A record whose explicitly declared accessor is tagged with the
-same key and returns another value gets both values as tags, which shows that both members are read.
+are correct, so the only cost is that the per-member work is done twice per call. A record whose explicitly declared
+accessor is tagged with the same key and returns another value gets both values as tags, which shows that both members
+are read.
 
 Observed in the source of Axon Framework 5.4.2 and on upstream `main` at `1f080bdd91`, where the probe below ran.
 
@@ -29,8 +30,9 @@ duplicate was found while measuring the work for AxonIQ/AxonFramework#5328, see
 
 ## Minimal reproduction
 
-The reproducer is one Java file with two records and a `main` method that resolves the tags of each and prints what
-`javac` put on the field, the accessor and the record component. Compiled and run on 2026-12-04 with Temurin 25.0.5.1
+The reproducer is one Java file with four records and a `main` method that resolves the tags of each and prints what
+`javac` put on the field, the accessor and the record component. `ExplicitAccessor` and `AccessorOnly` are the two
+workaround records of the issue draft. Compiled and run on 2026-12-04 with Temurin 25.0.5.1
 against the module jars of upstream `main` at `1f080bdd91` (`axon-common`, `axon-messaging` and `axon-eventsourcing`
 5.5.0-SNAPSHOT, built from a local checkout of that commit), `jspecify`, `slf4j-api` and `reactive-streams` on the class
 path.
@@ -56,11 +58,30 @@ record UpperCased(@EventTag String courseId) {
     }
 }
 
+record ExplicitAccessor(@EventTag String courseId) {
+
+    @Override
+    public String courseId() {
+        return courseId;
+    }
+}
+
+record AccessorOnly(String courseId) {
+
+    @EventTag
+    @Override
+    public String courseId() {
+        return courseId;
+    }
+}
+
 public class Repro {
 
     public static void main(String[] args) throws Exception {
         var resolver = new AnnotationBasedTagResolver();
-        for (var payload : List.of(new CourseCreated("c-1"), new UpperCased("c-1"))) {
+        var payloads = List.of(
+                new CourseCreated("c-1"), new UpperCased("c-1"), new ExplicitAccessor("c-1"), new AccessorOnly("c-1"));
+        for (var payload : payloads) {
             var type = payload.getClass();
             System.out.println(type.getSimpleName()
                     + ": @EventTag on field " + type.getDeclaredField("courseId").isAnnotationPresent(EventTag.class)
@@ -80,14 +101,15 @@ CourseCreated: @EventTag on field true, on accessor true, on record component fa
   tags: [Tag[key=courseId, value=c-1]]
 UpperCased: @EventTag on field true, on accessor true, on record component false
   tags: [Tag[key=courseId, value=c-1], Tag[key=courseId, value=C-1]]
+ExplicitAccessor: @EventTag on field true, on accessor false, on record component false
+  tags: [Tag[key=courseId, value=c-1]]
+AccessorOnly: @EventTag on field false, on accessor true, on record component false
+  tags: [Tag[key=courseId, value=c-1]]
 ```
 
-A longer probe with the same classes printed, in the same run, what the options of the issue draft depend on:
+A longer probe with the same jars, run earlier the same day, printed what the options of the issue draft depend on. The
+cases of `ExplicitAccessor` and `AccessorOnly`, which it also covered, are in the reproducer output above.
 
-- A record whose accessor is declared explicitly without an annotation has the annotation on the field only, so only
-  the field is a tagged member and the tags are those of the plain record.
-- A record whose component is not tagged and whose explicitly declared accessor is tagged has one tagged member, the
-  accessor, and the tags are those of the plain record.
 - For `CourseCreated`, a scan that mirrors `taggedMembersOf` (the field loop, then the method loop) over
   `ReflectionUtils.fieldsOf` and `ReflectionUtils.methodsOf` finds two members, the field `courseId` and the method
   `courseId()`.
@@ -100,9 +122,10 @@ A longer probe with the same classes printed, in the same run, what the options 
 ## Root cause
 
 `@EventTag` has the targets `METHOD`, `FIELD` and `ANNOTATION_TYPE`, and no `RECORD_COMPONENT`
-([line 99][event-tag]). For an annotation without the `RECORD_COMPONENT` target, `javac` places the annotation of a
-record component on the private field and on the implicitly declared accessor, and the probe printed exactly that
-(`@EventTag` present on the field and on the accessor, absent on the record component).
+([line 99][event-tag]). Because `@EventTag` applies to fields and methods, `javac` propagates the annotation of a record
+component to the private field and to the implicitly declared accessor, and the reproducer printed exactly that
+(`@EventTag` present on the field and on the accessor, absent on the record component, which the annotation does not
+apply to).
 
 The resolver caches its tagged members per payload type in a `ClassValue` ([lines 96-101][resolver-cache]).
 `taggedMembersOf` loops over `ReflectionUtils.fieldsOf` and adds every tagged field, then loops over
@@ -157,13 +180,13 @@ pipeline of `resolve`; this is supporting context only. No new measurement was m
 [resolver-name]: https://github.com/AxonIQ/AxonFramework/blob/1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L218-L233
 [reflection-member]: https://github.com/AxonIQ/AxonFramework/blob/1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0/common/src/main/java/org/axonframework/common/ReflectionUtils.java#L448-L457
 [reflection-field]: https://github.com/AxonIQ/AxonFramework/blob/1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0/common/src/main/java/org/axonframework/common/ReflectionUtils.java#L101-L108
-[resolver-542-resolve]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L79
-[resolver-542-streams]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L83-L117
+[resolver-542-resolve]: https://github.com/AxonIQ/AxonFramework/blob/22acd58b9f59ee39d2c4efd32ca987efee420bcd/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L79
+[resolver-542-streams]: https://github.com/AxonIQ/AxonFramework/blob/22acd58b9f59ee39d2c4efd32ca987efee420bcd/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L83-L117
 
 ## Workaround
 
-None, and none is needed: the resolved tags are correct, and only the work per call is doubled. This repository tracks
-no Java source, so no code here depends on the duplicate or avoids it.
+None, and none is needed: the resolved tags are correct, and the only cost is that the per-member work is done twice per
+call. This repository tracks no Java source, so no code here depends on the duplicate or avoids it.
 
 ## Removal criteria
 
@@ -182,13 +205,21 @@ the resolver evaluates one member for `CourseCreated`, not that the output of `U
 
 Target: `AxonIQ/AxonFramework`, as an enhancement request that follows the four headings of the upstream template
 `2_enhancement_request.md` (Enhancement Description, Current Behaviour, Wanted Behaviour, Possible Workarounds). The
-resolved tags are correct, because the set removes the duplicate, and only the work per call is doubled; the bug
-template asks for an expected behaviour that differs from the actual one, which this case does not have. The issue type
+resolved tags are correct, because the set removes the duplicate, and the only cost is that the per-member work is done
+twice per call; the bug template asks for an expected behaviour that differs from the actual one, which this case does not have. The issue type
 is left to the maintainers.
 
-Status on 2026-12-04: drafted, not posted. Posting waits for an independent fresh-agent review and the author's approval
-under the Publication rules of ADR-0013. The body will be hand-wrapped like this record and joined per paragraph when it
-is posted, as UP-0018 notes.
+Status on 2026-12-04: drafted, not posted. The independent fresh-agent review ran on 2026-12-04 (see the next paragraph),
+and posting depends only on the author's approval of the final text under the Publication rules of ADR-0013. The body
+will be hand-wrapped like this record and joined per paragraph when it is posted, as UP-0018 notes.
+
+Revised on 2026-12-04 after an independent fresh-agent review, whose findings the author approved closing in full. The
+issue now carries only the main figure of the measurement and no timing of the unpublished branch for #5328, attributes
+the propagation to the field and method targets of `@EventTag`, words the cost as per-member work done twice, names
+Axon Framework 5.4.2 by source and `main` as reproduced with the 5.4.2 links on the tagged commit, mentions the Kotlin
+`@JvmRecord` case in one line, extends option 3 to `@EventTags`, says that the case came up while working on #5328, and
+shows a reproducer that includes the two workaround records, re-run without any measurement. No further review round
+runs before the author reads the text.
 
 Duplicate search on 2026-12-04, GET requests only, over issues and pull requests of every state of
 `AxonIQ/AxonFramework`. `AnnotationBasedTagResolver` found 8 hits: #5328 (open, the Kotlin value class issue), #5172
@@ -208,7 +239,9 @@ quick task 261204-jph skipped the record field member on that branch; the author
 the #5328 pull request is open. The pull request for #5328, not yet opened, will reference the new issue instead of
 carrying an unrelated change.
 
-Open question for the author: whether the issue should offer a pull request. As drafted it does not.
+Open questions for the author: whether the issue should offer a pull request (as drafted it does not), and the Kotlin
+`@JvmRecord` case: where Kotlin places an annotation on the property of a `@JvmRecord` class was not verified, so the
+issue mentions the case in one neutral line and asks nothing about it.
 
 Title: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice, as field and as accessor
 
@@ -222,12 +255,13 @@ evaluated once?
 
 ### Current Behaviour
 
-Axon Framework 5.4.2 and `main` at commit 1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0 (5.5.0-SNAPSHOT).
+Axon Framework 5.4.2 (by source) and `main` at commit 1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0 (reproduced).
 
 `@EventTag` has the targets `METHOD`, `FIELD` and `ANNOTATION_TYPE`
 ([source](https://github.com/AxonIQ/AxonFramework/blob/1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0/eventsourcing/src/main/java/org/axonframework/eventsourcing/annotation/EventTag.java#L99)).
-Without a `RECORD_COMPONENT` target, `javac` places the annotation of a record component on the private field and on the
-implicitly declared accessor, so the resolver sees two tagged members for one component. `taggedMembersOf` collects
+Because `@EventTag` applies to fields and methods, `javac` propagates the annotation of a record component to the private
+field and to the implicitly declared accessor, so the resolver sees two tagged members for one component.
+`taggedMembersOf` collects
 every tagged field and then every tagged method
 ([source](https://github.com/AxonIQ/AxonFramework/blob/1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L116-L129)).
 `resolve` streams the cached members on every call, reads each one through `ReflectionUtils.getMemberValue` and merges
@@ -240,7 +274,7 @@ without a key yields the same tag key for both members, because a record accesso
 ([source](https://github.com/AxonIQ/AxonFramework/blob/1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L218-L233)).
 Axon Framework 5.4.2 has the same duplicate: its `resolve` concatenates a stream of tagged fields and a stream of tagged
 methods, and each of them inspects the members of the payload class on every call
-([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L79-L117)).
+([source](https://github.com/AxonIQ/AxonFramework/blob/22acd58b9f59ee39d2c4efd32ca987efee420bcd/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L79-L117)).
 
 This reproducer was compiled and run with Temurin 25.0.5.1 against the module jars of `main` at the commit above:
 
@@ -265,11 +299,30 @@ record UpperCased(@EventTag String courseId) {
     }
 }
 
+record ExplicitAccessor(@EventTag String courseId) {
+
+    @Override
+    public String courseId() {
+        return courseId;
+    }
+}
+
+record AccessorOnly(String courseId) {
+
+    @EventTag
+    @Override
+    public String courseId() {
+        return courseId;
+    }
+}
+
 public class Repro {
 
     public static void main(String[] args) throws Exception {
         var resolver = new AnnotationBasedTagResolver();
-        for (var payload : List.of(new CourseCreated("c-1"), new UpperCased("c-1"))) {
+        var payloads = List.of(
+                new CourseCreated("c-1"), new UpperCased("c-1"), new ExplicitAccessor("c-1"), new AccessorOnly("c-1"));
+        for (var payload : payloads) {
             var type = payload.getClass();
             System.out.println(type.getSimpleName()
                     + ": @EventTag on field " + type.getDeclaredField("courseId").isAnnotationPresent(EventTag.class)
@@ -287,21 +340,17 @@ CourseCreated: @EventTag on field true, on accessor true, on record component fa
   tags: [Tag[key=courseId, value=c-1]]
 UpperCased: @EventTag on field true, on accessor true, on record component false
   tags: [Tag[key=courseId, value=c-1], Tag[key=courseId, value=C-1]]
+ExplicitAccessor: @EventTag on field true, on accessor false, on record component false
+  tags: [Tag[key=courseId, value=c-1]]
+AccessorOnly: @EventTag on field false, on accessor true, on record component false
+  tags: [Tag[key=courseId, value=c-1]]
 ```
 
-The tags of the plain record are right, so only the work is doubled: per `resolve` call there are two reflective reads,
-two tag sets and the objects they allocate. `UpperCased` shows that both members are read, because its field and its
-accessor yield different values for the same key.
-
-Measured with JMH on Temurin 25 in 8 interleaved single-fork rounds (5 warm-up and 10 measured one-second iterations),
-with `axon-kotlin` on the classpath, for a record with one tagged component, as the average time and the bytes allocated
-per `resolve` call, with 99% Student t intervals over the 8 fork means: `main` at 1f080bdd91 took 128.4 +/- 3.7 ns and
-968 bytes, and a build of the branch prepared for #5328 (not yet opened as a pull request) with the field member of such
-a record skipped took 87.1 +/- 2.3 ns and 714 bytes. That branch is not `main`, and `main` plus that change alone
-was not measured, so the difference shows the order of the gain, not its exact size. On Temurin 25 this payload runs in
-two speed modes across forks, all 8 `main` forks of these rounds were in the faster one, and a compile log of the slower
-mode shows C2 not inlining `java.util.AbstractList$RandomAccessSpliterator::forEachRemaining` in the stream of
-`resolve`.
+The tags of the plain record are right, so the only cost is that the per-member work is done twice: two reflective reads
+and two tag sets per `resolve` call. On `main` at 1f080bdd91 the call took 128.4 +/- 3.7 ns and 968 bytes for a record
+like `CourseCreated` (JMH, Temurin 25). `UpperCased` shows that both members are read, because its field and its
+accessor yield different values for the same key. `ExplicitAccessor` and `AccessorOnly` each carry the annotation on one
+member and resolve the same tag as `CourseCreated`.
 
 ### Wanted Behaviour
 
@@ -317,43 +366,23 @@ you would accept, or another:
    accessor of each component and reading the value once. This needs a separate path for records next to the field and
    method loops, and a rule for a field and an explicitly declared accessor that carry different keys or return
    different values.
-3. Add `RECORD_COMPONENT` to the targets of `@EventTag` and read the components through their accessors. `javac` still
-   places the annotation on the field and on the accessor as well (a local annotation with the shape of `@EventTag` and
-   that target was present on the field, on the accessor and on the record component), so the resolver would still have
-   to skip those two members. It also changes a public annotation, and a custom annotation that is meta-annotated with
-   `@EventTag` does not benefit unless its own targets include `RECORD_COMPONENT`.
+3. Add `RECORD_COMPONENT` to the targets of `@EventTag` (and to `@EventTags` for repeated tags) and read the components
+   through their accessors. `javac` still places the annotation on the field and on the accessor as well (a local
+   annotation with the shape of `@EventTag` and that target was present on the field, on the accessor and on the record
+   component), so the resolver would still have to skip those two members. It also changes a public annotation, and a
+   custom annotation that is meta-annotated with `@EventTag` does not benefit unless its own targets include
+   `RECORD_COMPONENT`.
 
-Kotlin classes compiled as JVM records (`@JvmRecord`) are a case that any of these has to cover. I have not checked
-where Kotlin places an annotation on the property of such a class, so I would rather ask how you want that case treated.
+Kotlin `@JvmRecord` classes may need the same treatment.
 
-The pull request for #5328, which touches the same resolver, will reference this issue.
+This came up while working on #5328, which touches the same resolver.
 
 ### Possible Workarounds
 
-Declare the accessor explicitly without the annotation, which leaves only the field as the tagged member and the same
-tag as before, or leave the component untagged and put `@EventTag` on an explicitly declared accessor, which leaves only
-the accessor as the tagged member:
-
-```java
-record ExplicitAccessor(@EventTag String courseId) {
-
-    @Override
-    public String courseId() {
-        return courseId;
-    }
-}
-
-record AccessorOnly(String courseId) {
-
-    @EventTag
-    @Override
-    public String courseId() {
-        return courseId;
-    }
-}
-```
-
-Both cost boilerplate for every tagged component.
+Declare the accessor explicitly without the annotation, as `ExplicitAccessor` does, which leaves only the field as the
+tagged member, or leave the component untagged and put `@EventTag` on an explicitly declared accessor, as `AccessorOnly`
+does, which leaves only the accessor as the tagged member. The output above shows that both resolve the same tag as
+`CourseCreated`. Both cost boilerplate for every tagged component.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
