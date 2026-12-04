@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-04T14:49:26.365Z"
+last_updated: "2026-12-04T17:08:59.899Z"
 last_activity: 2026-12-04
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 4dd7efe746b75c4345fb61d2685438d1d928b7ef
+state_head: fb11d11f40a4e3bede2cf59b2eb7c8af24d97544
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-04 - Completed quick task 261204-t8e: verified the CodeRabbit findings on AxonIQ/AxonFramework#5374; author decision on fixes next
+Last activity: 2026-12-05 - #5374 converted to draft; MemberValueResolver approach proposed on #5328; waiting for the maintainer
 
 Progress: [██░░░░░░░░] 23%
 
@@ -283,6 +283,7 @@ Recent decisions affecting current work:
 | 118 | Apply the claim check wording fixes to the shortened #5328 pull request body | 2026-12-04 | 1077f07 | — |
 | 119 | Publish the #5328 pull request as AxonIQ/AxonFramework#5374 and record it in UP-0004 | 2026-12-04 | ce6f2aa | — |
 | 261204-t8e | Verify the CodeRabbit review findings on AxonIQ/AxonFramework#5374 with probes on head and base | 2026-12-04 | 4dd7efe | [261204-t8e-verify-the-coderabbit-review-findings-on](./quick/261204-t8e-verify-the-coderabbit-review-findings-on/) |
+| 121 | Record the UP-0004 change of approach: #5374 to draft, MemberValueResolver proposal on #5328, maintainer-answer correction | 2026-12-05 | fb11d11 | — |
 
 ## Deferred Items
 
