@@ -80,7 +80,10 @@ public class Repro {
     public static void main(String[] args) throws Exception {
         var resolver = new AnnotationBasedTagResolver();
         var payloads = List.of(
-                new CourseCreated("c-1"), new UpperCased("c-1"), new ExplicitAccessor("c-1"), new AccessorOnly("c-1"));
+                new CourseCreated("c-1"),
+                new UpperCased("c-1"),
+                new ExplicitAccessor("c-1"),
+                new AccessorOnly("c-1"));
         for (var payload : payloads) {
             var type = payload.getClass();
             System.out.println(type.getSimpleName()
@@ -321,7 +324,10 @@ public class Repro {
     public static void main(String[] args) throws Exception {
         var resolver = new AnnotationBasedTagResolver();
         var payloads = List.of(
-                new CourseCreated("c-1"), new UpperCased("c-1"), new ExplicitAccessor("c-1"), new AccessorOnly("c-1"));
+                new CourseCreated("c-1"),
+                new UpperCased("c-1"),
+                new ExplicitAccessor("c-1"),
+                new AccessorOnly("c-1"));
         for (var payload : payloads) {
             var type = payload.getClass();
             System.out.println(type.getSimpleName()
