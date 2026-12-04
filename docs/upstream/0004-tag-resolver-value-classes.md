@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5328", "https://github.com/AxonIQ/AxonFramework/pull/5374"]
 reported: "2026-11-23"
-updated: "2026-12-04"
+updated: "2026-12-05"
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -123,8 +123,10 @@ the pull request waits for it.
 Maintainer answer on 2026-11-26 ([comment](https://github.com/AxonIQ/AxonFramework/issues/5328#issuecomment-7197075967)):
 option 1, the fix in core through the property access strategy, with the explicit condition that no pure Java module of
 Axon Framework gets a Kotlin dependency. Option 1 meets it: the Kotlin-specific reading stays in the extension's
-`KotlinReflectPropertyAccessStrategy`, which core only finds through `META-INF/services`. The answer does not comment on
-the accessor-over-field change for Java payloads, so the pull request description states it explicitly. The issue stays
+`KotlinReflectPropertyAccessStrategy`, which core only finds through `META-INF/services`. The author's comment had asked
+explicitly whether the accessor-over-field change for Java payloads in option 1 is acceptable, so choosing option 1
+accepts it implicitly (corrected on 2026-12-05; this paragraph first said the answer does not comment on it); the pull
+request description states the change explicitly. The issue stays
 assigned to the author and moved to milestone "Release 5.5.0" (due 2027-01-14), the same milestone as the UP-0001 pull
 request (AxonFramework#5338). Next step: the pull request, prepared in a fork cloned outside this repository; the
 author reviews the diff and the description before it is opened.
@@ -783,3 +785,107 @@ Verification:
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
+
+### Change of approach on 2026-12-05
+
+The behaviour changes that #5374 introduces and the automated CodeRabbit review of it (verified in quick task
+261204-t8e) showed problems that come from reading a tagged field through the `PropertyAccessStrategy`, not from the
+implementation: the accessor-over-field change reaches every Java payload with a tagged field, a tagged field and its
+tagged accessor run the accessor twice, a hidden public field is found through the unspecified order of
+`Class.getFields()`, and the supporting commits change the strategies for their other users, with one regression for a
+value-class-typed property declared in the body of another value class. By the author's decision, the record proposes a
+narrower approach to the maintainer: a field tag takes the field value and a method tag the method value, as on `main`,
+and Kotlin converts a field value to its property's value class through a small `MemberValueResolver` extension point in
+`common`, built like `NullabilityResolver`. If the maintainer agrees, a new pull request replaces #5374; the defects of
+the property access strategies become separate issues, except the `NullPointerException` that #4995 addresses.
+
+On 2026-12-05, after a fresh-agent review of the drafts and the author's approval, #5374 was converted to a draft, the
+proposal was posted on #5328 ([comment](https://github.com/AxonIQ/AxonFramework/issues/5328#issuecomment-7418463041))
+and a note on #5374 ([comment](https://github.com/AxonIQ/AxonFramework/pull/5374#issuecomment-7418469026)). Both texts
+were posted with each prose paragraph and list item joined into one line, read back, and have the same words as the
+approved texts below. The record stays `reported`.
+
+Comment on #5328:
+
+````markdown
+Following your choice of option 1, I implemented it in #5374. The behaviour changes it introduces and an automated
+review of it showed problems that come from reading a tagged field through the `PropertyAccessStrategy`, rather than
+from the implementation:
+
+- The accessor-over-field change I asked about turned out to reach further than I expected. For any Java payload with a
+  tagged field, a public `getX()` or `x()` method now supplies the tag value, a getter that throws now breaks tag
+  resolution, and #5374 lists further cases. None of them is needed to fix #5328, which is about Kotlin value classes.
+- When a field and its accessor are both tagged, the accessor runs twice per resolution, once for each tagged member
+  ([review](https://github.com/AxonIQ/AxonFramework/pull/5374#pullrequestreview-6189344499)).
+- A tagged public field that hides a public field of the same name is looked up by name in `Class.getFields()`, whose
+  order the JDK does not specify, so reading the right value rests on an implementation detail: HotSpot happens to list
+  the declared field first ([review comment](https://github.com/AxonIQ/AxonFramework/pull/5374#discussion_r4800086103)).
+- The strategies are shared with `PropertyBasedEntityIdResolver`, `PropertySequencingPolicy` and
+  `AnnotatedEntityModelRoutingKeyMatcher`. To serve tags, four supporting commits of #5374 change the strategies, which
+  changes their behaviour for those users as well, and one of these changes broke reading a property of a value class
+  type that is declared in the body of another value class, which works on `main` ([review
+  comment](https://github.com/AxonIQ/AxonFramework/pull/5374#discussion_r4800086128)).
+
+I would therefore like to propose a narrower approach, under the same condition that no pure Java module gets a Kotlin
+dependency. It leaves the property access strategies untouched for their other users and keeps the Kotlin specifics in
+the extension, while all languages keep sharing one tag resolver:
+
+- A tag on a field takes the value of the field, and a tag on a method the value of the method, as on `main`.
+- For Kotlin, the value of a field is converted to the type its property declares, so a value class property is tagged
+  with the `toString()` of the value class instead of its underlying value. This goes through a small extension point in
+  `common`, built like `NullabilityResolver`: implementations are discovered through `ServiceLoader` and ordered by
+  `@Priority`, the discovered resolvers are cached per inspected class, and the Kotlin extension provides one. A sketch:
+
+```java
+@Internal
+public interface MemberValueResolver {
+
+    // Asked once per member while a payload type is inspected; null when it does not handle the member.
+    @Nullable MemberValueReader readerFor(Member member);
+
+    // Consults the resolvers on the class path and falls back to ReflectionUtils.getMemberValue.
+    static MemberValueReader resolveReader(Member member) { ... }
+}
+
+@Internal
+@FunctionalInterface
+public interface MemberValueReader {
+
+    @Nullable Object read(Object target);
+}
+```
+
+`AnnotationBasedTagResolver` asks for a reader of each tagged member when it inspects the payload type, instead of
+calling `ReflectionUtils.getMemberValue` directly. The Kotlin implementation handles a field of a Kotlin class whose
+property has a value class type that the field does not hold as such, and boxes a non-null field value into the value
+class, while a `null` stays `null`; for any other member it returns `null`. Deciding once per member keeps
+kotlin-reflect off the per-event path.
+
+With this, the only behaviour change is for Kotlin value class properties when the Kotlin extension is on the classpath:
+new events of such payloads get a different tag value than the stored ones, which the documentation would point out, as
+#5374 does. A value class that implements `Iterable` or `Map` is expanded like any other such value. Records stay as
+they are, which #5372 covers, and `@get:EventTag` on a value class property stays out of scope; the new pull request
+would document that the property itself should be tagged. `AnnotationBasedEntityIdResolver` reads `@TargetEntityId`
+members with `ReflectionUtils.getMemberValue` as well, so the same extension point could later address #3761.
+
+If you agree, I will open a new pull request with this approach and close #5374. I will report the defects of the
+property access strategies that #5374 worked around as separate issues, apart from the `NullPointerException` for
+non-Kotlin classes, which #4995 already addresses. The new pull request would not touch the property access strategies,
+so it would not overlap with #4995. In the meantime, I have converted #5374 to a draft.
+
+Do you agree with this approach, and do you have a preference for the names or the package? I would use
+`org.axonframework.common.member`.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+Note on #5374:
+
+```markdown
+I am converting this pull request to a draft. The behaviour changes it introduces and its automated review showed
+problems with reading tagged fields through the `PropertyAccessStrategy` that come from the approach itself, so I
+proposed a narrower approach in #5328 (https://github.com/AxonIQ/AxonFramework/issues/5328#issuecomment-7418463041). If
+the maintainers agree, a new pull request will replace this one.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
