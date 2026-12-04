@@ -657,6 +657,23 @@ slower only with `axon-kotlin`, because the read path of a Java payload is the s
 the body no longer states a cause and says the Java record took longer in some runs on Temurin 25. Third, the record
 paragraph opens with the existing inefficiency. No new review round runs, by the author's cap of 2026-12-04.
 
+Shorter body on 2026-12-04: the author found the body long and hard to read and approved a seven-part structure: what
+the pull request does, the behaviour change as a short list with the admonition and the upgrade advice, the
+access-strategy commits one line each, the performance in a few sentences without figures, the overlap with #4995, the
+formatting in one sentence and the verification. The body went from 1861 to 968 words, counted with `wc -w` inside the
+fence. Statements that the commit messages of the branch, the Javadoc of `AnnotationBasedTagResolver` and `@EventTag`
+or the reference guide pages of the branch already make, or that the remaining text implies, left the body, among them
+the `kotlin-reflect` cases of the strategy (`box-impl`, private nested and file-private value classes, generic
+superclasses), the field read fallbacks of the resolver, the accessor rules and the full wording of the affected cases;
+the other statements stayed, some shortened. One statement is new, approved by the author: a verification item says,
+without figures, that most of the diff is tests and test fixtures and that the small production change is nearly all in
+two classes. Its source is `git diff --numstat 1f080bdd91..c3ecd4a9cb`: the 9 test and fixture files add 1796 lines,
+the 6 production files add 465 and remove 31, of which `KotlinReflectPropertyAccessStrategy.kt` and
+`AnnotationBasedTagResolver.java` add 451 and remove 29, and the 2 reference guide pages add 40 and remove 2. No other
+claim was added. The claim map of quick task 261204-q3x lists where each statement of the former body lives now. The
+branch, the title and the review brief are unchanged, the clone was only read and nothing was posted. A check by a
+fresh agent that no claim was lost follows, and step 7 of ADR-0013 only after the author approves the text.
+
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
 the pull request is opened, code blocks keep their lines, and the footer stays its own paragraph. Per the author's
@@ -670,133 +687,81 @@ Title: Read `@EventTag` fields through the `PropertyAccessStrategy`
 ````markdown
 Resolves #5328
 
-This changes the tag values of new events for some payloads, while stored events keep the tags they were appended with.
-`EventCriteria` built from the old tag values then stop matching part of the history, without any error. The affected
-cases, as the new IMPORTANT admonition on the event publishing page of the reference guide lists them:
+`AnnotationBasedTagResolver` now reads a tagged field through `PropertyAccessStrategy.getProperty`, following option 1
+of the issue, so with `axon-kotlin` on the classpath a Kotlin `value class` property is tagged with the `toString()` of
+the value class instead of its underlying value. As requested in the issue, no pure Java module gets a Kotlin
+dependency: there are no POM changes, `common` and `eventsourcing` gain no Kotlin import, and the Kotlin-specific
+reading stays in `KotlinReflectPropertyAccessStrategy` of the Kotlin extension.
 
-- Kotlin `value class` properties with the Kotlin extension (`axon-kotlin`) on the classpath, which are now tagged with
-  the `toString()` of the value class instead of the one of its underlying value. This is the fix for the issue. Without
-  the extension, the same happens to a value class property that also has a public getter returning the value class
-  instance, such as a property overriding a property of a generic interface. Without an override of `toString()`, the
-  tag holds the generated form such as `CourseId(value=...)`, so value classes used as tags should override it.
-- Java fields, and Kotlin properties without the Kotlin extension, with a public `getX()` or `x()` method, including
-  inherited ones such as `Enum.name()`, which are now tagged with the value of that method.
-- Kotlin properties with a custom getter, and overridden `open val` properties, which are now tagged with the value of
-  the getter, also without the Kotlin extension.
-- Java records with an explicitly declared accessor, which is now used instead of the component field. A record that
-  also declares a public `getX()` for a tagged component now gets the value of `getX()` as an additional tag, next to
-  the value of the component, because the implicitly declared accessor stays a tagged member of its own.
-- Java fields and Kotlin properties whose getter throws an exception, which now make tag resolution fail, with or
-  without the Kotlin extension. Before, the getter was not called and the field value was tagged, or no tag was produced
-  when the field was `null`.
-- Uninitialized `lateinit` properties that are read through a getter, such as public ones, which now make tag resolution
-  fail instead of producing no tag, with or without the Kotlin extension.
+Behaviour change: for some payloads, new events get other tag values, while stored events keep their tags, so
+`EventCriteria` built from the old values stop matching part of the history, without any error:
 
-The admonition advises checking the tags events produce before upgrading, and adjusting criteria, or upcasting or
-re-tagging stored events, where needed.
+- Kotlin `value class` properties, with `axon-kotlin`, or without it when a public getter returns the value class
+  instance: now tagged with the `toString()` of the value class.
+- Java fields, and Kotlin properties without `axon-kotlin`, with a public `getX()` or `x()` method: now tagged with the
+  value of that method.
+- Kotlin properties with a custom getter, and overridden `open val` properties: now tagged with the value of the getter.
+- Java records with an explicitly declared accessor: now tagged with its value. A record that also declares a public
+  `getX()` for a tagged component gets the value of `getX()` as an additional tag, because the implicitly declared
+  accessor stays a tagged member too.
+- Java fields and Kotlin properties whose getter throws an exception: tag resolution now fails, where before the field
+  value was tagged, or no tag was produced for a `null` field.
+- Uninitialized `lateinit` properties read through a getter: tag resolution now fails instead of producing no tag.
 
-The property access changes below also apply to the other users of `PropertyAccessStrategy`, namely
-`PropertyBasedEntityIdResolver`, `PropertySequencingPolicy` and `AnnotatedEntityModelRoutingKeyMatcher`. With the Kotlin
-extension, a nullable value class property holding `null` now resolves to `null`, so `PropertyBasedEntityIdResolver`
-rejects it instead of returning a value class instance wrapping `null`, private Kotlin properties become readable, and
-an exception thrown by a getter is rethrown as is instead of wrapped in an `InvocationTargetException`; static
-no-argument methods are no longer accessors, and public fields of non-public types become readable.
+A new IMPORTANT admonition on the event publishing page lists these cases and advises checking the tags events produce
+before upgrading, and adjusting criteria, or upcasting or re-tagging stored events, where needed.
 
-What changes, following option 1 of the issue: `AnnotationBasedTagResolver` keeps finding the tagged fields and methods
-as before, but now reads a tagged field through `PropertyAccessStrategy.getProperty`, by the name of the field and on
-the class that declares the field. It reads the field directly when no strategy resolves the property, and also when
-resolving it fails, after logging a warning, so a faulty strategy cannot break tagging that worked before. It also reads
-a non-public tagged field directly when the strategies resolve only a public field of the same name that the tagged
-field hides, such as a field of a superclass or an interface constant, so such a field is never tagged with the hidden
-value. Tagged methods are invoked as before. The property is resolved once per payload type and cached together with the
-tagged members. The value is still read on every resolution, and with `axon-kotlin` a tagged Kotlin property that is not
-a value class is now read through its getter, when it has one, instead of its backing field.
+Supporting commits, each detailed in its commit message; the access-strategy changes also apply to the other users of
+`PropertyAccessStrategy` (`PropertyBasedEntityIdResolver`, `PropertySequencingPolicy` and
+`AnnotatedEntityModelRoutingKeyMatcher`):
 
-Measured with JMH on JDK 21 and JDK 25, each with and without `axon-kotlin`, for a Kotlin property, a Kotlin value class
-property, a Java field without an accessor, a Java field with a getter and a Java record: on JDK 21 with `axon-kotlin`,
-resolving the tags of the Kotlin property, the Kotlin value class property and the Java field with a getter took longer;
-I have not isolated the cause, and in the other configurations these cases showed no significant difference. The Java
-record took longer in some runs on JDK 25, as the next paragraph explains, and every other case showed no significant
-difference. The JMH benchmark is not included, because the repository has no JMH setup; it is available on request.
-
-For Java records, the cost of this change is bounded by an existing inefficiency. `javac` copies the `@EventTag` of a
-record component to the private field and to the implicitly declared accessor, so the resolver treats each tagged
-component as two tagged members and evaluates both on every call, and with this change it reads both through the
-accessor, or the field through `getX()` when the record also declares one. That
-double evaluation already happens on `main` and is reported in #5372, which proposes to evaluate each record component
-once. This pull request does not change that and adds only a small cost of its own.
-
-For Java payloads, and for Kotlin payloads without the Kotlin extension, this means that a public accessor of a tagged
-field, such as a getter `getId()` or a record-style `id()`, now provides the tag value instead of the raw field value.
-An accessor is any public instance method of the class declaring the field, including inherited ones, with that name, no
-parameters and a return type other than `void`. When both exist, `getId()` takes precedence over `id()`. A field of a
-superclass is never read through an accessor that only a subclass declares, while an accessor that a subclass overrides
-still provides the value. The Javadoc of `AnnotationBasedTagResolver` and `@EventTag` and the event publishing page
-describe these rules.
-
-As requested in the issue, no pure Java module gets a Kotlin dependency: there are no POM changes, and `common` and
-`eventsourcing` gain no Kotlin import. The Kotlin-specific reading stays in `KotlinReflectPropertyAccessStrategy` of the
-Kotlin extension, which core finds through `ServiceLoader` (`META-INF/services`) and which takes precedence over the
-default strategies. Since the resolver now reads tagged fields through that strategy first, the strategy has to handle
-the cases that tagging handles today through the field read. It now also reads private properties, which
-`kotlin-reflect` refuses with an `IllegalCallableAccessException` unless they are made accessible, and it boxes value
-class properties itself, through the `box-impl` method of the value class, instead of relying on `kotlin-reflect`. For a
-nullable value class property that holds `null`, `kotlin-reflect` returns an instance wrapping `null`, such as
-`CourseId(null)`, which would be tagged `course_null`; the strategy reads it as `null`. For a property typed as a
-private nested or file-private value class, `kotlin-reflect` fails with an `IllegalCallableAccessException` even when
-the property is made accessible, and for a property inherited from a generic superclass with a value class as its type
-argument it fails with an `IllegalArgumentException`; the strategy reads both. The simpler route, making the property
-accessible and checking for `null`, does not cover these cases: with the property made accessible, `kotlin-reflect`
-still returns the instance wrapping `null`, which a `null` check does not catch, and still fails for the private nested,
-file-private and generic superclass cases. The strategy returns `null`, so the other strategies or the direct field read
-apply, when a property or the `box-impl` method of its value class cannot be made accessible, or when `kotlin-reflect`
-fails internally.
-
-The supporting commits:
-
-- `KotlinReflectPropertyAccessStrategy` returns `null` instead of throwing a `NullPointerException` for classes that are
-  not Kotlin classes and for unknown property names, and reads property values that are `null` instead of throwing.
+- `KotlinReflectPropertyAccessStrategy` returns `null` instead of throwing a `NullPointerException` for non-Kotlin
+  classes and unknown property names, and reads `null` property values.
 - `DirectlyAccessedProperty` makes its field accessible with `Field.trySetAccessible`, so a public field of a non-public
-  type, such as a nested or package-private event class, stays readable from another package.
-- `AbstractMethodPropertyAccessStrategy` no longer treats static methods as accessors, so a static factory method such
-  as `empty()` cannot provide the value of a tagged field named `empty`.
-- `KotlinReflectPropertyAccessStrategy` reads private properties and boxes value class properties itself, as described
-  above. It reads other properties through their getter or backing field instead of the `call` of `kotlin-reflect`.
-  It also rethrows the exception of a getter as is, rather than wrapped in an `InvocationTargetException`. This
-  commit stands on its own on top of the first commit and can be split into a separate pull request if you prefer,
-  merged before or together with this change: the tagging commits need it, because without it tagging a private
-  property would fail and a nullable value class property holding `null` would be tagged `course_null`, where today the
-  first is tagged and the second is not.
-- The reference guide: the event publishing page and the Kotlin property access page describe how tagged fields and
-  properties are read.
+  type stays readable from another package.
+- `AbstractMethodPropertyAccessStrategy` no longer treats static methods, such as a factory method `empty()`, as
+  accessors.
+- `KotlinReflectPropertyAccessStrategy` reads private properties and boxes value class properties itself, so a nullable
+  value class property holding `null` resolves to `null`, which `PropertyBasedEntityIdResolver` rejects, instead of an
+  instance wrapping `null`; it reads other properties through their getter or backing field and rethrows the exception
+  of a getter as is. The commit message details where `kotlin-reflect` fails or is wrong, which making the property
+  accessible and checking for `null` does not cover. Tagging needs this commit, which stands on its own on top of the
+  first commit and, if you prefer, can be a separate pull request, merged before or together with this change.
+- The reference guide pages on event publishing and Kotlin property access describe how tagged fields and properties are
+  read.
 
-The first commit overlaps with the draft pull request #4995: both make `KotlinReflectPropertyAccessStrategy.propertyFor`
-return `null` instead of throwing a `NullPointerException`, and both declare the nullable return of
-`PropertyAccessStrategy.propertyFor`. This change needs that fix: without it, with the Kotlin extension on the
-classpath, a tagged field of a Java payload would be read directly, with a warning, instead of through its accessor. The
-first commit also covers what #4995 does not: property values that are `null` (without that fix, a tagged Kotlin
-property holding `null` would fail tag resolution instead of resulting in no tag, because the value is cast to a
-non-null type), the nullable return of `AbstractMethodPropertyAccessStrategy.propertyFor`, and a regression test for
-`PropertySequencingPolicy` on a Java class. This keeps the pull request self-contained, and the first commit credits the
-author of #4995 as a co-author. I asked on #4995 on 2026-11-27 how its author would like to combine the two changes, and
-there has been no answer there yet. If #4995 is merged first, I will rebase this pull request onto it and drop the
-overlap; alternatively, this pull request can supersede #4995. Either is fine with me.
+Performance: JMH runs on JDK 21 and JDK 25, with and without `axon-kotlin`, over a Kotlin property, a Kotlin value class
+property, a Java field with and without a getter and a Java record showed no significant difference, except that on JDK
+21 with `axon-kotlin` the first two and the Java field with a getter took longer, for a reason I have not isolated, and
+that the Java record took longer in some runs on JDK 25. For Java records, the cost is bounded by an existing
+inefficiency on `main`, reported in #5372, which proposes evaluating each component once: `javac` copies the `@EventTag`
+of a record component to the private field and the implicitly declared accessor, so each tagged component is evaluated
+twice, now both times through the accessor. This pull request does not change that and adds only a small cost of its
+own. The benchmark is not included, because the repository has no JMH setup; it is available on request.
 
-Formatting: the added lines in `DirectlyAccessedProperty` and `DirectPropertyAccessStrategyTest` are indented with tabs,
-following the existing indentation of those two files, rather than with the 4-space indentation of
-`axon_code_style.xml` and `CONTRIBUTING.md`: reformatting the added lines with that IntelliJ scheme would produce
-spaces, and spaces would either mix indentation within each file or require re-indenting both files completely. I can
-switch the added lines to spaces, or reformat both files in a separate change, if you prefer.
+Overlap with #4995: the first commit shares with that draft pull request the change that lets
+`KotlinReflectPropertyAccessStrategy.propertyFor` return `null` instead of throwing a `NullPointerException`, and the
+nullable return of `PropertyAccessStrategy.propertyFor`, which this change needs. Beyond #4995, it reads property values
+that are `null`, declares the nullable return of `AbstractMethodPropertyAccessStrategy.propertyFor`, adds a regression
+test for `PropertySequencingPolicy` on a Java class and credits the author of #4995 as a co-author. I asked on #4995 on
+2026-11-27 how its author would like to combine the changes, without an answer so far. If #4995 is merged first, I will
+rebase onto it and drop the overlap; alternatively, this pull request can supersede #4995. Either is fine with me.
+
+Formatting: the added lines in `DirectlyAccessedProperty` and `DirectPropertyAccessStrategyTest` use tabs, following the
+existing indentation of those two files rather than the 4-space indentation of `axon_code_style.xml` and
+`CONTRIBUTING.md`, so neither file mixes indentation; I can switch them to spaces, or reformat both files separately, if
+you prefer.
 
 Verification:
 
-- In the reproduction from the issue, plus the same event with `@EventTag` on the constructor property, both events are
-  tagged with the underlying UUID on the base commit and with the `toString()` of the value class on this branch with
-  `axon-kotlin` on the classpath. Without `axon-kotlin`, the branch still tags both events of the reproduction with the
-  underlying UUID.
+- The reproduction from the issue, plus the same event with `@EventTag` on the constructor property, tags both events
+  with the underlying UUID on the base commit and, on this branch, with the `toString()` of the value class with
+  `axon-kotlin` and with the UUID without it.
 - Each commit builds on its own, with its tests compiled and checkstyle checked.
 - `./mvnw -pl common,eventsourcing,test,extensions/kotlin/kotlin,extensions/kotlin/kotlin-test -am verify` passes on JDK
   21, and the five changed test classes pass on JDK 25.
+- Most of the diff is tests and test fixtures; the small production change is nearly all in
+  `KotlinReflectPropertyAccessStrategy` and `AnnotationBasedTagResolver`, which reviewers may want to read first.
 
 `AnnotationBasedEntityIdResolver` is unchanged, so the `@TargetEntityId` side discussed in #3761 is not covered here.
 
