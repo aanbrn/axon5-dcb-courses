@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-04T10:14:51.318Z"
+last_updated: "2026-12-04T10:40:08.665Z"
 last_activity: 2026-12-04
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 921da62c571970ca6148ab97cab3720f54549f7a
+state_head: cdc3a015b5f55ae71396eab4e1fde7fc4f06785a
 progress:
   total_phases: 13
   completed_phases: 3
@@ -275,6 +275,7 @@ Recent decisions affecting current work:
 | 261204-lnm | Draft the upstream issue for AnnotationBasedTagResolver processing a Java record tag twice (record UP-0020) | 2026-12-04 | 3415f8a | [261204-lnm-draft-the-upstream-issue-for-annotationb](./quick/261204-lnm-draft-the-upstream-issue-for-annotationb/) |
 | 261204-mdx | Close the independent review findings on the UP-0020 issue draft | 2026-12-04 | e2de6fb | [261204-mdx-close-the-independent-review-findings-on](./quick/261204-mdx-close-the-independent-review-findings-on/) |
 | 261204-njn | Rewrite the Wanted Behaviour section of the UP-0020 issue draft into one coherent proposal | 2026-12-04 | 921da62 | [261204-njn-rewrite-the-wanted-behaviour-section-of-](./quick/261204-njn-rewrite-the-wanted-behaviour-section-of-/) |
+| 113 | Drop the main timing from the UP-0020 issue draft | 2026-12-04 | cdc3a01 | — |
 
 ## Deferred Items
 
