@@ -674,6 +674,14 @@ claim was added. The claim map of quick task 261204-q3x lists where each stateme
 branch, the title and the review brief are unchanged, the clone was only read and nothing was posted. A check by a
 fresh agent that no claim was lost follows, and step 7 of ADR-0013 only after the author approves the text.
 
+Claim check on 2026-12-04 after the shorter body: a fresh agent compared the shorter body with the former one and the
+branch and found every statement supported and no claim lost that a reviewer needs. By the author's decision, its
+wording notes were applied: the verification item no longer calls the production change small, the record sentence of
+the performance paragraph names the read through `getX()` again, the long performance sentence is split, the subject of
+the #4995 overlap sentence is the first commit and the co-author credit is its own sentence, and three clauses with an
+unclear reference (the `kotlin-reflect` commit details, the nullable value class case and the first verification item)
+are reworded. No claim was added or removed.
+
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
 the pull request is opened, code blocks keep their lines, and the footer stays its own paragraph. Per the author's
@@ -722,28 +730,29 @@ Supporting commits, each detailed in its commit message; the access-strategy cha
 - `AbstractMethodPropertyAccessStrategy` no longer treats static methods, such as a factory method `empty()`, as
   accessors.
 - `KotlinReflectPropertyAccessStrategy` reads private properties and boxes value class properties itself, so a nullable
-  value class property holding `null` resolves to `null`, which `PropertyBasedEntityIdResolver` rejects, instead of an
-  instance wrapping `null`; it reads other properties through their getter or backing field and rethrows the exception
-  of a getter as is. The commit message details where `kotlin-reflect` fails or is wrong, which making the property
-  accessible and checking for `null` does not cover. Tagging needs this commit, which stands on its own on top of the
+  value class property holding `null` resolves to `null` instead of an instance wrapping `null`, and
+  `PropertyBasedEntityIdResolver` then rejects it; it reads other properties through their getter or backing field and
+  rethrows the exception of a getter as is. The commit message details where `kotlin-reflect` fails or is wrong; making
+  the property accessible and checking for `null` does not cover those cases. Tagging needs this commit, which stands on its own on top of the
   first commit and, if you prefer, can be a separate pull request, merged before or together with this change.
 - The reference guide pages on event publishing and Kotlin property access describe how tagged fields and properties are
   read.
 
 Performance: JMH runs on JDK 21 and JDK 25, with and without `axon-kotlin`, over a Kotlin property, a Kotlin value class
-property, a Java field with and without a getter and a Java record showed no significant difference, except that on JDK
-21 with `axon-kotlin` the first two and the Java field with a getter took longer, for a reason I have not isolated, and
-that the Java record took longer in some runs on JDK 25. For Java records, the cost is bounded by an existing
+property, a Java field with and without a getter and a Java record showed no significant difference, with two
+exceptions. On JDK 21 with `axon-kotlin`, the first two and the Java field with a getter took longer, for a reason I have
+not isolated; on JDK 25, the Java record took longer in some runs. For Java records, the cost is bounded by an existing
 inefficiency on `main`, reported in #5372, which proposes evaluating each component once: `javac` copies the `@EventTag`
 of a record component to the private field and the implicitly declared accessor, so each tagged component is evaluated
-twice, now both times through the accessor. This pull request does not change that and adds only a small cost of its
+twice, now through the accessor both times, or for the field through `getX()` when the record also declares one. This pull request does not change that and adds only a small cost of its
 own. The benchmark is not included, because the repository has no JMH setup; it is available on request.
 
 Overlap with #4995: the first commit shares with that draft pull request the change that lets
 `KotlinReflectPropertyAccessStrategy.propertyFor` return `null` instead of throwing a `NullPointerException`, and the
-nullable return of `PropertyAccessStrategy.propertyFor`, which this change needs. Beyond #4995, it reads property values
-that are `null`, declares the nullable return of `AbstractMethodPropertyAccessStrategy.propertyFor`, adds a regression
-test for `PropertySequencingPolicy` on a Java class and credits the author of #4995 as a co-author. I asked on #4995 on
+nullable return of `PropertyAccessStrategy.propertyFor`, which this change needs. Beyond #4995, the first commit reads
+property values that are `null`, declares the nullable return of `AbstractMethodPropertyAccessStrategy.propertyFor` and
+adds a regression test for `PropertySequencingPolicy` on a Java class. It credits the author of #4995 as a co-author. I
+asked on #4995 on
 2026-11-27 how its author would like to combine the changes, without an answer so far. If #4995 is merged first, I will
 rebase onto it and drop the overlap; alternatively, this pull request can supersede #4995. Either is fine with me.
 
@@ -755,12 +764,12 @@ you prefer.
 Verification:
 
 - The reproduction from the issue, plus the same event with `@EventTag` on the constructor property, tags both events
-  with the underlying UUID on the base commit and, on this branch, with the `toString()` of the value class with
-  `axon-kotlin` and with the UUID without it.
+  with the underlying UUID on the base commit. On this branch, it tags them with the `toString()` of the value class
+  when `axon-kotlin` is on the classpath, and with the UUID otherwise.
 - Each commit builds on its own, with its tests compiled and checkstyle checked.
 - `./mvnw -pl common,eventsourcing,test,extensions/kotlin/kotlin,extensions/kotlin/kotlin-test -am verify` passes on JDK
   21, and the five changed test classes pass on JDK 25.
-- Most of the diff is tests and test fixtures; the small production change is nearly all in
+- Most of the diff is tests and test fixtures; the production change is nearly all in
   `KotlinReflectPropertyAccessStrategy` and `AnnotationBasedTagResolver`, which reviewers may want to read first.
 
 `AnnotationBasedEntityIdResolver` is unchanged, so the `@TargetEntityId` side discussed in #3761 is not covered here.
