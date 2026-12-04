@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5328"]
 reported: "2026-11-23"
-updated: "2026-12-02"
+updated: "2026-12-04"
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -200,8 +200,8 @@ the configured property access strategy. We can contribute the resolver (about 2
 
 Target: a pull request to `AxonIQ/AxonFramework` `main` (the milestone of #5328 is "Release 5.5.0") from the branch
 `enhancement/5328/event-tag-property-access` of the author's fork, which is not pushed yet and has no upstream tracking.
-The branch holds seven commits, the reworded first commit `fc56f9c08e` and the head `29ac5ccabd`, on upstream `main` at
-`24867d5533`, the state of the last sync on 2026-12-02. The reviewed pre-rebase branch
+The branch holds seven commits, the reworded first commit `686086abee` and the head `c3ecd4a9cb`, on upstream `main` at
+`1f080bdd91`, the state of the final sync on 2026-12-04. The reviewed pre-rebase branch
 `enhancement/5328/tag-resolver-property-access-strategy` at `02a61bbd5f` stays unchanged in the clone, also under the
 backup ref `refs/backup/enhancement/5328/tag-resolver-property-access-strategy`.
 
@@ -501,6 +501,77 @@ The re-measurement compared the base `24867d5533` with the new head `29ac5ccabd`
 | 25  | Java field with getter      | with             | 94.9 +/- 22.1  | 85.8 +/- 2.0   | -9.0 +/- 22.1 | 736 / 688                      | same    |
 | 25  | Java record                 | with             | 141.0 +/- 77.5 | 172.0 +/- 4.9  | 31.0 +/- 77.7 | 968 / 992                      | same    |
 
+Control review on 2026-12-04: a fresh agent reviewed the whole branch and the draft with the unchanged review brief, as
+the control review of step 6 of ADR-0013, and reported no major finding, one minor finding and four nits. Minor:
+`memberReaderOf` read a getter as `callableAccess { unwrapInvocationTarget { getter.invoke(target) } }`, so an
+`IllegalAccessException` that the getter throws itself became an `IllegalCallableAccessException`, unlike
+`kotlin-reflect`, the KDoc and the message of the Kotlin strategy commit. Nit: the value class reader of `readingOf`
+called `getter.invoke` and `field.get` without `callableAccess`, so a value class property created through the public
+constructor of `KotlinReflectProperty`, whose getter or backing field is not accessible, failed with an
+`IllegalAccessException` where `kotlin-reflect` fails with an `IllegalCallableAccessException`. Nit: no test proved that
+properties that are not value classes are read without `kotlin-reflect`. Nit: the body said that a Kotlin property is
+read "through its getter, or through its backing field when it has none, instead of `Field.get`", which misleads, and
+the Kotlin strategy item of the supporting commits did not say that other properties are read through their getter or
+backing field instead of the `call` of `kotlin-reflect`. Nit: maintainers cannot reproduce the JMH numbers. The fix and
+its evidence were produced on 2026-12-02. `Method.invoke` throws an `IllegalAccessException` only for its own access
+check and wraps every exception of the getter, such an exception included, in an `InvocationTargetException`, while
+`kotlin-reflect` converts only its own access failure and the unwrapping around `kProperty.call` throws the exception of
+the getter as is, so the conversion has to run innermost. Every reflective getter read is now `unwrapInvocationTarget {
+callableAccess { getter.invoke(target) } }`, in `memberReaderOf` and in the value class reader of `readingOf`, and the
+field reads are `callableAccess { field.get(target) }`: only the failed access check becomes an
+`IllegalCallableAccessException`, and the exception of a getter, an `IllegalAccessException` included, reaches the
+caller as is. The call of `box-impl` keeps no `callableAccess`, because the strategy only uses a `box-impl` method that
+it has made accessible, so its access check cannot fail and the wrapper would be dead code. The KDoc of
+`callableAccess`, `readingOf` and `memberReaderOf` states the order and the guarantee in words. Four tests were written
+first in `KotlinReflectPropertyAccessStrategyTest`: a getter that throws an `IllegalAccessException`, on a `String`
+property and on a value class property, reaches the caller as is, while `kProperty.call` wraps it in an
+`InvocationTargetException`; an inaccessible value class property, with only a backing field and with a private getter,
+read through the public constructor fails with an `IllegalCallableAccessException`, like `kProperty.call`; and public,
+private, internal, protected and inherited properties that are not value classes are read with no
+`kotlin.reflect.jvm.internal` frame on the stack, while `kProperty.call` shows such frames as the control. The run on
+`29ac5ccabd` failed exactly the test for the `String` property getter and the test for the inaccessible value class
+properties, both with the wrong exception type, and the other two tests, which carry their controls, passed as guards.
+The fix and the tests went into the fourth commit through one `fixup!` commit of the two Kotlin files and a
+non-interactive `rebase --autosquash` on `24867d5533`, without a change of its message, because its statements that the
+reader returns what `kotlin-reflect` returns and that the exception of a getter reaches the caller as is are now true on
+both read paths: commits 1 to 3 keep their SHAs, all subjects and the messages of the other six commits are unchanged,
+and the head moved from `29ac5ccabd` to `8892ceeb99`. On that head the focused test class passed with the four new
+tests, and the probes of the control reviewer, run unchanged, printed the behaviour of `kotlin-reflect`: the
+`IllegalAccessException` of the getter as is, an `IllegalCallableAccessException` for the inaccessible value class
+property, and no `kotlin.reflect.jvm.internal` frame for the five properties of the fast path. The body now says that
+the Kotlin property is read through its getter, when it has one, instead of its backing field, the Kotlin strategy item
+says that other properties are read through their getter or backing field instead of the `call` of `kotlin-reflect`, and
+the paragraph with the numbers ends by offering the JMH benchmark on request. The benchmark is not included: the
+repository has no JMH module, dependency or benchmark source, so including it would add build infrastructure that the
+maintainers did not ask for in a fix of #5328, and posting it elsewhere would be a publication that needs the author's
+approval.
+
+Final sync on 2026-12-04: `upstream/main` was fetched again and had moved from `0aaf78b8e3` to `1f080bdd91`, so the sync
+of 2026-12-02 on `0aaf78b8e3` and its evidence were replaced by the ones below. Since `24867d5533`, upstream changed
+among others the handler annotations of `messaging` and `eventsourcing` (repeated handler annotations and the check of a
+`@MetadataValue` parameter), the snapshot documentation, `SnapshottingEntityLifecycleHandler`,
+`CommandExecutionException` and `QueryExecutionException`, and none of the 17 files of the branch. #4995, read with GET
+requests only, is unchanged: an open draft at `fcd62f6b81` with two comments and one review. The non-interactive
+`rebase` of the branch onto `1f080bdd91` finished without a conflict, and `range-diff` against the head before the sync
+showed all seven commits as patch-identical: the branch has seven commits with unchanged messages, the first
+`686086abee` and the head `c3ecd4a9cb`, on `1f080bdd91`. On the synced head the hiding and getter probes printed the
+same results as before, and the tag checks printed the same tags as before on Temurin 21 and 25, `course_c-1` for the
+value class property only on the branch with the Kotlin extension. The reproduction again tagged both events with the
+raw `UUID` on the base, with `course_<uuid>` on the branch and with the raw `UUID` on the branch without the extension.
+Each commit passed `verify -DskipTests` with the `checkstyle` check on its own, and `verify` with tests passed on
+Temurin 21.0.13.1 with 8,177 tests run without failure (682 skipped, the four new tests included). The five changed test
+classes passed on Temurin 25.0.5.1 (119 tests). The formatter still reformats only the 10 tab-indented Java lines of the
+author-approved exception and no Kotlin line, with no new tab-indented line in the branch, and Qodana 2026.3 in diff
+mode against `1f080bdd91` reported 0 problems. The JMH re-check ran four interleaved single-fork rounds on Temurin 21
+with the Kotlin extension, base first in the odd rounds and head first in the even ones, with the settings of the cost
+measurement above, for the Kotlin property and the Kotlin value class property only, on `1f080bdd91` and on the synced
+head, with the one-minute load average between 1.45 and 2.49. The mean times per resolution, with 99% intervals, were
+113.8 +/- 12.8 nanoseconds on the base and 125.1 +/- 24.5 on the head for the Kotlin property, and 116.8 +/- 8.3 and
+147.8 +/- 3.8 for the value class property, which differ from the six-run means of the body by 1.9 +/- 10.7, -1.0 +/-
+24.6, 2.0 +/- 8.4 and 1.9 +/- 9.1 nanoseconds, so every interval contains 0, the numbers of the body hold and its
+measurement sentences stay as they are. The final review by a fresh agent (step 6 of ADR-0013) follows, and step 7 only
+after the author approves the final diff and text.
+
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
 the pull request is opened, code blocks keep their lines, and the footer stays its own paragraph. Per the author's
@@ -552,14 +623,15 @@ a non-public tagged field directly when the strategies resolve only a public fie
 field hides, such as a field of a superclass or an interface constant, so such a field is never tagged with the hidden
 value. Tagged methods are invoked as before. The property is resolved once per payload type and cached together with the
 tagged members. The value is still read on every resolution, and with `axon-kotlin` a tagged Kotlin property that is not
-a value class is now read through its getter, or through its backing field when it has none, instead of `Field.get`.
+a value class is now read through its getter, when it has one, instead of its backing field.
 Measured with JMH as the mean time to resolve the tags of a payload with one tagged member, with 99% confidence
 intervals over six single-fork runs per side on JDK 21 and four on JDK 25, the time rose on JDK 21 with `axon-kotlin`
 from 112.0 +/- 7.7 ns to 126.1 +/- 1.8 ns for a Kotlin property, from 114.9 +/- 7.8 ns to 145.9 +/- 8.7 ns for a Kotlin
 value class property, and from 113.3 +/- 5.3 ns to 122.5 +/- 4.8 ns for a Java field with a getter, which is the cost of
 calling the getter, and for the value class of boxing its value, instead of reading the field. Java fields without an
 accessor and Java records on JDK 21, every payload on JDK 21 without `axon-kotlin`, and every payload on JDK 25 with
-`axon-kotlin` showed no significant difference.
+`axon-kotlin` showed no significant difference. The JMH benchmark behind these numbers is not included, because the
+repository has no JMH setup; it is available on request.
 
 For Java payloads, and for Kotlin payloads without the Kotlin extension, this means that a public accessor of a tagged
 field, such as a getter `getId()` or a record-style `id()`, now provides the tag value instead of the raw field value.
@@ -596,7 +668,8 @@ The supporting commits:
 - `AbstractMethodPropertyAccessStrategy` no longer treats static methods as accessors, so a static factory method such
   as `empty()` cannot provide the value of a tagged field named `empty`.
 - `KotlinReflectPropertyAccessStrategy` reads private properties and boxes value class properties itself, as described
-  above. It also rethrows the exception of a getter as is, rather than wrapped in an `InvocationTargetException`. This
+  above. It reads other properties through their getter or backing field instead of the `call` of `kotlin-reflect`.
+  It also rethrows the exception of a getter as is, rather than wrapped in an `InvocationTargetException`. This
   commit stands on its own on top of the first commit and can be split into a separate pull request if you prefer,
   merged before or together with this change: the tagging commits need it, because without it tagging a private
   property would fail and a nullable value class property holding `null` would be tagged `course_null`, where today the
