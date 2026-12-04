@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-04T08:16:54.246Z"
+last_updated: "2026-12-04T08:59:23.438Z"
 last_activity: 2026-12-04
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 750cf62b2349810a281c76deb250093f6a16cc27
+state_head: 3415f8a63327af119f5a2e01774a901fa906cdd3
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-04 - Stopped quick task 261204-jph: Java record JDK 25 cost avoidable, proposal awaits the author
+Last activity: 2026-12-04 - Completed quick task 261204-lnm: Draft the upstream issue for AnnotationBasedTagResolver processing a Java record tag twice (record UP-0020)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -272,6 +272,7 @@ Recent decisions affecting current work:
 | 261202-vo2 | Fix the control review findings on the UP-0004 branch and sync it onto upstream main | 2026-12-04 | b6bcbf1 | [261202-vo2-fix-the-control-review-findings-on-the-u](./quick/261202-vo2-fix-the-control-review-findings-on-the-u/) |
 | 261204-i2i | Close the final-review findings on the UP-0004 pull request draft | 2026-12-04 | fa39c3a | [261204-i2i-close-the-final-review-findings-on-the-u](./quick/261204-i2i-close-the-final-review-findings-on-the-u/) |
 | 261204-jph | Investigate the Java record tag resolution cost on JDK 25 (stopped: avoidable, proposal for the author) | 2026-12-04 | 750cf62 | [261204-jph-investigate-and-re-measure-the-java-reco](./quick/261204-jph-investigate-and-re-measure-the-java-reco/) |
+| 261204-lnm | Draft the upstream issue for AnnotationBasedTagResolver processing a Java record tag twice (record UP-0020) | 2026-12-04 | 3415f8a | [261204-lnm-draft-the-upstream-issue-for-annotationb](./quick/261204-lnm-draft-the-upstream-issue-for-annotationb/) |
 
 ## Deferred Items
 
