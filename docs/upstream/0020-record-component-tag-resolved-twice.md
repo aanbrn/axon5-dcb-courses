@@ -2,10 +2,10 @@
 id: "UP-0020"
 product: "axon"
 product-version: "5.4.2"
-status: "open"
+status: "reported"
 workaround: false
-upstream: []
-reported: null
+upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372"]
+reported: "2026-12-04"
 updated: "2026-12-04"
 ---
 
@@ -212,9 +212,10 @@ resolved tags are correct, because the set removes the duplicate, and the only c
 twice per call; the bug template asks for an expected behaviour that differs from the actual one, which this case does not have. The issue type
 is left to the maintainers.
 
-Status on 2026-12-04: drafted, not posted. The independent fresh-agent review ran on 2026-12-04 (see the next paragraph),
-and posting depends only on the author's approval of the final text under the Publication rules of ADR-0013. The body
-will be hand-wrapped like this record and joined per paragraph when it is posted, as UP-0018 notes.
+Status on 2026-12-04: posted as https://github.com/AxonIQ/AxonFramework/issues/5372 after the author approved the final
+text under the Publication rules of ADR-0013. The body was first posted hand-wrapped like this record; GitHub renders
+every single newline as a line break, so the same text with each prose paragraph and list item joined into one line
+replaced it minutes later. Code blocks kept their lines and the footer stays its own paragraph.
 
 Revised on 2026-12-04 after an independent fresh-agent review, whose findings the author approved closing in full. The
 issue now carries only the main figure of the measurement and no timing of the unpublished branch for #5328, attributes
