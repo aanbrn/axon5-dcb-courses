@@ -252,9 +252,9 @@ strategy and its test, and no resolver file. Of the 28 open pull requests, none 
 
 Relation to UP-0004 and #5328 (see [UP-0004](0004-tag-resolver-value-classes.md)): the duplicate exists on `main`
 independent of #5328. The branch for #5328 reads a tagged field through its accessor where one exists, and the trial of
-quick task 261204-jph skipped the record field member on that branch; the author's decision on adopting such a change in
-the #5328 pull request is open. The pull request for #5328, not yet opened, will reference the new issue instead of
-carrying an unrelated change.
+quick task 261204-jph skipped the record field member on that branch. The author decided on 2026-12-04 not to adopt that
+change (candidate a of the trial): the code of the #5328 branch is unchanged, and the pull request text for #5328, not
+yet opened, now references AxonIQ/AxonFramework#5372 for the double evaluation of a record component.
 
 Open questions for the author: whether the issue should offer a pull request (as drafted it does not), and the Kotlin
 `@JvmRecord` case: where Kotlin places an annotation on the property of a `@JvmRecord` class was not verified, so the
