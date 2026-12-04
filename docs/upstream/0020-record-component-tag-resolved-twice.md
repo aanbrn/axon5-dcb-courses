@@ -262,10 +262,9 @@ Axon Framework 5.4.2 (by source) and `main` at commit 1f080bdd915bd2744cbe486dd4
 
 `@EventTag` has the targets `METHOD`, `FIELD` and `ANNOTATION_TYPE`
 ([source](https://github.com/AxonIQ/AxonFramework/blob/1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0/eventsourcing/src/main/java/org/axonframework/eventsourcing/annotation/EventTag.java#L99)).
-Because `@EventTag` applies to fields and methods, `javac` propagates the annotation of a record component to the private
-field and to the implicitly declared accessor, so the resolver sees two tagged members for one component.
-`taggedMembersOf` collects
-every tagged field and then every tagged method
+Because `@EventTag` applies to fields and methods, `javac` propagates the annotation of a record component to the
+private field and to the implicitly declared accessor, so the resolver sees two tagged members for one component.
+`taggedMembersOf` collects every tagged field and then every tagged method
 ([source](https://github.com/AxonIQ/AxonFramework/blob/1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L116-L129)).
 `resolve` streams the cached members on every call, reads each one through `ReflectionUtils.getMemberValue` and merges
 the tag sets with `Collectors.toSet()`, which removes the duplicate tag
