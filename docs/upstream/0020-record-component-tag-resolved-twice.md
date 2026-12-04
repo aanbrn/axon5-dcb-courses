@@ -233,6 +233,10 @@ behaviour change for a record like `UpperCased`, which would yield only the valu
 maintainers whether they agree. The approach was neither built nor run, the section gives no figures, and the other
 sections of the issue are unchanged.
 
+Also on 2026-12-04, by the author's decision, the issue no longer quotes the JMH timing of `main`: a figure for the
+current code without one for the proposed approach does not support the request, and the approach was not measured.
+The figures stay in this record.
+
 Duplicate search on 2026-12-04, GET requests only, over issues and pull requests of every state of
 `AxonIQ/AxonFramework`. `AnnotationBasedTagResolver` found 8 hits: #5328 (open, the Kotlin value class issue), #5172
 (merged) and #3297, #4308 and #3910 (all about meta-annotations), #4770 (entity event filtering), #3806 and #3314 (the
@@ -361,10 +365,9 @@ AccessorOnly: @EventTag on field false, on accessor true, on record component fa
 ```
 
 The tags of the plain record are right, so the only cost is that the per-member work is done twice: two reflective reads
-and two tag sets per `resolve` call. On `main` at 1f080bdd91 the call took 128.4 +/- 3.7 ns and 968 bytes for a record
-like `CourseCreated` (JMH, Temurin 25). `UpperCased` shows that both members are read, because its field and its
-accessor yield different values for the same key. `ExplicitAccessor` and `AccessorOnly` each carry the annotation on one
-member and resolve the same tag as `CourseCreated`.
+and two tag sets per `resolve` call. `UpperCased` shows that both members are read, because its field and its accessor
+yield different values for the same key. `ExplicitAccessor` and `AccessorOnly` each carry the annotation on one member
+and resolve the same tag as `CourseCreated`.
 
 ### Wanted Behaviour
 
