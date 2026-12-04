@@ -608,6 +608,46 @@ The measurement without the Kotlin extension on Temurin 25 compared the base `1f
 | 25  | Java field with getter      | without          | 86.8 +/- 6.4   | 86.9 +/- 5.2  | 0.1 +/- 5.7   | 704 / 696                      | same    |
 | 25  | Java record                 | without          | 138.6 +/- 73.8 | 171.8 +/- 6.2 | 33.2 +/- 74.1 | 968 / 992                      | same    |
 
+Java record cost on 2026-12-04: after the final review, the Java record numbers were checked again, because the body
+counted the record on Temurin 25 among the cases with no significant difference while its runs there fell into two
+speed levels. No new measurement ran: the check read the 72 single-fork runs with the Java record of the cost
+measurement of 2026-12-02 (`24867d5533` against `c810d847a2` and against `29ac5ccabd`, Temurin 21 with and without the
+Kotlin extension and Temurin 25 with it) and of the final review (`1f080bdd91` against `c3ecd4a9cb`, Temurin 25 without
+it). No run lies between 145.1 and 164.9 nanoseconds, which separates a faster and a slower level: on Temurin 25,
+`main` was at the faster level in 10 of 12 runs and the branch in none of 12, and on Temurin 21 `main` in 6 of 24 and
+the branch in 1 of 24. The three branch states differ in the 17 files of the branch only in
+`KotlinReflectPropertyAccessStrategy.kt` and its test. Diagnostic runs on Temurin 25.0.5.1 with the Kotlin extension and
+their compile logs showed one C2 decision in the stream pipeline of `resolve` that separates the levels:
+`java.util.AbstractList$RandomAccessSpliterator::forEachRemaining` is inlined in the faster runs and fails with "already
+compiled into a big method" in the slower ones. With that inlining forced by `-XX:CompileCommand=inline`, four runs per
+side took 125.2 to 125.9 nanoseconds on `main` and 128.2 to 129.2 on the branch, so the branch's own cost for the record
+is about 3 nanoseconds where the pipeline is inlined. Why the branch never reached the faster level on its own was not
+established, and the decision was examined on Temurin 25 only. This identifies the JIT compilation that the cost
+measurement of 2026-12-02 named as the rest of the record's Temurin 25 difference. The record payload has two tagged
+members, not one: `javac` copies the `@EventTag` of a record component to the private field and to the implicitly
+declared accessor, which the measurement paragraph of 2026-12-02 and the former body did not say, and on the branch both
+members are read through the accessor. That double evaluation exists on `main` and was reported on 2026-12-04 as
+AxonIQ/AxonFramework#5372, see [UP-0020](0020-record-component-tag-resolved-twice.md), which also records a trial that
+read the record component once. The author decided on 2026-12-04 to change no code on the branch for it, to leave the
+double evaluation to #5372 and to change only the text of the body, without a new measurement.
+
+Figure-free body on 2026-12-04: the author then decided that the body carries no measurement figures at all, because
+exact figures depend on the local environment; the figures stay in this record, in the tables above and in the paragraph
+before this one. The "Measured with JMH" paragraph of the body is replaced by a qualitative one that names the measured
+payloads and configurations. Because the re-measurement of 2026-12-02 found the Kotlin property, the Kotlin value class
+property and the Java field with a getter slower on Temurin 21 with `axon-kotlin`, at 99%, the paragraph names those
+three cases with the reason, the getter call and the boxing, and says that every other case except the Java record
+showed no significant difference; it still offers the benchmark on request. A new paragraph after it states the Java
+record case without figures: the record component is evaluated as two members, which pre-dates this change and is
+reported as #5372, so the approach of the pull request cannot be as efficient for records as it could be, and the pull
+request adds only a small cost of its own. The basis of that last clause is the forced-inline comparison above on
+Temurin 25, about 3 nanoseconds; on Temurin 21 the branch's own cost for the record was not isolated. The body no longer
+says that each measured payload has one tagged member. The relation paragraph of
+[UP-0020](0020-record-component-tag-resolved-twice.md) now records that the code of the branch stays unchanged and that
+the body references #5372. Every other paragraph of the body, the title, the review brief and the branch are unchanged,
+and the clone and the evidence were only read. The final review by a fresh agent with the unchanged review brief (step
+6 of ADR-0013) follows, and step 7 only after the author approves the final diff and text.
+
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when
 the pull request is opened, code blocks keep their lines, and the footer stays its own paragraph. Per the author's
@@ -661,14 +701,18 @@ value. Tagged methods are invoked as before. The property is resolved once per p
 tagged members. The value is still read on every resolution, and with `axon-kotlin` a tagged Kotlin property that is not
 a value class is now read through its getter, when it has one, instead of its backing field.
 
-Measured with JMH as the mean time to resolve the tags of a payload with one tagged member, with 99% confidence
-intervals over six single-fork runs per side on JDK 21 and four on JDK 25, the time rose on JDK 21 with `axon-kotlin`
-from 112.0 +/- 7.7 ns to 126.1 +/- 1.8 ns for a Kotlin property, from 114.9 +/- 7.8 ns to 145.9 +/- 8.7 ns for a Kotlin
-value class property, and from 113.3 +/- 5.3 ns to 122.5 +/- 4.8 ns for a Java field with a getter, which is the cost of
-calling the getter, and for the value class of boxing its value, instead of reading the field. Java fields without an
-accessor and Java records on JDK 21, every payload on JDK 25 with `axon-kotlin`, and every payload on JDK 21 and JDK 25
-without `axon-kotlin` showed no significant difference. The JMH benchmark behind these numbers is not included, because
-the repository has no JMH setup; it is available on request.
+Measured with JMH on JDK 21 and JDK 25, each with and without `axon-kotlin`, for a Kotlin property, a Kotlin value class
+property, a Java field without an accessor, a Java field with a getter and a Java record: on JDK 21 with `axon-kotlin`,
+resolving the tags of the Kotlin property, the Kotlin value class property and the Java field with a getter took longer,
+which is the cost of calling the getter, and for the value class of boxing its value, instead of reading the field.
+Every other case except the Java record showed no significant difference; the Java record is covered in the next
+paragraph. The JMH benchmark is not included, because the repository has no JMH setup; it is available on request.
+
+For Java records, this change cannot be as efficient as it could be. `javac` copies the `@EventTag` of a record
+component to the private field and to the implicitly declared accessor, so the resolver treats each tagged component as
+two tagged members and evaluates both on every call, and with this change it reads both through the accessor. That
+double evaluation already happens on `main` and is reported in #5372, which proposes to evaluate each record component
+once. This pull request does not change that and adds only a small cost of its own.
 
 For Java payloads, and for Kotlin payloads without the Kotlin extension, this means that a public accessor of a tagged
 field, such as a getter `getId()` or a record-style `id()`, now provides the tag value instead of the raw field value.
