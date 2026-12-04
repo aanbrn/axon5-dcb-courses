@@ -86,6 +86,8 @@ A longer probe with the same classes printed, in the same run, what the options 
 
 - A record whose accessor is declared explicitly without an annotation has the annotation on the field only, so only
   the field is a tagged member and the tags are those of the plain record.
+- A record whose component is not tagged and whose explicitly declared accessor is tagged has one tagged member, the
+  accessor, and the tags are those of the plain record.
 - For `CourseCreated`, a scan that mirrors `taggedMembersOf` (the field loop, then the method loop) over
   `ReflectionUtils.fieldsOf` and `ReflectionUtils.methodsOf` finds two members, the field `courseId` and the method
   `courseId()`.
@@ -207,3 +209,151 @@ the #5328 pull request is open. The pull request for #5328, not yet opened, will
 carrying an unrelated change.
 
 Open question for the author: whether the issue should offer a pull request. As drafted it does not.
+
+Title: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice, as field and as accessor
+
+<!-- prettier-ignore -->
+````markdown
+### Enhancement Description
+
+A tagged component of a Java record becomes two tagged members of `AnnotationBasedTagResolver`, the private field and
+the accessor method, and `resolve` reads both on every call to produce the same tag. Could each record component be
+evaluated once?
+
+### Current Behaviour
+
+Axon Framework 5.4.2 and `main` at commit 1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0 (5.5.0-SNAPSHOT).
+
+`@EventTag` has the targets `METHOD`, `FIELD` and `ANNOTATION_TYPE`
+([source](https://github.com/AxonIQ/AxonFramework/blob/1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0/eventsourcing/src/main/java/org/axonframework/eventsourcing/annotation/EventTag.java#L99)).
+Without a `RECORD_COMPONENT` target, `javac` places the annotation of a record component on the private field and on the
+implicitly declared accessor, so the resolver sees two tagged members for one component. `taggedMembersOf` collects
+every tagged field and then every tagged method
+([source](https://github.com/AxonIQ/AxonFramework/blob/1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L116-L129)).
+`resolve` streams the cached members on every call, reads each one through `ReflectionUtils.getMemberValue` and merges
+the tag sets with `Collectors.toSet()`, which removes the duplicate tag
+([source](https://github.com/AxonIQ/AxonFramework/blob/1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L103-L114)).
+`getMemberValue` reads a field with `Field.get` and invokes a method
+([source](https://github.com/AxonIQ/AxonFramework/blob/1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0/common/src/main/java/org/axonframework/common/ReflectionUtils.java#L448-L457)),
+so on `main` the field member is read directly from the field and the accessor is invoked separately. An `@EventTag`
+without a key yields the same tag key for both members, because a record accessor keeps the component name
+([source](https://github.com/AxonIQ/AxonFramework/blob/1f080bdd915bd2744cbe486dd46a9f7e64fcf9a0/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L218-L233)).
+Axon Framework 5.4.2 has the same duplicate: its `resolve` concatenates a stream of tagged fields and a stream of tagged
+methods, and each of them inspects the members of the payload class on every call
+([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L79-L117)).
+
+This reproducer was compiled and run with Temurin 25.0.5.1 against the module jars of `main` at the commit above:
+
+```java
+import org.axonframework.eventsourcing.annotation.EventTag;
+import org.axonframework.eventsourcing.eventstore.AnnotationBasedTagResolver;
+import org.axonframework.messaging.core.MessageType;
+import org.axonframework.messaging.eventhandling.GenericEventMessage;
+
+import java.util.List;
+
+record CourseCreated(@EventTag String courseId) {
+
+}
+
+record UpperCased(@EventTag String courseId) {
+
+    @EventTag
+    @Override
+    public String courseId() {
+        return courseId.toUpperCase();
+    }
+}
+
+public class Repro {
+
+    public static void main(String[] args) throws Exception {
+        var resolver = new AnnotationBasedTagResolver();
+        for (var payload : List.of(new CourseCreated("c-1"), new UpperCased("c-1"))) {
+            var type = payload.getClass();
+            System.out.println(type.getSimpleName()
+                    + ": @EventTag on field " + type.getDeclaredField("courseId").isAnnotationPresent(EventTag.class)
+                    + ", on accessor " + type.getDeclaredMethod("courseId").isAnnotationPresent(EventTag.class)
+                    + ", on record component " + type.getRecordComponents()[0].isAnnotationPresent(EventTag.class));
+            var event = new GenericEventMessage(new MessageType("event"), payload);
+            System.out.println("  tags: " + resolver.resolve(event));
+        }
+    }
+}
+```
+
+```text
+CourseCreated: @EventTag on field true, on accessor true, on record component false
+  tags: [Tag[key=courseId, value=c-1]]
+UpperCased: @EventTag on field true, on accessor true, on record component false
+  tags: [Tag[key=courseId, value=c-1], Tag[key=courseId, value=C-1]]
+```
+
+The tags of the plain record are right, so only the work is doubled: per `resolve` call there are two reflective reads,
+two tag sets and the objects they allocate. `UpperCased` shows that both members are read, because its field and its
+accessor yield different values for the same key.
+
+Measured with JMH on Temurin 25 in 8 interleaved single-fork rounds (5 warm-up and 10 measured one-second iterations),
+with `axon-kotlin` on the classpath, for a record with one tagged component, as the average time and the bytes allocated
+per `resolve` call, with 99% Student t intervals over the 8 fork means: `main` at 1f080bdd91 took 128.4 +/- 3.7 ns and
+968 bytes, and a build of the branch prepared for #5328 (not yet opened as a pull request) with the field member of such
+a record skipped took 87.1 +/- 2.3 ns and 714 bytes. That branch is not `main`, and `main` plus that change alone
+was not measured, so the difference shows the order of the gain, not its exact size. On Temurin 25 this payload runs in
+two speed modes across forks, all 8 `main` forks of these rounds were in the faster one, and a compile log of the slower
+mode shows C2 not inlining `java.util.AbstractList$RandomAccessSpliterator::forEachRemaining` in the stream of
+`resolve`.
+
+### Wanted Behaviour
+
+Each record component evaluated once. I see three ways, listed without a preference, and would like to hear which one
+you would accept, or another:
+
+1. Skip the field of a record component when the accessor of that component carries the same tag keys. On `main` the
+   field is read through `Field.get` and the accessor is invoked, and the two agree for an implicitly declared accessor.
+   An explicitly declared accessor with the same key may return another value, as `UpperCased` does above, and then
+   skipping the field changes the tags from both values to the value of the accessor. A failing read would also be
+   reported as `method: ...` instead of `field: ...` in `TagResolutionException`.
+2. Resolve the record components once through `Class.getRecordComponents()`, taking the tag keys from the field and the
+   accessor of each component and reading the value once. This needs a separate path for records next to the field and
+   method loops, and a rule for a field and an explicitly declared accessor that carry different keys or return
+   different values.
+3. Add `RECORD_COMPONENT` to the targets of `@EventTag` and read the components through their accessors. `javac` still
+   places the annotation on the field and on the accessor as well (a local annotation with the shape of `@EventTag` and
+   that target was present on the field, on the accessor and on the record component), so the resolver would still have
+   to skip those two members. It also changes a public annotation, and a custom annotation that is meta-annotated with
+   `@EventTag` does not benefit unless its own targets include `RECORD_COMPONENT`.
+
+Kotlin classes compiled as JVM records (`@JvmRecord`) are a case that any of these has to cover. I have not checked
+where Kotlin places an annotation on the property of such a class, so I would rather ask how you want that case treated.
+
+The pull request for #5328, which touches the same resolver, will reference this issue.
+
+### Possible Workarounds
+
+Declare the accessor explicitly without the annotation, which leaves only the field as the tagged member and the same
+tag as before, or leave the component untagged and put `@EventTag` on an explicitly declared accessor, which leaves only
+the accessor as the tagged member:
+
+```java
+record ExplicitAccessor(@EventTag String courseId) {
+
+    @Override
+    public String courseId() {
+        return courseId;
+    }
+}
+
+record AccessorOnly(String courseId) {
+
+    @EventTag
+    @Override
+    public String courseId() {
+        return courseId;
+    }
+}
+```
+
+Both cost boilerplate for every tagged component.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
