@@ -21,7 +21,7 @@ testcontainers = "2.0.5"
 jackson = "3.3.0"
 # Not in any imported BOM, so :platform constrains it explicitly. Generates the UUIDv7 values behind entity IDs.
 java-uuid-generator = "5.2.0"
-# Not in any imported BOM, so :platform constrains it explicitly. Runs the architecture rules of :tooling:architecture.
+# Not in any imported BOM, so :platform constrains it explicitly. Runs the architecture rules of :architecture-rules and :code-rules.
 konsist = "1.0.0-beta.1"
 # Container images as full references with tag and digest (INFRA-09). The Axon Server, PostgreSQL and Ryuk entries reach
 # the test tasks as system properties through ContainerImageArguments, so a changed image invalidates the cached test

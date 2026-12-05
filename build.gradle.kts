@@ -6,8 +6,8 @@ plugins {
 }
 
 // The product modules of the backend whose Kover reports merge into the one aggregated report (TEST-08).
-// `:test-support` lives under `backend/` too, but it holds the test library of the suites, not product code, so its
-// report stays out of the aggregation.
+// `:test-support` and `:architecture-rules` live under `backend/` too, but they hold the test library and the structure
+// rules, not product code, so their reports stay out of the aggregation.
 dependencies {
     kover(project(":contracts-kernel"))
     kover(project(":contracts-events"))
