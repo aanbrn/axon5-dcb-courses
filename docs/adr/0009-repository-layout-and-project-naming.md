@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-23"
+date: "2026-12-05"
 decision-makers: ["repository author"]
 ---
 
@@ -26,11 +26,22 @@ Four questions followed:
 - Directory names equal the compose service names and image names, so one name identifies a service everywhere.
 - Image names derive from `<rootProject.name>-<project.name>` (CICD-10), so a Gradle project name is also an image name.
 - The contracts are shared by every service and by the BFF, so a framework in them would reach every consumer.
+- Every leaf project name is unique in the build, because the leaf name, not the path, reaches the jar names of a module
+  (`contracts-kernel.jar`) and the default artifact id of a Maven publication; a mirrored tree would give `kernel`,
+  `commands`, `events` and `queries` (amendment of 2026-12-05).
+- The task paths stay short and stable, because CI (`.github/workflows/ci.yml`), the GSD gate command
+  (`workflow.test_command` in `.planning/config.json`) and the docs already reference paths such as
+  `:command-service:integrationTest` (amendment of 2026-12-05).
+- The build follows Gradle's best practice ["Avoid Unintentionally Creating Empty Projects"][empty-projects]: a
+  project in a nested directory gets a flat name and an explicit `projectDir`, so Gradle synthesizes no empty
+  intermediate project (amendment of 2026-12-05).
 
 ## Considered Options
 
-- `backend/` directories with flat Gradle project names mapped by `projectDir` (chosen), versus nested Gradle project paths
-  such as `:contracts:kernel`, versus a flat top-level layout without a `backend/` directory.
+- `backend/` directories with flat Gradle project names mapped by `projectDir` (chosen), versus fully mirrored nested
+  paths such as `:backend:contracts:kernel` and `:backend:command-service`, versus nested paths that do not mirror the
+  tree, such as `:contracts:kernel`, versus a flat top-level layout without a `backend/` directory (amendment of
+  2026-12-05).
 - Contracts split by message kind into four modules (chosen), versus one contracts module with a kernel and packages whose
   boundaries only Konsist enforces, versus modules by domain area (course, student, subscription).
 - Framework annotations as `compileOnly` metadata in the contracts (chosen), versus pure Kotlin contracts with names and tags
@@ -51,10 +62,21 @@ place and makes the dependency graph readable.
 - **Flat names.** Gradle projects are `:contracts-kernel`, `:contracts-commands`, `:contracts-events`,
   `:contracts-queries`, `:serialization-jackson` and `:command-service`, each mapped to its directory with
   `project(":x").projectDir = file("backend/...")` in `settings.gradle.kts`. A prototype configured and ran with that
-  mapping and no intermediate project. A nested path such as `:contracts:kernel` would create an intermediate
-  `:contracts` project whose default directory does not exist, which Gradle deprecates; that behaviour on Gradle 9 was not
-  exercised. The flat names equal the compose service names, so Phase 6 can derive image names from them. The existing
-  `:tooling:*` projects keep their nested form, because the `tooling/` directory exists.
+  mapping and no intermediate project. A nested path that does not mirror the tree, such as `:contracts:kernel`, needs
+  an intermediate `:contracts` project with no `contracts/` directory at the root; the Gradle 8 upgrade guide says that
+  Gradle warns when the directory of an added project does not exist and that Gradle 9.0.0 does not run such a build,
+  but it does not say whether this covers an intermediate project, and that case was not exercised here. The fully
+  mirrored `:backend:contracts:kernel` has a directory for every segment (`backend/` and `backend/contracts/`), so this
+  argument does not count against it. Gradle does create a project for every segment of a nested path, an empty one
+  where the segment has no build script, so a mirrored tree would add empty `:backend` and `:backend:contracts`
+  projects, which Gradle's best practice advises against. Image names do not decide between the layouts: CICD-10 derives
+  them from `project.name`, the last path segment, so `:backend:command-service` would give the same image name as
+  `:command-service`. The deciding arguments are the three drivers added on 2026-12-05: unique leaf project names, short
+  task paths that CI, the gate command and the docs already reference, and the best practice against empty intermediate
+  projects. The flat names say where a project lives, as the best practice asks, but they are not always identical to
+  the directory name: the contracts join the last two directory segments (`:contracts-kernel` for
+  `backend/contracts/kernel`) (amendment of 2026-12-05). The existing `:tooling:*` projects keep their nested form,
+  because the `tooling/` directory exists.
 - **Contracts by message kind (D-02).** The kernel holds the TypeID IDs, the tag registry and the shared `Rejection` and
   result base types. Commands, events and queries are three more modules. The graph shows the CQRS boundaries: the
   query service depends on events and queries, and the BFF on commands and queries but not on events.
@@ -67,6 +89,13 @@ place and makes the dependency graph readable.
 - **The command service starts as a library (D-43).** The `KotlinTagResolver`, the decision-capture decorator, the
   handling-side retry and the permanent Axon Server tests live in `backend/command-service`, a plain Kotlin library in
   Phase 2. Phase 3 turns it into the Spring Boot command service.
+
+Amendment of 2026-12-05 (author decisions of 2026-11-30 and 2026-12-05, quick task 261205-cel): the author confirmed on
+2026-11-30 that the flat backend names stay. The earlier rationale compared them only against a nested path that does
+not mirror the tree, never considered the fully mirrored option (`:backend:contracts:kernel`), and gave an image-name
+reason that holds for both layouts, so the amendment corrects the rationale and leaves the decision for the backend as
+it was. The deciding arguments are unique leaf project names, short task paths that CI, the gate command and the docs
+already reference, and Gradle's best practice against empty intermediate projects.
 
 ### Consequences
 
@@ -97,14 +126,36 @@ place and makes the dependency graph readable.
 ### `backend/` directories with flat project names
 
 - Good, because directory, project, compose service and image names agree.
-- Good, because no intermediate project is needed.
+- Good, because every leaf project name is unique, so a name such as `contracts-kernel` identifies one module in the jar
+  names and in a later publication (amendment of 2026-12-05).
+- Good, because the task paths are short and equal the ones that CI, the gate command and the docs use, such as
+  `:command-service:integrationTest` (amendment of 2026-12-05).
+- Good, because Gradle synthesizes no empty intermediate project, which is the layout its best practice recommends
+  (amendment of 2026-12-05).
 - Bad, because directories and project paths differ, and each module needs a `projectDir` line.
 
-### Nested Gradle project paths
+### Fully mirrored nested project paths
 
-- Good, because project paths mirror the directory tree.
-- Bad, because an intermediate `:contracts` project would exist without a directory, and image names derived from a nested
-  path are not the compose service names.
+- Good, because project paths such as `:backend:contracts:kernel` mirror the directory tree, and no module needs a
+  `projectDir` line (amendment of 2026-12-05).
+- Good, because every path segment has a directory (amendment of 2026-12-05).
+- Good, because image names stay the compose service names: `project.name` is the last segment, so
+  `:backend:command-service` is named `command-service` (amendment of 2026-12-05).
+- Bad, because the leaf names are generic (`kernel`, `commands`, `events`, `queries`) and reach the jar names and the
+  default artifact id of a publication (amendment of 2026-12-05).
+- Bad, because the task paths grow (`:backend:command-service:integrationTest`), and every path that CI, the gate
+  command and the docs reference today would change (amendment of 2026-12-05).
+- Bad, because Gradle synthesizes `:backend` and `:backend:contracts` as empty projects, which its best practice advises
+  against (amendment of 2026-12-05).
+
+### Nested project paths that do not mirror the tree
+
+- Good, because the contracts share one `:contracts` path segment (amendment of 2026-12-05).
+- Bad, because the intermediate `:contracts` project has no directory, and the Gradle 8 upgrade guide says that Gradle
+  9.0.0 does not run a build with a missing project directory, without saying whether an intermediate project counts
+  (amendment of 2026-12-05).
+- Bad, because the paths mirror neither the tree nor the directory names (amendment of 2026-12-05).
+- Bad, because the leaf names are as generic as in the mirrored option (amendment of 2026-12-05).
 
 ### A flat top-level layout
 
@@ -147,5 +198,11 @@ place and makes the dependency graph readable.
 - The author accepted the looser scope of the contracts rules (imports banned in `src/main` only, test-scope
   declarations allowed) on 2026-11-23, when the Konsist suite of plan 02-11 was reviewed; the header comment of
   `ContractsArchitectureTest` carries the same wording.
-- Revisit the flat names if a Gradle release makes nested paths without intermediate directories practical, and tighten
+- The amendment of 2026-12-05 (author decisions of 2026-11-30 and 2026-12-05, recorded by quick task 261205-cel)
+  corrects the rationale for the flat names; the decision for the backend (D-01) is unchanged.
+- Revisit the flat names when the backend's leaf names would stay unique under mirrored paths and the referenced task
+  paths change anyway, or when the number of projects makes a flat list hard to read (Gradle advises a flat structure
+  for builds with only a few projects), and tighten
   the test-scope allowance if a contracts module ever needs a test library beyond the one the vector test uses.
+
+[empty-projects]: https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#avoid_empty_projects
