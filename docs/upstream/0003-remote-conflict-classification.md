@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/axoniq-framework/issues/811"]
 reported: "2026-11-23"
-updated: "2026-11-30"
+updated: "2026-12-05"
 ---
 
 # UP-0003: A dispatch-side retry sees a DCB conflict from Axon Server only as message text
@@ -194,8 +194,9 @@ are identical on the `main` branches to the tags, as checked on 2026-11-30.
 
 Because the connector sends the chain, `CommandOverloadedException` has no cause, so the connector sends its own message
 only and a transient code. It extends `HandlerExecutionException` instead of `CommandExecutionException` because of
-[UP-0018](0018-command-execution-exception-nullable-cause.md). `OverloadTranslatingRetryScheduler` logs the store's
-failure locally and builds the overload from the attempt count alone. The marker sites are listed under Workaround.
+[UP-0018](0018-command-execution-exception-nullable-cause.md). `ConflictRetryingCommandBus` logs the store's failure
+locally and builds the overload from the attempt count alone; until 2026-12-05 an `OverloadTranslatingRetryScheduler`
+did, see [UP-0021](0021-stacked-message-stream-lost-callback.md). The marker sites are listed under Workaround.
 
 The status of 2026-11-30 under Upstream issue draft records that the publication gate of these findings is met. They
 were drafted as a comment on #811 at the end of this record and posted there on 2026-11-30; the heading of the draft
@@ -214,29 +215,32 @@ names the comment.
 
 ## Workaround
 
-A `RetryingCommandBus` registered as a `CommandBus` decorator at `Int.MIN_VALUE + 10`, below the distributed command
-bus (`Int.MIN_VALUE + 50`), so that it wraps the local handling segment and sees the typed exception. Its policy is a
-`FilteringRetryPolicy` over the cause chain, bounded by `MaxAttemptsPolicy` (`courses.command.retry.max-retries`) and
-spaced by capped full-jitter back-off (`courses.command.retry.base` and `cap`), so that contenders of one race back off
-apart. When the retries run out, an `OverloadTranslatingRetryScheduler` logs the store's
-`AppendEventsTransactionRejectedException` and replaces it with a `CommandOverloadedException` that carries no cause and
-whose details are `CommandOverloaded`, so that the dispatcher gets a typed, transient error and none of the store's
-text. The class extends `HandlerExecutionException`, because `CommandExecutionException` requires a cause
-([UP-0018](0018-command-execution-exception-nullable-cause.md)). The section "The handler side: the connector sends the
-whole cause chain" above records why a cause would carry the store's text and the non-transient code. No
-`RetryScheduler` component is registered, because that would add Axon's own dispatch-side retry on top.
+A retrying decorator registered on the `CommandBus` at `Int.MIN_VALUE + 10`, below the distributed command bus
+(`Int.MIN_VALUE + 50`), so that it wraps the local handling segment and sees the typed exception. Since 2026-12-05 the
+decorator is the project's `ConflictRetryingCommandBus` instead of Axon's `RetryingCommandBus`, which can lose the
+result of a retry in Axon Framework 5.4.2 ([UP-0021](0021-stacked-message-stream-lost-callback.md)); the placement, the
+policy and the overload are unchanged. Its policy is a `FilteringRetryPolicy` over the cause chain, bounded by
+`MaxAttemptsPolicy` (`courses.command.retry.max-retries`) and spaced by capped full-jitter back-off
+(`courses.command.retry.base` and `cap`), so that contenders of one race back off apart. When the retries run out, the
+decorator logs the store's `AppendEventsTransactionRejectedException` and replaces it with a
+`CommandOverloadedException` that carries no cause and whose details are `CommandOverloaded`, so that the dispatcher
+gets a typed, transient error and none of the store's text. The class extends `HandlerExecutionException`, because
+`CommandExecutionException` requires a cause ([UP-0018](0018-command-execution-exception-nullable-cause.md)). The
+section "The handler side: the connector sends the whole cause chain" above records why a cause would carry the store's
+text and the non-transient code. No `RetryScheduler` component is registered, because that would add Axon's own
+dispatch-side retry on top.
 
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`: the decoration
-  order, the scheduler and the overload translation, with two markers: `UPSTREAM: UP-0003` on
-  `CONFLICT_RETRY_DECORATION_ORDER` for the retry placement, and `UPSTREAM: UP-0003` on
-  `OverloadTranslatingRetryScheduler` for the cause chain.
+  order, the policy and the decorator with its overload translation, with two markers: `UPSTREAM: UP-0003` on
+  `CONFLICT_RETRY_DECORATION_ORDER` for the retry placement, and `UPSTREAM: UP-0003` on the overload translation of
+  `ConflictRetryingCommandBus` (`finalFailure`) for the cause chain.
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/CommandOverloadedException.kt`: the
   causeless overload, marked for the cause chain, with the `UPSTREAM: UP-0018` marker on the same class covering its
   base class.
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/FullJitterRetryPolicy.kt` and
   `ConflictRetryProperties.kt`: the back-off and its settings.
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`: the
-  registration of the retrying command bus, with the `UPSTREAM: UP-0003` marker for the retry placement.
+  registration of the retrying decorator, with the `UPSTREAM: UP-0003` marker for the retry placement.
 
 The maintainers suggest an alternative: a dispatch-side `RetryPolicy`, registered through the `RetryScheduler` component
 at Axon's default placement, that retries a `CommandExecutionException` whose message contains

@@ -11,7 +11,8 @@ import io.github.aanbrn.courses.command.idempotency.IdempotencyMetadataProvider
 import io.github.aanbrn.courses.command.retry.CONFLICT_RETRY_DECORATION_ORDER
 import io.github.aanbrn.courses.command.retry.CommandOverloadedException
 import io.github.aanbrn.courses.command.retry.ConflictRetryProperties
-import io.github.aanbrn.courses.command.retry.conflictRetryScheduler
+import io.github.aanbrn.courses.command.retry.ConflictRetryingCommandBus
+import io.github.aanbrn.courses.command.retry.conflictRetryPolicy
 import io.github.aanbrn.courses.serialization.coursesJsonMapper
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
@@ -30,7 +31,6 @@ import org.axonframework.eventsourcing.eventstore.EventStorageEngine
 import org.axonframework.eventsourcing.eventstore.EventStore
 import org.axonframework.eventsourcing.eventstore.TagResolver
 import org.axonframework.messaging.commandhandling.CommandBus
-import org.axonframework.messaging.commandhandling.retry.RetryingCommandBus
 import org.axonframework.messaging.core.MessageTypeResolver
 import org.axonframework.messaging.core.correlation.CorrelationDataProviderRegistry
 import org.axonframework.messaging.core.interception.HandlerInterceptorRegistry
@@ -59,11 +59,12 @@ import org.axonframework.messaging.core.interception.HandlerInterceptorRegistry
  *   every event a command appends carries the `commandId` and the `attempt` of the record of the attempt that committed
  *   it (D-04). [RejectionCodeInterceptor] is registered before the idempotency interceptor, so it wraps it, and hands
  *   every rejection code a command returns, the `idempotency-key-reused` included, to the record of the attempt (D-02).
- * - [RetryingCommandBus] decorates the [CommandBus] at [CONFLICT_RETRY_DECORATION_ORDER] and retries a command whose
- *   append conflicted on the handling side, where the conflict is still a typed exception. The retries are bounded and
- *   spaced by capped full jitter, both set by [ConflictRetryProperties], and when they run out the caller receives a
- *   [CommandOverloadedException] instead of the store's own error. No `RetryScheduler` component is registered, because
- *   that would add Axon's own dispatch-side retry.
+ * - [ConflictRetryingCommandBus] decorates the [CommandBus] at [CONFLICT_RETRY_DECORATION_ORDER] and retries a command
+ *   whose append conflicted on the handling side, where the conflict is still a typed exception. The retries are
+ *   bounded and spaced by capped full jitter, both set by [ConflictRetryProperties], and when they run out the caller
+ *   receives a [CommandOverloadedException] instead of the store's own error. It stands in for Axon's
+ *   `RetryingCommandBus`, which can lose the result of a retry in Axon Framework 5.4.2. No `RetryScheduler` component
+ *   is registered, because that would add Axon's own dispatch-side retry.
  *
  * Applications and tests register the enhancer explicitly, and there is no `META-INF/services` entry: scanning would
  * apply it to every Axon configuration on the classpath, including those of other services. The Spring application
@@ -142,10 +143,13 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
         )
         // UPSTREAM: UP-0003 A dispatch-side retry sees a DCB conflict from Axon Server only as message text, not as a
         // type, and matching that text has the drawbacks ADR-0024 names, so the retry decorates the handling side.
+        // UPSTREAM: UP-0021 Axon 5.4.2's RetryingCommandBus can lose the result of a retry, so the project's own
+        // decorator retries on futures until Axon 5.4.3.
         registry.registerDecorator(CommandBus::class.java, CONFLICT_RETRY_DECORATION_ORDER) { config, _, bus ->
-            RetryingCommandBus(
+            ConflictRetryingCommandBus(
                 bus,
-                conflictRetryScheduler(config.getComponent(ConflictRetryExecutor::class.java).executor, retry),
+                conflictRetryPolicy(retry),
+                config.getComponent(ConflictRetryExecutor::class.java).executor,
             )
         }
     }
@@ -179,10 +183,11 @@ internal class ConflictRetryExecutor : AutoCloseable {
     /**
      * Stops the threads once the retries that are already scheduled have run.
      *
-     * Axon completes the result of a retried command only when its task runs, so a task that is dropped leaves the
-     * caller of that command waiting for good. The pool therefore keeps its default policy of running delayed tasks
-     * after `shutdown`, and no new retry is accepted. The wait is bounded by [SHUTDOWN_WAIT_SECONDS], which is far
-     * above the longest retry delay, and when it runs out the remaining tasks are dropped.
+     * The retrying command bus completes the result of a retried command only when its task runs, so a task that is
+     * dropped leaves the caller of that command waiting for good. The pool therefore keeps its default policy of
+     * running delayed tasks after `shutdown`, and no new retry is accepted. The wait is bounded by
+     * [SHUTDOWN_WAIT_SECONDS], which is far above the longest retry delay, and when it runs out the remaining tasks are
+     * dropped.
      */
     override fun close() {
         executor.shutdown()
