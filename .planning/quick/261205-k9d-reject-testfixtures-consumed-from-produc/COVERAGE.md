@@ -1,0 +1,1 @@
+No external API integration: the task adds a Gradle build-logic check over the resolved `main` classpaths, its TestKit probe, a CI step argument and documentation; "api" in the plan is the Gradle `api` configuration and the Gradle API, not an external service.
