@@ -8,6 +8,8 @@ files:
   - docs/adr/0010-test-levels-as-jvm-test-suites.md
   - .claude/CLAUDE.md
   - .planning/quick/261205-dbi-move-the-tooling-modules-to-flat-project/261205-dbi-PLAN.md
+completed: 2026-12-05
+status: completed
 ---
 
 ## Problem

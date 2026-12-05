@@ -263,7 +263,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 
 ## Conventions
 
-Conventions not yet established. Will populate as patterns emerge during development.
+- Java Test Fixtures hold only test helpers that tests of other modules consume; code any `main` source set needs lives in `main` and is consumed with a plain project dependency, and a module whose only code is test fixtures is a design error; `checkTestFixtures` fails the build otherwise ([ADR-0010](../docs/adr/0010-test-levels-as-jvm-test-suites.md)).
 <!-- GSD:conventions-end -->
 
 <!-- GSD:architecture-start source:ARCHITECTURE.md -->

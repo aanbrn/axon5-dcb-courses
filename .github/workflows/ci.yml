@@ -92,13 +92,16 @@ jobs:
       # the licence gate fails instead of skipping it. The check does not run a second time.
       # `checkStaleSuppressions` is named for the same reason: no module registering it fails the build with
       # task-not-found instead of skipping the gate, and it runs once, because `check` already depends on it.
+      # `checkTestFixtures` is named for the same reason, so a build that lost the test-fixtures gate of ADR-0010
+      # fails instead of skipping it, and it runs once.
       # The aggregated coverage verification (`:koverVerify` and `:checkCoverageTiers`, TEST-08) is excluded: it merges
       # every suite of every module and this job skips the integration suite, so it would measure an incomplete report.
       # It runs in the `integration-test` job, where all suites run.
       - name: Build
         run: >-
           scripts/ci/retry-on-rate-limit.sh ./gradlew build checkDependencyLicences checkStaleSuppressions
-          -x integrationTest -x :build-logic:functionalTestLanes -x :koverVerify -x :checkCoverageTiers --console=plain
+          checkTestFixtures -x integrationTest -x :build-logic:functionalTestLanes -x :koverVerify
+          -x :checkCoverageTiers --console=plain
 
       # On a failure and on a cancellation, which is how a job ends that hits its timeout, so the reports of a hung run
       # are kept too.
