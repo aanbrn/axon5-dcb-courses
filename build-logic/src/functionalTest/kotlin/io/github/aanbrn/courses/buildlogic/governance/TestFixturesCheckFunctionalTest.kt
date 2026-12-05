@@ -38,8 +38,8 @@ class TestFixturesCheckFunctionalTest {
             """
                 .trimIndent() + "\n",
         )
-        fixture.file("allowed/src/main/kotlin/allowed/Main.kt", documentedClass("allowed", "Main"))
-        fixture.file("allowed/src/testFixtures/kotlin/allowed/Helper.kt", documentedClass("allowed", "Helper"))
+        fixture.file("allowed/src/main/kotlin/allowed/Main.kt", documentedClass("Main"))
+        fixture.file("allowed/src/testFixtures/kotlin/allowed/Helper.kt", documentedClass("Helper"))
 
         val first = fixture.run(":lib:checkTestFixtures", ":allowed:checkTestFixtures")
         val second = fixture.run(":lib:checkTestFixtures", ":allowed:checkTestFixtures")
@@ -114,10 +114,10 @@ class TestFixturesCheckFunctionalTest {
         """
             .trimIndent() + "\n"
 
-    private fun documentedClass(packageName: String, className: String): String =
+    private fun documentedClass(className: String): String =
         """
         ${GradleFixture.HEADER}
-        package $packageName
+        package allowed
 
         /** A documented public class. */
         class $className
