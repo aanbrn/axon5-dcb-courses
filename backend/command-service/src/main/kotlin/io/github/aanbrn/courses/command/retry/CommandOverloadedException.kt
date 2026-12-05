@@ -15,8 +15,8 @@ import org.axonframework.messaging.core.HandlerExecutionException
  * failure and of every cause into the error it sends, so a cause would carry Axon Server's conflict text to the caller.
  * It also classifies the error by walking the cause chain, so a non-transient cause, as the store's exception is, would
  * turn the error code into the non-transient one. The message names the attempt count and nothing else. The store's
- * exception is logged by [OverloadTranslatingRetryScheduler] and the decision record of the attempt records the
- * conflict, so the failure stays inside the command service. It extends [HandlerExecutionException], the base of
+ * exception is logged by [ConflictRetryingCommandBus] and the decision record of the attempt records the conflict, so
+ * the failure stays inside the command service. It extends [HandlerExecutionException], the base of
  * `CommandExecutionException` that carries the details, because the constructors of `CommandExecutionException` require
  * a cause; the dispatcher still receives a `CommandExecutionException` that the connector rebuilds with the same
  * details.

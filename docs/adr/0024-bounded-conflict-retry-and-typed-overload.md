@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-01"
+date: "2026-12-05"
 decision-makers: ["repository author (decisions D-33 and D-34 of phase 03)"]
 ---
 
@@ -77,14 +77,18 @@ rejection nor the raw error of the store.
 - Axon's `ExponentialBackOffRetryPolicy` as the delay.
 - The raw store exception for the caller.
 - A business rejection for overload.
+- Axon's `RetryingCommandBus` kept, with only its `AsyncRetryScheduler` replaced by a scheduler that returns a stream
+  over a future (amendment of 2026-12-05).
+- No code change until Axon Framework 5.4.3 (amendment of 2026-12-05).
 
 ## Decision Outcome
 
 Chosen option: "a handling-side retry with capped full jitter and a typed overload", because it is the only placement
 that sees the typed conflict, and because it gives the callers a category of failure of its own.
 
-- **Placement.** A `RetryingCommandBus` is registered as a decorator of the command bus at `Int.MIN_VALUE + 10`
-  (`CONFLICT_RETRY_DECORATION_ORDER`). That is below the `DistributedCommandBus` (`Int.MIN_VALUE + 50`), so the retry
+- **Placement.** A retrying decorator of the command bus is registered at `Int.MIN_VALUE + 10`
+  (`CONFLICT_RETRY_DECORATION_ORDER`): the project's `ConflictRetryingCommandBus` since the amendment of 2026-12-05,
+  Axon's `RetryingCommandBus` before it. That is below the `DistributedCommandBus` (`Int.MIN_VALUE + 50`), so the retry
   wraps the local handling segment and sees the real `AppendEventsTransactionRejectedException`. No `RetryScheduler`
   component is registered, because Axon would then add its own dispatch-side retry on top. Retried dispatches carry the
   same command message, so a retry keeps the command id and the idempotency key of
@@ -94,7 +98,7 @@ that sees the typed conflict, and because it gives the callers a category of fai
   random source can be replaced in tests, and the default looks up the `ThreadLocalRandom` of the current thread on
   every draw, because the retries run on executor threads.
 - **The bound and its defaults (D-33).** `ConflictRetryProperties` binds `courses.command.retry.base`, `cap` and
-  `max-retries` with the defaults 5 ms, 250 ms and 25. The policy is
+  `max-retries` with the defaults 5 ms, 250 ms and 25. The policy, built by `conflictRetryPolicy`, is
   `MaxAttemptsPolicy(FilteringRetryPolicy( FullJitterRetryPolicy))`, so a command is dispatched at most 26 times and the
   filter retries only a failure that has a conflict in its cause chain. An invalid combination fails when the properties
   bind, so a misconfigured service stops at startup.
@@ -105,22 +109,23 @@ that sees the typed conflict, and because it gives the callers a category of fai
 - **How they were measured.** Plan 03-17 ran the 40-way race on Axon Server 2026.1.8 five times at the default bound.
   The maximum attempt of any command was 7, 7, 8, 7 and 8 against the limit of 26, with 191 to 217 recorded conflicts
   per run and no exception in any result. The defaults leave more than a threefold margin over the slowest command seen.
-- **The typed overload (D-34).** `OverloadTranslatingRetryScheduler` maps an exhausted conflict to
-  `CommandOverloadedException`, built from the attempt count without a cause. It extends `HandlerExecutionException`,
-  the base of `CommandExecutionException` that carries the details, because the constructors of
-  `CommandExecutionException` require a cause ([UP-0018](../upstream/0018-command-execution-exception-nullable-cause.md)).
-  The details are `CommandOverloaded(attempts)` with the constant code `command-overloaded`. On the dispatcher the
-  connector rebuilds it as a `CommandExecutionException` with the same details, so a caller reads
-  `getDetails(CommandOverloaded::class.java)`. Its message names the number of attempts only, and it is the only text
-  that crosses the Axon Server hop. With nothing non-transient on its chain, and not being an `AxonNonTransientException`
-  itself, Axon Server reports it as transient (AXONIQ-4002). The scheduler logs the store's exception at `WARNING`, and
-  the decision record of the attempt records the conflict, so the store failure never leaves the service.
+- **The typed overload (D-34).** The decorator maps a conflict that the policy stops retrying to
+  `CommandOverloadedException`, built from the attempt count without a cause; until the amendment of 2026-12-05 an
+  `OverloadTranslatingRetryScheduler` around Axon's scheduler did. It extends `HandlerExecutionException`, the base of
+  `CommandExecutionException` that carries the details, because the constructors of `CommandExecutionException` require
+  a cause ([UP-0018](../upstream/0018-command-execution-exception-nullable-cause.md)). The details are
+  `CommandOverloaded(attempts)` with the constant code `command-overloaded`. On the dispatcher the connector rebuilds it
+  as a `CommandExecutionException` with the same details, so a caller reads `getDetails(CommandOverloaded::class.java)`.
+  Its message names the number of attempts only, and it is the only text that crosses the Axon Server hop. With nothing
+  non-transient on its chain, and not being an `AxonNonTransientException` itself, Axon Server reports it as transient
+  (AXONIQ-4002). The decorator logs the store's exception at `WARNING`, and the decision record of the attempt records
+  the conflict, so the store failure never leaves the service.
 - **Shutdown lets scheduled retries run.** The retries run on a pool of four daemon threads that the Axon configuration
-  owns and closes in its shutdown phase. Axon completes the result of a retried command only when the retry task runs,
-  so a task that is dropped leaves the caller waiting for good. `close` therefore calls `shutdown` and waits up to ten
-  seconds, far above the longest delay of 250 ms, so that the delayed retries that are already scheduled run, and only
-  then drops what is left. A retry that conflicts again during that wait cannot schedule another one, and its caller
-  gets the rejection of the pool as a failure instead of a hang.
+  owns and closes in its shutdown phase. The decorator completes the result of a retried command only when the retry
+  task runs, so a task that is dropped leaves the caller waiting for good. `close` therefore calls `shutdown` and waits
+  up to ten seconds, far above the longest delay of 250 ms, so that the delayed retries that are already scheduled run,
+  and only then drops what is left. A retry that conflicts again during that wait cannot schedule another one, and its
+  caller gets the rejection of the pool as a failure instead of a hang.
 - **Not a business rejection.** The code `command-overloaded` is not a `RejectionCode`: no result type declares it and
   no rule of the domain produces it, so business rejections stay typed results only. The BFF maps the overload to 503
   with `Retry-After` in Phase 5, and an idempotency key makes the client's own retry safe.
@@ -130,6 +135,32 @@ that sees the typed conflict, and because it gives the callers a category of fai
   back-off. The experiment of 2026-11-28 showed that the dispatch-side retry with a text-matching policy works too, and
   the decorator stays for the two reasons given under the options below: that policy depends on the wording of a
   message, and an overload translated on the dispatching side carries the store's text to the caller.
+
+Amendment of 2026-12-05 (author decision of 2026-12-05, debug session conflict-retry-test-hang): the retry no longer
+goes through Axon's `RetryingCommandBus`. `ConflictRetryTest` timed out once in CI on a documentation-only pull request:
+the command conflicted twice, its third dispatch succeeded, and its future never completed. The cause is a defect of
+Axon Framework 5.4.2 ([UP-0021](../upstream/0021-stacked-message-stream-lost-callback.md)). `RetryingCommandBus` reads
+the result of a retry through the stacked message streams of `AsyncRetryScheduler`, and those streams can drop the
+callback for a result that a retry delivers on the executor thread while the dispatching thread is still in its first
+read. The result then stays buffered and the caller waits for good. Axon's chain hangs without the project's overload
+wrapper as well, so production retries were exposed, not only the test. Upstream fixed the defect for 5.4.3, which was
+not released on 2026-12-05.
+
+Until then the decorator is `ConflictRetryingCommandBus` in `ConflictRetry.kt`. It composes `CompletableFuture`s only
+and builds no message stream. After a failed attempt it asks the same policy with the same history of earlier failures
+that `AsyncRetryScheduler` passes, schedules the next attempt on the same executor and relays that attempt's result to
+the caller. It also maps the conflict that the policy stops retrying to the overload, with the attempt count of the
+attempts it made, which under `MaxAttemptsPolicy` is `maxRetries + 1` as before. The placement, the policy and its
+defaults, the executor and its shutdown, and the overload are unchanged. One guarantee is new: a failure that the bus
+below throws instead of returning counts like a returned one. On Axon's 5.4.2 chain a thrown conflict escapes
+`dispatch` on the first attempt, and a retry whose dispatch throws never completes its command.
+
+Two narrower remedies were rejected. Keeping `RetryingCommandBus` and replacing only `AsyncRetryScheduler` with a
+scheduler that returns a stream over a future is safe only while no stream wrapper sits on top, and the overload
+translation is such a wrapper. Waiting for 5.4.3 without a change leaves the failing test and the production exposure
+in place for a release that has no date. When a release with the fix is in the catalog, the decorator and the markers
+of UP-0021 go, and `RetryingCommandBus` with `AsyncRetryScheduler` and the overload translation return, as the removal
+steps of UP-0021 describe.
 
 ### Consequences
 
@@ -141,6 +172,11 @@ that sees the typed conflict, and because it gives the callers a category of fai
 - Bad, because the placement depends on the order constant of the `DistributedCommandBus`, an implementation detail of
   Axon, and on the handling instance, not the dispatcher, doing the retry.
 - Bad, because under extreme contention a command can wait for about six seconds before it reports overload.
+- Good, because no retried command can wait for good on a lost callback of Axon's message streams: with the decorator
+  the probe of UP-0021 completed 110,000 of 110,000 commands, while the old chain hung 3 times in 1,945 iterations of
+  the same probe (amendment of 2026-12-05).
+- Bad, because until Axon Framework 5.4.3 the project maintains a retry decorator of its own, which has to make the
+  same decisions as Axon's chain (amendment of 2026-12-05).
 - Bad, because the defaults rest on one load shape, a race for the last seats. A different shape, such as many
   contenders on a hot student, needs its own measurement; the load tests of Phase 9 are the place for it.
 
@@ -149,10 +185,13 @@ that sees the typed conflict, and because it gives the callers a category of fai
 - `FullJitterRetryPolicyTest` states as a property that the delay stays within zero and the capped ceiling for any base,
   cap and failure count, that the ceiling reaches the cap without a shift overflow, that equal seeds give equal delays,
   and that the defaults and the invalid combinations are as above.
-- `ConflictRetryTest` drives the real retrying bus over a scripted command bus with a seeded random generator, never
-  timing: a command that conflicts on every attempt is dispatched `maxRetries + 1` times and ends in the overload, a
-  failure that is not a conflict reaches the caller untranslated after one dispatch, the overload has no cause, holds no
-  store text and is not explicitly non-transient, and the enhancer registers the bus with the bound of its properties.
+- `ConflictRetryTest` drives the `ConflictRetryingCommandBus` over a scripted command bus with a seeded random
+  generator, never timing: a command that conflicts on every attempt is dispatched `maxRetries + 1` times and ends in
+  the overload, one that conflicts `maxRetries` times succeeds on its last allowed dispatch, a failure that is not a
+  conflict reaches the caller untranslated, before or after a retry, a conflict that the bus throws is retried like a
+  returned one, a retry that the stopping executor rejects fails its command with the rejection, the overload has no
+  cause, holds no store text and is not explicitly non-transient, and the enhancer registers the decorator with the
+  bound of its properties (amendment of 2026-12-05).
   `CommandOverloadedJsonTest` pins the round trip of the details. `ConflictRetryExecutorTest` pins that closing the
   executor runs a retry that is scheduled but not yet due, and that it then accepts no new one.
 - `SubscribeRaceIntegrationTest` holds forty contenders for a capacity of ten at an arrival barrier on a real Axon
@@ -192,6 +231,18 @@ that sees the typed conflict, and because it gives the callers a category of fai
   `AppendEventsTransactionRejectedException`, failed in all five runs, although the details read `CommandOverloaded`.
   These two drawbacks are why the handling-side decorator stays. The repository has not switched to this option, and
   the removal criteria of UP-0003 name the release in which a type or a classification makes it unnecessary.
+
+### Axon's `RetryingCommandBus` with a future-based scheduler (amendment of 2026-12-05)
+
+- Good, because it replaces one class and keeps Axon's bus.
+- Bad, because `RetryingCommandBus` still reads the scheduler's result as a message stream, so any stream wrapper on
+  top, such as the overload translation, brings the lost callback of UP-0021 back.
+
+### No code change until Axon Framework 5.4.3 (amendment of 2026-12-05)
+
+- Good, because the fix arrives upstream with no project code.
+- Bad, because the release has no date, and until then the unit test fails at random and a production command can wait
+  for good.
 
 ### `ExponentialBackOffRetryPolicy`
 
@@ -241,3 +292,8 @@ that sees the typed conflict, and because it gives the callers a category of fai
   aggregates as a scenario for a reader who knows aggregates and not DCB, moved it to the start of the Context and put
   the rest of the Context, unchanged, under In this project. Diagrams, code and the comparison across scenarios follow
   with DOC-07 and DOC-08 in Phase 13.
+- The amendment of 2026-12-05 (author decision, recorded by debug session conflict-retry-test-hang) replaced Axon's
+  `RetryingCommandBus`, `AsyncRetryScheduler` and the `OverloadTranslatingRetryScheduler` with the project's
+  `ConflictRetryingCommandBus`, because the 5.4.2 chain can lose the result of a retry
+  ([UP-0021](../upstream/0021-stacked-message-stream-lost-callback.md)). Revisit it when the version of the `axon` key
+  reaches 5.4.3 or later: the removal steps of UP-0021 restore Axon's chain.

@@ -19,6 +19,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -35,7 +36,6 @@ import org.axonframework.messaging.commandhandling.CommandMessage
 import org.axonframework.messaging.commandhandling.CommandResultMessage
 import org.axonframework.messaging.commandhandling.GenericCommandMessage
 import org.axonframework.messaging.commandhandling.GenericCommandResultMessage
-import org.axonframework.messaging.commandhandling.retry.RetryingCommandBus
 import org.axonframework.messaging.core.MessageType
 import org.axonframework.messaging.core.QualifiedName
 import org.axonframework.messaging.core.unitofwork.ProcessingContext
@@ -44,7 +44,7 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 /**
- * The retry of conflicting commands, driven through a [RetryingCommandBus] over a bus that fails on demand.
+ * The retry of conflicting commands, driven through a [ConflictRetryingCommandBus] over a bus that fails on demand.
  *
  * The jitter source is seeded and the delays are 1 ms at most, so no test depends on timing: the assertions count
  * dispatches and read the failure, never a clock. Every test has a block body, because JUnit silently skips a test that
@@ -53,15 +53,16 @@ import org.junit.jupiter.api.Test
 class ConflictRetryTest {
     private val executor: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
     private val command = GenericCommandMessage(MessageType("retry-test"), "payload")
+    private val result = GenericCommandResultMessage(MessageType("retry-test-result"), "done")
 
     @AfterEach
     fun stopExecutor() {
         executor.shutdownNow()
     }
 
-    private fun busFor(maxRetries: Int, bus: CommandBus): RetryingCommandBus {
+    private fun busFor(maxRetries: Int, bus: CommandBus): ConflictRetryingCommandBus {
         val properties = ConflictRetryProperties(Duration.ofMillis(1), Duration.ofMillis(1), maxRetries)
-        return RetryingCommandBus(bus, conflictRetryScheduler(executor, properties, SplittableRandom(SEED)))
+        return ConflictRetryingCommandBus(bus, conflictRetryPolicy(properties, SplittableRandom(SEED)), executor)
     }
 
     private fun failureOf(future: CompletableFuture<*>): Throwable =
@@ -108,7 +109,6 @@ class ConflictRetryTest {
     @Test
     @Tag("SUBS-07")
     fun `a command that conflicts twice and then succeeds returns the success after three dispatches`() {
-        val result = GenericCommandResultMessage(MessageType("retry-test-result"), "done")
         val bus = ScriptedBus { dispatch ->
             if (dispatch <= 2) CompletableFuture.failedFuture(CompletionException(conflict()))
             else CompletableFuture.completedFuture(result)
@@ -118,6 +118,79 @@ class ConflictRetryTest {
 
         bus.dispatches.get() shouldBe 3
         outcome.payload() shouldBe "done"
+    }
+
+    @Test
+    fun `a command that succeeds at once is dispatched once and returns its result`() {
+        val bus = ScriptedBus { CompletableFuture.completedFuture(result) }
+
+        val outcome = busFor(MAX_RETRIES, bus).dispatch(command, null).get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+
+        bus.dispatches.get() shouldBe 1
+        outcome.payload() shouldBe "done"
+    }
+
+    @Test
+    fun `a command that conflicts maxRetries times and then succeeds returns the success of its last allowed dispatch`() {
+        val bus = ScriptedBus { dispatch ->
+            if (dispatch <= MAX_RETRIES) CompletableFuture.failedFuture(CompletionException(conflict()))
+            else CompletableFuture.completedFuture(result)
+        }
+
+        val outcome = busFor(MAX_RETRIES, bus).dispatch(command, null).get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+
+        bus.dispatches.get() shouldBe MAX_RETRIES + 1
+        outcome.payload() shouldBe "done"
+    }
+
+    @Test
+    fun `a conflict that the bus throws instead of returning is retried like a returned one`() {
+        val bus = ScriptedBus { dispatch ->
+            if (dispatch <= 2) throw conflict()
+            CompletableFuture.completedFuture(result)
+        }
+
+        val outcome = busFor(MAX_RETRIES, bus).dispatch(command, null).get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+
+        bus.dispatches.get() shouldBe 3
+        outcome.payload() shouldBe "done"
+    }
+
+    @Test
+    fun `a failure that is not a conflict ends the retries and reaches the caller untranslated`() {
+        val failure = IllegalStateException("not a conflict")
+        val bus = ScriptedBus { dispatch ->
+            if (dispatch == 1) CompletableFuture.failedFuture(CompletionException(conflict()))
+            else CompletableFuture.failedFuture(failure)
+        }
+
+        failureOf(busFor(MAX_RETRIES, bus).dispatch(command, null)) shouldBe failure
+
+        bus.dispatches.get() shouldBe 2
+    }
+
+    @Test
+    fun `a retry that the stopped executor rejects fails the command instead of leaving it waiting`() {
+        val bus = ScriptedBus { CompletableFuture.failedFuture(CompletionException(conflict())) }
+        executor.shutdown()
+
+        val failure = failureOf(busFor(MAX_RETRIES, bus).dispatch(command, null))
+
+        failure.shouldBeInstanceOf<RejectedExecutionException>()
+        bus.dispatches.get() shouldBe 1
+    }
+
+    @Test
+    fun `a retry that conflicts again while the executor stops fails with the rejection of the next retry`() {
+        val bus = ScriptedBus { dispatch ->
+            if (dispatch == 2) executor.shutdown()
+            CompletableFuture.failedFuture(CompletionException(conflict()))
+        }
+
+        val failure = failureOf(busFor(MAX_RETRIES, bus).dispatch(command, null))
+
+        failure.shouldBeInstanceOf<RejectedExecutionException>()
+        bus.dispatches.get() shouldBe 2
     }
 
     @Test
@@ -145,7 +218,7 @@ class ConflictRetryTest {
     fun `the enhancer decorates the command bus with the retry of its properties`() {
         val description = retryDescription(CommandServiceConfigurationEnhancer(ConflictRetryProperties(maxRetries = 3)))
 
-        description shouldContain "_type: ${RetryingCommandBus::class.java.name}"
+        description shouldContain "_type: ${ConflictRetryingCommandBus::class.java.name}"
         description.lines().any { it.endsWith("maxAttempts: 3") } shouldBe true
     }
 
@@ -153,7 +226,7 @@ class ConflictRetryTest {
     fun `the enhancer keeps the default bound when it is built without properties`() {
         val description = retryDescription(CommandServiceConfigurationEnhancer())
 
-        description shouldContain "_type: ${RetryingCommandBus::class.java.name}"
+        description shouldContain "_type: ${ConflictRetryingCommandBus::class.java.name}"
         description.lines().any { it.endsWith("maxAttempts: 25") } shouldBe true
     }
 

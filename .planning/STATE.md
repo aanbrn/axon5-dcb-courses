@@ -148,6 +148,7 @@ Recent decisions affecting current work:
 - [2026-11-30] [tooling] Update GSD from 1.23.0 to 1.24.0 after its cooldown — [todo file](.planning/todos/pending/2026-11-30-update-gsd-to-1-24-0-after-cooldown.md)
 - [2026-12-01] [tooling] Generalize the reader gate beyond ADRs — [todo file](.planning/todos/pending/2026-12-01-generalize-the-reader-gate-beyond-adrs.md)
 - [2026-12-02] [tooling] Tell a cited source from reliance on outside reading in the reader test — [todo file](.planning/todos/pending/2026-12-02-tell-a-cited-source-from-reliance-on-outside-reading.md)
+- [2026-12-05] [docs] Investigate the second Axon 5.4.2 retry defect for a UP record — [todo file](.planning/todos/pending/2026-12-05-investigate-the-second-axon-5-4-2-retry-defect-for-a-up-reco.md)
 - [2026-12-05] [tooling] Report GSD generate-claude-md defects upstream — [todo file](.planning/todos/pending/2026-12-05-report-gsd-generate-claude-md-defects-upstream.md)
 
 ### Blockers/Concerns
