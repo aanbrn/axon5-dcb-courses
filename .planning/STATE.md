@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-05T02:34:59.415Z"
+last_updated: "2026-12-05T06:10:02.717Z"
 last_activity: 2026-12-05
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 83376948fd9d46dfcd1abed5e1d037147b819a0f
+state_head: b606ec12ba34acde0486047c541ae2addceafe24
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-05 - Completed quick task 261205-cel: Amend the ADR-0009 rationale for flat Gradle project names and decide the tooling regrouping (every project flat)
+Last activity: 2026-12-05 - Completed quick task 261205-dbi: Move the tooling modules to flat project names as decided in the ADR-0009 amendment
 
 Progress: [██░░░░░░░░] 23%
 
@@ -136,7 +136,6 @@ Recent decisions affecting current work:
 
 - [2026-11-27] [planning] Choose frontend state management by weighing all alternatives — [todo file](.planning/todos/pending/2026-11-27-choose-frontend-state-management-by-weighing-all-alternative.md)
 - [2026-11-28] [docs] Find a minimal reproduction for UP-0015 — [todo file](.planning/todos/pending/2026-11-28-find-a-minimal-reproduction-for-up-0015.md)
-- [2026-11-30] [docs] Amend the ADR-0009 rationale for flat Gradle project names and regroup tooling — [todo file](.planning/todos/pending/2026-11-30-amend-the-adr-0009-rationale-for-flat-gradle-project-names.md)
 - [2026-11-30] [tooling] Check the CICD-02 image build on the containerd image store — [todo file](.planning/todos/pending/2026-11-30-check-cicd-02-image-build-on-containerd-store.md)
 - [2026-11-30] [tooling] Check the spike-wrap-up output path when adopting the skills plugin — [todo file](.planning/todos/pending/2026-11-30-check-spike-wrap-up-output-path-when-adopting-the-skills-plugin.md)
 - [2026-11-30] [planning] Choose the documentation-site tool and record it in an ADR — [todo file](.planning/todos/pending/2026-11-30-choose-documentation-site-tool.md)
@@ -300,6 +299,7 @@ Recent decisions affecting current work:
 | 261204-t8e | Verify the CodeRabbit review findings on AxonIQ/AxonFramework#5374 with probes on head and base | 2026-12-04 | 4dd7efe | [261204-t8e-verify-the-coderabbit-review-findings-on](./quick/261204-t8e-verify-the-coderabbit-review-findings-on/) |
 | 121 | Record the UP-0004 change of approach: #5374 to draft, MemberValueResolver proposal on #5328, maintainer-answer correction | 2026-12-05 | fb11d11 | — |
 | 261205-cel | Amend the ADR-0009 rationale for flat Gradle project names and decide the tooling regrouping (every project flat) | 2026-12-05 | 8337694 | [261205-cel-amend-the-adr-0009-rationale-for-flat-gr](./quick/261205-cel-amend-the-adr-0009-rationale-for-flat-gr/) |
+| 261205-dbi | Move the tooling modules to flat project names as decided in the ADR-0009 amendment | 2026-12-05 | b606ec1 | [261205-dbi-move-the-tooling-modules-to-flat-project](./quick/261205-dbi-move-the-tooling-modules-to-flat-project/) |
 
 ## Deferred Items
 
