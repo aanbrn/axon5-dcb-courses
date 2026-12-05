@@ -277,9 +277,11 @@ Architecture not yet mapped. Follow existing patterns found in the codebase.
 
 ## Project Skills
 
-- **Spike findings for axon5-dcb-courses** (implementation patterns, constraints, gotchas) → `Skill("spike-findings-axon5-dcb-courses")`
-- **Dynamic Consistency Boundaries** (DCB concepts and their mapping onto Axon Framework 5 and the Axon Server DCB API; vendored from AxonIQ/AxonFramework, provenance in its README.md) → `Skill("dynamic-consistency-boundaries")`
-- **Verify touched modules** (the Gradle checks, architecture suite, coverage rules and Qodana run an agent makes before it commits; no suppressions, no narrower evidence) → `Skill("verify-touched-modules")`
+| Skill | Description | Path |
+|-------|-------------|------|
+| dynamic-consistency-boundaries | > Explain and reason about Dynamic Consistency Boundaries (DCB) and how Axon Framework 5 and Axon Server implement them. Use when the user asks about "DCB", "dynamic consistency boundary", "consistency boundary", "killing the aggregate", modeling consistency across multiple entities, "EventCriteria", "@EventCriteriaBuilder", "@EventTag", "@EventSourcedEntity", "Tag", tags vs streams, "AppendCondition", "SourcingCondition", "ConsistencyMarker", optimistic concurrency in the event store, how to choose a consistency boundary, why an aggregate is too big or too small, or how Axon Server's DCB event store (dcb.proto) sources and appends events with criteria. | `.claude/skills/dynamic-consistency-boundaries/SKILL.md` |
+| spike-findings-axon5-dcb-courses | Implementation blueprint from spike experiments. Requirements, proven patterns, and verified knowledge for building axon5-dcb-courses. Auto-loaded during implementation work. | `.claude/skills/spike-findings-axon5-dcb-courses/SKILL.md` |
+| verify-touched-modules | > Verification that every code-changing agent of this repository runs before it commits. Use after editing Kotlin sources, Gradle scripts, build-logic or the documents the architecture rules read, before every commit, before marking a review finding fixed and before marking a task or plan done. It maps the touched files to the Gradle check of each touched module, the architecture suite, the coverage rules and the Qodana gate, forbids suppressions and baselines, says how to wait for a gate without hanging and says what to report. | `.claude/skills/verify-touched-modules/SKILL.md` |
 <!-- GSD:skills-end -->
 
 <!-- GSD:workflow-start source:GSD defaults -->
