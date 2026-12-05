@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-04T17:08:59.899Z"
-last_activity: 2026-12-04
+last_updated: "2026-12-05T02:34:59.415Z"
+last_activity: 2026-12-05
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: fb11d11f40a4e3bede2cf59b2eb7c8af24d97544
+state_head: 83376948fd9d46dfcd1abed5e1d037147b819a0f
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-05 - #5374 converted to draft; MemberValueResolver approach proposed on #5328; waiting for the maintainer
+Last activity: 2026-12-05 - Completed quick task 261205-cel: Amend the ADR-0009 rationale for flat Gradle project names and decide the tooling regrouping (every project flat)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -298,6 +298,7 @@ Recent decisions affecting current work:
 | 119 | Publish the #5328 pull request as AxonIQ/AxonFramework#5374 and record it in UP-0004 | 2026-12-04 | ce6f2aa | — |
 | 261204-t8e | Verify the CodeRabbit review findings on AxonIQ/AxonFramework#5374 with probes on head and base | 2026-12-04 | 4dd7efe | [261204-t8e-verify-the-coderabbit-review-findings-on](./quick/261204-t8e-verify-the-coderabbit-review-findings-on/) |
 | 121 | Record the UP-0004 change of approach: #5374 to draft, MemberValueResolver proposal on #5328, maintainer-answer correction | 2026-12-05 | fb11d11 | — |
+| 261205-cel | Amend the ADR-0009 rationale for flat Gradle project names and decide the tooling regrouping (every project flat) | 2026-12-05 | 8337694 | [261205-cel-amend-the-adr-0009-rationale-for-flat-gr](./quick/261205-cel-amend-the-adr-0009-rationale-for-flat-gr/) |
 
 ## Deferred Items
 
