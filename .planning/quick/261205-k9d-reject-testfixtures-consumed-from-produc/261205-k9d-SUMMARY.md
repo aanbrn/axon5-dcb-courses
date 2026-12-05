@@ -7,7 +7,7 @@ requires: []
 provides:
   - "checkTestFixtures task in every Kotlin module (wired into check, named by CI)"
   - "TestFixturesCheckFunctionalTest TestKit probe"
-  - "ADR-0010 amendment of 2026-12-05 and one Conventions line in .claude/CLAUDE.md"
+  - "ADR-0010 amendment of 2026-12-05 and one line in the hand-written Build Rules section of .claude/CLAUDE.md"
 affects: [build-logic, ci, docs/adr/0010, .claude/CLAUDE.md]
 tech-stack:
   added: []
@@ -50,7 +50,7 @@ actuals:
 | Task | Name | Commit | Files |
 | ---- | ---- | ------ | ----- |
 | 1 (tracer) | checkTestFixtures end to end: failing probe, then the check in every Kotlin module | 3683cb5 | TestFixturesCheck.kt, courses.kotlin-library.gradle.kts, TestFixturesCheckFunctionalTest.kt |
-| 2 | Name the gate in CI, amend ADR-0010, add the Conventions line, close the todo | 8bd43f9 | ci.yml, ADR-0010, .claude/CLAUDE.md, todo move |
+| 2 | Name the gate in CI, amend ADR-0010, add the CLAUDE.md rule line, close the todo | 8bd43f9 | ci.yml, ADR-0010, .claude/CLAUDE.md, todo move |
 | fix | Qodana finding: constant parameter of the probe's class helper | 6b393b9 | TestFixturesCheckFunctionalTest.kt |
 
 The tracer gate: the probe was red first (no task of that name ran), green after the check; the end-to-end `<verify>` passed before Task 2 started.
@@ -60,7 +60,7 @@ The tracer gate: the probe was red first (no task of that name ran), green after
 - `TestFixturesCheck` (`@CacheableTask`) and the pure function `testFixturesConsumers`, a breadth-first walk over a `ResolvedComponentResult` that skips unresolved results and constraints and reports `<classpath>: <from> -> <selected> (<group>:<name>)`.
 - Registration in `courses.kotlin-library`: lazy `rootComponent` providers of `compileClasspath` and `runtimeClasspath` mapped to strings, `main` Java and Kotlin source sets as file collections, `testFixtures` sources added inside `withPlugin("java-test-fixtures")`, wired with `dependsOn(checkTestFixtures)` into `check`.
 - `TestFixturesCheckFunctionalTest`: a passing build over the test configurations with an UP-TO-DATE rerun, a failing build over six production spellings (`implementation`, `api`, `compileOnly`, `runtimeOnly`, `requireCapability`, transitive `api`), and the empty-`main` build.
-- CI Build step names `checkTestFixtures` (command wrapped to 120 columns); ADR-0010 carries the dated amendment, the Konsist option, the Confirmation bullet, the D-20 command and the revisit line; the Conventions section of `.claude/CLAUDE.md` carries the one-line rule with the ADR link; the todo is in `.planning/todos/completed/`.
+- CI Build step names `checkTestFixtures` (command wrapped to 120 columns); ADR-0010 carries the dated amendment, the Konsist option, the Confirmation bullet, the D-20 command and the revisit line; the hand-written Build Rules section of `.claude/CLAUDE.md` carries the one-line rule with the ADR link (moved there after the merge, see the last observation); the todo is in `.planning/todos/completed/`.
 
 ## Planner decisions (PD-1 to PD-6)
 
@@ -104,7 +104,7 @@ The tracer gate: the probe was red first (no task of that name ran), green after
 
 - **Task-name abbreviation weakens PD-4 for every named gate.** Before `checkTestFixtures` existed, `gradlew checkTestFixtures` in a fixture build succeeded by matching `:lib:checkStaleSuppressionsTestFixtures` through Gradle's camel-case name abbreviation. So the claim "a build in which no module registers the gate fails with task-not-found" holds only when nothing else matches the abbreviation. The same holds for `checkStaleSuppressions` (matches `checkStaleSuppressionsMain`) and probably for `checkDependencyLicences`. No change made; worth a follow-up if the CI naming is meant as a hard guarantee.
 - **One failed `:build-logic:check` run, passed on rerun.** `functionalTestLane2` failed once in `TestSuitesFunctionalTest > a failing integration test fails check` with `StreamCorruptedException` on a daemon connection, and a 331 MB heap dump `build-logic/java_pid31748.hprof` appeared (a JVM of that run hit an out-of-memory; I deleted the untracked dump). The next run of the same command was BUILD SUCCESSFUL, as was the full `build`. The new test class runs in lane 4, not lane 2, so I have no proof the failure is related to this change; I did not find its cause. The author may want to watch lane 2 memory.
-- GSD's managed Conventions section: the line sits between `<!-- GSD:conventions-start -->` and `<!-- GSD:conventions-end -->`. `generate-claude-md --auto` keeps a manually edited managed section (`detectManualEdit`); a run without `--auto` would rewrite it.
+- The rule line first went into GSD's managed Conventions section, between `<!-- GSD:conventions-start -->` and `<!-- GSD:conventions-end -->`. `generate-claude-md` builds that section from `.planning/codebase/CONVENTIONS.md`, so the line would be lost on a regeneration or after `/gsd-map-codebase`, and `--auto` keeps it only by freezing the section as manually edited. After the merge the orchestrator restored the managed section to its generated placeholder and moved the line to a new hand-written Build Rules section after Decision Precedence, outside the GSD markers (author decision of 2026-12-05).
 - `zizmor` ran without `GH_TOKEN` because the sandbox refuses the nested `gh auth token` call, so online audits are skipped (result: no findings, with the repository's own ignores and suppressions). `renovate-config-validator --strict` prints an RE2 native-module warning (environment) and then "Config validated successfully".
 
 ## Threat flags

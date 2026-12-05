@@ -263,7 +263,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 
 ## Conventions
 
-- Java Test Fixtures hold only test helpers that tests of other modules consume; code any `main` source set needs lives in `main` and is consumed with a plain project dependency, and a module whose only code is test fixtures is a design error; `checkTestFixtures` fails the build otherwise ([ADR-0010](../docs/adr/0010-test-levels-as-jvm-test-suites.md)).
+Conventions not yet established. Will populate as patterns emerge during development.
 <!-- GSD:conventions-end -->
 
 <!-- GSD:architecture-start source:ARCHITECTURE.md -->
@@ -318,6 +318,15 @@ The "Technology Stack" section above is generated from early research (`.plannin
 - JDK version comes only from `.java-version`, Node.js from `.nvmrc`, pnpm from `packageManager`; everything else Gradle consumes comes from the version catalog via the `:platform` module.
 - Entity IDs use TypeID; no MapStruct or other mapping generators; no kapt.
 - Tags and releases are owned by release-please; GSD works on one branch per phase with squash merges.
+
+## Build Rules
+
+Rules of the build that every plan and change must follow from the start; each has a check that fails the build.
+
+- Java Test Fixtures hold only test helpers that tests of other modules consume. Code that any `main` source set needs
+  lives in `main` and is consumed with a plain project dependency, and a module whose only code is test fixtures is a
+  design error. `checkTestFixtures` fails the build otherwise
+  ([ADR-0010](../docs/adr/0010-test-levels-as-jvm-test-suites.md)).
 
 ## Agent Git Workflow
 

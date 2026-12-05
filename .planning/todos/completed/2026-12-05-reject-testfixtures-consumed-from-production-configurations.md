@@ -45,4 +45,6 @@ front instead of only failing the check afterwards (the author's request of 2026
   holds only test helpers that tests of other modules consume; code that any `main` source set needs lives in `main` and
   is consumed with a plain project dependency; a module whose only code is test fixtures is a design error; the new check
   is the Confirmation.
-- `.claude/CLAUDE.md`, section Conventions: one line with the same rule and a pointer to ADR-0010.
+- `.claude/CLAUDE.md`: one line with the same rule and a pointer to ADR-0010, in the hand-written section Build Rules
+  outside the GSD markers. The managed Conventions section is generated from `.planning/codebase/CONVENTIONS.md`, so a
+  line there would be lost on regeneration (corrected on 2026-12-05).
