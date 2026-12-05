@@ -75,8 +75,8 @@ place and makes the dependency graph readable.
   task paths that CI, the gate command and the docs already reference, and the best practice against empty intermediate
   projects. The flat names say where a project lives, as the best practice asks, but they are not always identical to
   the directory name: the contracts join the last two directory segments (`:contracts-kernel` for
-  `backend/contracts/kernel`) (amendment of 2026-12-05). The existing `:tooling:*` projects keep their nested form,
-  because the `tooling/` directory exists.
+  `backend/contracts/kernel`) (amendment of 2026-12-05). The rule covers every project of the build, the tooling
+  projects included, as the amendment below decides (amendment of 2026-12-05).
 - **Contracts by message kind (D-02).** The kernel holds the TypeID IDs, the tag registry and the shared `Rejection` and
   result base types. Commands, events and queries are three more modules. The graph shows the CQRS boundaries: the
   query service depends on events and queries, and the BFF on commands and queries but not on events.
@@ -97,6 +97,61 @@ reason that holds for both layouts, so the amendment corrects the rationale and 
 it was. The deciding arguments are unique leaf project names, short task paths that CI, the gate command and the docs
 already reference, and Gradle's best practice against empty intermediate projects.
 
+On 2026-12-05 the author decided that every Gradle project gets a flat name mapped with `projectDir`, that no nested
+project path remains in the build and that the directories stay where they are. This replaces the nested `:tooling:*`
+names that the decision of 2026-11-30 kept. The deciding argument is Gradle's best practice "Avoid Unintentionally
+Creating Empty Projects": it gives one naming rule for the whole build and leaves no empty intermediate `:tooling`
+project, which Gradle synthesizes today because `tooling/` has no build script. The practice also asks that the pathless
+project name clearly indicate where the project is located. The cost is that the move also renames `:tooling:doctor` to
+`:doctor`. The project path appears in `settings.gradle.kts` and in ADR-0011, while `./gradlew doctor`, which CI,
+`scripts/doctor.sh` and the docs run, selects the task by name and keeps working. The project paths no longer group the
+tools; only the `tooling/` directory does.
+
+`tooling/` is regrouped because the layout was fixed when only `platform/` and `tooling/` existed (see the context), so
+`tooling/` predates the rule that backend code lives under `backend/`, and the rule was never applied back to it. It
+holds three kinds of module: a developer environment check, a test suite about the backend's structure and a backend
+test library. The move is cheapest now, while `:command-service` is the only consumer of the test library, before the
+query service and the BFF add more.
+
+- **`backend/test-support` (`:test-support`).** The JVM-backend test library (Testcontainers, `AxonServerEnvironment`,
+  PostgreSQL) moves from `tooling/test-support` and is mapped with `projectDir`, like `:serialization-jackson`. The name
+  `tooling` hid that it serves the JVM backend only, while the frontend gets test support of its own.
+- **`backend/architecture-rules` (`:architecture-rules`).** Mapped with `projectDir`. It gets ten DCB rules,
+  `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`,
+  `EventsPackageArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `SliceArchitectureTest`,
+  `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest` and
+  `EventModelPageArchitectureTest`, plus `CatalogueArchitectureTest` and the catalogue generator: `catalogue/*` in
+  `main` and the `generateCatalogues` task, which reads the backend sources and `.planning/REQUIREMENTS.md` and writes
+  `docs/catalogues/`. `MarkdownTableTest` and `RequirementsTest` move with the generator. The author named it so because
+  bare `architecture` reads as a module that holds the architecture itself, while `architecture-tests` names the
+  mechanism, which the `architectureTest` suite and the `courses.architecture-tests` plugin already show, and would not
+  cover the generator; `-rules` pairs with `:code-rules` and fits the generator, which builds the business-rule and
+  rejection catalogues from the same rules and `RuleTag` tags.
+- **`tooling/code-rules` (`:code-rules`).** Mapped with `projectDir`. It gets the repository-wide Kotlin hygiene rules,
+  `CompilerSuppressionArchitectureTest`, `BuildLogicDetektSuppressionArchitectureTest`,
+  `SuppressReasonArchitectureTest`, `ContainerImageArchitectureTest`, `TestNamingArchitectureTest` and
+  `ScopeSanityArchitectureTest`. These rules scan `build-logic`, `scripts/` and `tooling` as well as the backend. The
+  module that owns ScopeSanity is revisited once the scopes are split. `KotlinCodeViewTest` and `SuppressAnnotationTest`
+  move with the helpers.
+- **Shared helpers.** `ArchitectureScopes`, `KotlinCodeView` and `SuppressAnnotation` leave `main` and become
+  `testFixtures` of `:code-rules`, following the Java Test Fixtures convention, and are never duplicated.
+  `:architecture-rules` reaches them through `architectureTestImplementation(testFixtures(project(":code-rules")))`. Its
+  generator in `main` calls `ArchitectureScopes` and `generateCatalogues` runs on the `main` runtime classpath, so it
+  also declares `implementation(testFixtures(project(":code-rules")))`. The fixtures stay the one home.
+- **What Konsist checks does not change.** Konsist resolves its scopes from the repository root, so the split changes
+  ownership and naming, not what is checked. Both modules keep every current rule green, and `TOOLING_ROOT` and the
+  other scope constants follow the new paths.
+- **The frontend stays out.** `Steiger` checks its FSD architecture, and Konsist does not read TypeScript.
+- **`tooling/doctor` (`:doctor`).** It stays in `tooling/doctor`: it checks the developer environment and is a tool
+  around the product. It is mapped with `projectDir`. After the move `tooling/` holds `doctor` and `code-rules`.
+  `tooling/convention-sample/` holds only git-ignored build output of a removed project, is no project in
+  `settings.gradle.kts`, and is deleted with the move.
+
+The move is a separate change after this amendment. Until it lands, `settings.gradle.kts` still lists
+`:tooling:test-support`, `:tooling:architecture` and `:tooling:doctor`, and the Confirmation still names
+`:tooling:architecture`; the move updates them together with the consumers, CI path filters, REUSE annotations and the
+docs that name the old paths.
+
 ### Consequences
 
 - Good, because a service and its directory, compose service and image carry one name, and a reader finds a module
@@ -112,6 +167,11 @@ already reference, and Gradle's best practice against empty intermediate project
   `projectDir` line.
 - Bad, because the paths are referenced from CI filters, Renovate, REUSE and IDE run configurations, so a later move is
   expensive.
+- Good, because every project of the build follows one naming rule, no empty intermediate project remains, and the
+  backend's build, tests and structure rules live under `backend/`, while `tooling/` keeps the repository-wide tools
+  (amendment of 2026-12-05).
+- Bad, because the move also renames `:tooling:doctor` to `:doctor`: the project path appears in `settings.gradle.kts`
+  and in ADR-0011, and `./gradlew doctor` keeps working because it selects the task by name (amendment of 2026-12-05).
 
 ### Confirmation
 
@@ -199,7 +259,9 @@ already reference, and Gradle's best practice against empty intermediate project
   declarations allowed) on 2026-11-23, when the Konsist suite of plan 02-11 was reviewed; the header comment of
   `ContractsArchitectureTest` carries the same wording.
 - The amendment of 2026-12-05 (author decisions of 2026-11-30 and 2026-12-05, recorded by quick task 261205-cel)
-  corrects the rationale for the flat names; the decision for the backend (D-01) is unchanged.
+  corrects the rationale for the flat names; the decision for the backend (D-01) is unchanged. It also widens the
+  flat names to every project (author decision of 2026-12-05) and decides the regrouping of `tooling/`; the move is
+  the next change. Revisit which module owns ScopeSanity once the scopes are split.
 - Revisit the flat names when the backend's leaf names would stay unique under mirrored paths and the referenced task
   paths change anyway, or when the number of projects makes a flat list hard to read (Gradle advises a flat structure
   for builds with only a few projects), and tighten
