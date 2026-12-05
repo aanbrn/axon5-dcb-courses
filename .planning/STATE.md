@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-05T08:26:25.885Z"
+last_updated: "2026-12-05T09:12:24.921Z"
 last_activity: 2026-12-05
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: b2e857019c1bad88300193be9a1e1d3a8efde196
+state_head: 11c357ae65402180f1708dec380f1f171291cae4
 progress:
   total_phases: 13
   completed_phases: 3
@@ -300,6 +300,7 @@ Recent decisions affecting current work:
 | 261205-cel | Amend the ADR-0009 rationale for flat Gradle project names and decide the tooling regrouping (every project flat) | 2026-12-05 | 8337694 | [261205-cel-amend-the-adr-0009-rationale-for-flat-gr](./quick/261205-cel-amend-the-adr-0009-rationale-for-flat-gr/) |
 | 261205-dbi | Move the tooling modules to flat project names as decided in the ADR-0009 amendment | 2026-12-05 | b606ec1 | [261205-dbi-move-the-tooling-modules-to-flat-project](./quick/261205-dbi-move-the-tooling-modules-to-flat-project/) |
 | 261205-k9d | Reject testFixtures consumed from production configurations and state the rule in ADR-0010 and CLAUDE.md | 2026-12-05 | b2e8570 | [261205-k9d-reject-testfixtures-consumed-from-produc](./quick/261205-k9d-reject-testfixtures-consumed-from-produc/) |
+| 138 | Move the test-fixtures rule to a hand-written Build Rules section of CLAUDE.md | 2026-12-05 | 11c357a | — |
 
 ## Deferred Items
 
