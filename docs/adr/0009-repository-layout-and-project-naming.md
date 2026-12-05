@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-23"
+date: "2026-12-05"
 decision-makers: ["repository author"]
 ---
 
@@ -26,11 +26,22 @@ Four questions followed:
 - Directory names equal the compose service names and image names, so one name identifies a service everywhere.
 - Image names derive from `<rootProject.name>-<project.name>` (CICD-10), so a Gradle project name is also an image name.
 - The contracts are shared by every service and by the BFF, so a framework in them would reach every consumer.
+- Every leaf project name is unique in the build, because the leaf name, not the path, reaches the jar names of a module
+  (`contracts-kernel.jar`) and the default artifact id of a Maven publication; a mirrored tree would give `kernel`,
+  `commands`, `events` and `queries` (amendment of 2026-12-05).
+- The task paths stay short and stable, because CI (`.github/workflows/ci.yml`), the GSD gate command
+  (`workflow.test_command` in `.planning/config.json`) and the docs already reference paths such as
+  `:command-service:integrationTest` (amendment of 2026-12-05).
+- The build follows Gradle's best practice ["Avoid Unintentionally Creating Empty Projects"][empty-projects]: a
+  project in a nested directory gets a flat name and an explicit `projectDir`, so Gradle synthesizes no empty
+  intermediate project (amendment of 2026-12-05).
 
 ## Considered Options
 
-- `backend/` directories with flat Gradle project names mapped by `projectDir` (chosen), versus nested Gradle project paths
-  such as `:contracts:kernel`, versus a flat top-level layout without a `backend/` directory.
+- `backend/` directories with flat Gradle project names mapped by `projectDir` (chosen), versus fully mirrored nested
+  paths such as `:backend:contracts:kernel` and `:backend:command-service`, versus nested paths that do not mirror the
+  tree, such as `:contracts:kernel`, versus a flat top-level layout without a `backend/` directory (amendment of
+  2026-12-05).
 - Contracts split by message kind into four modules (chosen), versus one contracts module with a kernel and packages whose
   boundaries only Konsist enforces, versus modules by domain area (course, student, subscription).
 - Framework annotations as `compileOnly` metadata in the contracts (chosen), versus pure Kotlin contracts with names and tags
@@ -47,14 +58,28 @@ place and makes the dependency graph readable.
 - **Layout (D-01).** `backend/contracts/{kernel,commands,events,queries}` and the service directories
   `backend/command-service`, `backend/query-service`, `backend/automation-service` and `backend/bff` carry the names of
   the compose services and images. `platform/`, `build-logic/`, `frontend/`, `docs-site/` and `tooling/` stay at the top
-  level. The shared Jackson module is `backend/serialization-jackson`.
+  level. The shared Jackson module is `backend/serialization-jackson`, the JVM-backend test library
+  `backend/test-support` and the module of the backend's structure rules `backend/architecture-rules` (amendment of
+  2026-12-05).
 - **Flat names.** Gradle projects are `:contracts-kernel`, `:contracts-commands`, `:contracts-events`,
-  `:contracts-queries`, `:serialization-jackson` and `:command-service`, each mapped to its directory with
-  `project(":x").projectDir = file("backend/...")` in `settings.gradle.kts`. A prototype configured and ran with that
-  mapping and no intermediate project. A nested path such as `:contracts:kernel` would create an intermediate
-  `:contracts` project whose default directory does not exist, which Gradle deprecates; that behaviour on Gradle 9 was not
-  exercised. The flat names equal the compose service names, so Phase 6 can derive image names from them. The existing
-  `:tooling:*` projects keep their nested form, because the `tooling/` directory exists.
+  `:contracts-queries`, `:serialization-jackson`, `:test-support`, `:architecture-rules` and `:command-service` under
+  `backend/`, and `:code-rules` and `:doctor` under `tooling/` (amendment of 2026-12-05), each mapped to its directory
+  with `project(":x").projectDir = file("...")` in `settings.gradle.kts`. A prototype configured and ran with that
+  mapping and no intermediate project. A nested path that does not mirror the tree, such as `:contracts:kernel`, needs
+  an intermediate `:contracts` project with no `contracts/` directory at the root; the Gradle 8 upgrade guide says that
+  Gradle warns when the directory of an added project does not exist and that Gradle 9.0.0 does not run such a build,
+  but it does not say whether this covers an intermediate project, and that case was not exercised here. The fully
+  mirrored `:backend:contracts:kernel` has a directory for every segment (`backend/` and `backend/contracts/`), so this
+  argument does not count against it. Gradle does create a project for every segment of a nested path, an empty one
+  where the segment has no build script, so a mirrored tree would add empty `:backend` and `:backend:contracts`
+  projects, which Gradle's best practice advises against. Image names do not decide between the layouts: CICD-10 derives
+  them from `project.name`, the last path segment, so `:backend:command-service` would give the same image name as
+  `:command-service`. The deciding arguments are the three drivers added on 2026-12-05: unique leaf project names, short
+  task paths that CI, the gate command and the docs already reference, and the best practice against empty intermediate
+  projects. The flat names say where a project lives, as the best practice asks, but they are not always identical to
+  the directory name: the contracts join the last two directory segments (`:contracts-kernel` for
+  `backend/contracts/kernel`) (amendment of 2026-12-05). The rule covers every project of the build, the tooling
+  projects included, as the amendment below decides (amendment of 2026-12-05).
 - **Contracts by message kind (D-02).** The kernel holds the TypeID IDs, the tag registry and the shared `Rejection` and
   result base types. Commands, events and queries are three more modules. The graph shows the CQRS boundaries: the
   query service depends on events and queries, and the BFF on commands and queries but not on events.
@@ -67,6 +92,80 @@ place and makes the dependency graph readable.
 - **The command service starts as a library (D-43).** The `KotlinTagResolver`, the decision-capture decorator, the
   handling-side retry and the permanent Axon Server tests live in `backend/command-service`, a plain Kotlin library in
   Phase 2. Phase 3 turns it into the Spring Boot command service.
+
+Amendment of 2026-12-05 (author decisions of 2026-11-30 and 2026-12-05, quick task 261205-cel): the author confirmed on
+2026-11-30 that the flat backend names stay. The earlier rationale compared them only against a nested path that does
+not mirror the tree, never considered the fully mirrored option (`:backend:contracts:kernel`), and gave an image-name
+reason that holds for both layouts, so the amendment corrects the rationale and leaves the decision for the backend as
+it was. The deciding arguments are unique leaf project names, short task paths that CI, the gate command and the docs
+already reference, and Gradle's best practice against empty intermediate projects.
+
+On 2026-12-05 the author decided that every Gradle project gets a flat name mapped with `projectDir`, that no nested
+project path remains in the build and that the directories stay where they are. This replaces the nested `:tooling:*`
+names that the decision of 2026-11-30 kept. The deciding argument is Gradle's best practice "Avoid Unintentionally
+Creating Empty Projects": it gives one naming rule for the whole build and leaves no empty intermediate `:tooling`
+project, which Gradle synthesizes today because `tooling/` has no build script. The practice also asks that the pathless
+project name clearly indicate where the project is located. The cost is that the move also renames `:tooling:doctor` to
+`:doctor`. The project path appears in `settings.gradle.kts` and in ADR-0011, while `./gradlew doctor`, which CI,
+`scripts/doctor.sh` and the docs run, selects the task by name and keeps working. The project paths no longer group the
+tools; only the `tooling/` directory does.
+
+`tooling/` is regrouped because the layout was fixed when only `platform/` and `tooling/` existed (see the context), so
+`tooling/` predates the rule that backend code lives under `backend/`, and the rule was never applied back to it. It
+holds three kinds of module: a developer environment check, a test suite about the backend's structure and a backend
+test library. The move is cheapest now, while `:command-service` is the only consumer of the test library, before the
+query service and the BFF add more.
+
+- **`backend/test-support` (`:test-support`).** The JVM-backend test library (Testcontainers, `AxonServerEnvironment`,
+  PostgreSQL) moves from `tooling/test-support` and is mapped with `projectDir`, like `:serialization-jackson`. The name
+  `tooling` hid that it serves the JVM backend only, while the frontend gets test support of its own.
+- **`backend/architecture-rules` (`:architecture-rules`).** Mapped with `projectDir`. It gets ten DCB rules,
+  `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`,
+  `EventsPackageArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `SliceArchitectureTest`,
+  `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest` and
+  `EventModelPageArchitectureTest`, plus `CatalogueArchitectureTest` and the catalogue generator: `catalogue/*` in
+  `main` and the `generateCatalogues` task, which reads the backend sources and `.planning/REQUIREMENTS.md` and writes
+  `docs/catalogues/`. `MarkdownTableTest` and `RequirementsTest` move with the generator. The author named it so because
+  bare `architecture` reads as a module that holds the architecture itself, while `architecture-tests` names the
+  mechanism, which the `architectureTest` suite and the `courses.architecture-tests` plugin already show, and would not
+  cover the generator; `-rules` pairs with `:code-rules` and fits the generator, which builds the business-rule and
+  rejection catalogues from the same rules and `RuleTag` tags. It owns the tables that only its rules and the generator
+  read, in `BackendScopes` in `main`: the contracts and command-service directories, the slice, diagnostics and
+  cross-cutting packages, the contracts modules, the allowed Axon and Jackson packages, and the scope of the support
+  modules `tooling/`, `backend/test-support` and `backend/architecture-rules`. `BackendScopeSanityArchitectureTest`
+  checks that those scopes see their modules.
+- **`tooling/code-rules` (`:code-rules`).** Mapped with `projectDir`. It gets the repository-wide Kotlin hygiene rules,
+  `CompilerSuppressionArchitectureTest`, `BuildLogicDetektSuppressionArchitectureTest`,
+  `SuppressReasonArchitectureTest`, `ContainerImageArchitectureTest`, `TestNamingArchitectureTest` and
+  `ScopeSanityArchitectureTest`. These rules scan `build-logic`, `scripts/` and `tooling` as well as the backend. The
+  scope sanity test is split with the scopes: `ScopeSanityArchitectureTest` keeps the checks of the repository-wide
+  scopes, and the checks of the backend scopes move to `BackendScopeSanityArchitectureTest` in `:architecture-rules`.
+  `KotlinCodeViewTest` and `SuppressAnnotationTest` move with the helpers.
+- **Shared helpers.** `ArchitectureScopes`, `KotlinCodeView` and `SuppressAnnotation` move to the `main` source set of
+  `:code-rules` and are never duplicated. They are a small library for reading Kotlin sources that the rules of both
+  modules and the catalogue generator use, not test helpers. Java Test Fixtures serve test helpers that the tests of
+  other modules consume, and production code must not depend on them, while the generator in `main` calls
+  `ArchitectureScopes`. `:architecture-rules` therefore declares `compileOnly(project(":code-rules"))` and
+  `runtimeOnly(project(":code-rules"))` for the generator, which keeps the module off the compile classpath of its unit
+  tests that do not name it (D-21), and `architectureTestImplementation(project(":code-rules"))` for its rules, because
+  a registered test suite sees only the `api` dependencies of `main`. `ArchitectureScopes` keeps the repository-wide
+  scopes and tables, while the backend tables live in `BackendScopes` of `:architecture-rules`, so each module owns
+  the tables its rules check. The helpers use the package `io.github.aanbrn.courses.coderules`.
+- **What Konsist checks does not change.** Konsist resolves its scopes from the repository root, so the split changes
+  ownership and naming, not what is checked. Both modules keep every current rule green, and `TOOLING_ROOT` and the
+  other scope constants follow the new paths. The rule that keeps tooling packages out of the command service reads
+  `tooling/`, `backend/test-support` and `backend/architecture-rules`, so it keeps every package it covered. The detekt
+  rule catalogue jar is a dependency of `:code-rules` only.
+- **The frontend stays out.** `Steiger` checks its FSD architecture, and Konsist does not read TypeScript.
+- **`tooling/doctor` (`:doctor`).** It stays in `tooling/doctor`: it checks the developer environment and is a tool
+  around the product. It is mapped with `projectDir`. After the move `tooling/` holds `doctor` and `code-rules`.
+  `tooling/convention-sample/` holds only git-ignored build output of a removed project, is no project in
+  `settings.gradle.kts`, and is deleted with the move.
+
+The move landed in quick task 261205-dbi, in the same pull request as this amendment: `settings.gradle.kts` lists only
+flat names, and the consumers, the Qodana exclude list, the tests of the CI filter and of the governance check, the
+documentation and the Confirmation below name the new modules. No CI path filter and no REUSE annotation named the old
+paths.
 
 ### Consequences
 
@@ -83,10 +182,15 @@ place and makes the dependency graph readable.
   `projectDir` line.
 - Bad, because the paths are referenced from CI filters, Renovate, REUSE and IDE run configurations, so a later move is
   expensive.
+- Good, because every project of the build follows one naming rule, no empty intermediate project remains, and the
+  backend's build, tests and structure rules live under `backend/`, while `tooling/` keeps the repository-wide tools
+  (amendment of 2026-12-05).
+- Bad, because the move also renames `:tooling:doctor` to `:doctor`: the project path appears in `settings.gradle.kts`
+  and in ADR-0011, and `./gradlew doctor` keeps working because it selects the task by name (amendment of 2026-12-05).
 
 ### Confirmation
 
-- `ContractsArchitectureTest` in `:tooling:architecture` checks the import rules, the allowed configurations in the
+- `ContractsArchitectureTest` in `:architecture-rules` checks the import rules, the allowed configurations in the
   contracts build scripts and that exactly the four contracts modules have a build script. `check` runs it with every
   other suite.
 - `MessageArchitectureTest` checks that a production message lives in the contracts module of its kind.
@@ -97,14 +201,36 @@ place and makes the dependency graph readable.
 ### `backend/` directories with flat project names
 
 - Good, because directory, project, compose service and image names agree.
-- Good, because no intermediate project is needed.
+- Good, because every leaf project name is unique, so a name such as `contracts-kernel` identifies one module in the jar
+  names and in a later publication (amendment of 2026-12-05).
+- Good, because the task paths are short and equal the ones that CI, the gate command and the docs use, such as
+  `:command-service:integrationTest` (amendment of 2026-12-05).
+- Good, because Gradle synthesizes no empty intermediate project, which is the layout its best practice recommends
+  (amendment of 2026-12-05).
 - Bad, because directories and project paths differ, and each module needs a `projectDir` line.
 
-### Nested Gradle project paths
+### Fully mirrored nested project paths
 
-- Good, because project paths mirror the directory tree.
-- Bad, because an intermediate `:contracts` project would exist without a directory, and image names derived from a nested
-  path are not the compose service names.
+- Good, because project paths such as `:backend:contracts:kernel` mirror the directory tree, and no module needs a
+  `projectDir` line (amendment of 2026-12-05).
+- Good, because every path segment has a directory (amendment of 2026-12-05).
+- Good, because image names stay the compose service names: `project.name` is the last segment, so
+  `:backend:command-service` is named `command-service` (amendment of 2026-12-05).
+- Bad, because the leaf names are generic (`kernel`, `commands`, `events`, `queries`) and reach the jar names and the
+  default artifact id of a publication (amendment of 2026-12-05).
+- Bad, because the task paths grow (`:backend:command-service:integrationTest`), and every path that CI, the gate
+  command and the docs reference today would change (amendment of 2026-12-05).
+- Bad, because Gradle synthesizes `:backend` and `:backend:contracts` as empty projects, which its best practice advises
+  against (amendment of 2026-12-05).
+
+### Nested project paths that do not mirror the tree
+
+- Good, because the contracts share one `:contracts` path segment (amendment of 2026-12-05).
+- Bad, because the intermediate `:contracts` project has no directory, and the Gradle 8 upgrade guide says that Gradle
+  9.0.0 does not run a build with a missing project directory, without saying whether an intermediate project counts
+  (amendment of 2026-12-05).
+- Bad, because the paths mirror neither the tree nor the directory names (amendment of 2026-12-05).
+- Bad, because the leaf names are as generic as in the mirrored option (amendment of 2026-12-05).
 
 ### A flat top-level layout
 
@@ -147,5 +273,13 @@ place and makes the dependency graph readable.
 - The author accepted the looser scope of the contracts rules (imports banned in `src/main` only, test-scope
   declarations allowed) on 2026-11-23, when the Konsist suite of plan 02-11 was reviewed; the header comment of
   `ContractsArchitectureTest` carries the same wording.
-- Revisit the flat names if a Gradle release makes nested paths without intermediate directories practical, and tighten
+- The amendment of 2026-12-05 (author decisions of 2026-11-30 and 2026-12-05, recorded by quick task 261205-cel)
+  corrects the rationale for the flat names; the decision for the backend (D-01) is unchanged. It also widens the
+  flat names to every project (author decision of 2026-12-05) and decides the regrouping of `tooling/`; the move
+  followed in quick task 261205-dbi. The scopes and the scope sanity test were split with the move.
+- Revisit the flat names when the backend's leaf names would stay unique under mirrored paths and the referenced task
+  paths change anyway, or when the number of projects makes a flat list hard to read (Gradle advises a flat structure
+  for builds with only a few projects), and tighten
   the test-scope allowance if a contracts module ever needs a test library beyond the one the vector test uses.
+
+[empty-projects]: https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#avoid_empty_projects

@@ -27,9 +27,9 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
 
 - List the changed files: `git status --porcelain` and `git diff --name-only` against the base of the work.
 - Map each file to its Gradle project through `settings.gradle.kts`. The `include(...)` list names the projects, and
-  `project(":x").projectDir = file("...")` maps the flat backend names to their directories (`backend/contracts/kernel`
-  is `:contracts-kernel`, `backend/command-service` is `:command-service`). Any other project lives at the directory
-  its path names (`:tooling:architecture` is `tooling/architecture`). `build-logic/` is the included build
+  `project(":x").projectDir = file("...")` maps the flat names to their directories (`backend/contracts/kernel` is
+  `:contracts-kernel`, `tooling/code-rules` is `:code-rules`). A project without such a line lives at the directory
+  its name names (`:platform` is `platform`). `build-logic/` is the included build
   `:build-logic`. Read the file rather than trusting these examples: phases add modules.
 - A module that uses a declaration you changed (public API, test fixtures) is touched too.
 - A change to a file that every module reads means the regression-gate build in addition to the per-module checks:
@@ -55,12 +55,13 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
   first one just tested. The `:build-logic:check` includes the slow TestKit suite through `functionalTestLanes`, which
   CI runs in its own job, and the only suite that exercises a convention plugin end to end. A focused
   `:build-logic:functionalTest --tests ...` run is narrower evidence (section 6).
-- The architecture suite, `mise x -- ./gradlew :tooling:architecture:architectureTest --console=plain`, when anything
-  under `docs/event-model/`, `docs/catalogues/`, `docs/adr/` or `tooling/` changes. Run it also when any `.kt` file
-  below a `src` directory, any `.kts` script, golden JSON under `backend/**/src/test/resources/golden/` or
-  `.planning/REQUIREMENTS.md` changes, because its Konsist rules scan those files across the whole repository and no
-  other module's check runs them. Fix a stale catalogue page with
-  `mise x -- ./gradlew :tooling:architecture:generateCatalogues --console=plain` and commit the regenerated pages,
+- The architecture suites,
+  `mise x -- ./gradlew :architecture-rules:architectureTest :code-rules:architectureTest --console=plain`, when
+  anything under `docs/event-model/`, `docs/catalogues/`, `docs/adr/`, `backend/architecture-rules/` or `tooling/`
+  changes. Run them also when any `.kt` file below a `src` directory, any `.kts` script, golden JSON under
+  `backend/**/src/test/resources/golden/` or `.planning/REQUIREMENTS.md` changes, because their Konsist rules scan
+  those files across the whole repository and no other module's check runs them. Fix a stale catalogue page with
+  `mise x -- ./gradlew :architecture-rules:generateCatalogues --console=plain` and commit the regenerated pages,
   never edit them by hand.
 - Main or test Kotlin sources of a backend module:
   `mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain`. These are the root project's coverage rules

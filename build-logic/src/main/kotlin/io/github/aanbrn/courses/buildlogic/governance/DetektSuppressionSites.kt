@@ -6,8 +6,8 @@ import org.gradle.api.GradleException
 /**
  * A view of Kotlin source text in which comments and the contents of literals cannot be mistaken for code.
  *
- * This is a behaviour-identical port of `KotlinCodeView` of `tooling/architecture`. It is duplicated on purpose:
- * build-logic is a separate included build that cannot depend on `tooling/architecture`, and tooling must not depend on
+ * This is a behaviour-identical port of `KotlinCodeView` of `tooling/code-rules`. It is duplicated on purpose:
+ * build-logic is a separate included build that cannot depend on `tooling/code-rules`, and tooling must not depend on
  * build-logic. Both copies track the lexical state the way the Kotlin compiler does, because the text of a literal
  * decides what is a comment: a URL string holds two slashes, which start a line comment that hides the rest of its
  * line, and a glob string holds a slash followed by a star, which starts a block comment.
@@ -204,7 +204,7 @@ internal data class SuppressedId(
  * The search of a Kotlin source text for the string-literal ids of its suppression annotations.
  *
  * It looks in the [KotlinCodeMask] view of the text, so an annotation that only appears in a comment or in a string is
- * not found. It is the offset-carrying twin of `SuppressAnnotation` of `tooling/architecture`: the stale-suppression
+ * not found. It is the offset-carrying twin of `SuppressAnnotation` of `tooling/code-rules`: the stale-suppression
  * generator needs the position of each literal to change exactly that one.
  */
 internal object SuppressionSites {
