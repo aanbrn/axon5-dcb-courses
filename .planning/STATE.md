@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-02T15:05:20.476Z"
-last_activity: 2026-12-02
+last_updated: "2026-12-04T17:08:59.899Z"
+last_activity: 2026-12-04
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 1e8c27c298f5ad6df89357e993fb57e185bb2ed8
+state_head: fb11d11f40a4e3bede2cf59b2eb7c8af24d97544
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-02 - Completed quick task 261202-tld: Reword the save condition of the README lead in plain terms and pass the reader test
+Last activity: 2026-12-05 - #5374 converted to draft; MemberValueResolver approach proposed on #5328; waiting for the maintainer
 
 Progress: [██░░░░░░░░] 23%
 
@@ -277,6 +277,27 @@ Recent decisions affecting current work:
 | 261202-qiy | Count an unexplained term only on a reader's own missing-definition answer (rejected by calibration) | 2026-12-02 | 1e8c27c | [261202-qiy-count-an-unexplained-term-only-when-the-](./quick/261202-qiy-count-an-unexplained-term-only-when-the-/) |
 | 261202-ryw | Let a judge of the reader's follow-up words decide whether an unexplained term counts | 2026-12-02 | 1e8c27c | [261202-ryw-decide-the-missing-definition-count-by-a](./quick/261202-ryw-decide-the-missing-definition-count-by-a/) |
 | 261202-tld | Reword the save condition of the README lead in plain terms and pass the reader test | 2026-12-02 | 1e8c27c | [261202-tld-reword-the-save-condition-of-the-readme-](./quick/261202-tld-reword-the-save-condition-of-the-readme-/) |
+| 261202-egt | Prepare the upstream pull request for UP-0004 | 2026-12-02 | f168945 | [261202-egt-prepare-the-upstream-pull-request-for-up](./quick/261202-egt-prepare-the-upstream-pull-request-for-up/) |
+| 261202-i96 | Fix the review round 1 findings on the UP-0004 upstream pull request | 2026-12-02 | aa59f75 | [261202-i96-fix-the-review-round-1-findings-on-the-u](./quick/261202-i96-fix-the-review-round-1-findings-on-the-u/) |
+| 261202-jsh | Fix the review round 2 findings on the UP-0004 upstream pull request | 2026-12-02 | 366c3dc | [261202-jsh-fix-the-review-round-2-findings-on-the-u](./quick/261202-jsh-fix-the-review-round-2-findings-on-the-u/) |
+| 261202-ogg | Fix the review round 3 findings on the UP-0004 upstream pull request | 2026-12-02 | 4c57f35 | [261202-ogg-fix-the-review-round-3-findings-on-the-u](./quick/261202-ogg-fix-the-review-round-3-findings-on-the-u/) |
+| 261202-pwi | Fix the review round 4 findings on the UP-0004 upstream pull request | 2026-12-02 | 4f2cf17 | [261202-pwi-fix-the-review-round-4-findings-on-the-u](./quick/261202-pwi-fix-the-review-round-4-findings-on-the-u/) |
+| 261202-r60 | Measure the tag resolution cost of the UP-0004 branch with JMH and remove the avoidable regression | 2026-12-02 | 924a7f6 | [261202-r60-measure-the-tag-resolution-cost-of-the-u](./quick/261202-r60-measure-the-tag-resolution-cost-of-the-u/) |
+| 261202-vo2 | Fix the control review findings on the UP-0004 branch and sync it onto upstream main | 2026-12-04 | b6bcbf1 | [261202-vo2-fix-the-control-review-findings-on-the-u](./quick/261202-vo2-fix-the-control-review-findings-on-the-u/) |
+| 261204-i2i | Close the final-review findings on the UP-0004 pull request draft | 2026-12-04 | fa39c3a | [261204-i2i-close-the-final-review-findings-on-the-u](./quick/261204-i2i-close-the-final-review-findings-on-the-u/) |
+| 261204-jph | Investigate the Java record tag resolution cost on JDK 25 (stopped: avoidable, proposal for the author) | 2026-12-04 | 750cf62 | [261204-jph-investigate-and-re-measure-the-java-reco](./quick/261204-jph-investigate-and-re-measure-the-java-reco/) |
+| 261204-lnm | Draft the upstream issue for AnnotationBasedTagResolver processing a Java record tag twice (record UP-0020) | 2026-12-04 | 3415f8a | [261204-lnm-draft-the-upstream-issue-for-annotationb](./quick/261204-lnm-draft-the-upstream-issue-for-annotationb/) |
+| 261204-mdx | Close the independent review findings on the UP-0020 issue draft | 2026-12-04 | e2de6fb | [261204-mdx-close-the-independent-review-findings-on](./quick/261204-mdx-close-the-independent-review-findings-on/) |
+| 261204-njn | Rewrite the Wanted Behaviour section of the UP-0020 issue draft into one coherent proposal | 2026-12-04 | 921da62 | [261204-njn-rewrite-the-wanted-behaviour-section-of-](./quick/261204-njn-rewrite-the-wanted-behaviour-section-of-/) |
+| 113 | Drop the main timing from the UP-0020 issue draft | 2026-12-04 | cdc3a01 | — |
+| 114 | Post UP-0020 upstream as AxonFramework#5372 and record it | 2026-12-04 | 81dc013 | — |
+| 261204-oo3 | Update the #5328 pull request text: figure-free, truthful Java record statement, reference AxonFramework#5372 | 2026-12-04 | 1cdc158 | [261204-oo3-update-the-5328-pull-request-text-with-a](./quick/261204-oo3-update-the-5328-pull-request-text-with-a/) |
+| 116 | Close the final review findings on the #5328 pull request text | 2026-12-04 | 284306b | — |
+| 261204-q3x | Shorten the #5328 pull request body to the seven-part structure with a claim map | 2026-12-04 | 2324001 | [261204-q3x-shorten-the-5328-pull-request-body-in-do](./quick/261204-q3x-shorten-the-5328-pull-request-body-in-do/) |
+| 118 | Apply the claim check wording fixes to the shortened #5328 pull request body | 2026-12-04 | 1077f07 | — |
+| 119 | Publish the #5328 pull request as AxonIQ/AxonFramework#5374 and record it in UP-0004 | 2026-12-04 | ce6f2aa | — |
+| 261204-t8e | Verify the CodeRabbit review findings on AxonIQ/AxonFramework#5374 with probes on head and base | 2026-12-04 | 4dd7efe | [261204-t8e-verify-the-coderabbit-review-findings-on](./quick/261204-t8e-verify-the-coderabbit-review-findings-on/) |
+| 121 | Record the UP-0004 change of approach: #5374 to draft, MemberValueResolver proposal on #5328, maintainer-answer correction | 2026-12-05 | fb11d11 | — |
 
 ## Deferred Items
 
@@ -288,6 +309,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-01T12:00:00.000Z
-Stopped at: Session resumed, proceeding to quick task 261201-hgj (documentation reader audit)
+Last session: 2026-12-04T12:00:00.000Z
+Stopped at: Session resumed, proceeding to quick task 261202-vo2 (Task 2 step E, JMH re-check)
 Resume file: None

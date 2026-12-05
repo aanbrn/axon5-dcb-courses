@@ -1,0 +1,1 @@
+No external API integration: the task benchmarks Axon Framework's local AnnotationBasedTagResolver with JMH and edits a markdown record; the detector matched the plan's own sentence stating that no external API is integrated.
