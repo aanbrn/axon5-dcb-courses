@@ -1,0 +1,249 @@
+---
+last_mapped_commit: 1c205eee30be93ab689c5922e74df1e5a8f84a9e
+last_mapped_at: 2026-12-05
+---
+# Codebase Structure
+
+**Analysis Date:** 2026-12-05
+
+## Directory Layout
+
+```
+axon5-dcb-courses/
+├── backend/                         # All JVM backend code (ADR-0009)
+│   ├── contracts/
+│   │   ├── kernel/                  # :contracts-kernel   IDs, tags, value objects, Rejection, UUIDv7 generator
+│   │   ├── commands/                # :contracts-commands commands + sealed results + rejection tables
+│   │   ├── events/                  # :contracts-events   events, EventCatalogue, diagnostics/DecisionRecorded
+│   │   └── queries/                 # :contracts-queries  build script only, no sources yet
+│   ├── serialization-jackson/       # :serialization-jackson  CoursesJsonModule + golden event JSON
+│   ├── command-service/             # :command-service    Spring Boot command service (slices + cross-cutting)
+│   ├── test-support/                # :test-support       Testcontainers singletons (Axon Server, PostgreSQL)
+│   └── architecture-rules/          # :architecture-rules Konsist DCB rules + catalogue generator
+├── tooling/
+│   ├── code-rules/                  # :code-rules  repo-wide Konsist rules + shared ArchitectureScopes
+│   └── doctor/                      # :doctor      environment checks (./gradlew doctor)
+├── platform/                        # :platform    java-platform importing all BOMs
+├── build-logic/                     # included build: convention plugins + governance/diagram/coverage tasks
+├── gradle/                          # libs.versions.toml, wrapper, gradle-daemon-jvm.properties
+├── compose.yaml                     # local runtime entry point (includes compose/infra.yaml)
+├── compose/                         # infra.yaml, versions.env (generated), postgres/init scripts
+├── docs/
+│   ├── adr/                         # ADR-0001..0026 (MADR)
+│   ├── catalogues/                  # generated business-rules.md, rejection-codes.md
+│   ├── event-model/                 # one page + .mmd + light/dark SVG per command, overview board
+│   ├── upstream/                    # UP-0001..0021 upstream records (ADR-0013)
+│   ├── templates/                   # adr, doc-page, event-model-slice, upstream-issue, upstream-record
+│   ├── quick-start.md, tooling.md, performance.md
+├── config/                          # detekt, spotless licence headers, vale styles
+├── governance/                      # governed-paths.txt, gsd-config-policy.json, dependency-licences.json, gsd-version
+├── scripts/                         # doctor.sh, qodana.sh, format-staged.sh, ci/, governance/, adr/, upstream/
+├── .github/                         # workflows, rulesets, composite action, PR template, CONTRIBUTING, SECURITY
+├── .qodana/                         # Qodana profile, entry points, Axon plugin properties
+├── .planning/                       # GSD planning artifacts (phases, quick, research, spikes, codebase)
+├── .claude/                         # tracked: settings.json, CLAUDE.md, three project skills
+├── LICENSES/, REUSE.toml, NOTICE    # REUSE licensing (MIT code, Apache-2.0 vendored)
+├── settings.gradle.kts              # project list + projectDir mapping
+├── build.gradle.kts                 # root: courses.root, courses.governance, courses.coverage, kover aggregation
+├── mise.toml, mise.lock, .mise/locks# pinned CLI tools
+├── .java-version, .nvmrc            # JDK and Node versions (single source)
+├── lefthook.yml                     # pre-commit hook (format, gitleaks, reuse, ...)
+├── qodana.yaml, renovate.json5      # Qodana gate, Renovate config
+└── performance.scenarios            # gradle-profiler scenarios
+```
+
+Planned top-level and backend directories that do not exist yet (ADR-0009): `backend/query-service`, `backend/automation-service`, `backend/bff`, `frontend/`, `docs-site/`.
+
+## Directory Purposes
+
+**`backend/contracts/kernel`:**
+- Purpose: The vocabulary shared by every message and service.
+- Contains: Value-class IDs, TypeID codec, tag registry, metadata keys, namespaces, rejection base types, validated value objects, UUIDv7 generator.
+- Key files: `src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Ids.kt`, `TypedId.kt`, `TypeId.kt`, `Tags.kt`, `MessageNamespace.kt`, `MetadataKeys.kt`, `Rejection.kt`, `StateChangingCommand.kt`, `CourseName.kt`, `UuidGenerator.kt`
+- Test fixtures: `src/testFixtures/kotlin/io/github/aanbrn/courses/contracts/kernel/fixtures/` (`IdArbs.kt`, `TestIds.kt`, `InParallel.kt`, `UuidV7Assertions.kt`, `ClockedUuidV7Generator.kt`)
+- Test resources: `src/test/resources/typeid/{valid,invalid}.yml` (TypeID spec vectors)
+
+**`backend/contracts/commands`:**
+- Purpose: One file per command with its sealed result and rejection table.
+- Key files: `src/main/kotlin/io/github/aanbrn/courses/contracts/commands/CreateCourse.kt`, `RegisterStudent.kt`, `SubscribeStudent.kt`, `UnsubscribeStudent.kt`, `CommandOverloaded.kt`
+
+**`backend/contracts/events`:**
+- Purpose: Domain events grouped by area, the event catalogue and diagnostic events.
+- Key files: `src/main/kotlin/io/github/aanbrn/courses/contracts/events/CourseEvents.kt`, `StudentEvents.kt`, `EventCatalogue.kt`, `diagnostics/DecisionRecorded.kt`
+
+**`backend/serialization-jackson`:**
+- Purpose: The Jackson 3 module and mapper for all contracts.
+- Key files: `src/main/kotlin/io/github/aanbrn/courses/serialization/CoursesJsonModule.kt`; golden files `src/test/resources/golden/events/<Event>-v<N>.json`
+
+**`backend/command-service`:**
+- Purpose: The Spring Boot command service.
+- Contains: Root package `io.github.aanbrn.courses.command` with application, configuration, enhancer, tag resolver and identifier factory; `capture/`, `idempotency/` and `retry/` cross-cutting packages; `slice/<lowercase>/` business slices.
+- Key files: `src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`, `src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt`, `src/main/resources/application.yml`
+- Test fixtures: `src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/` (`CommandServiceFixture.kt`, `SliceRegistrations.kt`, `CommandServiceTestApplication.kt`, `CollectingDecisionRecorder.kt`, `AppendBarrier.kt`, `ArrivalBarrier.kt`)
+- Suites: `src/test` (unit, `AxonTestFixture`), `src/componentTest` (Spring context, no Axon Server), `src/integrationTest` (real Axon Server via `:test-support`)
+
+**`backend/test-support`:**
+- Purpose: JVM-backend infrastructure test library. Its helpers live in `main` because the whole module is a test library.
+- Key files: `src/main/kotlin/io/github/aanbrn/courses/testsupport/AxonServerEnvironment.kt`, `PostgresEnvironment.kt`, `ContainerImages.kt`
+
+**`backend/architecture-rules`:**
+- Purpose: Backend structure rules (Konsist) and the catalogue generator.
+- Key files: `src/main/kotlin/io/github/aanbrn/courses/architecture/BackendScopes.kt`, `src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt`, `src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/SliceArchitectureTest.kt`
+
+**`tooling/code-rules`:**
+- Purpose: Repository-wide Konsist rules and the shared `ArchitectureScopes`/`KotlinCodeView`.
+- Key files: `src/main/kotlin/io/github/aanbrn/courses/coderules/ArchitectureScopes.kt`, `src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/TestNamingArchitectureTest.kt`
+
+**`tooling/doctor`:**
+- Purpose: The Testcontainers probe and the `doctor` aggregate task.
+- Key files: `src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt`, `build.gradle.kts`
+
+**`build-logic`:**
+- Purpose: Convention plugins and the task classes of every repository check.
+- Contains: Precompiled script plugins in `src/main/kotlin/` (`courses.kotlin-library`, `courses.test-suites`, `courses.architecture-tests`, `courses.coverage`, `courses.governance`, `courses.licences`, `courses.root`, `courses.settings`); task classes in `src/main/kotlin/io/github/aanbrn/courses/buildlogic/` (`governance/`, `diagrams/`, `coverage/`, `ComposeVersions.kt`, `ContainerImageArguments.kt`); TestKit suite in `src/functionalTest/`.
+- Key files: `src/main/kotlin/courses.test-suites.gradle.kts`, `src/main/kotlin/courses.kotlin-library.gradle.kts`, `src/main/kotlin/courses.governance.gradle.kts`, `src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/TestFixturesCheck.kt`
+
+**`docs/`:**
+- Purpose: Reference documentation that is checked by the build.
+- Contains: ADRs (`docs/adr/NNNN-kebab-title.md`, checked by `checkAdrs`), upstream records (`docs/upstream/NNNN-kebab-title.md`, checked by `checkUpstreamRecords`), event-model pages (checked by `EventModelPageArchitectureTest`), generated catalogues (checked by `CatalogueArchitectureTest`), Mermaid sources rendered to SVG (`renderDiagrams`/`checkDiagrams`, ADR-0017).
+
+**`compose/`:**
+- Purpose: Local runtime pieces.
+- Key files: `compose/infra.yaml` (Axon Server, PostgreSQL, `probe` profile), `compose/versions.env` (generated), `compose/postgres/init/01-service-databases.sh` (`query_service`, `automation_service` databases)
+
+**`.planning/`:**
+- Purpose: GSD artifacts. `PROJECT.md`, `REQUIREMENTS.md`, `ROADMAP.md`, `STATE.md`, `config.json`; `phases/NN-slug/`, `quick/YYMMDD-xxx-slug/`, `research/`, `spikes/` (standalone spike Gradle build), `debug/`, `todos/`, `seeds/`, `codebase/`.
+
+## Key File Locations
+
+**Entry Points:**
+- `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceApplication.kt`: command service `main`
+- `compose.yaml`: `docker compose up -d --wait` starts Axon Server and PostgreSQL
+- `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt`: `generateCatalogues` task main
+- `tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt`: `testcontainersProbe` main
+
+**Configuration:**
+- `settings.gradle.kts`: project list and `projectDir` mapping
+- `gradle/libs.versions.toml`: every version and image tag, consumed through `:platform` and `ContainerImageArguments`
+- `platform/build.gradle.kts`: BOM imports and constraints
+- `.java-version`, `.nvmrc`, `mise.toml`: tool versions
+- `backend/command-service/src/main/resources/application.yml`: Axon Server address, health exposure, `courses.command.retry.*`
+- `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetryProperties.kt`: `@ConfigurationProperties("courses.command.retry")`
+- `config/detekt/detekt.yml`: detekt rules
+- `.qodana/profiles/courses.xml`, `qodana.yaml`: Qodana gate
+- `governance/governed-paths.txt`: paths whose edits require author confirmation (ADR-0015)
+
+**Core Logic:**
+- `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/`: decision models and handlers
+- `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`: all Axon wiring around the slices
+
+**Testing:**
+- `build-logic/src/main/kotlin/courses.test-suites.gradle.kts`: defines the `test`, `componentTest` and `integrationTest` suites
+- `build-logic/src/main/kotlin/courses.architecture-tests.gradle.kts`: adds the `architectureTest` suite
+- `backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/CommandServiceFixture.kt`: the production-wired `AxonTestFixture`
+
+## Naming Conventions
+
+**Files:**
+- One file per command slice, `<Command>Slice.kt`, holding the key class, decision model, ID resolver and `<Command>Handler`: `slice/subscribe/SubscribeStudentSlice.kt`.
+- One contract file per command, `<Command>.kt`, holding the command, `<Command>Result` and `<Command>Rejection`: `contracts/commands/SubscribeStudent.kt`.
+- Events grouped by area: `CourseEvents.kt`, `StudentEvents.kt`. Diagnostic events in `events/diagnostics/`.
+- Test classes end with the suffix of their suite and no other suite suffix (`TestNamingArchitectureTest`): `<Subject>Test.kt` (unit), `<Subject>ComponentTest.kt`, `<Subject>IntegrationTest.kt`, `<Rule>ArchitectureTest.kt`, `<Subject>FunctionalTest.kt` (build-logic TestKit). Test functions have block bodies.
+- Golden files: `<EventName>-v<version>.json`.
+- Event-model pages: the kebab-case of the command class (`subscribe-student.md`, `.mmd`, `-light.svg`, `-dark.svg`).
+- ADRs and upstream records: `NNNN-kebab-title.md`.
+- Every source file starts with `// SPDX-License-Identifier: MIT` (`# SPDX-License-Identifier: MIT` in YAML/shell).
+
+**Directories:**
+- Gradle project names are flat kebab-case and mapped by `projectDir`: `backend/contracts/kernel` is `:contracts-kernel`, `tooling/code-rules` is `:code-rules`.
+- Packages follow `io.github.aanbrn.courses.<module>[.<area>]`: `contracts.kernel`, `command.capture`, `serialization`, `testsupport`, `architecture`, `coderules`, `buildlogic.governance`.
+- Slice packages are the command name in lowercase without separators: `command.slice.registerstudent`, `command.slice.createcourse`. `subscribe` and `unsubscribe` are the short forms in use.
+- Test fixtures live in a `.fixtures` sub-package: `io.github.aanbrn.courses.command.fixtures`.
+
+## Where to Add New Code
+
+**New command (slice):**
+- Command, sealed result and rejection table: `backend/contracts/commands/src/main/kotlin/io/github/aanbrn/courses/contracts/commands/<Command>.kt`
+- New events: `backend/contracts/events/src/main/kotlin/io/github/aanbrn/courses/contracts/events/<Area>Events.kt`, listed in `EventCatalogue.kt`, with a golden file `backend/serialization-jackson/src/test/resources/golden/events/<Event>-v1.json` (ADR-0023)
+- New tag key: `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Tags.kt`
+- Slice: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/<lowercase>/<Command>Slice.kt`
+- Register the command in `STATE_CHANGING_COMMANDS` (`backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/CommandOutcomes.kt`)
+- Register the slice for plain-Axon tests in `backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/SliceRegistrations.kt`
+- Unit test: `backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/<lowercase>/<Command>Test.kt` (`CommandServiceFixture`, requirement `@Tag`s)
+- Integration test: `backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/<Subject>IntegrationTest.kt`
+- Event-model page: `docs/event-model/<command-kebab>.md` from `docs/templates/event-model-slice.md`, plus `.mmd`, rendered SVGs (`./gradlew renderDiagrams`) and a link from `docs/event-model/overview.md`
+- Regenerate catalogues: `./gradlew :architecture-rules:generateCatalogues`
+
+**Cross-cutting command behaviour:**
+- Implementation: the `capture/`, `idempotency/` or `retry/` package under `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/`
+- Wiring: `CommandServiceConfigurationEnhancer.kt`. Never inside a slice.
+
+**New service (query, automation, BFF):**
+- Directory: `backend/<service-name>/` (`query-service`, `automation-service`, `bff`), named like its compose service and image.
+- Registration: add `":<service-name>"` to `include(...)` and `project(":<service-name>").projectDir = file("backend/<service-name>")` in `settings.gradle.kts`. Add `kover(project(":<service-name>"))` in the root `build.gradle.kts`.
+- Build script: `plugins { id("courses.test-suites") }`, plus `java-test-fixtures` only if other modules' tests need its helpers.
+- Contracts: the query service depends on `:contracts-events` and `:contracts-queries`; the BFF on `:contracts-commands` and `:contracts-queries`, never on events (ADR-0009 D-02).
+- Queries: `backend/contracts/queries/src/main/kotlin/io/github/aanbrn/courses/contracts/queries/`
+- Database: `compose/postgres/init/01-service-databases.sh` already creates `query_service` and `automation_service`.
+- Architecture rules: extend `BackendScopes.kt` and add rules under `backend/architecture-rules/src/architectureTest/`.
+
+**New shared value type or ID:**
+- Implementation: `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/`
+- Serialization: `CoursesJsonModule.kt`
+
+**Utilities:**
+- Code that any `main` source set needs: `main` of the owning module (shared message types in `:contracts-kernel`).
+- Test helpers that other modules' tests consume: `src/testFixtures/kotlin/.../fixtures/` of the owning module (`checkTestFixtures`, ADR-0010).
+- Infrastructure test environments (containers): `backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/`
+- Build checks and conventions: `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/` with a FunctionalTest in `build-logic/src/functionalTest/`.
+
+## Special Directories
+
+**`build/` (root and per module):**
+- Purpose: Gradle output, reports (`build/reports/kover`, `build/reports/governance`)
+- Generated: Yes
+- Committed: No
+
+**`docs/catalogues/`:**
+- Purpose: Business-rule and rejection-code catalogues produced by `GenerateCatalogues.kt`
+- Generated: Yes
+- Committed: Yes (`CatalogueArchitectureTest` fails on drift)
+
+**`docs/event-model/*.svg`:**
+- Purpose: Light/dark renderings of `.mmd` sources
+- Generated: Yes (`./gradlew renderDiagrams`)
+- Committed: Yes (`checkDiagrams` fails on drift)
+
+**`compose/versions.env`:**
+- Purpose: Image references for compose, written from `gradle/libs.versions.toml`
+- Generated: Yes (`./gradlew generateComposeVersions`; never edit by hand)
+- Committed: Yes (`checkComposeVersions` fails on drift)
+
+**`docs/upstream/`:**
+- Purpose: Upstream records UP-NNNN referenced by `// UPSTREAM: UP-NNNN` markers
+- Generated: No
+- Committed: Yes
+
+**`.planning/`:**
+- Purpose: GSD planning artifacts. `.planning/state.json` is derived and untracked.
+- Generated: Partly
+- Committed: Yes
+
+**`.planning/spikes/`:**
+- Purpose: Standalone spike Gradle build whose versions come from the main catalog. It is not part of the main build.
+- Generated: No
+- Committed: Yes
+
+**`.claude/`:**
+- Purpose: Only `settings.json`, `CLAUDE.md` and the skills `spike-findings-*`, `dynamic-consistency-boundaries` and `verify-touched-modules` are tracked. The GSD install stays untracked.
+- Generated: No
+- Committed: Partly
+
+**`.mise/locks/`:**
+- Purpose: Sidecar lockfiles referenced by `mise.lock`
+- Generated: Yes (mise)
+- Committed: Yes
+
+---
+
+*Structure analysis: 2026-12-05*
