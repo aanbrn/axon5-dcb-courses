@@ -37,6 +37,14 @@
    ```
 
    Do **not** also register a `RetryScheduler` component (that adds Axon's outer, dispatch-side retry).
+
+   **Axon 5.4.2: do not build this chain.** `RetryingCommandBus` with `AsyncRetryScheduler` can lose the result of a
+   retry in 5.4.2, so the caller's future never completes
+   ([UP-0021](../../../../docs/upstream/0021-stacked-message-stream-lost-callback.md), fixed upstream for 5.4.3). Until
+   the `axon` version moves past 5.4.2, the command service registers its own `ConflictRetryingCommandBus`
+   (`backend/command-service/.../command/retry/ConflictRetry.kt`) at the same order: it composes `CompletableFuture`s
+   only and keeps the policy stack above. ADR-0024 (amendment of 2026-12-05) records the decision; the snippet above
+   stays as the spike's verified placement and the target after the upgrade.
 4. **Wiring in Spring Boot**: one `ConfigurationEnhancer` `@Bean` per command service registers both decorators
    (verified: `SpringComponentRegistry` discovers enhancer beans; the decorator saw the append).
 5. **Permanent test** (D-13 safeguard): A × Axon Server Testcontainer, 12 concurrent subscriptions on a 3-seat
