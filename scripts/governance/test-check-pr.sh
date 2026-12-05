@@ -992,7 +992,7 @@ boundary_case .ecrc ungoverned
 boundary_case taplo.toml ungoverned
 boundary_case scripts/test-doctor.sh ungoverned
 boundary_case \
-  tooling/architecture/src/main/kotlin/io/github/aanbrn/courses/architecture/ArchitectureScopes.kt ungoverned
+  tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/ArchitectureScopes.kt ungoverned
 boundary_case scripts/upstream/changed-dependencies.sh ungoverned
 
 # The root zizmor.yml applies alongside the governed .github/zizmor.yml, and the file does not exist yet: adding it

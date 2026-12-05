@@ -7,10 +7,13 @@ rootProject.name = "axon5-dcb-courses"
 
 // Role-based layout (D-01, D-03). Backend code lives under `backend/`:
 //   backend/contracts/{kernel,commands,events,queries}                  flat projects `:contracts-*`
+//   backend/{serialization-jackson,test-support,architecture-rules}     flat projects named like their directories
 //   backend/{command-service,query-service,automation-service,bff}      flat projects named like their compose
 //                                                                       services and images
+//   tooling/{code-rules,doctor}                                         flat projects named like their directories
 // `platform/`, `build-logic/`, `frontend/`, `docs-site/` and `tooling/` stay at the top level. Each phase adds the
-// modules it needs; flat names are mapped to their directories through `projectDir`.
+// modules it needs. Every project gets a flat name, and a project in a nested directory is mapped to its directory
+// through `projectDir`, so Gradle synthesizes no empty intermediate project such as `:tooling`.
 
 include(
     ":platform",
@@ -19,9 +22,10 @@ include(
     ":contracts-commands",
     ":contracts-queries",
     ":serialization-jackson",
-    ":tooling:test-support",
-    ":tooling:architecture",
-    ":tooling:doctor",
+    ":test-support",
+    ":architecture-rules",
+    ":code-rules",
+    ":doctor",
     ":command-service",
 )
 
@@ -35,4 +39,12 @@ project(":contracts-queries").projectDir = file("backend/contracts/queries")
 
 project(":serialization-jackson").projectDir = file("backend/serialization-jackson")
 
+project(":test-support").projectDir = file("backend/test-support")
+
+project(":architecture-rules").projectDir = file("backend/architecture-rules")
+
 project(":command-service").projectDir = file("backend/command-service")
+
+project(":code-rules").projectDir = file("tooling/code-rules")
+
+project(":doctor").projectDir = file("tooling/doctor")

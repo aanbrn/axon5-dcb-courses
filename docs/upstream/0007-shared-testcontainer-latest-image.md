@@ -46,12 +46,12 @@ A related, open report asks for licence resolution of the same container from th
 
 ## Workaround
 
-`AxonServerEnvironment` in `:tooling:test-support` is the repository's own per-JVM singleton. It builds an
+`AxonServerEnvironment` in `:test-support` is the repository's own per-JVM singleton. It builds an
 `AxonServerContainer` from the image of the version catalog, which is a tag plus a digest and reaches the test tasks as
 a tracked input, with a DCB context, development mode and `withReuse(true)`, so the digest pin of the catalog is
 honoured. The holder of `axoniq-testcontainer` is deliberately not used.
 
-- `tooling/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/AxonServerEnvironment.kt`: the singleton,
+- `backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/AxonServerEnvironment.kt`: the singleton,
   marked in its KDoc.
 
 ## Removal criteria

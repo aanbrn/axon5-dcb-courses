@@ -90,11 +90,14 @@ lanes share one TestKit home under `build-logic/build`. Every CI run that execut
 the `functional-test-results` artifact, and a failed, cancelled or hung run also uploads thread dumps of every JVM, the
 TestKit daemon logs and the binary test results as `functional-test-diagnostics`.
 
-The `architectureTest` suite of `:tooling:architecture` runs from `check` and scans the Kotlin sources of the whole
-repository with Konsist. Its rule classes are `ContractsArchitectureTest` (no framework logic in the contracts),
-`MessageArchitectureTest` (explicit message names and versions, registry tag keys), `TestNamingArchitectureTest`
-(test suffix per suite, block-bodied tests), `ContainerImageArchitectureTest` (no image literals) and
-`ScopeSanityArchitectureTest` (every rule sees the modules it must). The scanned files are declared task inputs.
+The `architectureTest` suites of `:architecture-rules` and `:code-rules` run from `check` and scan the Kotlin sources of
+the whole repository with Konsist. `:architecture-rules` (`backend/architecture-rules`) holds the DCB rules of the
+backend, among them `ContractsArchitectureTest` (no framework logic in the contracts) and `MessageArchitectureTest`
+(explicit message names and versions, registry tag keys), plus the catalogue generator. `:code-rules`
+(`tooling/code-rules`) holds the repository-wide hygiene rules, among them `TestNamingArchitectureTest` (test suffix per
+suite, block-bodied tests), `ContainerImageArchitectureTest` (no image literals) and `ScopeSanityArchitectureTest`
+(every rule sees the modules it must); `BackendScopeSanityArchitectureTest` does the same for the backend scopes. The
+scanned files are declared task inputs.
 
 detekt runs from `check` with type resolution. Every Kotlin compilation of a module has its own task, `detekt` followed
 by the compilation name (for example `detektMain`, `detektTest`, `detektComponentTest`, and `detektFunctionalTest` in

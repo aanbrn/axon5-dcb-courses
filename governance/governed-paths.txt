@@ -85,7 +85,7 @@
 #     so an inspection profile committed under `.idea/` fails the gate; the gate's own profile lives
 #     under the governed `.qodana/`, and the launcher installs only the committed entry-point list there;
 #   - the shell tests outside scripts/governance (scripts/test-doctor.sh) and the architecture tests
-#     under tooling/architecture: test code, like the functional tests;
+#     under backend/architecture-rules and tooling/code-rules: test code, like the functional tests;
 #   - scripts/upstream/**: the upstream-records job is advisory and never fails on a match (UPS-04).
 #
 # Accepted residual. Build code can always subvert in-build checks by other means, for example

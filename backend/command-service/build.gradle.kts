@@ -58,7 +58,7 @@ dependencies {
 
     // The integration suite also starts the Spring Boot application of the service, here on a real Axon Server.
     integrationTestImplementation(libs.spring.boot.starter.test)
-    integrationTestImplementation(project(":tooling:test-support"))
+    integrationTestImplementation(project(":test-support"))
     integrationTestRuntimeOnly(libs.logback.classic)
     testRuntimeOnly(libs.logback.classic)
 }

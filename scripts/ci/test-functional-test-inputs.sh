@@ -280,7 +280,7 @@ NEGATIVE_PATHS=(
   backend/command-service/src/main/kotlin/Example.kt
   backend/command-service/build.gradle.kts
   build.gradle.kts
-  tooling/architecture/build.gradle.kts
+  tooling/code-rules/build.gradle.kts
   .github/workflows/codeql.yml
   scripts/upstream/changed-dependencies.sh
   compose.yaml

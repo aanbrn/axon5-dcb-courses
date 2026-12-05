@@ -15,7 +15,7 @@ import org.gradle.process.CommandLineArgumentProvider
  * in the catalog, or another external address, re-runs the tests instead of reusing a cached result. A plain
  * `systemProperty(name, provider)` would hide that dependency from the task's cache key.
  *
- * The property names are the contract with `:tooling:test-support`, which reads them back in `ContainerImages`.
+ * The property names are the contract with `:test-support`, which reads them back in `ContainerImages`.
  */
 abstract class ContainerImageArguments : CommandLineArgumentProvider {
 

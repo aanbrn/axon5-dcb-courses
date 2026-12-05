@@ -58,10 +58,13 @@ place and makes the dependency graph readable.
 - **Layout (D-01).** `backend/contracts/{kernel,commands,events,queries}` and the service directories
   `backend/command-service`, `backend/query-service`, `backend/automation-service` and `backend/bff` carry the names of
   the compose services and images. `platform/`, `build-logic/`, `frontend/`, `docs-site/` and `tooling/` stay at the top
-  level. The shared Jackson module is `backend/serialization-jackson`.
+  level. The shared Jackson module is `backend/serialization-jackson`, the JVM-backend test library
+  `backend/test-support` and the module of the backend's structure rules `backend/architecture-rules` (amendment of
+  2026-12-05).
 - **Flat names.** Gradle projects are `:contracts-kernel`, `:contracts-commands`, `:contracts-events`,
-  `:contracts-queries`, `:serialization-jackson` and `:command-service`, each mapped to its directory with
-  `project(":x").projectDir = file("backend/...")` in `settings.gradle.kts`. A prototype configured and ran with that
+  `:contracts-queries`, `:serialization-jackson`, `:test-support`, `:architecture-rules` and `:command-service` under
+  `backend/`, and `:code-rules` and `:doctor` under `tooling/` (amendment of 2026-12-05), each mapped to its directory
+  with `project(":x").projectDir = file("...")` in `settings.gradle.kts`. A prototype configured and ran with that
   mapping and no intermediate project. A nested path that does not mirror the tree, such as `:contracts:kernel`, needs
   an intermediate `:contracts` project with no `contracts/` directory at the root; the Gradle 8 upgrade guide says that
   Gradle warns when the directory of an added project does not exist and that Gradle 9.0.0 does not run such a build,
@@ -126,31 +129,43 @@ query service and the BFF add more.
   bare `architecture` reads as a module that holds the architecture itself, while `architecture-tests` names the
   mechanism, which the `architectureTest` suite and the `courses.architecture-tests` plugin already show, and would not
   cover the generator; `-rules` pairs with `:code-rules` and fits the generator, which builds the business-rule and
-  rejection catalogues from the same rules and `RuleTag` tags.
+  rejection catalogues from the same rules and `RuleTag` tags. It owns the tables that only its rules and the generator
+  read, in `BackendScopes` in `main`: the contracts and command-service directories, the slice, diagnostics and
+  cross-cutting packages, the contracts modules, the allowed Axon and Jackson packages, and the scope of the support
+  modules `tooling/`, `backend/test-support` and `backend/architecture-rules`. `BackendScopeSanityArchitectureTest`
+  checks that those scopes see their modules.
 - **`tooling/code-rules` (`:code-rules`).** Mapped with `projectDir`. It gets the repository-wide Kotlin hygiene rules,
   `CompilerSuppressionArchitectureTest`, `BuildLogicDetektSuppressionArchitectureTest`,
   `SuppressReasonArchitectureTest`, `ContainerImageArchitectureTest`, `TestNamingArchitectureTest` and
   `ScopeSanityArchitectureTest`. These rules scan `build-logic`, `scripts/` and `tooling` as well as the backend. The
-  module that owns ScopeSanity is revisited once the scopes are split. `KotlinCodeViewTest` and `SuppressAnnotationTest`
-  move with the helpers.
-- **Shared helpers.** `ArchitectureScopes`, `KotlinCodeView` and `SuppressAnnotation` leave `main` and become
-  `testFixtures` of `:code-rules`, following the Java Test Fixtures convention, and are never duplicated.
-  `:architecture-rules` reaches them through `architectureTestImplementation(testFixtures(project(":code-rules")))`. Its
-  generator in `main` calls `ArchitectureScopes` and `generateCatalogues` runs on the `main` runtime classpath, so it
-  also declares `implementation(testFixtures(project(":code-rules")))`. The fixtures stay the one home.
+  scope sanity test is split with the scopes: `ScopeSanityArchitectureTest` keeps the checks of the repository-wide
+  scopes, and the checks of the backend scopes move to `BackendScopeSanityArchitectureTest` in `:architecture-rules`.
+  `KotlinCodeViewTest` and `SuppressAnnotationTest` move with the helpers.
+- **Shared helpers.** `ArchitectureScopes`, `KotlinCodeView` and `SuppressAnnotation` move to the `main` source set of
+  `:code-rules` and are never duplicated. They are a small library for reading Kotlin sources that the rules of both
+  modules and the catalogue generator use, not test helpers. Java Test Fixtures serve test helpers that the tests of
+  other modules consume, and production code must not depend on them, while the generator in `main` calls
+  `ArchitectureScopes`. `:architecture-rules` therefore declares `compileOnly(project(":code-rules"))` and
+  `runtimeOnly(project(":code-rules"))` for the generator, which keeps the module off the compile classpath of its unit
+  tests that do not name it (D-21), and `architectureTestImplementation(project(":code-rules"))` for its rules, because
+  a registered test suite sees only the `api` dependencies of `main`. `ArchitectureScopes` keeps the repository-wide
+  scopes and tables, while the backend tables live in `BackendScopes` of `:architecture-rules`, so each module owns
+  the tables its rules check. The helpers use the package `io.github.aanbrn.courses.coderules`.
 - **What Konsist checks does not change.** Konsist resolves its scopes from the repository root, so the split changes
   ownership and naming, not what is checked. Both modules keep every current rule green, and `TOOLING_ROOT` and the
-  other scope constants follow the new paths.
+  other scope constants follow the new paths. The rule that keeps tooling packages out of the command service reads
+  `tooling/`, `backend/test-support` and `backend/architecture-rules`, so it keeps every package it covered. The detekt
+  rule catalogue jar is a dependency of `:code-rules` only.
 - **The frontend stays out.** `Steiger` checks its FSD architecture, and Konsist does not read TypeScript.
 - **`tooling/doctor` (`:doctor`).** It stays in `tooling/doctor`: it checks the developer environment and is a tool
   around the product. It is mapped with `projectDir`. After the move `tooling/` holds `doctor` and `code-rules`.
   `tooling/convention-sample/` holds only git-ignored build output of a removed project, is no project in
   `settings.gradle.kts`, and is deleted with the move.
 
-The move is a separate change after this amendment. Until it lands, `settings.gradle.kts` still lists
-`:tooling:test-support`, `:tooling:architecture` and `:tooling:doctor`, and the Confirmation still names
-`:tooling:architecture`; the move updates them together with the consumers, CI path filters, REUSE annotations and the
-docs that name the old paths.
+The move landed in quick task 261205-dbi, in the same pull request as this amendment: `settings.gradle.kts` lists only
+flat names, and the consumers, the Qodana exclude list, the tests of the CI filter and of the governance check, the
+documentation and the Confirmation below name the new modules. No CI path filter and no REUSE annotation named the old
+paths.
 
 ### Consequences
 
@@ -175,7 +190,7 @@ docs that name the old paths.
 
 ### Confirmation
 
-- `ContractsArchitectureTest` in `:tooling:architecture` checks the import rules, the allowed configurations in the
+- `ContractsArchitectureTest` in `:architecture-rules` checks the import rules, the allowed configurations in the
   contracts build scripts and that exactly the four contracts modules have a build script. `check` runs it with every
   other suite.
 - `MessageArchitectureTest` checks that a production message lives in the contracts module of its kind.
@@ -260,8 +275,8 @@ docs that name the old paths.
   `ContractsArchitectureTest` carries the same wording.
 - The amendment of 2026-12-05 (author decisions of 2026-11-30 and 2026-12-05, recorded by quick task 261205-cel)
   corrects the rationale for the flat names; the decision for the backend (D-01) is unchanged. It also widens the
-  flat names to every project (author decision of 2026-12-05) and decides the regrouping of `tooling/`; the move is
-  the next change. Revisit which module owns ScopeSanity once the scopes are split.
+  flat names to every project (author decision of 2026-12-05) and decides the regrouping of `tooling/`; the move
+  followed in quick task 261205-dbi. The scopes and the scope sanity test were split with the move.
 - Revisit the flat names when the backend's leaf names would stay unique under mirrored paths and the referenced task
   paths change anyway, or when the number of projects makes a flat list hard to read (Gradle advises a flat structure
   for builds with only a few projects), and tighten

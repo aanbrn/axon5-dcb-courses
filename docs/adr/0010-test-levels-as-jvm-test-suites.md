@@ -46,7 +46,8 @@ settle the details:
   memory. `componentTest` is one service with its Spring context, a real PostgreSQL in Testcontainers and Axon in
   memory. `integrationTest` runs against a real Axon Server container, with conditional appends and cross-service flows.
   The boundary between component and integration is Axon Server. A fourth suite, `architectureTest`, holds the Konsist
-  rules of `:tooling:architecture` (D-17), and the build logic keeps its TestKit tests in `functionalTest`.
+  rules of `:architecture-rules` and `:code-rules` (D-17), and the build logic keeps its TestKit tests in
+  `functionalTest`.
 - **H2 rejected.** H2 in PostgreSQL mode lacks `COLLATE "C"`, `ON CONFLICT` upserts, `jsonb` and dialect-faithful Flyway
   migrations, and it gives false confidence.
 - **`check` and `build` run every suite (D-19).** The convention adds every suite's test task to `check`, and orders them
@@ -62,7 +63,7 @@ settle the details:
   TestKit suite of `build-logic` got its own job on 2026-11-25: it ran its fixtures one at a time then and took about 9
   of the 13.5 minutes of the `build` job (CI run 45507745588). It ran in four forks after the first amendment of
   2026-12-02 and runs in four balanced lanes since the second. Locally, `check` still runs it (D-19).
-- **Shared infrastructure.** Testcontainers singletons live in a small `:tooling:test-support` module (D-18), because
+- **Shared infrastructure.** Testcontainers singletons live in a small `:test-support` module (D-18), because
   they belong to no module's types. Helpers for a module's own types live in that module's `testFixtures`: ID fixtures and
   `Arb` generators in the kernel, builders in events, the capture fixtures in the command service. The module owns its
   Axon Server singleton, started from the digest-pinned catalog image, instead of the `SharedAxonServerContainer` holder
@@ -92,7 +93,7 @@ integration job of main push run 45839542899 loaded build-logic tasks FROM-CACHE
 command service unchanged could therefore replay main's result, and a replayed pass of a suite that races a real
 Axon Server proves nothing. The `integration-test` and `compose-smoke` jobs now name
 `:command-service:integrationTest --rerun`. In `compose-smoke` a replay would also skip the host scenario against the
-stack the job starts, because the running stack is no task input. The `:tooling:test-support` smoke suite, the unit and
+stack the job starts, because the running stack is no task input. The `:test-support` smoke suite, the unit and
 component suites and compilation stay cacheable.
 
 The cost is none for a pull request that changes the command service, because the suite executes anyway. Otherwise it
