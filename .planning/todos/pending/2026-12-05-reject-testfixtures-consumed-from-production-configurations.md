@@ -6,6 +6,7 @@ severity: minor
 files:
   - build-logic/src/main/kotlin/
   - docs/adr/0010-test-levels-as-jvm-test-suites.md
+  - .claude/CLAUDE.md
   - .planning/quick/261205-dbi-move-the-tooling-modules-to-flat-project/261205-dbi-PLAN.md
 ---
 
@@ -34,3 +35,12 @@ Choose between a check in `build-logic` (inspecting resolved configurations for 
 catches dependencies declared without the `testFixtures(...)` helper) and a Konsist rule over `*.gradle.kts`; record the
 choice. Prove the rule with a probe that fails on a production configuration consuming test fixtures and passes on the
 current build. No suppressions.
+
+In the same task, state the rule where every agent reads it, so planners and executors avoid the wrong direction up
+front instead of only failing the check afterwards (the author's request of 2026-12-05; it was not the first time):
+
+- ADR-0010 (the decision that introduced Java Test Fixtures): a dated amendment saying that a `testFixtures` source set
+  holds only test helpers that tests of other modules consume; code that any `main` source set needs lives in `main` and
+  is consumed with a plain project dependency; a module whose only code is test fixtures is a design error; the new check
+  is the Confirmation.
+- `.claude/CLAUDE.md`, section Conventions: one line with the same rule and a pointer to ADR-0010.
