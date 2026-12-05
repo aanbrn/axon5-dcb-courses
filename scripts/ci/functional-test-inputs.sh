@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 # Decides whether the `functional-test` job of .github/workflows/ci.yml must run the build-logic TestKit suite
-# (`./gradlew :build-logic:functionalTest`), and writes `skip=true` or `skip=false` to GITHUB_OUTPUT. The later steps of
-# the job run on `skip != 'true'`, so only a proven skip skips anything.
+# (`./gradlew :build-logic:functionalTestLanes`), and writes `skip=true` or `skip=false` to GITHUB_OUTPUT. The later
+# steps of the job run on `skip != 'true'`, so only a proven skip skips anything.
 #
 # Why. The suite took about 14 minutes while it ran serially, the longest job of the workflow, and it still costs
-# minutes in four forks, while most pull requests (documentation, upstream records, domain code) change nothing it
+# minutes in four lanes, while most pull requests (documentation, upstream records, domain code) change nothing it
 # reads. The job still has to end with `success`: the required `ci-success` context counts a job that was skipped as a
 # whole as a failure (docs/adr/0001-workflow-permissions-and-required-checks.md), so the skip happens step by step
 # inside a job that always runs. docs/adr/0010-test-levels-as-jvm-test-suites.md records the decision (amendment of
-# 2026-12-01) and the four forks (amendment of 2026-12-02).
+# 2026-12-01), the parallel suite (the two amendments of 2026-12-02) and the mise comparison (the second of them).
 #
 # The base. For a `pull_request` event actions/checkout checks out a merge commit of the pull request into its base
 # branch. Its first parent is that base, and `fetch-depth: 2` is enough to have both parents. Comparing HEAD with its
@@ -22,12 +22,23 @@
 #      produces, and that build reads the version catalog through its settings, while a few fixtures include the real
 #      build-logic directory, so the group is unchanged. Gradle's wrapper, daemon JVM, properties and settings decide
 #      how that build runs.
-#   2. The repository files the `functionalTest` task of build-logic/build.gradle.kts declares as inputs, which are the
+#   2. The repository files the functional-test tasks of build-logic/build.gradle.kts declare as inputs, which are the
 #      files the fixtures copy (GradleFixture.copyFromRepo) or read. scripts/ci is a directory input because the mirror
 #      init script lives there and the job runs the other scripts of that directory.
 #   3. The environment of the job itself: the workflow, the local maven-central-mirror action, and every mise
 #      configuration, lock and rc location that mise reads at the root, which decide the shfmt and taplo the job
-#      installs. Node.js and the JDK come from .nvmrc and .java-version (groups 2 and 1).
+#      installs. Node.js and the JDK come from .nvmrc and .java-version (groups 2 and 1). Of mise.toml and mise.lock
+#      the job reads only `min_version`, `[settings]`, `[env]` and the entries of the two tools it installs, so a change
+#      of either file counts only when it changes more than the `[tools]` entries of other tools (below).
+#      .mise/locks holds the sidecar lock files of npm and pipx tools the job never installs and is no input.
+#
+# The mise comparison. For each of mise.toml and mise.lock that the merge changes, the script writes the base and head
+# versions to a temporary directory and compares them with `python3 -I` and the standard library's tomllib, after
+# dropping from the top-level `tools` table every entry of a tool not in JOB_TOOLS. taplo cannot do it, because the
+# runner image does not ship it and mise-action installs it only after this step; `-I` keeps a module planted in the
+# checkout (a `tomllib.py`, say) off the import path. Fail-safe rule: a file that either parent lacks, TOML that does
+# not parse, a missing python3 and any other failure of the comparison count the file as a changed input. The
+# comparison prints nothing; a file that does not count is listed with the other changed files, plus one fixed line.
 # Deliberately not inputs: the root build.gradle.kts and the module build scripts (the fixtures never read them and
 # every other Gradle job configures them), documentation, and the other workflows.
 # Maintenance rule: a fixture that reads a new repository file declares it as a `functionalTest` input (the task needs
@@ -76,10 +87,9 @@ readonly INPUTS=(
   scripts/ci
 
   # 3. The environment of the job: the workflow, its local action and the mise configuration, lock and rc files.
+  # mise.toml and mise.lock are compared apart (see JOB_TOOLS), and changed names below .mise/locks are dropped.
   .github/workflows/ci.yml
   .github/actions/maven-central-mirror
-  mise.toml
-  mise.lock
   .mise
   .mise.toml
   mise.local.toml
@@ -93,6 +103,32 @@ readonly INPUTS=(
   .miserc.local.toml
   .config/miserc.toml
 )
+
+# The tools the job installs: equal to the `install_args` of the mise-action step of the functional-test job in
+# .github/workflows/ci.yml (scripts/ci/test-functional-test-inputs.sh guards that), and the only `[tools]` entries of
+# mise.toml and mise.lock that count.
+readonly JOB_TOOLS=(aqua:mvdan/sh aqua:tamasfe/taplo)
+
+# The comparison of two versions of mise.toml or mise.lock, run as `python3 -I -c` with the base file, the head file
+# and the job tools as arguments. It parses both with the standard library's tomllib, keeps of the top-level `tools`
+# table only the job tools (an empty table counts as none), and exits 0 only when the two documents are then equal. A
+# parse error or a `tools` value that is not a table ends it with another status.
+readonly TOML_COMPARE='
+import sys, tomllib
+
+def load(path):
+    with open(path, "rb") as stream:
+        document = tomllib.load(stream)
+    tools = document.pop("tools", {})
+    if not isinstance(tools, dict):
+        raise SystemExit(3)
+    kept = {name: entry for name, entry in tools.items() if name in sys.argv[3:]}
+    if kept:
+        document["tools"] = kept
+    return document
+
+sys.exit(0 if load(sys.argv[1]) == load(sys.argv[2]) else 1)
+'
 
 usage() {
   echo "usage: functional-test-inputs.sh" >&2
@@ -161,18 +197,62 @@ fi
 # deletion there, and forced path quoting keeps every name on one line.
 diff_names=(git --literal-pathspecs -c core.quotePath=true diff --no-renames --name-only HEAD^1 HEAD)
 changed=$("${diff_names[@]}")
-changed_inputs=$("${diff_names[@]}" -- "${INPUTS[@]}")
+# The sidecar lock files of the npm and pipx tools under .mise/locks are no input. A quoted name below it fails this
+# prefix match and still counts, which is the safe side.
+changed_inputs=$("${diff_names[@]}" -- "${INPUTS[@]}" | { grep -v '^\.mise/locks/' || true; })
 changed_count=$(grep -c . <<<"$changed" || true)
+
+# compare_mise_file <file>: sets mise_counts to `true` when the merge's change of the file counts as an input, which is
+# when either parent lacks the file or the comparison does not prove that only entries of other tools changed, and to
+# `false` otherwise. A failing `git show` fails the step.
+work=''
+mise_counts=true
+compare_mise_file() {
+  local status=0
+  mise_counts=true
+  git cat-file -e "HEAD^1:$1" 2>/dev/null || return 0
+  git cat-file -e "HEAD:$1" 2>/dev/null || return 0
+  if [[ -z $work ]]; then
+    work=$(mktemp -d)
+    trap 'rm -rf "$work"' EXIT
+  fi
+  git show "HEAD^1:$1" >"$work/base.toml"
+  git show "HEAD:$1" >"$work/head.toml"
+  python3 -I -c "$TOML_COMPARE" "$work/base.toml" "$work/head.toml" "${JOB_TOOLS[@]}" >/dev/null 2>&1 || status=$?
+  if [[ $status -eq 0 ]]; then
+    mise_counts=false
+  fi
+}
+
+other_tools_only=false
+for mise_file in mise.toml mise.lock; do
+  grep -Fxq -- "$mise_file" <<<"$changed" || continue
+  compare_mise_file "$mise_file"
+  if [[ $mise_counts == true ]]; then
+    changed_inputs=$(printf '%s\n%s' "$changed_inputs" "$mise_file" | grep . || true)
+  else
+    other_tools_only=true
+  fi
+done
 input_count=$(grep -c . <<<"$changed_inputs" || true)
+
+# A fixed line: nothing from the files reaches the output.
+report_other_tools() {
+  if [[ $other_tools_only == true ]]; then
+    echo "functional-test-inputs: mise.toml or mise.lock changed only in entries of tools the job does not install"
+  fi
+}
 
 if [[ $input_count -gt 0 ]]; then
   echo "functional-test-inputs: running the suite: $input_count of the $changed_count changed files are inputs of it:"
   print_files "$changed_inputs"
+  report_other_tools
   decide run
 fi
 
 echo "functional-test-inputs: skipping the suite: none of the $changed_count changed files is an input of it:"
 print_files "$changed"
+report_other_tools
 if [[ $actions == true ]]; then
   echo "::notice title=Functional tests skipped::No file this pull request changes is an input of the build-logic" \
     "TestKit suite; see scripts/ci/functional-test-inputs.sh."

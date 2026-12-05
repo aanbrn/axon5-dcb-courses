@@ -2,11 +2,11 @@
 id: "UP-0018"
 product: "axon"
 product-version: "5.4.2"
-status: "reported"
+status: "fixed-upstream"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5350", "https://github.com/AxonIQ/AxonFramework/pull/5359"]
 reported: "2026-11-29"
-updated: "2026-12-01"
+updated: "2026-12-02"
 ---
 
 # UP-0018: The constructors of CommandExecutionException require a cause, although its base class accepts none
@@ -314,6 +314,11 @@ the approved text. Later on 2026-12-01 the author reversed the decision of the p
 "Generated with Claude Code" line removed from the bodies of #5359 and #5338, because the ADR-0013 footer already says
 the text was prepared with an AI coding agent; both bodies now end with that footer alone. The record stays
 `reported`, because the lifecycle has no state for an open fix pull request.
+Fixed upstream on 2026-12-02: a maintainer merged #5359 into `main` as merge commit `38ec72fd61`, in the milestone
+"Release 5.5.0", which closed #5350. The record moves to `fixed-upstream`. The workaround and its marker stay until an
+Axon Framework release contains the fix, as the removal criteria say; 5.4.2, the version this repository uses, does not.
+#5208 was still open on that day, so the note of the body on its new `CommandExecutionException` constructor still
+applies to it.
 
 Publication note: the draft is hand-wrapped like the rest of the record. GitHub renders every single newline in a pull
 request description as a line break (`<br>`), so each prose paragraph and each list item is joined into one line when

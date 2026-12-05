@@ -186,11 +186,13 @@ val checkUpstreamRecords =
     }
 
 // The Qodana gate may run only the committed profile and entry-point list of ADR-0018 (D-27): IntelliJ's `Default`
-// profile plus the SameParameterValue scope and the Annotator options, and the two Spring entry points. This block is
-// the policy; an edit to either file that it does not mirror fails the build. Axon annotations are covered by the
-// pinned Axon Framework plugin and must never become an entry point. The `exclude` list of qodana.yaml is pinned too:
-// a new module adds its build directory both to qodana.yaml and to the `All` entry below in the same pull request, and
-// only directory prefixes work because globs match nothing in this Qodana CLI.
+// profile plus the SameParameterValue scope and the Annotator options, with LatestMinorVersion switched off because
+// Renovate owns Gradle version freshness (ADR-0018, amendment of 2026-12-02), and the two Spring entry points. No other
+// inspection may be switched off. This block is the policy; an edit to either file that it does not mirror fails the
+// build. Axon annotations are covered by the pinned Axon Framework plugin and must never become an entry point. The
+// `exclude` list of qodana.yaml is pinned too: a new module adds its build directory both to qodana.yaml and to the
+// `All` entry below in the same pull request, and only directory prefixes work because globs match nothing in this
+// Qodana CLI.
 val checkQodanaProfile =
     tasks.register<QodanaProfileCheck>("checkQodanaProfile") {
         group = "verification"
@@ -201,7 +203,10 @@ val checkQodanaProfile =
         entryPointsFile.from(layout.projectDirectory.file(".qodana/entry-points.xml").asFile)
         configFile.from(layout.projectDirectory.file("qodana.yaml").asFile)
         profileName.set("courses")
-        toolLevels.putAll(mapOf("SameParameterValue" to "WARNING", "Annotator" to "ERROR"))
+        toolLevels.putAll(
+            mapOf("SameParameterValue" to "WARNING", "Annotator" to "ERROR", "LatestMinorVersion" to "WARNING"),
+        )
+        disabledTools.add("LatestMinorVersion")
         toolOptions.putAll(
             mapOf(
                 "SameParameterValue.highestModifier" to "PRIVATE",

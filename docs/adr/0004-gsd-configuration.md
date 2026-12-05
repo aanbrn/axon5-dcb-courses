@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-30"
+date: "2026-12-02"
 decision-makers: ["repository author (decision D-14 and the planner web-search setting)"]
 ---
 
@@ -31,8 +31,10 @@ The chosen options are the decisions under Decision Outcome. The rejected altern
    without a gain, because executors prove facts by running tools.
 5. Leaving the gate keys unset. GSD detects no Gradle build, so the post-merge gate skips its build step, and both
    the post-merge gate and the regression gate run `true`.
-6. Including `:build-logic:functionalTest` in the test command. The TestKit suite takes about nine minutes, CI runs
-   it in its own `functional-test` job (quick task 261125-bha), and the post-merge gate runs after every wave.
+6. Keeping `:build-logic:functionalTest` out of the test command, which was the decision until 2026-12-02, taken
+   while the serial TestKit suite took about nine minutes (quick task 261125-bha). The gate excluded the suite with
+   `-x :build-logic:functionalTest` and left it to CI's `functional-test` job, so a wave that breaks a convention
+   plugin end to end merged and showed only after the push.
 7. Leaving the auto-chain flag out of the configuration, and declining or reverting execute-phase's `config-set`
    write before every gate. That is a manual step on every run, and forgetting it fails the gate.
 8. Excluding `checkGsdConfigPolicy` from the test command. The gate would then miss real configuration drift.
@@ -69,6 +71,11 @@ The chosen options are the decisions under Decision Outcome. The rejected altern
 22. Leaving `runtime` to GSD's inference from the per-install marker. It resolves to Claude Code today, but only as a
     property of the installation; the 1.23.0 loader leaves `runtime` out of its per-key merge, yet the install-time
     model resolver of the OpenCode and Kilo agent converters still falls back to the shared file.
+23. `:build-logic:functionalTest --rerun` in the test command. Every gate would pay a real run of the suite (255
+    instead of 79 seconds for the Gradle part in the measurement of 2026-12-02), although its fixtures race no server
+    and its cache entries belong to one checkout.
+24. A path filter in the gate, such as CI's `scripts/ci/functional-test-inputs.sh`. Gradle's up-to-date check and build
+    cache already skip an unchanged suite, from the inputs the task declares, and GSD runs one command string per gate.
 
 ## Decision Outcome
 
@@ -197,7 +204,7 @@ Three keys in the `workflow` object tell GSD how to build and test this reposito
 
 - `workflow.build_command` is `mise x -- ./gradlew assemble --console=plain`.
 - `workflow.test_command` is
-  `mise x -- ./gradlew build -x :build-logic:functionalTest :command-service:integrationTest --rerun --console=plain && scripts/qodana.sh`.
+  `mise x -- ./gradlew build :command-service:integrationTest --rerun --console=plain && scripts/qodana.sh`.
 - `workflow.test_gate_timeout` is `2700`, a number of seconds.
 
 `/gsd-execute-phase` runs a build gate and a test gate after it merges each wave, and a regression gate before the
@@ -234,12 +241,40 @@ sample, not a proof that no test is flaky. `workflow.build_command` is unchanged
 CI makes the same change in its `integration-test` and `compose-smoke` jobs, recorded in
 [ADR-0010](0010-test-levels-as-jvm-test-suites.md).
 
-What the test gate covers: `build` runs `check`, and the `courses.test-suites` convention wires every JVM test suite
-into `check`, including `integrationTest`; `scripts/qodana.sh` then runs the `qodana` job. The test gate therefore
-covers CI's `build`, `integration-test` and `qodana` jobs together, except two things:
+The build-logic TestKit suite joins the test gate (quick task 261202-eop, author decision of 2026-12-02). The command
+drops only the exclusion of the suite. `build` reaches the suite because `courses.root` makes the root `check` depend on
+the `check` of the included `build-logic`, whose `check` depends on `functionalTestLanes`, which runs the suite in four
+lanes ([ADR-0010](0010-test-levels-as-jvm-test-suites.md), second amendment of 2026-12-02). `--rerun` stays on
+`:command-service:integrationTest` alone. Why now: the revisit trigger about the suite's speed fired. Since the
+[ADR-0010](0010-test-levels-as-jvm-test-suites.md) amendment of 2026-12-02 the suite runs in four forks, locally 3
+minutes 41 seconds with a cold TestKit home and 3 minutes 51 seconds with a warm one, and a wave that breaks a
+convention plugin end to end now fails the gate after the merge instead of CI's `functional-test` job after the push.
 
-- `checkDependencyLicences`, which CI's `build` job names explicitly and `check` does not include;
-- `:build-logic:functionalTest`, which CI runs in its `functional-test` job.
+Measured on 2026-12-02 with unchanged inputs, the Gradle part of the gate took 51 seconds without the suite, 79 seconds
+with it up to date, 49 seconds with it loaded from the build cache and 255 seconds with it executed. Other agents ran
+Gradle and Qodana on the same machine at the time, and a second sample took 52, 43 and 55 seconds for the first three
+cases, so a replay of the suite costs no measurable time and only the real run counts. A gate pays the real run only
+after a wave that changes an input of the suite: the `build-logic` sources, the version catalog, the Gradle version, or
+a repository file that the functional-test tasks declare as an input. Every other gate replays it.
+
+The replay is the checkout's own. The Test task passes absolute paths of the checkout as the system properties
+`buildLogic`, `repoRoot` and `catalog`, and Gradle's guide
+[Caching Java projects](https://docs.gradle.org/current/userguide/caching_java_projects.html) states that an absolute
+path in a system property keeps a test task from reusing cache entries across checkout locations. The suite's cache
+entries therefore belong to one checkout path, and the gate in the main checkout replays only its own earlier pass for
+the same inputs, never a pass from an executor worktree.
+
+`--rerun` is not extended to the suite (option 23): unlike the command service's suite, the fixtures race no server
+whose timing lies outside the task inputs, and a forced run would add about 176 seconds to every gate. CI is unchanged:
+the `functional-test` job, its four forks, its skip rule in `scripts/ci/functional-test-inputs.sh` and the `build` job's
+exclusion of the suite stay as ADR-0010 records them. The gate checks the merged tree locally and the CI job checks the
+pull request.
+
+What the test gate covers: `build` runs `check`, and the `courses.test-suites` convention wires every JVM test suite
+into `check`, including `integrationTest`. The root `check` also reaches the `check` of the included `build-logic` with
+its TestKit suite, and `scripts/qodana.sh` then runs the `qodana` job. The test gate therefore covers CI's `build`,
+`integration-test`, `functional-test` and `qodana` jobs together, except `checkDependencyLicences`, which CI's `build`
+job names explicitly and `check` does not include.
 
 The gate needs a running Docker-compatible engine, because the integration suites use Testcontainers and Qodana runs in
 a container.
@@ -269,6 +304,12 @@ Timeouts:
   part finishing in 42 seconds and the command service's suite executed. The Qodana step then stopped on a finding in
   committed test code that this change does not touch, and the command ended after 161 seconds in total, so the
   2700-second limit still fits with a wide margin.
+- Measured on 2026-12-02, the configured command ran through `run-with-timeout` as the gates run it and exited 0 in 242
+  seconds, with `:build-logic:functionalTest` up to date and Qodana included, so the 2700-second limit still fits. An
+  earlier run that day, in a fresh executor worktree, executed the suite and finished the Gradle part in 6 minutes 3
+  seconds. Its Qodana step then ran out of memory (exit 137) while two other agents' Qodana containers shared the Docker
+  engine's memory, and the command ended after 1739 seconds, so concurrent Qodana runs, not the suite, bring a gate
+  closest to the limit.
 
 The pinned auto-chain flag: the gated `check` includes `checkGsdConfigPolicy`, and `/gsd-execute-phase` started
 without `--auto` always runs `config-set` to set `workflow._auto_chain_active` to `false` before it reads the
@@ -327,6 +368,10 @@ while the shared file sets any key.
   when it is not cached.
 - Every gate executes the command service's integration suite, even when nothing it tests changed, which costs about
   35 seconds per gate.
+- A gate after a wave that changes an input of the build-logic TestKit suite runs the suite, about 204 seconds more for
+  the Gradle part. Every other gate replays it, up to date or from the build cache, at no measurable cost: over two
+  samples the replay added between no measurable time and 28 seconds, within the noise of a machine shared with other
+  agents. The gate now also covers CI's `functional-test` job.
 - `runtime` and `resolve_model_ids` no longer depend on the machine that runs GSD. The other keys GSD merges from
   `~/.gsd/defaults.json` still do, and only doctor's warning shows them.
 
@@ -347,14 +392,13 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   whether to ignore them.
 - Gate commands: revisit when a gate run approaches the 2700-second limit, when GSD gains a separate gate key for
   Qodana, when a gate times out, when CI's `build` or `integration-test` job changes the tasks it runs,
-  when the build-logic TestKit suite becomes fast enough to join the test gate (it runs in four forks since the
-  amendment of 2026-12-02 of [ADR-0010](0010-test-levels-as-jvm-test-suites.md); whether it joins the gate is a
-  separate decision), when another module gets its own Axon Server integration suite (add its path to the gate command,
-  the policy and both CI jobs of [ADR-0010](0010-test-levels-as-jvm-test-suites.md)), when a component or unit test
-  proves flaky, when a gate replays a cached pass of a test that is later found flaky, when a GSD release offers its own
-  way to bypass the cache in gates, when a GSD update changes how the gates or `config-set` handle these keys (check
-  this during the GSD update review in `docs/tooling.md`, section "GSD updates"), or when the author starts using
-  `--auto` or `--chain`, which flips the pinned `workflow._auto_chain_active` flag.
+  when the build-logic TestKit suite proves flaky in a gate or slows waves noticeably (it joined the gate on
+  2026-12-02, quick task 261202-eop), when another module gets its own Axon Server integration suite (add its path to
+  the gate command, the policy and both CI jobs of [ADR-0010](0010-test-levels-as-jvm-test-suites.md)), when a
+  component or unit test proves flaky, when a gate replays a cached pass of a test that is later found flaky, when a
+  GSD release offers its own way to bypass the cache in gates, when a GSD update changes how the gates or `config-set`
+  handle these keys (check this during the GSD update review in `docs/tooling.md`, section "GSD updates"), or when the
+  author starts using `--auto` or `--chain`, which flips the pinned `workflow._auto_chain_active` flag.
 - The verification skill: revisit when a GSD release adds a verification-command key or a Kotlin check for the code
   fixer, and when the repository-local plugin of AIDEV-02 lands in Phase 8, which takes the skill over.
 - Explicit runtime and model-ID keys: revisit when the project runs GSD on a second runtime, when a GSD release changes

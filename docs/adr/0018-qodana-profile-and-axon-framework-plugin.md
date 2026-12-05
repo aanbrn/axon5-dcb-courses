@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-26"
+date: "2026-12-02"
 decision-makers: ["repository author (decision D-27 of phase 03, as amended on 2026-11-26)"]
 ---
 
@@ -53,7 +53,7 @@ plugin as the only mechanism for Axon, with every framework annotation covered b
 ### The profile
 
 `.qodana/profiles/courses.xml` is loaded by `profile.path` in `qodana.yaml` (Qodana logs "Inspecting with the 'courses'
-profile"; the launcher passes no profile flag, which would override it). It is IntelliJ's `Default` plus two deviations,
+profile"; the launcher passes no profile flag, which would override it). It is IntelliJ's `Default` plus three deviations,
 pinned by `checkQodanaProfile`:
 
 - **`SameParameterValue.highestModifier` is `PRIVATE`.** The inspection skips a method whose visibility sorts before the
@@ -70,6 +70,10 @@ pinned by `checkQodanaProfile`:
   unused catch parameters (`DecisionRecordPublisher.kt:133`, `TypedId.kt:71`) and "never used" duplicates of the
   framework members. Fixes, each in its own commit: explicit lambda parameter types at line 172, and `_` for the two
   catch parameters. No finding was left to tool noise.
+- **`LatestMinorVersion` is off (amendment of 2026-12-02).** The Gradle best-practice inspection reports a wrapper
+  `distributionUrl` that is behind the newest Gradle release. Its element sets `enabled` and `enabled_by_default` to
+  `false` and keeps the `Default` level `WARNING`, because Renovate keeps the wrapper current. The reasons are in the
+  amendment under More Information.
 
 ### The Spring entry point
 
@@ -475,3 +479,64 @@ Confirmation: the probe logs outside the repository (`~/.cache/axon5-dcb-courses
 the committed change in which each of the four compilations failed on an unused expression, and the green gates of the
 change (the CI build command, `:build-logic:functionalTest`, the lint tools and Qodana with zero findings on the
 committed result).
+
+### Gradle version freshness
+
+Amendment of 2026-12-02 (author decision): Renovate alone keeps the Gradle wrapper current, and the committed profile
+switches the `LatestMinorVersion` inspection off.
+
+The problem. `LatestMinorVersion` belongs to the plugin `com.intellij.gradle`, category `Gradle/Best practices`, with IDE
+level `WARNING` and Qodana severity High. It reports when a newer minor Gradle version is available in the
+`distributionUrl` property of `gradle-wrapper.properties`, or when a Gradle task is triggered. With `failThreshold: 0`,
+no baseline and no suppression, every pull request failed from the day of a Gradle release until the wrapper moved,
+while Renovate proposes the update only after its seven-day cooldown (CICD-04). Gradle 9.9.3, released on 2026-11-27,
+did exactly that: PR #41 failed, and the wrapper moved on 2026-12-01 as a one-off cooldown exception (quick task
+261201-s93, PR #42). The inspection duplicates Renovate's job with a zero-day threshold, and an external release breaks
+unrelated pull requests.
+
+Options considered:
+
+- Keep the inspection and adopt every Gradle release inside its cooldown as an author exception. Rejected: every release
+  turns every pull request red until someone acts, and each time the cooldown that protects the supply chain is
+  bypassed.
+- A Renovate rule with no cooldown for the wrapper. Rejected: it drops the cooldown for the tool that runs every build,
+  and pull requests still fail between the release and the merge.
+- An exclude of `gradle/wrapper` in `qodana.yaml`. Rejected: the IDE that imports the profile would still report it, so
+  the gate and the IDE would disagree, which is a decision driver of this ADR. The exclude list also holds paths whose
+  findings are expected, not a check that another tool owns.
+- A baseline or a suppression. Rejected: D-27 forbids both.
+- Chosen: switch the inspection off in the committed profile.
+
+The outcome and the guard. `checkQodanaProfile` gains a `disabledTools` input. The policy in
+`courses.governance.gradle.kts` names `LatestMinorVersion` as the only switched-off tool, with level `WARNING`.
+Re-enabling it, enabling it by default or removing its element fails `check`, and so does switching off any other tool
+(the existing `UnusedSymbol` fixture). The three new functional tests cover the first three cases. `qodana.yaml` and its
+exclude list are unchanged. No suppression or baseline exists, and `checkStaleSuppressions` is unaffected, because it
+checks detekt ids only. The other 14 Gradle inspections that `Default` enables stay on: `AvoidApplyPluginMethod`,
+`AvoidDependencyNamedArgumentsNotation`, `AvoidDuplicateDependencies`, `AvoidDuplicateRepositories`,
+`BintrayPublishingPlugin`, `ConfigurationAvoidance`, `DependencyNotationArgument`, `DeprecatedConfigurations`,
+`ForeignDelegate`, `IncorrectPluginDslStructure`, `JCenterRepository`, `MultipleRepositoryUrls`,
+`RedundantKotlinStdLibDependency` and `TaskMissingDescription`. `AvoidRepositoriesInBuildGradle` stays off as in
+`Default`.
+
+Consequences:
+
+- Good, because a Gradle release no longer turns unrelated pull requests red.
+- Good, because Renovate is the one owner of version freshness, with the same cooldown for every dependency.
+- Good, because the IDE and the gate still agree.
+- Bad, because an IDE with the imported profile no longer hints at a newer Gradle.
+- Bad, because the wrapper can lag a new release by the cooldown plus the time until the manual Renovate pull request
+  (label `deps:gradle`) is merged.
+- Bad, because a Gradle security release waits out the cooldown unless the author adopts it as an exception.
+
+Confirmation: `checkQodanaProfile` and its functional tests, among them the three new fixtures. The Qodana run on the
+committed result reports 0 problems, its effective profile has no enabled `LatestMinorVersion` and still enables the 14
+Gradle inspections, and its set of enabled classes equals the run before the change minus that one inspection. The local
+Renovate lookup of 2026-12-01 (quick task 261201-s93) listed the then-pending 9.9.3 update for the `gradle-wrapper`
+manager, which shows that Renovate tracks the wrapper.
+
+Revisit:
+
+- when Renovate stops tracking the wrapper or the cooldown changes;
+- when the year.minor of the Qodana image changes: check that the inspection id still exists, because an element that no
+  longer matches switches nothing off and a renamed inspection would report again, visibly.
