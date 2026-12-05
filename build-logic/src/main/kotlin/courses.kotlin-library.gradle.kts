@@ -2,6 +2,8 @@
 import dev.detekt.gradle.Detekt
 import io.github.aanbrn.courses.buildlogic.governance.StaleSuppressionCheck
 import io.github.aanbrn.courses.buildlogic.governance.StaleSuppressionVariants
+import io.github.aanbrn.courses.buildlogic.governance.TestFixturesCheck
+import io.github.aanbrn.courses.buildlogic.governance.testFixturesConsumers
 import io.github.aanbrn.courses.buildlogic.readJavaMajorVersion
 import org.gradle.language.base.plugins.LifecycleBasePlugin
 
@@ -147,6 +149,49 @@ kotlin.target.compilations.configureEach {
         }
     checkStaleSuppressions { dependsOn(verifier) }
 }
+
+// Test fixtures hold only test helpers that tests of other modules consume (ADR-0010). Code that any `main` needs lives
+// in `main` and is consumed with a plain project dependency, and a module whose only code is test fixtures is a design
+// error. Every production configuration (`api`, `implementation`, `compileOnly`, `compileOnlyApi`, `runtimeOnly`) feeds
+// the compile or the runtime classpath of `main`, so reading the resolved graph of those two classpaths catches a
+// test-fixtures variant whatever spelling declared it: the `testFixtures(...)` helper, `requireCapability`, a variable,
+// a bundle, a convention, or fixtures that reach `main` through the `api` of another module. The task takes the graph
+// as sorted strings from lazy providers, so nothing resolves at configuration time, and it runs per module, so it is
+// safe under the configuration cache and isolated projects. It is part of `check` and named on the CI command. It reads
+// only `main`: a second production source set must be added here when one appears.
+val checkTestFixtures =
+    tasks.register<TestFixturesCheck>("checkTestFixtures") {
+        group = LifecycleBasePlugin.VERIFICATION_GROUP
+        description =
+            "Fails when main consumes test fixtures or a module has test fixtures and no main code (ADR-0010)."
+        val classpathNames =
+            listOf(JavaPlugin.COMPILE_CLASSPATH_CONFIGURATION_NAME, JavaPlugin.RUNTIME_CLASSPATH_CONFIGURATION_NAME)
+        for (classpathName in classpathNames) {
+            productionConsumers.addAll(
+                configurations
+                    .named(classpathName)
+                    .flatMap { it.incoming.resolutionResult.rootComponent }
+                    .map { root -> testFixturesConsumers(classpathName, root) },
+            )
+        }
+        mainSources.from(
+            sourceSets.named(SourceSet.MAIN_SOURCE_SET_NAME).map { it.java },
+            kotlin.sourceSets.named(SourceSet.MAIN_SOURCE_SET_NAME).map { it.kotlin },
+        )
+        projectPath.set(project.path)
+        report.set(layout.buildDirectory.file("reports/testFixtures/test-fixtures.txt"))
+    }
+
+pluginManager.withPlugin("java-test-fixtures") {
+    checkTestFixtures {
+        testFixturesSources.from(
+            sourceSets.named("testFixtures").map { it.java },
+            kotlin.sourceSets.named("testFixtures").map { it.kotlin },
+        )
+    }
+}
+
+tasks.named("check") { dependsOn(checkTestFixtures) }
 
 dokka { dokkaPublications.html { failOnWarning.set(true) } }
 
