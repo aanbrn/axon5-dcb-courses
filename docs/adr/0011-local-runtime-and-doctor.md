@@ -72,7 +72,7 @@ needs no helper container, keeps one source for every version, and tells the con
   settings, the pinned GSD installation against the hashes of its manifest, the global GSD defaults, the MCP servers, the
   Platform token, colima, the Claude Code release and the tracked `.claude/` files. It then runs `./gradlew doctor`, which
   holds the JVM-side checks: the Node major, the formatter binaries, the daemon JVM criteria and Testcontainers
-  connectivity through the Testcontainers library itself (`:tooling:doctor`).
+  connectivity through the Testcontainers library itself (`:doctor`).
 - **One implementation per check (D-48).** The shell delegates the checks Gradle already owns instead of repeating them. When
   Java is missing, the shell reports that as the failure and the delegated checks as skipped.
 - **Diagnose only.** Every check ends as `ok`, `warn`, `fail` or `skip` with the exact fix command, and the script exits

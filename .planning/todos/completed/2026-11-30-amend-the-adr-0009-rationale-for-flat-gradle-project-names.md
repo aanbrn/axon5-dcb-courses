@@ -12,6 +12,8 @@ files:
   - tooling/test-support/build.gradle.kts
   - tooling/architecture/build.gradle.kts
   - tooling/convention-sample/
+completed: 2026-12-05
+status: completed
 ---
 
 ## Problem

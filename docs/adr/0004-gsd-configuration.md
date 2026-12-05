@@ -50,7 +50,7 @@ The chosen options are the decisions under Decision Outcome. The rejected altern
     (`outputs.cacheIf`, `outputs.upToDateWhen`). That is build logic for what a built-in task option does, it goes
     against the cacheability-annotation best practice, and a permanent switch would drop the cache that local `check`
     relies on.
-14. The unqualified `integrationTest --rerun`. It also forces the `:tooling:test-support` smoke suite, which has no
+14. The unqualified `integrationTest --rerun`. It also forces the `:test-support` smoke suite, which has no
     race, and starts a second Axon Server container in every gate. The planning measurement was 44 seconds against
     48 seconds for the qualified form, because the suites run in parallel, so the cost is CPU and a container rather
     than wall time. The author asked for the narrowest selector.
@@ -233,8 +233,8 @@ real Axon Server, and that timing is no task input
 `:command-service:integrationTest --rerun` is Gradle's built-in task option. It must follow its task selector directly.
 The qualified selector applies it to that task only, while `build` still selects every suite. The option skips the
 up-to-date check and the build-cache load: on Gradle 9.9.2, after `cleanIntegrationTest`, the suite came FROM-CACHE
-without the option and executed with it. Everything else stays cacheable: the `:tooling:test-support` smoke suite, whose
-Axon Server singleton the command service's suite exercises through its `:tooling:test-support` dependency, the unit and
+without the option and executed with it. Everything else stays cacheable: the `:test-support` smoke suite, whose
+Axon Server singleton the command service's suite exercises through its `:test-support` dependency, the unit and
 component suites, compilation and Qodana. Local `check` and `build` are unchanged. One execution per gate is one more
 sample, not a proof that no test is flaky. `workflow.build_command` is unchanged, because `assemble` runs no test task.
 

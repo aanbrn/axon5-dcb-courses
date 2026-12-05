@@ -58,10 +58,13 @@ place and makes the dependency graph readable.
 - **Layout (D-01).** `backend/contracts/{kernel,commands,events,queries}` and the service directories
   `backend/command-service`, `backend/query-service`, `backend/automation-service` and `backend/bff` carry the names of
   the compose services and images. `platform/`, `build-logic/`, `frontend/`, `docs-site/` and `tooling/` stay at the top
-  level. The shared Jackson module is `backend/serialization-jackson`.
+  level. The shared Jackson module is `backend/serialization-jackson`, the JVM-backend test library
+  `backend/test-support` and the module of the backend's structure rules `backend/architecture-rules` (amendment of
+  2026-12-05).
 - **Flat names.** Gradle projects are `:contracts-kernel`, `:contracts-commands`, `:contracts-events`,
-  `:contracts-queries`, `:serialization-jackson` and `:command-service`, each mapped to its directory with
-  `project(":x").projectDir = file("backend/...")` in `settings.gradle.kts`. A prototype configured and ran with that
+  `:contracts-queries`, `:serialization-jackson`, `:test-support`, `:architecture-rules` and `:command-service` under
+  `backend/`, and `:code-rules` and `:doctor` under `tooling/` (amendment of 2026-12-05), each mapped to its directory
+  with `project(":x").projectDir = file("...")` in `settings.gradle.kts`. A prototype configured and ran with that
   mapping and no intermediate project. A nested path that does not mirror the tree, such as `:contracts:kernel`, needs
   an intermediate `:contracts` project with no `contracts/` directory at the root; the Gradle 8 upgrade guide says that
   Gradle warns when the directory of an added project does not exist and that Gradle 9.0.0 does not run such a build,
@@ -158,10 +161,10 @@ query service and the BFF add more.
   `tooling/convention-sample/` holds only git-ignored build output of a removed project, is no project in
   `settings.gradle.kts`, and is deleted with the move.
 
-The move is a separate change after this amendment. Until it lands, `settings.gradle.kts` still lists
-`:tooling:test-support`, `:tooling:architecture` and `:tooling:doctor`, and the Confirmation still names
-`:tooling:architecture`; the move updates them together with the consumers, CI path filters, REUSE annotations and the
-docs that name the old paths.
+The move landed in quick task 261205-dbi, in the same pull request as this amendment: `settings.gradle.kts` lists only
+flat names, and the consumers, the Qodana exclude list, the tests of the CI filter and of the governance check, the
+documentation and the Confirmation below name the new modules. No CI path filter and no REUSE annotation named the old
+paths.
 
 ### Consequences
 
@@ -271,8 +274,8 @@ docs that name the old paths.
   `ContractsArchitectureTest` carries the same wording.
 - The amendment of 2026-12-05 (author decisions of 2026-11-30 and 2026-12-05, recorded by quick task 261205-cel)
   corrects the rationale for the flat names; the decision for the backend (D-01) is unchanged. It also widens the
-  flat names to every project (author decision of 2026-12-05) and decides the regrouping of `tooling/`; the move is
-  the next change. The scopes and the scope sanity test were split with the move.
+  flat names to every project (author decision of 2026-12-05) and decides the regrouping of `tooling/`; the move
+  followed in quick task 261205-dbi. The scopes and the scope sanity test were split with the move.
 - Revisit the flat names when the backend's leaf names would stay unique under mirrored paths and the referenced task
   paths change anyway, or when the number of projects makes a flat list hard to read (Gradle advises a flat structure
   for builds with only a few projects), and tighten
