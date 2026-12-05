@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-02"
+date: "2026-12-05"
 decision-makers: ["repository author"]
 ---
 
@@ -35,6 +35,8 @@ fast and complete.
 - The shared Axon Server container holder of `axoniq-testcontainer` (`SharedAxonServerContainer`) as the singleton.
 - Purging the shared Axon Server between tests.
 - Adding Kover (coverage) in Phase 3, as RESEARCH first proposed.
+- A Konsist rule over the `*.gradle.kts` scripts instead of a build-logic check, for the test-fixtures rule (amendment of
+  2026-12-05).
 
 ## Decision Outcome
 
@@ -55,8 +57,8 @@ settle the details:
   `componentTest`. The Gradle build cache keeps unchanged integration tests from re-running, with one exception: the
   command service's suite re-runs in the GSD gates ([ADR-0004](0004-gsd-configuration.md)) and in the two CI jobs below.
 - **Parallel CI jobs (D-20).** `build` runs
-  `./gradlew build checkDependencyLicences checkStaleSuppressions -x integrationTest -x :build-logic:functionalTestLanes -x :koverVerify -x :checkCoverageTiers`,
-  `integration-test` runs
+  `./gradlew build checkDependencyLicences checkStaleSuppressions checkTestFixtures -x integrationTest -x :build-logic:functionalTestLanes -x :koverVerify -x :checkCoverageTiers`
+  (amendment of 2026-12-05), `integration-test` runs
   `./gradlew integrationTest :command-service:integrationTest --rerun` with the Kover tasks, and `functional-test`
   runs `./gradlew :build-logic:functionalTestLanes`, on a pull request only when it changes an input of the suite
   (amendment of 2026-12-01); `ci-success` aggregates all three, so together they are `check`. The
@@ -338,6 +340,28 @@ listing stays inside the stop-commands block.
 
 D-19 and the job's `timeout-minutes: 30` do not change.
 
+Amendment of 2026-12-05 (author decision of 2026-12-05, quick task 261205-k9d): a `testFixtures` source set holds only
+test helpers that tests of other modules consume. Code that any `main` source set needs lives in `main` and is consumed
+with a plain project dependency. A module whose only code is test fixtures is a design error. The cause was the first
+plan of quick task 261205-dbi, which put shared helpers into the test fixtures of one module, consumed them from `main`
+of another through `implementation(testFixtures(...))` and needed a Dokka workaround because the first module's `main`
+would have been empty. Review caught it; the build did not.
+
+The build now does. `checkTestFixtures`, registered by `courses.kotlin-library` in every Kotlin module and run by
+`check`, resolves the compile and runtime classpaths of `main` and fails when either reaches a variant with a
+test-fixtures capability. The failure names the classpath, the edge and the capability. It also fails a module whose
+`testFixtures` source set holds code while `main` holds none. The test configurations (`testImplementation`, the
+configurations of the JVM test suites, `testFixturesApi` and `testFixturesImplementation`) never reach those classpaths,
+so they consume test fixtures freely. CI's Build step names the task for the same reason as the licence and
+stale-suppression checks: a build that lost the gate fails instead of skipping it.
+
+The choice of a build-logic check over a Konsist rule rests on what each one sees. Every production configuration
+(`api`, `implementation`, `compileOnly`, `compileOnlyApi`, `runtimeOnly`) feeds the compile or the runtime classpath of
+`main`, so the resolved graph covers every spelling of the dependency and fixtures that reach `main` through another
+module's `api`. A rule over the scripts sees only the text `testFixtures(` on a production line. The check runs per
+module, reads the graph through lazy providers, is cacheable, and is safe under the configuration cache and isolated
+projects. The empty-`main` flag is included because it is cheap and catches the second sign of the incident.
+
 ### Consequences
 
 - Good, because there is one command, `./gradlew check`, that runs every level, and an executor cannot report green
@@ -375,6 +399,10 @@ D-19 and the job's `timeout-minutes: 30` do not change.
   comment-only change skip the suite, that a change of `min_version`, `[settings]`, `[env]` or the shfmt and taplo
   entries runs it, that malformed TOML on either side, a failing python3 and a deleted file run it, and that the
   script's job-tool list equals the `install_args` of the `functional-test` job.
+- `TestFixturesCheckFunctionalTest` proves that `implementation`, `api`, `compileOnly`, `runtimeOnly`, a
+  `requireCapability` declaration and a transitive `api` exposure each fail `checkTestFixtures`, that the test
+  configurations pass and an unchanged rerun is up to date, and that test fixtures without `main` code fail;
+  `checkTestFixtures` runs from `check` in every Kotlin module, and CI's Build step names it (amendment of 2026-12-05).
 
 ## Pros and Cons of the Options
 
@@ -420,6 +448,12 @@ D-19 and the job's `timeout-minutes: 30` do not change.
 - Bad, because TEST-11 asks for coverage per level in this phase, and adding the plugin later would leave the first suites
   without numbers.
 
+### A Konsist rule over the Gradle scripts for the test-fixtures rule
+
+- Good, because it runs without TestKit and reads like the configuration rule of `ContractsArchitectureTest`.
+- Bad, because it sees only one spelling. It misses `requireCapability`, variables, bundles, conventions and transitive
+  exposure through another module's `api`, and it reports from the suite of another module.
+
 ## More Information
 
 - Decisions: D-15 to D-22, D-11 (test ID sources) and TEST-11, TEST-12, TEST-14.
@@ -436,5 +470,8 @@ D-19 and the job's `timeout-minutes: 30` do not change.
   when the `functional-test-results` windows show one lane ending far after the others, revisit the per-test timeout
   when a legitimate test passes 3 minutes on CI, and drop the TestKit dependency cache if its entries evict the
   setup-gradle or Qodana caches or a restored cache fails a fixture build.
+- The amendment of 2026-12-05 (quick task 261205-k9d) adds `checkTestFixtures`. When a module gets a second production
+  source set, for example the `aot` source set of Spring Boot's AOT plugin, add its classpaths to the check, which reads
+  only `main` today.
 - Revisit the fork settings when measurements justify in-fork parallelism, the level boundaries when the Axon Server
   boundary stops being the cost driver, and the convention when the JVM Test Suite API leaves incubation.
