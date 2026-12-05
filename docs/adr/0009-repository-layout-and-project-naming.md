@@ -145,11 +145,12 @@ query service and the BFF add more.
   `:code-rules` and are never duplicated. They are a small library for reading Kotlin sources that the rules of both
   modules and the catalogue generator use, not test helpers. Java Test Fixtures serve test helpers that the tests of
   other modules consume, and production code must not depend on them, while the generator in `main` calls
-  `ArchitectureScopes`. `:architecture-rules` therefore declares `implementation(project(":code-rules"))` for the
-  generator and `architectureTestImplementation(project(":code-rules"))` for its rules, because a registered test suite
-  sees only the `api` dependencies of `main`. `ArchitectureScopes` keeps the repository-wide scopes and tables, while
-  the backend tables live in `BackendScopes` of `:architecture-rules`, so each module owns the tables its rules check.
-  The helpers use the package `io.github.aanbrn.courses.coderules`.
+  `ArchitectureScopes`. `:architecture-rules` therefore declares `compileOnly(project(":code-rules"))` and
+  `runtimeOnly(project(":code-rules"))` for the generator, which keeps the module off the compile classpath of its unit
+  tests that do not name it (D-21), and `architectureTestImplementation(project(":code-rules"))` for its rules, because
+  a registered test suite sees only the `api` dependencies of `main`. `ArchitectureScopes` keeps the repository-wide
+  scopes and tables, while the backend tables live in `BackendScopes` of `:architecture-rules`, so each module owns
+  the tables its rules check. The helpers use the package `io.github.aanbrn.courses.coderules`.
 - **What Konsist checks does not change.** Konsist resolves its scopes from the repository root, so the split changes
   ownership and naming, not what is checked. Both modules keep every current rule green, and `TOOLING_ROOT` and the
   other scope constants follow the new paths. The rule that keeps tooling packages out of the command service reads

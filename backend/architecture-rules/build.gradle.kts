@@ -6,9 +6,11 @@ dependencies {
     implementation(libs.konsist)
 
     // The generator in `main` calls `ArchitectureScopes` and `KotlinCodeView`, and `generateCatalogues` runs on the
-    // `main` runtime classpath. The rules of the `architectureTest` suite need their own declaration, because a
-    // registered suite sees only the `api` dependencies of `main`, not its `implementation` ones.
-    implementation(project(":code-rules"))
+    // `main` runtime classpath. `compileOnly` plus `runtimeOnly` instead of `implementation` keeps the module off the
+    // compile classpath of the unit tests, which do not name it (D-21). The rules of the `architectureTest` suite
+    // need their own declaration, because a registered suite sees only the `api` dependencies of `main`.
+    compileOnly(project(":code-rules"))
+    runtimeOnly(project(":code-rules"))
     architectureTestImplementation(project(":code-rules"))
 }
 
