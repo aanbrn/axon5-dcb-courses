@@ -317,10 +317,10 @@ backend = "npm:@upstash/context7-mcp"
 specifiers = ["4.9.1"]
 
 [[tools."npm:renovate"]]
-version = "44.264.1"
-aube = { path = ".mise/locks/npm-renovate/44.264.1~aa673d8d", digest = "sha256:a0eeac61b1a15fb5f7aef872e67a6ec436a930f9944ab030d8019ad483991afb" }
+version = "45.3.2"
+aube = { path = ".mise/locks/npm-renovate/45.3.2~aa673d8d", digest = "sha256:e9dcdd5f7c5fefd14230b64383ec4f36fc3bc658e979edd273adaf3d2e0ae4da" }
 backend = "npm:renovate"
-specifiers = ["44.264.1"]
+specifiers = ["45.3.2"]
 
 [tools."npm:renovate".options]
 trust_policy_excludes = '["@yarnpkg/libzip@3.2.2"]'
