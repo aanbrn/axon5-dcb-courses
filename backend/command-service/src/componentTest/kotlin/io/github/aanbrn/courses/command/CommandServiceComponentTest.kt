@@ -219,7 +219,7 @@ constructor(
         val engine = describe(axonConfiguration.getComponent(EventStorageEngine::class.java))
         engine shouldContain "DecisionCaptureEngine"
         engine shouldContain "DecisionRecordPublisher"
-        describe(axonConfiguration.getComponent(CommandBus::class.java)) shouldContain "RetryingCommandBus"
+        describe(axonConfiguration.getComponent(CommandBus::class.java)) shouldContain "ConflictRetryingCommandBus"
     }
 
     @Test

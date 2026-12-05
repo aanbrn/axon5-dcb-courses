@@ -10,7 +10,7 @@ import org.junit.jupiter.api.assertThrows
 
 /**
  * The executor that runs delayed retries of conflicting commands must not strand a retry when the application stops:
- * Axon completes the result of a retried command only when the retry runs.
+ * the retrying command bus completes the result of a retried command only when the retry runs.
  */
 class ConflictRetryExecutorTest {
 
