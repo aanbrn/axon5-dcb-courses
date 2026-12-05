@@ -19,11 +19,12 @@ import org.junit.jupiter.api.Test
  * - A slice holds exactly one decision model, the class annotated `@EventSourced`.
  * - Every command handler injects the decision model of its own slice, and only that: a handler never reaches into the
  *   model of another slice.
- * - The command service imports no tooling package, and the contracts import nothing of the command service, so the
- *   dependency between the modules points one way.
+ * - The command service imports no tooling package, meaning a package of a module around the product (the tooling
+ *   modules and the backend test library), and the contracts import nothing of the command service, so the dependency
+ *   between the modules points one way.
  *
  * The rules scan the production sources of the command service, whose scope is non-empty through the slices, the
- * cross-cutting packages and the tooling modules that the scope sanity test names.
+ * cross-cutting packages and the support modules that the scope sanity test names.
  */
 class SliceArchitectureTest {
     private val production = ArchitectureScopes.commandServiceProduction()
@@ -108,7 +109,7 @@ class SliceArchitectureTest {
 
     @Test
     fun `the command service imports no tooling package`() {
-        val toolingPackages = ArchitectureScopes.tooling().files.mapNotNull { it.packagee?.name }.toSet()
+        val toolingPackages = ArchitectureScopes.supportModules().files.mapNotNull { it.packagee?.name }.toSet()
 
         toolingPackages.shouldNotBeEmpty()
         production.files.assertTrue(strict = true) { file ->

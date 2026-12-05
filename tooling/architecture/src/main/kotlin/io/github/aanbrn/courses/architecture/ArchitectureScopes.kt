@@ -24,6 +24,9 @@ object ArchitectureScopes {
     /** The directory of the tooling modules, relative to the repository root. */
     const val TOOLING_ROOT = "tooling"
 
+    /** The directory of the JVM-backend test library, relative to the repository root. */
+    const val TEST_SUPPORT_ROOT = "backend/test-support"
+
     /** The directory of the command service, relative to the repository root. */
     const val COMMAND_SERVICE_ROOT = "backend/command-service"
 
@@ -92,6 +95,12 @@ object ArchitectureScopes {
 
     /** Every source set of every tooling module. */
     fun tooling(): KoScope = Konsist.scopeFromDirectory(TOOLING_ROOT)
+
+    /**
+     * Every source set of the modules around the product: the tooling modules and the backend test library. The command
+     * service never imports a package of these modules.
+     */
+    fun supportModules(): KoScope = Konsist.scopeFromDirectories(listOf(TOOLING_ROOT, TEST_SUPPORT_ROOT))
 
     /**
      * Every Kotlin source file below a `src` directory of the repository: the backend, tooling and build-logic modules,
