@@ -346,6 +346,18 @@
       allowedVersions: "/^18\\./",
     },
 
+    // UPSTREAM: UP-0021 The catalog holds Axon at 5.4.1 because 5.4.2 can lose the wake-up of a message stream, so a
+    // command can wait for good (docs/adr/0027-axon-held-at-5-4-1-until-5-4-3.md). This rule keeps 5.4.2 from being
+    // proposed again and lets 5.4.3 and every later release through. It goes with the pin, as ADR-0027 describes.
+    {
+      description: "Axon Framework and Axoniq Framework: skip 5.4.2, held at 5.4.1 until 5.4.3 (ADR-0027)",
+      matchPackageNames: ["org.axonframework:*", "io.axoniq.framework:*"],
+      allowedVersions: "!/^5\\.4\\.2$/",
+      prBodyNotes: [
+        "This update lifts the 5.4.1 pin of ADR-0027. Before merging, follow the removal steps of `docs/upstream/0021-stacked-message-stream-lost-callback.md` and the revisit steps of `docs/adr/0027-axon-held-at-5-4-1-until-5-4-3.md`, which include deleting this rule.",
+      ],
+    },
+
     // The Axon Framework plugin runs third-party code inside the required Qodana gate, so a release is reviewed by hand
     // like the GSD pin: never automerged, never exempt from the governance label (scripts/governance/check-pr.sh).
     {

@@ -297,3 +297,6 @@ steps of UP-0021 describe.
   `ConflictRetryingCommandBus`, because the 5.4.2 chain can lose the result of a retry
   ([UP-0021](../upstream/0021-stacked-message-stream-lost-callback.md)). Revisit it when the version of the `axon` key
   reaches 5.4.3 or later: the removal steps of UP-0021 restore Axon's chain.
+- The update of 2026-12-05 (debug session subscribe-race-test-hang) changed no decision. It refers to
+  [ADR-0027](0027-axon-held-at-5-4-1-until-5-4-3.md), which holds the `axon` key at 5.4.1 until 5.4.3 because the same
+  defect also stops Axon's own event-store reads. The decorator, its placement and its removal at 5.4.3 are unchanged.

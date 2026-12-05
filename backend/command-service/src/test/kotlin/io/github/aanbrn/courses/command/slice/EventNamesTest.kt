@@ -2,6 +2,7 @@
 package io.github.aanbrn.courses.command.slice
 
 import io.github.aanbrn.courses.contracts.events.StudentSubscribed
+import io.github.aanbrn.courses.contracts.kernel.MessageNamespace
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -15,7 +16,7 @@ class EventNamesTest {
         val name = eventName<StudentSubscribed>()
 
         name shouldBe eventNameOf(StudentSubscribed::class.java)
-        name shouldBe QualifiedName(name.namespace(), name.localName())
+        name shouldBe QualifiedName(MessageNamespace.COURSES, "StudentSubscribed")
     }
 
     @Test
