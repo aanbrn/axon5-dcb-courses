@@ -44,13 +44,18 @@ After link mode is fixed: switch Conventions, Architecture and Stack in `.claude
 
 ## Upstream records
 
-- [UP-0022](../../../docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md) (open): link mode writes `@`
-  imports relative to the project root.
-- [UP-0023](../../../docs/upstream/0023-gsd-claude-md-embed-mode-drops-content.md) (open): embed mode drops prose,
-  continuation lines and the contents of fenced blocks.
-- [UP-0024](../../../docs/upstream/0024-gsd-skill-description-folded-scalar.md) (open): the Project Skills table keeps
-  the block scalar indicator of a description.
-- [UP-0025](../../../docs/upstream/0025-gsd-claude-md-auto-false-manual-edit.md) (open): `--auto` reports unedited
-  sections as manually edited and skips them.
+- [UP-0022](../../../docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md) (reported as
+  [open-gsd/gsd-core#7037](https://github.com/open-gsd/gsd-core/issues/7037)): link mode writes `@` imports relative to
+  the project root.
+- [UP-0023](../../../docs/upstream/0023-gsd-claude-md-embed-mode-drops-content.md) (reported as
+  [open-gsd/gsd-core#7038](https://github.com/open-gsd/gsd-core/issues/7038)): embed mode drops prose, continuation
+  lines and the contents of fenced blocks.
+- [UP-0024](../../../docs/upstream/0024-gsd-skill-description-folded-scalar.md) (reported as
+  [open-gsd/gsd-core#7039](https://github.com/open-gsd/gsd-core/issues/7039)): the Project Skills table keeps the block
+  scalar indicator of a description.
+- [UP-0025](../../../docs/upstream/0025-gsd-claude-md-auto-false-manual-edit.md) (reported as
+  [open-gsd/gsd-core#7040](https://github.com/open-gsd/gsd-core/issues/7040)): `--auto` reports unedited sections as
+  manually edited and skips them.
 
-This todo stays pending until the four issues are published and link mode is adopted.
+This todo stays pending until link mode is fixed upstream and the fix is adopted in `.claude/CLAUDE.md`, as the
+Solution section describes.
