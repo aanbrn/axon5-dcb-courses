@@ -1,10 +1,10 @@
 ---
-last_mapped_commit: 1c205eee30be93ab689c5922e74df1e5a8f84a9e
-last_mapped_at: 2026-12-05
+last_mapped_commit: 941832b53cfbe23a80e6d06c96f446352e1c609a
+last_mapped_at: 2026-12-06
 ---
 # Testing Patterns
 
-**Analysis Date:** 2026-12-05
+**Analysis Date:** 2026-12-06
 
 ## Test Framework
 
@@ -12,18 +12,20 @@ last_mapped_at: 2026-12-05
 - JUnit 6.1.3 (Jupiter on the JUnit Platform), version `junit` in `gradle/libs.versions.toml`. The convention plugin
   sets it with `useJUnitJupiter(libs.versions.junit)` on every suite
   (`build-logic/src/main/kotlin/courses.test-suites.gradle.kts`).
-- Axon `AxonTestFixture` (`org.axonframework:axon-test` 5.4.2) with the Kotlin `whenever()` helper
-  (`org.axonframework.extension.kotlin.test.whenever`, from `axon-kotlin-test`) for given-when-then decision tests.
+- Axon `AxonTestFixture` (`org.axonframework:axon-test`, at the catalog's `axon` version, held at 5.4.1 by ADR-0027)
+  with the Kotlin `whenever()` helper (`org.axonframework.extension.kotlin.test.whenever`, from `axon-kotlin-test`) for
+  given-when-then decision tests.
 - Konsist 1.0.0-beta.1 for architecture tests (`backend/architecture-rules`, `tooling/code-rules`).
 - Gradle TestKit for build-logic functional tests
   (`build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/GradleFixture.kt`).
 - Spring Boot test (`@SpringBootTest`, `ApplicationContextRunner`) for the service context.
+- Testcontainers 2.0.5 with `axoniq-testcontainer` behind the shared environments of `:test-support`.
 - Plain Bash self-tests for shell scripts (`scripts/**/test-*.sh`).
 - The Kotest runner is not used. Kotest provides assertions and property testing only.
 
 **Assertion Library:**
 - Kotest assertions 6.2.7 (`io.kotest.matchers.*`): `shouldBe`, `shouldHaveSize`, `shouldContain`, `shouldBeEmpty`,
-  `shouldBeInstanceOf<T>()`, `shouldNotBeNull()`, `shouldBeIn`, `withClue`, `shouldThrow<T>`.
+  `shouldBeInstanceOf<T>()`, `shouldNotBeNull()`, `shouldBeIn`, `shouldBeTrue()`, `withClue`, `shouldThrow<T>`.
 - Kotest property testing (`io.kotest.property.checkAll`, `Arb`).
 - Awaitility for results that arrive eventually.
 - Every suite gets `kotest-assertions-core`, `kotest-property` and `awaitility` from `courses.test-suites`, so no module
@@ -44,6 +46,7 @@ mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain  # Root cov
 mise x -- ./gradlew build --console=plain                      # Regression gate (needs Docker)
 mise x -- ./gradlew integrationTest -Pcourses.axonserver.external=localhost:8124  # Use an Axon Server that already runs
 bash scripts/governance/test-check-pr.sh                       # One shell self-test
+scripts/qodana.sh                                              # Zero-problem gate on the committed HEAD (needs Docker)
 ```
 `check` runs every suite of a module. There is no `quickCheck` or `fullCheck` (ADR-0010). A targeted `--tests` run, a
 compile task or `spotlessCheck` alone is never enough evidence for a commit
@@ -66,17 +69,22 @@ compile task or `spotlessCheck` alone is never enough evidence for a commit
   - `build-logic/src/functionalTest`: TestKit tests of the convention plugins and governance tasks.
   - `src/testFixtures`: shared test helpers, opt-in per module through `java-test-fixtures`.
 - Suites run in the order `test`, `componentTest`, `integrationTest`, `architectureTest`, enforced with `mustRunAfter`.
-  The unit suite forks up to half the processors (`courses.kotlin-library.gradle.kts`).
+  The unit suite forks up to half the processors (`courses.kotlin-library.gradle.kts`). Every test JVM gets
+  `--enable-native-access=ALL-UNNAMED` (`courses.test-suites.gradle.kts`).
 - Test packages mirror the production package of the class under test:
-  `command/slice/subscribe/SubscribeStudentTest.kt` tests `command/slice/subscribe/SubscribeStudentSlice.kt`, and
-  `command/retry/ConflictRetryTest.kt` tests `command/retry/ConflictRetry.kt`.
+  `command/slice/subscribe/SubscribeStudentTest.kt` tests `command/slice/subscribe/SubscribeStudentSlice.kt`,
+  `command/retry/ConflictRetryTest.kt` tests `command/retry/ConflictRetry.kt`, and
+  `command/ConflictRetryExecutorTest.kt` tests the `ConflictRetryExecutor` in `command/CommandServiceConfigurationEnhancer.kt`.
+- One decision-test class per slice: `CreateCourseTest`, `RegisterStudentTest`, `SubscribeStudentTest` and
+  `UnsubscribeStudentTest` under `backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/`.
 
 **Naming:**
 - The class suffix names the suite: `*Test`, `*ComponentTest`, `*IntegrationTest`, `*ArchitectureTest`,
   `*FunctionalTest`
   (`tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/TestNamingArchitectureTest.kt`).
 - Name test functions with backticked prose in business language, and always give them a block body, never an
-  expression body. JUnit silently skips a test that returns a value (`TestNamingArchitectureTest.kt`).
+  expression body. JUnit silently skips a test that returns a value (`TestNamingArchitectureTest.kt`, rule
+  `a test function has a block body`).
 - Name helper classes and files that are not tests without a suite suffix (`IgnorableSamples.kt`, `UuidV7Bits.kt` in
   `backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/`).
 
@@ -99,10 +107,11 @@ backend/<module>/src/
 **Decision test (unit, `AxonTestFixture` on the production wiring):**
 ```kotlin
 /**
- * The specification of subscribe-student (SUBS-01, SUBS-02, ...) as given-when-then decisions on the production wiring.
+ * The specification of unsubscribe-student (SUBS-06) as given-when-then decisions on the production wiring.
  * ...
+ * Every test sends an idempotency key in the command metadata, the way the BFF does.
  */
-class SubscribeStudentTest {
+class UnsubscribeStudentTest {
     private val recorder = CollectingDecisionRecorder()
     private lateinit var fixture: AxonTestFixture
 
@@ -117,45 +126,41 @@ class SubscribeStudentTest {
     }
 
     @Test
-    @Tag("SUBS-01")
-    fun `a registered student subscribes to an existing course with a free seat and the event is tagged with both`() {
-        val student = StudentId.random()
+    @Tag("SUBS-06")
+    fun `a subscribed student unsubscribes and the event is tagged with the course and the student`() {
         val course = CourseId.random()
+        val student = StudentId.random()
 
-        fixture
-            .given()
-            .events(registered(student), created(course, capacity = 2))
-            .whenever()
-            .command(SubscribeStudent(course, student), CommandServiceFixture.keyed())
-            .then()
-            .success()
-            .resultMessagePayload(SubscribeResult.Subscribed)
-            .events(StudentSubscribed(course, student))
+        unsubscribing(course, student, StudentSubscribed(course, student))
+            .resultMessagePayload(UnsubscribeResult.Unsubscribed)
+            .events(StudentUnsubscribed(course, student))
 
         recorder.shouldHaveAppended(
-            STUDENT_SUBSCRIBED_TYPE,
+            STUDENT_UNSUBSCRIBED_TYPE,
             Tags.COURSE to course.toString(),
             Tags.STUDENT to student.toString(),
         )
     }
 
-    private fun subscribing(course: CourseId, student: StudentId, vararg history: Any) =
-        fixture
-            .given()
-            .let { given -> if (history.isEmpty()) given else given.events(history.toList()) }
-            .whenever()
-            .command(SubscribeStudent(course, student), CommandServiceFixture.keyed())
-            .then()
-            .success()
+    @Test
+    @Tag("SUBS-06")
+    fun `a student who never subscribed is not subscribed and nothing is appended`() {
+        val course = CourseId.random()
+        val student = StudentId.random()
 
-    private fun registered(student: StudentId) = StudentRegistered(student, "Ada Lovelace")
+        unsubscribing(course, student, StudentRegistered(student, "Ada Lovelace"), created(course))
+            .resultMessagePayload(notSubscribed())
+            .noEvents()
 
-    private companion object {
-        const val STUDENT_SUBSCRIBED_TYPE = "courses.StudentSubscribed#1"
+        val decision = decisionOfUnsubscription()
+        decision.outcome shouldBe DecisionRecord.Outcome.NothingAppended
+        decision.appendedEvents.shouldBeEmpty()
     }
+    ...
 }
 ```
-(`backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentTest.kt`)
+(`backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/unsubscribe/UnsubscribeStudentTest.kt`;
+the same shape in `SubscribeStudentTest.kt`, `CreateCourseTest.kt`, `RegisterStudentTest.kt`)
 
 **Patterns:**
 - Build a decision fixture only through `CommandServiceFixture.create(...)`, which wires
@@ -165,15 +170,28 @@ class SubscribeStudentTest {
 - Start the fixture in `@BeforeEach` and stop it in `@AfterEach` with `fixture.stop()`.
 - Send an idempotency key in the metadata of every state-changing command (`CommandServiceFixture.keyed()`), the way the
   BFF does.
-- Put the given-when part that tests share in a private helper that returns the `then().success()` stage (`subscribing`
-  above), and build event history with small private factories (`registered`, `created`, `subscribed`).
+- Put the given-when part that tests share in a private helper that returns the `then().success()` stage
+  (`unsubscribing`, `subscribing`), and build event history with small private factories (`registered`, `created`,
+  `subscribed`):
+  ```kotlin
+  private fun subscribing(course: CourseId, student: StudentId, vararg history: Any) =
+      fixture
+          .given()
+          .let { given -> if (history.isEmpty()) given else given.events(history.toList()) }
+          .whenever()
+          .command(SubscribeStudent(course, student), CommandServiceFixture.keyed())
+          .then()
+          .success()
+  ```
 - Assert a business rejection as a result payload, and assert that nothing was appended:
   `.resultMessagePayload(SubscribeResult.Rejected(SubscribeRejection.COURSE_FULL)).noEvents()`.
 - Assert tags and the consistency boundary through the captured decision record (`recorder.shouldHaveAppended(...)`,
-  `recorder.records`), because fixture messages carry no tags.
+  `recorder.records`, `recorder.committed()`), because fixture messages carry no tags. `shouldHaveAppended` compares the
+  domain tags as an exact set and leaves out `Tags.IDEMPOTENCY`, which the idempotency tests assert separately.
 - Test a boundary at its edges with loops inside one test instead of parameterized tests: for example, every capacity
   from 1 to 10 against every number of taken seats (`SubscribeStudentTest`). `@ParameterizedTest` and `@Nested` are not
-  used in real test classes.
+  used in real test classes; the rule-tag and catalogue rules support them (a tag on a `@Nested` class applies to its
+  functions) only so a later test can use them.
 - Tag every decision test with the requirement ID it proves, `@Tag("SUBS-05")`, on the function or on an enclosing class.
   A test may carry several tags. Decision tests are the tests in the slice packages, plus the race, narrow-boundary,
   overload and idempotency tests. IDs match `^[A-Z]+-[0-9]{2}$` and must exist in `.planning/REQUIREMENTS.md`
@@ -187,7 +205,7 @@ class SubscribeStudentTest {
 - Begin each test class with KDoc that states the behaviour it specifies, the requirements it covers and how it avoids
   timing dependence.
 - Name the numbers and strings of a test as constants in a `private companion object` (`TIMEOUT_SECONDS`, `CAPACITY`,
-  `SEED`). Never scatter literals.
+  `SEED`, `STUDENT_UNSUBSCRIBED_TYPE = "courses.StudentUnsubscribed#1"`). Never scatter literals.
 
 **Integration test (real Axon Server):**
 ```kotlin
@@ -220,13 +238,15 @@ class SubscribeRaceIntegrationTest {
 }
 ```
 (`backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/SubscribeRaceIntegrationTest.kt`)
-- Start one application per class with `@TestInstance(PER_CLASS)` and `@BeforeAll`, and close it in `@AfterAll`.
+- Start one application per class with `@TestInstance(PER_CLASS)` and `@BeforeAll`, and close it in `@AfterAll`. Send
+  commands with `application.send(command, ResultType::class.java, key)`
+  (`backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/CommandServiceTestApplication.kt`).
 - Create fresh entities from new IDs in every test. The store is never purged, so tests never overlap and can run
   repeatedly against the same server (D-16).
 - Force races deterministically with `AppendBarrier` and `ArrivalBarrier`, which hold the first append of every command
   until all contenders have decided. Never rely on or assert timing.
-- Publish evidence values with JUnit's `TestReporter.publishEntry(...)` when a test backs a configured default (attempt
-  counts in `SubscribeRaceIntegrationTest`).
+- Publish evidence values with JUnit's `TestReporter.publishEntry(...)` when a test backs a configured default
+  (`reporter.publishEntry("maxAttempt", ...)` in `SubscribeRaceIntegrationTest`).
 - For the Spring path against Axon Server, use `@SpringBootTest(webEnvironment = NONE)` with
   `@DirtiesContext(classMode = AFTER_CLASS)` and point the context at the shared server with
   `@DynamicPropertySource` (`registry.add("axon.axonserver.servers") { AxonServerEnvironment.address }`)
@@ -246,9 +266,16 @@ class SubscribeRaceIntegrationTest {
 - Build a scope from `ArchitectureScopes` / `BackendScopes`
   (`tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/ArchitectureScopes.kt`,
   `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/BackendScopes.kt`) and assert with
-  `assertTrue(strict = true) { ... addFailureReason(...) }` or with Kotest matchers on a list of violation strings.
+  `assertTrue(strict = true) { ... addFailureReason(...) }` or with Kotest matchers on a list of violation strings
+  inside `withClue("<rule> (D-NN)")`:
+  ```kotlin
+  modelsBySlice.keys.shouldNotBeEmpty()
+  withClue("a slice must hold exactly one decision model (D-26)") { violations.shouldBeEmpty() }
+  ```
+  (`backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/SliceArchitectureTest.kt`)
 - Give each rule a scope-sanity test that names the classes that must be in scope, so an empty scope cannot pass
-  vacuously (`BackendScopeSanityArchitectureTest.kt`, `ScopeSanityArchitectureTest.kt`, `the scope finds ...` tests).
+  vacuously (`BackendScopeSanityArchitectureTest.kt`, `ScopeSanityArchitectureTest.kt`, `the scope finds ...` tests),
+  and assert the grouped set is non-empty before asserting no violations (as above).
 - Give each rule probe tests that write a synthetic violating source to a `@TempDir` and assert that the rule reports
   it, and that comments and string literals do not count (`RuleTagArchitectureTest.kt`, `IdentifierArchitectureTest.kt`).
 - Declare any file a rule reads outside the module as a test-task input in `courses.architecture-tests.gradle.kts`
@@ -276,19 +303,22 @@ class NoticeCheckFunctionalTest {
 ```
 (`build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/governance/NoticeCheckFunctionalTest.kt`)
 - Write one class per convention or governance check. Build the fixture project in a `@TempDir` through
-  `GradleFixture` (`file`, `copyFromRepo`, `run`, `runAndFail`), and assert task outcomes with
-  `shouldBeIn GradleFixture.PASSED`.
+  `GradleFixture` (`standard`, `testSuites`, `governance` factories; `file`, `copyFromRepo`, `include`, `run`,
+  `runAndFail`, `runWithout(tool, ...)`), and assert task outcomes with `shouldBeIn GradleFixture.PASSED`
+  (`SUCCESS` or `FROM_CACHE`).
 - Use the default injected-classpath mode. Opt into `includeBuildLogic = true` only when the test asserts something
-  about the included build itself. Such runs hold a cross-fork lock (`GradleFixture.kt`).
+  about the included build itself (`DiagramsFunctionalTest`, `CiMavenMirrorFunctionalTest`). Such runs hold a
+  cross-fork lock (`GradleFixture.exclusively`).
 
 **Shell self-test:**
 - Write `scripts/<dir>/test-<name>.sh` as a self-contained script: build inputs in `mktemp -d` with a `trap` cleanup,
   run the real script under `env -i`, and check exit code and output with a `run_case <name> <code> <regex> [VAR=value]`
-  helper that prints `ok   -` or `FAIL -` (`scripts/governance/test-check-pr.sh`).
+  helper that prints `ok   -` or `FAIL -` (`scripts/governance/test-check-pr.sh`). CI runs every tracked
+  `scripts/test-*.sh` and `scripts/*/test-*.sh` with `bash` (`.github/workflows/ci.yml`).
 
 ## Mocking
 
-**Framework:** None. MockK and other mocking libraries are not used in any module.
+**Framework:** None. MockK, Mockito and other mocking libraries are not used in any module or in the catalog.
 
 **Patterns:**
 ```kotlin
@@ -307,19 +337,24 @@ private class ScriptedBus(private val answer: (Int) -> CompletableFuture<Command
 
     override fun describeTo(descriptor: org.axonframework.common.infra.ComponentDescriptor) = Unit
 }
+
+// The decorator under test over the fake, a seeded random source and a test-owned executor
+ConflictRetryingCommandBus(bus, conflictRetryPolicy(properties, SplittableRandom(SEED)), executor)
 ```
 (`backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/CollectingDecisionRecorder.kt`,
 `backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetryTest.kt`)
 - Replace collaborators with small fakes. Put fakes that several modules or suites share in `testFixtures`
   (`CollectingDecisionRecorder`, `AppendBarrier`, `ArrivalBarrier`, `ClockedUuidV7Generator`). Keep a fake that one
   test needs as a private nested class of that test (`ScriptedBus`).
-- Make randomness and clocks injectable through constructor or function parameters with production defaults, and pass a
-  seeded generator in tests (`conflictRetryPolicy(properties, SplittableRandom(SEED))`, `ClockedUuidV7Generator`).
+- Make randomness, clocks and executors injectable through constructor or function parameters with production
+  defaults, and pass a seeded or test-owned one in tests (`conflictRetryPolicy(properties, SplittableRandom(SEED))`,
+  `ClockedUuidV7Generator`).
 - Use a `fun interface` lambda for a collaborator that can be ignored (`DecisionRecorder {}` as the default recorder in
   `CommandServiceFixture.create`).
 
 **What to Mock:**
-- Clocks, random sources and the bus or recorder directly under a decorator under test, through hand-written fakes.
+- Clocks, random sources, executors and the bus or recorder directly under a decorator under test, through
+  hand-written fakes.
 
 **What NOT to Mock:**
 - Axon infrastructure: use `AxonTestFixture` in memory (unit), `InMemoryEventStorageEngine` (component) or a real Axon
@@ -354,18 +389,21 @@ val ids = inParallel(THREADS) { List(ROUNDS / THREADS) { CourseId.random() } }.f
   - Kernel: `TestIds`, `Arb.courseId()` (`IdArbs.kt`), `inParallel` (`InParallel.kt`), `ClockedUuidV7Generator`,
     `shouldBeUuidV7` (`UuidV7Assertions.kt`) in
     `backend/contracts/kernel/src/testFixtures/kotlin/io/github/aanbrn/courses/contracts/kernel/fixtures/`.
-  - Command service: `CommandServiceFixture`, `shouldHaveAppended`, `CommandServiceTestApplication` (`onAxonServer`,
-    `inMemory`, `send`), `SliceRegistrations.kt`, `CollectingDecisionRecorder`, `AppendBarrier`, `ArrivalBarrier` in
+  - Command service: `CommandServiceFixture` (`create`, `keyed`), `shouldHaveAppended`, `CommandServiceTestApplication`
+    (`onAxonServer`, `inMemory`, `send`, `submitDecision`), `SliceRegistrations.kt` (`registerCommandSlices`),
+    `CollectingDecisionRecorder`, `AppendBarrier`, `ArrivalBarrier` in
     `backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/`.
 - Test fixtures hold only test helpers that tests consume. Never put code that `main` needs there (ADR-0010,
   `checkTestFixtures`). Document fixtures with full KDoc: detekt does not exempt `testFixtures`.
 - Shared container environments live in `main` of `:test-support`, one lazy container per JVM:
   `AxonServerEnvironment.address` (DCB context, dev mode, reuse opt-in locally) and `PostgresEnvironment`
   (`backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/AxonServerEnvironment.kt`,
-  `PostgresEnvironment.kt`).
+  `PostgresEnvironment.kt`). Each has its own test in the module
+  (`backend/test-support/src/integrationTest/kotlin/io/github/aanbrn/courses/testsupport/AxonServerEnvironmentIntegrationTest.kt`,
+  `PostgresEnvironmentComponentTest.kt`).
 - Container images come from the catalog as system properties (`ContainerImageArguments`,
   `backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/ContainerImages.kt`). An image literal in a
-  test fails `ContainerImageArchitectureTest.kt`.
+  test fails `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/ContainerImageArchitectureTest.kt`.
 - Golden JSON for each event version lives in `backend/serialization-jackson/src/test/resources/golden/events/` and is
   read by `GoldenEventJsonTest`. A golden file records a released fact: never regenerate it from the current class. A
   new version adds a new file.
@@ -382,11 +420,12 @@ project merges the reports of `:contracts-kernel`, `:contracts-events`, `:contra
   and the kernel value types and IDs): at least 95 % of lines and 90 % of branches (`checkCoverageTiers`).
 
 Bounds and exclusions live only in
-`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt`, and bounds only move up.
-Exclusions are by package or class pattern, each with a reason (`EXCLUDED_CLASSES`: the Spring Boot entry point, the
-Spring and Axon wiring classes, `*.fixtures.*`). No exclusion annotation exists. Suite source sets are left out of the
-report, so tests never measure themselves. Never buy coverage with tests that run code without asserting its behaviour.
-CI computes coverage in the `integration-test` job, where every suite runs (`.github/workflows/ci.yml`).
+`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt` (`HIGH_LINE`, `HIGH_BRANCH`,
+`ALL_LINE`, `ALL_BRANCH`, `HIGH_TIER_CLASSES`, `EXCLUDED_CLASSES`), and bounds only move up. Exclusions are by package
+or class pattern, each with a reason (the Spring Boot entry point, the Spring and Axon wiring classes, `*.fixtures.*`).
+No exclusion annotation exists. Suite source sets are left out of the report, so tests never measure themselves. Never
+buy coverage with tests that run code without asserting its behaviour. CI computes coverage in the `integration-test`
+job, where every suite runs, and writes the table to the job summary (`.github/workflows/ci.yml`).
 
 **View Coverage:**
 ```bash
@@ -398,11 +437,13 @@ mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain
 ## Test Types
 
 **Unit Tests:**
-- Value types and their validation (`CapacityTest.kt`, `CourseNameTest.kt`), the TypeID codec with spec vectors from
-  YAML (`TypeIdVectorsTest.kt`, `src/test/resources/typeid/`) and property tests (`TypeIdPropertyTest.kt`), JSON round
-  trips and golden files (`backend/serialization-jackson/src/test/`), every slice decision on `AxonTestFixture`, and
-  the cross-cutting mechanisms over fakes or the in-memory engine (`ConflictRetryTest.kt`, `DecisionCaptureEngineTest.kt`,
-  `IdempotencyTest.kt`).
+- Value types and their validation (`CapacityTest.kt`, `CourseNameTest.kt`, `StudentNameTest.kt`), the TypeID codec
+  with spec vectors from YAML (`TypeIdVectorsTest.kt`, `src/test/resources/typeid/`) and property tests
+  (`TypeIdPropertyTest.kt`), JSON round trips and golden files (`backend/serialization-jackson/src/test/`), every slice
+  decision on `AxonTestFixture`, and the cross-cutting mechanisms over fakes or the in-memory engine
+  (`ConflictRetryTest.kt`, `ConflictRetryExecutorTest.kt`, `DecisionCaptureEngineTest.kt`, `IdempotencyTest.kt`).
+- Pure helpers of the tooling modules (`KotlinCodeViewTest.kt`, `SuppressAnnotationTest.kt` in `tooling/code-rules`,
+  `MarkdownTableTest.kt`, `RequirementsTest.kt` in `backend/architecture-rules`).
 
 **Component Tests:**
 - `@SpringBootTest` of one service with its real context and an in-memory event store
@@ -411,10 +452,10 @@ mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain
 
 **Integration Tests:**
 - A real Axon Server through `AxonServerEnvironment`, driven through `CommandServiceTestApplication.onAxonServer(...)` or
-  through the Spring application. Covers conditional appends, the capacity and per-student races, narrow boundaries,
-  overload, idempotency, decision capture and records, and Axon Server serialization
-  (`backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/`). CI re-runs
-  `:command-service:integrationTest` with `--rerun` on every job, so a cached pass never stands in for a race.
+  through the Spring application. Covers conditional appends, registration, the capacity and per-student races, narrow
+  boundaries, overload, idempotency, decision capture and records, and Axon Server serialization
+  (`backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/`). CI runs
+  `:command-service:integrationTest` with `--rerun`, so a cached pass never stands in for a race.
 
 **Architecture Tests:**
 - Konsist rules over the whole repository's Kotlin sources, scripts, golden files, Event Modeling pages, catalogues and
@@ -424,7 +465,7 @@ mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain
 **Functional Tests:**
 - TestKit builds in a `@TempDir` through `GradleFixture`, one class per convention or governance check
   (`build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/`). `check` and CI run them in four
-  parallel lanes (`functionalTestLanes`).
+  parallel lanes (`functionalTestLanes` in `build-logic/build.gradle.kts`).
 
 **E2E Tests:**
 - Not used. No frontend or BFF module exists.
@@ -438,9 +479,14 @@ await().atMost(AWAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS).until { decisionRecords(
 
 // Futures: always a bounded get
 val outcome = bus.dispatch(command, null).get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+
+// Latches: bounded await, asserted
+started.await(JOIN_SECONDS, TimeUnit.SECONDS).shouldBeTrue()
 ```
-- Never call `Thread.sleep` and never wait without a bound. Shut executors down in `@AfterEach` / `@AfterAll`
-  (`executor.shutdownNow()` in `ConflictRetryTest`).
+- Never wait for a result with `Thread.sleep` and never wait without a bound. The only `Thread.sleep` in the tests is
+  the blocked worker that `InParallelTest` interrupts on purpose
+  (`backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/InParallelTest.kt`).
+- Shut executors down in `@AfterEach` / `@AfterAll` (`executor.shutdownNow()` in `ConflictRetryTest`).
 - Call a suspending Kotest API from a JUnit test with `runBlocking<Unit> { ... }` so the test returns `Unit`.
 
 **Error Testing:**
@@ -463,4 +509,4 @@ withClue("an event class or version has no golden file under $GOLDEN_DIRECTORY (
 
 ---
 
-*Testing analysis: 2026-12-05*
+*Testing analysis: 2026-12-06*
