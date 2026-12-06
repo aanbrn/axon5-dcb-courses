@@ -33,10 +33,11 @@ wraps the CodeRabbit CLI, which reviews a local diff, and a hosted MCP server. I
 separate CLI login, and it sends the reviewed code to CodeRabbit (acceptable for an upstream patch, which becomes
 public anyway).
 
-First, as a go/no-go gate: check the free-tier limits and the pricing of CLI reviews (per review, per month, per
-seat), and whether the free tier covers the expected volume of upstream pull requests. If the project cannot afford
-it, stop there, record the finding in this todo and close it without amending ADR-0013; nothing below is worth
-deciding.
+First, as a go/no-go gate: only free use is acceptable for this project (author decision, 2026-12-06); a paid plan
+is not an option. Check whether CodeRabbit offers free local CLI reviews (or another free path, such as a free plan
+for open-source contributors), what its limits are, and whether they cover the expected volume of upstream pull
+requests. If there is no free path that fits, stop there, record the finding in this todo and close it without
+amending ADR-0013; nothing below is worth deciding.
 
 Only if the gate passes, decide in the change:
 
