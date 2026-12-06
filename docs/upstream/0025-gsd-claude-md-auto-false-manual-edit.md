@@ -2,10 +2,10 @@
 id: "UP-0025"
 product: "gsd"
 product-version: "1.24.0"
-status: "open"
+status: "reported"
 workaround: false
-upstream: []
-reported: null
+upstream: ["https://github.com/open-gsd/gsd-core/issues/7040"]
+reported: "2026-12-06"
 updated: "2026-12-06"
 ---
 
@@ -135,9 +135,8 @@ them, and it would also overwrite a section that was edited by hand. No file car
 
 ## Removal criteria
 
-Not applicable while there is no workaround. The record moves to `reported` when the issue is posted, with the issue
-URL, the date and the Prior reports section already in place, and to `fixed-upstream` when a GSD release contains the
-fix.
+Not applicable while there is no workaround. The record moved to `reported` on 2026-12-06, when the issue was posted,
+and moves to `fixed-upstream` when a GSD release contains the fix.
 
 ## How to verify removal
 
@@ -183,11 +182,19 @@ Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report
 `https://github.com/open-gsd/gsd-core/issues/new?template=bug_report.yml` by pasting each block field into the field of
 the same label. The footer closes `Additional context`, and the form appends the Privacy Checklist after it.
 
-Status on 2026-12-06: drafted, revised after two independent reviews by fresh agents, not published, and waiting for the
-author's approval. By the author's decision of 2026-12-06 the line before the footer offers a fix pull request with a
-regression test once a maintainer confirms the bug. Publication order: UP-0022, UP-0023, UP-0024, UP-0025, with
-UP-0022 first because the UP-0023 and UP-0025 drafts write `#<UP-0022 issue>`, which the publisher replaces with that
-issue's number before posting.
+Status on 2026-12-06: posted as [open-gsd/gsd-core#7040](https://github.com/open-gsd/gsd-core/issues/7040) with
+`gh issue create`, after two independent reviews by fresh agents and the author's approval of the text. The issue was
+created from the command line instead of through the form named above, so its body writes out the layout of the form:
+every field as a `### <label>` section in the order of the form, the log in a `shell` fence as the `render` attribute of
+the form produces it, the configuration field empty, `_No response_` in each empty field and the Privacy Checklist last.
+The title line and the block below match the posted title and body field for field, read back with
+`gh issue view 7040 -R open-gsd/gsd-core --json title,body` on 2026-12-06. The reference to the UP-0022 issue in the
+`#6159` item of the Related list in `Additional context` was filled in as #7037 before posting, and the block below
+carries #7037. Because a non-collaborator cannot add labels with `gh issue create`, the form's `bug` label could not be
+set and is left to the maintainers. Read back with `gh issue view 7040 -R open-gsd/gsd-core --json labels` on
+2026-12-06, the issue carried the label `needs-triage` and no other, added automatically by `github-actions[bot]` within
+seconds of creation, as the events of the issue show. By the author's decision of 2026-12-06 the line before the footer
+offers a fix pull request with a regression test once a maintainer confirms the bug.
 
 Title: bug(generate-claude-md): `--auto` treats unedited embedded stack, conventions and architecture sections as manually edited because it compares against text from before normalization
 
@@ -310,7 +317,7 @@ Could `detectManualEdit` compare through the normalization seam, for example `co
 
 **Related**
 
-- #6159 (open, approved): makes link mode the default for `stack`, `conventions` and `architecture`. In link mode this case does not arise, which I checked in a fixture, because the expected body is the heading, an empty line and the `@` import, which the write does not change. Embed stays available (see #<UP-0022 issue> for link mode with the default `.claude/CLAUDE.md`).
+- #6159 (open, approved): makes link mode the default for `stack`, `conventions` and `architecture`. In link mode this case does not arise, which I checked in a fixture, because the expected body is the heading, an empty line and the `@` import, which the write does not change. Embed stays available (see #7037 for link mode with the default `.claude/CLAUDE.md`).
 - #1098 (closed): guarded hand-written instruction files against overwrites, wired the `--force` flag and moved the default output file to `.claude/CLAUDE.md`. It did not touch `--auto`.
 
 Happy to send a fix PR with a regression test once this is confirmed.
