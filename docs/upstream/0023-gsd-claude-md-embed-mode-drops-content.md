@@ -162,8 +162,8 @@ Source: the TypeScript lines of `src/profile-output.cts` at the v1.24.0 commit a
 Conventions and 478 to 482 for Architecture
 ([permalink](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L478-L482)).
 The code is unchanged on `main` (commit `a2d97ec040`, read on 2026-12-06). On `next`, the default branch (commit
-`6936743236`, read the same day), only the `cwd` parameter of the generators changed to a project context (`ctx`); the
-cited logic is unchanged, and the loops sit at lines 442 to 451, 465 to 469 and 483 to 487.
+`6936743236`, read the same day), the generators and the command functions take a project context (`ctx`) instead of
+`cwd`; the cited logic is unchanged, and the loops sit at lines 442 to 451, 465 to 469 and 483 to 487.
 
 The configuration reference says that `embed`, the default, "inlines content between GSD markers"
 (`docs/CONFIGURATION.md`, row `claude_md_assembly.mode`, line 200 at the v1.24.0 commit). The code calls the result a
@@ -226,7 +226,7 @@ Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report
 `https://github.com/open-gsd/gsd-core/issues/new?template=bug_report.yml` by pasting each block field into the field of
 the same label. The footer closes `Additional context`, and the form appends the Privacy Checklist after it.
 
-Status on 2026-12-06: drafted, reviewed by an independent fresh agent and revised, not published, and waiting for the
+Status on 2026-12-06: drafted, revised after two independent reviews by fresh agents, not published, and waiting for the
 author's approval. By the author's decision of 2026-12-06 the line before the footer offers a fix pull request with a
 regression test once a maintainer confirms the bug. Publication order: UP-0022, UP-0023, UP-0024, UP-0025, with
 UP-0022 first because the UP-0023 and UP-0025 drafts write `#<UP-0022 issue>`, which the publisher replaces with that
@@ -258,7 +258,12 @@ With the three documents of the steps below, the generated sections lose:
 
 - In Stack: the sentence under `## Languages`.
 - In Conventions: the sentence under `## Naming` and the whole `kotlin` fenced block.
-- In Architecture: the paragraph and both diagram lines under `## System Overview`, so an empty fenced block stays, the `**Request path:**` label, the continuation line of the first bullet, so the bullet stops in the middle of its sentence, and the numbered list.
+- In Architecture:
+  - the paragraph under `## System Overview`
+  - both diagram lines, so an empty fenced block stays
+  - the `**Request path:**` label
+  - the continuation line of the first bullet, so the bullet stops in the middle of its sentence
+  - the numbered list
 
 The three sections as generated:
 
@@ -302,11 +307,11 @@ The three sections as generated:
 <!-- GSD:architecture-end -->
 ~~~
 
+A document in which the filter keeps no line is embedded whole, level-one heading included. A `CONVENTIONS.md` of a heading and two paragraphs gives a section with both paragraphs and the `# Conventions` heading, which lands below the `## Conventions` section heading, and the same file with one bullet added gives a section with only the bullet. So what a document loses depends on whether it holds a single bullet.
+
 ### What did you expect?
 
 An embedded section that keeps what the document says, or at least a summary that never cuts a block: a fenced block kept whole or left out whole, and a bullet kept with its continuation lines. The configuration reference says that `embed`, the default, "inlines content between GSD markers" (`docs/CONFIGURATION.md`, row `claude_md_assembly.mode`).
-
-A document in which the filter keeps no line is embedded whole, level-one heading included. A `CONVENTIONS.md` of a heading and two paragraphs gives a section with both paragraphs and the `# Conventions` heading, which lands below the `## Conventions` section heading, and the same file with one bullet added gives a section with only the bullet. So what a document loses depends on whether it holds a single bullet.
 
 ### Steps to reproduce
 
@@ -398,7 +403,7 @@ Link mode with `claude_md_path` set to `./CLAUDE.md`, which writes `@.planning/c
 
 ### Additional context
 
-Claude Code 2.1.337 on macOS 27.2.1 (Darwin 27.2.0), Node.js v24.20.0, zsh. I first saw this with GSD 1.23.0 installed locally with `npx @opengsd/gsd-core --claude --local`, on the `ARCHITECTURE.md` of a real project. The output above came from running `gsd-core/bin/gsd-tools.cjs` of the published 1.24.0 package with `node` in a fresh directory, the script that the `gsd-tools` bin of the package points at, so the `npx` command in the steps runs the same code. The cited code is the same in both versions.
+Claude Code 2.1.337 on macOS 27.2.1 (Darwin 27.2.0), Node.js v24.20.0, zsh. I first saw this with GSD 1.23.0 installed locally with `npx @opengsd/gsd-core --claude --local`, on the `ARCHITECTURE.md` of a real project. Output above is from `node gsd-core/bin/gsd-tools.cjs` of the published 1.24.0 package (the `gsd-tools` bin target) in a fresh directory. The cited code is the same in both versions.
 
 **Analysis**
 
@@ -406,7 +411,7 @@ In `gsd-core/bin/lib/profile-output.cjs` of 1.24.0 the filter loops of `generate
 
 The same loops in the TypeScript source at the v1.24.0 commit: [Stack](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L439-L448) (`src/profile-output.cts` lines 439 to 448), [Conventions](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L461-L465) (lines 461 to 465) and [Architecture](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L478-L482) (lines 478 to 482).
 
-I read the same file on `main` (commit a2d97ec04071a9d309e0304f11ba23a0c27b2631) and on `next` (commit 6936743236ceb92132d7328fc66b705097caec11) on 2026-12-06. `main` is identical to the v1.24.0 source. On `next` only the `cwd` parameter of the generators changed to a project context (`ctx`); the cited logic is unchanged, and the loops sit at lines 442 to 451, 465 to 469 and 483 to 487.
+I read the same file on `main` (commit a2d97ec04071a9d309e0304f11ba23a0c27b2631) and on `next` (commit 6936743236ceb92132d7328fc66b705097caec11) on 2026-12-06. `main` is identical to the v1.24.0 source. On `next` the generators and the command functions take a project context (`ctx`) instead of `cwd`; the cited logic is unchanged, and the loops sit at lines 442 to 451, 465 to 469 and 483 to 487.
 
 **Proposed fix**
 
