@@ -94,6 +94,12 @@ can be stored in either `./CLAUDE.md` or `./.claude/CLAUDE.md`." and "Relative p
 containing the import, not the working directory." An import in a project-level memory file counts as external, and
 triggers an approval dialog, when its path resolves outside the working directory.
 
+The GSD configuration reference describes link mode as writing "`@.planning/<source-path>` instead" of the content,
+where "Claude Code expands the reference at runtime" (`docs/CONFIGURATION.md`, row `claude_md_assembly.mode`, line 200
+at the v1.24.0 commit), and the feature page documents `claude_md_path` as defaulting to `./.claude/CLAUDE.md`
+(`docs/features/configurable-claudemd-path.md`, REQ-CMDPATH-01). With that default the documented import does not
+expand.
+
 ## Workaround
 
 None in code. By the author's decision of 2026-12-05, the managed Technology Stack, Conventions and Architecture
@@ -175,6 +181,8 @@ Form fields outside the block:
 Imports that Claude Code resolves to the generated documents from the directory of the file that holds them, for example `@../.planning/codebase/STACK.md` in `.claude/CLAUDE.md` and the unchanged `@.planning/codebase/STACK.md` in a root `CLAUDE.md`.
 
 The Claude Code memory documentation (https://code.claude.com/docs/en/memory) says: "A project CLAUDE.md can be stored in either `./CLAUDE.md` or `./.claude/CLAUDE.md`." and "Relative paths resolve relative to the file containing the import, not the working directory."
+
+The GSD configuration reference describes link mode as writing "`@.planning/<source-path>` instead" of the content, where "Claude Code expands the reference at runtime" (`docs/CONFIGURATION.md`, row `claude_md_assembly.mode`), and the feature page documents `claude_md_path` as defaulting to `./.claude/CLAUDE.md` (`docs/features/configurable-claudemd-path.md`, REQ-CMDPATH-01). With that default the documented import does not expand.
 
 ### Steps to reproduce
 
