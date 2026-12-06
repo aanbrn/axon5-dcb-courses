@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-06T13:36:01.883Z"
+last_updated: "2026-12-06T14:46:50.533Z"
 last_activity: 2026-12-06
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: fff91d7d5c567902d85d0162c04336cb542ddf6b
+state_head: 7ce2f744ef4e5be36595886cf7e9d744cf6f24bf
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-06 - Closed the CodeRabbit GitHub App todo without integrating (gate failed on app permissions)
+Last activity: 2026-12-06 - Completed quick task 261206-tuk: Record maintainer confirmation of UP-0022 to UP-0025
 
 Progress: [██░░░░░░░░] 23%
 
@@ -314,6 +314,7 @@ Recent decisions affecting current work:
 | 261206-nzv | Pin the Claude Code settings schema for the Qodana gate | 2026-12-06 | d4cb1d3 | [261206-nzv-pin-the-claude-code-settings-schema-for-](./quick/261206-nzv-pin-the-claude-code-settings-schema-for-/) |
 | 261206-qr3 | Add a local CodeRabbit review to the upstream PR checklist | 2026-12-06 | 11054ec | [261206-qr3-add-a-local-coderabbit-review-to-the-ups](./quick/261206-qr3-add-a-local-coderabbit-review-to-the-ups/) |
 | 151 | Close the CodeRabbit GitHub App todo without integrating (gate failed on app permissions) | 2026-12-06 | fff91d7 | — |
+| 261206-tuk | Record maintainer confirmation of UP-0022 to UP-0025 | 2026-12-06 | 7ce2f74 | [261206-tuk-record-maintainer-confirmation-of-up-002](./quick/261206-tuk-record-maintainer-confirmation-of-up-002/) |
 
 ## Deferred Items
 
