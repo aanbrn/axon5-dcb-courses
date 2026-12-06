@@ -48,6 +48,11 @@ reports section. Link an existing report and add to it instead of opening a dupl
 maintainers who do not know this repository understand it, have an independent fresh agent review it before the author
 sees it, and end every post with the AI-assistance footer that the published texts use. Answer maintainers in the issue
 itself, as ADR-0013 prescribes under "Publication (UPS-03)".
+Local CodeRabbit review: before a pull request goes to an upstream repository that runs CodeRabbit, a local CodeRabbit CLI
+review of the patch runs inside the upstream clone, and each run is recorded in the section Local CodeRabbit review below
+(ADR-0013, second amendment of 2026-12-06). Delete the section when the pull request goes to a repository without
+CodeRabbit. `checkUpstreamRecords` does not check this section: the author confirms that it is present when approving the
+final diff and text.
 A maintainer's response in the upstream issue, pull request or forum topic that contains a question, a request or a
 decision awaiting the author's confirmation is answered there, not only logged in this record. One answer says what
 was tried or decided and answers each of them; when the outcome takes noticeable time, a short acknowledgment comes
@@ -93,6 +98,17 @@ before. For each publication (the issue, the forum topic, a comment, the pull re
 ran (the project's issues, pull requests, discussions and forum), the queries, and the result, with a link to each
 related report and how it differs from this defect. When a report of the same problem exists, link it and add to it
 instead of opening a duplicate. When no search was recorded, say so plainly instead of inventing one.
+
+## Local CodeRabbit review
+
+Optional in the template, required by ADR-0013 before a pull request goes to an upstream repository that runs CodeRabbit,
+and deleted otherwise. One entry per review run, with:
+
+- the date and the CLI version (`coderabbit --version`);
+- the upstream repository, the base revision (the full SHA passed to `--base-commit`) and the reviewed head;
+- the mode, OSS or Free, and how it was determined;
+- every finding with its resolution, either fixed with the commit or answered with the reason. A run without findings
+  says so.
 
 ## Upstream issue draft
 

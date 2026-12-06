@@ -161,6 +161,43 @@ surfaced only during the review of the pull request for AxonIQ/AxonFramework#532
 pull request had a search rule. The 18 records that had left `open` on 2026-12-06 got the section that day, stating the
 search where the record, its history or its upstream thread shows one and saying plainly otherwise.
 
+Second amendment of 2026-12-06 (author decision): before a pull request goes to an upstream repository that runs
+CodeRabbit (its recent pull requests carry CodeRabbit reviews, or it has a CodeRabbit configuration file), a local
+CodeRabbit CLI review of the patch runs inside the upstream clone, so that the upstream `.coderabbit.yaml` applies, against
+the merge base with the upstream default branch. It comes in addition to the independent fresh-agent review and never
+instead of it. It runs once the review rounds of step 5 have closed and the branch is synced, before the final review of
+step 6, which then also covers the fixes. Every finding is fixed (folded into the commit that introduced the code, with a
+test for a defect, as step 5 says) or answered with a reason, and the review runs again after the fixes until no finding is
+left unresolved. Each run is recorded in the record section `Local CodeRabbit review` of `docs/templates/upstream-record.md`,
+and the author confirms that the section is present when approving the final diff and text in step 7.
+
+The CLI alone is used, without the Claude Code plugin and without an automatic fix loop, because each finding is triaged and its
+resolution recorded. The CLI is pinned, with checksums, in the opt-in mise environment `upstream` (`mise.upstream.toml`,
+selected with `MISE_ENV=upstream`), which CI and other contributors never select, and its login stays in the home
+directory, never in the repository (`docs/tooling.md`, "Upstream pull request review"). Issue drafts stay with the
+fresh-agent review, and CodeRabbit on this repository's own pull requests is a separate decision.
+
+The free-only gate passed on 2026-12-06, so the review costs nothing beyond the maintainer's time:
+
+- The Free plan does not expire. A new organisation gets a 14-day Advanced trial and then reverts to Free. The Free CLI
+  allows 3 reviews per hour and 150 files per review, with login through the browser (`coderabbit auth login`) or
+  `--api-key` (https://docs.coderabbit.ai/management/plans.md).
+- A Free CLI review is basic static analysis unless CodeRabbit is installed on the target public repository, and then the
+  CLI uses the OSS behaviour. The CLI documentation says: "If the repository matches an installed public repo but you do not
+  have access to the owning org, the review uses OSS behavior." and "If the repository cannot be matched to an installed
+  accessible repo, the CLI falls back to limited/free review behavior until CodeRabbit is installed for that repo or org."
+  (https://docs.coderabbit.ai/cli/index.md). AxonFramework/AxonFramework has the CodeRabbit bot on every pull request,
+  without a `.coderabbit.yaml`.
+- A local review reads `.coderabbit.yaml` (also `.yml`, `coderabbit.yaml` and `.coderabbit.config.ts`) from the working
+  tree, the review directory before the repository root, and `--config` adds files
+  (https://docs.coderabbit.ai/cli/reference.md), so a review inside the upstream clone honours the upstream configuration.
+  Whether organisation settings from the CodeRabbit dashboard apply to an outside contributor is unconfirmed.
+- Only the diff of the selected comparison is sent, and code is not used for training
+  (https://docs.coderabbit.ai/ide/privacy, https://www.coderabbit.ai/legal/msa).
+
+The case in point is the CodeRabbit review of AxonIQ/AxonFramework#5374 (UP-0004, quick task 261204-t8e), which found
+problems that the fresh-agent review rounds had missed.
+
 ### Consequences
 
 - Good, because a workaround without a record, or an open record without a workaround, fails the build.
@@ -229,3 +266,5 @@ search where the record, its history or its upstream thread shows one and saying
   the rule before every upstream publication, recorded in the Prior reports section that `checkUpstreamRecords` requires
   past `open`, folded step 2 into it, wrote down the rest of the publication checklist, and backfilled the 18 records
   past `open`. UP-0004 records the overlap that prompted it.
+- The second amendment of 2026-12-06 (author decision, recorded by quick task 261206-qr3) added the local CodeRabbit
+  review under Publication, its record section `Local CodeRabbit review` and its tooling in `docs/tooling.md`.
