@@ -410,7 +410,7 @@ outside what the maintainers consider supported; whether the line before the foo
 which the draft does not; and whether to mention the observation that `RetryingCommandBus.dispatch` throws to its caller
 when its delegate throws on the first dispatch (case 5 of the reproduction), which the draft leaves out.
 
-Title: `AsyncRetryScheduler` never completes the result of a retry whose dispatcher throws
+Title: `AsyncRetryScheduler` never completes a retry whose dispatcher throws, so `RetryingCommandBus.dispatch` hangs
 
 <!-- prettier-ignore -->
 ````markdown
@@ -560,28 +560,38 @@ The result of the retry completes in the first and in the third test, as it does
 
 ### Actual behaviour
 
-The first and the third test fail on 5.4.2, 5.4.1, `5.4.3-SNAPSHOT` and `5.5.0-SNAPSHOT` alike, and the second test passes on all four:
+The first and the third test fail on 5.4.2, 5.4.1, `5.4.3-SNAPSHOT` and `5.5.0-SNAPSHOT` alike, and the second test passes on all four. These are the test lines of Gradle's output on 5.4.2, with the stack traces and the SLF4J notice left out:
 
 ```
-resultOfARetryWhoseDispatcherThrowsCompletes()                                  FAILED
-    result of a retry whose dispatcher throws did not complete within 2 seconds (dispatches: 1)
-resultOfARetryWhoseDispatcherReturnsAFailedStreamCompletes()                    PASSED
+ThrowingRetryDispatchTest > resultOfARetryWhoseDispatcherThrowsCompletes() FAILED
+    org.opentest4j.AssertionFailedError: result of a retry whose dispatcher throws did not complete within 2 seconds (dispatches: 1)
+
+ThrowingRetryDispatchTest > resultOfARetryWhoseDispatcherReturnsAFailedStreamCompletes() STANDARD_OUT
     COMPLETED result of a retry whose dispatcher returns a failed stream exceptionally with java.lang.IllegalStateException: dispatch failed (dispatches: 3)
-retryingCommandBusCompletesWhenTheRetriedDispatchOfItsDelegateThrows()         FAILED
-    RetryingCommandBus.dispatch did not complete within 2 seconds (dispatches: 2)
+
+ThrowingRetryDispatchTest > resultOfARetryWhoseDispatcherReturnsAFailedStreamCompletes() PASSED
+
+ThrowingRetryDispatchTest > retryingCommandBusCompletesWhenTheRetriedDispatchOfItsDelegateThrows() FAILED
+    org.opentest4j.AssertionFailedError: RetryingCommandBus.dispatch did not complete within 2 seconds (dispatches: 2)
+
+3 tests completed, 2 failed
 ```
 
-The dispatcher ran once and no further attempt was scheduled, and nothing reports the exception.
+In the first test the dispatcher ran once and no further attempt was scheduled; in the third the delegate ran twice (the failed first dispatch and the retry that threw). Nothing reports the exception.
 
-`AsyncRetryScheduler.scheduleRetry` schedules a `RetryTask` and returns a `DelayedMessageStream` over the task's `finalResult` future ([5.4.2, lines 62 to 76](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/retry/AsyncRetryScheduler.java#L62-L76)). `RetryTask.run` completes that future with `finalResult.complete(dispatcher.get().onNext(...).onErrorContinue(...))` ([5.4.2, lines 117 to 146](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/retry/AsyncRetryScheduler.java#L117-L146)). `dispatcher.get()` is evaluated before `complete` is called, and nothing catches a throw, so `run` ends with the exception and `finalResult` stays incomplete for good. The same code is on the head of `axon-5.4.x` ([`93f5304`, lines 117 to 146](https://github.com/AxonIQ/AxonFramework/blob/93f5304a5f45e5640c94c19a0dbf80e09e70cb66/messaging/src/main/java/org/axonframework/messaging/core/retry/AsyncRetryScheduler.java#L117-L146)) and on the head of `main` ([`a43b1e8`, lines 117 to 146](https://github.com/AxonIQ/AxonFramework/blob/a43b1e85c1fc4683f4e9bf6423160c5e3d231847/messaging/src/main/java/org/axonframework/messaging/core/retry/AsyncRetryScheduler.java#L117-L146)). The next attempt, which `run` schedules from inside its failure continuation at lines 138 to 140, has the same gap.
+`AsyncRetryScheduler.scheduleRetry` schedules a `RetryTask` and returns a `DelayedMessageStream` over the task's `finalResult` future ([5.4.2, lines 62 to 76](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/retry/AsyncRetryScheduler.java#L62-L76)). `RetryTask.run` completes that future with `finalResult.complete(dispatcher.get().onNext(...).onErrorContinue(...))` ([5.4.2, lines 117 to 146](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/retry/AsyncRetryScheduler.java#L117-L146)). `dispatcher.get()` is evaluated before `complete` is called, and nothing catches a throw, so `run` ends with the exception and `finalResult` stays incomplete for good. The same code is on the head of `axon-5.4.x` ([`93f5304`, lines 117 to 146](https://github.com/AxonIQ/AxonFramework/blob/93f5304a5f45e5640c94c19a0dbf80e09e70cb66/messaging/src/main/java/org/axonframework/messaging/core/retry/AsyncRetryScheduler.java#L117-L146)) and on the head of `main` ([`a43b1e8`, lines 117 to 146](https://github.com/AxonIQ/AxonFramework/blob/a43b1e85c1fc4683f4e9bf6423160c5e3d231847/messaging/src/main/java/org/axonframework/messaging/core/retry/AsyncRetryScheduler.java#L117-L146)). Every later attempt runs the same `run` in a new `RetryTask` (scheduled at lines 138 to 140), so a dispatcher that throws on any attempt, not only the first retry, leaves the result incomplete.
 
-The exception is not reported anywhere. `AsyncRetryScheduler` has no logger and discards the `ScheduledFuture` that `executor.schedule` returns, and that future is the only place that holds the exception: a task that throws completes its [`ScheduledFuture`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ScheduledExecutorService.html) exceptionally (see [`FutureTask`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/FutureTask.html)) and does not reach the uncaught-exception handler of the thread. A check with a plain `ScheduledExecutorService` confirmed both.
+The exception is not reported anywhere. `AsyncRetryScheduler` has no logger and discards the `ScheduledFuture` that `executor.schedule` returns, and with the JDK's `ScheduledThreadPoolExecutor` (as returned by `Executors.newScheduledThreadPool` and `newSingleThreadScheduledExecutor`) that future is the only place that holds the exception: a task that throws completes its [`ScheduledFuture`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ScheduledExecutorService.html) exceptionally (see [`FutureTask`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/FutureTask.html)) and does not reach the uncaught-exception handler of the thread. A check with a `newSingleThreadScheduledExecutor` that had an uncaught-exception handler on its thread and a default handler confirmed both: neither handler fired, `isDone()` was true and `get()` threw an `ExecutionException`.
 
-The contract does not say what a dispatcher may do. The Javadoc of `RetryScheduler.Dispatcher` ([5.4.2, lines 58 to 73](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/retry/RetryScheduler.java#L58-L73)) says nothing about exceptions.
+The contract does not say what a dispatcher may do. The Javadoc of `RetryScheduler.Dispatcher` ([5.4.2, lines 58 to 73](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/retry/RetryScheduler.java#L58-L73)) says nothing about exceptions, while `CommandBus.dispatch` documents that it may throw (`@throws NoHandlerForCommandException`, [lines 55 to 56](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/CommandBus.java#L55-L56)), so the delegate of `RetryingCommandBus` is allowed to throw.
 
 A user of `RetryingCommandBus` reaches this through the `Dispatcher` that the bus passes to the scheduler. `performRetry` reads `scheduleRetry(...).first().asCompletableFuture()`, and the `Dispatcher` is `redispatch`, which wraps `dispatchToDelegate` in `MessageStream.fromFuture(...)`, and `dispatchToDelegate` calls `delegate.dispatch` directly ([5.4.2, lines 82 to 105](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/retry/RetryingCommandBus.java#L82-L105)). A delegate that throws from `dispatch` on a retry instead of returning a failed future therefore makes the `Dispatcher` throw, and the future that `RetryingCommandBus.dispatch` returned never completes, as the third test shows.
 
-A possible fix, which I have not built or run: evaluate `dispatcher.get()` in `RetryTask.run` inside a `try` and `catch` and use `MessageStream.failed(e)` for a thrown exception, so that the existing `onErrorContinue` continuation judges it with the retry policy like any other failure. `RetryingCommandBus.redispatch` could instead turn a throw of `delegate.dispatch` into a failed stream, which would cover this bus but not other users of `RetryScheduler`. If a dispatcher is not allowed to throw, the Javadoc of `RetryScheduler.Dispatcher` could say so, though the retry would still hang silently for a caller that breaks that rule.
+Related observation: when the delegate throws on the first dispatch, nothing guards `dispatchToDelegate` there either, so `RetryingCommandBus.dispatch` throws to its caller instead of returning a failed future, and the retry policy never sees that failure.
+
+A possible fix: evaluate `dispatcher.get()` in `RetryTask.run` inside a `try` and `catch` and use `MessageStream.failed(e)` for a thrown exception, so that the existing `onErrorContinue` continuation judges it with the retry policy like any other failure, catching at least `RuntimeException`, or `Throwable` as `UnitOfWork` does since #4697, so that an `Error` does not hang either. This is the same conversion that `DefaultMessageDispatchInterceptorChain` already applies to a throwing interceptor ([lines 101 to 110](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/DefaultMessageDispatchInterceptorChain.java#L101-L110)), and the same kind of silent hang that #4697 removed from `UnitOfWork`. A patched copy of `AsyncRetryScheduler` that catches `Exception` there passes all three tests (the first now completes exceptionally after three dispatches), and a dispatcher that throws once and then succeeds completes normally. `RetryingCommandBus.dispatchToDelegate` could instead turn a throw of `delegate.dispatch` into a failed future (for example with `FutureUtils.runFailing`), which covers both the first dispatch and the retries of this bus, but not other users of `RetryScheduler`. If a dispatcher is not allowed to throw, the Javadoc of `RetryScheduler.Dispatcher` could say so, though the retry would still hang silently for a caller that breaks that rule.
+
+Happy to send a fix PR with a regression test once this is confirmed.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
