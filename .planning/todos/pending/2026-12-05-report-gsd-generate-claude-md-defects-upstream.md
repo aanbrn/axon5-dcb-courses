@@ -8,6 +8,8 @@ files:
   - .claude/gsd-core/bin/lib/profile-output.cjs
   - .planning/codebase/ARCHITECTURE.md
   - docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md
+  - docs/upstream/0023-gsd-claude-md-embed-mode-drops-content.md
+  - docs/upstream/0024-gsd-skill-description-folded-scalar.md
 ---
 
 ## Problem
@@ -43,5 +45,9 @@ After link mode is fixed: switch Conventions, Architecture and Stack in `.claude
 
 - [UP-0022](../../../docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md) (open): link mode writes `@`
   imports relative to the project root.
+- [UP-0023](../../../docs/upstream/0023-gsd-claude-md-embed-mode-drops-content.md) (open): embed mode drops prose,
+  continuation lines and the contents of fenced blocks.
+- [UP-0024](../../../docs/upstream/0024-gsd-skill-description-folded-scalar.md) (open): the Project Skills table keeps
+  the block scalar indicator of a description.
 
 This todo stays pending until the four issues are published and link mode is adopted.
