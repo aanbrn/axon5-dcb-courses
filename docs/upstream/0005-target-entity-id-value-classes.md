@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/3761"]
 reported: "2025-10-08"
-updated: "2026-11-26"
+updated: "2026-12-06"
 ---
 
 # UP-0005: @TargetEntityId on a Kotlin value-class property resolves the unboxed UUID
@@ -80,3 +80,10 @@ In a scratch test on the new release, register a minimal entity with `EventSourc
 value-class id type, send a command with an annotated value-class property and expect it to be handled, with no
 `MissingRepositoryException`. Once the workaround exists, the same test after changing the registrations to the
 value-class id type is the check, followed by `mise x -- ./gradlew :command-service:integrationTest`.
+
+## Prior reports
+
+No search for an existing report was recorded at the time. The record reports through the existing issue
+[AxonIQ/AxonFramework#3761](https://github.com/AxonIQ/AxonFramework/issues/3761), opened on 2025-10-08 by someone else,
+instead of opening a new one, and says that its observations could be added to it as a comment. That comment is not
+published. Where and with which queries #3761 was found, and on which day, are not recorded.

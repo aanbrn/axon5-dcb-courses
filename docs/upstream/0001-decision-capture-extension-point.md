@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5326"]
 reported: "2026-11-23"
-updated: "2026-11-26"
+updated: "2026-12-06"
 ---
 
 # UP-0001: No public extension point to observe the conditional append of a decision
@@ -93,6 +93,14 @@ a pull request from this repository and to be moved otherwise.
 Replace `DecisionCaptureEngine` with the public API, delete the decorator registration and both markers, then run
 `mise x -- ./gradlew :command-service:integrationTest --tests '*DecisionCaptureIntegrationTest*'`. The test passes
 unchanged, and `grep -rn "eventstore.EventStorageEngine" backend/command-service/src/main` prints nothing.
+
+## Prior reports
+
+No search for an existing report was recorded at the time. The record shows that the issue
+[AxonIQ/AxonFramework#5326](https://github.com/AxonIQ/AxonFramework/issues/5326) was published on 2026-11-23 and that
+the pull request [AxonIQ/AxonFramework#5338](https://github.com/AxonIQ/AxonFramework/pull/5338) was opened as a draft
+on 2026-11-25. Neither the record nor the two upstream threads state where a search ran, with which queries, on which
+day or with which result.
 
 ## Upstream issue draft
 

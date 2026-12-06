@@ -9,7 +9,7 @@ upstream:
     "https://discuss.axoniq.io/t/axon-server-2026-1-8-empty-axoniq-platform-authentication-is-treated-as-configured-and-crashes-the-startup-runner/6851",
   ]
 reported: "2026-11-25"
-updated: "2026-11-25"
+updated: "2026-12-06"
 ---
 
 # UP-0006: An empty Axoniq Platform token leaves Axon Server running with dead HTTP and gRPC endpoints
@@ -94,6 +94,15 @@ Run the minimal reproduction against the new image tag. The defect is gone when 
 `IndexOutOfBoundsException`, the log says `Running in unregistered mode`, and
 `docker exec axonserver-empty-token curl -fsS http://localhost:8024/actuator/health` succeeds, in at least three
 consecutive runs with `AXONIQ_AXONSERVER_STANDALONE_DCB=true`.
+
+## Prior reports
+
+Axon Server has no public issue tracker, so the search ran on the Axoniq forum (`https://discuss.axoniq.io`). On
+2026-11-23 a search of the forum found no report of this behavior. The one topic about the Platform variable concerns a
+Raft pre-vote loop with a valid token on a fresh volume, which is a different defect. The queries are not recorded. The
+author then posted a new topic on 2026-11-25, which became public after forum staff released the account from
+moderation: [topic 6851](https://discuss.axoniq.io/t/axon-server-2026-1-8-empty-axoniq-platform-authentication-is-treated-as-configured-and-crashes-the-startup-runner/6851).
+The record shows no further search of the forum before the posting.
 
 ## Upstream issue draft
 

@@ -9,7 +9,7 @@ upstream:
     "https://discuss.axoniq.io/t/axon-server-2026-1-8-get-v1-public-context-reports-dcbcontext-false-for-a-dcb-default-context/6853",
   ]
 reported: "2026-11-25"
-updated: "2026-11-25"
+updated: "2026-12-06"
 ---
 
 # UP-0013: GET /v1/public/context reports `dcbContext` false for the DCB default context
@@ -64,6 +64,14 @@ authoritative for DCB.
 Run the commands of the reproduction against the new image: the v1 response for `default` carries `"dcbContext":true`.
 Then bump the image in `gradle/libs.versions.toml` and run `mise x -- ./gradlew :command-service:integrationTest` for the
 functional proof.
+
+## Prior reports
+
+Axon Server has no public issue tracker, so the search ran on the Axoniq forum (`https://discuss.axoniq.io`). On
+2026-11-25 a search of the forum for `dcbContext` found one earlier mention of the same symptom: a reply to the
+2025.2.0-EAP1 release announcement ([topic 6177](https://discuss.axoniq.io/t/axon-server-2025-2-0-eap1/6177/2),
+2025-10-21, unanswered). The author posted a new topic the same day, which links the earlier mention: [topic 6853](https://discuss.axoniq.io/t/axon-server-2026-1-8-get-v1-public-context-reports-dcbcontext-false-for-a-dcb-default-context/6853).
+The record names no other query, and no search of GitHub.
 
 ## Upstream issue draft
 

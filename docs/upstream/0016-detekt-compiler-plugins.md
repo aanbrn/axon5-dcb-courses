@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/detekt/detekt/issues/7531"]
 reported: "2024-08-10"
-updated: "2026-11-28"
+updated: "2026-12-06"
 ---
 
 # UP-0016: detekt does not apply the SAM-with-receiver plugin, so the bodies of Gradle `Action` lambdas stay unresolved
@@ -97,6 +97,13 @@ anonymous function in `AdrCheck` back into a lambda (`adrs.asFileTree.visit { ..
 `./gradlew :build-logic:detektMain --rerun`. The removal is safe when the debug output lists no compiler error in a
 `.kt` file. Then remove the `action-lambda` rule from `BuildScriptLintCheck` with its two functional tests, turn every
 other marked site back into a lambda, and run `./gradlew -p build-logic check` and `./gradlew checkBuildScripts`.
+
+## Prior reports
+
+No search for an existing report was recorded at the time. The record reports through the existing issue
+[detekt/detekt#7531](https://github.com/detekt/detekt/issues/7531), opened on 2024-08-10 by someone else, instead of
+opening a new one. A comment that adds the `kotlin-dsl` case is not published. Where and with which queries #7531 was
+found, and on which day, are not recorded.
 
 ## Upstream issue draft
 

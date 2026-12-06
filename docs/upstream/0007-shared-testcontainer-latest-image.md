@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/axoniq-framework/issues/812"]
 reported: "2026-11-23"
-updated: "2026-11-24"
+updated: "2026-12-06"
 ---
 
 # UP-0007: The shared Axon Server test container of axoniq-testcontainer hard-codes the floating latest image
@@ -66,6 +66,15 @@ or the changed `SharedAxonServerContainer` show it. Upstream plans it for Axoniq
 Pass the catalog image to the holder through the new parameter, replace the body of `AxonServerEnvironment` with a
 delegation to the holder, delete the marker and run `mise x -- ./gradlew :command-service:integrationTest`. In the same
 run, `docker ps --format '{{.Image}}'` shows the tag and digest of the catalog image, not `latest`.
+
+## Prior reports
+
+The record does not state a search for the publication of 2026-11-23 of
+[AxonIQ/axoniq-framework#812](https://github.com/AxonIQ/axoniq-framework/issues/812): where it ran, with which queries
+and on which day are not recorded. It does show the outcome of a check for related reports. One related, open report
+asks for licence resolution of the same container from the file system,
+[AxonIQ/axoniq-framework#221](https://github.com/AxonIQ/axoniq-framework/issues/221); it does not touch the image, so
+this record is not a duplicate of it (section Root cause). The record names no other related report.
 
 ## Upstream issue draft
 

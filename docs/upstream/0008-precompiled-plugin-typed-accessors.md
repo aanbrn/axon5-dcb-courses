@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/gradle/gradle/issues/15383"]
 reported: "2020-12-01"
-updated: "2026-11-23"
+updated: "2026-12-06"
 ---
 
 # UP-0008: The typed `libs` accessors are not visible in precompiled script plugins
@@ -67,6 +67,13 @@ pull request that bumps `gradle` shows this record in its advisory.
 Delete the `implementation(files(...))` line in `build-logic/build.gradle.kts` and run
 `mise x -- ./gradlew :build-logic:compileKotlin`. The removal is safe when the build succeeds and no
 `Unresolved reference` for `libs`, `accessors` or `versions` appears in any convention plugin.
+
+## Prior reports
+
+No search for an existing report was recorded at the time. The record reports through the existing issue
+[gradle/gradle#15383](https://github.com/gradle/gradle/issues/15383), opened on 2020-12-01 by someone else, instead of
+opening a new one. Nothing is published to it. Where and with which queries #15383 was found, and on which day, are not
+recorded.
 
 ## Upstream issue draft
 
