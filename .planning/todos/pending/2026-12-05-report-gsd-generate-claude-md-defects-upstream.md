@@ -10,6 +10,7 @@ files:
   - docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md
   - docs/upstream/0023-gsd-claude-md-embed-mode-drops-content.md
   - docs/upstream/0024-gsd-skill-description-folded-scalar.md
+  - docs/upstream/0025-gsd-claude-md-auto-false-manual-edit.md
 ---
 
 ## Problem
@@ -49,5 +50,7 @@ After link mode is fixed: switch Conventions, Architecture and Stack in `.claude
   continuation lines and the contents of fenced blocks.
 - [UP-0024](../../../docs/upstream/0024-gsd-skill-description-folded-scalar.md) (open): the Project Skills table keeps
   the block scalar indicator of a description.
+- [UP-0025](../../../docs/upstream/0025-gsd-claude-md-auto-false-manual-edit.md) (open): `--auto` reports unedited
+  sections as manually edited and skips them.
 
 This todo stays pending until the four issues are published and link mode is adopted.
