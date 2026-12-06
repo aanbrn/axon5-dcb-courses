@@ -31,7 +31,9 @@ compares, so the advisory never shows this record.
 ## Minimal reproduction
 
 Run on 2026-12-06 with `gsd-core/bin/gsd-tools.cjs` of the unpacked 1.24.0 package (`<package>`) in a fresh temporary
-directory. The GSD installer was not run.
+directory. The GSD installer was not run. The draft below uses the command
+`npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md` instead, which runs the same script, because the
+`gsd-tools` bin of the package points at `gsd-core/bin/gsd-tools.cjs` (`package.json` of 1.24.0); `npx` was not run.
 
 1. Create `.claude/skills/demo/SKILL.md`:
 
@@ -86,12 +88,12 @@ block scalar, and appends every following indented line to it (lines 502 and 503
 escapes backslashes and pipes, turns newlines into spaces and builds the row (lines 467 to 473, the escaping at line
 470), so `|` becomes `\|`.
 
-Source: the TypeScript lines of `src/profile-output.cts` at the v1.24.0 commit are 556 to 584 for
+Source: the TypeScript lines of `src/profile-output.cts` at the v1.24.0 commit are 556 to 585 for
 `extractSkillFrontmatter` and 541 to 546 for the table
-([permalink](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L556-L584)).
+([permalink](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L556-L585)).
 The code is unchanged on `main` (commit `a2d97ec040`, read on 2026-12-06). On `next`, the default branch (commit
-`6936743236`, read the same day), only the function signatures changed from `cwd` to a project context, and the
-function sits at lines 563 to 591 and the table at lines 548 to 553.
+`6936743236`, read the same day), only the `cwd` parameter of the generators changed to a project context (`ctx`); the
+cited logic is unchanged, and the function sits at lines 563 to 592 and the table at lines 548 to 553.
 
 The package already has a front matter reader that parses both forms: `extractFrontmatter` in
 `gsd-core/bin/lib/frontmatter.cjs` (line 778; `src/frontmatter.cts` line 792). Run on 2026-12-06 against the two
@@ -152,10 +154,13 @@ Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report
 `https://github.com/open-gsd/gsd-core/issues/new?template=bug_report.yml` by pasting each block field into the field of
 the same label. The footer closes `Additional context`, and the form appends the Privacy Checklist after it.
 
-Status on 2026-12-06: drafted, not yet reviewed, not published. An independent fresh-agent review runs before the author
-sees it. Open question for the author: whether the issue should offer a pull request (as drafted it does not).
+Status on 2026-12-06: drafted, reviewed by an independent fresh agent and revised, not published, and waiting for the
+author's approval. By the author's decision of 2026-12-06 the line before the footer offers a fix pull request with a
+regression test once a maintainer confirms the bug. Publication order: UP-0022, UP-0023, UP-0024, UP-0025, with
+UP-0022 first because the UP-0023 and UP-0025 drafts write `#<UP-0022 issue>`, which the publisher replaces with that
+issue's number before posting.
 
-Title: The Project Skills table of `generate-claude-md` keeps the block scalar indicator of a skill description
+Title: bug(generate-claude-md): the Project Skills table keeps the block scalar indicator of a skill description
 
 Form fields outside the block:
 
@@ -197,10 +202,9 @@ The description text without the indicator, folded into one cell: `| demo | Expl
 
 ### Steps to reproduce
 
-1. In an empty directory, install GSD 1.24.0 locally with `npx @opengsd/gsd-core@1.24.0 --claude --local`.
-2. Create `.claude/skills/demo/SKILL.md` and `.claude/skills/literal/SKILL.md` with the contents below.
-3. Run `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`.
-4. Read the Project Skills section of `.claude/CLAUDE.md`.
+1. In an empty directory, create `.claude/skills/demo/SKILL.md` and `.claude/skills/literal/SKILL.md` with the contents below.
+2. Run `npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md`.
+3. Read the Project Skills section of `.claude/CLAUDE.md`.
 
 `.claude/skills/demo/SKILL.md`:
 
@@ -230,7 +234,7 @@ description: |
 
 ### Error output / logs
 
-$ node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md
+$ npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md
 {
   "claude_md_path": "<project>/.claude/CLAUDE.md",
   "action": "created",
@@ -262,19 +266,19 @@ $ awk '/GSD:skills-start/,/GSD:skills-end/' .claude/CLAUDE.md
 
 ### Workaround (if any)
 
-A description on one line avoids it: `description: Explain the plain skill on one line.` appears in the table unchanged. I kept the folded form, which YAML allows, and I leave the generated section as it is.
+A description on one line avoids it: `description: Explain the plain skill on one line.` appears in the table unchanged.
 
 ### Additional context
 
-Claude Code 2.1.337 on macOS 27.2.1 (Darwin 27.2.0), Node.js v24.20.0, zsh. I first saw this with GSD 1.23.0 installed locally with `npx @opengsd/gsd-core --claude --local`, on two project skills with folded descriptions. I reproduced it with 1.24.0 by running `gsd-core/bin/gsd-tools.cjs` of the published package in a fresh directory, without running the installer, and the steps above assume the layout of my 1.23.0 local install, where the script sits at `.claude/gsd-core/bin/`. The cited code is the same in both versions.
+Claude Code 2.1.337 on macOS 27.2.1 (Darwin 27.2.0), Node.js v24.20.0, zsh. I first saw this with GSD 1.23.0 installed locally with `npx @opengsd/gsd-core --claude --local`, on two project skills with folded descriptions. The output above came from running `gsd-core/bin/gsd-tools.cjs` of the published 1.24.0 package with `node` in a fresh directory, the script that the `gsd-tools` bin of the package points at, so the `npx` command in the steps runs the same code. The cited code is the same in both versions.
 
 **Analysis**
 
 In `gsd-core/bin/lib/profile-output.cjs` of 1.24.0, `extractSkillFrontmatter` (lines 480 to 510) splits the front matter into lines. For the key `description` it assigns the raw text after the colon (line 498), which is `>` or `|` for a block scalar, and appends every following indented line to it (lines 502 and 503). `generateSkillsSection` then escapes backslashes and pipes, turns newlines into spaces and builds the row (lines 467 to 473, the escaping at line 470), so `|` becomes `\|`.
 
-The same code in the TypeScript source at the v1.24.0 commit: [`extractSkillFrontmatter`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L556-L584) (`src/profile-output.cts` lines 556 to 584) and the [table rows](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L541-L546) (lines 541 to 546).
+The same code in the TypeScript source at the v1.24.0 commit: [`extractSkillFrontmatter`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L556-L585) (`src/profile-output.cts` lines 556 to 585) and the [table rows](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L541-L546) (lines 541 to 546).
 
-I read the same file on `main` (commit a2d97ec04071a9d309e0304f11ba23a0c27b2631) and on `next` (commit 6936743236ceb92132d7328fc66b705097caec11) on 2026-12-06. `main` is identical to the v1.24.0 source. On `next` only the function signatures changed from `cwd` to a project context, and the function sits at lines 563 to 591 and the table at lines 548 to 553.
+I read the same file on `main` (commit a2d97ec04071a9d309e0304f11ba23a0c27b2631) and on `next` (commit 6936743236ceb92132d7328fc66b705097caec11) on 2026-12-06. `main` is identical to the v1.24.0 source. On `next` only the `cwd` parameter of the generators changed to a project context (`ctx`); the cited logic is unchanged, and the function sits at lines 563 to 592 and the table at lines 548 to 553.
 
 The package already has a front matter reader that parses both forms: `extractFrontmatter` in `gsd-core/bin/lib/frontmatter.cjs` (line 778; [`src/frontmatter.cts` line 792](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/frontmatter.cts#L792)). Run against the two files above, it returns `Explain the demo skill on two lines.` for the folded scalar and `First line.` and `Second line.` on two lines for the literal one, each with a trailing newline. `profile-output.cjs` does not use it.
 
@@ -286,6 +290,8 @@ Could `extractSkillFrontmatter` recognise a YAML block scalar header, that is `>
 
 - #6159 (open, approved): changes what `generate-claude-md` embeds by default and keeps the skills list embedded. It does not mention the description text.
 - #1098 (closed): moved the default output file to `.claude/CLAUDE.md` and guarded hand-written files. It did not touch the skills table.
+
+Happy to send a fix PR with a regression test once this is confirmed.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
