@@ -63,6 +63,7 @@ For those rows the `Tool` column also carries the exact `mise.toml` key in backt
 | Vale (`vale`)                                                 | Prose style and terminology linter for the human-facing documentation ([ADR-0019](adr/0019-prose-linting-and-spell-checking.md))      | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | typos (`typos`)                                               | Spell checker for code, comments and documentation ([ADR-0019](adr/0019-prose-linting-and-spell-checking.md))                         | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | Google Vale style (`config/vale/styles/Google`)               | The style rules that Vale applies to the documentation                                                                                | `config/vale/README.md`                    | Vendored byte for byte from the vale-cli/Google release archive and tracked in git; nothing to install                                                                                     | local, CI, hook     |
+| Claude Code settings schema (`config/json-schemas`)           | The JSON schema that Qodana and IntelliJ IDEA validate `.claude/settings.json` against                                                | `claude-code-settings.properties`          | Vendored byte for byte from SchemaStore at a pinned commit and checked against the pinned SHA-256 by `scripts/qodana.sh`; nothing to install                                               | local, CI           |
 | Python (`python`)                                             | Interpreter for the pipx tools, installed from their dependency locks                                                                 | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | uv (`uv`)                                                     | Installs the pipx tools against their committed dependency locks                                                                      | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | reuse (`pipx:reuse`)                                          | REUSE licence-compliance linter                                                                                                       | `mise`                                     | `mise install` (installed with its `charset-normalizer` extra)                                                                                                                             | local, CI, hook     |
@@ -194,6 +195,26 @@ it chose a different one.
   compute `shasum -a 256`, set `version` and `sha256` in the pin, run `scripts/qodana.sh`, and update the
   IDE plugin to the same version. The pin never takes the `renovate[bot]` governance exemption, so the pull
   request needs the `governance-approved` label.
+- The settings schema: `JsonSchemaCompliance` validates `.claude/settings.json` against the schema that its `$schema`
+  names, and that is the relative path `../config/json-schemas/claude-code-settings.json`, a byte for byte copy of the
+  SchemaStore file ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#pinned-claude-code-settings-schema)).
+  Neither the gate nor the IDE reads a remote document that changes without notice.
+  `config/json-schemas/claude-code-settings.properties` pins the commit and the SHA-256. Before Docker starts,
+  `scripts/qodana.sh` refuses a copy that differs from the pin, a pin whose source is not a SchemaStore URL at a full
+  commit, a symbolic link in place of a regular file, and any other `$schema`. `scripts/test-qodana.sh` proves each
+  refusal. IntelliJ IDEA resolves a relative `$schema` against the file, so the IDE needs no configuration. Claude Code
+  declares `$schema` as an optional string, so it accepts the relative value.
+- Updating the settings schema: no Renovate manager tracks the copy, because the `git-refs` data source follows the head
+  of a branch and no data source follows one file of a repository, and re-copying a file needs post-upgrade commands. Check
+  for a newer version when `.claude/settings.json` starts to use a Claude Code field that the copy lacks, and whenever the
+  minimum Claude Code release that `scripts/doctor.sh` enforces moves.
+  1. Find the newest SchemaStore commit that changed `src/schemas/json/claude-code-settings.json` and is at least seven
+     days old. If it is the pinned commit, there is nothing to do.
+  2. Read the compare view of the file between the two commits, and get the author's approval in the pull request.
+  3. Download the file by the full commit into an empty directory, and check its blob id against the GitHub contents API.
+  4. Replace the copy byte for byte with that download. Never re-serialise it.
+  5. Update `source` and `sha256` in the pin, run `bash scripts/test-qodana.sh` and `scripts/qodana.sh`, and give the pull
+     request the `governance-approved` label.
 - IDE parity rule: the year.minor of the image tag in `qodana.yaml` must equal the IntelliJ IDEA
   release used for development, and the IDE runs the same Axon Framework plugin version as the pin and
   the committed profile. An older image lacks inspections the IDE has. When Renovate proposes a new
@@ -489,7 +510,8 @@ Only these files under `.claude/` are tracked:
 
 - `.claude/settings.json`, the shared project settings: the governance ask rules and hooks
   ([ADR-0015](adr/0015-governance-hooks-for-worktrees-and-merges.md)), whose scripts live in
-  `scripts/governance/`, and the marketplace pins above.
+  `scripts/governance/`, and the marketplace pins above. Its `$schema` names the vendored copy of the Claude Code
+  settings schema in `config/json-schemas/` (see [Qodana](#qodana)).
 - `.claude/CLAUDE.md`, the project instructions.
 - `.claude/skills/spike-findings-*/`, the spike wrap-up skill that GSD generates (a narrow exception
   from the rule that ignores everything else there).
