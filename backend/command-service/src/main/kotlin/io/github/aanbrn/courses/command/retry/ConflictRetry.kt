@@ -128,6 +128,7 @@ class ConflictRetryingCommandBus(
     }
 
     /** Dispatches [command] once; [failures] are the cause classes of the attempts that failed before this one. */
+    // UPSTREAM: UP-0026 Axon's AsyncRetryScheduler hangs when a retry's dispatch throws; count a throw as a failure.
     private fun attempt(
         command: CommandMessage,
         context: ProcessingContext?,
