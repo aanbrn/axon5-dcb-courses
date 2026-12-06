@@ -142,7 +142,6 @@ Recent decisions affecting current work:
 - [2026-11-30] [docs] Decide the JSON key form of ID-keyed maps — [todo file](.planning/todos/pending/2026-11-30-decide-json-key-form-of-id-keyed-maps.md)
 - [2026-11-30] [docs] Link slice pages to the aggregate comparison in DOC-07 — [todo file](.planning/todos/pending/2026-11-30-link-slice-pages-to-aggregate-comparison.md)
 - [2026-11-30] [tooling] Merge Renovate lock file maintenance PR #20 — [todo file](.planning/todos/pending/2026-11-30-merge-renovate-lock-file-maintenance-pr-20.md)
-- [2026-11-30] [tooling] Pin the Claude Code settings schema for the Qodana gate — [todo file](.planning/todos/pending/2026-11-30-pin-the-claude-code-settings-schema-for-qodana.md)
 - [2026-11-30] [planning] Rename the interim milestone audit to v1.0 at the v1 audit — [todo file](.planning/todos/pending/2026-11-30-rename-the-interim-milestone-audit-to-v1-0-at-the-v1-audit.md)
 - [2026-11-30] [tooling] Replace the identifier rule's regular expressions with type-resolved checks — [todo file](.planning/todos/pending/2026-11-30-replace-identifier-rule-regexes-with-type-resolved-checks.md)
 - [2026-11-30] [tooling] Update GSD from 1.23.0 to 1.24.0 after its cooldown — [todo file](.planning/todos/pending/2026-11-30-update-gsd-to-1-24-0-after-cooldown.md)
@@ -150,6 +149,7 @@ Recent decisions affecting current work:
 - [2026-12-02] [tooling] Tell a cited source from reliance on outside reading in the reader test — [todo file](.planning/todos/pending/2026-12-02-tell-a-cited-source-from-reliance-on-outside-reading.md)
 - [2026-12-05] [tooling] Report GSD generate-claude-md defects upstream — [todo file](.planning/todos/pending/2026-12-05-report-gsd-generate-claude-md-defects-upstream.md)
 - [2026-12-06] [docs] Add a local CodeRabbit review to the upstream PR checklist — [todo file](.planning/todos/pending/2026-12-06-add-a-local-coderabbit-review-to-the-upstream-pr-checklist.md)
+- [2026-12-06] [tooling] Integrate CodeRabbit as an advisory reviewer on our pull requests — [todo file](.planning/todos/pending/2026-12-06-integrate-coderabbit-as-an-advisory-reviewer-on-our-pull-req.md)
 
 ### Blockers/Concerns
 
