@@ -1,0 +1,412 @@
+---
+id: "UP-0023"
+product: "gsd"
+product-version: "1.24.0"
+status: "open"
+workaround: false
+upstream: []
+reported: null
+updated: "2026-12-06"
+---
+
+# UP-0023: `generate-claude-md` embed mode drops prose, list continuation lines and the contents of fenced blocks from codebase documents
+
+## Symptom
+
+In embed mode, the default, `gsd-tools generate-claude-md` writes the Technology Stack, Conventions and Architecture
+sections as a summary of `.planning/codebase/STACK.md`, `CONVENTIONS.md` and `ARCHITECTURE.md`. The summary keeps only
+the headings below the first level-one heading, the lines that start with `- ` or `* `, the table rows and, for
+Architecture, the lines that start with three backticks. Every other line is dropped. The fixture below loses prose
+paragraphs, the numbered list, the indented continuation line of a bullet (the bullet stops in the middle of its
+sentence), a bold label that groups bullets, and the contents of fenced blocks: Architecture keeps an empty fenced
+block, and Conventions drops the fenced block altogether. A document in which the filter keeps nothing is embedded
+whole, level one heading included, so what a document loses depends on whether it holds a single bullet.
+
+Found on 2026-12-05 while a regeneration of this repository's `.claude/CLAUDE.md` was previewed in a scratch copy: the
+"System Overview" of `.planning/codebase/ARCHITECTURE.md` became an empty fenced block and "Layers" lost its structure,
+so the managed Architecture section was not regenerated. Reproduced on 2026-12-06 with the fixture below. The code is
+the same in GSD 1.23.0, the version `governance/gsd-version` pins, and in 1.24.0, the latest release on 2026-12-06,
+which the reproduction used.
+
+Impact on this repository: the managed Technology Stack, Conventions and Architecture sections stay as they are, so
+they do not reflect the committed codebase map. The product `gsd` has no pinned key that the dependency-update advisory
+compares, so the advisory never shows this record.
+
+## Minimal reproduction
+
+Run on 2026-12-06 with `gsd-core/bin/gsd-tools.cjs` of the unpacked 1.24.0 package (`<package>`) in a fresh temporary
+directory with no `.planning/config.json`. The GSD installer was not run.
+
+1. Create `.planning/PROJECT.md` with the heading `# Demo Project` and a `## What This Is` section of one sentence.
+2. Create `.planning/codebase/ARCHITECTURE.md`:
+
+   ````text
+   # Architecture
+
+   ## System Overview
+
+   The demo system has two parts. The writer part accepts commands and the reader part answers queries.
+
+   ```text
+   client --> writer --> store
+   client --> reader --> store
+   ```
+
+   ## Layers
+
+   **Request path:**
+   - Presentation: handles requests and
+     hands them to the application layer.
+   - Application: runs use cases.
+
+   1. Request arrives.
+   2. Use case runs.
+   ````
+
+3. Create `.planning/codebase/CONVENTIONS.md`:
+
+   ````text
+   # Conventions
+
+   ## Naming
+
+   Names use camel case.
+
+   - Classes use PascalCase.
+
+   ```kotlin
+   class DemoService
+   ```
+   ````
+
+4. Create `.planning/codebase/STACK.md`:
+
+   ```text
+   # Technology Stack
+
+   ## Languages
+
+   Kotlin is the main language of the demo.
+
+   | Name | Version |
+   |------|---------|
+   | Kotlin | 2.4 |
+   ```
+
+5. Run `node <package>/gsd-core/bin/gsd-tools.cjs generate-claude-md`. It generates five of six sections, with a fallback
+   for `skills` only, and writes `.claude/CLAUDE.md`, whose three sections read:
+
+   ````text
+   <!-- GSD:stack-start source:codebase/STACK.md -->
+
+   ## Technology Stack
+
+   ## Languages
+
+   | Name | Version |
+   |------|---------|
+   | Kotlin | 2.4 |
+   <!-- GSD:stack-end -->
+
+   <!-- GSD:conventions-start source:CONVENTIONS.md -->
+
+   ## Conventions
+
+   ## Naming
+
+   - Classes use PascalCase.
+
+   <!-- GSD:conventions-end -->
+
+   <!-- GSD:architecture-start source:ARCHITECTURE.md -->
+
+   ## Architecture
+
+   ## System Overview
+
+   ```text
+
+   ```
+
+   ## Layers
+
+   - Presentation: handles requests and
+   - Application: runs use cases.
+
+   <!-- GSD:architecture-end -->
+   ````
+
+Lost: in Stack the sentence under `## Languages`; in Conventions the sentence under `## Naming` and the whole `kotlin`
+block; in Architecture the paragraph and both diagram lines under `## System Overview` (the empty fence stays), the
+`**Request path:**` label, the continuation line of the first bullet and the numbered list.
+
+A second fixture shows the all-or-nothing behaviour. A `CONVENTIONS.md` of a heading, `Names use camel case.` and `Tests
+live next to the code.` as two paragraphs gives a section that holds both paragraphs and the `# Conventions` heading.
+Adding the bullet `- Classes use PascalCase.` to the same file gives a section that holds only the bullet.
+
+## Root cause
+
+In `gsd-core/bin/lib/profile-output.cjs` of 1.24.0 the filter loops of `generateStackSection` (lines 355 to 370, the
+result at line 371), `generateConventionsSection` (lines 383 to 391, result at line 392) and
+`generateArchitectureSection` (lines 404 to 412, result at line 413) test each line of the document. A line that starts
+with `#` is kept when it is not a level-one heading (the Stack loop also keeps one once something was kept), and a line
+that starts with `- ` or `* ` or with `|` is kept. Architecture also keeps a line that starts with three backticks.
+Every other line is dropped, blank lines included, and the loop has no notion of a block, so a fence line is kept
+without its contents, a bullet without its continuation lines and a numbered list not at all. The result is
+`summaryLines.join` when anything was kept and `content.trim()` otherwise.
+
+Source: the TypeScript lines of `src/profile-output.cts` at the v1.24.0 commit are 439 to 448 for Stack, 461 to 465 for
+Conventions and 478 to 482 for Architecture
+([permalink](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L478-L482)).
+The code is unchanged on `main` (commit `a2d97ec040`, read on 2026-12-06). On `next`, the default branch (commit
+`6936743236`, read the same day), only the function signatures changed from `cwd` to a project context, and the loops
+sit at lines 442 to 451, 465 to 469 and 483 to 487.
+
+The configuration reference says that `embed`, the default, "inlines content between GSD markers"
+(`docs/CONFIGURATION.md`, row `claude_md_assembly.mode`, line 200 at the v1.24.0 commit). The code calls the result a
+summary, and no document describes which parts of a codebase document it keeps.
+
+## Workaround
+
+None in code. By the author's decision of 2026-12-05, the managed Technology Stack, Conventions and Architecture
+sections of `.claude/CLAUDE.md` stay as they are, and they are not regenerated from the codebase map. No file carries a
+marker for this record.
+
+## Removal criteria
+
+Not applicable while there is no workaround. The record moves to `reported` when the issue is posted, with the issue
+URL, the date and the Prior reports section already in place, and to `fixed-upstream` when a GSD release contains the
+fix.
+
+## How to verify removal
+
+Rerun the Minimal reproduction with the `gsd-tools.cjs` of the fixed release. The expected output depends on the
+maintainers' answer: either the sections hold the documents' content, or the summary keeps each fenced block whole or
+leaves it out whole, keeps a bullet with its continuation lines, and is documented as a summary.
+
+## Prior reports
+
+Search of 2026-12-06, GET requests only, over the issues, pull requests and Discussions of `open-gsd/gsd-core`. The
+upstream README links a Discord server, which needs an account and was not searched.
+
+Issues, in every state, with `gh search issues --repo open-gsd/gsd-core --include-prs=false`: `generate-claude-md`
+(a loose keyword match that listed the first 100 of 1625 results), `claude_md_assembly` (2 hits: #6159 and #2430),
+`"CLAUDE.md link mode"` (3 hits, none about CLAUDE.md), `"@.planning/codebase"` (16 hits, none about the content of a
+generated CLAUDE.md except #6159), `"folded scalar description"`, `"manually edited generate-claude-md"`,
+`"embed mode code block"` and `"claude-md relative import"` (0 hits each). The exact phrase `"generate-claude-md"`
+through the search API found 20 issues and 28 pull requests; none of their titles names one of the four defects of
+`generate-claude-md`, and a search of their bodies for the terms of the four defects (manually edited, folded, block
+scalar, `description: >`, `@.planning`, link mode, embed mode, `detectManualEdit`, `extractSkillFrontmatter`) found
+nothing. Pull requests: `gh search prs --repo open-gsd/gsd-core generate-claude-md` listed none about the content of the
+embedded sections. Discussions, through the GraphQL `search` with `type: DISCUSSION` for the same eight queries: 6 hits
+for `generate-claude-md` and 2 for `"@.planning/codebase"`, none about this defect, and 0 for the rest.
+
+Result: no duplicate. Related reports:
+
+- [#6159](https://github.com/open-gsd/gsd-core/issues/6159), open, approved by the maintainer, no pull request yet:
+  makes link mode the default for `stack`, `conventions` and `architecture` and keeps `embed` available. It calls the
+  embedded sections summaries and wants them shorter, and it does not mention what the summary drops, so it is related
+  and not a duplicate.
+- [#6921](https://github.com/open-gsd/gsd-core/issues/6921), open: `@` lines in agent bodies are not expanded by Claude
+  Code. It concerns agent files, not the generated CLAUDE.md, so it is related and not a duplicate.
+- [#1098](https://github.com/open-gsd/gsd-core/issues/1098), closed, fixed by pull request #1118: asked that
+  `generate-claude-md` stop writing broad project detail into `CLAUDE.md`, and moved the default output file to
+  `.claude/CLAUDE.md`. It did not change what the summary keeps.
+
+## Upstream issue draft
+
+Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report.yml`), posted through
+`https://github.com/open-gsd/gsd-core/issues/new?template=bug_report.yml` by pasting each block field into the field of
+the same label. The footer closes `Additional context`, and the form appends the Privacy Checklist after it.
+
+Status on 2026-12-06: drafted, not yet reviewed, not published. An independent fresh-agent review runs before the author
+sees it. Open question for the author: whether the issue should offer a pull request (as drafted it does not).
+
+Title: `generate-claude-md` embed mode drops prose, list continuation lines and the contents of fenced blocks from codebase documents
+
+Form fields outside the block:
+
+- Pre-submission checklist ticked: `I have searched existing issues and this bug has not already been reported`
+- GSD Version: `1.24.0`
+- Runtime: `Claude Code`
+- Operating System: `macOS`
+- Node.js Version: `v24.20.0`
+- Shell: `/bin/zsh`
+- Installation Method: `npx @opengsd/gsd-core@latest (fresh run)`
+- How often does this happen?: `Every time (100% reproducible)`
+- Impact: `Moderate — Feature is broken but I have a workaround`
+- Privacy Checklist ticked: `I have reviewed all pasted output for PII (usernames, paths, API keys) and redacted where necessary`
+- GSD State (if relevant), Runtime settings.json (if relevant) and GSD Configuration: left empty
+
+<!-- prettier-ignore -->
+````markdown
+### What happened?
+
+In embed mode, the default, `gsd-tools generate-claude-md` writes the Technology Stack, Conventions and Architecture sections as a summary of `.planning/codebase/STACK.md`, `CONVENTIONS.md` and `ARCHITECTURE.md`. The summary keeps only the headings below the first level-one heading, the lines that start with `- ` or `* `, the table rows and, for Architecture, the lines that start with three backticks. Every other line is dropped, so the summary cuts content in the middle of a block.
+
+With the three documents of the steps below, the generated sections lose:
+
+- In Stack: the sentence under `## Languages`.
+- In Conventions: the sentence under `## Naming` and the whole `kotlin` fenced block.
+- In Architecture: the paragraph and both diagram lines under `## System Overview`, so an empty fenced block stays, the `**Request path:**` label, the continuation line of the first bullet, so the bullet stops in the middle of its sentence, and the numbered list.
+
+The three sections as generated:
+
+~~~markdown
+<!-- GSD:stack-start source:codebase/STACK.md -->
+
+## Technology Stack
+
+## Languages
+
+| Name | Version |
+|------|---------|
+| Kotlin | 2.4 |
+<!-- GSD:stack-end -->
+
+<!-- GSD:conventions-start source:CONVENTIONS.md -->
+
+## Conventions
+
+## Naming
+
+- Classes use PascalCase.
+
+<!-- GSD:conventions-end -->
+
+<!-- GSD:architecture-start source:ARCHITECTURE.md -->
+
+## Architecture
+
+## System Overview
+
+```text
+
+```
+
+## Layers
+
+- Presentation: handles requests and
+- Application: runs use cases.
+
+<!-- GSD:architecture-end -->
+~~~
+
+### What did you expect?
+
+An embedded section that keeps what the document says, or at least a summary that never cuts a block: a fenced block kept whole or left out whole, and a bullet kept with its continuation lines. The configuration reference says that `embed`, the default, "inlines content between GSD markers" (`docs/CONFIGURATION.md`, row `claude_md_assembly.mode`).
+
+A document in which the filter keeps no line is embedded whole, level-one heading included. A `CONVENTIONS.md` of a heading and two paragraphs gives a section with both paragraphs, and the same file with one bullet added gives a section with only the bullet. So what a document loses depends on whether it holds a single bullet.
+
+### Steps to reproduce
+
+1. In an empty directory, install GSD 1.24.0 locally with `npx @opengsd/gsd-core@1.24.0 --claude --local`.
+2. Create `.planning/PROJECT.md` with the heading `# Demo Project` and a `## What This Is` section of one sentence.
+3. Create `.planning/codebase/ARCHITECTURE.md`, `.planning/codebase/CONVENTIONS.md` and `.planning/codebase/STACK.md` with the contents below.
+4. Run `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`.
+5. Read the Stack, Conventions and Architecture sections of `.claude/CLAUDE.md`.
+
+`.planning/codebase/ARCHITECTURE.md`:
+
+~~~markdown
+# Architecture
+
+## System Overview
+
+The demo system has two parts. The writer part accepts commands and the reader part answers queries.
+
+```text
+client --> writer --> store
+client --> reader --> store
+```
+
+## Layers
+
+**Request path:**
+- Presentation: handles requests and
+  hands them to the application layer.
+- Application: runs use cases.
+
+1. Request arrives.
+2. Use case runs.
+~~~
+
+`.planning/codebase/CONVENTIONS.md`:
+
+~~~markdown
+# Conventions
+
+## Naming
+
+Names use camel case.
+
+- Classes use PascalCase.
+
+```kotlin
+class DemoService
+```
+~~~
+
+`.planning/codebase/STACK.md`:
+
+~~~markdown
+# Technology Stack
+
+## Languages
+
+Kotlin is the main language of the demo.
+
+| Name | Version |
+|------|---------|
+| Kotlin | 2.4 |
+~~~
+
+### Error output / logs
+
+$ node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md
+{
+  "claude_md_path": "<project>/.claude/CLAUDE.md",
+  "action": "created",
+  "sections_generated": [
+    "project",
+    "stack",
+    "conventions",
+    "architecture",
+    "workflow"
+  ],
+  "sections_fallback": [
+    "skills"
+  ],
+  "sections_skipped": [],
+  "sections_total": 6,
+  "profile_status": "placeholder_added",
+  "message": "Generated 5/6 sections. Fallback: skills. Run /gsd-profile-user to unlock Developer Profile."
+}
+
+### Workaround (if any)
+
+Link mode with `claude_md_path` set to `./CLAUDE.md`, which writes `@.planning/codebase/ARCHITECTURE.md` and the other two imports instead of the summary. I have not regenerated the sections and I leave them as they are.
+
+### Additional context
+
+Claude Code 2.1.337 on macOS 27.2.1 (Darwin 27.2.0), Node.js v24.20.0, zsh. I first saw this with GSD 1.23.0 installed locally with `npx @opengsd/gsd-core --claude --local`, on the `ARCHITECTURE.md` of a real project. I reproduced it with 1.24.0 by running `gsd-core/bin/gsd-tools.cjs` of the published package in a fresh directory, without running the installer, and the steps above assume the layout of my 1.23.0 local install, where the script sits at `.claude/gsd-core/bin/`. The cited code is the same in both versions.
+
+**Analysis**
+
+In `gsd-core/bin/lib/profile-output.cjs` of 1.24.0 the filter loops of `generateStackSection` (lines 355 to 370, result at line 371), `generateConventionsSection` (lines 383 to 391, result at line 392) and `generateArchitectureSection` (lines 404 to 412, result at line 413) test each line of the document. A line that starts with `#` is kept when it is not a level-one heading (the Stack loop also keeps one once something was kept), and a line that starts with `- ` or `* ` or with `|` is kept. Architecture also keeps a line that starts with three backticks. Every other line is dropped, blank lines included. The loop has no notion of a block, so a fence line is kept without its contents, a bullet without its continuation lines and a numbered list not at all. The result is the kept lines when there are any and `content.trim()` otherwise.
+
+The same loops in the TypeScript source at the v1.24.0 commit: [Stack](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L439-L448) (`src/profile-output.cts` lines 439 to 448), [Conventions](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L461-L465) (lines 461 to 465) and [Architecture](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L478-L482) (lines 478 to 482).
+
+I read the same file on `main` (commit a2d97ec04071a9d309e0304f11ba23a0c27b2631) and on `next` (commit 6936743236ceb92132d7328fc66b705097caec11) on 2026-12-06. `main` is identical to the v1.24.0 source. On `next` only the function signatures changed from `cwd` to a project context, and the loops sit at lines 442 to 451, 465 to 469 and 483 to 487.
+
+**Proposed fix**
+
+Is the summary meant to keep CLAUDE.md short? If so, could the filter keep blocks whole, a fenced block or a list item with its continuation lines, or leave a block out entirely, and could the documentation say what embed mode keeps? If not, could embed mode embed the body of the document below its level-one heading, as it already does when the filter keeps nothing?
+
+**Related**
+
+- #6159 (open, approved): makes link mode the default for `stack`, `conventions` and `architecture`, and keeps `embed` available through `claude_md_assembly`. It calls the embedded sections summaries and wants them shorter, and it does not mention what the summary drops.
+- #1098 (closed): asked that `generate-claude-md` stop writing broad project detail into `CLAUDE.md`, and moved the default output file to `.claude/CLAUDE.md`. It did not change what the summary keeps.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````

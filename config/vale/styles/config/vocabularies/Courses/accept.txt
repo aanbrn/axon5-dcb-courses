@@ -25,7 +25,7 @@ Gathier
 gitleaks
 (?i)Gradle
 (?i)grype
-GSD
+(?i)GSD
 (?i)healthchecks?
 (?i)heredocs?
 IntelliJ
