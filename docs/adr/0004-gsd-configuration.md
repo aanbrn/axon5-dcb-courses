@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-02"
+date: "2026-12-05"
 decision-makers: ["repository author (decision D-14 and the planner web-search setting)"]
 ---
 
@@ -352,10 +352,32 @@ What the values mean:
 No behaviour change today: with a clean `~/.gsd/defaults.json` GSD already resolved both values, and `resolve-model`
 returns `opus` for `gsd-planner`, `sonnet` for `gsd-executor` and `haiku` for `gsd-plan-checker` before and after.
 
-The residual: the other keys of the merge list that this file leaves unset, for example `context_window`, `effort`,
-`model_overrides` and `response_language`, can still come from a machine's defaults. `checkGsdConfigPolicy` compares the
+The residual: the other keys of the merge list that this file leaves unset, for example `context_window` and
+`response_language`, can still come from a machine's defaults. Since 2026-12-05 the file sets `model_overrides` and
+`effort` (next section), so a machine's defaults for those keys no longer apply. `checkGsdConfigPolicy` compares the
 two files only, so it cannot see an inherited value; doctor's `gsd-defaults` step (AIDEV-07) remains the guard and warns
 while the shared file sets any key.
+
+### Decision: the codebase mapper runs on opus at high effort
+
+Two keys name the agent `gsd-codebase-mapper`: `model_overrides` sets it to `"opus"`, and `effort.agent_overrides`
+sets it to `"high"`. The author decided this on 2026-12-05.
+
+Why: `/gsd-map-codebase` writes the seven documents of `.planning/codebase/`, which `discuss-phase`, the planner and
+the executors read as their picture of the code, and a wrong convention or a guessed data flow there misleads every
+later plan. GSD ships the mapper with `effort: low` in its agent file and resolves it to `haiku` under the `adaptive`
+profile. The first map of 2026-12-05, run with `sonnet` and that effort, stopped after five to nine tool calls per
+agent: the architecture agent inferred the command path from package names, and the concerns agent read no backend
+source. The map was discarded and run again with `opus` at `high`, and the second map traced the command path
+through the actual classes and reported new, evidenced concerns.
+
+How it reaches the agent: `model_overrides` is read per spawn. Claude Code's Agent tool has no per-spawn effort, so
+GSD bakes effort into the `effort:` key of `.claude/agents/gsd-*.md` at install time; after a change to `effort`,
+`gsd-tools effort sync --apply` rewrites the agent files, and a GSD update or reinstall must keep the override (check
+this during the GSD update review in `docs/tooling.md`, section "GSD updates").
+
+Cost: a full map runs four mapper agents on `opus`, a few minutes and a few hundred thousand tokens per run. Maps are
+refreshed rarely, and the drift gate can remap only the paths that changed.
 
 ### Consequences
 
@@ -373,6 +395,8 @@ while the shared file sets any key.
   the Gradle part. Every other gate replays it, up to date or from the build cache, at no measurable cost: over two
   samples the replay added between no measurable time and 28 seconds, within the noise of a machine shared with other
   agents. The gate now also covers CI's `functional-test` job.
+- A codebase map costs several times more than with the shipped defaults, and a GSD update review must check that the
+  mapper's effort override survives.
 - `runtime` and `resolve_model_ids` no longer depend on the machine that runs GSD. The other keys GSD merges from
   `~/.gsd/defaults.json` still do, and only doctor's warning shows them.
 
@@ -406,3 +430,6 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   the default of `resolve_model_ids` or the keys it merges from `~/.gsd/defaults.json` (check this during the GSD update
   review in `docs/tooling.md`, section "GSD updates"), or when a key this file leaves unset turns out to be inherited
   from a machine's defaults. Decide then, as a policy change, whether to set it too.
+- The codebase mapper: revisit when a GSD release changes the mapper's default model or effort, when `effort sync`
+  stops reaching the agent file, when a map at `high` still infers instead of reading, or when the cost of a full map
+  becomes a problem.

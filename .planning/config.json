@@ -134,5 +134,13 @@
   "mode": "interactive",
   "granularity": "standard",
   "runtime": "claude",
-  "resolve_model_ids": false
+  "resolve_model_ids": false,
+  "model_overrides": {
+    "gsd-codebase-mapper": "opus"
+  },
+  "effort": {
+    "agent_overrides": {
+      "gsd-codebase-mapper": "high"
+    }
+  }
 }
