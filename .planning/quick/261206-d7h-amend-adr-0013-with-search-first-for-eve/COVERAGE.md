@@ -1,0 +1,1 @@
+No external API integration: the task adds a section rule to the build-logic check `checkUpstreamRecords`, its TestKit probe, Markdown records, an ADR amendment and two templates; it only reads public upstream issues and forum topics as evidence, and the detector's signals come from the plan's own negative statement.
