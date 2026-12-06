@@ -1,0 +1,13 @@
+# The opt-in `upstream` mise environment for maintainers who publish pull requests to upstream
+# repositories (ADR-0013, Publication). mise reads this file only with `MISE_ENV=upstream`, so CI and
+# other contributors never install what it pins.
+#
+# `[settings]` such as `locked = true` come from `mise.toml`: the tools below install only from the
+# checksums that `mise.upstream.lock` pins. The pin is the newest release at least seven days old.
+# Renovate proposes updates; the lockfile is refreshed by hand (docs/tooling.md, Upstream pull request
+# review).
+
+[tools."http:coderabbit"]
+version = "0.9.7"
+url = "https://cli.coderabbit.ai/releases/{{ version }}/coderabbit-{{ os(macos=\"darwin\") }}-{{ arch() }}.zip"
+checksum_url = "https://cli.coderabbit.ai/releases/{{ version }}/SHA256SUMS"
