@@ -1,0 +1,1 @@
+No external API integration: the task revises four Markdown upstream records and their issue drafts; it only reads an unpacked npm package, local source copies and public upstream files as evidence, and the detector's only signal comes from the plan's own negative statement.

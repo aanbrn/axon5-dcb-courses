@@ -1,0 +1,1 @@
+No external API integration: the task writes four Markdown upstream records with issue drafts and updates a todo; it only reads public upstream issues, Discussions, the Claude Code documentation and an unpacked npm package as evidence, and the detector's only signal comes from the plan's own negative statement.

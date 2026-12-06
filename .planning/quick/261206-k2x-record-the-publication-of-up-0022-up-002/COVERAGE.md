@@ -1,0 +1,1 @@
+No external API integration: the task records the publication of four upstream issues in four Markdown upstream records and a todo; it only reads the four public GitHub issues with read-only `gh` calls as evidence, and the detector's only signal comes from the plan's own negative statement.

@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-06T03:54:16.658Z"
-last_activity: 2026-12-05
+last_updated: "2026-12-06T07:45:51.076Z"
+last_activity: 2026-12-06
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: a806b706e11b2f33b27b0658553898241afa78ad
+state_head: 6b2844cce4730b025fe54c35e0bb727ea2e35270
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-06 - Completed quick task 261206-d7h: Amend ADR-0013 with search first for every upstream publication and require a Prior reports section in UP records
+Last activity: 2026-12-06 - Completed quick task 261206-k2x: Record the publication of UP-0022..UP-0025 in the upstream records and the todo
 
 Progress: [██░░░░░░░░] 23%
 
@@ -150,6 +150,7 @@ Recent decisions affecting current work:
 - [2026-12-02] [tooling] Tell a cited source from reliance on outside reading in the reader test — [todo file](.planning/todos/pending/2026-12-02-tell-a-cited-source-from-reliance-on-outside-reading.md)
 - [2026-12-05] [docs] Investigate the second Axon 5.4.2 retry defect for a UP record — [todo file](.planning/todos/pending/2026-12-05-investigate-the-second-axon-5-4-2-retry-defect-for-a-up-reco.md)
 - [2026-12-05] [tooling] Report GSD generate-claude-md defects upstream — [todo file](.planning/todos/pending/2026-12-05-report-gsd-generate-claude-md-defects-upstream.md)
+- [2026-12-06] [docs] Add a local CodeRabbit review to the upstream PR checklist — [todo file](.planning/todos/pending/2026-12-06-add-a-local-coderabbit-review-to-the-upstream-pr-checklist.md)
 
 ### Blockers/Concerns
 
@@ -306,6 +307,10 @@ Recent decisions affecting current work:
 | 139 | Hand the Project Skills section of CLAUDE.md back to generate-claude-md | 2026-12-05 | 11dce00 | — |
 | 140 | Record the codebase mapper overrides in the GSD config policy and ADR-0004 | 2026-12-05 | 193bf3b | — |
 | 261206-d7h | Amend ADR-0013 with search first for every upstream publication and require a Prior reports section in UP records | 2026-12-06 | a806b70 | [261206-d7h-amend-adr-0013-with-search-first-for-eve](./quick/261206-d7h-amend-adr-0013-with-search-first-for-eve/) |
+| 261206-g15 | Draft four GSD generate-claude-md bug reports as UP-0022..UP-0025 | 2026-12-06 | 97b63bb | [261206-g15-draft-four-gsd-generate-claude-md-bug-re](./quick/261206-g15-draft-four-gsd-generate-claude-md-bug-re/) |
+| 261206-h9q | Apply the independent review findings to the GSD issue drafts UP-0022..UP-0025 | 2026-12-06 | f4e0ef8 | [261206-h9q-apply-the-independent-review-findings-to](./quick/261206-h9q-apply-the-independent-review-findings-to/) |
+| 261206-j1h | Apply the second review and the Claude Code run to the GSD issue drafts UP-0022..UP-0025 | 2026-12-06 | 51057e4 | [261206-j1h-apply-the-second-review-and-the-claude-c](./quick/261206-j1h-apply-the-second-review-and-the-claude-c/) |
+| 261206-k2x | Record the publication of UP-0022..UP-0025 in the upstream records and the todo | 2026-12-06 | 6b2844c | [261206-k2x-record-the-publication-of-up-0022-up-002](./quick/261206-k2x-record-the-publication-of-up-0022-up-002/) |
 
 ## Deferred Items
 
