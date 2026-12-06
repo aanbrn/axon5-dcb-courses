@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/yarnpkg/berry/issues/7182"]
 reported: "2026-06-08"
-updated: "2026-11-23"
+updated: "2026-12-06"
 ---
 
 # UP-0009: `@yarnpkg/libzip@3.2.2`, pulled by Renovate, was published without provenance
@@ -64,6 +64,13 @@ Remove `trust_policy_excludes` from the `npm:renovate` entry in `mise.toml` and 
 `mise install npm:renovate`. The exception is no longer needed when the install succeeds with the trust policy active,
 and `curl -fsS https://registry.npmjs.org/@yarnpkg%2flibzip | jq -r '."dist-tags".latest'` names a version whose
 `.dist.attestations` is not `null`.
+
+## Prior reports
+
+No search for an existing report was recorded at the time. The record reports through the existing issue
+[yarnpkg/berry#7182](https://github.com/yarnpkg/berry/issues/7182), opened on 2026-06-08 by someone else, instead of
+opening a new one. Nothing is published to it. Where and with which queries #7182 was found, and on which day, are not
+recorded.
 
 ## Upstream issue draft
 

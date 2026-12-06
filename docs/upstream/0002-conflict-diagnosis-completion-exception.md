@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5327"]
 reported: "2026-11-23"
-updated: "2026-11-24"
+updated: "2026-12-06"
 ---
 
 # UP-0002: ConflictDiagnosingEventStorageEngine does not unwrap CompletionException, so it never diagnoses on Axon Server
@@ -99,6 +99,16 @@ In a scratch test on the Axon release, wrap the engine of an Axon Server contain
 is present. Then let the capture engine rely on Axon's class, delete the `diagnose` function and its marker, and run
 `mise x -- ./gradlew :command-service:integrationTest --tests '*DecisionCaptureIntegrationTest*'`: every conflict
 record still names the conflicting event.
+
+## Prior reports
+
+The record does not state a search for the publication of 2026-11-23 of
+[AxonIQ/AxonFramework#5327](https://github.com/AxonIQ/AxonFramework/issues/5327): where it ran, with which queries and
+on which day are not recorded. It does show the outcome of a check for related reports. One related, closed report
+concerns the same commit path, [AxonIQ/axoniq-framework#299](https://github.com/AxonIQ/axoniq-framework/issues/299); it
+asks that only genuine condition failures map to `AppendEventsTransactionRejectedException` and does not address the
+wrapping described here, so this record is not a duplicate of it (section Root cause). The record names no other
+related report.
 
 ## Upstream issue draft
 

@@ -6,7 +6,7 @@ status: "fixed-upstream"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/pull/5322", "https://github.com/AxonIQ/AxonFramework/pull/5330"]
 reported: "2026-11-21"
-updated: "2026-12-05"
+updated: "2026-12-06"
 ---
 
 # UP-0021: Stacked message streams lose the callback for an entry that arrives during a nested read, so a command can wait for good
@@ -308,6 +308,15 @@ because it brings back the fixes of 5.4.2 that the pin gives up, which the read 
    proves the fix in `AbstractMessageStream`; this step proves it for the retry chain.
 6. Rebuild the probe of the event-store read described under Minimal reproduction and run it on the new release for at
    least 6,000 iterations. It must not hang. Then set the status of this record to `workaround-removed`.
+
+## Prior reports
+
+No search for an existing report was recorded at the time. The record reports through two existing pull requests
+instead of opening a new report: [AxonIQ/AxonFramework#5322](https://github.com/AxonIQ/AxonFramework/pull/5322)
+(opened on 2026-11-21 and merged into `main` on 2026-11-23) and its backport
+[AxonIQ/AxonFramework#5330](https://github.com/AxonIQ/AxonFramework/pull/5330) (merged into `axon-5.4.x` on
+2026-11-23). Upstream had fixed the defect before it showed here, so nothing was published (author decision of
+2026-12-05). Where and with which queries the two pull requests were found, and on which day, are not recorded.
 
 ## Upstream issue draft
 

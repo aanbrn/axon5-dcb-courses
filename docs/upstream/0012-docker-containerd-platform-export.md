@@ -6,7 +6,7 @@ status: "workaround-removed"
 workaround: true
 upstream: ["https://github.com/moby/moby/issues/52193", "https://github.com/docker/cli/issues/6457"]
 reported: "2026-03-19"
-updated: "2026-11-25"
+updated: "2026-12-06"
 ---
 
 # UP-0012: Docker 29's containerd image store cannot `docker save --platform` the Paketo noble run image
@@ -98,6 +98,14 @@ entries. The control does not reproduce the defect, probably because a fresh dat
 already unpacked, the condition the upstream report names (not checked). So this run shows that the fixed engine
 exports the image, not that the older engine fails on a fresh data root. The project's image build (`./gradlew bootBuildImage` and the web image task) was not
 run on the containerd store: no CI job builds an image yet.
+
+## Prior reports
+
+No search for an existing report was recorded at the time. The record reports through two existing issues opened by
+others instead of opening a new one: [moby/moby#52193](https://github.com/moby/moby/issues/52193), opened on 2026-03-19
+and closed as completed on 2026-11-16, and [docker/cli#6457](https://github.com/docker/cli/issues/6457), opened on
+2025-09-18 and closed as not planned. The fix `moby/moby#53615` is released. Nothing is published to either issue. Where
+and with which queries they were found, and on which day, are not recorded.
 
 ## Upstream issue draft
 

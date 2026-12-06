@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372"]
 reported: "2026-12-04"
-updated: "2026-12-04"
+updated: "2026-12-06"
 ---
 
 # UP-0020: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice
@@ -203,6 +203,24 @@ member per record component, or rerun the reproducer of this record against the 
 must stay as printed above, and the tags of `UpperCased` show whether the change keeps both values (as the reproducer
 prints today) or only the value of the accessor; either answer is a decision for the maintainers, so the check is that
 the resolver evaluates one member for `CourseCreated`, not that the output of `UpperCased` stays the same.
+
+## Prior reports
+
+The duplicate search of 2026-12-04, the day the issue
+[AxonIQ/AxonFramework#5372](https://github.com/AxonIQ/AxonFramework/issues/5372) was posted, is logged in full in the
+section Upstream issue draft. It used GET requests only, over issues and pull requests of every state of
+`AxonIQ/AxonFramework`, and the bodies of every hit that its title did not settle were read:
+
+- `AnnotationBasedTagResolver` found 8 hits: #5328 (open, the Kotlin value class issue), #5172 (merged), #3297, #4308
+  and #3910 (all about meta-annotations), #4770 (entity event filtering), and #3806 and #3314 (the titles settle them).
+- "duplicate tag" found #4735 (open, whether duplicate tag keys are allowed) and #4753 (merged, storage engine tests);
+  "tagged member" found #5172 again; "record component" found 5 hits, none about tags.
+- "EventTag record", "record accessor tag", `RECORD_COMPONENT`, `getRecordComponents`, "EventTag field method" and "tag
+  resolver record" found nothing.
+
+None of the hits reports, discusses or changes the evaluation of one record component as two tagged members. #4995 (open
+draft, the `NullPointerException` of `KotlinReflectPropertyAccessStrategy`, named in UP-0004) changes no resolver file,
+and none of the 28 open pull requests changes `AnnotationBasedTagResolver.java` or `EventTag.java`.
 
 ## Upstream issue draft
 

@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/axoniq-framework/issues/811"]
 reported: "2026-11-23"
-updated: "2026-12-05"
+updated: "2026-12-06"
 ---
 
 # UP-0003: A dispatch-side retry sees a DCB conflict from Axon Server only as message text
@@ -297,6 +297,31 @@ For the two cause-chain markers, give `CommandOverloadedException` the store fai
 markers, and run
 `mise x -- ./gradlew :command-service:integrationTest --tests '*OverloadIntegrationTest' --rerun --console=plain`. The
 test must still find no store text on the dispatcher-side chain and a transient classification (AXONIQ-4002).
+
+## Prior reports
+
+The issue [AxonIQ/axoniq-framework#811](https://github.com/AxonIQ/axoniq-framework/issues/811) was published on
+2026-11-23. No search for an existing report was recorded at the time: where it ran, with which queries and with which
+result are not recorded.
+
+The handler-side findings of the section "The handler side: the connector sends the whole cause chain" were searched for
+twice before they went into #811 as a comment on 2026-11-30, instead of into a new issue. The record logs both searches
+in the section Upstream issue draft:
+
+- 2026-11-29, on `AxonIQ/axoniq-framework`, issues and pull requests, with the queries `ExceptionConverter`,
+  `ErrorMessage details`, `AXONIQ-4005`, `non-transient`, `NonTransient cause`, `error details message cause`,
+  `convertToErrorMessage`, `exception message leak` and `CommandExecutionException`, and the list of open pull requests.
+  The record lists these queries as the ones to re-run; the results of the first run are not recorded. A separate issue
+  drafted on the strength of that day's findings was withdrawn unpublished.
+- 2026-11-30, the same repository, issues and pull requests including merged and closed ones, one search per term. Only
+  #811 itself matched `AXONIQ-4005`. #326 (merged, the carrying over of the details of `HandlerExecutionException`),
+  #323 (closed, fixed by #326), #637 (merged) and #568 (merged) do not change the copying of cause messages or the
+  error code selection, and `non-transient` found no relevant hit. `ErrorMessage details`, `NonTransient cause`,
+  `error details message cause`, `convertToErrorMessage` and `exception message leak` found nothing, and none of the 22
+  open pull requests concerns error conversion. On `AxonIQ/AxonFramework`, `retry classification` found nothing,
+  `HandlerExecutionException details` found #4867 and #2796 (both merged) and `RetryPolicy` found #4662 (merged) and
+  dependency bumps, none of which adds a retry classification. No issue or pull request for the retry-oriented
+  classification exists in either repository, and the timeline of #811 shows no cross-reference.
 
 ## Upstream issue draft
 

@@ -27,7 +27,10 @@ import org.gradle.api.tasks.TaskAction
  * `product`, `product-version`, `status`, `workaround`, `upstream`, `reported` and `updated`, a `# UP-NNNN: <title>`
  * heading and the sections Symptom, Minimal reproduction, Root cause, Workaround, Removal criteria and How to verify
  * removal. The status is one of `open`, `reported`, `fixed-upstream`, `workaround-removed` and `wont-fix`; a `reported`
- * record needs a non-empty `upstream` list and a `reported` date; two records never share an `id`.
+ * record needs a non-empty `upstream` list and a `reported` date; two records never share an `id`. A record whose
+ * status is not `open` also has a non-empty Prior reports section, which says where and with which queries the search
+ * for an existing upstream report ran, on which day and what it found (ADR-0013); an `open` record may have one, and
+ * then it is not empty.
  *
  * **Markers.** A comment `UPSTREAM: UP-NNNN` next to a workaround must name an existing record, and a record whose
  * `workaround` is `true` has at least one marker unless its status is `workaround-removed`; a record with that status,
@@ -191,11 +194,12 @@ private data class ValidatedRecord(
 /** The record and marker rules, kept apart from the task so they read as one specification. */
 private object UpstreamRecords {
     private const val MARKER = "UPSTREAM:"
+    private const val STATUS_OPEN = "open"
     private const val STATUS_REPORTED = "reported"
     private const val STATUS_WORKAROUND_REMOVED = "workaround-removed"
     private const val UNRECORDED_PROPERTY = "unrecordedMarkers"
     private const val NO_VALUE = "-"
-    private val STATUSES = listOf("open", STATUS_REPORTED, "fixed-upstream", STATUS_WORKAROUND_REMOVED, "wont-fix")
+    private val STATUSES = listOf(STATUS_OPEN, STATUS_REPORTED, "fixed-upstream", STATUS_WORKAROUND_REMOVED, "wont-fix")
     private val KEYS =
         listOf("id", "product", "product-version", "status", "workaround", "upstream", "reported", "updated")
     private val FILE_NAME = Regex("^([0-9]{4})-[a-z0-9-]+\\.md$")
@@ -411,7 +415,8 @@ private object UpstreamRecords {
             date("reported")
             updated = date("updated")
             lifecycle()
-            title = RecordBody.check(front, id) { line, message -> problem(line, message) }
+            val priorReportsStatus = status?.takeIf { it != STATUS_OPEN }
+            title = RecordBody.check(front, id, priorReportsStatus) { line, message -> problem(line, message) }
             return Checked(problems, id, status, workaround, row())
         }
 
@@ -493,10 +498,20 @@ private object RecordBody {
             "Removal criteria",
             "How to verify removal",
         )
+    private const val PRIOR_REPORTS = "Prior reports"
     private val TITLE = Regex("^# (UP-[0-9]{4}): (\\S.*)$")
 
-    /** Reports problems through [report] as (line, message) and returns the title, or null when there is none. */
-    fun check(front: FrontMatter.Result, id: String?, report: (Int, String) -> Unit): String? {
+    /**
+     * Reports problems through [report] as (line, message) and returns the title, or null when there is none.
+     * [priorReportsStatus] is the status that requires the Prior reports section, or null when the status is `open` or
+     * invalid; a Prior reports section that exists is never empty, whatever the status.
+     */
+    fun check(
+        front: FrontMatter.Result,
+        id: String?,
+        priorReportsStatus: String?,
+        report: (Int, String) -> Unit,
+    ): String? {
         val headings = MarkdownOutline.headings(front)
         val title = headings.firstOrNull { it.level == 1 }?.let { TITLE.matchEntire(it.text) }
         if (title == null) {
@@ -511,6 +526,25 @@ private object RecordBody {
                 section.content == 0 -> report(section.line, "the section `## $name` is empty")
             }
         }
+        checkPriorReports(front, headings, priorReportsStatus, report)
         return title?.groupValues?.get(2)
+    }
+
+    private fun checkPriorReports(
+        front: FrontMatter.Result,
+        headings: List<MarkdownOutline.Heading>,
+        priorReportsStatus: String?,
+        report: (Int, String) -> Unit,
+    ) {
+        val section = headings.firstOrNull { it.level == 2 && it.text == "## $PRIOR_REPORTS" }
+        when {
+            section == null && priorReportsStatus != null ->
+                report(
+                    front.bodyStartLine,
+                    "status is $priorReportsStatus, so the section `## $PRIOR_REPORTS` is required: where and with " +
+                        "which queries the search for an existing upstream report ran, on which day, and what it found",
+                )
+            section != null && section.content == 0 -> report(section.line, "the section `## $PRIOR_REPORTS` is empty")
+        }
     }
 }

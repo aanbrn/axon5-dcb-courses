@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/pull/5124"]
 reported: "2026-10-07"
-updated: "2026-11-26"
+updated: "2026-12-06"
 ---
 
 # UP-0014: A plain `@EntityCreator` without a payload yields no entity when no event exists, contrary to its Javadoc
@@ -101,6 +101,13 @@ Replace `@ForcedEntityCreator` with `@EntityCreator` in every marked file and de
 `mise x -- ./gradlew :command-service:test :command-service:integrationTest --console=plain`: first registrations,
 creations and subscriptions still succeed, and the consistency-marker assertion of `RegisterStudentIntegrationTest`
 still holds.
+
+## Prior reports
+
+No search for an existing report was recorded at the time. The record reports through the existing pull request
+[AxonIQ/AxonFramework#5124](https://github.com/AxonIQ/AxonFramework/pull/5124), opened on 2026-10-07 by someone else,
+instead of opening a new report, and drafts a comment in support of it. That comment is not published. Where and with
+which queries #5124 was found, and on which day, are not recorded.
 
 ## Upstream issue draft
 
