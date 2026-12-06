@@ -6,6 +6,8 @@ severity: minor
 files:
   - docs/adr/0013-upstream-records-and-workaround-markers.md
   - docs/templates/upstream-record.md
+completed: 2026-12-06
+status: completed
 ---
 
 ## Problem
