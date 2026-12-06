@@ -59,9 +59,13 @@ Quick task 261206-l4k ran the three steps above. Nothing was published, commente
   goes only once the new Axon release also meets the removal criteria of UP-0026. That is a planner decision and the
   author may change it.
 - The draft of the bug report is in UP-0026, follows the headings of the live `3_bug_report.md` and is not published.
-  The independent fresh-agent review that ADR-0013 prescribes runs next, then the author decides whether to report.
-- Open questions for the author: whether to report at all, whether the line before the footer should offer a fix pull
-  request (the draft does not), and whether to mention the observation that `RetryingCommandBus.dispatch` throws to its
-  caller when its delegate throws on the first dispatch (the draft leaves it out).
+  The independent fresh-agent review that ADR-0013 prescribes ran on 2026-12-06 with the verdict "needs changes". Quick
+  task 261206-mwp applied every item (S1 to S3, N1 to N6, O1, O2) to the draft and to the analysis of the record, with
+  the behaviour claims re-run on 5.4.2 and #4697 added to the Prior reports section as related, not as a report of this
+  defect.
+- Author decisions of 2026-12-06: the issue will be published; the draft ends, just before the footer, with the line
+  `Happy to send a fix PR with a regression test once this is confirmed.`; the throw of `RetryingCommandBus.dispatch`
+  on the first dispatch is mentioned in one sentence as an observation. The record says that the author decided to
+  report and that the draft is not yet published; the author still approves the final text before it is posted.
 
-This todo stays pending until the author decides whether to report UP-0026 upstream.
+This todo stays pending until UP-0026 is published upstream.
