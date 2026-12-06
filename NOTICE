@@ -47,6 +47,14 @@ Vale style
   https://github.com/vale-cli/Google and stays under the MIT licence of that project; the README.md in config/vale/
   names the pinned release and REUSE.toml records the licence.
 
+JSON schema
+
+  The schema in config/json-schemas/claude-code-settings.json is copied byte for byte from
+  https://github.com/SchemaStore/schemastore (src/schemas/json/claude-code-settings.json) and stays under the Apache-2.0
+  licence of that project. It reproduces the attribution notice of that project: "JSON Schema Store, Copyright
+  2015-Current Mads Kristensen and Contributors". The pin file beside it names the commit and REUSE.toml records the
+  licence.
+
 Axoniq Framework terms
 
   The Axoniq Framework modules and the Axon Server client are not open source. They are provided under the Axoniq

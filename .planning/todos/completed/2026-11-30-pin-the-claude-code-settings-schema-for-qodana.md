@@ -8,6 +8,8 @@ files:
   - qodana.yaml
   - .qodana/profiles/courses.xml
   - docs/adr/0018-qodana-profile-and-axon-framework-plugin.md
+completed: 2026-12-06
+status: completed
 ---
 
 ## Problem

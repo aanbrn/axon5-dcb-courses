@@ -257,11 +257,14 @@ build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/GitIgnoredPaths.
 
 # The Qodana gate, which the required `qodana` job of ci-success runs: its configuration (the digest-pinned image, the
 # profile path, the exclusions and the fail threshold), the committed inspection profile and the Spring entry-point list
-# of ADR-0018 and the Axon Framework plugin pin under `.qodana/`, and the launcher that CI and developers run it with.
+# of ADR-0018 and the Axon Framework plugin pin under `.qodana/`, the vendored Claude Code settings schema and its pin
+# under `config/json-schemas/` (the schema that JsonSchemaCompliance applies to `.claude/settings.json`), and the launcher
+# that CI and developers run it with.
 # An edit to any of them alone can switch inspections off, hide findings or make the job pass without analysing. The Qodana CLI reads `qodana.yml` before `qodana.yaml`, so an added `qodana.yml` would replace the governed
 # configuration while `scripts/qodana.sh` still validates `qodana.yaml`.
 qodana.yaml
 .qodana/**
+config/json-schemas/**
 qodana.yml
 scripts/qodana.sh
 

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "$schema": "../config/json-schemas/claude-code-settings.json",
   "permissions": {
     "ask": [
       "Edit(/.planning/config.json)",
@@ -85,6 +85,7 @@
       "Edit(/qodana.yaml)",
       "Edit(/qodana.yml)",
       "Edit(/.qodana/**)",
+      "Edit(/config/json-schemas/**)",
       "Edit(/scripts/qodana.sh)",
       "Edit(/scripts/doctor.sh)",
       "Edit(/tooling/doctor/**)",

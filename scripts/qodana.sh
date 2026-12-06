@@ -17,6 +17,10 @@
 # pinned in .qodana/axon-plugin.properties: it downloads that exact version from the JetBrains Marketplace,
 # refuses a zip whose SHA-256 differs from the pin before unpacking it, and mounts it read-only. A bad or
 # malformed pin, or a different plugin id, stops the script before Docker starts.
+# JsonSchemaCompliance validates .claude/settings.json against the schema named by its `$schema`, a relative path to the
+# vendored copy config/json-schemas/claude-code-settings.json, pinned in claude-code-settings.properties. Before Docker
+# starts, the launcher refuses a copy whose SHA-256 differs from the pin, a pin whose source is not a SchemaStore URL at
+# a full commit, a pin or copy that is not a regular file, and any other `$schema`. scripts/test-qodana.sh proves it.
 # QODANA_WORK_DIR defaults to ${XDG_CACHE_HOME:-$HOME/.cache}/axon5-dcb-courses/qodana and holds
 # `cache/analysis/<key>`, `cache/gradle`, `plugins/`, `results/` and `project/`. On colima it must be under $HOME,
 # the only directory the VM shares. The exit status is Qodana's own: 0 when clean, 255 when the problems
@@ -29,6 +33,36 @@ readonly LINTER_PATTERN='^jetbrains/qodana-jvm-community:[0-9]{4}\.[0-9]+@sha256
 readonly PLUGIN_ID='io.axoniq.ide.intellij'
 readonly VERSION_PATTERN='^[0-9]+(\.[0-9]+){1,3}$'
 readonly SHA256_PATTERN='^[0-9a-f]{64}$'
+
+# The vendored Claude Code settings schema: the one accepted form of the pinned source (a SchemaStore raw URL at a full
+# commit) and the one reference that `.claude/settings.json` may name as its `$schema`.
+readonly SCHEMA_SOURCE_PATTERN='^https://raw\.githubusercontent\.com/SchemaStore/schemastore/[0-9a-f]{40}/src/schemas/json/claude-code-settings\.json$'
+readonly SCHEMA_REFERENCE='../config/json-schemas/claude-code-settings.json'
+readonly SCHEMA_COPY='config/json-schemas/claude-code-settings.json'
+readonly SCHEMA_PIN='config/json-schemas/claude-code-settings.properties'
+
+# Prints the value of the key that occurs exactly once in the pin file given as the first argument.
+pin_value() {
+  local file="$1" key="$2" count
+  count="$(grep -c "^${key}=" "${file}" || true)"
+  if [[ "${count}" != 1 ]]; then
+    echo "qodana: ${file#"${project_dir}"/} must contain ${key}= exactly once" >&2
+    exit 1
+  fi
+  sed -n "s/^${key}=//p" "${file}"
+}
+
+# Prints the SHA-256 of a file with whichever of sha256sum and shasum exists.
+sha256_of() {
+  if command -v sha256sum >/dev/null; then
+    sha256sum "$1" | cut -d' ' -f1
+  elif command -v shasum >/dev/null; then
+    shasum -a 256 "$1" | cut -d' ' -f1
+  else
+    echo "qodana: neither sha256sum nor shasum is on PATH" >&2
+    exit 1
+  fi
+}
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 work_dir="${QODANA_WORK_DIR:-${XDG_CACHE_HOME:-${HOME}/.cache}/axon5-dcb-courses/qodana}"
@@ -55,6 +89,39 @@ fi
 
 if [[ ! -f "${project_dir}/qodana.yaml" ]]; then
   echo "qodana: qodana.yaml is missing from the project directory" >&2
+  exit 1
+fi
+
+# The Claude Code settings schema. JsonSchemaCompliance validates `.claude/settings.json` against the schema its
+# `$schema` names, so the gate must neither read a remote document nor a copy that differs from the reviewed one. The
+# pin, the copy and the settings come from the analysed tree, so they are checked here, before Docker starts: all three
+# are regular files, the pin names a SchemaStore raw URL at a full commit and a SHA-256, the copy has that SHA-256, and
+# `$schema` is the one proven relative reference. Nothing is downloaded or executed from these values.
+for schema_file in "${SCHEMA_PIN}" "${SCHEMA_COPY}" .claude/settings.json; do
+  if [[ -L "${project_dir}/${schema_file}" || ! -f "${project_dir}/${schema_file}" ]]; then
+    echo "qodana: ${schema_file} must be a regular file" >&2
+    exit 1
+  fi
+done
+schema_source="$(pin_value "${project_dir}/${SCHEMA_PIN}" source)"
+schema_sha256="$(pin_value "${project_dir}/${SCHEMA_PIN}" sha256)"
+if ! [[ "${schema_source}" =~ ${SCHEMA_SOURCE_PATTERN} ]]; then
+  echo "qodana: the source in ${SCHEMA_PIN} must be a raw.githubusercontent.com URL of claude-code-settings.json in SchemaStore at a full 40-character commit" >&2
+  exit 1
+fi
+if ! [[ "${schema_sha256}" =~ ${SHA256_PATTERN} ]]; then
+  echo "qodana: the sha256 in ${SCHEMA_PIN} must be 64 lower-case hexadecimal characters" >&2
+  exit 1
+fi
+schema_actual_sha256="$(sha256_of "${project_dir}/${SCHEMA_COPY}")"
+if [[ "${schema_actual_sha256}" != "${schema_sha256}" ]]; then
+  echo "qodana: ${SCHEMA_COPY} has SHA-256 ${schema_actual_sha256}, the pin expects ${schema_sha256}" >&2
+  exit 1
+fi
+schema_lines="$(grep -c '"[$]schema"' "${project_dir}/.claude/settings.json" || true)"
+schema_reference="$(sed -nE 's/^[[:space:]]*"[$]schema":[[:space:]]*"([^"]*)",?[[:space:]]*$/\1/p' "${project_dir}/.claude/settings.json" | head -n 1)"
+if [[ "${schema_lines}" != 1 || "${schema_reference}" != "${SCHEMA_REFERENCE}" ]]; then
+  echo "qodana: .claude/settings.json must contain exactly one \"\$schema\" line, and it must name ${SCHEMA_REFERENCE}" >&2
   exit 1
 fi
 
@@ -95,32 +162,9 @@ if [[ -L "${pin_file}" || ! -f "${pin_file}" ]]; then
   exit 1
 fi
 
-# Prints the value of the key that occurs exactly once in the pin file.
-pin_value() {
-  local key="$1" count
-  count="$(grep -c "^${key}=" "${pin_file}" || true)"
-  if [[ "${count}" != 1 ]]; then
-    echo "qodana: .qodana/axon-plugin.properties must contain ${key}= exactly once" >&2
-    exit 1
-  fi
-  sed -n "s/^${key}=//p" "${pin_file}"
-}
-
-# Prints the SHA-256 of a file with whichever of sha256sum and shasum exists.
-sha256_of() {
-  if command -v sha256sum >/dev/null; then
-    sha256sum "$1" | cut -d' ' -f1
-  elif command -v shasum >/dev/null; then
-    shasum -a 256 "$1" | cut -d' ' -f1
-  else
-    echo "qodana: neither sha256sum nor shasum is on PATH" >&2
-    exit 1
-  fi
-}
-
-plugin_id="$(pin_value id)"
-plugin_version="$(pin_value version)"
-plugin_sha256="$(pin_value sha256)"
+plugin_id="$(pin_value "${pin_file}" id)"
+plugin_version="$(pin_value "${pin_file}" version)"
+plugin_sha256="$(pin_value "${pin_file}" sha256)"
 if [[ "${plugin_id}" != "${PLUGIN_ID}" ]]; then
   echo "qodana: the plugin id must be ${PLUGIN_ID}, not ${plugin_id}" >&2
   exit 1

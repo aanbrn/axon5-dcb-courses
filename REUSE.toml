@@ -57,3 +57,13 @@ path = "config/vale/styles/Google/**"
 precedence = "override"
 SPDX-FileCopyrightText = "2018 - 2019 Joseph Kato"
 SPDX-License-Identifier = "MIT"
+
+# The Claude Code settings schema is copied byte for byte from SchemaStore (src/schemas/json/claude-code-settings.json).
+# config/json-schemas/claude-code-settings.properties names the pinned commit. The copy stays under the upstream
+# licence and cannot carry a header without ceasing to be a byte-identical copy; the pin file is the project's own
+# file and keeps the aggregate annotation.
+[[annotations]]
+path = "config/json-schemas/claude-code-settings.json"
+precedence = "override"
+SPDX-FileCopyrightText = "2015-Current Mads Kristensen and Contributors"
+SPDX-License-Identifier = "Apache-2.0"
