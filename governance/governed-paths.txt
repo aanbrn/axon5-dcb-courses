@@ -46,10 +46,11 @@
 #   - module build scripts: they cannot reach the root project under isolated projects. The exception
 #     is tooling/doctor: its build script registers the `doctor` task that the required doctor job
 #     runs, so it is governed below with its probe;
-#   - mise environment files (mise.<env>.toml, mise.<env>.local.toml): mise reads them only for a
-#     selected environment, and CI can select one only through a governed file, that is a
-#     workflow's MISE_ENV or the mise-action `mise_env` input under .github/**, or the `env` key
-#     of a governed rc file;
+#   - mise environment files (mise.<env>.toml, mise.<env>.local.toml) and their lockfiles
+#     (mise.<env>.lock, for example mise.upstream.lock): mise reads them only for a selected
+#     environment, and CI can select one only through a governed file, that is a workflow's
+#     MISE_ENV or the mise-action `mise_env` input under .github/**, or the `env` key of a
+#     governed rc file;
 #   - mise config files in subdirectories or outside the checkout: mise reads config from the
 #     filesystem root down to the current directory, and CI runs mise from the repository root.
 #     mise-action adds --monorepo only when a root config declares monorepo.config_roots, and
