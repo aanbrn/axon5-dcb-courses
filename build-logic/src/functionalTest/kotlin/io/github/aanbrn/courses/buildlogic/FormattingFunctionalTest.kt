@@ -176,6 +176,23 @@ class FormattingFunctionalTest {
     }
 
     @Test
+    fun `a vendored JSON schema is never formatted but its sibling files are`() {
+        val fixture = GradleFixture.standard(projectDir)
+        fixture.run("spotlessApply")
+        // The Claude Code settings schema is a byte for byte copy of the SchemaStore file that its pin records, and
+        // Prettier would reflow it and break the recorded checksum. Any other JSON file in the directory is still
+        // formatted.
+        fixture.file("config/json-schemas/claude-code-settings.json", MESSY_JSON)
+        fixture.file("config/json-schemas/other.json", MESSY_JSON)
+
+        fixture.runAndFail("spotlessPrettierCheck").output shouldContain "other.json"
+        fixture.run("spotlessApply")
+
+        fixture.read("config/json-schemas/claude-code-settings.json") shouldBe MESSY_JSON
+        fixture.read("config/json-schemas/other.json") shouldBe "{ \"name\": \"x\", \"items\": [1, 2, 3] }\n"
+    }
+
+    @Test
     fun `untracked files that git ignores are never formatted`() {
         git(projectDir, "init")
         val fixture = GradleFixture.standard(projectDir)
