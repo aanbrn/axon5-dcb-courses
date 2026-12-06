@@ -2,10 +2,10 @@
 id: "UP-0026"
 product: "axon"
 product-version: "5.4.2"
-status: "open"
+status: "reported"
 workaround: true
-upstream: []
-reported: null
+upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5379"]
+reported: "2026-12-06"
 updated: "2026-12-06"
 ---
 
@@ -455,9 +455,12 @@ Target: `AxonIQ/AxonFramework`, as a bug report that follows the headings of the
 2026-12-06 and unchanged against the planning-time reading. The behaviour is a hang of a documented public method with a
 reproducible trigger, so the bug template fits better than the enhancement template.
 
-Status on 2026-12-06: drafted, revised after one independent fresh-agent review (verdict "needs changes", every finding
-applied by quick task 261206-mwp), the author decided to report it, not yet published. The author approves the final
-text before it is posted, as the Publication rules of ADR-0013 say.
+Status on 2026-12-06: posted as [AxonIQ/AxonFramework#5379](https://github.com/AxonIQ/AxonFramework/issues/5379)
+with `gh issue create`, after one independent fresh-agent review (every finding applied by quick task 261206-mwp) and
+the author's approval of the text. The title is the `Title:` line below and the body is the block below, unchanged, read
+back with `gh issue view 5379 -R AxonIQ/AxonFramework --json title,body` on 2026-12-06. The template sets the issue type
+`Bug`, which `gh issue create` does not apply, so the type is left to the maintainers; read back the same day, the issue
+carried no labels and no type.
 
 Author decisions of 2026-12-06: report this upstream; end the draft, just before the footer, with the line that offers a
 fix pull request; mention in one sentence, as an observation, that `RetryingCommandBus.dispatch` throws to its caller

@@ -8,6 +8,8 @@ files:
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt
   - .planning/debug/conflict-retry-test-hang.md
   - docs/upstream/0026-retry-dispatcher-throw-never-completes.md
+completed: 2026-12-06
+status: completed
 ---
 
 ## Problem
@@ -68,4 +70,8 @@ Quick task 261206-l4k ran the three steps above. Nothing was published, commente
   on the first dispatch is mentioned in one sentence as an observation. The record says that the author decided to
   report and that the draft is not yet published; the author still approves the final text before it is posted.
 
-This todo stays pending until UP-0026 is published upstream.
+- Published on 2026-12-06 as [AxonIQ/AxonFramework#5379](https://github.com/AxonIQ/AxonFramework/issues/5379) after
+  the author approved the final text; UP-0026 is `reported`. Replies and the fix pull request (offered, sent only after a
+  maintainer confirms the bug) are followed in UP-0026.
+
+The investigation and the decision on reporting are done, so this todo is complete.
