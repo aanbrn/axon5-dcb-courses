@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-06T10:04:33.067Z"
+last_updated: "2026-12-06T11:30:07.831Z"
 last_activity: 2026-12-06
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 0f82dece61be6a1125eece3249fdf0ac2a08d808
+state_head: d4cb1d3f3fabd84bf63525d2f6872949c4b75e2d
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-06 - Completed quick task 261206-mwp: Apply the independent review to the UP-0026 issue draft
+Last activity: 2026-12-06 - Completed quick task 261206-nzv: Pin the Claude Code settings schema for the Qodana gate
 
 Progress: [██░░░░░░░░] 23%
 
@@ -313,6 +313,7 @@ Recent decisions affecting current work:
 | 261206-l4k | Investigate the second Axon 5.4.2 retry defect and record it as UP-0026 | 2026-12-06 | 6de288a | [261206-l4k-investigate-the-second-axon-5-4-2-retry-](./quick/261206-l4k-investigate-the-second-axon-5-4-2-retry-/) |
 | 261206-mwp | Apply the independent review to the UP-0026 issue draft | 2026-12-06 | c233da9 | [261206-mwp-apply-the-independent-review-to-the-up-0](./quick/261206-mwp-apply-the-independent-review-to-the-up-0/) |
 | 148 | Record the publication of UP-0026 as AxonIQ/AxonFramework#5379 | 2026-12-06 | 0f82dec | — |
+| 261206-nzv | Pin the Claude Code settings schema for the Qodana gate | 2026-12-06 | d4cb1d3 | [261206-nzv-pin-the-claude-code-settings-schema-for-](./quick/261206-nzv-pin-the-claude-code-settings-schema-for-/) |
 
 ## Deferred Items
 
