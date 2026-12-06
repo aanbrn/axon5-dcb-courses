@@ -1,0 +1,1 @@
+No external API integration: the task applies an independent review to the UP-0026 Markdown record and its pending todo; it only reads public upstream sources with read-only `gh` calls and re-runs copies of local scratch tests as evidence, and the detector's only signal comes from the plan's own negative statement.
