@@ -1,0 +1,1 @@
+No external API integration: the task investigates an Axon Framework defect and records it in Markdown upstream records, a todo and one Kotlin comment; it only reads public upstream sources with read-only `gh`, `curl` and WebFetch calls as evidence, and the detector's only signal comes from the plan's own negative statement.

@@ -58,7 +58,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 **Removing UP-0021 brings back a second Axon retry defect:**
 - Issue: UP-0021's removal step restores `RetryingCommandBus` with `AsyncRetryScheduler`. In Axon 5.4.2, that scheduler never completes the result when the dispatcher *throws* instead of returning a failed stream. The project's decorator treats a thrown failure like a returned one through `FutureUtils.runFailing` (`ConflictRetry.kt:136`). Axon's chain does not, and no UP record covers this defect yet.
-- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`, `docs/upstream/0021-stacked-message-stream-lost-callback.md` (step 3 of "How to verify removal"), `.planning/todos/pending/2026-12-05-investigate-the-second-axon-5-4-2-retry-defect-for-a-up-reco.md`
+- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`, `docs/upstream/0021-stacked-message-stream-lost-callback.md` (step 3 of "How to verify removal"), `.planning/todos/completed/2026-12-05-investigate-the-second-axon-5-4-2-retry-defect-for-a-up-reco.md`
 - Impact: If the workaround is removed after the Renovate bump to 5.4.3, callers can again wait forever.
 - Fix approach: Reproduce the defect against 5.4.3 before removing the workaround, and record it as its own UP record. The case "a conflict that the bus throws instead of returning is retried like a returned one" (`backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetryTest.kt:147`) stays as the gate.
 

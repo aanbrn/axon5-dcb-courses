@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-06T07:45:51.076Z"
+last_updated: "2026-12-06T10:04:33.067Z"
 last_activity: 2026-12-06
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 6b2844cce4730b025fe54c35e0bb727ea2e35270
+state_head: 0f82dece61be6a1125eece3249fdf0ac2a08d808
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-06 - Completed quick task 261206-k2x: Record the publication of UP-0022..UP-0025 in the upstream records and the todo
+Last activity: 2026-12-06 - Completed quick task 261206-mwp: Apply the independent review to the UP-0026 issue draft
 
 Progress: [██░░░░░░░░] 23%
 
@@ -148,7 +148,6 @@ Recent decisions affecting current work:
 - [2026-11-30] [tooling] Update GSD from 1.23.0 to 1.24.0 after its cooldown — [todo file](.planning/todos/pending/2026-11-30-update-gsd-to-1-24-0-after-cooldown.md)
 - [2026-12-01] [tooling] Generalize the reader gate beyond ADRs — [todo file](.planning/todos/pending/2026-12-01-generalize-the-reader-gate-beyond-adrs.md)
 - [2026-12-02] [tooling] Tell a cited source from reliance on outside reading in the reader test — [todo file](.planning/todos/pending/2026-12-02-tell-a-cited-source-from-reliance-on-outside-reading.md)
-- [2026-12-05] [docs] Investigate the second Axon 5.4.2 retry defect for a UP record — [todo file](.planning/todos/pending/2026-12-05-investigate-the-second-axon-5-4-2-retry-defect-for-a-up-reco.md)
 - [2026-12-05] [tooling] Report GSD generate-claude-md defects upstream — [todo file](.planning/todos/pending/2026-12-05-report-gsd-generate-claude-md-defects-upstream.md)
 - [2026-12-06] [docs] Add a local CodeRabbit review to the upstream PR checklist — [todo file](.planning/todos/pending/2026-12-06-add-a-local-coderabbit-review-to-the-upstream-pr-checklist.md)
 
@@ -311,6 +310,9 @@ Recent decisions affecting current work:
 | 261206-h9q | Apply the independent review findings to the GSD issue drafts UP-0022..UP-0025 | 2026-12-06 | f4e0ef8 | [261206-h9q-apply-the-independent-review-findings-to](./quick/261206-h9q-apply-the-independent-review-findings-to/) |
 | 261206-j1h | Apply the second review and the Claude Code run to the GSD issue drafts UP-0022..UP-0025 | 2026-12-06 | 51057e4 | [261206-j1h-apply-the-second-review-and-the-claude-c](./quick/261206-j1h-apply-the-second-review-and-the-claude-c/) |
 | 261206-k2x | Record the publication of UP-0022..UP-0025 in the upstream records and the todo | 2026-12-06 | 6b2844c | [261206-k2x-record-the-publication-of-up-0022-up-002](./quick/261206-k2x-record-the-publication-of-up-0022-up-002/) |
+| 261206-l4k | Investigate the second Axon 5.4.2 retry defect and record it as UP-0026 | 2026-12-06 | 6de288a | [261206-l4k-investigate-the-second-axon-5-4-2-retry-](./quick/261206-l4k-investigate-the-second-axon-5-4-2-retry-/) |
+| 261206-mwp | Apply the independent review to the UP-0026 issue draft | 2026-12-06 | c233da9 | [261206-mwp-apply-the-independent-review-to-the-up-0](./quick/261206-mwp-apply-the-independent-review-to-the-up-0/) |
+| 148 | Record the publication of UP-0026 as AxonIQ/AxonFramework#5379 | 2026-12-06 | 0f82dec | — |
 
 ## Deferred Items
 
