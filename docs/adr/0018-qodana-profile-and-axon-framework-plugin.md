@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-02"
+date: "2026-12-06"
 decision-makers: ["repository author (decision D-27 of phase 03, as amended on 2026-11-26)"]
 ---
 
@@ -540,3 +540,75 @@ Revisit:
 - when Renovate stops tracking the wrapper or the cooldown changes;
 - when the year.minor of the Qodana image changes: check that the inspection id still exists, because an element that no
   longer matches switches nothing off and a renamed inspection would report again, visibly.
+
+### Pinned Claude Code settings schema
+
+Amendment of 2026-12-06 (author decision): `JsonSchemaCompliance` validates `.claude/settings.json` against a vendored,
+checksum-pinned copy of the SchemaStore schema, and no remote schema is read for that file.
+
+The problem. The `$schema` of `.claude/settings.json` was the unpinned SchemaStore URL
+`https://json.schemastore.org/claude-code-settings.json`. On 2026-11-30, CI run 46366645538 on `main` failed with eight
+`JsonSchemaCompliance` problems on the two governance hooks, while the file and the image digest were unchanged.
+SchemaStore had added `onFailure` to command hooks on 2026-11-28 (commit 95063e32), so the schema that the URL served
+evidently still lacked the field. With `failThreshold: 0`, every Claude Code field that ships before SchemaStore catches
+up breaks the gate again, and the failure comes from a document that this repository does not control.
+
+Options considered:
+
+- A vendored copy of the schema, checked against a pinned checksum. Chosen.
+- Excluding `JsonSchemaCompliance` for the file. Rejected: the gate and the IDE would lose the validation of a file that
+  carries the governance hooks, and an exclusion hides a check that has no other owner.
+- Accepting a re-run as a known flake. Rejected: a required gate would depend on an external document that changes
+  without notice.
+
+The outcome and the guard:
+
+- The copy is `config/json-schemas/claude-code-settings.json`, byte for byte the SchemaStore file at commit
+  `5e3e9063eb6dc7aec2bbe2cbbf851533610af7b7`, which is older than the seven-day cooldown that Renovate applies. Its pin
+  `config/json-schemas/claude-code-settings.properties` records the source URL with the full commit and the SHA-256.
+- The `$schema` of `.claude/settings.json` is the relative path `../config/json-schemas/claude-code-settings.json`.
+  IntelliJ IDEA 2026.3 ranks a user mapping first, then the `$schema` property, then the built-in providers, and resolves
+  a `$schema` that is not an absolute URL against the file. The IDE therefore needs no configuration, and the Qodana
+  image uses the same mechanism as the IDE. Two runs of the committed result proved it (see the confirmation).
+- Claude Code declares `$schema` in its settings reader as an optional string, with the same factory as `apiKeyHelper`,
+  and the binary of the tested release 2.1.337 contains no reference to the schema URL. So it accepts the relative value
+  and never writes the URL back. A settings file that Claude Code rejects would switch off the governance hooks and ask
+  rules, which is why the evidence was collected before the change.
+- `scripts/qodana.sh` refuses to start Docker when the copy's SHA-256 differs from the pin, when the pin's source is not a
+  SchemaStore raw URL at a full commit, when the copy or the pin is a symbolic link, when a pin key is missing or
+  repeated, or when `.claude/settings.json` names any other `$schema`. `scripts/test-qodana.sh` proves each refusal and
+  the intact case without Docker or the network.
+- Spotless, editorconfig-checker and typos skip exactly that one file, and a functional test proves that Spotless leaves
+  the copy unchanged while a sibling JSON file is still formatted. REUSE resolves the copy to Apache-2.0 with the
+  SchemaStore copyright, and `NOTICE` carries the attribution that section 4(d) of that licence asks for.
+- `config/json-schemas/**` is a governed path with exactly one ask rule, so a change to the copy needs the
+  `governance-approved` label.
+- No Renovate manager tracks the copy. The `git-refs` data source follows the head of a branch, so it would propose every
+  SchemaStore commit, no data source follows the last commit that touched one file, and re-copying a file needs
+  post-upgrade commands that the repository does not use. The update procedure in `docs/tooling.md` (Qodana) replaces a
+  manager.
+
+Consequences:
+
+- Good, because the gate is deterministic: it validates against the same bytes on every run.
+- Good, because the IDE and the gate agree, with no mapping to set up.
+- Good, because drift is visible and governed: a changed copy fails the launcher before Docker starts.
+- Bad, because the copy lags new Claude Code settings until someone updates it. Until then the gate reports a field that
+  Claude Code accepts, and the fix is the update procedure, never an exclusion.
+- Bad, because updates are manual.
+
+Confirmation: two runs of `scripts/qodana.sh` on exports of the commit that introduced the copy (`f4bd16b`). In run A,
+the copy lacked `onFailure` in the command-hook branch. The run exited with 255 and reported eight problems, all
+`JsonSchemaCompliance` in `.claude/settings.json`, which is the 2026-11-30 failure reproduced. The remote schema has the
+field, so only the copy can produce those findings. In run B, the copy allowed an extra hook property that the remote
+schema forbids, and the settings file used it. The run exited with 0 and reported no problem, and its effective profile
+enables `JsonSchemaCompliance`, so the remote schema was not applied. The shell test, the functional test and the Qodana
+run on the final committed result of this change (0 problems) complete the confirmation.
+
+Revisit:
+
+- when Claude Code publishes its own schema or SchemaStore versions the file;
+- when the year.minor of the Qodana image changes: repeat the run A and run B check, because the precedence of the schema
+  sources could change;
+- when Renovate gains a data source that follows one file of a repository;
+- when Claude Code's `$schema` becomes stricter than an optional string.

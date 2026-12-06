@@ -2,6 +2,7 @@
   "Exclude": [
     "^LICENSES/",
     "^config/vale/styles/Google/",
+    "^config/json-schemas/claude-code-settings\\.json$",
     "gradle/wrapper/gradle-wrapper\\.jar$",
     "^\\.planning/",
     "^\\.claude/",
