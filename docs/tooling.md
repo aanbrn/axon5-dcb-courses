@@ -23,7 +23,9 @@ place where its version is declared, so there is exactly one thing to update whe
 ## Tools
 
 The `Version source` column holds `mise` for every tool pinned in the `[tools]` table of `mise.toml`.
-For those rows the `Tool` column also carries the exact `mise.toml` key in backticks.
+For those rows the `Tool` column also carries the exact `mise.toml` key in backticks. The tools of the opt-in `upstream`
+environment carry `mise.upstream.toml` as their `Version source` and are installed only with `MISE_ENV=upstream`;
+`checkToolingInventory` compares only the `mise` rows with `mise.toml`.
 
 | Tool                                                          | Purpose                                                                                                                               | Version source                             | Installation                                                                                                                                                                               | Used in             |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
@@ -73,6 +75,7 @@ For those rows the `Tool` column also carries the exact `mise.toml` key in backt
 | Renovate (`npm:renovate`)                                     | Validates the Renovate configuration with `renovate-config-validator`                                                                 | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | jq (`jq`)                                                     | JSON processing in scripts                                                                                                            | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI           |
 | GitHub CLI (`gh`)                                             | GitHub command-line client                                                                                                            | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI           |
+| CodeRabbit CLI (`http:coderabbit`)                            | Local review of an upstream patch before its pull request (ADR-0013)                                                                  | `mise.upstream.toml`                       | `MISE_ENV=upstream mise install` (opt-in)                                                                                                                                                  | local               |
 | Context7 MCP server (`npm:@upstash/context7-mcp`)             | Current library documentation for Claude Code (Axon 5, Gradle 9, Spring Boot 4)                                                       | `mise`                                     | `mise install`                                                                                                                                                                             | local (Claude Code) |
 | Playwright MCP server (`npm:@playwright/mcp`)                 | Browser-driven UI verification for Claude Code                                                                                        | `mise`                                     | `mise install`                                                                                                                                                                             | local (Claude Code) |
 | Axoniq agent skills (`axoniq-app-development@axoniq`)         | Axon 5 entity, DCB, event store and testing guidance for Claude Code                                                                  | `.claude/settings.json (ref)`              | Claude Code marketplace plugin, installed once per clone with `claude plugin install axoniq-app-development@axoniq --scope project`                                                        | local (Claude Code) |
@@ -523,6 +526,67 @@ Only these files under `.claude/` are tracked:
 
 The GSD installation and `settings.local.json` stay ignored. The project's own skills are to live in a
 repository-local plugin outside `.claude/`, introduced in Phase 8. The `verify-touched-modules` skill moves there then.
+
+## Upstream pull request review
+
+Before a pull request goes to an upstream repository that runs CodeRabbit, the maintainer reviews the patch locally with
+the CodeRabbit CLI, inside the upstream clone, as [ADR-0013](adr/0013-upstream-records-and-workaround-markers.md)
+prescribes under Publication. Only maintainers who publish upstream pull requests need the CLI, so it lives in the opt-in
+mise environment `upstream` (`mise.upstream.toml`, with its checksums in `mise.upstream.lock`). CI and other contributors
+never select that environment, and `mise.lock` does not list the CLI.
+
+**Plan and limits.** The Free plan does not expire: a new organisation gets a 14-day Advanced trial and then reverts to
+Free. The Free CLI allows 3 reviews per hour and 150 files per review
+([plans](https://docs.coderabbit.ai/management/plans.md)). A Free review is a basic static analysis unless CodeRabbit is
+installed on the target public repository, and then the CLI uses the OSS behaviour
+([CLI documentation](https://docs.coderabbit.ai/cli/index.md)). AxonFramework/AxonFramework has the CodeRabbit bot on every
+pull request.
+
+**Install.** From the repository root, run `MISE_ENV=upstream mise install`. It installs the CLI only from the
+checksums in `mise.upstream.lock`, because `locked = true` comes from `mise.toml`. If mise asks, trust the file with
+`mise trust mise.upstream.toml`. `MISE_ENV=upstream scripts/doctor.sh` checks the installation, and `coderabbit doctor`
+checks the CLI itself. Never run `coderabbit update`: it replaces the pinned binary with the latest release.
+
+**Login.** Run `coderabbit auth login` and sign in through the browser. The CLI keeps the login on your machine, not in the
+repository; the CLI help and documentation do not name the location, so `coderabbit auth status` shows whether you are
+signed in and `coderabbit auth logout` removes the login. Never pass `--api-key` on a command line or write a key into
+any file of a repository.
+
+**Review.** Resolve the pinned binary in this repository, then run it in the upstream clone, because the CLI has no
+option for the working directory and reads the upstream `.coderabbit.yaml` from the clone:
+
+```bash
+CODERABBIT=$(MISE_ENV=upstream mise which coderabbit)
+cd <upstream clone>
+git fetch <upstream remote>
+MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
+"$CODERABBIT" review --committed --base-commit "$MERGE_BASE"
+```
+
+Sync the branch with the upstream default branch first, and pass no `--config` from this repository, so that the
+upstream configuration applies. Only the diff of that comparison goes to CodeRabbit, and the vendor states that code is
+not used for training ([privacy](https://docs.coderabbit.ai/ide/privacy), [terms](https://www.coderabbit.ai/legal/msa)).
+The command names the comparison point with `--base-commit`, because `--base` saves its branch as the `coderabbit.baseBranch`
+Git preference of the clone. Add `--fresh` to review the whole patch instead of continuing from the previous local
+checkpoint of the clone.
+
+Triage every finding. Fix it in the commit that introduced the code, with a test for a defect, or answer it with a reason.
+Run the review again after the fixes until no finding is left unresolved. The Free limit of 3 reviews per hour allows a
+few rounds; wait for the next hour when it is reached.
+
+**Record.** Each run goes into the section `Local CodeRabbit review` of the record (`docs/templates/upstream-record.md`):
+date, `coderabbit --version`, the base revision and the reviewed head, the mode, and each finding with its resolution. The
+CLI output may not show the mode. Record OSS when CodeRabbit is installed on the upstream repository and Free when it is
+not, as the CLI documentation describes, and say how you decided.
+
+**Updates.** The pin moves only through a pull request: Renovate proposes a new CLI version from the npm package
+`coderabbit` (never automerged, after the seven-day cooldown) and the pull request body lists the steps. By hand, run
+`MISE_ENV=upstream mise lock http:coderabbit --platform linux-arm64,linux-x64,macos-arm64,macos-x64`, verify `SHA256SUMS` of
+`https://cli.coderabbit.ai/releases/<version>/` against `SHA256SUMS.sig` with the release key in the vendor's
+`install.sh`, compare the four checksums in `mise.upstream.lock` with it, and run `MISE_ENV=upstream mise install`.
+
+The review covers upstream pull requests only. Issue drafts stay with the fresh-agent review, and CodeRabbit on this
+repository's own pull requests is a separate decision.
 
 ## Notes
 

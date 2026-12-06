@@ -26,6 +26,7 @@ gradlew text eol=lf
 # Generated files are collapsed in pull requests and excluded from language statistics.
 gradle/gradle-daemon-jvm.properties linguist-generated
 mise.lock linguist-generated -diff
+mise.upstream.lock linguist-generated -diff
 gradle/verification-metadata.xml linguist-generated -diff
 pnpm-lock.yaml linguist-generated -diff
 frontend/**/generated/** linguist-generated

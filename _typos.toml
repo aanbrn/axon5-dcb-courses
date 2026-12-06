@@ -26,6 +26,7 @@ extend-exclude = [
   "/LICENSES/",
   # Generated lockfiles.
   "/mise.lock",
+  "/mise.upstream.lock",
   "/.mise/locks/",
   # Generated from the version catalog by the generateComposeVersions task.
   "/compose/versions.env",

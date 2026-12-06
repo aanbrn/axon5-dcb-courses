@@ -96,6 +96,19 @@
       extractVersionTemplate: "^v(?<version>.+)$",
     },
     {
+      // The mise manager does not support the http backend and CodeRabbit publishes no GitHub releases, so the pin of
+      // the CodeRabbit CLI in the opt-in upstream environment is read here. The vendor's npm installer package
+      // `coderabbit` (trusted publisher, maintainer at coderabbit.ai) is published with every CLI release, minutes after
+      // the binaries, so its publish time is a conservative release timestamp for the cooldown. Renovate reads only its
+      // registry metadata and never installs it.
+      customType: "regex",
+      description: "CodeRabbit CLI version in mise.upstream.toml (opt-in upstream mise environment, ADR-0013)",
+      managerFilePatterns: ["/^mise\\.upstream\\.toml$/"],
+      matchStrings: ['\\[tools\\."http:coderabbit"\\]\\s+version = "(?<currentValue>[^"]+)"'],
+      depNameTemplate: "coderabbit",
+      datasourceTemplate: "npm",
+    },
+    {
       customType: "regex",
       description: "Qodana linter image (tag and digest) in qodana.yaml",
       managerFilePatterns: ["/^qodana\\.yaml$/"],
@@ -376,6 +389,20 @@
       allowedVersions: "/^\\d{4}\\.\\d+$/",
       prBodyNotes: [
         "The Qodana tag must equal the IntelliJ IDEA year.minor used for development (docs/tooling.md). If this PR changes the year.minor, update IntelliJ IDEA to the same release, run `scripts/qodana.sh`, and fix or justify every new finding in this PR before merging. A digest-only update needs no IDE change.",
+      ],
+    },
+
+    // The CodeRabbit CLI runs on the maintainer's machine against upstream patches, so a release is reviewed by hand and
+    // its lockfile and signature steps are done on the branch. The cooldown is the seven days of the npm rule at the top,
+    // and no rule below sets `minimumReleaseAge` again.
+    {
+      description: "CodeRabbit CLI (opt-in upstream mise environment): never automerge, with the lockfile and signature steps",
+      matchManagers: ["custom.regex"],
+      matchFileNames: ["mise.upstream.toml"],
+      automerge: false,
+      addLabels: ["deps:mise"],
+      prBodyNotes: [
+        "This pull request changes only the version in `mise.upstream.toml`. Before merging, on this branch: run `MISE_ENV=upstream mise lock http:coderabbit --platform linux-arm64,linux-x64,macos-arm64,macos-x64`, verify `SHA256SUMS` of `https://cli.coderabbit.ai/releases/{{{newVersion}}}/` against its `SHA256SUMS.sig` with the release key of the vendor installer, compare the four checksums in `mise.upstream.lock` with it, commit `mise.upstream.lock`, run `MISE_ENV=upstream mise install` and `coderabbit --version`, and follow docs/tooling.md (Upstream pull request review).",
       ],
     },
 
