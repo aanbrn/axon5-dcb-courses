@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/detekt/detekt/issues/5501"]
 reported: "2022-11-03"
-updated: "2026-11-28"
+updated: "2026-12-06"
 ---
 
 # UP-0017: detekt resolves precompiled script plugins without a Gradle script definition
@@ -60,6 +60,13 @@ detekt/detekt#5501 or a linked change. A Renovate pull request that bumps `detek
 In a scratch copy, set `debug.set(true)` in the `detekt` block of `build-logic/build.gradle.kts` and run
 `./gradlew :build-logic:detektMain --rerun`. The record is resolved when the output has no "compiler errors found during
 analysis" line.
+
+## Prior reports
+
+No search for an existing report was recorded at the time. The record reports through the existing issue
+[detekt/detekt#5501](https://github.com/detekt/detekt/issues/5501), opened on 2022-11-03 by someone else, instead of
+opening a new one. A comment with the behaviour of 2.0.0-alpha.6 is not published. Where and with which queries #5501
+was found, and on which day, are not recorded.
 
 ## Upstream issue draft
 

@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5328", "https://github.com/AxonIQ/AxonFramework/pull/5374"]
 reported: "2026-11-23"
-updated: "2026-12-05"
+updated: "2026-12-06"
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -92,6 +92,30 @@ removal criteria yet. This is how the pin survives the deletion of the test: Axo
 #5328 both change how `KotlinReflectPropertyAccessStrategy` reads null values. Then delete `KotlinTagResolver`, its
 registration, its test and both markers, and run `mise x -- ./gradlew :command-service:integrationTest`: the capture and
 conflict tests still see their events through criteria built from the TypeIDs.
+
+## Prior reports
+
+The issue [AxonIQ/AxonFramework#5328](https://github.com/AxonIQ/AxonFramework/issues/5328) was published on 2026-11-23.
+No search for an existing report was recorded at the time: where it ran, with which queries and with which result are
+not recorded. The maintainer reported on the same day that the issue first looked like a duplicate of
+[AxonIQ/AxonFramework#3761](https://github.com/AxonIQ/AxonFramework/issues/3761), but that #3761 concerns
+`AnnotationBasedEntityIdResolver` and this one `AnnotationBasedTagResolver`, so it is an enhancement of its own.
+
+The overlapping maintainer draft
+[AxonIQ/AxonFramework#4995](https://github.com/AxonIQ/AxonFramework/pull/4995) came to light on 2026-11-27 during an
+independent review of the local branch, not through a recorded search, and the author then commented on it (section
+Upstream issue draft, "Coordination on 2026-11-27").
+
+The search of step 2 of the pull request gate ran again on 2026-12-02, live and before the branch work, as the same
+section logs under "Progress on 2026-12-02". It listed the 29 open pull requests of `AxonIQ/AxonFramework`, drafts
+included, with their changed files, and used `gh search` for `AnnotationBasedTagResolver`,
+`KotlinReflectPropertyAccessStrategy`, `PropertyAccessStrategy`, `EventTag`, `TagResolver` and "value class" in open
+pull requests and issues, and in those updated since 2026-11-27. Only #4995 touches any of the 17 files of the branch. The
+other hits were the unrelated open pull request #4334 and the issues #5328, #3761, #4177, #5313 and #4735, none of which
+proposes the same change. The pull request
+[AxonIQ/AxonFramework#5374](https://github.com/AxonIQ/AxonFramework/pull/5374) was opened on 2026-12-04, and its
+description states the overlap with #4995. The later review rounds read #4995 again live with GET requests only; the
+record gives no separate date or query for those reads.
 
 ## Upstream issue draft
 

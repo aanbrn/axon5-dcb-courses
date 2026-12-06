@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-01"
+date: "2026-12-06"
 decision-makers: ["repository author"]
 ---
 
@@ -43,13 +43,15 @@ the build at the introducing commit and into a reminder at the moment a dependen
 
 - **Records.** `docs/upstream/NNNN-<slug>.md`, from `docs/templates/upstream-record.md`, has front matter with the eight keys
   `id`, `product`, `product-version`, `status`, `workaround`, `upstream`, `reported` and `updated`, a `# UP-NNNN: <title>`
-  heading and the sections Symptom, Minimal reproduction, Root cause, Workaround, Removal criteria and How to verify removal.
-  The `product` names a version key of the catalog, a tool key of `mise.toml`, or `mise` (the mise version, the
-  top-level `min_version` of `mise.toml`), `gradle`, `java`, `node` or `action:<owner>/<repo>`, which is what the
-  advisory matches.
+  heading and the sections Symptom, Minimal reproduction, Root cause, Workaround, Removal criteria and How to verify removal
+  and, once the status leaves `open`, Prior reports. The `product` names a version key of the catalog, a tool key of
+  `mise.toml`, or `mise` (the mise version, the top-level `min_version` of `mise.toml`), `gradle`, `java`, `node` or
+  `action:<owner>/<repo>`, which is what the advisory matches.
 - **Lifecycle.** `open`, then `reported`, then `fixed-upstream`, then `workaround-removed`, or `wont-fix`. A `reported` record
   needs a non-empty `upstream` list with the issue or pull request URL and the `reported` date; a link to an existing
-  upstream issue counts, with that issue's opening date.
+  upstream issue counts, with that issue's opening date. Every status but `open` also needs the section Prior reports,
+  which says where and with which queries the search for an existing upstream report ran, on which day and what it found
+  (amendment of 2026-12-06).
 - **Markers.** A comment `UPSTREAM: UP-NNNN` sits on its own line next to the workaround. Every marker must name an existing
   record. A record with `workaround: true` needs at least one marker unless its status is `workaround-removed`, and a record
   with `workaround: false` or the status `workaround-removed` has none. The malformed `UP-00010` or `UP-0001x` are errors, not
@@ -100,10 +102,8 @@ to be necessary.
 
 1. **Fork.** The work happens in a fork cloned outside this repository, on a branch freshly based on the upstream default
    branch, and the branch is kept in sync with that branch before every verification run and before publication.
-2. **Search first.** Before any code is written, the upstream repository is searched for existing issues and for open and
-   draft pull requests that touch the same code, and an existing draft is joined by a comment instead of a competing
-   pull request. The case in point is AxonIQ/AxonFramework#4995, a maintainer's draft that fixes the same
-   `NullPointerException` and surfaced only during the review of the pull request for AxonIQ/AxonFramework#5328 (UP-0004).
+2. **Search first.** Before any code is written, the search that the amendment of 2026-12-06 below requires runs, with
+   open and draft pull requests that touch the same code included.
 3. **Code style.** The IntelliJ command-line formatter runs with the upstream scheme (`axon_code_style.xml` for Axon
    Framework) in dry-run mode, with a separate IDE configuration directory so that a running IDE does not interfere. Only
    the lines the change adds are judged, and untouched legacy formatting is not reformatted.
@@ -142,6 +142,25 @@ response and each answer with their dates and links, as UP-0003 does. The case i
 was updated on 2026-11-24, but the issue stayed unanswered until 2026-11-28, when the experiment the reply waited for was
 done.
 
+Amendment of 2026-12-06 (author decision): before any issue, discussion, forum post, comment or pull request goes to an
+upstream project, that project's issues, pull requests (open, draft, merged and closed), discussions and forum are
+searched for an existing report of the same problem, and before a pull request also for open and draft pull requests
+that touch the same code. The search is recorded in the section Prior reports of the record, with where and with which
+queries it ran, on which day and what it found, and `checkUpstreamRecords` requires that section in every record whose
+status is not `open`. When a report exists, the record links it and the author adds to it, with a comment on the issue
+or a comment that joins an existing draft pull request, instead of opening a duplicate issue or a competing pull
+request; such a link counts for `reported`, as the Lifecycle bullet says.
+
+The rest of the checklist holds for every upstream text. Each draft is self-contained for maintainers who do not know this
+repository, an independent fresh agent reviews every draft before the author sees it, every post ends with the
+AI-assistance footer in the form that the already published texts use, and replies to maintainers go into the issue, pull
+request or topic itself, as the amendment of 2026-11-28 says.
+
+The case in point is AxonIQ/AxonFramework#4995, a maintainer's draft that fixes the same `NullPointerException` and
+surfaced only during the review of the pull request for AxonIQ/AxonFramework#5328 (UP-0004); until this amendment only a
+pull request had a search rule. The 18 records that had left `open` on 2026-12-06 got the section that day, stating the
+search where the record, its history or its upstream thread shows one and saying plainly otherwise.
+
 ### Consequences
 
 - Good, because a workaround without a record, or an open record without a workaround, fails the build.
@@ -159,10 +178,11 @@ done.
 ### Confirmation
 
 - `checkUpstreamRecords` runs in `check`, with TestKit tests in `build-logic`; it fails on a missing record, a missing or
-  surplus marker, a malformed marker and a `reported` record without link and date.
+  surplus marker, a malformed marker, a `reported` record without link and date and a record whose status is not `open`
+  without a non-empty Prior reports section.
 - `scripts/upstream/test-changed-dependencies.sh` runs with the other shell tests in CI, and the `Upstream records advisory`
   job runs the script on every pull request.
-- Each published record carries the issue link and the date, which the check requires.
+- Each published record carries the issue link, the date and the Prior reports section, which the check requires.
 
 ## Pros and Cons of the Options
 
@@ -194,7 +214,8 @@ done.
 - Revisit the advisory when records matching a product without a pinned key become common (then a key for it is needed), and
   the publication gate when a second maintainer joins.
 - The amendment of 2026-11-27 (author decision, recorded by quick task 261127-iih) added the pull request steps under
-  Publication. UP-0004 records the overlap with AxonIQ/AxonFramework#4995 that step 2 guards against.
+  Publication. UP-0004 records the overlap with AxonIQ/AxonFramework#4995 that the search rule of the amendment of
+  2026-12-06, to which step 2 now refers, guards against.
 - The amendment of 2026-11-28 (author decision, recorded by quick task 261128-cl6 and refined the same day by quick task
   261128-dm9) added under Publication when a maintainer response on an issue, pull request or forum topic is answered
   there, when a short acknowledgment comes first, that no answer states the obvious, and that every statement in an
@@ -204,3 +225,7 @@ done.
   report a changed top-level `min_version` of `mise.toml` as the key `mise`. Before it, the advisory compared only the
   `[tools]` table of `mise.toml`, so a pull request that bumps mise changed no key and a record about mise itself, such
   as UP-0019, never showed.
+- The amendment of 2026-12-06 (author decision, recorded by quick task 261206-d7h) made the search for an existing report
+  the rule before every upstream publication, recorded in the Prior reports section that `checkUpstreamRecords` requires
+  past `open`, folded step 2 into it, wrote down the rest of the publication checklist, and backfilled the 18 records
+  past `open`. UP-0004 records the overlap that prompted it.

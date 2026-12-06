@@ -24,12 +24,15 @@ pinned key, such as colima, never matches the advisory; that is fine, say so in 
 
 Status lifecycle: open -> reported -> fixed-upstream -> workaround-removed, or wont-fix.
 - open: found and recorded, not yet reported upstream.
-- reported: moving here needs the issue or pull request URL in `upstream` and the date in `reported`; the check fails
-  without both. A link to an existing upstream issue counts, with that issue's opening date.
+- reported: moving here needs the issue or pull request URL in `upstream` and the date in `reported`, and the Prior
+  reports section; the check fails without them. A link to an existing upstream issue counts, with that issue's opening
+  date.
 - fixed-upstream: a released version contains the fix; the workaround is still in the code.
 - workaround-removed: the workaround is gone from the code, no marker is left and the Removal criteria are met.
 - wont-fix: upstream declined. A wont-fix record with `workaround: true` keeps its markers, because the workaround is
   now permanent.
+Every status but open also needs the Prior reports section below; the check fails without it, and fails an empty one in
+any status.
 
 Workaround and markers: a record with `workaround: true` and any status but workaround-removed needs at least one
 `UPSTREAM: UP-NNNN` comment (with the record's own number) next to the workaround in the code or configuration. A
@@ -39,6 +42,12 @@ Workaround section.
 Publication: an upstream issue is published, commented on or reacted to only after the author has explicitly
 approved the draft (UPS-03). Until then the draft stays in this record. Keep tokens, local paths with user names and
 e-mail addresses out of the record and the draft.
+Search first: before any issue, discussion, forum post, comment or pull request goes to an upstream project, search that
+project's issues, pull requests, discussions and forum for an existing report, and record the search in the Prior
+reports section. Link an existing report and add to it instead of opening a duplicate. Write the draft so that
+maintainers who do not know this repository understand it, have an independent fresh agent review it before the author
+sees it, and end every post with the AI-assistance footer that the published texts use. Answer maintainers in the issue
+itself, as ADR-0013 prescribes under "Publication (UPS-03)".
 A maintainer's response in the upstream issue, pull request or forum topic that contains a question, a request or a
 decision awaiting the author's confirmation is answered there, not only logged in this record. One answer says what
 was tried or decided and answers each of them; when the outcome takes noticeable time, a short acknowledgment comes
@@ -76,6 +85,14 @@ the fix.
 ## How to verify removal
 
 A concrete command or test that proves the defect is gone once the workaround is removed.
+
+## Prior reports
+
+Required once the status leaves `open`: `checkUpstreamRecords` fails a record without it and fails an empty one. Optional
+before. For each publication (the issue, the forum topic, a comment, the pull request) give the date, where the search
+ran (the project's issues, pull requests, discussions and forum), the queries, and the result, with a link to each
+related report and how it differs from this defect. When a report of the same problem exists, link it and add to it
+instead of opening a duplicate. When no search was recorded, say so plainly instead of inventing one.
 
 ## Upstream issue draft
 

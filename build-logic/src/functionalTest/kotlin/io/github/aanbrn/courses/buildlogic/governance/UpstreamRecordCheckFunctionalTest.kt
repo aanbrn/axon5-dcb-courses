@@ -36,6 +36,25 @@ class UpstreamRecordCheckFunctionalTest {
 
     private fun GradleFixture.upstream(name: String, content: String) = file("docs/upstream/$name", content)
 
+    /**
+     * Writes the record [name], whose `id` and title take the four-digit number that [name] starts with, with the
+     * required sections, without Prior reports and with `workaround: false`, so that it needs no marker. [changes]
+     * apply over the defaults and must not change `id`.
+     */
+    private fun GradleFixture.withoutPriorReports(name: String, vararg changes: Pair<String, String?>) {
+        val id = "UP-${name.take(NUMBER_DIGITS)}"
+        upstream(
+            name,
+            record(
+                "id" to "\"$id\"",
+                *changes,
+                workaround = "false",
+                title = "$id: ${name.substringAfter('-').removeSuffix(".md")}",
+                sections = SECTIONS,
+            ),
+        )
+    }
+
     private fun GradleFixture.fails(): String = runAndFail(TASK).output
 
     private fun GradleFixture.passes() {
@@ -108,6 +127,42 @@ class UpstreamRecordCheckFunctionalTest {
         output shouldContain "docs/upstream/0001-a.md:"
         output shouldContain "missing the section `## Root cause`"
         output shouldContain "the section `## Symptom` is empty"
+    }
+
+    @Test
+    fun `a record past open needs a non-empty Prior reports section while an open record may omit it`() {
+        val fixture = fixture()
+        fixture.withoutPriorReports(
+            "0001-a.md",
+            "status" to "reported",
+            "upstream" to "[\"https://github.com/o/r/issues/1\"]",
+            "reported" to "2026-11-20",
+        )
+        fixture.withoutPriorReports("0002-b.md", "status" to "fixed-upstream")
+        fixture.withoutPriorReports("0003-c.md", "status" to "workaround-removed")
+        fixture.withoutPriorReports("0004-d.md", "status" to "wont-fix")
+        fixture.withoutPriorReports("0005-e.md")
+        fixture.upstream(
+            "0006-f.md",
+            record(
+                "id" to "\"UP-0006\"",
+                workaround = "false",
+                title = "UP-0006: F",
+                sections = SECTIONS + PRIOR_REPORTS,
+                emptySection = PRIOR_REPORTS,
+            ),
+        )
+
+        val output = fixture.fails()
+
+        val required = "the section `## Prior reports` is required"
+        output shouldContain "docs/upstream/0001-a.md:11: status is reported, so $required"
+        output shouldContain "docs/upstream/0002-b.md:11: status is fixed-upstream, so $required"
+        output shouldContain "docs/upstream/0003-c.md:11: status is workaround-removed, so $required"
+        output shouldContain "docs/upstream/0004-d.md:11: status is wont-fix, so $required"
+        output shouldContain "docs/upstream/0006-f.md:"
+        output shouldContain "the section `## Prior reports` is empty"
+        output shouldNotContain "0005-e.md"
     }
 
     @Test
@@ -574,6 +629,7 @@ class UpstreamRecordCheckFunctionalTest {
 
     private companion object {
         const val TASK = "checkUpstreamRecords"
+        const val NUMBER_DIGITS = 4
 
         val SECTIONS =
             listOf(
@@ -584,6 +640,9 @@ class UpstreamRecordCheckFunctionalTest {
                 "Removal criteria",
                 "How to verify removal",
             )
+
+        /** The section that a record past `open` needs in addition to [SECTIONS]; an `open` record may omit it. */
+        const val PRIOR_REPORTS = "Prior reports"
 
         val DEFAULTS: Map<String, String?> =
             linkedMapOf(
@@ -599,13 +658,13 @@ class UpstreamRecordCheckFunctionalTest {
 
         /**
          * A valid record whose front matter values are the raw YAML text of [changes] over the defaults; a null value
-         * drops the key. The first line of the body is the title heading, and every section of [sections] has one line
-         * of text except [emptySection].
+         * drops the key. The first line of the body is the title heading, and every section of [sections], by default
+         * the required ones and Prior reports, has one line of text except [emptySection].
          */
         fun record(
             vararg changes: Pair<String, String?>,
             title: String = "UP-0001: Capture hook",
-            sections: List<String> = SECTIONS,
+            sections: List<String> = SECTIONS + PRIOR_REPORTS,
             workaround: String? = null,
             emptySection: String? = null,
         ): String {

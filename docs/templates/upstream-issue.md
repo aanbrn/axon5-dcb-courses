@@ -3,6 +3,10 @@ Skeleton for an upstream issue, written for the maintainers of the product, who 
 into the "Upstream issue draft" section of the record in docs/upstream/ and publish it only after the author has
 approved it (UPS-03). It must contain no tokens, local paths with user names, e-mail addresses or other private data.
 A forum draft is posted as ADR-0013 prescribes under "Publication (UPS-03)", never filled in one automated action.
+Before drafting, search the project's issues, pull requests, discussions and forum for an existing report, and record the
+search in the Prior reports section of the record; link an existing report and add to it instead of opening a duplicate.
+An independent fresh agent reviews the draft before the author sees it, and the posted text ends with the AI-assistance
+footer, as ADR-0013 prescribes under "Publication (UPS-03)".
 -->
 
 # <short summary of the defect>

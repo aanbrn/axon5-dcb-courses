@@ -6,7 +6,7 @@ status: "fixed-upstream"
 workaround: false
 upstream: ["https://github.com/jdx/mise/issues/16284", "https://github.com/jdx/mise/pull/16283"]
 reported: "2026-11-30"
-updated: "2026-12-01"
+updated: "2026-12-06"
 ---
 
 # UP-0019: mise saves a GitHub CDN error page with status 618 as the download and fails the checksum
@@ -100,6 +100,14 @@ Lint, Doctor and Secret scan jobs install the tools with a cold cache (their log
 Because the failure hit only about one cold-cache job in twelve, a green run alone is weak evidence, and a later
 checksum mismatch on mise 2026.12.0 or later would mean that the root cause above is wrong. The direct check is the
 local 618 reproduction above with mise 2026.12.0 or later: the first answer is retried and the install succeeds.
+
+## Prior reports
+
+No search for an existing report was recorded at the time. The record reports through two existing items instead of
+opening a new report: the issue [jdx/mise#16284](https://github.com/jdx/mise/issues/16284), opened on 2026-11-30 by
+someone else and closed on 2026-12-01, and the pull request [jdx/mise#16283](https://github.com/jdx/mise/pull/16283),
+which fixes it. Nothing is published to either. Where and with which queries they were found, and on which day, are not
+recorded.
 
 ## Upstream issue draft
 

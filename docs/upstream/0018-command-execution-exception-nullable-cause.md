@@ -6,7 +6,7 @@ status: "fixed-upstream"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5350", "https://github.com/AxonIQ/AxonFramework/pull/5359"]
 reported: "2026-11-29"
-updated: "2026-12-02"
+updated: "2026-12-06"
 ---
 
 # UP-0018: The constructors of CommandExecutionException require a cause, although its base class accepts none
@@ -105,6 +105,26 @@ run
 `mise x -- ./gradlew :command-service:test --tests '*ConflictRetryTest' :command-service:integrationTest --tests '*OverloadIntegrationTest'`.
 The class compiles under the strict mode, the overload keeps no cause, and its details still read `CommandOverloaded`
 after the Axon Server hop.
+
+## Prior reports
+
+The issue [AxonIQ/AxonFramework#5350](https://github.com/AxonIQ/AxonFramework/issues/5350) was published on 2026-11-29.
+The record shows the research of that day into the history of the constructors (section Root cause), and step 2 of the
+pull request gate states that on 2026-11-29 a search of `AxonIQ/AxonFramework` for issues and for open and draft pull
+requests that touch `CommandExecutionException`, `QueryExecutionException` or `HandlerExecutionException` had the open
+pull request #5208 as its only hit; #5208 adds a `VersionedType` constructor to both exception classes for #4949 and is
+not a competing fix. The queries of that search are not recorded, nor is it recorded whether it ran before the issue was
+posted. No search was recorded for the comment of 2026-11-30 in which the author accepted the maintainer's invitation.
+
+The search of step 2 ran again on 2026-12-01, before any code was written (section Upstream issue draft, "Progress on
+2026-12-01"). It listed the open pull requests of `AxonIQ/AxonFramework`, drafts included, with their changed files,
+and used `gh search` for `CommandExecutionException`, `QueryExecutionException` and `HandlerExecutionException` in open
+pull requests and issues and in those updated or closed since 2026-11-29. The only pull request that touches the three
+classes is #5208 (open, not a draft, not merged, last updated on 2026-11-19). The text search also found the open pull
+request #3944, which changes none of the three files. The issue hits were #5350 itself, #4949 (the issue of #5208) and
+the unrelated #1415, and none of the three files changed upstream since 2026-11-29. The pull request
+[AxonIQ/AxonFramework#5359](https://github.com/AxonIQ/AxonFramework/pull/5359) followed on 2026-12-01 and names #5208 in
+its description.
 
 ## Upstream issue draft
 
