@@ -14,12 +14,13 @@ updated: "2026-12-06"
 ## Symptom
 
 `gsd-tools generate-claude-md` in link mode (`claude_md_assembly.mode` set to `link`, or
-`claude_md_assembly.blocks.<section>` for single sections) writes each managed section as an `@` import with the path of
-the planning document relative to the project root, for example `@.planning/codebase/STACK.md`. The path is the same
-whatever directory the output file is in. Claude Code resolves a relative import against the file that contains it, not
-against the working directory. The default output file is `.claude/CLAUDE.md`, so the import points at
-`.claude/.planning/codebase/STACK.md`, which does not exist, and the document never loads. Every project that keeps the
-default output path is affected.
+`claude_md_assembly.blocks.<section>` set to `link` for single sections) writes each managed section as an `@` import
+with the path of the planning document relative to the project root, for example `@.planning/codebase/STACK.md`. The
+path is the same whatever directory the output file is in. Claude Code resolves a relative import against the file that
+contains it, not against the working directory. The default output file is `.claude/CLAUDE.md`, so the import points at
+`.claude/.planning/codebase/STACK.md`, which does not exist, and the document never loads. The author observed the
+missing load in Claude Code 2.1.337 on 2026-12-06 (see Minimal reproduction). Every project that keeps the default
+output path is affected.
 
 Found on 2026-12-05 while a regeneration of this repository's `.claude/CLAUDE.md` was previewed in a scratch copy
 (`claude_md_path` is `./.claude/CLAUDE.md` in `.planning/config.json`), and reproduced on 2026-12-06 with the fixture
@@ -82,7 +83,19 @@ next to it.
 A root `CLAUDE.md` that already holds one hand-written line and no GSD markers is left alone. Run without `--force`, the
 same fixture reports `"action": "skipped"`, with a reason that says the existing instruction file has no GSD markers and
 is not overwritten without `--force`, and the file stays as it was (the guard at line 1108 of
-`gsd-core/bin/lib/profile-output.cjs`). With `--force` the managed sections are written below the hand-written line.
+`gsd-core/bin/lib/profile-output.cjs`). With `--force` the run appends the GSD sections below the existing text, and the
+hand-written line stays first (`updateSection`, line 273, the `appended` result for a section without markers; checked
+again on 2026-12-06 in a fresh fixture).
+
+The author ran Claude Code by hand on 2026-12-06 on macOS: Claude Code 2.1.337, an interactive session, a trusted folder
+that is a git repository. Fixture A is the output of step 2, with `.planning/codebase/STACK.md` holding the heading
+`# Technology Stack`, the heading `## Languages` and the bullet `- Kotlin 2.4`. In A, `/context` lists under Memory
+files `~/.claude/CLAUDE.md` (199 tokens) and `.claude/CLAUDE.md` (472 tokens) and no imported file. Asked what the
+Technology Stack section of its project instructions says, Claude answered that the section is the single line
+`@.planning/codebase/STACK.md`, that the import was not expanded, and it read the file with a tool. Fixture B is the same
+with the two import lines rewritten to `@../.planning/PROJECT.md` and `@../.planning/codebase/STACK.md`, the fix that the
+draft proposes. In B, `/context` lists `~/.claude/CLAUDE.md` (199 tokens), `.claude/CLAUDE.md` (474 tokens),
+`.planning/PROJECT.md` (25 tokens) and `.planning/codebase/STACK.md` (31 tokens), so both imported documents load.
 
 ## Root cause
 
@@ -99,8 +112,8 @@ link paths, 1161 for the default output path, 1203 to 1209 for `buildSectionCont
 body
 ([permalink](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L1203-L1209)).
 The code is unchanged on `main` (commit `a2d97ec040`, read on 2026-12-06). On `next`, the default branch (commit
-`6936743236`, read the same day), only the `cwd` parameter of the generators changed to a project context (`ctx`); the
-cited logic is unchanged, and it sits at lines 1218 to 1224 and 1274 to 1276.
+`6936743236`, read the same day), the generators and the command functions take a project context (`ctx`) instead of
+`cwd`; the cited logic is unchanged, and it sits at lines 1218 to 1224 and 1274 to 1276.
 
 The Claude Code documentation (https://code.claude.com/docs/en/memory, fetched on 2026-12-06) says: "A project CLAUDE.md
 can be stored in either `./CLAUDE.md` or `./.claude/CLAUDE.md`." and "Relative paths resolve relative to the file
@@ -111,7 +124,8 @@ The GSD configuration reference describes link mode as writing "`@.planning/<sou
 where "Claude Code expands the reference at runtime" (`docs/CONFIGURATION.md`, row `claude_md_assembly.mode`, line 200
 at the v1.24.0 commit), and the feature page documents `claude_md_path` as defaulting to `./.claude/CLAUDE.md`
 (`docs/features/configurable-claudemd-path.md`, REQ-CMDPATH-01). With that default the documented import does not
-expand.
+expand. The author's Claude Code run of 2026-12-06 (Minimal reproduction) confirms the resolution rule: with the
+generated file `/context` lists no imported document, and with `../` paths it lists both.
 
 ## Workaround
 
@@ -119,8 +133,9 @@ None in code. By the author's decision of 2026-12-05, the managed Technology Sta
 sections of `.claude/CLAUDE.md` stay as they are, in embed mode, and no file adopts link mode until the imports resolve.
 No file carries a marker for this record.
 
-The draft names `claude_md_path` set to `./CLAUDE.md` as a partial workaround. It fits a new root file only, because a
-hand-written root `CLAUDE.md` without GSD markers is left untouched unless `--force` is passed.
+The draft names `claude_md_path` set to `./CLAUDE.md` as a partial workaround. It fits a new root file, or a run
+with `--force`, which appends the GSD sections below the existing text, because a hand-written root `CLAUDE.md` without
+GSD markers is otherwise left untouched.
 
 ## Removal criteria
 
@@ -132,7 +147,8 @@ fix.
 
 Rerun the Minimal reproduction with the `gsd-tools.cjs` of the fixed release. The import lines in `.claude/CLAUDE.md`
 name the documents as seen from `.claude/`, for example `@../.planning/codebase/STACK.md`, and the file that such a
-line names exists. With `claude_md_path` set to `./CLAUDE.md` the lines stay `@.planning/...`.
+line names exists. With `claude_md_path` set to `./CLAUDE.md` the lines stay `@.planning/...`. In an interactive Claude Code session in
+the fixture, `/context` also lists both imported documents under Memory files, a check only a person can run.
 
 ## Prior reports
 
@@ -167,7 +183,7 @@ Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report
 `https://github.com/open-gsd/gsd-core/issues/new?template=bug_report.yml` by pasting each block field into the field of
 the same label. The footer closes `Additional context`, and the form appends the Privacy Checklist after it.
 
-Status on 2026-12-06: drafted, reviewed by an independent fresh agent and revised, not published, and waiting for the
+Status on 2026-12-06: drafted, revised after two independent reviews by fresh agents, not published, and waiting for the
 author's approval. By the author's decision of 2026-12-06 the line before the footer offers a fix pull request with a
 regression test once a maintainer confirms the bug. Publication order: UP-0022, UP-0023, UP-0024, UP-0025, with
 UP-0022 first because the UP-0023 and UP-0025 drafts write `#<UP-0022 issue>`, which the publisher replaces with that
@@ -193,7 +209,7 @@ Form fields outside the block:
 ````markdown
 ### What happened?
 
-`gsd-tools generate-claude-md` in link mode (`claude_md_assembly.mode` set to `link`, or `claude_md_assembly.blocks.<section>` for single sections) writes each managed section as an `@` import with the path of the planning document relative to the project root, for example `@.planning/codebase/STACK.md`. The path is the same whatever directory the output file is in. With the default output file `.claude/CLAUDE.md`, Claude Code resolves the import against `.claude/`, where `.planning/codebase/STACK.md` does not exist, so the document is never loaded.
+`gsd-tools generate-claude-md` in link mode (`claude_md_assembly.mode` set to `link`, or `claude_md_assembly.blocks.<section>` set to `link` for single sections) writes each managed section as an `@` import with the path of the planning document relative to the project root, for example `@.planning/codebase/STACK.md`. The path is the same whatever directory the output file is in. With the default output file `.claude/CLAUDE.md`, Claude Code resolves the import against `.claude/`, where `.planning/codebase/STACK.md` does not exist, so the document is never loaded.
 
 ### What did you expect?
 
@@ -246,11 +262,13 @@ ls: .claude/.planning/codebase/STACK.md: No such file or directory
 
 ### Workaround (if any)
 
-Embed mode, the default, which writes the content instead of an import. Setting `claude_md_path` to `./CLAUDE.md` at the project root also works as far as the paths go: the root file gets the same `@.planning/...` lines, and the files they name exist next to it. A hand-written root `CLAUDE.md` without GSD markers is left untouched unless `--force` is passed (`profile-output.cjs`, line 1108), so the root-file route fits a new root file or a run with `--force`.
+Embed mode, the default, which writes the content instead of an import. Setting `claude_md_path` to `./CLAUDE.md` at the project root also works as far as the paths go: the root file gets the same `@.planning/...` lines, and the files they name exist next to it. A hand-written root `CLAUDE.md` without GSD markers is left untouched unless `--force` is passed (`profile-output.cjs`, line 1108), so the root-file route fits a new root file, or a run with `--force`, which appends the GSD sections below the existing text (`updateSection`, line 273).
 
 ### Additional context
 
-Claude Code 2.1.337 on macOS 27.2.1 (Darwin 27.2.0), Node.js v24.20.0, zsh. I first saw this with GSD 1.23.0 installed locally with `npx @opengsd/gsd-core --claude --local`. The output above came from running `gsd-core/bin/gsd-tools.cjs` of the published 1.24.0 package with `node` in a fresh directory, the script that the `gsd-tools` bin of the package points at, so the `npx` command in the steps runs the same code. I did not run Claude Code against the generated file: that imports resolve against the importing file is taken from the documentation quoted above.
+Claude Code 2.1.337 on macOS 27.2.1 (Darwin 27.2.0), Node.js v24.20.0, zsh. I first saw this with GSD 1.23.0 installed locally with `npx @opengsd/gsd-core --claude --local`. Output above is from `node gsd-core/bin/gsd-tools.cjs` of the published 1.24.0 package (the `gsd-tools` bin target) in a fresh directory.
+
+I also ran Claude Code 2.1.337 in an interactive session in a fixture like the one in the steps (a trusted folder in a git repository). With the generated file, `/context` lists `~/.claude/CLAUDE.md` and `.claude/CLAUDE.md` under Memory files and no imported file. Asked what the Technology Stack section of its project instructions says, Claude answered that the section is the single line `@.planning/codebase/STACK.md`, that the import was not expanded, and read the file with a tool. With the two lines rewritten to `@../.planning/PROJECT.md` and `@../.planning/codebase/STACK.md`, `/context` also lists `.planning/PROJECT.md` and `.planning/codebase/STACK.md`. This confirms the resolution rule quoted above and the fix proposed below.
 
 **Analysis**
 
@@ -258,13 +276,13 @@ In `gsd-core/bin/lib/profile-output.cjs` of 1.24.0, every section generator retu
 
 The same lines in the TypeScript source at the v1.24.0 commit: [link paths](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L418) (`src/profile-output.cts` lines 418, 427 to 431, 466 and 483), [default output path](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L1161), [`buildSectionContent`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L1203-L1209) and the [`--auto` expected body](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L1259-L1261).
 
-I read the same file on `main` (commit a2d97ec04071a9d309e0304f11ba23a0c27b2631) and on `next` (commit 6936743236ceb92132d7328fc66b705097caec11) on 2026-12-06. `main` is identical to the v1.24.0 source. On `next` only the `cwd` parameter of the generators changed to a project context (`ctx`); the cited logic is unchanged, and it sits at lines 1218 to 1224 and 1274 to 1276.
+I read the same file on `main` (commit a2d97ec04071a9d309e0304f11ba23a0c27b2631) and on `next` (commit 6936743236ceb92132d7328fc66b705097caec11) on 2026-12-06. `main` is identical to the v1.24.0 source. On `next` the generators and the command functions take a project context (`ctx`) instead of `cwd`; the cited logic is unchanged, and it sits at lines 1218 to 1224 and 1274 to 1276.
 
 **Proposed fix**
 
 Would it be right to write the import as the path from the directory of the output file to the document, for example `path.relative(path.dirname(outputPath), path.join(cwd, gen.linkPath))` with forward slashes, and to use the same value in `buildSectionContent` and in the `--auto` expected body? For `.claude/CLAUDE.md` that gives `@../.planning/codebase/STACK.md`, and for a root `CLAUDE.md` it keeps `@.planning/codebase/STACK.md`. A test for the default `.claude/CLAUDE.md` would pin it.
 
-Two edge cases need a decision. An absolute `claude_md_path` or `--output` outside the project, or a special target such as `/dev/stdout`, gives an odd relative path. And the expected body of `--auto` (lines 1139 to 1141) would change too, so existing files with the old import would then look edited to `--auto`, and the comparison may need to accept the old form once.
+Three edge cases need a decision. An absolute `claude_md_path` or `--output` outside the project, or a special target such as `/dev/stdout`, gives an odd relative path. Non-Claude instruction files such as `.github/copilot-instructions.md` would get a `../` path too, though those runtimes may not expand `@` imports at all. And the expected body of `--auto` (lines 1139 to 1141) would change too, so existing files with the old import would then look edited to `--auto`, and the comparison may need to accept the old form once.
 
 **Related**
 
