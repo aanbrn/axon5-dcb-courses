@@ -18,6 +18,8 @@ extend-exclude = [
   "/.claude/skills/dynamic-consistency-boundaries/references/",
   # The vendored Vale Google style is a byte for byte copy (config/vale/README.md names the pinned release).
   "/config/vale/styles/Google/",
+  # The vendored Claude Code settings schema is a byte for byte copy (its pin file names the SchemaStore commit).
+  "/config/json-schemas/claude-code-settings.json",
   # The official TypeID test vectors are copied byte for byte and contain deliberately invalid identifiers.
   "/backend/contracts/kernel/src/test/resources/typeid/",
   # Verbatim licence texts.
