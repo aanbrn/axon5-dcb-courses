@@ -7,6 +7,7 @@ files:
   - .claude/CLAUDE.md
   - .claude/gsd-core/bin/lib/profile-output.cjs
   - .planning/codebase/ARCHITECTURE.md
+  - docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md
 ---
 
 ## Problem
@@ -37,3 +38,10 @@ record if a workaround stays in the repository.
 
 After link mode is fixed: switch Conventions, Architecture and Stack in `.claude/CLAUDE.md` to link mode through
 `claude_md_assembly`, regenerate, and update the Decision Precedence sentence in the same change.
+
+## Upstream records
+
+- [UP-0022](../../../docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md) (open): link mode writes `@`
+  imports relative to the project root.
+
+This todo stays pending until the four issues are published and link mode is adopted.
