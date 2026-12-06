@@ -9,7 +9,7 @@ reported: "2026-11-21"
 updated: "2026-12-05"
 ---
 
-# UP-0021: Stacked message streams lose the callback for an entry that arrives during a nested read, so a retried command can wait for good
+# UP-0021: Stacked message streams lose the callback for an entry that arrives during a nested read, so a command can wait for good
 
 ## Symptom
 
@@ -24,7 +24,18 @@ retry, every stream above it reporting "not ready", and no callback pending anyw
 test: Axon's own `RetryingCommandBus` with an `AsyncRetryScheduler` and the project's policy hangs the same way, without
 any stream of the project's own on top, so a production command whose retry completes at the wrong moment leaves its
 caller waiting for good. The upstream pull request names the chain that sources an entity
-(`onNext().filter().onComplete()`) as exposed too; no change in this repository covers that chain.
+(`onNext().filter().onComplete()`) as exposed too.
+
+That chain failed the same day, after the retry workaround below was on `main`. `SubscribeRaceIntegrationTest`, case
+"one student races for four courses and exactly three are subscribed without an error", timed out in CI on pull request
+#72 (run 47521071944): one of four concurrent `SubscribeStudent` commands never completed, and the test's wait for it
+threw a `TimeoutException` after 60 seconds. Axon's unit-of-work janitor logged "UnitOfWork of CommandBus is taking a
+long time to process" every second from the tenth on, for a unit of work bound to the retry thread `conflict-retry-1`,
+which sat idle in `ScheduledThreadPoolExecutor.take`. The command's unit of work, below the retry decorator, was stuck
+in Axon's own event-store read: the read of the idempotency check
+([ADR-0021](../adr/0021-idempotency-keys-inside-the-decision.md)) or the sourcing of the state that the decision reads.
+Every command runs both reads, in a first attempt as well as in a retry, so any command could wait until Axon's
+unit-of-work timeout fails it after 60 seconds.
 
 Observed with Axon Framework 5.4.2 on JDK 25. Axon Framework 5.4.1 is not affected.
 
@@ -97,6 +108,94 @@ the workaround. With Axon's plain `AsyncRetryScheduler`, which lacks the extra `
 once in 20,000 iterations in one run and not at all in another. Without the spin, the scenario of the test hung once in
 160,000 runs.
 
+The event-store read hangs the same way. The second program needs the same classpath. Its source buffers what a producer
+thread delivers and calls its consumer back after every message and after the end, as the Axon Server connector's
+`SourcingEventMessageStream` does, and it is read through the chain that Axon builds for a sourcing read, two `onNext`
+stages, then `filter` and `onComplete`, consumed by `reduce`. The producer delivers an event, the consistency marker and
+the end while the consumer's first read is fetching:
+
+```java
+public class SourcingRepro {
+
+    static final Object END = new Object();
+
+    // Buffers what the producer delivers and calls back after every message and after the end, like the connector.
+    static final class BufferedSource implements MessageStream<Message> {
+        final ConcurrentLinkedQueue<Object> buffer = new ConcurrentLinkedQueue<>();
+        private volatile Runnable callback = () -> {};
+        volatile Runnable afterEmptyRead;
+
+        void deliver(Object item) { buffer.add(item); callback.run(); }
+
+        @SuppressWarnings("unchecked")
+        @Override public Optional<Entry<Message>> next() {
+            Object head = buffer.peek();
+            if (head != null && head != END) { buffer.poll(); return Optional.of((Entry<Message>) head); }
+            Runnable hook = afterEmptyRead;
+            if (head == null && hook != null) { afterEmptyRead = null; hook.run(); }
+            return Optional.empty();
+        }
+
+        @SuppressWarnings("unchecked")
+        @Override public Optional<Entry<Message>> peek() {
+            Object head = buffer.peek();
+            return head == null || head == END ? Optional.empty() : Optional.of((Entry<Message>) head);
+        }
+
+        @Override public void setCallback(Runnable callback) {
+            this.callback = callback;
+            if (!buffer.isEmpty()) { callback.run(); }
+        }
+
+        @Override public Optional<Throwable> error() { return Optional.empty(); }
+        @Override public boolean isCompleted() { return buffer.peek() == END; }
+        @Override public boolean hasNextAvailable() { return peek().isPresent(); }
+        @Override public void close() {}
+    }
+
+    public static void main(String[] args) throws Exception {
+        BufferedSource source = new BufferedSource();
+        // The shape of Axon's event-store read: two onNext, then filter and onComplete, consumed by reduce.
+        MessageStream<Message> chain = source.onNext(e -> {}).onNext(e -> {}).filter(e -> true).onComplete(() -> {});
+        source.afterEmptyRead = () -> {
+            Thread thread = new Thread(() -> {
+                source.deliver(new SimpleEntry<>(new GenericMessage(new MessageType("event"), "e")));
+                source.deliver(new SimpleEntry<>(new GenericMessage(new MessageType("marker"), "m")));
+                source.deliver(END);
+            }, "producer");
+            thread.start();
+            // Until the producer has delivered everything, or waits for this read to end (5.4.1 holds the lock).
+            while (thread.getState() != Thread.State.TERMINATED && thread.getState() != Thread.State.BLOCKED) {
+                Thread.onSpinWait();
+            }
+        };
+        CompletableFuture<Integer> count = chain.reduce(0, (n, e) -> n + 1);
+        try {
+            System.out.println("COMPLETED with " + count.get(2, TimeUnit.SECONDS) + " entries");
+        } catch (TimeoutException e) {
+            System.out.println("HANG: " + chain + ", buffered = " + source.buffer.size());
+        }
+        System.exit(0);
+    }
+}
+```
+
+With 5.4.2 it prints `HANG: CompletionCallback[NOT_READY]{Filtering[NOT_READY]{...OnNextMessageStream@...}}, buffered =
+3` on every run, and with 5.4.1 it prints `COMPLETED with 2 entries`.
+
+In the service a probe ran the race of the test in a loop, one student and four `SubscribeStudent` commands per
+iteration, with the production configuration against a real Axon Server. It wrapped every stream that the event storage
+engine returns in a stream that passes everything through, except that the reading thread spins for a random 0 to 3 ms
+in the first calls of `isCompleted()` that find the read unfinished, which happens inside the nested read. On a hang it
+dumped the state of every stream chain. With 5.4.2 it hung 3 times in the first 4 iterations: idempotency reads started
+on `conflict-retry` threads (retries) and on a `CommandProcessor` thread (a first attempt), and sourcing reads started
+on `grpc-default-executor` threads. Each stuck chain had the whole response buffered in the source, the marker and the
+end, both stacked streams reported "not ready", no callback was pending and the reducer's future was incomplete. Axon's
+janitor reported the idle bound threads as in CI. With 5.4.1 the same probe completed 300 of 300 iterations, and 6,000
+of 6,000 on the commit that pins 5.4.1; with only the version of that commit set back to 5.4.2, it hung in each of its
+first 3 iterations. Without the spin, 2,000 iterations on 5.4.2 did not hang, so on an idle machine the window is far
+narrower than one race in 2,000.
+
 ## Root cause
 
 Axon Framework 5.4.2 runs `AbstractMessageStream.fetchNext` without holding the stream's lock: pull request #5231 ("Run
@@ -122,6 +221,18 @@ never called back. A loaded runner that preempts the dispatching thread for a mi
 of the test, opens the window. The full jitter of production draws each delay from `[0, ceiling]` milliseconds, so short
 delays occur there as well.
 
+The event-store read is the same pattern in Axon's own code. `DefaultEventStoreTransaction.source` reads the stream of
+the event storage engine through `onNext`, `filter` and `onComplete` ([lines 120 to 128][transaction-source]), the
+project's `DecisionCaptureEngine` adds an `onNext` below them, and the caller reduces the result: the
+`IdempotencyInterceptor` for the idempotency check, Axon's entity lifecycle for the state of a decision. The `onNext`
+stages pass the callback through, so `FilteringMessageStream` and `CompletionCallbackMessageStream` are the two stacked
+`AbstractMessageStream`s. The connector's gRPC thread buffers Axon Server's response and calls back after every message
+and after the end. When the whole response lands while the consumer thread is inside the fetch of `Filtering`, nested in
+the fetch of `CompletionCallback`, `Filtering` calls `CompletionCallback` back on the consumer thread,
+`CompletionCallback` drops the signal, and the reducer is never called back. The conflict diagnosis of
+`DecisionCaptureEngine`, which reads with `filter().first()`, has the same exposure in a later phase of the unit of
+work.
+
 Upstream fixed it in pull request #5322, "Call back consumers of stacked message streams for entries that arrive during
 a nested read" (opened 2026-11-21, merged into `main` on 2026-11-23, milestone "Release 5.5.0"), and its backport #5330
 (merged into `axon-5.4.x` on 2026-11-23, milestone "Release 5.4.3"). `AbstractMessageStream` now also counts a signal
@@ -133,55 +244,70 @@ closed, no due date). The fix was checked by reading its diff; it was not run he
 [perform-retry]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/retry/RetryingCommandBus.java#L95-L101
 [schedule-retry]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/retry/AsyncRetryScheduler.java#L75
 [retry-task]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/retry/AsyncRetryScheduler.java#L118-L146
+[transaction-source]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/DefaultEventStoreTransaction.java#L120-L128
 
 ## Workaround
 
-The retry of conflicting commands no longer goes through message streams. `ConflictRetryingCommandBus`, the project's
-own decorator, takes the place of Axon's `RetryingCommandBus` with an `AsyncRetryScheduler` and the
-`OverloadTranslatingRetryScheduler` that wrapped it. It composes `CompletableFuture`s only: after a failed attempt it
-asks the same retry policy (`MaxAttemptsPolicy` over `FilteringRetryPolicy` over `FullJitterRetryPolicy`, built by
-`conflictRetryPolicy`) with the same history of earlier failures that the `AsyncRetryScheduler` passes, schedules the
-next attempt on the same executor and relays that attempt's future into the one the caller holds. The decoration order,
-the executor and its shutdown, and the typed overload are unchanged
+Two workarounds stand until the upgrade: a retry decorator of the project's own, and Axon held at 5.4.1.
+
+**The retry decorator.** The retry of conflicting commands no longer goes through message streams.
+`ConflictRetryingCommandBus`, the project's own decorator, takes the place of Axon's `RetryingCommandBus` with an
+`AsyncRetryScheduler` and the `OverloadTranslatingRetryScheduler` that wrapped it. It composes `CompletableFuture`s
+only: after a failed attempt it asks the same retry policy (`MaxAttemptsPolicy` over `FilteringRetryPolicy` over
+`FullJitterRetryPolicy`, built by `conflictRetryPolicy`) with the same history of earlier failures that the
+`AsyncRetryScheduler` passes, schedules the next attempt on the same executor and relays that attempt's future into the
+one the caller holds. The decoration order, the executor and its shutdown, and the typed overload are unchanged
 ([ADR-0024](../adr/0024-bounded-conflict-retry-and-typed-overload.md), amendment of 2026-12-05).
 
-With the spin probe above adapted to the decorator, on the same tree and machine where the old chain still hung 3 times
-in 1,945 iterations, the decorator completed 50,000 of 50,000 commands with a 0 to 3 ms spin between `dispatch` and
-`get`, 30,000 of 30,000 when the bus completed its futures on a separate thread, and 30,000 of 30,000 with a 0 to 0.3 ms
-spin.
+With the spin probe of the retry above adapted to the decorator, on the same tree and machine where the old chain still
+hung 3 times in 1,945 iterations, the decorator completed 50,000 of 50,000 commands with a 0 to 3 ms spin between
+`dispatch` and `get`, 30,000 of 30,000 when the bus completed its futures on a separate thread, and 30,000 of 30,000
+with a 0 to 0.3 ms spin.
+
+**Axon held at 5.4.1.** The decorator covers the command retry only, and the event-store read hung after it was in
+place. The `axon` key of `gradle/libs.versions.toml`, which sets the Axon Framework BOM and the Axoniq Framework BOM,
+therefore stays at 5.4.1, which predates the defect, until 5.4.3. A Renovate package rule keeps 5.4.2 from being
+proposed again and lets 5.4.3 and every later release through. The decorator stays as it is, and its removal stays with
+the steps below ([ADR-0027](../adr/0027-axon-held-at-5-4-1-until-5-4-3.md)). On 5.4.1 one line of `EventNamesTest`
+changed, because `QualifiedName.namespace()` is nullable there; the new line holds on both versions. With the pin, the
+probe of the event-store read described under Minimal reproduction completed 6,000 of 6,000 iterations.
 
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`: the class
   `ConflictRetryingCommandBus`, carrying `UPSTREAM: UP-0021`.
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`: the
   registration of the decorator, carrying `UPSTREAM: UP-0021`.
-
-The workaround covers the command retry only. Other stacked streams of Axon, such as the sourcing of an entity, keep the
-5.4.2 behaviour until the upgrade.
+- `gradle/libs.versions.toml`: the comment above the `axon` key, carrying `UPSTREAM: UP-0021`.
+- `renovate.json5`: the package rule that skips Axon 5.4.2, carrying `UPSTREAM: UP-0021`.
 
 ## Removal criteria
 
 Axon Framework 5.4.3, or any later release that contains pull request #5330 or #5322, is the version of the `axon` key
-in `gradle/libs.versions.toml`. The upgrade is wanted for its own sake, because it also closes the exposure of the other
-stacked streams that the workaround does not cover.
+in `gradle/libs.versions.toml`. The pin and the retry decorator then both go. The upgrade is wanted for its own sake,
+because it brings back the fixes of 5.4.2 that the pin gives up, which the read side of Phase 4 may need.
 
 ## How to verify removal
 
-1. Run the reproduction above against `axon-messaging` of the new release. It must print `COMPLETED with payload`.
-2. Restore the Axon retry chain as it was before the workaround (commit `eff94c5`): `conflictRetryScheduler`, an
+1. Run both reproductions above against `axon-messaging` of the new release. The first must print
+   `COMPLETED with payload`, the second `COMPLETED with 2 entries`.
+2. Move the `axon` key to the new release, delete the comment with the marker above it and the Renovate package rule
+   with its marker, and set ADR-0027 to `deprecated` with an update note.
+3. Restore the Axon retry chain as it was before the workaround (commit `eff94c5`): `conflictRetryScheduler`, an
    `AsyncRetryScheduler` over `conflictRetryPolicy` wrapped in `OverloadTranslatingRetryScheduler`, registered as
    `RetryingCommandBus(bus, conflictRetryScheduler(executor, retry))` at `CONFLICT_RETRY_DECORATION_ORDER`. Move the
-   cause-chain marker of UP-0003 back to the overload translation, delete `ConflictRetryingCommandBus` and both markers
-   of this record, set its status to `workaround-removed`, and amend ADR-0024 back.
-3. Run `mise x -- ./gradlew :command-service:check --console=plain`. One case of `ConflictRetryTest`, "a conflict that
+   cause-chain marker of UP-0003 back to the overload translation, delete `ConflictRetryingCommandBus` and the two
+   markers of the decorator, and amend ADR-0024 back.
+4. Run `mise x -- ./gradlew :command-service:check --console=plain`. One case of `ConflictRetryTest`, "a conflict that
    the bus throws instead of returning is retried like a returned one", pins a guarantee of the decorator that the 5.4.2
    chain does not give. Run against that chain on 2026-12-05, a conflict thrown by the first dispatch escaped
    `RetryingCommandBus.dispatch`, and a retry whose dispatch threw never completed the command, because the
    `AsyncRetryScheduler` task ended without completing its result. Keep the case only if the new release gives the same
    guarantee, and record the decision in ADR-0024. The other new cases behaved the same on that chain, the two rejected
    retries included.
-4. Rebuild the spin probe described under Minimal reproduction against the restored chain, with the extra
+5. Rebuild the spin probe of the retry described under Minimal reproduction against the restored chain, with the extra
    `onErrorContinue` of the overload translation, and run it for at least 20,000 iterations. It must not hang. Step 1
    proves the fix in `AbstractMessageStream`; this step proves it for the retry chain.
+6. Rebuild the probe of the event-store read described under Minimal reproduction and run it on the new release for at
+   least 6,000 iterations. It must not hang. Then set the status of this record to `workaround-removed`.
 
 ## Upstream issue draft
 

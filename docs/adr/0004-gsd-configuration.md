@@ -189,10 +189,11 @@ Caveats:
   Where they are not installed, the `global:` entries have no effect: GSD still tells the agent to load them, and the
   load finds no such skill. The project skills and the vendored DCB skill are tracked in the repository and always
   resolve.
-- `axoniq-app-dev` targets Axon 5.2.x while the project pins 5.4.2. Where the plugin guidance and the project
-  disagree, the spike findings skill and the ADRs win.
+- `axoniq-app-dev` targets Axon 5.2.x while the project pins a 5.4 release (the `axon` key of
+  `gradle/libs.versions.toml`). Where the plugin guidance and the project disagree, the spike findings skill and the
+  ADRs win.
 - `dynamic-consistency-boundaries` targets the framework's main branch (5.5.0-SNAPSHOT at the pinned commit) while the
-  project pins 5.4.2. Where it and the project disagree, the spike findings skill and the ADRs win.
+  project pins a 5.4 release. Where it and the project disagree, the spike findings skill and the ADRs win.
 - The mapped skills enter every agent spawn, so the mapping is a trust boundary. It is limited to the project skills,
   the vendored DCB skill and the approved plugins, and the whole-file policy pin makes any change a reviewed diff. A
   change of the vendored text is a reviewed diff of a byte-identical copy of a pinned upstream commit

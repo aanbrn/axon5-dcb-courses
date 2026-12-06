@@ -98,7 +98,8 @@ was an option.
   an Axon Framework update and before planning a phase that designs DCB decisions, review the upstream diff against the
   criteria, re-copy the files and record the author's approval in the pull request.
 - **Caveat.** The skill targets the framework's main branch (5.5.0-SNAPSHOT at the pinned commit), while the project
-  pins 5.4.2. The spike findings skill and the ADRs win where they disagree.
+  pins a 5.4 release (the `axon` key of `gradle/libs.versions.toml`). The spike findings skill and the ADRs win where
+  they disagree.
 - **Exit.** Once a marketplace publishes the skill, a pinned plugin replaces the copy and both exceptions go.
 
 ### Project skill before the plugin (author decision of 2026-11-30, amending AIDEV-02 and AIDEV-03)
