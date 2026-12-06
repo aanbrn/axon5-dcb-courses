@@ -282,7 +282,8 @@ probe of the event-store read described under Minimal reproduction completed 6,0
 ## Removal criteria
 
 Axon Framework 5.4.3, or any later release that contains pull request #5330 or #5322, is the version of the `axon` key
-in `gradle/libs.versions.toml`. The pin and the retry decorator then both go. The upgrade is wanted for its own sake,
+in `gradle/libs.versions.toml`. The pin then goes, and the retry decorator goes once the release also meets the removal
+criteria of [UP-0026](0026-retry-dispatcher-throw-never-completes.md) (step 3). The upgrade is wanted for its own sake,
 because it brings back the fixes of 5.4.2 that the pin gives up, which the read side of Phase 4 may need.
 
 ## How to verify removal
@@ -295,7 +296,11 @@ because it brings back the fixes of 5.4.2 that the pin gives up, which the read 
    `AsyncRetryScheduler` over `conflictRetryPolicy` wrapped in `OverloadTranslatingRetryScheduler`, registered as
    `RetryingCommandBus(bus, conflictRetryScheduler(executor, retry))` at `CONFLICT_RETRY_DECORATION_ORDER`. Move the
    cause-chain marker of UP-0003 back to the overload translation, delete `ConflictRetryingCommandBus` and the two
-   markers of the decorator, and amend ADR-0024 back.
+   markers of the decorator, and amend ADR-0024 back. The decorator also carries the marker of
+   [UP-0026](0026-retry-dispatcher-throw-never-completes.md), and the restored chain hangs on a retried dispatch that
+   throws until a release fixes that record. Delete the decorator only when the new release also meets the Removal
+   criteria of UP-0026. Until then the decorator stays with the markers of both records, and this record stays
+   `fixed-upstream`.
 4. Run `mise x -- ./gradlew :command-service:check --console=plain`. One case of `ConflictRetryTest`, "a conflict that
    the bus throws instead of returning is retried like a returned one", pins a guarantee of the decorator that the 5.4.2
    chain does not give. Run against that chain on 2026-12-05, a conflict thrown by the first dispatch escaped
