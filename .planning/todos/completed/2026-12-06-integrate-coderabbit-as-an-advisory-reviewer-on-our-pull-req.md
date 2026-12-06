@@ -8,6 +8,8 @@ files:
   - governance/governed-paths.txt
   - .claude/settings.json
   - docs/adr/
+completed: 2026-12-06
+status: completed
 ---
 
 ## Problem
@@ -49,3 +51,46 @@ If the gate passes, decide and record in an ADR:
 - how findings are handled before merge: each one fixed or answered in the pull request, and by whom (the agent
   session that ships the pull request, the author for judgment calls);
 - installing the GitHub App is a human step for the author; the change documents it in `docs/tooling.md`.
+
+## Gate outcome (2026-12-06)
+
+The gate did not pass. The author decided not to install the GitHub App (2026-12-06), and this todo closes without an
+integration.
+
+What passed:
+
+- Free: the OSS plan applies to public repositories automatically ("No additional setup is required",
+  https://www.coderabbit.ai/pricing). PR reviews are limited to 1–10 per developer per hour, scoped per repository and
+  varying by star count (https://docs.coderabbit.ai/management/plans.md).
+- Advisory only: the `CodeRabbit` check never blocks by default (`fail_commit_status` is false), it can be switched off,
+  and automatic approvals are off by default (https://docs.coderabbit.ai/pr-reviews/status-check.md,
+  https://docs.coderabbit.ai/pr-reviews/automatic-approvals.md).
+- Scorecard: "Review by bots, including bots powered by artificial intelligence / machine learning (AI/ML), do not
+  count as code review" (https://github.com/ossf/scorecard/blob/main/docs/checks.md). The other checks read workflow
+  files and ruleset settings, which the app does not change, so no check would regress.
+
+What failed:
+
+- Permissions: `gh api /apps/coderabbitai` (app updated 2026-11-01) lists write access to `contents`, `checks`,
+  `statuses`, `issues`, `pull_requests` and `workflows`. A GitHub App's permissions cannot be narrowed per
+  installation. The `main` ruleset protects `main`, but write access to `contents` and `workflows` lets the app, or
+  anyone who compromises the vendor or its token, create another branch with a push-triggered workflow. That workflow
+  would receive the repository secrets `GRADLE_ENCRYPTION_KEY` and `SETTINGS_READ_TOKEN`, because no environment
+  restricts them to `main`.
+- Value: "For public repositories with less than 10 stars, CodeRabbit requires reviews to be triggered manually"
+  (https://docs.coderabbit.ai/management/plans.md). The repository has 0 stars, so every review would be a manual
+  `@coderabbitai review`, which adds little over running a CLI by hand.
+
+Options not taken:
+
+- Move both secrets to an environment restricted to `main` first, then install the app with a governed
+  `.coderabbit.yaml` and the Finishing Touches (commit-producing features) disabled. The app would still hold write
+  access to non-protected branches.
+- Install the app as is, accepting the exposure of the secrets.
+
+Revisit when the repository secrets live in environments restricted to `main`, so that a branch push can no longer
+reach them.
+
+The pinned CodeRabbit CLI (`mise.upstream.toml`, ADR-0013, second amendment of 2026-12-06) can also review this
+repository's own diffs, but here it runs in the limited Free mode, because the app is not installed. Whether to use it
+on this repository's pull requests is not decided.
