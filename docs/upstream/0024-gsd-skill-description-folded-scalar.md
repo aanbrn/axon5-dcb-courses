@@ -9,24 +9,29 @@ reported: null
 updated: "2026-12-06"
 ---
 
-# UP-0024: The Project Skills table of `generate-claude-md` keeps the block scalar indicator of a skill description
+# UP-0024: The Project Skills table of `generate-claude-md` misreads block scalar and quoted skill descriptions
 
 ## Symptom
 
 `gsd-tools generate-claude-md` lists the project skills in a table and takes each description from the `description` key
-of the `SKILL.md` front matter. When the description is a YAML block scalar, written `description: >` (folded) or
-`description: |` (literal) with the text on the indented lines below, the indicator ends up in the table cell: a folded
-description starts with `> ` and a literal one with `\| `, which the generator escapes like any pipe. A `>-` indicator
-stays `>-`. A description on one line is copied as it is.
+of the `SKILL.md` front matter. The reader is line-based, not YAML, and two kinds of description come out wrong. When the
+description is a YAML block scalar, written `description: >` (folded) or `description: |` (literal) with the text on the
+indented lines below, the indicator ends up in the table cell: a folded description starts with `> ` and a literal one
+with `\| `, which the generator escapes like any pipe. A `>-` indicator stays `>-`, and so do `|-`, `|+` and `|2`. A
+blank line inside a block scalar ends the description, so `description: |` with two paragraphs keeps only the first. A
+quoted one-line description keeps its quotes (`"Quoted: one line."`). A plain description on one line is copied as it
+is.
 
 Seen in this repository: the Project Skills rows of `.claude/CLAUDE.md` for `dynamic-consistency-boundaries` and
 `verify-touched-modules` start with `> `, because their descriptions are folded scalars. Reproduced on 2026-12-06 with
 the fixture below. The code is the same in GSD 1.23.0, the version `governance/gsd-version` pins, and in 1.24.0, the
 latest release on 2026-12-06, which the reproduction used.
 
-Impact on this repository: cosmetic. The stray `> ` stays in the managed Project Skills section, which is generated and
-is kept as it is, so the two rows keep it. The product `gsd` has no pinned key that the dependency-update advisory
-compares, so the advisory never shows this record.
+Impact on this repository: cosmetic. The three skill descriptions of this repository (two folded scalars without an
+empty line and one plain line, checked on 2026-12-06 in `.claude/skills/*/SKILL.md`) hit only the indicator, and no
+description is quoted. The stray `> ` stays in the managed Project Skills section, which is generated and is kept as it
+is, so the two rows keep it. The product `gsd` has no pinned key that the dependency-update advisory compares, so the
+advisory never shows this record.
 
 ## Minimal reproduction
 
@@ -61,7 +66,32 @@ directory. The GSD installer was not run. The draft below uses the command
    # Literal
    ```
 
-3. Run `node <package>/gsd-core/bin/gsd-tools.cjs generate-claude-md`. It generates the `skills` and `workflow`
+3. Create `.claude/skills/paragraphs/SKILL.md`, a literal block of two paragraphs with an empty line between them:
+
+   ```text
+   ---
+   name: paragraphs
+   description: |
+     Para one.
+
+     Para two.
+   ---
+
+   # Paragraphs
+   ```
+
+4. Create `.claude/skills/quoted/SKILL.md`, a quoted one-line description:
+
+   ```text
+   ---
+   name: quoted
+   description: "Quoted: one line."
+   ---
+
+   # Quoted
+   ```
+
+5. Run `node <package>/gsd-core/bin/gsd-tools.cjs generate-claude-md`. It generates the `skills` and `workflow`
    sections, uses the fallback text for the other four, and writes `.claude/CLAUDE.md`, whose Project Skills section
    reads:
 
@@ -74,38 +104,45 @@ directory. The GSD installer was not run. The draft below uses the command
    |-------|-------------|------|
    | demo | > Explain the demo skill on two lines. | `.claude/skills/demo/SKILL.md` |
    | literal | \| First line. Second line. | `.claude/skills/literal/SKILL.md` |
+   | paragraphs | \| Para one. | `.claude/skills/paragraphs/SKILL.md` |
+   | quoted | "Quoted: one line." | `.claude/skills/quoted/SKILL.md` |
    <!-- GSD:skills-end -->
    ```
 
-Two more skills in the same kind of fixture: a description `>-` over two lines gives `>- Explain the chomp skill on two
-lines.`, and a description on one line (`description: Explain the plain skill on one line.`) gives the text unchanged.
+The `paragraphs` row lost `Para two.`, and the `quoted` row kept its quotes. More skills in the same kind of fixture
+(rerun on 2026-12-06): a description `>-` over two lines gives `>- Explain the chomp skill on two lines.`, the forms
+`|-`, `|+` and `|2` keep their indicators the same way, and a plain description on one line
+(`description: Explain the plain skill on one line.`) gives the text unchanged.
 
 ## Root cause
 
-In `gsd-core/bin/lib/profile-output.cjs` of 1.24.0, `extractSkillFrontmatter` (lines 480 to 510) splits the front matter
-into lines. For the key `description` it assigns the raw text after the colon (line 498), which is `>` or `|` for a
-block scalar, and appends every following indented line to it (lines 502 and 503). `generateSkillsSection` then
-escapes backslashes and pipes, turns newlines into spaces and builds the row (lines 467 to 473, the escaping at line
-470), so `|` becomes `\|`.
+In `gsd-core/bin/lib/profile-output.cjs` of 1.24.0, `extractSkillFrontmatter` (lines 480 to 510) is a line-based reader,
+not a YAML parser. It splits the front matter into lines. For the key `description` it assigns the trimmed raw text
+after the colon (line 498), which is `>` or `|` for a block scalar and the text with its quotes for a quoted
+description, so an indicator or the quotes stay. Lines 502 to 507 append an indented line to the description and reset
+`currentKey` on any other line, an empty one included, so after a blank line inside a block scalar no later line counts
+as a continuation and the text after it is dropped. `generateSkillsSection` then escapes backslashes and pipes, turns
+newlines into spaces and builds the row (lines 467 to 473, the escaping at line 470), so `|` becomes `\|`.
 
 Source: the TypeScript lines of `src/profile-output.cts` at the v1.24.0 commit are 556 to 585 for
 `extractSkillFrontmatter` and 541 to 546 for the table
 ([permalink](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L556-L585)).
 The code is unchanged on `main` (commit `a2d97ec040`, read on 2026-12-06). On `next`, the default branch (commit
-`6936743236`, read the same day), only the `cwd` parameter of the generators changed to a project context (`ctx`); the
-cited logic is unchanged, and the function sits at lines 563 to 592 and the table at lines 548 to 553.
+`6936743236`, read the same day), the generators and the command functions take a project context (`ctx`) instead of
+`cwd`; the cited logic is unchanged, and the function sits at lines 563 to 592 and the table at lines 548 to 553.
 
-The package already has a front matter reader that parses both forms: `extractFrontmatter` in
-`gsd-core/bin/lib/frontmatter.cjs` (line 778; `src/frontmatter.cts` line 792). Run on 2026-12-06 against the two
+The package already has a front matter reader that parses all four forms: `extractFrontmatter` in
+`gsd-core/bin/lib/frontmatter.cjs` (line 778; `src/frontmatter.cts` line 792). Run on 2026-12-06 against the four
 fixture files, it returns the description `Explain the demo skill on two lines.` with a trailing newline for the folded
-scalar and `First line.\nSecond line.` with a trailing newline for the literal one. `profile-output.cjs` does not use
-it.
+scalar, `First line.\nSecond line.` with a trailing newline for the literal one, `Para one.\n\nPara two.` with a
+trailing newline for `paragraphs` and `Quoted: one line.` without quotes for `quoted`. It also parses `>-`, `|-`, `|+`
+and `|2` descriptions without the indicator. `profile-output.cjs` does not use it.
 
 ## Workaround
 
 None in code. By the author's decision of 2026-12-05, the managed sections of `.claude/CLAUDE.md` stay as they are,
-and the descriptions keep their folded form, which YAML allows. A one-line `description` avoids the defect, but no file
-is changed for it. No file carries a marker for this record.
+and the descriptions keep their folded form, which YAML allows. A plain, unquoted `description` on one line avoids the
+defect, but no file is changed for it. No file carries a marker for this record.
 
 ## Removal criteria
 
@@ -117,7 +154,8 @@ fix.
 
 Rerun the Minimal reproduction with the `gsd-tools.cjs` of the fixed release. The rows read
 `| demo | Explain the demo skill on two lines. | ... |` and `| literal | First line. Second line. | ... |`, without
-`>` or `\|` at the start of the description.
+`>` or `\|` at the start of the description. The `paragraphs` row holds both paragraphs, `Para one.` and `Para two.`,
+and the `quoted` row reads `Quoted: one line.` without the quotes.
 
 ## Prior reports
 
@@ -154,13 +192,13 @@ Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report
 `https://github.com/open-gsd/gsd-core/issues/new?template=bug_report.yml` by pasting each block field into the field of
 the same label. The footer closes `Additional context`, and the form appends the Privacy Checklist after it.
 
-Status on 2026-12-06: drafted, reviewed by an independent fresh agent and revised, not published, and waiting for the
+Status on 2026-12-06: drafted, revised after two independent reviews by fresh agents, not published, and waiting for the
 author's approval. By the author's decision of 2026-12-06 the line before the footer offers a fix pull request with a
 regression test once a maintainer confirms the bug. Publication order: UP-0022, UP-0023, UP-0024, UP-0025, with
 UP-0022 first because the UP-0023 and UP-0025 drafts write `#<UP-0022 issue>`, which the publisher replaces with that
 issue's number before posting.
 
-Title: bug(generate-claude-md): the Project Skills table keeps the block scalar indicator of a skill description
+Title: bug(generate-claude-md): the Project Skills table misreads YAML block scalar and quoted skill descriptions (indicator kept, text after a blank line dropped)
 
 Form fields outside the block:
 
@@ -172,7 +210,7 @@ Form fields outside the block:
 - Shell: `/bin/zsh`
 - Installation Method: `npx @opengsd/gsd-core@latest (fresh run)`
 - How often does this happen?: `Every time (100% reproducible)`
-- Impact: `Minor — Cosmetic or edge case`
+- Impact: `Moderate — Feature is broken but I have a workaround`
 - Privacy Checklist ticked: `I have reviewed all pasted output for PII (usernames, paths, API keys) and redacted where necessary`
 - GSD State (if relevant), Runtime settings.json (if relevant) and GSD Configuration: left empty
 
@@ -180,9 +218,11 @@ Form fields outside the block:
 ````markdown
 ### What happened?
 
-`gsd-tools generate-claude-md` lists the project skills in a table and takes each description from the `description` key of the `SKILL.md` front matter. When the description is a YAML block scalar, written `description: >` (folded) or `description: |` (literal) with the text on the indented lines below, the indicator ends up in the table cell: a folded description starts with `> ` and a literal one with `\| `, which the generator escapes like any pipe. A `>-` indicator stays `>-`. A description on one line is copied as it is.
+`gsd-tools generate-claude-md` lists the project skills in a table and takes each description from the `description` key of the `SKILL.md` front matter. When the description is a YAML block scalar, written `description: >` (folded) or `description: |` (literal) with the text on the indented lines below, the indicator ends up in the table cell: a folded description starts with `> ` and a literal one with `\| `, which the generator escapes like any pipe. A `>-` indicator stays `>-`. A plain description on one line is copied as it is.
 
-The Project Skills section as generated for the two skills of the steps below:
+The reader is line-based, not YAML: a blank line inside a block scalar ends the description, so `description: |` with two paragraphs keeps only the first, and a quoted one-line description keeps its quotes (`"Quoted: one line."`).
+
+The Project Skills section as generated for the four skills of the steps below:
 
 ~~~markdown
 <!-- GSD:skills-start source:skills/ -->
@@ -193,16 +233,18 @@ The Project Skills section as generated for the two skills of the steps below:
 |-------|-------------|------|
 | demo | > Explain the demo skill on two lines. | `.claude/skills/demo/SKILL.md` |
 | literal | \| First line. Second line. | `.claude/skills/literal/SKILL.md` |
+| paragraphs | \| Para one. | `.claude/skills/paragraphs/SKILL.md` |
+| quoted | "Quoted: one line." | `.claude/skills/quoted/SKILL.md` |
 <!-- GSD:skills-end -->
 ~~~
 
 ### What did you expect?
 
-The description text without the indicator, folded into one cell: `| demo | Explain the demo skill on two lines. | ... |` and `| literal | First line. Second line. | ... |`. Both `SKILL.md` files are valid YAML, and the package's own front matter reader (`extractFrontmatter` in `gsd-core/bin/lib/frontmatter.cjs`) parses them to the text without the indicator.
+The description text without the indicator, without the quotes and with every paragraph, folded into one cell: `| demo | Explain the demo skill on two lines. | ... |`, `| literal | First line. Second line. | ... |`, `| paragraphs | Para one. Para two. | ... |` and `| quoted | Quoted: one line. | ... |`. All four `SKILL.md` files are valid YAML, and the package's own front matter reader (`extractFrontmatter` in `gsd-core/bin/lib/frontmatter.cjs`) parses them to the text without the indicator, without the quotes and with both paragraphs.
 
 ### Steps to reproduce
 
-1. In an empty directory, create `.claude/skills/demo/SKILL.md` and `.claude/skills/literal/SKILL.md` with the contents below.
+1. In an empty directory, create `.claude/skills/demo/SKILL.md`, `.claude/skills/literal/SKILL.md`, `.claude/skills/paragraphs/SKILL.md` and `.claude/skills/quoted/SKILL.md` with the contents below.
 2. Run `npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md`.
 3. Read the Project Skills section of `.claude/CLAUDE.md`.
 
@@ -230,6 +272,31 @@ description: |
 ---
 
 # Literal
+~~~
+
+`.claude/skills/paragraphs/SKILL.md`:
+
+~~~markdown
+---
+name: paragraphs
+description: |
+  Para one.
+
+  Para two.
+---
+
+# Paragraphs
+~~~
+
+`.claude/skills/quoted/SKILL.md`:
+
+~~~markdown
+---
+name: quoted
+description: "Quoted: one line."
+---
+
+# Quoted
 ~~~
 
 ### Error output / logs
@@ -262,29 +329,31 @@ $ awk '/GSD:skills-start/,/GSD:skills-end/' .claude/CLAUDE.md
 |-------|-------------|------|
 | demo | > Explain the demo skill on two lines. | `.claude/skills/demo/SKILL.md` |
 | literal | \| First line. Second line. | `.claude/skills/literal/SKILL.md` |
+| paragraphs | \| Para one. | `.claude/skills/paragraphs/SKILL.md` |
+| quoted | "Quoted: one line." | `.claude/skills/quoted/SKILL.md` |
 <!-- GSD:skills-end -->
 
 ### Workaround (if any)
 
-A description on one line avoids it: `description: Explain the plain skill on one line.` appears in the table unchanged.
+A plain, unquoted description on one line avoids it: `description: Explain the plain skill on one line.` appears in the table unchanged.
 
 ### Additional context
 
-Claude Code 2.1.337 on macOS 27.2.1 (Darwin 27.2.0), Node.js v24.20.0, zsh. I first saw this with GSD 1.23.0 installed locally with `npx @opengsd/gsd-core --claude --local`, on two project skills with folded descriptions. The output above came from running `gsd-core/bin/gsd-tools.cjs` of the published 1.24.0 package with `node` in a fresh directory, the script that the `gsd-tools` bin of the package points at, so the `npx` command in the steps runs the same code. The cited code is the same in both versions.
+Claude Code 2.1.337 on macOS 27.2.1 (Darwin 27.2.0), Node.js v24.20.0, zsh. I first saw this with GSD 1.23.0 installed locally with `npx @opengsd/gsd-core --claude --local`, on two project skills with folded descriptions. Output above is from `node gsd-core/bin/gsd-tools.cjs` of the published 1.24.0 package (the `gsd-tools` bin target) in a fresh directory. The cited code is the same in both versions.
 
 **Analysis**
 
-In `gsd-core/bin/lib/profile-output.cjs` of 1.24.0, `extractSkillFrontmatter` (lines 480 to 510) splits the front matter into lines. For the key `description` it assigns the raw text after the colon (line 498), which is `>` or `|` for a block scalar, and appends every following indented line to it (lines 502 and 503). `generateSkillsSection` then escapes backslashes and pipes, turns newlines into spaces and builds the row (lines 467 to 473, the escaping at line 470), so `|` becomes `\|`.
+In `gsd-core/bin/lib/profile-output.cjs` of 1.24.0, `extractSkillFrontmatter` (lines 480 to 510) splits the front matter into lines. The reader is line-based, not a YAML parser. For the key `description` it assigns the trimmed raw text after the colon (line 498), which is `>` or `|` for a block scalar and the text with its quotes for a quoted description, so an indicator or the quotes stay. Lines 502 to 507 append an indented line to the description and reset `currentKey` on any other line, an empty one included, so after a blank line inside a block scalar no later line counts as a continuation and the text after it is dropped. `generateSkillsSection` then escapes backslashes and pipes, turns newlines into spaces and builds the row (lines 467 to 473, the escaping at line 470), so `|` becomes `\|`.
 
 The same code in the TypeScript source at the v1.24.0 commit: [`extractSkillFrontmatter`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L556-L585) (`src/profile-output.cts` lines 556 to 585) and the [table rows](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L541-L546) (lines 541 to 546).
 
-I read the same file on `main` (commit a2d97ec04071a9d309e0304f11ba23a0c27b2631) and on `next` (commit 6936743236ceb92132d7328fc66b705097caec11) on 2026-12-06. `main` is identical to the v1.24.0 source. On `next` only the `cwd` parameter of the generators changed to a project context (`ctx`); the cited logic is unchanged, and the function sits at lines 563 to 592 and the table at lines 548 to 553.
+I read the same file on `main` (commit a2d97ec04071a9d309e0304f11ba23a0c27b2631) and on `next` (commit 6936743236ceb92132d7328fc66b705097caec11) on 2026-12-06. `main` is identical to the v1.24.0 source. On `next` the generators and the command functions take a project context (`ctx`) instead of `cwd`; the cited logic is unchanged, and the function sits at lines 563 to 592 and the table at lines 548 to 553.
 
-The package already has a front matter reader that parses both forms: `extractFrontmatter` in `gsd-core/bin/lib/frontmatter.cjs` (line 778; [`src/frontmatter.cts` line 792](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/frontmatter.cts#L792)). Run against the two files above, it returns `Explain the demo skill on two lines.` for the folded scalar and `First line.` and `Second line.` on two lines for the literal one, each with a trailing newline. `profile-output.cjs` does not use it.
+The package already has a front matter reader that parses all four forms: `extractFrontmatter` in `gsd-core/bin/lib/frontmatter.cjs` (line 778; [`src/frontmatter.cts` line 792](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/frontmatter.cts#L792)). Run against the four files above, it returns `Explain the demo skill on two lines.` for the folded scalar, `First line.` and `Second line.` on two lines for the literal one, `Para one.`, an empty line and `Para two.` for `paragraphs`, each with a trailing newline, and `Quoted: one line.` without quotes for `quoted`. `extractFrontmatter` also handles `>-`, `|-`, `|+` and indentation indicators. `profile-output.cjs` does not use it.
 
 **Proposed fix**
 
-Could `extractSkillFrontmatter` recognise a YAML block scalar header, that is `>` or `|` optionally followed by a chomping indicator (`-` or `+`) and an indentation digit, and drop it before it collects the continuation lines? Or could it reuse `extractFrontmatter`, which already parses these files?
+Could `extractSkillFrontmatter` reuse `extractFrontmatter`, which already parses these files?
 
 **Related**
 

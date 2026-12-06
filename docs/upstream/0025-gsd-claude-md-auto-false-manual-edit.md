@@ -9,17 +9,17 @@ reported: null
 updated: "2026-12-06"
 ---
 
-# UP-0025: `generate-claude-md --auto` treats unedited embedded sections as manually edited because it compares against text from before normalisation
+# UP-0025: `generate-claude-md --auto` treats unedited embedded stack, conventions and architecture sections as manually edited because it compares against text from before normalization
 
 ## Symptom
 
 `gsd-tools generate-claude-md --auto` is meant to leave the sections of `.claude/CLAUDE.md` that someone edited by hand
 and to regenerate the others. The defect that this record reports: it reports `Skipped (manually edited)` for a section
-that nobody edited, and leaves it as it is. The section is one that the generator wrote itself, from a codebase document,
-and that is unchanged. The next `--auto` run skips it, because the comparison runs on the raw generated text, while the
-file holds the text after the Markdown normalisation of the write, which adds blank lines.
+that nobody edited, and leaves it as it is. It happens to a section that the generator wrote from a codebase document and
+that nobody changed since. The next `--auto` run skips it, because the comparison runs on the raw generated text, while
+the file holds the text after the Markdown normalization of the write, which adds blank lines.
 
-The same issue asks one related question. A section that still holds the fallback text that the generator wrote when its
+The same issue asks one related question, separate from the fix. A section that still holds the fallback text that the generator wrote when its
 source document did not exist is skipped too, once the source document appears, because the comparison is against the
 new content, so the fallback text counts as an edit. Whether that is intended is for the maintainers to say, so the
 draft asks it and does not report it as a defect.
@@ -79,7 +79,7 @@ with, built by hand from the code (the kept lines joined by newlines after the s
 newlines that `detectManualEdit` applies, the two differ from index 34 on, right after `## Languages`, where the write
 inserted a blank line.
 
-The comparison through the normalisation seam, run on 2026-12-06 in a fresh fixture with
+The comparison through the normalization seam, run on 2026-12-06 in a fresh fixture with
 `contentChangedAfterNormalize` of the package's `shell-command-projection.cjs`: the section as `--auto` extracts it keeps
 the blank lines after the start marker, `"\n\n## Technology Stack\n\n## Languages\n\n- Kotlin 2.4\n\n## Build\n\n- Gradle 9.9\n\n"`
 as a JSON string, and compared with the body above it returns `true`. With `.trim()` on the extracted section it returns
@@ -103,9 +103,9 @@ before one (`gsd-core/bin/lib/shell-command-projection.cjs`, `_normalizeMd` line
 heading is followed directly by a bullet or by another heading.
 
 The comment above `contentChangedAfterNormalize` in the same file (lines 1389 to 1402) says that a raw comparison of
-pre-normalisation strings reports differences that the persisted bytes do not have, and that such checks must go through
+pre-normalization strings reports differences that the persisted bytes do not have, and that such checks must go through
 that seam or an equivalent re-read of the written bytes. `detectManualEdit` asks the same question for one section,
-whether rewriting it would change it, but compares with its own normalisation, the trim and the collapse of three
+whether rewriting it would change it, but compares with its own normalization, the trim and the collapse of three
 newlines, instead of that seam. The draft leaves out the two issue numbers that the comment cites: the second, #3691, is
 an unrelated closed issue in `open-gsd/gsd-core` (about a prompt cap of review lanes), and a bare number in the draft
 would only link to it.
@@ -116,13 +116,13 @@ edit.
 
 Source: the TypeScript lines are `detectManualEdit` 363 to 368, the `--auto` branch 1257 to 1270 (the expected body at
 1259 to 1261) and the write at 1283 in `src/profile-output.cts`, and `_normalizeMd` 1288 to 1393, `normalizeContent`
-1533 to 1544, `contentChangedAfterNormalize` 1546 to 1567 and the normalisation in `platformWriteSync` at 2217 in
+1533 to 1544, `contentChangedAfterNormalize` 1546 to 1567 and the normalization in `platformWriteSync` at 2217 in
 `src/shell-command-projection.cts`, all at the v1.24.0 commit
 ([permalink](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L363-L368)).
 The code is unchanged on `main` (commit `a2d97ec040`, read on 2026-12-06). On `next`, the default branch (commit
-`6936743236`, read the same day), only the `cwd` parameter of the generators changed to a project context (`ctx`); the
-cited logic is unchanged, so the lines of `src/profile-output.cts` move by 1 to 15, and `src/shell-command-projection.cts`
-is identical.
+`6936743236`, read the same day), the generators and the command functions take a project context (`ctx`) instead of
+`cwd`; the cited logic is unchanged, so the lines of `src/profile-output.cts` move by 1 to 15, and
+`src/shell-command-projection.cts` is identical.
 
 I found no documentation of what `--auto` is meant to preserve. The documented flag is `--force`, for an existing file
 without GSD markers (`docs/features/configurable-claudemd-path.md`, REQ-CMDPATH-04).
@@ -183,13 +183,13 @@ Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report
 `https://github.com/open-gsd/gsd-core/issues/new?template=bug_report.yml` by pasting each block field into the field of
 the same label. The footer closes `Additional context`, and the form appends the Privacy Checklist after it.
 
-Status on 2026-12-06: drafted, reviewed by an independent fresh agent and revised, not published, and waiting for the
+Status on 2026-12-06: drafted, revised after two independent reviews by fresh agents, not published, and waiting for the
 author's approval. By the author's decision of 2026-12-06 the line before the footer offers a fix pull request with a
 regression test once a maintainer confirms the bug. Publication order: UP-0022, UP-0023, UP-0024, UP-0025, with
 UP-0022 first because the UP-0023 and UP-0025 drafts write `#<UP-0022 issue>`, which the publisher replaces with that
 issue's number before posting.
 
-Title: bug(generate-claude-md): `--auto` treats unedited embedded sections as manually edited because it compares against text from before normalisation
+Title: bug(generate-claude-md): `--auto` treats unedited embedded stack, conventions and architecture sections as manually edited because it compares against text from before normalization
 
 Form fields outside the block:
 
@@ -209,7 +209,7 @@ Form fields outside the block:
 ````markdown
 ### What happened?
 
-`gsd-tools generate-claude-md --auto` skips a section that nobody edited and reports it as `Skipped (manually edited)`. The section is one that the generator wrote from a codebase document and that is unchanged: the next `--auto` run skips it. The comparison runs on the raw generated text, while the file holds the text after the Markdown normalisation of the write, which adds blank lines.
+`gsd-tools generate-claude-md --auto` skips a section that nobody edited and reports it as `Skipped (manually edited)`. It happens to a section that the generator wrote from a codebase document and that nobody changed since. The comparison runs on the raw generated text, while the file holds the text after the Markdown normalization of the write, which adds blank lines.
 
 In the steps below the `--auto` run, with nothing edited, reports `Skipped (manually edited): stack.`
 
@@ -288,25 +288,25 @@ A run without `--auto` regenerates every managed section, including a section wi
 
 ### Additional context
 
-Claude Code 2.1.337 on macOS 27.2.1 (Darwin 27.2.0), Node.js v24.20.0, zsh. I first saw this with GSD 1.23.0 installed locally with `npx @opengsd/gsd-core --claude --local`, on a real project: `--auto` skipped the stack section, which equalled the generated output. The output above came from running `gsd-core/bin/gsd-tools.cjs` of the published 1.24.0 package with `node` in a fresh directory, the script that the `gsd-tools` bin of the package points at, so the `npx` command in the steps runs the same code. The cited code is the same in both versions.
+Claude Code 2.1.337 on macOS 27.2.1 (Darwin 27.2.0), Node.js v24.20.0, zsh. I first saw this with GSD 1.23.0 installed locally with `npx @opengsd/gsd-core --claude --local`, on a real project: `--auto` skipped the stack section, which equalled the generated output. Output above is from `node gsd-core/bin/gsd-tools.cjs` of the published 1.24.0 package (the `gsd-tools` bin target) in a fresh directory. The cited code is the same in both versions.
 
 **Analysis**
 
 In `gsd-core/bin/lib/profile-output.cjs` of 1.24.0, `detectManualEdit` (lines 275 to 281) compares the section on disk with the expected body after `s.trim().replace(/\n{3,}/g, '\n\n')` on both sides and nothing else. The `--auto` branch (lines 1137 to 1152) builds the expected body as the heading, an empty line and `gen.content` (lines 1139 to 1141), and the generators return the kept lines joined by single newlines (for example lines 371, 392 and 413). The file is written through `platformWriteSync` (lines 1106 and 1164), which runs `normalizeContent` and, for a Markdown file, `_normalizeMd` before it writes. In `gsd-core/bin/lib/shell-command-projection.cjs` that is `_normalizeMd` (lines 1187 to 1304), `normalizeContent` (lines 1375 to 1388) and the call in `platformWriteSync` (line 2050). `_normalizeMd` adds a blank line after a heading and before one, so the raw body does not equal the persisted section when a heading is followed directly by a bullet or by another heading.
 
-The comment above `contentChangedAfterNormalize` in the same file (lines 1389 to 1402) says that a raw comparison of pre-normalisation strings reports differences that the persisted bytes do not have, and that such checks must go through that seam or an equivalent re-read of the written bytes. `detectManualEdit` asks the same question for one section, whether rewriting it would change it, but compares with its own normalisation, the trim and the collapse of three newlines, instead of that seam.
+The comment above `contentChangedAfterNormalize` in the same file (lines 1389 to 1402) says that a raw comparison of pre-normalization strings reports differences that the persisted bytes do not have, and that such checks must go through that seam or an equivalent re-read of the written bytes. `detectManualEdit` asks the same question for one section, whether rewriting it would change it, but compares with its own normalization, the trim and the collapse of three newlines, instead of that seam.
 
-The same code in the TypeScript source at the v1.24.0 commit: [`detectManualEdit`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L363-L368) (`src/profile-output.cts` lines 363 to 368), the [`--auto` branch](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L1257-L1270) (lines 1257 to 1270), [`contentChangedAfterNormalize`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L1546-L1567) (`src/shell-command-projection.cts` lines 1546 to 1567), [`_normalizeMd`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L1288-L1393) (lines 1288 to 1393) and the [normalisation in `platformWriteSync`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L2217) (line 2217).
+The same code in the TypeScript source at the v1.24.0 commit: [`detectManualEdit`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L363-L368) (`src/profile-output.cts` lines 363 to 368), the [`--auto` branch](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L1257-L1270) (lines 1257 to 1270), [`contentChangedAfterNormalize`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L1546-L1567) (`src/shell-command-projection.cts` lines 1546 to 1567), [`_normalizeMd`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L1288-L1393) (lines 1288 to 1393) and the [normalization in `platformWriteSync`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L2217) (line 2217).
 
-I read the same files on `main` (commit a2d97ec04071a9d309e0304f11ba23a0c27b2631) and on `next` (commit 6936743236ceb92132d7328fc66b705097caec11) on 2026-12-06. `main` is identical to the v1.24.0 source. On `next` only the `cwd` parameter of the generators in `src/profile-output.cts` changed to a project context (`ctx`); the cited logic is unchanged, which moves its later lines by up to 15, and `src/shell-command-projection.cts` is identical.
+I read the same files on `main` (commit a2d97ec04071a9d309e0304f11ba23a0c27b2631) and on `next` (commit 6936743236ceb92132d7328fc66b705097caec11) on 2026-12-06. `main` is identical to the v1.24.0 source. On `next` the generators and the command functions in `src/profile-output.cts` take a project context (`ctx`) instead of `cwd`; the cited logic is unchanged, which moves its later lines by up to 15, and `src/shell-command-projection.cts` is identical.
 
-**Related question**
+**Related question** (separate from the fix below)
 
 After `.planning/codebase/CONVENTIONS.md` is added with the heading `# Conventions`, a `## Naming` heading and the bullet `- Classes use PascalCase.`, the next `--auto` run reports `Skipped (manually edited): stack, conventions.` The conventions section still held the fallback text that the generator wrote while its source document did not exist, and `detectManualEdit` compares the section with the content generated now, so the fallback text counts as an edit. Is that intended, or should a section that equals the fallback text count as unedited, so that `--auto` regenerates it once a source document exists?
 
 **Proposed fix**
 
-Could `detectManualEdit` compare through the normalisation seam, for example `contentChangedAfterNormalize(outputPath, currentContent.trim(), expectedContent)`, with the output path passed in from the `--auto` branch? In a scratch check against 1.24.0 this returns `false` for the unedited stack section above and `true` once a bullet is added; without `.trim()` it still returns `true`, because the extracted section keeps the blank lines after the start marker.
+Could `detectManualEdit` compare through the normalization seam, for example `contentChangedAfterNormalize(outputPath, currentContent.trim(), expectedContent)`, with the output path passed in from the `--auto` branch? In a scratch check against 1.24.0 this returns `false` for the unedited stack section above and `true` once a bullet is added; without `.trim()` it still returns `true`, because the extracted section keeps the blank lines after the start marker.
 
 **Related**
 
