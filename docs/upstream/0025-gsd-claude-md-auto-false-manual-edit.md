@@ -297,8 +297,23 @@ CodeRabbit review found nothing. Step 6, on 2026-12-07: the final review of the 
 request text found no blocker or major finding; its three minor findings were applied (the pull request body was
 shortened, with the mechanism and the test list folded, the changeset sentence shortened, and the Linux totals stated as
 summed over the chunks) or answered (the changeset `pr: 0` is backfilled after the pull request exists, with the
-report's `head_sha` updated), and its three nits were applied. The author's approval of the final diff and text comes
-next.
+report's `head_sha` updated), and its three nits were applied. Before approving, the author pointed out that a GSD user
+runs commands, not `generate-claude-md`; the code showed that no GSD command passes `--auto` (`/gsd-new-project` runs
+`generate-claude-md` without it), so the body's first section was rewritten to say that the defect is reached by running
+`gsd-tools generate-claude-md --auto` directly, and a fresh-agent fact check of that section found no major finding, its
+wording findings applied. Step 7: the author approved the final diff and text on 2026-12-07.
+
+Pull request on 2026-12-07: [open-gsd/gsd-core#7103](https://github.com/open-gsd/gsd-core/pull/7103), opened with `gh pr
+create` against `next` from the branch `fix/7040-auto-unedited-sections` of the author's fork, after the author's
+approval. Its title is `fix(#7040): keep only hand-edited sections under --auto`. The body uses the fix template
+`.github/PULL_REQUEST_TEMPLATE/fix.md`, holds `Closes #7040` and ends with the AI-assistance footer. The pull request
+has two commits: `fe7481d8adc2d0e722f2e0525e6080f3afd2ee22`, the fix, on the `next` commit
+`b9c2760a30b378f0d91598ff5b1766e57d2e7d79`, still the head of `upstream/next` at publication, and
+`9b8d3817b0cc2005932a45700ba69f9b65304771`, which backfills the pull request number of the changeset (`pr: 0` became
+`pr: 7103`) as a new commit, without a force-push; the body's self-test report was then edited to name that head, and
+the upstream evaluator accepted it. The four reviewers named in the publication plan were requested automatically when
+the pull request opened; a request with `gh pr edit --add-reviewer` is refused for the author's account, which lacks the
+permission.
 
 Title: bug(generate-claude-md): `--auto` treats unedited embedded stack, conventions and architecture sections as manually edited because it compares against text from before normalization
 
