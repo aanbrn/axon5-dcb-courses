@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7040"]
 reported: "2026-12-06"
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 # UP-0025: `generate-claude-md --auto` treats unedited embedded stack, conventions and architecture sections as manually edited because it compares against text from before normalization
@@ -177,6 +177,38 @@ Result: no duplicate. Related reports:
   instruction files against overwrites, wired the `--force` flag and moved the default output file to
   `.claude/CLAUDE.md`. It did not touch `--auto`.
 
+Search for a competing pull request on 2026-12-07, before the branch was cut, with GET requests only: `gh pr list -R
+open-gsd/gsd-core --search 7040 --state all`, `gh search prs --repo open-gsd/gsd-core` for `7040`, `detectManualEdit`
+and `generate-claude-md --auto` found nothing, and `manually edited` found five pull requests whose titles settle them
+as unrelated (#4835, #4372, #2392, #667 and #2290). Of the 76 open pull requests, the ones that touch a file of the fix
+are #7075 (this author's fix for #7039, `src/profile-output.cts`, a different function), #6948, #6923 and #5550, which
+change `src/shell-command-projection.cts`, and ten that change `docs/CONFIGURATION.md`; only #7075 touches
+`src/profile-output.cts`, so none changes `detectManualEdit` or the `--auto` branch. The issue had no assignee and no
+linked pull request, and `git ls-remote` of `open-gsd/gsd-core` listed no branch for #7037 to #7040: the bot branch
+`fix/7040-bug-generate-claude-md-auto-treats-unedi` that the triage created had been deleted.
+
+## Local CodeRabbit review
+
+`open-gsd/gsd-core` has a `.coderabbit.yaml`, so ADR-0013 asks for a local review. The run used the binary that
+`MISE_ENV=upstream mise which coderabbit` resolved, inside the upstream clone, with `review --committed --base-commit
+<sha> --fresh --plain`; the raw output is kept outside the repository with the other evidence of the preparation. The
+mode was Free, determined from the line the CLI printed, which says, without the repository name that opens it, "is not
+connected to a CodeRabbit organization you can access, so this review will use the free CLI allowance"; the CLI named
+the author's fork there, because it took the repository from the `origin` remote.
+
+CLI version: `coderabbit --version` printed 0.9.8, although `mise.upstream.toml` pins 0.9.7 and the binary lies in the
+mise install directory of 0.9.7. On 2026-12-07 the SHA-256 of that binary equalled the one of the binary in the 0.9.8
+release archive of `cli.coderabbit.ai` and differed from the 0.9.7 one, and its modification time is the evening of
+2026-12-06, after the install. The CLI logs "starting auto update" on every run, so it replaced itself in place;
+`coderabbit update` was not run. The pin therefore does not hold the version.
+
+- Run 1, 2026-12-07: CLI 0.9.8, repository `open-gsd/gsd-core`, base `b9c2760a30b378f0d91598ff5b1766e57d2e7d79`, head
+  `c5aa2d304a9ead19e188c84fc06e6735bd93f1bb`, mode Free from the printed line. "No findings", 4 files reviewed.
+
+After run 1 the fix commit was amended once more, to `fe7481d8adc2d0e722f2e0525e6080f3afd2ee22`, on the final review: a
+shorter changeset sentence and a commit message with its lines wrapped again. The code and tests are those of the
+reviewed head, so CodeRabbit did not run again.
+
 ## Upstream issue draft
 
 Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report.yml`), posted through
@@ -223,6 +255,50 @@ request or decision awaiting the author; the fix pull request is the next upstre
 prepare a fix pull request for each of the four issues, in the order #7039, #7040, #7037 and #7038 (UP-0024, UP-0025,
 UP-0022 and UP-0023), each through the pull request steps of ADR-0013 and with the author's approval before publication.
 The record stays `reported`, because the lifecycle of ADR-0013 has no state for a confirmed bug.
+
+Pull request preparation on 2026-12-07, nothing published yet: the branch `fix/7040-auto-unedited-sections` of the
+clone, one commit `fe7481d8adc2d0e722f2e0525e6080f3afd2ee22` on the `next` commit
+`b9c2760a30b378f0d91598ff5b1766e57d2e7d79`, which was still the head of `upstream/next` at the sync after the review
+rounds. Design: `detectManualEdit` keeps the comparison of `next` (trim, collapse runs of three or more newlines) as the
+first test, so every section `next` regenerates is still regenerated; when it does not match, the reference is put in
+place of the section in the file as read, that document is normalized with `normalizeContent` against the file, as the
+write does, and the section read back is compared with the section on disk, line endings aside. Only the reference is
+normalized, so a blank line added or removed by hand still counts as an edit. The references are the body generated now
+and the fallback body of the current runtime. The changed outcomes against `next`, all in `--auto` runs: an unedited
+section the write re-spaces is regenerated, a section holding the fallback text is regenerated once its source exists,
+and a section that differs only by CR line endings is regenerated. Two limits stay as on `next`: fallback text of an
+older version or of another runtime still counts as edited, and in a file over the 2 MiB `prior` bound the write still
+re-spaces blank lines across the whole document. `docs/CONFIGURATION.md` and a changeset (`pr: 0` until the pull request
+exists) say what `--auto` preserves.
+
+Tests: a `#7040:` block of 30 tests in `tests/claude-md.test.cjs`, with 7 fix rows, 20 rows that pin unchanged behaviour
+and three fast-check properties (seed 42, 200 runs, through the repository's `fast-check-setup.cjs`). On a build of
+`next` 10 fail, the 7 fix rows and the 3 properties, and the 20 others pass; with the fix all 30 pass, and the three
+CLAUDE.md test files pass in full (99 tests). A mutation check showed that the property over plain runs with changing
+sources fails when the reference is normalized without the file as `prior`. `npm run lint` and `npm run lint:ci` exit 0.
+The evidence runs below used `c5aa2d304a9ead19e188c84fc06e6735bd93f1bb`, which has the same code and tests as the final
+commit and differs only in the changeset text. Full `npm test` in a `node:24` Linux container (Debian 12, Node.js
+24.23.0): exit 0, and summed over its 30 chunks 66,861 tests, 66,541 pass, 0 fail, 319 skipped, 1 todo. A first
+container run failed one test, `differential attribution over the real tree`, because the clone's `next` and
+`origin/next` still pointed at the older `next` commit `f7e5620ce6da41f13f5f9dfc64e6954025c6fd3a`, so the gate measured
+upstream commits that are not part of the branch; the rerun set `GSD_EMITTED_BASE` to the base commit, as the upstream
+CI pins it. On macOS, `npm run test:unit` has the same 11 failures, in six test groups this change does not touch, on
+`next` (65,896 tests) and with the fix (65,926 tests).
+
+ADR-0013 steps so far. Step 1: the branch is based on upstream `next` and was synced before the evidence runs. Step 2:
+the competing pull request search, see Prior reports. Step 5, all on 2026-12-07: review round 1 found no major finding,
+and its six minor findings were fixed (among them a reference that holds the end-marker text, now excluded from the
+persisted comparison with a test); the control review found one major finding, a blank line removed or added by hand
+that the comparison overwrote because both sides were normalized, fixed by normalizing the reference only, with two
+tests, and its minor findings were fixed; review round 2 found no major finding, and its minor findings were applied
+(the whole-document comparison, unneeded and untested, was removed and a property added; the documentation and the
+changeset name the 2 MiB exception and runs of empty lines; a test helper no longer calls `fs.rmSync`). The local
+CodeRabbit review found nothing. Step 6, on 2026-12-07: the final review of the code after the sync and of the pull
+request text found no blocker or major finding; its three minor findings were applied (the pull request body was
+shortened, with the mechanism and the test list folded, the changeset sentence shortened, and the Linux totals stated as
+summed over the chunks) or answered (the changeset `pr: 0` is backfilled after the pull request exists, with the
+report's `head_sha` updated), and its three nits were applied. The author's approval of the final diff and text comes
+next.
 
 Title: bug(generate-claude-md): `--auto` treats unedited embedded stack, conventions and architecture sections as manually edited because it compares against text from before normalization
 
