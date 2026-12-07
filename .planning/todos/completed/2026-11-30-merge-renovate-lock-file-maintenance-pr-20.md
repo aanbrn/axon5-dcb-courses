@@ -4,6 +4,8 @@ title: Merge Renovate lock file maintenance PR #20
 area: tooling
 severity: minor
 files: []
+completed: 2026-12-07
+status: completed
 ---
 
 ## Problem
