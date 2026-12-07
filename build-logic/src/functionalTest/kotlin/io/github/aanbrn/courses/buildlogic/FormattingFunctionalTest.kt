@@ -28,12 +28,11 @@ class FormattingFunctionalTest {
         fixture.file(
             "data/messy.yml",
             """
-            root:
-                  child: 1
-                  other:   [a,   b]
-
-            """
-                .trimIndent(),
+            |root:
+            |      child: 1
+            |      other:   [a,   b]
+            |"""
+                .trimMargin(),
         )
         fixture.file("data/messy.md", MESSY_MARKDOWN)
 
@@ -52,12 +51,11 @@ class FormattingFunctionalTest {
                 .trimIndent()
         fixture.read("data/messy.yml") shouldBe
             """
-            root:
-              child: 1
-              other: [a, b]
-
-            """
-                .trimIndent()
+            |root:
+            |  child: 1
+            |  other: [a, b]
+            |"""
+                .trimMargin()
         fixture.read("data/messy.md") shouldBe
             """
             # Title
@@ -99,13 +97,12 @@ class FormattingFunctionalTest {
         fixture.file(
             "data/messy.toml",
             """
-            name   =   "x"
-            items = [
-                  1,
-             2]
-
-            """
-                .trimIndent(),
+            |name   =   "x"
+            |items = [
+            |      1,
+            | 2]
+            |"""
+                .trimMargin(),
         )
 
         val failed = fixture.runAndFail("spotlessTomlCheck")
@@ -169,15 +166,14 @@ class FormattingFunctionalTest {
         // REUSE-IgnoreStart
         val expected =
             """
-            #!/usr/bin/env bash
-            # SPDX-License-Identifier: MIT
-            # Runs the thing.
-            if true; then
-              echo hi
-            fi
-
-            """
-                .trimIndent()
+            |#!/usr/bin/env bash
+            |# SPDX-License-Identifier: MIT
+            |# Runs the thing.
+            |if true; then
+            |  echo hi
+            |fi
+            |"""
+                .trimMargin()
         // REUSE-IgnoreEnd
         fixture.read("scripts/run.sh") shouldBe expected
         fixture.run("spotlessShellCheck").task(":spotlessShellCheck")?.outcome shouldBe TaskOutcome.SUCCESS

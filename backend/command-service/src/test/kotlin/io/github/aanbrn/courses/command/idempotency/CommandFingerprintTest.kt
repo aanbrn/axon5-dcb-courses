@@ -121,10 +121,10 @@ class CommandFingerprintTest {
             bytes(
                 command,
                 """
-            { "name" : "Ada",
-              "studentId":"$student" }
-            """
-                    .trimIndent()
+                |{ "name" : "Ada",
+                |  "studentId":"$student" }
+                """
+                    .trimMargin()
                     .toByteArray(),
             )
 

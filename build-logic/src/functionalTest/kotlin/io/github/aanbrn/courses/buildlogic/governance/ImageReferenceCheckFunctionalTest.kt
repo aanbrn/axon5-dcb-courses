@@ -25,12 +25,11 @@ class ImageReferenceCheckFunctionalTest {
             file(
                 "compose.yaml",
                 """
-                name: courses
-                include:
-                  - path: compose/infra.yaml
-
-                """
-                    .trimIndent(),
+                |name: courses
+                |include:
+                |  - path: compose/infra.yaml
+                |"""
+                    .trimMargin(),
             )
         }
     }
@@ -376,11 +375,10 @@ class ImageReferenceCheckFunctionalTest {
 
     private fun services(vararg imageLines: String): String =
         """
-        services:
-          app:
-
-        """
-            .trimIndent() + imageLines.joinToString(separator = "\n") + "\n"
+        |services:
+        |  app:
+        |"""
+            .trimMargin() + imageLines.joinToString(separator = "\n") + "\n"
 
     /** A catalog entry that the check accepts, with the name and tag the Renovate manager must read from it. */
     private data class Accepted(val line: String, val name: String, val tag: String)

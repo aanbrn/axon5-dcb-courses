@@ -45,12 +45,11 @@ class GovernedPathsFormatFunctionalTest {
             fixture(
                     withHookScripts(
                         """
-                        # a comment
-                           # indented comment
-                        mise.toml
-
-                        """
-                            .trimIndent(),
+                        |# a comment
+                        |   # indented comment
+                        |mise.toml
+                        |"""
+                            .trimMargin(),
                     ),
                 )
                 .run(TASK)

@@ -498,12 +498,12 @@ class UpstreamRecordCheckFunctionalTest {
                 "workaround" to "false",
                 "upstream" to
                     """
-                    [
-                        https://c.example/3,
-                        https://d.example/4
-                      ]  # two links
+                    |[
+                    |    https://c.example/3,
+                    |    https://d.example/4
+                    |  ]  # two links
                     """
-                        .trimIndent(),
+                        .trimMargin(),
                 title = "UP-0002: Bracket after the key",
             ),
         )
