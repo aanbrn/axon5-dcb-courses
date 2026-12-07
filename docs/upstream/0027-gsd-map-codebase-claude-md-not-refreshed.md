@@ -317,3 +317,182 @@ Result: no duplicate. Related reports:
 - [#1098](https://github.com/open-gsd/gsd-core/issues/1098), closed, fixed by pull request #1118: guarded hand-written
   instruction files against overwrites and moved the default output file to `.claude/CLAUDE.md`. It did not add a call
   to `/gsd-map-codebase`.
+
+## Upstream issue draft
+
+Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report.yml`), posted through
+`https://github.com/open-gsd/gsd-core/issues/new?template=bug_report.yml` by pasting each block field into the field of
+the same label. The footer closes `Additional context`, and the form appends the Privacy Checklist after it.
+
+Status on 2026-12-07: drafted, not yet reviewed, not published. An independent fresh-agent review runs before the author
+sees it. Open questions for the author:
+
+- The form. The Bug Report form is chosen, because the contribution types of `CONTRIBUTING.md` define a fix as correcting
+  something that is "broken, crashes, produces wrong output, or behaves contrary to documented behavior", and the
+  generated fallback text itself promises "Will populate after codebase mapping or first phase." while nothing
+  populates it. The Enhancement form says it improves something that "already exists" and asks the reporter to confirm
+  that the thing "actually exists and works today", and the Feature Request form is for something new, such as a
+  command or workflow. The proposals in the draft add one step to an existing workflow, so a maintainer could still
+  read the report as an enhancement and relabel it. The Chore and Docs forms do not fit: the behaviour is user-facing,
+  and the cause is a missing call, not wording.
+- Whether to offer a fix pull request. The draft offers none, unlike the four earlier reports, whose drafts end with an
+  offer once a maintainer confirms the bug (the author's decision of 2026-12-06). #7040 with its open pull request #7103
+  is stated neutrally as the dependency of an `--auto` refresh.
+- Whether the report should wait until the pull request for the `--auto` defect is merged, so that the proposed refresh
+  can name a released `--auto`.
+
+Title: bug(map-codebase): `/gsd-map-codebase` never regenerates the instruction file, so the Stack, Conventions and Architecture sections keep the fallback text that says mapping will populate them
+
+Form fields outside the block:
+
+- Pre-submission checklist ticked: `I have searched existing issues and this bug has not already been reported`
+- GSD Version: `1.24.0`
+- Runtime: `Claude Code`
+- Operating System: `macOS`
+- Node.js Version: `v24.20.0`
+- Shell: `/bin/zsh`
+- Installation Method: `npx @opengsd/gsd-core@latest (fresh run)`
+- How often does this happen?: `Every time (100% reproducible)`
+- Impact: `Moderate — Feature is broken but I have a workaround`
+- Privacy Checklist ticked: `I have reviewed all pasted output for PII (usernames, paths, API keys) and redacted where necessary`
+- GSD State (if relevant), Runtime settings.json (if relevant) and GSD Configuration: left empty
+
+<!-- prettier-ignore -->
+````markdown
+### What happened?
+
+After `/gsd-new-project` and then `/gsd-map-codebase`, the Stack, Conventions and Architecture sections of the project instruction file (`.claude/CLAUDE.md`) still hold the fallback text that `/gsd-new-project` wrote, for example `Technology stack not yet documented. Will populate after codebase mapping or first phase.`, although `/gsd-map-codebase` committed the seven documents under `.planning/codebase/`.
+
+Only `/gsd-new-project` runs `gsd-tools generate-claude-md`, once, at the end of project initialization, when no codebase document exists yet (`gsd-core/workflows/new-project.md`, also with `--auto`). `gsd-core/workflows/map-codebase.md` never runs it: its last steps stamp the documents, scan them for secrets and commit `.planning/codebase/*.md`. In a clone of `next` (commit `b9c2760a30b378f0d91598ff5b1766e57d2e7d79`), `git log -S 'generate-claude-md' -- '*map-codebase*'` prints nothing, and no other workflow, command, agent or hook calls the command or writes these three sections.
+
+#6159 (open, approved) describes `generate-claude-md` as "run by `/gsd-new-project` and `/gsd-map-codebase`". For the second command that does not match the workflow.
+
+The three fallback texts are:
+
+- `Technology stack not yet documented. Will populate after codebase mapping or first phase.`
+- `Conventions not yet established. Will populate as patterns emerge during development.`
+- `Architecture not yet mapped. Follow existing patterns found in the codebase.`
+
+### What did you expect?
+
+After `/gsd-map-codebase`, the three sections reflect `.planning/codebase/`, as the fallback text promises. If a refresh from the mapping workflow is not intended, the fallback text should not promise it. I found no documentation that says either.
+
+### Steps to reproduce
+
+1. In a project that has no codebase map, run `/gsd-new-project`. Open `.claude/CLAUDE.md`: the Conventions and Architecture sections hold the fallback text, and so does the Stack section, unless the research step wrote `.planning/research/STACK.md`.
+2. Run `/gsd-map-codebase` and wait until it has committed the map.
+3. Open `.claude/CLAUDE.md` again. The three sections hold the same fallback text, byte for byte.
+
+<details>
+<summary>The same with the shell calls of the two workflows</summary>
+
+1. In an empty directory, run `git init` and create `.planning/PROJECT.md` with the contents below.
+2. Run the call of `/gsd-new-project` (step 1 and step 8 of `gsd-core/workflows/new-project.md`), then commit the file as the workflow does.
+3. Create the seven documents of the map under `.planning/codebase/` (`STACK.md`, `INTEGRATIONS.md`, `ARCHITECTURE.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `TESTING.md` and `CONCERNS.md`), each with a heading and one bullet, for example `.planning/codebase/CONVENTIONS.md` below.
+4. Run the remaining steps of `/gsd-map-codebase` (`stamp_codebase_map`, `commit_codebase_map`).
+5. Compare the instruction file with the output after step 2.
+
+`.planning/PROJECT.md`:
+
+~~~markdown
+# Demo Project
+
+## What This Is
+
+A small demo project for the reproduction.
+~~~
+
+`.planning/codebase/CONVENTIONS.md`:
+
+~~~markdown
+# Coding Conventions
+
+## Overview
+
+- Classes use PascalCase.
+~~~
+
+```bash
+npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools query project-instruction-file --runtime claude
+npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools query generate-claude-md --output .claude/CLAUDE.md
+npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools query commit "docs: create roadmap (1 phases)" --files .planning/PROJECT.md .claude/CLAUDE.md
+shasum -a 256 .claude/CLAUDE.md
+npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools stamp-codebase-map
+npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools query commit "docs: map existing codebase" --files .planning/codebase/*.md
+shasum -a 256 .claude/CLAUDE.md
+grep -n -E 'not yet documented|not yet established|not yet mapped' .claude/CLAUDE.md
+```
+
+</details>
+
+### Error output / logs
+
+$ npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools query generate-claude-md --output .claude/CLAUDE.md
+{
+  "claude_md_path": "<project>/.claude/CLAUDE.md",
+  "action": "created",
+  "sections_generated": [
+    "project",
+    "workflow"
+  ],
+  "sections_fallback": [
+    "stack",
+    "conventions",
+    "architecture",
+    "skills"
+  ],
+  "sections_skipped": [],
+  "sections_total": 6,
+  "profile_status": "placeholder_added",
+  "message": "Generated 2/6 sections. Fallback: stack, conventions, architecture, skills. Run /gsd-profile-user to unlock Developer Profile."
+}
+
+$ shasum -a 256 .claude/CLAUDE.md   (after the call above)
+eeaf2627e2b9e6747f9193718dc5c4506ad4323bab3cf8919e6b1be276d018a2  .claude/CLAUDE.md
+
+(documents written, stamp-codebase-map and the map commit done)
+
+$ shasum -a 256 .claude/CLAUDE.md
+eeaf2627e2b9e6747f9193718dc5c4506ad4323bab3cf8919e6b1be276d018a2  .claude/CLAUDE.md
+
+$ grep -n -E 'not yet documented|not yet established|not yet mapped' .claude/CLAUDE.md
+14:Technology stack not yet documented. Will populate after codebase mapping or first phase.
+21:Conventions not yet established. Will populate as patterns emerge during development.
+28:Architecture not yet mapped. Follow existing patterns found in the codebase.
+
+### Workaround (if any)
+
+A plain `generate-claude-md` after mapping fills the three sections from the documents (`Generated 5/6 sections. Fallback: skills.`), but it regenerates every managed section: in a fixture, a line I had added to the Conventions section was removed by it. `--auto` keeps hand edits, but it skips all three sections here (`Skipped (manually edited): stack, conventions, architecture.`), because the fallback text counts as an edit (#7040).
+
+### Additional context
+
+Claude Code 2.1.337 on macOS 27.2.1 (Darwin 27.2.0), Node.js v24.20.0, zsh. I first saw this on a real project, where `.claude/CLAUDE.md` kept the Conventions and Architecture fallback text after `/gsd-map-codebase` had committed `.planning/codebase/CONVENTIONS.md` and `.planning/codebase/ARCHITECTURE.md`. The output above is from `node gsd-core/bin/gsd-tools.cjs` of the published 1.24.0 package (the `gsd-tools` bin target) in a fresh git repository, with the calls of the two workflows. The same scenario gives identical results with `gsd-core/bin/gsd-tools.cjs` built from `next` (commit `b9c2760a30b378f0d91598ff5b1766e57d2e7d79`).
+
+**Analysis**
+
+In `gsd-core/bin/lib/profile-output.cjs` of 1.24.0, `buildClaudeMdFallbacks` (lines 191 to 199, the three texts at lines 194 to 196) holds the texts. `generateStackSection` (line 337), `generateConventionsSection` (line 374) and `generateArchitectureSection` (line 395) return the fallback when `.planning/codebase/STACK.md` and `.planning/research/STACK.md`, `.planning/codebase/CONVENTIONS.md` or `.planning/codebase/ARCHITECTURE.md` do not exist. The only workflow call is `gsd_run query generate-claude-md --output "$INSTRUCTION_FILE"` at line 1156 of `gsd-core/workflows/new-project.md`, in step 8 and before its commit of the roadmap files. `gsd-core/workflows/map-codebase.md` ends with `verify_output` (line 354), `stamp_codebase_map` (371), `scan_for_secrets` (405), `commit_codebase_map` (440, which commits only `.planning/codebase/*.md`) and `offer_next` (450), and none of them names the instruction file.
+
+The same code in the TypeScript source at the v1.24.0 commit: [`buildClaudeMdFallbacks`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L274-L279) (`src/profile-output.cts` lines 274 to 279), [`generateStackSection`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L421-L434) (lines 421 to 434, fallback at 434) and [`buildSectionContent`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L1203-L1209) (lines 1203 to 1209). On `next` at `b9c2760a30b378f0d91598ff5b1766e57d2e7d79` the functions take a project context (`ctx`) instead of `cwd`, which moves the lines by 1 to 15: `buildClaudeMdFallbacks` from line 275 (texts at 278 to 280), `generateStackSection` 423 (fallback at 437), `generateConventionsSection` 455 (461), `generateArchitectureSection` 473 (479) and `buildSectionContent` 1218 to 1224. In `next`, `gsd-core/workflows/new-project.md` has the same call at line 1156, and `gsd-core/workflows/map-codebase.md` has the same steps.
+
+`git log -S` on `next` shows that the fallback text first appears in the commit that added the developer profiling pipeline (`4cf6c04a3`, 2026-03-16), that `new-project.md` first mentions `generate-claude-md` in `f5167a5ca` (2026-03-17), and that no commit in its history put `generate-claude-md` into a file whose path contains `map-codebase`.
+
+Link mode does not avoid this. With `claude_md_assembly.mode` set to `link`, the default that #6159 asks for, the generator writes the fallback text, not an `@` import, when the source document is missing, so the three sections keep the fallback text after mapping, and only a later plain run writes the imports. When the research step of `/gsd-new-project` ran, the Stack section holds `.planning/research/STACK.md` instead, and a later `--auto` run skips it once `.planning/codebase/STACK.md` exists.
+
+**Proposed fix**
+
+Could `/gsd-map-codebase` refresh the instruction file? Each option below is additive, none changes an existing command's output for projects that do not use it, and they differ in how much they change the default behavior:
+
+- A final step before `commit_codebase_map` that runs `gsd_run query generate-claude-md --auto --output "$INSTRUCTION_FILE"` and adds the instruction file to that commit. This changes the default: a mapping run would write the instruction file. It keeps hand edits only once #7040 is fixed.
+- The same step after a phase transition, so that the sections follow the documents when they change. This changes more behavior than the first option.
+- A line in the closing text of `offer_next` that names the command, for example "Run `gsd-tools generate-claude-md` to refresh the instruction file from the new map". This changes only the printed text, and it is the smallest option.
+- Fallback text that names the command that fills it, for example `Technology stack not yet documented. Run generate-claude-md after /gsd-map-codebase to populate it.`, instead of the promise that nothing keeps. This changes only generated text, and tests that snapshot the generated file would change with it.
+
+Which of these, if any, would you accept? If the refresh is not wanted, the last option alone would remove the misleading promise.
+
+**Related**
+
+- #6159 (open, approved): describes `generate-claude-md` as "run by `/gsd-new-project` and `/gsd-map-codebase`" and makes link mode the default for `stack`, `conventions` and `architecture`. It does not propose a refresh after mapping, and in link mode the sections keep the fallback text as described above.
+- #7040 (open, confirmed bug) and the open pull request #7103: `--auto` treats a section that still holds the fallback text, or an unedited generated section, as manually edited. A refresh with `--auto` keeps hand edits only once that is fixed. I built the head of #7103 (`9b8d3817b0`) in a scratch worktree: after the steps above `--auto` regenerates the three sections from the documents, and after one bullet was added by hand to the Conventions section a second `--auto` run skips exactly that section.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
