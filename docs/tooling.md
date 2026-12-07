@@ -630,6 +630,30 @@ repository's own pull requests is a separate decision.
   ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md)). Keeping the wrapper current is Renovate's job
   alone. A new Gradle release waits out its cooldown like every other dependency and no longer fails unrelated pull
   requests. Renovate's `gradle-wrapper` manager proposes it, and a person merges that pull request.
+- The cooldown of lock file maintenance lives in mise, not in Renovate. Renovate's weekly lock file maintenance (for
+  mise it runs `mise lock --bump`, which refreshes `mise.lock` and the sidecar lockfiles under `.mise/locks`) carries no
+  release timestamp. Under the default `timestamp-required` behaviour, `renovate/stability-days` therefore stayed
+  pending on the lock file maintenance pull request since 2026-11-23.
+  - **Where it lives.** `minimum_release_age = "7d"` under `[settings]` in `mise.toml`. It applies when mise resolves a
+    request (Node.js from `.nvmrc`, `latest`) and when `mise lock --bump` re-resolves. `aube` and `uv` apply it to the
+    transitive dependencies of the npm and pipx tools. Exact pins and locked versions are not filtered, so
+    `mise install` and CI replay the lock unchanged. The `upstream` environment inherits the setting. Renovate's own
+    cooldown still governs every version it proposes in `mise.toml`.
+  - **The rule.** A package rule in `renovate.json5` removes Renovate's own check from lock file maintenance of the mise
+    manager only. The cooldown moved; this is not an exception like the two listed in the bullet above.
+  - **Gradle.** Renovate creates a lock file maintenance update for every Gradle build file, even without a
+    `gradle.lockfile`, and all of them share one branch, so the Gradle update kept the stability check of the shared pull
+    request pending. Gradle has no release-age cooldown of its own, and the update changes no file today, so a package
+    rule switches it off until Phase 6 adds Gradle lockfiles. The pending todo
+    `.planning/todos/pending/2026-12-07-re-enable-gradle-lock-file-maintenance-with-a-seven-day-cool.md` tracks
+    re-enabling it with a way to wait seven days.
+  - **The limit.** mise reads project settings only for a trusted configuration. Renovate's mise documentation defaults
+    to mise safe mode, which ignores project `[settings]`. The hosted Renovate runs `mise trust` and `mise lock` for this
+    repository: its refreshes keep `node` and `java`, which a safe-mode refresh drops. If that ever changes, the refresh
+    falls back to mise's 24-hour default and drops `node` and `java`. The pull request is never automerged, and its body
+    asks the reviewer to check for both.
+  - **The evidence.** On 2026-12-07 a scratch refresh with the setting held back `jose` 6.3.0 and `undici` 7.30.5, which the
+    same refresh without it took.
 - Renovate rebases a pull request that it does not automerge only when the pull request conflicts with `main`. The
   setting is `rebaseWhen: "conflicted"`, set by the last package rule of `renovate.json5` and in
   `vulnerabilityAlerts`. Renovate's default, `auto`, rebased every open pull request whenever `main` moved, because the
