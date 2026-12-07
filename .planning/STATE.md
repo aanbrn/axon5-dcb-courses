@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-07T15:44:24.151Z"
+last_updated: "2026-12-07T15:50:01.572Z"
 last_activity: 2026-12-07
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: ebdedb9261803f92abfc7e2c7048b748d41534cd
+state_head: 20304d3c7799bd09a48fd6cca8792a7a5abf7e6f
 progress:
   total_phases: 13
   completed_phases: 3
@@ -324,6 +324,7 @@ Recent decisions affecting current work:
 | 261207-l24 | Prepare and open the upstream fix pull request for UP-0025 (#7040, opened as #7103) | 2026-12-07 | f16bbc4 | [261207-l24-prepare-the-upstream-fix-pull-request-fo](./quick/261207-l24-prepare-the-upstream-fix-pull-request-fo/) |
 | 261207-thx | Record UP-0027 and draft the upstream issue: map-codebase never regenerates the instruction file | 2026-12-07 | e31e6c7 | [261207-thx-record-up-0027-and-draft-the-upstream-is](./quick/261207-thx-record-up-0027-and-draft-the-upstream-is/) |
 | 261207-uob | Apply independent review 1 and the author's decisions to the UP-0027 draft | 2026-12-07 | ebdedb9 | [261207-uob-apply-independent-review-1-and-the-autho](./quick/261207-uob-apply-independent-review-1-and-the-autho/) |
+| 161 | Record the later-mapping limit of --auto and the #7103 body update in UP-0025 | 2026-12-07 | 20304d3 | — |
 
 ## Deferred Items
 
