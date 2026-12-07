@@ -2,10 +2,10 @@
 id: "UP-0027"
 product: "gsd"
 product-version: "1.24.0"
-status: "open"
+status: "reported"
 workaround: false
-upstream: []
-reported: null
+upstream: ["https://github.com/open-gsd/gsd-core/issues/7107"]
+reported: "2026-12-07"
 updated: "2026-12-07"
 ---
 
@@ -441,8 +441,16 @@ Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report
 `https://github.com/open-gsd/gsd-core/issues/new?template=bug_report.yml` by pasting each block field into the field of
 the same label. The footer closes `Additional context`, and the form appends the Privacy Checklist after it.
 
-Status on 2026-12-07: drafted, not published. Independent review 1, the control review and a final check passed with
-their findings applied; the draft awaits the author's approval.
+Status on 2026-12-07: posted as [open-gsd/gsd-core#7107](https://github.com/open-gsd/gsd-core/issues/7107) with
+`gh issue create`, after independent review 1, the control review and a final check, all with their findings applied,
+and the author's approval of the text. A fresh search of issues and pull requests just before posting ("map-codebase
+CLAUDE.md", "Will populate after codebase mapping", "CLAUDE.md fallback", "generate-claude-md", "instruction file
+map-codebase") found nothing new. As for UP-0022 to UP-0025, the body writes out the layout of the form: every field as
+a `### <label>` section in the order of the form, the log in a `shell` fence, `_No response_` in each empty field and
+the Privacy Checklist last. The title line and the block below match the posted title and body field for field, read
+back with `gh issue view 7107 -R open-gsd/gsd-core --json title,body` on 2026-12-07. A non-collaborator cannot add
+labels with `gh issue create`, so the form's `bug` label is left to the maintainers; right after creation the issue
+carried no label.
 
 Author decisions of 2026-12-07: the Bug Report form stays. The line before the footer offers a pull request for the
 option a maintainer picks, as the drafts of the four earlier GSD reports (UP-0022 to UP-0025) end with an offer, and the

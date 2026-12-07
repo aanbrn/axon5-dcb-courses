@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-07T15:50:01.572Z"
+last_updated: "2026-12-07T15:58:27.302Z"
 last_activity: 2026-12-07
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 20304d3c7799bd09a48fd6cca8792a7a5abf7e6f
+state_head: 585eb2c43dd7213049f3e4ba2e45a8f7e4391d13
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-07 - Completed quick task 261207-uob: Apply independent review 1 and the author's decisions to the UP-0027 draft
+Last activity: 2026-12-07 - UP-0027 posted upstream after three reviews and the author's approval
 
 Progress: [██░░░░░░░░] 23%
 
@@ -325,6 +325,7 @@ Recent decisions affecting current work:
 | 261207-thx | Record UP-0027 and draft the upstream issue: map-codebase never regenerates the instruction file | 2026-12-07 | e31e6c7 | [261207-thx-record-up-0027-and-draft-the-upstream-is](./quick/261207-thx-record-up-0027-and-draft-the-upstream-is/) |
 | 261207-uob | Apply independent review 1 and the author's decisions to the UP-0027 draft | 2026-12-07 | ebdedb9 | [261207-uob-apply-independent-review-1-and-the-autho](./quick/261207-uob-apply-independent-review-1-and-the-autho/) |
 | 161 | Record the later-mapping limit of --auto and the #7103 body update in UP-0025 | 2026-12-07 | 20304d3 | — |
+| 162 | Apply the UP-0027 control review and final check, and record the publication as #7107 | 2026-12-07 | 585eb2c | — |
 
 ## Deferred Items
 
