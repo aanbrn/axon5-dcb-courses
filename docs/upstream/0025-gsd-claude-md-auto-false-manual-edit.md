@@ -145,6 +145,8 @@ Rerun the Minimal reproduction with the `gsd-tools.cjs` of the fixed release. Th
 section, and a section edited by hand still reports `Skipped (manually edited)`. After `.planning/codebase/CONVENTIONS.md`
 is added, the second run regenerates `conventions`, because the maintainer ruled on 2026-12-06 that a section that
 still holds the fallback text counts as unedited.
+The fixed release still skips a section whose source document changed after the last write (the later-mapping limit
+under Pull request), so after an update of `.planning/codebase/` only a run without `--auto` refreshes such a section.
 
 ## Prior reports
 
@@ -314,6 +316,17 @@ has two commits: `fe7481d8adc2d0e722f2e0525e6080f3afd2ee22`, the fix, on the `ne
 the upstream evaluator accepted it. The four reviewers named in the publication plan were requested automatically when
 the pull request opened; a request with `gh pr edit --add-reviewer` is refused for the author's account, which lacks the
 permission.
+
+Later-mapping limit, found on 2026-12-07 by the independent review of the UP-0027 draft and reproduced the same day on
+the `next` build `b9c2760a3` and on the build of the pull request head `9b8d3817b`: after a run without `--auto` with
+the codebase documents present, a line added to `.planning/codebase/CONVENTIONS.md` makes the next `--auto` run report
+`Generated 4/6 sections. Fallback: skills. Skipped (manually edited): conventions.`, while a run without `--auto` picks
+the change up. A section generated from an older version of its source document still counts as edited once that
+document changes, because nothing records what the generator wrote before. The limit predates the pull request, which
+does not remove it. After the author's approval, the pull request body was edited on 2026-12-07: "Two limits stay as on
+`next`" became "Three limits stay as on `next`", with this limit named between the other two. The self-test report
+still validates (`ok_report`), and the re-run checks pass except "Reviewed or maintainer", which waits for a
+maintainer's approval as before.
 
 Title: bug(generate-claude-md): `--auto` treats unedited embedded stack, conventions and architecture sections as manually edited because it compares against text from before normalization
 
