@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5379"]
 reported: "2026-12-06"
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 # UP-0026: `AsyncRetryScheduler` never completes a retry whose dispatcher throws, so the caller of `RetryingCommandBus` waits for good
@@ -46,8 +46,8 @@ Observed with Axon Framework 5.4.2, 5.4.1, the head of `axon-5.4.x` (as `5.4.3-S
 Impact on this repository: none while `ConflictRetryingCommandBus` stands, because it turns a thrown dispatch into a
 failed attempt that the same policy judges. The service registers no `RetryScheduler` component, so Axon's own retry
 decoration is not active. The defect matters at removal step 3 of UP-0021, which restores Axon's retry chain and with it
-this hang for a retried dispatch that throws. Whether a synchronous throw can reach the retry in this service is
-analysed under Root cause and is not settled for every bus in the chain.
+this hang only for a retried dispatch that throws between Axon's `InterceptingCommandBus` and the `RetryingCommandBus`;
+an end-to-end check on 2026-12-07 settled which throws reach the retry (see Root cause).
 
 ## Minimal reproduction
 
@@ -312,9 +312,23 @@ The source read does not show a synchronous throw from that segment other than a
 buses that sit above the retry decorator here, the `InterceptingCommandBus` at `Int.MIN_VALUE + 100` and the distributed
 bus of the Axon Server connector at `Int.MIN_VALUE + 50`, matter only for the Axon chain that removal step 3 of UP-0021
 restores: that chain puts `RetryingCommandBus` at `Int.MIN_VALUE + 1000`, above both, so its delegate is the
-`InterceptingCommandBus` and then the connector's bus. Whether a dispatch interceptor or the connector's bus throws
-instead of returning a failed future was not determined: the interceptor chain and the connector are not part of the
-read above, and nothing was run in the service. Case 4 shows what follows if one of them does.
+`InterceptingCommandBus` and then the connector's bus. An end-to-end check on 2026-12-07 (below) shows that a throw
+from inside the `InterceptingCommandBus` cannot reach the retry, so the restored chain has no such path as long as no
+decorator is registered between the two.
+
+What an application has to do to hit the hang was settled on 2026-12-07 by a throwaway Java probe on the 5.4.2 jars
+(not kept): `MessagingConfigurer.create()` with a `RetryScheduler` component and a scripted `CommandBus` that fails its
+first dispatch and throws on the next, sent through `CommandGateway.send(..).getResultMessage()` with a timeout of 2
+seconds. A scripted base bus and a decorator at order `Integer.MIN_VALUE + 50` completed exceptionally after four
+dispatches; a decorator at `Integer.MIN_VALUE + 500` hung after two; the same decorator throwing on the first dispatch
+made `send` throw; a decorator at order 0 sits outside the retry and completed with the first failure. The reason is
+that `MessagingConfigurationDefaults` registers a `MessageOriginProvider` by default ([line 250][correlation-default])
+and with it a `CorrelationDataInterceptor` for dispatch ([lines 257 to 300][dispatch-registry]), so the `CommandBus` is
+always wrapped in an `InterceptingCommandBus` (`Integer.MIN_VALUE + 100`), and `DefaultMessageDispatchInterceptorChain`
+turns every `RuntimeException` of the rest of the chain, the terminal dispatch to the inner bus included, into a failed
+result ([lines 101 to 110][dispatch-chain]). Only a decorator ordered between `Integer.MIN_VALUE + 100` and
+`Integer.MIN_VALUE + 1000` that throws on a retry hangs, in the default configuration. The five classes involved are
+byte-identical on 5.4.2 and on `main` (read on 2026-12-07).
 
 Two fixes in Axon would cover the defect. A patched copy of each ran against 5.4.2 on 2026-12-06, and neither copy is
 kept. In the scheduler, `run()` evaluates `dispatcher.get()` inside a `try` with a `catch (Exception e)` that uses
@@ -347,6 +361,8 @@ differ in what they catch, and the fix has to pick one:
 [unit-of-work-safe]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/unitofwork/UnitOfWork.java#L171-L182
 [command-bus]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/CommandBus.java#L55-L56
 [dispatch-chain]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/DefaultMessageDispatchInterceptorChain.java#L101-L110
+[correlation-default]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/configuration/MessagingConfigurationDefaults.java#L250
+[dispatch-registry]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/configuration/MessagingConfigurationDefaults.java#L257-L300
 [run-failing]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/common/src/main/java/org/axonframework/common/FutureUtils.java#L142-L148
 [jdk-schedule]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ScheduledExecutorService.html
 [jdk-future-task]: https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/FutureTask.html
@@ -467,6 +483,19 @@ fix pull request; mention in one sentence, as an observation, that `RetryingComm
 when its delegate throws on the first dispatch (case 5 of the reproduction), without a test of its own. The draft
 answers whether a dispatcher may throw with the contract of `CommandBus.dispatch`, which documents a throw, with the
 conversion that `DefaultMessageDispatchInterceptorChain` applies and with the precedent of #4697.
+
+Maintainer exchange of 2026-12-07. The maintainer asked for an example of where an application hits this instead of a
+unit-level reproduction, asked for a shorter text, labelled the issue "Priority 4: Would" and "Status: Information
+Required", and judged that it hits only an application that provides its own `CommandBus` or a decoration of it. The
+end-to-end check under Root cause showed it is narrower still. After an independent fresh-agent review (its two major
+findings, the too-wide scenario, were applied) and the author's approval, the author's account posted a comment that
+apologises for the long, unit-test-first text and states the narrower scenario, and replaced the issue body: a short
+section "Where a user hits this" on top, the body below this paragraph folded into a `<details>` block with one sentence
+added after its `RetryingCommandBus` paragraph, and the closing offer of a fix pull request replaced by a reference to
+[#5380](https://github.com/AxonIQ/AxonFramework/pull/5380). That pull request, opened on 2026-12-06 by another
+contributor, makes the same change in `RetryTask.run`; the maintainer asked its author to wait for the Axoniq team
+before picking up an issue of another contributor. The issue stays assigned to the author's account; no pull request of
+ours is offered. The body below is the text as first posted.
 
 Title: `AsyncRetryScheduler` never completes a retry whose dispatcher throws, so `RetryingCommandBus.dispatch` hangs
 

@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372"]
 reported: "2026-12-04"
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 # UP-0020: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice
@@ -277,6 +277,18 @@ yet opened, now references AxonIQ/AxonFramework#5372 for the double evaluation o
 Open questions for the author: whether the issue should offer a pull request (as drafted it does not), and the Kotlin
 `@JvmRecord` case: where Kotlin places an annotation on the property of a `@JvmRecord` class was not verified, so the
 issue mentions the case in one neutral line and asks nothing about it.
+
+Maintainer reply of 2026-12-07: the maintainer wrote that the issue "would be resolved immediately" by
+`ReflectionUtils#collectMatchingMethodsAndFields`, which knows records and deduplicates. The issue is labelled "Priority
+4: Would" and assigned to nobody. A throwaway probe on the 5.4.2 jars of `axon-common` and `axon-eventsourcing` (not
+kept), filtering the result of `collectMatchingMethodsAndFields` by `@EventTag`, found one tagged member, the accessor,
+for a record with an implicit accessor and for one whose explicit accessor carries `@EventTag`, and none for a record
+like `ExplicitAccessor`, whose explicit accessor is not annotated: the method drops a record component field whenever a
+same-named accessor without parameters and with the same return type exists, before the filter runs, and `javac`
+propagates the component annotation only to an implicitly declared accessor. An independent fresh-agent review confirmed
+the probe and that `ReflectionUtils` is unchanged on `main`. After the author's approval, the author's account replied
+that the method covers the common case, named that lost tag with the record example, and offered a small pull request
+that uses the method and keeps that case tagged, leaving the choice to the maintainer.
 
 Title: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice, as field and as accessor
 
