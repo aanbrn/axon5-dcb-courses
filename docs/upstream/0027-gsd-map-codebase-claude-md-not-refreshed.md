@@ -324,22 +324,23 @@ Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report
 `https://github.com/open-gsd/gsd-core/issues/new?template=bug_report.yml` by pasting each block field into the field of
 the same label. The footer closes `Additional context`, and the form appends the Privacy Checklist after it.
 
-Status on 2026-12-07: drafted, not yet reviewed, not published. An independent fresh-agent review runs before the author
-sees it. Open questions for the author:
+Status on 2026-12-07: drafted, not published; the findings of independent review 1 are being applied.
 
-- The form. The Bug Report form is chosen, because the contribution types of `CONTRIBUTING.md` define a fix as correcting
-  something that is "broken, crashes, produces wrong output, or behaves contrary to documented behavior", and the
-  generated fallback text itself promises "Will populate after codebase mapping or first phase." while nothing
-  populates it. The Enhancement form says it improves something that "already exists" and asks the reporter to confirm
-  that the thing "actually exists and works today", and the Feature Request form is for something new, such as a
-  command or workflow. The proposals in the draft add one step to an existing workflow, so a maintainer could still
-  read the report as an enhancement and relabel it. The Chore and Docs forms do not fit: the behaviour is user-facing,
-  and the cause is a missing call, not wording.
-- Whether to offer a fix pull request. The draft offers none, unlike the four earlier reports, whose drafts end with an
-  offer once a maintainer confirms the bug (the author's decision of 2026-12-06). #7040 with its open pull request #7103
-  is stated neutrally as the dependency of an `--auto` refresh.
-- Whether the report should wait until the pull request for the `--auto` defect is merged, so that the proposed refresh
-  can name a released `--auto`.
+Author decisions of 2026-12-07: the Bug Report form stays. The line before the footer offers a pull request for the
+option a maintainer picks, as the drafts of the four earlier GSD reports (UP-0022 to UP-0025) end with an offer, and the
+pull request itself follows only after maintainers answer, along the pull request steps of ADR-0013. The issue is posted
+once the author approves the text, without waiting for #7103, and the draft states the dependency on #7040 and #7103
+neutrally.
+
+The record's own reasons and facts, not the author's statements: the Bug Report form fits because the contribution
+types of `CONTRIBUTING.md` define a fix as correcting something that is "broken, crashes, produces wrong output, or
+behaves contrary to documented behavior", and the generated fallback text itself promises "Will populate after codebase
+mapping or first phase." while nothing populates it. The Enhancement form says it improves something that "already
+exists" and asks the reporter to confirm that the thing "actually exists and works today", and the Feature Request form
+is for something new, such as a command or workflow; a maintainer could still read the report as an enhancement and
+relabel it. The Chore and Docs forms do not fit: the behaviour is user-facing, and the cause is a missing call, not
+wording. The smallest option of the draft, Stack fallback text that does not promise a refresh, does not depend on
+#7040.
 
 Title: bug(map-codebase): `/gsd-map-codebase` never regenerates the instruction file, so the Stack, Conventions and Architecture sections keep the fallback text that says mapping will populate them
 
@@ -493,6 +494,8 @@ Which of these, if any, would you accept? If the refresh is not wanted, the last
 
 - #6159 (open, approved): describes `generate-claude-md` as "run by `/gsd-new-project` and `/gsd-map-codebase`" and makes link mode the default for `stack`, `conventions` and `architecture`. It does not propose a refresh after mapping, and in link mode the sections keep the fallback text as described above.
 - #7040 (open, confirmed bug) and the open pull request #7103: `--auto` treats a section that still holds the fallback text, or an unedited generated section, as manually edited. A refresh with `--auto` keeps hand edits only once that is fixed. I built the head of #7103 (`9b8d3817b0`) in a scratch worktree: after the steps above `--auto` regenerates the three sections from the documents, and after one bullet was added by hand to the Conventions section a second `--auto` run skips exactly that section.
+
+Happy to send a PR with a regression test for the option you pick.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
