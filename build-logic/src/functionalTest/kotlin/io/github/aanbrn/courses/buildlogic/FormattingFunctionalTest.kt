@@ -24,9 +24,17 @@ class FormattingFunctionalTest {
         // Normalises the scaffolding, so that the failure below is caused by the messy files only.
         fixture.run("spotlessApply")
         fixture.run("spotlessCheck")
-        fixture.file("data/messy.json", "{\"name\":\"x\",   \"items\":[1,2,3]}\n")
-        fixture.file("data/messy.yml", "root:\n      child: 1\n      other:   [a,   b]\n")
-        fixture.file("data/messy.md", "#   Title\n\n\n\n*   first\n*   second\n")
+        fixture.file("data/messy.json", MESSY_JSON)
+        fixture.file(
+            "data/messy.yml",
+            """
+            |root:
+            |      child: 1
+            |      other:   [a,   b]
+            |"""
+                .trimMargin(),
+        )
+        fixture.file("data/messy.md", MESSY_MARKDOWN)
 
         val failed = fixture.runAndFail("spotlessCheck")
         failed.output shouldContain "messy.json"
@@ -35,9 +43,28 @@ class FormattingFunctionalTest {
 
         fixture.run("spotlessApply")
 
-        fixture.read("data/messy.json") shouldBe "{ \"name\": \"x\", \"items\": [1, 2, 3] }\n"
-        fixture.read("data/messy.yml") shouldBe "root:\n  child: 1\n  other: [a, b]\n"
-        fixture.read("data/messy.md") shouldBe "# Title\n\n- first\n- second\n"
+        fixture.read("data/messy.json") shouldBe
+            """
+            { "name": "x", "items": [1, 2, 3] }
+
+            """
+                .trimIndent()
+        fixture.read("data/messy.yml") shouldBe
+            """
+            |root:
+            |  child: 1
+            |  other: [a, b]
+            |"""
+                .trimMargin()
+        fixture.read("data/messy.md") shouldBe
+            """
+            # Title
+
+            - first
+            - second
+
+            """
+                .trimIndent()
         fixture.run("spotlessCheck").task(":spotlessCheck")?.outcome shouldBe TaskOutcome.SUCCESS
     }
 
@@ -67,21 +94,43 @@ class FormattingFunctionalTest {
     fun `unformatted TOML fails spotlessCheck and spotlessApply fixes it`() {
         val fixture = GradleFixture.standard(projectDir)
         fixture.run("spotlessApply")
-        fixture.file("data/messy.toml", "name   =   \"x\"\nitems = [\n      1,\n 2]\n")
+        fixture.file(
+            "data/messy.toml",
+            """
+            |name   =   "x"
+            |items = [
+            |      1,
+            | 2]
+            |"""
+                .trimMargin(),
+        )
 
         val failed = fixture.runAndFail("spotlessTomlCheck")
         failed.output shouldContain "messy.toml"
 
         fixture.run("spotlessApply")
 
-        fixture.read("data/messy.toml") shouldBe "name = \"x\"\nitems = [1, 2]\n"
+        fixture.read("data/messy.toml") shouldBe
+            """
+            name = "x"
+            items = [1, 2]
+
+            """
+                .trimIndent()
         fixture.run("spotlessTomlCheck").task(":spotlessTomlCheck")?.outcome shouldBe TaskOutcome.SUCCESS
     }
 
     @Test
     fun `a missing taplo fails the TOML tasks with a mise install hint but not configuration`() {
         val fixture = GradleFixture.standard(projectDir)
-        fixture.file("data/messy.toml", "name   =   \"x\"\n")
+        fixture.file(
+            "data/messy.toml",
+            """
+            name   =   "x"
+
+            """
+                .trimIndent(),
+        )
 
         val help = fixture.runWithout("taplo", "help")
         help.task(":help")?.outcome shouldBe TaskOutcome.SUCCESS
@@ -98,7 +147,15 @@ class FormattingFunctionalTest {
         fixture.run("spotlessApply")
         fixture.file(
             "scripts/run.sh",
-            "#!/usr/bin/env bash\n# Runs the thing.\nif true; then\n\techo hi\nfi\n",
+            """
+            #!/usr/bin/env bash
+            # Runs the thing.
+            if true; then
+            ${TAB}echo hi
+            fi
+
+            """
+                .trimIndent(),
         )
 
         val failed = fixture.runAndFail("spotlessShellCheck")
@@ -108,8 +165,15 @@ class FormattingFunctionalTest {
 
         // REUSE-IgnoreStart
         val expected =
-            "#!/usr/bin/env bash\n# SPDX-License-Identifier: MIT\n# Runs the thing.\n" +
-                "if true; then\n  echo hi\nfi\n"
+            """
+            |#!/usr/bin/env bash
+            |# SPDX-License-Identifier: MIT
+            |# Runs the thing.
+            |if true; then
+            |  echo hi
+            |fi
+            |"""
+                .trimMargin()
         // REUSE-IgnoreEnd
         fixture.read("scripts/run.sh") shouldBe expected
         fixture.run("spotlessShellCheck").task(":spotlessShellCheck")?.outcome shouldBe TaskOutcome.SUCCESS
@@ -189,7 +253,12 @@ class FormattingFunctionalTest {
         fixture.run("spotlessApply")
 
         fixture.read("config/json-schemas/claude-code-settings.json") shouldBe MESSY_JSON
-        fixture.read("config/json-schemas/other.json") shouldBe "{ \"name\": \"x\", \"items\": [1, 2, 3] }\n"
+        fixture.read("config/json-schemas/other.json") shouldBe
+            """
+            { "name": "x", "items": [1, 2, 3] }
+
+            """
+                .trimIndent()
     }
 
     @Test
@@ -247,8 +316,34 @@ class FormattingFunctionalTest {
     }
 
     private companion object {
-        const val MESSY_JSON = "{\"name\":\"x\",   \"items\":[1,2,3]}\n"
-        const val MESSY_YAML = "extends:   existence\nmessage:   'x'\n\n\n\ntokens: [ a,b ]\n"
-        const val MESSY_MARKDOWN = "#   Title\n\n\n\n*   first\n*   second\n"
+        const val TAB = "\t"
+        val MESSY_JSON =
+            """
+            {"name":"x",   "items":[1,2,3]}
+
+            """
+                .trimIndent()
+        val MESSY_YAML =
+            """
+            extends:   existence
+            message:   'x'
+
+
+
+            tokens: [ a,b ]
+
+            """
+                .trimIndent()
+        val MESSY_MARKDOWN =
+            """
+            #   Title
+
+
+
+            *   first
+            *   second
+
+            """
+                .trimIndent()
     }
 }

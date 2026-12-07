@@ -175,8 +175,16 @@ class CoverageTiersFunctionalTest {
     private data class Clazz(val name: String, val lines: Pair<Int, Int>, val branches: Pair<Int, Int>)
 
     private fun report(vararg classes: Clazz): String =
-        classes.joinToString(separator = "\n", prefix = "<report name=\"fixture\">\n", postfix = "\n</report>\n") {
-            clazz ->
+        classes.joinToString(
+            separator = "\n",
+            prefix =
+                """
+                <report name="fixture">
+
+                """
+                    .trimIndent(),
+            postfix = "\n</report>\n",
+        ) { clazz ->
             """
             <package name="${clazz.name.substringBeforeLast('/')}">
             <class name="${clazz.name}" sourcefilename="Fixture.kt">

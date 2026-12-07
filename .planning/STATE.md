@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-07T01:52:28.900Z"
-last_activity: 2026-12-06
+last_updated: "2026-12-07T04:55:02.912Z"
+last_activity: 2026-12-07
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: c7c23045145ad0806ba9d02cd4e37ae7c21d5ae3
+state_head: 73c5074bcc8e8257a8c3a36c120ad527fa82fd9e
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-07 - Completed quick task 261207-b57: Record the gsd-core fix pull request in UP-0024 and correct the CodeRabbit procedure
+Last activity: 2026-12-07 - Completed quick task 261207-d05: Upgrade detekt to 2.0.0-alpha.7
 
 Progress: [██░░░░░░░░] 23%
 
@@ -316,6 +316,7 @@ Recent decisions affecting current work:
 | 151 | Close the CodeRabbit GitHub App todo without integrating (gate failed on app permissions) | 2026-12-06 | fff91d7 | — |
 | 261206-tuk | Record maintainer confirmation of UP-0022 to UP-0025 | 2026-12-06 | 7ce2f74 | [261206-tuk-record-maintainer-confirmation-of-up-002](./quick/261206-tuk-record-maintainer-confirmation-of-up-002/) |
 | 261207-b57 | Record the gsd-core fix pull request in UP-0024 and correct the CodeRabbit procedure | 2026-12-07 | c7c2304 | [261207-b57-record-pr-7075-in-up-0024-and-correct-th](./quick/261207-b57-record-pr-7075-in-up-0024-and-correct-th/) |
+| 261207-d05 | Upgrade detekt to 2.0.0-alpha.7 | 2026-12-07 | 73c5074 | [261207-d05-upgrade-detekt-to-2-0-0-alpha-7](./quick/261207-d05-upgrade-detekt-to-2-0-0-alpha-7/) |
 
 ## Deferred Items
 

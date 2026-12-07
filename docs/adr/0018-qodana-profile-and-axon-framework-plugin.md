@@ -612,3 +612,154 @@ Revisit:
   sources could change;
 - when Renovate gains a data source that follows one file of a repository;
 - when Claude Code's `$schema` becomes stricter than an optional string.
+
+### detekt 2.0.0-alpha.7
+
+Amendment of 2026-12-07 (author decision of 2026-12-07): detekt moves from 2.0.0-alpha.6 to 2.0.0-alpha.7, the config
+activates seven more rules, the code is fixed instead of the new default rules being loosened, and the overlap corpus of
+the 2026-11-28 amendment is re-run, as that amendment requires on a detekt version change.
+
+The trigger. Renovate pull request #86 changed only the catalog version and failed CI. alpha.7 renamed the property
+`classpath` of the detekt task to `libraries` (detekt pull request 9872) and deprecated the old name, so build-logic,
+which compiles with warnings as errors, failed to compile and detekt never ran there. The stale-suppression task now
+sets `libraries`, and no other detekt task property used in build-logic is deprecated. This amendment replaces the
+Renovate pull request. The active rule count rises from 125 to 142: 129 detekt defaults (alpha.6 had 119), the six
+`comments` rules that the config activates, and the seven rules of decision CD-3. Every type-resolved detekt task passes
+in every module and in build-logic.
+
+Decisions of the author:
+
+- CD-1, `StringShouldBeRawString` stays active with its defaults (`maxEscapedCharacterCount: 2`, empty
+  `ignoredCharacters`). The rule is newly active by default and reported 203 findings (20 in `main` source sets, 183 in
+  test source sets). All of them are fixed in code by converting the literals to raw strings with the same runtime
+  value, which follows the Kotlin coding conventions for regexes and multi-line text. Rejected: switching the rule off,
+  raising `maxEscapedCharacterCount`, listing characters in `ignoredCharacters`, a baseline and a suppression, because
+  each one weakens a default that the project otherwise follows, and the project allows no baseline and no suppression.
+  Two regexes hold three consecutive quotes, which a raw string cannot, so they write the quote run as `"{3}`. The test
+  helpers that built multi-line text through `+` chains now use `listOf(...).joinToString` or one raw string, because
+  `trimIndent()` runs after interpolation and drops only a blank first and last line.
+- CD-2a, `maxDestructuringEntries` follows detekt's new default of 5, with no config change. Reason: 3 was the old
+  default that the project inherited, not a project decision, and the project follows detekt's defaults unless it
+  deviates on purpose. The probe of `DestructuringDeclarationWithTooManyEntries` has four entries and no longer
+  reproduces, so the corpus uses six entries now, and the rule reports there.
+- CD-3, seven rules are activated with detekt's defaults, each with a comment in `config/detekt/detekt.yml` that states
+  why. Each reported nothing on the code base and fires on its probe, so activating them costs no code change today.
+  - `AvoidDollarLiteralInterpolation`, `CollapseAnnotationUseSiteTargets`, `UnnecessaryChainedSafeCall` and
+    `UnnecessaryCompanionObjectAccess` under `style`, `UnnecessarySubjectlessWhen` under `performance`, and
+    `EqualsWithHashCodeUseSameFields` and `IgnoredJavaDefaultMethod` under a new `potential-bugs` section.
+  - The probe of `CollapseAnnotationUseSiteTargets` is reported in `:contracts-kernel`. The same construct in
+    build-logic, which compiles at language version 2.2, produced no finding of the rule, as expected.
+  - Three new rules stay inactive. `ForbiddenSuperclass` has an empty default list, so it does nothing, and no decision
+    names a forbidden superclass; with a probe list of `Thread`, `TimerTask` and `Error` it also reported 0.
+    `MissingStackTraceRecoverable` reports two findings, `FrontMatter.Failure` in build-logic and
+    `CommandOverloadedException`, both noise: a parse error with a message, and fields that come from Axon's
+    `HandlerExecutionException`. No production code uses coroutines, and the standard-library API behind the rule is
+    experimental with an opt-in requirement at level ERROR, so it is revisited with the coroutine-based BFF.
+    `OneTopLevelClassOrObjectPerFile` reports 34 findings that contradict ADR-0026 (one `<Command>Slice.kt` per slice),
+    `.planning/codebase/CONVENTIONS.md` (a command, its sealed result and its rejection table share one file) and the
+    Konsist `CommandContractArchitectureTest`.
+- CD-4, no other rule is deactivated or loosened, and no suppression, baseline or exclude is added. `config/detekt/**`
+  changes only by the seven added entries.
+
+The corpus. The 2026-11-28 corpus grew by 18 files: 17 probes, one for each of the ten rules that alpha.7 activates by
+default and for the seven rules of CD-3, plus a support file that declares the `androidx.annotation.CallSuper`
+annotation. It ran on an export of the code commit through detekt 2.0.0-alpha.7 with `config/detekt/detekt.yml` and
+through the Qodana image 2026.3, one Qodana run and two detekt runs; the second detekt run only checked the adjusted
+probe of CD-2a. Every probe reproduced its detekt rule (positive control), except the one adjusted for CD-2a and the
+support file, which carries no rule. The `StringShouldBeRawString` probe has two literals with exactly two escapes that
+the rule must not report, and it reports only the literal with four. Verdicts, with the legend of the 2026-11-28
+amendment:
+
+| detekt rule                             | Qodana inspection                                           | Verdict     | Probe evidence                                                                                                                                  |
+| --------------------------------------- | ----------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ObjectExtendsThrowable`                | `ObjectInheritsException`                                   | EXACT       | both `object` declarations flagged by both, and `JavaIoSerializableObjectMustHaveReadResolve` flags them for another reason                     |
+| `ExplicitCollectionElementAccessMethod` | `ReplaceGetOrSet`, `ReplacePutWithAssignment`               | EXACT       | `get`, `put` and `set` on a map and a list, all four lines flagged by both                                                                      |
+| `RedundantConstructorKeyword`           | `RedundantConstructorKeyword`                               | EXACT       | `constructor` without modifiers, flagged by both, `private constructor` by neither                                                              |
+| `UnnecessaryBracesAroundTrailingLambda` | `MoveLambdaOutsideParentheses`                              | EXACT       | both call forms                                                                                                                                 |
+| `UnusedImport`                          | `KotlinUnusedImport`                                        | EXACT       | the unused import flagged by both, the used one by neither                                                                                      |
+| `AvoidDollarLiteralInterpolation`       | `CanConvertToMultiDollarString`, `CanUnescapeDollarLiteral` | EXACT       | `"${'$'}HOME"` and `$$"price $${'$'}5"` flagged by both, each Qodana inspection covering one form; `RedundantInterpolationPrefix` stayed silent |
+| `CharArrayToStringCall`                 | `KotlinArrayToString`                                       | Q>D         | `CharArray.toString()` flagged by both; Qodana also flags an array passed to `println`, which detekt does not                                   |
+| `UnnecessaryCompanionObjectAccess`      | `RedundantCompanionReference`                               | Q>D         | Qodana flags all three forms, bare `Companion.`, `Owner.Companion.` and a constant access, detekt only `Owner.Companion.`                       |
+| `UnnecessarySubjectlessWhen`            | `IntroduceWhenSubject`                                      | Q>D         | both flag the `is` chain, Qodana also flags the `==` chain over a nullable value                                                                |
+| `ErrorUsageWithThrowable`               | none                                                        | detekt-only | `error(e)` with an exception: no Qodana finding                                                                                                 |
+| `MissingSuperCall`                      | none                                                        | detekt-only | override of a `@CallSuper` function without a `super` call: no Qodana finding                                                                   |
+| `StringShouldBeRawString`               | none                                                        | detekt-only | only `MayBeConstant`, which reports the constant, not the escapes                                                                               |
+| `UseEmptyCounterpart`                   | none                                                        | detekt-only | `listOf<Int>()` and four more forms: only `KotlinArrayToString` on the `arrayOf` line, a different defect                                       |
+| `CollapseAnnotationUseSiteTargets`      | none                                                        | detekt-only | four explicit use-site targets: no Qodana finding                                                                                               |
+| `EqualsWithHashCodeUseSameFields`       | none                                                        | detekt-only | `equals` over `a` and `hashCode` over `b`: `EqualsOrHashCode` stayed silent                                                                     |
+| `IgnoredJavaDefaultMethod`              | none                                                        | detekt-only | `Comparator<String> by delegate`: `JavaDefaultMethodsNotOverriddenByDelegation` stayed silent                                                   |
+| `UnnecessaryChainedSafeCall`            | none                                                        | detekt-only | `?.trim()?.length!!`, `requireNotNull(...)` and `checkNotNull(...)`: no Qodana finding                                                          |
+
+The totals are now 51 duplicates (42 and nine new ones), 11 partial or disjoint overlaps, and 80 detekt-only rules (72
+and eight new ones), which add up to the 142 active rules. Where the corpus differs from the expectation of the plan,
+the observed verdict stands:
+
+- `EqualsWithHashCodeUseSameFields` was expected to overlap in part with `EqualsOrHashCode`. The inspection only checks
+  that both methods exist, so on a class that has both it reports nothing, and the rule is detekt-only on the probe.
+  The partial overlap would need a probe of a class with one method, which `EqualsWithHashCodeExist` and
+  `EqualsOrHashCode` already cover.
+- `IgnoredJavaDefaultMethod` was expected to have the twin `JavaDefaultMethodsNotOverriddenByDelegation`. The
+  inspection is enabled in the effective profile and ran, but reported nothing on a delegation to a `Comparator`. No
+  other probe form was tried, so the twin is not shown, and the rule counts as detekt-only. The default of the
+  inspection on the Kotlin JVM-default mode was not investigated.
+- `AvoidDollarLiteralInterpolation` was expected to meet three Qodana inspections. Two fired, on one form each, and
+  `RedundantInterpolationPrefix` did not fire on the multi-dollar probe.
+- The twin of `UnnecessaryCompanionObjectAccess` is `RedundantCompanionReference`, as expected, and Qodana's
+  `RemoveRedundantQualifierName` and `SameReturnValue` also reported the probe. They report other aspects of the same
+  lines and are not twins.
+
+By the policy of 2026-11-28, overlapping rules stay in both gates. Three of the four expected Qodana twin pairs show in
+the corpus: `UnnecessaryCompanionObjectAccess` with `RedundantCompanionReference`, `UnnecessarySubjectlessWhen` with
+`IntroduceWhenSubject`, and `AvoidDollarLiteralInterpolation` with `CanUnescapeDollarLiteral` and
+`CanConvertToMultiDollarString`. The fourth, `IgnoredJavaDefaultMethod` with
+`JavaDefaultMethodsNotOverriddenByDelegation`, did not fire, and the partial overlap of
+`EqualsWithHashCodeUseSameFields` with `EqualsOrHashCode` is not shown either. Both stay in both gates, because their
+Qodana twins are active and may report other forms. The detekt rule `UnusedImport` now has the Qodana twin `KotlinUnusedImport`
+that the paragraph "Qodana-only inspections" lists, and it stays in both gates as well. No Qodana exclude is added and no
+detekt rule is switched off for overlap.
+
+Retained rules. No verdict of a retained rule changed, and none of the Qodana inspections that the tables cite changed
+its findings on the 96 probes that both corpora share. Four observations belong to the record:
+
+- The `DestructuringDeclarationWithTooManyEntries` probe was adjusted, as CD-2a says, and Qodana was not run on the
+  adjusted form. The rule is detekt-only, and Qodana reported nothing on the four-entry form of both corpora.
+- `UnusedParameter` now also reports an unused constructor parameter (`class C(a: Int)`), which alpha.6 reported as
+  `UnusedPrivateProperty`. The Q>D verdict of the `UnusedPrivate*`, `UnusedParameter` row holds, because Qodana's
+  `UnusedSymbol` still reports that form and more.
+- The default-active `RedundantConstructorKeyword` also reports the `class B constructor()` form of the
+  `EmptyDefaultConstructor` probe, next to `EmptyDefaultConstructor`. The EXACT verdict of that row holds.
+- The `Annotator` and `UnusedSymbol` findings of eight shared probes differ in the report of an unused first
+  declaration of the file (for example the class of the `EqualsWithHashCodeExist` probe). The cited rows concern
+  private members and parameters, which are unchanged, and the cause was not investigated.
+
+Rule-set moves. alpha.7 adds the rule set `standard-library` to its default config and moves 33 rules into it, among
+them 17 that the tables above name under their alpha.6 rule set, and two of the ten newly default-active rules
+(`CharArrayToStringCall` and `UseEmptyCounterpart`). The tables keep the alpha.6 names as history. This list maps them:
+
+- performance: `ArrayPrimitive` and `ForEachOnRange`.
+- potential-bugs: `DoubleMutabilityForCollection`, `IteratorHasNextCallsNextMethod`,
+  `IteratorNotThrowingNoSuchElementException` and `MapGetWithNotNullAssertionOperator`.
+- style: `RedundantHigherOrderMapUsage`, `UnnecessaryApply`, `UnnecessaryFilter`, `UseAnyOrNoneInsteadOfFind`,
+  `UseCheckNotNull`, `UseCheckOrError`, `UseIsNullOrEmpty`, `UseOrEmpty`, `UseRequire`, `UseRequireNotNull` and
+  `UselessCallOnNotNull`.
+
+Of the 16 other moved rules, 14 (for example `UnnecessaryLet` and `UseLet`) are inactive in detekt's defaults and in
+this project. A move changes the section of a rule in the config, not its id, so `config/detekt/detekt.yml` needs no
+change for it. The catalogue parser of `checkStaleSuppressions` reads rule ids from every top-level key of
+`default-detekt-config.yml` except `config` and `console-reports`, so it also reads `standard-library`, whose name
+contains a hyphen. The report-processor key of alpha.6 is gone.
+
+The guards. alpha.7 still has no unused-suppression rule, so `checkStaleSuppressions` stays, and it passes on the alpha.7
+catalogue. `BuildLogicDetektSuppressionArchitectureTest` is unchanged. UP-0016 and UP-0017 were re-verified with their
+own removal procedures and both reproduce (`isDirectory` unresolved in a `visit` lambda, and 597 compiler errors in the
+eight precompiled script plugins), so the limits that the earlier amendments state for build-logic still hold: detekt
+there analyses the precompiled script plugins only in part, and it applies no compiler plugin to `Action` lambdas.
+
+Evidence. The corpus, its scripts, the parsed results and the alpha.7 default config are kept outside the repository, in
+`~/.cache/axon5-dcb-courses/d05-evidence/`. The previous evidence stays in `~/.cache/axon5-dcb-courses/m4x-evidence/`.
+The revisit condition of the 2026-11-28 amendment still holds: run the corpus again when the detekt version or the
+year.minor of the Qodana image changes.
+
+Confirmation: the corpus above, the green detekt tasks of every module and of build-logic on the final commit, the
+build-logic TestKit suite, both architecture suites, the module test suites, the coverage rules, the licence check, every
+step of the CI lint job and Qodana with zero problems on the final commit.

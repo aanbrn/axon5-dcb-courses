@@ -65,7 +65,7 @@ object MarkdownTable {
     private fun isWide(codePoint: Int): Boolean =
         Character.UnicodeScript.of(codePoint) in WIDE_SCRIPTS || Character.UnicodeBlock.of(codePoint) in WIDE_BLOCKS
 
-    private val LINE_BREAK = Regex("\\s*[\\r\\n]+\\s*")
+    private val LINE_BREAK = Regex("""\s*[\r\n]+\s*""")
 
     private const val MIN_SEPARATOR_WIDTH = 3
 

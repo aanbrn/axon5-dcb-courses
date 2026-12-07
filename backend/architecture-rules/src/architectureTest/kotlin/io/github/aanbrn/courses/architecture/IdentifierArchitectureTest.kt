@@ -241,14 +241,14 @@ class IdentifierArchitectureTest {
          */
         val RANDOM_UUID_CALL =
             Regex(
-                "\\brandomUUID\\b|\\bnameUUIDFromBytes\\b" +
-                    "|\\bUuid\\s*\\.\\s*(?:Companion\\s*\\.\\s*)?(?:random|generateV4|generateV7\\w*)\\b" +
-                    "|\\bkotlin\\s*\\.\\s*uuid\\s*\\.\\s*Uuid(?:\\s*\\.\\s*Companion)?\\s+as\\b" +
-                    "|\\btypealias\\b[^=\\n]*=\\s*(?:kotlin\\s*\\.\\s*uuid\\s*\\.\\s*)?Uuid\\b",
+                """\brandomUUID\b|\bnameUUIDFromBytes\b""" +
+                    """|\bUuid\s*\.\s*(?:Companion\s*\.\s*)?(?:random|generateV4|generateV7\w*)\b""" +
+                    """|\bkotlin\s*\.\s*uuid\s*\.\s*Uuid(?:\s*\.\s*Companion)?\s+as\b""" +
+                    """|\btypealias\b[^=\n]*=\s*(?:kotlin\s*\.\s*uuid\s*\.\s*)?Uuid\b""",
             )
 
         /** A reference to a package of the Java UUID Generator, in an import or fully qualified. */
-        val JUG_REFERENCE = Regex("\\bcom\\s*\\.\\s*fasterxml\\s*\\.\\s*uuid\\b")
+        val JUG_REFERENCE = Regex("""\bcom\s*\.\s*fasterxml\s*\.\s*uuid\b""")
 
         /**
          * A constructor call of `IdentifierFactory` or of a class whose name ends with it in the supertype list of a
@@ -260,6 +260,6 @@ class IdentifierArchitectureTest {
          * such an argument. The rule matches names, not resolved types, so a `typealias` is not followed.
          */
         val IDENTIFIER_FACTORY_SUPERTYPE =
-            Regex("(?<!::)\\b(?:class|object)\\b[^{=]*?[:,]\\s*[\\w.]*IdentifierFactory\\s*\\(")
+            Regex("""(?<!::)\b(?:class|object)\b[^{=]*?[:,]\s*[\w.]*IdentifierFactory\s*\(""")
     }
 }
