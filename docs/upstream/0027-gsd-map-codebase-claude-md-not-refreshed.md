@@ -45,7 +45,8 @@ defect itself, read with single git commands on 2026-12-07:
 
 GSD 1.24.0 is both the version `governance/gsd-version` pins and the latest release on 2026-12-07 (npm `latest`). The
 reproduction used the published 1.24.0 package, whose `profile-output.cjs` is byte-identical to the installed copy (same
-sha256).
+sha256). The same scenario behaves identically on upstream `next`, the default branch, at commit
+`b9c2760a30b378f0d91598ff5b1766e57d2e7d79` (`b9c2760a30` below), read on 2026-12-07.
 
 Impact on this repository: the managed Conventions and Architecture sections tell every agent session that conventions
 and architecture are undocumented, although the committed codebase map documents both, and the Stack section is the
@@ -133,6 +134,23 @@ GSD installer and `npx` were not run, and nothing ran in the repository checkout
 skills.` at the start of the message). After `.planning/codebase/STACK.md` is added, which takes precedence over the research document, `--auto`
    reports `Skipped (manually edited): stack.` and the section keeps the research text. This is how the Stack section of
    this repository came about.
+7. The same on upstream `next` at `b9c2760a30` (a detached worktree of a clone, built with `npm ci --ignore-scripts` and
+   `npm run build:lib`, which needed no install script), running its `gsd-core/bin/gsd-tools.cjs` through steps 1 to 6 in
+   fresh projects. Every result matches 1.24.0: the sha256 of `.claude/CLAUDE.md` after step 2 and after step 3 is
+   `eeaf2627e2b9e6747f9193718dc5c4506ad4323bab3cf8919e6b1be276d018a2` (the same file, byte for byte, as on 1.24.0), the
+   `grep` finds lines 14, 21 and 28 after both steps, a plain run reports `Generated 5/6 sections. Fallback: skills.`,
+   `--auto` reports `Skipped (manually edited): stack, conventions, architecture.`, link mode keeps the fallback text
+   (`3662dadf47c097115ce4172b2b38f21ecc40c3b0a970e883ed653aff04f6fee2` before and after step 3) until a plain run writes
+   the three imports, and the research variant ends with `Skipped (manually edited): stack.` and the research text.
+8. The open pull request #7103 (head `9b8d3817b0`, base `next`) changes the `--auto` result. Built the same way in a
+   detached worktree at its head commit, in a fresh project after steps 1 to 3 (the same sha256 before the run), `--auto`
+   regenerates all three sections from the documents (`"sections_skipped": []`, message
+   `Generated 5/6 sections. Fallback: skills.`). After one bullet, `- Methods use camelCase.`, was added by hand to the
+   Conventions section, a second `--auto` run skips exactly that section and keeps the bullet:
+
+   ```text
+   "message": "Generated 4/6 sections. Fallback: skills. Skipped (manually edited): conventions."
+   ```
 
 ## Root cause
 
@@ -178,7 +196,48 @@ initialisation, and when no codebase document exists it writes fallback text tha
 command does. The statement of #6159 that `/gsd-map-codebase` runs the command holds for neither workflow text nor
 history, and the fallback text promises a population that nothing performs.
 
-Source on upstream `next` and the history: see the later steps of this record.
+Source in TypeScript, `src/profile-output.cts`. At the v1.24.0 commit `9302bb79b05978f2f061cbaf0cfe4e9929dac960`:
+`buildClaudeMdFallbacks` from line 274 (the three texts at 277 to 279), `generateStackSection` 421 (fallback at 434),
+`generateConventionsSection` 452 (457), `generateArchitectureSection` 469 (474), `buildSectionContent` 1203 to 1209,
+`cmdGenerateClaudeMd` 1121 and the `--auto` branch from 1257
+([permalink](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L274-L279)).
+On `next` at `b9c2760a30b378f0d91598ff5b1766e57d2e7d79` (read on 2026-12-07; the functions take a project context `ctx`
+instead of `cwd`, so the lines move by 1 to 15): `buildClaudeMdFallbacks` from line 275 (texts at 278 to 280),
+`generateStackSection` 423 (fallback at 437), `generateConventionsSection` 455 (461), `generateArchitectureSection` 473
+(479), `buildSectionContent` 1218 to 1224, `cmdGenerateClaudeMd` 1134 and the `--auto` branch from 1272.
+
+The search of `next` for callers, over `agents`, `commands`, `hooks`, `gsd-core/workflows`, `gsd-core/references`,
+`gsd-core/templates`, `skills`, `src`, `bin`, `scripts`, `docs` and `capabilities`, gives the same picture as the
+package. The only workflow call is line 1156 of `gsd-core/workflows/new-project.md` (`INSTRUCTION_FILE` at line 96), the
+other hits are registries and documentation (`src/cli-surface.cts`, `src/command-aliases.cts`,
+`src/runtime-name-policy.cts`, `docs/CLI-SURFACE-MANIFEST.json`, `docs/CLI-TOOLS.md`,
+`capabilities/profile-pipeline/capability.json`), and `src/profile-output.cts` is the only file with the section
+markers. `gsd-core/workflows/map-codebase.md` has the same steps (`verify_output` 354, `stamp_codebase_map` 371,
+`scan_for_secrets` 405, `commit_codebase_map` 440, `offer_next` 450), `commands/gsd/map-codebase.md` names no instruction
+file, and a search of the documentation (outside the changelog, the research notes and the ADRs) for a statement that mapping
+fills or refreshes the instruction file (the phrases "populate after", "after mapping" and any line that names both
+`map-codebase` and `CLAUDE.md` or the instruction file) found none. Only `profile-user.md` calls `generate-claude-profile`. The tests that mention `generate-claude-md`
+(`tests/claude-md.test.cjs`, `tests/claude-md-path.test.cjs`, `tests/profile-output.test.cjs`,
+`tests/project-instruction-file-parity.test.cjs` and a helper) do not mention `map-codebase`.
+
+History in a detached worktree of `next`, each with `git log -S`:
+
+```text
+git log --oneline -S 'generate-claude-md' -- '*map-codebase.md'
+(no output)
+git log --format='%h %ad %s' --date=short -S 'generate-claude-md' -- '*new-project.md'
+f5167a5ca 2026-03-17 feat(claude-md): add workflow enforcement guidance
+git log --format='%h %ad %s' --date=short -S 'Will populate after codebase mapping'
+a27cb6b2f 2026-09-08 enhance(#4139): Phase 6 — the lazily-read remainder and the artifact templates (#4540)
+11918dcc3 2026-05-25 chore(#191): retire sdk package seam
+c5b144552 2026-04-20 feat(sdk): golden parity harness and query handler CJS alignment (#2302 Track A) (#2341)
+4cf6c04a3 2026-03-16 feat: add developer profiling pipeline (#1084)
+```
+
+So `/gsd-map-codebase` never ran `generate-claude-md` in the history of any path that ends in `map-codebase.md` (the same
+search over every path that contains `map-codebase` is empty too), `/gsd-new-project` first mentions it on 2026-03-17, and
+the fallback text first appears in the profiling pipeline commit of 2026-03-16, the commit that the triage of #7040
+names as the origin of `detectManualEdit`.
 
 ## Workaround
 
@@ -186,8 +245,11 @@ None in code. By the author's decision of 2026-12-05, the managed Technology Sta
 of `.claude/CLAUDE.md` stay as they are. A plain run of `generate-claude-md` would fill them from the documents, and it
 would also overwrite a section that was edited by hand. A run with `--auto` would skip them, because the fallback text
 counts as an edit; that belongs to [UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md), whose issue #7040 asks for
-the fix and is triaged as a confirmed bug (an open pull request, #7103, proposes it). A refresh from `/gsd-map-codebase`
-that keeps hand edits would use `--auto` and so depends on that fix. No file carries a marker for this record.
+the fix and is triaged as a confirmed bug. A refresh from `/gsd-map-codebase` that keeps hand edits would use `--auto`
+and so depends on that fix. The open pull request #7103 proposes it, and the probe of 2026-12-07 (step 8 of the
+reproduction) shows that with its head commit `--auto` regenerates the three sections from the documents and still skips
+a section edited by hand. Until #7040 is fixed, a plain run is the only way to fill them, with the loss of hand edits in
+managed sections. No file carries a marker for this record.
 
 ## Removal criteria
 
