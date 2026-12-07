@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-07T12:16:54.035Z"
+last_updated: "2026-12-07T14:11:44.317Z"
 last_activity: 2026-12-07
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: fe2ec4d4f0f8f81eea5aa23449bf4ac88d897f20
+state_head: f16bbc4c513d70f4ed6312215f5095ded9681822
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-07 - Completed quick task 261207-hwp: Move the lock file maintenance cooldown to mise and switch Gradle lock file maintenance off
+Last activity: 2026-12-07 - Completed quick task 261207-l24: Prepare and open the upstream fix pull request for UP-0025 (#7040, opened as #7103)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -321,6 +321,7 @@ Recent decisions affecting current work:
 | 261207-hwp | Move the lock file maintenance cooldown to mise and switch Gradle lock file maintenance off | 2026-12-07 | 6029a4d | [261207-hwp-move-the-lock-file-maintenance-cooldown-](./quick/261207-hwp-move-the-lock-file-maintenance-cooldown-/) |
 | 156 | Record the review response of the UP-0024 fix pull request | 2026-12-07 | efa71f5 | — |
 | 157 | Record the 2026-12-07 maintainer replies on UP-0026 (narrowed retry hang, apology, rewritten issue body, competing PR) and UP-0020 (ReflectionUtils suggestion, lost-tag case, PR offer) | 2026-12-07 | fe2ec4d | — |
+| 261207-l24 | Prepare and open the upstream fix pull request for UP-0025 (#7040, opened as #7103) | 2026-12-07 | f16bbc4 | [261207-l24-prepare-the-upstream-fix-pull-request-fo](./quick/261207-l24-prepare-the-upstream-fix-pull-request-fo/) |
 
 ## Deferred Items
 
