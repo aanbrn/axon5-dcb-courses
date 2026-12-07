@@ -8,6 +8,9 @@
   // `config:best-practices` lowers npm packages to three days through one, so the first package rule
   // below restores seven days for them. A release inside the cooldown is adopted by hand only as an
   // exception approved by the author, and the Notes of docs/tooling.md list each such exception with its reason.
+  // Lock file maintenance carries no release timestamp, so Renovate's own check could never pass for it. For mise the
+  // cooldown therefore lives in `mise.toml` (`minimum_release_age`) and a package rule below removes Renovate's
+  // duplicate check, which is not an exception to the seven days (see docs/tooling.md, Notes).
   minimumReleaseAge: "7 days",
   // Do not let a pending minimum-release-age check create a branch or PR early.
   internalChecksFilter: "strict",
@@ -131,8 +134,9 @@
     },
   ],
 
-  // Rules apply in order and later rules win, so the npm cooldown comes first, then labels and groups,
-  // then automerge, then the JDK restrictions, and the rebase rule comes last.
+  // Rules apply in order and later rules win, so the cooldown rules come first (npm, then the two lock file
+  // maintenance rules), then labels and groups, then automerge, then the JDK restrictions, and the rebase rule
+  // comes last.
   packageRules: [
     // Cooldown (CICD-04). The package rules of extended presets come before these and later rules win,
     // so this rule overrides the three days that `security:minimumReleaseAgeNpm` (part of
@@ -146,6 +150,36 @@
       matchDatasources: ["npm"],
       matchUpdateTypes: ["major", "minor", "patch"],
       minimumReleaseAge: "7 days",
+    },
+
+    // Lock file maintenance of mise (CICD-04). Lock file maintenance updates carry no release timestamp, so under the
+    // default `timestamp-required` behaviour Renovate's own check stays pending for good (Renovate docs, Minimum Release
+    // Age, lock file maintenance updates). For the mise manager the cooldown therefore lives in mise: `mise lock --bump`,
+    // the command this update runs, holds back every version younger than seven days (`minimum_release_age` in
+    // mise.toml). Renovate does not read that setting yet, so this rule removes only Renovate's duplicate check. The
+    // cooldown is moved, not waived. The refresh is never automerged: no automerge rule matches this update type.
+    {
+      description: "mise lock file maintenance: the seven-day cooldown is enforced by mise (minimum_release_age in mise.toml)",
+      matchManagers: ["mise"],
+      matchUpdateTypes: ["lockFileMaintenance"],
+      minimumReleaseAge: null,
+      prBodyNotes: [
+        "mise holds lock file maintenance to its own seven-day cooldown (`minimum_release_age` in `mise.toml`), so Renovate shows no stability check on this pull request. Before merging, confirm that `mise.lock` still lists `node` and `java` and that no version this pull request adds is younger than seven days: mise reads the setting only while Renovate runs `mise lock` outside mise safe mode, and a safe-mode refresh uses mise's 24-hour default and drops `node` and `java` (docs/tooling.md, Notes).",
+      ],
+    },
+    // Lock file maintenance of Gradle is switched off, not exempted from the cooldown. Renovate creates a lock file
+    // maintenance update for every Gradle build file even without a `gradle.lockfile`, and all lock file maintenance
+    // updates share the branch `renovate/lock-file-maintenance`. Such an update has no release timestamp, so with
+    // Renovate's seven-day check it kept `renovate/stability-days` pending for the whole shared pull request. Gradle has
+    // no release-age cooldown of its own to take over, and the update changes no file today, because no lockfile
+    // exists. Re-enabling it is tracked by the pending todo
+    // `.planning/todos/pending/2026-12-07-re-enable-gradle-lock-file-maintenance-with-a-seven-day-cool.md`: the change
+    // that adds Gradle lockfiles (Phase 6) removes this rule and decides how a Gradle lock refresh waits seven days.
+    {
+      description: "Gradle lock file maintenance: off until Gradle lockfiles exist and a seven-day cooldown can be enforced",
+      matchManagers: ["gradle"],
+      matchUpdateTypes: ["lockFileMaintenance"],
+      enabled: false,
     },
 
     // Generated sidecar lockfiles of the mise npm and pipx tools: their versions are managed through

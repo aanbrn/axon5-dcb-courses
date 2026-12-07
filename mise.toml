@@ -11,6 +11,12 @@ min_version = "2026.11.15"
 idiomatic_version_file_enable_tools = ["node", "java"]
 # Refuse to install anything that is not pinned, with a checksum, in mise.lock.
 locked = true
+# Hold back every release younger than seven days, the cooldown Renovate applies (CICD-04). The cutoff applies when
+# mise resolves a version request (Node.js `26` from `.nvmrc`, `latest`) and when `mise lock --bump`, the command of
+# Renovate's lock file maintenance, refreshes `mise.lock`; the npm and pipx tools pass it on to `aube` and `uv` for
+# their transitive dependencies. Exact pins and the versions recorded in `mise.lock` are not filtered, so installs
+# replay the lock. `renovate.json5` leaves the lock file maintenance cooldown of mise to this setting.
+minimum_release_age = "7d"
 
 [tools]
 gitleaks = "8.30.1"
