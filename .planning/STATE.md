@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-07T14:11:44.317Z"
+last_updated: "2026-12-07T14:52:49.472Z"
 last_activity: 2026-12-07
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: f16bbc4c513d70f4ed6312215f5095ded9681822
+state_head: e31e6c70b8ec0129fc5b5ad81203ba5f40cf783d
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-07 - Completed quick task 261207-l24: Prepare and open the upstream fix pull request for UP-0025 (#7040, opened as #7103)
+Last activity: 2026-12-07 - Completed quick task 261207-thx: Record UP-0027 and draft the upstream issue: map-codebase never regenerates the instruction file
 
 Progress: [██░░░░░░░░] 23%
 
@@ -322,6 +322,7 @@ Recent decisions affecting current work:
 | 156 | Record the review response of the UP-0024 fix pull request | 2026-12-07 | efa71f5 | — |
 | 157 | Record the 2026-12-07 maintainer replies on UP-0026 (narrowed retry hang, apology, rewritten issue body, competing PR) and UP-0020 (ReflectionUtils suggestion, lost-tag case, PR offer) | 2026-12-07 | fe2ec4d | — |
 | 261207-l24 | Prepare and open the upstream fix pull request for UP-0025 (#7040, opened as #7103) | 2026-12-07 | f16bbc4 | [261207-l24-prepare-the-upstream-fix-pull-request-fo](./quick/261207-l24-prepare-the-upstream-fix-pull-request-fo/) |
+| 261207-thx | Record UP-0027 and draft the upstream issue: map-codebase never regenerates the instruction file | 2026-12-07 | e31e6c7 | [261207-thx-record-up-0027-and-draft-the-upstream-is](./quick/261207-thx-record-up-0027-and-draft-the-upstream-is/) |
 
 ## Deferred Items
 
