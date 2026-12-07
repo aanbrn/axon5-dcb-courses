@@ -207,7 +207,7 @@ private object UpstreamRecords {
     private val DATE = Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 
     /** A marker is the marker word directly after a comment opener; anything else is prose or data, never a marker. */
-    private val CONTEXT = Regex("(?:^|\\s)(?://|/\\*|\\*|#|<!--|--)\\s*" + Regex.escape(MARKER) + "(.*)")
+    private val CONTEXT = Regex("""(?:^|\s)(?://|/\*|\*|#|<!--|--)\s*""" + Regex.escape(MARKER) + "(.*)")
     private val VALID_MARKER = Regex("^ (UP-[0-9]{4})\\b")
 
     fun validate(file: RecordFile): ValidatedRecord {

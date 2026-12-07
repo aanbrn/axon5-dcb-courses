@@ -100,7 +100,13 @@ class BuildScriptLintCheckFunctionalTest {
         fixture.file("gradle.properties", "group=io.example\nkotlinVersion=2.4.21\n")
         fixture.file(
             "build-logic/src/main/kotlin/Plugin.kt",
-            "package demo\n\nval dependency = \"org.example:thing:9.9\"\n",
+            """
+            package demo
+
+            val dependency = "org.example:thing:9.9"
+
+            """
+                .trimIndent(),
         )
 
         fixture.runAndFail("checkBuildScripts")
@@ -188,7 +194,14 @@ class BuildScriptLintCheckFunctionalTest {
             """
                 .trimIndent(),
         )
-        fixture.file("lib/build.gradle.kts", "tasks.register(\"walk\") { doLast { fileTree(\"src\").visit { } } }\n")
+        fixture.file(
+            "lib/build.gradle.kts",
+            """
+            tasks.register("walk") { doLast { fileTree("src").visit { } } }
+
+            """
+                .trimIndent(),
+        )
 
         val result = fixture.run("checkBuildScripts")
 
@@ -233,7 +246,12 @@ class BuildScriptLintCheckFunctionalTest {
 
     @Test
     fun `generated and tool-owned directories are not scanned`() {
-        val literal = "implementation(\"com.example:lib:1.2.3\")\n"
+        val literal =
+            """
+            implementation("com.example:lib:1.2.3")
+
+            """
+                .trimIndent()
         fixture.file("lib/build/generated.gradle.kts", literal)
         fixture.file(".planning/example.gradle.kts", literal)
         fixture.file("lib/node_modules/pkg/example.gradle.kts", literal)

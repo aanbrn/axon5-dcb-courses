@@ -108,9 +108,37 @@ performance:
         "**/integrationTest/**",
         "**/architectureTest/**",
       ]
+  # A `when` without a subject whose branches all test the type or nullness of one value reads better with
+  # the subject, and then the JVM compiles it to a type switch.
+  UnnecessarySubjectlessWhen:
+    active: true
+
+potential-bugs:
+  # Building `equals()` and `hashCode()` from different properties breaks the contract that equal objects
+  # have equal hash codes.
+  EqualsWithHashCodeUseSameFields:
+    active: true
+  # Delegation with `by` to a Java interface does not forward its default methods, so the delegate's own
+  # implementation is silently bypassed (KT-18324).
+  IgnoredJavaDefaultMethod:
+    active: true
 
 style:
+  # A `${'$'}` interpolation hides a literal dollar sign that `\$` or a multi-dollar string writes
+  # directly. Raw strings cannot escape `$`, so the rule matters more now that they replace escapes.
+  AvoidDollarLiteralInterpolation:
+    active: true
+  # The same annotation repeated on every property target is one `@all:` annotation. The rule reports
+  # only from Kotlin language version 2.4.
+  CollapseAnnotationUseSiteTargets:
+    active: true
   # A backstop above the 120-column formatter limit: it flags only lines no formatter can break,
   # such as long string literals and URLs.
   MaxLineLength:
     maxLineLength: 140
+  # `!!`, `requireNotNull` or `checkNotNull` on a whole safe-call chain hides which link was null.
+  UnnecessaryChainedSafeCall:
+    active: true
+  # An explicit `Companion` qualifier adds nothing to the call.
+  UnnecessaryCompanionObjectAccess:
+    active: true

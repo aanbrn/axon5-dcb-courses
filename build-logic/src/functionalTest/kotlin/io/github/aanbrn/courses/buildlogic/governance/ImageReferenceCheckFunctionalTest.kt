@@ -22,7 +22,15 @@ class ImageReferenceCheckFunctionalTest {
     private val fixture by lazy {
         GradleFixture.governance(projectDir).apply {
             file(CATALOG, catalog("image-axonserver = \"$AXONSERVER\""))
-            file("compose.yaml", "name: courses\ninclude:\n  - path: compose/infra.yaml\n")
+            file(
+                "compose.yaml",
+                """
+                |name: courses
+                |include:
+                |  - path: compose/infra.yaml
+                |"""
+                    .trimMargin(),
+            )
         }
     }
 
@@ -92,7 +100,7 @@ class ImageReferenceCheckFunctionalTest {
                 "image-axonserver = \"$AXONSERVER\"",
                 "image-literal = 'postgres:18.7@sha256:$DIGEST'",
                 "image-rich = { require = \"postgres:18.7@sha256:$DIGEST\" }",
-                "\"image-quoted\" = \"postgres:18.7\"",
+                """"image-quoted" = "postgres:18.7"""",
             ),
         )
 
@@ -132,7 +140,10 @@ class ImageReferenceCheckFunctionalTest {
         fixture.file(INFRA, services($$"    image: ${AXONSERVER_IMAGE}"))
         fixture.file(
             CATALOG,
-            catalog("  image-axonserver = \"$AXONSERVER\"", "\timage-postgres = \"postgres:18.7@sha256:$DIGEST\""),
+            catalog(
+                "  image-axonserver = \"$AXONSERVER\"",
+                """${TAB}image-postgres = "postgres:18.7@sha256:$DIGEST"""",
+            ),
         )
 
         val result = fixture.run(TASK)
@@ -146,7 +157,13 @@ class ImageReferenceCheckFunctionalTest {
         fixture.file(
             CATALOG,
             catalog("image-axonserver = \"$AXONSERVER\"", "imagemagick = \"7.1\"") +
-                "\n[libraries]\nimage-lib = \"org.example:lib:1.0\"\n",
+                """
+
+                [libraries]
+                image-lib = "org.example:lib:1.0"
+
+                """
+                    .trimIndent(),
         )
 
         val result = fixture.run(TASK)
@@ -258,7 +275,15 @@ class ImageReferenceCheckFunctionalTest {
             catalog(
                 "image-axonserver = \"$AXONSERVER\"",
                 *READ_ELSEWHERE.dropLast(1).map { it.line }.toTypedArray(),
-            ) + "\n[libraries]\nimage-lib = \"org.example:lib:1.0\"\n${READ_ELSEWHERE.last().line}\n"
+            ) +
+                """
+
+                [libraries]
+                image-lib = "org.example:lib:1.0"
+                ${READ_ELSEWHERE.last().line}
+
+                """
+                    .trimIndent()
         fixture.file(CATALOG, text)
         val lines = text.lines()
 
@@ -341,10 +366,19 @@ class ImageReferenceCheckFunctionalTest {
     }
 
     private fun catalog(vararg images: String): String =
-        "[versions]\njunit = \"6.0.3\"\n" + images.joinToString("\n") + "\n"
+        """
+        [versions]
+        junit = "6.0.3"
+
+        """
+            .trimIndent() + images.joinToString("\n") + "\n"
 
     private fun services(vararg imageLines: String): String =
-        "services:\n  app:\n" + imageLines.joinToString(separator = "\n") + "\n"
+        """
+        |services:
+        |  app:
+        |"""
+            .trimMargin() + imageLines.joinToString(separator = "\n") + "\n"
 
     /** A catalog entry that the check accepts, with the name and tag the Renovate manager must read from it. */
     private data class Accepted(val line: String, val name: String, val tag: String)
@@ -353,6 +387,7 @@ class ImageReferenceCheckFunctionalTest {
     private data class Rejected(val line: String, val key: String)
 
     private companion object {
+        const val TAB = "\t"
         const val TASK = "checkImageReferences"
         const val CATALOG = "gradle/libs.versions.toml"
         const val INFRA = "compose/infra.yaml"
@@ -378,14 +413,14 @@ class ImageReferenceCheckFunctionalTest {
                     "testcontainers/ryuk",
                     "0.14.0",
                 ),
-                Accepted("\timage-tabbed = \"$POSTGRES\"", "postgres", "18.7"),
+                Accepted("""${TAB}image-tabbed = "$POSTGRES"""", "postgres", "18.7"),
                 Accepted("image-commented = \"$POSTGRES\" # a trailing comment", "postgres", "18.7"),
                 Accepted("image-a1-b2 = \"$POSTGRES\"", "postgres", "18.7"),
             )
 
         val REJECTED_KEYS =
             listOf(
-                Rejected("\"image-double-quoted\" = \"$POSTGRES\"", "image-double-quoted"),
+                Rejected(""""image-double-quoted" = "$POSTGRES"""", "image-double-quoted"),
                 Rejected("'image-single-quoted' = \"$POSTGRES\"", "image-single-quoted"),
                 Rejected("image-Upper = \"$POSTGRES\"", "image-Upper"),
                 Rejected("image-under_score = \"$POSTGRES\"", "image-under_score"),
@@ -399,7 +434,7 @@ class ImageReferenceCheckFunctionalTest {
                 Rejected("image-tight=\"$POSTGRES\"", "image-tight"),
                 Rejected("image-wide  = \"$POSTGRES\"", "image-wide"),
                 Rejected("image-wide-after =  \"$POSTGRES\"", "image-wide-after"),
-                Rejected("image-tab-sep\t= \"$POSTGRES\"", "image-tab-sep"),
+                Rejected("""image-tab-sep${TAB}= "$POSTGRES"""", "image-tab-sep"),
             )
 
         val PORT_LINE = "image-port = \"localhost:5000/app:1.0@sha256:$DIGEST\""
@@ -418,7 +453,7 @@ class ImageReferenceCheckFunctionalTest {
                 ),
                 Rejected("old-image-x = \"$POSTGRES\"", "image-x"),
                 Rejected(
-                    "image-postgres = \"$POSTGRES\" # was image-previous = \"postgres:18.6@sha256:$DIGEST\"",
+                    """image-postgres = "$POSTGRES" # was image-previous = "postgres:18.6@sha256:$DIGEST"""",
                     "image-previous",
                 ),
                 Rejected("# image-library = \"$POSTGRES\"", "image-library"),

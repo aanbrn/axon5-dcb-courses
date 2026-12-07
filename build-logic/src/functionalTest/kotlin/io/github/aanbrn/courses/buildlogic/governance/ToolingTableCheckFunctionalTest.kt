@@ -41,7 +41,15 @@ class ToolingTableCheckFunctionalTest {
 
     @Test
     fun `a mise-backed row without a mise entry fails naming it`() {
-        val mise = MISE.replace("\"pipx:reuse\" = { version = \"6.3.0\" }\n", "")
+        val mise =
+            MISE.replace(
+                """
+                "pipx:reuse" = { version = "6.3.0" }
+
+                """
+                    .trimIndent(),
+                "",
+            )
 
         val output = fixture(mise, inventory(ZIZMOR, REUSE, RENOVATE)).runAndFail(TASK).output
 
@@ -103,7 +111,8 @@ class ToolingTableCheckFunctionalTest {
 
     @Test
     fun `keys of other sections and rows with another version source are ignored`() {
-        val mise = "[settings]\nlocked = true\n\n$MISE\n\n[env]\nFOO = \"bar\"\n"
+        val mise =
+            listOf("[settings]", "locked = true", "", MISE, "", "[env]", """FOO = "bar"""", "").joinToString("\n")
 
         val result = fixture(mise, inventory(ZIZMOR, REUSE, RENOVATE, NOT_MISE)).run(TASK)
 
@@ -153,10 +162,24 @@ class ToolingTableCheckFunctionalTest {
         fun row(tool: String, source: String): String = "| $tool | Purpose | $source | `mise install` | local, CI |\n"
 
         fun inventory(vararg rows: String): String =
-            "# Tooling\n\n## Tools\n\n" +
-                "| Tool | Purpose | Version source | Installation | Used in |\n" +
-                "| --- | --- | --- | --- | --- |\n" +
+            """
+            # Tooling
+
+            ## Tools
+
+            | Tool | Purpose | Version source | Installation | Used in |
+            | --- | --- | --- | --- | --- |
+
+            """
+                .trimIndent() +
                 rows.joinToString(separator = "") +
-                "\n## Notes\n\nA | pipe | outside | a | table is prose.\n"
+                """
+
+                ## Notes
+
+                A | pipe | outside | a | table is prose.
+
+                """
+                    .trimIndent()
     }
 }

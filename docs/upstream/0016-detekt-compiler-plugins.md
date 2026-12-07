@@ -1,12 +1,12 @@
 ---
 id: "UP-0016"
 product: "detekt"
-product-version: "2.0.0-alpha.6"
+product-version: "2.0.0-alpha.7"
 status: "reported"
 workaround: true
 upstream: ["https://github.com/detekt/detekt/issues/7531"]
 reported: "2024-08-10"
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 # UP-0016: detekt does not apply the SAM-with-receiver plugin, so the bodies of Gradle `Action` lambdas stay unresolved
@@ -27,10 +27,16 @@ the `visit` lambda of `AdrCheck` passed detekt before the workaround, with four 
 (ADR-0018). Observed on 2026-11-28 with detekt 2.0.0-alpha.6, Gradle 9.9.2 and Kotlin 2.4.21. The module compilations
 do not use the `kotlin-dsl` plugin and reported no compiler error.
 
+Observed again on 2026-12-07 with detekt 2.0.0-alpha.7, Gradle 9.9.3 and Kotlin 2.4.21. The minimal reproduction below,
+a probe file `tree.visit { if (!isDirectory) files++ }` in `build-logic/src/main/kotlin/`, makes `detektMain` of
+build-logic report `unresolved reference 'isDirectory'` at its own line, so the defect is unchanged. The alpha.7 release
+notes mention neither script definitions nor compiler-plugin support, and `detekt-compiler-plugin` and
+`enableCompilerPlugin` are removed.
+
 ## Minimal reproduction
 
-A `kotlin-dsl` project with the detekt 2.0.0-alpha.6 Gradle plugin, `detekt { debug.set(true) }`, and this file in
-`src/main/kotlin`:
+A `kotlin-dsl` project with the detekt 2.0.0-alpha.6 or 2.0.0-alpha.7 Gradle plugin, `detekt { debug.set(true) }`, and
+this file in `src/main/kotlin`:
 
 ```kotlin
 internal fun count(tree: org.gradle.api.file.FileTree): Int {

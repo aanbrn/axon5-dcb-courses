@@ -98,7 +98,18 @@ class CatalogueArchitectureTest {
 
     @Test
     fun `a code that no test references is listed with no test`(@TempDir directory: Path) {
-        val rejections = probeRejections(directory, testSource = "package probe\n\nclass ProbeTest\n")
+        val rejections =
+            probeRejections(
+                directory,
+                testSource =
+                    """
+                    package probe
+
+                    class ProbeTest
+
+                    """
+                        .trimIndent(),
+            )
         val page = RejectionCatalogue.render(rejections, technical = emptyList())
 
         rejections.map { it.code } shouldBe listOf("no-seat")
@@ -345,7 +356,17 @@ class CatalogueArchitectureTest {
         val tagged =
             probeTagged(
                 directory,
-                "package probe\n\nclass ProbeTest {\n    @Test\n    @Tag(\"subs-05\")\n    fun `a rule`() {}\n}\n",
+                """
+                package probe
+
+                class ProbeTest {
+                    @Test
+                    @Tag("subs-05")
+                    fun `a rule`() {}
+                }
+
+                """
+                    .trimIndent(),
             )
         val sections = listOf(RequirementSection("Subscriptions", listOf(Requirement("SUBS-05", false, "Seat"))))
 

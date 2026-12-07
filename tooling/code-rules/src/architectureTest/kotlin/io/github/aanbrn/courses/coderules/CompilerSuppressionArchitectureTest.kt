@@ -80,8 +80,22 @@ class CompilerSuppressionArchitectureTest {
 
     @Test
     fun `a suppression of a compiler diagnostic is reported with its path, line and id`() {
-        val source = "package fixture\n\n@Suppress(\"UNCHECKED_CAST\")\nval x = 1\n"
-        val fileLevel = "@file:Suppress(\"TooGenericExceptionCaught\", \"unchecked_cast\")\nval y = 2\n"
+        val source =
+            """
+            package fixture
+
+            @Suppress("UNCHECKED_CAST")
+            val x = 1
+
+            """
+                .trimIndent()
+        val fileLevel =
+            """
+            @file:Suppress("TooGenericExceptionCaught", "unchecked_cast")
+            val y = 2
+
+            """
+                .trimIndent()
 
         val violations = violationsIn("fixture/Sample.kt", source, emptyList())
         val fileViolations = violationsIn("fixture/Sample.kt", fileLevel, emptyList())
@@ -137,16 +151,26 @@ class CompilerSuppressionArchitectureTest {
     @Test
     fun `a compiler id in a comment or a string literal is not a suppression`() {
         val source =
-            "// @Suppress(\"UNCHECKED_CAST\")\n" +
-                "/** @Suppress(\"UNCHECKED_CAST\") */\n" +
-                "val text = \"@Suppress(\\\"UNCHECKED_CAST\\\")\"\n"
+            """
+            // @Suppress("UNCHECKED_CAST")
+            /** @Suppress("UNCHECKED_CAST") */
+            val text = "@Suppress(\"UNCHECKED_CAST\")"
+
+            """
+                .trimIndent()
 
         violationsIn("fixture/Sample.kt", source, emptyList()).shouldBeEmpty()
     }
 
     @Test
     fun `an allowlist entry admits only the suppression it names`() {
-        val source = "@Suppress(\"UNCHECKED_CAST\")\nval x = 1\n"
+        val source =
+            """
+            @Suppress("UNCHECKED_CAST")
+            val x = 1
+
+            """
+                .trimIndent()
         val admitting =
             AllowedCompilerSuppression("fixture/Sample.kt", "UNCHECKED_CAST", "The cast is checked by a contract.")
         val otherPath =

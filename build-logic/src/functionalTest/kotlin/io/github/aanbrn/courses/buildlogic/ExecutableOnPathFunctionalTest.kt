@@ -50,7 +50,13 @@ class ExecutableOnPathFunctionalTest {
         executable(
             loggingDir,
             "node",
-            "#!/bin/sh\necho \"$*\" >> '$log'\nexec '${realNode()}' \"$@\"\n",
+            """
+                #!/bin/sh
+                echo "$*" >> '$log'
+                exec '${realNode()}' "$@"
+
+                """
+                .trimIndent(),
         )
         val oldDir = toolsDir.resolve("old")
         executable(oldDir, "node", "#!/bin/sh\necho v1.0.0\n")
@@ -79,13 +85,26 @@ class ExecutableOnPathFunctionalTest {
     @Test
     fun `Prettier runs the node verifyNodeVersion checked even with no npm beside it`() {
         val fixture = GradleFixture.standard(projectDir)
-        fixture.file("data/formatted.json", "{ \"name\": \"x\" }\n")
+        fixture.file(
+            "data/formatted.json",
+            """
+            { "name": "x" }
+
+            """
+                .trimIndent(),
+        )
         val log = toolsDir.resolve("node-calls.log")
         val loggingDir = toolsDir.resolve("logging")
         executable(
             loggingDir,
             "node",
-            "#!/bin/sh\necho \"$*\" >> '$log'\nexec '${realNode()}' \"$@\"\n",
+            """
+                #!/bin/sh
+                echo "$*" >> '$log'
+                exec '${realNode()}' "$@"
+
+                """
+                .trimIndent(),
         )
 
         val result = fixture.run("spotlessPrettierCheck", "--no-build-cache", path = onPath(loggingDir))

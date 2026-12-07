@@ -58,8 +58,8 @@ class JsonRoundTripTest {
 
         json shouldBe
             """{"courseId":"$id","name":"Domain-Driven Design","normalizedName":"domain-driven design","capacity":$CAPACITY}"""
-        json shouldContain "\"courseId\":\"course_"
-        json shouldContain "\"normalizedName\":\"domain-driven design\""
+        json shouldContain """"courseId":"course_"""
+        json shouldContain """"normalizedName":"domain-driven design""""
         json shouldNotContain id.uuid.toString()
     }
 
@@ -129,8 +129,8 @@ class JsonRoundTripTest {
 
         val json = mapper.writeValueAsString(rejected)
 
-        json shouldContain "\"@type\":\"Rejected\""
-        json shouldContain "\"code\":\"course-full\""
+        json shouldContain """"@type":"Rejected""""
+        json shouldContain """"code":"course-full""""
         mapper.readValue(json, SubscribeResult::class.java) shouldBe rejected
     }
 
@@ -210,7 +210,7 @@ class JsonRoundTripTest {
 
     @Test
     fun `a course name with a control character fails with the original failure as its cause`() {
-        val failure = shouldThrow<JacksonException> { mapper.readValue("\"Event\\u0007\"", CourseName::class.java) }
+        val failure = shouldThrow<JacksonException> { mapper.readValue(""""Event\u0007"""", CourseName::class.java) }
 
         val invalid = failure.invalidFormat()
         invalid.targetType shouldBe CourseName::class.java
@@ -357,8 +357,8 @@ class JsonRoundTripTest {
 
         val json = mapper.writeValueAsString(rejected)
 
-        json shouldContain "\"@type\":\"Rejected\""
-        json shouldContain "\"code\":\"student-already-registered\""
+        json shouldContain """"@type":"Rejected""""
+        json shouldContain """"code":"student-already-registered""""
         mapper.readValue(json, RegisterStudentResult::class.java) shouldBe rejected
     }
 

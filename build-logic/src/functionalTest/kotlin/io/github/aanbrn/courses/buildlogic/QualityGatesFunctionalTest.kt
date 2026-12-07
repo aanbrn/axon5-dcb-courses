@@ -18,7 +18,14 @@ class QualityGatesFunctionalTest {
         val fixture = GradleFixture.standard(projectDir)
         fixture.file(
             "lib/src/main/kotlin/fixture/Undocumented.kt",
-            "${GradleFixture.HEADER}\npackage fixture\n\nclass Undocumented\n",
+            """
+                ${GradleFixture.HEADER}
+                package fixture
+
+                class Undocumented
+
+                """
+                .trimIndent(),
         )
 
         val result = fixture.runAndFail(":lib:detektMain")
@@ -33,9 +40,20 @@ class QualityGatesFunctionalTest {
         // A rule the plain detekt task cannot report, because it needs the type of the formatted receiver.
         fixture.file(
             "lib/src/main/kotlin/fixture/Padded.kt",
-            "${GradleFixture.HEADER}\npackage fixture\n\n" +
-                "/**\n * Formats [number] with four digits.\n *\n * @param number the number to format.\n" +
-                " * @return the four-digit text.\n */\nfun padded(number: Int): String = \"%04d\".format(number)\n",
+            """
+                ${GradleFixture.HEADER}
+                package fixture
+
+                /**
+                 * Formats [number] with four digits.
+                 *
+                 * @param number the number to format.
+                 * @return the four-digit text.
+                 */
+                fun padded(number: Int): String = "%04d".format(number)
+
+                """
+                .trimIndent(),
         )
 
         val result = fixture.runAndFail(":lib:check")
@@ -58,8 +76,13 @@ class QualityGatesFunctionalTest {
         val fixture = GradleFixture.standard(projectDir)
         fixture.file(
             "lib/src/main/kotlin/fixture/Linked.kt",
-            "${GradleFixture.HEADER}\npackage fixture\n\n" +
-                "/** Points at [MissingSymbol], which does not exist. */\nclass Linked\n",
+            """
+                ${GradleFixture.HEADER}
+                package fixture
+
+
+                """
+                .trimIndent() + "/** Points at [MissingSymbol], which does not exist. */\nclass Linked\n",
         )
 
         val result = fixture.runAndFail(":lib:dokkaGeneratePublicationHtml")
@@ -76,8 +99,13 @@ class QualityGatesFunctionalTest {
         fixture.run("spotlessCheck")
         fixture.file(
             "lib/src/main/kotlin/fixture/Messy.kt",
-            "${GradleFixture.HEADER}\npackage fixture\n\n" +
-                "/** A documented public class. */\nclass   Messy( val   name : String )\n",
+            """
+                ${GradleFixture.HEADER}
+                package fixture
+
+
+                """
+                .trimIndent() + "/** A documented public class. */\nclass   Messy( val   name : String )\n",
         )
 
         val failed = fixture.runAndFail("spotlessCheck")
@@ -95,7 +123,14 @@ class QualityGatesFunctionalTest {
         fixture.run("spotlessCheck")
         fixture.file(
             "lib/src/main/kotlin/fixture/Headerless.kt",
-            "package fixture\n\n/** A documented public class. */\nclass Headerless\n",
+            """
+            package fixture
+
+            /** A documented public class. */
+            class Headerless
+
+            """
+                .trimIndent(),
         )
 
         val failed = fixture.runAndFail("spotlessCheck")

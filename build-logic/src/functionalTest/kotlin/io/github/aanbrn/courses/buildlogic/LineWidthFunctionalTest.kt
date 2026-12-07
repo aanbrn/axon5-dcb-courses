@@ -22,7 +22,15 @@ class LineWidthFunctionalTest {
     @Test
     fun `Kotlin and KTS lines of 120 columns are kept and lines of 121 columns are wrapped`() {
         val fixture = GradleFixture.standard(projectDir)
-        val header = "${GradleFixture.HEADER}\npackage fixture\n\n/** A documented public class. */\n"
+        val header =
+            """
+            ${GradleFixture.HEADER}
+            package fixture
+
+            /** A documented public class. */
+
+            """
+                .trimIndent()
 
         fixture.assertWidthBoundary(
             formats = listOf("Kotlin", "KotlinGradle"),
@@ -32,7 +40,7 @@ class LineWidthFunctionalTest {
                         header + lineOfWidth("class Kept(val first: String, val ", ": String)", MAX_WIDTH) + "\n",
                     "data/KeptScript.kts" to
                         "${GradleFixture.HEADER}\n" +
-                            lineOfWidth("val kept = listOf(\"a\", \"", "\")", MAX_WIDTH) +
+                            lineOfWidth("""val kept = listOf("a", """", "\")", MAX_WIDTH) +
                             "\n",
                 ),
             wrapped =
@@ -47,7 +55,7 @@ class LineWidthFunctionalTest {
                             "\n",
                     "data/WrappedScript.kts" to
                         "${GradleFixture.HEADER}\n" +
-                            lineOfWidth("val wrapped = listOf(\"a\", \"", "\")", MAX_WIDTH + 1) +
+                            lineOfWidth("""val wrapped = listOf("a", """", "\")", MAX_WIDTH + 1) +
                             "\n",
                 ),
         )
@@ -58,8 +66,8 @@ class LineWidthFunctionalTest {
         GradleFixture.standard(projectDir)
             .assertWidthBoundary(
                 formats = listOf("Prettier"),
-                kept = mapOf("data/kept.json" to lineOfWidth("[\"a\", \"", "\"]", MAX_WIDTH) + "\n"),
-                wrapped = mapOf("data/wrapped.json" to lineOfWidth("[\"a\", \"", "\"]", MAX_WIDTH + 1) + "\n"),
+                kept = mapOf("data/kept.json" to lineOfWidth("""["a", """", "\"]", MAX_WIDTH) + "\n"),
+                wrapped = mapOf("data/wrapped.json" to lineOfWidth("""["a", """", "\"]", MAX_WIDTH + 1) + "\n"),
             )
     }
 
@@ -68,8 +76,8 @@ class LineWidthFunctionalTest {
         GradleFixture.standard(projectDir)
             .assertWidthBoundary(
                 formats = listOf("Toml"),
-                kept = mapOf("data/kept.toml" to lineOfWidth("items = [\"a\", \"", "\"]", MAX_WIDTH) + "\n"),
-                wrapped = mapOf("data/wrapped.toml" to lineOfWidth("items = [\"a\", \"", "\"]", MAX_WIDTH + 1) + "\n"),
+                kept = mapOf("data/kept.toml" to lineOfWidth("""items = ["a", """", "\"]", MAX_WIDTH) + "\n"),
+                wrapped = mapOf("data/wrapped.toml" to lineOfWidth("""items = ["a", """", "\"]", MAX_WIDTH + 1) + "\n"),
             )
     }
 }

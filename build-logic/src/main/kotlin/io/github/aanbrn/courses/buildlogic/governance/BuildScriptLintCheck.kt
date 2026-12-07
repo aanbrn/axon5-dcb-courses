@@ -117,23 +117,23 @@ abstract class BuildScriptLintCheck : DefaultTask() {
 
         val SOURCE_RULES =
             listOf(
-                Rule("version-literal", Regex("\"[A-Za-z][\\w.-]*:[A-Za-z][\\w.-]*:\\d")),
-                Rule("version-literal", Regex("\\bversion\\s*=\\s*\"\\d")),
-                Rule("version-literal", Regex("\\bversion\\(\\s*\"\\d")),
-                Rule("version-literal", Regex("\\)\\s+version\\s+\"")),
-                Rule("version-literal", Regex("\\bjvmToolchain\\(\\s*\\d")),
-                Rule("version-literal", Regex("\\bJavaLanguageVersion\\.of\\(\\s*\\d")),
-                Rule("eager-api", Regex("\\btasks\\.(create|getByName|getByPath|findByName)\\(")),
-                Rule("eager-api", Regex("\\btasks\\.withType<[^>]+>\\s*\\{")),
-                Rule("eager-api", Regex("\\btasks\\.withType\\([^)]*\\)\\s*\\{")),
-                Rule("cross-project", Regex("\\ballprojects\\s*\\{")),
-                Rule("cross-project", Regex("\\bsubprojects\\s*\\{")),
+                Rule("version-literal", Regex(""""[A-Za-z][\w.-]*:[A-Za-z][\w.-]*:\d""")),
+                Rule("version-literal", Regex("""\bversion\s*=\s*"\d""")),
+                Rule("version-literal", Regex("""\bversion\(\s*"\d""")),
+                Rule("version-literal", Regex("""\)\s+version\s+"""")),
+                Rule("version-literal", Regex("""\bjvmToolchain\(\s*\d""")),
+                Rule("version-literal", Regex("""\bJavaLanguageVersion\.of\(\s*\d""")),
+                Rule("eager-api", Regex("""\btasks\.(create|getByName|getByPath|findByName)\(""")),
+                Rule("eager-api", Regex("""\btasks\.withType<[^>]+>\s*\{""")),
+                Rule("eager-api", Regex("""\btasks\.withType\([^)]*\)\s*\{""")),
+                Rule("cross-project", Regex("""\ballprojects\s*\{""")),
+                Rule("cross-project", Regex("""\bsubprojects\s*\{""")),
                 Rule("cross-project", Regex("\\bafterEvaluate\\b")),
             )
 
         // UPSTREAM: UP-0016 Keeps `Action` lambdas, whose bodies detekt cannot resolve, out of build-logic sources.
-        val BUILD_LOGIC_SOURCE_RULES = SOURCE_RULES + Rule(ACTION_LAMBDA, Regex("\\b(exec|javaexec|visit)\\s*\\{"))
+        val BUILD_LOGIC_SOURCE_RULES = SOURCE_RULES + Rule(ACTION_LAMBDA, Regex("""\b(exec|javaexec|visit)\s*\{"""))
 
-        val PROPERTY_RULES = listOf(Rule("version-literal", Regex("^[\\w.-]*[vV]ersion\\s*[=:]\\s*\\d")))
+        val PROPERTY_RULES = listOf(Rule("version-literal", Regex("""^[\w.-]*[vV]ersion\s*[=:]\s*\d""")))
     }
 }

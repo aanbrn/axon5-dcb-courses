@@ -117,7 +117,16 @@ class CommandFingerprintTest {
         val command = RegisterStudent(student, StudentName.of("Ada"))
         val typed = message(command)
         val compact = bytes(command, """{"studentId":"$student","name":"Ada"}""".toByteArray())
-        val reordered = bytes(command, "{ \"name\" : \"Ada\",\n  \"studentId\":\"$student\" }".toByteArray())
+        val reordered =
+            bytes(
+                command,
+                """
+                |{ "name" : "Ada",
+                |  "studentId":"$student" }
+                """
+                    .trimMargin()
+                    .toByteArray(),
+            )
 
         fingerprintOf(compact) shouldBe fingerprintOf(typed)
         fingerprintOf(reordered) shouldBe fingerprintOf(typed)
