@@ -214,7 +214,7 @@ class AdrCheckFunctionalTest {
         val fixture = fixture()
         fixture.adr(
             "0001-a.md",
-            adr("decision-makers" to "\"repository author\"", "consulted" to "[]", "informed" to "[\"a\", \"b\"]"),
+            adr("decision-makers" to "\"repository author\"", "consulted" to "[]", "informed" to """["a", "b"]"""),
         )
 
         fixture.passes()
@@ -223,7 +223,7 @@ class AdrCheckFunctionalTest {
     @Test
     fun `a blank list item and an unknown key fail`() {
         val fixture = fixture()
-        fixture.adr("0001-a.md", adr("decision-makers" to "[\"me\", \"\"]", "owner" to "\"me\""))
+        fixture.adr("0001-a.md", adr("decision-makers" to """["me", ""]""", "owner" to "\"me\""))
 
         val output = fixture.fails()
 
@@ -262,7 +262,16 @@ class AdrCheckFunctionalTest {
     @Test
     fun `a heading inside a code fence is not a section`() {
         val fixture = fixture()
-        val fenced = adr(sections = SECTIONS - "Considered Options") + "\n```text\n## Considered Options\n```\n"
+        val fenced =
+            adr(sections = SECTIONS - "Considered Options") +
+                """
+
+                ```text
+                ## Considered Options
+                ```
+
+                """
+                    .trimIndent()
         fixture.adr("0001-a.md", fenced)
 
         fixture.fails() shouldContain "missing the section `## Considered Options`"
@@ -271,7 +280,17 @@ class AdrCheckFunctionalTest {
     @Test
     fun `a tilde line inside a backtick fence does not close it`() {
         val fixture = fixture()
-        val fenced = adr(sections = SECTIONS - "Considered Options") + "\n```text\n~~~\n## Considered Options\n```\n"
+        val fenced =
+            adr(sections = SECTIONS - "Considered Options") +
+                """
+
+                ```text
+                ~~~
+                ## Considered Options
+                ```
+
+                """
+                    .trimIndent()
         fixture.adr("0001-a.md", fenced)
 
         fixture.fails() shouldContain "missing the section `## Considered Options`"
@@ -281,7 +300,18 @@ class AdrCheckFunctionalTest {
     fun `a malformed front matter fails with the file and the line`() {
         val fixture = fixture()
         fixture.adr("0001-a.md", adr("consulted" to "[]\n  nested: value"))
-        fixture.adr("0002-b.md", "# ADR-0002: No front matter\n\n## Decision Outcome\n\nText.\n")
+        fixture.adr(
+            "0002-b.md",
+            """
+            # ADR-0002: No front matter
+
+            ## Decision Outcome
+
+            Text.
+
+            """
+                .trimIndent(),
+        )
 
         val output = fixture.fails()
 
@@ -352,9 +382,17 @@ class AdrCheckFunctionalTest {
             val front = values.entries.joinToString(separator = "\n") { "${it.key}: ${it.value}" }
             val body =
                 sections.joinToString(separator = "\n") { name ->
-                    if (name == emptySection) "## $name\n" else "## $name\n\nText for $name.\n"
+                    if (name == emptySection) "## $name\n"
+                    else
+                        """
+                        ## $name
+
+                        Text for $name.
+
+                        """
+                            .trimIndent()
                 }
-            return "---\n$front\n---\n\n# $title\n\n$body"
+            return listOf("---", front, "---", "", "# $title", "", body).joinToString("\n")
         }
     }
 }

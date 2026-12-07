@@ -16,7 +16,12 @@ import org.junit.jupiter.api.Test
 class SuppressAnnotationTest {
     @Test
     fun `a single id is read with the offsets and line of the annotation`() {
-        val source = "val a = 1\n@Suppress(\"UNCHECKED_CAST\") val b = 2"
+        val source =
+            """
+            val a = 1
+            @Suppress("UNCHECKED_CAST") val b = 2
+            """
+                .trimIndent()
 
         val annotations = SuppressAnnotation.findIn(source)
 
@@ -29,8 +34,8 @@ class SuppressAnnotationTest {
 
     @Test
     fun `several ids and a named vararg array are read in order`() {
-        val plain = SuppressAnnotation.findIn("@Suppress(\"A\", \"B\") val x = 1")
-        val named = SuppressAnnotation.findIn("@Suppress(names = [\"C\", \"D\"]) val y = 2")
+        val plain = SuppressAnnotation.findIn("""@Suppress("A", "B") val x = 1""")
+        val named = SuppressAnnotation.findIn("""@Suppress(names = ["C", "D"]) val y = 2""")
 
         plain.single().ids shouldBe listOf("A", "B")
         named.single().ids shouldBe listOf("C", "D")
@@ -38,7 +43,13 @@ class SuppressAnnotationTest {
 
     @Test
     fun `use-site targets and the qualified name are annotations`() {
-        val source = "@file:Suppress(\"A\")\n@get:Suppress(\"B\") val x = 1\n@kotlin.Suppress(\"C\") val y = 2"
+        val source =
+            """
+            @file:Suppress("A")
+            @get:Suppress("B") val x = 1
+            @kotlin.Suppress("C") val y = 2
+            """
+                .trimIndent()
 
         val annotations = SuppressAnnotation.findIn(source)
 
@@ -48,7 +59,14 @@ class SuppressAnnotationTest {
 
     @Test
     fun `a multi-line annotation ends at its closing parenthesis`() {
-        val source = "@Suppress(\n    \"TooGenericExceptionCaught\",\n) // reason\nval x = 1"
+        val source =
+            """
+            @Suppress(
+                "TooGenericExceptionCaught",
+            ) // reason
+            val x = 1
+            """
+                .trimIndent()
 
         val annotation = SuppressAnnotation.findIn(source).single()
 
@@ -72,9 +90,17 @@ class SuppressAnnotationTest {
         val quote = "\"\"\""
         val sources =
             listOf(
-                "// @Suppress(\"A\")\nval x = 1",
-                "/** @Suppress(\"A\") */\nval x = 1",
-                "val s = \"@Suppress(\\\"A\\\")\"",
+                """
+                // @Suppress("A")
+                val x = 1
+                """
+                    .trimIndent(),
+                """
+                /** @Suppress("A") */
+                val x = 1
+                """
+                    .trimIndent(),
+                """val s = "@Suppress(\"A\")"""",
                 "val r = ${quote}@Suppress(\"A\")$quote",
             )
 
@@ -89,8 +115,13 @@ class SuppressAnnotationTest {
     @Test
     fun `SuppressWarnings is found only when asked for, in every form`() {
         val source =
-            "@SuppressWarnings(\"A\") val x = 1\n@java.lang.SuppressWarnings(\"B\") val y = 2\n" +
-                "@file:SuppressWarnings(\"C\")\n@Suppress(\"D\") val z = 3"
+            """
+            @SuppressWarnings("A") val x = 1
+            @java.lang.SuppressWarnings("B") val y = 2
+            @file:SuppressWarnings("C")
+            @Suppress("D") val z = 3
+            """
+                .trimIndent()
 
         val all = SuppressAnnotation.findIn(source, includeSuppressWarnings = true)
 
@@ -105,8 +136,12 @@ class SuppressAnnotationTest {
     fun `SuppressWarnings in a comment or a string is not found even when asked for`() {
         val sources =
             listOf(
-                "// @SuppressWarnings(\"A\")\nval x = 1",
-                "val s = \"@SuppressWarnings(\\\"A\\\")\"",
+                """
+                // @SuppressWarnings("A")
+                val x = 1
+                """
+                    .trimIndent(),
+                """val s = "@SuppressWarnings(\"A\")"""",
                 "@SuppressFBWarnings(\"A\") val y = 2",
             )
 
@@ -121,14 +156,14 @@ class SuppressAnnotationTest {
 
     @Test
     fun `a comment inside the argument list hides the ids it contains`() {
-        val annotation = SuppressAnnotation.findIn("@Suppress(\"A\" /* \"B\" */, \"C\") val x = 1").single()
+        val annotation = SuppressAnnotation.findIn("""@Suppress("A" /* "B" */, "C") val x = 1""").single()
 
         annotation.ids shouldBe listOf("A", "C")
     }
 
     @Test
     fun `an id keeps its own spelling`() {
-        val annotation = SuppressAnnotation.findIn("@Suppress(\" unchecked_Cast \", \"\") val x = 1").single()
+        val annotation = SuppressAnnotation.findIn("""@Suppress(" unchecked_Cast ", "") val x = 1""").single()
 
         annotation.ids shouldBe listOf(" unchecked_Cast ", "")
     }

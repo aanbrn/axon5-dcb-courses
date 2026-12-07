@@ -220,15 +220,36 @@ class GradleFixture(val projectDir: Path, private val includeBuildLogic: Boolean
                 copyFromRepo(".nvmrc")
                 copyFromRepo("governance/dependency-licences.json")
                 file(".java-version", "25\n")
-                file("build.gradle.kts", "$HEADER\nplugins { id(\"courses.root\") }\n")
+                file(
+                    "build.gradle.kts",
+                    """
+                    $HEADER
+                    plugins { id("courses.root") }
+
+                    """
+                        .trimIndent(),
+                )
                 copyFromRepo("platform/build.gradle.kts")
                 file(
                     "lib/build.gradle.kts",
-                    "$HEADER\nplugins { id(\"courses.kotlin-library\") }\n",
+                    """
+                        $HEADER
+                        plugins { id("courses.kotlin-library") }
+
+                        """
+                        .trimIndent(),
                 )
                 file(
                     "lib/src/main/kotlin/fixture/Documented.kt",
-                    "$HEADER\npackage fixture\n\n/** A documented public class. */\nclass Documented\n",
+                    """
+                        $HEADER
+                        package fixture
+
+                        /** A documented public class. */
+                        class Documented
+
+                        """
+                        .trimIndent(),
                 )
                 include(":platform")
                 include(":lib")
@@ -305,7 +326,15 @@ class GradleFixture(val projectDir: Path, private val includeBuildLogic: Boolean
          */
         fun governance(projectDir: Path): GradleFixture =
             GradleFixture(projectDir).apply {
-                file("build.gradle.kts", "$HEADER\nplugins { id(\"courses.governance\") }\n")
+                file(
+                    "build.gradle.kts",
+                    """
+                    $HEADER
+                    plugins { id("courses.governance") }
+
+                    """
+                        .trimIndent(),
+                )
             }
 
         private fun requiredProperty(name: String): String =

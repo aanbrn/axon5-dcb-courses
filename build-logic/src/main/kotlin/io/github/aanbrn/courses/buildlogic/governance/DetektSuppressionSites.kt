@@ -213,13 +213,13 @@ internal object SuppressionSites {
      * `SuppressWarnings` is listed before `Suppress`, and the word boundary keeps a longer name out.
      */
     private val NAME =
-        Regex("@(?:[a-z]+:)?(?<name>kotlin\\.Suppress|java\\.lang\\.SuppressWarnings|SuppressWarnings|Suppress)\\b")
+        Regex("""@(?:[a-z]+:)?(?<name>kotlin\.Suppress|java\.lang\.SuppressWarnings|SuppressWarnings|Suppress)\b""")
 
     /**
      * A literal in the masked view, which keeps only the delimiters of a literal. The raw form is tried first, so an
      * empty string is not read as the start of a raw one.
      */
-    private val LITERAL = Regex("\"\"\"[^\"]*\"\"\"|\"[^\"]*\"")
+    private val LITERAL = Regex(""""{3}[^"]*"{3}|"[^"]*"""")
 
     private const val RAW_DELIMITER_LENGTH = 3
 
@@ -271,8 +271,9 @@ internal object SuppressionSites {
  *
  * The file is read line by line instead of through a YAML library, which is enough for its fixed shape: a key at indent
  * 0 opens a rule set, a PascalCase key at indent 2 is a rule of that set, and a line at indent 4 that starts with
- * `aliases:` lists the aliases of the preceding rule. The keys `config`, `processors` and `console-reports` are no rule
- * sets and have no PascalCase children, so they hold no rules.
+ * `aliases:` lists the aliases of the preceding rule. The name of a rule set may contain a hyphen, as in
+ * `standard-library`. The keys `config` and `console-reports` are no rule sets and have no PascalCase children, so they
+ * hold no rules.
  */
 internal class DetektRuleCatalogue private constructor(private val rules: List<CatalogueRule>) {
     /** The number of rules in the catalogue. */

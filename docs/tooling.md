@@ -115,6 +115,9 @@ Qodana is the safety net with wider forms of the same defect and the build scrip
 gates keep every defect class that both report, so a fix is needed to satisfy both. The ADR-0018 amendment of
 2026-11-28 lists the overlap rule by rule
 ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#duplicates-the-same-defect-in-both-tools-42-rules)).
+The amendment for detekt 2.0.0-alpha.7 re-ran the corpus for the rules that release activates by default and for the
+seven rules that the config activates
+([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#detekt-200-alpha7)).
 Four detekt rules repeat Kotlin compiler warnings, which fail every module compilation, and build-logic now compiles
 with warnings as errors like every module. The four rules still stay active. The `kotlin-dsl` plugin compiles build-logic
 at Kotlin language version 2.2, where the compiler does not report the unnecessary `!!`, the unnecessary `?.` or the
@@ -123,9 +126,10 @@ compilation reports. The reasoning and the probe matrix are in
 [ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#compiler-warnings-in-build-logic).
 
 Type resolution in build-logic is complete in the hand-written `.kt` sources and partial in the precompiled script
-plugins. detekt 2.0.0-alpha.6 has no Gradle script definition, so the implicit `Project` receiver, the Gradle default
-imports and the generated accessors of a `courses.*.gradle.kts` plugin stay unresolved, and `detektMain` of build-logic
-reports compiler errors for them ([UP-0017](upstream/0017-detekt-precompiled-script-plugins.md)). Rules that need type
+plugins. detekt 2.0.0-alpha.7 has no Gradle script definition (re-verified on 2026-12-07, as for alpha.6), so the
+implicit `Project` receiver, the Gradle default imports and the generated accessors of a `courses.*.gradle.kts` plugin
+stay unresolved, and `detektMain` of build-logic reports compiler errors for them
+([UP-0017](upstream/0017-detekt-precompiled-script-plugins.md)). Rules that need type
 information still report the script code whose types resolve without the receiver, which analysis without type
 information would lose, so the scripts stay in the type-resolved task. detekt also does not apply the SAM-with-receiver
 compiler plugin of `kotlin-dsl`, so the `.kt` sources pass an anonymous function with an explicit receiver, such as

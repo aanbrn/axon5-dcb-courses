@@ -115,7 +115,7 @@ kotlin.target.compilations.configureEach {
         tasks.register<Detekt>("detektStaleSuppression$suffix") {
             description = "Analyses the $compilationName suppression variants with type resolution."
             setSource(variants.flatMap { it.variantsDirectory })
-            classpath.from(typeResolvedDetekt.map { it.classpath })
+            libraries.from(typeResolvedDetekt.map { it.libraries })
             friendPaths.from(typeResolvedDetekt.map { it.friendPaths })
             apiVersion.convention(typeResolvedDetekt.flatMap { it.apiVersion })
             languageVersion.convention(typeResolvedDetekt.flatMap { it.languageVersion })

@@ -97,7 +97,8 @@ class AskRulesCheckFunctionalTest {
 
     @Test
     fun `blank lines and surrounding whitespace in the governed paths are ignored`() {
-        val padded = "\n  .mcp.json  \n\n" + GOVERNED.replace(".mcp.json\n", "") + "\n\n"
+        val leadingPadding = listOf("", "  .mcp.json  ", "", "").joinToString("\n")
+        val padded = leadingPadding + GOVERNED.replace(".mcp.json\n", "") + "\n\n"
 
         val result = fixture(paths = padded).run(TASK)
 

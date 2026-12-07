@@ -70,7 +70,15 @@ class TestSuitesFunctionalTest {
     @Test
     fun `a module without java-test-fixtures has no testFixtures source set`() {
         val fixture = GradleFixture.testSuites(projectDir)
-        fixture.file("lib/build.gradle.kts", "${GradleFixture.HEADER}\nplugins { id(\"courses.test-suites\") }\n")
+        fixture.file(
+            "lib/build.gradle.kts",
+            """
+            ${GradleFixture.HEADER}
+            plugins { id("courses.test-suites") }
+
+            """
+                .trimIndent(),
+        )
 
         val output = fixture.run(":lib:tasks", "--all").output
 
@@ -308,7 +316,7 @@ class TestSuitesFunctionalTest {
                         suite,
                         "${suite.replaceFirstChar(Char::uppercase)}CoverageTest",
                         "the suite calls $method",
-                        "check(fixture.Coverage().$method(\" x \") == \"x\")",
+                        """check(fixture.Coverage().$method(" x ") == "x")""",
                     )
                 }
         }

@@ -32,7 +32,15 @@ class DiagramsFunctionalTest {
 
     private fun diagramsFixture(includeBuildLogic: Boolean): GradleFixture =
         GradleFixture(projectDir, includeBuildLogic).apply {
-            file("build.gradle.kts", "${GradleFixture.HEADER}\nplugins { id(\"courses.root\") }\n")
+            file(
+                "build.gradle.kts",
+                """
+                ${GradleFixture.HEADER}
+                plugins { id("courses.root") }
+
+                """
+                    .trimIndent(),
+            )
             changeCatalog { catalog -> catalog.replace(MERMAID_ENTRY, "image-mermaid-cli = \"$IMAGE\"") }
         }
 

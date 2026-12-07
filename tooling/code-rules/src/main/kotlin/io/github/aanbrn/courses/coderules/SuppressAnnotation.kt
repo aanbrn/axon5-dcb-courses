@@ -34,14 +34,14 @@ data class SuppressAnnotation(
          * listed before `Suppress`, and the word boundary keeps a still longer name out.
          */
         private val NAME_WITH_WARNINGS =
-            Regex("@(?:[a-z]+:)?(?<name>kotlin\\.Suppress|java\\.lang\\.SuppressWarnings|SuppressWarnings|Suppress)\\b")
+            Regex("""@(?:[a-z]+:)?(?<name>kotlin\.Suppress|java\.lang\.SuppressWarnings|SuppressWarnings|Suppress)\b""")
 
         /**
          * A literal in the masked view, which keeps only the delimiters of a literal: three quotes or one quote around
          * characters that are not quotes. The raw form is tried first, so an empty string is not read as the start of a
          * raw one.
          */
-        private val LITERAL = Regex("\"\"\"[^\"]*\"\"\"|\"[^\"]*\"")
+        private val LITERAL = Regex(""""{3}[^"]*"{3}|"[^"]*"""")
 
         private const val RAW_DELIMITER_LENGTH = 3
 

@@ -63,7 +63,14 @@ class NoticeCheckFunctionalTest {
     }
 
     private fun notice(vararg mentions: String): String =
-        "Third-party components\n\nAxoniq Framework terms: $TERMS_URL\n\n" + mentions.joinToString("\n") + "\n"
+        """
+            Third-party components
+
+            Axoniq Framework terms: $TERMS_URL
+
+
+            """
+            .trimIndent() + mentions.joinToString("\n") + "\n"
 
     private companion object {
         const val TASK = "checkNotice"
