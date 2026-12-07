@@ -441,8 +441,8 @@ Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report
 `https://github.com/open-gsd/gsd-core/issues/new?template=bug_report.yml` by pasting each block field into the field of
 the same label. The footer closes `Additional context`, and the form appends the Privacy Checklist after it.
 
-Status on 2026-12-07: drafted, not published. Independent review 1 and the control review passed with their findings
-applied; the draft awaits a final check and the author's approval.
+Status on 2026-12-07: drafted, not published. Independent review 1, the control review and a final check passed with
+their findings applied; the draft awaits the author's approval.
 
 Author decisions of 2026-12-07: the Bug Report form stays. The line before the footer offers a pull request for the
 option a maintainer picks, as the drafts of the four earlier GSD reports (UP-0022 to UP-0025) end with an offer, and the
@@ -517,6 +517,10 @@ the `next` build and the #7103 build confirmed every other fact of the draft:
   the environment sentence keeps only what the form fields do not hold; the history sentence left the #6159 bullet; the
   #7103 bullet is shorter. The title stays as it is, because the Stack promise is the point of the report.
 
+A final check of the changed passages found no Blocker or Major; its Minor ("Options 2 and 3" pointed into a bulleted
+list) and three nits (the "or first phase" sentence, "a plain run", the re-map limit repeated under Related) were
+applied.
+
 Title: bug(map-codebase): `.claude/CLAUDE.md` keeps the Stack, Conventions and Architecture fallback text after `/gsd-map-codebase`, and the Stack text says mapping will populate it
 
 Form fields outside the block:
@@ -555,7 +559,7 @@ The three fallback texts are:
 
 ### What did you expect?
 
-After `/gsd-map-codebase`, the three sections reflect `.planning/codebase/`, as the Stack fallback text promises (`Will populate after codebase mapping or first phase.`). It is the only place that promises this: `gsd-core/templates/README.md` lists `/gsd:new-project` and `/gsd:profile-user` as the producers of `CLAUDE.md`, and no phase command calls the generator. If no refresh is intended, the Stack text should not promise it.
+After `/gsd-map-codebase`, the three sections reflect `.planning/codebase/`, as the Stack fallback text promises (`Will populate after codebase mapping or first phase.`). It is the only place that promises this: `gsd-core/templates/README.md` lists `/gsd:new-project` and `/gsd:profile-user` as the producers of `CLAUDE.md`. Its "or first phase" does not hold either, since no phase command calls the generator. If no refresh is intended, the Stack text should not promise it.
 
 ### Steps to reproduce
 
@@ -639,10 +643,10 @@ Link mode (`claude_md_assembly.mode: link`, the default #6159 proposes) does not
 
 **Proposed fix**
 
-Could `/gsd-map-codebase` refresh the instruction file? Options, from the smallest. Options 2 and 3 are opt-in: nothing changes unless the user agrees or a config key is set.
+Could `/gsd-map-codebase` refresh the instruction file? Options, from the smallest. The second and third are opt-in: nothing changes unless the user agrees or a config key is set.
 
 - Stack fallback text that does not promise a refresh after mapping. This changes the generated text for new files; a file written earlier keeps the old text, which `--auto` would then count as an edit. It does not depend on #7040.
-- A question in `offer_next` of `map-codebase.md`, shown only when the instruction file still holds fallback text for a section whose document now exists. If the user agrees, the step runs `generate-claude-md --auto` and commits the file. This needs #7040 fixed (my pull request #7103): on `next`, `--auto` counts the fallback text as an edit and skips the three sections. Even then it fills only sections that still hold the fallback text: after a later re-map, a section generated from the older map counts as edited, so embed mode still needs a plain run, while link mode follows the documents.
+- A question in `offer_next` of `map-codebase.md`, shown only when the instruction file still holds fallback text for a section whose document now exists. If the user agrees, the step runs `generate-claude-md --auto` and commits the file. This needs #7040 fixed (my pull request #7103): on `next`, `--auto` counts the fallback text as an edit and skips the three sections. Even then it fills only sections that still hold the fallback text: after a later re-map, a section generated from the older map counts as edited, so embed mode still needs a run without `--auto`, while link mode follows the documents.
 - The same step without the question, behind a config key that defaults to off.
 
 Which of these, if any, would you accept?
@@ -650,7 +654,7 @@ Which of these, if any, would you accept?
 **Related**
 
 - #6159 (open, approved): describes `generate-claude-md` as "run by `/gsd-new-project` and `/gsd-map-codebase`", which `map-codebase.md` does not do today. It does not propose a refresh after mapping.
-- #7040 (open, confirmed bug) and my open pull request #7103: `--auto` treats a section that still holds the fallback text, or an unedited generated section, as manually edited. I built the head of #7103 (`9b8d3817b0`): after the steps above `--auto` fills the three sections, a second run after a hand edit skips only that section, and after a re-map that changes a document the section is still skipped as edited.
+- #7040 (open, confirmed bug) and my open pull request #7103: `--auto` treats a section that still holds the fallback text, or an unedited generated section, as manually edited. I built the head of #7103 (`9b8d3817b0`): after the steps above `--auto` fills the three sections, a second run after a hand edit skips only that section.
 
 Happy to send a PR with a regression test for the option you pick.
 
