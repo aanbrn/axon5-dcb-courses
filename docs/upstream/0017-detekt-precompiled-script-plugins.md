@@ -1,12 +1,12 @@
 ---
 id: "UP-0017"
 product: "detekt"
-product-version: "2.0.0-alpha.6"
+product-version: "2.0.0-alpha.7"
 status: "reported"
 workaround: false
 upstream: ["https://github.com/detekt/detekt/issues/5501"]
 reported: "2022-11-03"
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 # UP-0017: detekt resolves precompiled script plugins without a Gradle script definition
@@ -27,9 +27,15 @@ inside a `tasks.register { }` block, both on values with a declared `String` typ
 the receiver. Observed on 2026-11-28 with detekt 2.0.0-alpha.6, Gradle 9.9.2 and Kotlin 2.4.21. The hand-written `.kt`
 sources of build-logic, the build-logic test compilations and every module report no compiler error.
 
+Observed again on 2026-12-07 with detekt 2.0.0-alpha.7, Gradle 9.9.3 and Kotlin 2.4.21: `:build-logic:detektMain` prints
+"There were 597 compiler errors found during analysis", and every listed error sits in one of the eight precompiled
+script plugins (`courses.kotlin-library` 165, `courses.root` 130, `courses.governance` 128, `courses.test-suites` 69,
+`courses.coverage` 45, `courses.architecture-tests` 30, `courses.licences` 23, `courses.settings` 7). The defect is
+unchanged.
+
 ## Minimal reproduction
 
-A `kotlin-dsl` project with the detekt 2.0.0-alpha.6 Gradle plugin, `detekt { debug.set(true) }`, and a precompiled
+A `kotlin-dsl` project with the detekt 2.0.0-alpha.6 or 2.0.0-alpha.7 Gradle plugin, `detekt { debug.set(true) }`, and a precompiled
 script plugin `src/main/kotlin/demo.gradle.kts` containing `tasks.register("demo") { description = "demo" }`. The
 type-resolved task of the main compilation (`detektMain`) reports `unresolved reference 'tasks'` and
 `unresolved reference 'description'`. This repository showed it with that construct in a probe script of build-logic, in
