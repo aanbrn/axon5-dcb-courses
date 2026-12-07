@@ -141,7 +141,6 @@ Recent decisions affecting current work:
 - [2026-11-30] [planning] Choose the documentation-site tool and record it in an ADR — [todo file](.planning/todos/pending/2026-11-30-choose-documentation-site-tool.md)
 - [2026-11-30] [docs] Decide the JSON key form of ID-keyed maps — [todo file](.planning/todos/pending/2026-11-30-decide-json-key-form-of-id-keyed-maps.md)
 - [2026-11-30] [docs] Link slice pages to the aggregate comparison in DOC-07 — [todo file](.planning/todos/pending/2026-11-30-link-slice-pages-to-aggregate-comparison.md)
-- [2026-11-30] [tooling] Merge Renovate lock file maintenance PR #20 — [todo file](.planning/todos/pending/2026-11-30-merge-renovate-lock-file-maintenance-pr-20.md)
 - [2026-11-30] [planning] Rename the interim milestone audit to v1.0 at the v1 audit — [todo file](.planning/todos/pending/2026-11-30-rename-the-interim-milestone-audit-to-v1-0-at-the-v1-audit.md)
 - [2026-11-30] [tooling] Replace the identifier rule's regular expressions with type-resolved checks — [todo file](.planning/todos/pending/2026-11-30-replace-identifier-rule-regexes-with-type-resolved-checks.md)
 - [2026-11-30] [tooling] Update GSD from 1.23.0 to 1.24.0 after its cooldown — [todo file](.planning/todos/pending/2026-11-30-update-gsd-to-1-24-0-after-cooldown.md)

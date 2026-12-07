@@ -11,6 +11,7 @@ files:
   - docs/upstream/0023-gsd-claude-md-embed-mode-drops-content.md
   - docs/upstream/0024-gsd-skill-description-folded-scalar.md
   - docs/upstream/0025-gsd-claude-md-auto-false-manual-edit.md
+  - docs/upstream/0027-gsd-map-codebase-claude-md-not-refreshed.md
 ---
 
 ## Problem
@@ -42,6 +43,13 @@ record if a workaround stays in the repository.
 After link mode is fixed: switch Conventions, Architecture and Stack in `.claude/CLAUDE.md` to link mode through
 `claude_md_assembly`, regenerate, and update the Decision Precedence sentence in the same change.
 
+Preview of 2026-12-07 (GSD 1.24.0, scratch copy, author decision to defer): a run without `--auto` filled all six
+sections (`Generated 6/6 sections.`, +337/-205 lines, text outside the markers unchanged) but cut nearly every
+multi-line bullet of `.planning/codebase/*.md` after its first line (UP-0023), so nothing was committed. Either fix
+unblocks the regeneration: the embed fix of UP-0023 or the link fix of UP-0022. Run it without `--auto`: until the
+UP-0025 fix ships, `--auto` skips the fallback sections, and even after it a section generated from an older map counts
+as edited (UP-0027). The author asked for the pull request for UP-0023 next.
+
 ## Upstream records
 
 - [UP-0022](../../../docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md) (reported as
@@ -57,5 +65,9 @@ After link mode is fixed: switch Conventions, Architecture and Stack in `.claude
   [open-gsd/gsd-core#7040](https://github.com/open-gsd/gsd-core/issues/7040)): `--auto` reports unedited sections as
   manually edited and skips them.
 
-This todo stays pending until link mode is fixed upstream and the fix is adopted in `.claude/CLAUDE.md`, as the
-Solution section describes.
+- [UP-0027](../../../docs/upstream/0027-gsd-map-codebase-claude-md-not-refreshed.md) (reported as
+  [open-gsd/gsd-core#7107](https://github.com/open-gsd/gsd-core/issues/7107)): `/gsd-map-codebase` never regenerates
+  the instruction file.
+
+This todo stays pending until link mode or embed mode is fixed upstream and the fix is adopted in `.claude/CLAUDE.md`,
+as the Solution section describes.
