@@ -225,9 +225,26 @@ session and are gone.
   reported "No new findings". The CLI still listed the two findings of run 3 as previous findings, because it keeps them
   until `coderabbit review findings --clear`, which was not run.
 
-The commits after run 4 were not re-reviewed by CodeRabbit. They changed comments only (`5a276ea`), rebased the branch
-onto `09a591d6f` without conflicts (`4ac233e8b`) and backfilled the pull request number of the changeset
-(`afe3c6b26af57ef29d4763ea10ecd6bda8b0676e`).
+The commits after run 4 and before the maintainer review were not re-reviewed by CodeRabbit. They changed comments only
+(`5a276ea`), rebased the branch onto `09a591d6f` without conflicts (`4ac233e8b`) and backfilled the pull request number
+of the changeset (`afe3c6b26af57ef29d4763ea10ecd6bda8b0676e`).
+
+Runs 5 to 7 reviewed the review-response commits on 2026-12-07, with the same CLI, mode and flags, comparing the branch
+against the local `next`; the CLI printed `Compare : fix/7039-skill-description-yaml → next` and not the base SHA, so
+no base SHA is recorded. Each head below is the commit made shortly before the run, matched by time from the reference
+log of the clone and the times of the saved outputs (`cr5.log` to `cr7.log` in the session's scratch directory). All
+three printed the Free-mode line and reviewed three files: `.changeset/lively-wasps-parade.md`,
+`src/profile-output.cts` and `tests/profile-output.test.cjs`.
+
+- Run 5, head `4f75942918b5c30206932b716cb4029cfdc85554`: one minor finding. The plain-scalar check used `\S` after
+  `-`, `?` or `:`, so `description: -` followed by a no-break space and `Run #1 tests` fell back to YAML and lost
+  ` #1 tests`; YAML separation white space is only space or tab. Fixed in
+  `75795e51e11caa5ea5c85ec65503c99841a09200`, which accepts any character other than space or tab there and adds a test
+  row.
+- Run 6, head `aad4245312af41ca3b98a1b5e9066082ae4a0f3e`: "No new findings", with the finding of run 5 still listed as
+  a previous finding.
+- Run 7, head `75795e51e11caa5ea5c85ec65503c99841a09200`: "No new findings", with the same previous finding listed,
+  because `coderabbit review findings --clear` was not run.
 
 ## Upstream issue draft
 
@@ -326,6 +343,59 @@ first final review, the approval of the final diff and text on 2026-12-07 before
 new self-test report JSON. No other approval is claimed. The record stays `reported`, because the lifecycle of ADR-0013
 moves it to `fixed-upstream` only when a released GSD version contains the fix, and an open pull request is not a
 release.
+
+Maintainer review on 2026-12-07T02:50:31Z: trek-e requested changes at `afe3c6b26af57ef29d4763ea10ecd6bda8b0676e`
+([review](https://github.com/open-gsd/gsd-core/pull/7075#pullrequestreview-6215028735)), with Blocker 0, Major 1,
+Minor 2 and Nit 0. Major 1: a plain one-line description that contains ` #` lost the text after it
+(`Workaround for issue #123 in the parser` rendered `Workaround for issue`), against the regression list of the Agent
+Brief ("a plain one-line description is unchanged"); the review leaves accepting the YAML behaviour to the maintainer's
+ruling. Minor 1: `description: # note` with no value showed `# note`, because YAML reads null there and the line reader
+took over. Minor 2: the cell sanitizer had no fast-check property, which the upstream test conventions require for
+parsers. The review lists the name column, missing front matter, escape order, non-string values and the changeset as
+verified, not findings, and notes that fork CI is not released while the verdict has findings.
+
+Response, published on 2026-12-07 after the author approved the diff and text: three new commits on the branch, without
+a force-push.
+
+- `4f75942918b5c30206932b716cb4029cfdc85554` keeps a plain one-line description as written.
+- `aad4245312af41ca3b98a1b5e9066082ae4a0f3e` extends that to every plain description, wrapped lines included.
+- `75795e51e11caa5ea5c85ec65503c99841a09200` decides "plain" on the white space of YAML itself (the CodeRabbit finding
+  of run 5 and a control review finding).
+
+Design at `75795e51e`: when the value on the key line, with only space and tab stripped after the colon, starts a YAML
+plain scalar (`ns-plain-first`; after `-`, `?` or `:` the next character must not be space or tab), the description is
+the line reader's text, exactly as on `next`, wrapped lines included. Every other description is the YAML value of
+`rawFrontmatterField(content, 'description')`: a string is used as parsed, null gives an empty cell (`description:` and
+`description: # note`), and anything else, or a block YAML refuses, falls back to the line reader. The cell rendering
+is the exported `skillsTableCell`, checked by two fast-check properties seeded through
+`tests/helpers/fast-check-setup.cjs`. Property 1: no line terminator, no control character other than tab, no unescaped
+`|`, no outer white space, and the visible characters of the input kept in order. Property 2: a one-line text with no
+terminator, control character, backslash or pipe is its own trimmed cell. New test rows cover a ` #` on a wrapped line,
+an indented comment line shown as before, a no-break space before a quote and after `-`, a column-0 comment, and
+comment-only and empty descriptions giving an empty cell.
+
+Reviews before publication: independent fresh-agent reviews and a control review of the code found that a ` #` on a
+wrapped plain line was still cut, which led to the key-line rule, and that trimming stripped a no-break space and a BOM
+before the plain check, which led to stripping only space and tab; both were fixed before publication. The reply text
+got an independent review.
+
+Tests at `75795e51e`: `tests/profile-output.test.cjs` on a build of `next` has 81 tests with 28 failures (26 #7039 rows
+and both properties, since `skillsTableCell` does not exist there); `tests/claude-md.test.cjs` and
+`tests/profile-output.test.cjs` together pass 108 of 108; `npm run lint` and `npm run lint:ci` exit 0. Full suite:
+`npm test` in a Linux `node:24` container (Node v24.23.0): 66144 tests, 65834 pass, 0 fail, 309 skipped, 1 todo. The
+self-test report JSON in the body names head `75795e51e11caa5ea5c85ec65503c99841a09200`.
+
+Publication: the pull request body and the changeset were updated, and the reply
+([comment](https://github.com/open-gsd/gsd-core/pull/7075#issuecomment-7473162292)) was posted at 05:50:36Z with the
+AI-assistance footer. The reply lists three trade-offs and asks the maintainer to choose. A plain value on the line
+after an empty `description:` is read as YAML, which is a change from `next`. Plain descriptions keep the quirks of the
+line reader. The early return for plain descriptions could be dropped if the maintainer wants YAML everywhere. A fact
+check after posting found a wrong claim about which property-test mutations are caught, "one-line change" in place of
+the real extent, the next-line case not named as a change from `next`, and the fallback not named. With the author's
+approval the comment was edited at 06:12:59Z, with an edit note in italics before the footer. The author re-requested
+trek-e's review at 06:02:31Z. On 2026-12-07 the review stays CHANGES_REQUESTED and waits for trek-e. `Self-test report`
+passes at `75795e51e`, and `Reviewed or maintainer` fails until a maintainer approves. The branch is behind `next`
+without conflicts; it is not updated unless a maintainer asks.
 
 Title: bug(generate-claude-md): the Project Skills table misreads YAML block scalar and quoted skill descriptions (indicator kept, text after a blank line dropped)
 
