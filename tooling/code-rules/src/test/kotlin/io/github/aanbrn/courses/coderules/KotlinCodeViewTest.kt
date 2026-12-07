@@ -28,7 +28,16 @@ class KotlinCodeViewTest {
 
     @Test
     fun `a block comment opener inside a string does not hide the code after it`() {
-        val view = KotlinCodeView.of("val glob = \"**/*.kt\"\nKEEP\n/* GONE */\nval end = 1")
+        val view =
+            KotlinCodeView.of(
+                """
+                val glob = "**/*.kt"
+                KEEP
+                /* GONE */
+                val end = 1
+                """
+                    .trimIndent(),
+            )
 
         view shouldContain "KEEP"
         view shouldContain "val end = 1"
@@ -52,23 +61,23 @@ class KotlinCodeViewTest {
 
     @Test
     fun `an escaped quote does not end a string`() {
-        val view = KotlinCodeView.of("val s = \"a\\\"//b\"; KEEP")
+        val view = KotlinCodeView.of("""val s = "a\"//b"; KEEP""")
 
         view shouldBe "val s = \"" + blank(6) + "\"; KEEP"
     }
 
     @Test
     fun `a raw string with slashes and apostrophes is one literal`() {
-        val view = KotlinCodeView.of("val r = \"\"\"it's // GONE\n'x\"\"\"; KEEP")
+        val view = KotlinCodeView.of("val r = " + TRIPLE_QUOTE + "it's // GONE\n'x" + TRIPLE_QUOTE + "; KEEP")
 
-        view shouldBe "val r = \"\"\"" + blank(12) + "\n" + blank(2) + "\"\"\"; KEEP"
+        view shouldBe "val r = " + TRIPLE_QUOTE + blank(12) + "\n" + blank(2) + TRIPLE_QUOTE + "; KEEP"
     }
 
     @Test
     fun `a raw string ends at the last three quotes of a run of quotes`() {
-        val view = KotlinCodeView.of("val r = \"\"\"a\"\"\"\"; KEEP")
+        val view = KotlinCodeView.of("val r = " + TRIPLE_QUOTE + "a" + TRIPLE_QUOTE + "\"; KEEP")
 
-        view shouldBe "val r = \"\"\"" + blank(2) + "\"\"\"; KEEP"
+        view shouldBe "val r = " + TRIPLE_QUOTE + blank(2) + TRIPLE_QUOTE + "; KEEP"
     }
 
     @Test
@@ -101,7 +110,7 @@ class KotlinCodeViewTest {
 
     @Test
     fun `a string inside a template is masked and its comment opener is not a comment`() {
-        val view = KotlinCodeView.of("val s = \"" + $$"${" + "\"/*\"" + "}\"; KEEP /* GONE */")
+        val view = KotlinCodeView.of("""val s = """" + $$"${" + """"/*"""" + """}"; KEEP /* GONE */""")
 
         view shouldBe "val s = \"" + $$"${" + "\"" + blank(2) + "\"}\"; KEEP " + blank(10)
     }
@@ -130,15 +139,25 @@ class KotlinCodeViewTest {
 
     @Test
     fun `the contents of literals and comments are absent from the view`() {
-        val view =
-            KotlinCodeView.of("val a = \"secret\"\nval b = 'x'\n// secret\n/* secret */\nval c = \"\"\"secret\"\"\"")
+        val source =
+            listOf(
+                    """val a = "secret"""",
+                    "val b = 'x'",
+                    "// secret",
+                    "/* secret */",
+                    "val c = " + TRIPLE_QUOTE + "secret" + TRIPLE_QUOTE,
+                )
+                .joinToString("\n")
+
+        val view = KotlinCodeView.of(source)
 
         view shouldNotContain "secret"
     }
 
     @Test
     fun `the view has the length and the line breaks of the source`() {
-        val source = "val a = \"one\ntwo\"\r\n/* three\nfour */ // five\r\nval b = 1\n"
+        val source =
+            """val a = "one""" + LF + """two"""" + CRLF + "/* three" + LF + "four */ // five" + CRLF + "val b = 1" + LF
 
         val view = KotlinCodeView.of(source)
 
@@ -148,4 +167,11 @@ class KotlinCodeViewTest {
     }
 
     private fun blank(count: Int): String = " ".repeat(count)
+
+    private companion object {
+        /** Three double quotes, which no raw string can hold, so that a test input can open or close a raw string. */
+        const val TRIPLE_QUOTE = "\"\"\""
+        const val LF = "\n"
+        const val CRLF = "\r\n"
+    }
 }

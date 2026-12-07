@@ -108,7 +108,7 @@ class GoldenFileArchitectureTest {
         const val CATALOGUE_FILE =
             "backend/contracts/events/src/main/kotlin/io/github/aanbrn/courses/contracts/events/EventCatalogue.kt"
 
-        val STRING_LITERAL = Regex("\"([^\"]*)\"")
+        val STRING_LITERAL = Regex(""""([^"]*)"""")
 
         /**
          * The golden files that [events] require and [existing] lacks.

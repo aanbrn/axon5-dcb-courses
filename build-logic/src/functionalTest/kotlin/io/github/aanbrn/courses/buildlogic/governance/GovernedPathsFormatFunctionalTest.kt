@@ -34,14 +34,26 @@ class GovernedPathsFormatFunctionalTest {
     fun `K1 padded and CRLF terminated entries expect a rule for the stripped entry`() {
         val rules = listOf("Edit(/.mcp.json)", "Edit(/mise.toml)", CONFIG_SET)
 
-        val result = fixture(withHookScripts(".mcp.json\n\tmise.toml\r\n"), rules).run(TASK)
+        val result = fixture(withHookScripts(".mcp.json\n${TAB}mise.toml$CRLF"), rules).run(TASK)
 
         result.task(":$TASK")?.outcome shouldBeIn GradleFixture.PASSED
     }
 
     @Test
     fun `K2 comment lines govern nothing`() {
-        val result = fixture(withHookScripts("# a comment\n   # indented comment\nmise.toml\n")).run(TASK)
+        val result =
+            fixture(
+                    withHookScripts(
+                        """
+                        # a comment
+                           # indented comment
+                        mise.toml
+
+                        """
+                            .trimIndent(),
+                    ),
+                )
+                .run(TASK)
 
         result.task(":$TASK")?.outcome shouldBeIn GradleFixture.PASSED
     }
@@ -77,7 +89,9 @@ class GovernedPathsFormatFunctionalTest {
 
     @Test
     fun `K6 a file with only comments and blank lines lists no governed path`() {
-        val output = fixture("# nothing governed\n\n   \n").runAndFail(TASK).output
+        val commentsAndBlanks = listOf("# nothing governed", "", "   ").joinToString("\n", postfix = "\n")
+
+        val output = fixture(commentsAndBlanks).runAndFail(TASK).output
 
         output shouldContain "governance/governed-paths.txt lists no governed path"
     }
@@ -109,6 +123,8 @@ class GovernedPathsFormatFunctionalTest {
     }
 
     private companion object {
+        const val TAB = "\t"
+        const val CRLF = "\r\n"
         const val TASK = "checkClaudeAskRules"
         const val CONFIG_SET = CONFIG_SET_RULE
         const val LINE_COUNT = 10

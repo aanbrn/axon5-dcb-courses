@@ -38,7 +38,7 @@ class ConfigPolicyCheckFunctionalTest {
         val withTransient =
             POLICY.replace(
                 "\"research\": true,",
-                "\"research\": true, \"_auto_chain_active\": true,",
+                """"research": true, "_auto_chain_active": true,""",
             )
 
         val output = fixture(withTransient).runAndFail("checkGsdConfigPolicy").output
@@ -60,7 +60,7 @@ class ConfigPolicyCheckFunctionalTest {
 
     @Test
     fun `a removed key fails and is named`() {
-        val removed = POLICY.replace(", \"phase_branch_template\": \"gsd/phase-{phase}-{slug}\"", "")
+        val removed = POLICY.replace(""", "phase_branch_template": "gsd/phase-{phase}-{slug}"""", "")
 
         val output = fixture(removed).runAndFail("checkGsdConfigPolicy").output
 
@@ -82,7 +82,7 @@ class ConfigPolicyCheckFunctionalTest {
     fun `deviations are written to the report sorted`() {
         val deviating =
             POLICY.replace("\"create_tag\": false", "\"create_tag\": true")
-                .replace("\"mode\": \"interactive\"", "\"mode\": \"yolo\", \"aaa\": 1")
+                .replace(""""mode": "interactive"""", """"mode": "yolo", "aaa": 1""")
 
         val fixture = fixture(deviating)
         fixture.runAndFail("checkGsdConfigPolicy")
@@ -111,7 +111,7 @@ class ConfigPolicyCheckFunctionalTest {
         }
         fixture.file(
             ".planning/config.json",
-            POLICY.replace("\"mode\": \"interactive\"", "\"mode\": \"yolo\""),
+            POLICY.replace(""""mode": "interactive"""", """"mode": "yolo""""),
         )
         fixture.runAndFail("checkGsdConfigPolicy").output shouldContain "changed: mode"
     }

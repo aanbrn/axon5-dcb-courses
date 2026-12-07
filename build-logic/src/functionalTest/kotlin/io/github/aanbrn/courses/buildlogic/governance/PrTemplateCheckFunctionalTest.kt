@@ -120,7 +120,15 @@ class PrTemplateCheckFunctionalTest {
         val CONFIGURED = arrayOf("Stories", "Risks", "Metrics", "Review")
 
         fun template(vararg headings: String): String =
-            headings.joinToString(separator = "\n") { "## $it\n\n<!-- hint -->\n" } + "\n"
+            headings.joinToString(separator = "\n") {
+                """
+                ## $it
+
+                <!-- hint -->
+
+                """
+                    .trimIndent()
+            } + "\n"
 
         fun config(sections: List<Pair<String, Boolean>> = CONFIGURED.map { it to true }): String {
             val entries =

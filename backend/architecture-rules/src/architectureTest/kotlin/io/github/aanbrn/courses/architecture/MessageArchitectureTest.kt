@@ -89,7 +89,7 @@ class MessageArchitectureTest {
         val MODULE_OF_MESSAGE_ANNOTATION = mapOf("Event" to "events", "Command" to "commands", "Query" to "queries")
 
         /** The source text of a `version` argument that is a string literal with at least one character. */
-        val NON_EMPTY_VERSION_LITERAL = Regex("version\\s*=\\s*\"[^\"]+\"")
+        val NON_EMPTY_VERSION_LITERAL = Regex("""version\s*=\s*"[^"]+"""")
 
         val WHITESPACE = Regex("\\s+")
     }

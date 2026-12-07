@@ -168,7 +168,16 @@ class UpstreamRecordCheckFunctionalTest {
     @Test
     fun `a heading inside a code fence is not a section`() {
         val fixture = fixture()
-        val fenced = record(sections = SECTIONS - "Root cause") + "\n```text\n## Root cause\n```\n"
+        val fenced =
+            record(sections = SECTIONS - "Root cause") +
+                """
+
+                ```text
+                ## Root cause
+                ```
+
+                """
+                    .trimIndent()
         fixture.upstream("0001-a.md", fenced)
         fixture.file("src/A.kt", "// UPSTREAM: UP-0001 workaround\n")
 
@@ -178,7 +187,17 @@ class UpstreamRecordCheckFunctionalTest {
     @Test
     fun `a tilde line inside a backtick fence does not close it`() {
         val fixture = fixture()
-        val fenced = record(sections = SECTIONS - "Root cause") + "\n```text\n~~~\n## Root cause\n```\n"
+        val fenced =
+            record(sections = SECTIONS - "Root cause") +
+                """
+
+                ```text
+                ~~~
+                ## Root cause
+                ```
+
+                """
+                    .trimIndent()
         fixture.upstream("0001-a.md", fenced)
         fixture.file("src/A.kt", "// UPSTREAM: UP-0001 workaround\n")
 
@@ -289,7 +308,16 @@ class UpstreamRecordCheckFunctionalTest {
                 title = "UP-0003: C",
             ),
         )
-        fixture.file("src/Markers.kt", "// UPSTREAM: UP-0001 a\n// UPSTREAM: UP-0002 b\n// UPSTREAM: UP-0003 c\n")
+        fixture.file(
+            "src/Markers.kt",
+            """
+            // UPSTREAM: UP-0001 a
+            // UPSTREAM: UP-0002 b
+            // UPSTREAM: UP-0003 c
+
+            """
+                .trimIndent(),
+        )
 
         val output = fixture.fails()
 
@@ -305,18 +333,18 @@ class UpstreamRecordCheckFunctionalTest {
             listOf(
                 Triple(
                     "nested",
-                    "---\nid: \"UP-0001\"\nupstream:\n  - https://x\n---\n",
+                    frontMatter("""id: "UP-0001"""", "upstream:", "  - https://x"),
                     "0001-a.md:3: unsupported front matter: `upstream` has no value",
                 ),
                 Triple(
                     "indented",
-                    "---\nid: x\n  more: y\n---\n",
+                    frontMatter("id: x", "  more: y"),
                     "0001-a.md:3: unsupported front matter: indented line",
                 ),
-                Triple("anchor", "---\nid: &a x\n---\n", "0001-a.md:2: unsupported front matter: `&` starts"),
+                Triple("anchor", frontMatter("id: &a x"), "0001-a.md:2: unsupported front matter: `&` starts"),
                 Triple(
                     "duplicate",
-                    "---\nid: x\nid: y\n---\n",
+                    frontMatter("id: x", "id: y"),
                     "0001-a.md:3: unsupported front matter: duplicate key `id`",
                 ),
                 Triple(
@@ -324,31 +352,31 @@ class UpstreamRecordCheckFunctionalTest {
                     "---\nid: x\n",
                     "0001-a.md:1: unsupported front matter: there is no closing ---",
                 ),
-                Triple("single quote", "---\nid: 'x'\n---\n", "0001-a.md:2: unsupported front matter: `'` starts"),
+                Triple("single quote", frontMatter("id: 'x'"), "0001-a.md:2: unsupported front matter: `'` starts"),
                 Triple(
                     "missing opening",
                     "id: x\n",
                     "0001-a.md:1: unsupported front matter: the file must start with",
                 ),
-                Triple("block scalar", "---\nid: |\n---\n", "0001-a.md:2: unsupported front matter: `|` starts"),
+                Triple("block scalar", frontMatter("id: |"), "0001-a.md:2: unsupported front matter: `|` starts"),
                 Triple(
                     "unterminated quoted string",
-                    "---\nid: \"x\n---\n",
+                    frontMatter("""id: "x"""),
                     "0001-a.md:2: unsupported front matter: unterminated quoted string",
                 ),
                 Triple(
                     "unterminated list",
-                    "---\nupstream: [a,\n---\n",
+                    frontMatter("upstream: [a,"),
                     "0001-a.md:2: unsupported front matter: unterminated list",
                 ),
                 Triple(
                     "indented line after a closed list",
-                    "---\nupstream: [a]\n  [b]\n---\n",
+                    frontMatter("upstream: [a]", "  [b]"),
                     "0001-a.md:3: unsupported front matter: indented line",
                 ),
                 Triple(
                     "key followed by an unindented bracket",
-                    "---\nupstream:\n[a]\n---\n",
+                    frontMatter("upstream:", "[a]"),
                     "0001-a.md:2: unsupported front matter: `upstream` has no value",
                 ),
             )
@@ -361,57 +389,61 @@ class UpstreamRecordCheckFunctionalTest {
             listOf(
                 Triple(
                     "multi-line list closed by the front matter delimiter",
-                    "---\nupstream: [\n  a,\n---\n",
+                    frontMatter("upstream: [", "  a,"),
                     "0001-a.md:2: unsupported front matter: unterminated list",
                 ),
                 Triple(
                     "blank line inside an open list",
-                    "---\nupstream:\n  [\n\n    a,\n  ]\n---\n",
+                    frontMatter("upstream:", "  [", "", "    a,", "  ]"),
                     "0001-a.md:2: unsupported front matter: unterminated list",
                 ),
                 Triple(
                     "unindented line inside an open list",
-                    "---\nupstream: [\n  a,\nb: c\n  ]\n---\n",
+                    frontMatter("upstream: [", "  a,", "b: c", "  ]"),
                     "0001-a.md:2: unsupported front matter: unterminated list",
                 ),
                 Triple(
                     "whole-line comment inside a list",
-                    "---\nupstream: [\n  # note\n  a,\n  ]\n---\n",
+                    frontMatter("upstream: [", "  # note", "  a,", "  ]"),
                     "0001-a.md:2: unsupported front matter: comments inside a list are not supported",
                 ),
                 Triple(
                     "trailing comment inside a list",
-                    "---\nupstream: [\n  a, # note\n  b\n  ]\n---\n",
+                    frontMatter("upstream: [", "  a, # note", "  b", "  ]"),
                     "0001-a.md:2: unsupported front matter: comments inside a list are not supported",
                 ),
                 Triple(
                     "trailing comment after an item without a comma",
-                    "---\nupstream: [\n  a # note\n  ]\n---\n",
+                    frontMatter("upstream: [", "  a # note", "  ]"),
                     "0001-a.md:2: unsupported front matter: comments inside a list are not supported",
                 ),
                 Triple(
                     "bare item that starts with a hash",
-                    "---\nupstream: [#a]\n---\n",
+                    frontMatter("upstream: [#a]"),
                     "0001-a.md:2: unsupported front matter: comments inside a list are not supported",
                 ),
                 Triple(
                     "text after the closing bracket of a multi-line list",
-                    "---\nupstream: [\n  a,\n  ] trailing\n---\n",
+                    frontMatter("upstream: [", "  a,", "  ] trailing"),
                     "0001-a.md:2: unsupported front matter: unexpected text after the value",
                 ),
                 Triple(
                     "empty list item",
-                    "---\nupstream: [a,,]\n---\n",
+                    frontMatter("upstream: [a,,]"),
                     "0001-a.md:2: unsupported front matter: empty list item",
                 ),
                 Triple(
                     "only a comma",
-                    "---\nupstream: [,]\n---\n",
+                    frontMatter("upstream: [,]"),
                     "0001-a.md:2: unsupported front matter: empty list item",
                 ),
             )
         assertFrontMatterFails(cases)
     }
+
+    /** Front matter that holds [lines] between its delimiters, with a line break after the closing delimiter. */
+    private fun frontMatter(vararg lines: String): String =
+        listOf("---", *lines, "---").joinToString("\n", postfix = "\n")
 
     /** Each case is a name, the content of `docs/upstream/0001-a.md` and a substring the failure must contain. */
     private fun assertFrontMatterFails(cases: List<Triple<String, String, String>>) {
@@ -452,7 +484,9 @@ class UpstreamRecordCheckFunctionalTest {
             record(
                 "id" to "\"UP-0001\"",
                 "workaround" to "false",
-                "upstream" to "\n  [\n    https://a.example/1,\n    \"https://b.example/2\",\n  ]",
+                "upstream" to
+                    listOf("", "  [", "    https://a.example/1,", """    "https://b.example/2",""", "  ]")
+                        .joinToString("\n"),
                 title = "UP-0001: Bracket on its own line",
             ),
         )
@@ -462,7 +496,14 @@ class UpstreamRecordCheckFunctionalTest {
             record(
                 "id" to "\"UP-0002\"",
                 "workaround" to "false",
-                "upstream" to "[\n    https://c.example/3,\n    https://d.example/4\n  ]  # two links",
+                "upstream" to
+                    """
+                    [
+                        https://c.example/3,
+                        https://d.example/4
+                      ]  # two links
+                    """
+                        .trimIndent(),
                 title = "UP-0002: Bracket after the key",
             ),
         )
@@ -500,7 +541,13 @@ class UpstreamRecordCheckFunctionalTest {
         fixture.upstream("0001-a.md", record())
         fixture.file(
             "src/A.kt",
-            "// UPSTREAM: UP-0001 fine\n// UPSTREAM: UP-00010 too long\n// UPSTREAM: UP-0001x suffix\n",
+            """
+            // UPSTREAM: UP-0001 fine
+            // UPSTREAM: UP-00010 too long
+            // UPSTREAM: UP-0001x suffix
+
+            """
+                .trimIndent(),
         )
         fixture.file("src/b.sh", "# UPSTREAM:UP-0001 missing space\n# UPSTREAM: up-0001 lower case\n")
 
@@ -570,7 +617,13 @@ class UpstreamRecordCheckFunctionalTest {
         fixture.file("build-logic/src/functionalTest/Fixture.kt", example)
         fixture.file(
             "src/Real.kt",
-            "val s = \"UPSTREAM: UP-9998\"\n// see UPSTREAM: UP-9997 in prose\nUPSTREAM: UP-9996 bare\n",
+            """
+            val s = "UPSTREAM: UP-9998"
+            // see UPSTREAM: UP-9997 in prose
+            UPSTREAM: UP-9996 bare
+
+            """
+                .trimIndent(),
         )
 
         fixture.passes()
@@ -580,7 +633,17 @@ class UpstreamRecordCheckFunctionalTest {
     fun `problems are sorted by file and line`() {
         val fixture = fixture()
         fixture.file("src/b/Late.kt", "// UPSTREAM: UP-0003 x\n")
-        fixture.file("src/a/Many.kt", "\n// UPSTREAM: UP-0002 x\n\n// UPSTREAM: UP-0001 x\n")
+        fixture.file(
+            "src/a/Many.kt",
+            """
+
+            // UPSTREAM: UP-0002 x
+
+            // UPSTREAM: UP-0001 x
+
+            """
+                .trimIndent(),
+        )
 
         val output = fixture.fails()
 
@@ -589,7 +652,7 @@ class UpstreamRecordCheckFunctionalTest {
 
     @Test
     fun `the bridge tolerates exactly the listed markers and demands its own removal`() {
-        val fixture = fixture("setOf(\"UP-0001\", \"UP-0002\")")
+        val fixture = fixture("""setOf("UP-0001", "UP-0002")""")
         fixture.file("src/A.kt", "// UPSTREAM: UP-0001 pending\n// UPSTREAM: UP-0003 not listed\n")
 
         val unlisted = fixture.fails()
@@ -675,9 +738,17 @@ class UpstreamRecordCheckFunctionalTest {
             val front = values.entries.joinToString(separator = "\n") { "${it.key}: ${it.value}" }
             val body =
                 sections.joinToString(separator = "\n") { name ->
-                    if (name == emptySection) "## $name\n" else "## $name\n\nText for $name.\n"
+                    if (name == emptySection) "## $name\n"
+                    else
+                        """
+                        ## $name
+
+                        Text for $name.
+
+                        """
+                            .trimIndent()
                 }
-            return "---\n$front\n---\n\n# $title\n\n$body"
+            return listOf("---", front, "---", "", "# $title", "", body).joinToString("\n")
         }
     }
 }

@@ -254,7 +254,7 @@ internal object FrontMatter {
 
         private fun escaped(): Char {
             val char = text.getOrNull(position++) ?: fail(file, line, "unterminated quoted string")
-            if (char != '"' && char != '\\') fail(file, line, "unsupported escape `\\$char`; only `\\\"` and `\\\\`")
+            if (char != '"' && char != '\\') fail(file, line, """unsupported escape `\$char`; only `\"` and `\\`""")
             return char
         }
 

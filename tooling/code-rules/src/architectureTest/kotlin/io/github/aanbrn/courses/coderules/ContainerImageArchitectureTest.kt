@@ -71,8 +71,8 @@ class ContainerImageArchitectureTest {
         /** The two call shapes of the rule: `DockerImageName.parse` and a capitalised `*Container` constructor. */
         val LITERAL_IMAGE_CALLS =
             listOf(
-                Regex("\\bDockerImageName\\s*\\.\\s*parse\\s*\\(\\s*(?:\\w+\\s*=\\s*)?\""),
-                Regex("\\b[A-Z][A-Za-z0-9_]*Container\\s*(?:<[^>]*>)?\\s*\\(\\s*(?:\\w+\\s*=\\s*)?\""),
+                Regex("""\bDockerImageName\s*\.\s*parse\s*\(\s*(?:\w+\s*=\s*)?""""),
+                Regex("""\b[A-Z][A-Za-z0-9_]*Container\s*(?:<[^>]*>)?\s*\(\s*(?:\w+\s*=\s*)?""""),
             )
     }
 }

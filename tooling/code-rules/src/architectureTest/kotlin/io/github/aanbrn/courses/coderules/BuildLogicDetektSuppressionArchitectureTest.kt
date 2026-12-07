@@ -78,7 +78,15 @@ class BuildLogicDetektSuppressionArchitectureTest {
 
     @Test
     fun `a suppression of a detekt rule is reported with its path, line and id`() {
-        val source = "package fixture\n\n@Suppress(\"TooGenericExceptionCaught\")\nfun f() = 1\n"
+        val source =
+            """
+            package fixture
+
+            @Suppress("TooGenericExceptionCaught")
+            fun f() = 1
+
+            """
+                .trimIndent()
 
         val violations = violationsIn("build-logic/src/main/kotlin/Sample.kt", source, emptyList())
 
@@ -109,7 +117,13 @@ class BuildLogicDetektSuppressionArchitectureTest {
 
         for (annotation in annotations) {
             for (id in ids) {
-                val source = "$annotation(\"$id\")\nval x = 1\n"
+                val source =
+                    """
+                    $annotation("$id")
+                    val x = 1
+
+                    """
+                        .trimIndent()
                 withClue("$annotation($id)") {
                     violationsIn("build-logic/Sample.kt", source, emptyList()) shouldHaveSize 1
                 }
@@ -122,7 +136,13 @@ class BuildLogicDetektSuppressionArchitectureTest {
         val ids = listOf("UnstableApiUsage", "ConvertCallChainIntoSequence", "SpellCheckingInspection")
 
         ids.forEach { id ->
-            val source = "@Suppress(\"$id\")\nval x = 1\n"
+            val source =
+                """
+                @Suppress("$id")
+                val x = 1
+
+                """
+                    .trimIndent()
             withClue(id) { violationsIn("build-logic/Sample.kt", source, emptyList()).shouldBeEmpty() }
         }
     }
@@ -130,9 +150,13 @@ class BuildLogicDetektSuppressionArchitectureTest {
     @Test
     fun `a detekt id in a comment or a string literal is not a suppression`() {
         val source =
-            "// @Suppress(\"TooGenericExceptionCaught\")\n" +
-                "/** @Suppress(\"TooGenericExceptionCaught\") */\n" +
-                "val text = \"@Suppress(\\\"TooGenericExceptionCaught\\\")\"\n"
+            """
+            // @Suppress("TooGenericExceptionCaught")
+            /** @Suppress("TooGenericExceptionCaught") */
+            val text = "@Suppress(\"TooGenericExceptionCaught\")"
+
+            """
+                .trimIndent()
 
         violationsIn("build-logic/Sample.kt", source, emptyList()).shouldBeEmpty()
     }
@@ -155,7 +179,13 @@ class BuildLogicDetektSuppressionArchitectureTest {
 
     @Test
     fun `an allowlist entry admits only the suppression it names`() {
-        val source = "@Suppress(\"TooGenericExceptionCaught\")\nval x = 1\n"
+        val source =
+            """
+            @Suppress("TooGenericExceptionCaught")
+            val x = 1
+
+            """
+                .trimIndent()
         val path = "build-logic/Sample.kt"
         val admitting = AllowedDetektSuppression(path, "TooGenericExceptionCaught", "The catch is the contract.")
         val otherPath = AllowedDetektSuppression("build-logic/Other.kt", "TooGenericExceptionCaught", "A reason.")
@@ -173,7 +203,13 @@ class BuildLogicDetektSuppressionArchitectureTest {
 
     @Test
     fun `the message names the allowlist and not a compiler diagnostic`() {
-        val source = "@Suppress(\"ALL\")\nval x = 1\n"
+        val source =
+            """
+            @Suppress("ALL")
+            val x = 1
+
+            """
+                .trimIndent()
 
         val violation = violationsIn("build-logic/Sample.kt", source, emptyList()).single()
 

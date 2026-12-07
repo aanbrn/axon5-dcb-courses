@@ -221,7 +221,15 @@ class EventModelPageArchitectureTest {
 
     @Test
     fun `the frames of a diagram source are read with their type and name`() {
-        val source = "eventmodeling\n\ntf 01 cmd RegisterStudent\ntf 02 evt StudentRegistered\n"
+        val source =
+            """
+            eventmodeling
+
+            tf 01 cmd RegisterStudent
+            tf 02 evt StudentRegistered
+
+            """
+                .trimIndent()
 
         frames(source) shouldBe listOf(Frame("cmd", "RegisterStudent"), Frame("evt", "StudentRegistered"))
     }

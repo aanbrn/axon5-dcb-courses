@@ -54,8 +54,11 @@ class QodanaProfileCheckFunctionalTest {
         mutate(
             profile,
             "</profile>",
-            "<inspection_tool class=\"UnusedSymbol\" enabled=\"false\" level=\"WARNING\" " +
-                "enabled_by_default=\"false\" />\n</profile>",
+            """
+            <inspection_tool class="UnusedSymbol" enabled="false" level="WARNING" enabled_by_default="false" />
+            </profile>
+            """
+                .trimIndent(),
         )
 
         failureOutput() shouldContain "UnusedSymbol"
@@ -64,7 +67,7 @@ class QodanaProfileCheckFunctionalTest {
     @Test
     fun `a changed option value fails and names the tool and the option`() {
         committedFiles()
-        mutate(profile, "name=\"runVisitors\" value=\"true\"", "name=\"runVisitors\" value=\"false\"")
+        mutate(profile, """name="runVisitors" value="true"""", """name="runVisitors" value="false"""")
 
         failureOutput() shouldContain "Annotator.runVisitors"
     }
@@ -72,7 +75,7 @@ class QodanaProfileCheckFunctionalTest {
     @Test
     fun `a missing option fails and names the tool and the option`() {
         committedFiles()
-        mutate(profile, "    <option name=\"runVisitors\" value=\"true\" />\n", "")
+        mutate(profile, """    <option name="runVisitors" value="true" />""" + "\n", "")
 
         failureOutput() shouldContain "Annotator.runVisitors"
     }
@@ -82,8 +85,12 @@ class QodanaProfileCheckFunctionalTest {
         committedFiles()
         mutate(
             profile,
-            "name=\"runVisitors\" value=\"true\" />",
-            "name=\"runVisitors\" value=\"true\" />\n<option name=\"extra\" value=\"true\" />",
+            """name="runVisitors" value="true" />""",
+            """
+            name="runVisitors" value="true" />
+            <option name="extra" value="true" />
+            """
+                .trimIndent(),
         )
 
         failureOutput() shouldContain "Annotator.extra"
@@ -94,8 +101,8 @@ class QodanaProfileCheckFunctionalTest {
         committedFiles()
         mutate(
             profile,
-            "class=\"Annotator\" enabled=\"true\" level=\"ERROR\"",
-            "class=\"Annotator\" enabled=\"true\" level=\"WEAK WARNING\"",
+            """class="Annotator" enabled="true" level="ERROR"""",
+            """class="Annotator" enabled="true" level="WEAK WARNING"""",
         )
 
         val output = failureOutput()
@@ -107,7 +114,7 @@ class QodanaProfileCheckFunctionalTest {
     @Test
     fun `switching off a tool the policy keeps on fails and names the tool and the attribute`() {
         committedFiles()
-        mutate(profile, "class=\"Annotator\" enabled=\"true\"", "class=\"Annotator\" enabled=\"false\"")
+        mutate(profile, """class="Annotator" enabled="true"""", """class="Annotator" enabled="false"""")
 
         val output = failureOutput()
 
@@ -120,8 +127,8 @@ class QodanaProfileCheckFunctionalTest {
         committedFiles()
         mutate(
             profile,
-            "class=\"LatestMinorVersion\" enabled=\"false\"",
-            "class=\"LatestMinorVersion\" enabled=\"true\"",
+            """class="LatestMinorVersion" enabled="false"""",
+            """class="LatestMinorVersion" enabled="true"""",
         )
 
         val output = failureOutput()
@@ -135,8 +142,8 @@ class QodanaProfileCheckFunctionalTest {
         committedFiles()
         mutate(
             profile,
-            "level=\"WARNING\" enabled_by_default=\"false\"",
-            "level=\"WARNING\" enabled_by_default=\"true\"",
+            """level="WARNING" enabled_by_default="false"""",
+            """level="WARNING" enabled_by_default="true"""",
         )
 
         val output = failureOutput()
@@ -150,8 +157,9 @@ class QodanaProfileCheckFunctionalTest {
         committedFiles()
         mutate(
             profile,
-            "  <inspection_tool class=\"LatestMinorVersion\" enabled=\"false\" level=\"WARNING\" " +
-                "enabled_by_default=\"false\" />\n",
+            """  <inspection_tool class="LatestMinorVersion" enabled="false" level="WARNING" """ +
+                """enabled_by_default="false" />""" +
+                "\n",
             "",
         )
 
@@ -163,8 +171,8 @@ class QodanaProfileCheckFunctionalTest {
         committedFiles()
         mutate(
             profile,
-            "level=\"ERROR\" enabled_by_default=\"true\"",
-            "level=\"ERROR\" enabled_by_default=\"false\"",
+            """level="ERROR" enabled_by_default="true"""",
+            """level="ERROR" enabled_by_default="false"""",
         )
 
         failureOutput() shouldContain "enabled_by_default"
@@ -181,7 +189,14 @@ class QodanaProfileCheckFunctionalTest {
     @Test
     fun `an unknown root element fails`() {
         committedFiles()
-        fixture.file(profile, "<component name=\"InspectionProjectProfileManager\" />\n")
+        fixture.file(
+            profile,
+            """
+            <component name="InspectionProjectProfileManager" />
+
+            """
+                .trimIndent(),
+        )
 
         failureOutput() shouldContain "root element"
     }
@@ -192,8 +207,11 @@ class QodanaProfileCheckFunctionalTest {
         mutate(
             entryPoints,
             "<list size=\"2\">",
-            "<list size=\"3\">\n<item index=\"2\" class=\"java.lang.String\" " +
-                "itemvalue=\"org.springframework.stereotype.Component\" />",
+            """
+            <list size="3">
+            <item index="2" class="java.lang.String" itemvalue="org.springframework.stereotype.Component" />
+            """
+                .trimIndent(),
         )
 
         failureOutput() shouldContain "org.springframework.stereotype.Component"
@@ -206,7 +224,11 @@ class QodanaProfileCheckFunctionalTest {
         mutate(
             entryPoints,
             "<list size=\"2\">",
-            "<list size=\"3\">\n<item index=\"2\" class=\"java.lang.String\" itemvalue=\"$handler\" />",
+            """
+                <list size="3">
+                <item index="2" class="java.lang.String" itemvalue="$handler" />
+                """
+                .trimIndent(),
         )
 
         val output = failureOutput()
@@ -220,7 +242,7 @@ class QodanaProfileCheckFunctionalTest {
         committedFiles()
         mutate(
             entryPoints,
-            "<item index=\"1\" class=\"java.lang.String\" " +
+            """<item index="1" class="java.lang.String" """ +
                 "itemvalue=\"org.springframework.test.context.DynamicPropertySource\" />",
             "",
         )
@@ -254,7 +276,11 @@ class QodanaProfileCheckFunctionalTest {
         committedFiles()
         fixture.file(
             profile,
-            "<!DOCTYPE profile [<!ENTITY secret SYSTEM \"file:///etc/hosts\">]>\n" + fixture.read(profile),
+            """
+            <!DOCTYPE profile [<!ENTITY secret SYSTEM "file:///etc/hosts">]>
+
+            """
+                .trimIndent() + fixture.read(profile),
         )
 
         failureOutput() shouldContain "DOCTYPE"
@@ -265,7 +291,11 @@ class QodanaProfileCheckFunctionalTest {
         committedFiles()
         fixture.file(
             entryPoints,
-            "<!DOCTYPE project [<!ENTITY secret SYSTEM \"file:///etc/hosts\">]>\n" + fixture.read(entryPoints),
+            """
+            <!DOCTYPE project [<!ENTITY secret SYSTEM "file:///etc/hosts">]>
+
+            """
+                .trimIndent() + fixture.read(entryPoints),
         )
 
         failureOutput() shouldContain "DOCTYPE"
@@ -301,7 +331,13 @@ class QodanaProfileCheckFunctionalTest {
         mutate(
             config,
             "      - .editorconfig\n",
-            "      - .editorconfig\n  - name: UnusedSymbol\n    paths:\n      - backend/command-service/src\n",
+            listOf(
+                    "      - .editorconfig",
+                    "  - name: UnusedSymbol",
+                    "    paths:",
+                    "      - backend/command-service/src",
+                )
+                .joinToString("\n", postfix = "\n"),
         )
 
         failureOutput() shouldContain "UnusedSymbol"
@@ -310,7 +346,10 @@ class QodanaProfileCheckFunctionalTest {
     @Test
     fun `a removed exclude fails and names the inspection as missing`() {
         committedFiles()
-        mutate(config, "  - name: EditorConfigOptionRedundancy\n    paths:\n      - .editorconfig\n", "")
+        val redundancyExclude =
+            listOf("  - name: EditorConfigOptionRedundancy", "    paths:", "      - .editorconfig")
+                .joinToString("\n", postfix = "\n")
+        mutate(config, redundancyExclude, "")
 
         failureOutput() shouldContain "`EditorConfigOptionRedundancy` is missing"
     }
@@ -356,7 +395,13 @@ class QodanaProfileCheckFunctionalTest {
         mutate(
             config,
             "      - .editorconfig\n",
-            "      - .editorconfig\n  - name: EditorConfigOptionRedundancy\n    paths:\n      - .editorconfig\n",
+            listOf(
+                    "      - .editorconfig",
+                    "  - name: EditorConfigOptionRedundancy",
+                    "    paths:",
+                    "      - .editorconfig",
+                )
+                .joinToString("\n", postfix = "\n"),
         )
 
         failureOutput() shouldContain "`EditorConfigOptionRedundancy` is declared more than once"
@@ -394,7 +439,7 @@ class QodanaProfileCheckFunctionalTest {
         withClue("second run outcome") {
             listOf(TaskOutcome.UP_TO_DATE, TaskOutcome.FROM_CACHE) shouldContain second
         }
-        mutate(profile, "name=\"runVisitors\" value=\"true\"", "name=\"runVisitors\" value=\"false\"")
+        mutate(profile, """name="runVisitors" value="true"""", """name="runVisitors" value="false"""")
         failureOutput() shouldContain "Annotator.runVisitors"
     }
 }
