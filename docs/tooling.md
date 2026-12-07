@@ -544,13 +544,19 @@ pull request.
 
 **Install.** From the repository root, run `MISE_ENV=upstream mise install`. It installs the CLI only from the
 checksums in `mise.upstream.lock`, because `locked = true` comes from `mise.toml`. If mise asks, trust the file with
-`mise trust mise.upstream.toml`. `MISE_ENV=upstream scripts/doctor.sh` checks the installation, and `coderabbit doctor`
-checks the CLI itself. Never run `coderabbit update`: it replaces the pinned binary with the latest release.
+`mise trust mise.upstream.toml`. The `coderabbit` command is not on `PATH` without mise activation in the shell, so each
+CLI command outside the Review block below runs through `MISE_ENV=upstream mise x --`.
+`MISE_ENV=upstream scripts/doctor.sh` checks the installation, and `MISE_ENV=upstream mise x -- coderabbit doctor`
+checks the CLI itself. Never run `coderabbit update`: it replaces the pinned binary with the latest release. The CLI
+prints a prompt to install CodeRabbit skills (`coderabbit skills`) and an update banner (`Run: coderabbit update`).
+Ignore both: the review uses the CLI alone ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md)), and
+`coderabbit update` is never run.
 
-**Login.** Run `coderabbit auth login` and sign in through the browser. The CLI keeps the login on your machine, not in the
-repository; the CLI help and documentation do not name the location, so `coderabbit auth status` shows whether you are
-signed in and `coderabbit auth logout` removes the login. Never pass `--api-key` on a command line or write a key into
-any file of a repository.
+**Login.** Run `MISE_ENV=upstream mise x -- coderabbit auth login` and sign in through the browser. The CLI keeps the
+login on your machine, not in the repository; the CLI help and documentation do not name the location, so
+`MISE_ENV=upstream mise x -- coderabbit auth status` shows whether you are signed in and
+`MISE_ENV=upstream mise x -- coderabbit auth logout` removes the login. Never pass `--api-key` on a command line or
+write a key into any file of a repository.
 
 **Review.** Resolve the pinned binary in this repository, then run it in the upstream clone, because the CLI has no
 option for the working directory and reads the upstream `.coderabbit.yaml` from the clone:
@@ -560,7 +566,7 @@ CODERABBIT=$(MISE_ENV=upstream mise which coderabbit)
 cd <upstream clone>
 git fetch <upstream remote>
 MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
-"$CODERABBIT" review --committed --base-commit "$MERGE_BASE"
+"$CODERABBIT" review --committed --base-commit "$MERGE_BASE" --plain
 ```
 
 Sync the branch with the upstream default branch first, and pass no `--config` from this repository, so that the
@@ -568,16 +574,20 @@ upstream configuration applies. Only the diff of that comparison goes to CodeRab
 not used for training ([privacy](https://docs.coderabbit.ai/ide/privacy), [terms](https://www.coderabbit.ai/legal/msa)).
 The command names the comparison point with `--base-commit`, because `--base` saves its branch as the `coderabbit.baseBranch`
 Git preference of the clone. Add `--fresh` to review the whole patch instead of continuing from the previous local
-checkpoint of the clone.
+checkpoint of the clone. The `--plain` option makes the output non-interactive, so it can be recorded.
 
 Triage every finding. Fix it in the commit that introduced the code, with a test for a defect, or answer it with a reason.
 Run the review again after the fixes until no finding is left unresolved. The Free limit of 3 reviews per hour allows a
-few rounds; wait for the next hour when it is reached.
+few rounds. When it is reached, the CLI refuses the review with "Review limit reached", as it did for the fourth review
+within an hour on 2026-12-06, and the next review waits for the next hour.
 
 **Record.** Each run goes into the section `Local CodeRabbit review` of the record (`docs/templates/upstream-record.md`):
-date, `coderabbit --version`, the base revision and the reviewed head, the mode, and each finding with its resolution. The
-CLI output may not show the mode. Record OSS when CodeRabbit is installed on the upstream repository and Free when it is
-not, as the CLI documentation describes, and say how you decided.
+date, the CLI version (`"$CODERABBIT" --version`), the base revision and the reviewed head, the mode, and each finding
+with its resolution. The CLI prints the mode it uses. On 2026-12-06, in a clone whose `origin` was the fork, it named
+the fork, not the upstream repository, said that it "is not connected to a CodeRabbit organization you can access" and
+used the free CLI allowance ([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). For an upstream
+repository with CodeRabbit installed, such as AxonFramework/AxonFramework, read the mode line that the CLI prints and
+record it; do not assume OSS.
 
 **Updates.** The pin moves only through a pull request: Renovate proposes a new CLI version from the npm package
 `coderabbit` (never automerged, after the seven-day cooldown) and the pull request body lists the steps. By hand, run

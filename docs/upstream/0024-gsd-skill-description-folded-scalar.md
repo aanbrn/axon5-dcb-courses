@@ -4,9 +4,9 @@ product: "gsd"
 product-version: "1.24.0"
 status: "reported"
 workaround: false
-upstream: ["https://github.com/open-gsd/gsd-core/issues/7039"]
+upstream: ["https://github.com/open-gsd/gsd-core/issues/7039", "https://github.com/open-gsd/gsd-core/pull/7075"]
 reported: "2026-12-06"
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 # UP-0024: The Project Skills table of `generate-claude-md` misreads block scalar and quoted skill descriptions
@@ -185,6 +185,50 @@ Result: no duplicate. Related reports:
 - [#1098](https://github.com/open-gsd/gsd-core/issues/1098), closed, fixed by pull request #1118: moved the default
   output file to `.claude/CLAUDE.md` and guarded hand-written files. It did not touch the skills table.
 
+Search for a competing pull request, GET requests only: `gh pr list -R open-gsd/gsd-core --search "7039" --state all`
+returned no pull request on 2026-12-06, and the search `7039 in:title,body` again none on 2026-12-07, before
+[open-gsd/gsd-core#7075](https://github.com/open-gsd/gsd-core/pull/7075) was opened; the issue was then open with the
+labels `bug` and `confirmed-bug`. No other search, for example for open or draft pull requests that touch
+`src/profile-output.cts`, is recorded.
+
+## Local CodeRabbit review
+
+`open-gsd/gsd-core` has a `.coderabbit.yaml`, so ADR-0013 asks for a local review, although CodeRabbit is not installed
+on the repository. Every run used CLI 0.9.7, as `coderabbit --version` printed, pinned through `MISE_ENV=upstream`,
+inside the upstream clone, whose `origin` is the author's fork and whose `upstream` is `open-gsd/gsd-core`, with
+`review --committed --base-commit <sha> --fresh --plain`. The mode was Free in every run, determined from the line the
+CLI printed, which says, without the repository name that opens it, "is not connected to a CodeRabbit organization you
+can access, so this review will use the free CLI allowance." The CLI named the author's fork there, because it took the
+repository from the `origin` remote and not from `upstream`. This section was written on 2026-12-07, after the pull
+request was opened, from the notes of the session; the raw CLI outputs were kept only in a scratch directory of the
+session and are gone.
+
+- Run 1, 2026-12-06: CLI 0.9.7, repository `open-gsd/gsd-core`, base `3102e77c9886aa2369a2abbd8833d24fbcc6a455`, head
+  `a302d5293a126063526312c7dba9217920d9d488`, mode Free from the printed line. No findings, 3 files reviewed.
+- Run 2, 2026-12-06: CLI 0.9.7, repository `open-gsd/gsd-core`, base `a59ff78ac1b2e84e08b596f92c4da926e343375e` (after a
+  rebase), head `9260ff79ee902fe58b7694704c7dbeebad4f56c2` (the selector design), mode Free from the printed line. Two
+  minor findings: (a) a comment-only header, `description: # summary` with an indented `Run tests`, rendered
+  `# summary Run tests`; (b) an empty `description:` with a plain next-line value went through YAML and lost the text
+  after ` #`. Both were fixed first in `c583b91eddbf7c6f07f4bc80be36f7e65c6c81c7`, which extended the selector, and then
+  superseded by the redesign `dfc98d493b262e45b57817854559afcba0d8d4e1`; with it (a) renders `Run tests` and (b) is the
+  disclosed YAML comment behaviour, and test rows pin both.
+- Run 3, 2026-12-06: CLI 0.9.7, repository `open-gsd/gsd-core`, base `a59ff78ac1b2e84e08b596f92c4da926e343375e`, head
+  `c583b91eddbf7c6f07f4bc80be36f7e65c6c81c7`, mode Free from the printed line. Two minor findings: (a) comment lines
+  between `description:` and a next-line block scalar made the selector skip YAML; (b) a blank separation line before a
+  next-line quoted value cleared the line reader's state, giving an empty cell. Both were resolved by the redesign
+  `dfc98d493b262e45b57817854559afcba0d8d4e1`, which hands them to YAML, with the test rows
+  `a comment-only header and a comment line before a folded next-line value` and
+  `a blank line before a double-quoted next-line value` added.
+- Run 4, 2026-12-06: CLI 0.9.7, repository `open-gsd/gsd-core`, base `a59ff78ac1b2e84e08b596f92c4da926e343375e`, head
+  `dfc98d493b262e45b57817854559afcba0d8d4e1`, mode Free from the printed line. A first attempt, the fourth review within
+  the hour, was refused with "Review limit reached" (the Free CLI allows 3 reviews per hour). The rerun after the reset
+  reported "No new findings". The CLI still listed the two findings of run 3 as previous findings, because it keeps them
+  until `coderabbit review findings --clear`, which was not run.
+
+The commits after run 4 were not re-reviewed by CodeRabbit. They changed comments only (`5a276ea`), rebased the branch
+onto `09a591d6f` without conflicts (`4ac233e8b`) and backfilled the pull request number of the changeset
+(`afe3c6b26af57ef29d4763ea10ecd6bda8b0676e`).
+
 ## Upstream issue draft
 
 Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report.yml`), posted through
@@ -226,6 +270,62 @@ request or decision awaiting the author; the fix pull request is the next upstre
 prepare a fix pull request for each of the four issues, in the order #7039, #7040, #7037 and #7038 (UP-0024, UP-0025,
 UP-0022 and UP-0023), each through the pull request steps of ADR-0013 and with the author's approval before publication.
 The record stays `reported`, because the lifecycle of ADR-0013 has no state for a confirmed bug.
+
+Pull request on 2026-12-07: [open-gsd/gsd-core#7075](https://github.com/open-gsd/gsd-core/pull/7075), opened with
+`gh pr create` against `next` from the branch `fix/7039-skill-description-yaml` of the author's fork, after the author
+approved the final diff and text on 2026-12-07. Its title is
+`fix(#7039): show the parsed skill description in the skills table`. The body uses the fix template
+`.github/PULL_REQUEST_TEMPLATE/fix.md`, holds `Closes #7039` and ends with the AI-assistance footer. The pull request
+has two commits: `4ac233e8b`, the fix, on the `next` commit `09a591d6fc816838893d01ae1d6ed8ab1300c39c`, and
+`afe3c6b26af57ef29d4763ea10ecd6bda8b0676e`, which backfills the pull request number of the changeset (`pr: 0` became
+`pr: 7075`) as a new commit, without a force-push.
+
+Steps of the pull request procedure of ADR-0013 followed for this pull request. Step 1: the branch is based on
+upstream `next` and was rebased onto `09a591d6fc816838893d01ae1d6ed8ab1300c39c` without conflicts. Step 2: the search
+for a competing pull request, see Prior reports. Step 5: review rounds 1 and 2 found no major finding; control review 1
+found a major finding, a quadratic regular expression in the cell rendering, which was fixed; control review 2 found no
+major finding. The local CodeRabbit review of the second amendment of 2026-12-06 ran four times, see the section
+`Local CodeRabbit review`. Step 6: the final review after the sync found no major finding, and its two minor findings
+were applied (the wording on duplicate keys, and the wording on the ` #` comment start against the triage); after the
+redesign a second final review found no major finding, and its minor findings were applied (the triage note on
+"skipped" against "listed", the wording of `FIELD_LINE_BREAK_RE`, a stale doc comment and comment grammar). Step 7: the
+author approved the final diff and text on 2026-12-07 before `gh pr create`. For code style, the upstream
+`npm run lint` and `npm run lint:ci` exit 0.
+
+Design as merged into the pull request: the description is taken from `extractFrontmatter` whenever it parses to a
+string, as the skills manifest of `src/init.cts` and `src/health-diagnostic-rules/project-skills-budget.cts` already
+read it. The line reader stays as the fallback when YAML refuses the block or the value is not a string. The cell is
+split on every line terminator (LF, CR, NEL, LS, PS), the pieces are trimmed, empty ones are dropped and the rest are
+joined with one space. The remaining C0 and C1 control characters except tab, and DEL, become a space. Every match is of
+a single character, as the upstream ADR-3212 §5 asks. The visible consequence, disclosed in the pull request and its
+changeset, is that in an unquoted description a ` #` starts a YAML comment, so the text after it is no longer shown;
+quoting keeps it. The pull request offers the maintainer to change that.
+
+History in short: a first version used YAML everywhere. After the first final review the author was asked, and a
+selector that keeps plain descriptions unchanged was tried: YAML only for a value that starts with `>`, `|`, `"` or
+`'`, or is empty. CodeRabbit runs 2 and 3 each found YAML corners that the selector missed, which showed the selector to
+be a hand-rolled YAML parser. The design went back to YAML everywhere, which matches the desired behaviour of the
+triage ("the YAML-parsed description text, … using the front matter parsing that the package already ships") and the
+other skill readers of the package.
+
+Tests: about 41 cases whose names start with `#7039:` in `tests/profile-output.test.cjs`. That test file, with the head
+tests run on a build of `next`, gives 73 tests with 27 failures, all of them #7039 cases, and 73 of 73 pass on the head.
+`tests/claude-md.test.cjs` and `tests/profile-output.test.cjs` together pass 100 of 100. Full suite: `npm test` at
+`afe3c6b26af57ef29d4763ea10ecd6bda8b0676e` in a fresh clone after `npm ci`, in a Linux `node:24` Docker container
+(Debian 12, Node v24.23.0): 66136 tests, 65826 pass, 0 fail, 309 skipped, 1 todo. On macOS with Node v24.20.0,
+`npm run test:unit` has six failures that fail the same way on the base commit, checked on a base build in a temporary
+worktree, and are caused by the environment (for example `/private/var` against `/var` in a `realpath`): decisions
+#4939, effort-local-install #4988, git-head-tree #4432 F6, gsd-mcp-server #5325 (two) and host-integration #2627 (the
+dispatch-isolation CLI route). Upstream CI on 2026-12-07: 14 checks pass. `Self-test report` first failed with
+`fail_suite_not_passed`, because the report said `full_suite: skipped`; after the Linux run the report was updated, the
+author having approved the new JSON, and the check passed. `Reviewed or maintainer` fails with `fail_no_approval`
+until a maintainer approves, which is expected.
+
+Approvals of the author recorded for this pull request: the answer to the design question put to the author after the
+first final review, the approval of the final diff and text on 2026-12-07 before `gh pr create`, and the approval of the
+new self-test report JSON. No other approval is claimed. The record stays `reported`, because the lifecycle of ADR-0013
+moves it to `fixed-upstream` only when a released GSD version contains the fix, and an open pull request is not a
+release.
 
 Title: bug(generate-claude-md): the Project Skills table misreads YAML block scalar and quoted skill descriptions (indicator kept, text after a blank line dropped)
 
