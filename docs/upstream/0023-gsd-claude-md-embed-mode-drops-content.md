@@ -536,6 +536,16 @@ the summary of the three review rounds):
   paragraphs inside an item, and that continuation lines stay with their item, bulleted or numbered.
 - Nit, applied: "a document in which the filter keeps nothing".
 
+Disposition of the control review (0 Blocker, 0 Major, 2 Minor on this text; the reviewer confirmed both examples, the
+caveat of option (ii) with an unclosed fence on a marker line and an empty fence in a third-level item, the dependency
+rule, the import and the summary of the review rounds):
+
+- Minor: the write still collapses runs of blank lines inside a fenced block that a kept item holds (round 2 of the
+  prepared change, confirmed by the reviewer's probe); problem 2 now says so.
+- Minor: option (i) was hard to parse and "skipped" was ambiguous; it now says that fenced blocks are omitted whole,
+  so a `# comment` inside one is no longer taken for a heading, and that a bulleted or numbered item keeps its indented
+  continuation lines.
+
 <!-- prettier-ignore -->
 ````markdown
 While preparing the PR for the block-aware summary that the triage asks for, I ran into two problems that I don't think one PR can remove, so I'd like to ask which scope you want before I open it.
@@ -578,11 +588,11 @@ The summary writes:
 
 </details>
 
-**2. The shared Markdown write changes fenced blocks.** The write that persists `.claude/CLAUDE.md` normalizes Markdown line by line and adds blank lines around `#` lines and after list lines inside fenced blocks; `generate-claude-md` passes no option that prevents this. A fenced block that the summary keeps whole therefore arrives altered. I reported this separately as #NNNN. Until it is fixed, the prepared change omits fenced blocks outside list items whole, as the brief allows; a fenced block inside a kept item is kept indented with the item.
+**2. The shared Markdown write changes fenced blocks.** The write that persists `.claude/CLAUDE.md` normalizes Markdown line by line and adds blank lines around `#` lines and after list lines inside fenced blocks; `generate-claude-md` passes no option that prevents this. A fenced block that the summary keeps whole therefore arrives altered. I reported this separately as #NNNN. Until it is fixed, the prepared change omits fenced blocks outside list items whole, as the brief allows; a fenced block inside a kept item is kept indented with the item, which the write leaves alone except that it collapses runs of blank lines.
 
 Which scope would you like?
 
-- **(i) A reduced line-level fix.** Lines inside fenced blocks are skipped, indented continuation lines stay with their item, bulleted or numbered, numbered items are kept, and a document in which the filter keeps nothing is no longer embedded whole with its level-one heading. This fixes the cut bullets and the empty fences of the issue, but not lazy continuation lines (without indentation) or further paragraphs inside an item. It is a subset of the prepared change.
+- **(i) A reduced line-level fix.** Fenced blocks are omitted whole (a `# comment` inside one is no longer taken for a heading); a bulleted or numbered item keeps its indented continuation lines; numbered items are kept; and a document in which the filter keeps nothing is no longer embedded whole with its level-one heading. This fixes the cut bullets and the empty fences of the issue, but not lazy continuation lines (without indentation) or further paragraphs inside an item. It is a subset of the prepared change.
 - **(ii) The full block-aware summary, as prepared.** List items keep their continuation lines and the fenced blocks inside them, fenced blocks outside items are omitted whole, and the documentation says what embed keeps. This targets the brief, but the reader approximates CommonMark: today a fence on an item's marker line or in a third-level item can still produce an empty or unclosed fence, and cases like these will keep coming.
 - **(iii) Wait for #6159.** With link mode as the default for these sections the summary is no longer used by default. Embed mode keeps today's behaviour, and link mode with the default `.claude/CLAUDE.md` also needs #7037.
 
