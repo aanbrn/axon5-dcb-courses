@@ -4,7 +4,12 @@ product: "axon"
 product-version: "5.4.2"
 status: "reported"
 workaround: true
-upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5328", "https://github.com/AxonIQ/AxonFramework/pull/5374"]
+upstream:
+  [
+    "https://github.com/AxonIQ/AxonFramework/issues/5328",
+    "https://github.com/AxonIQ/AxonFramework/pull/5374",
+    "https://github.com/AxonIQ/AxonFramework/pull/5387",
+  ]
 reported: "2026-11-23"
 updated: "2026-12-08"
 ---
@@ -1056,6 +1061,11 @@ value. The `box-impl` method of every value class takes the innermost JVM type, 
 value class, and a nullable value class over a primitive is held boxed on the JVM. So the resolver keys such a getter by
 its property name and boxes its value.
 
+Tracer, red then green: the first test of the new test class registers the resolver through
+`EventSourcingConfigurer.registerTagResolver` and sources an event by the `toString()` of its value-class identifier.
+Against a resolver that only delegated to `AnnotationBasedTagResolver` it failed, sourcing no event where one was
+expected; after the value-class reader of a field was implemented it passed.
+
 Final design: the resolver finds tagged members with core's helpers in core's order and maps each once per
 payload type, in a `ClassValue`, to its Kotlin property through `kotlin-reflect`; per event it reads members through
 Java reflection. A value-class property is boxed through `box-impl` when the JVM type of its member equals the parameter
@@ -1203,3 +1213,11 @@ Closing in favour of #<new PR>, which follows the direction from #5328: a Kotlin
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ```
+
+Publication on 2026-12-08, after the author approved the diff, the title, the body and the note: right before the push,
+upstream `main` was still at `a43b1e85c1fc4683f4e9bf6423160c5e3d231847` and #5328 had no comment after 10:44:37Z on
+2026-12-07. The branch `enhancement/5328/kotlin-tag-resolver` was pushed to the author's fork, and pull request #5387
+(<https://github.com/AxonIQ/AxonFramework/pull/5387>) was opened against `main`, ready for review, at the head
+`b678de6c515144acc40bf28b640c2e4ce155c6b5`; its title and body read back equal to the draft above. Then the note above,
+with `#<new PR>` replaced by `#5387`, was posted on #5374
+([comment](https://github.com/AxonIQ/AxonFramework/pull/5374#issuecomment-7514418050)), and #5374 was closed.
