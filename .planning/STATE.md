@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-08T10:50:46.991Z"
+last_updated: "2026-12-08T13:20:51.534Z"
 last_activity: 2026-12-08
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: f6741bf1425cc3ace96fff27faa2822231fae110
+state_head: efee3dca63f083f60d051264852e94bba46dd5b2
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-08 -- quick task 261208-dao shipped as PR #105
+Last activity: 2026-12-08 - Completed quick task 261208-p44: CodeRabbit review of the UP-0004 pull request answered
 
 Progress: [██░░░░░░░░] 23%
 
@@ -330,6 +330,8 @@ Recent decisions affecting current work:
 | 261208-br8 | Amend ADR-0013 with the upstream lessons of 2026-12-04..08; correct UP-0024 CodeRabbit versions | 2026-12-08 | 0abc25f | [261208-br8-amend-adr-0013-with-the-upstream-lessons](./quick/261208-br8-amend-adr-0013-with-the-upstream-lessons/) |
 | 166 | Record the publication of the UP-0004 Kotlin tag resolver pull request #5387 and the closing of draft #5374 (2026-12-08) | 2026-12-08 | 0366820 | — |
 | 261208-dao | Prepare and publish the UP-0004 Kotlin tag resolver pull request (#5387, opt-in AnnotationBasedKotlinTagResolver) and close draft #5374 | 2026-12-08 | 0366820 | [261208-dao-prepare-the-new-upstream-pull-request-fo](./quick/261208-dao-prepare-the-new-upstream-pull-request-fo/) |
+| 168 | Record the publication of the #5387 CodeRabbit review response in UP-0004 (2026-12-08) | 2026-12-08 | efee3dc | — |
+| 261208-p44 | Answer the CodeRabbit review of the UP-0004 pull request #5387: delegate-field fix, conflict-check note, replies, body edit | 2026-12-08 | efee3dc | [261208-p44-address-the-coderabbit-review-of-the-up-](./quick/261208-p44-address-the-coderabbit-review-of-the-up-/) |
 
 ## Deferred Items
 
