@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5328", "https://github.com/AxonIQ/AxonFramework/pull/5374"]
 reported: "2026-11-23"
-updated: "2026-12-06"
+updated: "2026-12-08"
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -78,20 +78,26 @@ resolver checks the JVM value of a nullable property before it boxes the value. 
 
 ## Removal criteria
 
-An Axon Framework or `axon-kotlin` release whose default tag resolution yields `value.toString()` of the Kotlin value
-class for an annotated value-class property, for example through a Kotlin-aware resolver that the Spring Boot starter
-or the Kotlin extension registers. The release notes or the changed resolver show it. Upstream plans it for Axon
-Framework 5.5.0 (milestone moved on 2026-11-26, the author is assigned), earlier if a pull request lands first.
+An `axon-kotlin` release that contains the Kotlin-aware tag resolver of the merged pull request for #5328, which tags an
+annotated value-class property with the `toString()` of the value class. Since the maintainer reply of 2026-12-07 the
+upstream direction is an opt-in resolver in the Kotlin extension, prepared as `AnnotationBasedKotlinTagResolver`, that
+neither the Kotlin extension nor the Spring Boot starter registers, because tags are stored with the events; this
+repository registers it itself. Only the payload tagging of `KotlinTagResolver` becomes removable: its idempotency tag
+(D-10) is this repository's own logic and stays, as a decorator of the upstream resolver. The release notes or the
+resolver in the release show it. On 2026-12-08 the issue is assigned to the author and sits on milestone "Release
+5.5.0" (due 2027-01-14); which release carries the resolver depends on when the pull request merges.
 
 ## How to verify removal
 
-Run the `KotlinTagResolverTest` against the new release: the test `Axon's own resolver tags the raw UUID...` fails as
-soon as Axon's resolver returns the TypeID, which is the signal. Axon's own resolver must also yield no tag for both
-null cases that the two null tests pin, and a release that throws or emits a tag for either case does not meet the
-removal criteria yet. This is how the pin survives the deletion of the test: AxonFramework#4995 and the fork branch of
-#5328 both change how `KotlinReflectPropertyAccessStrategy` reads null values. Then delete `KotlinTagResolver`, its
-registration, its test and both markers, and run `mise x -- ./gradlew :command-service:integrationTest`: the capture and
-conflict tests still see their events through criteria built from the TypeIDs.
+With the new release, let `KotlinTagResolver` take its payload tags from the upstream resolver and add only the
+idempotency tag, then run the `KotlinTagResolverTest`. The tests of the TypeID tags pass with the upstream resolver,
+and both null tests must pass as well: the upstream resolver yields no tag for a tagged property whose value is null
+and for a nullable value-class property that holds null. A release whose resolver throws or emits a tag for either null
+case does not meet the removal criteria yet. The test `Axon's own resolver tags the raw UUID...` is no signal, because
+the opt-in resolver leaves `AnnotationBasedTagResolver` unchanged; it keeps passing and then shows why the upstream
+resolver is registered. Then delete the payload code of `KotlinTagResolver` and both markers, and run
+`mise x -- ./gradlew :command-service:integrationTest`: the capture and conflict tests still see their events through
+criteria built from the TypeIDs.
 
 ## Prior reports
 
@@ -116,6 +122,98 @@ proposes the same change. The pull request
 [AxonIQ/AxonFramework#5374](https://github.com/AxonIQ/AxonFramework/pull/5374) was opened on 2026-12-04, and its
 description states the overlap with #4995. The later review rounds read #4995 again live with GET requests only; the
 record gives no separate date or query for those reads.
+
+The search ran again on 2026-12-08, right before the work on the pull request that replaces #5374, with GET requests
+and read-only GraphQL queries only. `gh pr list` listed the 32 open pull requests of `AxonIQ/AxonFramework`, drafts
+included, with their changed files: only #5374 and the maintainer draft #4995 touch `AnnotationBasedTagResolver`,
+`TagResolver`, `EventTag` or `extensions/kotlin/`. #4995 fixes a `NullPointerException` in
+`KotlinReflectPropertyAccessStrategy`, a file the new pull request does not touch, and neither adds a Kotlin tag
+resolver. `gh search prs` and `gh search issues` in all states for `AnnotationBasedTagResolver`, `TagResolver`,
+`EventTag`, "value class", "Kotlin tag" and `AnnotationBasedKotlinTagResolver` found, besides #5328 and #5374:
+
+- merged or closed pull requests that built or changed the annotation-based tag resolver, none of them for Kotlin:
+  #3228, #3249, #3277, #3634, #3910, #4770 and its port #4773, and #5172 (meta-annotations);
+- merged pull requests on event handling, entities, migration and documentation that mention `EventTag` or
+  `TagResolver`: #3216, #3314, #3369, #3497, #3525, #3526, #3806, #3974, #4064, #4131, #4538, #4549, #4709, #4998,
+  #5021, #5032, #5057, #5315 and #5316;
+- dependency bump pull requests: #3133, #3368, #3770, #3976, #3977, #4056, #4428, #4523, #4641, #4651, #5293 and #5378;
+- the open pull request #4334, test isolation based on event tags;
+- closed issues on the tag resolver, meta-annotations, documentation and event storage, and older unrelated ones: #306,
+  #2017, #3253, #3276, #3297, #3879, #3907, #4050, #4059, #4109, #4111, #4308, #4437, #4495, #4766, #4815, #5048 and
+  #5313;
+- the open issues #5372 (a tagged Java record component evaluated twice, UP-0020), #4177 (sealed event hierarchies),
+  #4735 (`Tag` restrictions) and #3761 (`@TargetEntityId`, a different resolver).
+
+None proposes a Kotlin tag resolver. GitHub Discussions are enabled, but the repository has no discussion, and the
+read-only GraphQL search for `TagResolver`, `EventTag` and "value class" returned nothing. The Axoniq forum search for
+`TagResolver`, `EventTag value class` and `value class tag` found only release announcements and unrelated older topics.
+#5374 was an open draft at head `c3ecd4a9cb`, #4995 an open draft last updated on 2026-11-27, and #5372 open with no
+linked pull request; a maintainer comment of 2026-12-07 on #5372 suggests a change of core's member discovery, which a
+resolver that repeats that discovery could drift from. #5328 had no comment after the maintainer reply of 2026-12-07
+10:44:37Z. Nothing stopped the work. After the work, on the same day, the GitHub API showed no update of #5328, #5374
+and #5372 since the first search, `gh search prs "value class"` among open pull requests found only #5374, and
+`gh search issues "TagResolver kotlin"` found nothing.
+
+## Local CodeRabbit review
+
+`AxonIQ/AxonFramework` runs the CodeRabbit bot on every pull request and has no `.coderabbit.yaml`, so ADR-0013 asks for
+a local review of the pull request for #5328 that replaces #5374. Every run used the binary that
+`MISE_ENV=upstream mise which coderabbit` resolved, inside the worktree of the branch
+`enhancement/5328/kotlin-tag-resolver` in the upstream clone, with `review --committed --base-commit <sha> --plain`,
+and `--fresh` on run 1; the raw output is kept outside the repository with the other evidence of the preparation. The
+mode line of every run reported a public open-source repository with the free OSS limits, so the mode was OSS.
+
+CLI version: `coderabbit --version` printed 0.9.7, the pin of `mise.upstream.toml`, right before every run. After every
+run the binary had replaced itself with 0.9.8, without `coderabbit update` being run; the pin was restored with
+`MISE_ENV=upstream mise install --force http:coderabbit` and `--version` printed 0.9.7 again before the next run. All
+runs reviewed `AxonIQ/AxonFramework` from the base `a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, which stayed upstream
+`main` until the work was handed off. Accepted fixes were folded into the commit that introduced the code.
+
+- Run 1, 2026-12-08: CLI 0.9.7, head `a9031a8e3d`, mode OSS. 1 major and 3 minor findings.
+  - Major, the documentation page of the resolver: an explicit key does not keep the stored events selectable, because
+    they keep the mangled key. Fixed: the page and the pull request body say that criteria for the events stored before
+    the switch need the old key with the old value, and the advice to add an explicit key is gone.
+  - Minor, the resolver: a value class that implements `Iterable` is expanded into its items rather than tagged with
+    its `toString()`. Answered: Kotlin sees the boxed value as an `Iterable`, and `AnnotationBasedTagResolver` expands
+    every `Iterable` value, so the rule stays the same as in core; a test pins the expansion.
+  - Minor, the resolver: a getter marked `@JvmSynthetic` was skipped as synthetic and tagged with the underlying value.
+    Fixed: only synthetic bridges are skipped, with a test that fails on the old guard.
+  - Minor, the resolver: `filterNotNull()` copied the items before building tags, so an iterator that reuses its item
+    object gave other tags than core. Fixed: tags are built while iterating, as core's streams do, with a test that
+    fails on the old code.
+- Run 2, 2026-12-08: CLI 0.9.7, head `6e849a69ab`, mode OSS. 1 major finding: a value class that implements `Iterable`
+  is expanded, while the texts promise its `toString()`. Fixed in the texts: the expansion stays, as answered in run 1,
+  and the KDoc, the documentation page and the pull request body say that a value class that is an `Iterable` or a
+  `Map` is expanded into its items, as `AnnotationBasedTagResolver` expands any such value.
+- Run 3, 2026-12-08: CLI 0.9.7, head `35ffed9782`, mode OSS. 1 major and 2 minor findings.
+  - Major, the test class: `EventTestUtils` and `UnitOfWorkTestUtils` are not on the test classpath. Answered: the
+    module's `pom.xml` declares the `axon-messaging` test jar in test scope, and the module compiles and its tests pass
+    in `verify`.
+  - Minor, the resolver: the static backing field of a companion object property was not matched to its property.
+    Fixed with a test at the time; the narrowed contract of 2026-12-08 later rejects such a member instead.
+  - Minor, the test class: the delegate test did not show that resolving leaves the `Lazy` uninitialised. Fixed: the
+    test counts initialisations and asserts none.
+- Run 4, 2026-12-08: CLI 0.9.7, head `a8b31a5e74`, mode OSS. "No new findings", with the three findings of run 3
+  listed as previous ones.
+- Run 5, 2026-12-08: CLI 0.9.7, head `d4de76b7a3`, mode OSS. 1 minor finding: the class KDoc of the test named only the
+  changed value, not the changed key of a getter tagged without a key. Fixed: the KDoc says that such a getter gets the
+  property name as its key instead of its mangled JVM name.
+- Run 6, 2026-12-08: CLI 0.9.7, head `5f5a7e1855`, mode OSS. 1 minor finding: an `allMatch` on the keys of the default
+  resolver passed when it gave no tag. Fixed: the test asserts the size first.
+- Run 7, 2026-12-08: CLI 0.9.7, head `ffe4dde551`, mode OSS. "No new findings", with the finding of run 6 listed as
+  previous.
+- Run 8, 2026-12-08: CLI 0.9.7, head `f4b8fbd5f7`, the consolidated tests and shortened texts, mode OSS. "No new
+  findings", with the finding of run 6 listed as previous.
+- Run 9, 2026-12-08: CLI 0.9.7, head `d8f2e34638`, the narrowed contract, mode OSS. 1 minor finding: a
+  `@delegate:EventTag` field of a delegated property whose value class wraps `Lazy` itself, such as
+  `value class LazyId(val raw: Lazy<String>)`, has the JVM type of the `box-impl` parameter, so the delegate is boxed
+  into the value class. Declined: a value class over `Lazy` as the type of a delegated property is outside the typical
+  cases that the author chose to support on 2026-12-08, and a name check for delegate fields would bring back the
+  special handling just removed.
+- Run 10, 2026-12-08: CLI 0.9.7, head `c016c96528`, mode OSS. 1 major finding, the finding of run 9 again. Declined
+  for the reason given under run 9.
+- Run 11, 2026-12-08: CLI 0.9.7, head `b678de6c515144acc40bf28b640c2e4ce155c6b5`, the final head, mode OSS. 1 minor
+  finding, the finding of runs 9 and 10 again. Declined for the reason given under run 9. No other finding is open.
 
 ## Upstream issue draft
 
@@ -910,6 +1008,198 @@ I am converting this pull request to a draft. The behaviour changes it introduce
 problems with reading tagged fields through the `PropertyAccessStrategy` that come from the approach itself, so I
 proposed a narrower approach in #5328 (https://github.com/AxonIQ/AxonFramework/issues/5328#issuecomment-7418463041). If
 the maintainers agree, a new pull request will replace this one.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+### Maintainer reply of 2026-12-07 and the Kotlin tag resolver
+
+The maintainer answered the proposal of 2026-12-05 twice on 2026-12-07. At 08:57:42Z
+([comment](https://github.com/AxonIQ/AxonFramework/issues/5328#issuecomment-7476920251)) the maintainer wrote that the
+author could give it a try, but "my first gut feel is 'I don't like it.'"; a drafted pull request "would make validation
+from our side easier", with no promise that it would be signed off entirely. At 10:44:37Z
+([comment](https://github.com/AxonIQ/AxonFramework/issues/5328#issuecomment-7479518975)), after a quick look, the
+maintainer was leaning towards a Kotlin-specific `TagResolver` instead: #5374 "provides too many breaking behavior
+changes" for the users of `AnnotationBasedTagResolver`, and "a `AnnotationBasedKotlinTagResolver`, or something akin,
+which also does `value` classes seems safest to me", because it "keeps the concern nicely contained in the Kotlin module
+as well".
+
+Per the ADR-0013 amendment of 2026-12-08 ("Answer to an approach suggestion"), the answer is the prepared pull request,
+opened only after the author's approval, and no interim comment was posted on #5328. Author decision of 2026-12-08:
+implement option A, an opt-in `AnnotationBasedKotlinTagResolver` in the Kotlin extension with no change in core, and
+describe option B, a protected value-reading hook in `AnnotationBasedTagResolver`, in the pull request body as an
+alternative the maintainers may prefer.
+
+Preparation on 2026-12-08, base and branch: the branch `enhancement/5328/kotlin-tag-resolver` was created in a new
+worktree of the clone of the author's fork, on upstream `main` at `a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, next to a
+detached worktree at the same commit for the probe and the base runs.
+
+Shared code, read at the base before the design: `AnnotationBasedTagResolver` is public and not final, but every helper
+is private, and so are the constructors of its nested `TagResolutionException`, so no other class can throw it. It
+finds tagged members through `ReflectionUtils.fieldsOf`, then `ReflectionUtils.methodsOf` (bridge methods included) and
+`AnnotationUtils.findAllAnnotationAttributes`, validates tagged methods on every resolution without caching an invalid
+type, reads values through `ReflectionUtils.getMemberValue`, gives no tag for `null`, one tag per non-null item of an
+`Iterable` or value of a `Map`, and otherwise one tag with `toString()`; a method name loses a `get` prefix followed by
+an upper-case letter. `EventSourcingConfigurationDefaults` registers it with `registerIfNotPresent`, and
+`EventSourcingConfigurer.registerTagResolver` or, in Spring Boot, a `TagResolver` bean replaces it, as
+`EventSourcingConfigurationDefaultsAutoconfigTest` shows. `EventCriteria.either` exists, so criteria can match the old
+and the new tag value during a migration. The Kotlin module already has `kotlin-reflect` and `isKotlinClass()`. The
+maintainer's comment on #5372 means core's member discovery may change soon, a drift risk for a resolver that repeats
+it.
+
+Probe, a throwaway test on JDK 21 against the base, deleted afterwards: `@get:EventTag` on a value-class property lands
+on a getter with a mangled name, such as `getCourseId-NifrUCI()` returning the `UUID`, so without a key core derives the
+key `courseId-NifrUCI` and tags the raw value. `kotlin-reflect` maps every non-synthetic tagged member to its property
+by identity, the mangled getter included. A value-class property that overrides a property of a generic interface gives
+a mangled getter and a synthetic bridge `getId(): Object`, both annotated, and the bridge already returns the boxed
+value. The `box-impl` method of every value class takes the innermost JVM type, also for a value class over another
+value class, and a nullable value class over a primitive is held boxed on the JVM. So the resolver keys such a getter by
+its property name and boxes its value.
+
+Final design: the resolver finds tagged members with core's helpers in core's order and maps each once per
+payload type, in a `ClassValue`, to its Kotlin property through `kotlin-reflect`; per event it reads members through
+Java reflection. A value-class property is boxed through `box-impl` when the JVM type of its member equals the parameter
+type of `box-impl`, which covers a value class held boxed and the delegate field without separate checks, and a mangled
+getter is keyed by the property name. It supports tags on the properties and functions that a payload class, its
+superclasses and its interfaces declare; bridge methods are skipped, because each forwards to a method that is found as
+well; any other tagged member of a Kotlin class, such as a companion object property, is rejected. One new exception
+type, `KotlinTagResolutionException` with an `internal` constructor, reports the rejected member and member failures,
+because core's `TagResolutionException` cannot be created outside core. A payload type without a value-class property,
+or with an invalid tagged method, is resolved by core as a whole, so its tags and failures stay identical. The resolver
+is never registered automatically, because tags are stored with the events, and the documentation explains
+registration and migration. The design started wider and was narrowed by author decisions of 2026-12-08, recorded with
+the reviews below: consolidated table-driven tests and shorter texts to keep the pull request reviewable, a contract of
+typical cases that rejects unsupported members instead of handling exotic ones, every bridge skipped, one
+`KotlinTagResolutionException` instead of two JDK exception types, a rejection message that states the contract, and a
+`null` in the JVM member giving no tag, as with the default resolver.
+
+Verification on the final head `b678de6c51`, upstream `main` at the base:
+`./mvnw -B -V -pl common,eventsourcing,extensions/kotlin/kotlin,extensions/kotlin/kotlin-test,docs/_samples-kotlin -am verify`
+passed on Temurin 21 with 8146 tests, 0 failures, 0 errors, 682 skipped and no `checkstyle` violation in 13 modules; the
+new test class passed on Temurin 25 with 36 tests; each of the two commits builds on its own with `-DskipTests`. A
+coverage run of the test class, which upstream CI does not measure for `axon-kotlin`, covers 84 of 84 lines and 94 of 95
+branches of the resolver; the missed branch is a tagged method of a Kotlin class that is neither a getter nor a declared
+function.
+
+Code style and Qodana: the IntelliJ formatter with `axon_code_style.xml` reformats no added Java or XML line; it
+reports the unchanged line 18 of the module's `pom.xml`, as on the base. Qodana JVM Community 2026.3 ran in diff mode
+from the base. The `qodana.recommended` profile disables its inspections for test sources, as a planted unused function
+showed, so by author decision of 2026-12-08 the gate ran with the IntelliJ project profile that AxonFramework commits,
+which reported the same planted function in a Kotlin test and a Java fixture. Its findings in new code were fixed
+without suppression, except the kinds that come from fixtures read only through reflection (`UnusedSymbol`, `unused`,
+`SameReturnValue`, `FieldCanBeLocal`, `EmptyMethod`) and two unused sample values of the documentation, which a module
+without Kotlin analyses; AxonFramework's own `AnnotationBasedTagResolverTest` has the same kinds. Author decision of
+2026-12-08: accept these with this explanation instead of the planned zero; on the final head they are the only 58
+problems, with no suppression and no baseline.
+
+Review round 1, a fresh agent given only the review brief: 2 major, 6 minor and 6 nit findings. A nullable value-class
+property tagged through `@get:EventTag` without a key kept the mangled key, and the test of the per-event read did not
+catch `kotlin-reflect` use; both were fixed, and the claim was narrowed to what the test shows. The minor findings were
+fixed, among them a raw exception for a delegated value-class property, overstated failure texts, the given, when and
+then structure of the tests, the standard library value classes `UInt` and `Duration` in the migration note, and gaps in
+the value-class tests. A `null` event failing with another message was kept, because `TagResolver` is `@NullMarked` and
+Kotlin's own parameter check throws first; later reviews raised it again and got the same answer.
+
+Review round 2, a fresh agent: no major, 5 minor and 9 nit findings, so the rounds ended. Fixed: a delegated property of
+a generic value class boxed around its delegate, a nested value class losing its outer class, a value-class failure
+dropped when the read through core failed as well, and imprecise texts; option B gained the shape of the hook and its
+costs. Kept: no test seam in production code for the per-type cache. Mutation checks showed that the tests of the
+delegate, the nested value class and the dropped failure each fail without their fix.
+
+Control review, a fresh agent on `fe62f7fbf8`: 1 major, 6 minor and 7 nit findings. The major: a class implementing an
+interface with a tagged default getter got an extra tag with the mangled key, from the bridge that `kotlinc` adds.
+Author decision of 2026-12-08: fix the major and every minor with mutation-checked tests, strengthen the Qodana gate as
+above, and run a new control review, stopping to ask whether to consult the maintainers if it found another major of
+the same root. The second control review, on `4b5d96d4f7`, found 1 major, 3 minor and 6 nits: in a module that does
+not open its package, a raw `InaccessibleObjectException` escaped where core wraps it. It had the same root as the
+first: option A repeats the member handling of core outside core, and each round finds another difference. The work
+stopped and the author decided on 2026-12-08 to fix the findings and propose option A as planned, with option B in the
+pull request, so that the maintainers decide in its review.
+
+Sync after the second control review: `git fetch upstream main` returned the base again, so no rebase and no rerun were
+needed.
+
+Local CodeRabbit review: eleven runs on 2026-12-08, from `a9031a8e3d` to the final head, each preceded by a version
+check against the pin; every finding was fixed or answered, see the section `Local CodeRabbit review` above.
+
+Final review, a fresh agent with the brief on `a8b31a5e74`: no major, 3 minor and 5 nit findings; it reproduced the
+verification list of the body and found the texts self-contained and their claims backed by the code. Fixed: the
+description of failures in boxing or expanding a value class, and type arguments bound only one level deep. A recheck by
+a fresh agent of the changes after the final review found 2 major findings. The first was the fourth layer of one rule
+added in round 1, that a `null` in the JVM member of a non-null value-class property stands for a value of a value class
+over a nullable type. Author decision of 2026-12-08: drop that rule, so such a `null` gives no tag, as with the default
+resolver. The second, a wrong sentence about which failures are thrown as they are, was fixed in the texts.
+
+Size of the pull request, author decision of 2026-12-08: keep it within what a maintainer can review. The test class
+became table-driven, from 1076 to 744 lines with every case and the same coverage, and the KDoc, the commit message and
+the body became shorter, the body from about 1140 to about 440 words. A recheck of the consolidation found no major
+finding and confirmed that every former test maps to a new one or a case of a table.
+
+Narrowed contract, author decision of 2026-12-08: remove the exotic cases from the main code, fix the supported typical
+cases in the contract and reject the rest. Gone are the second read through core to obtain its exception on a failure,
+the fallback around `kotlin-reflect`, the lookup of companion object properties, the mapping of the interface default
+getter bridge and the name check of delegate fields; the main code went from 329 to 254 lines. A further author decision
+made the rejection message state the contract instead of listing cases. A review of the narrowed resolver by a fresh
+agent found 1 major: `kotlinc` adds a bridge carrying the annotations of an interface member with a default body to
+every implementing class, and the narrowed rule rejected it, so payloads that core tags correctly failed. Fixed by
+skipping every bridge, which also removed the clause for synthetic bridges. Asked why the resolver throws
+`IllegalArgumentException` and `IllegalStateException` while core throws one type, the author decided on one public
+`KotlinTagResolutionException` for both, with a non-private constructor of `TagResolutionException` named in the body
+as an alternative in core. A recheck of these changes by a fresh agent found no major; its minor findings on the
+message wording, the `internal` constructor and the texts were fixed, and tests that pinned dropped behaviour were
+removed, leaving 36.
+
+After the work the search ran again (Prior reports) and found nothing new. The main working tree of the clone, the
+#5374 branch `enhancement/5328/event-tag-property-access` at `c3ecd4a9cb` and the six other worktrees of the clone kept
+the refs recorded before the work, and the branch changes 12 files, none outside `extensions/kotlin/` and `docs/`.
+
+### Pull request draft for AxonIQ/AxonFramework#5328 (2026-12-08)
+
+Target: a pull request to `main` of `AxonIQ/AxonFramework` from the branch `enhancement/5328/kotlin-tag-resolver` of the
+author's fork, which is not pushed yet. The branch holds two commits on upstream `main` at
+`a43b1e85c1fc4683f4e9bf6423160c5e3d231847`: `df90274298354bb2fbbde4cc96971f6dc9186fb3` "[#5328] Add
+AnnotationBasedKotlinTagResolver for Kotlin value class tags" and the head `b678de6c515144acc40bf28b640c2e4ce155c6b5`
+"[#5328] Document the AnnotationBasedKotlinTagResolver". It replaces #5374, which is closed with the note below only
+after the new pull request exists.
+
+Publication note: GitHub renders every single newline in a pull request description as a line break, so each prose
+paragraph and each list item is posted as one line. The draft below already holds each of them on one line and is
+posted as it stands; the footer stays its own paragraph. In the note that closes #5374, the placeholder `#<new PR>` is
+replaced by the number of the new pull request when it is posted.
+
+Title: Add an opt-in AnnotationBasedKotlinTagResolver for Kotlin value class tags
+
+<!-- prettier-ignore -->
+````markdown
+Resolves #5328
+
+Kotlin applications often tag events with value class identifiers, such as `@JvmInline value class CourseId(val uuid: UUID)` with a `toString()` of `course-<uuid>`. `AnnotationBasedTagResolver` reads the JVM member, which holds the underlying `UUID`, so the event is tagged `course=<uuid>`, and criteria built from the identifier, `Tag.of("course", courseId.toString())`, silently select nothing.
+
+As suggested in #5328, this pull request adds an opt-in `AnnotationBasedKotlinTagResolver` to the Kotlin extension and changes nothing in core:
+
+- A value class property is tagged with the `toString()` of the value class. A getter tagged through `@get:EventTag` without a key, whose JVM name is mangled (`getCourseId-<hash>`), is keyed by the property name.
+- Every other supported member is tagged as by `AnnotationBasedTagResolver`, tagged functions and `@delegate:` tags included, and so are Java payloads, `null` values and the expansion of `Iterable` and `Map` values. A payload type without a value class property is resolved by core as a whole.
+- It supports tags on the properties and functions that a payload class and its supertypes declare. Any other tagged member of a Kotlin class, such as a property of a companion object, is rejected with a new `KotlinTagResolutionException`, which also reports a failure in reading a member of a payload that it resolves itself. `TagResolutionException` cannot be used, because its constructors are private.
+- Tagged members are found as core finds them, bridge methods aside, and mapped to Kotlin properties through kotlin-reflect once per payload type. Per event, they are read through Java reflection, and a value is boxed through the `box-impl` method of its value class.
+- It is never registered automatically, because tags are stored with the events. The documentation shows how to register it and what the switch means: stored events keep their old tag values (and keys, for a mangled getter), so register it before the first event is stored, or build criteria that match both, for example with `EventCriteria.either`.
+
+This replaces the draft #5374, which changed `AnnotationBasedTagResolver` itself.
+
+**Alternatives in core.** A small `protected` hook in `AnnotationBasedTagResolver`, asking how the value of a tagged member is read and what its default key is, would let the Kotlin resolver override only that hook instead of repeating the discovery of tagged members, the key defaults and the expansion, so the two resolvers could not drift apart. Independently, a non-private constructor of `TagResolutionException` would let the Kotlin resolver throw it, making `KotlinTagResolutionException` unnecessary. I kept this pull request to the Kotlin module, as suggested in #5328, and can switch to either if you prefer.
+
+Verification:
+
+- `AnnotationBasedKotlinTagResolverTest` (36 tests, mostly table-driven): the same tags as `AnnotationBasedTagResolver` for everything but value class properties, the value class cases, the rejected member, the failures, and an end-to-end run through `EventSourcingConfigurer.registerTagResolver`.
+- The Kotlin module gets the `axon-messaging` test jar, in test scope, for `EventTestUtils` and `UnitOfWorkTestUtils`.
+- `./mvnw -pl common,eventsourcing,extensions/kotlin/kotlin,extensions/kotlin/kotlin-test,docs/_samples-kotlin -am verify` on JDK 21, and the new test class on JDK 25.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+Note closing #5374 (posted only after the new pull request exists):
+
+```markdown
+Closing in favour of #<new PR>, which follows the direction from #5328: a Kotlin-specific tag resolver in the Kotlin extension, with no change to `AnnotationBasedTagResolver`.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ```
