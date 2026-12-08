@@ -612,6 +612,19 @@ such as AxonFramework/AxonFramework, read the mode line that the CLI prints and 
 The review covers upstream pull requests only. Issue drafts stay with the fresh-agent review, and CodeRabbit on this
 repository's own pull requests is a separate decision.
 
+## Upstream test suites
+
+Before an upstream project's full test suite runs in its clone, align the refs that the suite treats as the base with
+the upstream default branch that the pull request targets, or pin the base the way upstream CI pins it. Otherwise a
+base-relative test fails for a reason that has nothing to do with the change. For gsd-core, set `GSD_EMITTED_BASE` to the
+base commit, as its `test.yml` does with the base of the pull request. The emitted-attribution gate
+(`differential attribution over the real tree`) measures the commits between that base and `HEAD`. Without the variable
+it falls back to the refs `upstream/next`, `origin/next` and `next` of the clone (`baseRefCandidates`, read at the
+upstream `next` on 2026-12-08), and when those lag behind upstream it counts commits that are not part of the branch. The
+case is [UP-0025](upstream/0025-gsd-claude-md-auto-false-manual-edit.md): the first container run failed that test
+because the `next` and `origin/next` of the clone pointed at an older commit, and the rerun with `GSD_EMITTED_BASE` set
+to the base commit passed.
+
 ## Notes
 
 - The dependency licence policy lives in `governance/dependency-licences.json`. `checkDependencyLicences`

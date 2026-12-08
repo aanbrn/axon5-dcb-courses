@@ -58,7 +58,8 @@ decision awaiting the author's confirmation is answered there, not only logged i
 was tried or decided and answers each of them; when the outcome takes noticeable time, a short acknowledgment comes
 first and the outcome follows in a later comment. No answer states only thanks or what a cross-reference already
 shows. Every statement is verified against the facts before posting, and each comment passes the same approval, as
-ADR-0013 prescribes under "Publication (UPS-03)".
+ADR-0013 prescribes under "Publication (UPS-03)". A maintainer's suggestion of how to build a fix is the exception to
+the acknowledgment: it is answered with the prepared pull request (ADR-0013, amendment of 2026-12-08).
 -->
 
 # UP-NNNN: <short title of the defect>

@@ -104,6 +104,7 @@ to be necessary.
    branch, and the branch is kept in sync with that branch before every verification run and before publication.
 2. **Search first.** Before any code is written, the search that the amendment of 2026-12-06 below requires runs, with
    open and draft pull requests that touch the same code included.
+   The shared code that the output of the fix passes through is read first, as the amendment of 2026-12-08 says.
 3. **Code style.** The IntelliJ command-line formatter runs with the upstream scheme (`axon_code_style.xml` for Axon
    Framework) in dry-run mode, with a separate IDE configuration directory so that a running IDE does not interfere. Only
    the lines the change adds are judged, and untouched legacy formatting is not reformatted.
@@ -114,10 +115,13 @@ to be necessary.
    works read-only and verifies its findings with probes. Rounds repeat until none finds a major defect, and a control
    review of the whole branch closes them. While the branch is unpublished, each fix is folded into the commit that
    introduced the code, with a test that fails without the fix.
+   When the rounds keep finding new layers of the same root problem, they stop and the maintainers are asked about
+   scope, as the amendment of 2026-12-08 says.
 6. **Final review.** Once the base and the sync are final, a last review checks the code for regressions after the rebase
    and checks the pull request text against the code: every claim, table and behaviour list.
 7. **Publication.** The push, the pull request and the comments follow only after the author has approved the final diff
    and text, and the text ends with the AI-assistance disclosure in the form that the already published texts use.
+   A response to a CHANGES_REQUESTED review also re-requests that review, as the amendment of 2026-12-08 says.
 
 Amendment of 2026-11-28 (author decision): a maintainer response on an upstream GitHub issue or pull request, or on an
 Axoniq forum topic, gets an answer in that issue, pull request or topic, not only an update of the record, when it
@@ -203,6 +207,46 @@ problems that the fresh-agent review rounds had missed.
 Amendment of 2026-12-08 (author decision): the upstream work of 2026-12-04 to 2026-12-08 showed gaps in the rules above.
 The rules below apply to every upstream text and pull request, each with the reason that prompted it.
 
+- **Issue texts.** An issue opens with where a user hits the problem, through which public API or command and in which
+  setup, in a few sentences. Analysis, code reads, permalinks and long evidence follow in a `<details>` block or are
+  left out. The scenario is verified end to end through the public API in the default configuration, and the entry point
+  that a user takes is checked in the code, not assumed. This extends the checklist of the amendment of 2026-12-06 and
+  the verification rule of the amendment of 2026-11-28. Why: on AxonIQ/AxonFramework#5379 (UP-0026) the maintainer asked
+  for an example of where an application hits the problem instead of a unit-level reproduction, and for a shorter text;
+  the end-to-end check then showed the scenario to be narrower than the first text said, and the body became a short
+  scenario with the analysis folded below it. On open-gsd/gsd-core#7040 (UP-0025) no GSD workflow passes `--auto` to
+  `generate-claude-md`, because the only workflow call omits it, so only a direct call with `--auto` reaches the code that
+  the issue describes.
+- **Search right before each text.** The search of the amendment of 2026-12-06 runs again right before each text goes to
+  the author for approval, for every issue, comment and pull request, with competing open and draft pull requests
+  included, even when an earlier search for the same record exists. Why: AxonIQ/AxonFramework#5380, a pull request of
+  another contributor for the same fix as AxonIQ/AxonFramework#5379 (UP-0026), was opened on 2026-12-06, after that
+  issue was posted, and the texts of 2026-12-07 had to take it into account. UP-0023 and UP-0028 repeated their searches
+  of 2026-12-08 right before their texts went to the author.
+- **Answer to an approach suggestion.** When a maintainer suggests how to build a fix, the answer is the prepared pull
+  request, opened through the steps of the amendment of 2026-11-27, and not a comment that accepts, promises or designs
+  ahead of it. For this case it replaces the short acknowledgment that the amendment of 2026-11-28 allows. Why: on
+  AxonIQ/AxonFramework#5328 (UP-0004) a comment proposed a narrower design in prose and promised a new pull request if the
+  maintainer agreed; the maintainer's reply of 2026-12-07 first said that the author could try it and then, after a
+  closer look, leaned towards a different design.
+- **Scope of a fix.** A fix pull request changes no existing behaviour unless the maintainers ask for it. Additive,
+  contained options are preferred, and a concern stays in the module it belongs to: a Kotlin concern in the Kotlin
+  extension, and no broad change of a class hierarchy in core. Why: on AxonIQ/AxonFramework#5328 (UP-0004) the
+  maintainer judged on 2026-12-07 that the draft AxonIQ/AxonFramework#5374 brought too many breaking behaviour changes
+  for users of `AnnotationBasedTagResolver`, and leaned towards a Kotlin-specific `TagResolver` in the Kotlin module.
+- **Shared code first.** Before a fix is designed, the shared code that its output passes through is read and probed, so
+  that a defect there shows before the design and not in a review round. Why: the shared Markdown write changed the
+  fenced blocks that the fix for UP-0023 keeps whole, and review round 1 found it only after the design; it is reported
+  separately as UP-0028 (open-gsd/gsd-core#7119).
+- **Stop and ask about scope.** When independent review rounds of a fix keep finding new layers of the same root
+  problem, the rounds stop, and the maintainers are asked in the issue which scope they want before the pull request is
+  opened. Why: on open-gsd/gsd-core#7038 (UP-0023) three review rounds of the prepared fix each found a new input on
+  which its block reader and CommonMark disagree; the fix was paused on 2026-12-08 and the scope question was posted as a
+  comment on the issue.
+- **Re-requested review.** The publication plan of a response to a CHANGES_REQUESTED review lists the re-request of that
+  review after the push, the body edit and the reply, because the re-request is a separate action from the reply. Why:
+  on open-gsd/gsd-core#7075 (UP-0024) the reply to the CHANGES_REQUESTED review of 2026-12-07 was posted at 05:50Z and
+  the review was requested again separately at 06:02Z.
 - **CodeRabbit version.** The CodeRabbit CLI replaces itself in place during a run, so the pin in `mise.upstream.toml`
   fixes the install and not the version that runs. Before each local review, `coderabbit --version` is compared with the
   pin; on a mismatch the review waits until the pin is restored as `docs/tooling.md`, "Upstream pull request review",
@@ -281,5 +325,9 @@ The rules below apply to every upstream text and pull request, each with the rea
   past `open`. UP-0004 records the overlap that prompted it.
 - The second amendment of 2026-12-06 (author decision, recorded by quick task 261206-qr3) added the local CodeRabbit
   review under Publication, its record section `Local CodeRabbit review` and its tooling in `docs/tooling.md`.
-- The amendment of 2026-12-08 (author decision, recorded by quick task 261208-br8) added under Publication the CodeRabbit
-  version check. UP-0024 got a dated correction of its CLI versions, and `docs/tooling.md` the check and the restore.
+- The amendment of 2026-12-08 (author decision, recorded by quick task 261208-br8) added under Publication the rules for
+  issue texts, the search right before each text, the answer to an approach suggestion, the scope of a fix, the check of
+  shared code first, the stop to ask about scope, the re-requested review and the CodeRabbit version check, with a
+  pointer from steps 2, 5 and 7 and from the second amendment of 2026-12-06. UP-0024 got a dated correction of its CLI
+  versions. `docs/tooling.md` got the version check, the restore and the section `Upstream test suites`, and the two
+  upstream templates were aligned with the new rules.
