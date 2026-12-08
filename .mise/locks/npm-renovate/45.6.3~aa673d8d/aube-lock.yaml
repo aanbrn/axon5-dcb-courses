@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       renovate:
-        specifier: 45.6.1
-        version: 45.6.1(supports-color@7.2.0)(typanion@3.14.0)
+        specifier: 45.6.3
+        version: 45.6.3(supports-color@7.2.0)(typanion@3.14.0)
 
 packages:
 
@@ -848,8 +848,8 @@ packages:
     resolution: {integrity: sha512-ixNtAJndqh173VQ4KodSdJEI6nuioBWI0V1ITNKhZZsO0pEMoDxz539T4FTTbSZ/xIOSuDnzxLVRqBVSvPNE2g==}
     engines: {node: '>=18.0'}
 
-  cronstrue@3.43.0:
-    resolution: {integrity: sha512-VLCgQYlnbRJv76ZJesXhlqNvUU58rPxscLqWf1OavLJXwkir3ouJ4GTSHLtZ+MHXv8d5TxxLppzrThtz2Np63w==}
+  cronstrue@3.44.0:
+    resolution: {integrity: sha512-+CeFdkuMqhVs3JajcSYuAFgjVUGFSXFYq7qJqYrCXle7wG3+ML1hBRvT9qSaQ+Axu9VsuWEStmCWNTocd0ZM+g==}
     hasBin: true
 
   cross-spawn@7.1.2:
@@ -1280,8 +1280,8 @@ packages:
     resolution: {integrity: sha512-52N+Y4HRMOJmbLmr+DqO4iSRyyB7N52gm7PWCT6h0p978+oKbqHCB7gIJIwZvBUsjlSdWbrBFqUSmIFNZMpn0A==}
     engines: {node: '>= 4'}
 
-  import-in-the-middle@3.7.0:
-    resolution: {integrity: sha512-E+eunmEgK2Bd9nHQCR0IsG52TEaVzSZqRH4RLcEmcUazGAnjoyXDYsoGnf4OnggekXiG7Zz11XFh3gH+Br04Yw==}
+  import-in-the-middle@3.7.1:
+    resolution: {integrity: sha512-Bxnb2pIpS1C2PdtpQH6rar03EPLcOWUSb1xH+3MLKcEBwe/OiKide3RzMYbTAiasYjzJriehz5rdPZ5KFJSN6w==}
     engines: {node: '>=18'}
 
   imurmurhash@0.1.4:
@@ -1937,8 +1937,8 @@ packages:
   remark@15.0.1:
     resolution: {integrity: sha512-Eht5w30ruCXgFmxVUSlNWQ9iiimq07URKeFS3hNc8cUWy1llX4KDWfyEDZRycMc+znsN9Ux5/tJ/BFdgdOwA3A==}
 
-  renovate@45.6.1:
-    resolution: {integrity: sha512-TF6YimoimbdHrdqO65347oug5UVKNSmF5N1ABoIFpkdJ3eQhgBQOcBZzBB1BQzFM4PNYBbXJ+6D28Mr5klQtxQ==}
+  renovate@45.6.3:
+    resolution: {integrity: sha512-5YZA8ipcklqWOsbz2Fv/R+2kHO6nlym8BfwO9fq7NMErul2nlQpMsPUHlrVnbH2GqHpj0rXAOQpKN8PC891shA==}
     engines: {node: ^24.22.3 || ^26.13.1, pnpm: ^11.0.0}
     hasBin: true
 
@@ -2766,7 +2766,7 @@ snapshots:
   '@opentelemetry/instrumentation@0.301.2(@opentelemetry/api@1.10.0)(supports-color@7.2.0)':
     dependencies:
       '@opentelemetry/api': 1.10.0
-      import-in-the-middle: 3.7.0
+      import-in-the-middle: 3.7.1
       require-in-the-middle: 8.0.1(supports-color@7.2.0)
     transitivePeerDependencies:
       - supports-color
@@ -3379,7 +3379,7 @@ snapshots:
 
   croner@10.0.1: {}
 
-  cronstrue@3.43.0: {}
+  cronstrue@3.44.0: {}
 
   cross-spawn@7.1.2:
     dependencies:
@@ -3880,7 +3880,7 @@ snapshots:
 
   ignore@7.0.16: {}
 
-  import-in-the-middle@3.7.0:
+  import-in-the-middle@3.7.1:
     dependencies:
       cjs-module-lexer: 2.3.0
       es-module-lexer: 3.0.5
@@ -4694,7 +4694,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  renovate@45.6.1(supports-color@7.2.0)(typanion@3.14.0):
+  renovate@45.6.3(supports-color@7.2.0)(typanion@3.14.0):
     dependencies:
       '@aws-sdk/client-codecommit': 3.1139.0
       '@aws-sdk/client-ec2': 3.1139.0
@@ -4750,7 +4750,7 @@ snapshots:
       commander: 15.1.0
       common-tags: 1.8.2
       croner: 10.0.1
-      cronstrue: 3.43.0
+      cronstrue: 3.44.0
       deepmerge: 4.3.1
       dequal: 2.0.3
       detect-indent: 7.0.2
