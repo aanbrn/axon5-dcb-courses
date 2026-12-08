@@ -230,6 +230,9 @@ runs reviewed `AxonIQ/AxonFramework` from the base `a43b1e85c1fc4683f4e9bf642316
   1, the same base, mode OSS. "No new findings", with 1 previous finding. The final head
   `71c3dacef6473058c8f99447c386c992033e748c` differs from it only by one word in the documentation sentence and the
   commit message ("first tagged event"); no further run was made, because the change touches no code.
+- Run 15, 2026-12-08: CLI 0.9.7, head `96d4593207`, the removal of the conflict-guard sentence of the response to the
+  second public review of #5387, base `a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, mode OSS. "No new findings", with 1
+  previous finding. The head did not change after the run, so the final head is a reviewed head.
 
 ## Upstream issue draft
 
@@ -1390,3 +1393,178 @@ inline reply was posted in the thread of comment 4839679181
 architecture findings was posted on the pull request
 ([comment](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7518240648)), and the body was edited with
 the sentence above. All three read back equal to the drafts.
+
+### Second CodeRabbit review of AxonIQ/AxonFramework#5387 (2026-12-08)
+
+The CodeRabbit bot reviewed #5387 a second time at 13:30:14Z on 2026-12-08, review 6241550399, state `COMMENTED`, on the
+published head `71c3dacef6473058c8f99447c386c992033e748c`
+([review](https://github.com/AxonIQ/AxonFramework/pull/5387#pullrequestreview-6241550399)). It holds two minor inline
+comments, both on the Kotlin event sourcing page, category "Data Integrity & Integration". The walkthrough comment,
+updated with the review, says the update kept the two architecture findings of the first review open, restated as
+observed rather than inferred, and rates the merge risk "Low".
+
+- Inline comment 4841494153 ([comment](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4841494153)),
+  minor, "Matching both tag values does not guard conflicts on aggregate-based JPA storage." On aggregate-based JPA
+  storage the conflict check covers only the aggregate identifiers a command appends to, so a command that sources both
+  the old and the new tag value and appends under the new one does not detect a concurrent append under the old one.
+  The bot suggested appending ", except on aggregate-based JPA storage" to the sentence "Such criteria also guard the
+  conflict check of a command that sources with them." and adding a sentence that states the limit.
+- Inline comment 4841494182 ([comment](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4841494182)),
+  minor, "Note that append criteria overrides replace the migration guards." An `AppendCriteriaBuilder` or a registered
+  `AppendCriteriaInterceptor` replaces the sourcing criteria before the append, and also the first-event criteria of a
+  creation command. The bot suggested a caveat sentence that the guards hold only when no override applies.
+
+Author decisions of 2026-12-08:
+
+1. Inline comment 4841494153: first verify the claim against the code, then remove the sentence "Such criteria also
+   guard the conflict check of a command that sources with them." instead of adding an exception; keep the
+   create-without-load warning and the advice to register the resolver early.
+2. Inline comment 4841494182: no docs change; a short reply that an override replaces the default criteria by design and
+   that the note describes the default.
+3. No further reply on the two architecture findings of the first review that the walkthrough keeps open.
+
+The response comes as one new commit on the published branch, with no history rewrite and no force-push, and nothing is
+pushed or posted before the author approves the diff, the texts and this record.
+
+Search right before the code and the texts, GET requests only: #5387 was open and not a draft at the head
+`71c3dacef6473058c8f99447c386c992033e748c`; its reviews were the two of the bot and the author's thread reply, its
+comments the walkthrough and the author's comment on the two architecture findings. No maintainer had commented on
+#5387, the two new inline comments had no replies, and #5328 had no comment after 10:44:37Z on 2026-12-07. The searches
+for pull requests and issues about `AnnotationBasedKotlinTagResolver`, `TagResolver`, "value class" and
+`AppendCriteria`, updated on 2026-12-08 or later, found only #5387 itself and the closed #5374. Nothing stopped the
+work. Fetching upstream `main` showed that it had moved from the base `a43b1e85c1fc4683f4e9bf6423160c5e3d231847` to
+`723ad2c2fbdcc707890ac079e73e76a2cca4ed49` with seven files (retry and in-memory event stream fixes and a documentation
+include). None of them is a file of the branch diff or a class named below, so there was no rebase or merge, and the
+base stayed the base of every gate.
+
+Verification of the claim of 4841494153, before the documentation was touched: confirmed, at the published head.
+`AggregateBasedJpaEventStorageEngine.appendEvents` turns the append condition into a marker with
+`AggregateBasedConsistencyMarker.from`, which reads the criteria only to reject an infinite marker; the append never
+reads the criteria otherwise. `mapToEntry` gives each event the next sequence number of the aggregate named by its
+single tag value (`AggregateBasedEventStorageEngineUtils.resolveAggregateIdentifier`,
+`AggregateSequencer.incrementAndGetSequenceOf`), and a conflict surfaces only as a violation of the unique index on
+aggregate identifier and sequence number, translated by
+`AggregateBasedEventStorageEngineUtils.translateConflictException`.
+`source` flattens the criteria into one aggregate source per criterion and combines their markers, so a command that
+sourced both tag values holds both aggregates in its marker, but its append under the new value checks only that
+aggregate, and a concurrent append under the old value, another aggregate, is not detected. The Javadoc of
+`AppendCriteriaInterceptor` says the same about aggregate-based event stores. On a tag-based store,
+`DefaultEventStoreTransaction` makes the sourcing criteria the append condition, so the removed sentence was true
+there; it was not true on every event store. No probe was needed.
+
+For the second comment, the Javadoc of `AppendCriteriaBuilder` says it replaces "the criteria accumulated through
+sourcing", and the Javadoc of `AppendCriteriaInterceptor` says its result "replaces them as the command's consistency
+boundary". `DefaultEventStoreTransaction` applies the override to the resolved condition, including the ORIGIN condition
+of a creation without loading. So the replacement is by design, and the note describes the default criteria.
+
+The removal, `96d45932073b1af27d1d5b7207a0b668d72dbc24` "[#5328] Drop the conflict claim for criteria matching both tag
+values", on top of the published head and not pushed yet, deletes exactly the one line with the sentence. Its message
+says what the sentence claimed, why that does not hold on aggregate-based storage, that the sentence is removed rather
+than given per-store exceptions, and that the warning and the advice stay. The diff from the published head lists only
+the Kotlin event sourcing page. The continuation of the second bullet of the IMPORTANT block now reads:
+
+```markdown
+A creation command that an entity handles without loading first, however, is checked for conflicts only with the tags of the first tagged event it appends, which have the values of the active resolver, so it misses a conflicting event stored with the old values.
+If the application has such commands, register the resolver before the first event is stored.
+```
+
+"However" now contrasts with the advice of the bullet itself to build criteria that match both values, which still
+reads right. No exception for aggregate-based storage and no override caveat were added, as decided; grep gates on the
+page confirm that the removed sentence occurs 0 times, the warning and the advice once each, and `AppendCriteria` and
+"aggregate-based" 0 times.
+
+Pull request body: its migration bullet ended "..., which do not cover the conflict check of a creation command handled
+without loading", which implies that such criteria cover the conflict check of other commands. Independent review
+rated that minor, so the edit below replaces the clause. It keeps the rest of the live body, including the summary that
+CodeRabbit appended, unchanged. The author's earlier comment on the pull request stated the removed claim too; a
+correction that lived only in the inline thread would not reach its readers, so the second edit below removes the claim
+from the comment and adds an "Edited:" note, and the first reply links the comment and says that it and the description
+were corrected.
+
+Gates on the head `96d4593207`, upstream `main` at `723ad2c2fb`:
+`./mvnw -B -V -pl common,eventsourcing,extensions/kotlin/kotlin,extensions/kotlin/kotlin-test,docs/_samples-kotlin -am verify`
+passed on Temurin 21 with 8146 tests, 0 failures, 0 errors, 682 skipped and 0 `checkstyle` violations in 13 modules,
+the same totals as at the published head; the test class passed on Temurin 25 with 36 tests; the new commit builds on
+its own with `-DskipTests`. The IntelliJ formatter with `axon_code_style.xml` reports only the unchanged line 18 of the
+module's `pom.xml`, as before. Qodana in diff mode from the base with the committed project profile reported 59
+problems, all of the accepted kinds, `UnusedSymbol` 34, `unused` 18, `SameReturnValue` 5, `FieldCanBeLocal` 1 and
+`EmptyMethod` 1, identical to the published head. No suppression and no baseline.
+
+Local CodeRabbit review: run 15, preceded by the version check against the pin, found no new finding; see the section
+`Local CodeRabbit review` above.
+
+Independent review, each round by a fresh agent given only the review brief:
+
+- Round 1, on `96d4593207` and the two reply drafts: no major, 2 minor and 2 nit findings. The reviewer confirmed the
+  claim against the code, the rendering of the note, that no other conflict-guard claim is left in the branch diff, and
+  the commit message. Minor: the pull request body still implied the removed claim; answered with the body edit. Minor:
+  the correction of the earlier comment sat only in the inline thread; answered with the comment edit and a link in the
+  first reply. Nit applied: the second reply now names the first-event criteria of a creation without loading too. Nit
+  declined: "however" in the note and the approximate "only with the tags of the first tagged event" on aggregate-based
+  storage, because the text predates this change and its conclusion holds on both kinds of store.
+- Round 2, on the same head, the replies and the two edits: no major, no minor and 4 nit findings, nothing blocking
+  publication. The reviewer confirmed the claim again, and the "by design" wording against the Javadoc of both override
+  types and against `DefaultEventStoreTransaction`. Nit applied: the new clause of the body could suggest that other
+  commands are fully covered, so it now reads "but such criteria do not help a creation command handled without
+  loading". Nit applied as procedure: push and apply both edits before posting the first reply, because it names the
+  commit and says that the comment and the description are corrected. Nits declined: "however" and the approximate
+  wording for aggregate-based storage, for the same reasons as in round 1.
+
+After the work, the refs of the clone differ from those recorded before it only in the branch worktree and the Qodana
+worktree, both at the new head, as intended; the main working tree, the #5374 branch at `c3ecd4a9cb` and every other
+worktree kept their refs. The new commit is not pushed yet; the first reply names it by its short SHA, which resolves
+only after the push, so the branch is pushed before the replies are posted.
+
+Reply in the thread of inline comment 4841494153 (posted only after the author's approval):
+
+```markdown
+Right, thanks: on aggregate-based storage an append is checked only against the aggregates the command appends to, so a concurrent append under the other tag value is not detected. Rather than add per-store exceptions, 96d4593207 removes the sentence. The note keeps the warning about a creation command handled without loading and the advice to register the resolver before the first event is stored. I have also corrected the same statement in my [earlier comment](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7518240648) and in the pull request description.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+Reply in the thread of inline comment 4841494182 (posted only after the author's approval):
+
+```markdown
+No change here: an `AppendCriteriaBuilder` or `AppendCriteriaInterceptor` replaces the default criteria by design, both those collected during sourcing and those taken from the first tagged event of a creation without loading, so whoever registers one decides what may conflict with the decision. The note describes the default criteria.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+Proposed edit of the pull request body (applied only after the author's approval): the migration bullet qualified the
+`EventCriteria.either` alternative with a clause that implied the criteria cover other commands, so the edit changes
+only that clause and keeps the rest of the live body, including the summary that CodeRabbit appended, unchanged.
+
+Sentence before:
+
+```markdown
+The documentation shows how to register it and what the switch means: stored events keep their old tag values (and keys, for a mangled getter), so register it before the first event is stored, or build criteria that match both, for example with `EventCriteria.either`, which do not cover the conflict check of a creation command handled without loading.
+```
+
+Sentence after:
+
+```markdown
+The documentation shows how to register it and what the switch means: stored events keep their old tag values (and keys, for a mangled getter), so register it before the first event is stored, or build criteria that match both, for example with `EventCriteria.either`, but such criteria do not help a creation command handled without loading.
+```
+
+Proposed edit of the earlier pull request comment 7518240648 (applied only after the author's approval): the paragraph on
+the conflict check loses the removed claim, and an "Edited:" line is added before the footer; the rest of the comment
+stays as posted.
+
+Paragraph before:
+
+```markdown
+Conflict check of a creation without loading: correct. Criteria that match both tag values guard the conflict check of a command that sources with them, but a creation command that an entity handles without loading first is checked only against the tags of the first tagged event it appends, which have the values of the active resolver. 71c3dacef6 adds this to the migration note, with the advice to register the resolver before the first event is stored when an application has such commands.
+```
+
+Paragraph after:
+
+```markdown
+Conflict check of a creation without loading: correct. A creation command that an entity handles without loading first is checked only against the tags of the first tagged event it appends, which have the values of the active resolver. 71c3dacef6 adds this to the migration note, with the advice to register the resolver before the first event is stored when an application has such commands.
+```
+
+Added line, before the footer:
+
+```markdown
+_Edited: removed the claim that criteria matching both tag values guard the conflict check of a command that sources with them; it does not hold on aggregate-based storage, see the review thread on the migration note._
+```
