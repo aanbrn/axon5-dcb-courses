@@ -48,7 +48,9 @@ sections (`Generated 6/6 sections.`, +337/-205 lines, text outside the markers u
 multi-line bullet of `.planning/codebase/*.md` after its first line (UP-0023), so nothing was committed. Either fix
 unblocks the regeneration: the embed fix of UP-0023 or the link fix of UP-0022. Run it without `--auto`: until the
 UP-0025 fix ships, `--auto` skips the fallback sections, and even after it a section generated from an older map counts
-as edited (UP-0027). The author asked for the pull request for UP-0023 next.
+as edited (UP-0027). State of 2026-12-08: the UP-0023 fix pull request is paused while the maintainers are asked about
+scope on open-gsd/gsd-core#7038, and the write defect found while preparing it is reported as UP-0028
+(open-gsd/gsd-core#7119).
 
 ## Upstream records
 
@@ -68,6 +70,9 @@ as edited (UP-0027). The author asked for the pull request for UP-0023 next.
 - [UP-0027](../../../docs/upstream/0027-gsd-map-codebase-claude-md-not-refreshed.md) (reported as
   [open-gsd/gsd-core#7107](https://github.com/open-gsd/gsd-core/issues/7107)): `/gsd-map-codebase` never regenerates
   the instruction file.
+- [UP-0028](../../../docs/upstream/0028-gsd-markdown-write-changes-fenced-blocks.md) (reported as
+  [open-gsd/gsd-core#7119](https://github.com/open-gsd/gsd-core/issues/7119)): the shared Markdown write changes the
+  contents of fenced code blocks.
 
 This todo stays pending until link mode or embed mode is fixed upstream and the fix is adopted in `.claude/CLAUDE.md`,
 as the Solution section describes.
