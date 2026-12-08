@@ -1,0 +1,398 @@
+---
+id: "UP-0028"
+product: "gsd"
+product-version: "1.24.0"
+status: "open"
+workaround: false
+upstream: []
+reported: null
+updated: "2026-12-08"
+---
+
+# UP-0028: GSD's shared Markdown write changes the contents of fenced code blocks
+
+## Symptom
+
+A user runs `/gsd-new-project` on a project whose `.planning/PROJECT.md` holds a fenced code block under
+`## Constraints`, for example the build commands of the project. The last step of the workflow runs
+`gsd-tools generate-claude-md`, which copies the body of `## Constraints` into the project section of the project
+instruction file (`.claude/CLAUDE.md` for Claude Code). In the written file the code block has a blank line before and
+after every line that starts with `#` and a space, so a shell comment becomes three lines, and a blank line after a
+list-shaped line that is followed by a line without indentation, so a YAML sequence is split from the key after it.
+
+The cause is not the generator but the shared Markdown write: `platformWriteSync` runs every `.md` write through
+`normalizeContent`, whose `_normalizeMd` adds and removes blank lines by line shape. By default it does not look at
+fenced blocks:
+
+- a blank line before and after a line that starts with one to six `#` and white space, inside a fenced block too;
+- a blank line after a list line followed by a line that starts without white space, inside a fenced block too;
+- fence tracking by "the line starts with three backticks", so an inner three-backtick line of a four-backtick block
+  toggles the state and gets blank lines, and a `~~~` fence is not recognised;
+- in a write without a prior document, runs of three or more newlines collapse to one blank line, inside fenced
+  blocks too;
+- its list rule knows the `N.` ordered marker but not `N)`.
+
+The option `preserveFencedMarkdownStructure` stops the first two rules inside fenced blocks, but only `src/phase.cts`
+passes it, and even with it the inner-fence rule and the collapse still change fenced content.
+
+Found on 2026-12-07 while preparing the fix for open-gsd/gsd-core#7038
+([UP-0023](0023-gsd-claude-md-embed-mode-drops-content.md)): the maintainers' brief asks that a fenced block be kept
+whole or omitted whole in the embedded summaries, and review round 1 of the prepared change showed that the write adds
+blank lines inside every kept block, so "kept whole" cannot hold in the written file. The prepared change omits fenced
+blocks whole for that reason.
+
+Versions: the published 1.24.0 package and `next` at 9463e34dd81fafa39a139b1a0f090720bb5df31a; the three source files
+involved are unchanged on `next` at 0fa6cf0d3c (2026-12-08). Impact on this repository: none on its own instruction
+file, because the `## What This Is`, `## Core Value` and `## Constraints` sections of `.planning/PROJECT.md` hold no
+fenced block; it blocks a #7038 fix that keeps fenced blocks whole. `gsd` has no key that the dependency-update advisory
+compares, so the advisory never names this record.
+
+## Minimal reproduction
+
+Run on 2026-12-08 with the built files of the unpacked 1.24.0 package (`<package>`, from `npm pack
+@opengsd/gsd-core@1.24.0`) and of a build of `next` at 9463e34dd8 (`<next>`); both give byte-identical output. The
+installer and `npx` were not run; the draft names `npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md`,
+whose bin target is the same `gsd-core/bin/gsd-tools.cjs`.
+
+1. User path. In a fresh directory with `git init` and a fresh `HOME`, create `.planning/PROJECT.md`:
+
+   ````text
+   # Demo Project
+
+   ## What This Is
+
+   A demo service.
+
+   ## Constraints
+
+   Build and test with:
+
+   ```bash
+   # build the service
+   ./gradlew build
+   # run the tests
+   ./gradlew test
+   ```
+
+   CI matrix:
+
+   ```yaml
+   node:
+     - 22
+     - 24
+   os: linux
+   ```
+   ````
+
+2. Run `node <build>/gsd-core/bin/gsd-tools.cjs generate-claude-md` (`/gsd-new-project` runs
+   `gsd_run query generate-claude-md --output "$INSTRUCTION_FILE"`, line 1156 of `gsd-core/workflows/new-project.md`).
+   The constraints part of the project section of `.claude/CLAUDE.md`, line ends shown as `$`:
+
+   ````text
+   ```bash$
+   $
+   # build the service$
+   $
+   ./gradlew build$
+   $
+   # run the tests$
+   $
+   ./gradlew test$
+   ```$
+   $
+   CI matrix:$
+   $
+   ```yaml$
+   node:$
+     - 22$
+     - 24$
+   $
+   os: linux$
+   ```$
+   ````
+
+   A second run leaves the file byte-identical: the write is scoped to what changed against the file it replaces
+   (#5165), so the blank lines stay. `extractMarkdownSection` copies the lines of the section unchanged (read in
+   `src/profile-output.cts`); `normalizeContent('x.md', <section text>, {})` from the built module adds the same blank
+   lines, so the change comes from the write.
+
+3. Write probe. A `node -e` script calls `normalizeContent('x.md', fixture, opts)` from
+   `gsd-core/bin/lib/shell-command-projection.cjs` for a fixture with a `bash` block holding `# build the service`,
+   `./gradlew build`, `- item` and `next line`; a four-backtick block holding a `kotlin` block; a `text` block with
+   four blank lines in a row; a `~~~` block holding `# not a heading`; a list item holding an indented `sh` block with
+   `# comment`; and outside every fence `1. dot item` and `1) paren item`, each followed by a line without indentation.
+
+   - `{}`: blank lines around both `#` lines of the `bash` block and around `# not a heading` in the `~~~` block, one
+     after `- item`; in the four-backtick block a blank line after the outer opening fence, before the inner closing
+     fence and after it; the four blank lines collapse to one; a blank line between `1. dot item` and its next line,
+     none after `1) paren item`; the indented block in the list item is unchanged.
+   - `{ preserveFencedMarkdownStructure: true }`: the `bash` and `~~~` blocks are unchanged; the four-backtick block,
+     the collapse and the two list items change as with `{}`.
+   - `{ verbatim: true }` and `{ prior }` with the fixture as the prior document except one line of the `bash` block:
+     the output equals the input.
+
+## Root cause
+
+`src/shell-command-projection.cts` on `next` at 9463e34dd8 (identical at 0fa6cf0d3c):
+
+- `ContentNormalizationOptions.preserveFencedMarkdownStructure` (line 1269), with the doc comment "Bracket ROADMAP
+  writers preserve heading/list-shaped fenced examples." It came with `57942161d` (`fix(#5528)`, pull request #5750,
+  2026-10-27).
+- `_normalizeMd` (line 1292): the fence state uses `const fenceRegex = /^```/;` (line 1319), which matches any line
+  that starts with three backticks at column 0, so it misses `~~~` and indented fences and toggles on the inner line of
+  a longer fence. The canonical scanner `scanFencedBlocks` fills `insideSharedFence` only under the option (lines 1340
+  to 1345), and `normalizeStructuralLine` (line 1357) gates only the heading and list rules on it. The fence rules
+  (lines 1365 to 1367 and 1384) and the blank-run collapse `replace(/\n{3,}/g, '\n\n')` (line 1394, whole-document
+  mode only) ignore the option. The list rule (lines 1385 to 1388) matches `\d+\.` and not `\d+\)`.
+- `PlatformWriteOptions` has `verbatim` (line 1476) and `prior` (line 1484); `normalizeContent` (line 1537) returns the
+  content unchanged for `verbatim`, and `platformWriteSync` (line 2057) reads the destination file as `prior` for a
+  `.md` write (lines 2216 to 2220), which scopes the rules to the written junctions (#5165).
+
+`git grep "platformWriteSync("` finds 90 call sites in 32 files under `src`; only `src/phase.cts`, at lines 3089 and
+5212, passes `preserveFencedMarkdownStructure`. The `generate-claude-md` writes in `src/profile-output.cts` (lines
+1241 and 1298) and the `generate-claude-profile` writes (lines 1117 and 1120) pass only `allowSpecialTarget`. At the
+v1.24.0 commit the same code is at
+[`_normalizeMd`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L1288),
+[the fence rule](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L1315),
+[the list rule](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L1381)
+and
+[the collapse](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L1390).
+
+## Workaround
+
+None in code. Link mode for the project section (`claude_md_assembly.blocks.project: link`) writes
+`@.planning/PROJECT.md` instead of the section body (probe on `<next>`), so nothing fenced is written, but its import
+path is root-relative ([UP-0022](0022-gsd-claude-md-link-mode-relative-imports.md)). The prepared #7038 change
+omits fenced blocks whole because of this record. No file carries a marker for this record.
+
+## Removal criteria
+
+A GSD release whose Markdown writes leave every line inside a fenced block byte-identical, at least for the
+`generate-claude-md` writes, verified as below.
+
+## How to verify removal
+
+Run the user path of the minimal reproduction with the release and compare the project section with the fenced blocks
+of `.planning/PROJECT.md`: every line inside each block, blank lines included, is unchanged. Run the write probe with
+`{}`: every fenced block of the fixture is unchanged.
+
+## Prior reports
+
+Searched on 2026-12-08 in open-gsd/gsd-core, GET requests only: issues in every state with
+`gh search issues --include-prs=false`, pull requests in every state with `gh search prs`, and Discussions with the
+GraphQL `search` of type `DISCUSSION`, for each of "fenced" (90 issues, 100 pull requests, 0 discussions), "code fence"
+(10, 26, 0), "code block blank line" (0, 0, 0), "blank lines inside code block" (0, 0, 0), "inside fenced" (13, 16, 0),
+"fenced block normalization" (0, 0, 0), `normalizeContent` (8, 7, 0), `_normalizeMd` (10, 7, 0), `platformWriteSync`
+(26, 51, 0), `preserveFencedMarkdownStructure` (0, 1, 0), "markdown normalization" (3, 4, 0), "nested fence" (3, 10,
+0), "four backticks" (1, 3, 0), "tilde fence" (2, 4, 0), "blank line comment code block" (0, 0, 0), "CLAUDE.md code
+block" (0, 0, 0), "Constraints code block" (0, 0, 2) and "ordered list parenthesis" (0, 0, 0). The hits were read by
+title and filtered for writes that change Markdown; the Discord server the README links needs an account and was not
+searched. No issue, pull request or discussion reports that the write changes the contents of fenced blocks or
+proposes to make it fence-aware for all writes. Related, each different:
+
+- #3854 (closed): `phase.complete` injected blank lines into ROADMAP.md lists; fixed by keeping tight lists (#4049).
+- #4725 (closed): a blank line inserted into prose of a phase section; the "separate a list from a preceding
+  paragraph" rule was removed (#4842).
+- #5544 (closed): the write changed whitespace inside archived `<details>` blocks of ROADMAP.md.
+- #5165 (closed): among others, write-scoped normalization, so a rewrite changes only the lines it wrote (#5571).
+- #5528 (closed): its fix, pull request #5750, added `preserveFencedMarkdownStructure` for the bracket ROADMAP writers
+  only.
+- #6169 (open): plan rows go above a fenced `# comment` in ROADMAP.md, a reader issue, not the write.
+- #7040 (open, our UP-0025): `--auto` compares against text from before normalization.
+
+Verdict: no duplicate; a new Bug Report.
+
+## Upstream issue draft
+
+Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report.yml`, re-fetched at `next` on
+2026-12-08), posted with `gh issue create` from the block below, which holds every form field as `### <label>` in form
+order, as the form renders an issue body.
+
+Status on 2026-12-08: drafted, not published; independent review 1, the control review and a final check follow before
+the author's approval.
+
+Form: Bug Report, because the write changes the content of a file it is asked to write, which upstream
+`CONTRIBUTING.md` treats as a bug, not an enhancement. Impact `Minor — Cosmetic or edge case`: the probes show added and
+removed blank lines only; a shell script or a YAML sequence keeps its meaning, while a Markdown example inside a longer
+fence renders differently.
+
+Title: bug(write): the shared Markdown write adds blank lines inside fenced code blocks, so `generate-claude-md` changes code copied from `.planning/PROJECT.md`
+
+<!-- prettier-ignore -->
+````markdown
+### Pre-submission checklist
+
+- [X] I have searched existing issues and this bug has not already been reported
+
+### GSD Version
+
+1.24.0
+
+### Runtime
+
+Claude Code
+
+### Operating System
+
+macOS
+
+### Node.js Version
+
+v24.20.0
+
+### Shell
+
+/bin/zsh
+
+### Installation Method
+
+npx @opengsd/gsd-core@latest (fresh run)
+
+### What happened?
+
+I ran `/gsd-new-project` with a `.planning/PROJECT.md` whose `## Constraints` section holds the build commands of the project in a `bash` block. In `.claude/CLAUDE.md` the copied block has a blank line before and after each `# ...` comment, and a `yaml` block in the same section has a blank line between `- 24` and `os: linux`.
+
+The generator copies the section unchanged; the blank lines come from the shared Markdown write. `platformWriteSync` runs every `.md` write through `normalizeContent` → `_normalizeMd`, which by default does not look at fenced blocks:
+
+- a blank line before and after a line that starts with `#`–`######` and a space, also inside a fenced block;
+- a blank line after a list line followed by a line without indentation, also inside a fenced block;
+- fences are tracked as "the line starts with three backticks", so the inner ```` ``` ```` line of a four-backtick block gets blank lines and a `~~~` fence is not seen as a fence;
+- in a write with no prior document, runs of three or more newlines collapse to one blank line, also inside a fenced block.
+
+The section as written:
+
+~~~markdown
+```bash
+
+# build the service
+
+./gradlew build
+
+# run the tests
+
+./gradlew test
+```
+
+CI matrix:
+
+```yaml
+node:
+  - 22
+  - 24
+
+os: linux
+```
+~~~
+
+### What did you expect?
+
+The lines inside a fenced block written as given, as `preserveFencedMarkdownStructure` does for the bracket ROADMAP writers ("Bracket ROADMAP writers preserve heading/list-shaped fenced examples."). Even with that option, the inner fence line of a four-backtick block still gets blank lines and blank-line runs inside a block still collapse.
+
+### Steps to reproduce
+
+1. Create `.planning/PROJECT.md` with a `## Constraints` section that holds a fenced block with `# comment` lines, for example the fixture below.
+2. Run `/gsd-new-project` up to its last step, or run the generator directly (see below).
+3. Open `.claude/CLAUDE.md`: the block in the project section has blank lines around each comment line.
+
+<details>
+<summary>The same from the shell</summary>
+
+In an empty directory, run `git init`, create `.planning/PROJECT.md`:
+
+~~~markdown
+# Demo Project
+
+## What This Is
+
+A demo service.
+
+## Constraints
+
+Build and test with:
+
+```bash
+# build the service
+./gradlew build
+# run the tests
+./gradlew test
+```
+
+CI matrix:
+
+```yaml
+node:
+  - 22
+  - 24
+os: linux
+```
+~~~
+
+then run `npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md` and look at the project section of `.claude/CLAUDE.md`.
+
+</details>
+
+### Error output / logs
+
+_No response_
+
+### GSD Configuration
+
+_No response_
+
+### GSD State (if relevant)
+
+_No response_
+
+### Runtime settings.json (if relevant)
+
+_No response_
+
+### How often does this happen?
+
+Every time (100% reproducible)
+
+### Impact
+
+Minor — Cosmetic or edge case
+
+### Workaround (if any)
+
+Link mode for the project section (`claude_md_assembly.blocks.project: link`) writes `@.planning/PROJECT.md` instead of the copied text, so nothing fenced is written; see #7037 for its import path.
+
+### Additional context
+
+Claude Code 2.1.337, macOS 27.2.1, Node.js v24.20.0, zsh. Same output on 1.24.0 and on `next` at 9463e34dd8; the three files involved are unchanged on `next` at 0fa6cf0d3c.
+
+<details>
+<summary>Analysis</summary>
+
+At the v1.24.0 commit: [`_normalizeMd`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L1288), [the fence rule](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L1315) (`/^```/`), [the list rule](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L1381) and [the collapse](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L1390). `scanFencedBlocks` marks fenced lines only under `preserveFencedMarkdownStructure` (added by #5750 for #5528), and only the heading and list rules honor it. Of the 90 `platformWriteSync(` call sites under `src`, only the two in `src/phase.cts` pass the option; the `generate-claude-md` and `generate-claude-profile` writes in `src/profile-output.cts` do not.
+
+`normalizeContent('x.md', fixture, {})` on a fixture with a `bash` block, a four-backtick block, a `text` block with four blank lines and a `~~~` block changes all four; with `{ preserveFencedMarkdownStructure: true }` the `bash` and `~~~` blocks stay and the other two still change; `{ verbatim: true }` and a `prior` document leave the text unchanged. The list rule matches `1.` but not `1)`, so a `1)` item followed by an unindented line gets no blank line where a `1.` item does.
+
+</details>
+
+**Proposed fix**
+
+Could the write leave fenced content alone? Options, from the smallest:
+
+- The `generate-claude-md` and `generate-claude-profile` writes pass `preserveFencedMarkdownStructure`. This changes only their output; the inner-fence rule and the collapse still change fenced content.
+- The option also covers the inner-fence rule and the collapse, so no line inside a fenced block changes for the writers that pass it.
+- The default fence detection uses `scanFencedBlocks` for every rule and the collapse skips fenced blocks, so no write changes a line inside a fenced block. This changes the default output of every `.md` write that holds such a block.
+
+Which of these, if any, would you accept?
+
+**Related**
+
+- #7038: its brief asks that a fenced block be kept whole in the embedded codebase summaries, which the write prevents today.
+- #5165 (scoped writes), #5544, #3854 and #4725: earlier fixes of what the write changes outside fenced blocks.
+- #7040: `--auto` compares against text from before normalization.
+
+Happy to send a PR with a regression test for the option you pick.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+### Privacy Checklist
+
+- [X] I have reviewed all pasted output for PII (usernames, paths, API keys) and redacted where necessary
+````
