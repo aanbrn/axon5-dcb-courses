@@ -1568,3 +1568,15 @@ Added line, before the footer:
 ```markdown
 _Edited: removed the claim that criteria matching both tag values guard the conflict check of a command that sources with them; it does not hold on aggregate-based storage, see the review thread on the migration note._
 ```
+
+Publication on 2026-12-08, after the author approved the diff, both replies, both edits and this record: right before
+the push, #5387 was still at the head `71c3dacef6473058c8f99447c386c992033e748c` with no new comment or review, and
+the live body and comment 7518240648 still equalled the texts the edits were built from. The branch was pushed to the
+author's fork as a fast-forward to `96d45932073b1af27d1d5b7207a0b668d72dbc24`, without a force-push, and the pull request
+showed that head. The body was edited with the sentence above, and comment 7518240648
+([comment](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7518240648)) was edited as shown above, both
+before the replies, because the first reply refers to them. The first reply was posted in the thread of comment
+4841494153 ([reply](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4842316877)) and the second in the
+thread of comment 4841494182 ([reply](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4842317542)).
+All four read back equal to the drafts. Nothing was posted on the two architecture findings. Reading the pull request
+again after the push showed no new review and no maintainer comment.

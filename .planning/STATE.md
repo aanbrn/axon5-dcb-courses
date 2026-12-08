@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-08T14:31:25.794Z"
+last_updated: "2026-12-08T14:32:05.658Z"
 last_activity: 2026-12-08
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: 0513df4130ae7566c24086687072bf5b4b6e90ea
+state_head: 1915f5c6522325ba8a5da5b1477668331b846c5f
 progress:
   total_phases: 13
   completed_phases: 3
@@ -334,6 +334,7 @@ Recent decisions affecting current work:
 | 261208-p44 | Answer the CodeRabbit review of the UP-0004 pull request #5387: delegate-field fix, conflict-check note, replies, body edit | 2026-12-08 | efee3dc | [261208-p44-address-the-coderabbit-review-of-the-up-](./quick/261208-p44-address-the-coderabbit-review-of-the-up-/) |
 | 170 | Reword the UP-0004 marker of KotlinTagResolver: only payload tagging is replaced upstream, the D-10 idempotency tag stays | 2026-12-08 | c6c7abb | — |
 | 261208-syf | Answer the second CodeRabbit review of the UP-0004 pull request | 2026-12-08 | 0513df4 | [261208-syf-answer-the-second-coderabbit-review-of-t](./quick/261208-syf-answer-the-second-coderabbit-review-of-t/) |
+| 172 | Record the publication of the second UP-0004 CodeRabbit review response | 2026-12-08 | 1915f5c | — |
 
 ## Deferred Items
 
