@@ -214,11 +214,22 @@ runs reviewed `AxonIQ/AxonFramework` from the base `a43b1e85c1fc4683f4e9bf642316
   `value class LazyId(val raw: Lazy<String>)`, has the JVM type of the `box-impl` parameter, so the delegate is boxed
   into the value class. Declined: a value class over `Lazy` as the type of a delegated property is outside the typical
   cases that the author chose to support on 2026-12-08, and a name check for delegate fields would bring back the
-  special handling just removed.
+  special handling just removed. The decline was reversed on 2026-12-08 by an author decision after the public review
+  of #5387 raised the same finding: it was a mistake, and the fix is `60e101aafd`, see the subsection
+  `CodeRabbit review of AxonIQ/AxonFramework#5387 (2026-12-08)` at the end of the record.
 - Run 10, 2026-12-08: CLI 0.9.7, head `c016c96528`, mode OSS. 1 major finding, the finding of run 9 again. Declined
   for the reason given under run 9.
 - Run 11, 2026-12-08: CLI 0.9.7, head `b678de6c515144acc40bf28b640c2e4ce155c6b5`, the final head, mode OSS. 1 minor
   finding, the finding of runs 9 and 10 again. Declined for the reason given under run 9. No other finding is open.
+- Run 12, 2026-12-08: CLI 0.9.7, head `09927fcc4d`, the delegate fix and the first wording of the documentation
+  sentence of the response to the public review of #5387, base `a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, mode OSS.
+  "No new findings", with 1 previous finding.
+- Run 13, 2026-12-08: CLI 0.9.7, head `5fa2ed7dfd`, after the `$$` fold of the new constant, the same base, mode OSS.
+  "No new findings", with 1 previous finding.
+- Run 14, 2026-12-08: CLI 0.9.7, head `473907d870`, the documentation sentence reworded after independent review round
+  1, the same base, mode OSS. "No new findings", with 1 previous finding. The final head
+  `71c3dacef6473058c8f99447c386c992033e748c` differs from it only by one word in the documentation sentence and the
+  commit message ("first tagged event"); no further run was made, because the change touches no code.
 
 ## Upstream issue draft
 
@@ -1221,3 +1232,152 @@ upstream `main` was still at `a43b1e85c1fc4683f4e9bf6423160c5e3d231847` and #532
 `b678de6c515144acc40bf28b640c2e4ce155c6b5`; its title and body read back equal to the draft above. Then the note above,
 with `#<new PR>` replaced by `#5387`, was posted on #5374
 ([comment](https://github.com/AxonIQ/AxonFramework/pull/5374#issuecomment-7514418050)), and #5374 was closed.
+
+### CodeRabbit review of AxonIQ/AxonFramework#5387 (2026-12-08)
+
+The CodeRabbit bot reviewed #5387 at 10:56:43Z on 2026-12-08, review 6239005658, state `COMMENTED`
+([review](https://github.com/AxonIQ/AxonFramework/pull/5387#pullrequestreview-6239005658)). It holds one inline comment
+and two architecture findings; the walkthrough comment of 10:44:35Z repeats the architecture findings and rates the
+merge risk "Low".
+
+- Inline comment 4839679181 ([comment](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4839679181)),
+  minor, "Functional Correctness", on lines 165 to 200 of `AnnotationBasedKotlinTagResolver.kt`, titled "A delegate
+  field can be boxed as its value class". For a `@delegate:EventTag` property the resolver reads the `$delegate` field;
+  when the JVM type of that field equals the underlying JVM type of the value class, the delegate is passed to
+  `box-impl` and the tag is built from the wrong object. A `toString()` that reads the value can fail, and core does not
+  box delegate fields. The bot suggested excluding delegate fields by the name `<property>$delegate`.
+- Architecture finding 1, minor, reliability, inferred. On the create-without-load path, `DefaultEventStoreTransaction`
+  builds an ORIGIN conflict check from the tags of the first tagged event. After the switch, a create for the same ID
+  can pass that check when the earlier event carries only the old representation, and switching back gives the reverse
+  gap. The documented `EventCriteria.either` read migration does not change this check, and an
+  `AppendCriteriaInterceptor` can cover both representations.
+- Architecture finding 2, minor, reliability, inferred. The rejection of unsupported Kotlin members is not confined to
+  new appends. A historical event with a tagged companion-object field, which the default resolver accepted, can fail
+  after the switch before its regular event handler runs, because `TracingEventTagsHandlerEnhancerDefinition` resolves
+  the tags of the converted payload again. This needs an active span and event-tag enrichment on.
+
+Author decisions of 2026-12-08: fix the inline finding with a test case that fails on the old code; add a sentence on
+the conflict check to the migration part of the documentation; make no code change for the tracing finding and answer
+that it follows from the narrowed contract. The response comes as new commits on the published branch, with no history
+rewrite and no force-push, and nothing is pushed or posted before the author approves the diff and the replies.
+
+Reversal of the run 9 to 11 decline: local runs 9, 10 and 11 had raised the same delegate finding, and each time it was
+declined as outside the supported typical cases. That decline was a mistake. The class KDoc and the documentation page
+had promised core's tags for `@delegate:` tags, and the old code broke that promise for a value class over the
+delegate's own type: it silently gave a wrong tag instead of rejecting the member, which the narrowed contract does not
+allow. The bot posted the same finding publicly on #5387.
+
+Search right before the code and the texts, GET requests only: #5387 was open and ready for review at the head
+`b678de6c515144acc40bf28b640c2e4ce155c6b5`, its upstream CI was green (Test and Build on JDK 21 and 25, build, CLA, the
+CodeRabbit check), its only comment was the walkthrough and its only review the one above. No maintainer had commented
+on #5387, and #5328 had no comment after 10:44:37Z on 2026-12-07. `gh search prs` for `TagResolver` among open pull
+requests found only #4334, which is unrelated and known, and `gh search issues "value class"` updated on 2026-12-08 or
+later found nothing. `git fetch upstream main` returned the base `a43b1e85c1fc4683f4e9bf6423160c5e3d231847` again, so
+no rebase or merge was needed or done. Nothing stopped the work.
+
+The fix, `60e101aafd4b16e5a1c0e13e744ab7a70212471b` "[#5328] Keep the delegate of a delegated value class property
+unboxed", changes the resolver, the fixture and the delegate test. The delegate field is excluded from boxing by its
+name, the property name followed by the constant `DELEGATE_FIELD_SUFFIX`, written `$$"$delegate"` next to `BOX_METHOD`,
+as the bot suggested. A backing field can never have that name, and a property named `` `x$delegate` `` is compared with
+`x$delegate$delegate`. Backing fields and getters keep the type comparison, so a nullable value class over a primitive
+still is not boxed, and the comment above `holdsUnderlyingValue` now names the delegate field first. The case went into
+the existing delegate parity test, `tagged fields are read without calling their getters or initializing their
+delegates`, which compares the tags with `AnnotationBasedTagResolver` and checks that no delegate is initialized, rather
+than into a new table row: a third delegated property `lazyId: LazyId by lazy { ... }`, where the fixture
+`@JvmInline value class LazyId(val raw: Lazy<String>)` has a `toString()` that reads `raw.value`. The test class keeps
+its 36 tests.
+
+- Red, on the resolver of `b678de6c51`: the test failed on its parity assertion only, 36 tests with 1 failure. The
+  resolver tagged `lazyId$delegate=lazy_lazy_l`: the delegate was boxed into `LazyId` and its lazy value was
+  initialized.
+- Green: with the fix, all 36 tests passed.
+- Mutation check: with the old resolver copied over the fixed one, the new case failed again; with the fixed resolver
+  restored, all 36 tests passed.
+
+The documentation, `71c3dacef6473058c8f99447c386c992033e748c` "[#5328] Note the conflict check of a creation without
+loading", attaches three short sentences by a list continuation to the second bullet of the IMPORTANT block of the
+Kotlin event sourcing page, after the migration example: such criteria also guard the conflict check of a command that
+sources with them; a creation command that an entity handles without loading first is checked only against the tags of
+the first tagged event it appends, which have the values of the active resolver, so it misses a conflicting event
+stored with the old values; and if the application has such commands, register the resolver before the first event is
+stored. The `AppendCriteriaInterceptor` alternative that the bot named is left out to keep the note short. Before the
+push, the two new commits were reworded and amended several times; the history up to `b678de6c51` was never rewritten.
+
+Gates on the final head `71c3dacef6`, upstream `main` at the base:
+`./mvnw -B -V -pl common,eventsourcing,extensions/kotlin/kotlin,extensions/kotlin/kotlin-test,docs/_samples-kotlin -am verify`
+passed on Temurin 21 with 8146 tests, 0 failures, 0 errors, 682 skipped and 0 `checkstyle` violations in 13 modules;
+the test class passed on Temurin 25 with 36 tests; each of the two new commits builds on its own with `-DskipTests`; the
+diff from `b678de6c51` lists exactly the resolver, the test class, `tagResolverFixtures.kt` and `eventsourcing.adoc`.
+The same gates had passed on every intermediate head. The IntelliJ formatter with `axon_code_style.xml` reports only the
+unchanged line 18 of the module's `pom.xml`, as before. Qodana in diff mode from the base with the committed project
+profile first reported one new problem in main code, `CanConvertToMultiDollarString` on the new constant; it was fixed
+by writing the constant as `$$"$delegate"` and folded into the fix commit. The final Qodana run reported 59 problems,
+all of the accepted kinds: `UnusedSymbol` 34, `unused` 18, `SameReturnValue` 5, `FieldCanBeLocal` 1 and `EmptyMethod` 1.
+Compared with the 58 at `b678de6c51`, the only new one is `UnusedSymbol` `Property "lazyId" is never used` in the test
+fixture, of the same kind as its neighbours `lazyCourse` and `lazyBox`, which are read only through reflection. No
+suppression and no baseline.
+
+Local CodeRabbit review: runs 12 to 14, each preceded by the version check against the pin, found no new finding; see
+the section `Local CodeRabbit review` above.
+
+Independent review, each round by a fresh agent given only the review brief:
+
+- Round 1, on the predecessors `4abe73eb6d` and `5fa2ed7dfd` of the two commits: 1 major, 2 minor and 4 nit findings.
+  The major: the documentation sentence, the docs commit message and the pull request reply said that any command
+  appending without sourcing is checked against the tags of its event, while in core only a creation command that an
+  entity handles without loading (`CREATE_WITHOUT_LOAD`, set in `EntityCommandHandlingComponent`) gets that ORIGIN
+  condition, and any other command that does not source has no append condition; fixed in all three places. Minor,
+  fixed: "cover reads only" was misleading, because criteria used for sourcing also become the append condition of
+  that command. Minor, fixed: the tracing paragraph did not acknowledge event types that are only handled anymore; the
+  reply now names the traced handler with event-tag enrichment on. The nits were applied: the run-on sentence was
+  split, the "has to" wording softened and the first commit body reworded. The reviewer confirmed in its own scratch
+  copy that the new case fails on the resolver of `b678de6c51`, and that the fix is correct and minimal.
+- Round 2, on `60e101aafd` and `473907d870`: no major, 1 minor and 4 nit findings, nothing blocking publication. Minor:
+  the `EventCriteria.either` sentence of the pull request body now overstates what such criteria cover; answered with
+  the proposed body edit below, for the author's approval. Nits applied: "first tagged event" in the documentation, the
+  commit message and the reply, and the inline reply now says that backing fields and getters are boxed "when they hold
+  the underlying value". Nits declined: the `AppendCriteriaInterceptor` alternative and the reverse switch are not
+  mentioned, because the note stays short and "stored with the old values" covers both directions. The reviewer
+  reconfirmed the red run on the resolver of `b678de6c51` and checked the claims against `DefaultEventStoreTransaction`
+  and `TracingEventTagsHandlerEnhancerDefinition`.
+
+After the work, the refs of the clone differ from those recorded before it only in the branch worktree and the Qodana
+worktree, both at the final head, as intended; the main working tree, the #5374 branch at `c3ecd4a9cb` and every other
+worktree kept their refs. The two new commits are not pushed yet; the replies name them by short SHAs, which resolve
+only after the push, so the branch is pushed before the replies are posted.
+
+Reply in the thread of the inline comment (posted only after the author's approval):
+
+```markdown
+Right, thanks: the type comparison could not tell the delegate field from a backing field that holds the underlying value. Fixed in 60e101aafd: the `<property>$delegate` field is excluded from boxing by its name, so `@delegate:EventTag` tags stay as `AnnotationBasedTagResolver` gives them, while backing fields and getters of value class properties are still boxed when they hold the underlying value. The delegate test now has a property of a value class over `Lazy`, which fails without the fix.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+Comment on the pull request (posted only after the author's approval):
+
+```markdown
+On the two architecture findings:
+
+Conflict check of a creation without loading: correct. Criteria that match both tag values guard the conflict check of a command that sources with them, but a creation command that an entity handles without loading first is checked only against the tags of the first tagged event it appends, which have the values of the active resolver. 71c3dacef6 adds this to the migration note, with the advice to register the resolver before the first event is stored when an application has such commands.
+
+Tracing of historical events: no code change. The resolver deliberately rejects tagged members it does not support, such as a property of a companion object, wherever tags are resolved, as the documentation states, so switching to it assumes that the tagged members of the payload types are supported ones. For an event type that is still appended, this shows on its first append after the switch; for one that is only handled anymore, it shows in a traced event handler with event-tag enrichment on. The remedy is the same in both cases: move the tag to a supported member.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+Proposed edit of the pull request body (applied only after the author's approval): the migration bullet named criteria
+built with `EventCriteria.either` as an equal alternative to registering the resolver early, so the edit qualifies only
+that sentence and keeps the rest of the live body, including the summary that CodeRabbit appended to it, unchanged.
+
+Sentence before:
+
+```markdown
+The documentation shows how to register it and what the switch means: stored events keep their old tag values (and keys, for a mangled getter), so register it before the first event is stored, or build criteria that match both, for example with `EventCriteria.either`.
+```
+
+Sentence after:
+
+```markdown
+The documentation shows how to register it and what the switch means: stored events keep their old tag values (and keys, for a mangled getter), so register it before the first event is stored, or build criteria that match both, for example with `EventCriteria.either`, which do not cover the conflict check of a creation command handled without loading.
+```
