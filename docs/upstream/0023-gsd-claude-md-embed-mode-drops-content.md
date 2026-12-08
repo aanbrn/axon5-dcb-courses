@@ -242,7 +242,10 @@ comment of 2026-11-13 and no pull request. Issues and pull requests, at most 20 
 external dependencies in core". The runtime dependencies of the package at `next` are `@anthropic-ai/claude-agent-sdk`
 and `ws`. Result: no competing pull request and no maintainer decision since the triage; a CommonMark parser dependency
 is outside the project's rules, which is why the comment below names the hand-written reader as the first root
-problem.
+problem. The search was repeated on 2026-12-08 right before the texts went to the author, GET requests only: #7038
+still holds only the triage comment, `gh pr list --search 7038 --state all` lists only #7103, and the open pull
+requests that touch `src/profile-output.cts` (#7103, #7075) or `src/shell-command-projection.cts` (#6948, #6923,
+#5550) are for other issues. No competing pull request and no maintainer comment.
 
 ## Upstream issue draft
 
@@ -510,13 +513,14 @@ the pull request stopped before that step. Nothing was pushed.
 
 Target: a comment on open-gsd/gsd-core#7038, posted after the UP-0028 issue.
 
-Status on 2026-12-08: drafted, not published; independent review 1, the control review and a final check follow before
-the author's approval.
+Status on 2026-12-08: drafted, not published. Independent review 1, the control review and a final check passed with
+their findings applied; the draft awaits the author's approval.
 
 Publication note: the token `#NNNN` is replaced by the number of the UP-0028 issue once that issue is posted. Each
 paragraph of the draft is already one line, as GitHub renders every single newline in a comment as a line break. The
 two examples were run through `generate-claude-md` of a build of the prepared change on 2026-12-08, and the rules they
-cite are examples 318 and 245 of the CommonMark 0.31.2 specification.
+cite are examples 318 and 245 of the CommonMark 0.31.2 specification. Posting order: the UP-0028 issue first, then
+this comment with `#NNNN` replaced by its number; both records are updated after posting.
 
 Disposition of independent review 1 (0 Blocker, 2 Major, 3 Minor and 1 optional Nit on this text; the reviewer
 confirmed both examples on a build of the prepared change, the two specification examples, the dependency rule and
@@ -545,6 +549,11 @@ rule, the import and the summary of the review rounds):
 - Minor: option (i) was hard to parse and "skipped" was ambiguous; it now says that fenced blocks are omitted whole,
   so a `# comment` inside one is no longer taken for a heading, and that a bulleted or numbered item keeps its indented
   continuation lines.
+
+Disposition of the final check (0 Blocker, 0 Major and 1 Minor on this text; the reviewer confirmed problem 2 with a
+probe of the prepared change and of the write, and the two examples once more): option (i) left open what happens to
+a fenced block inside an item; it now says that every fenced block is omitted whole, also one inside an item, and
+that (i) takes part of the prepared change instead of calling it a subset.
 
 <!-- prettier-ignore -->
 ````markdown
@@ -592,7 +601,7 @@ The summary writes:
 
 Which scope would you like?
 
-- **(i) A reduced line-level fix.** Fenced blocks are omitted whole (a `# comment` inside one is no longer taken for a heading); a bulleted or numbered item keeps its indented continuation lines; numbered items are kept; and a document in which the filter keeps nothing is no longer embedded whole with its level-one heading. This fixes the cut bullets and the empty fences of the issue, but not lazy continuation lines (without indentation) or further paragraphs inside an item. It is a subset of the prepared change.
+- **(i) A reduced line-level fix.** Every fenced block is omitted whole, also one inside an item (a `# comment` inside one is no longer taken for a heading); a bulleted or numbered item keeps its other indented continuation lines; numbered items are kept; and a document in which the filter keeps nothing is no longer embedded whole with its level-one heading. This fixes the cut bullets and the empty fences of the issue, but not lazy continuation lines (without indentation) or further paragraphs inside an item. It takes part of the prepared change.
 - **(ii) The full block-aware summary, as prepared.** List items keep their continuation lines and the fenced blocks inside them, fenced blocks outside items are omitted whole, and the documentation says what embed keeps. This targets the brief, but the reader approximates CommonMark: today a fence on an item's marker line or in a third-level item can still produce an empty or unclosed fence, and cases like these will keep coming.
 - **(iii) Wait for #6159.** With link mode as the default for these sections the summary is no longer used by default. Embed mode keeps today's behaviour, and link mode with the default `.claude/CLAUDE.md` also needs #7037.
 

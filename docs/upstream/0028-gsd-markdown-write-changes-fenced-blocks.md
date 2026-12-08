@@ -204,14 +204,20 @@ proposes to make it fence-aware for all writes. Related, each different:
 
 Verdict: no duplicate; a new Bug Report.
 
+The search was repeated on 2026-12-08 right before the texts went to the author, GET requests only: issues and pull
+requests for `normalizeContent` (15 listed), `_normalizeMd` (17), `preserveFencedMarkdownStructure` (1),
+`platformWriteSync` (30), "fenced block normalization" and "fenced block blank line" (0 each) hold nothing created
+after 2026-12-07 except #7103, which fixes #7040; the open pull requests that touch `src/shell-command-projection.cts`
+(#6948, #6923 and #5550) change no normalization or fence code. No duplicate.
+
 ## Upstream issue draft
 
 Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report.yml`, re-fetched at `next` on
 2026-12-08), posted with `gh issue create` from the block below, which holds every form field as `### <label>` in form
 order, as the form renders an issue body.
 
-Status on 2026-12-08: drafted, not published; independent review 1, the control review and a final check follow before
-the author's approval.
+Status on 2026-12-08: drafted, not published. Independent review 1, the control review and a final check passed with
+their findings applied; the draft awaits the author's approval.
 
 Disposition of independent review 1 (0 Blocker, 0 Major, 2 Minor and 3 Nit on this text; the reviewer reproduced the
 user path on 1.24.0 and `next`, confirmed every `normalizeContent` claim, the permalinks, the option's origin and
@@ -237,6 +243,11 @@ user path on both builds, confirmed the counts, the option's callers, the permal
   command does at its end; the sentence on the `1)` list rule, which concerns text outside fenced blocks, left the
   draft (it stays in the probe above); `next` moved to 792f432838, which changes none of the three files, and the draft
   names that commit.
+
+Disposition of the final check (0 Blocker, 0 Major and 2 Nit on this text; the reviewer reproduced the user path on
+1.24.0, `next` and a build of the prepared change, and confirmed the `prior` sentence, the commit on `next` and the
+form layout): the collapse bullet now says that with a prior document it applies to lines new to the file, and step 1
+says that `/gsd-new-project` writes the `PROJECT.md` and the fenced block comes from the user's constraints.
 
 Form: Bug Report, because the write changes the content of a file it is asked to write, which upstream
 `CONTRIBUTING.md` treats as a bug, not an enhancement. Impact `Minor — Cosmetic or edge case`: the probes show added and
@@ -284,7 +295,7 @@ The generator copies the section body unchanged; the blank lines come from the s
 - a blank line before and after a line that starts with `#`–`######` and a space, also inside a fenced block;
 - a blank line after a list line followed by a line without indentation, also inside a fenced block;
 - fences are tracked as "the line starts with three backticks", so the inner ```` ``` ```` line of a four-backtick block gets blank lines and a `~~~` fence is not seen as a fence;
-- in a write with no prior document, runs of three or more newlines collapse to one blank line, also inside a fenced block.
+- runs of three or more newlines collapse to one blank line, also inside a fenced block (in a write with a prior document, only in lines new to the file).
 
 The two blocks as written to `.claude/CLAUDE.md`:
 
@@ -317,7 +328,7 @@ The lines inside a fenced block written as given, as `preserveFencedMarkdownStru
 
 ### Steps to reproduce
 
-1. Have a `.planning/PROJECT.md` whose `## Constraints` section holds a fenced block with `# comment` lines, as `/gsd-new-project` writes it, for example the fixture below.
+1. Have a `.planning/PROJECT.md` as `/gsd-new-project` writes it, whose `## Constraints` section holds a fenced block with `# comment` lines, for example the fixture below.
 2. Run `generate-claude-md`, as `/gsd-new-project` does at its end (see below).
 3. Open `.claude/CLAUDE.md`: the block in the project section has blank lines around each comment line.
 
