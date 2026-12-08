@@ -1,0 +1,1 @@
+Add an opt-in AnnotationBasedKotlinTagResolver for Kotlin value class tags
