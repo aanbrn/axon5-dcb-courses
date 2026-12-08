@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-06"
+date: "2026-12-08"
 decision-makers: ["repository author"]
 ---
 
@@ -176,6 +176,8 @@ resolution recorded. The CLI is pinned, with checksums, in the opt-in mise envir
 selected with `MISE_ENV=upstream`), which CI and other contributors never select, and its login stays in the home
 directory, never in the repository (`docs/tooling.md`, "Upstream pull request review"). Issue drafts stay with the
 fresh-agent review, and CodeRabbit on this repository's own pull requests is a separate decision.
+The pin fixes what is installed and not what runs, because the CLI replaces itself during a run; the
+amendment of 2026-12-08 below adds the version check.
 
 The free-only gate passed on 2026-12-06, so the review costs nothing beyond the maintainer's time:
 
@@ -197,6 +199,17 @@ The free-only gate passed on 2026-12-06, so the review costs nothing beyond the 
 
 The case in point is the CodeRabbit review of AxonIQ/AxonFramework#5374 (UP-0004, quick task 261204-t8e), which found
 problems that the fresh-agent review rounds had missed.
+
+Amendment of 2026-12-08 (author decision): the upstream work of 2026-12-04 to 2026-12-08 showed gaps in the rules above.
+The rules below apply to every upstream text and pull request, each with the reason that prompted it.
+
+- **CodeRabbit version.** The CodeRabbit CLI replaces itself in place during a run, so the pin in `mise.upstream.toml`
+  fixes the install and not the version that runs. Before each local review, `coderabbit --version` is compared with the
+  pin; on a mismatch the review waits until the pin is restored as `docs/tooling.md`, "Upstream pull request review",
+  describes; the record logs the version printed right before each run; and `coderabbit update` is never run. Why: UP-0025
+  found that `coderabbit --version` printed 0.9.8 under the 0.9.7 pin on 2026-12-07, and UP-0024 had recorded 0.9.7 for
+  all seven of its runs, although the 0.9.8 binary was put in place at 15:46Z on 2026-12-06, as its run 1 ended, so its
+  runs 2 to 7 ran 0.9.8 (corrected on 2026-12-08).
 
 ### Consequences
 
@@ -268,3 +281,5 @@ problems that the fresh-agent review rounds had missed.
   past `open`. UP-0004 records the overlap that prompted it.
 - The second amendment of 2026-12-06 (author decision, recorded by quick task 261206-qr3) added the local CodeRabbit
   review under Publication, its record section `Local CodeRabbit review` and its tooling in `docs/tooling.md`.
+- The amendment of 2026-12-08 (author decision, recorded by quick task 261208-br8) added under Publication the CodeRabbit
+  version check. UP-0024 got a dated correction of its CLI versions, and `docs/tooling.md` the check and the restore.
