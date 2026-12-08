@@ -513,8 +513,11 @@ the pull request stopped before that step. Nothing was pushed.
 
 Target: a comment on open-gsd/gsd-core#7038, posted after the UP-0028 issue.
 
-Status on 2026-12-08: drafted, not published. Independent review 1, the control review and a final check passed with
-their findings applied; the draft awaits the author's approval.
+Status on 2026-12-08: published as
+[a comment on #7038](https://github.com/open-gsd/gsd-core/issues/7038#issuecomment-7501539727) with
+`gh issue comment --body-file`, after independent review 1, the control review, a final check and the author's
+approval of the text, and after the UP-0028 issue was posted as #7119. The token `#NNNN` was replaced by #7119 before
+posting, and the block below carries #7119; the body read back through the API equals it.
 
 Publication note: the token `#NNNN` is replaced by the number of the UP-0028 issue once that issue is posted. Each
 paragraph of the draft is already one line, as GitHub renders every single newline in a comment as a line break. The
@@ -597,7 +600,7 @@ The summary writes:
 
 </details>
 
-**2. The shared Markdown write changes fenced blocks.** The write that persists `.claude/CLAUDE.md` normalizes Markdown line by line and adds blank lines around `#` lines and after list lines inside fenced blocks; `generate-claude-md` passes no option that prevents this. A fenced block that the summary keeps whole therefore arrives altered. I reported this separately as #NNNN. Until it is fixed, the prepared change omits fenced blocks outside list items whole, as the brief allows; a fenced block inside a kept item is kept indented with the item, which the write leaves alone except that it collapses runs of blank lines.
+**2. The shared Markdown write changes fenced blocks.** The write that persists `.claude/CLAUDE.md` normalizes Markdown line by line and adds blank lines around `#` lines and after list lines inside fenced blocks; `generate-claude-md` passes no option that prevents this. A fenced block that the summary keeps whole therefore arrives altered. I reported this separately as #7119. Until it is fixed, the prepared change omits fenced blocks outside list items whole, as the brief allows; a fenced block inside a kept item is kept indented with the item, which the write leaves alone except that it collapses runs of blank lines.
 
 Which scope would you like?
 

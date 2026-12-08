@@ -2,10 +2,10 @@
 id: "UP-0028"
 product: "gsd"
 product-version: "1.24.0"
-status: "open"
+status: "reported"
 workaround: false
-upstream: []
-reported: null
+upstream: ["https://github.com/open-gsd/gsd-core/issues/7119"]
+reported: "2026-12-08"
 updated: "2026-12-08"
 ---
 
@@ -216,8 +216,11 @@ Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report
 2026-12-08), posted with `gh issue create` from the block below, which holds every form field as `### <label>` in form
 order, as the form renders an issue body.
 
-Status on 2026-12-08: drafted, not published. Independent review 1, the control review and a final check passed with
-their findings applied; the draft awaits the author's approval.
+Status on 2026-12-08: posted as [open-gsd/gsd-core#7119](https://github.com/open-gsd/gsd-core/issues/7119) with
+`gh issue create --body-file`, after independent review 1, the control review, a final check and the author's approval
+of the text. Title and body read back with `gh issue view 7119 --json title,body` equal the title line and the block
+below. A non-collaborator cannot set labels, so the form's `bug` label is left to the maintainers; read back right
+after posting, the issue carried only `needs-triage`.
 
 Disposition of independent review 1 (0 Blocker, 0 Major, 2 Minor and 3 Nit on this text; the reviewer reproduced the
 user path on 1.24.0 and `next`, confirmed every `normalizeContent` claim, the permalinks, the option's origin and
