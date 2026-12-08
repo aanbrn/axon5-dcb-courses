@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7039", "https://github.com/open-gsd/gsd-core/pull/7075"]
 reported: "2026-12-06"
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 # UP-0024: The Project Skills table of `generate-claude-md` misreads block scalar and quoted skill descriptions
@@ -194,32 +194,34 @@ labels `bug` and `confirmed-bug`. No other search, for example for open or draft
 ## Local CodeRabbit review
 
 `open-gsd/gsd-core` has a `.coderabbit.yaml`, so ADR-0013 asks for a local review, although CodeRabbit is not installed
-on the repository. Every run used CLI 0.9.7, as `coderabbit --version` printed, pinned through `MISE_ENV=upstream`,
-inside the upstream clone, whose `origin` is the author's fork and whose `upstream` is `open-gsd/gsd-core`, with
-`review --committed --base-commit <sha> --fresh --plain`. The mode was Free in every run, determined from the line the
-CLI printed, which says, without the repository name that opens it, "is not connected to a CodeRabbit organization you
-can access, so this review will use the free CLI allowance." The CLI named the author's fork there, because it took the
-repository from the `origin` remote and not from `upstream`. This section was written on 2026-12-07, after the pull
-request was opened, from the notes of the session; the raw CLI outputs were kept only in a scratch directory of the
-session and are gone.
+on the repository. Run 1 used CLI 0.9.7, as `coderabbit --version` printed, pinned through `MISE_ENV=upstream`, and
+printed the banner `New update available! 0.9.7 -> 0.9.8`. During run 1 the CLI replaced its own binary in the 0.9.7
+install directory, so runs 2 to 7 ran CLI 0.9.8 while the pin stayed 0.9.7 (see the correction at the end of this
+section). Every run took place inside the upstream clone, whose `origin` is the author's fork and whose `upstream` is
+`open-gsd/gsd-core`, with `review --committed --base-commit <sha> --fresh --plain`. The mode was Free in every run,
+determined from the line the CLI printed, which says, without the repository name that opens it, "is not connected to a
+CodeRabbit organization you can access, so this review will use the free CLI allowance." The CLI named the author's fork
+there, because it took the repository from the `origin` remote and not from `upstream`. This section was written on
+2026-12-07, after the pull request was opened, from the notes of the session; the raw CLI outputs of all seven runs are
+kept outside the repository, and were found on 2026-12-08.
 
 - Run 1, 2026-12-06: CLI 0.9.7, repository `open-gsd/gsd-core`, base `3102e77c9886aa2369a2abbd8833d24fbcc6a455`, head
   `a302d5293a126063526312c7dba9217920d9d488`, mode Free from the printed line. No findings, 3 files reviewed.
-- Run 2, 2026-12-06: CLI 0.9.7, repository `open-gsd/gsd-core`, base `a59ff78ac1b2e84e08b596f92c4da926e343375e` (after a
+- Run 2, 2026-12-06: CLI 0.9.8, repository `open-gsd/gsd-core`, base `a59ff78ac1b2e84e08b596f92c4da926e343375e` (after a
   rebase), head `9260ff79ee902fe58b7694704c7dbeebad4f56c2` (the selector design), mode Free from the printed line. Two
   minor findings: (a) a comment-only header, `description: # summary` with an indented `Run tests`, rendered
   `# summary Run tests`; (b) an empty `description:` with a plain next-line value went through YAML and lost the text
   after ` #`. Both were fixed first in `c583b91eddbf7c6f07f4bc80be36f7e65c6c81c7`, which extended the selector, and then
   superseded by the redesign `dfc98d493b262e45b57817854559afcba0d8d4e1`; with it (a) renders `Run tests` and (b) is the
   disclosed YAML comment behaviour, and test rows pin both.
-- Run 3, 2026-12-06: CLI 0.9.7, repository `open-gsd/gsd-core`, base `a59ff78ac1b2e84e08b596f92c4da926e343375e`, head
+- Run 3, 2026-12-06: CLI 0.9.8, repository `open-gsd/gsd-core`, base `a59ff78ac1b2e84e08b596f92c4da926e343375e`, head
   `c583b91eddbf7c6f07f4bc80be36f7e65c6c81c7`, mode Free from the printed line. Two minor findings: (a) comment lines
   between `description:` and a next-line block scalar made the selector skip YAML; (b) a blank separation line before a
   next-line quoted value cleared the line reader's state, giving an empty cell. Both were resolved by the redesign
   `dfc98d493b262e45b57817854559afcba0d8d4e1`, which hands them to YAML, with the test rows
   `a comment-only header and a comment line before a folded next-line value` and
   `a blank line before a double-quoted next-line value` added.
-- Run 4, 2026-12-06: CLI 0.9.7, repository `open-gsd/gsd-core`, base `a59ff78ac1b2e84e08b596f92c4da926e343375e`, head
+- Run 4, 2026-12-06: CLI 0.9.8, repository `open-gsd/gsd-core`, base `a59ff78ac1b2e84e08b596f92c4da926e343375e`, head
   `dfc98d493b262e45b57817854559afcba0d8d4e1`, mode Free from the printed line. A first attempt, the fourth review within
   the hour, was refused with "Review limit reached" (the Free CLI allows 3 reviews per hour). The rerun after the reset
   reported "No new findings". The CLI still listed the two findings of run 3 as previous findings, because it keeps them
@@ -229,8 +231,8 @@ The commits after run 4 and before the maintainer review were not re-reviewed by
 (`5a276ea`), rebased the branch onto `09a591d6f` without conflicts (`4ac233e8b`) and backfilled the pull request number
 of the changeset (`afe3c6b26af57ef29d4763ea10ecd6bda8b0676e`).
 
-Runs 5 to 7 reviewed the review-response commits on 2026-12-07, with the same CLI, mode and flags, comparing the branch
-against the local `next`; the CLI printed `Compare : fix/7039-skill-description-yaml → next` and not the base SHA, so
+Runs 5 to 7 reviewed the review-response commits on 2026-12-07, with CLI 0.9.8 and the same mode and flags, comparing the
+branch against the local `next`; the CLI printed `Compare : fix/7039-skill-description-yaml → next` and not the base SHA, so
 no base SHA is recorded. Each head below is the commit made shortly before the run, matched by time from the reference
 log of the clone and the times of the saved outputs (`cr5.log` to `cr7.log` in the session's scratch directory). All
 three printed the Free-mode line and reviewed three files: `.changeset/lively-wasps-parade.md`,
@@ -245,6 +247,17 @@ three printed the Free-mode line and reviewed three files: `.changeset/lively-wa
   a previous finding.
 - Run 7, head `75795e51e11caa5ea5c85ec65503c99841a09200`: "No new findings", with the same previous finding listed,
   because `coderabbit review findings --clear` was not run.
+
+Correction of 2026-12-08: this section first said that every run used CLI 0.9.7, taken from the notes of the session,
+and that the raw CLI outputs were lost. Both statements were wrong. The outputs of all seven runs are kept outside the
+repository. The output of run 1 was created at 2026-12-06T15:44:04Z and last written at 15:46:19Z, and it shows the
+banner `New update available! 0.9.7 -> 0.9.8`. The binary in the 0.9.7 install directory was created at 15:44:18Z and
+changed at 15:46:19Z, the end of run 1, so the CLI replaced its own binary during that run. The outputs of runs 2 to 4
+were written between 16:07Z and 16:47Z on 2026-12-06 and those of runs 5 to 7 between 04:13Z and 04:27Z on 2026-12-07,
+and none of the six shows the banner. On 2026-12-08 the SHA-256 of the installed binary equalled the one of the binary
+in the 0.9.8 release archive of `cli.coderabbit.ai` and differed from the 0.9.7 one, as
+[UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md) found on 2026-12-07. So run 1 ran CLI 0.9.7, and runs 2 to 7
+ran CLI 0.9.8. `coderabbit update` was not run. The findings and resolutions above are unchanged.
 
 ## Upstream issue draft
 

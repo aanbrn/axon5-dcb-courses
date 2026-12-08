@@ -58,7 +58,8 @@ decision awaiting the author's confirmation is answered there, not only logged i
 was tried or decided and answers each of them; when the outcome takes noticeable time, a short acknowledgment comes
 first and the outcome follows in a later comment. No answer states only thanks or what a cross-reference already
 shows. Every statement is verified against the facts before posting, and each comment passes the same approval, as
-ADR-0013 prescribes under "Publication (UPS-03)".
+ADR-0013 prescribes under "Publication (UPS-03)". A maintainer's suggestion of how to build a fix is the exception to
+the acknowledgment: it is answered with the prepared pull request (ADR-0013, amendment of 2026-12-08).
 -->
 
 # UP-NNNN: <short title of the defect>
@@ -104,7 +105,8 @@ instead of opening a duplicate. When no search was recorded, say so plainly inst
 Optional in the template, required by ADR-0013 before a pull request goes to an upstream repository that runs CodeRabbit,
 and deleted otherwise. One entry per review run, with:
 
-- the date and the CLI version (`coderabbit --version`);
+- the date and the CLI version that `coderabbit --version` printed right before the run, checked against the pin
+  (ADR-0013, amendment of 2026-12-08, and `docs/tooling.md`);
 - the upstream repository, the base revision (the full SHA passed to `--base-commit`) and the reviewed head;
 - the mode, OSS or Free, and how it was determined;
 - every finding with its resolution, either fixed with the commit or answered with the reason. A run without findings

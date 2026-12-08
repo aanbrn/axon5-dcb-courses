@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-08T01:11:17.198Z"
+last_updated: "2026-12-08T02:07:23.126Z"
 last_activity: 2026-12-08
 last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 25190372e8081cf8a60dae9d68463f2a2944f84e
+state_head: 0abc25f5a0cdd2453dc23a384f5df200b860b9f3
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-08 - Quick task 261208-9r4: UP-0028 posted as #7119, scope comment posted on #7038
+Last activity: 2026-12-08 - Completed quick task 261208-br8: ADR-0013 amended with the upstream lessons of 2026-12-04..08
 
 Progress: [██░░░░░░░░] 23%
 
@@ -327,6 +327,7 @@ Recent decisions affecting current work:
 | 162 | Apply the UP-0027 control review and final check, and record the publication as #7107 | 2026-12-07 | 585eb2c | — |
 | 261207-w5k | Upstream fix PR for #7038 (UP-0023): paused for a maintainer question on scope | 2026-12-08 | 95c9b2a | [261207-w5k-prepare-the-upstream-fix-pull-request-fo](./quick/261207-w5k-prepare-the-upstream-fix-pull-request-fo/) |
 | 261208-9r4 | #7038 scope comment and UP-0028 issue (#7119) posted | 2026-12-08 | 2519037 | [261208-9r4-draft-review-and-present-for-approval-th](./quick/261208-9r4-draft-review-and-present-for-approval-th/) |
+| 261208-br8 | Amend ADR-0013 with the upstream lessons of 2026-12-04..08; correct UP-0024 CodeRabbit versions | 2026-12-08 | 0abc25f | [261208-br8-amend-adr-0013-with-the-upstream-lessons](./quick/261208-br8-amend-adr-0013-with-the-upstream-lessons/) |
 
 ## Deferred Items
 

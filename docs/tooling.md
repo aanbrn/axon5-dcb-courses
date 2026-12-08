@@ -554,7 +554,11 @@ CLI command outside the Review block below runs through `MISE_ENV=upstream mise 
 checks the CLI itself. Never run `coderabbit update`: it replaces the pinned binary with the latest release. The CLI
 prints a prompt to install CodeRabbit skills (`coderabbit skills`) and an update banner (`Run: coderabbit update`).
 Ignore both: the review uses the CLI alone ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md)), and
-`coderabbit update` is never run.
+`coderabbit update` is never run. The CLI also replaces itself in place during a run, without that command, so the pin
+fixes the install and not the version that runs
+([UP-0025](upstream/0025-gsd-claude-md-auto-false-manual-edit.md),
+[UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). The vendor's CLI reference names no setting that turns
+this off (read on 2026-12-08).
 
 **Login.** Run `MISE_ENV=upstream mise x -- coderabbit auth login` and sign in through the browser. The CLI keeps the
 login on your machine, not in the repository; the CLI help and documentation do not name the location, so
@@ -567,11 +571,17 @@ option for the working directory and reads the upstream `.coderabbit.yaml` from 
 
 ```bash
 CODERABBIT=$(MISE_ENV=upstream mise which coderabbit)
+"$CODERABBIT" --version
 cd <upstream clone>
 git fetch <upstream remote>
 MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
 "$CODERABBIT" review --committed --base-commit "$MERGE_BASE" --plain
 ```
+
+Compare the version that `"$CODERABBIT" --version` prints with the one in `mise.upstream.toml` before each run. On a
+mismatch, the review does not run: `MISE_ENV=upstream mise install --force http:coderabbit` reinstalls the pin from the
+checksum in `mise.upstream.lock`, and the check repeats. Check again after each run, because the replacement happens
+during a run and takes effect on the next one.
 
 Sync the branch with the upstream default branch first, and pass no `--config` from this repository, so that the
 upstream configuration applies. Only the diff of that comparison goes to CodeRabbit, and the vendor states that code is
@@ -586,12 +596,12 @@ few rounds. When it is reached, the CLI refuses the review with "Review limit re
 within an hour on 2026-12-06, and the next review waits for the next hour.
 
 **Record.** Each run goes into the section `Local CodeRabbit review` of the record (`docs/templates/upstream-record.md`):
-date, the CLI version (`"$CODERABBIT" --version`), the base revision and the reviewed head, the mode, and each finding
-with its resolution. The CLI prints the mode it uses. On 2026-12-06, in a clone whose `origin` was the fork, it named
-the fork, not the upstream repository, said that it "is not connected to a CodeRabbit organization you can access" and
-used the free CLI allowance ([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). For an upstream
-repository with CodeRabbit installed, such as AxonFramework/AxonFramework, read the mode line that the CLI prints and
-record it; do not assume OSS.
+date, the CLI version that `"$CODERABBIT" --version` printed right before the run, the base revision and the reviewed
+head, the mode, and each finding with its resolution. The CLI prints the mode it uses. On 2026-12-06, in a clone whose
+`origin` was the fork, it named the fork, not the upstream repository, said that it "is not connected to a CodeRabbit
+organization you can access" and used the free CLI allowance
+([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). For an upstream repository with CodeRabbit installed,
+such as AxonFramework/AxonFramework, read the mode line that the CLI prints and record it; do not assume OSS.
 
 **Updates.** The pin moves only through a pull request: Renovate proposes a new CLI version from the npm package
 `coderabbit` (never automerged, after the seven-day cooldown) and the pull request body lists the steps. By hand, run
@@ -601,6 +611,19 @@ record it; do not assume OSS.
 
 The review covers upstream pull requests only. Issue drafts stay with the fresh-agent review, and CodeRabbit on this
 repository's own pull requests is a separate decision.
+
+## Upstream test suites
+
+Before an upstream project's full test suite runs in its clone, align the refs that the suite treats as the base with
+the upstream default branch that the pull request targets, or pin the base the way upstream CI pins it. Otherwise a
+base-relative test fails for a reason that has nothing to do with the change. For gsd-core, set `GSD_EMITTED_BASE` to the
+base commit, as its `test.yml` does with the base of the pull request. The emitted-attribution gate
+(`differential attribution over the real tree`) measures the commits between that base and `HEAD`. Without the variable
+it falls back to the refs `upstream/next`, `origin/next` and `next` of the clone (`baseRefCandidates`, read at the
+upstream `next` on 2026-12-08), and when those lag behind upstream it counts commits that are not part of the branch. The
+case is [UP-0025](upstream/0025-gsd-claude-md-auto-false-manual-edit.md): the first container run failed that test
+because the `next` and `origin/next` of the clone pointed at an older commit, and the rerun with `GSD_EMITTED_BASE` set
+to the base commit passed.
 
 ## Notes
 
