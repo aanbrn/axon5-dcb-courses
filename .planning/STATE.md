@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-08T02:07:23.126Z"
+last_updated: "2026-12-08T10:50:46.991Z"
 last_activity: 2026-12-08
-last_activity_desc: "Phase 03 shipped as PR #36"
-state_head: 0abc25f5a0cdd2453dc23a384f5df200b860b9f3
+last_activity_desc: "quick task 261208-dao shipped as PR #105"
+state_head: f6741bf1425cc3ace96fff27faa2822231fae110
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-08 - Completed quick task 261208-br8: ADR-0013 amended with the upstream lessons of 2026-12-04..08
+Last activity: 2026-12-08 -- quick task 261208-dao shipped as PR #105
 
 Progress: [██░░░░░░░░] 23%
 
@@ -328,6 +328,8 @@ Recent decisions affecting current work:
 | 261207-w5k | Upstream fix PR for #7038 (UP-0023): paused for a maintainer question on scope | 2026-12-08 | 95c9b2a | [261207-w5k-prepare-the-upstream-fix-pull-request-fo](./quick/261207-w5k-prepare-the-upstream-fix-pull-request-fo/) |
 | 261208-9r4 | #7038 scope comment and UP-0028 issue (#7119) posted | 2026-12-08 | 2519037 | [261208-9r4-draft-review-and-present-for-approval-th](./quick/261208-9r4-draft-review-and-present-for-approval-th/) |
 | 261208-br8 | Amend ADR-0013 with the upstream lessons of 2026-12-04..08; correct UP-0024 CodeRabbit versions | 2026-12-08 | 0abc25f | [261208-br8-amend-adr-0013-with-the-upstream-lessons](./quick/261208-br8-amend-adr-0013-with-the-upstream-lessons/) |
+| 166 | Record the publication of the UP-0004 Kotlin tag resolver pull request #5387 and the closing of draft #5374 (2026-12-08) | 2026-12-08 | 0366820 | — |
+| 261208-dao | Prepare and publish the UP-0004 Kotlin tag resolver pull request (#5387, opt-in AnnotationBasedKotlinTagResolver) and close draft #5374 | 2026-12-08 | 0366820 | [261208-dao-prepare-the-new-upstream-pull-request-fo](./quick/261208-dao-prepare-the-new-upstream-pull-request-fo/) |
 
 ## Deferred Items
 
