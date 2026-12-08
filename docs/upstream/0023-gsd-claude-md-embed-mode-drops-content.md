@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7038"]
 reported: "2026-12-06"
-updated: "2026-12-06"
+updated: "2026-12-08"
 ---
 
 # UP-0023: `generate-claude-md` embed mode drops prose, list continuation lines and the contents of fenced blocks from codebase documents
@@ -220,6 +220,32 @@ Result: no duplicate. Related reports:
 - [#1098](https://github.com/open-gsd/gsd-core/issues/1098), closed, fixed by pull request #1118: asked that
   `generate-claude-md` stop writing broad project detail into `CLAUDE.md`, and moved the default output file to
   `.claude/CLAUDE.md`. It did not change what the summary keeps.
+
+Search of 2026-12-07 for the fix pull request, GET requests only: `gh pr list --search 7038 --state all` and
+`gh search prs 7038` (each 1 hit, #7103, which fixes #7040), `gh search prs "embed mode"` (0 hits),
+`gh search prs claude_md_assembly` (1 hit, #5284, about `config-new-project`), `gh search prs generateArchitectureSection`
+(1 hit, #7007, a refactor that passes a project context), `gh search prs summaryLines` (0 hits),
+`gh search prs "continuation lines"` (13 hits, none about `generate-claude-md`) and
+`gh search prs "fenced block" generate-claude-md` (0 hits); the open pull requests that touch `src/profile-output.cts`
+are #7103 and #7075, both for other issues of the same report series, and no remote branch name contains 7038. Result:
+no competing pull request.
+
+Search of 2026-12-08 for the scope comment, GET requests only. `gh issue view 7038` showed the issue open with the
+labels `bug` and `confirmed-bug`, no assignee and one comment, the triage of 2026-12-06, so no maintainer question is
+waiting. `gh search prs --repo open-gsd/gsd-core 7038` and `gh pr list --search 7038 --state all` again found only
+#7103. The open pull requests that touch `src/profile-output.cts` are #7103 and #7075; the 13 that touch
+`docs/CONFIGURATION.md` include none that changes the `claude_md_assembly.mode` row. #6159 is open, approved, with one
+comment of 2026-11-13 and no pull request. Issues and pull requests, at most 20 listed per query, for `CommonMark` (20 listed),
+`"markdown parser"` (20), `markdown-it` (20, loose keyword matches), `micromark` (0), `remark` (9, loose matches) and
+`mdast` (1, the closed epic #3473) hold no proposal to add a Markdown parser: the closed epic #1372 chose one hand-written seam,
+`src/markdown-sectionizer.cts`, "pure, Node built-ins only", and the upstream `CONTRIBUTING.md` at `next` says "No
+external dependencies in core". The runtime dependencies of the package at `next` are `@anthropic-ai/claude-agent-sdk`
+and `ws`. Result: no competing pull request and no maintainer decision since the triage; a CommonMark parser dependency
+is outside the project's rules, which is why the comment below names the hand-written reader as the first root
+problem. The search was repeated on 2026-12-08 right before the texts went to the author, GET requests only: #7038
+still holds only the triage comment, `gh pr list --search 7038 --state all` lists only #7103, and the open pull
+requests that touch `src/profile-output.cts` (#7103, #7075) or `src/shell-command-projection.cts` (#6948, #6923,
+#5550) are for other issues. No competing pull request and no maintainer comment.
 
 ## Upstream issue draft
 
@@ -454,6 +480,135 @@ Is the summary meant to keep CLAUDE.md short? If so, could the filter keep block
 - #1098 (closed): asked that `generate-claude-md` stop writing broad project detail into `CLAUDE.md`, and moved the default output file to `.claude/CLAUDE.md`. It did not change what the summary keeps.
 
 Happy to send a fix PR with a regression test once this is confirmed.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+### Paused fix pull request for open-gsd/gsd-core#7038 (2026-12-08)
+
+A fix was prepared on 2026-12-07 and 2026-12-08 as the local branch `fix/7038-embed-keeps-whole-blocks`, one commit on
+`next` at 9463e34dd: a block-aware summary for the three sections that reuses `matchFenceDelimiter` of
+`src/markdown-sectionizer.cts`, 26 new tests (15 fail and 11 pass on a build of the base, all pass on the head), a row
+for `claude_md_assembly.mode` in `docs/CONFIGURATION.md` and a changeset; lint passed. Three independent review rounds
+by fresh agents followed:
+
+- Round 1: 2 Major, 4 Minor, 2 Nit. The shared write adds blank lines inside a kept fenced block, and a wrapped prose
+  line that starts with a year and a dot was kept as a numbered item.
+- Round 2: 1 Major, 5 Minor, 3 Nit. Lazy continuation lines that start with `<` or `=` cut the item.
+- Round 3: 1 Major, 3 Minor, 3 Nit. A fence on an item's marker line or in a nested item is not tracked, and a `1)`
+  item merges with a following row because the list rule of the write knows only `N.`.
+
+Every round found a further layer of two root problems that one pull request cannot remove. First, gsd-core has no
+CommonMark parser and takes no external dependencies in core, so any block reader of the summary approximates
+CommonMark and new edge cases keep appearing. Second, the shared Markdown write changes the contents of fenced blocks,
+recorded as [UP-0028](0028-gsd-markdown-write-changes-fenced-blocks.md).
+
+Author decisions of 2026-12-08: fenced blocks outside list items are omitted whole in all three sections, and a
+fenced block inside a kept item stays with the item; the end of a list item is
+conservative; the pull request is paused, the maintainers are asked on #7038 which scope they want, the write defect
+is reported as its own issue, and a reduced fix follows their answer. The local CodeRabbit review did not run, because
+the pull request stopped before that step. Nothing was pushed.
+
+### Comment draft for open-gsd/gsd-core#7038 (2026-12-08)
+
+Target: a comment on open-gsd/gsd-core#7038, posted after the UP-0028 issue.
+
+Status on 2026-12-08: published as
+[a comment on #7038](https://github.com/open-gsd/gsd-core/issues/7038#issuecomment-7501539727) with
+`gh issue comment --body-file`, after independent review 1, the control review, a final check and the author's
+approval of the text, and after the UP-0028 issue was posted as #7119. The token `#NNNN` was replaced by #7119 before
+posting, and the block below carries #7119; the body read back through the API equals it.
+
+Publication note: the token `#NNNN` is replaced by the number of the UP-0028 issue once that issue is posted. Each
+paragraph of the draft is already one line, as GitHub renders every single newline in a comment as a line break. The
+two examples were run through `generate-claude-md` of a build of the prepared change on 2026-12-08, and the rules they
+cite are examples 318 and 245 of the CommonMark 0.31.2 specification. Posting order: the UP-0028 issue first, then
+this comment with `#NNNN` replaced by its number; both records are updated after posting.
+
+Disposition of independent review 1 (0 Blocker, 2 Major, 3 Minor and 1 optional Nit on this text; the reviewer
+confirmed both examples on a build of the prepared change, the two specification examples, the dependency rule and
+the summary of the three review rounds):
+
+- Major: the prepared change keeps a fenced block that sits inside a kept list item and omits only the fenced blocks
+  outside items, as its documentation row and changeset say; the draft said all fenced blocks are omitted. Problem 2
+  and option (ii) now say outside list items, and the record's account of the author decisions says the same.
+- Major: option (ii) claimed to cover the brief, while the prepared change can still write an empty or unclosed fence
+  for a fence on an item's marker line or in a third-level item (round 3, confirmed by the reviewer's probes); option
+  (ii) now says so.
+- Minor: the prepared change imports only `matchFenceDelimiter` from `src/markdown-sectionizer.cts`; the draft no longer names other
+  helpers.
+- Minor: "each fix made the reader larger" is not true by size (the round-2 fix shrank the change); the draft now says
+  each fix added another special case.
+- Minor: option (i) could be read as if (ii) kept paragraphs; it now says lazy continuation lines and further
+  paragraphs inside an item, and that continuation lines stay with their item, bulleted or numbered.
+- Nit, applied: "a document in which the filter keeps nothing".
+
+Disposition of the control review (0 Blocker, 0 Major, 2 Minor on this text; the reviewer confirmed both examples, the
+caveat of option (ii) with an unclosed fence on a marker line and an empty fence in a third-level item, the dependency
+rule, the import and the summary of the review rounds):
+
+- Minor: the write still collapses runs of blank lines inside a fenced block that a kept item holds (round 2 of the
+  prepared change, confirmed by the reviewer's probe); problem 2 now says so.
+- Minor: option (i) was hard to parse and "skipped" was ambiguous; it now says that fenced blocks are omitted whole,
+  so a `# comment` inside one is no longer taken for a heading, and that a bulleted or numbered item keeps its indented
+  continuation lines.
+
+Disposition of the final check (0 Blocker, 0 Major and 1 Minor on this text; the reviewer confirmed problem 2 with a
+probe of the prepared change and of the write, and the two examples once more): option (i) left open what happens to
+a fenced block inside an item; it now says that every fenced block is omitted whole, also one inside an item, and
+that (i) takes part of the prepared change instead of calling it a subset.
+
+<!-- prettier-ignore -->
+````markdown
+While preparing the PR for the block-aware summary that the triage asks for, I ran into two problems that I don't think one PR can remove, so I'd like to ask which scope you want before I open it.
+
+**1. A hand-written block reader keeps disagreeing with CommonMark.** Core takes no external dependencies, so the summary needs its own reader for list items and their continuation lines, built on `matchFenceDelimiter` from `src/markdown-sectionizer.cts`. Three independent review rounds of the prepared change each found a new kind of input where the reader and CommonMark disagree: a wrapped prose line that starts with a year and a dot, lazy continuation lines that start with `<` or `=`, an item that starts empty, a fence on an item's marker line, and fences in nested items. Each fix added another special case, and the next round found the next one.
+
+<details>
+<summary>Two inputs the prepared change still reads differently from CommonMark 0.31.2</summary>
+
+A fence on the marker line. In the source the item holds a code block (spec example 318), but the reader takes the closing fence for an unclosed opener and drops the item whole:
+
+~~~text
+- ```sh
+  make
+  ```
+- next
+~~~
+
+The summary writes:
+
+~~~text
+- next
+~~~
+
+A block quote right after an item. A block quote can interrupt a paragraph (spec example 245), so in the source the quote ends the list, but the reader ends an item only at a short list of block starts and keeps the quote in the item:
+
+~~~text
+- Item text
+> A quote after the list
+- next
+~~~
+
+The summary writes:
+
+~~~text
+- Item text
+  > A quote after the list
+- next
+~~~
+
+</details>
+
+**2. The shared Markdown write changes fenced blocks.** The write that persists `.claude/CLAUDE.md` normalizes Markdown line by line and adds blank lines around `#` lines and after list lines inside fenced blocks; `generate-claude-md` passes no option that prevents this. A fenced block that the summary keeps whole therefore arrives altered. I reported this separately as #7119. Until it is fixed, the prepared change omits fenced blocks outside list items whole, as the brief allows; a fenced block inside a kept item is kept indented with the item, which the write leaves alone except that it collapses runs of blank lines.
+
+Which scope would you like?
+
+- **(i) A reduced line-level fix.** Every fenced block is omitted whole, also one inside an item (a `# comment` inside one is no longer taken for a heading); a bulleted or numbered item keeps its other indented continuation lines; numbered items are kept; and a document in which the filter keeps nothing is no longer embedded whole with its level-one heading. This fixes the cut bullets and the empty fences of the issue, but not lazy continuation lines (without indentation) or further paragraphs inside an item. It takes part of the prepared change.
+- **(ii) The full block-aware summary, as prepared.** List items keep their continuation lines and the fenced blocks inside them, fenced blocks outside items are omitted whole, and the documentation says what embed keeps. This targets the brief, but the reader approximates CommonMark: today a fence on an item's marker line or in a third-level item can still produce an empty or unclosed fence, and cases like these will keep coming.
+- **(iii) Wait for #6159.** With link mode as the default for these sections the summary is no longer used by default. Embed mode keeps today's behaviour, and link mode with the default `.claude/CLAUDE.md` also needs #7037.
+
+I'll send the PR for the option you pick, with regression tests.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
