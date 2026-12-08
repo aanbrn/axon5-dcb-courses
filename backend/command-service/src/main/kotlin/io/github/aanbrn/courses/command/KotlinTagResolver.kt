@@ -46,7 +46,8 @@ import org.axonframework.messaging.eventstreaming.Tag
  * key criterion would silently select nothing. An event published without a unit of work, such as a decision record,
  * and an event appended while any message other than a command is handled, is never tagged with a key.
  */
-// UPSTREAM: UP-0004 Axon's tag resolver does not box Kotlin value classes; drop this class when it does.
+// UPSTREAM: UP-0004 Axon's tag resolver does not box Kotlin value classes. When axon-kotlin ships its opt-in Kotlin
+// resolver, take the payload tags from it and drop the payload code; the idempotency tag (D-10) stays in this class.
 class KotlinTagResolver : TagResolver {
 
     /**
