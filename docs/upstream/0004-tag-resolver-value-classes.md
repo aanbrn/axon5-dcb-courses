@@ -1381,3 +1381,12 @@ Sentence after:
 ```markdown
 The documentation shows how to register it and what the switch means: stored events keep their old tag values (and keys, for a mangled getter), so register it before the first event is stored, or build criteria that match both, for example with `EventCriteria.either`, which do not cover the conflict check of a creation command handled without loading.
 ```
+
+Publication on 2026-12-08, after the author approved the diff, both replies and the body edit: right before the push,
+#5387 was still at the head `b678de6c515144acc40bf28b640c2e4ce155c6b5` with no new comment or review. The branch was
+pushed to the author's fork as a fast-forward to `71c3dacef6473058c8f99447c386c992033e748c`, without a force-push. The
+inline reply was posted in the thread of comment 4839679181
+([reply](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4841360482)), the comment on the two
+architecture findings was posted on the pull request
+([comment](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7518240648)), and the body was edited with
+the sentence above. All three read back equal to the drafts.
