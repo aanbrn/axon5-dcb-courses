@@ -500,7 +500,8 @@ CommonMark parser and takes no external dependencies in core, so any block reade
 CommonMark and new edge cases keep appearing. Second, the shared Markdown write changes the contents of fenced blocks,
 recorded as [UP-0028](0028-gsd-markdown-write-changes-fenced-blocks.md).
 
-Author decisions of 2026-12-08: fenced blocks are omitted whole in all three sections; the end of a list item is
+Author decisions of 2026-12-08: fenced blocks outside list items are omitted whole in all three sections, and a
+fenced block inside a kept item stays with the item; the end of a list item is
 conservative; the pull request is paused, the maintainers are asked on #7038 which scope they want, the write defect
 is reported as its own issue, and a reduced fix follows their answer. The local CodeRabbit review did not run, because
 the pull request stopped before that step. Nothing was pushed.
@@ -517,11 +518,29 @@ paragraph of the draft is already one line, as GitHub renders every single newli
 two examples were run through `generate-claude-md` of a build of the prepared change on 2026-12-08, and the rules they
 cite are examples 318 and 245 of the CommonMark 0.31.2 specification.
 
+Disposition of independent review 1 (0 Blocker, 2 Major, 3 Minor and 1 optional Nit on this text; the reviewer
+confirmed both examples on a build of the prepared change, the two specification examples, the dependency rule and
+the summary of the three review rounds):
+
+- Major: the prepared change keeps a fenced block that sits inside a kept list item and omits only the fenced blocks
+  outside items, as its documentation row and changeset say; the draft said all fenced blocks are omitted. Problem 2
+  and option (ii) now say outside list items, and the record's account of the author decisions says the same.
+- Major: option (ii) claimed to cover the brief, while the prepared change can still write an empty or unclosed fence
+  for a fence on an item's marker line or in a third-level item (round 3, confirmed by the reviewer's probes); option
+  (ii) now says so.
+- Minor: the prepared change imports only `matchFenceDelimiter` from `src/markdown-sectionizer.cts`; the draft no longer names other
+  helpers.
+- Minor: "each fix made the reader larger" is not true by size (the round-2 fix shrank the change); the draft now says
+  each fix added another special case.
+- Minor: option (i) could be read as if (ii) kept paragraphs; it now says lazy continuation lines and further
+  paragraphs inside an item, and that continuation lines stay with their item, bulleted or numbered.
+- Nit, applied: "a document in which the filter keeps nothing".
+
 <!-- prettier-ignore -->
 ````markdown
 While preparing the PR for the block-aware summary that the triage asks for, I ran into two problems that I don't think one PR can remove, so I'd like to ask which scope you want before I open it.
 
-**1. A hand-written block reader keeps disagreeing with CommonMark.** Core takes no external dependencies, so the summary needs its own reader for list items and their continuation lines, built on `matchFenceDelimiter` and the other helpers of `src/markdown-sectionizer.cts`. Three independent review rounds of the prepared change each found a new kind of input where the reader and CommonMark disagree: a wrapped prose line that starts with a year and a dot, lazy continuation lines that start with `<` or `=`, an item that starts empty, a fence on an item's marker line, and fences in nested items. Each fix made the reader larger, and the next round found the next case.
+**1. A hand-written block reader keeps disagreeing with CommonMark.** Core takes no external dependencies, so the summary needs its own reader for list items and their continuation lines, built on `matchFenceDelimiter` from `src/markdown-sectionizer.cts`. Three independent review rounds of the prepared change each found a new kind of input where the reader and CommonMark disagree: a wrapped prose line that starts with a year and a dot, lazy continuation lines that start with `<` or `=`, an item that starts empty, a fence on an item's marker line, and fences in nested items. Each fix added another special case, and the next round found the next one.
 
 <details>
 <summary>Two inputs the prepared change still reads differently from CommonMark 0.31.2</summary>
@@ -559,12 +578,12 @@ The summary writes:
 
 </details>
 
-**2. The shared Markdown write changes fenced blocks.** The write that persists `.claude/CLAUDE.md` normalizes Markdown line by line and adds blank lines around `#` lines and after list lines inside fenced blocks; `generate-claude-md` passes no option that prevents this. A fenced block that the summary keeps whole therefore arrives altered. I reported this separately as #NNNN. Until it is fixed, the prepared change omits fenced blocks whole, as the brief allows.
+**2. The shared Markdown write changes fenced blocks.** The write that persists `.claude/CLAUDE.md` normalizes Markdown line by line and adds blank lines around `#` lines and after list lines inside fenced blocks; `generate-claude-md` passes no option that prevents this. A fenced block that the summary keeps whole therefore arrives altered. I reported this separately as #NNNN. Until it is fixed, the prepared change omits fenced blocks outside list items whole, as the brief allows; a fenced block inside a kept item is kept indented with the item.
 
 Which scope would you like?
 
-- **(i) A reduced line-level fix.** Lines inside fenced blocks are skipped, indented continuation lines stay with their bullet, numbered items are kept, and a document of which nothing is kept is no longer embedded whole with its level-one heading. This fixes the cut bullets and the empty fences of the issue, but not continuation lines without indentation or paragraphs. It is a subset of the prepared change.
-- **(ii) The full block-aware summary, as prepared.** List items keep their continuation lines, fenced blocks are omitted whole, and the documentation says what embed keeps. This covers the brief, but the reader approximates CommonMark, so cases like the ones above will keep coming.
+- **(i) A reduced line-level fix.** Lines inside fenced blocks are skipped, indented continuation lines stay with their item, bulleted or numbered, numbered items are kept, and a document in which the filter keeps nothing is no longer embedded whole with its level-one heading. This fixes the cut bullets and the empty fences of the issue, but not lazy continuation lines (without indentation) or further paragraphs inside an item. It is a subset of the prepared change.
+- **(ii) The full block-aware summary, as prepared.** List items keep their continuation lines and the fenced blocks inside them, fenced blocks outside items are omitted whole, and the documentation says what embed keeps. This targets the brief, but the reader approximates CommonMark: today a fence on an item's marker line or in a third-level item can still produce an empty or unclosed fence, and cases like these will keep coming.
 - **(iii) Wait for #6159.** With link mode as the default for these sections the summary is no longer used by default. Embed mode keeps today's behaviour, and link mode with the default `.claude/CLAUDE.md` also needs #7037.
 
 I'll send the PR for the option you pick, with regression tests.
