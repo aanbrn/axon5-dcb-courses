@@ -256,6 +256,22 @@ read back as `2e106f27a542479de9a66195568975eecb63290f`, the body below was set 
 [a comment](https://github.com/AxonIQ/AxonFramework/pull/5338#issuecomment-7543613376) asked CodeRabbit for a review.
 Unlike the first push, this one started the upstream CI checks.
 
+CodeRabbit reviewed the full diff from upstream `main` to `2e106f27a5` the same day. Its inline finding, that the
+delegation test checked the calls but not the returned values, was fixed in `5a893cc5bd`, which stubs each delegated
+call and asserts the returned value. Its architecture finding was that an `Error` thrown by the observer while
+reporting `Committed` fails the `afterCommit` stage after an engine such as the in-memory one has stored the events,
+so the context-free `StorageEngineBackedEventStore.publish` skips `EventBus.publish`. The local CodeRabbit had raised
+the same point in run 5, and it was marked as by design there without being shown to the author before publication.
+The author decided to leave the code as it is and to ask the maintainers: the body gained question 4, which asks
+whether the decorator should catch `Throwable` around the observer call. An independent fresh-agent review checked
+the replies and the new question against the code before the author approved them. Then `5a893cc5bd` was pushed (the
+pull request head read back as `5a893cc5bd108af2cf7c0e2a9cedd5d7b9c1db6a`), the body with question 4 and the
+CodeRabbit summary block kept was set and read back equal, a
+[comment](https://github.com/AxonIQ/AxonFramework/pull/5338#issuecomment-7544101424) answered the architecture
+finding, and a [reply](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r4853171154) answered the inline
+one. Both replies read back equal to the drafts. JaCoCo, run through the upstream `coverage` profile on the three test
+classes, reported every instruction, line and branch of the new classes covered.
+
 ````markdown
 Resolves #5326
 
@@ -297,6 +313,7 @@ The reference guide gets an "Observing appends" section with compiled Configurat
 1. `AppendObserver`, `AppendObservation` and `decoratorDefinition()` are meant as public API. Should the decorator class itself be `@Internal`, like `TracingEventStorageEngine`?
 2. Is `DEBUG` right for every outcome, or should `Rejected` and `Failed` log at a higher level?
 3. A transaction that is neither committed nor rolled back reports nothing. Do you want a `context.doFinally(..)` backstop, as `TracingEventStorageEngine` has?
+4. An `Error` thrown by the observer is not caught; this follows `EventSubscribers.notify`, which also catches only `Exception`. When it is thrown while reporting `Committed`, an engine that has already stored the events fails the `afterCommit` stage, so a context-free `StorageEngineBackedEventStore.publish` skips `EventBus.publish`. Should the decorator catch `Throwable` around the observer call instead, at the cost of also swallowing errors such as `OutOfMemoryError`, or keep letting `Error` propagate?
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
