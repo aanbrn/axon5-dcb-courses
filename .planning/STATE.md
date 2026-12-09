@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-09T04:32:10.126Z"
+last_updated: "2026-12-09T07:55:43.288Z"
 last_activity: 2026-12-09
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: 4f9583cb9899e64f0cea6f8065ad265b63bcbc89
+state_head: 338d1ab9b04dc47a3cc929b24c406ff80871a36c
 progress:
   total_phases: 13
   completed_phases: 3
@@ -340,6 +340,7 @@ Recent decisions affecting current work:
 | 261209-bsk | Record UP-0029 and post the upstream issue for the generate-claude-md special output target hang (#7129) | 2026-12-09 | eafffa7 | [261209-bsk-record-up-and-draft-upstream-issue-gener](./quick/261209-bsk-record-up-and-draft-upstream-issue-gener/) |
 | 261209-dhs | Turn off the Renovate stability status check on Docker digest updates, keeping the cooldown (UP-0030) | 2026-12-09 | 4f9583c | [261209-dhs-fix-the-renovate-cooldown-status-check-f](./quick/261209-dhs-fix-the-renovate-cooldown-status-check-f/) |
 | 261209-e08 | Rework and republish the append observer pull request per the independent review (UP-0001) | 2026-12-09 | 45c03cd | [261209-e08-rework-upstream-pr-5338-per-the-independ](./quick/261209-e08-rework-upstream-pr-5338-per-the-independ/) |
+| 177 | Record the rollback-side CodeRabbit finding on the append observer pull request and the extended question 4 (UP-0001) | 2026-12-09 | 338d1ab | — |
 
 ## Deferred Items
 
