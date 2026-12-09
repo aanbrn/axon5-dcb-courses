@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372"]
 reported: "2026-12-04"
-updated: "2026-12-07"
+updated: "2026-12-10"
 ---
 
 # UP-0020: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice
@@ -221,6 +221,58 @@ section Upstream issue draft. It used GET requests only, over issues and pull re
 None of the hits reports, discusses or changes the evaluation of one record component as two tagged members. #4995 (open
 draft, the `NullPointerException` of `KotlinReflectPropertyAccessStrategy`, named in UP-0004) changes no resolver file,
 and none of the 28 open pull requests changes `AnnotationBasedTagResolver.java` or `EventTag.java`.
+
+The search before the fix pull request ran on 2026-12-09, with GET requests and read-only GraphQL queries only. Before
+any code, `gh issue view 5372` showed the issue open, assigned to the author, in the milestone Release 5.5.0, with the
+maintainer comment of 2026-12-09 as its last one, and no open pull request named the issue. Right before the pull
+request text was written, `gh search issues` and `gh search prs` in all states for `collectMatchingMethodsAndFields`,
+`deduplicateRecordFields`, `AnnotationBasedTagResolver`, "record component", "EventTag record" and `5372` found, besides
+#5372 and #5328, the merged pull requests #4777 ("Only deduplicate fluent accessors for records") and #3975 (sealed
+interface entity evolution), which introduced and use the helper, #5387 (open, the Kotlin resolver of UP-0004, no
+overlap), #5374 (closed), and older merged or closed pull requests on meta-annotations, entity event filtering and
+dependency bumps. Of the open pull requests, only #5332 (sealed event types, in other hunks of `ReflectionUtils.java`)
+and #4948 (`AnnotatedEntityMetamodel.java`, untouched by the fix) change one of `ReflectionUtils.java`,
+`ReflectionUtilsTest.java`, `AnnotationBasedTagResolver.java`, `EventTag.java` or `AnnotatedEntityMetamodel.java`. The
+GraphQL discussion search for "record EventTag" returned nothing, and the Axoniq forum search found only the 5.1.0
+release announcement for "EventTag record" and nothing for `collectMatchingMethodsAndFields`. Nothing competes with the
+fix.
+
+## Local CodeRabbit review
+
+`AxonIQ/AxonFramework` runs the CodeRabbit bot on every pull request, so ADR-0013 asks for a local review before the fix
+is pushed. Every run used the binary that `MISE_ENV=upstream mise which coderabbit` resolved, inside the worktree of the
+branch `enhancement/5372/resolve-record-component-once` in the upstream clone, with
+`review --committed --base-commit 0640e63a643778973e00108e7d91ba65c35de070 --plain`, most of them with `--fresh`; the
+raw output is kept outside the repository with the other evidence. The mode line of every run reported a public
+open-source repository with the free OSS limits of three reviews in a rolling window. `coderabbit --version` printed
+0.9.7, the pin of `mise.upstream.toml`, right before every run; after most runs the binary had replaced itself with
+0.9.9 without `coderabbit update` being run, and `MISE_ENV=upstream mise install --force http:coderabbit` restored 0.9.7
+before the next run.
+
+Runs 1 to 5 reviewed the first design, which changed `ReflectionUtils.collectMatchingMethodsAndFields`:
+
+- Run 1: 1 minor finding, a static record field named like a tagged method lost its tag. Fixed in that design.
+- Run 2: no new findings.
+- Run 3: 2 minor findings: a component named like a getter lost its key, fixed in that design; a record that implements
+  a tagged interface method was still read twice. On the agent's recommendation, which the author accepted, the second
+  stayed out of that design as a question for the maintainers.
+- Run 4: no new findings.
+- Run 5: the interface case of run 3 again.
+
+An independent review then showed that the first design dropped tags, and the design changed twice (see the fix pull
+request below). Runs on the final design:
+
+- Run 6, 7, 9, 12, 13 and 17: no new findings. Run 17 ran with `--fresh` on the head `72c77cc9b5`.
+- Run 8: 1 minor finding: a single-pass `Iterable` returned by a member that is now read once got tags for its first key
+  only. Fixed: the tags of all keys are created in one traversal, with a test that fails without the fix.
+- Run 11: 1 minor finding: collecting the elements first kept a reused element only once. Fixed: the text of each
+  element is taken during the traversal, with a test that fails on the collecting variant.
+- Run 10, 14, 15 and 16: refused, the OSS review limit was reached.
+
+The gate script for the final builds also started a fresh review before each build, logged as an extra run 5, which
+used up the limit and overwrote the output of the first run 5; its findings are kept in the triage notes. The line was
+removed from the script. After run 17, `coderabbit review findings` listed only the stored finding of run 11, which is
+fixed.
 
 ## Upstream issue draft
 
@@ -438,6 +490,119 @@ Declare the accessor explicitly without the annotation, as `ExplicitAccessor` do
 tagged member, or leave the component untagged and put `@EventTag` on an explicitly declared accessor, as `AccessorOnly`
 does, which leaves only the accessor as the tagged member. The output above shows that both resolve the same tag as
 `CourseCreated`. Both cost boilerplate for every tagged component.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+### Fix pull request for AxonIQ/AxonFramework#5372 (2026-12-10)
+
+On 2026-12-09 the maintainer `smcvb` answered the comment of 2026-12-07, which had warned that
+`collectMatchingMethodsAndFields` used as it is drops the tag of a component whose explicit accessor is not annotated
+and had offered a small pull request: "Frankly, I am curious what this would look like. So if you don't mind spending
+some tokens on this last suggestion for yours, please do". He assigned the issue to the author and set the milestone
+Release 5.5.0. Under ADR-0013 the prepared pull request is the answer.
+
+The design went through three rounds, each ended by an independent fresh-agent review:
+
+1. Change `collectMatchingMethodsAndFields` to filter first and use it in the resolver. The review found that a record
+   implementing a tagged interface method lost its component tag, and that `AnnotatedEntityMetamodel` would see an
+   `@EntityMember` component in `hasEntityMembers` but not in `initializeChildren`.
+2. Use the helper unchanged, add back the tagged record fields it leaves out, and group methods by dispatch target. The
+   review found that keys only the field carries, such as a meta-annotation that targets fields only, were lost.
+3. Final: no helper. The resolver groups the tagged declarations by the member they come down to, a method by
+   `ReflectionUtils.dispatchTarget` and the field of a record component by its accessor when the accessor itself carries
+   `@EventTag`, reads each group once and keeps the keys and default key of every declaration. Later reviews added that
+   each group is read through a declaration that needs no `setAccessible` where there is one (without it, a package-
+   private class implementing a public tagged interface method failed in a module that does not open its package,
+   where `main` resolved it), and that the tags of an `Iterable` are created in one `spliterator` traversal.
+
+The agent recommended the switch from round 1 to round 2 and from round 2 to round 3, and the author accepted both,
+asking for full checks and reviews after each change. The helper is not used, against the suggestion in the issue
+comments; the pull request body says why.
+
+Outcome for the four records of the reproducer, `main` and the branch:
+
+| Record             | Tags on `main`  | Members read on `main` | Tags on the branch | Members read on the branch |
+| ------------------ | --------------- | ---------------------- | ------------------ | -------------------------- |
+| `CourseCreated`    | `c-1`           | field and accessor     | `c-1`              | accessor                   |
+| `UpperCased`       | `c-1` and `C-1` | field and accessor     | `C-1`              | accessor                   |
+| `ExplicitAccessor` | `c-1`           | field                  | `c-1`              | field                      |
+| `AccessorOnly`     | `c-1`           | accessor               | `c-1`              | accessor                   |
+
+Probe programs of the reviewers compared `main` and the branch on more than 60 payload shapes: plain classes,
+inheritance, overrides across packages, bridges, covariant and generic signatures, default methods, static and private
+methods, lambdas, proxies, collections, maps, null values and null element texts, throwing members and iterators, and
+named modules. The keys and values differ only where the commit message and the body say: a component whose explicit
+accessor is tagged gives the value of the accessor for all its keys, a member read once gives one value for all its keys, a
+single-pass `Iterable` gives tags for every key of one member, and in a module that does not open its package a member
+declared more than once resolves when one declaration needs no `setAccessible`. No shape fails on the branch that
+resolves on `main`. The module-path behaviour is checked by probes only, as the test setup runs on the class path.
+
+Branch `enhancement/5372/resolve-record-component-once` in the upstream clone, created without upstream tracking from
+`upstream/main` `0640e63a643778973e00108e7d91ba65c35de070`, which had not moved at the last fetch of 2026-12-10, with
+one commit, `72c77cc9b5` "[#5372] Read a tagged record component or method once": `AnnotationBasedTagResolver` (+136
+-31 lines with Javadoc) and its test (+352 lines, 15 new tests).
+
+Red then green. On the base, `shouldEvaluateTaggedRecordComponentOnce`,
+`shouldResolveTagsOfComponentFromExplicitAccessorWhenBothAreAnnotated`,
+`shouldInvokeAccessorOnceWhenItsInterfaceDeclarationIsAnnotatedToo`,
+`shouldInvokeGenericMethodOnceThroughItsBridgeAndDeclarations`,
+`shouldInvokeOverriddenMethodOnceWithTagsOfAllItsDeclarations` and `shouldResolveEveryKeyOfSinglePassIterable` fail;
+the other new tests pass on the base and guard cases that a narrower change breaks, such as the tag of a component
+whose explicit accessor is not annotated. `shouldResolveEveryElementOfIterableThatReusesItsElement` failed on the
+collecting variant of run 11.
+
+Gates on the head `72c77cc9b5`, all on 2026-12-10:
+
+- The commit built on its own with Temurin 21, `-pl common,eventsourcing -am test` with the test classes: successful,
+  with no `checkstyle` violation.
+- `./mvnw -pl eventsourcing,modelling,test -am verify` on Temurin 21: successful, every test passed.
+- `AnnotationBasedTagResolverTest` (41 tests) on Temurin 25: all passed.
+- Javadoc of `eventsourcing` through the `javadoc` profile: successful.
+- The IntelliJ formatter with `axon_code_style.xml`: it would join the meta-annotation `@interface CourseRef` onto the
+  line of its last annotation, as it would for the six meta-annotations that `main` already has in the same test file;
+  the new one follows the file. No other added line is reformatted.
+- JaCoCo through the `coverage` profile: all 53 executable changed lines of `AnnotationBasedTagResolver` covered, no
+  missed instruction or branch.
+- Qodana with the committed `Project_Default.xml` of the clone and `--diff-start` at the base: 0 problems. A planted
+  unused method was reported first, so the scan reaches test sources. Earlier rounds found unused, same-value,
+  exposed-class and cast findings in new test fixtures, fixed in the tests.
+- The local CodeRabbit loop above and six independent fresh-agent reviews; the last two found no major finding, and
+  their minor findings were fixed or named in the body.
+
+Open points for the author's approval: the preference for a declaration that needs no `setAccessible` has no unit test,
+as it only shows in a named module; the null and empty-collection accessor case and the accessor named in a read
+failure have no test of their own.
+
+Nothing is pushed or posted. Next come the author's approval, then the push to the fork, the pull request, and the move
+of `upstream` and Prior reports of this record.
+
+### Pull request draft for AxonIQ/AxonFramework#5372 (2026-12-10)
+
+Target: the branch `enhancement/5372/resolve-record-component-once` at `72c77cc9b5` on the base `0640e63a64`.
+
+Publication: one line per paragraph and per list item, because GitHub renders every newline; the footer is its own
+paragraph; base `main`; the CLA is signed; labels and milestone are set by the maintainers.
+
+Title: `Read a tagged record component or method once in AnnotationBasedTagResolver`
+
+<!-- prettier-ignore -->
+````markdown
+Resolves #5372
+
+`AnnotationBasedTagResolver` read every tagged declaration on its own, so the field and the accessor of a tagged record component were read and converted twice. A tagged method declared by an interface or a superclass and by the method that implements or overrides it was likewise invoked once per declaration; a record accessor that implements a tagged interface method is one such case, which is why methods are part of this change.
+
+The resolver now groups the tagged declarations by the member they come down to: a method by the method the JVM dispatches to (`ReflectionUtils.dispatchTarget`), and the field of a record component by its accessor when the accessor itself carries `@EventTag`. Each group is read once, through a declaration that needs no `setAccessible` where there is one, and every declaration keeps its own keys and default key. The tags of all keys of an `Iterable` value are created in one traversal.
+
+The smaller change discussed in the issue comments, built on `collectMatchingMethodsAndFields`, does not work: the helper leaves out a record field whenever the record has a same-named method, so tags that only the field carries would be lost, such as a component tag with an explicit, untagged accessor or a meta-annotation that targets fields only.
+
+Behaviour changes:
+- When a component and its explicit accessor both carry `@EventTag`, the accessor's value gives the tags of both. The upper-casing accessor from the issue yields `C-1` instead of `c-1` and `C-1`; an accessor that returns `null` or an empty collection now yields no tags for that component, and a failure to read it names the accessor.
+- A member read once yields one value for all its keys, also when its value differs on every call, and the text of each element of an `Iterable` value is taken once for all keys.
+- A single-pass `Iterable` now yields tags for every key of one tagged member; before, only the first key did, or the resolution failed.
+- In a module that does not open its package to Axon, a member declared more than once now resolves when one of its declarations can be read without `setAccessible`; before, a failure to make any of them accessible failed the resolution. This is checked with a module-path probe only, as the test setup runs on the class path.
+
+Verification: new tests in `AnnotationBasedTagResolverTest`, six of which fail on `main`; `./mvnw -pl eventsourcing,modelling,test -am verify` on JDK 21 and the test class on JDK 25.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
