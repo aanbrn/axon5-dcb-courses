@@ -6,7 +6,7 @@ status: "fixed-upstream"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/pull/5322", "https://github.com/AxonIQ/AxonFramework/pull/5330"]
 reported: "2026-11-21"
-updated: "2026-12-06"
+updated: "2026-12-09"
 ---
 
 # UP-0021: Stacked message streams lose the callback for an entry that arrives during a nested read, so a command can wait for good
@@ -240,6 +240,14 @@ raised on its own fetching thread when that fetch reports "not ready", so the co
 returns. On 2026-12-05 the latest `axon-messaging` on Maven Central is 5.4.2 and the 5.4.3 milestone is open (2 open, 22
 closed, no due date). The fix was checked by reading its diff; it was not run here.
 
+Released on 2026-12-08: the GitHub release "Axon Framework v5.4.3" (tag `axon-5.4.3`, marked Latest) was published at
+13:55:54Z. Its notes list the backport #5330, while #5322 went to `main` for 5.5.0. The milestone "Release 5.4.3" closed
+at 13:53:28Z with every item closed (25 of 25). The tag contains the merge commit `1ae0e4dc9d` of #5330 (the compare
+from that commit to the tag reports it behind by 0) and every change of 5.4.2 (the compare from `axon-5.4.2` reports
+the tag ahead by 61 commits and behind by 0). Maven Central lists 5.4.3 as the release of `axon-framework-bom`
+(`<lastUpdated>20261208134824</lastUpdated>`), `axon-messaging` (`20261208134830`) and `axoniq-framework-bom`
+(`20261208151330`). The fix has still not been run here. Removal step 1 runs it on the release.
+
 [signal-progress]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/AbstractMessageStream.java#L556-L569
 [perform-retry]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/retry/RetryingCommandBus.java#L95-L101
 [schedule-retry]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/retry/AsyncRetryScheduler.java#L75
@@ -285,6 +293,30 @@ Axon Framework 5.4.3, or any later release that contains pull request #5330 or #
 in `gradle/libs.versions.toml`. The pin then goes, and the retry decorator goes once the release also meets the removal
 criteria of [UP-0026](0026-retry-dispatcher-throw-never-completes.md) (step 3). The upgrade is wanted for its own sake,
 because it brings back the fixes of 5.4.2 that the pin gives up, which the read side of Phase 4 may need.
+
+State on 2026-12-09: the criterion can now be met, because 5.4.3 is on Maven Central (see Root cause). The Renovate
+package rule of ADR-0027 (`allowedVersions` that excludes only 5.4.2) lets 5.4.3 through: the string `5.4.3` does not
+match the pattern inside the negation. The group "axon" puts both BOM updates into one pull request. The Dependency
+Dashboard issue of this repository listed the update "update axon to v5.4.3" on branch `renovate/axon` under "Pending
+Status Checks" on 2026-12-09. The top-level seven-day `minimumReleaseAge` holds the branch back
+(`internalChecksFilter` is `strict`, and no rule for the Maven packages overrides it). Renovate's maven data source
+takes the release timestamp from the Last-Modified header, which Maven Central reports as 13:35:47 GMT (Axon Framework
+BOM) and 15:10:27 GMT (Axoniq Framework BOM) on 2026-12-08. The seven days therefore end on 2026-12-15 at about those
+times, and Renovate proposes the update on its first run after that. No automerge rule matches these packages, so the
+pull request is merged by hand and rebased only when it conflicts. Its body carries the note of the rule that points to
+these steps and to ADR-0027. The bump is not made now, and the cooldown is not waived: ticking the checkbox of the
+Dependency Dashboard would force the branch inside the cooldown, which only the author can approve.
+
+Next steps:
+
+1. On the Renovate pull request (about 2026-12-15), run step 1 and step 2 of How to verify removal. In step 2 Renovate
+   moves the key; delete the catalog comment with its marker and the Renovate rule with its marker, and set ADR-0027 to
+   `deprecated` with an update note. Run the event-store probe of step 6 for at least 6,000 iterations as well. The bump
+   also brings back the 5.4.2 fixes that ADR-0027 lists as needed by the read side of Phase 4.
+2. Steps 3 to 5 and the status change of step 6 wait. 5.4.3 does not contain #5380, the fix of
+   [UP-0026](0026-retry-dispatcher-throw-never-completes.md), which is on `main` for 5.5.0 only. After the bump the
+   decorator therefore stays with the markers of both records, and this record stays `fixed-upstream` until a release
+   that contains #5380. The release expected to contain it is 5.5.0, whose milestone is due 2027-01-14.
 
 ## How to verify removal
 
