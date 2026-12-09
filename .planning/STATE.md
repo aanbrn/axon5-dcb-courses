@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-08T14:32:05.658Z"
-last_activity: 2026-12-08
+last_updated: "2026-12-09T01:12:18.833Z"
+last_activity: 2026-12-09
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: 1915f5c6522325ba8a5da5b1477668331b846c5f
+state_head: 3ac35a435a1c45196f5b2f0460a9e4ec2d1ba94d
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-08 - Completed quick task 261208-syf: second CodeRabbit review of the UP-0004 pull request answered
+Last activity: 2026-12-09 - Completed quick task 261208-uli: Prepare and open the upstream fix pull request for UP-0022 (#7037, opened as #7127)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -335,6 +335,7 @@ Recent decisions affecting current work:
 | 170 | Reword the UP-0004 marker of KotlinTagResolver: only payload tagging is replaced upstream, the D-10 idempotency tag stays | 2026-12-08 | c6c7abb | — |
 | 261208-syf | Answer the second CodeRabbit review of the UP-0004 pull request | 2026-12-08 | 0513df4 | [261208-syf-answer-the-second-coderabbit-review-of-t](./quick/261208-syf-answer-the-second-coderabbit-review-of-t/) |
 | 172 | Record the publication of the second UP-0004 CodeRabbit review response | 2026-12-08 | 1915f5c | — |
+| 261208-uli | Prepare and open the upstream fix pull request for UP-0022 (#7037, opened as #7127) | 2026-12-09 | 3ac35a4 | [261208-uli-prepare-the-upstream-fix-pull-request-fo](./quick/261208-uli-prepare-the-upstream-fix-pull-request-fo/) |
 
 ## Deferred Items
 
