@@ -120,11 +120,11 @@ class FullJitterRetryPolicyTest {
 
     @Test
     fun `the default properties are a base of 5 ms, a cap of 250 ms and 25 retries`() {
-        val defaults = ConflictRetryProperties()
+        (val base, val cap, val maxRetries) = ConflictRetryProperties()
 
-        defaults.base shouldBe Duration.ofMillis(5)
-        defaults.cap shouldBe Duration.ofMillis(250)
-        defaults.maxRetries shouldBe 25
+        base shouldBe Duration.ofMillis(5)
+        cap shouldBe Duration.ofMillis(250)
+        maxRetries shouldBe 25
     }
 
     @Test

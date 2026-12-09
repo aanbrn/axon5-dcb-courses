@@ -175,9 +175,9 @@ class CreateCourseTest {
             .resultMessagePayload(CreateCourseResult.Rejected(CreateCourseRejection.COURSE_NAME_TAKEN))
             .noEvents()
 
-        val decision = decisionOfCreation()
-        decision.outcome shouldBe DecisionRecord.Outcome.NothingAppended
-        decision.appendedEvents.shouldBeEmpty()
+        (val appendedEvents, val outcome) = decisionOfCreation()
+        outcome shouldBe DecisionRecord.Outcome.NothingAppended
+        appendedEvents.shouldBeEmpty()
     }
 
     private fun create(course: CourseId, name: String, capacity: Int) =

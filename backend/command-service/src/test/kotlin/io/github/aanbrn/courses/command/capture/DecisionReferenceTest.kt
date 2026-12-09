@@ -80,11 +80,12 @@ class DecisionReferenceTest {
         val winnerEvent = eventsOf(Tag.of(Tags.COURSE_NAME, NORMALIZED_NAME)).single()
         winnerEvent.metadata()[MetadataKeys.COMMAND_ID] shouldBe winner.commandId
         winnerEvent.metadata()[MetadataKeys.ATTEMPT] shouldBe "1"
-        val loser = recorder.conflicts().single()
-        loser.rejectionCode shouldBe null
-        val retry = recorder.ofCommand(loser.commandId.orEmpty()).single { it.attempt == 2 }
-        retry.outcome shouldBe DecisionRecord.Outcome.NothingAppended
-        retry.rejectionCode shouldBe "course-name-taken"
+        (val commandId, val rejectionCode) = recorder.conflicts().single()
+        rejectionCode shouldBe null
+        (val outcome, val retryRejectionCode = rejectionCode) =
+            recorder.ofCommand(commandId.orEmpty()).single { it.attempt == 2 }
+        outcome shouldBe DecisionRecord.Outcome.NothingAppended
+        retryRejectionCode shouldBe "course-name-taken"
     }
 
     @Test

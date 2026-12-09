@@ -78,9 +78,9 @@ class RegisterStudentTest {
             .resultMessagePayload(RegisterStudentResult.Rejected(RegisterStudentRejection.STUDENT_ALREADY_REGISTERED))
             .noEvents()
 
-        val decision = decisionOfRegistration()
-        decision.outcome shouldBe DecisionRecord.Outcome.NothingAppended
-        decision.appendedEvents.shouldBeEmpty()
+        (val appendedEvents, val outcome) = decisionOfRegistration()
+        outcome shouldBe DecisionRecord.Outcome.NothingAppended
+        appendedEvents.shouldBeEmpty()
     }
 
     @Test

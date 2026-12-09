@@ -117,13 +117,14 @@ class DecisionRecordIntegrationTest {
         register(student) shouldBe RegisterStudentResult.Registered
 
         val commandId = domainRecords.committed().single().commandId.shouldNotBeNull()
-        val recorded = awaitRecords(commandId, count = 1).single()
-        recorded.commandType shouldBe "courses.RegisterStudent"
-        recorded.attempt shouldBe 1
-        recorded.outcome shouldBe DecisionOutcomes.COMMITTED
-        recorded.markerAfterCommit.shouldNotBeNull()
-        recorded.rejectionCode.shouldBeNull()
-        recorded.appendedEvents.single().type shouldBe "courses.StudentRegistered#1"
+        with(awaitRecords(commandId, count = 1).single()) {
+            commandType shouldBe "courses.RegisterStudent"
+            attempt shouldBe 1
+            outcome shouldBe DecisionOutcomes.COMMITTED
+            markerAfterCommit.shouldNotBeNull()
+            rejectionCode.shouldBeNull()
+            appendedEvents.single().type shouldBe "courses.StudentRegistered#1"
+        }
     }
 
     @Test
@@ -135,13 +136,14 @@ class DecisionRecordIntegrationTest {
         register(student) shouldBe RegisterStudentResult.Rejected(RegisterStudentRejection.STUDENT_ALREADY_REGISTERED)
 
         val commandId = domainRecords.records.single().commandId.shouldNotBeNull()
-        val recorded = awaitRecords(commandId, count = 1).single()
-        recorded.outcome shouldBe DecisionOutcomes.NOTHING_APPENDED
-        recorded.rejectionCode shouldBe "student-already-registered"
-        recorded.knowledgeMarker.shouldNotBeNull()
-        recorded.appendedEvents shouldHaveSize 0
-        recorded.markerAfterCommit.shouldBeNull()
-        recorded.sourcingCriteria.joinToString() shouldContain student.toString()
+        with(awaitRecords(commandId, count = 1).single()) {
+            outcome shouldBe DecisionOutcomes.NOTHING_APPENDED
+            rejectionCode shouldBe "student-already-registered"
+            knowledgeMarker.shouldNotBeNull()
+            appendedEvents shouldHaveSize 0
+            markerAfterCommit.shouldBeNull()
+            sourcingCriteria.joinToString() shouldContain student.toString()
+        }
     }
 
     @Test
@@ -212,10 +214,10 @@ class DecisionRecordIntegrationTest {
         send(UnsubscribeStudent(course, student), UnsubscribeResult::class.java) shouldBe
             UnsubscribeResult.Rejected(UnsubscribeRejection.NOT_SUBSCRIBED)
 
-        val decision = domainRecords.records.single()
-        val knowledgeMarker = decision.knowledgeMarker.shouldNotBeNull()
-        awaitRecords(decision.commandId.shouldNotBeNull(), count = 1).single().knowledgeMarker shouldBe knowledgeMarker
-        decision.sourcedEvents.map { it.type } shouldContainExactly
+        (val commandId, val sourcedEvents, val decidedMarker = knowledgeMarker) = domainRecords.records.single()
+        val knowledgeMarker = decidedMarker.shouldNotBeNull()
+        awaitRecords(commandId.shouldNotBeNull(), count = 1).single().knowledgeMarker shouldBe knowledgeMarker
+        sourcedEvents.map { it.type } shouldContainExactly
             listOf("courses.StudentSubscribed#1", "courses.StudentUnsubscribed#1")
         // The student subscribes again after the decision: an event of the same criteria beyond what it knew.
         send(SubscribeStudent(course, student), SubscribeResult::class.java) shouldBe SubscribeResult.Subscribed
@@ -228,7 +230,7 @@ class DecisionRecordIntegrationTest {
         // below the token of the entry that was the newest one, and every event appended later has a token above it.
         marker shouldBeGreaterThanOrEqual newestToken
         stored.last().token shouldBeGreaterThan marker
-        stored.filter { it.token <= marker }.map { it.event } shouldContainExactly decision.sourcedEvents
+        stored.filter { it.token <= marker }.map { it.event } shouldContainExactly sourcedEvents
     }
 
     private fun register(student: StudentId): RegisterStudentResult =

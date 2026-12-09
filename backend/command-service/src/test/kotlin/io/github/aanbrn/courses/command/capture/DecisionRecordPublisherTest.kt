@@ -78,17 +78,18 @@ class DecisionRecordPublisherTest {
         register(student) shouldBe RegisterStudentResult.Registered
 
         val commandId = domainRecords.committed().single().commandId.shouldNotBeNull()
-        val recorded = awaitRecords(commandId, count = 1).single()
-        recorded.commandId shouldBe commandId
-        recorded.commandType shouldBe "courses.RegisterStudent"
-        recorded.attempt shouldBe 1
-        recorded.outcome shouldBe DecisionOutcomes.COMMITTED
-        recorded.markerAfterCommit.shouldNotBeNull()
-        recorded.rejectionCode.shouldBeNull()
-        recorded.failureType.shouldBeNull()
-        val appended = recorded.appendedEvents.single()
-        appended.type shouldBe "courses.StudentRegistered#1"
-        appended.tags shouldContain AppendedTag(Tags.STUDENT, student.toString())
+        with(awaitRecords(commandId, count = 1).single()) {
+            this.commandId shouldBe commandId
+            commandType shouldBe "courses.RegisterStudent"
+            attempt shouldBe 1
+            outcome shouldBe DecisionOutcomes.COMMITTED
+            markerAfterCommit.shouldNotBeNull()
+            rejectionCode.shouldBeNull()
+            failureType.shouldBeNull()
+            (val type, val tags) = appendedEvents.single()
+            type shouldBe "courses.StudentRegistered#1"
+            tags shouldContain AppendedTag(Tags.STUDENT, student.toString())
+        }
     }
 
     @Test
@@ -100,11 +101,12 @@ class DecisionRecordPublisherTest {
         register(student) shouldBe RegisterStudentResult.Rejected(RegisterStudentRejection.STUDENT_ALREADY_REGISTERED)
 
         val commandId = domainRecords.records.single().commandId.shouldNotBeNull()
-        val recorded = awaitRecords(commandId, count = 1).single()
-        recorded.outcome shouldBe DecisionOutcomes.NOTHING_APPENDED
-        recorded.knowledgeMarker.shouldNotBeNull()
-        recorded.appendedEvents shouldHaveSize 0
-        recorded.markerAfterCommit.shouldBeNull()
+        (val knowledgeMarker, val outcome, val markerAfterCommit, val appendedEvents) =
+            awaitRecords(commandId, count = 1).single()
+        outcome shouldBe DecisionOutcomes.NOTHING_APPENDED
+        knowledgeMarker.shouldNotBeNull()
+        appendedEvents shouldHaveSize 0
+        markerAfterCommit.shouldBeNull()
     }
 
     @Test

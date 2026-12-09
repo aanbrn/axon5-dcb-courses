@@ -131,7 +131,7 @@ class EventTagsTest {
 
     @Test
     fun `no domain event resolves the decision tag and the decision record resolves only that tag`() {
-        val (records, domainEvents) = EventCatalogue.all.partition { it == DecisionRecorded::class }
+        val [records, domainEvents] = EventCatalogue.all.partition { it == DecisionRecorded::class }
 
         domainEvents.forEach { eventClass ->
             val keys = resolver.resolve(event(table.getValue(eventClass).sample)).map { it.key() }

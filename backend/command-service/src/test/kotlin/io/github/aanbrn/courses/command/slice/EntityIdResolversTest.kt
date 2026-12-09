@@ -37,26 +37,26 @@ class EntityIdResolversTest {
     fun `the key of a course creation is its ID and its normalised name`() {
         val command = CreateCourse(course, CourseName.of("Event  Modeling"), Capacity(10))
 
-        val key = resolve(NewCourseKeyResolver(), command)
+        (val courseId, val normalizedName) = resolve(NewCourseKeyResolver(), command)
 
-        key.courseId shouldBe course
-        key.normalizedName shouldBe command.name.normalized
+        courseId shouldBe course
+        normalizedName shouldBe command.name.normalized
     }
 
     @Test
     fun `the key of a subscription is its course and its student`() {
-        val key = resolve(SubscriptionIdResolver(), SubscribeStudent(course, student))
+        (val courseId, val studentId) = resolve(SubscriptionIdResolver(), SubscribeStudent(course, student))
 
-        key.courseId shouldBe course
-        key.studentId shouldBe student
+        courseId shouldBe course
+        studentId shouldBe student
     }
 
     @Test
     fun `the key of an unsubscription is its course and its student`() {
-        val key = resolve(EnrolmentKeyResolver(), UnsubscribeStudent(course, student))
+        (val courseId, val studentId) = resolve(EnrolmentKeyResolver(), UnsubscribeStudent(course, student))
 
-        key.courseId shouldBe course
-        key.studentId shouldBe student
+        courseId shouldBe course
+        studentId shouldBe student
     }
 
     @Test

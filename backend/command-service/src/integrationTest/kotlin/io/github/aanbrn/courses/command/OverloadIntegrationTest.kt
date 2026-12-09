@@ -118,10 +118,10 @@ class OverloadIntegrationTest {
         subscribed + full + overloaded.size shouldBe CONTENDERS
         subscribed shouldBeLessThanOrEqualTo CAPACITY
         overloaded.size shouldBeGreaterThanOrEqualTo 1
-        overloaded.forEach { overload ->
-            overload.details.code shouldBe CommandOverloaded.CODE
-            overload.details.attempts shouldBe 2
-            assertOnlyTheOverloadMessageCrossedTheHop(overload.failure)
+        overloaded.forEach { (val details, val failure) ->
+            details.code shouldBe CommandOverloaded.CODE
+            details.attempts shouldBe 2
+            assertOnlyTheOverloadMessageCrossedTheHop(failure)
         }
         storedSubscriptions(course) shouldHaveSize subscribed
     }
