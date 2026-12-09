@@ -12,7 +12,7 @@ cyclonedx = "3.6.1"
 foojay = "1.0.0"
 junit = "6.1.3"
 kotest = "6.2.7"
-spring-boot = "4.1.3"
+spring-boot = "4.2.0"
 # Shared by the Axon Framework and Axoniq Framework BOMs, which release together.
 # UPSTREAM: UP-0021 Held at 5.4.1 until 5.4.3: 5.4.2's message streams can lose the wake-up of an event-store read, so a
 # command can wait for good (ADR-0027). Renovate skips 5.4.2 and proposes 5.4.3 and later.
