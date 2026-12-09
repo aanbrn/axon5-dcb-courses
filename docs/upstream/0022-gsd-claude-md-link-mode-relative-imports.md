@@ -330,7 +330,20 @@ labels a parity row correctly and shortens the macOS paragraph; the changeset an
 restriction more plainly; the zh-CN and pt-BR rows, which matched the English row of `next` word for word, were updated.
 Its note that the test of a `.claude` link to outside the project resolves `..` on the path text, as Claude Code is
 assumed to, needs no change, because `next` fails that case either way and the body says Claude Code was not run. The
-body passes the upstream template and self-test checks for the new head. Step 7, the author's approval, is next.
+body passes the upstream template and self-test checks for the new head. Step 7: the author approved the final diff and
+text on 2026-12-09.
+
+Pull request on 2026-12-09: [open-gsd/gsd-core#7127](https://github.com/open-gsd/gsd-core/pull/7127), opened with `gh pr
+create` against `next` from the branch `fix/7037-link-imports-from-output-dir` of the author's fork, after the author's
+approval. Its title is `fix(#7037): write link-mode imports relative to the instruction file`. The body uses the fix
+template `.github/PULL_REQUEST_TEMPLATE/fix.md`, holds `Closes #7037` and ends with the AI-assistance footer. Right
+before the push, upstream `next` had moved by one commit to `faed5d916c4b076035483eda3408cf07bf48f7a1` (#7124, the
+code-review reviewer lanes), which touches none of the files of the fix, and `git merge-tree` showed no conflict, so the
+branch was not rebased again. The pull request has two commits: `f99ccd56619fd18ac6ca2ec7e4b68d38a2bf523f`, the fix, and
+`fb9e3b073d76da44feaa1f29c764030d1dcb84dd`, which backfills the pull request number of the changeset (`pr: 0` became
+`pr: 7127`) as a new commit, without a force-push; the body's self-test report was then edited to name that head and
+read back equal to the draft, apart from a final newline. The four reviewers of the repository were requested
+automatically when the pull request opened.
 
 Title: bug(generate-claude-md): link mode writes root-relative `@` imports that do not resolve from the default `.claude/CLAUDE.md`
 
