@@ -51,7 +51,7 @@ class BuildLogicDetektSuppressionArchitectureTest {
     fun `no Kotlin source of build-logic suppresses a detekt rule`() {
         val sources = buildLogicSources()
 
-        val violations = sources.flatMap { (path, text) -> violationsIn(path, text) }
+        val violations = sources.flatMap { [path, text] -> violationsIn(path, text) }
 
         withClue("no Kotlin source below build-logic was found") { sources.shouldNotBeEmpty() }
         violations.shouldBeEmpty()
@@ -61,7 +61,7 @@ class BuildLogicDetektSuppressionArchitectureTest {
     fun `no Kotlin script of build-logic suppresses a detekt rule`() {
         val scripts = buildLogicScripts()
 
-        val violations = scripts.flatMap { (path, text) -> violationsIn(path, text) }
+        val violations = scripts.flatMap { [path, text] -> violationsIn(path, text) }
 
         withClue("no Kotlin script below build-logic was found") { scripts.shouldNotBeEmpty() }
         violations.shouldBeEmpty()
@@ -69,9 +69,11 @@ class BuildLogicDetektSuppressionArchitectureTest {
 
     @Test
     fun `every allowlist entry names a suppression that still exists`() {
-        val found = (buildLogicSources() + buildLogicScripts()).flatMap { (path, text) -> foundIn(path, text) }
+        val found = (buildLogicSources() + buildLogicScripts()).flatMap { [path, text] -> foundIn(path, text) }
 
-        val stale = ALLOWED.filter { entry -> found.none { it.path == entry.path && it.id == entry.id } }
+        val stale = ALLOWED.filter { (val path, val id) ->
+            found.none { (val foundPath = path, val foundId = id) -> foundPath == path && foundId == id }
+        }
 
         withClue("the allowlist holds an entry that matches no suppression") { stale.shouldBeEmpty() }
     }
@@ -248,10 +250,8 @@ class BuildLogicDetektSuppressionArchitectureTest {
 
     /** The detekt-rule suppressions of [source], the text of the file at [path]. */
     private fun foundIn(path: String, source: String): List<FoundSuppression> =
-        SuppressAnnotation.findIn(source, includeSuppressWarnings = true).flatMap { annotation ->
-            annotation.ids
-                .filter { id -> CATALOGUE.accepts(id).isNotEmpty() }
-                .map { id -> FoundSuppression(path, annotation.line, annotation.name, id) }
+        SuppressAnnotation.findIn(source, includeSuppressWarnings = true).flatMap { (val line, val ids, val name) ->
+            ids.filter { id -> CATALOGUE.accepts(id).isNotEmpty() }.map { id -> FoundSuppression(path, line, name, id) }
         }
 
     /** The messages for the detekt-rule suppressions of [source] that no entry of [allowed] admits. */
@@ -261,9 +261,13 @@ class BuildLogicDetektSuppressionArchitectureTest {
         allowed: List<AllowedDetektSuppression> = ALLOWED,
     ): List<String> =
         foundIn(path, source)
-            .filterNot { found -> allowed.any { it.path == found.path && it.id == found.id } }
-            .map { found ->
-                "${found.path}:${found.line}: @${found.annotation}(\"${found.id}\") suppresses a detekt rule in " +
+            .filterNot { (val foundPath = path, val foundId = id) ->
+                allowed.any { (val allowedPath = path, val allowedId = id) ->
+                    allowedPath == foundPath && allowedId == foundId
+                }
+            }
+            .map { (val foundPath = path, val line, val annotation, val id) ->
+                "$foundPath:$line: @$annotation(\"$id\") suppresses a detekt rule in " +
                     "build-logic, which checkStaleSuppressions cannot verify; fix the code, or allow it with a " +
                     "reason in BuildLogicDetektSuppressionArchitectureTest.ALLOWED"
             }

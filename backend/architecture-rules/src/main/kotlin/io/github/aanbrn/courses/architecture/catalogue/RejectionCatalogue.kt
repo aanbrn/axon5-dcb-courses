@@ -95,7 +95,7 @@ object RejectionCatalogue {
      */
     fun literals(contracts: KoScope): List<CodeLiteral> =
         contracts.files.flatMap { file ->
-            SourceText.quotedValues(file.text, CODE_LITERAL).map { (code, line) ->
+            SourceText.quotedValues(file.text, CODE_LITERAL).map { [code, line] ->
                 CodeLiteral(code, "${SourceText.relative(file)}:$line")
             }
         }
@@ -131,7 +131,7 @@ object RejectionCatalogue {
                 file.classes().flatMap { owner ->
                     owner.companionObjects().flatMap { companion ->
                         companion.properties(includeNested = false).flatMap { property ->
-                            SourceText.quotedValues(property.text, TECHNICAL_CODE).map { (code, _) ->
+                            SourceText.quotedValues(property.text, TECHNICAL_CODE).map { [code, _] ->
                                 TechnicalCode(
                                     code,
                                     "${owner.name}.${property.name}",
@@ -204,12 +204,12 @@ object RejectionCatalogue {
             MarkdownTable.render(
                 header = listOf("Code", "Command", "Rule", "Tests"),
                 rows =
-                    rejections.map { entry ->
+                    rejections.map { (val code, val command, val rule, val tests) ->
                         listOf(
-                            "`${entry.code}`",
-                            entry.command?.let { "`$it`" } ?: EVERY_COMMAND,
-                            entry.rule,
-                            entry.tests.takeIf { it.isNotEmpty() }?.joinToString("<br>") { "`$it`" } ?: NO_TEST,
+                            "`$code`",
+                            command?.let { "`$it`" } ?: EVERY_COMMAND,
+                            rule,
+                            tests.takeIf { it.isNotEmpty() }?.joinToString("<br>") { "`$it`" } ?: NO_TEST,
                         )
                     },
             )
@@ -221,7 +221,10 @@ object RejectionCatalogue {
         } else {
             MarkdownTable.render(
                 header = listOf("Code", "Carried by", "Meaning"),
-                rows = technical.map { listOf("`${it.code}`", "`${it.carriedBy}`", it.meaning) },
+                rows =
+                    technical.map { (val code, val carriedBy, val meaning) ->
+                        listOf("`$code`", "`$carriedBy`", meaning)
+                    },
             )
         }
 
@@ -246,8 +249,8 @@ object RejectionCatalogue {
         fun testsReferencing(reference: Regex): List<String> {
             val names = helperNamesReaching(reference)
             return tests
-                .filter { (_, code) -> reference.containsMatchIn(code) || names.any { it.containsMatchIn(code) } }
-                .map { (name, _) -> "${file.name}: $name" }
+                .filter { [_, code] -> reference.containsMatchIn(code) || names.any { it.containsMatchIn(code) } }
+                .map { [name, _] -> "${file.name}: $name" }
         }
 
         /** The names of the helpers that name the constant, or call another helper that does, as word patterns. */
@@ -256,7 +259,7 @@ object RejectionCatalogue {
             var grown = true
             while (grown) {
                 grown = false
-                helpers.forEach { (name, code) ->
+                helpers.forEach { [name, code] ->
                     val pattern = Regex("""\b${Regex.escape(name)}\b""")
                     val reached = reference.containsMatchIn(code) || reaching.any { it.containsMatchIn(code) }
                     if (reached && reaching.none { it.pattern == pattern.pattern }) {

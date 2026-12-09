@@ -40,8 +40,8 @@ class SuppressReasonArchitectureTest {
     private fun unexplainedSuppressions(source: String): List<Int> {
         val lines = Lines(source, KotlinCodeView.of(source))
         return SuppressAnnotation.findIn(source)
-            .filterNot { annotation ->
-                lines.hasReasonAfter(annotation.end) || lines.isReasonLine(lines.lineOf(annotation.start) - 1)
+            .filterNot { (val start, val end) ->
+                lines.hasReasonAfter(end) || lines.isReasonLine(lines.lineOf(start) - 1)
             }
             .map { annotation -> annotation.line }
     }

@@ -72,7 +72,7 @@ class RuleTagArchitectureTest {
     fun `every decision test and every nested class of one has a backticked prose name`() {
         val unnamed =
             decisionTests
-                .filterNot { it.proseName && it.nestedProseNames }
+                .filterNot { (val proseName, val nestedProseNames) -> proseName && nestedProseNames }
                 .map { "${it.path}: ${it.label} is not named in prose" }
 
         unnamed shouldBe emptyList()
@@ -142,8 +142,9 @@ class RuleTagArchitectureTest {
                     .trimIndent(),
             )
 
-        functions.filterNot { it.proseName && it.nestedProseNames }.map { it.name } shouldBe
-            listOf("camelCaseName", "a prose name inside")
+        functions
+            .filterNot { (val proseName, val nestedProseNames) -> proseName && nestedProseNames }
+            .map { it.name } shouldBe listOf("camelCaseName", "a prose name inside")
     }
 
     @Test

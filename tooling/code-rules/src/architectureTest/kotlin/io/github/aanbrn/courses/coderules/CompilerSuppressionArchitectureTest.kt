@@ -27,10 +27,10 @@ import org.junit.jupiter.api.Test
  * a walk. The vendored spike sources and the agent worktrees are below hidden directories, which both scopes skip, and
  * they are not project code.
  *
- * Which ids count follows the K2 frontend of Kotlin 2.4.21, which reads only string-literal arguments of
+ * Which ids count follows the K2 frontend of Kotlin 2.5.0, which reads only string-literal arguments of
  * `kotlin.Suppress`, keeps the catch-all keys `warnings`, `infos` and `errors` as written and upper-cases every other
  * id with the root locale before it compares the id with a diagnostic name. A diagnostic name is therefore matched in
- * any letter case. Of the 1160 diagnostic names of the K2 containers, four have no underscore: `DEPRECATION`,
+ * any letter case. Of the 1206 diagnostic names of the K2 containers, four have no underscore: `DEPRECATION`,
  * `REDECLARATION`, `SYNTAX` and `UNSUPPORTED`. The rule treats as a compiler id snake case in any letter case, a single
  * all-capitals word other than `ALL` (IntelliJ's suppress-everything id), those four names in any letter case, and the
  * three catch-all keys. IntelliJ, detekt and ktlint ids do not match: they are PascalCase, lower-case words that no
@@ -73,7 +73,9 @@ class CompilerSuppressionArchitectureTest {
                     foundIn(ArchitectureScopes.relativePath(script.toString()), script.readText())
                 }
 
-        val stale = ALLOWED.filter { entry -> found.none { it.path == entry.path && it.id == entry.id } }
+        val stale = ALLOWED.filter { (val path, val id) ->
+            found.none { (val foundPath = path, val foundId = id) -> foundPath == path && foundId == id }
+        }
 
         withClue("the allowlist holds an entry that matches no suppression") { stale.shouldBeEmpty() }
     }
@@ -206,8 +208,8 @@ class CompilerSuppressionArchitectureTest {
 
     /** The compiler-diagnostic suppressions of [source], the text of the file at [path]. */
     private fun foundIn(path: String, source: String): List<FoundSuppression> =
-        SuppressAnnotation.findIn(source).flatMap { annotation ->
-            annotation.ids.filter(::isCompilerDiagnosticId).map { id -> FoundSuppression(path, annotation.line, id) }
+        SuppressAnnotation.findIn(source).flatMap { (val line, val ids) ->
+            ids.filter(::isCompilerDiagnosticId).map { id -> FoundSuppression(path, line, id) }
         }
 
     /** The messages for the compiler-diagnostic suppressions of [source] that no entry of [allowed] admits. */
@@ -217,9 +219,13 @@ class CompilerSuppressionArchitectureTest {
         allowed: List<AllowedCompilerSuppression> = ALLOWED,
     ): List<String> =
         foundIn(path, source)
-            .filterNot { found -> allowed.any { it.path == found.path && it.id == found.id } }
-            .map { found ->
-                "${found.path}:${found.line}: @Suppress(\"${found.id}\") suppresses a Kotlin compiler diagnostic; " +
+            .filterNot { (val foundPath = path, val foundId = id) ->
+                allowed.any { (val allowedPath = path, val allowedId = id) ->
+                    allowedPath == foundPath && allowedId == foundId
+                }
+            }
+            .map { (val foundPath = path, val line, val id) ->
+                "$foundPath:$line: @Suppress(\"$id\") suppresses a Kotlin compiler diagnostic; " +
                     "fix the code, or allow it with a reason in CompilerSuppressionArchitectureTest.ALLOWED"
             }
 
@@ -233,7 +239,7 @@ class CompilerSuppressionArchitectureTest {
         /** The suppression keys that the K2 frontend keeps as written instead of upper-casing them. */
         val CATCH_ALL_KEYS: Set<String> = setOf("warnings", "infos", "errors")
 
-        /** The four diagnostic names of the K2 containers of Kotlin 2.4.21 that have no underscore. */
+        /** The four diagnostic names of the K2 containers of Kotlin 2.5.0 that have no underscore. */
         val SINGLE_WORD_DIAGNOSTICS: Set<String> = setOf("DEPRECATION", "REDECLARATION", "SYNTAX", "UNSUPPORTED")
 
         /** IntelliJ's suppress-everything id, which is no compiler diagnostic although it is a capitals word. */
