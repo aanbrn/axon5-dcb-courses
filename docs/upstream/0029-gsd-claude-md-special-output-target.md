@@ -186,6 +186,9 @@ draft names `npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md`, w
    | Node.js pipe        | the open returns a descriptor at once (`isSocket=true`); the read never returns | the open fails at once with `ENXIO`                                   |
    | shell pipe          | the open fails at once with `EACCES`                                            | the open returns a descriptor (`isFIFO=true`); the read never returns |
 
+   For a FIFO the open itself blocks: a child that calls `fs.openSync(fifo, 'r')` while a `cat` reader waits on the same
+   FIFO and no process writes does not return within 4 seconds, on macOS and on Linux.
+
 ## Root cause
 
 `src/profile-output.cts` on `next` at faed5d916c4b076035483eda3408cf07bf48f7a1 (a 10-character prefix from here on):
@@ -266,8 +269,8 @@ command level.
 
 ## Workaround
 
-None in code. For users: write to a regular file and print it, as in `gsd-tools generate-claude-md --output out.md &&
-cat out.md`. No file carries a marker for this record.
+None in code. For users: write to a regular file and print it (`--output out.md`, then `cat out.md`). No file carries a
+marker for this record.
 
 ## Removal criteria
 
@@ -318,3 +321,156 @@ only, #7103 adds an import).
 - #7119 (open, our UP-0028): the shared Markdown write changes fenced blocks; unrelated to the target type.
 
 Verdict: no duplicate and no competing pull request; a new Bug Report.
+
+## Upstream issue draft
+
+Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report.yml`, re-fetched at `next` on
+2026-12-09), posted with `gh issue create --body-file` from the block below, which holds every form field as
+`### <label>` in form order, as the form renders an issue body.
+
+Status on 2026-12-09: drafted, not yet reviewed, not published. An independent fresh-agent review runs before the author
+sees it. Open questions for the author:
+
+- One issue for both commands? `generate-claude-profile` shares the pre-read and sits in the same source file, so the
+  draft names it; the fix options cover both.
+- Impact `Moderate — Feature is broken but I have a workaround`, or another choice?
+- Should the draft name #7127 (it would say that the pull request, whose body says that `/dev/stdout` keeps the output
+  of `next`, gives the same result)? The draft leaves it out.
+- The two Linux-only results of a redirect (`>` exits 0 without generating anything, `>>` appends a second copy) are one
+  paragraph of "What happened?" and the analysis; keep them or cut them to the pipe and FIFO cases?
+
+Form: Bug Report, because the commands behave contrary to documented behaviour (the 1.21.0 changelog entry for a
+user-chosen `--output` device or pipe), which upstream `CONTRIBUTING.md` treats as a fix ("behaves contrary to
+documented behavior"), not as an enhancement. Impact `Moderate — Feature is broken but I have a workaround`: the command
+does not write to a pipe or a FIFO, and a regular file followed by `cat` gives the same result.
+
+Title: bug(profile-output): `generate-claude-md` and `generate-claude-profile` hang or fail with `--output` on a FIFO or
+`/dev/stdout`, because they read the target before writing it
+
+<!-- prettier-ignore -->
+````markdown
+### Pre-submission checklist
+
+- [X] I have searched existing issues and this bug has not already been reported
+
+### GSD Version
+
+1.24.0
+
+### Runtime
+
+Claude Code
+
+### Operating System
+
+macOS
+
+### Node.js Version
+
+v24.20.0
+
+### Shell
+
+/bin/zsh
+
+### Installation Method
+
+npx @opengsd/gsd-core@latest (fresh run)
+
+### What happened?
+
+I ran `generate-claude-md --output /dev/stdout | cat` to print the generated instruction file instead of writing it to disk. On macOS the command exits with `EACCES: permission denied, open '/dev/stdout'`; on Linux (the `node:24` image) it never returns. With `--output` naming a FIFO that `cat` is reading, the command never returns and `cat` receives nothing, on both platforms. With stdout a pipe of a Node.js parent process, the command never returns on macOS and exits with `ENXIO: no such device or address, open '/dev/stdout'` on Linux. `generate-claude-profile --output` hangs or fails on the same FIFO and pipe targets. This contradicts the 1.21.0 changelog (#5759, #5932): "a user-chosen `--output` device or pipe such as /dev/stdout is still written, through the descriptor it names rather than by reopening the path, waiting without a time limit for a slow reader".
+
+On Linux, `--output /dev/stdout > file` exits 0 without generating anything (the file receives the "skipped" result), and `--output /dev/stdout >> CLAUDE.md` on a GSD-managed file appends a second copy of the instruction file.
+
+The write already supports these targets through `allowSpecialTarget`; the reads around it do not. `cmdGenerateClaudeMd` reads the target with `platformReadSync`, a plain `fs.readFileSync`, before it writes and once more after, and `cmdGenerateClaudeProfile` reads it before. Opening a FIFO for reading blocks until a writer exists, and reopening `/dev/stdout` fails or blocks depending on the platform. `write-profile --output` and `generate-dev-preferences --output` pass the same flag, do not read the target, and write to the FIFO with a reader, to both kinds of pipe and to the redirected file.
+
+### What did you expect?
+
+The instruction file on the pipe or at the FIFO reader, and the command returning, as `write-profile --output` and `generate-dev-preferences --output` do with the same targets.
+
+### Steps to reproduce
+
+1. In an empty directory run `git init` and create `.planning/PROJECT.md` with the fixture below.
+2. Run `npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md --output /dev/stdout | cat`.
+3. Run `mkfifo out.md; cat out.md &`, then `npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md --output out.md`.
+
+The fixture for `.planning/PROJECT.md`:
+
+~~~markdown
+# Demo Project
+
+## What This Is
+
+A demo service.
+~~~
+
+### Error output / logs
+
+macOS, step 2:
+Error: capability command "generate-claude-md" router "routeGenerateClaudeMd" in module "profile-pipeline-command-router.cjs" threw: EACCES: permission denied, open '/dev/stdout'
+Linux, stdout a pipe of a Node.js process:
+Error: capability command "generate-claude-md" router "routeGenerateClaudeMd" in module "profile-pipeline-command-router.cjs" threw: ENXIO: no such device or address, open '/dev/stdout'
+
+### GSD Configuration
+
+_No response_
+
+### GSD State (if relevant)
+
+_No response_
+
+### Runtime settings.json (if relevant)
+
+_No response_
+
+### How often does this happen?
+
+Every time (100% reproducible)
+
+### Impact
+
+Moderate — Feature is broken but I have a workaround
+
+### Workaround (if any)
+
+Write to a regular file and print it: `gsd-tools generate-claude-md --output out.md`, then `cat out.md`.
+
+### Additional context
+
+Claude Code 2.1.339, macOS 27.2.1, Node.js v24.20.0, zsh. Linux: the `node:24` image (Debian 12, Node.js v24.23.0, run as root). I ran the commands with `node gsd-core/bin/gsd-tools.cjs` of the unpacked 1.24.0 package, which is the bin target of the `npx` commands above. A build of `next` at faed5d916c gives the same outcomes on both platforms.
+
+<details>
+<summary>Analysis</summary>
+
+At the v1.24.0 commit: [the `generate-claude-profile` read](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L1088), [the `generate-claude-md` read before the write](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L1211), [its read after the write](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/profile-output.cts#L1286) and [`platformReadSync`](https://github.com/open-gsd/gsd-core/blob/9302bb79b05978f2f061cbaf0cfe4e9929dac960/src/shell-command-projection.cts#L2520), which maps only `ENOENT` to `null`. `platformWriteSync` classifies the target under `allowSpecialTarget` (a character device, a FIFO or a descriptor alias such as `/dev/stdout`) and writes it in place, an alias through its descriptor; the callers' reads never reach that classification. The reads of `generate-claude-md` date from the profiling pipeline (March 2026); `allowSpecialTarget` reached these commands with #5932.
+
+A trace of the `fs` calls on the target path ends at the first read in every hang. On macOS a child that opens its own `/dev/stdout` gets a descriptor when stdout is a Node.js pipe and the read never returns, and the open fails with `EACCES` when stdout is a shell pipe. On Linux the open fails with `ENXIO` for a Node.js pipe, and for a shell pipe it returns a descriptor on the same pipe and the read never returns. For a FIFO the open itself blocks, on both. With the first read answered as absent, the read after the write in `generate-claude-md` blocks or fails the same way, so fixing only the first read would not be enough.
+
+The only tests of a special target are at the `platformWriteSync` level (`tests/config-loader-bounded-read.platform.test.cjs`); the command-level tests pass regular files only, and `write-profile` and `generate-dev-preferences` (no read of the target) are the contrast.
+
+</details>
+
+**Proposed fix**
+
+Could the two commands stop reading a special target? Options, from the smallest:
+
+- Both commands read the target through a reader that opens non-blocking and treats a file that is not a regular file as absent, as `readPriorMarkdown` in `src/shell-command-projection.cts` does for its Markdown prior, and `generate-claude-md` takes `profile_status` from the content it wrote instead of reading the target again. This fixes the FIFO and the pipes on both platforms; a `>` redirect on Linux still reads the truncated regular file and reports "skipped".
+- Both commands skip the read when `--output` names what `platformWriteSync` already treats as special under `allowSpecialTarget`, descriptor aliases included even when they resolve to a regular file, treat the target as absent and take `profile_status` from the content they wrote. That decision is a closure inside `platformWriteSync` today, so it would move into a function both use. Then `>` receives the instruction file and `>>` an appended copy of it.
+- Either option with a command-level regression test: a FIFO with a reader, and `/dev/stdout` into a pipe, each under a child process with a timeout.
+
+None of these changes the output for a regular file. Which of these, if any, would you accept?
+
+**Related**
+
+- #5759 and #5932: the promise of a user-chosen `--output` device or pipe, whose tests stop at `platformWriteSync`.
+- #7037: its brief says "An output path outside the project and special targets keep today's output", which for these commands is a hang or a failure today.
+
+Happy to send a PR with a regression test for the option you pick.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+### Privacy Checklist
+
+- [X] I have reviewed all pasted output for PII (usernames, paths, API keys) and redacted where necessary
+````
