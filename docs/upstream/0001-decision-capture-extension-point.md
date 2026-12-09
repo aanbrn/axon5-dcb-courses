@@ -272,6 +272,16 @@ finding, and a [reply](https://github.com/AxonIQ/AxonFramework/pull/5338#discuss
 one. Both replies read back equal to the drafts. JaCoCo, run through the upstream `coverage` profile on the three test
 classes, reported every instruction, line and branch of the new classes covered.
 
+CodeRabbit's review of `5a893cc5bd` raised a second consequence of the same choice: an `Error` thrown by the observer
+while reporting `RolledBack`, from the `onError` handler of `DefaultEventStoreTransaction`, passes the `Exception`-only
+guards of the `UnitOfWork` (`failSilently` and `interceptError`), so with the default direct work scheduler the error
+handlers queued after it do not run. The code and an independent fresh-agent review confirmed it for the direct
+scheduler; with a thread-pool scheduler each handler is its own task and the others still run. The author decided to
+extend question 4 rather than change the code. The body, rebuilt from the live one so that CodeRabbit's summary
+stayed, was set with the extended question and read back equal, and
+[a comment](https://github.com/AxonIQ/AxonFramework/pull/5338#issuecomment-7544349901) answered the finding and read
+back equal to the draft.
+
 ````markdown
 Resolves #5326
 
@@ -313,7 +323,7 @@ The reference guide gets an "Observing appends" section with compiled Configurat
 1. `AppendObserver`, `AppendObservation` and `decoratorDefinition()` are meant as public API. Should the decorator class itself be `@Internal`, like `TracingEventStorageEngine`?
 2. Is `DEBUG` right for every outcome, or should `Rejected` and `Failed` log at a higher level?
 3. A transaction that is neither committed nor rolled back reports nothing. Do you want a `context.doFinally(..)` backstop, as `TracingEventStorageEngine` has?
-4. An `Error` thrown by the observer is not caught; this follows `EventSubscribers.notify`, which also catches only `Exception`. When it is thrown while reporting `Committed`, an engine that has already stored the events fails the `afterCommit` stage, so a context-free `StorageEngineBackedEventStore.publish` skips `EventBus.publish`. Should the decorator catch `Throwable` around the observer call instead, at the cost of also swallowing errors such as `OutOfMemoryError`, or keep letting `Error` propagate?
+4. An `Error` thrown by the observer is not caught; this follows `EventSubscribers.notify`, which also catches only `Exception`. Thrown while reporting `Committed`, it fails the `afterCommit` stage of an engine that has already stored the events, so a context-free `StorageEngineBackedEventStore.publish` skips `EventBus.publish`. Thrown while reporting `RolledBack` from the `onError` handler of `DefaultEventStoreTransaction`, it passes the `UnitOfWork`'s own `Exception`-only guard, so with the default direct work scheduler the error handlers queued after it do not run. Should the decorator catch `Throwable` around the observer call instead, at the cost of also swallowing errors such as `OutOfMemoryError`, or keep letting `Error` propagate?
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
