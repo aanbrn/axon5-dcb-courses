@@ -10,7 +10,9 @@
   // exception approved by the author, and the Notes of docs/tooling.md list each such exception with its reason.
   // Lock file maintenance carries no release timestamp, so Renovate's own check could never pass for it. For mise the
   // cooldown therefore lives in `mise.toml` (`minimum_release_age`) and a package rule below removes Renovate's
-  // duplicate check, which is not an exception to the seven days (see docs/tooling.md, Notes).
+  // duplicate check, which is not an exception to the seven days (see docs/tooling.md, Notes). Docker digest and
+  // pin-digest updates keep the cooldown, but Renovate's own status check for it can never pass on them, so a package
+  // rule below turns off only that check (see docs/tooling.md, Notes).
   minimumReleaseAge: "7 days",
   // Do not let a pending minimum-release-age check create a branch or PR early.
   internalChecksFilter: "strict",
@@ -135,8 +137,8 @@
   ],
 
   // Rules apply in order and later rules win, so the cooldown rules come first (npm, then the two lock file
-  // maintenance rules), then labels and groups, then automerge, then the JDK restrictions, and the rebase rule
-  // comes last.
+  // maintenance rules, then the Docker digest status rule), then labels and groups, then automerge, then the JDK
+  // restrictions, and the rebase rule comes last.
   packageRules: [
     // Cooldown (CICD-04). The package rules of extended presets come before these and later rules win,
     // so this rule overrides the three days that `security:minimumReleaseAgeNpm` (part of
@@ -180,6 +182,27 @@
       matchManagers: ["gradle"],
       matchUpdateTypes: ["lockFileMaintenance"],
       enabled: false,
+    },
+
+    // Docker digest and pin-digest updates (CICD-04). Renovate checks the minimum release age twice. The lookup check,
+    // which `internalChecksFilter` set to strict turns into a hold, ages such an update against the registry's push
+    // time of its tag and holds it for seven days. A re-push restarts the wait, and a registry that reports no push
+    // time holds it for good, so no digest reaches a branch earlier. The branch check, which posts
+    // `renovate/stability-days`, reads a release timestamp that Renovate never sets for a digest, so under the default
+    // `timestamp-required` behaviour it stays pending on every run although the lookup check passed. This rule turns
+    // off only that status check. The hold is unchanged, so this is not an exception to the seven days. The behaviour
+    // setting stays at its default: `timestamp-optional` would also let the lookup check pass a digest whose registry
+    // reports no push time (the GHCR images, or any Docker Hub image while its tag API fails), a silent waiver. A
+    // branch takes this setting from its first update after sorting, so in a branch that groups such an update with
+    // another update the check follows whichever sorts first (see docs/tooling.md, Notes).
+    {
+      description: "Docker digest and pin-digest updates: no stability status check, which cannot pass for them; the cooldown holds",
+      matchDatasources: ["docker"],
+      matchUpdateTypes: ["digest", "pinDigest"],
+      statusCheckWhen: { minimumReleaseAge: "never" },
+      prBodyNotes: [
+        "Renovate posts no `renovate/stability-days` check for a Docker digest or pin-digest update, because its branch-stage check cannot see the age of a digest. The seven-day cooldown still applies, as Renovate proposes such an update only after the registry has reported its tag pushed at least seven days earlier (docs/tooling.md, Notes).",
+      ],
     },
 
     // Generated sidecar lockfiles of the mise npm and pipx tools: their versions are managed through
