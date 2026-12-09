@@ -79,9 +79,9 @@ class UnsubscribeStudentTest {
             .resultMessagePayload(notSubscribed())
             .noEvents()
 
-        val decision = decisionOfUnsubscription()
-        decision.outcome shouldBe DecisionRecord.Outcome.NothingAppended
-        decision.appendedEvents.shouldBeEmpty()
+        (val appendedEvents, val outcome) = decisionOfUnsubscription()
+        outcome shouldBe DecisionRecord.Outcome.NothingAppended
+        appendedEvents.shouldBeEmpty()
     }
 
     @Test

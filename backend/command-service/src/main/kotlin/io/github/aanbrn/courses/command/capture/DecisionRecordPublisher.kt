@@ -217,5 +217,8 @@ private fun DecisionRecord.toEvent(): DecisionRecorded? =
 private fun RecordedEvent.toAppendedEvent(): AppendedEvent =
     AppendedEvent(
         type = type,
-        tags = tags.sortedWith(compareBy({ it.key }, { it.value })).map { AppendedTag(it.key, it.value) },
+        tags =
+            tags.sortedWith(compareBy({ it.key }, { it.value })).map { (val key, val value) ->
+                AppendedTag(key, value)
+            },
     )

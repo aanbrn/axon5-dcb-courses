@@ -155,8 +155,8 @@ class SubscribeRaceIntegrationTest {
         committedCourses.toSet() shouldBe
             courses
                 .zip(outcomes)
-                .filter { (_, outcome) -> outcome == SubscribeResult.Subscribed }
-                .map { (course, _) ->
+                .filter { [_, outcome] -> outcome == SubscribeResult.Subscribed }
+                .map { [course, _] ->
                     course.toString()
                 }
                 .toSet()
@@ -173,7 +173,9 @@ class SubscribeRaceIntegrationTest {
      * afterwards is recorded too, but it belongs to no command, so it is left out.
      */
     private fun CollectingDecisionRecorder.shouldHaveOneCommitAndConflictsOtherwiseInTheFirstRound() {
-        val firstRound = records.filter { it.commandType == SUBSCRIBE_STUDENT_TYPE && it.attempt == 1 }
+        val firstRound = records.filter { (val commandType, val attempt) ->
+            commandType == SUBSCRIBE_STUDENT_TYPE && attempt == 1
+        }
         firstRound shouldHaveSize COURSES_RACED
         firstRound.count { it.outcome is DecisionRecord.Outcome.Committed } shouldBe 1
         firstRound.count { it.outcome is DecisionRecord.Outcome.Conflict } shouldBe COURSES_RACED - 1
@@ -184,14 +186,14 @@ class SubscribeRaceIntegrationTest {
      * so it came from the student axis and not from the course axis.
      */
     private fun CollectingDecisionRecorder.shouldHaveConflictedOnlyOnTheStudentAxis() {
-        conflicts().forEach { conflict ->
-            val ownCourse = conflict.appendedEvents.single().tagValue(Tags.COURSE)
-            val ownStudent = conflict.appendedEvents.single().tagValue(Tags.STUDENT)
-            val event =
-                checkNotNull(conflict.outcome.shouldBeInstanceOf<DecisionRecord.Outcome.Conflict>().conflictingEvent)
-            event.type shouldBe STUDENT_SUBSCRIBED_TYPE
-            event.payload.orEmpty() shouldContain ownStudent
-            event.payload.orEmpty() shouldNotContain ownCourse
+        conflicts().forEach { (val appendedEvents, val outcome) ->
+            val ownCourse = appendedEvents.single().tagValue(Tags.COURSE)
+            val ownStudent = appendedEvents.single().tagValue(Tags.STUDENT)
+            (val type, val payload) =
+                checkNotNull(outcome.shouldBeInstanceOf<DecisionRecord.Outcome.Conflict>().conflictingEvent)
+            type shouldBe STUDENT_SUBSCRIBED_TYPE
+            payload.orEmpty() shouldContain ownStudent
+            payload.orEmpty() shouldNotContain ownCourse
         }
     }
 

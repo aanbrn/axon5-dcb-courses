@@ -89,16 +89,16 @@ class DecisionCaptureIntegrationTest {
         val winner = recorder.committed().single().appendedEvents.single().tags.single { it.key == Tags.COURSE }.value
         recorder.conflicts().isNotEmpty() shouldBe true
         recorder.conflicts().forEach { conflict ->
-            val event =
+            (val type, val payload) =
                 checkNotNull(conflict.outcome.shouldBeInstanceOf<DecisionRecord.Outcome.Conflict>().conflictingEvent)
-            event.type shouldBe COURSE_CREATED_TYPE
-            event.payload.orEmpty() shouldContain winner
+            type shouldBe COURSE_CREATED_TYPE
+            payload.orEmpty() shouldContain winner
         }
         recorder.records
             .filter { it.attempt > 1 }
-            .forEach { retry ->
-                recorder.ofCommand(retry.commandId.orEmpty()).any { earlier ->
-                    earlier.attempt == retry.attempt - 1 && earlier.outcome is DecisionRecord.Outcome.Conflict
+            .forEach { (val commandId, val attempt) ->
+                recorder.ofCommand(commandId.orEmpty()).any { (val earlierAttempt = attempt, val outcome) ->
+                    earlierAttempt == attempt - 1 && outcome is DecisionRecord.Outcome.Conflict
                 } shouldBe true
             }
         storedCourseCreations(name) shouldHaveSize 1
@@ -110,24 +110,25 @@ class DecisionCaptureIntegrationTest {
 
         createConcurrently(name)
 
-        val record = recorder.committed().single()
-        record.commandType shouldBe CREATE_COURSE_TYPE
-        record.sourcedEvents shouldHaveSize 0
-        val sourced = record.sourcingCriteria.joinToString()
-        sourced shouldContain Tags.COURSE_NAME
-        sourced shouldContain CourseName.of(name).normalized
-        record.appendCriteria.orEmpty() shouldContain CourseName.of(name).normalized
-        record.consistencyMarker.orEmpty().shouldNotBeBlank()
-        recorder.shouldHaveAppended(
-            COURSE_CREATED_TYPE,
-            Tags.COURSE to record.appendedEvents.single().tags.single { it.key == Tags.COURSE }.value,
-            Tags.COURSE_NAME to CourseName.of(name).normalized,
-        )
-        record.outcome
-            .shouldBeInstanceOf<DecisionRecord.Outcome.Committed>()
-            .markerAfterCommit
-            .orEmpty()
-            .shouldNotBeBlank()
+        with(recorder.committed().single()) {
+            commandType shouldBe CREATE_COURSE_TYPE
+            sourcedEvents shouldHaveSize 0
+            val sourced = sourcingCriteria.joinToString()
+            sourced shouldContain Tags.COURSE_NAME
+            sourced shouldContain CourseName.of(name).normalized
+            appendCriteria.orEmpty() shouldContain CourseName.of(name).normalized
+            consistencyMarker.orEmpty().shouldNotBeBlank()
+            recorder.shouldHaveAppended(
+                COURSE_CREATED_TYPE,
+                Tags.COURSE to appendedEvents.single().tags.single { it.key == Tags.COURSE }.value,
+                Tags.COURSE_NAME to CourseName.of(name).normalized,
+            )
+            outcome
+                .shouldBeInstanceOf<DecisionRecord.Outcome.Committed>()
+                .markerAfterCommit
+                .orEmpty()
+                .shouldNotBeBlank()
+        }
     }
 
     /**

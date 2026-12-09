@@ -61,7 +61,7 @@ class CatalogueArchitectureTest {
             literals
                 .groupBy { it.code }
                 .filterValues { it.size > 1 }
-                .map { (code, all) ->
+                .map { [code, all] ->
                     "$code is declared ${all.size} times: ${all.joinToString { it.location }}"
                 }
 
@@ -70,7 +70,8 @@ class CatalogueArchitectureTest {
 
     @Test
     fun `every rejection code is lower-case kebab-case`() {
-        val malformed = literals.filterNot { KEBAB_CASE.matches(it.code) }.map { "${it.code} at ${it.location}" }
+        val malformed =
+            literals.filterNot { KEBAB_CASE.matches(it.code) }.map { (val code, val location) -> "$code at $location" }
 
         malformed shouldBe emptyList()
     }
@@ -79,7 +80,9 @@ class CatalogueArchitectureTest {
     fun `every rejection code is referenced by at least one test`() {
         val rejections = RejectionCatalogue.rejections(contracts, RejectionCatalogue.backendTests())
         val untested =
-            rejections.filter { it.tests.isEmpty() }.map { "${it.code} (${it.constant}) is referenced by no test" }
+            rejections
+                .filter { it.tests.isEmpty() }
+                .map { (val code, val constant) -> "$code ($constant) is referenced by no test" }
 
         // The catalogue must hold every code of the contracts, or the rule below would pass vacuously.
         rejections.map { it.code }.toSet() shouldBe literals.map { it.code }.toSet()
@@ -91,7 +94,7 @@ class CatalogueArchitectureTest {
         val unexplained =
             RejectionCatalogue.rejections(contracts, RejectionCatalogue.backendTests())
                 .filter { it.rule.isBlank() }
-                .map { "${it.code} (${it.constant}) has no KDoc sentence that states its rule" }
+                .map { (val code, val constant) -> "$code ($constant) has no KDoc sentence that states its rule" }
 
         unexplained shouldBe emptyList()
     }
@@ -320,7 +323,7 @@ class CatalogueArchitectureTest {
                     .trimIndent(),
             )
 
-        tagged.map { it.tag to it.label } shouldContainExactlyInAnyOrder
+        tagged.map { (val tag, val label) -> tag to label } shouldContainExactlyInAnyOrder
             listOf(
                 "SUBS-05" to "ProbeTest > the last seat: goes to one student",
                 "COURSE-01" to "ProbeTest: a course is created",

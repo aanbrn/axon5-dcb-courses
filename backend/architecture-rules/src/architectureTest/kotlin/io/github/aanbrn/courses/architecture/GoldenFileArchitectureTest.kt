@@ -118,10 +118,10 @@ class GoldenFileArchitectureTest {
          */
         fun missingGoldenFiles(events: List<EventRef>, existing: Set<String>): List<String> =
             events
-                .flatMap { event ->
+                .flatMap { (val name, val eventVersion = version) ->
                     val versions =
-                        event.version.toIntOrNull()?.let { (1..it).map(Int::toString) } ?: listOf(event.version)
-                    versions.map { version -> "${event.name}-v$version.json" }
+                        eventVersion.toIntOrNull()?.let { (1..it).map(Int::toString) } ?: listOf(eventVersion)
+                    versions.map { version -> "$name-v$version.json" }
                 }
                 .filterNot { it in existing }
 

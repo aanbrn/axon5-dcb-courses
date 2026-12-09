@@ -275,7 +275,9 @@ constructor(
                     .map(::decisionRecordedOf)
                     .filter { record ->
                         record.appendedEvents.any { event ->
-                            event.tags.any { it.key == Tags.STUDENT && it.value == student.toString() }
+                            event.tags.any { (val key, val value) ->
+                                key == Tags.STUDENT && value == student.toString()
+                            }
                         }
                     }
             matches.isNotEmpty()

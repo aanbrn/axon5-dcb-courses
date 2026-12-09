@@ -65,7 +65,7 @@ class SliceArchitectureTest {
         val modelsBySlice =
             sliceFiles
                 .groupBy { checkNotNull(sliceOf(it.packagee?.name)) }
-                .mapValues { (_, files) ->
+                .mapValues { [_, files] ->
                     files
                         .flatMap { it.classes(includeNested = true) }
                         .filter { it.hasAnnotationWithName("EventSourced") }
@@ -74,7 +74,7 @@ class SliceArchitectureTest {
         val violations =
             modelsBySlice
                 .filterValues { it.size != 1 }
-                .map { (slice, models) ->
+                .map { [slice, models] ->
                     "slice '$slice' holds ${models.size} classes annotated @EventSourced ($models) instead of one"
                 }
 

@@ -117,8 +117,8 @@ object RuleCatalogue {
         val known = requirements.map { it.id }.toSet()
         return tagged
             .filter { it.tag !in known }
-            .map {
-                "${it.path}: '${it.label}' carries the tag '${it.tag}', which names no requirement ID of $REQUIREMENTS_PATH"
+            .map { (val tag, val path, val label) ->
+                "$path: '$label' carries the tag '$tag', which names no requirement ID of $REQUIREMENTS_PATH"
             }
     }
 
@@ -132,8 +132,8 @@ object RuleCatalogue {
      */
     fun untestedCompleteRequirements(requirements: List<Requirement>, tagged: List<TaggedTest>): List<Requirement> {
         val proved = tagged.map { it.tag }.toSet()
-        return requirements.filter {
-            it.complete && it.id.substringBefore('-') in DOMAIN_PREFIXES && it.id !in proved
+        return requirements.filter { (val id, val complete) ->
+            complete && id.substringBefore('-') in DOMAIN_PREFIXES && id !in proved
         }
     }
 
@@ -152,12 +152,12 @@ object RuleCatalogue {
         val unknown = unknownTags(tagged, sections.flatMap { it.requirements })
         require(unknown.isEmpty()) { unknown.joinToString(separator = "\n", prefix = "Unknown requirement tags:\n") }
         val byTag = tagged.groupBy { it.tag }
-        val tables = sections.mapNotNull { section ->
-            val tested = section.requirements.filter { it.id in byTag }
+        val tables = sections.mapNotNull { (val title, val requirements) ->
+            val tested = requirements.filter { it.id in byTag }
             tested
                 .takeIf { it.isNotEmpty() }
                 ?.let {
-                    listOf("## ${section.title}", PROSE_LINT_OFF, PageTables.requirementTable(it, byTag), PROSE_LINT_ON)
+                    listOf("## $title", PROSE_LINT_OFF, PageTables.requirementTable(it, byTag), PROSE_LINT_ON)
                 }
         }
         return (listOf(GENERATED_NOTE, "# Business rules", INTRODUCTION) + tables.flatten()).joinToString(
@@ -198,10 +198,7 @@ private object PageTables {
     ): String =
         MarkdownTable.render(
             header = listOf("ID", "Requirement", "Tests"),
-            rows =
-                requirements.map { requirement ->
-                    listOf("`${requirement.id}`", requirement.text, testList(byTag.getValue(requirement.id)))
-                },
+            rows = requirements.map { (val id, val text) -> listOf("`$id`", text, testList(byTag.getValue(id))) },
         )
 
     private fun testList(tests: List<RuleCatalogue.TaggedTest>): String =
@@ -209,7 +206,7 @@ private object PageTables {
             .sortedWith(
                 compareBy<RuleCatalogue.TaggedTest> { LEVELS.indexOf(it.level) }.thenBy { it.path }.thenBy { it.label },
             )
-            .joinToString("<br>") { "${it.level}: [${linkText(it.label)}](../../${it.path})" }
+            .joinToString("<br>") { (val level, val path, val label) -> "$level: [${linkText(label)}](../../$path)" }
 
     private fun linkText(label: String): String = label.replace("[", "\\[").replace("]", "\\]")
 }

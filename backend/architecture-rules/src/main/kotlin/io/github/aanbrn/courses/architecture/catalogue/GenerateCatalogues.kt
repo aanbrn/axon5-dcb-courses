@@ -30,5 +30,5 @@ fun generatedPages(): Map<String, String> =
 fun main(args: Array<String>) {
     require(args.size == 1) { "Usage: GenerateCatalogues <output directory>" }
     val directory = Path(args.single()).createDirectories()
-    generatedPages().forEach { (name, text) -> directory.resolve(name).writeText(text) }
+    generatedPages().forEach { [name, text] -> directory.resolve(name).writeText(text) }
 }

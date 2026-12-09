@@ -60,10 +60,10 @@ class RegisterStudentIntegrationTest {
         register(student, "Ada Lovelace") shouldBe RegisterStudentResult.Registered
 
         recorder.shouldHaveAppended(STUDENT_REGISTERED_TYPE, Tags.STUDENT to student.toString())
-        val record = recorder.committed().single()
-        record.appendCriteria.orEmpty() shouldContain Tags.STUDENT
-        record.appendCriteria.orEmpty() shouldContain student.toString()
-        (record.consistencyMarker != null) shouldBe true
+        (val appendCriteria, val consistencyMarker) = recorder.committed().single()
+        appendCriteria.orEmpty() shouldContain Tags.STUDENT
+        appendCriteria.orEmpty() shouldContain student.toString()
+        (consistencyMarker != null) shouldBe true
     }
 
     @Test
@@ -76,9 +76,9 @@ class RegisterStudentIntegrationTest {
         register(student, "Grace Hopper") shouldBe
             RegisterStudentResult.Rejected(RegisterStudentRejection.STUDENT_ALREADY_REGISTERED)
 
-        val record = recorder.records.single()
-        record.outcome shouldBe DecisionRecord.Outcome.NothingAppended
-        record.appendedEvents.shouldBeEmpty()
+        (val appendedEvents, val outcome) = recorder.records.single()
+        outcome shouldBe DecisionRecord.Outcome.NothingAppended
+        appendedEvents.shouldBeEmpty()
     }
 
     @Test
