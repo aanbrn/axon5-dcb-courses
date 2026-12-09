@@ -209,7 +209,10 @@ run; the pin was reinstalled with `MISE_ENV=upstream mise install --force http:c
 - Run 2, 2026-12-08: CLI 0.9.7, same repository and base, head `43f96ca1db78d2a1c3fd158893f9e82a2b3cf65e`, mode Free
   from the printed line. "No new findings", with the finding of run 1 listed as previous; 8 files reviewed.
 
-The head did not change after run 2.
+After run 2 the fix commit was amended once more, to `f99ccd56619fd18ac6ca2ec7e4b68d38a2bf523f`, on the final review:
+the changeset and REQ-CMDPATH-05 word the CRLF restriction more plainly, and the zh-CN and pt-BR rows of
+`docs/CONFIGURATION.md` describe the import path as the English row does. The code and tests are those of the reviewed
+head, so CodeRabbit did not run again.
 
 ## Upstream issue draft
 
@@ -256,7 +259,7 @@ UP-0022 and UP-0023), each through the pull request steps of ADR-0013 and with t
 The record stays `reported`, because the lifecycle of ADR-0013 has no state for a confirmed bug.
 
 Pull request preparation on 2026-12-08, nothing published yet: the branch `fix/7037-link-imports-from-output-dir` of the
-clone, one commit `43f96ca1db78d2a1c3fd158893f9e82a2b3cf65e` on the `next` commit
+clone, one commit `f99ccd56619fd18ac6ca2ec7e4b68d38a2bf523f` on the `next` commit
 `c50452d777376fcfc56d42d69ca63d40681310b0`, the head of `upstream/next` at the sync after the review rounds; the branch
 was first cut from `ba03edb8f9a84ff7db096621cbf0e66bb8105612` and rebased without a conflict. This preparation follows
 the order of 2026-12-06; the preparation for #7038 (UP-0023) ran earlier at the author's request and is paused. Design:
@@ -276,7 +279,9 @@ Changed outcomes against `next`, link mode only: an instruction file in a subdir
 resolve from it, and a section that already holds the directory-relative import is no longer skipped by `--auto`. Limit:
 a CRLF file holding the earlier import is still skipped by `--auto`, as every section of a CRLF file is on `next`, until
 #7103 lands. `docs/CONFIGURATION.md`, REQ-CMDPATH-05 of the configurable CLAUDE.md path feature, the regenerated
-`docs/FEATURES.md` and a changeset (`pr: 0` until the pull request exists) describe the import path.
+`docs/FEATURES.md`, the zh-CN and pt-BR translations of the `docs/CONFIGURATION.md` row and a changeset (`pr: 0` until
+the pull request exists) describe the import path. The evidence runs below used
+`43f96ca1db78d2a1c3fd158893f9e82a2b3cf65e`, which has the same code and tests as the final commit.
 
 Relation to #7103: both change the `--auto` path of `cmdGenerateClaudeMd`, this change only the expected body. `git
 merge-tree` with the #7103 branch conflicts only in `docs/CONFIGURATION.md`, whose adjacent `claude_md_path` and
@@ -316,7 +321,16 @@ was fixed by resolving the output directory instead of the file, with a test tha
 Control review 3 found no major finding; its finding that a symlinked `.claude` directory got imports relative to the
 link target led to the spelled-directory computation, with a test. Control review 4, run on the author's decision, found
 no major finding; the native real path, a guard and a test for a `.claude` link to outside the project were applied. The
-local CodeRabbit review is recorded above. The final review and the author's approval are next.
+local CodeRabbit review is recorded above. Step 6, on 2026-12-09: the final review of the code after the sync and of the
+pull request text found no blocker or major finding and re-measured the failing-first split, the merge with #7103, the
+CRLF limit and the totals of the body. Its findings were applied: the body names the instruction file of the `trae`
+runtime, `.trae/rules/rules.md` as a further subdirectory file, says that the CRLF caveat can go if #7103 lands first,
+cites #1118 for the commit that moved the default, gives the reason for `fs.realpathSync.native` in five existing tests,
+labels a parity row correctly and shortens the macOS paragraph; the changeset and REQ-CMDPATH-05 word the CRLF
+restriction more plainly; the zh-CN and pt-BR rows, which matched the English row of `next` word for word, were updated.
+Its note that the test of a `.claude` link to outside the project resolves `..` on the path text, as Claude Code is
+assumed to, needs no change, because `next` fails that case either way and the body says Claude Code was not run. The
+body passes the upstream template and self-test checks for the new head. Step 7, the author's approval, is next.
 
 Title: bug(generate-claude-md): link mode writes root-relative `@` imports that do not resolve from the default `.claude/CLAUDE.md`
 
