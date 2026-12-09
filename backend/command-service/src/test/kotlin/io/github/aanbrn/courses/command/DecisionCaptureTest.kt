@@ -68,25 +68,26 @@ class DecisionCaptureTest {
 
         create(course) shouldBe CreateCourseResult.Created
 
-        val record = recorder.records.single()
-        record.commandType shouldBe CREATE_COURSE_TYPE
-        record.attempt shouldBe 1
-        val sourced = record.sourcingCriteria.joinToString()
-        sourced shouldContain course.toString()
-        sourced shouldContain NORMALIZED_NAME
-        record.sourcedEvents.shouldHaveSize(0)
-        record.appendCriteria.orEmpty() shouldContain course.toString()
-        record.consistencyMarker.orEmpty().shouldNotBeBlank()
-        recorder.shouldHaveAppended(
-            COURSE_CREATED_TYPE,
-            Tags.COURSE to course.toString(),
-            Tags.COURSE_NAME to NORMALIZED_NAME,
-        )
-        record.outcome
-            .shouldBeInstanceOf<DecisionRecord.Outcome.Committed>()
-            .markerAfterCommit
-            .orEmpty()
-            .shouldNotBeBlank()
+        with(recorder.records.single()) {
+            commandType shouldBe CREATE_COURSE_TYPE
+            attempt shouldBe 1
+            val sourced = sourcingCriteria.joinToString()
+            sourced shouldContain course.toString()
+            sourced shouldContain NORMALIZED_NAME
+            sourcedEvents.shouldHaveSize(0)
+            appendCriteria.orEmpty() shouldContain course.toString()
+            consistencyMarker.orEmpty().shouldNotBeBlank()
+            recorder.shouldHaveAppended(
+                COURSE_CREATED_TYPE,
+                Tags.COURSE to course.toString(),
+                Tags.COURSE_NAME to NORMALIZED_NAME,
+            )
+            outcome
+                .shouldBeInstanceOf<DecisionRecord.Outcome.Committed>()
+                .markerAfterCommit
+                .orEmpty()
+                .shouldNotBeBlank()
+        }
     }
 
     @Test
@@ -96,11 +97,11 @@ class DecisionCaptureTest {
 
         create(CourseId.random()) shouldBe CreateCourseResult.Rejected(CreateCourseRejection.COURSE_NAME_TAKEN)
 
-        val record = recorder.records.single()
-        record.outcome shouldBe DecisionRecord.Outcome.NothingAppended
-        record.sourcedEvents.map { it.type } shouldBe listOf(COURSE_CREATED_TYPE)
-        record.appendedEvents shouldHaveSize 0
-        record.consistencyMarker shouldBe null
+        (val sourcedEvents, val consistencyMarker, val appendedEvents, val outcome) = recorder.records.single()
+        outcome shouldBe DecisionRecord.Outcome.NothingAppended
+        sourcedEvents.map { it.type } shouldBe listOf(COURSE_CREATED_TYPE)
+        appendedEvents shouldHaveSize 0
+        consistencyMarker shouldBe null
     }
 
     @Test
@@ -111,11 +112,10 @@ class DecisionCaptureTest {
         results.count { it == TAKEN } shouldBe 1
         val winner = recorder.committed().single()
         val loser = recorder.conflicts().single()
-        val conflictingEvent =
+        (val type, val payload) =
             checkNotNull(loser.outcome.shouldBeInstanceOf<DecisionRecord.Outcome.Conflict>().conflictingEvent)
-        conflictingEvent.type shouldBe COURSE_CREATED_TYPE
-        conflictingEvent.payload.orEmpty() shouldContain
-            winner.appendedEvents.single().tags.single { it.key == Tags.COURSE }.value
+        type shouldBe COURSE_CREATED_TYPE
+        payload.orEmpty() shouldContain winner.appendedEvents.single().tags.single { it.key == Tags.COURSE }.value
     }
 
     @Test
@@ -127,9 +127,9 @@ class DecisionCaptureTest {
         // diagnosed the failure and passed it on. The retry decorator retries a command on exactly that failure, so the
         // second attempt of the same command exists only if the conflict was re-raised unchanged.
         val loser = recorder.conflicts().single()
-        val retry = recorder.ofCommand(loser.commandId.orEmpty()).single { it.attempt == 2 }
-        retry.outcome shouldBe DecisionRecord.Outcome.NothingAppended
-        retry.sourcedEvents.map { it.type } shouldBe listOf(COURSE_CREATED_TYPE)
+        (val sourcedEvents, val outcome) = recorder.ofCommand(loser.commandId.orEmpty()).single { it.attempt == 2 }
+        outcome shouldBe DecisionRecord.Outcome.NothingAppended
+        sourcedEvents.map { it.type } shouldBe listOf(COURSE_CREATED_TYPE)
     }
 
     @Test

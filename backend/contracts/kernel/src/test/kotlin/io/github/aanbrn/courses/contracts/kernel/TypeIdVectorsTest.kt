@@ -32,11 +32,11 @@ class TypeIdVectorsTest {
 
         valid shouldHaveSize 9
         valid.forEach { vector ->
-            val decoded = TypeId.decode(vector.getValue("typeid"))
+            (val prefix, val uuid) = TypeId.decode(vector.getValue("typeid"))
 
-            decoded.prefix shouldBe vector.getValue("prefix")
-            decoded.uuid shouldBe UUID.fromString(vector.getValue("uuid"))
-            TypeId.encode(decoded.prefix, decoded.uuid) shouldBe vector.getValue("typeid")
+            prefix shouldBe vector.getValue("prefix")
+            uuid shouldBe UUID.fromString(vector.getValue("uuid"))
+            TypeId.encode(prefix, uuid) shouldBe vector.getValue("typeid")
         }
     }
 
