@@ -677,6 +677,34 @@ to the base commit passed.
     asks the reviewer to check for both.
   - **The evidence.** On 2026-12-07 a scratch refresh with the setting held back `jose` 6.3.0 and `undici` 7.30.5, which the
     same refresh without it took.
+- Renovate posts no stability check on Docker digest and pin-digest pull requests, and the seven-day cooldown still
+  holds for them. Only Renovate's own status check is off, as
+  [UP-0030](upstream/0030-renovate-digest-stability-check-pending.md) records.
+  - **Where the cooldown lives.** Renovate's lookup stage, under `internalChecksFilter` set to strict, ages a digest or
+    pin-digest update against the registry's push time of its tag (Docker Hub `tag_last_pushed`), holds it for seven
+    days and restarts the wait on a re-push. A registry that reports no push time, like ghcr.io for the mermaid-cli
+    image, holds it for good. Observed: every digest of pull requests 35, 67 and 99 and the Axon Server pin of pull
+    request 28 entered its branch seven days and two to ten hours after the push.
+  - **Why the check never passed.** The branch stage, which posts `renovate/stability-days`, reads a release timestamp
+    that Renovate never sets for a digest, so it reported pending on every run, although the lookup stage had passed the
+    update (upstream issue 45236).
+  - **The rule.** A package rule in `renovate.json5` turns off only that status check for Docker digest and pin-digest
+    updates, and the pull request body says why. The cooldown did not move and was not waived, so this is not an
+    exception like the two listed above. `timestamp-optional`, the workaround that the upstream issue suggests, was not
+    used, because it would also let the lookup stage pass a digest without a push time: the GHCR images, and any Docker
+    Hub image while the Docker Hub tag API fails.
+  - **Grouped branches.** A branch takes the setting from its first update after sorting. A local lookup on a copy of
+    the repository found no branch that mixes a Docker digest or pin-digest update with another kind of update, so
+    today the setting applies to whole branches only. A mixed branch would appear if `pin` updates of another manager
+    joined the shared "Pin Dependencies" branch (for example frontend `devDependencies` under `:pinDevDependencies`), or
+    if a workflow `container:` or `services:` image joined the GitHub Actions group, which regroups digest updates. In
+    such a branch either the false pending stays or the real status of the other update is hidden. The lookup hold
+    applies either way.
+  - **Older pull requests.** A pending status that Renovate set before the rule stays on its commit until Renovate
+    pushes a new one. Ticking the rebase/retry checkbox before a manual merge, as the next bullet asks, replaces it.
+  - **Removal.** Delete the rule once the hosted Renovate runs a release with the fix (upstream pull request 46645 or a
+    successor). The version the Mend app ran is `updatedInVer` in the base64 `renovate-debug` comment at the end of the
+    body of a Renovate pull request. The steps are in the record.
 - Renovate rebases a pull request that it does not automerge only when the pull request conflicts with `main`. The
   setting is `rebaseWhen: "conflicted"`, set by the last package rule of `renovate.json5` and in
   `vulnerabilityAlerts`. Renovate's default, `auto`, rebased every open pull request whenever `main` moved, because the
