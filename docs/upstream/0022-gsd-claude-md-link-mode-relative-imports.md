@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7037"]
 reported: "2026-12-06"
-updated: "2026-12-06"
+updated: "2026-12-09"
 ---
 
 # UP-0022: `generate-claude-md` link mode writes `@` imports relative to the project root, which load nothing from `.claude/CLAUDE.md`
@@ -176,6 +176,41 @@ Result: no duplicate. Related reports:
 - [#1098](https://github.com/open-gsd/gsd-core/issues/1098), closed, fixed by pull request #1118: moved the default
   output file to `.claude/CLAUDE.md`, which is why root-relative imports no longer resolve for the default path.
 
+Search for a competing pull request on 2026-12-08, before the branch was cut, and again right before the pull request
+texts were drafted, GET requests only: `gh pr list -R open-gsd/gsd-core --search 7037 --state all` and `gh search prs
+--repo open-gsd/gsd-core` for `7037`, `linkPath`, `claude_md_assembly`, `"link mode"`, `"relative import"` and `6159`
+found no pull request for this defect; the only hits were this author's #7103 (the fix for #7040), which changes the
+`--auto` comparison in the same function, and older pull requests whose titles settle them as unrelated (#5284, #861 and
+#5233). The issue had no assignee and no linked pull request. Of the open pull requests, #7103 and #7075 (this author's
+fix for #7039) touch `src/profile-output.cts`, and several others change `docs/CONFIGURATION.md`; the second search read
+their diffs and found that none of them changes a `claude_md` row. #7103 kept its head
+`9b8d3817b0cc2005932a45700ba69f9b65304771` throughout.
+
+## Local CodeRabbit review
+
+`open-gsd/gsd-core` has a `.coderabbit.yaml`, so ADR-0013 asks for a local review. Each run used the binary that
+`MISE_ENV=upstream mise which coderabbit` resolved, inside the upstream clone, with `review --committed --base-commit
+<sha> --fresh --plain`; the raw output is kept outside the repository with the other evidence of the preparation. The
+mode was Free, determined from the line the CLI printed, which says that the repository "is not connected to a
+CodeRabbit organization you can access, so this review will use the free CLI allowance"; the CLI named the author's fork
+there, because it took the repository from the `origin` remote. `coderabbit --version` printed 0.9.7, the version
+`mise.upstream.toml` pins, right before each run and 0.9.9 right after it, because the CLI replaced itself during the
+run; the pin was reinstalled with `MISE_ENV=upstream mise install --force http:coderabbit` after each run and printed
+0.9.7 again. `coderabbit update` was not run.
+
+- Run 1, 2026-12-08: CLI 0.9.7, repository `open-gsd/gsd-core`, base `c50452d777376fcfc56d42d69ca63d40681310b0`, head
+  `93ed80268d7e2a1e15bbbdcc8c01a5e36a3ce8c6`, mode Free from the printed line. One minor finding on `expectedLinkBody`:
+  for a section with CRLF line endings that holds the earlier import, `--auto` still skips the section, because
+  `detectManualEdit` compares the raw text, while REQ-CMDPATH-05 promised the regeneration without a restriction. Every
+  independent reviewer had named the same behaviour. By the author's decision of 2026-12-08 it was answered in the
+  documentation: REQ-CMDPATH-05 now names the same restriction as the changeset (a CRLF file only once #7040 is fixed),
+  and `detectManualEdit` stays untouched, because #7103 rewrites it and with #7103 merged a CRLF file is regenerated; the
+  fix commit was amended to `43f96ca1db78d2a1c3fd158893f9e82a2b3cf65e`.
+- Run 2, 2026-12-08: CLI 0.9.7, same repository and base, head `43f96ca1db78d2a1c3fd158893f9e82a2b3cf65e`, mode Free
+  from the printed line. "No new findings", with the finding of run 1 listed as previous; 8 files reviewed.
+
+The head did not change after run 2.
+
 ## Upstream issue draft
 
 Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report.yml`), posted through
@@ -219,6 +254,69 @@ request or decision awaiting the author; the fix pull request is the next upstre
 prepare a fix pull request for each of the four issues, in the order #7039, #7040, #7037 and #7038 (UP-0024, UP-0025,
 UP-0022 and UP-0023), each through the pull request steps of ADR-0013 and with the author's approval before publication.
 The record stays `reported`, because the lifecycle of ADR-0013 has no state for a confirmed bug.
+
+Pull request preparation on 2026-12-08, nothing published yet: the branch `fix/7037-link-imports-from-output-dir` of the
+clone, one commit `43f96ca1db78d2a1c3fd158893f9e82a2b3cf65e` on the `next` commit
+`c50452d777376fcfc56d42d69ca63d40681310b0`, the head of `upstream/next` at the sync after the review rounds; the branch
+was first cut from `ba03edb8f9a84ff7db096621cbf0e66bb8105612` and rebased without a conflict. This preparation follows
+the order of 2026-12-06; the preparation for #7038 (UP-0023) ran earlier at the author's request and is paused. Design:
+the closure `linkImportPath` in `cmdGenerateClaudeMd` writes each import as the path from the output file's directory,
+as that directory is spelled, to the document; the project root is found among the directory's ancestors by native real
+path, so a symlinked or differently cased spelling of the root still counts as inside the project, and an output path
+with no such ancestor keeps the project-root-relative import. `buildSectionContent` and the link arm of the `--auto`
+expected body both take the import from it, and the closure `expectedLinkBody` accepts the project-root-relative import
+earlier versions wrote once, so `--auto` regenerates such a section instead of skipping it as edited. The three edge
+cases of the draft were settled by the triage's Agent Brief: an output path outside the project keeps today's import,
+and `/dev/stdout` is outside it; non-Claude instruction files follow the same rule, so the copilot
+`.github/copilot-instructions.md` gets `@../.planning/...` and the root files `AGENTS.md` and `GEMINI.md` keep
+`@.planning/...`; the `--auto` expected body uses the same import and accepts the earlier one. A special-target branch
+(a FIFO or device inside the project) was dropped: no CLI route writes to such a target on `next` or on the branch
+(writing to a FIFO hangs and `/dev/stdout` into a pipe fails, on macOS and Linux alike), so it could not be tested.
+Changed outcomes against `next`, link mode only: an instruction file in a subdirectory of the project gets imports that
+resolve from it, and a section that already holds the directory-relative import is no longer skipped by `--auto`. Limit:
+a CRLF file holding the earlier import is still skipped by `--auto`, as every section of a CRLF file is on `next`, until
+#7103 lands. `docs/CONFIGURATION.md`, REQ-CMDPATH-05 of the configurable CLAUDE.md path feature, the regenerated
+`docs/FEATURES.md` and a changeset (`pr: 0` until the pull request exists) describe the import path.
+
+Relation to #7103: both change the `--auto` path of `cmdGenerateClaudeMd`, this change only the expected body. `git
+merge-tree` with the #7103 branch conflicts only in `docs/CONFIGURATION.md`, whose adjacent `claude_md_path` and
+`claude_md_assembly.mode` rows each pull request edits; keeping both rows resolves it. The merged tree built, passed the
+three CLAUDE.md test files (115 tests), regenerated a CRLF file holding the earlier import, and regenerated a link
+section whose source appeared after a fallback was written. Follow-ups for whichever lands second: a CRLF test of the
+earlier import under `--auto`, and the earlier import named as a third accepted form in the `claude_md_path` row.
+Nothing conflicts with #7075.
+
+Tests: a `#7037:` block of 16 tests in `tests/claude-md-path.test.cjs`, with 10 fix tests (the default path with
+`--auto` right after, a file written in link mode by `next` and copied from such a run, nested and absolute
+`claude_md_path`, `--output` through a symlinked spelling of the root, a `.claude` directory linked inside and outside
+the project, per-block link with `research/STACK.md`, the copilot file and a fast-check property over output locations,
+seed 42 through the repository's `fast-check-setup.cjs`, 50 runs) and 6 tests that pin unchanged behaviour. On a build
+of `next` the 10 fix tests fail and the 6 others pass; the property's shrunk counterexample is a file one directory
+deep. With the fix the file passes in full (26 tests), and the three CLAUDE.md test files pass (85 tests). Mutation
+checks: accepting no earlier import fails the test of the file written by `next`, and treating every output as inside
+the project fails the outside-path test. The CLI of `next` and of the branch gave identical bytes on macOS and in a
+Linux container for embed mode (default, nested, per-block), link mode with a root `CLAUDE.md`, an absolute output
+outside the project and the codex `AGENTS.md`; link mode at the default path differed only in its `@` lines. The file
+creates directory junctions, so it joins the platform conformance tier; its fixture paths use `fs.realpathSync.native`,
+and `WINDOWS_TIER_SIZE_BASELINE` grew by one with the reason, which the sync exposed when the tier test failed. `npm run
+lint` and `npm run lint:ci` exit 0. Full `npm test` in a `node:24` Linux container (Debian 12, Node.js 24.23.0), with
+`GSD_EMITTED_BASE` and `AUDIT_BASELINE_REF` pinned to the base commit: exit 0, and summed over its 35 chunks 67,234
+tests, 66,910 pass, 0 fail, 323 skipped, 1 todo. On macOS, `npm run test:unit` has the same 11 failures on `next`
+(66,281 tests) and with the fix (66,297 tests); three more failed only in the first run with the fix and passed when
+rerun, two of them because the ignored `hooks/dist` was not rebuilt after the rebase.
+
+ADR-0013 steps so far. Step 1: the branch is based on upstream `next` and was synced before the evidence runs. Step 2:
+the competing pull request search, see Prior reports. Step 5, on 2026-12-08 and 2026-12-09: review round 1 found no
+major finding; its minor findings led to dropping the untestable special-target branch, fewer property runs and a docs
+clause, and the CRLF finding was kept as a limit tied to #7103. Control review 1 found no defect of major weight (its
+major item was the changeset `pr: 0`, backfilled after the pull request exists); its symlink finding, also raised in
+round 1, led to a real path comparison with a test. Control review 2 found a major regression introduced by that change:
+the real path of a root `CLAUDE.md` that is a symlink pointed into `.claude/`, so the imports escaped the project; it
+was fixed by resolving the output directory instead of the file, with a test that fails on the earlier candidate.
+Control review 3 found no major finding; its finding that a symlinked `.claude` directory got imports relative to the
+link target led to the spelled-directory computation, with a test. Control review 4, run on the author's decision, found
+no major finding; the native real path, a guard and a test for a `.claude` link to outside the project were applied. The
+local CodeRabbit review is recorded above. The final review and the author's approval are next.
 
 Title: bug(generate-claude-md): link mode writes root-relative `@` imports that do not resolve from the default `.claude/CLAUDE.md`
 
