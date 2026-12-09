@@ -67,7 +67,7 @@ jobs:
 
       # Spotless runs shfmt and taplo from PATH, so `./gradlew build` format-checks shell and TOML
       # files here exactly as it does locally. mise.lock pins both binaries with checksums.
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           version: ${{ steps.mise-version.outputs.version }}
           install_args: aqua:mvdan/sh aqua:tamasfe/taplo
@@ -246,7 +246,7 @@ jobs:
 
       # The fixtures run Spotless with Prettier, taplo and shfmt and resolve node, taplo and shfmt from PATH.
       - if: steps.suite-inputs.outputs.skip != 'true'
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           version: ${{ steps.mise-version.outputs.version }}
           install_args: aqua:mvdan/sh aqua:tamasfe/taplo
@@ -447,7 +447,7 @@ jobs:
           test -n "${version}"
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           version: ${{ steps.mise-version.outputs.version }}
           install_args: >-
@@ -539,7 +539,7 @@ jobs:
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
       # No install_args: every tool of mise.toml is installed, so the tools check of doctor has all of them to verify.
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           version: ${{ steps.mise-version.outputs.version }}
 
@@ -600,7 +600,7 @@ jobs:
           test -n "${version}"
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           version: ${{ steps.mise-version.outputs.version }}
           install_args: gitleaks
