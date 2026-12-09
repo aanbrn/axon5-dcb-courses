@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5326"]
 reported: "2026-11-23"
-updated: "2026-12-06"
+updated: "2026-12-09"
 ---
 
 # UP-0001: No public extension point to observe the conditional append of a decision
@@ -102,6 +102,62 @@ the pull request [AxonIQ/AxonFramework#5338](https://github.com/AxonIQ/AxonFrame
 on 2026-11-25. Neither the record nor the two upstream threads state where a search ran, with which queries, on which
 day or with which result.
 
+The search ran on 2026-12-09, before the rework of #5338, with GET requests and read-only GraphQL queries only.
+`gh pr list` listed the 30 open pull requests of `AxonIQ/AxonFramework` with their changed files; besides #5338, the
+ones that touch `eventsourcing/eventstore/`, an `EventStorageEngine` or `infrastructure.adoc` are #5384 (non-blocking
+`ContinuousMessageStream`), #5381 (Jakarta Persistence 3 and 4), #5044 (FIRST and LATEST tokens) and #5305. #5305, by a
+maintainer, adds a `DecoratorOrder` holder (`DEFAULT` 0, `TRACING` `Integer.MAX_VALUE - 1000`) and deprecates the order
+constants of single classes such as `SnapshotCapableEventStorageEngine.DECORATION_ORDER`; the order 100 of #5338 sits
+between the two, and the pull request body says that #5338 switches to `DecoratorOrder` if #5305 lands first.
+`gh search prs` and `gh search issues` in all states for `AppendObserver`, `AppendObservation`, "append outcome",
+`AppendEventsTransactionRejectedException`, "observe append" and "EventStorageEngine decorator" found, besides #5326
+and #5338, only merged or closed pull requests on the JPA and Axon Server engines (#3245, #4461, #4830, #5039 and a
+dependency bump, #5187), closed issues on append conflicts of those engines (#4123, #4437, #4442, #4474, #4828,
+#5217) and the open issue #5327 (UP-0002), the conflict diagnosis that misses a `CompletionException`. None proposes
+an append observer. The GraphQL discussion search for `AppendObserver`, "append outcome" and
+`AppendEventsTransactionRejectedException` returned nothing. #5326 had no comment after 2026-11-24, and #5338 had no
+review and no comment, at head `865664e406`. Nothing stopped the work.
+
+## Local CodeRabbit review
+
+`AxonIQ/AxonFramework` runs the CodeRabbit bot on every pull request, so ADR-0013 asks for a local review before the
+rework is pushed. Every run used the binary that `MISE_ENV=upstream mise which coderabbit` resolved, inside the
+worktree of the branch `enhancement/5326/append-observing-event-storage-engine` in the upstream clone, with
+`review --committed --base-commit 0640e63a643778973e00108e7d91ba65c35de070 --plain`, and `--fresh` on run 1; the raw
+output is kept outside the repository with the other evidence. The mode line of every run reported a public
+open-source repository with the free OSS limits. `coderabbit --version` printed 0.9.7, the pin of `mise.upstream.toml`,
+right before every run; after a run the binary had replaced itself with 0.9.9 without `coderabbit update` being run,
+and `MISE_ENV=upstream mise install --force http:coderabbit` restored 0.9.7 before the next run.
+
+- Run 1, 2026-12-09: head `741d24c6f9`, no findings.
+- Run 2, 2026-12-09: head `3998dca835`, 1 major and 4 minor findings.
+  - Major, `LoggingAppendObserver`: the message of a rejection and the cause of a failure can carry data from a payload
+    or metadata, which the Javadoc promised never to log. Fixed in the text: the promise covers how events are
+    rendered, and the Javadoc now says that a rejection message and a failure cause are logged as the engine produced
+    them, as other debug logs of Axon Framework log causes.
+  - Minor, the decorator: a caller that completes the future of `afterCommit` early, for example through `orTimeout`,
+    made `CompletableFuture` skip the dependent stage that reports `Committed`. Fixed: the decorator reports from an
+    internal stage and returns a copy of it, with a test that fails without the fix.
+  - Minor, the test of a failure after commit: actions of the `COMMIT` phase have no guaranteed order, so the failure
+    could run before the append committed. Fixed: the failure runs in a phase after `COMMIT`, and the test asserts that
+    the events are stored.
+  - Minor, `AppendObserver`: the Javadoc promised the thread that completes the stage, which the decorator cannot
+    guarantee. Fixed: it now says not to rely on thread-local state.
+  - Minor, the decorator: an `Error` thrown by an observer fails a committed append. Answered: an `Error` propagates by
+    design, after the maintainer comment on #5380 ("I do not think we should retry a `Throwable`") and finding M3 of the
+    review below; the pull request body says so.
+- Run 3, 2026-12-09: head `340b1e1927`, 1 minor finding: a `CompletionException` without a cause unwrapped to
+  `null`, so the decorator threw a `NullPointerException` instead of reporting the failure. Fixed: the wrapper itself is
+  reported then, with a test that fails without the fix.
+- Run 4, 2026-12-09: head `548b1ef503`, 1 minor finding: `Failed` promised a cause with any completion wrapper
+  removed, while `FutureUtils.unwrap`, which the review asked to reuse, removes the outer one only. Fixed in the
+  Javadoc, which now says that the outer wrapper is removed as `FutureUtils.unwrap` does.
+- Run 5, 2026-12-09: head `691f441624`, 1 minor finding, the topic of the major finding of run 2 again: the reference
+  guide still promised a log without payloads. Fixed: the guide and the Javadoc say that the rejection message and the
+  failure stack trace are logged as the engine produced them, without sanitizing.
+- Run 6, 2026-12-09: head `2e106f27a5`, no new findings. The first attempt hit the review limit of the free OSS mode
+  and ran again after the reset.
+
 ## Upstream issue draft
 
 Target: `AxonIQ/AxonFramework`, as a feature request. Published as https://github.com/AxonIQ/AxonFramework/issues/5326 on 2026-11-23.
@@ -143,6 +199,124 @@ The pull request lists the open design questions for the maintainers. The record
 Status on 2026-11-26: the maintainer assigned #5338 to the author, labelled it "Priority 4: Would" and "Type:
 Enhancement" and put it on milestone "Release 5.5.0". The author then marked the pull request ready for review the same
 day; no review yet.
+
+### Review and rework of AxonIQ/AxonFramework#5338 (2026-12-09)
+
+On 2026-12-09 #5338 still had no review: the fork's workflow runs waited for approval by a maintainer, so neither CI nor
+the CodeRabbit bot had run. An independent review of the pull request found four major and several minor points, and
+the author decided to rework it before the maintainers start. The rework was done in a worktree of the upstream clone
+on top of a merge of upstream `main` at `0640e63a64` into the branch, as new commits after the published head
+`865664e406`, without a rebase:
+
+- M1: a rollback after a successful `commit()` was not reported, on the claim that the events are stored by then. That
+  holds for the in-memory engine only; the aggregate-based JPA engine and the PostgreSQL engine have a no-op `commit()`
+  and roll back with the surrounding transaction. Every rollback before another outcome is now `RolledBack`, and the
+  Javadoc says that whether the events are stored depends on the engine.
+- M2: a hand-written relay of futures became `whenComplete` stages, as in `TracingEventStorageEngine`, reusing
+  `FutureUtils.unwrap` and `ExceptionUtils.findException`.
+- M3: only an `Exception` thrown by an observer is caught and logged at `WARN`; an `Error` propagates, and the
+  `addSuppressed` handling is gone.
+- M4: the `decoratorDefinition(AppendObserver)` overload is gone, `LoggingAppendObserver` is `final`, the transaction
+  wrapper is a private record, and the reference guide section is shorter. The tests went from 62 to 40; the removed
+  ones repeated other checks or covered the dropped `Error` handling. The added lines went from 2,304 to 1,852. The
+  plan's budget of 1,600 lines was a rough guide, and the author decided on 2026-12-09 to keep the tests that check
+  each promised outcome rather than meet the number: clarity, not the line count, is the measure.
+- m1: a 159-character line was wrapped.
+
+The IntelliJ formatter with `axon_code_style.xml` then wrapped Javadoc again to the full line width and fixed parameter
+alignments that were one column off, in a commit of its own. It still asks for a blank line between the
+`// tag::` comment and the imports of the two samples; that line is kept as is, because 286 of the samples upstream put
+the tag comment directly above the imports, and the blank line would show in the rendered snippet. Qodana JVM
+Community with the committed IDE profile, run in diff mode on a separate worktree after a planted unused method had
+proven that it reports test code, found a Javadoc reference that did not resolve, a class that can be a record and an
+unused test helper; all three were fixed. It also reports the two sample classes as never instantiated and lacking
+Javadoc, as it would every sample: 723 of the 808 samples upstream have no class Javadoc, and samples are compiled, not
+run.
+
+An independent review by a fresh agent, read-only and with probes, then found that the documents promised more than
+the code did for an `Error` thrown by an observer, that a synchronous `Error` of the delegate went unreported, that
+the test of the report order passed whatever the code did, because the in-memory marker was already complete, and
+that four promised behaviours had lost their tests in the trimming. The documents now say that an observer `Error` is
+not caught, a synchronous `Error` of the delegate is reported like any other failure, the order test waits on a
+pending marker and fails under the mutation the review used, and the four tests are back. A copy of the event list is
+still taken before the delegate is called, because the observation promises a snapshot.
+
+The new commits on top of the merge are `59ba3335ecfc188451f47c9a1483ba1d036766cc` (the rework), `741d24c6f9` (the
+formatter), `3998dca835` (the Qodana findings), `340b1e1927`, `548b1ef503`, `691f441624` and `aa5866794f` (the local
+CodeRabbit findings below) and `2e106f27a5` (the independent review), each with a passing build of the three test classes on JDK 21. On the head
+`2e106f27a542479de9a66195568975eecb63290f`, `-pl eventsourcing -am verify` passed on Temurin 21.0.13.1 and 25.0.5.1
+(the `eventsourcing` module: 809 tests, 54 skipped, none failed), as did the samples build and the Javadoc build, which
+reported no warning for the new classes.
+
+### Pull request body draft for AxonIQ/AxonFramework#5338 (2026-12-09)
+
+The body replaces the published one, which had 775 words and eight questions. After the author's approval on
+2026-12-09 the branch was pushed to the fork as a fast-forward from `865664e406` to `2e106f27a5`, the pull request head
+read back as `2e106f27a542479de9a66195568975eecb63290f`, the body below was set and read back equal to the draft, and
+[a comment](https://github.com/AxonIQ/AxonFramework/pull/5338#issuecomment-7543613376) asked CodeRabbit for a review.
+Unlike the first push, this one started the upstream CI checks.
+
+CodeRabbit reviewed the full diff from upstream `main` to `2e106f27a5` the same day. Its inline finding, that the
+delegation test checked the calls but not the returned values, was fixed in `5a893cc5bd`, which stubs each delegated
+call and asserts the returned value. Its architecture finding was that an `Error` thrown by the observer while
+reporting `Committed` fails the `afterCommit` stage after an engine such as the in-memory one has stored the events,
+so the context-free `StorageEngineBackedEventStore.publish` skips `EventBus.publish`. The local CodeRabbit had raised
+the same point in run 5, and it was marked as by design there without being shown to the author before publication.
+The author decided to leave the code as it is and to ask the maintainers: the body gained question 4, which asks
+whether the decorator should catch `Throwable` around the observer call. An independent fresh-agent review checked
+the replies and the new question against the code before the author approved them. Then `5a893cc5bd` was pushed (the
+pull request head read back as `5a893cc5bd108af2cf7c0e2a9cedd5d7b9c1db6a`), the body with question 4 and the
+CodeRabbit summary block kept was set and read back equal, a
+[comment](https://github.com/AxonIQ/AxonFramework/pull/5338#issuecomment-7544101424) answered the architecture
+finding, and a [reply](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r4853171154) answered the inline
+one. Both replies read back equal to the drafts. JaCoCo, run through the upstream `coverage` profile on the three test
+classes, reported every instruction, line and branch of the new classes covered.
+
+````markdown
+Resolves #5326
+
+This follows the route agreed in [the issue](https://github.com/AxonIQ/AxonFramework/issues/5326#issuecomment-7126078229): an opt-in decorator in `org.axonframework.eventsourcing.eventstore`, with a configurable callback whose default only logs.
+
+## What
+
+Under DCB a rejected append is the expected result of two concurrent decisions over the same consistency boundary, yet today it only shows up as an `AppendEventsTransactionRejectedException` at whichever layer catches it. This PR adds one place to log, count or react to the outcome of every append:
+
+- `AppendObserver`, a functional interface receiving an `AppendObservation`: the condition, the events, the `@Nullable ProcessingContext` and a sealed `Outcome` (`Committed(ConsistencyMarker)`, `Rejected(AppendEventsTransactionRejectedException)`, `Failed(Throwable)`, `RolledBack()`).
+- `LoggingAppendObserver`, the default: it logs at `DEBUG` by event type, identifier and tags, never payload or metadata.
+- `AppendObservingEventStorageEngine`, installed through `decoratorDefinition()`, which reports to the `AppendObserver` component if one is registered and to the logging observer otherwise.
+
+```java
+configurer.componentRegistry(registry -> registry
+        .registerComponent(AppendObserver.class, config -> observation -> {
+            if (observation.outcome() instanceof AppendObservation.Outcome.Rejected) {
+                rejectedAppends.increment();
+            }
+        })
+        .registerDecorator(AppendObservingEventStorageEngine.decoratorDefinition()));
+```
+
+The reference guide gets an "Observing appends" section with compiled Configuration API and Spring Boot samples.
+
+## Semantics
+
+- Each append is reported at most once. `Rejected` when an `AppendEventsTransactionRejectedException` is anywhere in the cause chain, raised by `appendEvents` or by `commit()`; anything else is `Failed`. `Committed` once `afterCommit` yields the marker. `RolledBack` for any rollback before another outcome; after a successful `commit()`, whether the events are stored depends on the engine.
+- The decorator only observes: results and failures pass through unchanged, and an observer `Exception` is logged at `WARN`; an `Error` is not caught. The observer runs before the caller continues, and a caller that stops waiting early does not suppress the report.
+- Axon Server: `AxonServerEventStorageEngine.commit` maps a `ConsistencyConditionException` to `AppendEventsTransactionRejectedException`, so its conflicts are reported as `Rejected`.
+- `DECORATION_ORDER = 100` places the decorator outside snapshot support (`0`) and inside tracing (`Integer.MAX_VALUE - 1000`), so an append span includes the observer. If #5305 lands first, I will express it through `DecoratorOrder`.
+
+## Tests
+
+`AppendObservingEventStorageEngineTest` (27), `AppendObservingEventStorageEngineConfigurationTest` (4) and `LoggingAppendObserverTest` (9) include real `UnitOfWork` scenarios through `StorageEngineBackedEventStore`. The eventsourcing module passes on JDK 21 and 25.
+
+## Questions
+
+1. `AppendObserver`, `AppendObservation` and `decoratorDefinition()` are meant as public API. Should the decorator class itself be `@Internal`, like `TracingEventStorageEngine`?
+2. Is `DEBUG` right for every outcome, or should `Rejected` and `Failed` log at a higher level?
+3. A transaction that is neither committed nor rolled back reports nothing. Do you want a `context.doFinally(..)` backstop, as `TracingEventStorageEngine` has?
+4. An `Error` thrown by the observer is not caught; this follows `EventSubscribers.notify`, which also catches only `Exception`. When it is thrown while reporting `Committed`, an engine that has already stored the events fails the `afterCommit` stage, so a context-free `StorageEngineBackedEventStore.publish` skips `EventBus.publish`. Should the decorator catch `Throwable` around the observer call instead, at the cost of also swallowing errors such as `OutOfMemoryError`, or keep letting `Error` propagate?
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
 
 ### Public extension point to observe the conditional append of a decision
 
