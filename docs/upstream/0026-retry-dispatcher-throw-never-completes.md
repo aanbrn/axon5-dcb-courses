@@ -2,11 +2,11 @@
 id: "UP-0026"
 product: "axon"
 product-version: "5.4.2"
-status: "reported"
+status: "fixed-upstream"
 workaround: true
-upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5379"]
+upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5379", "https://github.com/AxonIQ/AxonFramework/pull/5380"]
 reported: "2026-12-06"
-updated: "2026-12-07"
+updated: "2026-12-09"
 ---
 
 # UP-0026: `AsyncRetryScheduler` never completes a retry whose dispatcher throws, so the caller of `RetryingCommandBus` waits for good
@@ -391,6 +391,21 @@ of a retry whose dispatcher throws (case 1 passes), or `RetryingCommandBus` no l
 delegate reach the scheduler. The marker then goes with the decorator in removal step 3 of UP-0021, which waits for this
 record as well.
 
+State on 2026-12-09: a maintainer merged [#5380](https://github.com/AxonIQ/AxonFramework/pull/5380), a pull request
+that another contributor opened, into `main` on 2026-12-08, as merge commit `723ad2c2fb`, in the milestone "Release
+5.5.0" (open, due 2027-01-14). The merge closed #5379 as completed. The fix is in the scheduler: `RetryTask.run` now
+evaluates `dispatcher.get()` inside a `try` whose `catch (Exception e)` uses `MessageStream.failed(e)`, which is the
+conversion of the patched copy described under Root cause. By reading, a release that contains it passes cases 1 and 4
+and keeps the results of the controls. An `Error` that the dispatcher throws is still not caught. This was checked by
+reading the diff with `gh pr diff`, and the fix was not run here.
+
+Axon Framework 5.4.3, released the same day (tag `axon-5.4.3`, published 2026-12-08T13:55:54Z), does not contain the
+fix. Its release notes mention neither #5379 nor #5380. The last commit to `AsyncRetryScheduler.java` at that tag is
+still `fe22bc9995` of 2026-03-05, and no pull request against `axon-5.4.x` references #5379. The first release expected
+to meet these criteria is therefore 5.5.0, unless the fix is backported to 5.4.x. Until that release the marker on
+`attempt` and the decorator stay. 5.4.3, which lets [UP-0021](0021-stacked-message-stream-lost-callback.md) lift the
+5.4.1 pin of ADR-0027, removes neither.
+
 ## How to verify removal
 
 1. Run the test class of the reproduction against `axon-messaging` of the new release. Case 4 must pass, and case 1
@@ -495,7 +510,13 @@ added after its `RetryingCommandBus` paragraph, and the closing offer of a fix p
 [#5380](https://github.com/AxonIQ/AxonFramework/pull/5380). That pull request, opened on 2026-12-06 by another
 contributor, makes the same change in `RetryTask.run`; the maintainer asked its author to wait for the Axoniq team
 before picking up an issue of another contributor. The issue stays assigned to the author's account; no pull request of
-ours is offered. The body below is the text as first posted.
+ours is offered.
+
+Fixed upstream on 2026-12-08: [#5380](https://github.com/AxonIQ/AxonFramework/pull/5380), the pull request of the other
+contributor that the paragraph above names, was merged into `main` by a maintainer, and the merge closed #5379. Read
+live on 2026-12-09, the issue still has its one assignee, the author's account, and that account posted nothing on
+#5379 or #5380 after 2026-12-07; its last comment is of 2026-12-07T12:13:56Z. The body below is the text as first
+posted.
 
 Title: `AsyncRetryScheduler` never completes a retry whose dispatcher throws, so `RetryingCommandBus.dispatch` hangs
 
