@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-09 - Completed quick task 261208-uli: Prepare and open the upstream fix pull request for UP-0022 (#7037, opened as #7127)
+Last activity: 2026-12-09 - Completed quick task 261209-bsk: Record UP-0029 and post the upstream issue for the generate-claude-md special output target hang (#7129)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -337,6 +337,7 @@ Recent decisions affecting current work:
 | 261208-syf | Answer the second CodeRabbit review of the UP-0004 pull request | 2026-12-08 | 0513df4 | [261208-syf-answer-the-second-coderabbit-review-of-t](./quick/261208-syf-answer-the-second-coderabbit-review-of-t/) |
 | 172 | Record the publication of the second UP-0004 CodeRabbit review response | 2026-12-08 | 1915f5c | — |
 | 261208-uli | Prepare and open the upstream fix pull request for UP-0022 (#7037, opened as #7127) | 2026-12-09 | 3ac35a4 | [261208-uli-prepare-the-upstream-fix-pull-request-fo](./quick/261208-uli-prepare-the-upstream-fix-pull-request-fo/) |
+| 261209-bsk | Record UP-0029 and post the upstream issue for the generate-claude-md special output target hang (#7129) | 2026-12-09 | eafffa7 | [261209-bsk-record-up-and-draft-upstream-issue-gener](./quick/261209-bsk-record-up-and-draft-upstream-issue-gener/) |
 
 ## Deferred Items
 

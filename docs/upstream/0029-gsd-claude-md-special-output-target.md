@@ -2,10 +2,10 @@
 id: "UP-0029"
 product: "gsd"
 product-version: "1.24.0"
-status: "open"
+status: "reported"
 workaround: false
-upstream: []
-reported: null
+upstream: ["https://github.com/open-gsd/gsd-core/issues/7129"]
+reported: "2026-12-09"
 updated: "2026-12-09"
 ---
 
@@ -331,7 +331,14 @@ Target: `open-gsd/gsd-core`, Bug Report form (`.github/ISSUE_TEMPLATE/bug_report
 2026-12-09), posted with `gh issue create --body-file` from the block below, which holds every form field as `###
 <label>` in form order, as the form renders an issue body.
 
-Status on 2026-12-09: drafted and reviewed, not published. An independent fresh-agent review, given the code, the
+Status on 2026-12-09: posted as [open-gsd/gsd-core#7129](https://github.com/open-gsd/gsd-core/issues/7129) with `gh
+issue create --body-file`, after the independent review with its findings applied and the author's approval of the text.
+The independent review's search of issues and pull requests ran just before the author saw the draft and a last search
+("generate-claude-md /dev/stdout") right before posting found nothing new. The title line and the block below match the
+posted title and body, read back with `gh issue view`. The `bug` and `needs-triage` labels of the form were requested
+but not applied, as the account cannot label issues in the repository; triage adds them.
+
+Review on 2026-12-09: An independent fresh-agent review, given the code, the
 evidence and the draft, found the report a real bug with no duplicate and no competing pull request, and named two wrong
 statements and a draft too long for its purpose. Its findings were applied: the test-coverage claim now names the one
 command-level `/dev/null` case and why it passes; the `>>` append, which the `allowSpecialTarget` documentation names as
