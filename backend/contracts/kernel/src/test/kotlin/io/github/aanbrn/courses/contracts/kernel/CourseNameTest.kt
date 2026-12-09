@@ -274,7 +274,7 @@ class CourseNameTest {
                 "Y\u030A" to "\u1E99",
                 "\u0386\u0345" to "\u1FB4",
             )
-            .forEach { (capital, lower) ->
+            .forEach { [capital, lower] ->
                 normalizeCourseName(capital).toCodePointNotation() shouldBe lower.toCodePointNotation()
                 normalizeCourseName(lower).toCodePointNotation() shouldBe lower.toCodePointNotation()
             }
@@ -289,7 +289,7 @@ class CourseNameTest {
                 "\u0130\u0301" to "U+0069 U+0307 U+0301",
                 "\u0130\u0345" to "U+0069 U+0307 U+0345",
             )
-            .forEach { (text, normalized) -> normalizeCourseName(text).toCodePointNotation() shouldBe normalized }
+            .forEach { [text, normalized] -> normalizeCourseName(text).toCodePointNotation() shouldBe normalized }
     }
 
     @Test

@@ -86,7 +86,7 @@ object Requirements {
     fun parse(markdown: String): List<Requirement> = sections(markdown).flatMap { it.requirements }
 
     private fun requirementOf(match: MatchResult, seen: MutableSet<String>): Requirement {
-        val (box, id, text) = match.destructured
+        val [box, id, text] = match.destructured
         require(ID_FORMAT.matches(id)) {
             "Malformed requirement ID '$id': it must be upper-case letters, a hyphen and two digits, such as SUBS-05"
         }

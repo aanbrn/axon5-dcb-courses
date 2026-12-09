@@ -91,7 +91,7 @@ class NarrowBoundariesIntegrationTest {
 
         val results =
             pairs
-                .map { (course, student) -> concurrently { send(SubscribeStudent(course, student)) } }
+                .map { [course, student] -> concurrently { send(SubscribeStudent(course, student)) } }
                 .map { it.await() }
 
         results shouldBe List(PAIRS) { SubscribeResult.Subscribed }
@@ -101,9 +101,9 @@ class NarrowBoundariesIntegrationTest {
     @Test
     @Tag("SUBS-06")
     fun `an unsubscription, a subscription of another pair and a course creation conflict with nothing`() {
-        val (subscribedCourse, subscribedStudent) = createCourse() to registerStudent()
+        val [subscribedCourse, subscribedStudent] = createCourse() to registerStudent()
         send(SubscribeStudent(subscribedCourse, subscribedStudent)) shouldBe SubscribeResult.Subscribed
-        val (otherCourse, otherStudent) = createCourse() to registerStudent()
+        val [otherCourse, otherStudent] = createCourse() to registerStudent()
         val newCourse = CourseId.random()
         recorder.clear()
         barrier.set(ArrivalBarrier(DISJOINT_DECISIONS))

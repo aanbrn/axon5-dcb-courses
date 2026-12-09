@@ -53,20 +53,20 @@ class DecisionRecordCoreTest {
 
         register(student) shouldBe RegisterStudentResult.Rejected(RegisterStudentRejection.STUDENT_ALREADY_REGISTERED)
 
-        val record = recorder.records.single()
-        record.outcome shouldBe DecisionRecord.Outcome.NothingAppended
-        record.appendCriteria shouldBe null
-        record.consistencyMarker shouldBe null
-        record.knowledgeMarker shouldNotBe null
+        (val appendCriteria, val consistencyMarker, val knowledgeMarker, val outcome) = recorder.records.single()
+        outcome shouldBe DecisionRecord.Outcome.NothingAppended
+        appendCriteria shouldBe null
+        consistencyMarker shouldBe null
+        knowledgeMarker shouldNotBe null
     }
 
     @Test
     fun `a committed registration records a knowledge marker equal to the marker of its append condition`() {
         register(StudentId.random()) shouldBe RegisterStudentResult.Registered
 
-        val record = recorder.committed().single()
-        record.knowledgeMarker shouldNotBe null
-        record.consistencyMarker shouldBe record.knowledgeMarker
+        (val consistencyMarker, val knowledgeMarker) = recorder.committed().single()
+        knowledgeMarker shouldNotBe null
+        consistencyMarker shouldBe knowledgeMarker
     }
 
     @Test
@@ -93,9 +93,9 @@ class DecisionRecordCoreTest {
             prepare = { it.putResource(DecisionCaptureKeys.REJECTION_CODE, REJECTION_CODE) },
         )
 
-        val record = recorder.records.single()
-        record.outcome.shouldBeInstanceOf<DecisionRecord.Outcome.NothingAppended>()
-        record.rejectionCode shouldBe REJECTION_CODE
+        (val outcome, val rejectionCode) = recorder.records.single()
+        outcome.shouldBeInstanceOf<DecisionRecord.Outcome.NothingAppended>()
+        rejectionCode shouldBe REJECTION_CODE
     }
 
     @Test

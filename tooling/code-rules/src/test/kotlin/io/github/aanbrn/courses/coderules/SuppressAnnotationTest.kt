@@ -68,21 +68,21 @@ class SuppressAnnotationTest {
             """
                 .trimIndent()
 
-        val annotation = SuppressAnnotation.findIn(source).single()
+        (val end, val ids) = SuppressAnnotation.findIn(source).single()
 
-        annotation.ids shouldBe listOf("TooGenericExceptionCaught")
-        annotation.end shouldBe source.indexOf(')')
-        source.substring(0, annotation.end).count { it == '\n' } shouldBe 2
+        ids shouldBe listOf("TooGenericExceptionCaught")
+        end shouldBe source.indexOf(')')
+        source.substring(0, end).count { it == '\n' } shouldBe 2
     }
 
     @Test
     fun `an annotation without an argument list has no ids and ends with its name`() {
         val source = "@Suppress\nval x = 1"
 
-        val annotation = SuppressAnnotation.findIn(source).single()
+        (val end, val ids) = SuppressAnnotation.findIn(source).single()
 
-        annotation.ids.shouldBeEmpty()
-        annotation.end shouldBe "@Suppress".length - 1
+        ids.shouldBeEmpty()
+        end shouldBe "@Suppress".length - 1
     }
 
     @Test

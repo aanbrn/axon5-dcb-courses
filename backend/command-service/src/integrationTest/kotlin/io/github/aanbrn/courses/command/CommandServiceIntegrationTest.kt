@@ -158,11 +158,12 @@ constructor(
                 metadata[MetadataKeys.IDEMPOTENCY_KEY] shouldBe expected.key.toString()
                 metadata[MetadataKeys.ATTEMPT] shouldBe "1"
                 metadata[MetadataKeys.COMMAND_FINGERPRINT].orEmpty() shouldMatch FINGERPRINT_FORMAT
-                val record = recordOfCommand(metadata[MetadataKeys.COMMAND_ID].shouldNotBeNull())
-                record.commandType shouldBe expected.commandType
-                record.attempt shouldBe 1
-                record.outcome shouldBe DecisionOutcomes.COMMITTED
-                record.appendedEvents.map { it.type.substringBefore('#').substringAfter('.') } shouldBe
+                (val commandType, val attempt, val outcome, val appendedEvents) =
+                    recordOfCommand(metadata[MetadataKeys.COMMAND_ID].shouldNotBeNull())
+                commandType shouldBe expected.commandType
+                attempt shouldBe 1
+                outcome shouldBe DecisionOutcomes.COMMITTED
+                appendedEvents.map { it.type.substringBefore('#').substringAfter('.') } shouldBe
                     listOf(expected.eventName)
             }
     }

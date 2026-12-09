@@ -67,9 +67,9 @@ object CommandServiceFixture {
  * @param tags the expected domain tags as key to value pairs, such as `Tags.STUDENT to student.toString()`
  */
 fun CollectingDecisionRecorder.shouldHaveAppended(type: String, vararg tags: Pair<String, String>) {
-    val event = committed().last().appendedEvents.single()
+    (val appendedType = type, val appendedTags = tags) = committed().last().appendedEvents.single()
 
-    event.type shouldBe type
-    event.tags.filterNot { it.key == Tags.IDEMPOTENCY }.toSet() shouldBe
-        tags.map { (key, value) -> RecordedTag(key, value) }.toSet()
+    appendedType shouldBe type
+    appendedTags.filterNot { it.key == Tags.IDEMPOTENCY }.toSet() shouldBe
+        tags.map { [key, value] -> RecordedTag(key, value) }.toSet()
 }

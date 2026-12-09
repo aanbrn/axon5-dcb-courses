@@ -45,7 +45,7 @@ class CommandOutcomesTest {
                 SubscribeStudent::class.java to SubscribeResult.Subscribed,
                 UnsubscribeStudent::class.java to UnsubscribeResult.Unsubscribed,
             )
-            .map { (command, success) ->
+            .map { [command, success] ->
                 dynamicTest(command.simpleName) { outcomes.success(command) shouldBe success }
             }
 
@@ -57,7 +57,7 @@ class CommandOutcomesTest {
                 SubscribeStudent::class.java to SubscribeResult.Rejected(REUSED),
                 UnsubscribeStudent::class.java to UnsubscribeResult.Rejected(REUSED),
             )
-            .map { (command, rejection) ->
+            .map { [command, rejection] ->
                 dynamicTest(command.simpleName) { outcomes.rejected(command, REUSED) shouldBe rejection }
             }
 

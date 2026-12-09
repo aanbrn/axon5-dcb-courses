@@ -74,9 +74,9 @@ class DecisionCaptureEngineTest {
             }
             .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
 
-        val appended = recorder.records.single().appendedEvents.single()
-        appended.type shouldBe COURSE_CREATED_TYPE
-        appended.tags shouldBe
+        (val type, val tags) = recorder.records.single().appendedEvents.single()
+        type shouldBe COURSE_CREATED_TYPE
+        tags shouldBe
             setOf(
                 RecordedTag(Tags.COURSE, course.toString()),
                 RecordedTag(Tags.COURSE_NAME, normalizeCourseName("Event Modeling")),
@@ -109,9 +109,9 @@ class DecisionCaptureEngineTest {
 
         failure.causeChain().any { it is AppendEventsTransactionRejectedException } shouldBe true
         val conflict = recorder.records.single().outcome.shouldBeInstanceOf<DecisionRecord.Outcome.Conflict>()
-        val event = checkNotNull(conflict.conflictingEvent)
-        event.type shouldBe COURSE_CREATED_TYPE
-        event.payload.orEmpty() shouldContain course.toString()
+        (val type, val payload) = checkNotNull(conflict.conflictingEvent)
+        type shouldBe COURSE_CREATED_TYPE
+        payload.orEmpty() shouldContain course.toString()
     }
 
     @Test

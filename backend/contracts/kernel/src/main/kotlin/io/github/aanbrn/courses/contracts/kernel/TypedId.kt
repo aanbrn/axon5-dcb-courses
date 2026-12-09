@@ -53,7 +53,7 @@ open class TypedIdCompanion<T : TypedId>(val prefix: String, private val wrap: (
      * @throws IllegalArgumentException when [value] is malformed or carries a prefix other than [prefix]
      */
     fun parse(value: String): T {
-        val (actualPrefix, uuid) = TypeId.decode(value)
+        (val actualPrefix = prefix, val uuid) = TypeId.decode(value)
         require(actualPrefix == prefix) {
             "Wrong TypeID prefix in '$value': expected '$prefix', got '$actualPrefix'"
         }

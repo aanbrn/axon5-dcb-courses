@@ -23,7 +23,7 @@ class Version7UuidGeneratorTest {
 
     @Test
     fun `a time-ordered UUID is version 7 with the IETF variant and carries the current Unix time`() {
-        val (uuid, window) = drawnWithin { Version7UuidGenerator.timeOrdered() }
+        val [uuid, window] = drawnWithin { Version7UuidGenerator.timeOrdered() }
 
         uuid.shouldBeUuidV7()
         uuid.unixMillis shouldBeInRange window
@@ -74,7 +74,7 @@ class Version7UuidGeneratorTest {
 
     @Test
     fun `an unguessable UUID is version 7 with the IETF variant and carries the current Unix time`() {
-        val (uuid, window) = drawnWithin { Version7UuidGenerator.unguessable() }
+        val [uuid, window] = drawnWithin { Version7UuidGenerator.unguessable() }
 
         uuid.shouldBeUuidV7()
         uuid.unixMillis shouldBeInRange window

@@ -182,7 +182,7 @@ class IdempotencyIntegrationTest {
         barrier.set(ArrivalBarrier(commands.size))
         try {
             return commands
-                .map { (command, key) ->
+                .map { [command, key] ->
                     CompletableFuture.supplyAsync({ application.send(command, resultType, key) }, pool)
                 }
                 .map { it.get(TIMEOUT_SECONDS, TimeUnit.SECONDS) }
