@@ -15,19 +15,28 @@ updated: "2026-12-09"
 
 A user runs `gsd-tools generate-claude-md --output <path>` with a path that is not a regular file. The path is
 `/dev/stdout`, to print the generated instruction file into a pipe, or a FIFO (a named pipe) that another process reads.
-On the published 1.24.0 package, on macOS (Node.js v24.20.0, arm64), the command does not write:
+On the published 1.24.0 package the command does not write, on macOS (Node.js v24.20.0, arm64) and on Linux (the
+`node:24` image, Node.js v24.23.0, Debian 12, arm64, run as root):
 
 - `--output` naming a FIFO that a `cat` reader holds open: the command never returns (killed after 10 s) and the reader
-  receives nothing. With no reader the outcome is the same.
+  receives nothing, on both platforms. With no reader the outcome is the same.
 - `--output /dev/stdout` or `/dev/fd/1` with stdout a pipe of a Node.js parent process, which is how a Node.js program
-  runs a command with captured output: the command never returns.
-- `--output /dev/stdout` with stdout a shell pipe (`| cat`), redirected with `>` to a file or appended with `>>` to a
-  GSD-managed file: exit 1 with `EACCES: permission denied, open '/dev/stdout'`.
-- `--output /dev/stdout` on a pseudo terminal: the command never returns.
+  runs a command with captured output: on macOS the command never returns; on Linux it exits 1 with an `ENXIO` error
+  ("no such device or address, open '/dev/stdout'").
+- `--output /dev/stdout` with stdout a shell pipe (`| cat`): on macOS exit 1 with an `EACCES` error ("permission
+  denied, open '/dev/stdout'"); on Linux the command never returns.
+- `--output /dev/stdout` redirected with `>` to a file: on macOS the same `EACCES`; on Linux exit 0, but nothing is
+  generated: the command reads the file the shell has just truncated, finds no GSD markers and writes its "skipped"
+  result into the redirected file. Appended with `>>` to a GSD-managed file: on macOS the same `EACCES` and the file is
+  unchanged; on Linux exit 0, and a second copy of the instruction file follows the first (1773 bytes grow to 3927 and
+  the file holds two project sections).
+- `--output /dev/stdout` on a pseudo terminal: the command never returns, on both platforms.
 
 `generate-claude-profile --output` shows the same on the same targets. `write-profile --output` and
-`generate-dev-preferences --output` do not: they return exit 0 and write to the FIFO, to the Node.js pipe and to the
-shell pipe, so the defect is in the two commands and not in the shared write.
+`generate-dev-preferences --output` do not: they return exit 0 and write to the FIFO, to the Node.js pipe, to the shell
+pipe and to the redirected file, so the defect is in the two commands and not in the shared write. The development
+branch `next` and the head of the open pull request #7127 give the same outcome and error text as the package in all 33
+probe cases on both platforms.
 
 Upstream promises the opposite. The 1.21.0 changelog entry for #5759 (#5932) says that "a user-chosen `--output` device
 or pipe such as /dev/stdout is still written, through the descriptor it names rather than by reopening the path, waiting
@@ -42,21 +51,25 @@ Found on 2026-12-08 in quick task 261208-uli. Its parity probe of the fix that
 its special-target row. The pull request body still says that every output path outside the project, such as
 `/dev/stdout`, keeps the output of `next` byte for byte; that holds because there is no output to keep.
 
-Versions: the published 1.24.0 package (probed), `next` at faed5d916c4b076035483eda3408cf07bf48f7a1 (code read) and the
-#7127 head fb9e3b073d76da44feaa1f29c764030d1dcb84dd (probed in the second step of this record). Impact on this
-repository: none in code; no workflow passes `--output` to these commands. `gsd` has no key that the dependency-update
-advisory compares, so the advisory never names this record.
+Versions: the published 1.24.0 package, `next` at faed5d916c4b076035483eda3408cf07bf48f7a1 and the #7127 head
+fb9e3b073d76da44feaa1f29c764030d1dcb84dd, all three probed. Impact on this repository: none in code; no workflow passes
+`--output` to these commands. `gsd` has no key that the dependency-update advisory compares, so the advisory never names
+this record.
 
 ## Minimal reproduction
 
-Run on 2026-12-09 on macOS 27.2.1 (Node.js v24.20.0) with the unpacked 1.24.0 package (`<pkg>`, from `npm pack
-@opengsd/gsd-core@1.24.0`; the tarball integrity equals the registry value). The installer and `npx` were not run; the
+Run on 2026-12-09 with three builds: the unpacked 1.24.0 package (`<pkg>`, from `npm pack @opengsd/gsd-core@1.24.0`; the
+tarball integrity equals the registry value), a build of `next` at faed5d916c (`<next>`) and a build of the #7127 head
+fb9e3b073d (`<pr>`), the last two in detached worktrees with `npm ci --ignore-scripts` and `npm run build:lib`. macOS:
+27.2.1, Node.js v24.20.0, arm64. Linux: a container of the image `node:24` (digest
+`sha256:9a870218441ce75f25e49dff2ab2a8eefd47004b77da810b4b51986adf4cffcc`), Debian GNU/Linux 12, kernel 6.8.0 aarch64,
+`uid=0(root)`, Node.js v24.23.0, with the three builds probed side by side. The installer and `npx` were not run; the
 draft names `npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md`, whose bin target is the same
 `gsd-core/bin/gsd-tools.cjs`.
 
 1. User path. In an empty directory with `git init` and a fresh `HOME`, create `.planning/PROJECT.md` with an H1 and a
    `## What This Is` paragraph, then run each command with a hard limit of 8 seconds. The control writes a regular file;
-   the other two are the defect. Shell job-control lines are left out.
+   the others are the defect. Shell job-control lines are left out. On macOS:
 
    ```text
    $ node <pkg>/gsd-core/bin/gsd-tools.cjs generate-claude-md --output .claude/CLAUDE.md
@@ -73,9 +86,27 @@ draft names `npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md`, w
    exit=1
    stderr first line: Error: capability command "generate-claude-md" router "routeGenerateClaudeMd" in module
    "profile-pipeline-command-router.cjs" threw: EACCES: permission denied, open '/dev/stdout'
+
+   $ node <pkg>/gsd-core/bin/gsd-tools.cjs generate-claude-md --output /dev/stdout >> .claude/CLAUDE.md
+   exit=1 (the same EACCES); CLAUDE.md bytes before=1773 after=1773; project sections=1
    ```
 
-   The contrast `write-profile --input analysis.json --output /dev/stdout | cat` prints the profile and exits 0.
+   On Linux the first two commands give the same result; the others differ:
+
+   ```text
+   $ node <pkg>/gsd-core/bin/gsd-tools.cjs generate-claude-md --output /dev/stdout | cat
+   exit=137 (killed after 8 s)
+
+   $ node <pkg>/gsd-core/bin/gsd-tools.cjs generate-claude-md --output /dev/stdout > got.json
+   exit=0
+   got.json: "action": "skipped", "reason": "existing instruction file has no GSD markers (hand-crafted); not
+   overwriting. Pass --force to overwrite."
+
+   $ node <pkg>/gsd-core/bin/gsd-tools.cjs generate-claude-md --output /dev/stdout >> .claude/CLAUDE.md
+   exit=0; CLAUDE.md bytes before=1773 after=3927; project sections=2
+   ```
+
+   The contrast `write-profile --input analysis.json --output /dev/stdout | cat` prints the profile and exits 0 on both.
 
 2. Probe. A script runs each command with `NODE_OPTIONS=--require` of a preload that appends one line to a file before
    it delegates a call of `fs.openSync`, `fs.readFileSync`, `fs.statSync`, `fs.lstatSync`, `fs.realpathSync`,
@@ -83,7 +114,8 @@ draft names `npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md`, w
    inside the build. Every case runs in a fresh project with `HOME` set inside it and is killed after 10 seconds with
    its process group. The Node.js pipe is a pipe of the parent process (`stdio: 'pipe'`). The shell pipe is `| cat`
    into a file, with the exit status of the command written to a separate file. The pseudo terminal is `pty.spawn` of
-   Python 3. Results on the 1.24.0 package, macOS (33 cases; "hang" means killed after 10 seconds):
+   Python 3. Results for 33 cases per build; "hang" means killed after 10 seconds. The package, `next` and the #7127
+   head give the same outcome and error text in every row of both tables. macOS:
 
    | Target and stdout                     | `generate-claude-md`            | `generate-claude-profile` | `write-profile`          | `generate-dev-preferences` |
    | ------------------------------------- | ------------------------------- | ------------------------- | ------------------------ | -------------------------- |
@@ -97,20 +129,35 @@ draft names `npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md`, w
    | `/dev/stdout`, `>>` to a managed file | exit 1 `EACCES`, file unchanged | not run                   | not run                  | not run                    |
    | `/dev/stdout`, pseudo terminal        | hang                            | not run                   | not run                  | not run                    |
 
+   Linux:
+
+   | Target and stdout                     | `generate-claude-md`              | `generate-claude-profile` | `write-profile`          | `generate-dev-preferences` |
+   | ------------------------------------- | --------------------------------- | ------------------------- | ------------------------ | -------------------------- |
+   | regular file (control)                | exit 0                            | exit 0                    | exit 0                   | exit 0                     |
+   | FIFO, `cat` reader started first      | hang, reader got 0 bytes          | hang, reader got 0 bytes  | exit 0, reader got file  | exit 0, reader got file    |
+   | FIFO, no reader                       | hang                              | hang                      | exit 1 `ENXIO`           | exit 1 `ENXIO`             |
+   | `/dev/stdout`, Node.js pipe           | exit 1 `ENXIO`                    | exit 1 `ENXIO`            | exit 0, file on the pipe | exit 0, file on the pipe   |
+   | `/dev/fd/1`, Node.js pipe             | exit 1 `ENXIO`                    | exit 1 `ENXIO`            | exit 0, file on the pipe | exit 0, file on the pipe   |
+   | `/dev/stdout`, shell pipe             | hang                              | hang                      | exit 0, file on the pipe | exit 0, file on the pipe   |
+   | `/dev/stdout`, `>` to a file          | exit 0, "skipped" result, no file | exit 0, section written   | exit 0, file written     | exit 0, file written       |
+   | `/dev/stdout`, `>>` to a managed file | exit 0, second copy appended      | not run                   | not run                  | not run                    |
+   | `/dev/stdout`, pseudo terminal        | hang                              | not run                   | not run                  | not run                    |
+
    Where the contrast commands write to a pipe or a redirected file, the target receives the written file followed by
    the JSON result object of the command (2967 bytes for `write-profile`: the 2758-byte profile and 209 bytes of JSON),
    as the CLI flushes its own stdout writes after the command has run.
 
-3. Trace. The last line before each hang names the blocking call, in the built file `profile-output.cjs` of the package
-   (source lines in the Root cause section):
+3. Trace. The last line before each hang names the blocking call. In the built files of the package, on both platforms
+   (`profile-output.cjs` lines 1092, 976 and 1166 are the source lines 1211, 1088 and 1286 at the v1.24.0 commit; on
+   `next` the traces name `profile-output.cjs` lines 1107, 989 and 1181, which are the source lines 1226, 1101 and 1301;
+   `shell-command-projection.cjs` line 2383, 2387 on `next`, is the `fs.readFileSync` inside `platformReadSync`):
 
    ```text
-   generate-claude-md, FIFO with a reader (hang):
+   generate-claude-md, FIFO with a reader (hang, macOS and Linux):
      readFileSync path=<project>/out/pipe.md flag=utf-8 at shell-command-projection.cjs:2383 < profile-output.cjs:1092
-   generate-claude-md, /dev/stdout into a Node.js pipe (hang):
+   generate-claude-md, /dev/stdout into a Node.js pipe (hang on macOS, exit 1 ENXIO on Linux):
      readFileSync path=/dev/stdout flag=utf-8 at shell-command-projection.cjs:2383 < profile-output.cjs:1092
-   generate-claude-md, /dev/stdout into a shell pipe (exit 1): the same call, then the error write
-     readFileSync path=/dev/stdout flag=utf-8 at shell-command-projection.cjs:2383 < profile-output.cjs:1092
+   generate-claude-md, /dev/stdout into a shell pipe (exit 1 EACCES on macOS, hang on Linux): the same line is the last
    generate-claude-profile, FIFO with a reader (hang):
      readFileSync path=<project>/out/pipe.md flag=utf-8 at shell-command-projection.cjs:2383 < profile-output.cjs:976
    ```
@@ -120,19 +167,24 @@ draft names `npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md`, w
    receives the whole file (1696 bytes), and the command still hangs, on the read after the write:
 
    ```text
-   generate-claude-md, FIFO with a reader, first read answered as absent (hang):
+   generate-claude-md, FIFO with a reader, first read answered as absent (hang, macOS and Linux):
      readFileSync path=<project>/out/pipe.md flag=utf-8 SKIPPED-BY-PROBE at ...:2383 < profile-output.cjs:1092
-     openSync path=<project>/out/pipe.md flags=131077+O_NONBLOCK at ...:1796 < shell-command-projection.cjs:2082
+     openSync path=<project>/out/pipe.md flags=...+O_NONBLOCK at ...:1796 < shell-command-projection.cjs:2082
      readFileSync path=<project>/out/pipe.md flag=utf-8 at shell-command-projection.cjs:2383 < profile-output.cjs:1166
    ```
 
-   With `/dev/stdout` and the first read answered as absent, the Node.js pipe hangs at that second read and the shell
-   pipe fails there with the same `EACCES`; fixing only the first read would leave both.
+   With `/dev/stdout` and the first read answered as absent, the second read fails or blocks as the first one does:
+   Node.js pipe, hang on macOS and `ENXIO` on Linux (the 1685 bytes of the instruction file reach the pipe through the
+   CLI's flush of its captured output); shell pipe, `EACCES` on macOS and hang on Linux. Fixing only the first read
+   would leave all of them.
 
-4. Which step blocks on macOS when a Node.js child reads its own `/dev/stdout` (stdout a Node.js pipe): a child that
-   calls `fs.openSync('/dev/stdout', 'r')` gets a descriptor at once (`fstat`: `isSocket=true`), and the following
-   `fs.readSync` never returns (killed after 5 s). The open duplicates the socket the parent reads from, so the child
-   waits for bytes that only it could write.
+4. Which step blocks when a Node.js child reads its own `/dev/stdout`, the open or the read (a child that calls
+   `fs.openSync('/dev/stdout', 'r')`, then `fs.readSync`, killed after 5 s):
+
+   | stdout of the child | macOS                                                                           | Linux                                                                 |
+   | ------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+   | Node.js pipe        | the open returns a descriptor at once (`isSocket=true`); the read never returns | the open fails at once with `ENXIO`                                   |
+   | shell pipe          | the open fails at once with `EACCES`                                            | the open returns a descriptor (`isFIFO=true`); the read never returns |
 
 ## Root cause
 
@@ -164,17 +216,28 @@ draft names `npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md`, w
   says "A descriptor alias is never reopened by path" and "A FIFO needs a reader (ENXIO otherwise)". The callers' reads
   never reach this classification.
 
-Mechanism, as the probes confirm it on macOS (Linux follows in the second step of this record):
+Mechanism, as the probes confirm it on each platform:
 
-- FIFO: `fs.readFileSync` opens the path for reading, which blocks until a writer opens it. The reader of the user is
-  also waiting for the command to write, so neither side moves. With no reader the pre-read blocks the same way.
-- `/dev/stdout` into a Node.js pipe: the open duplicates the socket the parent holds and the read waits for bytes that
-  only this process would write (step 4 of the reproduction).
-- `/dev/stdout` into a shell pipe or a redirect: opening `/dev/stdout` for reading reopens a descriptor that the shell
-  opened write-only, which fails with `EACCES` on macOS. This refutes the expectation that a `>` redirect would let the
-  pre-read see the truncated empty file and report "no GSD markers" instead of writing; on macOS the read fails first.
-  Likewise `>>` onto a GSD-managed file does not append an updated copy; the command fails before any write and the file
-  is unchanged.
+- FIFO, both platforms: `fs.readFileSync` opens the path for reading, which blocks until a writer opens it. The reader
+  of the user is also waiting for the command to write, so neither side moves. With no reader the pre-read blocks the
+  same way, so the `ENXIO` that the write promises for a FIFO without a reader is never reached.
+- `/dev/stdout` into a Node.js pipe: on macOS the open duplicates the socket the parent holds and the read waits for
+  bytes that only this process would write. On Linux the open of `/dev/stdout` fails with `ENXIO`, the failure of
+  reopening the socket pair that holds the stdio of a Node.js child, which the documentation of `allowSpecialTarget`
+  names as the reason why the write never reopens a descriptor alias; the write avoids the reopen and the pre-read does
+  not.
+- `/dev/stdout` into a shell pipe: on macOS the open fails with `EACCES`, because the descriptor the shell opened is
+  write-only. On Linux the open succeeds and returns the other end of the same pipe, and the read waits for bytes that
+  only this process would write.
+- `/dev/stdout` redirected with `>`: on Linux the reopened file is the one the shell has just truncated, so the
+  pre-read returns an empty string, not `null`; the command takes its branch for an existing file without GSD markers
+  (a hand-crafted instruction file) and prints the "skipped" result, into the redirected file. `>>` onto a GSD-managed
+  file: on Linux the pre-read returns the old content, the command takes the update branch and writes the whole updated
+  file through descriptor 1, whose append mode is kept, so a second copy follows the first. Both expectations were held
+  before the probes; they are confirmed on Linux and refuted on macOS, where the open fails with `EACCES` before either
+  branch.
+- Reads after the write: `generate-claude-md` reads the target again at line 1301. With the first read out of the way
+  that read fails or blocks the same way (reproduction step 3), so it is a second, independent occurrence.
 - `platformReadSync` passes every error but `ENOENT` on, so a failed open reaches the command router and ends as exit 1.
 
 History (`git log -S` in a worktree of `next`): `safeReadFile(outputPath)` entered `generate-claude-md` with the
@@ -214,10 +277,11 @@ and `generate-claude-profile`.
 
 ## How to verify removal
 
-Run the probe of the minimal reproduction with the release. Expected: for both commands the FIFO with a reader, the
-Node.js pipe, the shell pipe and the `>` redirect return exit 0 and the target receives the generated instruction file
-(the pipe followed by the JSON result, as for `write-profile`), the FIFO without a reader fails promptly with `ENXIO`
-(as `write-profile` does) and no case hangs.
+Run the probe of the minimal reproduction with the release, on macOS and on Linux. Expected, for `generate-claude-md`
+and `generate-claude-profile`: the FIFO with a reader, the Node.js pipe, the shell pipe and the `>` redirect return exit
+0 and the target receives the generated instruction file (a pipe or a redirected file also the JSON result, as for
+`write-profile`); the FIFO without a reader fails promptly with `ENXIO`, as `write-profile` does; the pseudo terminal
+returns; no case hangs. The `>>` case onto a GSD-managed file may append or fail, but it returns.
 
 ## Prior reports
 
