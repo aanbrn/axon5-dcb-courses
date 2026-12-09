@@ -11,7 +11,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/pull/5387",
   ]
 reported: "2026-11-23"
-updated: "2026-12-08"
+updated: "2026-12-09"
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -1580,3 +1580,37 @@ before the replies, because the first reply refers to them. The first reply was 
 thread of comment 4841494182 ([reply](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4842317542)).
 All four read back equal to the drafts. Nothing was posted on the two architecture findings. Reading the pull request
 again after the push showed no new review and no maintainer comment.
+
+### CodeRabbit reply and review state of AxonIQ/AxonFramework#5387 (2026-12-09)
+
+Read on 2026-12-09 with GET requests and read-only GraphQL queries only; nothing was posted, edited or reacted to.
+
+The CodeRabbit bot answered the author's reply in the thread of inline comment 4841494182 (the override caveat) at
+14:37:41Z on 2026-12-08: comment 4842407917, part of review 6242722539, state `COMMENTED`
+([reply](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4842407917)). Its reasoning agrees with the
+author's reply: the note describes the default criteria, custom append criteria are an intentional override, and the
+append criteria guide documents those overrides. It closes with "I withdraw the request for an extra caveat.", and the
+body carries a marker that the review comment is withdrawn and the line "Review thread resolved."
+
+- The bot did not reply in the thread of inline comment 4841494153 (the conflict claim on aggregate-based storage),
+  where the author's removal of the sentence stands as the answer. The GraphQL query reads all three review threads of
+  #5387 as resolved, and the two threads of the second review, 4841494153 and 4841494182, as outdated, because the new
+  head changed the lines they were on.
+- The reply asks no question, makes no request and states no decision, so under ADR-0013 it needs no answer, and nothing
+  was posted.
+- The walkthrough comment 7514419646 was last updated at 14:34:54Z. Its body names the head `96d4593207` as the
+  commit it reviewed and states no other change.
+
+#5387 still awaits maintainer review. The `reviewDecision` as read on 2026-12-09 is `REVIEW_REQUIRED`. The pull request
+is open and not a draft, and its head is `96d45932073b1af27d1d5b7207a0b668d72dbc24`. Every check of that head
+succeeded (the builds on JDK 21 and JDK 25, `build`, CodeRabbit and the contributor license check); the two
+Dependabot jobs were skipped. Reviews are requested from three maintainers, who were requested at 10:44:20Z on
+2026-12-08. The list holds those three and no team, and the event log shows the requests and one removal of a review
+request at that same time. No maintainer has reviewed or commented on #5387. The comments are the walkthrough and the
+author's comment 7518240648, and the reviews are the bot's and the author's own.
+
+[#5328](https://github.com/AxonIQ/AxonFramework/issues/5328) has no comment after the maintainer reply of 10:44:37Z on
+2026-12-07 and is still on the milestone "Release 5.5.0".
+
+Next step: wait for the maintainers' review. Any maintainer response is answered under ADR-0013 with the author's
+approval.
