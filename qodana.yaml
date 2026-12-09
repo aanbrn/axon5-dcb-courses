@@ -7,7 +7,7 @@ version: "1.0"
 
 # The only place the image is pinned. Renovate updates the tag and the digest together. The tag's
 # year.minor must equal the IntelliJ IDEA release used for development, so the gate reproduces the IDE.
-linter: jetbrains/qodana-jvm-community:2026.3@sha256:5420d961a4f3a850adc47fc6565916eb6fe558f3205f511ac7bc75b98812c37e
+linter: jetbrains/qodana-jvm-community:2026.3@sha256:68b958e80146950bbd4b45972ac319a74f564a29cb9d46ce016d81e6613ef663
 
 # The committed profile: the IDE's own `Default` plus the deviations of ADR-0018, so Qodana reports what
 # the IDE shows (`qodana.recommended` would hide inspections that are enabled by default in the IDE) and
