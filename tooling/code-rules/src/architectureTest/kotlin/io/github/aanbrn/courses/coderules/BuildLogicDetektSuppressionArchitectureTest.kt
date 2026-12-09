@@ -240,13 +240,13 @@ class BuildLogicDetektSuppressionArchitectureTest {
         ArchitectureScopes.kotlinSources()
             .files
             .map { ArchitectureScopes.relativePath(it.path) to it.text }
-            .filter { (path, _) -> path.startsWith(BUILD_LOGIC) }
+            .filter { [path, _] -> path.startsWith(BUILD_LOGIC) }
 
     /** The paths and texts of the Kotlin scripts below `build-logic/`. */
     private fun buildLogicScripts(): List<Pair<String, String>> =
         ArchitectureScopes.kotlinScripts()
             .map { ArchitectureScopes.relativePath(it.toString()) to it.readText() }
-            .filter { (path, _) -> path.startsWith(BUILD_LOGIC) }
+            .filter { [path, _] -> path.startsWith(BUILD_LOGIC) }
 
     /** The detekt-rule suppressions of [source], the text of the file at [path]. */
     private fun foundIn(path: String, source: String): List<FoundSuppression> =
