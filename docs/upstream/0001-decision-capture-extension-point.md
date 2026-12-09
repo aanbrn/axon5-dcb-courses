@@ -246,12 +246,15 @@ formatter), `3998dca835` (the Qodana findings), `340b1e1927`, `548b1ef503`, `691
 CodeRabbit findings below) and `2e106f27a5` (the independent review), each with a passing build of the three test classes on JDK 21. On the head
 `2e106f27a542479de9a66195568975eecb63290f`, `-pl eventsourcing -am verify` passed on Temurin 21.0.13.1 and 25.0.5.1
 (the `eventsourcing` module: 809 tests, 54 skipped, none failed), as did the samples build and the Javadoc build, which
-reported no warning for the new classes. Nothing is pushed to the fork yet; it still points at `865664e406`.
+reported no warning for the new classes.
 
 ### Pull request body draft for AxonIQ/AxonFramework#5338 (2026-12-09)
 
-The body replaces the published one, which had 775 words and eight questions. It is posted only after the author's
-approval.
+The body replaces the published one, which had 775 words and eight questions. After the author's approval on
+2026-12-09 the branch was pushed to the fork as a fast-forward from `865664e406` to `2e106f27a5`, the pull request head
+read back as `2e106f27a542479de9a66195568975eecb63290f`, the body below was set and read back equal to the draft, and
+[a comment](https://github.com/AxonIQ/AxonFramework/pull/5338#issuecomment-7543613376) asked CodeRabbit for a review.
+Unlike the first push, this one started the upstream CI checks.
 
 ````markdown
 Resolves #5326
