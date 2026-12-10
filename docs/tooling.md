@@ -433,8 +433,8 @@ with Claude alone gives the plan reviews no cross-model review.
 browser), and check the state with `codex login status`. `scripts/doctor.sh` checks the installation while
 `review.default_reviewers` in `.planning/config.json` names codex. The CLI is a host tool, like Claude Code: mise does not
 pin it, because GSD looks for it on `PATH` in the Claude Code session and a pin in `mise.toml` would put it into CI,
-which never runs Codex. GSD passes Codex neither a model (`review.models.codex` is unset) nor a reasoning effort
-(`review.effort.codex` is `inherit`), so `~/.codex/config.toml` decides both. Keep `sandbox_mode` there unset or
+which never runs Codex. The project pins the model and the reasoning effort (`review.models.codex` is `gpt-6.2-sol`,
+`review.effort.codex` is `high`), so `~/.codex/config.toml` does not decide them. Keep `sandbox_mode` there unset or
 `read-only`.
 
 **Running `/gsd-review` in Claude Code.** The lane runs up to 20 minutes. The project settings raise
@@ -452,13 +452,14 @@ never to open, read, print or quote `.env` or any other git-ignored file that ca
 ```bash
 REVIEW_DIR=$(mktemp -d)
 # write the request to "$REVIEW_DIR/prompt.md"
-codex exec --sandbox read-only --ephemeral --cd <directory> \
+codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c model_reasoning_effort=high --cd <directory> \
   --output-last-message "$REVIEW_DIR/review.md" - <"$REVIEW_DIR/prompt.md"
 ```
 
 `--sandbox read-only` confines the commands that Codex runs, `--ephemeral` keeps no session files on disk, `--cd` sets
 the working directory (this repository's root for a draft, the upstream clone for a patch), `--output-last-message`
-writes the review to a file, and `-` reads the request from standard input. Pass no `--model`, no `-c` and no option
+writes the review to a file, and `-` reads the request from standard input. `--model` and `-c model_reasoning_effort`
+match the GSD lane (`review.models.codex`, `review.effort.codex`); change them together with those keys. Pass no option
 that widens or bypasses the sandbox, the approvals or the project trust.
 
 The request holds:

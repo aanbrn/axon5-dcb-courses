@@ -136,10 +136,13 @@
   "review": {
     "default_reviewers": ["codex"],
     "effort": {
-      "codex": "inherit"
+      "codex": "high"
     },
     "context_window_tokens": {
       "codex": 500000
+    },
+    "models": {
+      "codex": "gpt-6.2-sol"
     }
   }
 }
