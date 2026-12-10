@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372", "https://github.com/AxonIQ/AxonFramework/pull/5392"]
 reported: "2026-12-04"
-updated: "2026-12-10"
+updated: "2026-12-11"
 ---
 
 # UP-0020: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice
@@ -867,3 +867,13 @@ At 08:07Z on 2026-12-10 the maintainer `smcvb` assigned the pull request to the 
 reviews requested from `schananas`, `hatzlj` and `MateuszNaKodach` are pending; no new comment came with the triage.
 
 Next: the review of the maintainers.
+
+### Relation to AxonIQ/AxonFramework#5387 (2026-12-11)
+
+[AxonIQ/AxonFramework#5387](https://github.com/AxonIQ/AxonFramework/pull/5387) (UP-0004) adds an opt-in Kotlin tag
+resolver that builds on core's tagging: it hands a payload type without a tagged value class member to
+`AnnotationBasedTagResolver` and repeats core's member handling for the payload types it resolves itself, so it will
+follow the semantics of #5392. A comment drafted for #5392 suggests deciding it first, and a comment drafted for #5387
+lists where the Kotlin resolver would differ from core after #5392 and asks about a hook in core. The drafts, the review
+of #5387 on its own merits and an open question for #5392 on `ReflectionUtils.dispatchTarget`, which matches an override
+by name and parameter types only, are in [UP-0004](0004-tag-resolver-value-classes.md); nothing is posted yet.

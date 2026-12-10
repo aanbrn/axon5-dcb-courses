@@ -11,7 +11,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/pull/5387",
   ]
 reported: "2026-11-23"
-updated: "2026-12-09"
+updated: "2026-12-11"
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -159,6 +159,25 @@ resolver that repeats that discovery could drift from. #5328 had no comment afte
 and #5372 since the first search, `gh search prs "value class"` among open pull requests found only #5374, and
 `gh search issues "TagResolver kotlin"` found nothing.
 
+The search ran again on 2026-12-11, right before the comments on #5387 and #5392, with GET requests and read-only
+GraphQL queries only (from 19:22Z on 2026-12-10 in UTC). #5387 was open and not a draft at the published head
+`96d45932073b1af27d1d5b7207a0b668d72dbc24`, with the review decision `REVIEW_REQUIRED` and the last update at 14:37:42Z
+on 2026-12-08; its comments, reviews and three resolved review threads were the ones recorded below, by the author and
+the CodeRabbit bot only. [AxonIQ/AxonFramework#5392](https://github.com/AxonIQ/AxonFramework/pull/5392), the author's
+pull request for #5372 (UP-0020), was open and not a draft at its head `a4367c291d3230d981533c5a9b4c45c73e09ebce`, last
+updated by the maintainer's triage at 08:07:57Z on 2026-12-10; its comments, reviews and one resolved review thread were
+the author's and the bot's, as UP-0020 records. Reviews of both are requested from the same three maintainers. #5328 had
+no comment after the maintainer reply of 10:44:37Z on 2026-12-07, and #5372 none after the maintainer comment of
+11:47:11Z on 2026-12-09. `gh search prs` and `gh search issues` in all states, for items updated on or after 2026-12-09,
+found #5392 and #5372 for `AnnotationBasedTagResolver` and nothing for `AnnotationBasedKotlinTagResolver`, `TagResolver`
+and "value class". `gh pr list` in all states listed eleven pull requests updated since 2026-12-09, and only #5392
+touches `AnnotationBasedTagResolver`, `TagResolver`, `EventTag` or `extensions/kotlin/`. GitHub Discussions are enabled,
+the repository still has no discussion, and the read-only GraphQL search for `TagResolver`, `EventTag` and "value class"
+returned nothing. The Axoniq forum search (`search.json`) found nothing for `TagResolver` and only release announcements
+and unrelated older topics for `EventTag value class` and `value class tag`. Live upstream `main` was still
+`292888621193010cf31637c2290113b4bc53f31b`, the commit of the merge check in the last subsection. Neither pull request
+changed state or head, no maintainer commented, and no competing pull request appeared, so nothing changed the texts.
+
 ## Local CodeRabbit review
 
 `AxonIQ/AxonFramework` runs the CodeRabbit bot on every pull request and has no `.coderabbit.yaml`, so ADR-0013 asks for
@@ -169,10 +188,11 @@ and `--fresh` on run 1; the raw output is kept outside the repository with the o
 mode line of every run reported a public open-source repository with the free OSS limits, so the mode was OSS.
 
 CLI version: `coderabbit --version` printed 0.9.7, the pin of `mise.upstream.toml`, right before every run. After every
-run the binary had replaced itself with 0.9.8, without `coderabbit update` being run; the pin was restored with
-`MISE_ENV=upstream mise install --force http:coderabbit` and `--version` printed 0.9.7 again before the next run. All
-runs reviewed `AxonIQ/AxonFramework` from the base `a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, which stayed upstream
-`main` until the work was handed off. Accepted fixes were folded into the commit that introduced the code.
+run the binary had replaced itself with a newer release (0.9.8, and 0.9.9 after runs 16 and 17), without
+`coderabbit update` being run; the pin was restored with `MISE_ENV=upstream mise install --force http:coderabbit` and
+`--version` printed 0.9.7 again before the next run. All runs reviewed `AxonIQ/AxonFramework` from the base
+`a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, which stayed upstream `main` until the work was handed off; runs 16 and 17
+kept it, as their entries say. Accepted fixes were folded into the commit that introduced the code.
 
 - Run 1, 2026-12-08: CLI 0.9.7, head `a9031a8e3d`, mode OSS. 1 major and 3 minor findings.
   - Major, the documentation page of the resolver: an explicit key does not keep the stored events selectable, because
@@ -233,6 +253,17 @@ runs reviewed `AxonIQ/AxonFramework` from the base `a43b1e85c1fc4683f4e9bf642316
 - Run 15, 2026-12-08: CLI 0.9.7, head `96d4593207`, the removal of the conflict-guard sentence of the response to the
   second public review of #5387, base `a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, mode OSS. "No new findings", with 1
   previous finding. The head did not change after the run, so the final head is a reviewed head.
+- Run 16, 2026-12-10: CLI 0.9.7, head `53f80627afca8ccf15df3ca6e5302af2050e3426`, the six fixes of the independent
+  review of #5387 on its own merits (the last subsection of the record), base
+  `a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, mode OSS. "No new findings", with 1 previous finding, the delegate finding
+  of runs 9 to 11, fixed by `60e101aafd`. Upstream `main` had moved to `292888621193010cf31637c2290113b4bc53f31b`, which
+  changes no file of the pull request and none of the core files it builds on, so the base stayed. After the run the
+  binary had replaced itself with 0.9.9; the forced install restored 0.9.7.
+- Run 17, 2026-12-10: CLI 0.9.7, head `1cde80d10b90a918291d4d022682945bac49dd52`, after the fixes of the Codex review of
+  the patch and the traversal fix of F-01, the same base, mode OSS. "No new findings", with the same previous finding.
+  The binary again replaced itself with 0.9.9, and the forced install restored 0.9.7. Rewording two commit messages
+  later gave the final head `4555efa250d4dfee8f9ffee1d29a5684ca350c5e` with the same tree, so the final head is a
+  reviewed tree.
 
 ## Upstream issue draft
 
@@ -1614,3 +1645,349 @@ author's comment 7518240648, and the reviews are the bot's and the author's own.
 
 Next step: wait for the maintainers' review. Any maintainer response is answered under ADR-0013 with the author's
 approval.
+
+### Independent review of AxonIQ/AxonFramework#5387 on its own merits (2026-12-11)
+
+On 2026-12-09 the author opened [AxonIQ/AxonFramework#5392](https://github.com/AxonIQ/AxonFramework/pull/5392) for
+#5372, which changes how `AnnotationBasedTagResolver` reads tagged members
+([UP-0020](0020-record-component-tag-resolved-twice.md)). The Kotlin resolver of #5387 repeats core's member handling
+for the payload types it resolves itself, so it was first reviewed on its own merits by reviewers who did not know about
+#5392, and its relation to #5392 then goes to the maintainer before either pull request moves on.
+
+How the merit review ran, on 2026-12-10 and with GET requests only: a fresh agent got a brief that listed eight areas to
+examine (size and ease of review, the new exception type, the payload types the resolver resolves itself, failure
+behaviour, the value class handling and every claim of the texts, caching and cost, public API and conventions, anything
+else) and named neither #5392 nor an adaptation plan. It also got the title, body, comments and reviews of #5387 and of
+#5328, fetched once and redacted of the one sentence that named #5372 (in the author's comment of 2026-12-04 on #5328),
+and it could not use GitHub or the web. Codex gave a second opinion on the same brief and texts
+(`codex exec --sandbox read-only --ephemeral`, model `gpt-6.2-sol`, reasoning effort `high`). With the author's approval
+both reviewers worked in a single-branch review clone of the published head instead of the author's clone, so that no
+other branch was in reach. The fresh review reported 0 major, 4 minor and 4 nit findings, Codex 1 HIGH, 7 MEDIUM and 2
+LOW. Every finding was checked against the code at the published head and at the base, most with a probe, and the
+duplicates merged into twelve findings:
+
+- F-01: `Iterable` and `Map` values were traversed through `asSequence()` instead of core's `spliterator()` and
+  `stream()`, so an `Iterable` whose two entry points disagree got other tags (Codex HIGH, triage nit).
+- F-02: every bridge method is skipped, which core scans, so a Java covariant bridge of a getter that returns another
+  value on each call is read twice by core and once here (nit).
+- F-03: a read failure lost core's cause chain (nit).
+- F-04: a second public exception type next to core's `TagResolutionException`, whose constructors are private
+  (judgement).
+- F-05: a tagged companion object member was rejected even in a payload without a value class property, which core tags,
+  and with event tag tracing the rejection also surfaces when a stored event is handled (minor).
+- F-06: a tagged function that returns a value class got the mangled key and the raw value, as with core, the bug of
+  #5328 for functions (minor).
+- F-07: the resolver repeats about 40 lines of core's discovery, key defaults and expansion, and a payload type takes
+  one of two paths (judgement).
+- F-08: the KDoc said "inspected once", but a rejected payload type is inspected again on every resolution (nit).
+- F-09: a payload with both a rejected member and an invalid tagged method fails with the rejection instead of core's
+  message, and the `box-impl` lookup runs outside the `try` that names the member (nit).
+- F-10: a key test repeated exact keys of the value class table, and the test class KDoc repeated the production KDoc
+  (nit).
+- F-11: the reference guide overstated the key change, did not name the tracing path of a rejection and was denser than
+  a reference page needs (minor).
+- F-12: the tests lacked the `@Nested` grouping that the upstream `CLAUDE.md` asks for, and a KDoc tag description was a
+  sentence (nit).
+
+Author decision of 2026-12-10, on the recommendation of the session that ran the review: fix F-03, F-05 with option (b),
+support for companion object members instead of the rejection, F-06, F-10, F-11 with the wording of F-08, and F-12; the
+other rows stay as they are. After the Codex review of the patch the author also chose to fix F-01, because F-06 widened
+the payload types that take the Kotlin path, and the KDoc wording "cached per payload type" instead of "inspected once".
+F-02, F-04, F-07 and F-09 stay: the body says "bridge methods aside" and core's own
+`ReflectionUtils.uniqueByDispatchTarget` skips bridges of message handlers the same way; the body names a non-private
+constructor of `TagResolutionException` as the alternative to the new type; the hook in core is the maintainers'
+decision and the question of the comment on #5387; and F-09 needs two defects in one payload, or a module path for the
+`box-impl` part.
+
+The fixes are seven local commits above the published head, one per finding, each with a body that says how and why;
+nothing is pushed:
+
+- `f3550b4b62` "[#5328] Read tagged members through ReflectionUtils" (F-03): values and their JVM types are read through
+  `ReflectionUtils.getMemberValue` and `getMemberValueType`, so a read failure has core's cause chain.
+- `3b2ab8b047` "[#5328] Support tags on companion object members" (F-05): a member is looked up in its class and then in
+  its companion object; a field matches a property by its backing field, and a method matches a getter or function by
+  JVM name, parameter types and return type, because the static method that `@JvmStatic` creates is not the companion's
+  method. Only a tagged member that is none of them, such as an enum entry, is still rejected.
+- `97c3e538a8` "[#5328] Box tagged functions that return a value class" (F-06): such a function is boxed like a property
+  and, without a key, keyed as if its name were not mangled (`getMainCourse-<hash>` becomes `mainCourse`).
+- `27f99fabe0` "[#5328] Drop the test that repeats the value class keys" (F-10).
+- `802ebd34c2` "[#5328] Tighten the documentation of the Kotlin tag resolver" (F-11 with F-08).
+- `21dc123b88` "[#5328] Group the tag resolver tests and use fragment tag descriptions" (F-12): four `@Nested` groups.
+- `4555efa250` "[#5328] Traverse Iterable and Map values like AnnotationBasedTagResolver" (F-01).
+
+Each fix of a behaviour has a failing-first test. The new rows failed with the resolver of the commit below the fix
+(F-03: the two getter rows of the failure test; F-05: the enum entry test and the two companion rows; F-06: the function
+row; F-01: the row of an `Iterable` traversed through `spliterator()`, `via-iterator` instead of `via-spliterator`; the
+return type check of F-05: the row `SharedJvmName`, `count=seats_7` instead of `count=7`), passed with it, and for F-03,
+F-05 and F-06 failed again with only the main source file of the fix reverted. The final test class against the resolver
+of the published head gives 5 failures and 2 errors, exactly the defect tests of F-01, F-03, F-05 and F-06. F-10, F-11
+and F-12 change no behaviour. Test mapping of F-10: each assertion of the dropped test is asserted by a remaining row of
+the value class table (the exact keys `onGetterWithoutKey`, `seats` and `comment`, and `isNotEqualTo` for the difference
+from core's keys); only the explicit shape of core's mangled keys is no longer asserted. The test class has 39 tests in
+four nested groups, 36 at the published head. Coverage of the resolver: 93 of 93 lines, 102 of 103 branches and 751 of
+751 instructions (85 of 85 lines and 102 of 103 branches at the published head); the missed branch is a method of the
+same name with other parameter types found before the tagged method, which only an untagged overload reaches. The
+exception file has 2 of 2 lines covered.
+
+Gates on the head `1cde80d10b`, whose tree the final head keeps, against the base `a43b1e85c1` and live upstream `main`
+`2928886211`, which changes none of the compared files: `./mvnw -am verify` of `common`, `eventsourcing`,
+`extensions/kotlin/kotlin`, `extensions/kotlin/kotlin-test` and `docs/_samples-kotlin` passed on Temurin 21 with 0
+`checkstyle` violations in 13 modules; the test class passed on Temurin 25 with 39 tests; each of the seven commits
+builds on its own with `-DskipTests`; no Kotlin line of a new commit exceeds 120 columns; the IntelliJ formatter with
+`axon_code_style.xml` reports only the unchanged line 18 of the module's `pom.xml`. Qodana in diff mode from the base
+with the committed project profile reported the planted probe first, then 69 problems against 59 at the published head,
+all of the kinds accepted before and none in main code; the new ones are test fixtures that only reflection reads
+(`SharedJvmName`, the traversal and companion fixtures) and line shifts. No suppression and no baseline. On the author's
+request the head was also merged with live upstream `main` `2928886211` in a throwaway clone: no conflict (23 files of
+`main` changed, none of the 12 of the pull request), and `verify` of the same modules passed on the merge on Temurin 21.
+
+Local CodeRabbit review: runs 16 and 17, each preceded by the version check against the pin, found no new finding; see
+the section `Local CodeRabbit review` above.
+
+Codex review of the patch, on 2026-12-10 with the same command in the branch worktree, given the six fix commits, the
+findings, the decision, the test mapping and the live body: 7 findings and the verdict "The callable-matching regression
+blocks the push".
+
+- HIGH, the signature match of F-05 ignored the return type, so a tagged function could take the metadata of a value
+  class getter with the same JVM name and parameters, reachable through `@get:JvmName`. Fixed in the F-05 commit, with
+  the failing-first row `SharedJvmName`.
+- MEDIUM, since F-06 more payload types take the Kotlin path, so F-01 reaches more payloads. Fixed as F-01 by the
+  author's decision.
+- LOW, the `InvocationTargetException` of `box-impl` stays in the cause chain since F-03. Not changed: `box-impl` only
+  stores the value and does not run the `init` block (probe), so it cannot throw for a value that a member holds, and an
+  unwrap would be an unreachable branch.
+- MEDIUM, the guide and the KDoc overstated the companion support and the key change, the rejection message ignored Java
+  members, and "inspected once" does not hold for a `ClassValue` under contention. Fixed in the texts and the message,
+  and "cached per payload type" by the author's decision.
+- LOW, guide lines over 120 columns and an implicit tracing condition. The width follows upstream's
+  one-sentence-per-line rule for AsciiDoc; the two long sentences were split into one claim each and the tracing
+  condition is stated.
+- LOW, two commit bodies overstated. Reworded.
+- LOW, the body needed an edit. The proposed edit is below.
+
+Final review, by a fresh agent on 2026-12-11 with a brief of six checks that holds none of our conclusions (inputs: the
+clone, the new commits, the head of #5392, the four GitHub items and the three texts; read-only `gh` GET allowed): 0
+major, 4 minor and 3 nit findings. The stopping rule, set before the rounds, ends them at the first round without a
+major finding, so round 1 was the last:
+
+- Minor, the body of the companion commit said that the `SharedJvmName` test fails without the change, which it does
+  not. Reworded: the test guards the comparison of return types.
+- Minor, the first point of the comment on #5387 named one outcome of a single-pass `Iterable`; the reviewer's probe
+  showed both. Fixed: "yields tags for the first key only, or fails to resolve".
+- Minor, the third point holds only for a package that is neither exported nor opened, as core's own Javadoc says.
+  Fixed.
+- Minor, a Java record can inherit a tagged value class member from a Kotlin interface and is then resolved by the
+  Kotlin resolver, which reads a tagged component's field and its explicit tagged accessor separately (probe:
+  `courseId=c-1` and `courseId=C-1` against core's `courseId=C-1`). Added as a fourth point.
+- Nit, "depends on" claimed too much, because #5387 works without #5392. Fixed: #5392 "affects this pull request".
+- Nit, the subject of the traversal commit was over 72 columns. Reworded.
+- Nit, `member as Method` is cast twice in one branch of the resolver. Not changed: a style nit with no effect on
+  behaviour, which a change now would cost the gates and a new round; it goes in with the adaptation to #5392 if a
+  reviewer raises it.
+
+Codex review of the texts, on 2026-12-11 with the same command, given the two comments and the body edit inlined, the
+heads and the paths of both resolvers: 10 findings, 3 HIGH, 6 MEDIUM and 1 LOW, and the verdict "Hold publication until
+the delegation rule, #5392 comparison, hook question, and migration wording are corrected."
+
+- MEDIUM, the delegation rule: an untagged value class member does not keep a payload type with the Kotlin resolver, and
+  a rejected member throws instead of delegating. Fixed in all three texts: "without a tagged value class member" and
+  "unless this resolver rejects one of its members".
+- MEDIUM, the first point and `toString()` per key. Not changed: the point says that the tags are created once per key,
+  and the tags are equal.
+- HIGH, the second point: a method of an interface that is reached twice is also found twice. Fixed: "once for every
+  declaration of it that it finds". Bridges and coalesced keys give the same tags.
+- MEDIUM, the third point: core prefers a declaration that is public, non-final and in a public class of an exported
+  package, not merely one without `setAccessible`. Fixed: "a declaration that Axon can read without `setAccessible`".
+- MEDIUM, the fourth point: core groups the field under the accessor only when the accessor is tagged, which an implicit
+  accessor can be too. Fixed: the point now names a tagged accessor and the case of an explicit accessor that returns
+  another value.
+- HIGH, "four points" left out the value class handling and the exception type. Fixed: "besides the value class handling
+  and the exception type that this resolver adds".
+- HIGH, the hook question. The signatures stay: `defaultKeyOf(Member)` is asked per declaration, as core computes the
+  key, and `readValue(Member, Object)` gets the member core reads, from which the boxing follows, because the
+  declarations of one group all return the same value class. The promise "so the two could not drift apart" was cut from
+  the comment.
+- MEDIUM, the example and the value rule of the body. Not changed: the example is live text that the commits did not
+  change, and the reference guide states the precise rules.
+- MEDIUM, the migration warning. Not changed: Codex's own evidence, the first-event criteria of a creation command
+  handled without loading, agrees with it.
+- LOW, the test count and the runs. Not changed: confirmed by the source and the runs.
+
+Open points for the author's approval, besides the texts below:
+
+- A question for #5392, read from the code and not probed: `ReflectionUtils.dispatchTarget` matches an override by name
+  and parameter types only (`isOverrideOrSame`), and the first match among `getDeclaredMethods()` wins. A Kotlin class
+  can declare two methods with one JVM name and the same parameters that differ only in the return type, such as
+  `@get:JvmName("count") val seats: Seats?` and `fun count(): Int`. If both were tagged, #5392 could group them and read
+  one for both, so the keys of the other would get the wrong value. With only one of them tagged the tags are right,
+  because the group's read member is the tagged method itself. The Kotlin resolver of #5387 does not group and is not
+  affected. It should be probed before #5392 changes, and whether to raise it there is the author's call.
+- Not fixed in code: F-02, F-04, F-07 and F-09 of the merit review, the `box-impl` cause chain of the Codex review of
+  the patch and the double cast of the final review, each with the reason given above.
+- Qodana: the new problems of the head are test fixtures that only reflection reads, which only the author's decision
+  accepts.
+- Local CodeRabbit: runs 16 and 17 had no new finding, and no finding of an earlier run is open.
+
+The search right before the texts is the last paragraph of `Prior reports`: nothing changed them.
+
+After the work, the refs of the upstream clone differ from those recorded before it only in the branch, now at
+`4555efa250`, the branch worktree at that head, and the Qodana worktree at `1cde80d10b`, which has the same tree. The
+main working tree, the base worktree and every other branch, tag, remote-tracking ref and worktree kept their refs; the
+fork branch is still the published head, and nothing was fetched into the clone, pushed, posted, edited or reacted to.
+
+Comment on AxonIQ/AxonFramework#5392 (posted only after the author's approval):
+
+```markdown
+@smcvb, a note on the order of this pull request and #5387.
+
+#5387 adds an opt-in `AnnotationBasedKotlinTagResolver` to the Kotlin extension. It builds on core's tagging: unless it
+rejects a member, it hands a payload type without a tagged value class member to `AnnotationBasedTagResolver` as a
+whole, and for the payload types it resolves itself it repeats the member handling of `AnnotationBasedTagResolver`. So
+it should follow the semantics that this pull request introduces.
+
+I suggest deciding this pull request first. Once it is decided, I will adapt #5387 to the outcome, as described in a
+comment there.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+Comment on AxonIQ/AxonFramework#5387 (posted only after the author's approval):
+
+```markdown
+@smcvb, #5392 changes how `AnnotationBasedTagResolver` reads tagged members, which affects this pull request.
+
+A payload type without a tagged value class member is resolved by `AnnotationBasedTagResolver` as a whole, unless this
+resolver rejects one of its members, so it follows #5392 unchanged. For a payload type that this resolver resolves
+itself, it repeats the member handling of `AnnotationBasedTagResolver` as it is on `main` today. After #5392, besides
+the value class handling and the exception type that this resolver adds, it would differ from core for those payload
+types in four points:
+
+- It creates the tags of an `Iterable` value once per key. A single-pass `Iterable` tagged with two keys then yields
+  tags for the first key only, or fails to resolve, where core traverses it once for all keys.
+- It invokes a tagged method once for every declaration of it that it finds, such as one in a supertype and its
+  override, where core invokes it once.
+- It reads each tagged declaration itself, with no fallback to a declaration that Axon can read without
+  `setAccessible`. In a module that neither exports nor opens the payload's package to Axon, a method tagged both in a
+  public interface of an exported package and in the implementing class then fails to resolve, where core reads it
+  through the interface method.
+- It reads a tagged record component through its field and through its tagged accessor separately, where core reads
+  the accessor once for both, so an explicit accessor that returns another value adds a tag. This concerns a Java
+  record that inherits a tagged value class member from a Kotlin interface.
+
+I will adapt this pull request once #5392 is decided. One question for that: would you prefer the alternative that the
+description offers, a `protected` hook of two methods in `AnnotationBasedTagResolver`, `readValue(Member, Object)` and
+`defaultKeyOf(Member)`? This resolver would then override only how a tagged member's value is read and what its default
+key is, and reuse the discovery, grouping and expansion of `AnnotationBasedTagResolver` instead of repeating them.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+Proposed edit of the pull request body (applied only after the author's approval): six places change, for F-01, F-03,
+F-05 and F-06, the KDoc wording and the test count; every other line of the live body, including the summary that
+CodeRabbit appended, stays as it is. The sentences are hand-wrapped here; in the body each list item stays one line.
+
+First bullet, before:
+
+```markdown
+A value class property is tagged with the `toString()` of the value class. A getter tagged through `@get:EventTag`
+without a key, whose JVM name is mangled (`getCourseId-<hash>`), is keyed by the property name.
+```
+
+After:
+
+```markdown
+A value class property, or a function that returns a value class, is tagged with the `toString()` of the value class. A
+getter tagged through `@get:EventTag` without a key, whose JVM name is mangled (`getCourseId-<hash>`), is keyed by the
+property name, and such a function is keyed as if its name were not mangled.
+```
+
+Second bullet, before:
+
+```markdown
+Every other supported member is tagged as by `AnnotationBasedTagResolver`, tagged functions and `@delegate:` tags
+included, and so are Java payloads, `null` values and the expansion of `Iterable` and `Map` values. A payload type
+without a value class property is resolved by core as a whole.
+```
+
+After:
+
+```markdown
+Every other supported member is tagged as by `AnnotationBasedTagResolver`, `@delegate:` tags included, and so are Java
+payloads, `null` values and the expansion of `Iterable` and `Map` values, which are traversed through the same
+`spliterator()` and `stream()` calls. A payload type without a tagged value class member is resolved by core as a whole.
+```
+
+Third bullet, the first two sentences, before:
+
+```markdown
+It supports tags on the properties and functions that a payload class and its supertypes declare. Any other tagged
+member of a Kotlin class, such as a property of a companion object, is rejected with a new
+`KotlinTagResolutionException`, which also reports a failure in reading a member of a payload that it resolves itself.
+```
+
+After:
+
+```markdown
+It supports tags on the properties and functions that a payload class and its supertypes declare, and on the members of
+their companion objects that the JVM places in the class: `@JvmField` and `const val` properties, the backing fields of
+other properties, and `@JvmStatic` functions and getters. Any other tagged member of a Kotlin class, such as an enum
+entry, is rejected with a new `KotlinTagResolutionException`, which also reports a failure in reading a member of a
+payload that it resolves itself.
+```
+
+Fourth bullet, before:
+
+```markdown
+Tagged members are found as core finds them, bridge methods aside, and mapped to Kotlin properties through
+kotlin-reflect once per payload type. Per event, they are read through Java reflection, and a value is boxed through the
+`box-impl` method of its value class.
+```
+
+After:
+
+```markdown
+Tagged members are found as core finds them, bridge methods aside, mapped to Kotlin properties and functions through
+kotlin-reflect, and cached per payload type. Per event, they are read through `ReflectionUtils.getMemberValue`, as in
+core, and a value is boxed through the `box-impl` method of its value class.
+```
+
+Fifth bullet, the second sentence, before:
+
+```markdown
+The documentation shows how to register it and what the switch means: stored events keep their old tag values (and keys,
+for a mangled getter), so register it before the first event is stored, or build criteria that match both, for example
+with `EventCriteria.either`, but such criteria do not help a creation command handled without loading.
+```
+
+After:
+
+```markdown
+The documentation shows how to register it and what the switch means: stored events keep their old tag values (and keys,
+for a mangled getter or function), so register it before the first event is stored, or build criteria that match both,
+for example with `EventCriteria.either`, but such criteria do not help a creation command handled without loading.
+```
+
+Test line of the verification list, before:
+
+```markdown
+`AnnotationBasedKotlinTagResolverTest` (36 tests, mostly table-driven): the same tags as `AnnotationBasedTagResolver`
+for everything but value class properties, the value class cases, the rejected member, the failures, and an end-to-end
+run through `EventSourcingConfigurer.registerTagResolver`.
+```
+
+After:
+
+```markdown
+`AnnotationBasedKotlinTagResolverTest` (39 tests in four nested groups, mostly table-driven): the same tags as
+`AnnotationBasedTagResolver` for everything but value class members, the value class cases, the rejected member, the
+failures, and an end-to-end run through `EventSourcingConfigurer.registerTagResolver`.
+```
+
+Publication plan, after the author approves the commits, the three texts and this record: read #5387 and #5392 again
+right before, and stop if either changed state or head, got a maintainer comment or review, or if the live body no
+longer equals the text the edit was built from; push the seven commits to the fork branch as a fast-forward from
+`96d4593207` to `4555efa250`, without a force-push, and check that the pull request shows that head; edit the body with
+the sentences above; post the comment on #5392, then the comment on #5387; post each comment with the lines of every
+paragraph and list item joined into one line, because GitHub renders every newline as a line break, and check that the
+words are unchanged; read back the body and both comments against the texts above. Nothing is pushed or posted before
+the author approves. The publication is then recorded here.
