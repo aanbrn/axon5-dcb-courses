@@ -549,7 +549,25 @@ head, as the plan wants). `<X>` is detached at `BASE`, unchanged.
 `refs/remotes/origin/enhancement/5328/kotlin-tag-resolver` is still `PUB` and `refs/remotes/upstream/main` is still
 `0640e63a643778973e00108e7d91ba65c35de070`. Nothing was pushed, posted, edited or reacted to.
 
+## Fresh-agent rounds
+
+- Round 1 (2026-12-11, the orchestrator, a fresh `general-purpose` agent with `REVIEW-BRIEF-final.md`, placeholders
+  replaced; report `<scratch>/sdr/review-final-fresh-1.md`): 0 major, 4 minor (F-01 to F-04), 3 nit (F-05 to F-07).
+  No major, so the rounds end with round 1 (Execution split, step 4); its minor findings and nits go to Task 3.
+- Two of them concern commit messages in `<W>`, which the Task 3 executors cannot write, so the orchestrator reworded
+  them right after round 1 with `--fixup=reword:` and `rebase -i --autosquash PUB` (sequence editor `true`); every
+  commit keeps its tree, so the gates, CodeRabbit run 17 and the merge check of `## Step E in the main session` hold
+  for the new SHAs:
+  - F-01: the body of the companion commit no longer says that the `SharedJvmName` test fails without the change; it
+    now says that the test guards the comparison of return types, and the broken wrap is fixed.
+  - F-06: the subject of the traversal commit is now `[#5328] Traverse Iterable and Map values like
+    AnnotationBasedTagResolver` (72 columns).
+- `PUB..HEAD` in `<W>`, head `4555efa250`: `f3550b4b62` (F-03), `3b2ab8b047` (F-05, was `c69b7d6c52`), `97c3e538a8`
+  (F-06, was `abdc753f04`), `27f99fabe0` (F-10, was `c5a8dc752f`), `802ebd34c2` (F-11, was `f5bc570ea1`), `21dc123b88`
+  (F-12, was `20eeb10812`), `4555efa250` (F-01, was `1cde80d10b`).
+- Left for Task 3: F-02, F-03, F-04 and F-05 (the comment on #5387) and F-07 (a code nit; a change would need the gates
+  and a new round, so Task 3 decides it with that cost).
+
 ## Next
 
-The orchestrator merges this branch, fills the placeholders of `REVIEW-BRIEF-final.md` and runs the fresh-agent rounds
-(Execution split, step 4), then Task 3.
+Task 3 (part 1: the dispositions of round 1 and the Codex second opinion on the texts; part 2: the record).
