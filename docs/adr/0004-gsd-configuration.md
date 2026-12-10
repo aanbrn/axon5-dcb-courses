@@ -411,8 +411,8 @@ refreshed rarely, and the drift gate can remap only the paths that changed.
 
 Four keys under `review` are set: `default_reviewers` is `["codex"]`, `models.codex` is `"gpt-6.2-sol"`,
 `effort.codex` is `"high"` and `context_window_tokens.codex` is `500000`. `review.parallel_lanes` and
-`review.timeouts.codex` stay unset. The author decided on 2026-12-10 that Codex is the default reviewer and approved sending planning
-artifacts and drafts to OpenAI through it.
+`review.timeouts.codex` stay unset. The author decided on 2026-12-10 that Codex is the default reviewer and approved
+sending planning artifacts and drafts to OpenAI through it.
 
 Why: an independent model family should review the plans in `/gsd-review --phase N` and in
 `/gsd-plan-review-convergence`. GSD skips the Claude lane when the host runtime is Claude (`SELF_CLI`, set from
@@ -520,8 +520,9 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   stops reaching the agent file, when a map at `high` still infers instead of reading, or when the cost of a full map
   becomes a problem.
 - The default reviewer: revisit when a newer Codex model is available (change `models.codex` and read its
-  `context_window` again), when Codex adds a dedicated effort option or drops `-c`, when a GSD release changes the Codex lane (default effort, window, timeout or arguments; check this during the GSD update
-  review in `docs/tooling.md`, section "GSD updates"), when GSD gains a project-level language or instruction key for
+  `context_window` again), when Codex adds a dedicated effort option or drops `-c`, when a GSD release changes the
+  Codex lane (default effort, window, timeout or arguments; check this during the GSD update review in
+  `docs/tooling.md`, section "GSD updates"), when GSD gains a project-level language or instruction key for
   reviewer prompts (then the English rule of `AGENTS.md` may go), when a Codex release adds a per-file read deny to its
   sandbox or configuration (then enforce the `.env` rule there), when Claude Code raises its default Bash cap, when a
   second maintainer prefers another reviewer, and when a GSD install for the Codex runtime would write its own
