@@ -220,10 +220,12 @@ For part 2 (step F decides the body edit against the live body). No public API c
 
 ## Gates
 
-NEW_COMMITS=6
+NEW_COMMITS=7
 GATES=green
 
-All on the final head `53f80627afca8ccf15df3ca6e5302af2050e3426`, against
+`NEW_COMMITS` counts `PUB..HEAD` on the head `1cde80d10b` (six fix commits and the F-01 commit of `## Step E in the main
+session`, whose gates are recorded there); part 2 corrected it from 6. The list below is the first gate run, on the
+head of part 1, `53f80627afca8ccf15df3ca6e5302af2050e3426`, against
 `UPSTREAM=292888621193010cf31637c2290113b4bc53f31b` (the live upstream `main` of `## Sync`); scripts in `<R>/scripts`,
 logs in `<E>`:
 
@@ -378,7 +380,176 @@ Step D again on `1cde80d10b` (`UPSTREAM=292888621193010cf31637c2290113b4bc53f31b
   tests passed. The clone is deleted.
 - Nothing was pushed or posted; the fork branch is still at `PUB`.
 
+## Part 2 start (2026-12-10)
+
+Part 2 (steps F to H) ran as a fresh continuation executor on `472e9ad1`, the commit that records step E. `H5392` =
+`a4367c291d3230d981533c5a9b4c45c73e09ebce`. Nothing was written in `<W>`, `<X>` or `<Q>`; probes ran in a copy of the
+executor's own, and their sources and log are in `<E>`.
+
+Live reads with GET at 2026-12-10T16:20Z to 16:23Z; the premise of the drafts holds:
+
+- #5392: open, not a draft, head `a4367c291d3230d981533c5a9b4c45c73e09ebce` (`H5392`), not merged or closed; comments
+  and reviews only by the author and CodeRabbit (review comments too); reviews requested from `schananas`, `hatzlj` and
+  `MateuszNaKodach`. At 08:07Z the maintainer `smcvb` assigned it, set `Type: Enhancement` and `Priority 4: Would` and
+  the milestone Release 5.5.0, without a comment.
+- #5387: open, not a draft, head `PUB`, `REVIEW_REQUIRED`, last update 2026-12-08T14:37:42Z; comments, reviews and
+  review comments only by the author and CodeRabbit. `smcvb` assigned it and set its labels (`Type: Feature`,
+  `Priority 3: Could`) and the milestone Release 5.5.0 on 2026-12-08.
+- #5328: open, last update 2026-12-07T10:44:37Z; `smcvb` wrote four of its six comments (the other two are the
+  author's), so he directed it.
+- #5372: open, last update 2026-12-09T11:47:20Z; `smcvb` wrote two of its three comments.
+
+So the mention `@smcvb` of both drafts is the maintainer who directed #5328 and triaged #5392 and #5387.
+
+## Divergence evidence
+
+Code at the head of `<W>` (`1cde80d10b`, `extensions/kotlin/kotlin/src/main/kotlin/eventsourcing/
+AnnotationBasedKotlinTagResolver.kt`, below `Kt:<line>`) against `AnnotationBasedTagResolver` at `H5392`
+(`eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java`, below
+`Core:<line>`, read with `git -C <C> show H5392:<path>`). `ReflectionUtils` is the same blob at `BASE`, `H5392` and
+`UP_MAIN` (`git -C <C> diff --stat BASE H5392` does not list it; H5392 descends from `BASE`), below `RU:<line>`.
+
+Probe (`<E>/divergence-sdr.log`, `HEAD=1cde80d10b...`, `UPSTREAM=<UP_MAIN>`, `exit 0`; sources and the script in
+`<E>/divergence-probe-sdr/`): `javac` of `AnnotationBasedTagResolver` at `H5392`, `kotlinc` 2.5.0 of the resolver and
+the exception at the head against it (so the Kotlin resolver's delegate is core after #5392), and a probe `main` that
+resolves each payload with both resolvers, on JDK 21, against the module classes in `<W>`'s `target` directories (read
+only). The log prints that core was loaded from the probe's own output.
+
+1. Which payload types the Kotlin resolver resolves itself (holds). `Kt:88-92`: `taggedMembersCache.get(...) ?: return
+   delegate.resolve(event)`, with `delegate = AnnotationBasedTagResolver()` (`Kt:82`), the core class itself.
+   `taggedMembersOf` returns `null` when a tagged method has parameters or returns `void` (`Kt:116-118`) and when no
+   tagged member `differsFromDefault` (`Kt:122`), which is true only for a member holding the underlying value of a
+   value class or with a mangled name of a value class property or function (`Kt:169-193`). So a payload type without
+   a value class member, or with an invalid tagged method, goes to core as a whole and follows #5392 unchanged. Probe
+   controls `D1c` (an `Iterable` with two keys) and `D2c` (a tagged interface method and its tagged override) without a
+   value class member: the Kotlin resolver gives the same traversals (1), calls (1) and tags as core at `H5392`.
+2. Per-key traversal of an `Iterable` (holds). `Kt:149-151`: `keys.flatMapTo(HashSet()) { key -> tagsForValue(value,
+   name, key) }`, and `tagsForValue` traverses the value on each call (`Kt:258-263`:
+   `StreamSupport.stream(value.spliterator(), false)`). Core at `H5392` creates the tags of all keys in one traversal
+   (`Core:211-213`, `Core:229-244`, "as an `Iterable` may allow only one traversal"). Probe: `D1` (value class property
+   plus an `Iterable` tagged `@EventTag` and `@EventTag(key = "alias")`): core 1 traversal, Kotlin 2; `D1s` (the same
+   with a single-pass `Iterable`): core `[alias=x, alias=y, course=c1, items=x, items=y]`, Kotlin
+   `[course=course_c1, items=x, items=y]`, so the second key yields no tags.
+3. A member declared more than once is read once per declaration: holds for methods, left out for a field and its
+   accessor. `Kt:102-121` creates one `TaggedMember` per tagged field and per tagged non-bridge method, with no
+   grouping, and each reads its own member (`Kt:150`). `ReflectionUtils.methodsOf` returns the declared methods of the
+   class, of its interfaces and of its superclasses (`RU:296-305`), so an interface or superclass method and its
+   override are both found. Core at `H5392` groups the declarations by `ReflectionUtils.dispatchTarget`
+   (`Core:134-142`, `RU:692-704`) and reads each group once. Probe: `D2` (tagged interface method and tagged override, plus a value class
+   property): core 1 call, Kotlin 2; `D2b` (the same with a superclass method): core 1, Kotlin 2; tags equal. The field
+   and accessor case: core at `H5392` reads the field of a record component through its accessor when the accessor
+   carries the tag (`Core:128`, `Core:168-180`). A Kotlin `@JvmRecord` with a value class component compiles (probe
+   `RecordWithValueClass`: field `course` and accessor `course()`, both `String`, both with `@EventTag`), and the Kotlin
+   resolver reads its field and its accessor separately; but the generated accessor only returns the field, and a
+   constructor property of a Kotlin record cannot have a custom getter, so both reads give the same value and the
+   accessor runs once in either resolver. With no observable difference, the comment names methods only. A Java record
+   has no Kotlin member and goes to core (point 1).
+4. No fallback to a declaration that needs no `setAccessible` (holds, by reading). Each `TaggedMember` reads its own
+   member through `ReflectionUtils.getMemberValue` (`Kt:150`, `RU:448-457`), which calls `ensureAccessible`
+   (`RU:101-102`, `RU:428-429`), and that calls `setAccessible(true)` unless the member is public and non-final in a
+   public class (`RU:187-191`, `RU:216-220`); a method of a Kotlin class is final unless `open`. Core at `H5392` reads a
+   group through a declaration that is readable without `setAccessible` when one exists
+   (`Core:141`, `Core:187-202`: public, non-final, in a public class of a package exported to the module of
+   `ReflectionUtils`), such as a public interface method of an exported package. So for a method tagged both in such an
+   interface and in the implementing Kotlin class, in a module that does not open the payload's package to Axon, the
+   Kotlin resolver's `setAccessible` on the class method fails (`InaccessibleObjectException`), where core reads the
+   interface method. The #5392 body states the same for core ("This is checked with a module-path probe only"); no
+   module-path probe was run here, because reading decides: the Kotlin resolver never chooses between declarations.
+
+Other differences after #5392, checked and not divergences: the default keys of a group's declarations stay per
+declaration in core (`Core:129`, `Core:139`), as in the Kotlin resolver; the failure message names the member read
+(`Core:221-224`, `Kt:153-154`); bridges map to the bridged method in core (`RU` `dispatchTarget`) and are skipped by the
+Kotlin resolver (`Kt:111-113`), with the same tags.
+
+The hook (`readValue`, `defaultKeyOf`), derived from `H5392`:
+
+- `readValue`: the private read is the single call `Object value = getMemberValue(member, payload);` (`Core:207`) on the
+  group's read member. A `protected Object readValue(Member member, Object payload)` maps one to one.
+- `defaultKeyOf`: the default key is `getMemberIdentifierName(Member)` (`Core:294-299`, private, the getter rule for
+  methods only), called for methods (`Core:139`); fields use `field.getName()` (`Core:129`), which is what
+  `getMemberIdentifierName` returns for a field. A `protected String defaultKeyOf(Member member)` maps one to one.
+
+Both map one to one, so the comment gives them as `readValue(Member, Object)` and `defaultKeyOf(Member)`. The live body
+of #5387 offers this hook in its "Alternatives in core" paragraph ("asking how the value of a tagged member is read and
+what its default key is").
+
+## Drafts
+
+- `draft-comment-5392.md`: `@smcvb`; #5387 builds on core tagging (core resolves a payload type without a value class
+  member as a whole, the Kotlin resolver repeats core's member handling for the others), so it should follow the
+  semantics of #5392; decide #5392 first, #5387 is adapted afterwards. 103 words with the footer (`wc -w`).
+- `draft-comment-5387.md`: `@smcvb`; the dependency on #5392; that core-resolved payload types follow #5392 unchanged;
+  the three verified divergences after #5392 (points 2, 3 for methods and 4 above); the adaptation once #5392 is
+  decided; one question on the two-method `protected` hook `readValue(Member, Object)` and `defaultKeyOf(Member)` that
+  the description offers. 270 words with the footer (`wc -w`).
+
+Both are hand-wrapped at most 120 columns, have no fenced block, link or local path, keep code names in code spans and
+code spans on one line, and end with the footer as their own paragraph. Each paragraph and list item is joined into one
+line at publication.
+
+## Body edit
+
+`pr-body-edit.md` is the live body read with `gh pr view 5387 -R AxonIQ/AxonFramework --json body --jq .body` at
+2026-12-10T16:23Z (head still `PUB`), with only the sentences below changed; the CodeRabbit summary and every other line
+are unchanged and in the live body's own lines (`diff` of the live body and the edit: 6 lines changed). The file keeps
+the trailing newline that `jq` adds. Before and after, hand-wrapped:
+
+1. F-06. Before: "A value class property is tagged with the `toString()` of the value class. A getter tagged through
+   `@get:EventTag` without a key, whose JVM name is mangled (`getCourseId-<hash>`), is keyed by the property name."
+   After: "A value class property, or a function that returns a value class, is tagged with the `toString()` of the
+   value class. A getter tagged through `@get:EventTag` without a key, whose JVM name is mangled
+   (`getCourseId-<hash>`), is keyed by the property name, and such a function is keyed as if its name were not
+   mangled." (`Kt:169`, `Kt:182-186`.)
+2. F-06 and F-01. Before: "Every other supported member is tagged as by `AnnotationBasedTagResolver`, tagged functions
+   and `@delegate:` tags included, and so are Java payloads, `null` values and the expansion of `Iterable` and `Map`
+   values. A payload type without a value class property is resolved by core as a whole." After: "Every other supported
+   member is tagged as by `AnnotationBasedTagResolver`, `@delegate:` tags included, and so are Java payloads, `null`
+   values and the expansion of `Iterable` and `Map` values, which are traversed through the same `spliterator()` and
+   `stream()` calls. A payload type without a value class member is resolved by core as a whole." (`Kt:258-273`
+   against `BASE` core lines 166, 175 and 181.)
+3. F-05. Before: "It supports tags on the properties and functions that a payload class and its supertypes declare. Any
+   other tagged member of a Kotlin class, such as a property of a companion object, is rejected with a new
+   `KotlinTagResolutionException`, ..." After: "It supports tags on the properties and functions that a payload class
+   and its supertypes declare, and on the members of their companion objects that the JVM places in the class:
+   `@JvmField` and `const val` properties, the backing fields of other properties, and `@JvmStatic` functions and
+   getters. Any other tagged member of a Kotlin class, such as an enum entry, is rejected with a new
+   `KotlinTagResolutionException`, ..." (the rest of the item unchanged; `Kt:204-217`, the KDoc at `Kt:67-72`.)
+4. F-03, F-06 and the KDoc wording "cached per payload type". Before: "Tagged members are found as core finds them,
+   bridge methods aside, and mapped to Kotlin properties through kotlin-reflect once per payload type. Per event, they
+   are read through Java reflection, and a value is boxed through the `box-impl` method of its value class." After:
+   "Tagged members are found as core finds them, bridge methods aside, mapped to Kotlin properties and functions through
+   kotlin-reflect, and cached per payload type. Per event, they are read through `ReflectionUtils.getMemberValue`, as in
+   core, and a value is boxed through the `box-impl` method of its value class." (`Kt:84-86`, `Kt:150`, `Kt:162`.)
+5. F-06. Before: "... stored events keep their old tag values (and keys, for a mangled getter), ..." After: "... stored
+   events keep their old tag values (and keys, for a mangled getter or function), ..." (the rest unchanged.)
+6. Test count (F-01, F-05, F-06, F-10, F-12). Before: "`AnnotationBasedKotlinTagResolverTest` (36 tests, mostly
+   table-driven): the same tags as `AnnotationBasedTagResolver` for everything but value class properties, ..." After:
+   "`AnnotationBasedKotlinTagResolverTest` (39 tests in four nested groups, mostly table-driven): the same tags as
+   `AnnotationBasedTagResolver` for everything but value class members, ..." (`<E>/test-j25-sdr.log`: 39 tests; the
+   `@Nested` classes `Registration`, `SameAsAnnotationBasedTagResolver`, `ValueClasses`, `Failures`.)
+
+F-03's new cause chain and F-10 to F-12 change no other statement of the body; the "Alternatives in core" paragraph and
+the verification commands stay as they are.
+
+## Final review brief
+
+`REVIEW-BRIEF-final.md` holds no conclusion of ours: inputs (`<C>`, `<W>`, `<J21>`, `PUB`, `PUB..HEAD`, `BASE`,
+`H5392`, the four GitHub items, the three text files by repository path), six checks, the read-only rules of the merit
+brief (with read-only `gh` GET allowed, because no text is redacted this time, and only the three text files of this
+repository), and `## Output` (major, minor or nit with evidence, and a one-line verdict on publication).
+
+## Refs after
+
+`<E>/refs-after-sdr.txt`, written with `<R>/scripts/refs-sdr.sh` (the same two commands and line format as step A) at
+the end of part 2: 264 `ref` lines and 13 `worktree` lines, as before. With the line of
+`refs/heads/enhancement/5328/kotlin-tag-resolver` and the worktree lines of `<W>`, `<X>` and `<Q>` left out, the two
+files are identical (273 lines; compared with the plan's `awk` filter). The full `diff` has exactly three changed lines:
+the branch `B` (`PUB` to `1cde80d10b`), `<W>` (`PUB` to `1cde80d10b`) and `<Q>` (detached, `PUB` to `1cde80d10b`, the
+head, as the plan wants). `<X>` is detached at `BASE`, unchanged.
+`refs/remotes/origin/enhancement/5328/kotlin-tag-resolver` is still `PUB` and `refs/remotes/upstream/main` is still
+`0640e63a643778973e00108e7d91ba65c35de070`. Nothing was pushed, posted, edited or reacted to.
+
 ## Next
 
-Part 2 (steps F to H) on the commit that records step E: divergence evidence at `H5392`, the drafts (including
-`pr-body-edit.md` with F-01, F-05, F-06 and 39 tests), `REVIEW-BRIEF-final.md` and the refs check.
+The orchestrator merges this branch, fills the placeholders of `REVIEW-BRIEF-final.md` and runs the fresh-agent rounds
+(Execution split, step 4), then Task 3.
