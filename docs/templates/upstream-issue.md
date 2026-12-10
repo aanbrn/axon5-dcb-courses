@@ -5,7 +5,8 @@ approved it (UPS-03). It must contain no tokens, local paths with user names, e-
 A forum draft is posted as ADR-0013 prescribes under "Publication (UPS-03)", never filled in one automated action.
 Before drafting, search the project's issues, pull requests, discussions and forum for an existing report, and record the
 search in the Prior reports section of the record; link an existing report and add to it instead of opening a duplicate.
-An independent fresh agent reviews the draft before the author sees it, and the posted text ends with the AI-assistance
+An independent fresh agent reviews the draft before the author sees it, Codex gives a second opinion in addition
+(docs/tooling.md, section "Reviews"; ADR-0013, amendment of 2026-12-10), and the posted text ends with the AI-assistance
 footer, as ADR-0013 prescribes under "Publication (UPS-03)".
 The text opens with the scenario in which a user hits the problem, short, in the words of an application developer. The
 scenario is verified end to end through the public API in the default configuration, and the entry point a user takes is

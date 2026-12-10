@@ -143,5 +143,8 @@
   "enabledPlugins": {
     "axoniq-app-development@axoniq": true,
     "gradle-skills@gradle-skills": true
+  },
+  "env": {
+    "BASH_MAX_TIMEOUT_MS": "1800000"
   }
 }

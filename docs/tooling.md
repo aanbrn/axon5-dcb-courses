@@ -16,6 +16,7 @@ This repository pins every tool it depends on, and this page is the inventory.
    prints the command that fixes each problem (see [Environment check](#environment-check-doctor)).
 6. If you use Claude Code, install the project's plugins once per clone. The repository enables them but does not install
    them (see [How skills are installed](#how-skills-are-installed)).
+7. If you run GSD plan reviews, install the Codex CLI and sign in to it once (see [Reviews](#reviews)).
 
 Versions are never written in this document. Each row of the tables below points to the single
 place where its version is declared, so there is exactly one thing to update when a tool moves.
@@ -53,6 +54,7 @@ environment carry `mise.upstream.toml` as their `Version source` and are install
 | Compose container images (`image-*`)                          | Axon Server and PostgreSQL of the local stack                                                                                         | `gradle/libs.versions.toml (image-*)`      | Pulled by Docker Compose by tag and digest, generated into `compose/versions.env`                                                                                                          | local, CI           |
 | GSD                                                           | Agent workflow commands, agents and hooks for Claude Code                                                                             | `governance/gsd-version`                   | `npx -y @opengsd/gsd-core@<version from governance/gsd-version> --claude --local`; Renovate proposes new releases, adopted only after the review in [GSD updates](#gsd-updates) (AIDEV-07) | local (Claude Code) |
 | Claude Code                                                   | Agent command-line client                                                                                                             | `host (not pinned)`                        | Homebrew cask `claude-code@latest`; the minimum release is enforced by `scripts/doctor.sh`                                                                                                 | local               |
+| Codex CLI                                                     | Cross-AI reviewer of the GSD plan reviews and the second opinion on texts that GSD does not review ([Reviews](#reviews))              | `host (not pinned)`                        | Homebrew cask `codex`, signed in with `codex login`; `scripts/doctor.sh` checks it while `review.default_reviewers` names it                                                               | local               |
 | Qodana JVM Community                                          | Runs the committed inspection profile, the Spring entry points and the pinned Axon plugin (ADR-0018) as the required `qodana` CI gate | `qodana.yaml (linter)`                     | Container image by tag and digest, run by `scripts/qodana.sh` on the Docker-compatible engine                                                                                              | local, CI           |
 | Axon Framework IntelliJ plugin (`io.axoniq.ide.intellij`)     | Marks the members that only Axon Framework calls as used in the Qodana gate                                                           | `.qodana/axon-plugin.properties`           | Downloaded by version from the JetBrains Marketplace and checked against the pinned SHA-256 by `scripts/qodana.sh`; Renovate proposes new versions                                         | local, CI           |
 | IntelliJ IDEA                                                 | IDE; its year.minor must equal the Qodana image tag                                                                                   | `qodana.yaml (linter year.minor)`          | Host installation (host prerequisite)                                                                                                                                                      | local               |
@@ -341,8 +343,9 @@ absent). It runs as many checks as it can instead of stopping at the first failu
   its pinned tools, a Java runtime for the Gradle wrapper, the Docker engine and its image store, the Testcontainers
   settings, the pinned GSD installation against the hashes of its manifest (modified hooks and unexpected files fail),
   the global GSD defaults, the MCP servers, the Platform token, colima, the Claude Code release, the project's Claude Code
-  plugins (every plugin enabled in `.claude/settings.json` has an install for this clone), the git release the
-  governance hooks need, the tracked `.claude/` files and the upstream-removal reminder: every `docs/upstream` record
+  plugins (every plugin enabled in `.claude/settings.json` has an install for this clone), the Codex CLI while
+  `review.default_reviewers` in `.planning/config.json` names it, the git release the governance hooks need, the tracked
+  `.claude/` files and the upstream-removal reminder: every `docs/upstream` record
   whose status is `fixed-upstream` while its workaround markers remain in a tracked file is listed with its removal
   criteria, whatever its product (a warning, never a failure).
 - `./gradlew doctor` runs the rest, so that every check has one implementation: the Node.js major
@@ -352,7 +355,7 @@ absent). It runs as many checks as it can instead of stopping at the first failu
   Without a Java runtime the script reports that as the failure and skips this step.
 - `scripts/doctor.sh --ci` is what the `Doctor` CI job runs. It skips the checks that only make sense on a developer
   machine: GSD, the global GSD defaults, the MCP servers, the Platform token, colima, the Claude Code release, the
-  Claude Code plugins and the git release the governance hooks need. The tracked-file checks (`.claude/` and upstream-removal) read only repository
+  Claude Code plugins, the Codex CLI and the git release the governance hooks need. The tracked-file checks (`.claude/` and upstream-removal) read only repository
   files, so they run in `--ci` too.
 - The `gsd-defaults` step warns while `~/.gsd/defaults.json` sets any key. Since GSD 1.23.0, GSD fills several keys that
   `.planning/config.json` leaves unset from that machine-wide file, and installing GSD for another runtime writes keys
@@ -405,6 +408,80 @@ absent). It runs as many checks as it can instead of stopping at the first failu
   pin fails the same way, so a new release reaches a checkout only through the pin.
 - Security pull requests: Renovate skips the cooldown for a vulnerability fix, but the rule never automerges and the
   label is still required.
+
+## Reviews
+
+The reviews of this repository cover different kinds of work, and none replaces another.
+
+**Which review covers what.**
+
+- Phase plans: run `/gsd-review --phase N` after `/gsd-plan-phase N`. Codex reviews as the default reviewer
+  ([ADR-0004](adr/0004-gsd-configuration.md)), GSD writes `NN-REVIEWS.md`, and `/gsd-plan-phase N --reviews` applies it.
+  When the review raises many findings, `/gsd-plan-review-convergence N` alternates review and planning rounds until no
+  HIGH concern is left.
+- Quick tasks: `/gsd-quick --validate` adds the plan checker (up to two revision rounds) and a verification after the
+  execution. `--full` adds discussion and research on top. GSD's cross-AI review covers phase plans only.
+- Texts that GSD does not review: upstream issue, comment and pull request drafts
+  ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md)), and decision documents that put options to the
+  author. An independent fresh agent reviews them, and Codex gives a second opinion. Both reviews run, and neither
+  replaces the other.
+
+**Why Codex.** It is a model of another family. GSD skips the Claude lane when it runs inside Claude Code, so a setup
+with Claude alone gives the plan reviews no cross-model review.
+
+**Setup.** Install the CLI with `brew install --cask codex`, sign in with `codex login` (a ChatGPT sign-in in the
+browser), and check the state with `codex login status`. `scripts/doctor.sh` checks the installation while
+`review.default_reviewers` in `.planning/config.json` names codex. The CLI is a host tool, like Claude Code: mise does not
+pin it, because GSD looks for it on `PATH` in the Claude Code session and a pin in `mise.toml` would put it into CI,
+which never runs Codex. The project pins the model and the reasoning effort (`review.models.codex` is `gpt-6.2-sol`,
+`review.effort.codex` is `high`), so `~/.codex/config.toml` does not decide them. Keep `sandbox_mode` there unset or
+`read-only`.
+
+**Running `/gsd-review` in Claude Code.** The lane runs up to 20 minutes. The project settings raise
+`BASH_MAX_TIMEOUT_MS` to 1800000, so give the Bash call that runs the lane loop `timeout: 1800000`. GSD refuses, and
+never trims, a prompt above 65% of the window in `review.context_window_tokens.codex` (500000, so 325,000 tokens by GSD's
+estimate). A phase of Phase 3's size, about 221,000 tokens, fits.
+
+**`AGENTS.md`.** Codex reads it in every run in this repository. The first rule says that the final message of
+`codex exec`, which GSD stores as `REVIEWS.md`, is a repository file written in English. The second rule tells Codex
+never to open, read, print or quote `.env` or any other git-ignored file that can hold secrets.
+
+**The second opinion.** Run it from any directory. The command is verified against `codex exec --help` of codex-cli
+0.175.0 (2026-12-10):
+
+```bash
+REVIEW_DIR=$(mktemp -d)
+# write the request to "$REVIEW_DIR/prompt.md"
+codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c model_reasoning_effort=high --cd <directory> \
+  --output-last-message "$REVIEW_DIR/review.md" - <"$REVIEW_DIR/prompt.md"
+```
+
+`--sandbox read-only` confines the commands that Codex runs, `--ephemeral` keeps no session files on disk, `--cd` sets
+the working directory (this repository's root for a draft, the upstream clone for a patch), `--output-last-message`
+writes the review to a file, and `-` reads the request from standard input. `--model` and `-c model_reasoning_effort`
+match the GSD lane (`review.models.codex`, `review.effort.codex`); change them together with those keys. Pass no option
+that widens or bypasses the sandbox, the approvals or the project trust.
+
+The request holds:
+
+- the draft, or for a patch the merge base to diff against and the pull request text;
+- the instruction to verify every claim against the code and the record, to cite `path:line` and to rate each finding
+  HIGH, MEDIUM or LOW;
+- the sentence "Write the review in English: it is stored as a file of a repository.";
+- the sentence "Never open, read, print or quote `.env` or any other git-ignored file that can hold secrets."
+
+Both sentences are needed, because a run in an upstream clone does not see this repository's `AGENTS.md`. Triage each
+finding: fix it or answer it with a reason. List the findings next to the fresh-agent findings in the summary of the task
+that applies the reviews. The author sees the draft only after both reviews.
+
+**What leaves the machine.** The prompt and every file that Codex reads go to OpenAI, under the signed-in ChatGPT
+account. The author approved this on 2026-12-10. GSD's destination consent check covers only the HTTP lanes, not this
+lane ([ADR-0004](adr/0004-gsd-configuration.md)). The read-only sandbox stops the writes and the network access of the
+commands that Codex runs, but not their reads, so Codex can open any file the user can read, git-ignored files such as
+`.env` included. The `AGENTS.md` rule and the matching sentence of the second-opinion request tell Codex never to open
+them, and no review prompt points at them. The model honours that rule, and the sandbox does not enforce it: Codex 0.175
+has no per-file read deny. The author accepted this residual risk on 2026-12-10 (recorded in ADR-0004). CI never runs
+Codex.
 
 ## Claude Code skills
 
@@ -596,7 +673,8 @@ Only these files under `.claude/` are tracked:
 - `.claude/settings.json`, the shared project settings: the governance ask rules and hooks
   ([ADR-0015](adr/0015-governance-hooks-for-worktrees-and-merges.md)), whose scripts live in
   `scripts/governance/`, and the marketplace pins above. Its `$schema` names the vendored copy of the Claude Code
-  settings schema in `config/json-schemas/` (see [Qodana](#qodana)).
+  settings schema in `config/json-schemas/` (see [Qodana](#qodana)). Its `env` block raises the Bash timeout cap
+  (`BASH_MAX_TIMEOUT_MS`) to 30 minutes for the Codex review lane ([Reviews](#reviews)).
 - `.claude/CLAUDE.md`, the project instructions.
 - `.claude/skills/spike-findings-*/`, the spike wrap-up skill that GSD generates (a narrow exception
   from the rule that ignores everything else there).
@@ -690,8 +768,8 @@ such as AxonFramework/AxonFramework, read the mode line that the CLI prints and 
 `https://cli.coderabbit.ai/releases/<version>/` against `SHA256SUMS.sig` with the release key in the vendor's
 `install.sh`, compare the four checksums in `mise.upstream.lock` with it, and run `MISE_ENV=upstream mise install`.
 
-The review covers upstream pull requests only. Issue drafts stay with the fresh-agent review, and CodeRabbit on this
-repository's own pull requests is a separate decision.
+The review covers upstream pull requests only. Issue drafts stay with the fresh-agent review and the Codex second opinion
+of [Reviews](#reviews), and CodeRabbit on this repository's own pull requests is a separate decision.
 
 ## Upstream test suites
 

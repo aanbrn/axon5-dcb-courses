@@ -45,8 +45,9 @@ e-mail addresses out of the record and the draft.
 Search first: before any issue, discussion, forum post, comment or pull request goes to an upstream project, search that
 project's issues, pull requests, discussions and forum for an existing report, and record the search in the Prior
 reports section. Link an existing report and add to it instead of opening a duplicate. Write the draft so that
-maintainers who do not know this repository understand it, have an independent fresh agent review it before the author
-sees it, and end every post with the AI-assistance footer that the published texts use. Answer maintainers in the issue
+maintainers who do not know this repository understand it, have an independent fresh agent review it and Codex give a
+second opinion before the author sees it (docs/tooling.md, section "Reviews"; ADR-0013, amendment of 2026-12-10), and end
+every post with the AI-assistance footer that the published texts use. Answer maintainers in the issue
 itself, as ADR-0013 prescribes under "Publication (UPS-03)".
 Local CodeRabbit review: before a pull request goes to an upstream repository that runs CodeRabbit, a local CodeRabbit CLI
 review of the patch runs inside the upstream clone, and each run is recorded in the section Local CodeRabbit review below
