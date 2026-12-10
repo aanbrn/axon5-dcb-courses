@@ -12,11 +12,15 @@ This repository pins every tool it depends on, and this page is the inventory.
    from `.java-version` and `.nvmrc`.
 3. Run `lefthook install` once per clone to enable the git hooks.
 4. Run `./gradlew build` to build and check the whole multi-project build.
-5. Run `scripts/doctor.sh` whenever something fails for no obvious reason. It checks the environment and
+5. Before every push, commit your work and run `mise x -- scripts/lint.sh`. It runs every check of the CI Lint job over
+   the whole repository (see [Lint](#lint)).
+6. Run `scripts/doctor.sh` whenever something fails for no obvious reason. It checks the environment and
    prints the command that fixes each problem (see [Environment check](#environment-check-doctor)).
-6. If you use Claude Code, install the project's plugins once per clone. The repository enables them but does not install
+7. If you use Claude Code, install the project's plugins once per clone. The repository enables them but does not install
    them (see [How skills are installed](#how-skills-are-installed)).
-7. If you run GSD plan reviews, install the Codex CLI and sign in to it once (see [Reviews](#reviews)).
+8. If you run GSD plan reviews, install the Codex CLI and sign in to it once (see [Reviews](#reviews)).
+9. If you use GSD, install the project capability once per clone and once per worktree with the install command of
+   [Knowledge reconciliation](#knowledge-reconciliation).
 
 Versions are never written in this document. Each row of the tables below points to the single
 place where its version is declared, so there is exactly one thing to update when a tool moves.
@@ -62,7 +66,7 @@ environment carry `mise.upstream.toml` as their `Version source` and are install
 | actionlint (`aqua:rhysd/actionlint`)                          | Lints GitHub Actions workflows                                                                                                        | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | shellcheck (`shellcheck`)                                     | Lints shell scripts                                                                                                                   | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | lefthook (`lefthook`)                                         | Git hook runner                                                                                                                       | `mise`                                     | `mise install`, then `lefthook install` once per clone                                                                                                                                     | local, hook         |
-| zizmor (`zizmor`)                                             | Security linter for GitHub Actions workflows                                                                                          | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI           |
+| zizmor (`zizmor`)                                             | Security linter for GitHub Actions workflows                                                                                          | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | editorconfig-checker (`editorconfig-checker`)                 | Checks files against `.editorconfig`                                                                                                  | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | Vale (`vale`)                                                 | Prose style and terminology linter for the human-facing documentation ([ADR-0019](adr/0019-prose-linting-and-spell-checking.md))      | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | typos (`typos`)                                               | Spell checker for code, comments and documentation ([ADR-0019](adr/0019-prose-linting-and-spell-checking.md))                         | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
@@ -268,6 +272,47 @@ it chose a different one.
   emptied before every run, because a warm one made Qodana skip the Gradle sync), `plugins/` (the
   checksum-verified plugin zip) and `results/`. On colima the work directory must be under `$HOME`.
 
+## Lint
+
+`scripts/lint.sh` holds every check of the CI Lint job (ADR-0001). The job runs it with `--ci`, and you run it before a
+push, so the local run and the job cannot drift apart. It lints every tracked file, whatever your change touched. The
+pre-commit hook screens only the staged files, so it does not replace the script. Commit first and then run:
+
+```shell
+mise x -- scripts/lint.sh
+```
+
+- **Steps.** Eleven, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
+  `eol` (line endings and attributes, checked on a copy of the index), `renovate`, `compose` (validates the compose
+  files) and `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`). Each step holds the command
+  that the job ran as a separate workflow step before 2026-12-10. Name steps to run only those, for example
+  `mise x -- scripts/lint.sh typos vale`; they still run in the order above. `--skip <step>` runs every step except the
+  named one (repeatable, and not combined with step names); the output and the summary name each excluded step.
+  `--list` prints the step ids and `--print-tools` prints the mise tools the job installs.
+- **Local fallbacks.** Three checks cannot always run on a developer machine, and each one prints a notice and appears in
+  the summary. Without a GitHub token (`GH_TOKEN`, `GITHUB_TOKEN` or `gh auth token`), `zizmor` runs with `--offline`
+  and skips its online audits. Without docker or its compose plugin, `compose` is skipped. While tracked files differ
+  from `HEAD`, `eol` is skipped, because it re-adds the working tree: commit first. A run with a fallback ends with
+  `PARTIAL`, and it is not equivalent to the job.
+- **`--ci` never skips.** The Lint job passes `--ci`: a missing token or docker fails the step instead of skipping it,
+  and `eol` always runs. The job has two workflow steps: `scripts/lint.sh --ci zizmor`, the only step with the job
+  token in its environment, and `scripts/lint.sh --ci --skip zizmor`, which runs every other check with no token at all.
+  `scripts/test-lint.sh` proves that the two together cover every step once.
+- **The token.** The script reads `GH_TOKEN`, `GITHUB_TOKEN` or `gh auth token` only when `zizmor` is selected, never
+  prints it, and removes both variables from the environment on every run, so no tool inherits them: `zizmor` alone receives the value.
+- **Output.** One result line per step, then a summary with the counts, each skip and each partial step with its
+  reason, and the failed steps. Every step runs even when an earlier one failed. The exit code is 0 when no step failed,
+  1 when a step failed or a tool is missing, and 2 for a usage error. Under GitHub Actions each step is a log group, a
+  failed step is an error annotation, and the step summary of the job holds a table of the steps with their seconds.
+- **It installs nothing.** The script calls the tools by their bare names and never calls mise. A missing tool fails
+  the run before any step starts, with `mise install` as the fix: run the script as `mise x -- scripts/lint.sh`.
+- **Governance.** `scripts/lint.sh` is a governed path, because an edit to it alone can drop a check while the job
+  stays green, so a change needs the `governance-approved` label. `scripts/test-lint.sh` guards it: it fails when the
+  tool list differs from the `install_args` of the Lint job, when the job's two `scripts/lint.sh --ci` invocations stop
+  covering every step once, or when the token reaches a step other than `zizmor`, and it checks every step with fake
+  tools.
+- **Not part of it.** Qodana runs separately, through `scripts/qodana.sh` (see [Qodana](#qodana)).
+
 ## Prose and spelling
 
 Two gates check the words of the repository (ADR-0019). Vale lints the human-facing documentation, and typos checks the
@@ -277,13 +322,8 @@ that Vale applies is vendored under `config/vale/styles/Google`, so a lint run d
 - **Where they run.** The pre-commit hook runs both on the staged files (`typos` on every staged file, `vale` on every
   staged Markdown file). The CI Lint job runs both over every tracked file. A finding that is an error fails the hook
   and the job; a warning is shown and does not fail.
-- **Run them locally.** From the repository root, as the Lint job does:
-
-  ```shell
-  git ls-files -z | xargs -0 -r mise x -- typos --isolated --config _typos.toml --force-exclude
-  git ls-files -z -- '*.md' | xargs -0 -r mise x -- vale --no-global --config .vale.ini
-  ```
-
+- **Run them locally.** `mise x -- scripts/lint.sh typos vale` runs both over every tracked file, as the Lint job does
+  (see [Lint](#lint)).
 - **Scope of Vale.** `README.md`, `docs/**/*.md` and `.github/**/*.md`, selected by the section header of `.vale.ini`;
   both entry points pass every Markdown file and Vale lints only the matched ones. A new root-level document, such as a
   community file, joins the scope by an edit of that header. The planning artifacts under `.planning/` and the agent
@@ -342,7 +382,10 @@ absent). It runs as many checks as it can instead of stopping at the first failu
 - The script itself runs the checks that must work before Gradle can start, and the ones Gradle does not own: mise and
   its pinned tools, a Java runtime for the Gradle wrapper, the Docker engine and its image store, the Testcontainers
   settings, the pinned GSD installation against the hashes of its manifest (modified hooks and unexpected files fail),
-  the global GSD defaults, the MCP servers, the Platform token, colima, the Claude Code release, the project's Claude Code
+  the global GSD defaults, the project GSD capabilities (the `gsd-capabilities` step: every source under
+  `governance/gsd-capabilities` is installed and active for this checkout, the installed copy equals the source, and
+  `loop render-hooks` lists its hook), the
+  MCP servers, the Platform token, colima, the Claude Code release, the project's Claude Code
   plugins (every plugin enabled in `.claude/settings.json` has an install for this clone), the Codex CLI while
   `review.default_reviewers` in `.planning/config.json` names it, the git release the governance hooks need, the tracked
   `.claude/` files and the upstream-removal reminder: every `docs/upstream` record
@@ -354,7 +397,7 @@ absent). It runs as many checks as it can instead of stopping at the first failu
   (`testcontainersProbe`). The script calls it last, with `--continue`, so every failure shows its task's own fix hint.
   Without a Java runtime the script reports that as the failure and skips this step.
 - `scripts/doctor.sh --ci` is what the `Doctor` CI job runs. It skips the checks that only make sense on a developer
-  machine: GSD, the global GSD defaults, the MCP servers, the Platform token, colima, the Claude Code release, the
+  machine: GSD, the global GSD defaults, the project GSD capabilities, the MCP servers, the Platform token, colima, the Claude Code release, the
   Claude Code plugins, the Codex CLI and the git release the governance hooks need. The tracked-file checks (`.claude/` and upstream-removal) read only repository
   files, so they run in `--ci` too.
 - The `gsd-defaults` step warns while `~/.gsd/defaults.json` sets any key. Since GSD 1.23.0, GSD fills several keys that
@@ -401,8 +444,12 @@ absent). It runs as many checks as it can instead of stopping at the first failu
   3. Check out the pull request branch (`gh pr checkout <number>`) and install the release with
      `npx -y @opengsd/gsd-core@<new> --claude --local`, or with `/gsd-update` only when the release it offers is exactly
      `<new>`.
-  4. Run `scripts/doctor.sh` until `gsd` reports ok.
-  5. Add `governance-approved` and merge by hand.
+  4. Run `scripts/doctor.sh` until `gsd` and `gsd-capabilities` report ok.
+  5. When the release leaves the `engines.gsd` range of a project capability, check its contribution with
+     `loop render-hooks ship:pre --raw` and raise the range in the same pull request, then run
+     `capability update <id> --scope project --yes` (doctor prints it): an install is refused by the same range. See
+     [Knowledge reconciliation](#knowledge-reconciliation).
+  6. Add `governance-approved` and merge by hand.
 - After merging, every other checkout's doctor fails with "installed GSD <old> differs from `governance/gsd-version`
   <new>" and prints the reinstall command for `<pin>` as its fix. Run it and re-run doctor. An installation ahead of the
   pin fails the same way, so a new release reaches a checkout only through the pin.
@@ -482,6 +529,50 @@ commands that Codex runs, but not their reads, so Codex can open any file the us
 them, and no review prompt points at them. The model honours that rule, and the sandbox does not enforce it: Codex 0.175
 has no per-file read deny. The author accepted this residual risk on 2026-12-10 (recorded in ADR-0004). CI never runs
 Codex.
+
+## Knowledge reconciliation
+
+Procedures and project knowledge belong in the repository, where they are reviewed and shared. Claude Code memory keeps
+only the author's personal working style and facts about the author. Before each phase ships, a reconciliation step
+moves everything else out of memory
+([ADR-0004](adr/0004-gsd-configuration.md)).
+
+**How it is delivered.**
+
+- The source is `governance/gsd-capabilities/reconcile-knowledge/capability.json`, a project GSD capability. It adds one
+  advisory contribution for the orchestrator at `ship:pre` of `/gsd-ship`. The text names the project skill
+  `reconcile-knowledge` (`.claude/skills/reconcile-knowledge/SKILL.md`), which holds the procedure.
+- Only `/gsd-ship` runs it, so quick-task and docs branches never fire it. It is advisory: it never blocks a ship.
+- Install it once per clone and once per worktree, from the repository root:
+  `node .claude/gsd-core/bin/gsd-tools.cjs capability install ./governance/gsd-capabilities/reconcile-knowledge --scope project --yes`.
+  After the source changes, update the installed copy with
+  `node .claude/gsd-core/bin/gsd-tools.cjs capability update reconcile-knowledge --scope project --yes`.
+- The install writes the ignored bundle under `.gsd/capabilities/` and the ignored ledger `.gsd-capabilities.json`.
+  GSD records your consent in `~/.gsd/consent.json`, outside the repository. The consent is bound to the content of the
+  bundle and to the path of the project, so a cloned repository cannot switch the capability on by itself, and a changed
+  bundle is inactive until you install or update it again.
+- Claude Code asks before it runs either command (ask rules in `.claude/settings.json`). A new worktree starts without
+  the install, and its ship then skips the step silently.
+- To check an install, run `scripts/doctor.sh` and read the `gsd-capabilities` step, or run
+  `loop render-hooks ship:pre --raw` through `gsd-tools` and look for the `reconcile-knowledge` contribution.
+
+**The procedure in brief.**
+
+- The skill checks that the capability is installed, applies the memory edits that earlier runs approved once their
+  pull request is merged, and runs `/gsd-extract-learnings` for the phase.
+- It lists the memories created or changed since the last reconciliation and routes each one: a script or tooling
+  description, a short rule in the `## Working Rules` section of `.claude/CLAUDE.md`, a project skill, the
+  `LEARNINGS.md` of the phase, a stay in memory, or a deletion or a todo for stale items.
+- The frequency rule decides between `.claude/CLAUDE.md` and a skill: only a short rule that nearly every session needs
+  goes to `.claude/CLAUDE.md`, and a long procedure for a rare situation becomes a skill.
+- Before it routes anything into the repository, it searches the repository, so it never duplicates a record.
+- You approve one table as a whole and name the exceptions. Nothing changes before that. The table stays in the chat.
+- The repository changes go to the phase branch with one log section in `.planning/knowledge-reconciliation.md`. The
+  heading time of the last section is the baseline of the next run.
+- Memory edits wait until the pull request is merged, so knowledge leaves memory only once `main` holds it.
+
+**What it does not do.** It never sets `features.global_learnings`, which stays off. It has no blocking gate. The
+promotion of recurring learnings across phases stays with GSD graduation.
 
 ## Claude Code skills
 
@@ -686,9 +777,23 @@ Only these files under `.claude/` are tracked:
 - `.claude/skills/<name>/SKILL.md` of the two vendored Kotlin backend skills (`dependency-conflict-resolver` and
   `spring-context-di-reasoning`), a fourth narrow exception that admits nothing else in those directories
   ([Vendored skills](#vendored-skills)).
+- `.claude/skills/<name>/SKILL.md` of the project skills `upstream-contribution`, `orchestrate-gsd` and
+  `reconcile-knowledge` ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md)), a fifth narrow exception that
+  admits only each `SKILL.md` until the repository-local plugin exists.
 
 The GSD installation and `settings.local.json` stay ignored. The project's own skills are to live in a
-repository-local plugin outside `.claude/`, introduced in Phase 8. The `verify-touched-modules` skill moves there then.
+repository-local plugin outside `.claude/`, introduced in Phase 8. The `verify-touched-modules`, `upstream-contribution`,
+`orchestrate-gsd` and `reconcile-knowledge` skills move there then.
+
+**Adding a project skill.** Name it without the `gsd-` prefix, because the GSD installer prunes entries with that prefix.
+Then change these places together: the exception in `.gitignore`, the allow-list of the `claude-tracking` step in
+`scripts/doctor.sh` with a test case in `scripts/test-doctor.sh`, the list above, ADR-0014 and the AIDEV-02 and AIDEV-03
+lines of `.planning/REQUIREMENTS.md`. Write the description as a plain single line, because the GSD generator mangles a
+folded one ([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). Regenerate the Project Skills table of
+`.claude/CLAUDE.md` through a temporary copy of the file and take only the lines between the `GSD:skills-start` and
+`GSD:skills-end` markers, because the other sections of the generator are known to be defective
+([UP-0022](upstream/0022-gsd-claude-md-link-mode-relative-imports.md),
+[UP-0023](upstream/0023-gsd-claude-md-embed-mode-drops-content.md)).
 
 ## Upstream pull request review
 
@@ -696,7 +801,8 @@ Before a pull request goes to an upstream repository that runs CodeRabbit, the m
 the CodeRabbit CLI, inside the upstream clone, as [ADR-0013](adr/0013-upstream-records-and-workaround-markers.md)
 prescribes under Publication. Only maintainers who publish upstream pull requests need the CLI, so it lives in the opt-in
 mise environment `upstream` (`mise.upstream.toml`, with its checksums in `mise.upstream.lock`). CI and other contributors
-never select that environment, and `mise.lock` does not list the CLI.
+never select that environment, and `mise.lock` does not list the CLI. The project skill `upstream-contribution`
+(`.claude/skills/upstream-contribution/SKILL.md`) holds the working details of every upstream text and patch.
 
 **Plan and limits.** The Free plan does not expire: a new organisation gets a 14-day Advanced trial and then reverts to
 Free. The Free CLI allows 3 reviews per hour and 150 files per review
@@ -749,7 +855,9 @@ The command names the comparison point with `--base-commit`, because `--base` sa
 Git preference of the clone. Add `--fresh` to review the whole patch instead of continuing from the previous local
 checkpoint of the clone. The `--plain` option makes the output non-interactive, so it can be recorded.
 
-Triage every finding. Fix it in the commit that introduced the code, with a test for a defect, or answer it with a reason.
+Triage every finding as a comment that CodeRabbit posts publicly. Fix it in the commit that introduced the code, with
+a test for a defect. A finding that is not fixed goes to the author with its trade-off before publication, and the author
+decides. The pull request then answers it in its body or in a prepared reply (ADR-0013, second amendment of 2026-12-10).
 Run the review again after the fixes until no finding is left unresolved. The Free limit of 3 reviews per hour allows a
 few rounds. When it is reached, the CLI refuses the review with "Review limit reached", as it did for the fourth review
 within an hour on 2026-12-06, and the next review waits for the next hour.

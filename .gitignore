@@ -20,6 +20,22 @@
 !/.claude/skills/spring-context-di-reasoning/
 /.claude/skills/spring-context-di-reasoning/*
 !/.claude/skills/spring-context-di-reasoning/SKILL.md
+# ADR-0014: the project skills upstream-contribution, orchestrate-gsd and reconcile-knowledge; each directory admits
+# only its SKILL.md
+!/.claude/skills/upstream-contribution/
+/.claude/skills/upstream-contribution/*
+!/.claude/skills/upstream-contribution/SKILL.md
+!/.claude/skills/orchestrate-gsd/
+/.claude/skills/orchestrate-gsd/*
+!/.claude/skills/orchestrate-gsd/SKILL.md
+!/.claude/skills/reconcile-knowledge/
+/.claude/skills/reconcile-knowledge/*
+!/.claude/skills/reconcile-knowledge/SKILL.md
+
+# Installed GSD capabilities (the bundle of a `--scope project` install lives under .gsd; only the source under
+# governance/gsd-capabilities is committed) and the ledger that such an install writes
+/.gsd/
+/.gsd-capabilities.json
 
 # GSD state-contract snapshot: derived from ROADMAP.md/STATE.md and rewritten at every step boundary
 /.planning/state.json

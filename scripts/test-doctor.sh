@@ -19,7 +19,7 @@ trap 'rm -rf "$TMP"' EXIT
 SYSBIN="$TMP/sysbin"
 mkdir -p "$SYSBIN"
 for tool in bash env awk sed sort grep cat dirname basename jq paste tr head tail cut find git shasum sha256sum \
-  comm xargs wc uname; do
+  comm xargs wc uname cmp; do
   if command -v "$tool" >/dev/null 2>&1; then ln -s "$(command -v "$tool")" "$SYSBIN/$tool"; fi
 done
 
@@ -118,7 +118,25 @@ FAKE
 [[ -e $FAKE_DIR/codex-fails ]] && exit 1
 cat "$FAKE_DIR/codex-version"
 FAKE
-  chmod +x "$dir/bin/mise" "$dir/bin/java" "$dir/bin/docker" "$dir/bin/claude" "$dir/bin/git" "$dir/bin/codex"
+  # `node <gsd-tools> capability list --scope project --json` prints the file `capability-list.json` (written by
+  # write_capability_list) and `loop render-hooks ship:pre --raw` the file `render-hooks.json` (written by add_capability);
+  # `node-fails` makes every call exit 1, and `render-hooks-fails` only the render-hooks call.
+  echo '[]' >"$dir/capability-list.json"
+  echo '{"point": "ship:pre", "activeHooks": []}' >"$dir/render-hooks.json"
+  cat >"$dir/bin/node" <<'FAKE'
+#!/usr/bin/env bash
+[[ -e $FAKE_DIR/node-fails ]] && exit 1
+case "$*" in
+*"capability list --scope project --json") cat "$FAKE_DIR/capability-list.json" ;;
+*"loop render-hooks ship:pre --raw")
+  [[ -e $FAKE_DIR/render-hooks-fails ]] && exit 1
+  cat "$FAKE_DIR/render-hooks.json"
+  ;;
+*) exit 1 ;;
+esac
+FAKE
+  chmod +x "$dir/bin/mise" "$dir/bin/java" "$dir/bin/docker" "$dir/bin/claude" "$dir/bin/git" "$dir/bin/codex" \
+    "$dir/bin/node"
   printf 'jq\ncontext7-mcp\nplaywright-mcp\n' >"$dir/mise-binaries"
   make_local_state "$dir"
 }
@@ -185,10 +203,41 @@ add_install_records() {
   mv "$file.new" "$file"
 }
 
+# add_capability <dir> <id>: a project GSD capability source under governance/gsd-capabilities (one contribution at
+# ship:pre) and an identical installed copy under .gsd/capabilities, the way `capability install --scope project` leaves
+# them. The fake `loop render-hooks ship:pre --raw` lists the hook of the capability next to a first-party gate.
+add_capability() {
+  local repo=$1/repo id=$2
+  mkdir -p "$repo/governance/gsd-capabilities/$id" "$repo/.gsd/capabilities/$id"
+  printf '{"id": "%s", "contributions": [{"point": "ship:pre", "into": "orchestrator"}]}\n' "$id" \
+    >"$repo/governance/gsd-capabilities/$id/capability.json"
+  cp "$repo/governance/gsd-capabilities/$id/capability.json" "$repo/.gsd/capabilities/$id/capability.json"
+  jq -n --arg id "$id" \
+    '{point: "ship:pre", activeHooks: [{capId: $id, kind: "contribution"}, {capId: "security", kind: "gate"}]}' \
+    >"$1/render-hooks.json"
+}
+
+# add_gsd_tools <dir>: the placeholder that stands for the GSD command line of the installation (the fake node ignores
+# it), recorded in the manifest so that the gsd check stays healthy.
+add_gsd_tools() {
+  mkdir -p "$1/repo/.claude/gsd-core/bin"
+  echo '// placeholder' >"$1/repo/.claude/gsd-core/bin/gsd-tools.cjs"
+  write_manifest "$1" 1.22.0
+}
+
+# write_capability_list <dir> <id> <status> [reason]: the list that `capability list --scope project --json` prints,
+# with one project row of the given status.
+write_capability_list() {
+  jq -n --arg id "$2" --arg status "$3" --arg reason "${4:-}" \
+    '[{id: $id, scope: "project", status: $status, reason: (if $reason == "" then null else $reason end)}]' \
+    >"$1/capability-list.json"
+}
+
 # write_manifest <dir> <version>: writes `.claude/gsd-file-manifest.json` over the listed GSD files as they are now.
 write_manifest() {
   local claude=$1/repo/.claude file
-  for file in hooks/gsd-guard.js gsd-core/workflow.md agents/gsd-executor.md; do
+  for file in hooks/gsd-guard.js gsd-core/workflow.md agents/gsd-executor.md gsd-core/bin/gsd-tools.cjs; do
+    [[ -f $claude/$file ]] || continue
     printf '%s  %s\n' "$(shasum -a 256 <"$claude/$file" | cut -d' ' -f1)" "$file"
   done | jq -Rn --arg version "$2" \
     '{version: $version, manifestVersion: 2, files: ([inputs | split("  ") | {(.[1]): .[0]}] | add)}' \
@@ -406,6 +455,7 @@ assert_out "healthy local state" "^ok  colima: "
 assert_out "healthy local state" "^ok  testcontainers-config: DOCKER_HOST unset, tc\\.host set, Ryuk enabled"
 assert_out "healthy local state" "^ok  gsd: version 1\\.22\\.0, 3 files match the manifest"
 assert_out "healthy local state" "^ok  gsd-defaults: "
+assert_out "healthy local state" "^ok  gsd-capabilities: the repository defines no project GSD capability"
 assert_out "healthy local state" "^ok  mcp: all 2 servers in \\.mcp\\.json resolve through mise"
 assert_out "healthy local state" "^ok  platform-token: "
 assert_out "healthy local state" "^ok  claude-code: 2\\.1\\.330"
@@ -413,7 +463,177 @@ assert_out "healthy local state" "^ok  git: 2\\.47\\.1 meets the minimum 2\\.36\
 assert_out "healthy local state" "^ok  claude-plugins: 2 enabled plugins are installed for this clone \\(axoniq-app-development@axoniq, gradle-skills@gradle-skills\\)"
 assert_out "healthy local state" "^ok  codex: 0\\.175\\.0 "
 assert_out "healthy local state" "^ok  claude-tracking: "
-assert_no_out "healthy local state" "^(warn|fail)  (image-store|colima|gsd|gsd-defaults|mcp|platform-token|claude-code|claude-plugins|codex|git|claude-tracking):"
+assert_no_out "healthy local state" "^(warn|fail)  (image-store|colima|gsd|gsd-defaults|gsd-capabilities|mcp|platform-token|claude-code|claude-plugins|codex|git|claude-tracking):"
+
+# --- project GSD capabilities ------------------------------------------------------------------------
+
+INSTALL_FIX="^      fix: node \\.claude/gsd-core/bin/gsd-tools\\.cjs capability install \\./governance/gsd-capabilities/reconcile-knowledge --scope project --yes$"
+UPDATE_FIX="^      fix: node \\.claude/gsd-core/bin/gsd-tools\\.cjs capability update reconcile-knowledge --scope project --yes$"
+
+# A source without GSD in this checkout: skipped, nothing to ask.
+fresh
+add_capability "$ENV" reconcile-knowledge
+run_doctor "$ENV"
+assert_code "capability without GSD" 0
+assert_out "capability without GSD" "^skip  gsd-capabilities: GSD is not installed in this checkout"
+
+# node is missing: warns, fix mise install.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+rm "$ENV/bin/node"
+run_doctor "$ENV"
+assert_code "capability without node" 0
+assert_out "capability without node" "^warn  gsd-capabilities: node is needed"
+assert_out "capability without node" "^      fix: mise install$"
+
+# The list fails: warns.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+touch "$ENV/node-fails"
+run_doctor "$ENV"
+assert_code "capability list fails" 0
+assert_out "capability list fails" "^warn  gsd-capabilities: GSD cannot list the project capabilities"
+
+# The list is not a JSON array: warns.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+echo '{"error": "x"}' >"$ENV/capability-list.json"
+run_doctor "$ENV"
+assert_code "capability list is not an array" 0
+assert_out "capability list is not an array" "^warn  gsd-capabilities: GSD cannot list the project capabilities"
+
+# The id is absent from the list (a fresh clone or a new worktree): warns with the install command.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+rm -r "$ENV/repo/.gsd"
+run_doctor "$ENV"
+assert_code "capability not installed" 0
+assert_out "capability not installed" "^warn  gsd-capabilities: reconcile-knowledge is not installed for this checkout, so its ship:pre hook does not fire"
+assert_out "capability not installed" "$INSTALL_FIX"
+
+# A row of another scope does not count as the project install.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+jq -n '[{id: "reconcile-knowledge", scope: "first-party", status: "active", reason: null}]' >"$ENV/capability-list.json"
+run_doctor "$ENV"
+assert_out "capability row of another scope" "^warn  gsd-capabilities: reconcile-knowledge is not installed"
+
+# The status is inactive: warns with GSD's reason and the install command.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+write_capability_list "$ENV" reconcile-knowledge inactive "discovered - no user consent record (inactive)"
+run_doctor "$ENV"
+assert_code "capability inactive" 0
+assert_out "capability inactive" "^warn  gsd-capabilities: reconcile-knowledge is inactive for this checkout \\(discovered - no user consent record \\(inactive\\)\\)"
+assert_out "capability inactive" "$INSTALL_FIX"
+
+# The installed copy differs from the source: warns with the update command.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+write_capability_list "$ENV" reconcile-knowledge active
+printf '{"id": "reconcile-knowledge", "version": "older"}\n' >"$ENV/repo/.gsd/capabilities/reconcile-knowledge/capability.json"
+run_doctor "$ENV"
+assert_code "capability installed copy differs" 0
+assert_out "capability installed copy differs" "^warn  gsd-capabilities: the installed copy of reconcile-knowledge under \\.gsd/capabilities differs from its source"
+assert_out "capability installed copy differs" "$UPDATE_FIX"
+
+# A file of the source that the installed copy lacks counts as a difference.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+write_capability_list "$ENV" reconcile-knowledge active
+echo "fragment" >"$ENV/repo/governance/gsd-capabilities/reconcile-knowledge/fragment.md"
+run_doctor "$ENV"
+assert_out "capability installed copy lacks a file" "^warn  gsd-capabilities: the installed copy of reconcile-knowledge .* differs from its source"
+
+# Installed, consented, active and equal to the source: ok. An extra installed file is ignored.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+write_capability_list "$ENV" reconcile-knowledge active
+echo "extra" >"$ENV/repo/.gsd/capabilities/reconcile-knowledge/extra.md"
+run_doctor "$ENV"
+assert_code "capability healthy" 0
+assert_out "capability healthy" "^ok  gsd-capabilities: reconcile-knowledge is installed, consented and active for this checkout"
+assert_no_out "capability healthy" "^(warn|fail)  gsd-capabilities:"
+
+# A list element that is not an object warns and never ends the run: the later checks and the summary still print (the
+# list comes from another program).
+for malformed in '["x"]' '["x", {"id": "reconcile-knowledge", "scope": "project", "status": "active"}]' '[null]' '[[1]]'; do
+  fresh
+  add_capability "$ENV" reconcile-knowledge
+  add_gsd_tools "$ENV"
+  printf '%s\n' "$malformed" >"$ENV/capability-list.json"
+  run_doctor "$ENV"
+  assert_code "capability list $malformed" 0
+  assert_out "capability list $malformed" "^warn  gsd-capabilities: GSD cannot list the project capabilities"
+  assert_out "capability list $malformed: the later checks still run" "^(ok|warn|skip|fail)  mcp:"
+  assert_out "capability list $malformed: the summary still prints" "^summary: "
+done
+
+# The status is incompatible (the GSD update left the engines.gsd range of the capability): the fix is to raise the
+# range in the source and update, never an install, which the same range refuses.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+write_capability_list "$ENV" reconcile-knowledge incompatible
+run_doctor "$ENV"
+assert_code "capability incompatible" 0
+assert_out "capability incompatible" "^warn  gsd-capabilities: reconcile-knowledge does not accept the installed GSD version"
+assert_out "capability incompatible: names the range to raise" "^      fix: raise engines\\.gsd in governance/gsd-capabilities/reconcile-knowledge/capability\\.json .*then: node \\.claude/gsd-core/bin/gsd-tools\\.cjs capability update reconcile-knowledge --scope project --yes$"
+assert_no_out "capability incompatible: no install command" "capability install"
+assert_no_out "capability incompatible: no 'no reason given'" "no reason given"
+
+# The row says active, but the hook is not rendered (the capability is disabled by configuration): warns with the enable
+# command.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+write_capability_list "$ENV" reconcile-knowledge active
+echo '{"point": "ship:pre", "activeHooks": [{"capId": "security", "kind": "gate"}]}' >"$ENV/render-hooks.json"
+run_doctor "$ENV"
+assert_code "capability active but not rendered" 0
+assert_out "capability active but not rendered" "^warn  gsd-capabilities: reconcile-knowledge is listed as active, but loop render-hooks ship:pre --raw does not list its hook"
+assert_out "capability active but not rendered" "^      fix: node \\.claude/gsd-core/bin/gsd-tools\\.cjs capability enable reconcile-knowledge --scope project$"
+assert_no_out "capability active but not rendered" "^ok  gsd-capabilities:"
+
+# The render call fails: the hook cannot be confirmed, so the check warns instead of reporting ok.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+write_capability_list "$ENV" reconcile-knowledge active
+touch "$ENV/render-hooks-fails"
+run_doctor "$ENV"
+assert_code "capability render fails" 0
+assert_out "capability render fails" "^warn  gsd-capabilities: reconcile-knowledge is listed as active, but loop render-hooks"
+
+# The render output is not JSON: the same warning.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+write_capability_list "$ENV" reconcile-knowledge active
+echo 'not json' >"$ENV/render-hooks.json"
+run_doctor "$ENV"
+assert_code "capability render output is not JSON" 0
+assert_out "capability render output is not JSON" "^warn  gsd-capabilities: reconcile-knowledge is listed as active, but loop render-hooks"
+
+# A source that declares no hook point has nothing to render: ok on the list row alone.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+write_capability_list "$ENV" reconcile-knowledge active
+printf '{"id": "reconcile-knowledge"}\n' | tee "$ENV/repo/governance/gsd-capabilities/reconcile-knowledge/capability.json" \
+  >"$ENV/repo/.gsd/capabilities/reconcile-knowledge/capability.json"
+echo '{"point": "ship:pre", "activeHooks": []}' >"$ENV/render-hooks.json"
+run_doctor "$ENV"
+assert_out "capability without hook points" "^ok  gsd-capabilities: reconcile-knowledge is installed, consented and active for this checkout"
 
 # --- GSD integrity ---------------------------------------------------------------------------------
 
@@ -1155,6 +1375,35 @@ assert_code "tracked lookalike dependency skill" 1
 assert_out "tracked lookalike dependency skill" "^fail  claude-tracking: .claude/skills/dependency-conflict-resolver-x/SKILL\\.md is tracked"
 assert_out "tracked lookalike dependency skill" "^      fix: git rm --cached .claude/skills/dependency-conflict-resolver-x/SKILL\\.md"
 
+fresh
+for skill in upstream-contribution orchestrate-gsd reconcile-knowledge; do
+  mkdir -p "$ENV/repo/.claude/skills/$skill"
+  echo "skill" >"$ENV/repo/.claude/skills/$skill/SKILL.md"
+  git -C "$ENV/repo" add -f ".claude/skills/$skill/SKILL.md"
+done
+run_doctor "$ENV"
+assert_code "tracked project skills" 0
+assert_out "tracked project skills" "^ok  claude-tracking: "
+
+fresh
+mkdir -p "$ENV/repo/.claude/skills/orchestrate-gsd-x"
+echo "skill" >"$ENV/repo/.claude/skills/orchestrate-gsd-x/SKILL.md"
+git -C "$ENV/repo" add -f .claude/skills/orchestrate-gsd-x/SKILL.md
+run_doctor "$ENV"
+assert_code "tracked lookalike project skill" 1
+assert_out "tracked lookalike project skill" "^fail  claude-tracking: .claude/skills/orchestrate-gsd-x/SKILL\\.md is tracked"
+assert_out "tracked lookalike project skill" "^      fix: git rm --cached .claude/skills/orchestrate-gsd-x/SKILL\\.md"
+
+fresh
+mkdir -p "$ENV/repo/.claude/skills/reconcile-knowledge"
+echo "skill" >"$ENV/repo/.claude/skills/reconcile-knowledge/SKILL.md"
+echo "notes" >"$ENV/repo/.claude/skills/reconcile-knowledge/notes.md"
+git -C "$ENV/repo" add -f .claude/skills/reconcile-knowledge/SKILL.md .claude/skills/reconcile-knowledge/notes.md
+run_doctor "$ENV"
+assert_code "tracked project skill extra file" 1
+assert_out "tracked project skill extra file" "^fail  claude-tracking: .claude/skills/reconcile-knowledge/notes\\.md is tracked"
+assert_out "tracked project skill extra file" "^      fix: git rm --cached .claude/skills/reconcile-knowledge/notes\\.md"
+
 # --- upstream-removal ----------------------------------------------------------------------------
 
 # The marker word lives in a variable: written out after a comment opener, it would itself be a marker, and the
@@ -1240,7 +1489,7 @@ echo '{"runtime": "x"}' >"$ENV/home/.gsd/defaults.json"
 printf 'jq\n' >"$ENV/mise-binaries"
 run_doctor "$ENV" --ci
 assert_code "--ci" 0
-for check in gsd gsd-defaults mcp platform-token colima claude-code claude-plugins codex git; do
+for check in gsd gsd-defaults gsd-capabilities mcp platform-token colima claude-code claude-plugins codex git; do
   assert_out "--ci skips $check" "^skip  $check: "
 done
 assert_out "--ci still checks the tracked files" "^ok  claude-tracking: "

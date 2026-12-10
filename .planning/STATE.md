@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-10T05:44:54.753Z"
+last_updated: "2026-12-10T11:33:24.709Z"
 last_activity: 2026-12-10
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: 8bcf4534ee7517b261d182d78c1b46697d923a9f
+state_head: df27ac94baa6d38242ed8a25bc8f55513d89a21d
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-10 - Completed quick task 261210-fuf: Make Codex the default cross-AI reviewer of GSD and document the review mechanisms
+Last activity: 2026-12-10 - Completed quick task 261210-jq8: Audit the project memory into procedures and add the reconcile-knowledge skill and ship:pre capability
 
 Progress: [██░░░░░░░░] 23%
 
@@ -348,6 +348,7 @@ Recent decisions affecting current work:
 | 182 | Record the publication of both CodeRabbit responses on upstream PR 5392 (UP-0020) | 2026-12-10 | 96914e17 | — |
 | 261210-aq6 | Adopt a vetted backend batch of agent skills from Kotlin/kotlin-backend-agent-skills (two kept after review) | 2026-12-10 | bdd5710c | [261210-aq6-adopt-a-vetted-backend-batch-of-agent-sk](./quick/261210-aq6-adopt-a-vetted-backend-batch-of-agent-sk/) |
 | 261210-fuf | Make Codex the default cross-AI reviewer of GSD and document the review mechanisms | 2026-12-10 | 8bcf4534 | [261210-fuf-make-codex-the-default-cross-ai-reviewer](./quick/261210-fuf-make-codex-the-default-cross-ai-reviewer/) |
+| 261210-jq8 | Audit the project memory into procedures (CLAUDE.md Working Rules, upstream-contribution and orchestrate-gsd skills, scripts/lint.sh) and add the reconcile-knowledge skill and ship:pre capability | 2026-12-10 | df27ac94 | [261210-jq8-audit-the-project-memory-into-procedures](./quick/261210-jq8-audit-the-project-memory-into-procedures/) |
 
 ## Deferred Items
 

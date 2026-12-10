@@ -43,6 +43,9 @@ This seed will surface during `/gsd-new-milestone` when the milestone scope matc
 **Small** — a quick task: a handful of `[tasks]` entries, a `docs/tooling.md` section, and the matching lint coverage.
 Only add tasks that remove real friction; Gradle stays the build entry point.
 
+`scripts/lint.sh` (quick task 261210-jq8) is a candidate `lint` task; until the seed is taken up the documented command
+stays `mise x -- scripts/lint.sh`.
+
 ## Breadcrumbs
 
 - `mise.toml` — `[settings]` and `[tools]` only, no `[tasks]` yet
