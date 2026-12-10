@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-10T12:54:02.132Z"
+last_updated: "2026-12-10T19:50:46.019Z"
 last_activity: 2026-12-10
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: 95b33726f96264fd7a9796db8a5571aee7e9397a
+state_head: 729bd1abcd2507b0a2c6d791ba574064abf882e4
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-10 - Completed quick task 261210-jq8: Audit the project memory into procedures and add the reconcile-knowledge skill and ship:pre capability
+Last activity: 2026-12-11 - Completed quick task 261210-sdr: Review upstream PR 5387 on its own merits and prepare the dependency comments (publication awaits approval)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -350,6 +350,7 @@ Recent decisions affecting current work:
 | 261210-fuf | Make Codex the default cross-AI reviewer of GSD and document the review mechanisms | 2026-12-10 | 8bcf4534 | [261210-fuf-make-codex-the-default-cross-ai-reviewer](./quick/261210-fuf-make-codex-the-default-cross-ai-reviewer/) |
 | 261210-jq8 | Audit the project memory into procedures (CLAUDE.md Working Rules, upstream-contribution and orchestrate-gsd skills, scripts/lint.sh) and add the reconcile-knowledge skill and ship:pre capability | 2026-12-10 | df27ac94 | [261210-jq8-audit-the-project-memory-into-procedures](./quick/261210-jq8-audit-the-project-memory-into-procedures/) |
 | 186 | UP-0020: record the maintainer triage of upstream PR 5392 and keep only the CLA requirement in the records | 2026-12-10 | 95b33726 | — |
+| 261210-sdr | Review upstream PR 5387 on its own merits and prepare the dependency comments | 2026-12-11 | 729bd1ab | [261210-sdr-review-upstream-pr-5387-on-its-own-merit](./quick/261210-sdr-review-upstream-pr-5387-on-its-own-merit/) |
 
 ## Deferred Items
 

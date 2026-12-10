@@ -769,3 +769,10 @@ Part 2 (steps C to F) ran as a fresh continuation executor on `86f2bffe`, the me
 
 The approval message (upstream-contribution skill, "Approval and publication"), then publication through `/gsd-fast`
 after the author's approval.
+
+## Gates on the final head
+
+After the verifier (2026-12-11), the orchestrator ran `g-sdr.sh` again on `4555efa250d4dfee8f9ffee1d29a5684ca350c5e`:
+JDK 21 `verify` (`verify-j21-sdr.log`), the JDK 25 test class (`test-j25-sdr.log`) and the seven commit-alone builds
+(`commit-sdr-1.log` to `commit-sdr-7.log`), all `exit 0`, `UPSTREAM=292888621193010cf31637c2290113b4bc53f31b`; `<X>`
+is back at `BASE`. The logs now name the final head, and the Task 2 verify line on them passes as written.
