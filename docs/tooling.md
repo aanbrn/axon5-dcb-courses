@@ -81,6 +81,7 @@ environment carry `mise.upstream.toml` as their `Version source` and are install
 | Axoniq agent skills (`axoniq-app-development@axoniq`)         | Axon 5 entity, DCB, event store and testing guidance for Claude Code                                                                  | `.claude/settings.json (ref)`              | Claude Code marketplace plugin, installed once per clone with `claude plugin install axoniq-app-development@axoniq --scope project`                                                        | local (Claude Code) |
 | Gradle skills (`gradle-skills@gradle-skills`)                 | Gradle build best practices and wrapper-upgrade guidance for Claude Code                                                              | `.claude/settings.json (ref)`              | Claude Code marketplace plugin, installed once per clone with `claude plugin install gradle-skills@gradle-skills --scope project`                                                          | local (Claude Code) |
 | DCB skill (`dynamic-consistency-boundaries`)                  | DCB concepts and their mapping onto Axon Framework 5 and the Axon Server DCB API, for Claude Code                                     | `dynamic-consistency-boundaries/README.md` | Vendored byte for byte in `.claude/skills/dynamic-consistency-boundaries/` and tracked in git; nothing to install                                                                          | local (Claude Code) |
+| Kotlin backend skills (`kotlin-backend-agent-skills`)         | Spring code review, read-side transaction design, Spring context and dependency diagnostics, for Claude Code                          | `kotlin-backend-agent-skills.properties`   | Vendored in `.claude/skills/<name>/` with a marked project note and tracked in git; nothing to install                                                                                     | local (Claude Code) |
 
 For a fast loop while developing, run `./gradlew test` or `./gradlew componentTest`; `./gradlew check` and
 `./gradlew build` run every suite, including the integration tests and the TestKit functional tests of `build-logic` (CI
@@ -448,28 +449,64 @@ other area records its decision here and waits for its phase.
 
 ### Vendored skills
 
-- When: a skill that passed the review criteria and that the author approved, but that no marketplace publishes. Its
-  files are copied byte for byte from a full 40-character commit SHA into `.claude/skills/<upstream name>/` and are
-  never edited. Today there is one such skill: `dynamic-consistency-boundaries` from `AxonIQ/AxonFramework`.
-- Provenance: a project-owned `README.md` beside the copied files records the source, the pinned commit, the licence,
-  the approval and the verify and update steps. It is the only place where the commit is written.
+- When: a skill that passed the review criteria and that the author approved, but that no marketplace publishes. Today
+  there are two sources: the `dynamic-consistency-boundaries` skill of `AxonIQ/AxonFramework`, and four skills of
+  `Kotlin/kotlin-backend-agent-skills` (see [Kotlin backend skills](#kotlin-backend-skills)). Their files are copied
+  byte for byte from a full 40-character commit SHA into `.claude/skills/<upstream name>/` and are never edited, except
+  for the marked project note of the Kotlin backend skills.
+- Provenance: for the DCB skill, a project-owned `README.md` beside the copied files records the source, the pinned
+  commit, the licence, the approval and the verify and update steps; it is the only place where that commit is written.
+  For the Kotlin backend skills it is the pin file `config/agent-skills/kotlin-backend-agent-skills.properties`, the
+  only place of that commit and of the blob id of every skill.
+- Project note: each Kotlin backend `SKILL.md` carries one block between the marker comments
+  `<!-- project-note:begin -->` and `<!-- project-note:end -->`, directly after the front matter. It says only where the
+  skill yields to an ADR and where it does not apply to this project. Agents read only `SKILL.md`, so a note in a file
+  beside it would not bind them. Deleting the block restores the upstream bytes, which the strip-and-hash command in
+  the pin file proves by comparing the git blob id. The DCB skill has no note.
 - Tracking and licence: a narrow `.gitignore` exception tracks the directory, and the `claude-tracking` check of
   `scripts/doctor.sh` mirrors it. `REUSE.toml` annotates the copied files with their upstream licence and `NOTICE`
-  names them. `.claude/` is outside Spotless and editorconfig-checker, so no formatter rewrites the upstream text.
-- Loading: Claude Code loads it as a project skill in every session, and `agent_skills` maps it to GSD agents
-  ([ADR-0004](adr/0004-gsd-configuration.md)). There is nothing to install.
-- Updates: No Renovate manager tracks the vendored skill. A custom manager could change only the commit in the README,
-  because copying the new files needs post-upgrade commands, which Renovate runs only where its operator allows them,
-  so its pull request would leave the pin and the content disagreeing. A tracker of the framework's main branch would
-  also propose nearly every framework commit, although the skill has changed in one commit so far. The marketplace
-  plugin pins are updated by hand for the same reason of review. The procedure in the README applies instead: check
-  whenever Renovate proposes an Axon Framework update and before planning a phase that designs DCB decisions, review
-  the upstream diff against the review criteria, re-copy the files, and record the author's approval in the pull
-  request.
-- Precedence and exit: the skill targets the framework's main branch, ahead of the release the project pins, so where
-  it disagrees with the `spike-findings-axon5-dcb-courses` skill or an ADR, those win. Once a marketplace publishes it,
-  a plugin pinned by commit replaces the copy and the exception is removed
-  ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md)).
+  names them. `.claude/` is outside Spotless and editorconfig-checker, so no formatter rewrites the upstream text. For
+  the Kotlin backend skills only `SKILL.md` is tracked. The `agents/openai.yaml` beside each upstream skill is not
+  vendored: it is interface metadata for another tool (`display_name`, `short_description`, `default_prompt`) that
+  Claude Code and GSD never read, and a re-pin must not bring it back. `scripts/test-doctor.sh` proves that a tracked
+  `agents/openai.yaml` and a lookalike directory fail the check.
+- Loading: Claude Code lists every project skill by its description in each session. GSD agents see the names and
+  descriptions in the project-skill manifest and read a body when its description fits the task; `agent_skills` forces
+  the full read only for the planner and the code reviewer ([ADR-0004](adr/0004-gsd-configuration.md)). There is
+  nothing to install.
+- Updates: No Renovate manager tracks a vendored skill. A custom manager could change only the commit in the README or
+  the pin file, because copying the new files needs post-upgrade commands, which Renovate runs only where its operator
+  allows them, so its pull request would leave the pin and the content disagreeing. A tracker of the framework's main
+  branch would also propose nearly every framework commit, although the DCB skill has changed in one commit so far. The
+  marketplace plugin pins are updated by hand for the same reason of review. The DCB skill follows the procedure in its
+  README: check whenever Renovate proposes an Axon Framework update and before planning a phase that designs DCB
+  decisions, review the upstream diff against the review criteria, re-copy the files, and record the author's approval
+  in the pull request. The Kotlin backend skills have two more reasons against a manager. The `git-refs` data source of Renovate has
+  no release timestamps, so the seven-day `minimumReleaseAge` cannot apply. It would follow the head of the whole
+  upstream repository of 25 skills, although four are vendored. They are updated by hand:
+  1. For each vendored skill, find the newest upstream commit that changed `.agents/skills/<name>/SKILL.md` and is at
+     least seven days old, with
+     `gh api 'repos/Kotlin/kotlin-backend-agent-skills/commits?sha=main&path=.agents/skills/<name>/SKILL.md&until=<date seven days ago>&per_page=1' --jq '.[0] | [.sha, .commit.committer.date] | @tsv'`.
+     If every result is the pinned commit or older, stop. Otherwise the newest result is the candidate.
+  2. Review the compare view between the pin and the candidate against the review criteria and the ADRs, and recheck
+     each project note and the deferred and rejected verdicts.
+  3. Fetch each `SKILL.md` at the candidate by its full SHA into an empty temporary directory, check its blob id
+     against the git tree of the candidate, copy it byte for byte and re-insert the note unchanged. Never re-serialise
+     or format it.
+  4. Update `commit`, `committed` and the `blob.` lines of the pin file, run the strip-and-hash check, `reuse lint`,
+     `bash scripts/test-doctor.sh` and typos, and record the author's approval in the pull request.
+
+  The cadence is: at each milestone start, when a vendored skill is mapped to a further agent, when the trigger of a
+  deferred verdict fires, and when the Spring Boot or Kotlin pin moves by a minor version. The seven days are the
+  cooldown of `renovate.json5` (CICD-04). The upstream has no releases or tags, so the commit date is the only release
+  date available.
+
+- Precedence and exit: the DCB skill targets the framework's main branch, ahead of the release the project pins, so
+  where it disagrees with the `spike-findings-axon5-dcb-courses` skill or an ADR, those win. The same holds for the
+  Kotlin backend skills, and each now states it inside the file. Once a marketplace publishes a vendored skill, a plugin
+  pinned by commit replaces the copy and the exception is removed
+  ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md)); for the Kotlin backend skills that needs a new
+  evaluation, because a plugin cannot carry the project notes.
 
 ### Review criteria
 
@@ -500,6 +537,7 @@ clone. A skill whose verdict reads "approved (vendored ...)" is copied at a pinn
 | Axon           | `AxonIQ/agent-skills`, plugins `axoniq-migration` and `axoniq-framework-contribution`     | Same repository. Aimed at Axon 4 to 5 migration and at contributors to the framework; the migration plugin also ships scripts.                                                                                                                                                                                              | Reject (not applicable)                                                     | none   |
 | Axon           | `AxonIQ/AxonFramework`, skill `dynamic-consistency-boundaries`                            | Official Axoniq repository, Apache-2.0, added by an Axoniq engineer. `SKILL.md` and four reference files, Markdown only: no hooks, scripts, MCP or LSP configuration. Explains DCB and maps it onto Axon Framework 5 and the Axon Server DCB API. Written for the framework's main branch; no marketplace publishes it.     | Approved (vendored at a pinned commit; tracked, nothing to install)         | 3 to 4 |
 | Kotlin         | `Kotlin/kotlin-agent-skills`                                                              | Official organisation, Apache-2.0. Skills cover JPA entity mapping and Android Gradle plugin migration, neither of which is used here. The plugin bundles an `.mcp.json` that points at an unpinned remote server.                                                                                                          | Reject (not applicable, unpinned remote MCP)                                | none   |
+| Kotlin         | `Kotlin/kotlin-backend-agent-skills`, nine backend skills                                 | Kotlin organisation, MIT, copyright held by one contributor (see `NOTICE`); two commits, none since 2026-03-06; one Markdown `SKILL.md` per skill plus Codex metadata, no hooks, scripts, MCP or LSP configuration and no downloads; no marketplace publishes it; generic Spring, JPA and MVC guidance.                     | Approved 4 of 9 (vendored with a project note; see Kotlin backend skills)   | 4      |
 | Kotlin         | Kotlin idioms                                                                             | No official skill found; the search returned only aggregator listings of community skills.                                                                                                                                                                                                                                  | None found (Context7 supplies Kotlin docs)                                  | none   |
 | Gradle         | `gradle/gradle-skills`, plugin `gradle-skills`                                            | Official Gradle organisation, Apache-2.0. Two Markdown skills (build best practices, wrapper upgrade) with reference files. The plugin source is the repository root, so CI-only scripts and evaluation notes come along but are never run. No hooks, MCP or LSP configuration.                                             | Approved (pinned commit in `.claude/settings.json`; install once per clone) | 2 to 4 |
 | Spring Boot    | `spring-projects/spring-tools` Claude plugin                                              | Official, EPL-1.0. Installs from a CDN marketplace URL, so it cannot be pinned by commit; it downloads and runs a language server and ships hooks and MCP tools.                                                                                                                                                            | Defer until it can be pinned by commit                                      | later  |
@@ -510,6 +548,39 @@ clone. A skill whose verdict reads "approved (vendored ...)" is copied at a pinn
 | GitHub Actions | `trailofbits/skills`, skill `agentic-actions-auditor`                                     | CC-BY-SA-4.0. Targets workflows that invoke AI agents, and this repository has none. zizmor and actionlint already gate CI.                                                                                                                                                                                                 | Reject (no benefit)                                                         | none   |
 | GitHub Actions | zizmor wrappers (`Seldaek/zizmorify`, the harden-github-actions skill of `alexop-skills`) | They duplicate zizmor, which CI already runs.                                                                                                                                                                                                                                                                               | Reject (duplicate)                                                          | none   |
 | Paketo         | none                                                                                      | No skill found for Cloud Native Buildpacks or Paketo.                                                                                                                                                                                                                                                                       | None found                                                                  | none   |
+
+### Kotlin backend skills
+
+The `Kotlin/kotlin-backend-agent-skills` repository is a catalogue of 25 skills under the MIT licence. Nine of them are
+the backend batch, and all nine were read in full. The author approved the source and every verdict below in the pull
+request that vendors the four adopted skills. The pin file `config/agent-skills/kotlin-backend-agent-skills.properties`
+holds the pinned commit and the blob ids, and [Vendored skills](#vendored-skills) describes the project note, the
+tracking and the update procedure.
+
+| Skill                                     | Verdict                     | Reason                                                                                                                                                                                                                                                                                             | Mapping, trigger or phase                                                                                                                                                                                                    |
+| ----------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `spring-kotlin-code-review`               | Adopted with a project note | Spring review checklist (idempotency and retries, indexes and N+1, deploy order of migrations, what a change removed) that fits the Phase 4 projections and migrations. The note puts the ADRs first, replaces its output format with REVIEW.md and marks its JPA and controller items as generic. | `gsd-code-reviewer`                                                                                                                                                                                                          |
+| `transaction-consistency-designer`        | Adopted with a project note | Transaction boundaries, redelivery and replay of the relational read side (Phase 4 success criteria 3 and 5). Its locking and unique-constraint rules contradict the command side, so the note limits it to the read side (ADR-0021, ADR-0024, ADR-0026).                                          | `gsd-planner`, `gsd-code-reviewer`                                                                                                                                                                                           |
+| `spring-context-di-reasoning`             | Adopted with a project note | Startup diagnosis for the second Spring Boot service (data source, Flyway, token store, processors). The note keeps the services free of the Kotlin Spring plugin and keeps `proxyBeanMethods = false`.                                                                                            | Not mapped: agents find it by its description                                                                                                                                                                                |
+| `dependency-conflict-resolver`            | Adopted with a project note | Classpath conflicts when Phase 4 adds JDBC, the PostgreSQL driver and Flyway to the Spring Boot 4.1, Jackson 3 and Axoniq classpath. It matches the `:platform` alignment decision, which the note names as the only version authority.                                                            | Not mapped: agents find it by its description                                                                                                                                                                                |
+| `kotlin-spring-proxy-compatibility`       | Deferred                    | Its first fix is the Kotlin Spring compiler plugin, which the services avoid on purpose, and main code has no proxied annotation yet.                                                                                                                                                              | Trigger: the first `@Transactional`, `@Async`, `@Retryable`, `@Cacheable` or method-security annotation in main code, or a diagnosed proxy failure. Adopt then with a note that the project's plugin choice decides the fix. |
+| `jackson-kotlin-serialization-specialist` | Deferred                    | Written for Jackson 2 (`JavaTimeModule`, `ObjectMapper` configuration beans) while the project uses Jackson 3 (`tools.jackson`). Event and tag serialization is settled by ADR-0007 and ADR-0023.                                                                                                  | Phase 5 (BFF REST and SSE contracts). Adopt then with a Jackson 3 note.                                                                                                                                                      |
+| `upgrade-breaking-change-navigator`       | Deferred                    | Upgrades already flow through Renovate with a seven-day cooldown and ADRs (ADR-0027). Its `javax.*` to `jakarta.*`, Hibernate and deployment advice does not apply.                                                                                                                                | Trigger: the first deliberate major upgrade (Spring Boot 4.2 after 4.2.1, Kotlin 2.5).                                                                                                                                       |
+| `test-suite-builder`                      | Rejected                    | Prefers JUnit 5, `@DataJpaTest`, `@WebMvcTest` and `@MockBean`, knows nothing of `AxonTestFixture`, Kotest assertions or the JVM test suites, and would trigger on every test task. It contradicts ADR-0010 and TEST-14.                                                                           | None                                                                                                                                                                                                                         |
+| `gradle-kotlin-dsl-doctor`                | Rejected                    | Duplicates the approved `gradle-best-practices` skill. It assumes `kapt` and JPA plugins, module-local fixes instead of the convention plugins in `build-logic`, and `./gradlew build` as a quick check.                                                                                           | None                                                                                                                                                                                                                         |
+
+Candidates for other phases, one line each:
+
+- `schema-migration-planner`: a candidate for Phase 4 planning itself (Flyway migrations for the projection tables and
+  the Axon token table with its `mask` column). Adopt it through its own task if wanted.
+- `postgres-best-practices` (not in this catalogue): Phase 4 projection indexes and upsert design, then Phase 6.
+- `spring-mvc-webflux-api-builder`: Phase 5, the BFF. Check that it does not default to Spring MVC, because the BFF is
+  WebFlux.
+- `jackson-kotlin-serialization-specialist`: Phase 5 (deferred above).
+- `observability-integrator`: Phase 12. It must not recommend the OpenTelemetry Java agent next to Micrometer spans.
+- `spring-security-configurator-auditor`: the project has no authentication in v1 (`.planning/PROJECT.md`), so v2 at the
+  earliest.
+- Frontend skills: tracked by the todo of 2026-12-09 (Feature-Sliced Design and the frontend agent skills).
 
 ## Tracked Claude Code files
 
@@ -527,6 +598,9 @@ Only these files under `.claude/` are tracked:
 - `.claude/skills/verify-touched-modules/`, the project's verification skill for GSD executors and code fixers
   ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md)), a third narrow exception until the repository-local
   plugin exists.
+- `.claude/skills/<name>/SKILL.md` of the four vendored Kotlin backend skills (`dependency-conflict-resolver`,
+  `spring-context-di-reasoning`, `spring-kotlin-code-review` and `transaction-consistency-designer`), a fourth narrow
+  exception that admits nothing else in those directories ([Vendored skills](#vendored-skills)).
 
 The GSD installation and `settings.local.json` stay ignored. The project's own skills are to live in a
 repository-local plugin outside `.claude/`, introduced in Phase 8. The `verify-touched-modules` skill moves there then.
