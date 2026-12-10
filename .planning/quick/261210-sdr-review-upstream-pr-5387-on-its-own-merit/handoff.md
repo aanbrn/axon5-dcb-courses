@@ -732,6 +732,40 @@ mention first, the footer on its own line and lines of at most 120 columns. `pr-
 in the same 6 lines as before; change 2 of `## Body edit` now ends "A payload type without a tagged value class member
 is resolved by core as a whole."
 
+## Task 3 part 2
+
+Part 2 (steps C to F) ran as a fresh continuation executor on `86f2bffe`, the merge of part 1. `RUN_DATE` is 2026-12-11
+(the machine's local date; the live reads ran from 19:22Z on 2026-12-10 in UTC). Nothing was written in `<W>`, `<X>`,
+`<Q>` or `<C>`; the refs were listed read-only into the executor's scratchpad.
+
+- Step C, the search right before the texts, GET and read-only GraphQL only: #5387 open, not a draft, head `PUB`,
+  `REVIEW_REQUIRED`, last update 2026-12-08T14:37:42Z, the same 2 comments, 6 reviews and 3 resolved review threads as
+  recorded; #5392 open, not a draft, head `H5392`, last update 2026-12-10T08:07:57Z (the triage), the same 3 comments, 3
+  reviews and 1 resolved thread; no maintainer comment or review on either; #5328 last comment 2026-12-07T10:44:37Z,
+  #5372 last comment 2026-12-09T11:47:11Z. `gh search prs` and `gh search issues` (all states, updated on or after
+  2026-12-09) for `AnnotationBasedKotlinTagResolver`, `AnnotationBasedTagResolver`, `TagResolver` and "value class":
+  only #5392 and #5372, for `AnnotationBasedTagResolver`. `gh pr list --state all --search "updated:>=2026-12-09"`: 11
+  pull requests, only #5392 touches `AnnotationBasedTagResolver`, `TagResolver`, `EventTag` or `extensions/kotlin/`.
+  Discussions enabled, 0 discussions, GraphQL search for `TagResolver`, `EventTag` and "value class": 0. Forum
+  `search.json`: `TagResolver` 0 results, `EventTag value class` and `value class tag` only release announcements and
+  old unrelated topics. Live upstream `main` still `UP_MAIN` (compare `identical`). The live body still equals the base
+  of `pr-body-edit.md` (6 changed lines, as before). Nothing stopped the texts.
+- Refs, read-only (`for-each-ref` and `worktree list --porcelain` of `<C>`, compared with `<E>/refs-before-sdr.txt` by
+  the filter of the plan): 264 `ref` and 13 `worktree` lines, equal outside `B`, `<W>`, `<X>` and `<Q>`. `B` and `<W>`
+  are at `4555efa250`, `<Q>` is detached at `1cde80d10b` (the same tree `fcce9e6fab`), `<X>` at `BASE`; the fork branch
+  is still `PUB`, `refs/remotes/upstream/main` still `0640e63a64`; `<W>` is clean.
+- Step D: UP-0004 `updated` 2026-12-11; the search paragraph at the end of `## Prior reports`; runs 16 and 17 in
+  `## Local CodeRabbit review` (its version sentence now names 0.9.9 for those runs); the subsection
+  `### Independent review of AxonIQ/AxonFramework#5387 on its own merits (2026-12-11)` with both drafts verbatim, the
+  six changed places of the body edit before and after, the open points for the approval (the #5392 question of
+  `## Codex review of the drafts` among them) and the publication plan.
+- Step E: UP-0020 `updated` 2026-12-11 and `### Relation to AxonIQ/AxonFramework#5387 (2026-12-11)`.
+- Step F: the part 2 verify lines pass, except the body-edit line as written: it requires the phrase "Proposed edit of
+  the pull request body (applied only after the author's approval):" exactly once in UP-0004, but the record already
+  held it twice (the two CodeRabbit review subsections of 2026-12-08), so the count is 3. The same check scoped to the
+  new subsection finds it once. `checkUpstreamRecords spotlessCheck` passed; `scripts/lint.sh` ran after the commit.
+
 ## Next
 
-Task 3 part 2 (steps C to F: the search right before the texts, UP-0004, UP-0020, gates and lint).
+The approval message (upstream-contribution skill, "Approval and publication"), then publication through `/gsd-fast`
+after the author's approval.
