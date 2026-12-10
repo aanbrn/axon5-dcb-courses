@@ -4,7 +4,7 @@ product: "axon"
 product-version: "5.4.2"
 status: "reported"
 workaround: false
-upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372"]
+upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372", "https://github.com/AxonIQ/AxonFramework/pull/5392"]
 reported: "2026-12-04"
 updated: "2026-12-10"
 ---
@@ -237,6 +237,20 @@ GraphQL discussion search for "record EventTag" returned nothing, and the Axoniq
 release announcement for "EventTag record" and nothing for `collectMatchingMethodsAndFields`. Nothing competes with the
 fix.
 
+The search before the response to the first CodeRabbit review of the pull request
+[AxonIQ/AxonFramework#5392](https://github.com/AxonIQ/AxonFramework/pull/5392) ran on 2026-12-10, with GET requests
+and read-only GraphQL queries only, and is logged outside the repository with the other evidence. `gh pr view 5392`
+showed the pull request open, not a draft, mergeable, with the review decision `REVIEW_REQUIRED`, still at the head
+`72c77cc9b59258a1e9bb66eace45de3440dfa231`, with one comment (the CodeRabbit walkthrough of 2026-12-09T22:39:52Z) and
+one review (CodeRabbit, `COMMENTED`, 22:49:36Z). A GraphQL query of its review threads found one thread, unresolved and
+not outdated, whose only comment is the inline comment 4864862199 of CodeRabbit. `gh issue view 5372` showed the issue
+open, assigned to the author, in the milestone Release 5.5.0, with the maintainer comment of 2026-12-09T11:47:11Z as its
+last one. `gh pr list --state open` filtered for `AnnotationBasedTagResolver`, `ReflectionUtils.java` and `EventTag.java`
+returned only #5392 and #5332 (sealed event types, the known neighbour). `gh search prs` and `gh search issues` for
+`5372` and for `AnnotationBasedTagResolver`, updated on or after 2026-12-09, returned only #5392 and #5372. There was no
+review, comment or thread reply by anyone other than CodeRabbit on #5392, no comment on #5372 after the one of 2026-12-09T11:47:11Z, and no
+competing pull request, so nothing stopped the work.
+
 ## Local CodeRabbit review
 
 `AxonIQ/AxonFramework` runs the CodeRabbit bot on every pull request, so ADR-0013 asks for a local review before the fix
@@ -273,6 +287,16 @@ The gate script for the final builds also started a fresh review before each bui
 used up the limit and overwrote the output of the first run 5; its findings are kept in the triage notes. The line was
 removed from the script. After run 17, `coderabbit review findings` listed only the stored finding of run 11, which is
 fixed.
+
+The runs on the response to the first review of the published pull request used the same binary, base and options, both
+with `--fresh`, and the mode line of both reported the free OSS limits. `coderabbit --version` printed 0.9.7 right before
+each; after each, the binary reported 0.9.9 without `coderabbit update` being run, and the pin was restored to 0.9.7:
+
+- Run 18, 2026-12-10: head `2fc77090f3`, version 0.9.7 (after: 0.9.9, restored), `--fresh`, no new findings; the
+  stored finding of run 11 was listed again, fixed at `72c77cc9b5`. `2fc77090f3` is the first form of the response
+  commit, later amended in its Javadoc wording only.
+- Run 19, 2026-12-10: head `a4367c291d`, version 0.9.7 (after: 0.9.9, restored), `--fresh`, no new findings; again only
+  the stored finding of run 11, fixed.
 
 ## Upstream issue draft
 
@@ -606,3 +630,154 @@ Verification: new tests in `AnnotationBasedTagResolverTest`, six of which fail o
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
+
+Publication on 2026-12-10, after the author's explicit approval: the branch `enhancement/5372/resolve-record-component-once`
+was pushed to the author's fork, and the pull request #5392 (<https://github.com/AxonIQ/AxonFramework/pull/5392>) was
+opened against `main` at 2026-12-09T22:38:08Z (UTC) with the head `72c77cc9b5` on the base `0640e63a64`. Its title and
+body read back equal to the draft above, apart from the trailing newline that `jq` adds. CodeRabbit later appended its
+"Summary by CodeRabbit" block below the body.
+
+### CodeRabbit review of AxonIQ/AxonFramework#5392 (2026-12-10)
+
+The CodeRabbit bot reviewed #5392 at 22:49:36Z on 2026-12-09, review 6270687145, state `COMMENTED`
+([review](https://github.com/AxonIQ/AxonFramework/pull/5392#pullrequestreview-6270687145)), after its walkthrough
+comment of 22:39:52Z. It holds one inline comment and one architecture finding, both minor.
+
+- Inline comment 4864862199 ([comment](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r4864862199)),
+  minor, "Functional Correctness", on line 188 of `AnnotationBasedTagResolver.java`, titled "Include module exports when
+  selecting the read declaration". Claim: when a public payload class is in a package that its module neither exports
+  nor opens and implements a tagged interface of an exported package, both declarations pass
+  `ReflectionUtils.isNonFinalPublicMember`; the class declaration arrives first and is retained, and invoking it fails
+  although the interface declaration is readable, which leaves the module-path fallback of the pull request body
+  incomplete. Suggestion: check the accessibility from the module of the reflection caller when choosing the
+  declaration, add this case to the module-path probe, and keep the exported public declaration as a control.
+- Architecture finding, minor, in the review body only. Claim: a tagged explicit accessor that returns `null` or an empty
+  collection now gives no tag where the base used the non-null tag of the field, which can remove the implicit
+  uniqueness check of a creation without loading, because the transaction then supplies no conflict condition and the
+  default in-memory engine can commit a duplicate. Suggestion: preserve a stable identity tag, or require an independent
+  append condition for affected creations.
+
+Verification of the inline claim before any code: the module-path probe gave the same failure on the base and on
+`72c77cc9b5`, an `IllegalAccessException` because module `pq` does not export `pq.internal` to the module of the
+resolver, so it is no regression of the pull request. The module bullet of the body, however, promises that such a
+member resolves when one of its declarations can be read without `setAccessible`, which the case contradicted.
+
+Decisions: the plan for this response chose the fix as one new commit on the published branch, with no history rewrite
+and no force-push, and an answer to the inline finding in its own thread. For the architecture finding, no code change
+is the recommendation of the agent, awaiting the author's decision: it is the first behaviour change listed in the body,
+and reading the component a second time, which is what the issue removes, is the only reason the value of the field came
+in on `main`. The author decided that the upstream steps (the fix, the gates, the search and the drafts) run in the main
+session, because the path guard blocks an isolated executor outside this repository. The architecture finding is
+answered with a pull request comment, because a review body has no thread to reply in and the architecture findings on
+#5387 were answered the same way. Nothing is pushed, posted or edited before the author approves the diff, the texts and
+this record.
+
+Search and sync: the search above ran right before the texts. `git fetch upstream` left `upstream/main` at the base
+`0640e63a643778973e00108e7d91ba65c35de070`, so no merge or rebase was needed. The refs and worktrees of the clone, apart
+from the branch and its own worktrees, have the checksums that were recorded first (`REFS=421e1757166f` and
+`WORKTREES=ceefdd08486a`, abbreviated), and the fork branch still points at `72c77cc9b5`.
+
+The fix, `a4367c291d3230d981533c5a9b4c45c73e09ebce` "[#5372] Prefer a declaration in an exported package for reading",
+one new commit on `72c77cc9b5`, which is unchanged. It changes `AnnotationBasedTagResolver` only (+13 -2 lines). A new
+private helper `isReadableWithoutSetAccessible(Member)` is true when `ReflectionUtils.isNonFinalPublicMember` holds and
+the module of the declaring class exports its package to the module of `ReflectionUtils`, using `Module#isExported`
+with `ReflectionUtils.class.getModule()`. `preferredReadMember` keeps its shape and uses the helper for both operands: a
+candidate replaces the current declaration only when the current one cannot be read that way and the candidate can. The
+module of `ReflectionUtils` is the reader, because its `Field.get` and `Method.invoke` perform the read in
+`getMemberValue`, and `ensureAccessible` skips `setAccessible` for a non-final public member. `Module#isExported` is also
+true for a package that is opened to that module and for every package of an unnamed module, so the class path, where
+every package is exported, behaves as before. The Javadoc of `preferredReadMember` now says "neither exported nor opened"
+and the helper names the module that performs the read. The commit was first made as `2fc77090f3` and amended once,
+changing only the wording of those two Javadoc comments, after the independent review below and before anything was
+published. No unit test was added, because the test setup runs on the class path and no test reaches the not-exported
+branch; the module-path probe is the evidence.
+
+The module-path probe on Temurin 25, with the classes of the base `0640e63a64`, of `72c77cc9b5` and of the new head
+merged into one automatic module, next to the modules `pq` (the new case and its controls) and `pm` (the earlier probe of
+the preference for a declaration that needs no `setAccessible`). `HiddenTagged` is a public class of the package
+`pq.internal`, which is not exported, that overrides the method `HasId.id()` tagged `iface` by an exported interface with
+its own `@EventTag(key = "own")`:
+
+| Case                   | Base `0640e63a64`                                                   | `72c77cc9b5`                                                        | New head `a4367c291d`        |
+| ---------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------- |
+| `PublicImpl`           | `[iface=exported]`                                                  | `[iface=exported]`                                                  | `[iface=exported]`           |
+| `HiddenImpl`           | `[iface=hidden]`                                                    | `[iface=hidden]`                                                    | `[iface=hidden]`             |
+| `HiddenTagged`         | `IllegalAccessException`: module `pq` does not export `pq.internal` | `IllegalAccessException`: module `pq` does not export `pq.internal` | `[iface=hidden, own=hidden]` |
+| `pm` `PubRec`          | `InaccessibleObjectException`: module `pm` does not open `pm`       | `[id=c]`                                                            | `[id=c]`                     |
+| `pm` `PkgRec`          | `InaccessibleObjectException`: module `pm` does not open `pm`       | `InaccessibleObjectException`: module `pm` does not open `pm`       | same as `72c77cc9b5`         |
+| `pm` `PubRecFieldOnly` | `InaccessibleObjectException`: module `pm` does not open `pm`       | `InaccessibleObjectException`: module `pm` does not open `pm`       | same as `72c77cc9b5`         |
+| `pm` `Hidden`          | `InaccessibleObjectException`: module `pm` does not open `pm`       | `[hi=w, pi=w]`                                                      | `[hi=w, pi=w]`               |
+| `pm` `PubImplFinal`    | `[pf=w, pi=w]`                                                      | `[pf=w, pi=w]`                                                      | `[pf=w, pi=w]`               |
+
+The new head resolves both keys of the failing case, and the output of the `pm` probe is equal on `72c77cc9b5` and on the
+new head. The exported public control and the earlier cases are unchanged.
+
+Gates on the new head `a4367c291d`, all on 2026-12-10, with the logs outside the repository:
+
+- The commit built on its own with Temurin 21, `-pl common,eventsourcing -am` with `ReflectionUtilsTest` (60 tests) and
+  `AnnotationBasedTagResolverTest` (41 tests): successful, 0 failures.
+- `./mvnw -pl eventsourcing,modelling,test -am verify` on Temurin 21: successful, with the same module totals as at
+  `72c77cc9b5`: 55, 5666 (616 skipped), 581 (3 skipped), 781 (54 skipped), 186, 612 (9 skipped) and 191 tests, 0
+  failures and 0 errors in each.
+- `AnnotationBasedTagResolverTest` (41 tests) on Temurin 25: all passed.
+- Javadoc of `eventsourcing` through the `javadoc` profile on Temurin 21: successful.
+- JaCoCo through the `coverage` profile over the diff from the base: 56 changed executable lines covered and 1 not, the
+  line of the export check (`AnnotationBasedTagResolver.java:201`, no missed instruction, 1 missed branch). That branch is
+  the not-exported case, which the class path cannot reach, as expected; only the probe reaches it.
+- The IntelliJ formatter with `axon_code_style.xml`: only the lines 142 and 143 of the test, the meta-annotation
+  `@interface CourseRef`, are put into a reformatting hunk, as at `72c77cc9b5`; the resolver is not reported.
+- Qodana with the committed `Project_Default.xml` and `--diff-start` at the base: 0 problems. The planted unused method
+  `qodanaPlantedProbe` on a dangling commit was reported first, so the scan reaches the changed files.
+- The local CodeRabbit runs 18 and 19, no new findings (see the section Local CodeRabbit review).
+
+Independent review, round 1, by a fresh agent given only the review brief, on `2fc77090f3` and the first drafts: no major
+finding. It built extra module-path probes, with a package that is opened but not exported, a qualified export, and a
+module with a public superclass override, a generic bridge, a record accessor, a protected base method and a tagged
+interface on a record field. No payload that resolved on `72c77cc9b5` fails or changes on the new head; the superclass
+override, the generic bridge and the record accessor of a hidden class fail on the base and on `72c77cc9b5` and resolve
+on the new head; the protected base method and the tagged interface on a record field fail on all three; the class path
+output is identical on all three jars. Minor, fixed: the inline draft said "does not export", while a package that is
+opened but not exported resolves too, so it now says "neither exports nor opens to Axon". Minor, fixed: the comment draft
+referred to the wrong example of the issue, so the reference was dropped. Nits, applied: the Javadoc wording "neither
+exported nor opened" and the note why the module of `ReflectionUtils` is checked, and the inline draft now says that the
+read declaration is preferred where a group has one and names the superclass, generic bridge and record accessor
+shapes. Nit, kept: the sentence of the body "before, a failure to make any of them accessible failed the resolution" is
+loose for the not-exported case, where `main` fails when it invokes the member and not when it makes it accessible;
+accepted, with no body edit.
+
+Body edit: none proposed. The module bullet of the body, "In a module that does not open its package to Axon, a member
+declared more than once now resolves when one of its declarations can be read without `setAccessible`", stays accurate
+on the new head: in the probe case the package is neither exported nor opened and the interface declaration can be read
+without `setAccessible`, so the member now resolves.
+
+Open points for the author's approval:
+
+- The not-exported branch of the new check has no unit test; it is the one missed branch of the coverage run, reached
+  only by the module-path probe.
+- The answer to the architecture finding is without a code change; this is the recommendation of the agent, awaiting the
+  author's decision.
+- Every local CodeRabbit finding is fixed or answered: runs 18 and 19 found nothing new.
+
+Reply in the thread of inline comment 4864862199 (posted only after the author's approval):
+
+<!-- prettier-ignore -->
+````markdown
+Confirmed: when a public class of a package that its module neither exports nor opens to Axon overrides a method of a tagged interface in an exported package and adds its own `@EventTag`, the class declaration was kept, and Axon cannot invoke it. `main` fails on the same payload, because it reads that class declaration on its own.
+Fixed in a4367c291d: where a group has one, it is now read through a public, non-final declaration of a public class in a package exported to the module that reads it. A module-path probe now resolves both keys of that class, and of the same shape with a superclass, a generic bridge or a record accessor, while the results for a public class of an exported package and for the earlier module cases stay the same; there is no unit test, as the tests run on the class path, where every package is exported.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+Comment on the pull request (posted only after the author's approval):
+
+<!-- prettier-ignore -->
+````markdown
+On the architecture finding about an accessor that returns `null` or an empty collection: no code change, as this is the first behaviour change listed in the description.
+When a record component and its explicit accessor both carry `@EventTag`, the value of the accessor is the value of the component, so an accessor that returns `null` or an empty collection gives no tag, as any tagged member with such a value does on `main`. On `main` the value of the field came in only because the component was read a second time, which #5372 removes.
+A record that wants the value of the field as its tag keeps `@EventTag` on the component only; the field is then read, also when an explicit accessor returns something else.
+A creation without loading derives its append condition from the tags of the first tagged event it appends, so an event without tags gets no such condition on `main` either.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+Next, the independent fresh-agent review of the new commit and the drafts continues with further rounds, which are added to this subsection. Then come the author's approval and the publication, in this order: the push of the branch to the fork as a fast-forward (the reply names the commit, which resolves only after the push), the thread reply, and the pull request comment, each read back. No review is re-requested, because the bot review is `COMMENTED`, not `CHANGES_REQUESTED`. The body is not edited.
