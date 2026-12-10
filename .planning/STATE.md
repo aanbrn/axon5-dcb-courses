@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-09T23:59:11.685Z"
+last_updated: "2026-12-10T00:32:13.497Z"
 last_activity: 2026-12-10
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: dd82cf99552d61dc4f0f808283f1443678908973
+state_head: 96914e175ffe0cfdf1469b55c8eef52457727f1e
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-10 - Completed quick task 261210-85i: Respond to the first CodeRabbit review of upstream PR 5392 (UP-0020)
+Last activity: 2026-12-10 - Fast task: Record the publication of both CodeRabbit responses on upstream PR 5392 (UP-0020)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -345,6 +345,7 @@ Recent decisions affecting current work:
 | 261209-pov | Upgrade Kotlin to 2.5.0 and resolve the destructuring Qodana findings | 2026-12-09 | 5daaa503 | [261209-pov-upgrade-kotlin-to-2-5-0-and-resolve-the-](./quick/261209-pov-upgrade-kotlin-to-2-5-0-and-resolve-the-/) |
 | 261209-sfx | Prepare the upstream fix pull request for AxonFramework issue 5372 (UP-0020) | 2026-12-10 | 08d7ba97 | [261209-sfx-prepare-the-upstream-fix-pull-request-fo](./quick/261209-sfx-prepare-the-upstream-fix-pull-request-fo/) |
 | 261210-85i | Respond to the first CodeRabbit review of upstream PR 5392 (UP-0020) | 2026-12-10 | 9cc27916 | [261210-85i-respond-to-the-first-coderabbit-review-o](./quick/261210-85i-respond-to-the-first-coderabbit-review-o/) |
+| 182 | Record the publication of both CodeRabbit responses on upstream PR 5392 (UP-0020) | 2026-12-10 | 96914e17 | — |
 
 ## Deferred Items
 

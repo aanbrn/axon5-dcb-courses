@@ -780,4 +780,83 @@ A creation without loading derives its append condition from the tags of the fir
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
 
-Next, the independent fresh-agent review of the new commit and the drafts continues with further rounds, which are added to this subsection. Then come the author's approval and the publication, in this order: the push of the branch to the fork as a fast-forward (the reply names the commit, which resolves only after the push), the thread reply, and the pull request comment, each read back. No review is re-requested, because the bot review is `COMMENTED`, not `CHANGES_REQUESTED`. The body is not edited.
+Publication on 2026-12-10, after the author's explicit approval: `a4367c291d` was pushed to the fork branch
+`enhancement/5372/resolve-record-component-once` as a fast-forward from `72c77cc9b5`, and the head of #5392 read back as
+`a4367c291d3230d981533c5a9b4c45c73e09ebce`. The reply
+([4865620202](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r4865620202)) went into the thread of the
+inline comment 4864862199, and the pull request comment
+([7570203047](https://github.com/AxonIQ/AxonFramework/pull/5392#issuecomment-7570203047)) answered the architecture
+finding; both read back equal to the drafts above, apart from the trailing newline that `jq` adds. The body was not
+edited in this round. CodeRabbit then marked the thread outdated and resolved it.
+
+### Second CodeRabbit review of AxonIQ/AxonFramework#5392 (2026-12-10)
+
+CodeRabbit reviewed the new commit at 00:20Z on 2026-12-10, review 6271638807, state `COMMENTED`
+([review](https://github.com/AxonIQ/AxonFramework/pull/5392#pullrequestreview-6271638807)), over `72c77cc9b5` to
+`a4367c291d`, with no inline comment and one minor architecture finding in the review body. Claim: a non-empty tag set
+can still make the check for a duplicate miss events stored before the change. For the two-key record of the tests, a
+component with `@EventTag(key = "course")` and an explicit accessor with a plain `@EventTag` that returns another value,
+`main` stored `course=c-1` and `courseId=C-1`, while the branch gives `course=C-1` and `courseId=C-1`; an append
+criterion needs every one of its tags on one stored event, so it misses the old event, also in the check of a creation
+without loading. Suggestion: keep a common identity criterion across both tag forms, or migrate the affected history.
+
+Verification: the matching of `main` and of the branch is `tags.containsAll(criterionTags)`, and a creation without
+loading adds an append condition at `ORIGIN` from the tags of its first tagged event only. A probe of the reviewer
+resolved each payload with the resolver of `main` and with that of the branch, and matched each criterion against the
+other side's stored tags:
+
+| Payload                                                                  | New criterion, old event | Old criterion, new event |
+| ------------------------------------------------------------------------ | ------------------------ | ------------------------ |
+| Two-key record (key only on the component, accessor returns other value) | misses                   | misses                   |
+| `UpperCased` from the issue (one key)                                    | matches                  | misses                   |
+| Accessor with a superset of the keys of the component                    | matches                  | misses                   |
+| Single-pass `Iterable` with two keys                                     | misses                   | matches                  |
+| Plain record, or accessor that returns the stored value                  | matches                  | matches                  |
+
+An accessor that returns `null` or an empty collection gives no tags, so a creation without loading gets no condition at
+all, which the comment of the first round already answered.
+
+Disposition, recommended by the agent and approved by the author: no code change. The issue named this behaviour change
+for the maintainers to judge, `collectMatchingMethodsAndFields`, which the maintainer suggested, reads such a component
+through its accessor only as well, and keeping the old tags would mean reading the component twice again. The answer is a
+pull request comment, as the finding has no thread, and one paragraph added to the pull request body after the list of
+behaviour changes, so that the effect on stored events is in the description; whether it needs a release note or a
+migration path is left to the maintainers.
+
+Independent fresh-agent review of the drafts:
+
+- Round 1: 2 major findings. The comment named `UpperCased` as the main case, but with one key the old events carry
+  the value of the accessor too and still match; the body sentence claimed a miss for every changed tag set, which is
+  false for `UpperCased`. Minor findings: the empty tag set, the reverse direction, and the module change, which cannot
+  affect stored events because resolution failed on `main`. All fixed: the comment names the two-key shape, the one-key
+  case, the reverse direction and the single-pass `Iterable`, and the body sentence names the affected shapes.
+- Round 2: no major finding. One minor (the body condition narrowed to a key that only the component carries, as an
+  accessor with a superset of the keys still matches) and one nit (the reverse direction worded as criteria built from
+  the tags stored on `main`), both applied.
+
+Publication on 2026-12-10, after the author's explicit approval: the live body was first read back unchanged since the
+first round, then edited with the added paragraph and read back equal to the draft, and the pull request comment
+([7570590187](https://github.com/AxonIQ/AxonFramework/pull/5392#issuecomment-7570590187)) was posted and read back
+equal, both apart from the trailing newline that `jq` adds.
+
+The added body paragraph:
+
+<!-- prettier-ignore -->
+````markdown
+Events stored before this change keep the tags they were stored with, so a criterion built from the new tags misses those that do not carry all of them, also in the check of a creation without loading: this applies to a component that carries a key its explicit, tagged accessor does not, where the accessor returns a different value, and to a single-pass `Iterable` with more than one key. For a component and an explicit accessor that both carry `@EventTag` and return different values, a criterion built from the old tags also misses events stored after this change.
+````
+
+The pull request comment:
+
+<!-- prettier-ignore -->
+````markdown
+On the architecture finding of the second review, about events stored before this change: correct for the record it names. When a component carries `@EventTag(key = "course")` and its explicit accessor carries a plain `@EventTag` and returns a different value, `main` stored `course=c-1` and `courseId=C-1`, while this change gives `course=C-1` and `courseId=C-1`, so a criterion built from the new tags does not match the old events, also in the check of a creation without loading.
+
+This needs a key that only the component carries and an accessor that returns a different value. With one key, as `UpperCased` in the issue, the old events carry the value of the accessor as well and still match, and a record whose accessor returns the stored value keeps its tags. The other direction holds too: a criterion built from the tags stored on `main`, or from the value of the field, does not match events stored after the change. Among the other changes, a single-pass `Iterable` with more than one key now gives tags for every key, so events stored with the tags of the first key only are missed in the same way; an accessor that returns `null` or an empty collection gives no tags at all, as answered above.
+
+The issue named this change for the maintainers to judge, and `collectMatchingMethodsAndFields`, suggested there, also reads such a component through its accessor only. Keeping the old tags would mean reading the component twice again, which is what #5372 removes, so I added a sentence on stored events to the description and left the code as it is; whether this needs a release note or a migration path is for the maintainers to decide.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+Next: the review of the maintainers.
