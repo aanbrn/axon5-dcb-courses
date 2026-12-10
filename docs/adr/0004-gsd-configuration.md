@@ -76,6 +76,23 @@ The chosen options are the decisions under Decision Outcome. The rejected altern
     and its cache entries belong to one checkout.
 24. A path filter in the gate, such as CI's `scripts/ci/functional-test-inputs.sh`. Gradle's up-to-date check and build
     cache already skip an unchanged suite, from the inputs the task declares, and GSD runs one command string per gate.
+25. Leaving `review.default_reviewers` unset. GSD then uses every detected reviewer CLI, so the set depends on the
+    machine, and inside Claude Code GSD skips the Claude lane, so a host without another CLI reviews nothing.
+26. Leaving `review.effort.codex` unset. GSD then passes the lane default `high` through the deprecated `-c` option and
+    overrides `~/.codex/config.toml`.
+27. Pinning `review.models.codex`. It is a second copy of the CLI configuration, and it drifts when the CLI default
+    moves.
+28. Leaving the context window of the Codex lane at its 272,000 tokens. GSD refuses a prompt above 65% of it, and a
+    phase of Phase 3's size (about 221,000 tokens) is above that.
+29. Setting the window to `0`. It switches the guard off, so an oversized prompt reaches the model.
+30. The Codex CLI in an opt-in mise environment, as for the CodeRabbit CLI. It is then not on `PATH` where GSD looks for
+    it, and `/gsd-review` fails with "all configured reviewers unavailable". The CLI in `mise.toml` is rejected too,
+    because the CI doctor job installs every tool of that file, and the CLI must not run in CI.
+31. Leaving the Bash cap at its default. Claude Code then stops a foreground call after 10 minutes, and the lane runs up
+    to 20.
+32. No repository `AGENTS.md`. The final message of a review is stored as a file of the repository, and nothing makes it
+    English.
+33. The English rule only in the GSD prompt. GSD owns that prompt, and a GSD update can change it.
 
 ## Decision Outcome
 
@@ -389,6 +406,59 @@ this during the GSD update review in `docs/tooling.md`, section "GSD updates").
 Cost: a full map runs four mapper agents on `opus`, a few minutes and a few hundred thousand tokens per run. Maps are
 refreshed rarely, and the drift gate can remap only the paths that changed.
 
+### Decision: Codex is the default cross-AI reviewer
+
+Three keys under `review` are set: `default_reviewers` is `["codex"]`, `effort.codex` is `"inherit"` and
+`context_window_tokens.codex` is `500000`. `review.models.codex`, `review.parallel_lanes` and `review.timeouts.codex`
+stay unset. The author decided on 2026-12-10 that Codex is the default reviewer and approved sending planning
+artifacts and drafts to OpenAI through it.
+
+Why: an independent model family should review the plans in `/gsd-review --phase N` and in
+`/gsd-plan-review-convergence`. GSD skips the Claude lane when the host runtime is Claude (`SELF_CLI`, set from
+`CLAUDE_CODE_ENTRYPOINT`), so a setup with Claude alone gives no cross-model review. `docs/tooling.md`, section
+"Reviews", lists every review mechanism of the project.
+
+- `effort.codex` is `inherit`. The Codex lane declares the default effort `high`, and GSD falls back to it when the key
+  is unset, rendering `-c model_reasoning_effort=high`. That argument overrides `~/.codex/config.toml`, and
+  `codex exec --help` of codex-cli 0.175.0 marks `-c` as deprecated. Only `inherit` emits nothing, so the CLI
+  configuration decides. REVIEWS.md then records the banner model without a `(reasoning=...)` suffix.
+- No model key. GSD then passes no `--model`, and the configured model runs (gpt-6.2-sol in the CLI banner on
+  2026-12-10).
+- The window. The lane assumes 272,000 tokens and refuses a prompt above 65% of it, never trimming it. The prompt holds
+  the first 80 lines of PROJECT.md, the roadmap section of the phase and every PLAN, CONTEXT and RESEARCH file of the
+  phase, plus REQUIREMENTS.md. Phase 3 measured 884,383 characters, about 221,000 tokens by GSD's estimate (characters
+  divided by 4), which the default cap of 176,800 tokens would refuse. The model cache of the CLI
+  (`~/.codex/models_cache.json`, fetched on 2026-12-10) gives gpt-6.2-sol a `context_window` of 500000, so the cap
+  becomes 325,000 tokens.
+- Parallel lanes and the timeout stay unset. One lane has nothing to run in parallel, and the lane floor of 20 minutes
+  matches the workflow's own guidance.
+- `.claude/settings.json` sets `env.BASH_MAX_TIMEOUT_MS` to `"1800000"` (30 minutes). Claude Code caps a foreground Bash
+  call at 10 minutes by default, the lane runs up to 20, and the workflow says to raise the host cap through this
+  variable. The author approved the value on 2026-12-10. The file is a governed path, so the edit and merge hooks of
+  [ADR-0015](0015-governance-hooks-for-worktrees-and-merges.md) and the `governance-approved` label cover it, and
+  `checkClaudeAskRules` covers its ask rules.
+- The root `AGENTS.md` holds two rules. Codex merges personal instructions from `~/.codex/AGENTS.md` into every run, and
+  probe runs of GSD-shaped review prompts on 2026-12-10 did not reliably come back in English without a repository file.
+  The first rule therefore says that the final message of `codex exec` is a repository file and is written in English; a
+  project `AGENTS.md` with only that rule made four of four probe runs English, and a marker probe showed that
+  `codex exec` loads a project `AGENTS.md` without project trust. The second rule tells Codex never to open, read,
+  print or quote `.env` or any other git-ignored file that can hold secrets.
+- What goes to OpenAI: the review prompt, which holds the planning files listed above, and every file that Codex reads
+  while it checks claims. The author approved this on 2026-12-10. GSD's destination consent check (`egress_host_changed`)
+  runs only for HTTP lanes and installed third-party reviewer capabilities, so it does not cover this first-party lane,
+  which runs the local `codex` binary under the signed-in ChatGPT account. This ADR and ADR-0013 record the approval
+  instead.
+- The sandbox. `codex exec` runs in a read-only sandbox by default and the lane passes no sandbox option, so
+  `~/.codex/config.toml` must not set a wider `sandbox_mode`. The read-only sandbox stops writes and network access of
+  the commands that Codex runs, not reads.
+- Residual risk, accepted by the author on 2026-12-10 after the question was put to them directly: Codex can open the
+  git-ignored `.env`. The rule of `AGENTS.md` is honoured by the model, not enforced by the sandbox, and Codex 0.175 has
+  no per-file read deny. No review prompt points at such files. The Platform token in `.env` is a development credential
+  that can be rotated.
+- The Codex CLI is a host tool, like Claude Code: Homebrew cask, `codex login`, not pinned in mise and never in CI.
+  `scripts/doctor.sh` checks it on a developer machine while `review.default_reviewers` names codex. `docs/tooling.md`,
+  section "Reviews", has the setup and the second-opinion command.
+
 ### Consequences
 
 - Every configuration change is a reviewed two-file pull request that carries the `governance-approved` label.
@@ -409,6 +479,11 @@ refreshed rarely, and the drift gate can remap only the paths that changed.
   mapper's effort override survives.
 - `runtime` and `resolve_model_ids` no longer depend on the machine that runs GSD. The other keys GSD merges from
   `~/.gsd/defaults.json` still do, and only doctor's warning shows them.
+- Every `/gsd-review` and convergence run sends planning artifacts to OpenAI and needs the Codex CLI on `PATH` with a
+  ChatGPT login. Doctor warns when the CLI is missing.
+- REVIEWS.md records the banner model without an effort suffix.
+- A Bash call may run 30 minutes.
+- Keeping Codex away from `.env` rests on the model following `AGENTS.md`.
 
 ## More Information
 
@@ -443,3 +518,10 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
 - The codebase mapper: revisit when a GSD release changes the mapper's default model or effort, when `effort sync`
   stops reaching the agent file, when a map at `high` still infers instead of reading, or when the cost of a full map
   becomes a problem.
+- The default reviewer: revisit when the model in `~/.codex/config.toml` changes (read its `context_window` again), when
+  a GSD release changes the Codex lane (default effort, window, timeout or arguments; check this during the GSD update
+  review in `docs/tooling.md`, section "GSD updates"), when GSD gains a project-level language or instruction key for
+  reviewer prompts (then the English rule of `AGENTS.md` may go), when a Codex release adds a per-file read deny to its
+  sandbox or configuration (then enforce the `.env` rule there), when Claude Code raises its default Bash cap, when a
+  second maintainer prefers another reviewer, and when a GSD install for the Codex runtime would write its own
+  `AGENTS.md`.

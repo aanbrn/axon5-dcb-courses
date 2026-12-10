@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-08"
+date: "2026-12-10"
 decision-makers: ["repository author"]
 ---
 
@@ -255,6 +255,16 @@ The rules below apply to every upstream text and pull request, each with the rea
   all seven of its runs, although the 0.9.8 binary was put in place at 15:46Z on 2026-12-06, as its run 1 ended, so its
   runs 2 to 7 ran 0.9.8 (corrected on 2026-12-08).
 
+Amendment of 2026-12-10 (author decision): every upstream text (issue, comment, forum post and pull request text) and
+every upstream patch also gets a second opinion from Codex, a model of another family. It runs as `docs/tooling.md`,
+section "Reviews", describes: `codex exec` in a read-only sandbox, with a request that says to verify every claim and to
+write in English. It comes in addition to the independent fresh-agent review and never instead of it, and for a pull
+request also in addition to the local CodeRabbit review. It runs once the fresh-agent rounds have closed and before the
+text goes to the author. For a pull request it runs together with the local CodeRabbit review, before the final review of
+step 6, which then also covers the fixes. Every finding is fixed or answered with a reason. The author approved on
+2026-12-10 that drafts and patches go to OpenAI through the Codex CLI. Why: GSD's cross-AI review covers phase plans
+only, and the texts that leave this repository deserve the same check by a model of another family.
+
 ### Consequences
 
 - Good, because a workaround without a record, or an open record without a workaround, fails the build.
@@ -331,3 +341,6 @@ The rules below apply to every upstream text and pull request, each with the rea
   pointer from steps 2, 5 and 7 and from the second amendment of 2026-12-06. UP-0024 got a dated correction of its CLI
   versions. `docs/tooling.md` got the version check, the restore and the section `Upstream test suites`, and the two
   upstream templates were aligned with the new rules.
+- The amendment of 2026-12-10 (author decision, recorded by quick task 261210-fuf) added the Codex second opinion on
+  upstream texts and patches, in addition to the fresh-agent review. `docs/tooling.md` got the section "Reviews" with the
+  command, and both upstream templates repeat the rule.
