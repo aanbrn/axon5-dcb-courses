@@ -606,7 +606,8 @@ of `upstream` and Prior reports of this record.
 Target: the branch `enhancement/5372/resolve-record-component-once` at `72c77cc9b5` on the base `0640e63a64`.
 
 Publication: one line per paragraph and per list item, because GitHub renders every newline; the footer is its own
-paragraph; base `main`; the CLA is signed; labels and milestone are set by the maintainers.
+paragraph; base `main`; Axoniq merges a pull request only with a signed CLA, which the CLA bot checks; labels and
+milestone are set by the maintainers.
 
 Title: `Read a tagged record component or method once in AnnotationBasedTagResolver`
 
@@ -858,5 +859,11 @@ The issue named this change for the maintainers to judge, and `collectMatchingMe
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
+
+### Maintainer triage of AxonIQ/AxonFramework#5392 (2026-12-10)
+
+At 08:07Z on 2026-12-10 the maintainer `smcvb` assigned the pull request to the author, set the labels `Type: Enhancement` and
+`Priority 4: Would` and the milestone Release 5.5.0, as for the author's other pull requests of this milestone. The
+reviews requested from `schananas`, `hatzlj` and `MateuszNaKodach` are pending; no new comment came with the triage.
 
 Next: the review of the maintainers.

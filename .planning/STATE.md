@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-10T11:33:24.709Z"
+last_updated: "2026-12-10T12:54:02.132Z"
 last_activity: 2026-12-10
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: df27ac94baa6d38242ed8a25bc8f55513d89a21d
+state_head: 95b33726f96264fd7a9796db8a5571aee7e9397a
 progress:
   total_phases: 13
   completed_phases: 3
@@ -349,6 +349,7 @@ Recent decisions affecting current work:
 | 261210-aq6 | Adopt a vetted backend batch of agent skills from Kotlin/kotlin-backend-agent-skills (two kept after review) | 2026-12-10 | bdd5710c | [261210-aq6-adopt-a-vetted-backend-batch-of-agent-sk](./quick/261210-aq6-adopt-a-vetted-backend-batch-of-agent-sk/) |
 | 261210-fuf | Make Codex the default cross-AI reviewer of GSD and document the review mechanisms | 2026-12-10 | 8bcf4534 | [261210-fuf-make-codex-the-default-cross-ai-reviewer](./quick/261210-fuf-make-codex-the-default-cross-ai-reviewer/) |
 | 261210-jq8 | Audit the project memory into procedures (CLAUDE.md Working Rules, upstream-contribution and orchestrate-gsd skills, scripts/lint.sh) and add the reconcile-knowledge skill and ship:pre capability | 2026-12-10 | df27ac94 | [261210-jq8-audit-the-project-memory-into-procedures](./quick/261210-jq8-audit-the-project-memory-into-procedures/) |
+| 186 | UP-0020: record the maintainer triage of upstream PR 5392 and keep only the CLA requirement in the records | 2026-12-10 | 95b33726 | — |
 
 ## Deferred Items
 

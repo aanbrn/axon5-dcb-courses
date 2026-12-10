@@ -546,7 +546,7 @@ editorconfig-checker pass.</done>
 | ADR-0013 step 3 | IntelliJ formatter dry run with `axon_code_style.xml`, separate IDE configuration, added lines only | Task 2 D (Java gated at 0; Kotlin recorded because the scheme has no Kotlin settings) |
 | ADR-0013 step 4 | Qodana JVM Community, `qodana.recommended`, diff mode, separate worktree, git directory mounted | Task 2 E |
 | ADR-0013 steps 5-6 | Independent rounds, control review, final review after the last sync incl. text against code | Task 3 B brief with round types; dispatch by the orchestrator |
-| ADR-0013 step 7 / CLA | Publication after approval; CLA signed | Out of scope (orchestrator); CLA stated in the record (Task 3 A3) |
+| ADR-0013 step 7 / CLA | Publication after approval; CLA check | Out of scope (orchestrator); CLA stated in the record (Task 3 A3) |
 | Task | Upstream commit and branch conventions (upstream `CLAUDE.md`, `CONTRIBUTING.md`) | Task 1 E (subject, body, branch name from the upstream table), brief checks |
 | Task | Draft section in UP-0004: Target, Progress, Publication notes, Title, fenced body starting with `Resolves #5328` | Task 3 A1-A6 and gates |
 | UP-0004 record | Description calls out first that tag values of new events can change while stored events keep their tags | Task 3 A body second paragraph, paragraph-2 gate |

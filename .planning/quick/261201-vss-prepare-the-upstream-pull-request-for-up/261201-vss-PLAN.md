@@ -442,7 +442,7 @@ reviewers the inputs, rules, checks, round types and output format without any e
 | Recorded plan step 4 | IntelliJ formatter, dry run, `axon_code_style.xml`, separate IDE configuration directory, added lines only | Task 2 C |
 | Recorded plan step 5 | Qodana JVM Community, `qodana.recommended`, diff mode, separate worktree | Task 2 D |
 | Recorded plan step 6 | Independent rounds until no major defect, control review, final review after the last rebase incl. text vs code | Task 3 B (brief with round types); dispatch by the orchestrator after this plan |
-| Recorded plan step 7 / CLA | Publication after approval; CLA first | Out of scope (orchestrator); CLA signed per the task description, stated in the record (Task 3 A3) |
+| Recorded plan step 7 / CLA | Publication after approval; CLA first | Out of scope (orchestrator); CLA requirement stated in the record (Task 3 A3) |
 | Task facts | Never modify the #5328 branch or any uncommitted change; separate worktree; upstream branch naming | Context hard limits; Task 1 precondition and A; clone guard in both verifies; branch `B` follows the upstream table |
 | Task facts | PR text follows the upstream template (none exists) and contribution guide, ends with the ADR-0013 footer, drafted under a "Pull request draft" heading | Task 3 A (CONTRIBUTING.md, commit guidelines, #5338 shape), footer gate |
 | Task facts | Compile the reproduction against the locally built module | Task 1 E and H (reactor classpath, no `install`, no stale snapshot) |
