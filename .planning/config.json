@@ -141,5 +141,16 @@
     "agent_overrides": {
       "gsd-codebase-mapper": "high"
     }
+  },
+  "review": {
+    "default_reviewers": [
+      "codex"
+    ],
+    "effort": {
+      "codex": "inherit"
+    },
+    "context_window_tokens": {
+      "codex": 500000
+    }
   }
 }
