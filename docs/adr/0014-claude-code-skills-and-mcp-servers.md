@@ -39,7 +39,7 @@ Four questions came up in Phase 2:
 - Tracking the project's `verify-touched-modules` skill in `.claude/skills/` until the repository-local plugin of AIDEV-02
   exists (chosen on 2026-11-30), versus building that plugin now, ahead of Phase 8, versus a directory outside `.claude/`
   that only GSD's `agent_skills` reads.
-- Vendoring the four skills of `Kotlin/kotlin-backend-agent-skills` that passed the review, each with one marked project
+- Vendoring the two skills of `Kotlin/kotlin-backend-agent-skills` that passed the review, each with one marked project
   note in its `SKILL.md` (chosen on 2026-12-10), versus byte-identical copies with the cautions only in
   `docs/tooling.md`, versus not adopting them.
 - MCP servers as exact-version mise `npm:` tools (chosen), versus `npx` with an exact version and a Renovate regex manager.
@@ -52,7 +52,11 @@ every version in one reviewed place and every admission a human decision.
 
 ### Tracked files (D-39, amending AIDEV-03)
 
-`.gitignore` ignores everything under `.claude/` except `settings.json`, `CLAUDE.md`, `.claude/skills/spike-findings-*/`, `.claude/skills/dynamic-consistency-boundaries/` (see the vendored skill below), `.claude/skills/verify-touched-modules/` (see the project skill below) and the `SKILL.md` of four directories, `.claude/skills/dependency-conflict-resolver/`, `.claude/skills/spring-context-di-reasoning/`, `.claude/skills/spring-kotlin-code-review/` and `.claude/skills/transaction-consistency-designer/` (see the vendored Kotlin backend skills below).
+`.gitignore` ignores everything under `.claude/` except `settings.json`, `CLAUDE.md`,
+`.claude/skills/spike-findings-*/`, `.claude/skills/dynamic-consistency-boundaries/` (see the vendored skill below),
+`.claude/skills/verify-touched-modules/` (see the project skill below) and the `SKILL.md` of two directories,
+`.claude/skills/dependency-conflict-resolver/` and `.claude/skills/spring-context-di-reasoning/` (see the vendored
+Kotlin backend skills below).
 The spike-findings skill is one of the narrow exceptions, because it is a GSD-generated artifact at the path the GSD wrap-up
 expects and appends to. The GSD installation and `settings.local.json` stay ignored. Claude Code documents only
 `.claude/skills/` for project skills, and the GSD wrap-up path is hard-coded, so neither moving the findings nor `.agents/skills`
@@ -107,27 +111,31 @@ was an option.
 
 ### Vendored Kotlin backend skills (author decision of 2026-12-10, amending AIDEV-01 and AIDEV-03)
 
-- **What.** Four skills of `Kotlin/kotlin-backend-agent-skills` (MIT): `spring-kotlin-code-review`,
-  `transaction-consistency-designer`, `spring-context-di-reasoning` and `dependency-conflict-resolver`, at commit `fd0ed52`.
-  The full SHA and the blob id of each skill are in the pin file `config/agent-skills/kotlin-backend-agent-skills.properties`.
-  This is a different repository from the `Kotlin/kotlin-agent-skills` that the survey rejected.
+- **What.** Two skills of `Kotlin/kotlin-backend-agent-skills` (MIT), `spring-context-di-reasoning` and
+  `dependency-conflict-resolver`, at commit `fd0ed52`. The full SHA and the blob id of each skill are in the pin file
+  `config/agent-skills/kotlin-backend-agent-skills.properties`. This is a different repository from the
+  `Kotlin/kotlin-agent-skills` that the survey rejected.
 - **Why.** No marketplace publishes them: the repository has no `.claude-plugin/` directory, so the plugin rule of D-40
-  cannot admit them. Phase 4 plans and reviews the transactions of the relational read side and adds a second Spring Boot
-  service, which the generic Spring, transaction and dependency guidance serves.
+  cannot admit them. Phase 4 adds a second Spring Boot service and puts JDBC, the PostgreSQL driver and Flyway on the
+  classpath. `spring-context-di-reasoning` diagnoses startup failures of the Spring context, including the
+  `proxyBeanMethods = false` trap that the project's configuration classes use, and `dependency-conflict-resolver`
+  diagnoses Gradle and Spring classpath conflicts and resolves them at the `:platform` version authority.
 - **Difference from the DCB precedent.** Each copy carries one marked project note, the only edit. Agents read only
-  `SKILL.md`, and a byte-identical copy would leave the generic JPA, locking and `@Transactional` advice unqualified where
-  the command side decides otherwise. The strip-and-hash command of the pin file proves that the rest of each file equals
-  the pinned upstream blob.
+  `SKILL.md`, and a byte-identical copy would leave the generic advice unqualified where the project decides otherwise,
+  for example the Kotlin Spring plugin and versions set outside the `:platform` module. The strip-and-hash command of
+  the pin file proves that the rest of each file equals the pinned upstream blob.
 - **Controls.** The `.gitignore` exception and the `claude-tracking` allow-list of `scripts/doctor.sh` admit only
-  `SKILL.md` in the four directories, and the Codex file `agents/openai.yaml` is not vendored. `REUSE.toml` resolves the
-  files to MIT with the upstream and the project copyright, and `NOTICE` names them. The `agent_skills` mapping is pinned
-  by the whole-file policy of ADR-0004.
-- **Updates.** No Renovate manager tracks the pin, for three reasons: the `git-refs` data source of Renovate has no release
-  timestamps, so the seven-day cooldown cannot apply; it would follow the head of a repository of 25 skills although four
-  are vendored; and it could change only the pin file, not the copies. The update is by hand, with a seven-day cooldown,
-  as `docs/tooling.md` describes under Vendored skills.
-- **Deferred and rejected.** Three skills of the batch are deferred with triggers and two are rejected. The reasons are in
-  `docs/tooling.md`, under Kotlin backend skills.
+  `SKILL.md` in the two directories, and the Codex file `agents/openai.yaml` is not vendored. `REUSE.toml` resolves the
+  files to MIT with the upstream and the project copyright, and `NOTICE` names them. No agent maps them in
+  `agent_skills` (ADR-0004), so agents find them through the project-skill manifest only.
+- **Updates.** No Renovate manager tracks the pin, for three reasons: the `git-refs` data source of Renovate has no
+  release timestamps, so the seven-day cooldown cannot apply; it would follow the head of a repository of 25 skills
+  although two are vendored; and it could change only the pin file, not the copies. The update is by hand, with a
+  seven-day cooldown, as `docs/tooling.md` describes under Vendored skills.
+- **Deferred and rejected.** Three skills of the batch are deferred with triggers and four are rejected. Among them,
+  `spring-kotlin-code-review` repeats what `gsd-code-reviewer` already applies, and
+  `transaction-consistency-designer` gives advice that applies to neither the command side nor the read side. The
+  reasons are in `docs/tooling.md`, under Kotlin backend skills.
 - **Exit.** If a marketplace ever publishes them, re-evaluate, because a plugin cannot carry the project notes.
 
 ### Project skill before the plugin (author decision of 2026-11-30, amending AIDEV-02 and AIDEV-03)
@@ -179,8 +187,8 @@ was an option.
 - Bad, because each update costs a manual review, which is the intended price of the control.
 - Good, because the DCB concepts and the API map reach every agent and session with no install step.
 - Good, because the executor and the code fixer run the gate commands, scoped to what they touch, before they commit.
-- Good, because the planning and review of the read side get transaction, Spring and dependency guidance that yields to
-  the ADRs inside the file the agent reads.
+- Good, because the diagnosis of Spring context failures and of classpath conflicts gets guidance that yields to the
+  ADRs inside the file the agent reads.
 - Bad, because the tracked exceptions are a rule with four kinds of hole that a reader must remember, the spike-findings
   skill, the vendored skill, the project's verification skill and the vendored Kotlin backend skills, and the
   spike-findings skill is generated content in the repository.
@@ -195,7 +203,10 @@ was an option.
 - `checkToolingInventory` keeps `docs/tooling.md` in step with `mise.toml`, and `checkClaudeAskRules` keeps the ask rules for the
   governed files.
 - `scripts/doctor.sh` checks the MCP servers, the tracked `.claude/` files and the Claude Code release against the minimum.
-  Its tracked-file check names the vendored directory, the verification skill's directory and the `SKILL.md` of the four Kotlin backend skills, and `reuse lint` checks the licence of the vendored files. The strip-and-hash command of the pin file `config/agent-skills/kotlin-backend-agent-skills.properties` proves that each Kotlin backend copy equals its pinned upstream blob apart from the note.
+  Its tracked-file check names the vendored directory, the verification skill's directory and the `SKILL.md` of the two
+  Kotlin backend skills, and `reuse lint` checks the licence of the vendored files. The strip-and-hash command of the
+  pin file `config/agent-skills/kotlin-backend-agent-skills.properties` proves that each Kotlin backend copy equals its
+  pinned upstream blob apart from the note.
 - Renovate's configuration check (`renovate-config-validator`) runs in CI, and the agent-tooling rule is the last of the
   automerge-related rules.
 
@@ -235,7 +246,7 @@ was an option.
   ADRs win.
 - Bad, because the copy is no longer byte-identical as a whole, so each re-pin must re-insert the notes.
 - Byte-identical copies with the cautions only in `docs/tooling.md` are weaker, because the agent never sees the
-  cautions. Not adopting the skills would leave Phase 4 without transaction and Spring review guidance.
+  cautions. Not adopting the skills would leave Phase 4 without guidance for Spring context and classpath diagnosis.
 
 ### Tracking a project skill in `.claude/skills/` before the plugin
 
@@ -259,11 +270,12 @@ was an option.
 
 - Decisions: D-39 to D-42, and AIDEV-01, AIDEV-03 and AIDEV-04, and the author decision of 2026-11-25 that vendors the
   DCB skill, the author decision of 2026-11-30 that tracks the `verify-touched-modules` project skill and the author
-  decision of 2026-12-10 that vendors four Kotlin backend skills with project notes. `docs/tooling.md` holds the
+  decision of 2026-12-10 that vendors two Kotlin backend skills with project notes. `docs/tooling.md` holds the
   inventory, the review criteria and the survey verdicts.
-- Related: ADR-0004 (the `agent_skills` mapping and the GSD configuration policy) and ADR-0012 (the npm developer tools are outside
-  the licence check and pass through the AIDEV-04 gate instead).
-- Revisit a deferred verdict when its phase starts or when its blocker is lifted, for example when the Spring Boot plugin can
-  be pinned by commit, and revisit a deferred Kotlin backend skill when its trigger in `docs/tooling.md` fires. Revisit the exception for the spike-findings skill if GSD changes its wrap-up path. When Axoniq
-  publishes the DCB skill in a marketplace, replace the vendored copy with a pinned plugin. When the repository-local
-  plugin of AIDEV-02 lands, move the `verify-touched-modules` skill into it.
+- Related: ADR-0004 (the `agent_skills` mapping and the GSD configuration policy) and ADR-0012 (the npm developer tools
+  are outside the licence check and pass through the AIDEV-04 gate instead).
+- Revisit a deferred verdict when its phase starts or when its blocker is lifted, for example when the Spring Boot
+  plugin can be pinned by commit, and revisit a deferred Kotlin backend skill when its trigger in `docs/tooling.md`
+  fires. Revisit the exception for the spike-findings skill if GSD changes its wrap-up path. When Axoniq publishes the
+  DCB skill in a marketplace, replace the vendored copy with a pinned plugin. When the repository-local plugin of
+  AIDEV-02 lands, move the `verify-touched-modules` skill into it.

@@ -9,8 +9,8 @@ description: Diagnose and resolve Gradle and Spring classpath conflicts, version
 > Precedence): never add a version in a module build script. A library moves ahead of its BOM only through an
 > explicit `:platform` constraint that references a catalog alias, and the modules of one release train move only
 > together (`.planning/PROJECT.md`, Key Decisions). Dependency locking and `verification-metadata.xml` arrive in
-> Phase 6 (CICD-05). Run Gradle through mise, as `mise x -- ./gradlew` with `--console=plain`. When a GSD agent uses
-> this skill, its own output format replaces the Output Contract below.
+> Phase 6. Run Gradle through mise, as `mise x -- ./gradlew` with `--console=plain`. When a GSD agent uses this skill,
+> its own output format replaces the Output Contract below.
 <!-- project-note:end -->
 
 # Dependency Conflict Resolver
