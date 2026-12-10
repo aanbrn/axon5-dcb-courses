@@ -92,7 +92,7 @@
       ".claude/skills/spike-findings-axon5-dcb-courses",
       ".claude/skills/dynamic-consistency-boundaries",
       "global:axoniq-app-development:axoniq-app-dev",
-      "global:gradle-skills:gradle-best-practices"
+      ".claude/skills/transaction-consistency-designer"
     ],
     "gsd-executor": [
       ".claude/skills/spike-findings-axon5-dcb-courses",
@@ -111,7 +111,9 @@
     ],
     "gsd-code-reviewer": [
       ".claude/skills/spike-findings-axon5-dcb-courses",
-      "global:gradle-skills:gradle-best-practices"
+      "global:gradle-skills:gradle-best-practices",
+      ".claude/skills/spring-kotlin-code-review",
+      ".claude/skills/transaction-consistency-designer"
     ],
     "gsd-code-fixer": [
       ".claude/skills/verify-touched-modules"
