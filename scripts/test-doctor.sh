@@ -1031,6 +1031,53 @@ assert_code "tracked lookalike verification skill" 1
 assert_out "tracked lookalike verification skill" "^fail  claude-tracking: .claude/skills/verify-touched-modules-x/SKILL\\.md is tracked"
 assert_out "tracked lookalike verification skill" "^      fix: git rm --cached .claude/skills/verify-touched-modules-x/SKILL\\.md"
 
+fresh
+mkdir -p "$ENV/repo/.claude/skills/spring-context-di-reasoning"
+echo "skill" >"$ENV/repo/.claude/skills/spring-context-di-reasoning/SKILL.md"
+git -C "$ENV/repo" add -f .claude/skills/spring-context-di-reasoning/SKILL.md
+run_doctor "$ENV"
+assert_code "tracked context skill" 0
+assert_out "tracked context skill" "^ok  claude-tracking: "
+
+fresh
+mkdir -p "$ENV/repo/.claude/skills/spring-context-di-reasoning/agents"
+echo "skill" >"$ENV/repo/.claude/skills/spring-context-di-reasoning/SKILL.md"
+echo "interface:" >"$ENV/repo/.claude/skills/spring-context-di-reasoning/agents/openai.yaml"
+git -C "$ENV/repo" add -f .claude/skills/spring-context-di-reasoning/SKILL.md
+git -C "$ENV/repo" add -f .claude/skills/spring-context-di-reasoning/agents/openai.yaml
+run_doctor "$ENV"
+assert_code "tracked Codex metadata" 1
+assert_out "tracked Codex metadata" "^fail  claude-tracking: .claude/skills/spring-context-di-reasoning/agents/openai\\.yaml is tracked"
+assert_out "tracked Codex metadata" "^      fix: git rm --cached .claude/skills/spring-context-di-reasoning/agents/openai\\.yaml"
+
+fresh
+mkdir -p "$ENV/repo/.claude/skills/spring-context-di-reasoning-x"
+echo "skill" >"$ENV/repo/.claude/skills/spring-context-di-reasoning-x/SKILL.md"
+git -C "$ENV/repo" add -f .claude/skills/spring-context-di-reasoning-x/SKILL.md
+run_doctor "$ENV"
+assert_code "tracked lookalike context skill" 1
+assert_out "tracked lookalike context skill" "^fail  claude-tracking: .claude/skills/spring-context-di-reasoning-x/SKILL\\.md is tracked"
+assert_out "tracked lookalike context skill" "^      fix: git rm --cached .claude/skills/spring-context-di-reasoning-x/SKILL\\.md"
+
+fresh
+for skill in spring-context-di-reasoning dependency-conflict-resolver; do
+  mkdir -p "$ENV/repo/.claude/skills/$skill"
+  echo "skill" >"$ENV/repo/.claude/skills/$skill/SKILL.md"
+  git -C "$ENV/repo" add -f ".claude/skills/$skill/SKILL.md"
+done
+run_doctor "$ENV"
+assert_code "tracked Kotlin backend skills" 0
+assert_out "tracked Kotlin backend skills" "^ok  claude-tracking: "
+
+fresh
+mkdir -p "$ENV/repo/.claude/skills/dependency-conflict-resolver-x"
+echo "skill" >"$ENV/repo/.claude/skills/dependency-conflict-resolver-x/SKILL.md"
+git -C "$ENV/repo" add -f .claude/skills/dependency-conflict-resolver-x/SKILL.md
+run_doctor "$ENV"
+assert_code "tracked lookalike dependency skill" 1
+assert_out "tracked lookalike dependency skill" "^fail  claude-tracking: .claude/skills/dependency-conflict-resolver-x/SKILL\\.md is tracked"
+assert_out "tracked lookalike dependency skill" "^      fix: git rm --cached .claude/skills/dependency-conflict-resolver-x/SKILL\\.md"
+
 # --- upstream-removal ----------------------------------------------------------------------------
 
 # The marker word lives in a variable: written out after a comment opener, it would itself be a marker, and the

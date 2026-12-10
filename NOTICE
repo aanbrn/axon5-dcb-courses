@@ -41,6 +41,15 @@ Agent skill
   Apache-2.0 licence of that project; the README.md beside it names the pinned commit and REUSE.toml records the
   licence.
 
+Kotlin backend agent skills
+
+  The Claude Code skills in .claude/skills/dependency-conflict-resolver/ and .claude/skills/spring-context-di-reasoning/
+  (SKILL.md each) are copied from https://github.com/Kotlin/kotlin-backend-agent-skills
+  (.agents/skills/<name>/SKILL.md) with one marked project note added after the front matter, and stay under the MIT
+  licence of that project. They reproduce the copyright notice of that project: "Copyright (c) 2026 Anton Yalyshev".
+  The pin file config/agent-skills/kotlin-backend-agent-skills.properties names the pinned commit and REUSE.toml
+  records the licence.
+
 Vale style
 
   The style in config/vale/styles/Google/ is copied byte for byte from the Google.zip asset of release v0.7.2 of

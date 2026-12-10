@@ -69,7 +69,7 @@ what local builds and Renovate read or weakening the cache policy.
   workflow installs.
 - Good, because a TestKit test pins the repository order of the fixture build and of the real `build-logic` build, and
   the script is a `functionalTest` input, so a change to it reruns that test.
-- Bad, because the mirror is an additional, unverified download source until Phase 6 (CICD-05). `gradle/verification-metadata.xml`
+- Bad, because the mirror is an additional, unverified download source until Phase 6. `gradle/verification-metadata.xml`
   does not exist yet, so nothing checks the mirrored artifacts by checksum. Integrity rests on HTTPS and on the mirror's
   operator (Google), the same basis on which the build trusts Maven Central today; the `.sha1` files Gradle checks come from
   the same host, so they catch corruption, not tampering. The author accepted this on 2026-11-25. When CICD-05 lands,

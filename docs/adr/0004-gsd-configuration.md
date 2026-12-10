@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-05"
+date: "2026-12-10"
 decision-makers: ["repository author (decision D-14 and the planner web-search setting)"]
 ---
 
@@ -147,13 +147,13 @@ Mitigations:
 `agent_skills` maps a GSD agent to the skills GSD injects into that agent's context at every spawn. The author
 approved the mapping below on 2026-11-23, after the skills survey of plan 02-05 (decision D-41). On 2026-11-25 the
 author added the DCB skill for the planner, the executor, the phase researcher and the verifier. On 2026-11-30 the
-author added the project's `verify-touched-modules` skill for the executor and the code fixer. A project skill is
-referenced by its directory path. A plugin skill is referenced as `global:<plugin>:<skill>`, and GSD emits it on
-the Claude runtime only.
+author added the project's `verify-touched-modules` skill for the executor and the code fixer. On 2026-12-10 the
+author removed `gradle-best-practices` from the planner. A project skill is referenced by its directory path. A plugin
+skill is referenced as `global:<plugin>:<skill>`, and GSD emits it on the Claude runtime only.
 
 | Agent                  | Skills                                                                                 | Reason                                                                                                                                                                                      |
 | ---------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gsd-planner`          | spike findings, DCB, `axoniq-app-dev` (Axon), `gradle-best-practices` (Gradle)         | Plans must reflect the proven Axon, DCB and build facts and conventions, and follow the DCB concepts and the Axon 5 and Axon Server DCB API map.                                            |
+| `gsd-planner`          | spike findings, DCB, `axoniq-app-dev` (Axon)                                           | Plans must reflect the proven Axon, DCB and build facts and conventions, and follow the DCB concepts and the Axon 5 and Axon Server DCB API map.                                            |
 | `gsd-executor`         | spike findings, DCB, verify touched modules, `axoniq-app-dev`, `gradle-best-practices` | It writes the Kotlin and Axon code and the Gradle changes, and follows the DCB concepts and the Axon 5 and Axon Server DCB API map. It verifies every module it touched before each commit. |
 | `gsd-phase-researcher` | spike findings, DCB, `axoniq-app-dev`                                                  | Research starts from verified facts, DCB theory and Axon 5 guidance.                                                                                                                        |
 | `gsd-pattern-mapper`   | spike findings                                                                         | It maps new work to the patterns the spikes proved.                                                                                                                                         |
@@ -181,6 +181,14 @@ gate commands scoped to the modules they touch, and forbids marking work fixed o
 tracked as a narrow exception until the repository-local plugin of AIDEV-02 exists
 ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)).
 
+The Kotlin backend skills of `Kotlin/kotlin-backend-agent-skills` are vendored at `fd0ed52` with project notes
+([ADR-0014](0014-claude-code-skills-and-mcp-servers.md); the full SHA lives in the pin file). The two vendored skills,
+`spring-context-di-reasoning` and `dependency-conflict-resolver`, are mapped to no agent: every agent finds them
+through the project-skill manifest, and forcing them into every spawn would cost context for failures that rarely
+occur. `gradle-best-practices` left the planner because it is an audit workflow that a planner does not run, while the
+executor and the code reviewer keep it. The planner takes the build conventions it needs from the spike findings skill
+and `.claude/CLAUDE.md`.
+
 Caveats:
 
 - Plugin skills are machine-specific. They resolve only where the plan 02-05 plugins are installed, which each
@@ -194,9 +202,11 @@ Caveats:
   ADRs win.
 - `dynamic-consistency-boundaries` targets the framework's main branch (5.5.0-SNAPSHOT at the pinned commit) while the
   project pins a 5.4 release. Where it and the project disagree, the spike findings skill and the ADRs win.
+- The Kotlin backend skills are generic Spring guidance. Their project notes say where the ADRs win.
 - The mapped skills enter every agent spawn, so the mapping is a trust boundary. It is limited to the project skills,
-  the vendored DCB skill and the approved plugins, and the whole-file policy pin makes any change a reviewed diff. A
-  change of the vendored text is a reviewed diff of a byte-identical copy of a pinned upstream commit
+  the vendored skills and the approved plugins, and the whole-file policy pin makes any change a reviewed diff. A
+  change of the vendored DCB text is a reviewed diff of a byte-identical copy of a pinned upstream commit, and a change
+  of a Kotlin backend copy is a reviewed diff of a copy that differs from the pinned upstream blob only by its note
   ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)).
 
 ### Decision: the execute-phase gates run the Gradle build
