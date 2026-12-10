@@ -111,15 +111,22 @@ if [[ ${1:-} == --version ]]; then
 fi
 exec "$(cat "$FAKE_DIR/real-git")" "$@"
 FAKE
-  chmod +x "$dir/bin/mise" "$dir/bin/java" "$dir/bin/docker" "$dir/bin/claude" "$dir/bin/git"
+  # `codex --version` prints the line in `codex-version`; `codex-fails` makes every call exit 1.
+  echo "codex-cli 0.175.0" >"$dir/codex-version"
+  cat >"$dir/bin/codex" <<'FAKE'
+#!/usr/bin/env bash
+[[ -e $FAKE_DIR/codex-fails ]] && exit 1
+cat "$FAKE_DIR/codex-version"
+FAKE
+  chmod +x "$dir/bin/mise" "$dir/bin/java" "$dir/bin/docker" "$dir/bin/claude" "$dir/bin/git" "$dir/bin/codex"
   printf 'jq\ncontext7-mcp\nplaywright-mcp\n' >"$dir/mise-binaries"
   make_local_state "$dir"
 }
 
 # make_local_state <dir>: everything the local-only checks read, in a healthy state: a GSD installation that matches
 # its manifest, the pinned version, `.mcp.json`, a `.env` with a token, a colima configuration, Testcontainers
-# settings, install records for the two plugins that `.claude/settings.json` enables, and a git repository that tracks
-# only the allowed `.claude` files.
+# settings, install records for the two plugins that `.claude/settings.json` enables, a `.planning/config.json` whose
+# `review.default_reviewers` names codex, and a git repository that tracks only the allowed `.claude` files.
 make_local_state() {
   local dir=$1 repo=$1/repo
   mkdir -p "$repo/governance" "$repo/.claude/hooks" "$repo/.claude/gsd-core" "$repo/.claude/agents" \
@@ -147,6 +154,8 @@ make_local_state() {
   write_install_records "$dir/home/.claude" project "$repo" axoniq-app-development@axoniq gradle-skills@gradle-skills
   echo '# project' >"$repo/.claude/CLAUDE.md"
   git -C "$repo" add .claude/settings.json .claude/CLAUDE.md
+  mkdir -p "$repo/.planning"
+  printf '{"review": {"default_reviewers": ["codex"]}}\n' >"$repo/.planning/config.json"
 }
 
 # install_records_json <scope> <projectPath> <plugin id>...: prints Claude Code's `installed_plugins.json` (format
@@ -402,8 +411,9 @@ assert_out "healthy local state" "^ok  platform-token: "
 assert_out "healthy local state" "^ok  claude-code: 2\\.1\\.330"
 assert_out "healthy local state" "^ok  git: 2\\.47\\.1 meets the minimum 2\\.36\\.0"
 assert_out "healthy local state" "^ok  claude-plugins: 2 enabled plugins are installed for this clone \\(axoniq-app-development@axoniq, gradle-skills@gradle-skills\\)"
+assert_out "healthy local state" "^ok  codex: 0\\.175\\.0 "
 assert_out "healthy local state" "^ok  claude-tracking: "
-assert_no_out "healthy local state" "^(warn|fail)  (image-store|colima|gsd|gsd-defaults|mcp|platform-token|claude-code|claude-plugins|git|claude-tracking):"
+assert_no_out "healthy local state" "^(warn|fail)  (image-store|colima|gsd|gsd-defaults|mcp|platform-token|claude-code|claude-plugins|codex|git|claude-tracking):"
 
 # --- GSD integrity ---------------------------------------------------------------------------------
 
@@ -940,6 +950,73 @@ rm "$ENV/bin/claude"
 run_doctor "$ENV"
 assert_out "claude missing" "^skip  claude-plugins: the claude CLI is not on PATH, see the claude-code check"
 
+# --- the Codex CLI, needed while review.default_reviewers names codex ---------------------------------------
+
+# The healthy fixture names codex and has a fake codex that prints `codex-cli 0.175.0`.
+fresh
+run_doctor "$ENV"
+assert_code "codex healthy" 0
+assert_out "codex healthy" "^ok  codex: 0\\.175\\.0 "
+
+fresh
+rm "$ENV/bin/codex"
+run_doctor "$ENV"
+assert_code "codex missing" 0
+assert_out "codex missing" "^warn  codex: review\\.default_reviewers names codex, but the codex CLI is not on PATH"
+assert_out "codex missing" "^      fix: brew install --cask codex"
+assert_out "codex missing" "^      fix: then sign in: codex login"
+
+fresh
+touch "$ENV/codex-fails"
+run_doctor "$ENV"
+assert_code "codex --version fails" 0
+assert_out "codex --version fails" "^warn  codex: cannot read the version from 'codex --version'"
+assert_out "codex --version fails" "^      fix: brew reinstall --cask codex"
+assert_out "codex --version fails" "^summary: "
+
+fresh
+echo "something else" >"$ENV/codex-version"
+run_doctor "$ENV"
+assert_out "codex version line unrecognised" "^warn  codex: cannot read the version from 'codex --version'"
+
+fresh
+printf '{"review": {"default_reviewers": ["gemini"]}}\n' >"$ENV/repo/.planning/config.json"
+rm "$ENV/bin/codex"
+run_doctor "$ENV"
+assert_code "other reviewer" 0
+assert_out "other reviewer" "^skip  codex: review\\.default_reviewers in \\.planning/config\\.json does not name codex"
+assert_no_out "other reviewer" "^(warn|fail)  codex:"
+
+fresh
+printf '{"mode": "interactive"}\n' >"$ENV/repo/.planning/config.json"
+rm "$ENV/bin/codex"
+run_doctor "$ENV"
+assert_out "no review key" "^skip  codex: review\\.default_reviewers in \\.planning/config\\.json does not name codex"
+
+fresh
+rm "$ENV/repo/.planning/config.json"
+run_doctor "$ENV"
+assert_code "config missing" 0
+assert_out "config missing" "^warn  codex: \\.planning/config\\.json cannot be read as JSON, so the default reviewers are unknown"
+assert_out "config missing" "^      fix: restore it: git restore \\.planning/config\\.json"
+
+fresh
+printf 'not json\n' >"$ENV/repo/.planning/config.json"
+run_doctor "$ENV"
+assert_out "config not JSON" "^warn  codex: \\.planning/config\\.json cannot be read as JSON"
+assert_no_out "config not JSON" "jq: "
+
+# Without jq the configuration cannot be read: a warning with the mise fix, not a crash.
+fresh
+mkdir -p "$ENV/nojq"
+for tool in "$SYSBIN"/*; do
+  [[ ${tool##*/} == jq ]] || ln -s "$(readlink "$tool")" "$ENV/nojq/${tool##*/}"
+done
+EXTRA_ENV="PATH=$ENV/bin:$ENV/nojq"
+run_doctor "$ENV"
+assert_out "codex jq missing" "^warn  codex: jq is needed to read review\\.default_reviewers and is not installed"
+assert_out "codex jq missing" "^      fix: mise install"
+
 # --- the git version the governance hooks need (ADR-0015) ---------------------------------------------
 
 fresh
@@ -1163,7 +1240,7 @@ echo '{"runtime": "x"}' >"$ENV/home/.gsd/defaults.json"
 printf 'jq\n' >"$ENV/mise-binaries"
 run_doctor "$ENV" --ci
 assert_code "--ci" 0
-for check in gsd gsd-defaults mcp platform-token colima claude-code claude-plugins git; do
+for check in gsd gsd-defaults mcp platform-token colima claude-code claude-plugins codex git; do
   assert_out "--ci skips $check" "^skip  $check: "
 done
 assert_out "--ci still checks the tracked files" "^ok  claude-tracking: "

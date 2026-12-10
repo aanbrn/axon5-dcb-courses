@@ -341,8 +341,9 @@ absent). It runs as many checks as it can instead of stopping at the first failu
   its pinned tools, a Java runtime for the Gradle wrapper, the Docker engine and its image store, the Testcontainers
   settings, the pinned GSD installation against the hashes of its manifest (modified hooks and unexpected files fail),
   the global GSD defaults, the MCP servers, the Platform token, colima, the Claude Code release, the project's Claude Code
-  plugins (every plugin enabled in `.claude/settings.json` has an install for this clone), the git release the
-  governance hooks need, the tracked `.claude/` files and the upstream-removal reminder: every `docs/upstream` record
+  plugins (every plugin enabled in `.claude/settings.json` has an install for this clone), the Codex CLI while
+  `review.default_reviewers` in `.planning/config.json` names it, the git release the governance hooks need, the tracked
+  `.claude/` files and the upstream-removal reminder: every `docs/upstream` record
   whose status is `fixed-upstream` while its workaround markers remain in a tracked file is listed with its removal
   criteria, whatever its product (a warning, never a failure).
 - `./gradlew doctor` runs the rest, so that every check has one implementation: the Node.js major
@@ -352,7 +353,7 @@ absent). It runs as many checks as it can instead of stopping at the first failu
   Without a Java runtime the script reports that as the failure and skips this step.
 - `scripts/doctor.sh --ci` is what the `Doctor` CI job runs. It skips the checks that only make sense on a developer
   machine: GSD, the global GSD defaults, the MCP servers, the Platform token, colima, the Claude Code release, the
-  Claude Code plugins and the git release the governance hooks need. The tracked-file checks (`.claude/` and upstream-removal) read only repository
+  Claude Code plugins, the Codex CLI and the git release the governance hooks need. The tracked-file checks (`.claude/` and upstream-removal) read only repository
   files, so they run in `--ci` too.
 - The `gsd-defaults` step warns while `~/.gsd/defaults.json` sets any key. Since GSD 1.23.0, GSD fills several keys that
   `.planning/config.json` leaves unset from that machine-wide file, and installing GSD for another runtime writes keys
