@@ -49,6 +49,16 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 AxonIQ B.V. and the Axon Framework contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
+# The skills of Kotlin/kotlin-backend-agent-skills are copied from .agents/skills/<name>/SKILL.md at the commit that
+# config/agent-skills/kotlin-backend-agent-skills.properties names, byte for byte apart from one marked project note
+# after the front matter. They stay under the upstream MIT licence, and the second copyright line covers the project
+# note.
+[[annotations]]
+path = [".claude/skills/transaction-consistency-designer/SKILL.md"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Anton Yalyshev", "2026 Alexey Afanasyev"]
+SPDX-License-Identifier = "MIT"
+
 # The Vale Google style is copied byte for byte from the vale-cli/Google release v0.7.2 (Google.zip). The copies
 # stay under the upstream licence and cannot carry a header without ceasing to be byte-identical;
 # config/vale/README.md is the project's own file and keeps the aggregate annotation.
