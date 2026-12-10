@@ -9,7 +9,8 @@
 #     for the Gradle wrapper, the Docker engine and its image store) and what Gradle does not own: the
 #     Testcontainers settings, the pinned GSD installation (AIDEV-07), the global GSD defaults, the MCP
 #     servers, the Platform token, colima, the Claude Code version, the project's Claude Code plugins (each
-#     one enabled in `.claude/settings.json` has an install for this clone), the git version the governance
+#     one enabled in `.claude/settings.json` has an install for this clone), the Codex CLI while
+#     `review.default_reviewers` names it, the git version the governance
 #     hooks need, the tracked `.claude` files, and the upstream-removal reminder (every docs/upstream record that
 #     is fixed upstream while its workaround markers remain, with its removal criteria).
 #   - Everything else runs as `./gradlew doctor`: the Node major (verifyNodeVersion), the formatter
@@ -19,7 +20,7 @@
 #
 # Usage: doctor.sh [--ci] [--help]
 #   --ci    skip the checks that only make sense on a developer machine (gsd, gsd-defaults, mcp,
-#           platform-token, colima, claude-code, claude-plugins and git); CI runs this mode
+#           platform-token, colima, claude-code, claude-plugins, codex and git); CI runs this mode
 #   --help  print this text
 # Environment (for the shell tests): DOCTOR_ROOT is the repository root (default: the parent of
 # this script's directory), DOCTOR_SKIP_GRADLE=1 skips the delegation to Gradle.
@@ -755,6 +756,45 @@ check_claude_plugins() {
   fi
 }
 
+# codex (local only, quick task 261210-fuf): the Codex CLI that GSD runs as the default cross-AI reviewer is installed while
+# `review.default_reviewers` in .planning/config.json names codex (ADR-0004, docs/tooling.md, section Reviews). Like
+# `claude-plugins`, the need comes from the project configuration, so the check follows a later policy change and skips
+# when another reviewer is configured. The Codex CLI is a host tool (Homebrew cask, signed in with `codex login`), not a
+# mise pin, so GSD finds it on PATH. Only the version field of `codex --version` is printed: doctor never runs
+# `codex login status` and never reads anything under ~/.codex, because those can name the account.
+check_codex() {
+  local_only codex && return
+  local jq config=$ROOT/.planning/config.json
+  if ! jq=$(find_jq); then
+    report warn codex "jq is needed to read review.default_reviewers and is not installed" "mise install"
+    return
+  fi
+  local names
+  # shellcheck disable=SC2016 # no shell variable in the jq program
+  if ! names=$("$jq" -r '(.review.default_reviewers // []) | if type == "array" then any(.[]; . == "codex") else false end' \
+    "$config" 2>/dev/null); then
+    report warn codex ".planning/config.json cannot be read as JSON, so the default reviewers are unknown" \
+      "restore it: git restore .planning/config.json"
+    return
+  fi
+  if [[ $names != true ]]; then
+    report skip codex "review.default_reviewers in .planning/config.json does not name codex"
+    return
+  fi
+  if ! has codex; then
+    report warn codex "review.default_reviewers names codex, but the codex CLI is not on PATH" \
+      "brew install --cask codex" "then sign in: codex login"
+    return
+  fi
+  local installed
+  installed=$(codex --version 2>/dev/null | awk 'NR == 1 && $1 == "codex-cli" { print $2 }') || installed=''
+  if [[ ! $installed =~ ^[0-9]+\.[0-9]+ ]]; then
+    report warn codex "cannot read the version from 'codex --version'" "brew reinstall --cask codex"
+    return
+  fi
+  report ok codex "$installed is installed for the GSD plan reviews (review.default_reviewers names codex)"
+}
+
 # The only place the minimum git version lives. It is the git release the governance hooks need (ADR-0015):
 # scripts/governance/ask-governed-edit.sh calls `git worktree list --porcelain -z` (git 2.36) and
 # `git rev-parse --path-format=absolute` (git 2.31). On an older git the edit hook fails closed and asks for every
@@ -946,6 +986,7 @@ main() {
   check_platform_token
   check_claude_code
   check_claude_plugins
+  check_codex
   check_git
   check_claude_tracking
   check_upstream_removal
