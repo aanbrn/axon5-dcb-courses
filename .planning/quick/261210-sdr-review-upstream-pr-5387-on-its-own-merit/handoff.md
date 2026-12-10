@@ -568,6 +568,170 @@ head, as the plan wants). `<X>` is detached at `BASE`, unchanged.
 - Left for Task 3: F-02, F-03, F-04 and F-05 (the comment on #5387) and F-07 (a code nit; a change would need the gates
   and a new round, so Task 3 decides it with that cost).
 
+## Final review dispositions
+
+Task 3 part 1 ran as a fresh executor on `30100c9c`, the commit that records round 1. `review-final-fresh-1.md` is the
+orchestrator's copy of round 1, verbatim (scratch paths already scrubbed to `<scratch>`; no local path in it). Round 1
+is the only and last round (no major finding). Each finding was checked against the code at the head of `<W>`
+(`4555efa250`, below `Kt:<line>`), core at `H5392` (`Core:<line>`) and `ReflectionUtils` at `BASE` (`RU:<line>`), all
+read with `git show` or from the working tree of `<W>`; nothing was written in `<W>`.
+
+- F-01 (minor, commit message of the companion commit): fixed by the orchestrator before Task 3
+  (`## Fresh-agent rounds`): the body of `3b2ab8b047` now says that the `SharedJvmName` test guards the comparison of
+  return types, and the broken wrap is fixed; tree unchanged.
+- F-02 (minor, comment on #5387, first point): confirmed. `Kt:149-151` calls `tagsForValue` once per key, and each call
+  traverses the value through `StreamSupport.stream(value.spliterator(), false)` (`Kt:258-263`); `Iterable`'s default
+  `spliterator()` asks for a new iterator, so an `Iterable` that reuses one iterator yields nothing for the second key,
+  and one built as `Iterable { stream.iterator() }` throws `IllegalStateException` on the second call, which
+  `Kt:152-154` wraps in `KotlinTagResolutionException`. The reviewer's probe gave both outcomes, and the body of #5392
+  names the same two ("only the first key did, or the resolution failed"). Fixed in the draft: "... yields tags for the
+  first key only, or fails to resolve, where core traverses it once for all keys."
+- F-03 (minor, comment on #5387, third point): confirmed. `RU:187-191` calls `setAccessible(true)` unless the member is
+  public and non-final in a public class (`RU:216-220`); for a public method of a public class in an exported package
+  that call succeeds without the package being opened, so the failure needs a package that is neither exported nor
+  opened (or a class that is not public). Core's own Javadoc at `H5392` says so (`Core:182-186`: "a class of a package
+  that is neither exported nor opened"). Fixed in the draft: "In a module that neither exports nor opens the payload's
+  package to Axon, ..." (the rest of the point unchanged, rewrapped).
+- F-04 (minor, comment on #5387, the count): confirmed, and it corrects point 3 of `## Divergence evidence`, which said
+  that a Java record has no Kotlin member and goes to core. A Java record can inherit a tagged value class member from a
+  Kotlin interface: `ReflectionUtils.methodsOf` finds the interface method, `TaggedMember.of` maps it to the Kotlin
+  function and marks it `differsFromDefault` (`Kt:166-193`), so the whole record is resolved by the Kotlin resolver
+  (`Kt:122`). That resolver creates one `TaggedMember` per tagged field and per tagged method, with no grouping
+  (`Kt:102-121`), so it reads the component's field and its tagged explicit accessor separately; core at `H5392` groups
+  the field under the tagged accessor (`Core:128`, `Core:168-180`) and reads it once. The reviewer's probe
+  (`ProbeRecord`, an explicit accessor returning `courseId.toUpperCase()`) gave `courseId=c-1` and `courseId=C-1` from
+  the Kotlin resolver against `courseId=C-1` from core. Fixed in the draft: a fourth point, "It reads the field of a
+  record component and its tagged explicit accessor separately, where core reads the accessor once for both. This
+  concerns a Java record that inherits a tagged value class member from a Kotlin interface.", and "in three points"
+  becomes "in four points". The record of part 2 lists four divergences.
+- F-05 (nit, comment on #5387, first sentence): accepted. #5387 works without #5392; only its adaptation waits for the
+  decision, so "depends on" overclaims. Fixed in the draft: "@smcvb, #5392 changes how `AnnotationBasedTagResolver`
+  reads tagged members, which affects this pull request." The comment on #5392 says "builds on core's tagging" and "I
+  suggest deciding this pull request first", which does not claim a merge dependency, so it stays as it is.
+- F-06 (nit, subject of the traversal commit): fixed by the orchestrator before Task 3 (`## Fresh-agent rounds`): the
+  subject of `4555efa250` is `[#5328] Traverse Iterable and Map values like AnnotationBasedTagResolver` (72 columns).
+- F-07 (nit, `Kt:224-230`, `member as Method` cast twice in the `else` branch of `declaredCallableOf`): confirmed and
+  answered, not changed. It is a style nit with no effect on behaviour (the `else` branch runs only for a `Method`,
+  because `TaggedMember.of` gets only fields and methods, `Kt:102-121`), and a `when` with an `else -> null` branch
+  would add a branch that no test can reach. A change in `<W>` now would need the gates of step D, a CodeRabbit run and
+  a new fresh round for two casts. If a maintainer or CodeRabbit raises it after the push, it goes in with the
+  adaptation to #5392, which changes the resolver again in any case.
+
+The draft on #5387 after these fixes: 313 words with the footer (`wc -w`), lines at most 120 columns, the mention first,
+the footer on its own line. The draft on #5392 and `pr-body-edit.md` are unchanged by round 1. The Codex review below
+then reworded the fourth point and the first two paragraphs again; the final texts are the draft files.
+
+## Codex review of the drafts
+
+The prompt (`codex-prompt-final.md`) is the head written for this run, then the three texts inlined in fences of four
+backticks as they stood after the round 1 fixes (draft on #5392, draft on #5387, `pr-body-edit.md`), then
+`## Notes for this run` with the sentences of Task 1 step C on the sandbox, path:line, the ratings, English and `.env`,
+and `## Output`. It names `BASE`, `PUB`, `HEAD` = `4555efa250d4dfee8f9ffee1d29a5684ca350c5e`, `H5392`, the path of the
+Kotlin resolver at `HEAD` and of `AnnotationBasedTagResolver` at `BASE` and `H5392`. Run on 2026-12-11 with
+`codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c model_reasoning_effort=high --cd <W>` (model and
+effort from `review.models.codex` and `review.effort.codex`), the prompt on stdin, about 6 minutes, 111,845 tokens, exit
+0; `<W>` was clean and at `4555efa250` afterwards. The review is `review-final-codex.md`, verbatim (no local path in
+it): 10 findings, 3 HIGH, 6 MEDIUM, 1 LOW, and the verdict "Hold publication until the delegation rule, #5392
+comparison, hook question, and migration wording are corrected." Each finding, checked against the code:
+
+- C-01 (MEDIUM, the delegation rule in all three texts): confirmed in part. `Kt:122` hands a payload to core only when
+  no tagged member `differsFromDefault`, so an untagged value class member does not keep a payload with the Kotlin
+  resolver, and a tagged member that `kotlinCallableOf` rejects throws during discovery (`Kt:204-216`) instead of
+  delegating. "A payload type without a value class member is resolved by core" stays true as a sufficient condition,
+  but "for the other payload types, this resolver repeats ..." overclaims. Fixed: the comment on #5387 says "A payload
+  type without a tagged value class member is resolved by `AnnotationBasedTagResolver` as a whole, unless this resolver
+  rejects one of its members, ... For a payload type that this resolver resolves itself, ..."; the comment on #5392 says
+  "unless it rejects a member, it hands a payload type without a tagged value class member to
+  `AnnotationBasedTagResolver` as a whole, and for the payload types it resolves itself ..."; and `pr-body-edit.md`
+  change 2 now ends "A payload type without a tagged value class member is resolved by core as a whole." (the rejection
+  is stated two items later in the body). The invalid-method delegation stays out of the comments: such a payload goes
+  to core, so it follows #5392 like the payloads the sentence names, and the reference guide states it
+  (`eventsourcing.adoc:68`).
+- C-02 (MEDIUM, first point, `toString()` per key and `forEachRemaining`): answered, no change. The point already says
+  that the tags of an `Iterable` are created once per key, which includes rendering the items once per key; a second
+  `toString()` call is observable only for an item with a side effect in `toString()`, and the switch from a stream to
+  `spliterator().forEachRemaining` at `H5392` (`Core:233-243`) gives the same tags. The single-pass outcomes are fixed
+  by F-02.
+- C-03 (HIGH, second point): confirmed in part, fixed. `ReflectionUtils.methodsOf` adds the methods of each declared
+  interface recursively without deduplication (`RU:296-305`, `RU:367-371`), so a method of an interface reached twice (a
+  diamond) is found twice and read twice by the Kotlin resolver (`Kt:108-121`); core at `H5392` groups by
+  `dispatchTarget` (`Core:134-142`). The point now reads "It invokes a tagged method once for every declaration of it
+  that it finds, such as one in a supertype and its override, where core invokes it once." Bridges: answered, no change,
+  as in `## Divergence evidence` (skipped by the Kotlin resolver, mapped to the bridged method by core, the same tags).
+  Coalesced keys: tags are a set in both resolvers, so only the number of calls differs, which the point states. The
+  same-name, other-return-type case is not a statement of the texts and is listed below as an open point for #5392.
+- C-04 (MEDIUM, third point): confirmed, fixed. Core prefers a declaration that is public, non-final, in a public class
+  of a package exported to the module of `ReflectionUtils` (`Core:193-202`), not merely one that needs no
+  `setAccessible`: a public non-final method of a public class in an unexported package skips `setAccessible`
+  (`RU:187-191`, `RU:216-220`) and still fails at `Method.invoke`. The point now says "with no fallback to a declaration
+  that Axon can read without `setAccessible`"; the outcome (the Kotlin resolver fails, core reads the interface method)
+  holds either way.
+- C-05 (MEDIUM, fourth point): confirmed, fixed. Core groups a tagged field under the component's accessor only when the
+  accessor itself is tagged (`Core:168-180`), which also holds for an implicit accessor that receives the annotation;
+  there the values are equal and only the number of reads differs. The point now reads "It reads a tagged record
+  component through its field and through its tagged accessor separately, where core reads the accessor once for both,
+  so an explicit accessor that returns another value adds a tag. This concerns a Java record that inherits a tagged
+  value class member from a Kotlin interface." The order of the reads is not a statement of the texts; no change for it.
+  The combined Java record case was run by the round 1 reviewer's probe (`courseId=c-1` and `courseId=C-1` against
+  `courseId=C-1`; see F-04), so Codex's "unverified by compilation" is settled.
+- C-06 (HIGH, "four points" incomplete): confirmed in part, fixed. The value class tags and keys, the
+  `KotlinTagResolutionException` and the rejection already differ from core at `BASE` and are the subject of #5387; the
+  comment now says "After #5392, besides the value class handling and the exception type that this resolver adds, it
+  would differ from core for those payload types in four points". The body's parity sentence (change 2: "Every other
+  supported member is tagged as by `AnnotationBasedTagResolver`, ...") and the test line are about tags and stay: the
+  parity cases compare tags (`AnnotationBasedKotlinTagResolverTest`, group `SameAsAnnotationBasedTagResolver`).
+- C-07 (HIGH, the hook question): answered, one cut. `defaultKeyOf(Member)` is asked per declaration, as core computes
+  the key (`Core:129`, `Core:139`), which is what the comment proposes. `readValue(Member, Object)` gets the selected
+  read member (`Core:207`); the Kotlin resolver derives the boxing from the member alone (`Kt:166-193`:
+  `kotlinCallableOf(member)` on its declaring class), and a group's declarations are a method and its overrides, which
+  all return the same value class (a Kotlin override of a value class function or getter keeps the mangled name and
+  return type), so the selected member suffices; bridges and exception wrapping would then be core's, which is the point
+  of the hook and of the "Alternatives in core" paragraph of the body. The question asks the maintainer's preference and
+  does not promise an implementation, so the signatures stay. Cut: "so the two could not drift apart" at the end of the
+  comment's last paragraph, which overpromised; the body's own "Alternatives in core" paragraph is the live text of the
+  published description, which the commits did not make untrue, and stays.
+- C-08 (MEDIUM, the body's example and value rule): answered, no change. The opening example of the body is live text
+  that the commits did not change; it states the problem (`course=<uuid>` against `course-<uuid>`) with the key of the
+  sample in the reference guide (`TagResolverExamples.kt:27-37`, `@EventTag(key = "course")`). The expansion of an
+  `Iterable` or `Map` value class and the `null` rule are documented in the reference guide (`eventsourcing.adoc:61`),
+  which the body points to as the documentation; the body is a summary of the change, not its specification.
+- C-09 (MEDIUM, the migration warning): answered, no change. Codex's evidence agrees with the sentence: the default
+  conflict check of a creation command handled without loading uses the tags of the first tagged event it appends
+  (`DefaultEventStoreTransaction.java:176-185` at `HEAD`: `EventCriteria.havingTags(tags)` of the tagged event), so
+  criteria built for sourcing that match both formats do not help it, which is what the body says; an explicit append
+  criteria override is a further option that the body does not rule out. The reference guide states the same
+  (`eventsourcing.adoc:104-105`). The parenthesis "(and keys, for a mangled getter or function)" is the same rule as
+  `eventsourcing.adoc:93`.
+- C-10 (LOW, test count and runs): answered, no change. The 39 tests in four nested groups are confirmed by Codex from
+  the source and by the Task 2 run (`<E>/test-j25-sdr.log`); the JDK 21 verify of the five modules and the JDK 25 run
+  are recorded under `## Gates` for the head's tree (the rewording of F-01 and F-06 kept every tree). The live body's
+  other sentences (#5328, #5374, "I kept this pull request to the Kotlin module") are unchanged live text.
+- Check 4 of the review (style: cut "So it should follow the semantics that this pull request introduces" and "One
+  question for that"): answered, no change. The first sentence is the reason for the suggested order, the second
+  introduces the question; both are short.
+- Check 5 of the review (the reference guide repeats the value, delegation and migration statements,
+  `eventsourcing.adoc:59-68,90-105`): read, no change needed in `<W>`. The guide already states the precise rules that
+  C-01, C-08 and C-09 ask for: the rejection (`:66`), the delegation of a payload without value class members or with an
+  invalid tagged function (`:68`), the expansion of an `Iterable` or `Map` value class and the `null` rule (`:61`), and
+  the creation-command caveat (`:104`).
+
+Open point for #5392 (from C-03, not a statement of the texts and no change in `<W>`): `ReflectionUtils.dispatchTarget`
+matches an override by name and parameter types without the return type (`isOverrideOrSame`, `RU:755-769` at `H5392`,
+the same blob at `BASE`), and the first match among `getDeclaredMethods()` wins (`RU:706-716`). A Kotlin class can
+declare two methods with one JVM name and the same parameters that differ only in the return type, such as the fixture
+`SharedJvmName` of the Kotlin tests (`@get:JvmName("count") val seats: Seats?` and `@EventTag fun count(): Int`). If
+both were tagged, core at `H5392` could map both to one target (`Core:138`) and read the group through one of them
+(`Core:141`, `Core:207`), so the other's keys would get the wrong value. With only the function tagged, the target may
+be the getter, but the group's read member is the function itself (`readMemberByTarget.merge(target, method, ...)`,
+`Core:141`), so the tags are right. Unverified by execution (the order of `getDeclaredMethods()` is unspecified); the
+Kotlin resolver at `HEAD` does not group and is not affected. It goes to the author with the approval message as a
+question for #5392, to be probed before that pull request changes.
+
+The draft on #5387 after both reviews: 352 words with the footer (`wc -w`); the draft on #5392: 111 words. Both keep the
+mention first, the footer on its own line and lines of at most 120 columns. `pr-body-edit.md` differs from the live body
+in the same 6 lines as before; change 2 of `## Body edit` now ends "A payload type without a tagged value class member
+is resolved by core as a whole."
+
 ## Next
 
-Task 3 (part 1: the dispositions of round 1 and the Codex second opinion on the texts; part 2: the record).
+Task 3 part 2 (steps C to F: the search right before the texts, UP-0004, UP-0020, gates and lint).
