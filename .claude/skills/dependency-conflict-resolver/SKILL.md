@@ -6,11 +6,12 @@ description: Diagnose and resolve Gradle and Spring classpath conflicts, version
 > **Project note** (added by this repository, not part of the upstream skill; ADR-0014 in `docs/adr/`). The ADRs in
 > `docs/adr/` and the `spike-findings-axon5-dcb-courses` skill win over this skill. The version authority is the
 > catalog `gradle/libs.versions.toml`, consumed through the `:platform` module (`.claude/CLAUDE.md`, Decision
-> Precedence): never add a version in a module build script. A library moves ahead of its BOM only through an
-> explicit `:platform` constraint that references a catalog alias, and the modules of one release train move only
-> together (`.planning/PROJECT.md`, Key Decisions). Dependency locking and `verification-metadata.xml` arrive in
-> Phase 6. Run Gradle through mise, as `mise x -- ./gradlew` with `--console=plain`. When a GSD agent uses this skill,
-> its own output format replaces the Output Contract below.
+> Precedence): never add a version in a module build script. A library family moves ahead of Spring Boot's BOM only
+> in `:platform`, through its own catalog BOM (as `jackson-bom` does), and a single library through an `api`
+> constraint that references a catalog alias; the modules of one release train move only together
+> (`.planning/PROJECT.md`, Key Decisions). Dependency locking and `verification-metadata.xml` arrive in Phase 6. Run
+> Gradle through mise, as `mise x -- ./gradlew` with `--console=plain`. When a GSD agent uses this skill, its own
+> output format replaces the Output Contract below.
 <!-- project-note:end -->
 
 # Dependency Conflict Resolver
