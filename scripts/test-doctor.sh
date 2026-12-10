@@ -1032,35 +1032,35 @@ assert_out "tracked lookalike verification skill" "^fail  claude-tracking: .clau
 assert_out "tracked lookalike verification skill" "^      fix: git rm --cached .claude/skills/verify-touched-modules-x/SKILL\\.md"
 
 fresh
-mkdir -p "$ENV/repo/.claude/skills/transaction-consistency-designer"
-echo "skill" >"$ENV/repo/.claude/skills/transaction-consistency-designer/SKILL.md"
-git -C "$ENV/repo" add -f .claude/skills/transaction-consistency-designer/SKILL.md
+mkdir -p "$ENV/repo/.claude/skills/spring-context-di-reasoning"
+echo "skill" >"$ENV/repo/.claude/skills/spring-context-di-reasoning/SKILL.md"
+git -C "$ENV/repo" add -f .claude/skills/spring-context-di-reasoning/SKILL.md
 run_doctor "$ENV"
-assert_code "tracked transaction skill" 0
-assert_out "tracked transaction skill" "^ok  claude-tracking: "
+assert_code "tracked context skill" 0
+assert_out "tracked context skill" "^ok  claude-tracking: "
 
 fresh
-mkdir -p "$ENV/repo/.claude/skills/transaction-consistency-designer/agents"
-echo "skill" >"$ENV/repo/.claude/skills/transaction-consistency-designer/SKILL.md"
-echo "interface:" >"$ENV/repo/.claude/skills/transaction-consistency-designer/agents/openai.yaml"
-git -C "$ENV/repo" add -f .claude/skills/transaction-consistency-designer/SKILL.md
-git -C "$ENV/repo" add -f .claude/skills/transaction-consistency-designer/agents/openai.yaml
+mkdir -p "$ENV/repo/.claude/skills/spring-context-di-reasoning/agents"
+echo "skill" >"$ENV/repo/.claude/skills/spring-context-di-reasoning/SKILL.md"
+echo "interface:" >"$ENV/repo/.claude/skills/spring-context-di-reasoning/agents/openai.yaml"
+git -C "$ENV/repo" add -f .claude/skills/spring-context-di-reasoning/SKILL.md
+git -C "$ENV/repo" add -f .claude/skills/spring-context-di-reasoning/agents/openai.yaml
 run_doctor "$ENV"
 assert_code "tracked Codex metadata" 1
-assert_out "tracked Codex metadata" "^fail  claude-tracking: .claude/skills/transaction-consistency-designer/agents/openai\\.yaml is tracked"
-assert_out "tracked Codex metadata" "^      fix: git rm --cached .claude/skills/transaction-consistency-designer/agents/openai\\.yaml"
+assert_out "tracked Codex metadata" "^fail  claude-tracking: .claude/skills/spring-context-di-reasoning/agents/openai\\.yaml is tracked"
+assert_out "tracked Codex metadata" "^      fix: git rm --cached .claude/skills/spring-context-di-reasoning/agents/openai\\.yaml"
 
 fresh
-mkdir -p "$ENV/repo/.claude/skills/transaction-consistency-designer-x"
-echo "skill" >"$ENV/repo/.claude/skills/transaction-consistency-designer-x/SKILL.md"
-git -C "$ENV/repo" add -f .claude/skills/transaction-consistency-designer-x/SKILL.md
+mkdir -p "$ENV/repo/.claude/skills/spring-context-di-reasoning-x"
+echo "skill" >"$ENV/repo/.claude/skills/spring-context-di-reasoning-x/SKILL.md"
+git -C "$ENV/repo" add -f .claude/skills/spring-context-di-reasoning-x/SKILL.md
 run_doctor "$ENV"
-assert_code "tracked lookalike transaction skill" 1
-assert_out "tracked lookalike transaction skill" "^fail  claude-tracking: .claude/skills/transaction-consistency-designer-x/SKILL\\.md is tracked"
-assert_out "tracked lookalike transaction skill" "^      fix: git rm --cached .claude/skills/transaction-consistency-designer-x/SKILL\\.md"
+assert_code "tracked lookalike context skill" 1
+assert_out "tracked lookalike context skill" "^fail  claude-tracking: .claude/skills/spring-context-di-reasoning-x/SKILL\\.md is tracked"
+assert_out "tracked lookalike context skill" "^      fix: git rm --cached .claude/skills/spring-context-di-reasoning-x/SKILL\\.md"
 
 fresh
-for skill in spring-kotlin-code-review spring-context-di-reasoning dependency-conflict-resolver; do
+for skill in spring-context-di-reasoning dependency-conflict-resolver; do
   mkdir -p "$ENV/repo/.claude/skills/$skill"
   echo "skill" >"$ENV/repo/.claude/skills/$skill/SKILL.md"
   git -C "$ENV/repo" add -f ".claude/skills/$skill/SKILL.md"
@@ -1070,13 +1070,13 @@ assert_code "tracked Kotlin backend skills" 0
 assert_out "tracked Kotlin backend skills" "^ok  claude-tracking: "
 
 fresh
-mkdir -p "$ENV/repo/.claude/skills/spring-kotlin-code-review-x"
-echo "skill" >"$ENV/repo/.claude/skills/spring-kotlin-code-review-x/SKILL.md"
-git -C "$ENV/repo" add -f .claude/skills/spring-kotlin-code-review-x/SKILL.md
+mkdir -p "$ENV/repo/.claude/skills/dependency-conflict-resolver-x"
+echo "skill" >"$ENV/repo/.claude/skills/dependency-conflict-resolver-x/SKILL.md"
+git -C "$ENV/repo" add -f .claude/skills/dependency-conflict-resolver-x/SKILL.md
 run_doctor "$ENV"
-assert_code "tracked lookalike review skill" 1
-assert_out "tracked lookalike review skill" "^fail  claude-tracking: .claude/skills/spring-kotlin-code-review-x/SKILL\\.md is tracked"
-assert_out "tracked lookalike review skill" "^      fix: git rm --cached .claude/skills/spring-kotlin-code-review-x/SKILL\\.md"
+assert_code "tracked lookalike dependency skill" 1
+assert_out "tracked lookalike dependency skill" "^fail  claude-tracking: .claude/skills/dependency-conflict-resolver-x/SKILL\\.md is tracked"
+assert_out "tracked lookalike dependency skill" "^      fix: git rm --cached .claude/skills/dependency-conflict-resolver-x/SKILL\\.md"
 
 # --- upstream-removal ----------------------------------------------------------------------------
 
