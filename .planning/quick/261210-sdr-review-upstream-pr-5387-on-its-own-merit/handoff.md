@@ -271,7 +271,54 @@ grouping and the new rows), the exception file stays at 32 lines and the guide k
 paragraph break more). The whole pull request (`BASE..HEAD`) is 1226 insertions and 2 deletions in 12 files (1156 and 2
 at `PUB`).
 
+## Local CodeRabbit review
+
+Step E, continuation executor (2026-12-10). Docker (colima) was still running from part 1. Each run uses
+`<R>/scripts/cr-run<n>-sdr.sh` (`review --committed --base-commit BASE --plain` inside `<W>`, output in
+`<E>/coderabbit-run-<n>.txt`).
+
+- Run 16, 2026-12-10 15:19Z to 15:28Z: CLI 0.9.7 (`coderabbit --version` right before the run, the pin of
+  `mise.upstream.toml`), head `53f80627afca8ccf15df3ca6e5302af2050e3426`, base
+  `a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, mode OSS (mode line: "This looks like a public open-source repository.
+  CodeRabbit will review it for free, and no organization will be billed. Free OSS limits apply."), comparison
+  `enhancement/5328/kotlin-tag-resolver → main`, 12 files. "No new findings", with 1 previous finding (the one listed
+  as previous since run 12: the delegate finding of runs 9 to 11, fixed by `60e101aafd` before `PUB`). The CLI
+  replaced itself during the run (`--version` after the run printed 0.9.9); `MISE_ENV=upstream mise install --force
+  http:coderabbit` restored the pin, and `--version` printed 0.9.7 again.
+
+## Codex review of the patch
+
+Prompt `codex-prompt-patch.md` (assembled by a script in the executor's scratchpad: the brief with `BASE`, `PUB`, the
+checks and the notes of this run (no network, the two sentences on English and `.env`), the author decision, the six
+approved findings (table rows and sections of `FINDINGS.md`), the test mapping, the live pull request body read with GET
+during run 16 (head still `PUB`, open, not a draft, last update 2026-12-08T14:37:42Z), `git log --format='commit %H%n%B'
+PUB..HEAD` and `git diff PUB HEAD`). Run: `codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c
+model_reasoning_effort=high --cd <W> --output-last-message <scratch>/review-patch-codex.md -` with the prompt on stdin,
+15:28:46Z to 15:33:20Z, exit 0. Review: `review-patch-codex.md`, 7 findings, verdict "The callable-matching regression
+blocks the push".
+
+Triage state: the executor verified the findings by reading the code and planned the dispositions below. The first
+write in `<W>` (the failing-first row of finding 1) was refused by the GSD worktree path guard (the active worktree
+root of the executor differs from the git root of `<W>`), so the executor stopped with `## TASK BLOCKED: path guard`
+(Execution split, step 3) before any change in `<W>`: `<W>` is clean at `53f80627af`, and nothing was folded. The main
+session runs the rest of step E.
+
+| # | Codex | Verified | Planned disposition |
+|---|-------|----------|---------------------|
+| 1 | HIGH: `hasSignatureOf` (`Resolver.kt:229-230` at the head) compares the JVM name and the parameter types only, and properties are searched before functions, so a tagged function can take the metadata of a getter with the same JVM name and parameters but another return type, and be boxed into that getter's value class. `PUB` compared `javaGetter == member` and `javaMethod == member`. | By reading, not yet by a build. Reachable only through an explicit `@get:JvmName` (a value class getter otherwise has a mangled name), and only with a getter of a nullable value class over a primitive (otherwise both JVM descriptors are equal and kotlinc reports a clash). Example: `class SharedJvmName(@get:JvmName("count") val seats: Seats?) : ResolvedByTestSubject() { @EventTag fun count(): Int = 7 }`: `seats` (getter `count()LSeats;`) matches the tagged `count()I`, its value class `Seats` has `box-impl(int)`, `getMemberValueType` of `count()I` is `int`, so the value `7` is boxed and tagged `count=seats_7` where core tags `count=7`. Whether kotlinc accepts the fixture is unverified. | Fix in F-05 (`c1006e0393`, where `hasSignatureOf` came in): compare the return type as well (`returnType == method.returnType`). Within one class a non-bridge method is unique by name, parameters and return type, so this equals the identity check of `PUB` for the class's own members and still matches the static `@JvmStatic` method against the companion's method, which has the same descriptor. Failing-first test: the row above in the parity table (`same tags as the AnnotationBasedTagResolver`, after the `Keys` row, description "a tagged function that shares its JVM name and parameters with a value class getter", expected `Tag.of("count", "7")`); red on the head, green with the fix, red again with only the fix reverted. Codex's extra proposal, a static-only companion fallback, would add a branch that no member can reach (a tagged member that reaches the fallback and matches a companion descriptor is a static field or method), so it is left out with that reason. |
+| 2 | MEDIUM: since F-06 a payload with a tagged function that returns a value class is resolved by the Kotlin path, so an unrelated tagged `Iterable` of that payload is traversed through `asSequence()` instead of core's `spliterator()` (F-01). | Confirmed by reading (`Resolver.kt:119`, `:253-265`); the input is the contrived one of F-01 (an `Iterable` whose `spliterator()` and `iterator()` disagree). | Not a new defect: F-01, which the author kept as it is ("All other rows stay as they are"); F-06 widens the payloads on that path from value class properties to value class properties and functions. List it for the author with that trade-off in the approval message (fix F-01: about +3 main lines and a test row; keep: the contrived input stays different from core). Not declined by the executor. |
+| 3 | LOW: the `InvocationTargetException` of `box-impl` stays in the cause chain since F-03 dropped the unwrap. | By reading and by the part 1 probe (see `### Implementation decisions`, F-03): `box-impl` calls the private constructor that only stores the value and does not run the `init` block, so it cannot throw for a value the member holds. | Answer with that reason; an unwrap would be an unreachable, untested branch. |
+| 4 | MEDIUM: the guide and KDoc overstate companion support (a companion function or getter without `@JvmStatic` stays in the `Companion` class, which neither resolver inspects); the migration sentence says the key loses the hash although a keyless `Map` value keeps its entry keys; the rejection message says "properties and functions ... only" although Java members are supported; "inspected once" for a `ClassValue`. | Confirmed by reading (`Resolver.kt:97-118`: discovery is `ReflectionUtils.fieldsOf` and `methodsOf` of the payload type; `:259-265`). | Fix in F-11 (`81976c24f6`) and F-05 for the message: name the companion members the JVM places in the class (`@JvmField`, `const val`, the backing fields of its properties and `@JvmStatic` functions and getters); state the key change as from `courseId-<hash>` to `courseId`, with "a `Map` value keeps its entry keys"; message "... supports tags in a Kotlin class on its properties and functions and on those of its companion object only, but the tagged member <name> of <class> is none of them" (the rejection test changes with it). "A supported payload type is inspected once" is the author's chosen wording (F-08 in the decision): list Codex's alternative ("cached per payload type", because `ClassValue` may compute a value more than once under contention) for the author. |
+| 5 | LOW: eight guide lines exceed 120 columns; the tracing condition is implicit. | The guide follows upstream's one-sentence-per-line rule (`.editorconfig`: `ij_asciidoc_one_sentence_per_line = true` for `*.adoc`; 20 lines over 120 columns in the page at `PUB`, 43 in `event-publishing.adoc`), so the width is the convention. Upstream `docs/CLAUDE.md` asks for "one main claim per sentence". | Answer the width with the convention; split the two long sentences (the exception routing at `guide.adoc:66`, the migration key sentence at `:90`) into one claim each, and name the tracing condition ("when event tags are added to tracing spans, tags are resolved before a handler handles a stored event, so ..."). |
+| 6 | LOW: two commit bodies overstate: F-06 says a function returning a value class always has a mangled name and returns the underlying value; F-10 says every asserted key is a row of the value class table, although the explicit assertions of core's mangled key shape are gone. | Confirmed by reading the messages (`<R>/scripts/msg-F06.txt`, `msg-F10.txt`) against `Resolver.kt:170-183` and the test mapping. | Reword both bodies with `git commit --fixup=reword:<sha>` and the non-interactive autosquash (sequence editor `true`), together with the folds of findings 1 and 4. |
+| 7 | LOW: the live body needs the edit for F-05 and F-06, 37 tests and the CodeRabbit summary. | Confirmed; the statements are listed under `## Behaviour and API changes for the body edit`. | Step F (part 2) writes `pr-body-edit.md`; the summary that CodeRabbit appended stays unchanged in the edit as the plan says (CodeRabbit regenerates it on its next review). |
+
+After the fixes of findings 1, 4 and 6, the plan asks for step D again on the folded head (`g-sdr.sh`, the JDK 25 run,
+the commit-alone builds, the formatter, Qodana with the probe, coverage) and one more CodeRabbit run (run 17, a copy of
+`cr-run16-sdr.sh` with `N=17`), then the dispositions above are final.
+
 ## Next
 
-Step E (the local CodeRabbit runs from run 16 with `<R>/scripts/cr-run16-sdr.sh`, then the Codex second opinion on the
-patch) runs in a continuation, because more than four findings were approved (plan, Execution split, step 3).
+The main session runs the rest of step E in `<W>` (the guard refuses executor writes there): the fixes of Codex findings
+1, 4 and 6 as planned above, step D again, CodeRabbit run 17, then commits `handoff.md`, `codex-prompt-patch.md` and
+`review-patch-codex.md` and continues with part 2 (steps F to H).
