@@ -1815,17 +1815,26 @@ the delegation rule, #5392 comparison, hook question, and migration wording are 
 
 Open points for the author's approval, besides the texts below:
 
-- A question for #5392, read from the code and not probed: `ReflectionUtils.dispatchTarget` matches an override by name
-  and parameter types only (`isOverrideOrSame`), and the first match among `getDeclaredMethods()` wins. A Kotlin class
-  can declare two methods with one JVM name and the same parameters that differ only in the return type, such as
-  `@get:JvmName("count") val seats: Seats?` and `fun count(): Int`. If both were tagged, #5392 could group them and read
-  one for both, so the keys of the other would get the wrong value. With only one of them tagged the tags are right,
-  because the group's read member is the tagged method itself. The Kotlin resolver of #5387 does not group and is not
-  affected. It should be probed before #5392 changes, and whether to raise it there is the author's call.
+- An item for the adaptation of #5387 to #5392, not a question for #5392: `ReflectionUtils.dispatchTarget`, which #5392
+  uses to group tagged methods and which upstream `main` already has, matches an override by name and parameter types
+  only (`isOverrideOrSame`), and the first match among `getDeclaredMethods()` wins. A probe on 2026-12-11 (the test
+  class of the Kotlin extension in a copy of each tree, JDK 21) with a Kotlin payload that tags both
+  `@get:JvmName("count") val seats: ProbeSeats?` and `fun count(): Int` gave `count=7, seats=seats_4` on `BASE` and
+  `count=7, seats=7` at `H5392`, in either declaration order; with only the function tagged both gave `count=7`. Java
+  source cannot declare two methods that differ only in the return type, and the pairs that the Java compiler generates,
+  a bridge and its covariant override, are one method, which `dispatchTarget` groups on purpose; only Kotlin with an
+  explicit `@JvmName` produces such a pair. The author decided on 2026-12-11 not to raise it on #5392: it is
+  Kotlin-specific, so it belongs to the Kotlin resolver. At the head of #5387 the Kotlin resolver does not group members
+  and compares the return type in `hasSignatureOf`, but such a payload needs no boxing or renaming, so it is handed to
+  core as a whole and would get the grouping of #5392 once it is merged. The adaptation covers it on either path: with
+  the hook, a one-line fix of `isOverrideOrSame` in core (the return type of the candidate assignable to that of the
+  method, which keeps covariant overrides) with a test on a Kotlin fixture; without the hook, the Kotlin resolver
+  resolves a payload type with clashing JVM names itself.
 - Not fixed in code: F-02, F-04, F-07 and F-09 of the merit review, the `box-impl` cause chain of the Codex review of
   the patch and the double cast of the final review, each with the reason given above.
-- Qodana: the new problems of the head are test fixtures that only reflection reads, which only the author's decision
-  accepts.
+- Qodana: the new problems of the head are test fixtures that only reflection reads (`Traversal.items`,
+  `TaggedFunctions.getMainCourse`, the members of `CompanionMembers` and `CompanionCourse`, and `SharedJvmName`), all of
+  the kinds already reported at `PUB`. The author accepted them on 2026-12-11.
 - Local CodeRabbit: runs 16 and 17 had no new finding, and no finding of an earlier run is open.
 
 The search right before the texts is the last paragraph of `Prior reports`: nothing changed them.
