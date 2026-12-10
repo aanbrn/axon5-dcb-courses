@@ -285,6 +285,10 @@ Step E, continuation executor (2026-12-10). Docker (colima) was still running fr
   as previous since run 12: the delegate finding of runs 9 to 11, fixed by `60e101aafd` before `PUB`). The CLI
   replaced itself during the run (`--version` after the run printed 0.9.9); `MISE_ENV=upstream mise install --force
   http:coderabbit` restored the pin, and `--version` printed 0.9.7 again.
+- Run 17, 2026-12-10, by the main session after the folds of `## Step E in the main session`: CLI 0.9.7 before the
+  run (`cr-run17-sdr.sh`, a copy of `cr-run16-sdr.sh` with `N=17`), head `1cde80d10b90a918291d4d022682945bac49dd52`,
+  base `BASE`, mode OSS, comparison `enhancement/5328/kotlin-tag-resolver → main`, 12 files. "No new findings", with
+  the same 1 previous finding. The CLI again replaced itself (0.9.9 after the run); the forced install restored 0.9.7.
 
 ## Codex review of the patch
 
@@ -317,8 +321,64 @@ After the fixes of findings 1, 4 and 6, the plan asks for step D again on the fo
 the commit-alone builds, the formatter, Qodana with the probe, coverage) and one more CodeRabbit run (run 17, a copy of
 `cr-run16-sdr.sh` with `N=17`), then the dispositions above are final.
 
+## Step E in the main session
+
+The GSD worktree path guard refused the continuation executor's first write in `<W>`, so the main session ran the rest
+of step E (Execution split, step 3).
+
+Author decisions of 2026-12-10 on the two points of the Codex review that changed an earlier decision:
+
+- F-01 is fixed after all (Codex finding 2): F-06 widened the payloads on the Kotlin path, and the fix is small.
+- The KDoc says that the tagged members of a supported payload type are "found through `kotlin-reflect` and cached per
+  payload type" (Codex finding 4), not "inspected once".
+
+Final dispositions of the Codex review of the patch:
+
+| # | Disposition |
+|---|-------------|
+| 1 | Fixed in F-05: `hasSignatureOf` compares the return type as well. The failing-first row `a tagged function that shares its JVM name and parameters with a value class getter` (fixture `SharedJvmName`, which kotlinc accepts) failed on `53f80627af` with `count=seats_7` instead of `count=7` (`<E>/red-sdr-codex1.log`) and passes with the fix (`<E>/green-sdr-codex1.log`). The static-only companion fallback is left out: no member can reach it. |
+| 2 | Fixed as F-01 in the new commit `1cde80d10b` (`[#5328] Traverse Iterable and Map values as AnnotationBasedTagResolver does`): `Iterable` values through `StreamSupport.stream(spliterator())`, `Map` values and entries through `stream()`. The failing-first row `an Iterable traversed through its spliterator` (fixture `DisagreeingIterable`) gave `via-iterator` without the fix (`<E>/red-sdr-F01.log`) and passes with it (`<E>/green-sdr-F01.log`). |
+| 3 | Not changed: `box-impl` cannot throw (part 1 probe); an unwrap would be an unreachable branch. |
+| 4 | Fixed: the rejection message (F-05) now reads "... supports tags in a Kotlin class on its properties and functions and on those of its companion object only, but the tagged member <name> of <class> is none of them", with its test; the KDoc and the guide (F-11) name the supported companion members (`@JvmField` and `const val` properties, the backing fields of other properties, `@JvmStatic` functions and getters), the key change "to `courseId`, unless its value is a `Map`, which keeps its entry keys", and "cached per payload type". |
+| 5 | Width answered by upstream's one-sentence-per-line convention; the two long guide sentences are split into one claim each, and the tracing condition is explicit ("When event tags are added to tracing spans, tags are also resolved before an event handler handles a stored event"). |
+| 6 | Fixed: the bodies of F-06 (mangling and the nullable value class over a primitive) and F-10 (only the explicit shape of the mangled keys is no longer asserted) are reworded, and the F-05 body names the return type check. |
+| 7 | For step F: `pr-body-edit.md` covers F-01, F-05 and F-06 and 39 tests. |
+
+The folds went in with `--fixup`, `--fixup=reword:` and `rebase -i --autosquash PUB` (sequence editor `true`); three
+conflicts in the test file (the F-05 layout before the `@Nested` regrouping of F-12) were resolved by hand, and the
+final tree equals the tree before the autosquash.
+
+`PUB..HEAD` in `<W>`, head `1cde80d10b90a918291d4d022682945bac49dd52`:
+
+- `f3550b4b62` [#5328] Read tagged members through ReflectionUtils
+- `c69b7d6c52` [#5328] Support tags on companion object members
+- `abdc753f04` [#5328] Box tagged functions that return a value class
+- `c5a8dc752f` [#5328] Drop the test that repeats the value class keys
+- `f5bc570ea1` [#5328] Tighten the documentation of the Kotlin tag resolver
+- `20eeb10812` [#5328] Group the tag resolver tests and use fragment tag descriptions
+- `1cde80d10b` [#5328] Traverse Iterable and Map values as AnnotationBasedTagResolver does
+
+Step D again on `1cde80d10b` (`UPSTREAM=292888621193010cf31637c2290113b4bc53f31b`, logs in `<E>`):
+
+- `verify` on JDK 21 (`g-sdr.sh`, `verify-j21-sdr.log`): `exit 0`, `You have 0 Checkstyle violations` in all 13
+  modules. The test class on Temurin 25 (`test-j25-sdr.log`): 39 tests, 0 failures. Commit-alone builds
+  (`commit-sdr-1.log` to `commit-sdr-7.log`): all `exit 0`; `<X>` is back at `BASE`.
+- Line width (`width-sdr.sh`): no Kotlin line over 120 columns in any new commit. Formatter (`format-sdr.log`): the
+  two Java fixtures "Formatted well", the module `pom.xml` "Needs reformatting" at the known line 18, unchanged.
+- Coverage of the resolver (`coverage-sdr-after.log`, 39 tests): lines 93 of 93, branches 102 of 103 (the missed
+  branch is the `hasSignatureOf` case at line 234 as before), instructions 751 of 751; the exception 2 of 2 lines.
+- The head's tests against the resolver of `PUB` (`red-sdr-PUB.log`): 39 tests, 5 failures and 2 errors, the defect
+  tests of F-01, F-03, F-05 and F-06.
+- Qodana (`qodana-gates-sdr.sh`): the probe reported (`qodana-probe-sdr.log`); the head run found 69 problems against
+  59 at `PUB`, no kind outside the accepted set, none in main code; the new ones are test fixtures that only reflection
+  reads (`SharedJvmName`, `Traversal`, the companion fixtures) and line shifts. No suppression, no baseline.
+- Merge with live upstream `main` (added by the author on 2026-12-10): in a throwaway clone, `1cde80d10b` merged with
+  `292888621193010cf31637c2290113b4bc53f31b` without conflicts (23 files of `main` changed, none of the 12 of the pull
+  request); `verify` of `PL` on JDK 21 (`merge-main-sdr.log`): `exit 0`, Checkstyle clean in 13 modules, 39 resolver
+  tests passed. The clone is deleted.
+- Nothing was pushed or posted; the fork branch is still at `PUB`.
+
 ## Next
 
-The main session runs the rest of step E in `<W>` (the guard refuses executor writes there): the fixes of Codex findings
-1, 4 and 6 as planned above, step D again, CodeRabbit run 17, then commits `handoff.md`, `codex-prompt-patch.md` and
-`review-patch-codex.md` and continues with part 2 (steps F to H).
+Part 2 (steps F to H) on the commit that records step E: divergence evidence at `H5392`, the drafts (including
+`pr-body-edit.md` with F-01, F-05, F-06 and 39 tests), `REVIEW-BRIEF-final.md` and the refs check.
