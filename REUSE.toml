@@ -54,7 +54,12 @@ SPDX-License-Identifier = "Apache-2.0"
 # after the front matter. They stay under the upstream MIT licence, and the second copyright line covers the project
 # note.
 [[annotations]]
-path = [".claude/skills/transaction-consistency-designer/SKILL.md"]
+path = [
+  ".claude/skills/dependency-conflict-resolver/SKILL.md",
+  ".claude/skills/spring-context-di-reasoning/SKILL.md",
+  ".claude/skills/spring-kotlin-code-review/SKILL.md",
+  ".claude/skills/transaction-consistency-designer/SKILL.md",
+]
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 Anton Yalyshev", "2026 Alexey Afanasyev"]
 SPDX-License-Identifier = "MIT"

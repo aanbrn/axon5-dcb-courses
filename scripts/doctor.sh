@@ -801,7 +801,7 @@ check_claude_tracking() {
   local tracked unexpected path count
   tracked=$(git -C "$ROOT" ls-files -- .claude)
   unexpected=$(printf '%s\n' "$tracked" |
-    grep -vE '^$|^\.claude/(settings\.json|CLAUDE\.md|skills/spike-findings-[^/]+/.*|skills/dynamic-consistency-boundaries/.*|skills/verify-touched-modules/.*|skills/(transaction-consistency-designer)/SKILL\.md)$' || true)
+    grep -vE '^$|^\.claude/(settings\.json|CLAUDE\.md|skills/spike-findings-[^/]+/.*|skills/dynamic-consistency-boundaries/.*|skills/verify-touched-modules/.*|skills/(dependency-conflict-resolver|spring-context-di-reasoning|spring-kotlin-code-review|transaction-consistency-designer)/SKILL\.md)$' || true)
   if [[ -z $unexpected ]]; then
     count=$(printf '%s\n' "$tracked" | grep -c . || true)
     report ok claude-tracking "only project-owned files are tracked under .claude ($count files)"

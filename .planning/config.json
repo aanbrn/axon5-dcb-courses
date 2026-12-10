@@ -111,7 +111,9 @@
     ],
     "gsd-code-reviewer": [
       ".claude/skills/spike-findings-axon5-dcb-courses",
-      "global:gradle-skills:gradle-best-practices"
+      "global:gradle-skills:gradle-best-practices",
+      ".claude/skills/spring-kotlin-code-review",
+      ".claude/skills/transaction-consistency-designer"
     ],
     "gsd-code-fixer": [
       ".claude/skills/verify-touched-modules"

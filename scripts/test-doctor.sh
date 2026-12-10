@@ -1059,6 +1059,25 @@ assert_code "tracked lookalike transaction skill" 1
 assert_out "tracked lookalike transaction skill" "^fail  claude-tracking: .claude/skills/transaction-consistency-designer-x/SKILL\\.md is tracked"
 assert_out "tracked lookalike transaction skill" "^      fix: git rm --cached .claude/skills/transaction-consistency-designer-x/SKILL\\.md"
 
+fresh
+for skill in spring-kotlin-code-review spring-context-di-reasoning dependency-conflict-resolver; do
+  mkdir -p "$ENV/repo/.claude/skills/$skill"
+  echo "skill" >"$ENV/repo/.claude/skills/$skill/SKILL.md"
+  git -C "$ENV/repo" add -f ".claude/skills/$skill/SKILL.md"
+done
+run_doctor "$ENV"
+assert_code "tracked Kotlin backend skills" 0
+assert_out "tracked Kotlin backend skills" "^ok  claude-tracking: "
+
+fresh
+mkdir -p "$ENV/repo/.claude/skills/spring-kotlin-code-review-x"
+echo "skill" >"$ENV/repo/.claude/skills/spring-kotlin-code-review-x/SKILL.md"
+git -C "$ENV/repo" add -f .claude/skills/spring-kotlin-code-review-x/SKILL.md
+run_doctor "$ENV"
+assert_code "tracked lookalike review skill" 1
+assert_out "tracked lookalike review skill" "^fail  claude-tracking: .claude/skills/spring-kotlin-code-review-x/SKILL\\.md is tracked"
+assert_out "tracked lookalike review skill" "^      fix: git rm --cached .claude/skills/spring-kotlin-code-review-x/SKILL\\.md"
+
 # --- upstream-removal ----------------------------------------------------------------------------
 
 # The marker word lives in a variable: written out after a comment opener, it would itself be a marker, and the
