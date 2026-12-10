@@ -281,8 +281,11 @@ Architecture not yet mapped. Follow existing patterns found in the codebase.
 |-------|-------------|------|
 | dependency-conflict-resolver | Diagnose and resolve Gradle and Spring classpath conflicts, version drift, and binary incompatibilities in Kotlin applications. Use when `NoSuchMethodError`, `ClassNotFoundException`, linkage errors, duplicate logging bindings, Jackson or Hibernate mismatches, or BOM-versus-explicit-version conflicts appear, and the fix must respect the repository's real version authorities. | `.claude/skills/dependency-conflict-resolver/SKILL.md` |
 | dynamic-consistency-boundaries | > Explain and reason about Dynamic Consistency Boundaries (DCB) and how Axon Framework 5 and Axon Server implement them. Use when the user asks about "DCB", "dynamic consistency boundary", "consistency boundary", "killing the aggregate", modeling consistency across multiple entities, "EventCriteria", "@EventCriteriaBuilder", "@EventTag", "@EventSourcedEntity", "Tag", tags vs streams, "AppendCondition", "SourcingCondition", "ConsistencyMarker", optimistic concurrency in the event store, how to choose a consistency boundary, why an aggregate is too big or too small, or how Axon Server's DCB event store (dcb.proto) sources and appends events with criteria. | `.claude/skills/dynamic-consistency-boundaries/SKILL.md` |
+| orchestrate-gsd | How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when the post-merge gate fails, when running /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step. | `.claude/skills/orchestrate-gsd/SKILL.md` |
+| reconcile-knowledge | Knowledge reconciliation before a phase ships. Use it at ship:pre of /gsd-ship (a project GSD capability injects the call), when shipping a phase, or when the author asks to reconcile memory. It extracts the phase learnings, reviews the auto-memories created or changed since the last reconciliation, routes each one with the author's approval and records the run. | `.claude/skills/reconcile-knowledge/SKILL.md` |
 | spike-findings-axon5-dcb-courses | Implementation blueprint from spike experiments. Requirements, proven patterns, and verified knowledge for building axon5-dcb-courses. Auto-loaded during implementation work. | `.claude/skills/spike-findings-axon5-dcb-courses/SKILL.md` |
 | spring-context-di-reasoning | Diagnose Spring application context startup failures, bean graph problems, missing or duplicate beans, circular dependencies, conditional auto-configuration mismatches, and profile-related wiring issues in Kotlin + Spring projects. Use when the app does not start, a bean is not created or is created unexpectedly, auto-configuration behaves strangely, or a minimal DI fix is needed instead of a broad rewrite. | `.claude/skills/spring-context-di-reasoning/SKILL.md` |
+| upstream-contribution | Working details for every text or patch that leaves this repository for an upstream project, on top of ADR-0013. Use it when drafting, reviewing or publishing an upstream issue, comment, forum post or pull request, when answering a maintainer, when planning, sizing or verifying an upstream fix, when triaging local CodeRabbit findings, or when reporting upstream status. | `.claude/skills/upstream-contribution/SKILL.md` |
 | verify-touched-modules | > Verification that every code-changing agent of this repository runs before it commits. Use after editing Kotlin sources, Gradle scripts, build-logic or the documents the architecture rules read, before every commit, before marking a review finding fixed and before marking a task or plan done. It maps the touched files to the Gradle check of each touched module, the architecture suite, the coverage rules and the Qodana gate, forbids suppressions and baselines, says how to wait for a gate without hanging and says what to report. | `.claude/skills/verify-touched-modules/SKILL.md` |
 <!-- GSD:skills-end -->
 
@@ -364,3 +367,19 @@ How a Claude Code session takes a change from branch to `main` in this repositor
   merge hook can resolve them, and when the author declines a prompt, stop and report instead of working around it.
   The orchestrator reads the governed diff of the branch (`git diff HEAD...<branch>`) before the author confirms the
   merge prompt.
+
+## Working Rules
+
+Short rules for every session. Long procedures for rare situations live in the project skills `upstream-contribution`,
+`orchestrate-gsd`, `reconcile-knowledge` and `verify-touched-modules`.
+
+- **Shipping.** `/gsd-ship` ships a verified phase only. A quick-task or docs branch ships through a pull request with
+  squash auto-merge; the `orchestrate-gsd` skill holds the steps and what "merge without waiting" allows.
+- **No half measures.** When a gate fails or a check is flawed, fix the root cause (the check itself when it is wrong)
+  and finish. Never offer to ship with a known open item or to defer the fix.
+- **Verify after every fix round.** After a code fixer, an executor or your own edit, run the `verify-touched-modules`
+  checks before the next gate, in the main session too.
+- **Lint before every push.** Run `mise x -- scripts/lint.sh` after committing, and `scripts/qodana.sh` when Kotlin
+  changed, because the hook sees only staged files.
+- **Captured output.** In zsh `echo` corrupts JSON escapes: pass data with `printf '%s'`, a here-string or a file, and
+  check the plumbing before blaming a tool.

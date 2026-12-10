@@ -274,6 +274,10 @@ scripts/qodana.sh
 scripts/doctor.sh
 tooling/doctor/**
 
+# The lint launcher. The required `lint` job runs `scripts/lint.sh --ci`, which holds every lint check of the job: an edit
+# to it alone can drop a check while CI stays green.
+scripts/lint.sh
+
 # The CI launchers of the required jobs. scripts/ci/retry-on-rate-limit.sh decides the exit status of every Gradle step of
 # `build`, `integration-test`, `functional-test`, `compose-smoke` and `doctor`: an edit to it alone can make those jobs
 # pass without running Gradle or fail on a retry that hides a real failure.

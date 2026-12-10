@@ -94,6 +94,15 @@ The chosen options are the decisions under Decision Outcome. The rejected altern
 32. No repository `AGENTS.md`. The final message of a review is stored as a file of the repository, and nothing makes it
     English.
 33. The English rule only in the GSD prompt. GSD owns that prompt, and a GSD update can change it.
+34. A rule in `.claude/CLAUDE.md` and the reconciliation skill run by hand, with no capability. Nothing reminds the
+    orchestrator at ship time, so the step would be skipped as soon as it is not on the author's mind.
+35. A `step` hook with `ref.skill`. GSD dispatches the skill as `gsd-<stem>`, the stem must be owned by the capability
+    itself, and a project skill with a `gsd-` name is pruned by the GSD installer.
+36. A global-scope install of the capability. It applies to every project on the machine, not only this repository.
+37. A blocking gate that halts the ship until a reconciliation record exists. The author chose an advisory step.
+38. Switching `features.global_learnings` on. It copies learnings out of the repository into a store that no pull request
+    reviews.
+39. Editing the memory at ship time, before the pull request merges. Knowledge would leave memory before `main` holds it.
 
 ## Decision Outcome
 
@@ -460,6 +469,67 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   `scripts/doctor.sh` checks it on a developer machine while `review.default_reviewers` names codex. `docs/tooling.md`,
   section "Reviews", has the setup and the second-opinion command.
 
+### Decision: knowledge is reconciled before a phase ships, through a project capability
+
+**What.** Before a phase ships, the orchestrator runs the project skill `reconcile-knowledge`
+(`.claude/skills/reconcile-knowledge/SKILL.md`). A project GSD capability delivers the call. Its source is
+`governance/gsd-capabilities/reconcile-knowledge/capability.json`: one contribution for the `orchestrator` role at
+`ship:pre`, an inline fragment that names the skill, no `when`, no configuration key and no gate. Its `engines.gsd` range
+is `>=1.24.0 <1.25.0`. The range is capped on purpose: a GSD minor update then turns the hook into a deliberate review
+item of the pin pull request, because the loop and contribution contract can change between releases. The skill extracts
+the learnings of the phase, reviews the Claude Code memories created or changed since the last reconciliation, routes
+each one, and asks the author to approve one table before anything changes.
+
+**Why.** Procedures that live only in the memory of one machine are not reviewed, not shared and lost with the machine.
+The author decided on 2026-12-10 to move them into the repository and to keep a recurring step that holds them there.
+A short rule that nearly every session needs goes to `.claude/CLAUDE.md`. A long procedure for a rare situation becomes
+a project skill. Memory keeps personal working style and facts about the author.
+
+**Install model.** The capability is installed per clone and per worktree with `capability install --scope project`. Only
+the source is committed, like the GSD pin. The bundle under `.gsd/capabilities/` and the ledger
+`.gsd-capabilities.json` are ignored. GSD records the consent in `~/.gsd/consent.json`, bound to the content hash of the
+bundle and to the path of the project, so a cloned repository cannot activate a capability by itself.
+
+**Spike of 2026-12-10.** The decision rests on a run in a scratch project with a temporary `GSD_HOME`, with GSD 1.24.0:
+
+- The install with `--scope project --yes` reported `installed`. It wrote only the ledger
+  `.gsd-capabilities.json` and `.gsd/capabilities/reconcile-knowledge/capability.json` into the project, and the consent
+  record into the temporary `GSD_HOME`.
+- `capability list --scope project --json` showed one row with scope `project` and status `active`.
+  `loop render-hooks ship:pre --raw` listed exactly one `contribution` into `orchestrator` from `reconcile-knowledge`,
+  next to the first-party `security` gate. Its fragment was equal to the source.
+- A second scratch project without an install had no entry. This is the silent miss of a fresh clone or a new
+  worktree, which the doctor step and the skill's self-check cover.
+- After the consent record was deleted, the row was `inactive` with the reason "no user consent record", and the hook was
+  gone. A new install with `--yes` made it `active` again.
+- After one character of the installed copy changed, the row was `inactive` again, so the consent is bound to the
+  content. `capability update reconcile-knowledge --scope project --yes` replaced the bundle from the source and made it
+  `active`. Without `--scope project`, `update` looks in the global scope and fails.
+- After the source changed, the row stayed `active` with the old installed copy until `update` ran. The doctor step
+  compares the files for that reason.
+- The validator required a `runtimeCompat` object, as the first-party manifests have it. That was the only change to the
+  draft manifest.
+- The install does not make the installed bundle self-ignored: `.gsd/` has no ignore file of its own in a fresh
+  checkout, so `.gitignore` names `/.gsd/` and `/.gsd-capabilities.json`.
+
+**Controls.**
+
+- Doctor's `gsd-capabilities` step warns, with the exact install, update or enable command, when a source is not
+  installed, not active, different from its installed copy, outside the `engines.gsd` range of the installed GSD (the
+  fix is to raise the range in the source and update, because an install is refused by the same range) or listed as
+  active while `loop render-hooks` does not list its hook (a configuration toggle can turn the hook off without
+  changing the list row). A list that is not an array of objects is a warning too, never an abort.
+- The skill checks the install itself at ship time.
+- `.claude/settings.json` asks before `capability install` and `capability update`, because both replace the bundle and
+  record consent.
+- The source lives under `governance/`, a governed path, so a change needs the `governance-approved` label.
+- `.planning/config.json` is untouched, so `checkGsdConfigPolicy` is unaffected. `features.global_learnings` stays unset
+  and therefore off, and `features.graduation` is unchanged. Graduation promotes recurring clusters across phases with
+  its own approval, and this step does not repeat it.
+
+**Record.** Each run appends one section to `.planning/knowledge-reconciliation.md`. The heading time of the last section
+is the baseline of the next run. Memory edits follow only after the phase pull request merges.
+
 ### Consequences
 
 - Every configuration change is a reviewed two-file pull request that carries the `governance-approved` label.
@@ -485,6 +555,10 @@ Why: an independent model family should review the plans in `/gsd-review --phase
 - REVIEWS.md records the model with its effort suffix.
 - A Bash call may run 30 minutes.
 - Keeping Codex away from `.env` rests on the model following `AGENTS.md`.
+- A clone or a worktree without the capability install skips the reconciliation silently at ship time. Only doctor's
+  warning and the skill's self-check say so.
+- A GSD minor update needs a bump of the `engines.gsd` range of the capability, or its hook disappears.
+- Every phase ship costs an extraction and an approval round.
 
 ## More Information
 
@@ -527,3 +601,6 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   sandbox or configuration (then enforce the `.env` rule there), when Claude Code raises its default Bash cap, when a
   second maintainer prefers another reviewer, and when a GSD install for the Codex runtime would write its own
   `AGENTS.md`.
+- Knowledge reconciliation: revisit when a GSD release changes the capability or loop contract (check this during the
+  GSD update review in `docs/tooling.md`, section "GSD updates"), when the orchestrator skips a reconciliation despite
+  the contribution (that would argue for the blocking gate), and when a second maintainer arrives.

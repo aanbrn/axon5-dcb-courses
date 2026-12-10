@@ -48,3 +48,7 @@ pre-commit:
     - name: shellcheck
       glob: "*.sh"
       run: mise x -- shellcheck {staged_files}
+
+    # No glob: every staged file is checked, and the exclude list of .editorconfig-checker.json still applies.
+    - name: editorconfig
+      run: mise x -- editorconfig-checker {staged_files}

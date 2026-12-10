@@ -110,8 +110,8 @@ and deleted otherwise. One entry per review run, with:
   (ADR-0013, amendment of 2026-12-08, and `docs/tooling.md`);
 - the upstream repository, the base revision (the full SHA passed to `--base-commit`) and the reviewed head;
 - the mode, OSS or Free, and how it was determined;
-- every finding with its resolution, either fixed with the commit or answered with the reason. A run without findings
-  says so.
+- every finding with its resolution: fixed with the commit, or kept by the author's decision with the date and where the
+  pull request answers it (ADR-0013, second amendment of 2026-12-10). A run without findings says so.
 
 ## Upstream issue draft
 
