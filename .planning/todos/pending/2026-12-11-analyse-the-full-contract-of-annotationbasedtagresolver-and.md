@@ -39,9 +39,9 @@ case. Until then, an exotic finding on #5387 is answered by its boundary rule (i
 points at this proposal, without a new change.
 
 Publication, as agreed with the author on 2026-12-11: no comment on #5372, which is an optimization and not a contract
-question, and nothing that could read as if #5392 were incomplete. Check `CONTRIBUTING` first for where AxonIQ wants larger proposals (issue, forum or Discussions). Open one issue
-with the proposal, motivated by #5328 and #5387; offer to move to the forum if the maintainers prefer a discussion
-there.
+question, and nothing that could read as if #5392 were incomplete. Check `CONTRIBUTING` first for where AxonIQ wants
+larger proposals (issue, forum or Discussions). Open one issue with the proposal, motivated by #5328 and #5387; offer to
+move to the forum if the maintainers prefer a discussion there.
 
 Candidate gray zones, hypotheses until probed: a record whose explicitly declared accessor is tagged with the same key
 as its component and returns another value gets both values (observed in UP-0020); static members (verified: read, untested); the boxed getter that
