@@ -8,6 +8,6 @@
 # review).
 
 [tools."http:coderabbit"]
-version = "0.9.7"
+version = "0.9.8"
 url = "https://cli.coderabbit.ai/releases/{{ version }}/coderabbit-{{ os(macos=\"darwin\") }}-{{ arch() }}.zip"
 checksum_url = "https://cli.coderabbit.ai/releases/{{ version }}/SHA256SUMS"
