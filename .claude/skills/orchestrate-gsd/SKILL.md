@@ -14,6 +14,17 @@ record that prompted it.
 The "No deviation from GSD" rule of `.claude/CLAUDE.md` holds. The refinements below are the approved exceptions. For
 anything else that does not fit a workflow, stop and ask the author.
 
+## Plan checker
+
+- A plan-checker warning that `type="tracer"` is not a valid task type is a known false positive of GSD 1.24.0
+  (UP-0031, open-gsd/gsd-core#7162). Keep the tracer and do not revise the plan for it.
+- A revision prompt for other issues leaves this warning out and tells the planner to keep `type="tracer"`.
+- When this warning is the only reason left after the last check, choose Force proceed. Every other issue still goes to
+  the revision, as the workflow says.
+- Drop this rule once UP-0031 is `fixed-upstream` and the project runs the fixed release.
+- Reason: quick task 261211-k1a, where the revision changed the tracer to `auto` and the executor ran it without the
+  tracer feedback gate, and quick task 261211-mho, where it was one of the two warnings left after the second check.
+
 ## Executor dispatch context
 
 - In every `gsd-executor` dispatch, the `<execution_context>` block lists these GSD files by absolute path of the main
@@ -59,6 +70,20 @@ and get the author's yes first.
 - Present the remaining checkpoints at once, each with a `file:line` pointer and what exactly to confirm.
 - Reason: in the phase 3 UAT on 2026-11-30, 20 of 25 checkpoints were already proven by tests.
 
+## Verification before the merge
+
+- When a file that the verifier covered changes after the verification, a fix for a CI failure included, the verifier
+  runs again before the merge: for a quick task through `.claude/gsd-core/workflows/quick/steps/quick-verification.md`,
+  for a phase through `/gsd-execute-phase N`, which resumes at the verification gates. Push the fix together with the new
+  report, so that auto-merge cannot merge the fix alone.
+- Before the pull request merges, this command must not report `stale` for the quick or phase directory:
+  `node .claude/gsd-core/bin/gsd-tools.cjs query verification.status <dir>`. For a quick task its `next_command` names
+  `/gsd-execute-phase`, which does not apply.
+- The check holds until the task's own pull request merges. A later task that changes a covered file makes the merged
+  report stale again, and that report stays as it is: 261211-k1a reports `stale` again since pull request #144.
+- Reason: quick task 261211-k1a, where the wait-test fix `f088a0eb` landed after the verification and the report went
+  stale (repaired in pull request #143).
+
 ## Next-step suggestions
 
 Before naming `/gsd-audit-milestone`, check `ROADMAP.md` for unfinished phases of the milestone. While any remain, suggest
@@ -69,6 +94,7 @@ of that interim audit is a pending todo.
 ## Shipping a phase
 
 - `/gsd-ship` is for phases only (`.claude/CLAUDE.md`, "Working Rules").
+- The merge waits for the check of "Verification before the merge" above.
 - At `ship:pre`, the `reconcile-knowledge` capability injects the reconciliation. When the doctor step
   `gsd-capabilities` warns for this checkout, install the capability first (`docs/tooling.md`, "Knowledge
   reconciliation"), or run the skill by hand before the push.
@@ -82,9 +108,11 @@ This is the procedure behind the shipping rule of `.claude/CLAUDE.md`, "Working 
 1. Push the `gsd/phase-<N>-<slug>` branch.
 2. Run `gh pr create` with a Summary section, a Verification section and the Claude Code footer. Keep `owner/repo#N`
    references and upstream URLs out of the body, because GitHub would cross-reference the upstream thread.
-3. Run `gh pr merge --squash --auto`.
-4. Add no ship-note commit to `STATE.md`. The quick workflow's docs commit records the task.
-5. Do the cleanup of `.claude/CLAUDE.md`, "Agent Git Workflow", after the merge.
+3. When the task has a `VERIFICATION.md`, check `verification.status` as "Verification before the merge" says, and
+   verify again before the merge when it reports `stale`.
+4. Run `gh pr merge --squash --auto`.
+5. Add no ship-note commit to `STATE.md`. The quick workflow's docs commit records the task.
+6. Do the cleanup of `.claude/CLAUDE.md`, "Agent Git Workflow", after the merge.
 
 The author's merge approval covers only the pull requests that it names. "Merge without waiting" means no further
 confirmation: auto-merge once `ci-success` and `governance-success` are green, and never bypass the `main` ruleset.

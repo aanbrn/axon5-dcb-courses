@@ -79,8 +79,9 @@ The rest of GSD treats `tracer` as a valid type with the fields of `auto`:
 ## Workaround
 
 None in code, and no file carries a marker. When the checker raises this warning, the orchestrating session keeps
-`type="tracer"`; when it is the only reason left after the second check, it chooses "Force proceed" with the author's
-approval.
+`type="tracer"`; when it is the only reason left after the second check, it chooses "Force proceed" as the
+`orchestrate-gsd` skill prescribes (`.claude/skills/orchestrate-gsd/SKILL.md`, section "Plan checker"), by the author's
+decision of 2026-12-11, instead of asking for an approval each time.
 
 ## Removal criteria
 

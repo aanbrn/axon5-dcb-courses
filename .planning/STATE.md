@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-11T11:34:24.250Z"
+last_updated: "2026-12-11T12:56:27.370Z"
 last_activity: 2026-12-11
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: cfd7ba76bdc9b68f4dd38f09c6dbe0590c98b185
+state_head: b7c5b646403b412fe744eafafb9b61ec7479f6ad
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-11 - Completed quick task 261211-axc: Record the 5387 publication and answer the third CodeRabbit review of 5387 (publication awaits approval)
+Last activity: 2026-12-11 - Completed quick task 261211-q1r: Amend the upstream and orchestration process rules
 
 Progress: [██░░░░░░░░] 23%
 
@@ -155,7 +155,6 @@ Recent decisions affecting current work:
 - [2026-12-10] [planning] Plan Phase 4 and review its plans with Codex — [todo file](.planning/todos/pending/2026-12-10-plan-phase-4-and-review-its-plans-with-codex.md) — Needs - Run `/gsd-plan-phase 4`.
 - [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
-- [2026-12-11] [tooling] Bound the contract of every upstream fix in the process rules — [todo file](.planning/todos/pending/2026-12-11-bound-the-contract-of-every-upstream-fix-in-the-process-rule.md)
 
 ### Blockers/Concerns
 
@@ -368,6 +367,7 @@ Recent decisions affecting current work:
 | 261211-mho | Isolate the environment of the shell tests that run CI scripts and enforce it in the shell-tests lint step | 2026-12-11 | 9988813f | [261211-mho-isolate-the-environment-of-the-shell-tes](./quick/261211-mho-isolate-the-environment-of-the-shell-tes/) |
 | 196 | Record UP-0031: the GSD plan checker reports a tracer task as an invalid task type | 2026-12-11 | 08b12af4 | — |
 | 197 | Record the publication of UP-0031 as open-gsd/gsd-core#7162 | 2026-12-11 | cfd7ba76 | — |
+| 261211-q1r | Amend the upstream and orchestration process rules: bounded contract of upstream fixes, plain upstream issue texts, re-verification after late changes and the tracer false positive | 2026-12-11 | b7c5b646 | [261211-q1r-amend-the-upstream-and-orchestration-pro](./quick/261211-q1r-amend-the-upstream-and-orchestration-pro/) |
 
 ## Deferred Items
 

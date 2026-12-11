@@ -8,6 +8,8 @@ files:
   - .claude/skills/upstream-contribution/SKILL.md:51
   - docs/upstream/0004-tag-resolver-value-classes.md:1193-1197
   - .planning/quick/261210-sdr-review-upstream-pr-5387-on-its-own-merit/FINDINGS.md:63
+completed: 2026-12-11
+status: completed
 ---
 
 ## Problem
@@ -50,3 +52,20 @@ Candidate question for the maintainers under rule 4, to be decided by the author
 static members, because `ReflectionUtils.fieldsOf` and `methodsOf` do not filter them out, and its tests cover no
 static member (checked at `a43b1e85c1` on 2026-12-11). Whether tags on static members, which have one value for every
 event of the type and in Kotlin come from companion object members placed in the outer class, are intended is unknown.
+
+## Outcome (2026-12-11)
+
+Done by quick task 261211-q1r.
+
+- Rules 1 to 4 landed in the ADR-0013 amendment of 2026-12-11 (its first four bullets: Contract of a fix, Triage
+  against the contract, Widening the contract, Behaves as core), in the section Contract of
+  `docs/templates/upstream-record.md` and in the working steps of the upstream-contribution skill.
+- UP-0004 has its section Contract, with the companion widening of `3b2ab8b047`, marked `widens the contract`, and the
+  boundary of `f2ec1bb865`, which replaced `f7814d5629` (formerly `18594a5815`) before publication.
+- The other open fix pull requests (UP-0001, UP-0020, UP-0022 and UP-0025) get their section Contract under the
+  transition rule of the amendment.
+- The candidate question for the maintainers was already published before this task, as comment 7609591810 on #5387 on
+  2026-12-11, and UP-0004 records it, so this part was already done and nothing went upstream.
+- Overlap with the pending todo on an explicit contract for `AnnotationBasedTagResolver`: that todo proposes the
+  contract of core itself (probe matrix, classification, one proposal to the maintainers) and gives rule 4 a ready map.
+  It stays pending and unchanged, and its `files:` list still names this todo's pending path.
