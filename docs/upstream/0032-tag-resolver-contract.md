@@ -2,10 +2,10 @@
 id: "UP-0032"
 product: "axon"
 product-version: "5.5.0-SNAPSHOT"
-status: "open"
+status: "reported"
 workaround: false
-upstream: []
-reported: null
+upstream: ["https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865"]
+reported: "2026-12-11"
 updated: "2026-12-11"
 ---
 
@@ -367,10 +367,15 @@ Indirectly covered behaviours, asked about separately:
 - `value-class-payload-members`: is it intended that a tagged property of a value class payload fails the resolution,
   because its JVM getter takes the underlying value as a parameter?
 
-Status: approved by the author on 2026-12-11 after six review rounds by a fresh agent and Codex; the author asked for
-every gray zone and the two `indirect` behaviours to be named, so that the maintainers see the full scope. Not posted
-yet: the forum answered `502 Server Error` at approval time, so the search of the section Prior reports is repeated
-before the author enters the post in the browser as the Discourse paragraph of ADR-0013 prescribes.
+Status on 2026-12-11: approved by the author after six review rounds by a fresh agent and Codex; the author asked for
+every gray zone and the two `indirect` behaviours to be named, so that the maintainers see the full scope. Posted as
+[topic 6865](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865) in the category Axon Framework at 16:23:37Z, after a repeated search right before posting found
+no new topic. At the author's request the agent posted it from the author's own logged-in session, through the
+Discourse `POST /posts.json` call of a Playwright browser, instead of the author entering it by hand as the Discourse
+paragraph of ADR-0013 prescribes; the author signed in themselves, and the agent never saw the credentials. Discourse
+allows a new user two links per post, so with the author's approval the links to the issues #5372 and #5328 became
+plain text (`AxonFramework issue #5372` and `AxonFramework issue #5328`). The title line and the block below match the
+posted title and body, read back from `/raw/6865/1` on 2026-12-11.
 
 Title: AF5: Which @EventTag behaviours are intended?
 
@@ -389,7 +394,7 @@ Members:
 - In my generic and covariant override tests with both declarations tagged, `javac` copied `@EventTag` to the synthetic bridge method, so the override ran three times and produced one distinct tag.
 - When a subclass field and the superclass field it shadows are both tagged and hold different values, the event gets two tags under the same key, one with each value.
 - For an inner class payload, the tagged fields of the enclosing instance are not read.
-- A tagged record component and its tagged explicit accessor that returns a different value give two tags under the same key (this case is in [issue #5372](https://github.com/AxonIQ/AxonFramework/issues/5372)).
+- A tagged record component and its tagged explicit accessor that returns a different value give two tags under the same key (this case is in AxonFramework issue #5372).
 
 Keys:
 
@@ -406,7 +411,7 @@ Values:
 
 Kotlin makes this harder, because the compiler renames members and adds members that the source does not show:
 
-- In my test, a tagged property of a value class type gave the underlying value as the tag value, not the `toString()` of the value class ([issue #5328](https://github.com/AxonIQ/AxonFramework/issues/5328)).
+- In my test, a tagged property of a value class type gave the underlying value as the tag value, not the `toString()` of the value class (AxonFramework issue #5328).
 - A boxed value class payload is tagged through its annotated underlying field.
 - `@get:EventTag` on a property `id` of a value class type tags a getter that the compiler names with a hash suffix, such as `getId-X5oRauM`, so the key becomes `id-X5oRauM`.
 - With `@get:JvmExposeBoxed` added, both getters carry `@EventTag`, so the one property gives two tags.
