@@ -3,19 +3,29 @@ name: Gradle wrapper validation
 # Checks gradle/wrapper/gradle-wrapper.jar against the wrapper checksums that Gradle publishes. `setup-gradle` already
 # validates the wrapper in every Gradle job of ci.yml, and that stays the merge gate through `ci-success`. This workflow
 # exists because OpenSSF Scorecard's Binary-Artifacts check accepts the committed jar only when a workflow uses the
-# dedicated action and a run of that workflow file succeeded on the newest commit of `main`
-# (https://github.com/ossf/scorecard/blob/main/checks/raw/binary_artifact.go).
+# dedicated action and a run of that workflow file succeeded on the newest commit of `main` (Scorecard v5.7.0,
+# https://github.com/ossf/scorecard/blob/d7552fb3cdc05e9f6426177d3328887304fce554/checks/raw/binary_artifact.go).
 #
 # It is a workflow of its own because a run of ci.yml succeeds only when every one of its jobs does, up to an hour after
 # the push, and because ci.yml is an input of the build-logic TestKit suite decision
-# (scripts/ci/functional-test-inputs.sh). It declares no `paths` filter on either trigger, so every commit of `main`
-# gets its own successful run. It is deliberately not a required context
-# (docs/adr/0001-workflow-permissions-and-required-checks.md). A Scorecard run that the same push starts sees the jar as
-# validated only if this run finished first; otherwise the next Scorecard run, weekly or dispatched by hand, does.
+# (scripts/ci/functional-test-inputs.sh). The push trigger has no `paths` filter, so every commit of `main` gets its own
+# successful run. It is deliberately not a required context (docs/adr/0001-workflow-permissions-and-required-checks.md).
+#
+# It has no pull-request trigger. Scorecard reads only the first page of 30 successful runs of this file, with no
+# branch filter
+# (https://github.com/ossf/scorecard/blob/d7552fb3cdc05e9f6426177d3328887304fce554/clients/githubrepo/workflows.go#L39-L52),
+# so pull-request runs could push the run of `main` out of that page before a weekly or dispatched Scorecard run.
+# Pull requests already validate the wrapper through `setup-gradle` in ci.yml.
+#
+# The Scorecard workflow waits for this workflow: its `wrapper-validation` job runs
+# scripts/ci/wait-for-wrapper-validation.sh before the analysis. The analysis therefore sees this run's result for the
+# same commit, unless `main` moved on in the meantime. In that case the next queued Scorecard run, which waits for its
+# own commit, settles the result. Renaming this file requires changing the constant in that script, which
+# scripts/ci/test-wait-for-wrapper-validation.sh checks, and that test also guards the trigger list below. No other
+# workflow may use the validation action, because Scorecard takes the first workflow file that uses it.
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions: {}

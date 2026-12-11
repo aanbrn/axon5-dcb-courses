@@ -986,15 +986,28 @@ to the base commit passed.
   which caps every push including automatic rebases, is the next step if CI still queues.
 - Gradle wrapper validation. `.github/workflows/gradle-wrapper-validation.yml` checks
   `gradle/wrapper/gradle-wrapper.jar` against the wrapper checksums that Gradle publishes, with
-  `gradle/actions/wrapper-validation`, on every pull request, every push to `main` and on manual dispatch. `setup-gradle` already validates the wrapper in every Gradle job of
-  `ci.yml` (its `validate-wrappers` input defaults to true), and that stays the merge gate through `ci-success`. The
-  separate workflow is for OpenSSF Scorecard: its Binary-Artifacts check accepts the committed jar only when a workflow
-  uses the dedicated action and a run of that workflow file succeeded on the newest commit of `main` (see
-  [`binary_artifact.go`](https://github.com/ossf/scorecard/blob/main/checks/raw/binary_artifact.go)). Hence it has no
-  path filter, lives apart from `ci.yml` (whose run succeeds only when every job does, up to an hour after the push) and
-  is not a required context (ADR-0001). A Scorecard run that the same push starts counts the jar only if the validation
-  run finished first; otherwise the next weekly or manually dispatched Scorecard run does. After a failed run on `main`,
-  rerun it or dispatch the workflow, or Scorecard reports the jar again.
+  `gradle/actions/wrapper-validation`, on every push to `main` and on manual dispatch. `setup-gradle` already validates
+  the wrapper in every Gradle job of `ci.yml` (its `validate-wrappers` input defaults to true), and that stays the merge
+  gate through `ci-success`. The separate workflow is for OpenSSF Scorecard: its Binary-Artifacts check accepts the
+  committed jar only when a workflow uses the dedicated action and a run of that workflow file succeeded on the newest
+  commit of `main` (see
+  [`binary_artifact.go`](https://github.com/ossf/scorecard/blob/d7552fb3cdc05e9f6426177d3328887304fce554/checks/raw/binary_artifact.go),
+  Scorecard v5.7.0). Hence it has no path filter, lives apart from `ci.yml` (whose run succeeds only when every job
+  does, up to an hour after the push) and is not a required context (ADR-0001). It has no pull-request trigger, because
+  Scorecard reads only the first page of 30 successful runs of the file, with no branch filter (see
+  [`workflows.go`](https://github.com/ossf/scorecard/blob/d7552fb3cdc05e9f6426177d3328887304fce554/clients/githubrepo/workflows.go#L39-L52)),
+  so pull-request runs could push the run of `main` out of that page. Pull requests still validate the wrapper through
+  `setup-gradle` in `ci.yml`. A push starts the Scorecard workflow and this workflow at the same time, so the first job
+  of the Scorecard workflow runs `scripts/ci/wait-for-wrapper-validation.sh`. It polls the runs of
+  `gradle-wrapper-validation.yml` for the pushed commit until one succeeded or all completed, for at most about ten
+  minutes. The analysis runs after it, even when the wait fails, so Scorecard still publishes and then reports the jar.
+  The wait is a separate job because the Scorecard publication verifier allows only allowlisted `uses` steps in the job
+  that calls scorecard-action. The Scorecard workflow has no `workflow_run` trigger on the validation, because zizmor
+  reports that trigger as dangerous. Only `gradle-wrapper-validation.yml` may use the validation action, because
+  Scorecard takes the first workflow file that uses it. When another push lands on `main` during a Scorecard run, that
+  run can report the jar, because it waits for its own commit while Scorecard analyses the head of `main`. The next
+  queued Scorecard run waits for its own commit and settles the result. After a failed validation run on `main`, re-run
+  it and then dispatch the Scorecard workflow, whose wait job finds the successful re-run.
 - Security policy. The policy is `.github/SECURITY.md`. GitHub reads `.github/` before the root and `docs/`, and
   Scorecard's Security-Policy check accepts all three and reads only the first match, so it stays the only policy file.
   Under `.github/` it is in Vale's scope and governed, so a pull request cannot change where reports go without the
