@@ -34,7 +34,19 @@ Start right after quick task 261211-axc, as a quick task that amends ADR-0013 an
    code.
 3. Widening the contract is a separate author decision: the approval message lists such an item on its own, marked
    "widens the contract", and never puts it in a recommended bundle.
+4. "Behaves as core" means the fix promises nothing beyond core, not that it copies every behaviour of core. Where the
+   fix has its own code path, a behaviour of core is first checked for intent: its documentation, its tests and whether
+   its result makes sense. Intended behaviour is matched; incidental behaviour is neither copied nor counted as a
+   missing parity. Such a questionable behaviour of core is raised with the maintainers as a question, after the
+   author's approval, instead of being copied silently, since they may not know about it.
 
 Also add a "Contract" section to UP-0004 that records the support of companion object members (commit `3b2ab8b047` of
 #5387) as a deliberate widening confirmed by the author on 2026-12-11, and the boundary sentence added to the guide and
-the KDoc by `18594a5815`.
+the KDoc by `f7814d5629` (formerly `18594a5815`). The reason recorded for the companion support is consistency inside
+the contract, not parity: without it, a payload with a companion member is tagged while it has no value class property
+(it is handed to core) and fails once one is added (it takes the resolver's own path).
+
+Candidate question for the maintainers under rule 4, to be decided by the author: `AnnotationBasedTagResolver` reads
+static members, because `ReflectionUtils.fieldsOf` and `methodsOf` do not filter them out, and its tests cover no
+static member (checked at `a43b1e85c1` on 2026-12-11). Whether tags on static members, which have one value for every
+event of the type and in Kotlin come from companion object members placed in the outer class, are intended is unknown.
