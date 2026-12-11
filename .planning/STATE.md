@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-10T23:38:11.444Z"
+last_updated: "2026-12-11T03:58:41.009Z"
 last_activity: 2026-12-11
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: 845879662c54ea4f28443bfbdc4a520f2996cc18
+state_head: a723e127f0ff16b7fcdeac4bcf0d09c9be2f31e1
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-11 - Completed quick task 261210-sdr: Review upstream PR 5387 on its own merits and prepare the dependency comments (publication awaits approval)
+Last activity: 2026-12-11 - Completed quick task 261211-axc: Record the 5387 publication and answer the third CodeRabbit review of 5387 (publication awaits approval)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -149,6 +149,13 @@ Recent decisions affecting current work:
 - [2026-12-05] [tooling] Report GSD generate-claude-md defects upstream — [todo file](.planning/todos/pending/2026-12-05-report-gsd-generate-claude-md-defects-upstream.md)
 - [2026-12-07] [tooling] Re-enable Gradle lock file maintenance with a seven-day cooldown when Gradle lockfiles land — [todo file](.planning/todos/pending/2026-12-07-re-enable-gradle-lock-file-maintenance-with-a-seven-day-cool.md)
 - [2026-12-09] [tooling] Adopt the Feature-Sliced Design skill and the frontend agent skills — [todo file](.planning/todos/pending/2026-12-09-adopt-the-feature-sliced-design-skill-and-frontend-skills.md)
+- [2026-12-10] [tooling] Add a lint step that flags non-English text in tracked files — [todo file](.planning/todos/pending/2026-12-10-add-a-lint-step-that-flags-non-english-text-in-tracked-files.md)
+- [2026-12-10] [tooling] Check whether GSD query commit skips file deletions — [todo file](.planning/todos/pending/2026-12-10-check-whether-gsd-query-commit-skips-file-deletions.md)
+- [2026-12-10] [planning] Extract the learnings of phases 1, 2 and 3 before planning Phase 4 — [todo file](.planning/todos/pending/2026-12-10-extract-the-learnings-of-phases-1-2-and-3-before-planning-ph.md)
+- [2026-12-10] [planning] Plan Phase 4 and review its plans with Codex — [todo file](.planning/todos/pending/2026-12-10-plan-phase-4-and-review-its-plans-with-codex.md) — Needs - Run `/gsd-plan-phase 4`.
+- [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
+- [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
+- [2026-12-11] [tooling] Bound the contract of every upstream fix in the process rules — [todo file](.planning/todos/pending/2026-12-11-bound-the-contract-of-every-upstream-fix-in-the-process-rule.md)
 
 ### Blockers/Concerns
 
@@ -352,6 +359,7 @@ Recent decisions affecting current work:
 | 186 | UP-0020: record the maintainer triage of upstream PR 5392 and keep only the CLA requirement in the records | 2026-12-10 | 95b33726 | — |
 | 261210-sdr | Review upstream PR 5387 on its own merits and prepare the dependency comments | 2026-12-11 | 729bd1ab | [261210-sdr-review-upstream-pr-5387-on-its-own-merit](./quick/261210-sdr-review-upstream-pr-5387-on-its-own-merit/) |
 | 188 | Record the dispatchTarget probe as an adaptation item of UP-0004 and the Qodana fixture acceptance | 2026-12-11 | 84587966 | — |
+| 261211-axc | Record the 5387 publication and answer the third CodeRabbit review of 5387 | 2026-12-11 | a723e127 | [261211-axc-record-the-5387-publication-and-answer-t](./quick/261211-axc-record-the-5387-publication-and-answer-t/) |
 
 ## Deferred Items
 

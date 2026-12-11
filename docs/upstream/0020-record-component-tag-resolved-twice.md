@@ -873,6 +873,10 @@ Next: the review of the maintainers.
 [AxonIQ/AxonFramework#5387](https://github.com/AxonIQ/AxonFramework/pull/5387) (UP-0004) adds an opt-in Kotlin tag
 resolver that builds on core's tagging: it hands a payload type without a tagged value class member to
 `AnnotationBasedTagResolver` and repeats core's member handling for the payload types it resolves itself, so it will
-follow the semantics of #5392. A comment drafted for #5392 suggests deciding it first, and a comment drafted for #5387
-lists where the Kotlin resolver would differ from core after #5392 and asks about a hook in core. The drafts and the
-review of #5387 on its own merits are in [UP-0004](0004-tag-resolver-value-classes.md); nothing is posted yet.
+follow the semantics of #5392. On 2026-12-11 the comment on #5392
+([comment](https://github.com/AxonIQ/AxonFramework/pull/5392#issuecomment-7605444880)) suggested deciding it first, and
+the comment on #5387 ([comment](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7605449155)) named where
+the Kotlin resolver would differ from core after #5392 and asked about a hook in core. Both were posted that day and
+read back equal to the texts in [UP-0004](0004-tag-resolver-value-classes.md), which also holds the review of #5387 on
+its own merits. Read on 2026-12-11 at 01:24Z, #5392 is open and not a draft at the head `a4367c291d`, its review
+decision is `REVIEW_REQUIRED`, and it has no reply to the comment and no maintainer comment or review.
