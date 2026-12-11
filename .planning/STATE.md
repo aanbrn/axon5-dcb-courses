@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-11T13:23:46.740Z"
+last_updated: "2026-12-11T14:55:29.538Z"
 last_activity: 2026-12-11
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: 548784e787104af3a2e3ae61d011108bd2090bd4
+state_head: 350156143ff94200c5a3ae2bd7b6feafd01f46ea
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-11 - Completed quick task 261211-q1r: Amend the upstream and orchestration process rules
+Last activity: 2026-12-11 - Completed quick task 261211-slz: Probe matrix of the AnnotationBasedTagResolver gray zones and the UP-0032 record
 
 Progress: [██░░░░░░░░] 23%
 
@@ -367,6 +367,7 @@ Recent decisions affecting current work:
 | 197 | Record the publication of UP-0031 as open-gsd/gsd-core#7162 | 2026-12-11 | cfd7ba76 | — |
 | 261211-q1r | Amend the upstream and orchestration process rules: bounded contract of upstream fixes, plain upstream issue texts, re-verification after late changes and the tracer false positive | 2026-12-11 | b7c5b646 | [261211-q1r-amend-the-upstream-and-orchestration-pro](./quick/261211-q1r-amend-the-upstream-and-orchestration-pro/) |
 | 199 | Close the done todos on the GSD 1.24.0 update and the generate-claude-md upstream report | 2026-12-11 | 548784e7 | — |
+| 261211-slz | Probe matrix of the AnnotationBasedTagResolver gray zones and the UP-0032 record for a descriptive contract proposal | 2026-12-11 | 35015614 | [261211-slz-probe-matrix-of-the-annotationbasedtagre](./quick/261211-slz-probe-matrix-of-the-annotationbasedtagre/) |
 
 ## Deferred Items
 
