@@ -114,15 +114,17 @@ make_state() {
 }
 
 # run_apply <fixture dir> args...: runs the script against the fake gh; sets OUT and CODE.
-# GITHUB_ACTIONS is cleared so the output format does not depend on where the tests run; set
-# RUN_IN_ACTIONS=true to run the script as GitHub Actions would.
+# The script starts in an environment built from nothing: `env -i` with the PATH (the fake gh first) and the fake's
+# fixture directory and log is the whole environment, so neither a GITHUB_REPOSITORY nor a GITHUB_ACTIONS of the caller
+# reaches it and the output format does not depend on where the tests run. Set RUN_IN_ACTIONS=true to run the script as
+# GitHub Actions would.
 run_apply() {
   local dir=$1
   shift
   : >"$LOG"
   : >"$BODIES"
   CODE=0
-  OUT=$(env -u GITHUB_REPOSITORY -u GITHUB_ACTIONS ${RUN_IN_ACTIONS:+GITHUB_ACTIONS=true} \
+  OUT=$(env -i ${RUN_IN_ACTIONS:+GITHUB_ACTIONS=true} \
     PATH="$TMP/bin:$PATH" FAKE_GH_FIXTURES="$dir" FAKE_GH_LOG="$LOG" \
     bash "$APPLY" "$@" 2>&1) || CODE=$?
 }

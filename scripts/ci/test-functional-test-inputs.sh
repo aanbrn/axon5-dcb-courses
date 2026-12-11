@@ -152,13 +152,20 @@ new_out() {
   OUTFILE="$TMP/out-$CASE-$RANDOM$RANDOM"
 }
 
-# run_script <dir> [VAR=value...]: runs the script inside the repository with none of the Actions variables except the
-# given ones, so a run behaves the same on a runner. Sets OUT (both streams) and CODE.
+# The environment that the script starts with, and nothing else: PATH, a HOME and a TMPDIR inside the test's own
+# temporary directory (the script creates a temporary directory and runs git and python3), and the hermetic git pair
+# (`env -i` drops the exported copies). No variable of the caller, such as the Actions variables of a runner, reaches the
+# script.
+BASE_ENV=(PATH="$PATH" HOME="$TMP" TMPDIR="$TMP" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1)
+
+# run_script <dir> [VAR=value...]: runs the script inside the repository in an environment built from nothing: `env -i`
+# with BASE_ENV and the given variables is the whole environment, so a run behaves the same on a runner and on a
+# workstation. Sets OUT (both streams) and CODE.
 run_script() {
   local dir=$1
   shift
   CODE=0
-  OUT=$(cd "$dir" && env -u GITHUB_ACTIONS -u GITHUB_EVENT_NAME -u GITHUB_OUTPUT "$@" bash "$SCRIPT" 2>&1) || CODE=$?
+  OUT=$(cd "$dir" && env -i "${BASE_ENV[@]}" "$@" bash "$SCRIPT" 2>&1) || CODE=$?
 }
 
 # run_pr <dir> [VAR=value...]: run_script as a pull_request event with a fresh GITHUB_OUTPUT file.
@@ -419,7 +426,7 @@ expect "GITHUB_OUTPUT unset: exits 0" exit_code_is 0
 expect "GITHUB_OUTPUT unset: still prints the decision" contains "$SKIP_MARKER"
 
 CODE=0
-OUT=$(cd "$CLONE" && env -u GITHUB_ACTIONS -u GITHUB_EVENT_NAME -u GITHUB_OUTPUT bash "$SCRIPT" unexpected 2>&1) || CODE=$?
+OUT=$(cd "$CLONE" && env -i "${BASE_ENV[@]}" bash "$SCRIPT" unexpected 2>&1) || CODE=$?
 expect "an argument: exits 2" exit_code_is 2
 expect "an argument: prints the usage line" contains 'usage: functional-test-inputs.sh'
 

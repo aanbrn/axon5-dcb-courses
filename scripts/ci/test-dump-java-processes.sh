@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Self-contained tests for dump-java-processes.sh. Every case runs the real script with a stub `jcmd` first on PATH and
-# JAVA_HOME unset, so no real JVM is touched, and proves five things: a wrong command line exits 2 with the usage line;
-# every listed JVM but jcmd's own entry gets a thread, command-line, Metaspace and heap file, and a JVM that jcmd cannot
-# reach gets its error in its file without stopping the others or failing the script; the TestKit daemon logs and fatal
-# error logs are copied and heap dumps never are; nothing from a dumped file reaches standard output; and `--after`
-# waits before it dumps, while a TERM during the wait ends the script without leaving its `sleep` behind.
+# Self-contained tests for dump-java-processes.sh. Every case runs the real script in a cleared environment (`env -i`)
+# with a stub `jcmd` first on PATH and no JAVA_HOME, so no real JVM is touched, and proves five things: a wrong command
+# line exits 2 with the usage line; every listed JVM but jcmd's own entry gets a thread, command-line, Metaspace and
+# heap file, and a JVM that jcmd cannot reach gets its error in its file without stopping the others or failing the
+# script; the TestKit daemon logs and fatal error logs are copied and heap dumps never are; nothing from a dumped file
+# reaches standard output; and `--after` waits before it dumps, while a TERM during the wait ends the script without
+# leaving its `sleep` behind.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -94,11 +95,12 @@ new_case() {
   mkdir -p "$STUB_DIR"
 }
 
-# run_dump <argument...>: runs the script with the stub first on PATH and JAVA_HOME unset, inside the case directory.
-# Sets OUT (both streams) and CODE.
+# run_dump <argument...>: runs the script inside the case directory in an environment built from nothing: `env -i` with
+# the stub first on PATH and the case directory is the whole environment, so JAVA_HOME is absent by construction and
+# no real JVM is touched. Sets OUT (both streams) and CODE.
 run_dump() {
   CODE=0
-  OUT=$(cd "$STUB_DIR" && env -u JAVA_HOME PATH="$TMP/bin:$PATH" STUB_DIR="$STUB_DIR" bash "$SCRIPT" "$@" 2>&1) || CODE=$?
+  OUT=$(cd "$STUB_DIR" && env -i PATH="$TMP/bin:$PATH" STUB_DIR="$STUB_DIR" bash "$SCRIPT" "$@" 2>&1) || CODE=$?
 }
 
 # --- 1. usage ------------------------------------------------------------------------------------
@@ -182,7 +184,7 @@ expect "--after 1: waits at least a second" waited
 expect "--after 1: dumps after the wait" file_has "$DUMP/jcmd-l.txt" 'sun.tools.jcmd.JCmd'
 
 new_case
-(cd "$STUB_DIR" && exec env -u JAVA_HOME PATH="$TMP/bin:$PATH" STUB_DIR="$STUB_DIR" bash "$SCRIPT" --after 30 "$DUMP") \
+(cd "$STUB_DIR" && exec env -i PATH="$TMP/bin:$PATH" STUB_DIR="$STUB_DIR" bash "$SCRIPT" --after 30 "$DUMP") \
   >"$STUB_DIR/after.log" 2>&1 &
 dump_pid=$!
 sleeper=''
