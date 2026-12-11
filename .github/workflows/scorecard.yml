@@ -18,8 +18,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The analysis waits for the Gradle wrapper validation of the same commit; the header of
+  # scripts/ci/wait-for-wrapper-validation.sh says why.
+  wrapper-validation:
+    name: Wait for the Gradle wrapper validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read # list the runs of the Gradle wrapper validation workflow
+      contents: read # check out the wait script
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Wait for the wrapper validation of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci/wait-for-wrapper-validation.sh
+
   analysis:
     name: Scorecard analysis
+    needs: wrapper-validation
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
