@@ -12,6 +12,8 @@ files:
   - docs/upstream/0024-gsd-skill-description-folded-scalar.md
   - docs/upstream/0025-gsd-claude-md-auto-false-manual-edit.md
   - docs/upstream/0027-gsd-map-codebase-claude-md-not-refreshed.md
+completed: 2026-12-11
+status: completed
 ---
 
 ## Problem

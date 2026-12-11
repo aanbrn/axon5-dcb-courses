@@ -6,6 +6,8 @@ severity: minor
 files:
   - governance/gsd-version
   - docs/tooling.md
+completed: 2026-12-11
+status: completed
 ---
 
 ## Problem
