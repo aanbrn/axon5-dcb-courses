@@ -1,0 +1,96 @@
+---
+name: upstream-contribution
+description: Working details for every text or patch that leaves this repository for an upstream project, on top of ADR-0013. Use it when drafting, reviewing or publishing an upstream issue, comment, forum post or pull request, when answering a maintainer, when planning, sizing or verifying an upstream fix, when triaging local CodeRabbit findings, or when reporting upstream status.
+---
+
+# Upstream contribution
+
+Every text or patch that leaves this repository for an upstream project follows this skill, on top of the rules of
+ADR-0013. Follow it from the first draft to the status report after publication. The reason after each rule names the
+record or the issue that prompted it.
+
+## Start here
+
+- ADR-0013 (`docs/adr/0013-upstream-records-and-workaround-markers.md`), section Publication, is the rule: steps 1 to 7
+  and every amendment under them.
+- `docs/tooling.md`, sections "Reviews" and "Upstream pull request review", hold the commands. The shapes are
+  `docs/templates/upstream-record.md` and `docs/templates/upstream-issue.md`.
+- This skill holds the working details that those documents do not. It never repeats them.
+
+## Before drafting
+
+- Search first (ADR-0013, amendments of 2026-12-06 and 2026-12-08). When a report of the same problem exists, add to it
+  instead of drafting a new one.
+- When a defect might be intentional and nothing proves either way, the issue goes first, framed as a question with the
+  verified inconsistencies. The fix pull request waits for the maintainers' answer, and the record's pull request plan
+  opens with that gate. Reason: UP-0018 on 2026-11-29.
+- CLA or DCO: AxonIQ projects require a signed Contributor License Agreement (CLA) before a pull request can be merged,
+  so the plan of every AxonIQ pull request includes the CLA check (the CLA bot comments on the pull request). For any
+  other project, find out whether it requires a CLA or a DCO sign-off and include that step in the plan.
+
+## Writing the text
+
+- Lead with the user's scenario (ADR-0013, amendment of 2026-12-08).
+- An upstream text is self-contained. It has no links to this repository's ADRs, records or internal documents.
+- The footer `_Prepared with an AI coding agent; I reviewed and approved the text before posting._` is the only AI line.
+  It is shown in the draft that the author approves. No "Generated with Claude Code" line goes upstream. Reason: it was
+  removed from AxonIQ/AxonFramework#5338 and #5359 on 2026-12-01 as repetition. Pull requests of this repository keep
+  that line.
+- A comment that asks a maintainer to decide starts with an intentional `@login` mention of that maintainer, raised at
+  draft stage. Reason: a mention added by a later edit does not notify. Annotation names such as `@EventTag` stay in
+  code spans, so that they never mention a user.
+- No obvious answers and no unverified statements (ADR-0013, amendment of 2026-11-28).
+
+## Size and scope of a fix pull request
+
+One human maintainer reviews the pull request, so the measure is how fast that person understands it. Every line either
+explains or verifies promised behaviour.
+
+- A budget of diff lines, tests and body words set before implementing is rough guidance, not a gate. It is never traded
+  against a test of a promised outcome, and the author is never asked to choose between a number and coverage.
+- Prefer parity with core and documented limitations over exotic cases.
+- Ask the author before adding behaviour that the brief did not ask for.
+- Collapse characterisation tests into compact table-driven ones.
+- Keep the body short: the problem, the solution, the migration, one paragraph on the alternative and the verification.
+- The scope of a fix follows ADR-0013, amendment of 2026-12-08.
+
+Reason: the UP-0004 resolver grew to about 1900 lines, 47 tests and a body of 1100 words by 2026-12-08, mostly through
+scope added along the way.
+
+## Verification
+
+- Qodana runs per ADR-0013 step 4: the inspection profile that the upstream project commits for IntelliJ IDEA, and a
+  planted probe that must be reported before the result counts. Test fixtures that only reflection reads are accepted
+  only by the author's decision.
+- Local CodeRabbit follows the second amendment of 2026-12-10. Every finding of a local run is a near-certain public
+  comment. No finding is declined on the agent's own judgment, whether the argument is "by design", "out of scope", "per
+  maintainer guidance" or an earlier decision. Each finding is fixed, or shown to the author with its trade-off. Code
+  that stays gets its answer in the pull request body or in a prepared reply before publication.
+- Before calling a finding out of scope, check what the code does with that input, because silent wrong output is a
+  defect. A triage entry such as "answered" or "by design" is never a disposition by itself. Reason: UP-0004 on
+  2026-12-08 and UP-0001 on 2026-12-09.
+- Set the stopping rule of an endgame before the review rounds start: the number of rounds or the exit criterion, and
+  that later minor findings become caveats in the text, with no new measurement rounds. Reason: the UP-0004 endgame of
+  2026-12-04.
+
+## Approval and publication
+
+- The approval message carries the final diff and text, the findings of the independent reviews (fresh agent and Codex,
+  `docs/tooling.md` "Reviews"), every local CodeRabbit finding that is not fixed in code with its trade-off and the
+  decision asked (or the sentence that all local findings are fixed), and the publication plan: push, pull request, body
+  edit, reply and the re-requested review (ADR-0013, amendment of 2026-12-08).
+- Before `gh issue create`, `gh issue comment` or `gh pr create`, join every hand-wrapped paragraph and list item into
+  one line. Leave code blocks untouched and check that the words are unchanged. Reason: GitHub renders a single newline
+  as a line break, and AxonIQ/AxonFramework#5372 had to be edited on 2026-12-04.
+- Forum posts follow the Discourse paragraph of ADR-0013.
+- An approach suggestion from a maintainer is answered with the prepared pull request (ADR-0013, amendment of
+  2026-12-08).
+
+## After publication
+
+- In an upstream status report, list the author's own open pull requests that are still drafts first. When their work is
+  complete, recommend `gh pr ready` unprompted and confirm with the author before running it. Reason: maintainers do not
+  review drafts and fork CI does not run, and AxonIQ/AxonFramework#5338 sat in draft for a day.
+- Watch only short expected events: the own pull request's CI and merge, or a bot review right after a push. Stop
+  watching a pull request that only awaits maintainers, and check it when the author mentions it or asks for a status.
+- Answer maintainer responses in the thread itself and update the record (ADR-0013, amendment of 2026-11-28).

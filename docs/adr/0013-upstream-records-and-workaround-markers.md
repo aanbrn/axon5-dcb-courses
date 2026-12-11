@@ -108,9 +108,12 @@ to be necessary.
 3. **Code style.** The IntelliJ command-line formatter runs with the upstream scheme (`axon_code_style.xml` for Axon
    Framework) in dry-run mode, with a separate IDE configuration directory so that a running IDE does not interfere. Only
    the lines the change adds are judged, and untouched legacy formatting is not reformatted.
-4. **Inspection.** Qodana JVM Community runs with the `qodana.recommended` profile in diff mode (`--diff-start=<merge base>`)
-   on a separate `git worktree` of the fork, because diff mode checks out the base commit, and the git directory of the
-   repository is mounted into the container so that the worktree resolves.
+4. **Inspection.** Qodana JVM Community runs in diff mode (`--diff-start=<merge base>`) with the inspection profile that
+   the upstream project commits for IntelliJ IDEA (for Axon Framework `.idea/inspectionProfiles/Project_Default.xml`,
+   passed with `--profile-path`), on a separate `git worktree` of the fork, because diff mode checks out the base commit,
+   and the git directory of the repository is mounted into the container so that the worktree resolves. A planted probe
+   (an unused private function in a test class) must be reported before the result counts, as the second amendment of
+   2026-12-10 says.
 5. **Review rounds.** Each round is independent: a fresh agent gets the diff and the issue but no earlier conclusions,
    works read-only and verifies its findings with probes. Rounds repeat until none finds a major defect, and a control
    review of the whole branch closes them. While the branch is unpublished, each fix is folded into the commit that
@@ -171,8 +174,8 @@ CodeRabbit CLI review of the patch runs inside the upstream clone, so that the u
 the merge base with the upstream default branch. It comes in addition to the independent fresh-agent review and never
 instead of it. It runs once the review rounds of step 5 have closed and the branch is synced, before the final review of
 step 6, which then also covers the fixes. Every finding is fixed (folded into the commit that introduced the code, with a
-test for a defect, as step 5 says) or answered with a reason, and the review runs again after the fixes until no finding is
-left unresolved. Each run is recorded in the record section `Local CodeRabbit review` of `docs/templates/upstream-record.md`,
+test for a defect, as step 5 says) or answered with a reason (for local CodeRabbit findings the second amendment of
+2026-12-10 below narrows this), and the review runs again after the fixes until no finding is left unresolved. Each run is recorded in the record section `Local CodeRabbit review` of `docs/templates/upstream-record.md`,
 and the author confirms that the section is present when approving the final diff and text in step 7.
 
 The CLI alone is used, without the Claude Code plugin and without an automatic fix loop, because each finding is triaged and its
@@ -265,6 +268,23 @@ step 6, which then also covers the fixes. Every finding is fixed or answered wit
 2026-12-10 that drafts and patches go to OpenAI through the Codex CLI. Why: GSD's cross-AI review covers phase plans
 only, and the texts that leave this repository deserve the same check by a model of another family.
 
+Second amendment of 2026-12-10 (author decisions of 2026-12-08 and 2026-12-09, recorded by quick task 261210-jq8): two
+rules of the earlier amendments are tightened, each with the reason that prompted it.
+
+- **Inspection profile.** The `qodana.recommended` profile disables its inspections for test sources, so a gate on it
+  says nothing about test code: a planted unused function in a test was not reported during the work on
+  AxonIQ/AxonFramework#5328 on 2026-12-08, and the author chose parity with the IDE. Step 4 therefore uses the profile
+  that the upstream project commits for IntelliJ IDEA, and a planted probe must be reported before a result counts. Test
+  fixtures that only reflection reads are accepted only by the author's decision.
+- **Local CodeRabbit findings.** Every finding of a local run is treated as a comment that CodeRabbit posts publicly.
+  No finding is declined on the agent's own judgment ("by design", "out of scope", "per maintainer guidance" or an
+  earlier decision). Each finding is fixed, or shown to the author with its trade-off before publication, and the author
+  decides. Code that stays gets its answer in the pull request body or in a prepared reply. Before a finding is called
+  out of scope, the code is checked for what it does with that input, because silent wrong output is a defect. A triage
+  entry such as "answered" or "by design" is never a disposition by itself. Why: a finding declined locally was posted by
+  the bot on AxonIQ/AxonFramework#5387 for UP-0004 on 2026-12-08, and again on AxonIQ/AxonFramework#5338 for UP-0001 on
+  2026-12-09, with a second face of it on the rollback side.
+
 ### Consequences
 
 - Good, because a workaround without a record, or an open record without a workaround, fails the build.
@@ -344,3 +364,8 @@ only, and the texts that leave this repository deserve the same check by a model
 - The amendment of 2026-12-10 (author decision, recorded by quick task 261210-fuf) added the Codex second opinion on
   upstream texts and patches, in addition to the fresh-agent review. `docs/tooling.md` got the section "Reviews" with the
   command, and both upstream templates repeat the rule.
+- Second amendment of 2026-12-10 (author decisions of 2026-12-08 and 2026-12-09, recorded by quick task 261210-jq8)
+  changed step 4 to the committed IDE profile with a planted probe and made every local CodeRabbit finding a fix or a
+  decision of the author. `docs/tooling.md` and the record template repeat the CodeRabbit rule.
+- The project skill `upstream-contribution` (`.claude/skills/upstream-contribution/SKILL.md`) holds the working details
+  that this ADR does not.

@@ -104,10 +104,9 @@ runtime, and `./gradlew test` is the fast loop while you develop.
   [dependency licence policy](https://github.com/aanbrn/axon5-dcb-courses/blob/main/governance/dependency-licences.json),
   which `./gradlew build` checks.
 - **The git hooks and linters pass.** The pre-commit hook that `lefthook install` sets up formats the staged files and
-  runs gitleaks, REUSE, typos, Vale and the workflow and shell linters on them. The CI lint job runs the same tools over
-  the whole repository, together with editorconfig-checker. The tooling page shows how to run typos and Vale locally
-  (see
-  [Prose and spelling](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/tooling.md#prose-and-spelling)).
+  runs gitleaks, REUSE, typos, Vale, editorconfig-checker and the workflow and shell linters on them. Before you push,
+  run `mise x -- scripts/lint.sh`: it runs every check of the CI lint job over the whole repository (see
+  [Lint](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/tooling.md#lint)).
 - **No secrets.** Never commit credentials or tokens. gitleaks scans the full history in CI.
 - **Commits follow Conventional Commits.** Commit messages and the pull request title use the Conventional Commits
   form.

@@ -1,0 +1,34 @@
+{
+  "id": "reconcile-knowledge",
+  "role": "feature",
+  "title": "Reconcile knowledge",
+  "description": "Before a phase ships, the orchestrator runs the project skill that extracts the phase learnings and routes the changed Claude Code memories, with the author's approval.",
+  "tier": "full",
+  "requires": [],
+  "version": "1.0.0",
+  "engines": {
+    "gsd": ">=1.24.0 <1.25.0"
+  },
+  "runtimeCompat": {
+    "supported": ["*"],
+    "unsupported": []
+  },
+  "skills": [],
+  "agents": [],
+  "hooks": [],
+  "config": {},
+  "steps": [],
+  "gates": [],
+  "contributions": [
+    {
+      "point": "ship:pre",
+      "into": "orchestrator",
+      "fragment": {
+        "inline": "## Knowledge reconciliation (project capability, advisory)\n\nBefore this workflow pushes the phase branch, load the project skill `reconcile-knowledge` (`.claude/skills/reconcile-knowledge/SKILL.md`) and follow it for the phase being shipped. It runs `/gsd-extract-learnings` for the phase, reviews the Claude Code memories created or changed since the last reconciliation and asks the author to approve every route before a file changes.\n\nIt never blocks the ship. When the author skips it or the skill file is missing, say so in one line and continue to `push_branch`.\n"
+      },
+      "produces": [],
+      "consumes": [],
+      "onError": "skip"
+    }
+  ]
+}

@@ -115,32 +115,32 @@ url_api = "https://api.github.com/repos/editorconfig-checker/editorconfig-checke
 provenance = "github-attestations"
 
 [[tools.gh]]
-version = "2.106.0"
+version = "2.106.1"
 backend = "aqua:cli/cli"
-specifiers = ["2.106.0"]
+specifiers = ["2.106.1"]
 
 [tools.gh."platforms.linux-arm64"]
-checksum = "sha256:5e8a0c51e1a8345f36bd0b8bb88604b6a5388df16f3ab3e3b9b6d794fa223a67"
-url = "https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/793444867"
+checksum = "sha256:b661012cb007e5bb27ddc95946c1a4280d266f93af0c99cae7623b7480b72024"
+url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690890"
 provenance = "github-attestations"
 
 [tools.gh."platforms.linux-x64"]
-checksum = "sha256:a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033"
-url = "https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/793444853"
+checksum = "sha256:1bbab1a7006c882dcfb729ea48dd592958b0a681b38da26692018f941955266d"
+url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690864"
 provenance = "github-attestations"
 
 [tools.gh."platforms.macos-arm64"]
-checksum = "sha256:22b2b723dfbc69b6022b1b08604ff51c0db5aa8b6774b4ced1a47b8413a995d6"
-url = "https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_macOS_arm64.zip"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/793444946"
+checksum = "sha256:629e8b6ea3d0e915091e65ef6477515c839885eba7c188383dc8773702c746d1"
+url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_macOS_arm64.zip"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690947"
 provenance = "github-attestations"
 
 [tools.gh."platforms.macos-x64"]
-checksum = "sha256:f43a04a5ffe0717e2e39d7591cbc50db24c6c38d09d0ea4998be27cd197758e3"
-url = "https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_macOS_amd64.zip"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/793444939"
+checksum = "sha256:58e9120d5a62718d5e9f467478e58177fe27a5764c421181742bcd10d961a5ba"
+url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_macOS_amd64.zip"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690939"
 provenance = "github-attestations"
 
 [[tools."github:gradle/gradle-profiler"]]
@@ -311,16 +311,16 @@ backend = "npm:@playwright/mcp"
 specifiers = ["0.0.86"]
 
 [[tools."npm:@upstash/context7-mcp"]]
-version = "4.9.2"
-aube = { path = ".mise/locks/npm-upstash-context7-mcp/4.9.2", digest = "sha256:30c3d42191601ec326b560de2cac8fe1ea4273ee73f8bd7ed7458c1e1e9db516" }
+version = "4.9.3"
+aube = { path = ".mise/locks/npm-upstash-context7-mcp/4.9.3", digest = "sha256:b9bcd1140ac04d57ea61c3e4ef8cfcf161c8b00a573253ece68d00a598df403d" }
 backend = "npm:@upstash/context7-mcp"
-specifiers = ["4.9.2"]
+specifiers = ["4.9.3"]
 
 [[tools."npm:renovate"]]
-version = "45.12.1"
-aube = { path = ".mise/locks/npm-renovate/45.12.1~aa673d8d", digest = "sha256:4c7935dd6846a83f26b2ff359b075ab5029aaf7609fc7ed8ac93d508c32074c8" }
+version = "45.14.1"
+aube = { path = ".mise/locks/npm-renovate/45.14.1~aa673d8d", digest = "sha256:62831b6982f66a8bc3c0a524bd40d0bed718164c8f6f8cfb1f9bbe1e919cccae" }
 backend = "npm:renovate"
-specifiers = ["45.12.1"]
+specifiers = ["45.14.1"]
 
 [tools."npm:renovate".options]
 trust_policy_excludes = '["@yarnpkg/libzip@3.2.2"]'

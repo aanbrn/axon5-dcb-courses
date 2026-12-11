@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-27"
+date: "2026-12-10"
 decision-makers: ["repository author (decision of 2026-11-27, quick task 261127-d2o)"]
 ---
 
@@ -109,8 +109,9 @@ reviewed diff like a suppression marker does.
 
 ### Confirmation
 
-The `Check spelling (typos)` and `Lint prose (Vale)` steps of the CI Lint job and the `typos` and `vale` jobs of the
-lefthook pre-commit hook run both tools. `checkClaudeAskRules` checks the ask rules of the governed configuration. A
+The `typos` and `vale` steps of `scripts/lint.sh`, which the CI Lint job runs
+([ADR-0001](0001-workflow-permissions-and-required-checks.md), amendment of 2026-12-10), and the `typos` and `vale`
+jobs of the lefthook pre-commit hook run both tools. `checkClaudeAskRules` checks the ask rules of the governed configuration. A
 deliberately misspelled word and a rejected term in a scratch file under `docs/` fail both entry points, and the same
 text under `.planning/` passes; these probes are never committed.
 

@@ -453,55 +453,18 @@ jobs:
           install_args: >-
             aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale
 
-      # Every check below lints all tracked files, whatever the pull request changed.
-      - name: Lint workflows (actionlint)
-        run: actionlint
-
-      # Online audits (impostor commits, ref confusion) need the job token to query the GitHub API.
-      - name: Audit workflows and actions (zizmor)
+      # Every check lints all tracked files, whatever the pull request changed. The checks live in scripts/lint.sh, which
+      # developers run too, and `--ci` never skips one. Two steps run them, and a test keeps their union equal to the
+      # script's step list. The job token is for zizmor's online audits (impostor commits, ref confusion), so only the
+      # zizmor step has it in its environment; the second step has no token, and the processes of its checks (npm
+      # packages, the shell tests) never see one.
+      - name: Run the zizmor check
         env:
           GH_TOKEN: ${{ github.token }}
-        run: zizmor --no-progress .github/workflows .github/actions
+        run: scripts/lint.sh --ci zizmor
 
-      - name: Lint shell scripts (shellcheck)
-        run: git ls-files -z '*.sh' | xargs -0 -r shellcheck
-
-      - name: Check .editorconfig conformance
-        run: editorconfig-checker
-
-      - name: Check licensing metadata (REUSE)
-        run: reuse lint
-
-      # typos reads only _typos.toml and applies its exclusions to the files git lists. Vale reads only .vale.ini, whose
-      # section header selects the human-facing documents among the Markdown files; the Google style is vendored, so
-      # nothing is downloaded at lint time (ADR-0019).
-      - name: Check spelling (typos)
-        run: git ls-files -z | xargs -0 -r typos --isolated --config _typos.toml --force-exclude
-
-      - name: Lint prose (Vale)
-        run: git ls-files -z -- '*.md' | xargs -0 -r vale --no-global --config .vale.ini
-
-      # Renormalise a copy of the index, never the real one, and fail when that would change anything.
-      - name: Check line-ending and attribute normalisation
-        run: |
-          temp_index="$(mktemp)"
-          trap 'rm -f "${temp_index}"' EXIT
-          cp "$(git rev-parse --git-path index)" "${temp_index}"
-          export GIT_INDEX_FILE="${temp_index}"
-          git add --renormalize .
-          git diff --cached --exit-code --stat
-
-      - name: Validate the Renovate configuration
-        run: renovate-config-validator --strict renovate.json5
-
-      # No .env exists on the runner and no secret is involved: compose/versions.env supplies the image references and
-      # every other variable has a default. Fails on an unresolvable include, a missing variable or a schema error.
-      - name: Validate compose files
-        run: docker compose config --quiet
-
-      # Every tracked shell test runs, so a new scripts/**/test-*.sh joins CI without editing this file.
-      - name: Run shell tests
-        run: git ls-files -z -- 'scripts/test-*.sh' 'scripts/*/test-*.sh' | xargs -0 -r -n1 bash
+      - name: Run the other lint checks
+        run: scripts/lint.sh --ci --skip zizmor
 
   # Proves that the environment description holds on a clean runner (TOOL-03, D-29): the pinned tools, a Java runtime,
   # Docker, the image store and Testcontainers connectivity through `./gradlew doctor`. The checks that only make

@@ -7,8 +7,9 @@
 # Which checks live where (D-48, one implementation per check):
 #   - This script runs only what must work before Gradle can start (mise and its tools, a Java runtime
 #     for the Gradle wrapper, the Docker engine and its image store) and what Gradle does not own: the
-#     Testcontainers settings, the pinned GSD installation (AIDEV-07), the global GSD defaults, the MCP
-#     servers, the Platform token, colima, the Claude Code version, the project's Claude Code plugins (each
+#     Testcontainers settings, the pinned GSD installation (AIDEV-07), the global GSD defaults, the project
+#     GSD capabilities (each source under governance/gsd-capabilities is installed and active for this
+#     checkout), the MCP servers, the Platform token, colima, the Claude Code version, the project's Claude Code plugins (each
 #     one enabled in `.claude/settings.json` has an install for this clone), the Codex CLI while
 #     `review.default_reviewers` names it, the git version the governance
 #     hooks need, the tracked `.claude` files, and the upstream-removal reminder (every docs/upstream record that
@@ -19,8 +20,9 @@
 #     fix hint of the task that found it.
 #
 # Usage: doctor.sh [--ci] [--help]
-#   --ci    skip the checks that only make sense on a developer machine (gsd, gsd-defaults, mcp,
-#           platform-token, colima, claude-code, claude-plugins, codex and git); CI runs this mode
+#   --ci    skip the checks that only make sense on a developer machine (gsd, gsd-defaults,
+#           gsd-capabilities, mcp, platform-token, colima, claude-code, claude-plugins, codex and git); CI runs
+#           this mode
 #   --help  print this text
 # Environment (for the shell tests): DOCTOR_ROOT is the repository root (default: the parent of
 # this script's directory), DOCTOR_SKIP_GRADLE=1 skips the delegation to Gradle.
@@ -506,6 +508,104 @@ check_gsd_defaults() {
   fi
 }
 
+# gsd-capabilities (local only): every project GSD capability that the repository defines under
+# governance/gsd-capabilities/<id>/ is installed for this checkout, consented and active, and its installed copy under
+# .gsd/capabilities/<id>/ equals the source, and `loop render-hooks` lists its hook at every point the source declares
+# (ADR-0004, docs/tooling.md, section Knowledge reconciliation). Only the
+# source is committed: `capability install --scope project` writes the ignored bundle and ledger per clone and per
+# worktree, and GSD records the consent outside the repository. A checkout without the install skips the capability's
+# hook silently at ship time, so this warning is the reminder. It warns and never fails, because the hook is advisory,
+# as with the plugins check. Nothing is evaluated: jq gets every value through --arg, and the check writes nothing.
+check_gsd_capabilities() {
+  local_only gsd-capabilities && return
+  local sources=() dir id
+  for dir in "$ROOT"/governance/gsd-capabilities/*/; do
+    [[ -f ${dir}capability.json ]] && sources+=("${dir%/}")
+  done
+  if [[ ${#sources[@]} -eq 0 ]]; then
+    report ok gsd-capabilities "the repository defines no project GSD capability"
+    return
+  fi
+  local tools=$ROOT/.claude/gsd-core/bin/gsd-tools.cjs
+  if [[ ! -f $tools ]]; then
+    report skip gsd-capabilities "GSD is not installed in this checkout, see the gsd check"
+    return
+  fi
+  if ! has node; then
+    report warn gsd-capabilities "node is needed to ask GSD which capabilities are installed and is not on PATH" "mise install"
+    return
+  fi
+  local jq list
+  if ! jq=$(find_jq); then
+    report warn gsd-capabilities "jq is needed to read the capability list and is not installed" "mise install"
+    return
+  fi
+  # The list comes from another program, so every element must be an object before a row is looked up in it.
+  if ! list=$(cd "$ROOT" && node "$tools" capability list --scope project --json 2>/dev/null) ||
+    ! "$jq" -e 'type == "array" and all(.[]; type == "object")' >/dev/null 2>&1 <<<"$list"; then
+    report warn gsd-capabilities "GSD cannot list the project capabilities of this checkout" \
+      "node .claude/gsd-core/bin/gsd-tools.cjs capability list --scope project --json"
+    return
+  fi
+  local install_fix update_fix enable_fix row status reason source_file relative installed_dir differs point rendered hooks
+  for dir in "${sources[@]}"; do
+    id=${dir##*/}
+    install_fix="node .claude/gsd-core/bin/gsd-tools.cjs capability install ./governance/gsd-capabilities/$id --scope project --yes"
+    update_fix="node .claude/gsd-core/bin/gsd-tools.cjs capability update $id --scope project --yes"
+    enable_fix="node .claude/gsd-core/bin/gsd-tools.cjs capability enable $id --scope project"
+    row=$("$jq" -c --arg id "$id" "[.[] | select(.id == \$id and .scope == \"project\")] | first // empty" <<<"$list") || row=''
+    if [[ -z $row ]]; then
+      report warn gsd-capabilities "$id is not installed for this checkout, so its ship:pre hook does not fire" \
+        "$install_fix" "run it from the repository root"
+      continue
+    fi
+    status=$("$jq" -r '.status // "unknown"' <<<"$row") || status=unknown
+    if [[ $status == incompatible ]]; then
+      # The installed GSD is outside the engines.gsd range of the capability, and the install refuses the same range, so
+      # reinstalling cannot help: the range in the source has to move first.
+      report warn gsd-capabilities "$id does not accept the installed GSD version (its engines.gsd range), so its ship:pre hook does not fire" \
+        "raise engines.gsd in governance/gsd-capabilities/$id/capability.json after checking loop render-hooks ship:pre --raw, then: $update_fix" \
+        "run it from the repository root"
+      continue
+    fi
+    if [[ $status != active ]]; then
+      reason=$("$jq" -r '.reason // "no reason given"' <<<"$row") || reason="no reason given"
+      report warn gsd-capabilities "$id is $status for this checkout ($reason), so its ship:pre hook does not fire" \
+        "$install_fix" "run it from the repository root"
+      continue
+    fi
+    installed_dir=$ROOT/.gsd/capabilities/$id
+    differs=false
+    while IFS= read -r -d '' source_file; do
+      relative=${source_file#"$dir"/}
+      cmp -s "$source_file" "$installed_dir/$relative" || differs=true
+    done < <(find "$dir" -type f -print0)
+    if $differs; then
+      report warn gsd-capabilities "the installed copy of $id under .gsd/capabilities differs from its source" \
+        "$update_fix" "run it from the repository root"
+      continue
+    fi
+    # `capability list` derives the status from the ledger, the consent and the engines range only. The hook renders only
+    # while the runtime state of the capability is active, which a configuration toggle can turn off, so ask the
+    # resolver that the workflows use: every point the source declares must list this capability.
+    rendered=true
+    while IFS= read -r point; do
+      [[ -n $point ]] || continue
+      if ! hooks=$(cd "$ROOT" && node "$tools" loop render-hooks "$point" --raw 2>/dev/null) ||
+        ! "$jq" -e --arg id "$id" "[.activeHooks[]? | select(.capId == \$id)] | length > 0" >/dev/null 2>&1 <<<"$hooks"; then
+        rendered=false
+        break
+      fi
+    done < <("$jq" -r '[.contributions[]?, .steps[]?, .gates[]?] | map(.point? // empty | strings) | unique | .[]' "$dir/capability.json" 2>/dev/null || true)
+    if $rendered; then
+      report ok gsd-capabilities "$id is installed, consented and active for this checkout"
+    else
+      report warn gsd-capabilities "$id is listed as active, but loop render-hooks $point --raw does not list its hook, so it does not fire (the capability may be disabled by configuration)" \
+        "$enable_fix" "run it from the repository root, then check loop render-hooks $point --raw"
+    fi
+  done
+}
+
 # mcp (local only, AIDEV-04): the binary of every server in .mcp.json resolves. A server started through
 # `mise x -- <binary>` is resolved with `mise which`, any other command through PATH. A server without a `command` (an
 # HTTP or SSE server) must have a url and then has no binary to resolve; its url can carry a credential and never leaves
@@ -831,8 +931,9 @@ check_git() {
 
 # claude-tracking (AIDEV-03, also in --ci): the only tracked content under .claude/ is the project-owned settings.json
 # and CLAUDE.md, the spike-findings skills (D-39), the vendored dynamic-consistency-boundaries skill and the project's
-# verify-touched-modules skill, and the SKILL.md of the skills vendored from Kotlin/kotlin-backend-agent-skills
-# (ADR-0014). The GSD installation and local settings stay untracked.
+# verify-touched-modules skill, the SKILL.md of the project skills upstream-contribution, orchestrate-gsd and
+# reconcile-knowledge, and the SKILL.md of the skills vendored from Kotlin/kotlin-backend-agent-skills (ADR-0014). The
+# GSD installation and local settings stay untracked.
 check_claude_tracking() {
   if ! has git || ! git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     report skip claude-tracking "the repository is not a git work tree"
@@ -841,14 +942,14 @@ check_claude_tracking() {
   local tracked unexpected path count
   tracked=$(git -C "$ROOT" ls-files -- .claude)
   unexpected=$(printf '%s\n' "$tracked" |
-    grep -vE '^$|^\.claude/(settings\.json|CLAUDE\.md|skills/spike-findings-[^/]+/.*|skills/dynamic-consistency-boundaries/.*|skills/verify-touched-modules/.*|skills/(dependency-conflict-resolver|spring-context-di-reasoning)/SKILL\.md)$' || true)
+    grep -vE '^$|^\.claude/(settings\.json|CLAUDE\.md|skills/spike-findings-[^/]+/.*|skills/dynamic-consistency-boundaries/.*|skills/verify-touched-modules/.*|skills/(dependency-conflict-resolver|spring-context-di-reasoning|upstream-contribution|orchestrate-gsd|reconcile-knowledge)/SKILL\.md)$' || true)
   if [[ -z $unexpected ]]; then
     count=$(printf '%s\n' "$tracked" | grep -c . || true)
     report ok claude-tracking "only project-owned files are tracked under .claude ($count files)"
     return
   fi
   while IFS= read -r path; do
-    report fail claude-tracking "$path is tracked, but only settings.json, CLAUDE.md, skills/spike-findings-*, skills/dynamic-consistency-boundaries, skills/verify-touched-modules and the SKILL.md of the vendored Kotlin backend skills may be (AIDEV-03)" \
+    report fail claude-tracking "$path is tracked, but only settings.json, CLAUDE.md, skills/spike-findings-*, skills/dynamic-consistency-boundaries, skills/verify-touched-modules, the SKILL.md of the project skills upstream-contribution, orchestrate-gsd and reconcile-knowledge and the SKILL.md of the vendored Kotlin backend skills may be (AIDEV-03)" \
       "git rm --cached $path"
   done <<<"$unexpected"
 }
@@ -982,6 +1083,7 @@ main() {
   check_testcontainers_config
   check_gsd
   check_gsd_defaults
+  check_gsd_capabilities
   check_mcp
   check_platform_token
   check_claude_code

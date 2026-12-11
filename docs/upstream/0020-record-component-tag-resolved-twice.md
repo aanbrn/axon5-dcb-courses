@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372", "https://github.com/AxonIQ/AxonFramework/pull/5392"]
 reported: "2026-12-04"
-updated: "2026-12-10"
+updated: "2026-12-11"
 ---
 
 # UP-0020: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice
@@ -606,7 +606,8 @@ of `upstream` and Prior reports of this record.
 Target: the branch `enhancement/5372/resolve-record-component-once` at `72c77cc9b5` on the base `0640e63a64`.
 
 Publication: one line per paragraph and per list item, because GitHub renders every newline; the footer is its own
-paragraph; base `main`; the CLA is signed; labels and milestone are set by the maintainers.
+paragraph; base `main`; Axoniq merges a pull request only with a signed CLA, which the CLA bot checks; labels and
+milestone are set by the maintainers.
 
 Title: `Read a tagged record component or method once in AnnotationBasedTagResolver`
 
@@ -859,4 +860,23 @@ The issue named this change for the maintainers to judge, and `collectMatchingMe
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
 
+### Maintainer triage of AxonIQ/AxonFramework#5392 (2026-12-10)
+
+At 08:07Z on 2026-12-10 the maintainer `smcvb` assigned the pull request to the author, set the labels `Type: Enhancement` and
+`Priority 4: Would` and the milestone Release 5.5.0, as for the author's other pull requests of this milestone. The
+reviews requested from `schananas`, `hatzlj` and `MateuszNaKodach` are pending; no new comment came with the triage.
+
 Next: the review of the maintainers.
+
+### Relation to AxonIQ/AxonFramework#5387 (2026-12-11)
+
+[AxonIQ/AxonFramework#5387](https://github.com/AxonIQ/AxonFramework/pull/5387) (UP-0004) adds an opt-in Kotlin tag
+resolver that builds on core's tagging: it hands a payload type without a tagged value class member to
+`AnnotationBasedTagResolver` and repeats core's member handling for the payload types it resolves itself, so it will
+follow the semantics of #5392. On 2026-12-11 the comment on #5392
+([comment](https://github.com/AxonIQ/AxonFramework/pull/5392#issuecomment-7605444880)) suggested deciding it first, and
+the comment on #5387 ([comment](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7605449155)) named where
+the Kotlin resolver would differ from core after #5392 and asked about a hook in core. Both were posted that day and
+read back equal to the texts in [UP-0004](0004-tag-resolver-value-classes.md), which also holds the review of #5387 on
+its own merits. Read on 2026-12-11 at 01:24Z, #5392 is open and not a draft at the head `a4367c291d`, its review
+decision is `REVIEW_REQUIRED`, and it has no reply to the comment and no maintainer comment or review.
