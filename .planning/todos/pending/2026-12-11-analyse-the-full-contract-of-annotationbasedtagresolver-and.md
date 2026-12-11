@@ -11,11 +11,13 @@ files:
 
 ## Problem
 
-Gray zones of the core `AnnotationBasedTagResolver` surface one at a time as side effects of reviews: a record
-component tagged twice (AxonIQ/AxonFramework#5372, fixed by #5392) and, on 2026-12-11, static members, which
-`ReflectionUtils.fieldsOf` and `methodsOf` do not filter out and which core's tests do not cover. Issue #5372 was
-narrow for that reason. Maintainers get a stream of separate questions instead of one picture, and the Kotlin resolver
-(#5387, UP-0004) has no firm ground for its boundary rule "everything else behaves as core".
+The core `AnnotationBasedTagResolver` has no explicit contract. That only became a problem with
+AxonIQ/AxonFramework#5328 and #5387 (UP-0004), where a second resolver has to repeat its behaviour: every incidental
+behaviour of core then reads as a promise, and gray zones surface one at a time as side effects of reviews, such as
+static members, which `ReflectionUtils.fieldsOf` and `methodsOf` do not filter out and which core's tests do not cover
+(2026-12-11). Maintainers get a stream of separate questions instead of one picture, and the Kotlin resolver has no firm
+ground for its boundary rule "supports nothing beyond core". #5372 and #5392 (UP-0020) are not about the contract: they
+remove duplicate work for a tagged record component, whose tags were already correct.
 
 ## Solution
 
@@ -36,13 +38,13 @@ missing explicit contract of `AnnotationBasedTagResolver`, so the fix is to prop
 case. Until then, an exotic finding on #5387 is answered by its boundary rule (it supports nothing beyond core) and
 points at this proposal, without a new change.
 
-Publication, as agreed with the author on 2026-12-11: no comment on #5372 beforehand, because a claim that the problem
-is broader needs the analysis behind it and could read as if #5392 were incomplete, which would slow down that narrow
-fix. Check `CONTRIBUTING` first for where AxonIQ wants larger proposals (issue, forum or Discussions). Open one issue
-with the proposal, referring to #5372 and #5392 as its first case, so that GitHub links them back; offer to move to
-the forum if the maintainers prefer a discussion there.
+Publication, as agreed with the author on 2026-12-11: no comment on #5372, which is an optimization and not a contract
+question, and nothing that could read as if #5392 were incomplete. Check `CONTRIBUTING` first for where AxonIQ wants larger proposals (issue, forum or Discussions). Open one issue
+with the proposal, motivated by #5328 and #5387; offer to move to the forum if the maintainers prefer a discussion
+there.
 
-Candidate gray zones, hypotheses until probed: static members (verified: read, untested); the boxed getter that
+Candidate gray zones, hypotheses until probed: a record whose explicitly declared accessor is tagged with the same key
+as its component and returns another value gets both values (observed in UP-0020); static members (verified: read, untested); the boxed getter that
 `@JvmExposeBoxed` adds to a value class property (verified on 2026-12-11: core tags the property twice, once with the
 mangled key and the underlying value and once with the property name and the value class); arrays, probably not expanded
 like an `Iterable` and tagged with the array's `toString()`; `Optional` and other wrappers; nested collections and
