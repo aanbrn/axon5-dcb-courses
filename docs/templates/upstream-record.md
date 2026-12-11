@@ -80,7 +80,9 @@ The smallest steps, code or repository link that show the defect on a clean chec
 
 ## Root cause
 
-Why it happens, with a link to the upstream source line or documentation when there is one.
+Why it happens, with a link to the upstream source line or documentation when there is one. The analysis stays here:
+the issue draft carries at most one pointer to the likely place in the upstream code (ADR-0013, amendment of
+2026-12-11).
 
 ## Workaround
 
@@ -126,8 +128,9 @@ and deleted otherwise. One entry per review run, with:
   (ADR-0013, amendment of 2026-12-08, and `docs/tooling.md`);
 - the upstream repository, the base revision (the full SHA passed to `--base-commit`) and the reviewed head;
 - the mode, OSS or Free, and how it was determined;
-- every finding with its resolution: fixed with the commit, or kept by the author's decision with the date and where the
-  pull request answers it (ADR-0013, second amendment of 2026-12-10). A run without findings says so.
+- every finding with whether it is inside the contract (section Contract) and with its resolution: fixed with the
+  commit, or kept by the author's decision with the date and where the pull request answers it (ADR-0013, second
+  amendment of 2026-12-10 and amendment of 2026-12-11). A run without findings says so.
 
 ## Upstream issue draft
 

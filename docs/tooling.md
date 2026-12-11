@@ -498,7 +498,9 @@ The reviews of this repository cover different kinds of work, and none replaces 
 - Texts that GSD does not review: upstream issue, comment and pull request drafts
   ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md)), and decision documents that put options to the
   author. An independent fresh agent reviews them, and Codex gives a second opinion. Both reviews run, and neither
-  replaces the other.
+  replaces the other. For an upstream issue draft, both briefs ask the reviewers to check the facts and to cut what a
+  user who hit the problem would not write, never to add evidence
+  ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md), amendment of 2026-12-11).
 
 **Why Codex.** It is a model of another family. GSD skips the Claude lane when it runs inside Claude Code, so a setup
 with Claude alone gives the plan reviews no cross-model review.
@@ -541,11 +543,14 @@ The request holds:
 - the draft, or for a patch the merge base to diff against and the pull request text;
 - the instruction to verify every claim against the code and the record, to cite `path:line` and to rate each finding
   HIGH, MEDIUM or LOW;
+- for an upstream issue draft, the instruction to check the facts and to cut what a user who hit the problem would not
+  write, never to add evidence;
 - the sentence "Write the review in English: it is stored as a file of a repository.";
 - the sentence "Never open, read, print or quote `.env` or any other git-ignored file that can hold secrets."
 
 Both sentences are needed, because a run in an upstream clone does not see this repository's `AGENTS.md`. Triage each
-finding: fix it or answer it with a reason. List the findings next to the fresh-agent findings in the summary of the task
+finding: fix it or answer it with a reason. A finding on an issue draft corrects a fact or cuts text, and does not grow
+the text. List the findings next to the fresh-agent findings in the summary of the task
 that applies the reviews. The author sees the draft only after both reviews.
 
 **What leaves the machine.** The prompt and every file that Codex reads go to OpenAI, under the signed-in ChatGPT

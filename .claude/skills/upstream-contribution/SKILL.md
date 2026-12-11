@@ -30,7 +30,13 @@ record or the issue that prompted it.
 
 ## Writing the text
 
-- Lead with the user's scenario (ADR-0013, amendment of 2026-12-08).
+- An issue reads as a user who hit the problem would write it: the command or API, what happened, what was expected, the
+  steps and the output, and at most one pointer to the likely place (ADR-0013, amendment of 2026-12-11). Test each
+  sentence by asking whether such a user would write it. The analysis stays in the UP record.
+- The brief for an upstream issue draft (fresh agent and Codex, `docs/tooling.md` "Reviews") asks the reviewers to check
+  the facts and to cut what such a user would not write, never to add evidence. A finding corrects a fact or cuts text,
+  and never grows it. Reason: UP-0031 on 2026-12-11 (open-gsd/gsd-core#7162), whose draft grew into a source analysis
+  through two review rounds whose brief asked for evidence, until the author asked for a plain problem description.
 - An upstream text is self-contained. It has no links to this repository's ADRs, records or internal documents.
 - The footer `_Prepared with an AI coding agent; I reviewed and approved the text before posting._` is the only AI line.
   It is shown in the draft that the author approves. No "Generated with Claude Code" line goes upstream. Reason: it was
@@ -51,6 +57,11 @@ explains or verifies promised behaviour.
 - Write the record's Contract section from the brief, before the first line of the fix, in the shape of
   `docs/templates/upstream-record.md` (ADR-0013, amendment of 2026-12-11). Keep it current with every author decision
   that changes it. Prefer a documented limitation under its boundary rule over support for an exotic case.
+- Before the fix's own code path matches a behaviour of core, read core's documentation and tests and judge whether its
+  result makes sense (ADR-0013, amendment of 2026-12-11). Match intended behaviour. Neither copy an incidental one nor
+  list it as a missing parity. Draft a question about a questionable one as its own comment to the maintainers, and
+  publish it only after the author approves. Reason: UP-0004 on 2026-12-11 (the boxed getter that core tags twice was
+  documented, and the static members question went to the maintainer as its own comment).
 - Ask the author before adding behaviour that the brief did not ask for.
 - Collapse characterisation tests into compact table-driven ones.
 - Keep the body short: the problem, the solution, the migration, one paragraph on the alternative and the verification.
@@ -71,6 +82,11 @@ scope added along the way.
 - Before calling a finding out of scope, check what the code does with that input, because silent wrong output is a
   defect. A triage entry such as "answered" or "by design" is never a disposition by itself. Reason: UP-0004 on
   2026-12-08 and UP-0001 on 2026-12-09.
+- Every finding on an upstream fix, from any review, goes into a findings table with the column `Inside contract?`
+  (ADR-0013, amendment of 2026-12-11). Decide it by what the code does with the input: on the fix's own code path it is
+  inside, and where it behaves as core it is outside. A finding outside the boundary is answered by the boundary rule,
+  in the documentation or in a reply that points at it, never by code, and it still goes to the author when it comes
+  from local CodeRabbit. Reason: UP-0004 run 18 on 2026-12-11, answered by closing the contract.
 - Set the stopping rule of an endgame before the review rounds start: the number of rounds or the exit criterion, and
   that later minor findings become caveats in the text, with no new measurement rounds. Reason: the UP-0004 endgame of
   2026-12-04.
@@ -81,6 +97,9 @@ scope added along the way.
   `docs/tooling.md` "Reviews"), every local CodeRabbit finding that is not fixed in code with its trade-off and the
   decision asked (or the sentence that all local findings are fixed), and the publication plan: push, pull request, body
   edit, reply and the re-requested review (ADR-0013, amendment of 2026-12-08).
+- An item that widens the contract stands on its own in the approval message, marked `widens the contract`, with what it
+  adds and why, and never inside a recommended bundle (ADR-0013, amendment of 2026-12-11). Reason: option b of F-05 in
+  the merit review of #5387 on 2026-12-10.
 - Before `gh issue create`, `gh issue comment` or `gh pr create`, join every hand-wrapped paragraph and list item into
   one line. Leave code blocks untouched and check that the words are unchanged. Reason: GitHub renders a single newline
   as a line break, and AxonIQ/AxonFramework#5372 had to be edited on 2026-12-04.

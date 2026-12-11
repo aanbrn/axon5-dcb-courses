@@ -7,12 +7,13 @@ Before drafting, search the project's issues, pull requests, discussions and for
 search in the Prior reports section of the record; link an existing report and add to it instead of opening a duplicate.
 An independent fresh agent reviews the draft before the author sees it, Codex gives a second opinion in addition
 (docs/tooling.md, section "Reviews"; ADR-0013, amendment of 2026-12-10), and the posted text ends with the AI-assistance
-footer, as ADR-0013 prescribes under "Publication (UPS-03)".
-The text opens with the scenario in which a user hits the problem, short, in the words of an application developer. The
-scenario is verified end to end through the public API in the default configuration, and the entry point a user takes is
-checked in the code. Analysis, code reads and permalinks go into a <details> block or stay out (ADR-0013, amendment of
-2026-12-08). When the upstream project has an issue form, its layout wins and the scenario opens its first free-text
-field.
+footer, as ADR-0013 prescribes under "Publication (UPS-03)". Both reviewers are asked to check the facts and to cut
+what a user who hit the problem would not write, never to add evidence.
+The text reads as a user who hit the problem would write it: the command or API, what happened, what was expected, the
+steps and the output, and at most one pointer to the likely place. The analysis stays in the record (ADR-0013, amendment
+of 2026-12-11). The scenario is verified end to end through the public API in the default configuration, and the entry
+point a user takes is checked in the code. When the upstream project has an issue form, its layout wins and the
+scenario opens its first free-text field.
 -->
 
 # <short summary of the defect>
@@ -32,23 +33,18 @@ field.
 1. <the first step>
 2. <the next step>
 
+When the steps need code, add the smallest code here, or a link to a minimal public repository, with nothing specific to
+this project.
+
 ## Expected behavior
 
 What should happen, with a link to the documentation that says so when there is one.
 
 ## Actual behavior
 
-What happens instead, with the exact error message or stack trace excerpt.
+What happens instead: the output, with the exact error message or stack trace excerpt.
 
-## Minimal reproduction
+## Likely place
 
-The smallest code, or a link to a minimal public repository, that shows the defect without anything specific to this
-project.
-
-## Analysis
-
-Where the defect comes from, with links to the source lines involved. Put it into a `<details>` block.
-
-## Proposed fix
-
-What change would resolve it, and whether you are willing to contribute it.
+Optional. At most one pointer, such as one permalink, to where the defect probably sits, and one optional sentence that
+offers to send a fix. The design of the fix stays in the record.

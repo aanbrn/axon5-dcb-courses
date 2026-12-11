@@ -212,7 +212,7 @@ The rules below apply to every upstream text and pull request, each with the rea
 
 - **Issue texts.** An issue opens with where a user hits the problem, through which public API or command and in which
   setup, in a few sentences. Analysis, code reads, permalinks and long evidence follow in a `<details>` block or are
-  left out. The scenario is verified end to end through the public API in the default configuration, and the entry point
+  left out (the amendment of 2026-12-11 below keeps them in the record). The scenario is verified end to end through the public API in the default configuration, and the entry point
   that a user takes is checked in the code, not assumed. This extends the checklist of the amendment of 2026-12-06 and
   the verification rule of the amendment of 2026-11-28. Why: on AxonIQ/AxonFramework#5379 (UP-0026) the maintainer asked
   for an example of where an application hits the problem instead of a unit-level reproduction, and for a shorter text;
@@ -303,6 +303,34 @@ with the reason that prompted it.
   the bundle; on 2026-12-11 a local CodeRabbit question about payloads that are themselves value classes (run 18)
   reopened the stream of Kotlin edge cases. The skill already said to prefer parity and documented limitations, but
   nothing forced its use.
+- **Triage against the contract.** Every review finding on an upstream fix (the fresh-agent rounds, Codex, local
+  CodeRabbit and the public reviews) is triaged against the contract first, in a findings table with the column
+  `Inside contract?`. Whether a finding is inside is decided by what the code does with that input, as the second
+  amendment of 2026-12-10 requires before anything is called out of scope: an input on the own code path of the fix is
+  inside, and a silent wrong result there is a defect; an input that behaves as core is outside, and it is answered by
+  documentation under the boundary rule, never by code. A local CodeRabbit finding outside the boundary still goes to
+  the author with that answer. Why: run 18 of 2026-12-11 on AxonIQ/AxonFramework#5387 (UP-0004) was answered by closing
+  the contract, not by new behaviour.
+- **Widening the contract.** Widening the contract is a separate author decision: the approval message lists such an
+  item on its own, marked `widens the contract`, and never puts it in a recommended bundle. Why: option b of F-05 in the
+  merit review of AxonIQ/AxonFramework#5387 on 2026-12-10 widened the contract inside a recommended bundle.
+- **Behaves as core.** The boundary rule means that the fix promises nothing beyond core, not that it copies every
+  behaviour of core. Where the fix has its own code path, a behaviour of core is first checked for intent: its
+  documentation, its tests and whether its result makes sense. Intended behaviour is matched; incidental behaviour is
+  neither copied nor counted as a missing parity. Such a questionable behaviour of core is raised with the maintainers
+  as a question, once the author has approved it, instead of being copied silently, since they may not know about it.
+  Why: the boundary of AxonIQ/AxonFramework#5387 first said that other cases behave as core, also in what core rejects,
+  which review round 2 of 2026-12-11 showed false; the boxed getter that core tags twice was documented instead of
+  copied; static members, which core reads without a test that covers them, went to the maintainer as comment 7609591810.
+- **Plain issue texts.** An issue reads as a user who hit the problem would write it: the command or API, what
+  happened, what was expected, the steps and the output, and at most one pointer to the likely place. The analysis, code
+  reads, further permalinks and long evidence stay in the record. This replaces the `<details>` block that the Issue
+  texts bullet of the amendment of 2026-12-08 allowed; its end-to-end check of the scenario stays. Why: UP-0031
+  (open-gsd/gsd-core#7162) on 2026-12-11.
+- **Review brief for an issue draft.** The brief of the fresh agent and of Codex for an upstream issue draft asks them
+  to check the facts and to cut what such a user would not write, never to add evidence; review findings correct facts
+  and do not grow the text. Why: on 2026-12-11 the issue draft of UP-0031 grew into a source analysis through two review
+  rounds whose brief asked for evidence, and the author asked for a plain problem description.
 
 ### Consequences
 
@@ -388,6 +416,8 @@ with the reason that prompted it.
   decision of the author. `docs/tooling.md` and the record template repeat the CodeRabbit rule.
 - The amendment of 2026-12-11 (author decisions of 2026-12-11, recorded by quick task 261211-q1r) added under
   Publication the contract of an upstream fix, with its record section Contract in `docs/templates/upstream-record.md`,
-  and UP-0004 got its section that day.
+  the triage of every review finding against it, the widening as a separate author decision, the meaning of "behaves as
+  core", plain issue texts and the review brief for an issue draft. UP-0004 got its section that day, and
+  `docs/tooling.md` "Reviews", both upstream templates and the skill `upstream-contribution` follow these rules.
 - The project skill `upstream-contribution` (`.claude/skills/upstream-contribution/SKILL.md`) holds the working details
   that this ADR does not.
