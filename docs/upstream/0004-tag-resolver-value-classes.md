@@ -1815,17 +1815,26 @@ the delegation rule, #5392 comparison, hook question, and migration wording are 
 
 Open points for the author's approval, besides the texts below:
 
-- A question for #5392, read from the code and not probed: `ReflectionUtils.dispatchTarget` matches an override by name
-  and parameter types only (`isOverrideOrSame`), and the first match among `getDeclaredMethods()` wins. A Kotlin class
-  can declare two methods with one JVM name and the same parameters that differ only in the return type, such as
-  `@get:JvmName("count") val seats: Seats?` and `fun count(): Int`. If both were tagged, #5392 could group them and read
-  one for both, so the keys of the other would get the wrong value. With only one of them tagged the tags are right,
-  because the group's read member is the tagged method itself. The Kotlin resolver of #5387 does not group and is not
-  affected. It should be probed before #5392 changes, and whether to raise it there is the author's call.
+- An item for the adaptation of #5387 to #5392, not a question for #5392: `ReflectionUtils.dispatchTarget`, which #5392
+  uses to group tagged methods and which upstream `main` already has, matches an override by name and parameter types
+  only (`isOverrideOrSame`), and the first match among `getDeclaredMethods()` wins. A probe on 2026-12-11 (the test
+  class of the Kotlin extension in a copy of each tree, JDK 21) with a Kotlin payload that tags both
+  `@get:JvmName("count") val seats: ProbeSeats?` and `fun count(): Int` gave `count=7, seats=seats_4` on `BASE` and
+  `count=7, seats=7` at `H5392`, in either declaration order; with only the function tagged both gave `count=7`. Java
+  source cannot declare two methods that differ only in the return type, and the pairs that the Java compiler generates,
+  a bridge and its covariant override, are one method, which `dispatchTarget` groups on purpose; only Kotlin with an
+  explicit `@JvmName` produces such a pair. The author decided on 2026-12-11 not to raise it on #5392: it is
+  Kotlin-specific, so it belongs to the Kotlin resolver. At the head of #5387 the Kotlin resolver does not group members
+  and compares the return type in `hasSignatureOf`, but such a payload needs no boxing or renaming, so it is handed to
+  core as a whole and would get the grouping of #5392 once it is merged. The adaptation covers it on either path: with
+  the hook, a one-line fix of `isOverrideOrSame` in core (the return type of the candidate assignable to that of the
+  method, which keeps covariant overrides) with a test on a Kotlin fixture; without the hook, the Kotlin resolver
+  resolves a payload type with clashing JVM names itself.
 - Not fixed in code: F-02, F-04, F-07 and F-09 of the merit review, the `box-impl` cause chain of the Codex review of
   the patch and the double cast of the final review, each with the reason given above.
-- Qodana: the new problems of the head are test fixtures that only reflection reads, which only the author's decision
-  accepts.
+- Qodana: the new problems of the head are test fixtures that only reflection reads (`Traversal.items`,
+  `TaggedFunctions.getMainCourse`, the members of `CompanionMembers` and `CompanionCourse`, and `SharedJvmName`), all of
+  the kinds already reported at `PUB`. The author accepted them on 2026-12-11.
 - Local CodeRabbit: runs 16 and 17 had no new finding, and no finding of an earlier run is open.
 
 The search right before the texts is the last paragraph of `Prior reports`: nothing changed them.
@@ -1851,33 +1860,31 @@ comment there.
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ```
 
-Comment on AxonIQ/AxonFramework#5387 (posted only after the author's approval):
+Comment on AxonIQ/AxonFramework#5387 (posted only after the author's approval). The author found the first draft, 352
+words with the four points as a list, too long for a comment that only states the dependency and asks one question, so
+it was shortened on 2026-12-11 to name the differences in one sentence; their scenarios stay in this record. Two
+fresh-agent rounds and a Codex review checked the short text. Round 1 found no major finding; Codex rated the routing
+sentence major, because the Kotlin resolver hands over every payload type whose members need no boxing or other
+default key, not only those without a tagged value class member, and both said that the hook's method names are not in
+the description. The routing sentence now states only what follows for the payload types handed over, the record
+component case falls under the separate reads, and the method names are examples. Round 2 found no major finding; its
+minor findings, the bridge methods that the Kotlin resolver skips and the visible effect of the single-pass `Iterable`,
+and its nits on the word "group" and on the hook changing no behavior of core, were applied; naming the resolver in
+its own pull request was declined. The rounds end there.
 
 ```markdown
 @smcvb, #5392 changes how `AnnotationBasedTagResolver` reads tagged members, which affects this pull request.
 
-A payload type without a tagged value class member is resolved by `AnnotationBasedTagResolver` as a whole, unless this
-resolver rejects one of its members, so it follows #5392 unchanged. For a payload type that this resolver resolves
-itself, it repeats the member handling of `AnnotationBasedTagResolver` as it is on `main` today. After #5392, besides
-the value class handling and the exception type that this resolver adds, it would differ from core for those payload
-types in four points:
+A payload type that this resolver hands to `AnnotationBasedTagResolver` as a whole follows #5392 unchanged. For the
+payload types it resolves itself, it repeats the member handling of `main`, bridge methods aside, so after #5392 it
+would still traverse an `Iterable` once per key (a single-pass `Iterable` would again tag only its first key), read
+every tagged declaration separately where #5392 reads the declarations of one member once, and not prefer a
+declaration that Axon can read without `setAccessible`.
 
-- It creates the tags of an `Iterable` value once per key. A single-pass `Iterable` tagged with two keys then yields
-  tags for the first key only, or fails to resolve, where core traverses it once for all keys.
-- It invokes a tagged method once for every declaration of it that it finds, such as one in a supertype and its
-  override, where core invokes it once.
-- It reads each tagged declaration itself, with no fallback to a declaration that Axon can read without
-  `setAccessible`. In a module that neither exports nor opens the payload's package to Axon, a method tagged both in a
-  public interface of an exported package and in the implementing class then fails to resolve, where core reads it
-  through the interface method.
-- It reads a tagged record component through its field and through its tagged accessor separately, where core reads
-  the accessor once for both, so an explicit accessor that returns another value adds a tag. This concerns a Java
-  record that inherits a tagged value class member from a Kotlin interface.
-
-I will adapt this pull request once #5392 is decided. One question for that: would you prefer the alternative that the
-description offers, a `protected` hook of two methods in `AnnotationBasedTagResolver`, `readValue(Member, Object)` and
-`defaultKeyOf(Member)`? This resolver would then override only how a tagged member's value is read and what its default
-key is, and reuse the discovery, grouping and expansion of `AnnotationBasedTagResolver` instead of repeating them.
+I will adapt this pull request once #5392 is decided. Would you prefer the alternative from the description for that:
+a `protected` hook in `AnnotationBasedTagResolver`, which changes nothing in its own behavior, for how the value of a
+tagged member is read and what its default key is, such as `readValue(Member, Object)` and `defaultKeyOf(Member)`, so
+that this resolver reuses its discovery and grouping instead of repeating them?
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ```

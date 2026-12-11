@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-10T19:50:46.019Z"
-last_activity: 2026-12-10
+last_updated: "2026-12-10T23:38:11.444Z"
+last_activity: 2026-12-11
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: 729bd1abcd2507b0a2c6d791ba574064abf882e4
+state_head: 845879662c54ea4f28443bfbdc4a520f2996cc18
 progress:
   total_phases: 13
   completed_phases: 3
@@ -351,6 +351,7 @@ Recent decisions affecting current work:
 | 261210-jq8 | Audit the project memory into procedures (CLAUDE.md Working Rules, upstream-contribution and orchestrate-gsd skills, scripts/lint.sh) and add the reconcile-knowledge skill and ship:pre capability | 2026-12-10 | df27ac94 | [261210-jq8-audit-the-project-memory-into-procedures](./quick/261210-jq8-audit-the-project-memory-into-procedures/) |
 | 186 | UP-0020: record the maintainer triage of upstream PR 5392 and keep only the CLA requirement in the records | 2026-12-10 | 95b33726 | — |
 | 261210-sdr | Review upstream PR 5387 on its own merits and prepare the dependency comments | 2026-12-11 | 729bd1ab | [261210-sdr-review-upstream-pr-5387-on-its-own-merit](./quick/261210-sdr-review-upstream-pr-5387-on-its-own-merit/) |
+| 188 | Record the dispatchTarget probe as an adaptation item of UP-0004 and the Qodana fixture acceptance | 2026-12-11 | 84587966 | — |
 
 ## Deferred Items
 
