@@ -284,8 +284,9 @@ mise x -- scripts/lint.sh
 
 - **Steps.** Eleven, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
   `eol` (line endings and attributes, checked on a copy of the index), `renovate`, `compose` (validates the compose
-  files) and `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`). Each step holds the command
-  that the job ran as a separate workflow step before 2026-12-10. Name steps to run only those, for example
+  files) and `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the environment of a
+  runner, see **Shell tests** below). Each step holds the command that the job ran as a separate workflow step before
+  2026-12-10. Name steps to run only those, for example
   `mise x -- scripts/lint.sh typos vale`; they still run in the order above. `--skip <step>` runs every step except the
   named one (repeatable, and not combined with step names); the output and the summary name each excluded step.
   `--list` prints the step ids and `--print-tools` prints the mise tools the job installs.
@@ -300,6 +301,32 @@ mise x -- scripts/lint.sh
   `scripts/test-lint.sh` proves that the two together cover every step once.
 - **The token.** The script reads `GH_TOKEN`, `GITHUB_TOKEN` or `gh auth token` only when `zizmor` is selected, never
   prints it, and removes both variables from the environment on every run, so no tool inherits them: `zizmor` alone receives the value.
+- **Shell tests.** A shell test starts every script of the repository that it runs (any bash script whose name ends in
+  `.sh` and does not start with `test-`, and any copy of one) with `env -i` followed by an explicit allowlist: `PATH`
+  with the fakes first, a `HOME` and a `TMPDIR` inside the test's own temporary directory when the script or a tool it
+  runs reads them, the git isolation pair `GIT_CONFIG_NOSYSTEM=1` and `GIT_CONFIG_GLOBAL=/dev/null` when the script runs
+  git (`env -i` drops exported variables), a locale only when a case depends on it, with a comment that names the
+  dependency, and the variables of the case itself. Nothing else. The reason is that a runner exports the `GITHUB_*`
+  variables to every step, so a test that inherits its environment passes on a workstation and fails in CI, as the wait
+  test of the Scorecard workflow did when a case removed `GITHUB_REPOSITORY` and `GITHUB_SHA` from a list of names. A
+  test that builds the environment from nothing behaves the same on every machine. The `shell-tests` step enforces the
+  rule on every run, locally and in the job, and the check does not read the test source. The step runs each test with
+  the variables of a runner set to decoys (`GITHUB_ACTIONS`, `CI`, `GITHUB_REPOSITORY`, `GITHUB_SHA`, `GITHUB_BASE_REF`,
+  `GITHUB_HEAD_REF`, `GITHUB_EVENT_NAME`, `GITHUB_OUTPUT`, `GITHUB_STEP_SUMMARY`, `GITHUB_ENV`, `GITHUB_PATH`,
+  `GITHUB_STATE`, `RUNNER_TEMP` and `JAVA_HOME`, where the files and directories lie in a temporary directory of the
+  step), and with `BASH_ENV` pointing at a hook file. bash sources that file in every process that inherits it, and
+  `env -i` drops it, so only a script that a test started with a cleared environment never loads it. At the first
+  command of a started script the hook records the test and the script when the script's name ends in `.sh` and does
+  not start with `test-`. The step prints one line `inherited environment: <test> started <script>` per recorded pair
+  and fails, even when every test passed. Neither token variable is a decoy, because `lint.sh` removes `GH_TOKEN` and
+  `GITHUB_TOKEN` before any step runs: no test sees a token. The limits of the check: it reports the scripts that a test
+  starts with bash, not `bash -c` commands, executables without a `.sh` name or the scripts that a script under test
+  starts in turn (a grandchild), and a test that removes `BASH_ENV` escapes it, which a review has to catch. To run one
+  test alone, use `mise x -- bash scripts/<dir>/test-<name>.sh`: it has neither the decoys nor the hook, so export
+  runner variables yourself to reproduce a CI failure, or run the whole step. `scripts/test-lint.sh` proves the step
+  with fixture repositories: a test that starts its script through `env -i` passes, and a test that starts it plainly,
+  through an assignment prefix and its shebang, through an `env` that only removes some variables, or as a copy in a
+  temporary directory fails the step with one report line each.
 - **Output.** One result line per step, then a summary with the counts, each skip and each partial step with its
   reason, and the failed steps. Every step runs even when an earlier one failed. The exit code is 0 when no step failed,
   1 when a step failed or a tool is missing, and 2 for a usage error. Under GitHub Actions each step is a log group, a
