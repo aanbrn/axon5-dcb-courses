@@ -22,10 +22,6 @@ readonly SHA=0123456789abcdef0123456789abcdef01234567
 readonly VALIDATION_FILE=gradle-wrapper-validation.yml
 readonly API_PATH="repos/octo/repo/actions/workflows/$VALIDATION_FILE/runs?head_sha=$SHA&per_page=100"
 
-# The runner of GitHub Actions exports these variables to every step, so the test exports valid decoys too: a case
-# that removes one of them must not see an inherited value, on a workstation or in CI.
-export GITHUB_REPOSITORY=decoy/inherited GITHUB_SHA=fedcba9876543210fedcba9876543210fedcba98 GH_TOKEN=inherited-token
-export GITHUB_ACTIONS=true WRAPPER_VALIDATION_ATTEMPTS=1 WRAPPER_VALIDATION_POLL_SECONDS=7
 readonly WAIT_PREFIX='wait-for-wrapper-validation:'
 
 # --- fake gh -------------------------------------------------------------------------------------
@@ -142,10 +138,12 @@ runs_json() {
   printf '{"total_count":%d,"workflow_runs":[%s]}' "$#" "$body"
 }
 
-# run_wait [VAR=value | !VAR ...]: runs the real wait script in a controlled environment. The defaults describe a
-# valid call that does not sleep; a case overrides a variable by naming it again and removes one with a leading "!".
-# No variable that the script reads is inherited. Sets OUT (both streams, interleaved as a log would show them) and
-# CODE.
+# run_wait [VAR=value | !VAR ...]: runs the real wait script in an environment built from nothing: `env -i` followed by
+# the assignments is the whole environment, so no variable of the caller (a runner's GITHUB_REPOSITORY, a GH_TOKEN, a
+# tunable) reaches the script, on a workstation or in CI. The defaults describe a valid call that does not sleep, with
+# a PATH that has the fake gh first, and a HOME and a TMPDIR inside the test's own temporary directory, because the
+# script keeps the standard error of gh in a temporary file. A case overrides a variable by naming it again and removes
+# one with a leading "!". Sets OUT (both streams, interleaved as a log would show them) and CODE.
 run_wait() {
   local -a assignments=(
     "GITHUB_REPOSITORY=octo/repo"
@@ -154,6 +152,8 @@ run_wait() {
     "WRAPPER_VALIDATION_POLL_SECONDS=0"
     "FAKE_DIR=$FAKE_DIR"
     "PATH=$TMP/bin:$PATH"
+    "HOME=$TMP"
+    "TMPDIR=$TMP"
   )
   local arg name item
   local -a kept=()
@@ -170,8 +170,7 @@ run_wait() {
     fi
   done
   CODE=0
-  OUT=$(env -u GITHUB_ACTIONS -u GITHUB_REPOSITORY -u GITHUB_SHA -u GH_TOKEN -u WRAPPER_VALIDATION_ATTEMPTS \
-    -u WRAPPER_VALIDATION_POLL_SECONDS "${assignments[@]}" "$WAIT" 2>&1) || CODE=$?
+  OUT=$(env -i "${assignments[@]}" "$WAIT" 2>&1) || CODE=$?
 }
 
 # --- guard helpers -------------------------------------------------------------------------------

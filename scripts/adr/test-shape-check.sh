@@ -116,14 +116,18 @@ last_line_is() { [[ $(tail -n 1 <<<"$OUT") == "$1" ]]; }
 # line_count_is <prefix> <count>: exactly <count> lines of the output start with the fixed prefix.
 line_count_is() { [[ $(grep -Fc -- "$1" <<<"$OUT" || true) -eq $2 ]]; }
 
-# run_check [<argument>...]: runs the script from the scratch repository, by default on the ADR against the base.
-# Sets OUT (both streams) and CODE.
+# The environment that the script starts with, and nothing else: PATH and the git isolation pair (`env -i` drops the
+# exported copies above).
+BASE_ENV=(PATH="$PATH" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null)
+
+# run_check [<argument>...]: runs the script from the scratch repository in an environment built from nothing (`env -i`
+# with BASE_ENV), by default on the ADR against the base. Sets OUT (both streams) and CODE.
 run_check() {
   if [[ $# -eq 0 ]]; then
     set -- "$ADR" "$BASE"
   fi
   CODE=0
-  OUT=$(cd "$REPO" && "$SCRIPT" "$@" 2>&1) || CODE=$?
+  OUT=$(cd "$REPO" && env -i "${BASE_ENV[@]}" "$SCRIPT" "$@" 2>&1) || CODE=$?
 }
 
 # --- cases ---------------------------------------------------------------------------------------
@@ -304,7 +308,7 @@ expect "new-shape base, changed Context: only that check fails" last_line_is 'sh
 
 # 9. A usage error, a missing file or a base commit without the file exits 2.
 CODE=0
-OUT=$(cd "$REPO" && "$SCRIPT" 2>&1) || CODE=$?
+OUT=$(cd "$REPO" && env -i "${BASE_ENV[@]}" "$SCRIPT" 2>&1) || CODE=$?
 expect "no argument: exits 2" exit_code_is 2
 expect "no argument: prints the usage" contains 'usage: shape-check.sh'
 run_check "$ADR" "$BASE" extra

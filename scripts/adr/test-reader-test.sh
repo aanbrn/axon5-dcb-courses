@@ -218,7 +218,6 @@ definition_judge_sees_only_the_requests() {
 
 CASE=''
 STANDIN_DIR=''
-export STANDIN_DIR
 
 # new_case: a fresh case directory, so one case never sees another's answers, counters or output.
 new_case() {
@@ -271,14 +270,16 @@ all_good() {
   done
 }
 
-# run_test [<argument>...]: runs the script with the stand-in first on PATH, by default on the fixture ADR, the points
-# file and the case's output directory. Sets OUT (both streams) and CODE.
+# run_test [<argument>...]: runs the script in an environment built from nothing: `env -i` with the stand-in first on
+# PATH, a HOME inside the test's temporary directory and the case's stand-in directory is the whole environment, so no
+# variable of the caller reaches the script. By default it runs on the fixture ADR, the points file and the case's
+# output directory. Sets OUT (both streams) and CODE.
 run_test() {
   if [[ $# -eq 0 ]]; then
     set -- "$ADR" "$POINTS" "$CASE/out"
   fi
   CODE=0
-  OUT=$(PATH="$TMP/bin:$PATH" "$SCRIPT" "$@" 2>&1) || CODE=$?
+  OUT=$(env -i PATH="$TMP/bin:$PATH" HOME="$TMP" STANDIN_DIR="$STANDIN_DIR" "$SCRIPT" "$@" 2>&1) || CODE=$?
 }
 
 # --- cases ---------------------------------------------------------------------------------------

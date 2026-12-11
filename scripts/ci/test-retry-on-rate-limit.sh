@@ -111,15 +111,17 @@ runs() {
   fi
 }
 
-# run_wrapper <delay> <github-actions> <command...>: runs the wrapper with the given delay; github-actions is `true`
-# to run as a workflow step and anything else to run with the variable unset, so the cases behave the same on a
-# runner. Sets OUT (both streams, interleaved as a log would show them) and CODE.
+# run_wrapper <delay> <github-actions> <command...>: runs the wrapper with the given delay, in an environment built
+# from nothing: `env -i` with a PATH, a TMPDIR inside the test's temporary directory (the wrapper keeps the output of the
+# command in a temporary file), the case directory and the delay is the whole environment, so the cases behave the same
+# on a runner and on a workstation. github-actions is `true` to run as a workflow step, which adds GITHUB_ACTIONS=true,
+# and anything else to run without the variable. Sets OUT (both streams, interleaved as a log would show them) and CODE.
 run_wrapper() {
   local delay=$1 actions=$2
   shift 2
-  local -a runner=(env -u GITHUB_ACTIONS)
+  local -a runner=(env -i PATH="$PATH" TMPDIR="$TMP")
   if [[ $actions == true ]]; then
-    runner=(env GITHUB_ACTIONS=true)
+    runner+=(GITHUB_ACTIONS=true)
   fi
   CODE=0
   OUT=$("${runner[@]}" FAKE_DIR="$FAKE_DIR" RATE_LIMIT_RETRY_DELAY_SECONDS="$delay" "$WRAPPER" "$@" 2>&1) || CODE=$?
@@ -237,7 +239,7 @@ chmod +x "$FAKE_DIR/bin/sleep"
 script_run 1 1 stdout "$RATE_LIMIT_LINE"
 script_run 2 0
 CODE=0
-OUT=$(env -u GITHUB_ACTIONS -u RATE_LIMIT_RETRY_DELAY_SECONDS FAKE_DIR="$FAKE_DIR" PATH="$FAKE_DIR/bin:$PATH" "$WRAPPER" "$TMP/fake-command" 2>&1) || CODE=$?
+OUT=$(env -i FAKE_DIR="$FAKE_DIR" PATH="$FAKE_DIR/bin:$PATH" TMPDIR="$TMP" "$WRAPPER" "$TMP/fake-command" 2>&1) || CODE=$?
 expect "default delay: exits 0" exit_code_is 0
 expect "default delay: shows 60 s" contains 'running the command once more in 60 s'
 expect "default delay: sleeps 60 seconds" [ "$(cat "$FAKE_DIR/slept" 2>/dev/null || echo none)" = 60 ]
@@ -251,18 +253,19 @@ run_wrapper 0 true "$TMP/fake-command"
 expect "fixed text: only the wrapper's own warning carries its title" line_count_is "$WARNING_PREFIX" 1
 expect "fixed text: runs the command twice" runs_is 2
 
-# 13. The wrapped command runs in the caller's locale in both runs (review WR-01). Unset is what a GitHub runner has
-# (LANG only). POSIX exists on every system and differs from `C` as a string, so an overwrite shows.
+# 13. The wrapped command runs in the caller's locale in both runs (review WR-01). The caller's environment is the
+# allowlist of the case, so the unset case passes no LC_ALL at all, which is what a GitHub runner has (LANG only). POSIX
+# exists on every system and differs from `C` as a string, so an overwrite shows.
 for caller_lc_all in '<unset>' POSIX; do
   new_case
   script_run 1 1 stdout "$RATE_LIMIT_LINE"
   script_run 2 0 stdout 'BUILD SUCCESSFUL in 5s'
-  locale_env=(LC_ALL="$caller_lc_all")
-  if [[ $caller_lc_all == '<unset>' ]]; then
-    locale_env=(-u LC_ALL)
+  caller_env=(PATH="$PATH" TMPDIR="$TMP" FAKE_DIR="$FAKE_DIR" RATE_LIMIT_RETRY_DELAY_SECONDS=0)
+  if [[ $caller_lc_all != '<unset>' ]]; then
+    caller_env+=(LC_ALL="$caller_lc_all")
   fi
   CODE=0
-  OUT=$(env -u GITHUB_ACTIONS "${locale_env[@]}" FAKE_DIR="$FAKE_DIR" RATE_LIMIT_RETRY_DELAY_SECONDS=0 "$WRAPPER" "$TMP/fake-command" 2>&1) || CODE=$?
+  OUT=$(env -i "${caller_env[@]}" "$WRAPPER" "$TMP/fake-command" 2>&1) || CODE=$?
   expect "caller LC_ALL $caller_lc_all: exits 0" exit_code_is 0
   expect "caller LC_ALL $caller_lc_all: runs the command twice" runs_is 2
   expect "caller LC_ALL $caller_lc_all: the first run sees the caller's LC_ALL" [ "$(cat "$FAKE_DIR/run.1.lc_all" 2>/dev/null || echo missing)" = "$caller_lc_all" ]
