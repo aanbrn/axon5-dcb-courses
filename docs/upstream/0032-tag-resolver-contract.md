@@ -307,3 +307,56 @@ The static-members question was asked on 2026-12-11 in
 [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810) on #5387; as of this
 search no maintainer had answered it. This record refers to it and does not ask it again. The search runs again right
 before the post goes to the author.
+
+## Upstream issue draft
+
+Target: a discussion topic on the Axoniq forum `discuss.axoniq.io`, written as a plain human post (author decision of
+2026-12-11). `CONTRIBUTING.md` of Axon Framework at the probed commit sends bugs, feature requests and ideas about
+improvements to the issue page, and sends any other way to help to the discussion platform of Axoniq at
+`discuss.axoniq.io`. The post is not a bug report: it asks the maintainers about the contract of a working component.
+
+Framing: the proposal is descriptive. It asks the maintainers to document and test the current behaviour of
+`AnnotationBasedTagResolver`, so that what it does becomes a promise. Nothing that works today is proposed for removal
+or rejection, because users may rely on it and a breaking change does not fit 5.x. Each gray zone is first a plain "is
+this intended?" question. Any narrowing is the maintainers' decision alone, through a deprecation and a major version.
+Documenting everything as it is has a known risk: it cements incidental behaviour such as the double tag of the boxed
+getter that `@JvmExposeBoxed` adds, which is why the question comes first. A written contract gives the boundary rule of
+the Kotlin resolver of #5387 written ground without narrowing core.
+
+Gray-zone questions, one per behaviour of the classification that is not intended. They are the working list for the
+post, not post text; the post is written later in plain words, may group or shorten them, and offers to document and
+test the contract that the maintainers agree on.
+
+- `field-and-getter-same-key`: is it intended that a tagged field and a tagged getter of the same name both give a tag
+  under the same key?
+- `blank-key`: is it intended that a key of only spaces counts as no key?
+- `static-members`: asked in
+  [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810); the post refers to
+  that comment and does not ask again.
+- `record-accessor-value`: is it intended that a record with a tagged explicit accessor gets both the component value and
+  the accessor value, as reported in #5372?
+- `overridden-methods`: is it intended that an override is invoked once per tagged declaration and tagged under every
+  key of them, also when the override itself is untagged?
+- `shadowed-fields`: is it intended that a shadowed superclass field still gives a tag under the same key?
+- `bridge-methods`: is it intended that the synthetic bridge methods of a generic or covariant override are tagged
+  members of their own?
+- `enclosing-instance`: is it intended that an inner class payload does not get the tags of its enclosing instance?
+- `empty-value`: is it intended that an empty string gives a tag with an empty value?
+- `value-class-properties`: is it intended that a tagged Kotlin value class property gives the underlying value, as
+  discussed in #5328?
+- `value-class-payload`: is it intended that a boxed Kotlin value class payload is tagged through its underlying field?
+- `acronym-getter-key`: is it intended that `getURL()` gives the key `uRL`?
+- `enum-constants`: is it intended that a tagged enum constant tags every constant of its enum?
+- `arrays`: is it intended that an array is tagged with its identity-based text instead of one tag per element?
+- `wrapper-values`: is it intended that an `Optional` is tagged with its own text, so that an empty `Optional` gives a
+  tag?
+- `null-tostring`: is it intended that a value whose `toString()` returns `null` fails the resolution, while the
+  Javadoc says that no tag is created?
+- `identity-tostring`: is it intended that a value without its own `toString()` is tagged with an identity hash code?
+- `mangled-getter-key`: is it intended that the key of a tagged Kotlin value class getter is the compiler-generated
+  name?
+- `boxed-getter`: is it intended that a property with a `@JvmExposeBoxed` boxed getter gives two tags?
+
+Status: not drafted yet. Before publication: the draft of the post under the plain issue texts rule of ADR-0013, a
+review by a fresh agent, the second opinion of Codex, the author's approval, the search of the section Prior reports
+again, and entry by the author in the browser as the Discourse paragraph of ADR-0013 prescribes.
