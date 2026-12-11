@@ -334,6 +334,11 @@ Rules of the build that every plan and change must follow from the start; each h
   lives in `main` and is consumed with a plain project dependency, and a module whose only code is test fixtures is a
   design error. `checkTestFixtures` fails the build otherwise
   ([ADR-0010](../docs/adr/0010-test-levels-as-jvm-test-suites.md)).
+- A shell test starts every repository script it runs, and every copy of one, with `env -i` and an explicit allowlist
+  (`PATH`, a `HOME` and a `TMPDIR` in its own temporary directory, the git isolation pair, the variables of the case),
+  never with an inherited environment or an `env` that only unsets names, because a runner exports `GITHUB_*` variables
+  that a workstation lacks. The `shell-tests` step of `scripts/lint.sh` fails otherwise, in the Lint job and locally
+  ([Shell tests](../docs/tooling.md#lint)).
 
 ## Agent Git Workflow
 
