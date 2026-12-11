@@ -54,6 +54,10 @@ review of the patch runs inside the upstream clone, and each run is recorded in 
 (ADR-0013, second amendment of 2026-12-06). Delete the section when the pull request goes to a repository without
 CodeRabbit. `checkUpstreamRecords` does not check this section: the author confirms that it is present when approving the
 final diff and text.
+Contract: a record whose upstream fix pull request this repository prepares states the contract of the fix in the
+section Contract below, from the first draft of the fix on (ADR-0013, amendment of 2026-12-11). Delete the section for a
+record without such a fix. `checkUpstreamRecords` does not check this section either: the author confirms it when
+approving the final diff and text.
 A maintainer's response in the upstream issue, pull request or forum topic that contains a question, a request or a
 decision awaiting the author's confirmation is answered there, not only logged in this record. One answer says what
 was tried or decided and answers each of them; when the outcome takes noticeable time, a short acknowledgment comes
@@ -76,7 +80,9 @@ The smallest steps, code or repository link that show the defect on a clean chec
 
 ## Root cause
 
-Why it happens, with a link to the upstream source line or documentation when there is one.
+Why it happens, with a link to the upstream source line or documentation when there is one. The analysis stays here:
+the issue draft carries at most one pointer to the likely place in the upstream code (ADR-0013, amendment of
+2026-12-11).
 
 ## Workaround
 
@@ -101,6 +107,18 @@ ran (the project's issues, pull requests, discussions and forum), the queries, a
 related report and how it differs from this defect. When a report of the same problem exists, link it and add to it
 instead of opening a duplicate. When no search was recorded, say so plainly instead of inventing one.
 
+## Contract
+
+Required for a record whose upstream fix pull request this repository prepares, from the first draft of the fix on, and
+deleted otherwise (ADR-0013, amendment of 2026-12-11). `checkUpstreamRecords` does not check it: the author confirms it
+when approving the final diff and text. Core is the upstream code that the fix builds on or replaces. As bullets:
+
+- each difference from core;
+- the boundary rule that everything else behaves as core, as the documentation of the fix states it, with its commit;
+- each rejection that the fix adds where core would give a silent wrong result;
+- each change of the contract, with the author's decision and its date, a widening marked `widens the contract`;
+- each open question to the maintainers about the intent of a core behaviour, linked once asked.
+
 ## Local CodeRabbit review
 
 Optional in the template, required by ADR-0013 before a pull request goes to an upstream repository that runs CodeRabbit,
@@ -110,8 +128,9 @@ and deleted otherwise. One entry per review run, with:
   (ADR-0013, amendment of 2026-12-08, and `docs/tooling.md`);
 - the upstream repository, the base revision (the full SHA passed to `--base-commit`) and the reviewed head;
 - the mode, OSS or Free, and how it was determined;
-- every finding with its resolution: fixed with the commit, or kept by the author's decision with the date and where the
-  pull request answers it (ADR-0013, second amendment of 2026-12-10). A run without findings says so.
+- every finding with whether it is inside the contract (section Contract) and with its resolution: fixed with the
+  commit, or kept by the author's decision with the date and where the pull request answers it (ADR-0013, second
+  amendment of 2026-12-10 and amendment of 2026-12-11). A run without findings says so.
 
 ## Upstream issue draft
 
