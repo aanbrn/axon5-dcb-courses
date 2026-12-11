@@ -6,6 +6,7 @@ severity: major
 files:
   - docs/upstream/0004-tag-resolver-value-classes.md
   - docs/upstream/0020-record-component-tag-resolved-twice.md
+  - docs/upstream/0032-tag-resolver-contract.md
   - .planning/todos/pending/2026-12-11-bound-the-contract-of-every-upstream-fix-in-the-process-rule.md
 ---
 
@@ -24,10 +25,12 @@ returns, which already admits exotic cases in Java (static members, an explicit 
 bridge methods, arrays or `Optional` as values). Kotlin puts a compiler between the source and the JVM, and each of its
 features adds JVM members the user does not see (mangled value class getters, companion members placed in the class,
 static methods of a value class payload, the boxed getter of `@JvmExposeBoxed`, `@JvmName`, interface default bridges),
-so the set grows with every language feature and compiler version. The proposal should therefore define the contract
-as a closed list of supported member kinds (a field, a method without parameters that returns a value, a record
-component, ...) with one rule for everything else, not as "whatever reflection finds", so that new language features
-do not widen it by themselves.
+so the set grows with every language feature and compiler version. The proposal is therefore descriptive: it asks the
+maintainers to document and test the current behaviour of core so that it becomes a promise, and proposes nothing that
+works today for removal or rejection, because users may rely on it and a breaking change is not acceptable in 5.x. Each
+gray zone is an "is this intended?" question first, and any narrowing is the maintainers' decision alone (deprecation,
+major version); if a list of member kinds is kept, everything outside it behaves as today, unspecified (author decision
+of 2026-12-11).
 
 ## Solution
 
@@ -39,9 +42,10 @@ process rules", whose rule 4 (check core behaviour for intent before matching it
 2. Classify each behaviour as intended (documented or tested in core, meaningful result), incidental or undefined.
 3. Search existing issues and forum threads first (ADR-0013), then draft one short proposal to the maintainers to
    write down the contract of `AnnotationBasedTagResolver` (which members it reads, how values become tags, which keys,
-   what it rejects and how): the intended behaviour as the draft contract, and a table with one row per gray zone, its
-   probe and the question "is this intended?", no defect claims, an offer to document and test the agreed contract
-   and to fix what they call unintended; details collapsed. Publication only after the author's approval.
+   what it rejects and how): the current behaviour as the draft contract, described and not narrowed, and a short list
+   of the main gray zones, each with the question "is this intended?", no defect claims, and an offer to document and
+   test the agreed contract; any narrowing (deprecation, major version) is the maintainers' to decide. Publication only
+   after the author's approval.
 
 The goal, as agreed with the author on 2026-12-11: the exotic cases that keep surfacing around #5387 all come from the
 missing explicit contract of `AnnotationBasedTagResolver`, so the fix is to propose that contract, not to answer each
@@ -49,9 +53,10 @@ case. Until then, an exotic finding on #5387 is answered by its boundary rule (i
 points at this proposal, without a new change.
 
 Publication, as agreed with the author on 2026-12-11: no comment on #5372, which is an optimization and not a contract
-question, and nothing that could read as if #5392 were incomplete. Check `CONTRIBUTING` first for where AxonIQ wants
-larger proposals (issue, forum or Discussions). Open one issue with the proposal, motivated by #5328 and #5387; offer to
-move to the forum if the maintainers prefer a discussion there.
+question, and nothing that could read as if #5392 were incomplete. By the author decision of 2026-12-11 the proposal
+goes to a discussion topic on discuss.axoniq.io: a plain human post with a short list of the main gray zones as "is this
+intended?" questions and an offer to document and test the agreed contract, published only after the fresh-agent and
+Codex reviews and the author's approval.
 
 Candidate gray zones, hypotheses until probed: a record whose explicitly declared accessor is tagged with the same key
 as its component and returns another value gets both values (observed in UP-0020); static members (verified: read,
@@ -64,3 +69,13 @@ inner classes.
 
 The static-member question stays in the comment on #5387 (it decides the companion support there now); the analysis
 refers to it.
+
+## Outcome (2026-12-11, steps 1 and 2)
+
+Steps 1 and 2 were done by quick task 261211-slz. UP-0032 (`docs/upstream/0032-tag-resolver-contract.md`) holds the
+probe matrix of 54 cases at `a43b1e85c1` on Temurin 21, two identical runs, and the classification of 30 behaviours: 11
+intended, 11 incidental and 8 undefined, each with its evidence. The record follows the descriptive framing of
+2026-12-11: its analysis states facts only, and its section Upstream issue draft holds the target, a discussion topic on
+discuss.axoniq.io, the framing (document and test the current behaviour, nothing proposed for removal or rejection) and
+one "is this intended?" question per gray zone. What remains is step 3: the draft of the post, the fresh-agent and Codex
+reviews and the author's approval. The todo stays pending until then.
