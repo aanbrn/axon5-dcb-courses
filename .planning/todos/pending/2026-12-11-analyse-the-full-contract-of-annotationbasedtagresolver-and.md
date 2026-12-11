@@ -1,6 +1,6 @@
 ---
 created: 2026-12-11T02:47:28.435Z
-title: Analyse the full contract of AnnotationBasedTagResolver and raise its gray zones
+title: Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones
 area: docs
 severity: major
 files:
@@ -25,11 +25,20 @@ process rules", whose rule 4 (check core behaviour for intent before matching it
 1. Probe matrix at the upstream merge base: member kinds, inheritance and overriding, bridge and synthetic methods,
    value types, keys, failures, with Java and Kotlin payloads.
 2. Classify each behaviour as intended (documented or tested in core, meaningful result), incidental or undefined.
-3. Search existing issues and forum threads first (ADR-0013), then draft one short text for the maintainers: a table
-   with one row per gray zone, its probe and the question "is this intended?", no defect claims, an offer to fix what
-   they call unintended; details collapsed. Publication only after the author's approval.
+3. Search existing issues and forum threads first (ADR-0013), then draft one short proposal to the maintainers to
+   write down the contract of `AnnotationBasedTagResolver` (which members it reads, how values become tags, which keys,
+   what it rejects and how): the intended behaviour as the draft contract, and a table with one row per gray zone, its
+   probe and the question "is this intended?", no defect claims, an offer to document and test the agreed contract
+   and to fix what they call unintended; details collapsed. Publication only after the author's approval.
 
-Candidate gray zones, hypotheses until probed: static members (verified: read, untested); arrays, probably not expanded
+The goal, as agreed with the author on 2026-12-11: the exotic cases that keep surfacing around #5387 all come from the
+missing explicit contract of `AnnotationBasedTagResolver`, so the fix is to propose that contract, not to answer each
+case. Until then, an exotic finding on #5387 is answered by its boundary rule (it supports nothing beyond core) and
+points at this proposal, without a new change.
+
+Candidate gray zones, hypotheses until probed: static members (verified: read, untested); the boxed getter that
+`@JvmExposeBoxed` adds to a value class property (verified on 2026-12-11: core tags the property twice, once with the
+mangled key and the underlying value and once with the property name and the value class); arrays, probably not expanded
 like an `Iterable` and tagged with the array's `toString()`; `Optional` and other wrappers; nested collections and
 `null` entries of a `Map`; methods overridden in a subclass and tagged in both; bridge methods; the default key of a
 getter method versus a field; synthetic and private members, outer-instance fields of inner classes.

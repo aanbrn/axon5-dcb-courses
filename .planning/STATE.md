@@ -154,7 +154,7 @@ Recent decisions affecting current work:
 - [2026-12-10] [planning] Extract the learnings of phases 1, 2 and 3 before planning Phase 4 — [todo file](.planning/todos/pending/2026-12-10-extract-the-learnings-of-phases-1-2-and-3-before-planning-ph.md)
 - [2026-12-10] [planning] Plan Phase 4 and review its plans with Codex — [todo file](.planning/todos/pending/2026-12-10-plan-phase-4-and-review-its-plans-with-codex.md) — Needs - Run `/gsd-plan-phase 4`.
 - [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
-- [2026-12-11] [docs] Analyse the full contract of AnnotationBasedTagResolver and raise its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
+- [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-11] [tooling] Bound the contract of every upstream fix in the process rules — [todo file](.planning/todos/pending/2026-12-11-bound-the-contract-of-every-upstream-fix-in-the-process-rule.md)
 
 ### Blockers/Concerns
