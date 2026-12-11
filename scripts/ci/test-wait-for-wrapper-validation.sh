@@ -293,6 +293,135 @@ expect "scorecard: only the validation workflow uses the validation action" \
 expect "scorecard: the wait script queries that workflow file" \
   grep -Fxq "readonly WORKFLOW_FILE=$VALIDATION_FILE" "$WAIT"
 
+# 5. Every run completed and none succeeded: the wait ends at once with exit 0 and a warning that names the recovery.
+# Outside a workflow the output has no annotation, inside it the same text is also an annotation.
+new_case
+script_call 1 0 "$(runs_json 101:completed:failure 102:completed:cancelled)"
+run_wait
+expect "completed without success: exits 0" exit_code_is 0
+expect "completed without success: calls gh once" calls_is 1
+expect "completed without success: says that no run succeeded on the commit" \
+  contains "$WAIT_PREFIX no run of $VALIDATION_FILE succeeded on $SHA, so Scorecard reports the jar"
+expect "completed without success: names the recovery" \
+  contains 're-run the validation and then dispatch the Scorecard workflow'
+expect "completed without success: prints no annotation outside a workflow" line_count_is '::' 0
+new_case
+script_call 1 0 "$(runs_json 101:completed:failure 102:completed:cancelled)"
+run_wait GITHUB_ACTIONS=true
+expect "completed without success: prints the warning annotation inside a workflow" \
+  contains "::warning title=Gradle wrapper validation not successful::$WAIT_PREFIX no run of $VALIDATION_FILE succeeded"
+
+# 6. A failed run next to a run in progress keeps waiting; a later success ends the wait.
+new_case
+script_call 1 0 "$(runs_json 101:completed:failure 102:in_progress:)"
+script_call 2 0 "$(runs_json 101:completed:failure 102:completed:success)"
+run_wait
+expect "failure and in progress: waits, then exits 0" exit_code_is 0
+expect "failure and in progress: calls gh twice" calls_is 2
+expect "failure and in progress: names the successful run" contains "run 102 of $VALIDATION_FILE succeeded"
+expect "failure and in progress: gives no warning" absent 'so Scorecard reports the jar'
+
+# 7. Any success is enough, as for Scorecard, even next to a run that is still queued.
+new_case
+script_call 1 0 "$(runs_json 101:completed:success 102:queued:)"
+run_wait
+expect "success next to a queued run: exits 0" exit_code_is 0
+expect "success next to a queued run: calls gh once" calls_is 1
+
+# 8. A failing gh call is one failed attempt, shown as fixed text with the exit status and the HTTP status.
+new_case
+script_call 1 1 '' 'gh: Server Error (HTTP 502)'
+script_call 2 0 "$(runs_json 101:completed:success)"
+run_wait
+expect "gh failure: recovers on the next attempt" exit_code_is 0
+expect "gh failure: calls gh twice" calls_is 2
+expect "gh failure: the attempt line has gh's exit status and the HTTP status" \
+  contains "$WAIT_PREFIX attempt 1 of 60: gh exited with status 1 (HTTP 502)"
+expect "gh failure: the message of gh is not echoed" absent 'Server Error'
+
+# 9. An answer that is not JSON, and an answer without a workflow_runs array, are failed attempts.
+new_case
+script_call 1 0 'this is not json'
+run_wait WRAPPER_VALIDATION_ATTEMPTS=2
+expect "not JSON: exits 1 after the attempts" exit_code_is 1
+expect "not JSON: calls gh twice" calls_is 2
+expect "not JSON: calls the answer unusable" contains "$WAIT_PREFIX attempt 2 of 2: unusable answer"
+expect "not JSON: does not echo the answer" absent 'this is not json'
+new_case
+script_call 1 0 '{"message":"x"}'
+run_wait WRAPPER_VALIDATION_ATTEMPTS=2
+expect "no workflow_runs array: exits 1 after the attempts" exit_code_is 1
+expect "no workflow_runs array: calls gh twice" calls_is 2
+expect "no workflow_runs array: calls the answer unusable" contains "$WAIT_PREFIX attempt 2 of 2: unusable answer"
+
+# 10. Invalid input exits 2 before any gh call and names only the variable, never its value.
+# Each row is <variable>|<assignment for run_wait>|<value that must not be printed, empty when none>.
+for row in \
+  'GITHUB_REPOSITORY|!GITHUB_REPOSITORY|' \
+  'GITHUB_REPOSITORY|GITHUB_REPOSITORY=octo|octo' \
+  'GITHUB_REPOSITORY|GITHUB_REPOSITORY=octo/..|octo/..' \
+  'GITHUB_REPOSITORY|GITHUB_REPOSITORY=octo/re po|re po' \
+  'GITHUB_SHA|!GITHUB_SHA|' \
+  "GITHUB_SHA|GITHUB_SHA=${SHA:0:39}|${SHA:0:39}" \
+  'GITHUB_SHA|GITHUB_SHA=ABCDEF0123456789ABCDEF0123456789ABCDEF01|ABCDEF0123456789ABCDEF0123456789ABCDEF01' \
+  "GITHUB_SHA|GITHUB_SHA=${SHA:0:39}&|${SHA:0:39}&" \
+  'GH_TOKEN|GH_TOKEN=|' \
+  'WRAPPER_VALIDATION_ATTEMPTS|WRAPPER_VALIDATION_ATTEMPTS=0|' \
+  'WRAPPER_VALIDATION_ATTEMPTS|WRAPPER_VALIDATION_ATTEMPTS=-1|' \
+  'WRAPPER_VALIDATION_ATTEMPTS|WRAPPER_VALIDATION_ATTEMPTS=x|' \
+  'WRAPPER_VALIDATION_POLL_SECONDS|WRAPPER_VALIDATION_POLL_SECONDS=x|'; do
+  IFS='|' read -r variable assignment secret <<<"$row"
+  new_case
+  script_call 1 0 "$(runs_json 101:completed:success)"
+  run_wait "$assignment"
+  expect "invalid input ($assignment): exits 2" exit_code_is 2
+  expect "invalid input ($assignment): never calls gh" calls_is 0
+  expect "invalid input ($assignment): names $variable" contains "$variable"
+  if [[ -n $secret ]]; then
+    expect "invalid input ($assignment): never prints the value" absent "$secret"
+  fi
+done
+
+# 11. Inside a workflow the timeout is also an error annotation.
+new_case
+script_call 1 0 "$(runs_json 101:in_progress:)"
+run_wait GITHUB_ACTIONS=true WRAPPER_VALIDATION_ATTEMPTS=2
+expect "timeout in a workflow: exits 1" exit_code_is 1
+expect "timeout in a workflow: prints the error annotation" \
+  contains "::error title=Gradle wrapper validation not finished::$WAIT_PREFIX no conclusive state for $SHA after 2 attempts"
+new_case
+script_call 1 0 "$(runs_json 101:in_progress:)"
+run_wait WRAPPER_VALIDATION_ATTEMPTS=2
+expect "timeout outside a workflow: prints no annotation" line_count_is '::' 0
+
+# 12. Text from the API or from gh never reaches the output.
+new_case
+script_call 1 0 '{"workflow_runs":[
+  {"id":"::error::x","status":"completed","conclusion":"success","html_url":"https://example.invalid/runs/1"},
+  {"id":7,"status":"completed","conclusion":"::warning::injected","html_url":"https://example.invalid/runs/7"}]}'
+run_wait GITHUB_ACTIONS=true
+expect "API text: a success with a non-numeric id still exits 0" exit_code_is 0
+expect "API text: the non-numeric id is printed as no id at all" \
+  contains "$WAIT_PREFIX a run of $VALIDATION_FILE succeeded on $SHA"
+expect "API text: the id text is not printed" absent '::error::x'
+expect "API text: the conclusion text is not printed" absent 'injected'
+expect "API text: the url is not printed" absent 'example.invalid'
+new_case
+script_call 1 0 '{"workflow_runs":[{"id":7,"status":"completed","conclusion":"::warning::injected","html_url":"https://example.invalid/runs/7"}]}'
+run_wait GITHUB_ACTIONS=true
+expect "API text: a conclusion that is not success ends the wait with the warning" exit_code_is 0
+expect "API text: the injected conclusion is not printed" absent 'injected'
+expect "API text: only the warning of the script is an annotation" line_count_is '::' 1
+new_case
+script_call 1 1 '' '::error::from-gh (HTTP 500)'
+script_call 2 0 "$(runs_json 101:completed:success)"
+run_wait GITHUB_ACTIONS=true
+expect "gh stderr: recovers on the next attempt" exit_code_is 0
+expect "gh stderr: calls gh twice" calls_is 2
+expect "gh stderr: only the HTTP status of gh reaches the output" contains 'gh exited with status 1 (HTTP 500)'
+expect "gh stderr: the text of gh is not printed" absent '::error::from-gh'
+expect "gh stderr: no annotation is injected" line_count_is '::' 0
+
 echo
 echo "$passed passed, $failed failed"
 [[ $failed -eq 0 ]]
