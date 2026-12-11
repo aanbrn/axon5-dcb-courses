@@ -36,6 +36,12 @@ missing explicit contract of `AnnotationBasedTagResolver`, so the fix is to prop
 case. Until then, an exotic finding on #5387 is answered by its boundary rule (it supports nothing beyond core) and
 points at this proposal, without a new change.
 
+Publication, as agreed with the author on 2026-12-11: no comment on #5372 beforehand, because a claim that the problem
+is broader needs the analysis behind it and could read as if #5392 were incomplete, which would slow down that narrow
+fix. Check `CONTRIBUTING` first for where AxonIQ wants larger proposals (issue, forum or Discussions). Open one issue
+with the proposal, referring to #5372 and #5392 as its first case, so that GitHub links them back; offer to move to
+the forum if the maintainers prefer a discussion there.
+
 Candidate gray zones, hypotheses until probed: static members (verified: read, untested); the boxed getter that
 `@JvmExposeBoxed` adds to a value class property (verified on 2026-12-11: core tags the property twice, once with the
 mangled key and the underlying value and once with the property name and the value class); arrays, probably not expanded
