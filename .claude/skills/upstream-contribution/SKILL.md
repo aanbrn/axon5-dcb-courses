@@ -48,7 +48,9 @@ explains or verifies promised behaviour.
 
 - A budget of diff lines, tests and body words set before implementing is rough guidance, not a gate. It is never traded
   against a test of a promised outcome, and the author is never asked to choose between a number and coverage.
-- Prefer parity with core and documented limitations over exotic cases.
+- Write the record's Contract section from the brief, before the first line of the fix, in the shape of
+  `docs/templates/upstream-record.md` (ADR-0013, amendment of 2026-12-11). Keep it current with every author decision
+  that changes it. Prefer a documented limitation under its boundary rule over support for an exotic case.
 - Ask the author before adding behaviour that the brief did not ask for.
 - Collapse characterisation tests into compact table-driven ones.
 - Keep the body short: the problem, the solution, the migration, one paragraph on the alternative and the verification.

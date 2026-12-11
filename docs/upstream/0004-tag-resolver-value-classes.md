@@ -221,6 +221,39 @@ in thread 4881477590, which this answer addresses, and no competing pull request
 The orchestrating session had run the same search of #5387, #5392 and #5328 and the same `gh search` queries once
 before, at 06:18Z, before the confirming fresh round of the subsection on the fourth review, with the same result.
 
+## Contract
+
+The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `8619ea95a4` (ADR-0013, amendment of
+2026-12-11). Core is `AnnotationBasedTagResolver`.
+
+- Differences from core: the opt-in `AnnotationBasedKotlinTagResolver` of the Kotlin extension tags a value class
+  property, and a tagged function without a key that returns a value class, with the value class instead of its unboxed
+  value, and keys a mangled getter or function by the property name. A payload whose tagged members need neither boxing
+  nor a different default key, or that has an invalid tagged method, goes to `AnnotationBasedTagResolver` as a whole.
+- Boundary rule, added to the guide and the class KDoc by `f2ec1bb865`: "Beyond that, it supports nothing that
+  `AnnotationBasedTagResolver` does not support. A tag that `AnnotationBasedTagResolver` rejects is rejected here too,
+  possibly with a `KotlinTagResolutionException`." It replaced, before publication, the sentence of `f7814d5629`
+  (formerly `18594a5815`) that other cases behave as `AnnotationBasedTagResolver`. Review round 2 of 2026-12-11 showed
+  that sentence false for a rejection: a value class payload that overrides an interface property is rejected by both,
+  with different exception types. The author narrowed the boundary that day to "supports nothing beyond" without a code
+  change.
+- Rejections:
+  - a tagged member that is none of the supported kinds, such as an enum entry, with a `KotlinTagResolutionException`;
+    the record does not establish what core does with it;
+  - the properties and functions that a value class payload declares, other than its underlying property; both
+    resolvers reject them, so core gives no silent wrong result here (local CodeRabbit run 18);
+  - the boxed getter that `@JvmExposeBoxed` or `-Xjvm-expose-boxed` adds to a tagged value class property; core tags the
+    property twice without an error, a gray zone of core, and this resolver rejects the getter instead (run 20). The
+    author chose on 2026-12-11 to document it, not to copy core.
+- Change of the contract, `widens the contract`: `3b2ab8b047` supports tags on companion object members (F-05, option b
+  of the merit review of 2026-12-10). It came in the recommended bundle of 2026-12-10 without being named a widening, and
+  the author confirmed it on 2026-12-11 as a deliberate widening. The reason is consistency inside the contract, not
+  parity: without it, a payload with a companion member is tagged while it has no value class property (it goes to
+  core) and fails once one is added (this resolver then resolves it itself).
+- Open question to the maintainers: whether tags on static members are intended, asked in
+  [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810) on 2026-12-11. The
+  answer decides whether the support of companion object members stays.
+
 ## Local CodeRabbit review
 
 `AxonIQ/AxonFramework` runs the CodeRabbit bot on every pull request and has no `.coderabbit.yaml`, so ADR-0013 asks for

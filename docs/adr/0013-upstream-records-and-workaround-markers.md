@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-10"
+date: "2026-12-11"
 decision-makers: ["repository author"]
 ---
 
@@ -285,6 +285,25 @@ rules of the earlier amendments are tightened, each with the reason that prompte
   the bot on AxonIQ/AxonFramework#5387 for UP-0004 on 2026-12-08, and again on AxonIQ/AxonFramework#5338 for UP-0001 on
   2026-12-09, with a second face of it on the rollback side.
 
+Amendment of 2026-12-11 (author decisions of 2026-12-11, recorded by quick task 261211-q1r): the upstream work of
+2026-12-08 to 2026-12-11 showed gaps in the rules above. The rules below apply to every upstream fix and issue text, each
+with the reason that prompted it.
+
+- **Contract of a fix.** Every record of an upstream fix that this repository prepares has a section Contract
+  (`docs/templates/upstream-record.md`) from the first draft of the fix on. It states what the fix does differently from
+  core, meaning the upstream code that the fix builds on or replaces, the boundary rule that everything else behaves as
+  core, and every rejection that the fix adds where core would give a silent wrong result. `checkUpstreamRecords` does
+  not check the section; the author confirms it when approving the final diff and text, as for the section Local
+  CodeRabbit review. The records of the other fix pull requests of this repository that were open on 2026-12-11
+  (UP-0001, UP-0020, UP-0022 and UP-0025) get the section, confirmed by the author, before the next review finding on
+  their pull request is triaged or the next text about it goes to the author; UP-0004 got it on 2026-12-11. Why: the
+  resolver of UP-0004 drifted. The author narrowed its contract on 2026-12-08; on 2026-12-10 the merit review of
+  AxonIQ/AxonFramework#5387 triaged F-05 as "keep the rejection, it is the contract", yet the recommended bundle carried
+  its option b (support companion object members) without saying that it widened the contract, and the author accepted
+  the bundle; on 2026-12-11 a local CodeRabbit question about payloads that are themselves value classes (run 18)
+  reopened the stream of Kotlin edge cases. The skill already said to prefer parity and documented limitations, but
+  nothing forced its use.
+
 ### Consequences
 
 - Good, because a workaround without a record, or an open record without a workaround, fails the build.
@@ -367,5 +386,8 @@ rules of the earlier amendments are tightened, each with the reason that prompte
 - Second amendment of 2026-12-10 (author decisions of 2026-12-08 and 2026-12-09, recorded by quick task 261210-jq8)
   changed step 4 to the committed IDE profile with a planted probe and made every local CodeRabbit finding a fix or a
   decision of the author. `docs/tooling.md` and the record template repeat the CodeRabbit rule.
+- The amendment of 2026-12-11 (author decisions of 2026-12-11, recorded by quick task 261211-q1r) added under
+  Publication the contract of an upstream fix, with its record section Contract in `docs/templates/upstream-record.md`,
+  and UP-0004 got its section that day.
 - The project skill `upstream-contribution` (`.claude/skills/upstream-contribution/SKILL.md`) holds the working details
   that this ADR does not.
