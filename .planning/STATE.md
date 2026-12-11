@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-11T07:12:49.100Z"
+last_updated: "2026-12-11T08:16:24.359Z"
 last_activity: 2026-12-11
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: f064c06bff69797c8f85fcc2e301de3ced19eab7
+state_head: 57d2284224953eb6897ab814cb944328cb039953
 progress:
   total_phases: 13
   completed_phases: 3
@@ -363,6 +363,7 @@ Recent decisions affecting current work:
 | 190 | Record the publication of the answer to the third CodeRabbit review of 5387 | 2026-12-11 | ee1517e5 | — |
 | 261211-fxe | Answer the fourth CodeRabbit review of 5387 (old keys of wrapped maps) | 2026-12-11 | 2b612a74 | [261211-fxe-answer-the-fourth-coderabbit-review-of-5](./quick/261211-fxe-answer-the-fourth-coderabbit-review-of-5/) |
 | 192 | Record the publication of the answer to the fourth CodeRabbit review of 5387 | 2026-12-11 | f064c06b | — |
+| 261211-k1a | Fix the race between the Scorecard and Gradle wrapper validation workflows on pushes to main | 2026-12-11 | 57d22842 | [261211-k1a-fix-the-race-between-the-scorecard-and-g](./quick/261211-k1a-fix-the-race-between-the-scorecard-and-g/) |
 
 ## Deferred Items
 
