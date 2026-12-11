@@ -203,6 +203,24 @@ still `292888621193010cf31637c2290113b4bc53f31b`, committed at 13:15:10Z on 2026
 state or head, no maintainer commented or reviewed, the only new review is the third review of the bot, which this
 answer addresses, and no competing pull request appeared, so nothing changed the texts.
 
+The search ran again on 2026-12-11, right before the answer to the fourth CodeRabbit review of #5387, with GET requests
+only (at 06:37Z in UTC). #5387 was open and not a draft at the published head
+`f2ec1bb865033a791b2fac3f10dc7cbc38153a2c`, with the review decision `REVIEW_REQUIRED` and the last update at 04:26:40Z.
+Since the author's two thread replies and two comments of 04:13:45Z to 04:13:50Z, only the CodeRabbit bot wrote: review
+6292889598 with inline comment 4883082462 at 04:23:02Z, comment 7609757821 at 04:23:09Z, and review 6292918860 with
+reply 4883107110 in thread 4881477590 at 04:26:40Z. #5392 was open and not a draft at its head
+`a4367c291d3230d981533c5a9b4c45c73e09ebce`, last updated at 00:34:17Z by the author's comment 7605444880, with no
+comment, review or review comment after it. #5328 had no comment after the maintainer reply of 10:44:37Z on 2026-12-07.
+`gh search prs` and `gh search issues` in all states, for items updated on or after 2026-12-11, for
+`AnnotationBasedKotlinTagResolver`, `AnnotationBasedTagResolver` and "value class", found only #5387 for
+`AnnotationBasedKotlinTagResolver` and "value class", #5387 and #5392 for `AnnotationBasedTagResolver`, and no issue for
+any of them, and `gh pr list` in all states listed only #5387 and #5392 as updated since then. Live upstream `main` was
+still `292888621193010cf31637c2290113b4bc53f31b`, committed at 13:15:10Z on 2026-12-10. Neither pull request changed
+state or head, no maintainer commented or reviewed, the only new reviews are the fourth review of the bot and its reply
+in thread 4881477590, which this answer addresses, and no competing pull request appeared, so nothing changed the texts.
+The orchestrating session had run the same search of #5387, #5392 and #5328 and the same `gh search` queries once
+before, at 06:18Z, before the confirming fresh round of the subsection on the fourth review, with the same result.
+
 ## Local CodeRabbit review
 
 `AxonIQ/AxonFramework` runs the CodeRabbit bot on every pull request and has no `.coderabbit.yaml`, so ADR-0013 asks for
@@ -312,6 +330,16 @@ kept it, as their entries say. Accepted fixes were folded into the commit that i
   the boxed getter of run 20 listed as a previous finding, now documented. After runs 18 to 21 the binary had again
   replaced itself with 0.9.9, and the forced install restored 0.9.7. The head did not change after the run, so the
   final head is a reviewed head.
+- Run 22, 2026-12-11: CLI 0.9.7, head `dbaee55391`, the first version of the commit for the fourth public review of
+  #5387 (the subsection of the same name at the end of the record), base `a43b1e85c1fc4683f4e9bf6423160c5e3d231847`,
+  mode OSS. "No new findings", with 1 previous finding listed, from the earlier runs. After the run the binary had
+  replaced itself with 0.9.9, and the forced install restored 0.9.7.
+- Run 23, 2026-12-11: CLI 0.9.7, head `b3623817ba6a4030516fd44d39cd169d182ebafd`, after the fold of the first fresh
+  round and the Codex review, the same base, mode OSS. "No new findings", with the same previous finding. The pin was
+  restored to 0.9.7 after the run.
+- Run 24, 2026-12-11: CLI 0.9.7, head `8619ea95a4d31f8050b4f95d6c32d281b8a5bc23`, the final head, after the fold of
+  the confirming fresh round, the same base, mode OSS. "No new findings", with the same previous finding. The pin was
+  restored to 0.9.7 after the run. The head did not change after the run, so the final head is a reviewed head.
 
 ## Upstream issue draft
 
@@ -2607,3 +2635,184 @@ joined into one line, with the words checked unchanged, and each was read back e
   on static members are intended.
 
 #5387 now awaits the maintainers and that answer; a CodeRabbit review of the new head may follow the push.
+
+### Fourth CodeRabbit review of AxonIQ/AxonFramework#5387 (2026-12-11)
+
+The CodeRabbit bot reviewed #5387 a fourth time at 04:23:02Z on 2026-12-11, review 6292889598, state `COMMENTED`, on the
+published head `f2ec1bb865033a791b2fac3f10dc7cbc38153a2c`
+([review](https://github.com/AxonIQ/AxonFramework/pull/5387#pullrequestreview-6292889598)), with one actionable
+comment:
+
+- Inline comment 4883082462 ([comment](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4883082462)),
+  minor, "Data Integrity & Integration", "State the old keys for wrapped maps.", on lines 104-105 of the Kotlin event
+  sourcing page. Claim: for a keyless `labels` property wrapping `{"region": "eu"}`, the old resolver stores
+  `region=eu` and the new one stores one tag under `labels`; the note describes the change in tag count but does not
+  name the old entry key, which migration criteria need to select the old events.
+
+At 04:26:40Z the bot also replied in the thread of inline comment 4881477590 of the third review, after the author's
+published reply 4883012673, as review 6292918860
+([reply](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4883107110), 4883107110). Line 105 describes the
+expansion per entry but does not say that the old tag key is the map entry key, and line 102 still says that the old key
+is the mangled getter name; the reply asks to make clear that the old tag can be `region=EU` and not a tag under the
+getter name, and does not yet mark the finding as addressed. Comment 7609757821 at 04:23:09Z says that CodeRabbit paused
+automatic reviews of the pull request after reaching its limit of reviewed commits. They were not resumed, and this
+answer requests no bot review.
+
+Verification, before any wording, against `AnnotationBasedTagResolver.java` at the base
+`a43b1e85c1fc4683f4e9bf6423160c5e3d231847` and the probe of both resolvers recorded under the third review above (the
+`PROBE` lines of that subsection):
+
+- A wrapped `Iterable` gave one tag per non-null item under the key a single value would get: the explicit key, else
+  the member name (`AnnotationBasedTagResolver.java:164-170`, `:191-193`). For a getter the member name is its name with
+  `get` stripped (`:122`, `:218-233`), so a value class getter keeps its mangled suffix:
+  `ItemsGetterNoKey default=[items-5NH899c=a, items-5NH899c=b]`.
+- A wrapped `Map` without a key gave one tag per entry under the entry key, "regardless of property name"
+  (`:180-184`), also through a getter: `LabelsGetterNoKey default=[region=EU, tier=gold]`.
+- A wrapped `Map` with an explicit key gave one tag per entry value under that key (`:171-179`): `LabelsFieldKey` and
+  `LabelsGetterKey` gave `default=[label=EU]`.
+- `AnnotationBasedKotlinTagResolver` gives the `toString()` of the value class as the tag value: the `kotlin=` lines of
+  the probe, and the `WrappedCollections` row of the test class, which asserts `labels=box_{region=eu}`.
+- Between `4555efa250`, where the probe ran, and `f2ec1bb865`, `AnnotationBasedKotlinTagResolver.kt` changed only KDoc
+  lines, so the probe holds at the published head.
+
+So the finding is valid and within the contract of the resolver: the behavior stays, and only the note changes. Line
+102 of the page, which the follow-up names, stays as it is. It gives the key change of lines 100-101 for a value class
+getter or function tagged without a key: `AnnotationBasedTagResolver.java:187-193` keyed a single value by the explicit
+key, else the member name, which for a getter keeps its mangled suffix (`:122`), and the items of a wrapped `Iterable`
+used the same key. A wrapped `Map` tagged without a key never used the member name, because `:180-184` keyed each tag
+by its entry key, so the new lines name that exception after line 102, as line 103 names another one, and line 102
+stays within 120 columns. This is this session's decision, made from the evidence above; no review below overturned it.
+
+The commit is one new commit on the published head, with no history rewrite and no force-push: `8619ea95a4`
+`[#5328] Name the old tag keys of value classes wrapping collections`. Its message says what the note said, that the
+criteria for the events stored before the switch need the old key, which the note did not name, and what the note says
+now; it ends with `Refers to #5328.` and the `Co-Authored-By` trailer of `f2ec1bb865`. The first version was
+`dbaee55391`; the review rounds below folded their wording changes into it, first as
+`b3623817ba6a4030516fd44d39cd169d182ebafd` and then as `8619ea95a4`, each time with an `amend!` commit and a
+`rebase --autosquash` onto `f2ec1bb865`, so one new commit remains. It changes only the guide, where line 105,
+
+```markdown
+Such a member was tagged once per entry or item, and now gets one tag with the `toString()` of the value class.
+```
+
+becomes three lines, each one whole sentence of at most 120 columns (the `Map` line is exactly 120), read in the diff of
+the head against `f2ec1bb865`:
+
+```markdown
+Such a member was tagged once per entry or item of the wrapped value, under the key it had for a single value.
+A wrapped `Map` tagged without a key used its entry keys instead, also through a getter or function, never the JVM name.
+Now such a member gets the `toString()` of the value class as its tag value, under the key given above.
+```
+
+These lines refine the wording that the author had accepted for the note, which as one line is 176 columns, leaves out a
+wrapped `Map` with an explicit key and does not answer the follow-up on the getter. The refinement is this session's
+and goes to the author with the approval. "The key it had for a single value" covers the explicit key, the field name
+and the mangled getter name of line 102. The last line names no tag count, because `@EventTag` is `@Repeatable`, so a
+member with several keys gets one tag per key, and "the key given above" is the new key of lines 100-102.
+
+Tests: the resolver and the test class stay unchanged. The old tags are the behavior of `AnnotationBasedTagResolver`,
+covered by `MapTests` and the iterable tests of `AnnotationBasedTagResolverTest` at the base, and the
+`WrappedCollections` row added for the third review already asserts the new tags and that core's tags differ.
+
+Gates on the head `8619ea95a4` against upstream `main` at `292888621193010cf31637c2290113b4bc53f31b` (live, committed
+at 13:15:10Z on 2026-12-10; the 18 paths of the branch diff and of the core files the resolver depends on are equal
+there and at the base, so no rebase or merge was needed), and on the two earlier versions of the commit before each
+fold with the same results:
+
+- `./mvnw -B -V -pl common,eventsourcing,extensions/kotlin/kotlin,extensions/kotlin/kotlin-test,docs/_samples-kotlin -am verify`
+  on JDK 21 passed, with 0 failures and 0 `checkstyle` violations.
+- `AnnotationBasedKotlinTagResolverTest` on JDK 25: 41 tests, 0 failures, 0 errors.
+- The IntelliJ formatter with `axon_code_style.xml` reports only the unchanged line 18 of the module's `pom.xml`.
+- Qodana in diff mode from the base with the committed project profile: a planted unused symbol was reported first
+  (`UnusedSymbol` and `SameReturnValue`), and the head has 70 problems against 70 at `f2ec1bb865`, all of the accepted
+  kinds, none in main code and none only at the head. No suppression and no baseline.
+- The guide: each of the 3 added lines is at most 120 columns and one whole sentence.
+
+Local CodeRabbit review: runs 22 to 24, each preceded by the version check against the pin; see the section `Local
+CodeRabbit review` above. None found a new finding, and run 24 reviewed the final head.
+
+Independent review, by a fresh agent given only the review brief (no conclusion of this session), and the Codex second
+opinion:
+
+- Round 1, on `dbaee55391` and the first drafts: no major, 3 minor and 1 nit finding.
+  - Minor: "Now it gets one tag" after the `Map` line read as about that line only and did not give the new key. Fixed
+    in the fold: the last line says "such a member" and names the key.
+  - Nit: "the member's own key" was defined nowhere. Fixed with the proposed wording, "under the key it had for a
+    single value".
+  - Minor: the reply in thread 4883082462 said "the member's own key" also for an explicit key. Fixed: the reply names
+    the explicit key, else the member name, which for a getter or a function is the mangled name.
+  - Minor: the reply in thread 4881477590 scoped line 102 to a member that holds one value, which leaves out the items
+    of a wrapped `Iterable`. Fixed with the proposed first sentence.
+- Codex, on `dbaee55391`, read-only sandbox without network, so the live GitHub texts were not compared: 4 HIGH
+  findings, and the verdict to hold publication until the verified wording errors were fixed.
+  - HIGH: "the member's own key" was ambiguous; null and duplicate items; "never the JVM name". The key is fixed by the
+    fold, as the nit of round 1. No change for the rest: "once per entry or item" describes core's expansion, whose
+    skipping of null items and set semantics are core's own behavior outside this note, and "never the JVM name" says
+    how the key was chosen, which an entry key that happens to equal the name does not contradict.
+  - HIGH: one member can have several keys, so "one tag" was wrong. Verified (`EventTag` is `@Repeatable` at the base)
+    and fixed by the fold: the last line names no tag count.
+  - HIGH: lines 100-102 overstate the key change, because a getter of a local class is not mangled. No change: lines
+    100-102 are published text outside both CodeRabbit comments, and line 102 states the change from "the mangled JVM
+    name", so a getter without one has no change to describe; this is an exotic case outside the contract of the fix.
+  - HIGH: line 99 says that criteria built from the value class no longer match, while a value class whose `toString()`
+    returns the wrapped string keeps matching. No change: line 99 is published text outside both comments, the default
+    `toString()` of a value class names the class, and an overriding one is the user's own choice, an exotic case
+    outside the contract of the fix.
+- Because Codex rated the findings behind the fold HIGH, the author was asked whether a confirming fresh round should
+  run, and decided at 06:20Z on 2026-12-11 to run one on the first fold with the revised replies.
+- Round 2 (confirming, on the first fold, `b3623817ba6a4030516fd44d39cd169d182ebafd`): no major, no minor and 3 nit
+  findings, nothing blocking publication. The rounds end here.
+  - Nit: the `Map` line named the getter but not the function. Fixed in `8619ea95a4`: "also through a getter or
+    function".
+  - Nit: "the key of a single value" in the last line could read as the old key of line 105. Fixed in `8619ea95a4`:
+    "under the key given above".
+  - Nit: the reply in thread 4883082462 named the mangled name for a getter only. Fixed: "for a getter or a function";
+    the reply in thread 4881477590 got the same "or function".
+  - Its remark that both replies open with "Right, thanks:" does not hold, because the reply in thread 4881477590 opens
+    with "Line 102", so nothing changed there.
+
+After the work, the refs of the upstream clone differ from those recorded before it only in the branch, now at
+`8619ea95a4`, the branch worktree at that head, and the Qodana worktree. The main working tree, the base worktree (at
+the base) and every other branch, tag, remote-tracking ref and worktree kept their refs; the fork branch is still the
+published head `f2ec1bb865`, and nothing was fetched into the clone, pushed, posted, edited or reacted to.
+
+The answer comes as drafts for two thread replies on the new commit. The second reply exists because CodeRabbit's
+follow-up 4883107110 asks for a clarification of line 102 and keeps the thread of inline comment 4881477590 open; the
+author can drop it at approval.
+
+Reply in the thread of inline comment 4883082462 (posted only after the author's approval):
+
+```markdown
+Right, thanks: the note did not say under which key the expanded tags were stored. 8619ea95a4 adds it. A wrapped
+`Iterable`, and a wrapped `Map` with an explicit key, were tagged once per item or entry value under the key a single
+value would get: the explicit key, else the member name, which for a getter or a function is the mangled name. A
+wrapped `Map` tagged without a key used its entry keys instead, so `labels` wrapping `{"region": "eu"}` was tagged
+`region=eu`. Now it gets one tag under `labels` with the `toString()` of the value class. The behavior stays as it is,
+and only the note changes.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+Reply in the thread of inline comment 4881477590 (posted only after the author's approval):
+
+```markdown
+Line 102 stays as it is: it states the key change for a value class getter or function tagged without a key, whose old
+key was the mangled JVM name, also for the items of a wrapped `Iterable`. 8619ea95a4 adds a line for the exception you
+describe: a wrapped `Map` tagged without a key, also through a getter or function, was tagged by its entry keys, such
+as `region=EU`, never under the JVM name.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+No edit of the pull request body: its migration bullet lists the old keys "for a mangled getter or function, and the
+expanded entries or items of a value class that wraps a `Map` or an `Iterable`" without stating their keys, so it stays
+true after the commit, and both fresh rounds confirmed that it holds.
+
+Publication plan, after the author approves the commit, the two replies and this record: read #5387 again right before,
+and stop on a new head, a maintainer response or a new CodeRabbit review; push the one new commit to the fork branch as
+a fast-forward from `f2ec1bb865` to `8619ea95a4`, without a force-push, and check that the pull request shows that head,
+because the replies name a commit that resolves only after the push; post the reply in the thread of inline comment
+4883082462, then the one in the thread of inline comment 4881477590, each with the lines of every paragraph joined into
+one line, because GitHub renders every newline as a line break, and check that the words are unchanged; read both
+replies back against the texts above. No command goes to CodeRabbit and no review is requested. Nothing is pushed or
+posted before the author approves. The publication is then recorded through `/gsd-fast`.

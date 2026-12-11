@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7039", "https://github.com/open-gsd/gsd-core/pull/7075"]
 reported: "2026-12-06"
-updated: "2026-12-08"
+updated: "2026-12-11"
 ---
 
 # UP-0024: The Project Skills table of `generate-claude-md` misreads block scalar and quoted skill descriptions
@@ -409,6 +409,34 @@ approval the comment was edited at 06:12:59Z, with an edit note in italics befor
 trek-e's review at 06:02:31Z. On 2026-12-07 the review stays CHANGES_REQUESTED and waits for trek-e. `Self-test report`
 passes at `75795e51e`, and `Reviewed or maintainer` fails until a maintainer approves. The branch is behind `next`
 without conflicts; it is not updated unless a maintainer asks.
+
+Approval and merge, as read with GET requests on 2026-12-11 at 06:38Z (UTC). trek-e merged `next` into the branch
+twice, as `b8c1be17a4` at 18:31:46Z on 2026-12-10 and as `811f7f9491` at 03:44:23Z on 2026-12-11, without a change of
+the fix: the three files of the pull request have the same blobs at `75795e51e` and at `811f7f9491`. On `b8c1be17a4`,
+`Required tests` failed through a Windows conformance shard, in `tests/plan-phase-drift-guard.test.cjs`, which the pull
+request does not touch. trek-e opened issue [#7158](https://github.com/open-gsd/gsd-core/issues/7158) for it at
+03:44:46Z (the drift-guard step 13b test killed at a 15 s wall clock on Windows) and the fix pull request
+[#7159](https://github.com/open-gsd/gsd-core/pull/7159) at 04:08:58Z, which was merged at 05:35:10Z and closed #7158 as
+completed. After each merge `Self-test report` failed, because the report JSON in the body still named the head
+`75795e51e` and not the new head, which the review below calls `fail_stale_sha`; on `811f7f9491` it failed at 03:44:40Z,
+and `Required tests` passed there at 04:20:41Z. trek-e approved at `811f7f9491` at 04:23:24Z
+([review](https://github.com/open-gsd/gsd-core/pull/7075#pullrequestreview-6292892250)) with no finding (Blocker,
+Major, Minor and Nit all zero): the three findings of 2026-12-07 are fixed, "the owner's ruling on the trade-offs in
+the reply is to keep plain descriptions as they are", `Self-test report` is advisory and not required on `next`, and
+`Reviewed or maintainer` is satisfied by that review.
+
+With the author's approval, the orchestrating session of 2026-12-11 ran a fresh `npm test` at head `811f7f9491` in a
+Linux `node:24` container and updated the self-test report JSON in the body to that head, read back equal; these are
+that session's facts, which a GET read cannot repeat. `Self-test report` then passed at 04:52:53Z. The figures of that
+run are quoted verbatim from the `output_excerpt` of the JSON in the live body, their public source, read at 06:39:31Z:
+"summed over 35 chunks, tests 67518, pass 67194, fail 0, skipped 323, todo 1", "108/108" for the two targeted test
+files, and "npm run lint and npm run lint:ci exit 0". trek-e merged #7075 into `next` at 05:15:58Z on 2026-12-11, as
+the merge commit `691826ea508c1794303806eb878e491daf5cd8dd`, and
+[#7039](https://github.com/open-gsd/gsd-core/issues/7039) was closed as completed at 05:16:00Z. The latest GSD release
+is still v1.24.0, published on 2026-11-29, so no release contains the fix yet, and the record stays `reported` until
+one does. This session's assessment, not the author's, is that the amendment of 2026-11-28 of ADR-0013 calls for no
+answer: the approval decides the trade-offs that the earlier reply put to the maintainer and asks nothing, and a
+thank-you without content is not posted.
 
 Title: bug(generate-claude-md): the Project Skills table misreads YAML block scalar and quoted skill descriptions (indicator kept, text after a blank line dropped)
 
