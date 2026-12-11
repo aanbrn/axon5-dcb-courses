@@ -188,7 +188,7 @@ Three new commits on `PUB`, one per finding, none rewriting `PUB` or below:
 The review rounds changed the wording of all four commits, folded into each above `PUB`; each change is recorded
 under `## Fresh-agent rounds` and `## Codex review`, and the final sentences are those of `HEAD`.
 
-Sentence per line: read, 15 added lines, each one whole sentence
+Sentence per line: read, 19 added lines, each one whole sentence
 
 NEW_COMMITS=4
 GATES=green

@@ -178,6 +178,31 @@ and unrelated older topics for `EventTag value class` and `value class tag`. Liv
 `292888621193010cf31637c2290113b4bc53f31b`, the commit of the merge check in the last subsection. Neither pull request
 changed state or head, no maintainer commented, and no competing pull request appeared, so nothing changed the texts.
 
+The search ran again on 2026-12-11, right before the answers to the third CodeRabbit review of #5387, with GET requests
+and read-only GraphQL queries only (at 03:43Z in UTC). #5387 was open and not a draft at the published head
+`4555efa250d4dfee8f9ffee1d29a5684ca350c5e`, with the review decision `REVIEW_REQUIRED` and the last update at 00:41:55Z.
+Its comments were the CodeRabbit walkthrough 7514419646 (last updated at 00:41:55Z, by the review of the published
+head) and the author's comments 7518240648 and 7605449155. Its seven reviews were the author's and the bot's, the
+newest being review 6290923839 of the bot at 00:41:48Z. Its review comments were the ones recorded above, the newest
+being the two inline comments of that review, 4881477583 and 4881477590, with no reply. The fork branch was still at
+`4555efa250`, and the timeline of #5387 held no force-push event.
+[AxonIQ/AxonFramework#5392](https://github.com/AxonIQ/AxonFramework/pull/5392) was open and not a draft at its head
+`a4367c291d3230d981533c5a9b4c45c73e09ebce`, last updated at 00:34:17Z by the author's comment 7605444880, with no
+comment, review or reply after it. Only the author and the CodeRabbit bot wrote on either pull request since the
+earlier searches. #5328 had no comment after the maintainer reply of 10:44:37Z on 2026-12-07, and #5372 none after the
+maintainer comment of 11:47:11Z on 2026-12-09. `gh search prs` and `gh search issues` in all states, for items updated
+on or after 2026-12-11, for `AnnotationBasedKotlinTagResolver`, `AnnotationBasedTagResolver`, `TagResolver`,
+`AggregateBasedJpaEventStorageEngine` and "value class", found only #5387 for `AnnotationBasedKotlinTagResolver`,
+`AggregateBasedJpaEventStorageEngine` and "value class", #5387 and #5392 for `AnnotationBasedTagResolver`, nothing for
+`TagResolver`, and no issue for any of them. `gh pr list` in all states listed two pull requests updated since then,
+#5387 and #5392, which are the only ones that touch `AnnotationBasedTagResolver`, `TagResolver`, `EventTag` or
+`extensions/kotlin/`. GitHub Discussions are enabled, the repository still has no discussion, and the read-only GraphQL search for `TagResolver`, `EventTag` and
+"value class" returned nothing. The Axoniq forum search (`search.json`) found nothing for `TagResolver` and only release
+announcements and unrelated older topics for `EventTag value class` and `value class tag`. Live upstream `main` was
+still `292888621193010cf31637c2290113b4bc53f31b`, committed at 13:15:10Z on 2026-12-10. Neither pull request changed
+state or head, no maintainer commented or reviewed, the only new review is the third review of the bot, which this
+answer addresses, and no competing pull request appeared, so nothing changed the texts.
+
 ## Local CodeRabbit review
 
 `AxonIQ/AxonFramework` runs the CodeRabbit bot on every pull request and has no `.coderabbit.yaml`, so ADR-0013 asks for
@@ -188,10 +213,10 @@ and `--fresh` on run 1; the raw output is kept outside the repository with the o
 mode line of every run reported a public open-source repository with the free OSS limits, so the mode was OSS.
 
 CLI version: `coderabbit --version` printed 0.9.7, the pin of `mise.upstream.toml`, right before every run. After every
-run the binary had replaced itself with a newer release (0.9.8, and 0.9.9 after runs 16 and 17), without
+run the binary had replaced itself with a newer release (0.9.8, and 0.9.9 after runs 16 to 21), without
 `coderabbit update` being run; the pin was restored with `MISE_ENV=upstream mise install --force http:coderabbit` and
 `--version` printed 0.9.7 again before the next run. All runs reviewed `AxonIQ/AxonFramework` from the base
-`a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, which stayed upstream `main` until the work was handed off; runs 16 and 17
+`a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, which stayed upstream `main` until the work was handed off; runs 16 to 21
 kept it, as their entries say. Accepted fixes were folded into the commit that introduced the code.
 
 - Run 1, 2026-12-08: CLI 0.9.7, head `a9031a8e3d`, mode OSS. 1 major and 3 minor findings.
@@ -264,6 +289,29 @@ kept it, as their entries say. Accepted fixes were folded into the commit that i
   The binary again replaced itself with 0.9.9, and the forced install restored 0.9.7. Rewording two commit messages
   later gave the final head `4555efa250d4dfee8f9ffee1d29a5684ca350c5e` with the same tree, so the final head is a
   reviewed tree.
+- Run 18, 2026-12-11: CLI 0.9.7, head `b8165a0241`, the three fixes for the third public review of #5387 (the
+  subsection of the same name at the end of the record), base `a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, mode OSS. No
+  verified finding; one unverified finding about the guard for a tagged method with parameters: does it reject a
+  computed tagged property of a payload that is itself a value class? A probe of both resolvers confirmed it, and core
+  behaves the same (both throw a `TagResolutionException` for the static method that Kotlin compiles the property to),
+  so it is no regression, but the guide and the class KDoc had claimed support for the properties and functions of any
+  Kotlin class. Resolved in the fourth commit of the third-review subsection, by narrowing the contract on the author's
+  decision of 2026-12-11, not by new behavior.
+- Run 19, 2026-12-11: CLI 0.9.7, head `f7814d5629`, the same base, mode OSS. No verified finding; one unverified
+  finding: do the Kotlin test sources and the two Java fixtures, which reference each other, compile in the module?
+  Refuted by the build, in which `kotlin:test-compile` runs before `compiler:testCompile`, and by the 41 tests that use
+  the fixtures and pass on JDK 21 and 25. No change.
+- Run 20, 2026-12-11: CLI 0.9.7, head `5af9324214`, the same base, mode OSS. A first attempt on `d986dc1b40` ended with
+  "Connection failed: WebSocket closed" and reviewed nothing. No verified finding; one unverified finding about the
+  boxed getter that `-Xjvm-expose-boxed` adds to a tagged value class property: does it make the resolver throw? A
+  probe through `@JvmExposeBoxed` confirmed that the resolver rejects it as another member, with no silent wrong tag,
+  while core tags the property twice, a gray zone of core. The author chose on 2026-12-11 to document it instead of
+  supporting it; the guide, the class KDoc and the commit message name the boxed getter, and so does the pull
+  request body.
+- Run 21, 2026-12-11: CLI 0.9.7, head `f2ec1bb865`, the final head, the same base, mode OSS. "No new findings", with
+  the boxed getter of run 20 listed as a previous finding, now documented. After runs 18 to 21 the binary had again
+  replaced itself with 0.9.9, and the forced install restored 0.9.7. The head did not change after the run, so the
+  final head is a reviewed head.
 
 ## Upstream issue draft
 
@@ -2097,3 +2145,445 @@ that the probe shows, and keeps the behavior. The third adds a sentence that on 
 the aggregate identifier, so the resolver can be registered there only before the first event is stored. Replies in both
 threads and a pull request comment on the architecture finding are drafted, and nothing is pushed, posted, edited or
 reacted to before the author approves. The evidence, the reviews and the drafts follow in this subsection.
+
+Verification of the findings at `4555efa250`, before any wording of the page, the replies or the commits. The logs are
+kept outside the repository with the other evidence of the preparation.
+
+Inline comment 4881477583: `AnnotationBasedKotlinTagResolver` hands a payload type to `AnnotationBasedTagResolver` as
+a whole when `taggedMembersOf` returns `null` (line 90), and it does in two cases. The first (lines 116-118) is a tagged
+method with parameters or a `void` return. Core then throws a `TagResolutionException` from `assertValidTagMethod`
+(`AnnotationBasedTagResolver.java:195-209` at the base), and the test `same failures as the AnnotationBasedTagResolver
+for invalid tagged functions` covers it. The second (line 122) is that no tagged member differs from core's default
+(`differsFromDefault`, set at line 192 as `holdsUnderlyingValue || name != defaultName`): a payload without value class
+members, a `@delegate:` field (line 177), a nullable value class over a primitive, whose field holds the boxed value
+(lines 178-179), and a value class member whose name and value need no change. Core then resolves the payload, and a
+failure in reading a member is its `TagResolutionException` (`AnnotationBasedTagResolver.java:154-160`). The rows of
+`same tags as the AnnotationBasedTagResolver` (including the `Seats?` rows) and the `@delegate:` test cover this; a
+failing read in a delegated payload has no test of the Kotlin module, because it is core's behavior and core's tests
+cover it. So the published sentence joined the routing and the failure, as the finding says, and its condition named
+only one of the cases of line 122.
+
+Inline comment 4881477590, a probe of both resolvers on a copy of `4555efa250` (a test class added to the copy, run on
+JDK 21 offline, the copy deleted afterwards): the value classes `ProbeLabels(val data: Map<String, String>)` and
+`ProbeItems(val data: List<String>)`, each tagged through `@field:EventTag` and through `@get:EventTag`, without a key
+and with the key `label` or `item`, with the sorted tags of `AnnotationBasedTagResolver` (the lines marked `default=`)
+and of `AnnotationBasedKotlinTagResolver` (the lines marked `kotlin=`) printed for each. The output:
+
+```text
+PROBE LabelsFieldNoKey default=[region=EU, tier=gold]
+PROBE LabelsFieldNoKey kotlin=[labels=labels{region=EU, tier=gold}]
+PROBE LabelsFieldKey default=[label=EU]
+PROBE LabelsFieldKey kotlin=[label=labels{region=EU}]
+PROBE LabelsGetterNoKey default=[region=EU, tier=gold]
+PROBE LabelsGetterNoKey kotlin=[labels=labels{region=EU, tier=gold}]
+PROBE LabelsGetterKey default=[label=EU]
+PROBE LabelsGetterKey kotlin=[label=labels{region=EU}]
+PROBE ItemsFieldNoKey default=[items=a, items=b]
+PROBE ItemsFieldNoKey kotlin=[items=items[a, b]]
+PROBE ItemsFieldKey default=[item=a, item=b]
+PROBE ItemsFieldKey kotlin=[item=items[a, b]]
+PROBE ItemsGetterNoKey default=[items-5NH899c=a, items-5NH899c=b]
+PROBE ItemsGetterNoKey kotlin=[items=items[a, b]]
+PROBE ItemsGetterKey default=[item=a, item=b]
+PROBE ItemsGetterKey kotlin=[item=items[a, b]]
+```
+
+The default resolver expands the wrapped collection: the entry keys for a `Map` without a key, otherwise one tag per
+value or item, and the mangled key `items-5NH899c` for a `List` getter without a key. The Kotlin resolver gives one tag
+with the `toString()` of the value class under the property name or the given key. The probe agrees with the finding,
+and it goes further: the key sentence of the migration note said that a getter tagged without a key keeps its entry keys
+when "its value is a `Map`", which holds only for a value class that is itself a `Map`. No test of the Kotlin module
+asserted the tag of a value class that wraps a collection without being one.
+
+Architecture finding: `git grep` at `4555efa250` finds one aggregate-based storage engine in the upstream code,
+`AggregateBasedJpaEventStorageEngine` (`eventsourcing/.../jpa/AggregateBasedJpaEventStorageEngine.java:101`). On append
+it calls `assertValidTags` (one tag per event, line 199) and maps each event with `resolveAggregateType` (the tag key)
+and `resolveAggregateIdentifier` (the tag value, `AggregateBasedEventStorageEngineUtils.java:64-72`), sequenced per
+identifier by the `AggregateSequencer` (lines 247-262). The conflict check is the unique index on
+`aggregateIdentifier, aggregateSequenceNumber` (`AggregateEventEntry.java:47`). On sourcing, each criterion is read as
+one aggregate stream by its identifier (lines 268-300, `queryEventsBy`), and the streams of several criteria are
+concatenated (`MessageStream::concatWith`). So after a switch the same entity is stored under a new identifier, starting
+again at sequence 0, and criteria that match both values read two streams one after the other, which the unique index
+does not relate. No jar of an Axon Server connector with an aggregate-based engine is in the local Maven repository, so
+the guide names the verified JPA engine only, and it states no conflict guarantee for criteria that match both values
+on any store, as decided for thread 4841494153.
+
+Planned response, narrowed by the review rounds below: one commit per finding, as planned, and a fourth commit from a
+local CodeRabbit finding. Each commit answers its finding in the guide, and the first and the fourth also in the class
+KDoc. The final commits, by their 10-character SHAs, are these four (the review rounds folded their wording changes into
+each of them, above `4555efa250`, so that the final sentences below are those of the head):
+
+- `66c516d0cf` `[#5328] Separate delegation from failure in the tag resolver docs`, for inline comment 4881477583.
+- `1798969d62` `[#5328] Describe the old tags of value classes wrapping collections`, for inline comment 4881477590.
+- `8b12b4b139` `[#5328] Restrict the migration options on aggregate-based storage`, for the architecture finding.
+- `f2ec1bb865` `[#5328] State what the tag resolver supports beyond the default one`, from local CodeRabbit run 18.
+
+Each message ends with `Refers to #5328.` and the `Co-Authored-By` trailer of `4555efa250`, and the four commits touch
+only the guide, the class KDoc and the test class. The fourth commit comes from local CodeRabbit run 18, which asked
+whether the guard for a tagged method with parameters rejects a computed tagged property of a payload that is itself a
+value class. A probe confirmed that both resolvers throw a `TagResolutionException` for the static method that Kotlin
+compiles such a property to, so it is no regression, but the guide and the KDoc had claimed support for the properties
+and functions of any Kotlin class. On 2026-12-11 the author decided to answer the finding by closing the contract (the
+narrowed contract of 2026-12-08) instead of supporting such members, and to keep the support of companion members.
+Local run 20 found the boxed getter that `-Xjvm-expose-boxed` adds to a tagged value class property, which the resolver
+rejects as another member while core tags the property twice; the author chose on 2026-12-11 to document it instead of
+supporting it.
+
+The sentences of the guide that the commits add or change, as they read at the head (each line is one sentence). The
+first commit, in the part that describes what the resolver hands to `AnnotationBasedTagResolver`:
+
+```markdown
+A payload of supported members, none of which needs boxing or a different default key, goes to the default resolver.
+So does a payload of supported members with a tagged function that has parameters or returns nothing.
+A failure in resolving such a payload is an `AnnotationBasedTagResolver.TagResolutionException`.
+```
+
+The class KDoc of `AnnotationBasedKotlinTagResolver` says the same:
+
+```markdown
+A supported payload type none of whose tagged members needs boxing or a different default key, or that has an invalid
+tagged method, is resolved as a whole by an [AnnotationBasedTagResolver], so a failure in resolving it is an
+[AnnotationBasedTagResolver.TagResolutionException].
+```
+
+The second commit splits the key sentence of the migration note (282 columns, "... unless its value is a `Map`, which
+keeps its entry keys.") into one sentence per line and adds the two sentences on value classes that wrap a collection:
+
+```markdown
+A value class property tagged through `@get:EventTag` without a key also changes its key.
+So does a tagged function without a key that returns a value class.
+Their key changes from the mangled JVM name, such as `courseId-<hash>`, to `courseId`.
+Such a getter or function whose value class is itself a `Map` keeps its entry keys.
+A value class may wrap a `Map` or an `Iterable` without being one, and its JVM member may hold the wrapped value.
+Such a member was tagged once per entry or item, and now gets one tag with the `toString()` of the value class.
+```
+
+The third commit adds, after the two options of the IMPORTANT block:
+
+```markdown
+With the `AggregateBasedJpaEventStorageEngine`, the value of an event's single tag is the identifier of its aggregate.
+When a switch changes that value, the new events of an entity get a new identifier and a sequence that starts again.
+Criteria that match both values read the events of each identifier in turn, in no defined order.
+An append under one identifier is not checked against the events appended under the other.
+With this engine, register the resolver before the first event is stored.
+```
+
+The fourth commit adds to the list of differences and the supported members of the guide:
+
+```markdown
+Beyond that, it supports nothing that `AnnotationBasedTagResolver` does not support.
+A tag that `AnnotationBasedTagResolver` rejects is rejected here too, possibly with a `KotlinTagResolutionException`.
+A value class payload cannot be tagged on the properties and functions it declares, other than its underlying property.
+Kotlin compiles them to static methods that take the underlying value, so tags on them are rejected.
+So does the boxed getter that `@JvmExposeBoxed` or `-Xjvm-expose-boxed` adds to a tagged value class property.
+```
+
+and to the class KDoc:
+
+```markdown
+Beyond these differences and what is described below, this resolver supports nothing that the
+[AnnotationBasedTagResolver] does not support, and a tag that the [AnnotationBasedTagResolver] rejects is rejected
+here too, possibly with a [KotlinTagResolutionException]. For example, Kotlin compiles a property or function that a
+value class payload declares, other than its underlying property, to a static method that takes the underlying value,
+so a tag on it is rejected.
+```
+
+The KDoc sentence on the unsupported members also names the boxed getter that `@JvmExposeBoxed` adds to a value class
+property, next to the enum entry, and the commit message names it too. The guide has 19 added lines, each one whole
+sentence, read in the diff of the head against `4555efa250`.
+
+Test rows. The second commit adds one row, "value classes wrapping a Map and a List, tagged as one value instead of
+expanded", to the value class table of the `ValueClasses` group, with a fixture over the existing `Box<T>`. It asserts
+the exact tags of this resolver and that the tags of `AnnotationBasedTagResolver` differ. It passed on the working tree
+on `4555efa250` before the guide changed (40 tests, 0 failures), so it is a characterization and not a defect fix; the
+old tags are the expansion of `AnnotationBasedTagResolver`, which its own tests cover, and the commit and the reply
+promise only the new tags:
+
+```kotlin
+data class WrappedCollections(
+    @field:EventTag val labels: Box<Map<String, String>> = Box(mapOf("region" to "eu")),
+    @field:EventTag(key = "item") val items: Box<List<String>> = Box(listOf("a", "b")),
+)
+
+case(
+    "value classes wrapping a Map and a List, tagged as one value instead of expanded",
+    WrappedCollections(),
+    Tag.of("labels", "box_{region=eu}"),
+    Tag.of("item", "box_[a, b]"),
+),
+```
+
+The fourth commit adds one row, "a computed property of a value class payload", to `same failures as the
+AnnotationBasedTagResolver for invalid tagged functions`, which asserts that both resolvers throw the same
+`TagResolutionException`. It passed on the working tree (41 tests, 0 failures). The fixture first took a constant `Int`,
+which Qodana reported as `SameParameterValue`, a kind outside the accepted set, so it now wraps `courseId()`, folded
+into the commit:
+
+```kotlin
+@JvmInline
+value class ComputedLabel(val courseId: CourseId) {
+    @get:EventTag(key = "label")
+    val label: String
+        get() = "label-$courseId"
+}
+```
+
+Gates on the head `f2ec1bb865` against upstream `main` at `292888621193010cf31637c2290113b4bc53f31b` (live, committed
+at 13:15:10Z on 2026-12-10; its blobs of every file of the branch diff and of `AnnotationBasedTagResolver`,
+`TagResolver`, `ReflectionUtils`, `AnnotationUtils`, `AggregateBasedEventStorageEngineUtils` and
+`AggregateBasedJpaEventStorageEngine` equal those at the base, 18 paths, so no rebase or merge was needed), and on every
+earlier head of the task with the same results:
+
+- `./mvnw -B -V -pl common,eventsourcing,extensions/kotlin/kotlin,extensions/kotlin/kotlin-test,docs/_samples-kotlin -am verify`
+  on JDK 21 passed, with 0 failures and 0 `checkstyle` violations. The first run, on an earlier head, failed once in
+  `PooledStreamingEventProcessorTest.resumesOnceTheSourceStopsFailingEveryStream`, a core test outside the change; the
+  rerun and every later run passed.
+- `AnnotationBasedKotlinTagResolverTest` on JDK 25: 41 tests, 0 failures.
+- Each of the four new commits builds alone with `-DskipTests` in a worktree at the base, which went back to the base.
+- The IntelliJ formatter with `axon_code_style.xml` reports only the unchanged line 18 of the module's `pom.xml`; both
+  Java fixtures are formatted.
+- Qodana in diff mode from the base with the committed project profile: a planted unused symbol was reported first (2
+  problems), and the head has 70 problems against 69 at `4555efa250`, all of the accepted kinds and none in main code.
+  One problem is new beyond the earlier SARIF: `UnusedSymbol`, "Property "label" is never used", on the `ComputedLabel`
+  fixture, which only reflection reads. No suppression and no baseline.
+- The guide: every added line is at most 120 columns, and no prose line holds two sentences.
+
+Local CodeRabbit review: runs 18 to 21, each preceded by the version check against the pin; see the section `Local
+CodeRabbit review` above. None found a verified defect of the new texts; run 18 led to the fourth commit and run 20 to
+the documented boxed getter, and run 21 on the head found no new finding.
+
+Independent review, each round by a fresh agent given only the review brief (no conclusion of this session), with the
+Codex second opinion in between:
+
+- Round 1, on the new commits and the drafts: 1 major, 2 minor and 4 nit findings.
+  - Major: the boundary written for a value class payload was too wide, because companion members and interface members
+    of such a payload are tagged by both resolvers. Fixed in `f2ec1bb865`: only the properties and functions that the
+    value class declares, other than its underlying property, are named as rejected, in the guide, the KDoc and the
+    message.
+  - Minor: the body named key changes only for a mangled getter or function. Fixed in the body edit, with the grammar of
+    the aggregate clause.
+  - Minor: "the last review" in the comment would point at a later review. Fixed: "the CodeRabbit review of
+    4555efa250".
+  - Nit: a payload with an unsupported member and an invalid function is not handed over. Fixed: "a payload of supported
+    members" in the guide and the reply.
+  - Nit: the reading failure is a second difference. Fixed: "except as described below".
+  - Nit: the aggregate-based sentences referred forward to the options. Fixed: moved after the options, ending with the
+    registration advice.
+  - Nit: the row pins only the new tags. Answered: the old tags are the expansion of `AnnotationBasedTagResolver`,
+    covered by its own tests, and the commit and the reply promise only the new tags.
+- Codex, read-only sandbox without network, so the live GitHub texts were not compared: 6 HIGH and 2 MEDIUM findings.
+  - HIGH: "all get the same tags" did not match `differsFromDefault`. Fixed in `66c516d0cf`: "none of which needs boxing
+    or a different default key", in the guide, the KDoc, the commit message, the reply, the comment and the body.
+  - HIGH: the boundary for a value class payload, the same as the major finding of round 1. Fixed in `f2ec1bb865`.
+  - HIGH: the old expansion holds only when the JVM member holds the wrapped value. Fixed in `1798969d62` and the reply;
+    the other parts (a value class that is itself a `Map`, getters whose name is not mangled) are already stated by the
+    note.
+  - HIGH: a key-only change keeps the identifier. Fixed in `8b12b4b139` and the comment: "when a switch changes that
+    value".
+  - HIGH: Java payloads can inherit the Kotlin tag of a value class property. Fixed in the body: "members declared in
+    Java classes".
+  - HIGH: the warning about a creation command without loading predates these commits and describes the default
+    criteria, which the published reply in thread 4841494182 states. No change.
+  - MEDIUM: the same as the round 1 nit on the row. Answered there.
+  - MEDIUM: the CodeRabbit summary follows the footer in the live body because CodeRabbit appends it, and the body edit
+    keeps the live layout. No change.
+- Round 2 (confirming, after the Codex findings that changed statements): 1 major, 4 minor and 3 nit findings.
+  - Major: a value class payload that overrides an interface property is rejected by both resolvers, but with a
+    `KotlinTagResolutionException` here and a `TagResolutionException` in core, depending on the order of
+    `getDeclaredMethods`, so "behaves as `AnnotationBasedTagResolver`, also in what it rejects" was false. Fixed in
+    `f2ec1bb865` without a code change: the boundary now promises nothing beyond core, and a tag that core rejects is
+    rejected here too, possibly with a `KotlinTagResolutionException`.
+  - Minor: "it" had no antecedent. Fixed in `66c516d0cf`: "goes to the default resolver".
+  - Minor: the body did not name the value class payload exception. Fixed in the body edit.
+  - Minor: the correction "members declared in Java classes" is outside the new commits. Kept as a deliberate extra
+    correction, shown to the author.
+  - Minor: the question about static members came before the answer to the architecture finding. Fixed: a separate
+    comment.
+  - Nit: "old and new events are not checked" was loose. Fixed in `8b12b4b139` and the comment: "an append under one
+    identifier is then not checked against the events appended under the other", and "does not keep one aggregate
+    history".
+  - Nit: the body said "aggregate-based storage". Fixed: "the aggregate-based `AggregateBasedJpaEventStorageEngine`".
+  - Nit: "a function returning a value class that is tagged". Fixed in `1798969d62`: "a tagged function without a key
+    that returns a value class".
+- The author was asked after rounds 1 and 2, which each found a major finding, and chose on 2026-12-11 to narrow the
+  boundary to "supports nothing beyond `AnnotationBasedTagResolver`" without a code change, to split the question about
+  static members into its own comment, and to go on with a third round.
+- Round 3: no major, 3 minor and 4 nit findings, nothing blocking publication. The rounds end here.
+  - Minor: the two identifiers are read in no defined order (`OrEventCriteria.flatten()` collects into a set). Fixed in
+    `8b12b4b139` (guide and message) and the comment.
+  - Minor: the aggregate-based engine of Axon Server is not named. Answered: its code is not in the upstream
+    repository, so its use of the tag value cannot be verified, and the texts name only the verified JPA engine.
+  - Minor: the correction "members declared in Java classes". Kept as a deliberate extra correction, shown to the
+    author.
+  - Nit: `region=EU` should be in a code span in the reply. It already was; no change.
+  - Nit: the KDoc boundary sentence was nested. Fixed in `f2ec1bb865` with the proposed two sentences.
+  - Nit: the row of a computed property sits in the source for invalid tagged functions. Answered: the comment on the
+    row says why it belongs there.
+  - Nit: the verification line of the body. Answered: `verify` on JDK 21 and the test class on JDK 25 run on every head.
+
+After the work, the refs of the upstream clone differ from those recorded before it only in the branch, now at
+`f2ec1bb865`, the branch worktree at that head, and the Qodana worktree at `f2ec1bb865`, which has the same tree. The
+main working tree, the base worktree (at the base) and every other branch, tag, remote-tracking ref and worktree kept
+their refs; the fork branch is still the published head `4555efa250`, and nothing was fetched into the clone, pushed,
+posted, edited or reacted to.
+
+The answer comes as drafts for two thread replies and two pull request comments, on the final commits. The architecture
+finding is answered in a comment and not in a thread reply, because its row sits in the review body, outside any line
+thread, the architecture findings of the first review were answered the same way on 2026-12-08, and each thread then
+keeps one topic. The question about static members is a comment of its own, because it asks a maintainer to decide and
+so opens with the mention, and the answer to the architecture finding does not. The author decided on 2026-12-11 to ask
+whether tags on static members are intended; the question was first part of the architecture comment and was split off
+after the second fresh round. This departs from the plan, which assumed that no text asks a maintainer to decide, so
+the check that no draft line starts with `@` ran with this one draft excluded; the other drafts pass it unchanged.
+
+Reply in the thread of inline comment 4881477583 (posted only after the author's approval):
+
+```markdown
+Right, thanks: the sentence tied handing a payload to `AnnotationBasedTagResolver` to a failure. 66c516d0cf separates
+the two. A payload of supported members, none of which needs boxing or a different default key, is handed to it as a
+whole, and so is one with a tagged function that has parameters or returns nothing; a failure in resolving such a
+payload is an `AnnotationBasedTagResolver.TagResolutionException`. The class documentation says the same.
+
+f2ec1bb865 also states the boundary: beyond the listed differences and what the documentation describes after them, the
+resolver supports nothing that `AnnotationBasedTagResolver` does not support.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+Reply in the thread of inline comment 4881477590 (posted only after the author's approval):
+
+```markdown
+Right, thanks: when the JVM member of such a value class holds the wrapped value, `AnnotationBasedTagResolver` reads
+that value, so a value class such as `Labels(val data: Map<String, String>)` was tagged once per entry, as `region=EU`,
+and one that wraps a `List` once per item, keyed by the member name, the mangled getter name or the explicit key. This
+resolver boxes the value first, so either now gets one tag with the `toString()` of the value class.
+
+I kept that behavior: the value class is what the application builds its criteria from, and expanding only some value
+classes would make the tag depend on what a value class wraps. 1798969d62 adds both cases to the migration note, so that
+criteria for the stored events can use the old keys and values, and a test row pins the new tags.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+Comment on AxonIQ/AxonFramework#5387 on the architecture finding (posted only after the author's approval):
+
+```markdown
+On the architecture finding of the CodeRabbit review of 4555efa250: with the `AggregateBasedJpaEventStorageEngine`, the
+value of an event's single tag is the identifier of its aggregate. When a switch changes that value, the new events of
+an entity are stored under a new identifier with a sequence that starts again. Criteria that match both values read the
+two streams one after the other, in no defined order, and an append under one identifier is not checked against the
+events appended under the other. 8b12b4b139 says so in the migration note, with the consequence that with this engine
+the resolver has to be registered before the first event is stored.
+
+Unlike the conflict statement that 96d4593207 removed, here the migration option does not keep one aggregate history, so
+the note names this storage instead of leaving it out.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+Comment on AxonIQ/AxonFramework#5387 asking about static members (posted only after the author's approval):
+
+```markdown
+@smcvb, a question that decides part of this resolver's contract: `AnnotationBasedTagResolver` also reads static
+members, because `ReflectionUtils.fieldsOf` and `methodsOf` do not filter them out, and its tests cover none. In Kotlin
+these are the companion object members that the JVM places in the class, such as `const val` properties. A payload type
+whose tagged members need neither boxing nor a different default key is handed to `AnnotationBasedTagResolver`, so such
+a member is tagged there, and this resolver supports these members only so that the member keeps its tag when the
+payload also has a value class property. If tags on static members, which have one value for every event of the type,
+are not intended, I would rather reject them here and can propose filtering them out in core.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+Proposed edit of the pull request body (applied only after the author's approval): four places change, for the new
+contract sentence, the value class payload and the boxed getter, the old tags and the aggregate-based engine, and the
+test count; every other line of the live body, read on 2026-12-11, including the summary that CodeRabbit appended, stays
+as it is. The sentences are hand-wrapped here; in the body each list item stays one line. The change of "Java payloads"
+to "members declared in Java classes" corrects a statement that was already imprecise at `4555efa250`, because a Java
+subclass inherits the Kotlin tag of a value class property (a Codex finding); it is a deliberate extra correction, shown
+to the author.
+
+Second bullet, before:
+
+```markdown
+Every other supported member is tagged as by `AnnotationBasedTagResolver`, `@delegate:` tags included, and so are Java
+payloads, `null` values and the expansion of `Iterable` and `Map` values, which are traversed through the same
+`spliterator()` and `stream()` calls. A payload type without a tagged value class member is resolved by core as a whole.
+```
+
+After:
+
+```markdown
+Every other supported member is tagged as by `AnnotationBasedTagResolver`, `@delegate:` tags included, and so are
+members declared in Java classes, `null` values and the expansion of `Iterable` and `Map` values, which are traversed
+through the same `spliterator()` and `stream()` calls. A payload type of supported members, none of which needs boxing
+or a different default key, or with an invalid tagged function, is resolved by core as a whole. Beyond these differences
+and what is described below, it supports nothing that `AnnotationBasedTagResolver` does not support.
+```
+
+Third bullet, the first two sentences, before:
+
+```markdown
+It supports tags on the properties and functions that a payload class and its supertypes declare, and on the members of
+their companion objects that the JVM places in the class: `@JvmField` and `const val` properties, the backing fields of
+other properties, and `@JvmStatic` functions and getters. Any other tagged member of a Kotlin class, such as an enum
+entry, is rejected with a new `KotlinTagResolutionException`, which also reports a failure in reading a member of a
+payload that it resolves itself.
+```
+
+After:
+
+```markdown
+It supports tags on the properties and functions that a payload class and its supertypes declare, and on the members of
+their companion objects that the JVM places in the class: `@JvmField` and `const val` properties, the backing fields of
+other properties, and `@JvmStatic` functions and getters. A value class payload cannot be tagged on the properties and
+functions it declares, other than its underlying property, because Kotlin compiles them to static methods that take the
+underlying value, as in core. Any other tagged member of a Kotlin class, such as an enum entry or the boxed getter that
+`@JvmExposeBoxed` adds to a value class property, is rejected with a new `KotlinTagResolutionException`, which also
+reports a failure in reading a member of a payload that it resolves itself.
+```
+
+Fifth bullet, the second sentence, before:
+
+```markdown
+The documentation shows how to register it and what the switch means: stored events keep their old tag values (and keys,
+for a mangled getter or function), so register it before the first event is stored, or build criteria that match both,
+for example with `EventCriteria.either`, but such criteria do not help a creation command handled without loading.
+```
+
+After:
+
+```markdown
+The documentation shows how to register it and what the switch means: stored events keep their old tag values (and keys,
+for a mangled getter or function, and the expanded entries or items of a value class that wraps a `Map` or an
+`Iterable`), so register it before the first event is stored, or build criteria that match both, for example with
+`EventCriteria.either`, but such criteria do not help a creation command handled without loading, and with the
+aggregate-based `AggregateBasedJpaEventStorageEngine`, where the tag value is the aggregate identifier, the resolver has
+to be registered before the first event.
+```
+
+Test line of the verification list, before:
+
+```markdown
+`AnnotationBasedKotlinTagResolverTest` (39 tests in four nested groups, mostly table-driven): the same tags as
+`AnnotationBasedTagResolver` for everything but value class members, the value class cases, the rejected member, the
+failures, and an end-to-end run through `EventSourcingConfigurer.registerTagResolver`.
+```
+
+After:
+
+```markdown
+`AnnotationBasedKotlinTagResolverTest` (41 tests in four nested groups, mostly table-driven): the same tags as
+`AnnotationBasedTagResolver` for everything but value class members, the value class cases, the rejected member, the
+failures, and an end-to-end run through `EventSourcingConfigurer.registerTagResolver`.
+```
+
+Publication plan, after the author approves the four commits, the four texts, the body edit and this record: read #5387
+again right before, and stop on a new head, a maintainer response, a new CodeRabbit review or a live body that differs
+from the base of the edit; push the four new commits to the fork branch as a fast-forward from `4555efa250` to
+`f2ec1bb865`, without a force-push, and check that the pull request shows that head, because the texts name commits that
+resolve only after the push; edit the body with the sentences above; post the two thread replies, then the comment on
+the architecture finding, then the comment on static members, each with the lines of every paragraph joined into one
+line, because GitHub renders every newline as a line break, and check that the words are unchanged; read back the body,
+the replies and both comments against the texts above. Nothing is pushed or posted before the author approves. The
+publication is then recorded through `/gsd-fast`.
