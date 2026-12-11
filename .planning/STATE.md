@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-11T12:56:27.370Z"
+last_updated: "2026-12-11T16:10:07.423Z"
 last_activity: 2026-12-11
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: b7c5b646403b412fe744eafafb9b61ec7479f6ad
+state_head: 3a7cb683c58ab5f1011c823a03fc794057efe28a
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-11 - Completed quick task 261211-q1r: Amend the upstream and orchestration process rules
+Last activity: 2026-12-11 - Completed quick task 261211-slz: Probe matrix of the AnnotationBasedTagResolver gray zones and the UP-0032 record
 
 Progress: [██░░░░░░░░] 23%
 
@@ -143,10 +143,8 @@ Recent decisions affecting current work:
 - [2026-11-30] [docs] Link slice pages to the aggregate comparison in DOC-07 — [todo file](.planning/todos/pending/2026-11-30-link-slice-pages-to-aggregate-comparison.md)
 - [2026-11-30] [planning] Rename the interim milestone audit to v1.0 at the v1 audit — [todo file](.planning/todos/pending/2026-11-30-rename-the-interim-milestone-audit-to-v1-0-at-the-v1-audit.md)
 - [2026-11-30] [tooling] Replace the identifier rule's regular expressions with type-resolved checks — [todo file](.planning/todos/pending/2026-11-30-replace-identifier-rule-regexes-with-type-resolved-checks.md)
-- [2026-11-30] [tooling] Update GSD from 1.23.0 to 1.24.0 after its cooldown — [todo file](.planning/todos/pending/2026-11-30-update-gsd-to-1-24-0-after-cooldown.md)
 - [2026-12-01] [tooling] Generalize the reader gate beyond ADRs — [todo file](.planning/todos/pending/2026-12-01-generalize-the-reader-gate-beyond-adrs.md)
 - [2026-12-02] [tooling] Tell a cited source from reliance on outside reading in the reader test — [todo file](.planning/todos/pending/2026-12-02-tell-a-cited-source-from-reliance-on-outside-reading.md)
-- [2026-12-05] [tooling] Report GSD generate-claude-md defects upstream — [todo file](.planning/todos/pending/2026-12-05-report-gsd-generate-claude-md-defects-upstream.md)
 - [2026-12-07] [tooling] Re-enable Gradle lock file maintenance with a seven-day cooldown when Gradle lockfiles land — [todo file](.planning/todos/pending/2026-12-07-re-enable-gradle-lock-file-maintenance-with-a-seven-day-cool.md)
 - [2026-12-09] [tooling] Adopt the Feature-Sliced Design skill and the frontend agent skills — [todo file](.planning/todos/pending/2026-12-09-adopt-the-feature-sliced-design-skill-and-frontend-skills.md)
 - [2026-12-10] [tooling] Add a lint step that flags non-English text in tracked files — [todo file](.planning/todos/pending/2026-12-10-add-a-lint-step-that-flags-non-english-text-in-tracked-files.md)
@@ -368,6 +366,9 @@ Recent decisions affecting current work:
 | 196 | Record UP-0031: the GSD plan checker reports a tracer task as an invalid task type | 2026-12-11 | 08b12af4 | — |
 | 197 | Record the publication of UP-0031 as open-gsd/gsd-core#7162 | 2026-12-11 | cfd7ba76 | — |
 | 261211-q1r | Amend the upstream and orchestration process rules: bounded contract of upstream fixes, plain upstream issue texts, re-verification after late changes and the tracer false positive | 2026-12-11 | b7c5b646 | [261211-q1r-amend-the-upstream-and-orchestration-pro](./quick/261211-q1r-amend-the-upstream-and-orchestration-pro/) |
+| 199 | Close the done todos on the GSD 1.24.0 update and the generate-claude-md upstream report | 2026-12-11 | 548784e7 | — |
+| 261211-slz | Probe matrix of the AnnotationBasedTagResolver gray zones and the UP-0032 record for a descriptive contract proposal | 2026-12-11 | 35015614 | [261211-slz-probe-matrix-of-the-annotationbasedtagre](./quick/261211-slz-probe-matrix-of-the-annotationbasedtagre/) |
+| 201 | Record the approved forum post of UP-0032 and classify two behaviours as indirect | 2026-12-11 | 3a7cb683 | — |
 
 ## Deferred Items
 
