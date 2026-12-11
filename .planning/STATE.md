@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-11T04:14:44.499Z"
+last_updated: "2026-12-11T06:58:48.730Z"
 last_activity: 2026-12-11
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: ee1517e57905f4dfb728f89a4b742e16870613fe
+state_head: 2b612a747c4ff035c5f0d6781711ce679f4d0862
 progress:
   total_phases: 13
   completed_phases: 3
@@ -361,6 +361,7 @@ Recent decisions affecting current work:
 | 188 | Record the dispatchTarget probe as an adaptation item of UP-0004 and the Qodana fixture acceptance | 2026-12-11 | 84587966 | — |
 | 261211-axc | Record the 5387 publication and answer the third CodeRabbit review of 5387 | 2026-12-11 | a723e127 | [261211-axc-record-the-5387-publication-and-answer-t](./quick/261211-axc-record-the-5387-publication-and-answer-t/) |
 | 190 | Record the publication of the answer to the third CodeRabbit review of 5387 | 2026-12-11 | ee1517e5 | — |
+| 261211-fxe | Answer the fourth CodeRabbit review of 5387 (old keys of wrapped maps) | 2026-12-11 | 2b612a74 | [261211-fxe-answer-the-fourth-coderabbit-review-of-5](./quick/261211-fxe-answer-the-fourth-coderabbit-review-of-5/) |
 
 ## Deferred Items
 
