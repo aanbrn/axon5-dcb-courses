@@ -2816,3 +2816,20 @@ because the replies name a commit that resolves only after the push; post the re
 one line, because GitHub renders every newline as a line break, and check that the words are unchanged; read both
 replies back against the texts above. No command goes to CodeRabbit and no review is requested. Nothing is pushed or
 posted before the author approves. The publication is then recorded through `/gsd-fast`.
+
+### Publication of the answer to the fourth CodeRabbit review (2026-12-11)
+
+After the author's approval, #5387 was read again with GET requests at 07:07Z (UTC): open and not a draft at the head
+`f2ec1bb865033a791b2fac3f10dc7cbc38153a2c`, with no comment, review or review comment after CodeRabbit's reply of
+04:26:40Z. The one new commit was pushed to the fork branch `enhancement/5328/kotlin-tag-resolver` as a fast-forward
+from `f2ec1bb865` to `8619ea95a4d31f8050b4f95d6c32d281b8a5bc23`, without a force-push, and #5387 shows that head. Every
+paragraph of the two replies was joined into one line, with the words checked unchanged, and each was read back equal
+to its approved text:
+
+- [reply](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4884349224) 4884349224 in the thread of inline
+  comment 4883082462, at 07:07:38Z;
+- [reply](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4884349640) 4884349640 in the thread of inline
+  comment 4881477590, at 07:07:41Z.
+
+No command went to CodeRabbit and no review was requested; its automatic reviews stay paused on #5387. The pull request
+now awaits the maintainers.
