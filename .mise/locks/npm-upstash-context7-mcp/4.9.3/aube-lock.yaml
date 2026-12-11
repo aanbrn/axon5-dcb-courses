@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@upstash/context7-mcp':
-        specifier: 4.9.2
-        version: 4.9.2
+        specifier: 4.9.3
+        version: 4.9.3
 
 packages:
 
@@ -134,8 +134,8 @@ packages:
   '@types/serve-static@2.2.0':
     resolution: {integrity: sha512-8mam4H1NHLtu7nmtalF7eyBH14QyOASmcxHhSfEoRyr0nP/YdoesEtU+uSRvMe96TW/HPTtkoKqQLl53N7UXMQ==}
 
-  '@upstash/context7-mcp@4.9.2':
-    resolution: {integrity: sha512-wMVBv5ru33eo/+guvm4LtScvrfuO3QlP6sXOosUB7u05+1SSlV9vFx8gglhnFt13b3t2DcDFSGytC+UjbkCzLQ==}
+  '@upstash/context7-mcp@4.9.3':
+    resolution: {integrity: sha512-4BeGlx7Y68DBjcmo5YZ8fYiWquZJdjjLM6GWm+7e/lhHAucWzbqoaOshxvsjddkwO0S68p0Tm7AORY2eRCMksQ==}
     engines: {node: '>=20.18.1'}
     hasBin: true
 
@@ -413,8 +413,8 @@ packages:
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
-  undici@7.30.2:
-    resolution: {integrity: sha512-mLyPQnHwUxaM/rideoK/+KL8DaAJLRl4aBCfmX444aCSLnIaomqPLtNRe2jdCYcsk5wZzXrDIQC8ZeYNRAYyIA==}
+  undici@7.30.3:
+    resolution: {integrity: sha512-Zlb+QdzEW3+j3Yt5GyAycC7nFHhrGQaZhK0C65WWslTvEh11sN3G5EkBkboFt+dcNZEGSFuK3XoDSq6YqmXo5Q==}
     engines: {node: '>=20.18.1'}
 
   unpipe@1.0.0:
@@ -563,7 +563,7 @@ snapshots:
       '@types/http-errors': 2.0.5
       '@types/node': 26.6.11
 
-  '@upstash/context7-mcp@4.9.2':
+  '@upstash/context7-mcp@4.9.3':
     dependencies:
       '@modelcontextprotocol/node': 2.1.2(@modelcontextprotocol/server@2.4.0)
       '@modelcontextprotocol/server': 2.4.0
@@ -576,7 +576,7 @@ snapshots:
       commander: 13.1.0
       express: 5.3.0
       jose: 6.2.19
-      undici: 7.30.2
+      undici: 7.30.3
       zod: 4.6.7
     transitivePeerDependencies:
       - supports-color
@@ -897,7 +897,7 @@ snapshots:
 
   undici-types@8.9.0: {}
 
-  undici@7.30.2: {}
+  undici@7.30.3: {}
 
   unpipe@1.0.0: {}
 
