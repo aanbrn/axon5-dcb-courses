@@ -2,10 +2,10 @@
 id: "UP-0031"
 product: "gsd"
 product-version: "1.24.0"
-status: "open"
+status: "reported"
 workaround: false
-upstream: []
-reported: null
+upstream: ["https://github.com/open-gsd/gsd-core/issues/7162"]
+reported: "2026-12-11"
 updated: "2026-12-11"
 ---
 
@@ -84,8 +84,8 @@ approval.
 
 ## Removal criteria
 
-Not applicable while there is no workaround in code. The record moves to `reported` when the issue is posted and to
-`fixed-upstream` when a GSD release accepts `tracer` in the plan checker.
+Not applicable while there is no workaround in code. The record moved to `reported` on 2026-12-11, when the issue was
+posted, and moves to `fixed-upstream` when a GSD release accepts `tracer` in the plan checker.
 
 ## How to verify removal
 
@@ -120,6 +120,13 @@ on 2026-12-11.
 
 Target: `open-gsd/gsd-core`, created with `gh issue create`, the body writing out the fields of the Bug Report form
 (`.github/ISSUE_TEMPLATE/bug_report.yml`) as `### <label>` sections, as in #7037.
+
+Status on 2026-12-11: posted as [open-gsd/gsd-core#7162](https://github.com/open-gsd/gsd-core/issues/7162) at
+11:33:43Z with `gh issue create`, after a repeated search right before posting found no new report. The title line
+and the block below match the posted title and body, read back with
+`gh issue view 7162 -R open-gsd/gsd-core --json title,body,labels` on 2026-12-11. Prettier writes the two checkboxes as
+`[x]`, so the issue was posted from this block. A non-collaborator cannot set the form's `bug` label; the issue carried
+the label `needs-triage`, added automatically.
 
 Title: bug(plan-checker): a `type="tracer"` task is reported as an invalid task type
 

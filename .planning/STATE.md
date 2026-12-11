@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-11T11:10:53.641Z"
+last_updated: "2026-12-11T11:34:24.250Z"
 last_activity: 2026-12-11
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: 08b12af4f840f27371642c624baa13368544808e
+state_head: cfd7ba76bdc9b68f4dd38f09c6dbe0590c98b185
 progress:
   total_phases: 13
   completed_phases: 3
@@ -367,6 +367,7 @@ Recent decisions affecting current work:
 | 194 | Record the passed post-merge Scorecard check of 261211-k1a | 2026-12-11 | c358b16c | — |
 | 261211-mho | Isolate the environment of the shell tests that run CI scripts and enforce it in the shell-tests lint step | 2026-12-11 | 9988813f | [261211-mho-isolate-the-environment-of-the-shell-tes](./quick/261211-mho-isolate-the-environment-of-the-shell-tes/) |
 | 196 | Record UP-0031: the GSD plan checker reports a tracer task as an invalid task type | 2026-12-11 | 08b12af4 | — |
+| 197 | Record the publication of UP-0031 as open-gsd/gsd-core#7162 | 2026-12-11 | cfd7ba76 | — |
 
 ## Deferred Items
 
