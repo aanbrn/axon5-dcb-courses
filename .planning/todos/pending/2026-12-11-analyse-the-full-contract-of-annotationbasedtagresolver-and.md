@@ -19,6 +19,16 @@ static members, which `ReflectionUtils.fieldsOf` and `methodsOf` do not filter o
 ground for its boundary rule "supports nothing beyond core". #5372 and #5392 (UP-0020) are not about the contract: they
 remove duplicate work for a tagged record component, whose tags were already correct.
 
+Why the cases keep coming, as the author put it on 2026-12-11: without a contract, core accepts whatever JVM reflection
+returns, which already admits exotic cases in Java (static members, an explicit record accessor with another value,
+bridge methods, arrays or `Optional` as values). Kotlin puts a compiler between the source and the JVM, and each of its
+features adds JVM members the user does not see (mangled value class getters, companion members placed in the class,
+static methods of a value class payload, the boxed getter of `@JvmExposeBoxed`, `@JvmName`, interface default bridges),
+so the set grows with every language feature and compiler version. The proposal should therefore define the contract
+as a closed list of supported member kinds (a field, a method without parameters that returns a value, a record
+component, ...) with one rule for everything else, not as "whatever reflection finds", so that new language features
+do not widen it by themselves.
+
 ## Solution
 
 Run as a quick task after quick task 261211-axc and before the todo "Bound the contract of every upstream fix in the
