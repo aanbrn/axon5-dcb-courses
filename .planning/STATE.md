@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-11T12:56:27.370Z"
+last_updated: "2026-12-11T13:23:46.740Z"
 last_activity: 2026-12-11
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: b7c5b646403b412fe744eafafb9b61ec7479f6ad
+state_head: 548784e787104af3a2e3ae61d011108bd2090bd4
 progress:
   total_phases: 13
   completed_phases: 3
@@ -366,6 +366,7 @@ Recent decisions affecting current work:
 | 196 | Record UP-0031: the GSD plan checker reports a tracer task as an invalid task type | 2026-12-11 | 08b12af4 | — |
 | 197 | Record the publication of UP-0031 as open-gsd/gsd-core#7162 | 2026-12-11 | cfd7ba76 | — |
 | 261211-q1r | Amend the upstream and orchestration process rules: bounded contract of upstream fixes, plain upstream issue texts, re-verification after late changes and the tracer false positive | 2026-12-11 | b7c5b646 | [261211-q1r-amend-the-upstream-and-orchestration-pro](./quick/261211-q1r-amend-the-upstream-and-orchestration-pro/) |
+| 199 | Close the done todos on the GSD 1.24.0 update and the generate-claude-md upstream report | 2026-12-11 | 548784e7 | — |
 
 ## Deferred Items
 
