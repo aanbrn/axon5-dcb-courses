@@ -67,10 +67,13 @@ fresh() {
   rm "$PROJECT/qodana.yaml.bak"
 }
 
-# run_launcher: runs the launcher on $PROJECT and records its output and exit status.
+# run_launcher: runs the launcher on $PROJECT and records its output and exit status. The launcher starts in an
+# environment built from nothing: `env -i` with the PATH, a HOME and a TMPDIR inside the test's temporary directory and
+# the work directory is the whole environment, so no XDG_CACHE_HOME or other variable of the caller reaches it.
 run_launcher() {
   CODE=0
-  OUT=$(QODANA_WORK_DIR="$TMP/work$n" bash "$LAUNCHER" "$PROJECT" 2>&1) || CODE=$?
+  OUT=$(env -i PATH="$PATH" HOME="$TMP" TMPDIR="$TMP" QODANA_WORK_DIR="$TMP/work$n" \
+    bash "$LAUNCHER" "$PROJECT" 2>&1) || CODE=$?
 }
 
 # replace_in_pin <key> <new line>: replaces the line of the key in the pin of $PROJECT.
