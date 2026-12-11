@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-11T08:45:03.553Z"
+last_updated: "2026-12-11T10:36:04.643Z"
 last_activity: 2026-12-11
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: c358b16c52b5ac583c8a3ddb54e3078f106494b7
+state_head: 9988813fb135b2a47654a89ff571927304907212
 progress:
   total_phases: 13
   completed_phases: 3
@@ -365,6 +365,7 @@ Recent decisions affecting current work:
 | 192 | Record the publication of the answer to the fourth CodeRabbit review of 5387 | 2026-12-11 | f064c06b | — |
 | 261211-k1a | Fix the race between the Scorecard and Gradle wrapper validation workflows on pushes to main | 2026-12-11 | 57d22842 | [261211-k1a-fix-the-race-between-the-scorecard-and-g](./quick/261211-k1a-fix-the-race-between-the-scorecard-and-g/) |
 | 194 | Record the passed post-merge Scorecard check of 261211-k1a | 2026-12-11 | c358b16c | — |
+| 261211-mho | Isolate the environment of the shell tests that run CI scripts and enforce it in the shell-tests lint step | 2026-12-11 | 9988813f | [261211-mho-isolate-the-environment-of-the-shell-tes](./quick/261211-mho-isolate-the-environment-of-the-shell-tes/) |
 
 ## Deferred Items
 
