@@ -1,7 +1,7 @@
 ---
 phase: quick-261211-k1a
 verified: 2026-12-11T00:00:00Z
-status: human_needed
+status: passed
 score: 7/7 must-haves verified
 covered_files:
   - .github/workflows/gradle-wrapper-validation.yml
@@ -17,13 +17,14 @@ human_verification:
   - test: "Post-merge: on the first push to main after the squash merge, open the Scorecard run (gh run list --workflow scorecard.yml --branch main --limit 1), the Gradle wrapper validation run of the same head SHA, and code scanning alert 2 (gh api repos/{owner}/{repo}/code-scanning/alerts/2 --jq .state)"
     expected: "The wrapper-validation job log ends with 'run <id> of gradle-wrapper-validation.yml succeeded on <sha>'. The analysis job started after the validation run's updated_at. The newest supply-chain/local analysis of main has results_count 1. Alert 2 has state fixed."
     why_human: "The race exists only on GitHub-hosted runs after the merge; no pre-merge or local run can show the alert closing. Pending by design, not a gap."
+    result: "passed on 2026-12-11, Scorecard run 48747095422 on 0aa5b5ef (details in Human Verification below)"
 ---
 
 # Quick task 261211-k1a: Scorecard and wrapper validation race, Verification Report
 
 **Goal:** the Scorecard analysis on pushes to main no longer races the Gradle wrapper validation.
 **Verified:** 2026-12-11, branch gsd/phase-4-scorecard-wrapper-race, HEAD 57d22842 (commits eac8dc11, ade4455a, 9ff06c77 merged)
-**Status:** human_needed (all automated checks pass; only the post-merge check remains)
+**Status:** passed (all automated checks pass; the post-merge check passed on 2026-12-11)
 **Re-verification:** No, initial verification
 
 ## Observable Truths
@@ -85,17 +86,18 @@ No TODO/FIXME/XXX/TBD markers found in the touched files by the lint `typos`/rev
 
 GH-06 and CICD-08 are supported by the verified truths above.
 
-## Human Verification Required (pending, not a gap)
+## Human Verification (passed on 2026-12-11)
 
 ### 1. First Scorecard run on main after the merge
 
 **Test:** After the squash merge, on the first push to `main`: `gh run list --workflow scorecard.yml --branch main --limit 1`, the wrapper validation run of the same head SHA, and `gh api repos/{owner}/{repo}/code-scanning/alerts/2 --jq .state`.
 **Expected:** The `wrapper-validation` job log ends with "run <id> of gradle-wrapper-validation.yml succeeded on <sha>"; `analysis` started after the validation run's `updated_at`; the newest supply-chain/local analysis of `main` has `results_count` 1; alert 2 is `fixed`.
 **Why human:** The race and the alert closing exist only on GitHub-hosted runs after the merge.
+**Result:** passed. The squash merge 0aa5b5ef started Scorecard run 48747095422. Its `wrapper-validation` job saw the validation run still in progress on attempt 1 and then logged "run 48747095451 of gradle-wrapper-validation.yml succeeded on 0aa5b5ef…" on attempt 2. The validation run finished at 08:41:37Z, and `analysis` started at 08:41:49Z. The supply-chain/local analysis of 0aa5b5ef (08:42:15Z) has `results_count` 1, and alert 2 is `fixed`.
 
 ## Gaps Summary
 
-No gaps. All plan truths hold in the committed code, every automated gate and acceptance check passes, and the only open item is the post-merge human check.
+No gaps. All plan truths hold in the committed code, every automated gate and acceptance check passes, and the post-merge human check passed.
 
 ---
 
