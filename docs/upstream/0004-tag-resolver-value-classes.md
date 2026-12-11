@@ -1998,3 +1998,102 @@ the sentences above; post the comment on #5392, then the comment on #5387; post 
 paragraph and list item joined into one line, because GitHub renders every newline as a line break, and check that the
 words are unchanged; read back the body and both comments against the texts above. Nothing is pushed or posted before
 the author approves. The publication is then recorded here.
+
+### Publication of the fixes and the dependency comments (2026-12-11)
+
+As the publishing session read them right before and during the publication, not re-read afterwards: after the author's
+approval, #5387 was still at the head `96d45932073b1af27d1d5b7207a0b668d72dbc24` and #5392 at
+`a4367c291d3230d981533c5a9b4c45c73e09ebce`, upstream `main` was at `292888621193010cf31637c2290113b4bc53f31b`, no new
+comment or review had come since this record, and the live body of #5387 equalled the base of the body edit, which
+differs from the edited body in six lines. The body was edited with the six changes of the previous subsection and read
+back equal, apart from the trailing newline that `gh` adds. Both comments were posted with the lines of each paragraph
+joined into one line, and the words were checked unchanged. The comment on #5387 is the short version recorded above,
+which names the differences in one sentence and has no more process history, and it was compared byte for byte with the
+reviewed version before posting.
+
+Read again with GET requests only on 2026-12-11 at 01:24Z (UTC), which confirms these facts:
+
+- The fork branch `enhancement/5328/kotlin-tag-resolver` is at `4555efa250d4dfee8f9ffee1d29a5684ca350c5e`, and the
+  compare of `96d4593207...4555efa250` on AxonIQ/AxonFramework is a fast-forward (`ahead` by 7, `behind_by` 0). The
+  timeline of #5387 holds no force-push event, so the branch went from `96d4593207` to `4555efa250` without a
+  force-push. #5387 shows the head `4555efa250`.
+- The six changes of the body edit are present in the live body, each as a fixed string.
+- The comment on #5392 ([comment](https://github.com/AxonIQ/AxonFramework/pull/5392#issuecomment-7605444880), created
+  at 00:34:17Z) and the comment on #5387
+  ([comment](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7605449155), created at 00:34:29Z) equal
+  their texts above once the lines of each paragraph are joined; only a trailing newline differs.
+- The checks of `4555efa250` succeeded: `Test and Build` on JDK 21 and on JDK 25, `build`, CodeRabbit and the commit
+  status `license/cla`; the two Dependabot jobs were skipped.
+- #5387 and #5392 are open and not drafts. Their review decision is still `REVIEW_REQUIRED`, with reviews requested from
+  three maintainers, and no maintainer has reviewed or commented on either. #5392 is at the head `a4367c291d` and has
+  no reply to the comment of 2026-12-11. Upstream `main` is at `292888621193010cf31637c2290113b4bc53f31b`, unchanged
+  since 2026-12-10T13:15:10Z.
+- Since the publication, the only activity on #5387 that does not come from the author is the third CodeRabbit review
+  below, and the walkthrough comment 7514419646 was last updated at 00:41:55Z.
+
+### Third CodeRabbit review of AxonIQ/AxonFramework#5387 (2026-12-11)
+
+The CodeRabbit bot reviewed #5387 a third time at 00:41:48Z on 2026-12-11, review 6290923839, state `COMMENTED`, on the
+published head `4555efa250d4dfee8f9ffee1d29a5684ca350c5e`
+([review](https://github.com/AxonIQ/AxonFramework/pull/5387#pullrequestreview-6290923839)). It holds two minor inline
+comments on the Kotlin event sourcing page and one minor architecture finding in the review body:
+
+- Inline comment 4881477583 ([comment](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4881477583)),
+  minor, "Functional Correctness", "Separate delegation from failure.", on line 68 of the page. Claim: a valid payload
+  with only tagged `String` properties is delegated to the core resolver and returns tags, while the sentence says that
+  it fails; the page should state that the delegation fails when core meets an invalid tagged function.
+- Inline comment 4881477590 ([comment](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4881477590)),
+  minor, "Data Integrity & Integration", "Describe old keys for value classes wrapping maps.", on line 93 of the page.
+  Claim: for `value class Labels(val data: Map<String, String>)` the old resolver expanded the wrapped map and stored
+  tags such as `region=EU`, while the new resolver boxes `Labels` and tags it with the property name and its
+  `toString()`; the migration note should say so, so that the criteria for old events can select them.
+- Architecture finding, minor, in the review body only. Claim: the documented either-form sourcing criteria do not
+  preserve one aggregate history on `AggregateBasedJpaEventStorageEngine`, even for commands that load first. The base
+  writes and sequences an example UUID under its original tag value. After the opt-in, sourcing both forms reads two
+  aggregate identifiers whose streams the engine concatenates instead of merging them; new events are sequenced under
+  the new identifier independently of the old stream; the unique constraint is per identifier and sequence, so appends
+  to the old and to the new identifier do not protect one another; switching back writes under the old identifier but
+  leaves committed events on the new one. The migration guidance should distinguish read compatibility from aggregate
+  identity and sequence continuity.
+
+Verification at `4555efa250`, from the source, before any wording:
+
+- Inline comment 4881477583: the page (line 68) says that a payload without value class members, or with an invalid
+  tagged function, is handed to `AnnotationBasedTagResolver` as a whole and fails with an
+  `AnnotationBasedTagResolver.TagResolutionException` instead, and the class KDoc (`AnnotationBasedKotlinTagResolver`,
+  lines 73-75) repeats it. The code hands a payload type over whenever `taggedMembersOf` returns `null` (line 90): when
+  a tagged method has parameters or a `void` return (lines 116-118), and when no tagged member differs from core's
+  default, which is `holdsUnderlyingValue || name != defaultName` (line 122, set at line 192). A tagged `@delegate:`
+  field and a nullable value class over a primitive stay unboxed (lines 177-179). So the sentence ties the hand-over to
+  the failure, while a payload that is handed over resolves normally unless core itself fails on it; the claim is
+  valid. The exact list of conditions with what core throws in each, and the tests that cover them, come in the
+  verification of the next step.
+- Inline comment 4881477590: core's `AnnotationBasedTagResolver` expands the value of an `Iterable` or a `Map`, and the
+  Kotlin resolver repeats this for what it resolves itself (`tagsForValue`, lines 257-271). A tagged value class
+  property holds the underlying value in its field and returns it from its getter, so for a value class that wraps a
+  `Map` core sees the map and expands it, while the Kotlin resolver boxes the value into the value class at line 150,
+  before `tagsForValue` at line 151, so that it is neither a `Map` nor an `Iterable` and gets one tag with the
+  `toString()` of the value class. The claim holds in this reading, and it extends to a value class that wraps a
+  `List`, but a probe of both resolvers decides the exact old and new tags before any wording: a value class that wraps
+  a `Map` and one that wraps a `List`, tagged on the field and on the getter, with and without an explicit key.
+- Architecture finding: `AggregateBasedEventStorageEngineUtils.resolveAggregateIdentifier` (lines 64-72) returns the
+  value of the single tag of an event as its aggregate identifier and rejects an event with more than one tag, and
+  `AggregateBasedJpaEventStorageEngine` is the only main class besides the utility that uses it. As verified for thread
+  4841494153 (see the second review above), each event gets the next sequence number of the aggregate named by that
+  value, `source` makes one aggregate source per criterion, and a conflict surfaces only as a violation of the unique
+  index on identifier and sequence. A resolver switch changes the tag value of a value class property, so on this
+  storage it changes the aggregate identifier and the sequence of the same entity; the finding is valid as far as the
+  guide describes only the criteria. It goes beyond thread 4841494153, where the sentence that promised a conflict check
+  was removed instead of being qualified per store: the guide still has no sentence that on aggregate-based storage the
+  tag value is the identifier of the aggregate. The engines that exist in the upstream code and how they treat criteria
+  with two tag values are listed in the verification of the next step, and the guide will state only what holds for
+  them, without bringing back a conflict claim for criteria that match both values.
+
+Planned response, this session's recommendation and no decision of the author: one new commit per finding on the
+published branch, above `4555efa250`, with no history rewrite and no force-push. The first commit makes the routing and
+failure sentence of the page and the class KDoc precise, as the routing condition and, separately, the failure. The
+second extends the migration note for a value class that wraps a `Map` or an `Iterable`, with the exact old and new tags
+that the probe shows, and keeps the behavior. The third adds a sentence that on aggregate-based storage the tag value is
+the aggregate identifier, so the resolver can be registered there only before the first event is stored. Replies in both
+threads and a pull request comment on the architecture finding are drafted, and nothing is pushed, posted, edited or
+reacted to before the author approves. The evidence, the reviews and the drafts follow in this subsection.
