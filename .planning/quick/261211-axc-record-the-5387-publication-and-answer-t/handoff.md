@@ -256,7 +256,7 @@ PROBE ProbeExposedKeyed kotlin=THROWS KotlinTagResolutionException: AnnotationBa
   Confirmed: the resolver rejects the boxed getter as another member, with no silent wrong tag, while core tags the
   property twice (a gray zone of core, for the todo on its contract). Outside the contract; the author chose on
   2026-12-11 to document it instead of supporting it: `f2ec1bb865` names the boxed getter in the guide, the KDoc and
-  the message, and the body names it.
+  the commit message, and the body names it.
 
 - Run 21, 2026-12-11: CLI 0.9.7 before the run (0.9.9 after its self-update, pin restored to 0.9.7), head
   `f2ec1bb865`, base `BASE`, `review --committed --plain`, output `<E>/coderabbit-run-21.txt`. "No new findings", one
@@ -303,7 +303,7 @@ CR_LAST_HEAD=f2ec1bb865033a791b2fac3f10dc7cbc38153a2c
 - Round 1: major 1, minor 2, nit 4 (`review-fresh-1.md`).
   - F-01 (major): the boundary for a value class payload was too wide; companion members and interface members of such
     a payload are tagged by both resolvers. Fixed in `f2ec1bb865`: only the properties and functions the value class
-    declares, other than its underlying property, are named as rejected, in the guide, the KDoc and the message.
+    declares, other than its underlying property, are named as rejected, in the guide, the KDoc and the commit message.
   - F-02 (minor): the body named key changes only for a mangled getter or function. Fixed in `pr-body-edit.md`, with
     the grammar of the aggregate clause.
   - F-03 (minor): "the last review" in the comment would point at a later review. Fixed: "the CodeRabbit review of
@@ -362,7 +362,7 @@ FRESH_ROUNDS=3
 were not compared). Dispositions:
 
 - C-F01 (HIGH): "all get the same tags" did not match `differsFromDefault`. Fixed in `66c516d0cf`: "none of which needs
-  boxing or a different default key", in the guide, the KDoc, the message, the reply, the comment and the body.
+  boxing or a different default key", in the guide, the KDoc, the commit message, the reply, the comment and the body.
 - C-F02 (HIGH): same as fresh F-01, fixed in `f2ec1bb865`.
 - C-F03 (HIGH): the old expansion holds only when the JVM member holds the wrapped value. Fixed in `1798969d62` and the
   reply; the other parts (a value class that is itself a `Map`, unmangled getters) are already stated by the note.
