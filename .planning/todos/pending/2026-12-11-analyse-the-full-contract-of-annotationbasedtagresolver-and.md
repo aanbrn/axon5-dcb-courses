@@ -44,12 +44,13 @@ larger proposals (issue, forum or Discussions). Open one issue with the proposal
 move to the forum if the maintainers prefer a discussion there.
 
 Candidate gray zones, hypotheses until probed: a record whose explicitly declared accessor is tagged with the same key
-as its component and returns another value gets both values (observed in UP-0020); static members (verified: read, untested); the boxed getter that
-`@JvmExposeBoxed` adds to a value class property (verified on 2026-12-11: core tags the property twice, once with the
-mangled key and the underlying value and once with the property name and the value class); arrays, probably not expanded
-like an `Iterable` and tagged with the array's `toString()`; `Optional` and other wrappers; nested collections and
-`null` entries of a `Map`; methods overridden in a subclass and tagged in both; bridge methods; the default key of a
-getter method versus a field; synthetic and private members, outer-instance fields of inner classes.
+as its component and returns another value gets both values (observed in UP-0020); static members (verified: read,
+untested); the boxed getter that `@JvmExposeBoxed` adds to a value class property (verified on 2026-12-11: core tags the
+property twice, once with the mangled key and the underlying value and once with the property name and the value class);
+arrays, probably not expanded like an `Iterable` and tagged with the array's `toString()`; `Optional` and other
+wrappers; nested collections and `null` entries of a `Map`; methods overridden in a subclass and tagged in both; bridge
+methods; the default key of a getter method versus a field; synthetic and private members, outer-instance fields of
+inner classes.
 
 The static-member question stays in the comment on #5387 (it decides the companion support there now); the analysis
 refers to it.
