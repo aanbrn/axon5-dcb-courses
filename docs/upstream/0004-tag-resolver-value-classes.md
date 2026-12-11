@@ -2587,3 +2587,23 @@ the architecture finding, then the comment on static members, each with the line
 line, because GitHub renders every newline as a line break, and check that the words are unchanged; read back the body,
 the replies and both comments against the texts above. Nothing is pushed or posted before the author approves. The
 publication is then recorded through `/gsd-fast`.
+
+### Publication of the answer to the third CodeRabbit review (2026-12-11)
+
+After the author's approval, #5387 was read again with GET requests at 04:13Z (UTC): open and not a draft at the head
+`4555efa250d4dfee8f9ffee1d29a5684ca350c5e`, `REVIEW_REQUIRED`, still three comments, seven reviews and nine review
+comments, the newest of them CodeRabbit's of 00:41:48Z, and the live body equal to the base of the body edit. The four
+new commits were pushed to the fork branch `enhancement/5328/kotlin-tag-resolver` as a fast-forward from `4555efa250` to
+`f2ec1bb865033a791b2fac3f10dc7cbc38153a2c`, without a force-push, and #5387 shows that head. The body was edited with
+the four changes of the previous subsection and read back equal to the edit. Every paragraph of the four texts was
+joined into one line, with the words checked unchanged, and each was read back equal to its approved text:
+
+- [reply](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4883012440) 4883012440 in the thread of inline
+  comment 4881477583;
+- [reply](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4883012673) 4883012673 in the thread of inline
+  comment 4881477590;
+- [comment](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591282) on the architecture finding;
+- [comment](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810) that asks `@smcvb` whether tags
+  on static members are intended.
+
+#5387 now awaits the maintainers and that answer; a CodeRabbit review of the new head may follow the push.
