@@ -422,6 +422,16 @@ expect "gh stderr: only the HTTP status of gh reaches the output" contains 'gh e
 expect "gh stderr: the text of gh is not printed" absent '::error::from-gh'
 expect "gh stderr: no annotation is injected" line_count_is '::' 0
 
+# 13. Trigger guard over the real validation workflow. Scorecard reads one page of successful runs of this file with no
+# branch filter, so pull-request runs must not count there: the workflow runs on a push to main and on dispatch only.
+VALIDATION="$WORKFLOWS/$VALIDATION_FILE"
+new_case
+expect "validation workflow: triggers on a push to main" on_matches "$VALIDATION" '^[[:space:]]+push:'
+expect "validation workflow: the push trigger is limited to main" on_matches "$VALIDATION" '^[[:space:]]+branches: \[main\]$'
+expect "validation workflow: can be dispatched" on_matches "$VALIDATION" '^[[:space:]]+workflow_dispatch:'
+expect "validation workflow: has no pull-request trigger, so no pull-request run pushes the run of main out of the one page of 30 successful runs that Scorecard reads without a branch filter" \
+  not on_matches "$VALIDATION" 'pull_request'
+
 echo
 echo "$passed passed, $failed failed"
 [[ $failed -eq 0 ]]

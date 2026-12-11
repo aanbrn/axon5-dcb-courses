@@ -3,6 +3,24 @@ name: Scorecard
 # OpenSSF Scorecard supply-chain checks. Results are published to the OpenSSF API (public repository)
 # and uploaded to code scanning as SARIF. Scorecard's publishing requires that the workflow declares no
 # workflow-level `env` or `defaults`, so none are declared here.
+#
+# The first job waits for the Gradle wrapper validation of GITHUB_SHA. Scorecard's Binary-Artifacts check exempts
+# gradle-wrapper.jar only when a successful run of that workflow exists for the analysed commit at the moment Scorecard
+# reads the runs, and a push starts both workflows at once. On 2026-12-11 the analysis read the runs 4 s before the
+# validation finished and code scanning alert 2 reopened. The wait is bounded (60 polls, 10 s apart, job timeout of
+# 15 minutes); scripts/ci/wait-for-wrapper-validation.sh says what it decides.
+#
+# - The wait is a separate job because the publication verifier allows only allowlisted `uses` steps in the job that
+#   calls scorecard-action, which is also the only job allowed `id-token: write`
+#   (https://github.com/ossf/scorecard-infra/blob/6e102103b291b5a6ae8b7bb96916a140c2bda6db/api/app/server/verify_workflow.go).
+# - The workflow does not trigger on the completion of the validation workflow, because zizmor reports a
+#   `workflow_run` trigger as a dangerous trigger.
+# - The analysis job has `if: ${{ !cancelled() }}`, so Scorecard still publishes when the wait fails or times out. The
+#   jar is then reported, as it should be.
+# - The wait covers GITHUB_SHA, while Scorecard analyses the head of `main` when it reads the repository
+#   (https://github.com/ossf/scorecard-action/blob/23f22cd43608bae7a1f1fa2603d7314dee9538a5/options/options.go).
+#   When another push lands on `main` in between, this run can report the jar. The concurrency group below keeps one
+#   pending run, which waits for its own commit, so the last queued run settles the result.
 on:
   push:
     branches: [main]
