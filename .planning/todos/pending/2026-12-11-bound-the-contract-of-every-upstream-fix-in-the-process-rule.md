@@ -1,0 +1,40 @@
+---
+created: 2026-12-11T02:06:05.753Z
+title: Bound the contract of every upstream fix in the process rules
+area: tooling
+severity: major
+files:
+  - docs/adr/0013-upstream-records-and-workaround-markers.md
+  - .claude/skills/upstream-contribution/SKILL.md:51
+  - docs/upstream/0004-tag-resolver-value-classes.md:1193-1197
+  - .planning/quick/261210-sdr-review-upstream-pr-5387-on-its-own-merit/FINDINGS.md:63
+---
+
+## Problem
+
+An upstream fix keeps drifting into ever more exotic cases because its contract is stated as a list of what is
+supported, with nothing saying what holds for everything else. Each new edge case found by a reviewer then reads as a
+broken promise. The UP-0004 Kotlin tag resolver shows the drift: the author narrowed its contract on 2026-12-08 (remove
+exotic cases, fix the typical ones, reject the rest, including companion object properties); on 2026-12-10 the merit
+review of AxonIQ/AxonFramework#5387 triaged F-05 as "keep the rejection, it is the contract", yet the session's
+recommended bundle carried option b (support companion object members) without saying that it widened the contract,
+and the author accepted the bundle; on 2026-12-11 a local CodeRabbit question about payloads that are themselves value
+classes reopened the stream of Kotlin edge cases. The skill already says "Prefer parity with core and documented
+limitations over exotic cases", but nothing in the process forces its use.
+
+## Solution
+
+Start right after quick task 261211-axc, as a quick task that amends ADR-0013 and the upstream-contribution skill:
+
+1. Every UP record of an upstream fix holds an explicit "Contract" section: what the fix does differently from core,
+   and the boundary rule "everything else behaves as core", plus any rejection where core would give a silent wrong
+   result.
+2. Every review finding on an upstream fix is triaged against that contract first, with an "inside contract?" column
+   in the findings table. A finding outside the boundary is answered by documentation under the boundary rule, never by
+   code.
+3. Widening the contract is a separate author decision: the approval message lists such an item on its own, marked
+   "widens the contract", and never puts it in a recommended bundle.
+
+Also add a "Contract" section to UP-0004 that records the support of companion object members (commit `3b2ab8b047` of
+#5387) as a deliberate widening confirmed by the author on 2026-12-11, and the boundary sentence added to the guide and
+the KDoc by `18594a5815`.
