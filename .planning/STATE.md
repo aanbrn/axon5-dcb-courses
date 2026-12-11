@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-11T10:36:04.643Z"
+last_updated: "2026-12-11T11:10:53.641Z"
 last_activity: 2026-12-11
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: 9988813fb135b2a47654a89ff571927304907212
+state_head: 08b12af4f840f27371642c624baa13368544808e
 progress:
   total_phases: 13
   completed_phases: 3
@@ -366,6 +366,7 @@ Recent decisions affecting current work:
 | 261211-k1a | Fix the race between the Scorecard and Gradle wrapper validation workflows on pushes to main | 2026-12-11 | 57d22842 | [261211-k1a-fix-the-race-between-the-scorecard-and-g](./quick/261211-k1a-fix-the-race-between-the-scorecard-and-g/) |
 | 194 | Record the passed post-merge Scorecard check of 261211-k1a | 2026-12-11 | c358b16c | — |
 | 261211-mho | Isolate the environment of the shell tests that run CI scripts and enforce it in the shell-tests lint step | 2026-12-11 | 9988813f | [261211-mho-isolate-the-environment-of-the-shell-tes](./quick/261211-mho-isolate-the-environment-of-the-shell-tes/) |
+| 196 | Record UP-0031: the GSD plan checker reports a tracer task as an invalid task type | 2026-12-11 | 08b12af4 | — |
 
 ## Deferred Items
 
