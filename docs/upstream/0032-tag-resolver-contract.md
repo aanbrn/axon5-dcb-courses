@@ -81,16 +81,19 @@ and `3e379a3cb3` (2026-12-02) for `AnnotationUtils.java`. Upstream `main` change
 
 ## Root cause
 
-The resolver has no written contract, so its behaviour is whatever its code and JVM reflection produce. The probe
-matrix below is the observed behaviour. The classification gives each behaviour a class by these rules, in order: a
+The resolver has no written contract, so its behaviour is whatever its code and JVM reflection produce. The probe matrix
+below is the observed behaviour. The classification gives each behaviour a class by these rules, in order: a
 documentation sentence or a core test covers it and the observation matches with a meaningful result (intended); one
 covers it and the observation disagrees (undefined); nothing covers it and the result is stable and meaningful, that is
 equal payload content gives equal tags and the value is a value of the payload (incidental); nothing covers it and the
-result is not stable or not meaningful (undefined). The documentation is the class Javadoc of
-`AnnotationBasedTagResolver`, the Javadoc of `@EventTag` and `@EventTags` and the guide section "Event tagging"; the
-core tests are the 45 test sources outside the extensions that name `AnnotationBasedTagResolver` or `EventTag`, chiefly
-`AnnotationBasedTagResolverTest`. A behaviour not classified intended is a gray zone. The questions about the gray
-zones are collected in the section Upstream issue draft, not here.
+result is not stable or not meaningful (undefined). A behaviour that a documentation sentence or a core test covers only
+indirectly, through a test fixture that relies on it without testing it or through a documented rule that applies to a
+JVM member the source does not declare, is classified `indirect` (verifier warnings of 2026-12-11). The documentation is
+the class Javadoc of `AnnotationBasedTagResolver`, the Javadoc of `@EventTag` and `@EventTags` and the guide section
+"Event tagging"; the core tests are the 45 test sources outside the extensions that name `AnnotationBasedTagResolver` or
+`EventTag`, chiefly `AnnotationBasedTagResolverTest`. A behaviour not classified intended is a gray zone; an `indirect`
+one is asked about separately. The questions about the gray zones are collected in the section Upstream issue draft, not
+here.
 
 `taggedMembersOf` loops over `ReflectionUtils.fieldsOf` and then over `ReflectionUtils.methodsOf` of the payload type
 and keeps every member with at least one `@EventTag` occurrence ([lines 116-129][resolver-members]). `fieldsOf` returns
@@ -181,7 +184,7 @@ payloads. None of them found a tagged member of that kind in a core test; the sc
 | record-components           | D1, D3, K15        | A tagged component of a Java record gives its value once. The field and the implicit accessor both carry the annotation and both are read (#5372); with an untagged explicit accessor (D3), and for a Kotlin `@JvmRecord` class (K15, annotation on the field and the record component), only the field is a tagged member.                          | intended   | Test `shouldResolveTagsFromRecord` ([test][test-record]). The double read is AxonIQ/AxonFramework#5372 ([UP-0020](0020-record-component-tag-resolved-twice.md)), changed by the open pull request #5392.                                                                                                                                                                                                                                                                                            |
 | record-accessor-value       | D2                 | A record whose tagged explicit accessor returns another value than the component field gets both values under the component's key; the accessor is invoked once, and the field is read directly.                                                                                                                                                     | incidental | [`taggedMembersOf`][resolver-members] and [`getMemberValue`][reflection-member-value]; no documentation sentence or core test (searched: explicit record accessors). Reported in #5372 ([UP-0020](0020-record-component-tag-resolved-twice.md)); the open #5392 gives only the value of the accessor.                                                                                                                                                                                               |
 | overridden-methods          | E1, E2, E3, E6     | A tagged method declared by a superclass or an interface is invoked through virtual dispatch, so the override's value is tagged under the key of every tagged declaration (`a` and `b` in E3), also when the override itself is untagged (E2, E6). Each tagged declaration invokes the override once (two calls in E1 and E3).                       | incidental | [`methodsOf`][reflection-methods-of] returns every declaration and [`getMemberValue`][reflection-member-value] invokes each; the [class Javadoc][resolver-javadoc] says "Supports inherited fields and methods" without addressing overrides, and no core test overrides a tagged method (searched: `@Override`). The open #5392 invokes such a method once.                                                                                                                                        |
-| interface-default-methods   | E5, K12            | A tagged default method of an interface that the payload class does not override is tagged. For K12, Kotlin also puts a delegating `getKind()` with the flag `ACC_BRIDGE` and the annotation into the class; both members give the same tag.                                                                                                         | intended   | The integration tests of the administration suite source events by the tag `Person`, which their interface [`PersonEvent`][person-event] declares on `@EventTag(key = "Person") default String tag()`; [`addMethodsOnDeclaredInterfaces`][reflection-interfaces].                                                                                                                                                                                                                                   |
+| interface-default-methods   | E5, K12            | A tagged default method of an interface that the payload class does not override is tagged. For K12, Kotlin also puts a delegating `getKind()` with the flag `ACC_BRIDGE` and the annotation into the class; both members give the same tag.                                                                                                         | indirect   | The integration tests of the administration suite source events by the tag `Person`, which their interface [`PersonEvent`][person-event] declares on `@EventTag(key = "Person") default String tag()`; [`addMethodsOnDeclaredInterfaces`][reflection-interfaces].                                                                                                                                                                                                                                   |
 | shadowed-fields             | E4, K14            | A field that shadows a tagged superclass field of the same name gives a second tag under the same key with the superclass field's value. For the Kotlin property override (K14), the base backing field keeps the base initializer `base`, which the property no longer returns.                                                                     | incidental | [`fieldsOf`][reflection-fields-of] returns the fields of every superclass; no documentation sentence or core test (searched: a subclass field named like a tagged superclass field). Duplicate tag keys are discussed in #4735.                                                                                                                                                                                                                                                                     |
 | bridge-methods              | F1, F2, F3         | `javac` copies the annotations of a tagged generic implementation or covariant override to its synthetic bridge method, so such a method is three tagged members that dispatch to one method (three calls in F2 and F3). A tagged generic interface method with an untagged implementation (F1) is one member. The tag is the override's value once. | incidental | [`methodsOf`][reflection-methods-of] does not skip bridge methods; no documentation sentence or core test (searched: `bridge`, generic tagged interfaces). The open #5392 invokes such a method once.                                                                                                                                                                                                                                                                                               |
 | enclosing-instance          | F4, K13            | For an inner class payload, the tagged fields of the enclosing instance are not read; only the inner class's own fields are tagged.                                                                                                                                                                                                                  | incidental | [`fieldsOf`][reflection-fields-of] walks superclasses, not enclosing classes, and the reference to the enclosing instance (`this$0`) is not tagged; no documentation sentence or core test (searched: non-static nested payload classes).                                                                                                                                                                                                                                                           |
@@ -198,7 +201,7 @@ payloads. None of them found a tagged member of that kind in a core test; the sc
 | boxed-getter                | K5                 | `@JvmExposeBoxed` adds a second getter `getId()` that returns the value class, and Kotlin puts `@EventTag` on both getters, so one property gives two tags: `id-X5oRauM=c-1` and `id=SlzCourseId(raw=c-1)`.                                                                                                                                          | undefined  | Both getters carry the annotation (the `javap` output in the section Minimal reproduction), and [`taggedMembersOf`][resolver-members] keeps both; no documentation sentence or core test (searched: Kotlin payloads). One key is a compiler-generated name, and one property gives two values.                                                                                                                                                                                                      |
 | jvm-name                    | K11                | `@get:JvmName("courseKey")` renames the getter, and the method name `courseKey` is the key.                                                                                                                                                                                                                                                          | intended   | [`@EventTag#key` Javadoc][event-tag-key] (the member name is the key) and [`getMemberIdentifierName`][resolver-name]; test `shouldStripGetPartFromGetterMethods` ([test][test-getter]) keeps a method name without the getter convention.                                                                                                                                                                                                                                                           |
 | value-class-payload         | K9                 | A boxed value class payload with a tagged underlying property is tagged through the field of the box class, `raw=r`.                                                                                                                                                                                                                                 | incidental | [`fieldsOf`][reflection-fields-of] reads the field of the box class; no documentation sentence or core test (searched: Kotlin payloads).                                                                                                                                                                                                                                                                                                                                                            |
-| value-class-payload-members | K10                | A tagged property that a value class payload declares compiles to a static method that takes the underlying value (`getUpper-impl(String)`), and that method fails the resolution as a tagged method with a parameter.                                                                                                                               | intended   | [`@EventTag` Javadoc][event-tag-method] and [`assertValidTagMethod`][resolver-valid-method]; test `shouldThrowExceptionForMethodWithParameters` ([tests][test-invalid-methods]). The JVM member has a parameter.                                                                                                                                                                                                                                                                                    |
+| value-class-payload-members | K10                | A tagged property that a value class payload declares compiles to a static method that takes the underlying value (`getUpper-impl(String)`), and that method fails the resolution as a tagged method with a parameter.                                                                                                                               | indirect   | [`@EventTag` Javadoc][event-tag-method] and [`assertValidTagMethod`][resolver-valid-method]; test `shouldThrowExceptionForMethodWithParameters` ([tests][test-invalid-methods]). The JVM member has a parameter.                                                                                                                                                                                                                                                                                    |
 
 ### Undefined behaviours
 
@@ -357,6 +360,65 @@ test the contract that the maintainers agree on.
   name?
 - `boxed-getter`: is it intended that a property with a `@JvmExposeBoxed` boxed getter gives two tags?
 
-Status: not drafted yet. Before publication: the draft of the post under the plain issue texts rule of ADR-0013, a
-review by a fresh agent, the second opinion of Codex, the author's approval, the search of the section Prior reports
-again, and entry by the author in the browser as the Discourse paragraph of ADR-0013 prescribes.
+Indirectly covered behaviours, asked about separately:
+
+- `interface-default-methods`: is it intended that a tagged default method of an interface is tagged as an inherited
+  method, which the `PersonEvent` fixture of the integration tests relies on but no resolver test covers?
+- `value-class-payload-members`: is it intended that a tagged property of a value class payload fails the resolution,
+  because its JVM getter takes the underlying value as a parameter?
+
+Status: approved by the author on 2026-12-11 after six review rounds by a fresh agent and Codex; the author asked for
+every gray zone and the two `indirect` behaviours to be named, so that the maintainers see the full scope. Not posted
+yet: the forum answered `502 Server Error` at approval time, so the search of the section Prior reports is repeated
+before the author enters the post in the browser as the Discourse paragraph of ADR-0013 prescribes.
+
+Title: AF5: Which @EventTag behaviours are intended?
+
+Category: Axon Framework
+
+```markdown
+While working on a Kotlin tag resolver ([AxonFramework PR #5387](https://github.com/AxonIQ/AxonFramework/pull/5387)), I used `AnnotationBasedTagResolver` as the reference for what to support, so I needed to know exactly what it supports. I couldn't find that written down.
+
+The resolver finds annotated fields and methods through reflection, expands `Iterable` and `Map` values and turns every other non-null value into text with `toString()`. The Javadoc describes these rules, including inherited members, and the guide shows the common cases. Neither says where the supported members and values end. Apart from rejecting tagged methods with parameters or a `void` return, the resolver uses every tagged member that reflection finds, whatever its kind, so some effects are hard to predict. I tried a range of Java and Kotlin payloads and found the cases below.
+
+Members:
+
+- Tagged static fields and methods of the payload class are read, including Kotlin companion `const val`, `@JvmField` and `@JvmStatic` members. I asked about this in [a comment on PR #5387](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810).
+- `@EventTag` can be put on an enum constant: with only `RED` tagged, the payload `GREEN` gets the tag `RED=RED`.
+- In my tests, a method tagged in a superclass or an interface was invoked once for each tagged declaration, and each call returned the override's value, also when the override itself was not tagged. When a method and its override are tagged with the keys `a` and `b`, both tags get the override's value.
+- In my generic and covariant override tests with both declarations tagged, `javac` copied `@EventTag` to the synthetic bridge method, so the override ran three times and produced one distinct tag.
+- When a subclass field and the superclass field it shadows are both tagged and hold different values, the event gets two tags under the same key, one with each value.
+- For an inner class payload, the tagged fields of the enclosing instance are not read.
+- A tagged record component and its tagged explicit accessor that returns a different value give two tags under the same key (this case is in [issue #5372](https://github.com/AxonIQ/AxonFramework/issues/5372)).
+
+Keys:
+
+- A tagged `name` field and a tagged `getName()` share the default key `name`, so when they give different text, the event gets two tags with that key.
+- `getURL()` gets the default key `uRL`: `get` is stripped and only the next letter is lower-cased.
+- A key of only spaces counts as no key, so a tagged string field falls back to its name.
+
+Values:
+
+- Arrays are tagged with their `toString()`, which holds an identity hash code, so in my tests equal-content payloads got different tags.
+- A plain object that inherits `Object.toString()` is tagged with the class name and an identity hash code, with the same effect.
+- `Optional` is not unpacked, so an empty one gives the tag value `Optional.empty`, while a `null` value gives no tag.
+- An empty string gives a tag with an empty value.
+
+Kotlin makes this harder, because the compiler renames members and adds members that the source does not show:
+
+- In my test, a tagged property of a value class type gave the underlying value as the tag value, not the `toString()` of the value class ([issue #5328](https://github.com/AxonIQ/AxonFramework/issues/5328)).
+- A boxed value class payload is tagged through its annotated underlying field.
+- `@get:EventTag` on a property `id` of a value class type tags a getter that the compiler names with a hash suffix, such as `getId-X5oRauM`, so the key becomes `id-X5oRauM`.
+- With `@get:JvmExposeBoxed` added, both getters carry `@EventTag`, so the one property gives two tags.
+
+Two more cases follow from the documented rules, but I'm not sure the result is intended:
+
+- A tagged default method of an interface that the payload class does not override is tagged, as an inherited method. The `PersonEvent` of the integration tests relies on this, but no test of the resolver covers it. In my Kotlin test of an interface property with a default getter, the compiler also put a delegating bridge getter with the annotation into the class, and both gave the same tag.
+- In my test, a property tagged with `@get:EventTag` inside a value class that is itself the payload compiled to a static method that takes the underlying value, `getUpper-impl(String)`. The resolution then failed with a `TagResolutionException` for a tagged method with a parameter, although the Kotlin getter declares none.
+
+One case contradicts the Javadoc: when `toString()` returns `null`, the resolution throws a `TagResolutionException`, while the `@EventTag` Javadoc says that no tag is created.
+
+Is there an intended set of members and values that the resolver supports, and which of these cases, apart from the static members, belong to it? Once that is clear, I'm happy to help with the documentation and tests.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
