@@ -2,10 +2,10 @@
 id: "UP-0033"
 product: "gsd"
 product-version: "1.24.0"
-status: "open"
+status: "reported"
 workaround: false
-upstream: []
-reported: null
+upstream: ["https://github.com/open-gsd/gsd-core/issues/7182"]
+reported: "2026-12-12"
 updated: "2026-12-12"
 ---
 
@@ -189,16 +189,20 @@ Result: no report of the check-todos step. Related reports, none of them about i
 - [#5817](https://github.com/open-gsd/gsd-core/issues/5817), #6983 and #7058: the commit-scope guard and the phase arm
   of `cmdCommit` with `--files-removed`. Different checks.
 
-Nothing was published: no issue, comment or reaction. The independent reviews of the draft below (a fresh agent and
-Codex, each with a fact pass and a reader pass) ran on 2026-12-12, and the draft carries their accepted findings. The
-repeated search right before the text goes to the author and the author's approval are still to come.
+The independent reviews of the draft below (a fresh agent and Codex, each with a fact pass and a reader pass) ran on
+2026-12-12, and the draft carries their accepted findings. A repeated search right before the text went to the author
+(the same day, `search/issues` for `check-todos`, `"Work on it now"`, `todo pending completed commit removal`,
+`files-removed check-todos` and `git rm --cached pending todo`) found no new report; v1.24.0 was still the latest
+release and `main` still at `a2d97ec0`.
 
 ## Upstream issue draft
 
 Target: `open-gsd/gsd-core`, created with `gh issue create`, the body writing out the fields of the Bug Report form
 (`.github/ISSUE_TEMPLATE/bug_report.yml`) as `### <label>` sections, as in #7037.
 
-Status on 2026-12-12: not posted. The independent reviews ran; the draft awaits the author's approval.
+Status on 2026-12-12: approved by the author and posted as
+[open-gsd/gsd-core#7182](https://github.com/open-gsd/gsd-core/issues/7182) at 11:30:20Z. The body read back from
+GitHub equals the draft below.
 
 Title: bug(check-todos): "Work on it now" commits the moved todo but leaves out the removal of the pending file
 
