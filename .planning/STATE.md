@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-12T05:20:26.686Z"
-last_activity: 2026-12-11
+last_updated: "2026-12-12T15:12:31.163Z"
+last_activity: 2026-12-12
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: 1a744d1f30028bf544601eca3e92b4a9bff6d1bc
+state_head: 66f9006e957a78eeeea38641a1cd1c57fd08cda5
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-12 - Completed quick task 261212-e7v: Add a writing skill for texts people read and a reader role in the reviews
+Last activity: 2026-12-12 - Completed quick task 261212-sq7: Fix the flaky InParallelTest that fails CI on main
 
 Progress: [██░░░░░░░░] 23%
 
@@ -375,6 +375,7 @@ Recent decisions affecting current work:
 | 261212-hgg | Identifier rules as ArchUnit checks over compiled classes, and inParallel waits against one deadline | 2026-12-12 | b832a239 | .planning/quick/261212-hgg-do-the-todo-planning-todos-pending-2026-11-30-replace-identi |
 | 261212-hgh | Lint step latin-script flags letters outside the Latin script, with a governed allowlist | 2026-12-12 | f30955f0 | .planning/quick/261212-hgh-do-the-todo-planning-todos-pending-2026-12-10-add-a-lint-ste |
 | 261212-hgi | Reproduce gsd query commit with file deletions: holds for check-todos, recorded as UP-0033 | 2026-12-12 | 3d943a3d | .planning/quick/261212-hgi-do-the-todo-planning-todos-pending-2026-12-10-check-whether |
+| 261212-sq7 | Fix the flaky InParallelTest that fails CI on main | 2026-12-12 | 66f9006e | [261212-sq7-fix-the-flaky-inparalleltest-that-fails-](./quick/261212-sq7-fix-the-flaky-inparalleltest-that-fails-/) |
 
 ## Deferred Items
 

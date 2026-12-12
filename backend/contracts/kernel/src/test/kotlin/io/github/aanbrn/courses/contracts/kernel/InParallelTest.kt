@@ -43,18 +43,44 @@ class InParallelTest {
         thrown.message shouldBe "task 1 failed"
     }
 
+    /**
+     * The call fails with the first failure in time and carries the later one as suppressed. Task 1 fails first and
+     * task 0 fails second, so the order of the failures is not the order of the indexes.
+     *
+     * Every interleaving of the two threads gives the same outcome, and no step waits for a time:
+     * 1. Task 1 fails only after task 0 is inside its body, which the two latches settle. Until task 1 fails, no task
+     *    has failed, this test interrupts no thread and the deadline is far away, so the call has not shut the pool
+     *    down and nothing can interrupt either task before that.
+     * 2. Task 0 fails only after thread 1 has ended: `isAlive` is false after the join, and the end of a thread
+     *    happens-before another thread sees it ended (JLS 17.4.4). The future of task 1 is in the completion queue
+     *    before its thread ends, so the failure of task 1 is the first entry of the queue, and the only one when the
+     *    call takes it.
+     * 3. Thread 1 ends only after the call has taken that failure and shut the pool down, so the shutdown always
+     *    interrupts task 0 while it waits for that end. The wait ignores the interrupt, so task 0 still ends with its
+     *    own failure, which the call attaches as suppressed once the pool has ended.
+     */
     @Test
     fun `when two tasks fail the call fails with the first failure in time and carries the other as suppressed`() {
         val firstFailingThread = AtomicReference<Thread>()
+        val firstFailingEntered = CountDownLatch(1)
+        val secondFailingEntered = CountDownLatch(1)
         val thrown =
             shouldThrow<IllegalStateException> {
-                inParallel(TASKS_OF_TWO) {
+                inParallel(TASKS_OF_TWO, timeout = LONG_TIMEOUT) {
                     if (taskIndex() == 1) {
                         firstFailingThread.set(Thread.currentThread())
+                        firstFailingEntered.countDown()
+                        secondFailingEntered.await()
                         error("failed first")
                     } else {
-                        // The later failure belongs to the lower index, so an order by index would report it first.
-                        awaitTaskEnd(firstFailingThread)
+                        // The later failure belongs to the lower index, so an order by index would report it first. It
+                        // would also wait for task 0, which waits for the end of thread 1, so it would end with a
+                        // TimeoutException. After the count-down below, no wait that the shutdown can interrupt may
+                        // come before the failure.
+                        firstFailingEntered.await()
+                        val firstThread = firstFailingThread.get()
+                        secondFailingEntered.countDown()
+                        joinUninterruptibly(firstThread)
                         error("failed second")
                     }
                 }
@@ -82,13 +108,13 @@ class InParallelTest {
         val thrown =
             shouldThrow<TimeoutException> {
                 inParallel(TASKS_OF_TWO, timeout = DEADLINE) {
-                    // The first task ends at 0.3 of the timeout and the second at 1.15 of it. A wait that starts again
-                    // when the first result arrives would give the second task until 1.3.
+                    // The first task ends at 2 s and the second at 4 s, and the deadline is at 3 s. A wait that starts
+                    // again when the first result arrives would give the second task until 5 s.
                     if (taskIndex() == 0) Thread.sleep(DEADLINE_FIRST_MILLIS) else Thread.sleep(DEADLINE_SECOND_MILLIS)
                 }
             }
 
-        thrown.message.shouldMatch(Regex("1 of 2 tasks did not finish within 2s.*task indexes \\[1].*"))
+        thrown.message.shouldMatch(Regex("1 of 2 tasks did not finish within 3s.*task indexes \\[1].*"))
     }
 
     @Test
@@ -152,15 +178,21 @@ class InParallelTest {
     private fun taskIndex(): Int = Thread.currentThread().name.substringAfterLast('-').toInt() - 1
 
     /**
-     * Waits until the task on the thread that [thread] names has ended: the pool thread then parks for the next task
-     * or, after the shutdown, terminates. The future of a task is done, and in the completion queue, before its thread
-     * parks, so a failure thrown after this wait is later in time however the runner schedules the threads. The wait
-     * spins and does not sleep, so the interrupt of the shutdown does not end it early.
+     * Waits until [thread] has ended. The shutdown that follows the first failure of the call interrupts the waiting
+     * task, and the wait has to end only when the thread has ended, so it joins again after an interrupt. `isAlive`
+     * turning false happens-before the code after the loop (JLS 17.4.4). The interrupt is given back at the end, so the
+     * pool still sees it.
      */
-    private fun awaitTaskEnd(thread: AtomicReference<Thread>) {
-        while (thread.get()?.state.let { it == null || it == Thread.State.RUNNABLE || it == Thread.State.NEW }) {
-            Thread.onSpinWait()
+    private fun joinUninterruptibly(thread: Thread) {
+        var interrupted = false
+        while (thread.isAlive) {
+            try {
+                thread.join()
+            } catch (_: InterruptedException) {
+                interrupted = true
+            }
         }
+        if (interrupted) Thread.currentThread().interrupt()
     }
 
     private companion object {
@@ -169,12 +201,14 @@ class InParallelTest {
         const val TASKS_OF_THREE = 3
         const val BLOCKED_MILLIS = 60_000L
         const val JOIN_SECONDS = 30L
-        // A task that has to end before a deadline ends at least 1.4 s before it, so a loaded runner that starts
-        // a thread late cannot change the outcome of a test.
-        const val DEADLINE_FIRST_MILLIS = 600L
-        const val DEADLINE_SECOND_MILLIS = 2_300L
+        // A task that has to end before a deadline ends at least 1 s before it. The second task of the deadline test
+        // ends 1 s after its deadline and 1 s before the end of a restarted wait, so a runner that starts a thread or
+        // reads the clock up to 1 s late changes neither the outcome of the test nor its power to catch a restarted
+        // clock.
+        const val DEADLINE_FIRST_MILLIS = 2_000L
+        const val DEADLINE_SECOND_MILLIS = 4_000L
         val SHORT_TIMEOUT = 2.seconds
-        val DEADLINE = 2.seconds
+        val DEADLINE = 3.seconds
         val LONG_TIMEOUT = 30.seconds
     }
 }
