@@ -108,13 +108,13 @@ class InParallelTest {
         val thrown =
             shouldThrow<TimeoutException> {
                 inParallel(TASKS_OF_TWO, timeout = DEADLINE) {
-                    // The first task ends at 0.3 of the timeout and the second at 1.15 of it. A wait that starts again
-                    // when the first result arrives would give the second task until 1.3.
+                    // The first task ends at 2 s and the second at 4 s, and the deadline is at 3 s. A wait that starts
+                    // again when the first result arrives would give the second task until 5 s.
                     if (taskIndex() == 0) Thread.sleep(DEADLINE_FIRST_MILLIS) else Thread.sleep(DEADLINE_SECOND_MILLIS)
                 }
             }
 
-        thrown.message.shouldMatch(Regex("1 of 2 tasks did not finish within 2s.*task indexes \\[1].*"))
+        thrown.message.shouldMatch(Regex("1 of 2 tasks did not finish within 3s.*task indexes \\[1].*"))
     }
 
     @Test
@@ -201,12 +201,14 @@ class InParallelTest {
         const val TASKS_OF_THREE = 3
         const val BLOCKED_MILLIS = 60_000L
         const val JOIN_SECONDS = 30L
-        // A task that has to end before a deadline ends at least 1.4 s before it, so a loaded runner that starts
-        // a thread late cannot change the outcome of a test.
-        const val DEADLINE_FIRST_MILLIS = 600L
-        const val DEADLINE_SECOND_MILLIS = 2_300L
+        // A task that has to end before a deadline ends at least 1 s before it. The second task of the deadline test
+        // ends 1 s after its deadline and 1 s before the end of a restarted wait, so a runner that starts a thread or
+        // reads the clock up to 1 s late changes neither the outcome of the test nor its power to catch a restarted
+        // clock.
+        const val DEADLINE_FIRST_MILLIS = 2_000L
+        const val DEADLINE_SECOND_MILLIS = 4_000L
         val SHORT_TIMEOUT = 2.seconds
-        val DEADLINE = 2.seconds
+        val DEADLINE = 3.seconds
         val LONG_TIMEOUT = 30.seconds
     }
 }
