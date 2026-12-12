@@ -45,17 +45,16 @@ class InParallelTest {
 
     @Test
     fun `when two tasks fail the call fails with the first failure in time and carries the other as suppressed`() {
-        val firstFailureThrown = AtomicBoolean()
+        val firstFailingThread = AtomicReference<Thread>()
         val thrown =
             shouldThrow<IllegalStateException> {
                 inParallel(TASKS_OF_TWO) {
                     if (taskIndex() == 1) {
-                        firstFailureThrown.set(true)
+                        firstFailingThread.set(Thread.currentThread())
                         error("failed first")
                     } else {
                         // The later failure belongs to the lower index, so an order by index would report it first.
-                        while (!firstFailureThrown.get()) Thread.onSpinWait()
-                        busyWait()
+                        awaitTaskEnd(firstFailingThread)
                         error("failed second")
                     }
                 }
@@ -152,10 +151,16 @@ class InParallelTest {
      */
     private fun taskIndex(): Int = Thread.currentThread().name.substringAfterLast('-').toInt() - 1
 
-    /** Waits on the clock and not in a sleep, so the interrupt of the shutdown does not end the wait early. */
-    private fun busyWait() {
-        val end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(FAILURE_GAP_MILLIS)
-        while (System.nanoTime() < end) Thread.onSpinWait()
+    /**
+     * Waits until the task on the thread that [thread] names has ended: the pool thread then parks for the next task
+     * or, after the shutdown, terminates. The future of a task is done, and in the completion queue, before its thread
+     * parks, so a failure thrown after this wait is later in time however the runner schedules the threads. The wait
+     * spins and does not sleep, so the interrupt of the shutdown does not end it early.
+     */
+    private fun awaitTaskEnd(thread: AtomicReference<Thread>) {
+        while (thread.get()?.state.let { it == null || it == Thread.State.RUNNABLE || it == Thread.State.NEW }) {
+            Thread.onSpinWait()
+        }
     }
 
     private companion object {
@@ -164,7 +169,6 @@ class InParallelTest {
         const val TASKS_OF_THREE = 3
         const val BLOCKED_MILLIS = 60_000L
         const val JOIN_SECONDS = 30L
-        const val FAILURE_GAP_MILLIS = 200L
         // A task that has to end before a deadline ends at least 1.4 s before it, so a loaded runner that starts
         // a thread late cannot change the outcome of a test.
         const val DEADLINE_FIRST_MILLIS = 600L
