@@ -11,6 +11,8 @@ record or the issue that prompted it.
 
 ## Start here
 
+- Draft and check every text with the `writing-for-readers` skill first: the pattern of a text for people, the check
+  before a draft is shown and the reader pass of the reviews. This skill adds the upstream rules on top of it.
 - ADR-0013 (`docs/adr/0013-upstream-records-and-workaround-markers.md`), section Publication, is the rule: steps 1 to 7
   and every amendment under them.
 - `docs/tooling.md`, sections "Reviews" and "Upstream pull request review", hold the commands. The shapes are
@@ -34,9 +36,15 @@ record or the issue that prompted it.
   steps and the output, and at most one pointer to the likely place (ADR-0013, amendment of 2026-12-11). Test each
   sentence by asking whether such a user would write it. The analysis stays in the UP record.
 - The brief for an upstream issue draft (fresh agent and Codex, `docs/tooling.md` "Reviews") asks the reviewers to check
-  the facts and to cut what such a user would not write, never to add evidence. A finding corrects a fact or cuts text,
-  and never grows it. Reason: UP-0031 on 2026-12-11 (open-gsd/gsd-core#7162), whose draft grew into a source analysis
-  through two review rounds whose brief asked for evidence, until the author asked for a plain problem description.
+  the facts, to cut what such a user would not write, and to add only what makes the meaning fuller or clearer for the
+  reader, never analysis or evidence chains, which stay in the record. A finding counts when the change makes the
+  meaning fuller or clearer for the reader, with no length norm; the analysis, the evidence chains and the history of
+  our work stay in the record (ADR-0013, amendment of 2026-12-12). Reason: UP-0031 on 2026-12-11
+  (open-gsd/gsd-core#7162), whose draft grew into a source analysis through two review rounds whose brief asked for
+  evidence, until the author asked for a plain problem description, and UP-0032 on 2026-12-11, whose forum topic 6865
+  named every gray zone so that the maintainers saw the full scope, an addition the reader needed.
+- Both reviewers also run the reader pass of `writing-for-readers`, as a separate run with the text only
+  (`docs/tooling.md`, "Reviews"); its findings are judged by the same criterion.
 - An upstream text is self-contained. It has no links to this repository's ADRs, records or internal documents.
 - The footer `_Prepared with an AI coding agent; I reviewed and approved the text before posting._` is the only AI line.
   It is shown in the draft that the author approves. No "Generated with Claude Code" line goes upstream. Reason: it was
@@ -64,7 +72,8 @@ explains or verifies promised behaviour.
   documented, and the static members question went to the maintainer as its own comment).
 - Ask the author before adding behaviour that the brief did not ask for.
 - Collapse characterisation tests into compact table-driven ones.
-- Keep the body short: the problem, the solution, the migration, one paragraph on the alternative and the verification.
+- The body holds the problem, the solution, the migration, one paragraph on the alternative and the verification, and
+  every part makes the meaning fuller or clearer for the maintainer (ADR-0013, amendment of 2026-12-12).
 - The scope of a fix follows ADR-0013, amendment of 2026-12-08.
 
 Reason: the UP-0004 resolver grew to about 1900 lines, 47 tests and a body of 1100 words by 2026-12-08, mostly through
@@ -93,10 +102,10 @@ scope added along the way.
 
 ## Approval and publication
 
-- The approval message carries the final diff and text, the findings of the independent reviews (fresh agent and Codex,
-  `docs/tooling.md` "Reviews"), every local CodeRabbit finding that is not fixed in code with its trade-off and the
-  decision asked (or the sentence that all local findings are fixed), and the publication plan: push, pull request, body
-  edit, reply and the re-requested review (ADR-0013, amendment of 2026-12-08).
+- The approval message carries the final diff and text, the findings of the independent reviews, fact pass and reader
+  pass (fresh agent and Codex, `docs/tooling.md` "Reviews"), every local CodeRabbit finding that is not fixed in code
+  with its trade-off and the decision asked (or the sentence that all local findings are fixed), and the publication
+  plan: push, pull request, body edit, reply and the re-requested review (ADR-0013, amendment of 2026-12-08).
 - An item that widens the contract stands on its own in the approval message, marked `widens the contract`, with what it
   adds and why, and never inside a recommended bundle (ADR-0013, amendment of 2026-12-11). Reason: option b of F-05 in
   the merit review of #5387 on 2026-12-10.

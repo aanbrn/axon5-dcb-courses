@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-12T01:15:42.876Z"
+last_updated: "2026-12-12T05:20:26.686Z"
 last_activity: 2026-12-11
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: 6b65016d50825ccf532fb230dc98741c061904d4
+state_head: 1a744d1f30028bf544601eca3e92b4a9bff6d1bc
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-11 - Completed quick task 261211-slz: Probe matrix of the AnnotationBasedTagResolver gray zones and the UP-0032 record
+Last activity: 2026-12-12 - Completed quick task 261212-e7v: Add a writing skill for texts people read and a reader role in the reviews
 
 Progress: [██░░░░░░░░] 23%
 
@@ -152,7 +152,6 @@ Recent decisions affecting current work:
 - [2026-12-10] [planning] Plan Phase 4 and review its plans with Codex — [todo file](.planning/todos/pending/2026-12-10-plan-phase-4-and-review-its-plans-with-codex.md) — Needs - Run `/gsd-plan-phase 4`.
 - [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
-- [2026-12-12] [tooling] Add a writing skill for texts people read and a reader role in the reviews — [todo file](.planning/todos/pending/2026-12-12-add-a-writing-skill-for-texts-people-read.md)
 
 ### Blockers/Concerns
 
@@ -371,6 +370,7 @@ Recent decisions affecting current work:
 | 201 | Record the approved forum post of UP-0032 and classify two behaviours as indirect | 2026-12-11 | 3a7cb683 | — |
 | 202 | Record the publication of UP-0032 as forum topic 6865 | 2026-12-11 | ba63bcd2 | — |
 | 203 | Record the smcvb reply on the review order of #5392 and #5387 (UP-0020, UP-0004) and the community reply on forum topic 6865 (UP-0032) | 2026-12-12 | 6b65016d | — |
+| 261212-e7v | Add a writing skill for texts people read and a reader role in the reviews | 2026-12-12 | 1a744d1f | [261212-e7v-add-a-writing-skill-for-texts-people-rea](./quick/261212-e7v-add-a-writing-skill-for-texts-people-rea/) |
 
 ## Deferred Items
 

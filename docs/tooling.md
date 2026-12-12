@@ -498,9 +498,11 @@ The reviews of this repository cover different kinds of work, and none replaces 
 - Texts that GSD does not review: upstream issue, comment and pull request drafts
   ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md)), and decision documents that put options to the
   author. An independent fresh agent reviews them, and Codex gives a second opinion. Both reviews run, and neither
-  replaces the other. For an upstream issue draft, both briefs ask the reviewers to check the facts and to cut what a
-  user who hit the problem would not write, never to add evidence
-  ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md), amendment of 2026-12-11).
+  replaces the other. For an upstream issue draft, both briefs ask the reviewers to check the facts, to cut what a user
+  who hit the problem would not write, and to add only what makes the meaning fuller or clearer for the reader, never
+  analysis or evidence chains, which stay in the record
+  ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md), amendment of 2026-12-12). Each of these texts also
+  gets the reader pass of the `writing-for-readers` skill (see "The reader pass" below).
 
 **Why Codex.** It is a model of another family. GSD skips the Claude lane when it runs inside Claude Code, so a setup
 with Claude alone gives the plan reviews no cross-model review.
@@ -543,15 +545,41 @@ The request holds:
 - the draft, or for a patch the merge base to diff against and the pull request text;
 - the instruction to verify every claim against the code and the record, to cite `path:line` and to rate each finding
   HIGH, MEDIUM or LOW;
-- for an upstream issue draft, the instruction to check the facts and to cut what a user who hit the problem would not
-  write, never to add evidence;
+- for an upstream issue draft, the instruction to check the facts, to cut what a user who hit the problem would not
+  write, and to add only what makes the meaning fuller or clearer for the reader, never analysis or evidence chains,
+  which stay in the record;
 - the sentence "Write the review in English: it is stored as a file of a repository.";
 - the sentence "Never open, read, print or quote `.env` or any other git-ignored file that can hold secrets."
 
 Both sentences are needed, because a run in an upstream clone does not see this repository's `AGENTS.md`. Triage each
-finding: fix it or answer it with a reason. A finding on an issue draft corrects a fact or cuts text, and does not grow
-the text. List the findings next to the fresh-agent findings in the summary of the task
-that applies the reviews. The author sees the draft only after both reviews.
+finding: fix it or answer it with a reason. Every finding, on an issue draft too, counts when the change makes the
+meaning fuller or clearer for the reader, with no length norm; the analysis, the evidence chains and the history of the
+work stay in the record ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md), amendment of 2026-12-12). List
+the findings next to the fresh-agent findings in the summary of the task that applies the reviews. The author sees the
+draft only after both reviews.
+
+**The reader pass.** Besides the fact check, every text that these reviews cover gets a separate run of the fresh agent
+and of Codex that reads it cold as its target reader, with the text and one reader line and nothing else. The request
+(the brief and the reader line) and the triage rule are in `.claude/skills/writing-for-readers/SKILL.md`, section
+"Reader pass in the reviews". This section holds the commands:
+
+```bash
+REVIEW_DIR=$(mktemp -d); EMPTY=$(mktemp -d)
+git -C "$EMPTY" init -q
+# write the request to "$REVIEW_DIR/reader-prompt.md", and the Codex request (the same text plus the two sentences that
+# every Codex request carries) to "$REVIEW_DIR/reader-prompt-codex.md"
+(cd "$EMPTY" && claude -p --safe-mode --tools "" --no-session-persistence --model sonnet \
+  "$(cat "$REVIEW_DIR/reader-prompt.md")" </dev/null) >"$REVIEW_DIR/reader-claude.md"
+codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c model_reasoning_effort=high --cd "$EMPTY" \
+  --output-last-message "$REVIEW_DIR/reader-codex.md" - <"$REVIEW_DIR/reader-prompt-codex.md"
+```
+
+The fresh agent runs as `scripts/adr/reader-test.sh` runs its readers: print mode, no tools, safe mode (so no
+`CLAUDE.md`, skills, plugins, hooks or MCP servers), no session persistence, and an empty working directory. Codex gets
+an empty directory that `git init` makes a repository, so the repository under review is out of its reach and no option
+that bypasses a check is needed. Both commands were run with Claude Code 2.1.346 and codex-cli 0.177.1 on 2026-12-12.
+The author's agent judges the findings of both passes by the criterion above and lists the reader-pass findings next to
+the fact-pass findings.
 
 **What leaves the machine.** The prompt and every file that Codex reads go to OpenAI, under the signed-in ChatGPT
 account. The author approved this on 2026-12-10. GSD's destination consent check covers only the HTTP lanes, not this
@@ -559,8 +587,8 @@ lane ([ADR-0004](adr/0004-gsd-configuration.md)). The read-only sandbox stops th
 commands that Codex runs, but not their reads, so Codex can open any file the user can read, git-ignored files such as
 `.env` included. The `AGENTS.md` rule and the matching sentence of the second-opinion request tell Codex never to open
 them, and no review prompt points at them. The model honours that rule, and the sandbox does not enforce it: Codex 0.175
-has no per-file read deny. The author accepted this residual risk on 2026-12-10 (recorded in ADR-0004). CI never runs
-Codex.
+has no per-file read deny. The author accepted this residual risk on 2026-12-10 (recorded in ADR-0004). In the reader
+pass Codex reads no repository file, so only the request goes to OpenAI. CI never runs Codex.
 
 ## Knowledge reconciliation
 
@@ -809,13 +837,13 @@ Only these files under `.claude/` are tracked:
 - `.claude/skills/<name>/SKILL.md` of the two vendored Kotlin backend skills (`dependency-conflict-resolver` and
   `spring-context-di-reasoning`), a fourth narrow exception that admits nothing else in those directories
   ([Vendored skills](#vendored-skills)).
-- `.claude/skills/<name>/SKILL.md` of the project skills `upstream-contribution`, `orchestrate-gsd` and
-  `reconcile-knowledge` ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md)), a fifth narrow exception that
-  admits only each `SKILL.md` until the repository-local plugin exists.
+- `.claude/skills/<name>/SKILL.md` of the project skills `upstream-contribution`, `orchestrate-gsd`,
+  `reconcile-knowledge` and `writing-for-readers` ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md)), a fifth
+  narrow exception that admits only each `SKILL.md` until the repository-local plugin exists.
 
 The GSD installation and `settings.local.json` stay ignored. The project's own skills are to live in a
 repository-local plugin outside `.claude/`, introduced in Phase 8. The `verify-touched-modules`, `upstream-contribution`,
-`orchestrate-gsd` and `reconcile-knowledge` skills move there then.
+`orchestrate-gsd`, `reconcile-knowledge` and `writing-for-readers` skills move there then.
 
 **Adding a project skill.** Name it without the `gsd-` prefix, because the GSD installer prunes entries with that prefix.
 Then change these places together: the exception in `.gitignore`, the allow-list of the `claude-tracking` step in
