@@ -348,6 +348,22 @@ problem (UP-0032 on 2026-12-11, whose forum topic named every gray zone so that 
 project skill `writing-for-readers` states the same criterion for every text a person reads. No other rule of this ADR
 changes.
 
+Second amendment of 2026-12-12 (author decision of 2026-12-12, recorded by quick task 261212-vcw): no check, review or
+gate lets a model decide whether a text is clear. The reader-role reviews by Claude (the fresh agent) and Codex, that is
+the reader pass of the project skill `writing-for-readers`, give findings only, never a verdict, on every text they cover
+(upstream issue, comment, forum post and pull request drafts, decision documents, ADR sections for readers and
+documentation pages). The clarity of a text is confirmed by the author alone, when the author reads it; for an upstream
+text that is the reading before the approval under Publication, unchanged. The author's agent still judges each finding
+by the meaning criterion of the amendment above. Why: a gate in which model readers and judges decided whether a text
+tells its story was calibrated on four texts. Two the author holds as good: the README lead and forum topic 6865
+(UP-0032). Two are bad: the first-posted body of AxonIQ/AxonFramework#5379 (UP-0026) and the long draft of
+open-gsd/gsd-core#7162 (UP-0031). In both calibration rounds the readers counted one to six lost-thread quotes per
+invocation on the good texts and none on the bad ones, so the gate failed all four. Its opening judge, the one condition
+that told a bad text apart, failed only the #5379 body and passed the #7162 draft, which is too little to rely on. The
+same decision removed the ADR reader test of DOC-03 (`scripts/adr/reader-test.sh` and its shell test), whose readers and
+judges also decided clarity. `scripts/adr/shape-check.sh` stays, because it checks by fixed rules and no model judges
+anything there. No other rule of this ADR changes.
+
 ### Consequences
 
 - Good, because a workaround without a record, or an open record without a workaround, fails the build.
@@ -438,5 +454,8 @@ changes.
 - The amendment of 2026-12-12 (author decision, recorded by quick task 261212-e7v) replaced the clause on review findings
   of the amendment of 2026-12-11 with the meaning criterion. `docs/tooling.md` "Reviews" and the skill
   `upstream-contribution` follow it, and the project skill `writing-for-readers` holds the reader pass.
+- The second amendment of 2026-12-12 (author decision, recorded by quick task 261212-vcw) made every reader-role review
+  a source of findings only and left the confirmation of clarity to the author. `docs/tooling.md` "Reviews" and the
+  skills `writing-for-readers` and `upstream-contribution` follow it.
 - The project skill `upstream-contribution` (`.claude/skills/upstream-contribution/SKILL.md`) holds the working details
   that this ADR does not.
