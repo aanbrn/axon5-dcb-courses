@@ -30,3 +30,10 @@ missing answer keeps it counted. Fix the calibration rules before any run: N1 (t
 "inspired by the article Killing the Aggregate" in every run; an explained lead with a pure attribution must not fail
 on it; no ADR that uses the script gets worse on a re-verdict of the same raw answers. Test first in
 `scripts/adr/test-reader-test.sh`, then calibrate, and only then change `scripts/adr/reader-test.sh`.
+
+## Outcome (2026-12-12)
+
+Closed without a change. The flaw is real (round r2 of quick task 261202-tld) but it treats a symptom of one case, in
+which a source article to cite happened to exist. The underlying problem is the narrative of the text, not the
+counting of outside references; the note `.planning/notes/explain-from-simple-to-complex.md` records the decision, and
+the rewritten todo `2026-12-01-generalize-the-reader-gate-beyond-adrs.md` aims the reader gate at the narrative.

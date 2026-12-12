@@ -1,12 +1,14 @@
 ---
 created: 2026-12-01T03:42:08.224Z
-title: Generalize the reader gate beyond ADRs
+title: Turn the reader gate into a check of the narrative for documentation and new upstream texts
 area: tooling
-severity: minor
+severity: major
 files:
   - scripts/adr/reader-test.sh
   - scripts/adr/test-reader-test.sh
   - docs/templates/adr.md
+  - docs/adr/0013-upstream-records-and-workaround-markers.md
+  - .planning/notes/explain-from-simple-to-complex.md
   - .planning/seeds/SEED-261201-dw3-reader-first-documentation-for-the-phase-13-site.md
 ---
 
@@ -14,19 +16,28 @@ files:
 
 `scripts/adr/reader-test.sh` (plans 03-30 to 03-32, UAT gap G-03-116) is the only tool that tests whether an
 explanation reaches its reader: three fresh reader agents retell a text, three judge agents check the retellings
-against a points checklist, and a majority rule decides. It is wired to one shape: it takes an ADR number, extracts the
-`### Coming from aggregates` subsection and reads a `points-NNNN` block from a plan file, with the reader definition
-fixed to a developer who knows Axon Framework 4 aggregates.
-
-The Phase 13 documentation site (DOC-07/DOC-08, seed SEED-261201-dw3) and an audit of the existing explanatory texts
-(README, `docs/event-model/` slice pages) need the same gate for any Markdown section, a per-document-type reader and
-a points checklist that does not live in a plan file.
+against a points checklist, and a majority rule decides. It is wired to one shape (the `### Coming from aggregates`
+subsection of an ADR, a `points-NNNN` block in a plan file, a reader who knows Axon Framework 4 aggregates), and it
+measures the wrong thing for the problem we actually have: it checks that the key points are retold and that no term
+stays unexplained, so a wall of correct, defined terms passes. The real failure is the narrative: texts that do not
+start from what the reader knows, do not answer the reader's first question, and bring in ideas before the story needs
+them (note `.planning/notes/explain-from-simple-to-complex.md`, decision (b), 2026-12-12).
 
 ## Solution
 
-Generalize the reader test into a document-agnostic script (for example under `scripts/docs/`): inputs are a Markdown
-file plus a section heading, a reader-definition file and a points file. Keep the isolation (`--tools ""`,
-`--safe-mode`, `--no-session-persistence`, a temporary working directory), the schema-checked answers and the AD-5
-majority rule, and keep `scripts/adr/reader-test.sh` as a thin wrapper or migrate its callers (template, ROADMAP DOC-03
-row) in the same change. Carry the shell tests over and extend them to the new inputs. Address the open review
-findings on the current script at the same time if they are still deferred. Do this before Phase 13 planning.
+- Make the gate document-agnostic (for example under `scripts/docs/`): a Markdown file or section, a reader-definition
+  file and a points file as inputs; keep the isolation (`--tools ""`, `--safe-mode`, `--no-session-persistence`, a
+  temporary working directory), the schema-checked answers and the majority rule, and keep `scripts/adr/reader-test.sh`
+  as a thin wrapper or migrate its callers (template, ROADMAP DOC-03 row) in the same change.
+- Measure the narrative: what the reader understood after the first paragraph, whether the reader's first question
+  (does this concern me, and how much) is answered at the start, where the reader lost the thread, and which idea came
+  before the text had led up to it.
+- Reader presets for documentation (a developer coming from Axon Framework 4 aggregates, a newcomer to the project) and
+  for a new upstream topic or issue (a maintainer who did not see our work); the points of an upstream text are nearly
+  standard: what happened, who meets it, how much it matters, what is asked.
+- Calibrate on the examples of the note before relying on it: the first versions of AxonIQ/AxonFramework#5379 and
+  open-gsd/gsd-core#7162 must fail, the README lead and forum topic 6865 must pass; fix these rules before any run.
+- Amend ADR-0013 so that a new upstream topic or issue, and the body of a large upstream pull request, pass the gate
+  before the author sees the draft; replies in running discussions do not.
+- Carry the shell tests over and extend them to the new inputs. Address the open review findings on the current script
+  if they are still deferred.
