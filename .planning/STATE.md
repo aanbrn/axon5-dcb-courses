@@ -143,8 +143,7 @@ Recent decisions affecting current work:
 - [2026-11-30] [docs] Link slice pages to the aggregate comparison in DOC-07 — [todo file](.planning/todos/pending/2026-11-30-link-slice-pages-to-aggregate-comparison.md)
 - [2026-11-30] [planning] Rename the interim milestone audit to v1.0 at the v1 audit — [todo file](.planning/todos/pending/2026-11-30-rename-the-interim-milestone-audit-to-v1-0-at-the-v1-audit.md)
 - [2026-11-30] [tooling] Replace the identifier rule's regular expressions with type-resolved checks — [todo file](.planning/todos/pending/2026-11-30-replace-identifier-rule-regexes-with-type-resolved-checks.md)
-- [2026-12-01] [tooling] Generalize the reader gate beyond ADRs — [todo file](.planning/todos/pending/2026-12-01-generalize-the-reader-gate-beyond-adrs.md)
-- [2026-12-02] [tooling] Tell a cited source from reliance on outside reading in the reader test — [todo file](.planning/todos/pending/2026-12-02-tell-a-cited-source-from-reliance-on-outside-reading.md)
+- [2026-12-01] [tooling] Turn the reader gate into a check of the narrative for documentation and new upstream texts — [todo file](.planning/todos/pending/2026-12-01-generalize-the-reader-gate-beyond-adrs.md)
 - [2026-12-07] [tooling] Re-enable Gradle lock file maintenance with a seven-day cooldown when Gradle lockfiles land — [todo file](.planning/todos/pending/2026-12-07-re-enable-gradle-lock-file-maintenance-with-a-seven-day-cool.md)
 - [2026-12-09] [tooling] Adopt the Feature-Sliced Design skill and the frontend agent skills — [todo file](.planning/todos/pending/2026-12-09-adopt-the-feature-sliced-design-skill-and-frontend-skills.md)
 - [2026-12-10] [tooling] Add a lint step that flags non-English text in tracked files — [todo file](.planning/todos/pending/2026-12-10-add-a-lint-step-that-flags-non-english-text-in-tracked-files.md)
@@ -153,6 +152,7 @@ Recent decisions affecting current work:
 - [2026-12-10] [planning] Plan Phase 4 and review its plans with Codex — [todo file](.planning/todos/pending/2026-12-10-plan-phase-4-and-review-its-plans-with-codex.md) — Needs - Run `/gsd-plan-phase 4`.
 - [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
+- [2026-12-12] [tooling] Add a writing skill for texts people read and a reader role in the reviews — [todo file](.planning/todos/pending/2026-12-12-add-a-writing-skill-for-texts-people-read.md)
 
 ### Blockers/Concerns
 
