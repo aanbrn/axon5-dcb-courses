@@ -611,9 +611,8 @@ codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c model_reasonin
 ```
 
 The fresh agent runs in print mode, with no tools, in safe mode (so no `CLAUDE.md`, skills, plugins, hooks or MCP
-servers), without session persistence and in an empty working directory. Codex gets
-an empty directory that `git init` makes a repository, so the repository under review is out of its reach and no option
-that bypasses a check is needed. Both commands were run with Claude Code 2.1.346 and codex-cli 0.177.1 on 2026-12-12.
+servers), without session persistence and in an empty working directory. Codex gets an empty directory that `git init`
+makes a repository, so the repository under review is out of its reach and no option that bypasses a check is needed. Both commands were run with Claude Code 2.1.346 and codex-cli 0.177.1 on 2026-12-12.
 The author's agent judges the findings of both passes by the criterion above and lists the reader-pass findings next to
 the fact-pass findings.
 
