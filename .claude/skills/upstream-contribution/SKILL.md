@@ -102,10 +102,10 @@ scope added along the way.
 
 ## Approval and publication
 
-- The approval message carries the final diff and text, the findings of the independent reviews, fact pass and reader pass (fresh agent and
-  Codex, `docs/tooling.md` "Reviews"), every local CodeRabbit finding that is not fixed in code with its trade-off and the
-  decision asked (or the sentence that all local findings are fixed), and the publication plan: push, pull request, body
-  edit, reply and the re-requested review (ADR-0013, amendment of 2026-12-08).
+- The approval message carries the final diff and text, the findings of the independent reviews, fact pass and reader
+  pass (fresh agent and Codex, `docs/tooling.md` "Reviews"), every local CodeRabbit finding that is not fixed in code
+  with its trade-off and the decision asked (or the sentence that all local findings are fixed), and the publication
+  plan: push, pull request, body edit, reply and the re-requested review (ADR-0013, amendment of 2026-12-08).
 - An item that widens the contract stands on its own in the approval message, marked `widens the contract`, with what it
   adds and why, and never inside a recommended bundle (ADR-0013, amendment of 2026-12-11). Reason: option b of F-05 in
   the merit review of #5387 on 2026-12-10.
