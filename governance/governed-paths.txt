@@ -224,7 +224,9 @@ build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts
 #   - Vale reads only `.vale.ini`, which the job passes with `--config` and `--no-global`, and the styles under
 #     `config/vale/styles` that its StylesPath names: the vendored Google style and the project's own `Courses` rules;
 #   - typos reads only `_typos.toml`, which the job passes with `--isolated --config`, so no other configuration file
-#     is read.
+#     is read;
+#   - the latin-script step of scripts/lint.sh reads only governance/latin-script-allowlist.txt, which `governance/**`
+#     above already covers.
 .editorconfig
 **/.editorconfig
 .editorconfig-checker.json
