@@ -97,6 +97,7 @@
       ".claude/skills/spike-findings-axon5-dcb-courses",
       ".claude/skills/dynamic-consistency-boundaries",
       ".claude/skills/verify-touched-modules",
+      ".claude/skills/writing-for-readers",
       "global:axoniq-app-development:axoniq-app-dev",
       "global:gradle-skills:gradle-best-practices"
     ],
@@ -111,7 +112,11 @@
       "global:gradle-skills:gradle-best-practices"
     ],
     "gsd-code-fixer": [".claude/skills/verify-touched-modules"],
-    "gsd-verifier": [".claude/skills/spike-findings-axon5-dcb-courses", ".claude/skills/dynamic-consistency-boundaries"]
+    "gsd-verifier": [
+      ".claude/skills/spike-findings-axon5-dcb-courses",
+      ".claude/skills/dynamic-consistency-boundaries"
+    ],
+    "gsd-doc-writer": [".claude/skills/writing-for-readers"]
   },
   "claude_md_path": "./.claude/CLAUDE.md",
   "plan_review": {

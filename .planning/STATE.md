@@ -152,6 +152,7 @@ Recent decisions affecting current work:
 - [2026-12-10] [planning] Plan Phase 4 and review its plans with Codex — [todo file](.planning/todos/pending/2026-12-10-plan-phase-4-and-review-its-plans-with-codex.md) — Needs - Run `/gsd-plan-phase 4`.
 - [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
+- [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
 
 ### Blockers/Concerns
 
@@ -371,6 +372,9 @@ Recent decisions affecting current work:
 | 202 | Record the publication of UP-0032 as forum topic 6865 | 2026-12-11 | ba63bcd2 | — |
 | 203 | Record the smcvb reply on the review order of #5392 and #5387 (UP-0020, UP-0004) and the community reply on forum topic 6865 (UP-0032) | 2026-12-12 | 6b65016d | — |
 | 261212-e7v | Add a writing skill for texts people read and a reader role in the reviews | 2026-12-12 | 1a744d1f | [261212-e7v-add-a-writing-skill-for-texts-people-rea](./quick/261212-e7v-add-a-writing-skill-for-texts-people-rea/) |
+| 261212-hgg | Identifier rules as ArchUnit checks over compiled classes, and inParallel waits against one deadline | 2026-12-12 | b832a239 | .planning/quick/261212-hgg-do-the-todo-planning-todos-pending-2026-11-30-replace-identi |
+| 261212-hgh | Lint step latin-script flags letters outside the Latin script, with a governed allowlist | 2026-12-12 | f30955f0 | .planning/quick/261212-hgh-do-the-todo-planning-todos-pending-2026-12-10-add-a-lint-ste |
+| 261212-hgi | Reproduce gsd query commit with file deletions: holds for check-todos, recorded as UP-0033 | 2026-12-12 | 3d943a3d | .planning/quick/261212-hgi-do-the-todo-planning-todos-pending-2026-12-10-check-whether |
 
 ## Deferred Items
 

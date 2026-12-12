@@ -47,6 +47,7 @@ environment carry `mise.upstream.toml` as their `Version source` and are install
 | JUnit                                                         | Test platform                                                                                                                         | `gradle/libs.versions.toml`                | Dependency resolved by Gradle                                                                                                                                                              | local, CI           |
 | Kotest                                                        | Assertion library                                                                                                                     | `gradle/libs.versions.toml`                | Dependency resolved by Gradle                                                                                                                                                              | local, CI           |
 | Konsist                                                       | Architecture rules over the Kotlin sources of the repository                                                                          | `gradle/libs.versions.toml`                | Dependency resolved by Gradle                                                                                                                                                              | local, CI           |
+| ArchUnit                                                      | Identifier rules of [ADR-0025](adr/0025-uuidv7-identifiers-from-one-generator.md) over the compiled backend production classes        | `gradle/libs.versions.toml`                | Dependency resolved by Gradle                                                                                                                                                              | local, CI           |
 | Testcontainers                                                | Starts the containers of component and integration tests                                                                              | `gradle/libs.versions.toml`                | Dependency resolved by Gradle                                                                                                                                                              | local, CI           |
 | Test container images (`image-*`)                             | Axon Server, PostgreSQL and the Ryuk reaper that the test suites start                                                                | `gradle/libs.versions.toml (image-*)`      | Pulled by Testcontainers by tag and digest                                                                                                                                                 | local, CI           |
 | CycloneDX                                                     | Per-module SBOM of the runtime classpaths, read by the licence check; Phase 6 reuses it for image SBOMs                               | `gradle/libs.versions.toml`                | Gradle plugin resolved by the build                                                                                                                                                        | local, CI           |
@@ -70,6 +71,7 @@ environment carry `mise.upstream.toml` as their `Version source` and are install
 | editorconfig-checker (`editorconfig-checker`)                 | Checks files against `.editorconfig`                                                                                                  | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | Vale (`vale`)                                                 | Prose style and terminology linter for the human-facing documentation ([ADR-0019](adr/0019-prose-linting-and-spell-checking.md))      | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | typos (`typos`)                                               | Spell checker for code, comments and documentation ([ADR-0019](adr/0019-prose-linting-and-spell-checking.md))                         | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
+| ripgrep (`aqua:BurntSushi/ripgrep`)                           | Decides the latin-script step of scripts/lint.sh with the Unicode tables built into the pinned binary                                 | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI           |
 | Google Vale style (`config/vale/styles/Google`)               | The style rules that Vale applies to the documentation                                                                                | `config/vale/README.md`                    | Vendored byte for byte from the vale-cli/Google release archive and tracked in git; nothing to install                                                                                     | local, CI, hook     |
 | Claude Code settings schema (`config/json-schemas`)           | The JSON schema that Qodana and IntelliJ IDEA validate `.claude/settings.json` against                                                | `claude-code-settings.properties`          | Vendored byte for byte from SchemaStore at a pinned commit and checked against the pinned SHA-256 by `scripts/qodana.sh`; nothing to install                                               | local, CI           |
 | Python (`python`)                                             | Interpreter for the pipx tools, installed from their dependency locks                                                                 | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
@@ -79,7 +81,7 @@ environment carry `mise.upstream.toml` as their `Version source` and are install
 | shfmt (`aqua:mvdan/sh`)                                       | Shell script formatter run by Spotless                                                                                                | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | taplo (`aqua:tamasfe/taplo`)                                  | TOML formatter run by Spotless                                                                                                        | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | Renovate (`npm:renovate`)                                     | Validates the Renovate configuration with `renovate-config-validator`                                                                 | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
-| jq (`jq`)                                                     | JSON processing in scripts                                                                                                            | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI           |
+| jq (`jq`)                                                     | JSON processing in scripts, including the report of the latin-script step                                                             | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI           |
 | GitHub CLI (`gh`)                                             | GitHub command-line client                                                                                                            | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI           |
 | CodeRabbit CLI (`http:coderabbit`)                            | Local review of an upstream patch before its pull request (ADR-0013)                                                                  | `mise.upstream.toml`                       | `MISE_ENV=upstream mise install` (opt-in)                                                                                                                                                  | local               |
 | Context7 MCP server (`npm:@upstash/context7-mcp`)             | Current library documentation for Claude Code (Axon 5, Gradle 9, Spring Boot 4)                                                       | `mise`                                     | `mise install`                                                                                                                                                                             | local (Claude Code) |
@@ -108,7 +110,9 @@ backend, among them `ContractsArchitectureTest` (no framework logic in the contr
 (`tooling/code-rules`) holds the repository-wide hygiene rules, among them `TestNamingArchitectureTest` (test suffix per
 suite, block-bodied tests), `ContainerImageArchitectureTest` (no image literals) and `ScopeSanityArchitectureTest`
 (every rule sees the modules it must); `BackendScopeSanityArchitectureTest` does the same for the backend scopes. The
-scanned files are declared task inputs.
+scanned files are declared task inputs. `IdentifierArchitectureTest` is the exception to the Konsist reading: it reads
+the compiled `main` classes of the backend modules with ArchUnit, so the suite of `:architecture-rules` builds those
+modules first ([ADR-0025](adr/0025-uuidv7-identifiers-from-one-generator.md)).
 
 detekt runs from `check` with type resolution. Every Kotlin compilation of a module has its own task, `detekt` followed
 by the compilation name (for example `detektMain`, `detektTest`, `detektComponentTest`, and `detektFunctionalTest` in
@@ -282,11 +286,12 @@ pre-commit hook screens only the staged files, so it does not replace the script
 mise x -- scripts/lint.sh
 ```
 
-- **Steps.** Eleven, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
-  `eol` (line endings and attributes, checked on a copy of the index), `renovate`, `compose` (validates the compose
-  files) and `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the environment of a
-  runner, see **Shell tests** below). Each step holds the command that the job ran as a separate workflow step before
-  2026-12-10. Name steps to run only those, for example
+- **Steps.** Twelve, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
+  `latin-script` (letters outside the Latin script in every tracked file, see **Latin script** below), `eol` (line
+  endings and attributes, checked on a copy of the index), `renovate`, `compose` (validates the compose files) and
+  `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the environment of a runner,
+  see **Shell tests** below). Each step but `latin-script` holds the command that the job ran as a separate workflow
+  step before 2026-12-10. Name steps to run only those, for example
   `mise x -- scripts/lint.sh typos vale`; they still run in the order above. `--skip <step>` runs every step except the
   named one (repeatable, and not combined with step names); the output and the summary name each excluded step.
   `--list` prints the step ids and `--print-tools` prints the mise tools the job installs.
@@ -301,6 +306,36 @@ mise x -- scripts/lint.sh
   `scripts/test-lint.sh` proves that the two together cover every step once.
 - **The token.** The script reads `GH_TOKEN`, `GITHUB_TOKEN` or `gh auth token` only when `zizmor` is selected, never
   prints it, and removes both variables from the environment on every run, so no tool inherits them: `zizmor` alone receives the value.
+- **Latin script.** Every artifact of the repository is in English (`.claude/CLAUDE.md`, Constraints), and this step is
+  the mechanical check of that rule. It fails on a letter, in Unicode category L, whose Script is none of Latin, Common
+  and Inherited. Latin letters with diacritics pass, and so do the Common letters (the micro sign U+00B5 and U+2139 occur
+  in the planning files), punctuation, symbols and combining marks. A finding is one line per occurrence, in the form
+  `<path>:<line>:<column>: U+XXXX`, with the column counted in characters. It names the code point and not the letter,
+  because the code point identifies it exactly and no pinned tool gives names. Every printed path is escaped, a
+  character outside printable ASCII being written as `<U+XXXX>`, so the output is ASCII only and a file name cannot
+  forge a report line.
+  - _Scope._ Every tracked file, the planning artifacts under `.planning/` and the agent files under `.claude/` included,
+    unlike typos and Vale. Those two exclude them because of generated noise. This rule has no such noise there, and the
+    planning artifacts are where text from chat sessions lands (decisions, quotes, todo titles), so they are the likeliest
+    place for a phrase in a language other than English to slip in. Excluding them would leave the gate blind where it
+    matters most.
+  - _Binaries and encoding._ A tracked file that holds a NUL byte is binary and skipped, which is ripgrep's own test.
+    The step applies it explicitly, because ripgrep searches a file named on its command line even when it looks binary.
+    A text file that is not valid UTF-8 fails the step with its first ill-formed line, because ripgrep never matches an
+    ill-formed byte and the file would pass unread; its letters are not reported until it is fixed. File names go through
+    the same two checks, including the names of binaries and symlinks, and a name has no allowlist: rename the file.
+  - _The allowlist._ `governance/latin-script-allowlist.txt` lists, per repository path, the exact code points that the
+    file may hold, each entry under a comment with its reason. It names code points and not letters, so a reviewer sees
+    which letter is allowed and the file stays free of the letters it excuses. An entry covers its own file only. The
+    step fails on an entry that is malformed, listed twice, names a code point that the step would not flag, names a path
+    that is not a tracked text file or lists a code point that the file no longer holds, so the list cannot outgrow the
+    tree. When the step reports a letter, translate the text; keep a code point in the allowlist only for test data, a
+    proper name or quoted upstream text.
+  - _The tools._ ripgrep decides, with the Unicode tables that are built into the pinned binary, so a local run and the
+    Lint job give the same verdict. A Renovate update of ripgrep can change the verdict only on its own pull request,
+    where the step runs over the whole tree. jq turns the JSON of ripgrep into the report and consults no Unicode
+    property. Both are in the tool list of the script and in the `install_args` of the job, so run the script through
+    `mise x --`. A personal ripgrep configuration and a personal `~/.jq` change nothing.
 - **Shell tests.** A shell test starts every script of the repository that it runs (any bash script whose name ends in
   `.sh` and does not start with `test-`, and any copy of one) with `env -i` followed by an explicit allowlist: `PATH`
   with the fakes first, a `HOME` and a `TMPDIR` inside the test's own temporary directory when the script or a tool it
@@ -337,7 +372,8 @@ mise x -- scripts/lint.sh
   stays green, so a change needs the `governance-approved` label. `scripts/test-lint.sh` guards it: it fails when the
   tool list differs from the `install_args` of the Lint job, when the job's two `scripts/lint.sh --ci` invocations stop
   covering every step once, or when the token reaches a step other than `zizmor`, and it checks every step with fake
-  tools.
+  tools, except that the `latin-script` cases run the real `rg` and `jq` on fixture repositories. The allowlist of that
+  step lives under the governed `governance/` directory.
 - **Not part of it.** Qodana runs separately, through `scripts/qodana.sh` (see [Qodana](#qodana)).
 
 ## Prose and spelling
@@ -369,7 +405,7 @@ that Vale applies is vendored under `config/vale/styles/Google`, so a lint run d
   `_typos.toml` are governed paths, so a change needs the `governance-approved` label. The vocabulary under
   `config/vale/styles/config/vocabularies` is not governed: adding a term needs no label.
 - **Language.** The prose is British English, for example licence, behaviour and analyse. Upstream issue drafts follow
-  the upstream project's templates.
+  the upstream project's templates. Letters outside the Latin script fail the `latin-script` step ([Lint](#lint)).
 - **The vendored style.** `config/vale/README.md` holds the pinned release, the verification and the update procedure.
 
 ## Docker engine and Testcontainers

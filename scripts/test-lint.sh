@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: MIT
 # Self-contained tests for lint.sh. Every case runs the script against a temporary git repository, with fake
 # `actionlint`, `zizmor`, `typos` and the other lint tools first on a PATH that holds nothing else but symlinks to the
-# few real tools the script needs. Each fake logs its name, its arguments and whether GH_TOKEN is set, and fails when a
-# marker file says so. So the tests prove which command every step runs, that GH_TOKEN and GITHUB_TOKEN reach zizmor
+# few real tools the script needs. The fakes stand in for every tool but ripgrep and jq, which the latin-script cases run
+# for real because the verdict of that step is theirs. The PATH of a case holds no perl. Each fake logs its name, its
+# arguments and whether GH_TOKEN is set, and fails when a marker file says so. So the tests prove which command every step runs, that GH_TOKEN and GITHUB_TOKEN reach zizmor
 # only (and no tool at all when zizmor is not selected), how the script reports a missing tool, what it skips locally
 # and never skips under `--ci`, and that the tool list and the workflow wiring match the real
 # `.github/workflows/ci.yml`: the Lint job's two invocations together cover every step once, and only the zizmor
@@ -28,12 +29,17 @@ trap 'rm -rf "$TMP"' EXIT
 SYSBIN="$TMP/sysbin"
 mkdir -p "$SYSBIN"
 for tool in bash env git xargs mktemp cp rm cat sed awk grep sort tr head tail wc dirname basename touch find printf \
-  cksum mkdir ls; do
+  cksum mkdir ls rg jq; do
   if command -v "$tool" >/dev/null 2>&1; then ln -s "$(command -v "$tool")" "$SYSBIN/$tool"; fi
 done
+# The loop skips a missing tool silently, and the latin-script cases need the real rg and jq.
+if [[ ! -e $SYSBIN/rg || ! -e $SYSBIN/jq ]]; then
+  echo "test-lint.sh: rg and jq must be on PATH; run it as mise x -- bash scripts/test-lint.sh" >&2
+  exit 1
+fi
 
 # The ids of the steps in CI order, and the tools that fake_tools installs under their own names.
-STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale eol renovate compose shell-tests'
+STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script eol renovate compose shell-tests'
 FAKE_NAMES='actionlint zizmor shellcheck editorconfig-checker reuse typos vale renovate-config-validator docker gh mise'
 
 passed=0
@@ -219,6 +225,7 @@ run_lint "$D" --print-tools
 assert_code "print-tools" 0
 assert_eq "print-tools equals the install_args of the Lint job, word for word and in order" "$OUT" "$(install_args)"
 assert_eq "the Lint job has an install_args value" "$([[ -n $(install_args) ]] && echo yes)" "yes"
+assert_out "print-tools ends with ripgrep and jq" ' aqua:BurntSushi/ripgrep jq$'
 
 assert_eq "the Lint job runs scripts/lint.sh in two run steps" \
   "$(lint_job | grep -c '^        run: scripts/lint\.sh --ci')" "2"
@@ -265,7 +272,8 @@ assert_calls "$D" "all pass: renovate-config-validator" '^renovate-config-valida
 assert_calls "$D" "all pass: docker" '^docker compose config --quiet \[token=\]$'
 assert_eq "all pass: both tracked shell tests ran, the untracked one did not" \
   "$(sort "$D/shell-tests.log" | tr '\n' ' ')" "nested ok "
-assert_out "all pass: summary" '11 steps, 11 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "all pass: summary" '12 steps, 12 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "all pass: latin-script" '^ok +latin-script'
 assert_no_out "all pass: the token never appears" 'job-token'
 ALL_TOOLS=$(called_tools "$D")
 
@@ -287,6 +295,7 @@ while IFS= read -r ci_line; do
     assert_eq "CI invocation '$ci_line': no shell test sees a token" "$(sort -u "$D/shell-tests-token.log")" "token="
     assert_out "CI invocation '$ci_line': the excluded step is named" 'excluded by --skip: zizmor'
     assert_no_out "CI invocation '$ci_line': the run is not announced as partial" 'PARTIAL'
+    assert_out "CI invocation '$ci_line': latin-script ran" '^ok +latin-script'
   else
     EXTRA_ENV='GH_TOKEN=job-token' run_lint "$D" "${ci_args[@]}"
     assert_code "CI invocation '$ci_line' with the job token" 0
@@ -308,7 +317,7 @@ assert_eq "--skip zizmor: every tool but zizmor, in CI order" "$(called_tools "$
   "actionlint shellcheck editorconfig-checker reuse typos vale renovate-config-validator docker"
 assert_out "--skip zizmor: a notice names the excluded step" '^notice: excluded by --skip: zizmor'
 assert_out "--skip zizmor: the summary names the excluded step" '^  excluded by --skip: zizmor$'
-assert_out "--skip zizmor: the summary counts ten steps" '10 steps, 10 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "--skip zizmor: the summary counts eleven steps" '11 steps, 11 passed, 0 failed, 0 skipped, 0 partial'
 run_lint "$D" --ci --skip zizmor --skip typos
 assert_code "--ci --skip zizmor --skip typos" 0
 assert_eq "--skip twice: both are left out" "$(called_tools "$D")" \
@@ -328,7 +337,7 @@ run_lint "$D" --skip zizmor typos
 assert_code "--skip with a step argument" 2
 assert_out "--skip with a step argument: says why" 'cannot be combined'
 run_lint "$D" --skip actionlint --skip zizmor --skip shellcheck --skip editorconfig --skip reuse --skip typos --skip vale \
-  --skip eol --skip renovate --skip compose --skip shell-tests
+  --skip latin-script --skip eol --skip renovate --skip compose --skip shell-tests
 assert_code "--skip of every step" 2
 assert_eq "usage errors call no tool" "$(called_tools "$D")" ""
 
@@ -344,7 +353,7 @@ assert_eq "typos fails: every later step still runs" "$(called_tools "$D")" \
   "actionlint zizmor shellcheck editorconfig-checker reuse typos vale renovate-config-validator docker"
 assert_out "typos fails: the step result names typos" '^fail +typos'
 assert_out "typos fails: the summary names typos" 'failed steps: typos'
-assert_out "typos fails: summary counts" '11 steps, 10 passed, 1 failed'
+assert_out "typos fails: summary counts" '12 steps, 11 passed, 1 failed'
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Arguments
@@ -656,6 +665,148 @@ assert_eq "inherited environment: every fixture test passed on its own" "$(grep 
 assert_no_out "inherited environment: no fixture test failed on its own" '^fixture-fail '
 
 # ---------------------------------------------------------------------------------------------------------------------
+# Latin script: the step runs the real rg and jq. Every letter outside ASCII is written as a printf octal escape, so this
+# file holds none and needs no allowlist entry: U+0416 is \320\226, U+03C3 is \317\203, U+65E5 is \346\227\245, U+00E9 is
+# \303\251, U+00DF is \303\237, U+00B5 is \302\265, U+2139 is \342\204\271, U+2014 is \342\200\224 and the combining
+# acute U+0301 is \314\201.
+
+D=$TMP/latin
+make_env "$D"
+printf '# Mixed\nName: \320\226a\na \317\203 \346\227\245\n' >"$D/repo/docs/mixed.md"
+commit_all "$D/repo" "mixed script fixture"
+run_lint "$D" latin-script
+assert_code "latin-script: letters outside the Latin script" 1
+assert_out "latin-script: the step fails" '^fail +latin-script'
+assert_out "latin-script: a Cyrillic letter, column in characters" '^docs/mixed\.md:2:7: U\+0416$'
+assert_out "latin-script: a Greek letter" '^docs/mixed\.md:3:3: U\+03C3$'
+assert_out "latin-script: a Han character after a Greek letter, column 5 and not the byte offset" \
+  '^docs/mixed\.md:3:5: U\+65E5$'
+assert_eq "latin-script: three findings and no other line of the file" "$(grep -c '^docs/' <<<"$OUT")" "3"
+assert_out "latin-script: the hint names the allowlist" 'governance/latin-script-allowlist\.txt'
+assert_eq "latin-script: the output is ASCII only" "$(LC_ALL=C grep -c '[^[:print:][:space:]]' <<<"$OUT")" "0"
+run_lint "$D" --ci latin-script
+assert_code "latin-script under --ci" 1
+assert_eq "latin-script under --ci: the same three findings" "$(grep -c '^docs/mixed\.md:[0-9]*:[0-9]*: U+' <<<"$OUT")" "3"
+printf -- '--max-count=1\n' >"$D/rgrc"
+EXTRA_ENV="RIPGREP_CONFIG_PATH=$D/rgrc" run_lint "$D" latin-script
+assert_code "latin-script with a ripgrep config of the developer" 1
+assert_eq "latin-script: a personal ripgrep config changes nothing" \
+  "$(grep -c '^docs/mixed\.md:[0-9]*:[0-9]*: U+' <<<"$OUT")" "3"
+
+# write_allowlist: the allowlist of the case in $D, one line per argument.
+write_allowlist() {
+  mkdir -p "$D/repo/governance"
+  printf '%s\n' "$@" >"$D/repo/governance/latin-script-allowlist.txt"
+}
+
+write_allowlist "# U+0416 and U+03C3 are test data of the fixture" "" "docs/mixed.md U+0416 U+03C3"
+run_lint "$D" latin-script
+assert_code "latin-script allowlist: two of three code points listed" 1
+assert_out "latin-script allowlist: the unlisted letter is reported" '^docs/mixed\.md:3:5: U\+65E5$'
+assert_no_out "latin-script allowlist: the listed letters are not reported" 'U\+(0416|03C3)$'
+printf '\320\226\n' >"$D/repo/docs/other.md"
+commit_all "$D/repo" "a second file with the same letter"
+run_lint "$D" latin-script
+assert_out "latin-script allowlist: an entry covers its own file only" '^docs/other\.md:1:1: U\+0416$'
+git -C "$D/repo" rm -q docs/other.md
+commit_all "$D/repo" "remove the second file"
+write_allowlist "docs/mixed.md"$'\t'"U+0416  U+03C3   U+65E5"
+run_lint "$D" latin-script
+assert_code "latin-script allowlist: every code point listed, tabs and repeated spaces between them" 0
+assert_out "latin-script allowlist: the step passes" '^ok +latin-script'
+
+write_allowlist "docs/mixed.md U+0416 U+03C3 U+65E5" "docs/gone.md U+0416"
+run_lint "$D" latin-script
+assert_code "latin-script allowlist: an entry for a file that is not tracked" 1
+assert_out "latin-script allowlist: stale entry, the file is gone" \
+  '^governance/latin-script-allowlist\.txt:2: .*stale entry: docs/gone\.md is not a tracked text file'
+write_allowlist "docs/mixed.md U+0416 U+03C3 U+65E5 U+0436"
+run_lint "$D" latin-script
+assert_code "latin-script allowlist: a code point the file does not hold" 1
+assert_out "latin-script allowlist: stale entry, the code point is absent" \
+  '^governance/latin-script-allowlist\.txt:1: .*stale entry: docs/mixed\.md no longer holds U\+0436'
+write_allowlist "docs/mixed.md U+0416 U+03C3 U+65E5 U+0041"
+run_lint "$D" latin-script
+assert_code "latin-script allowlist: a Latin letter listed" 1
+assert_out "latin-script allowlist: U+0041 is not flagged by the step" \
+  '^governance/latin-script-allowlist\.txt:1: .*U\+0041 is not a letter the step flags'
+write_allowlist "docs/mixed.md U+0416 U+03C3 U+65E5 U+00B5"
+run_lint "$D" latin-script
+assert_code "latin-script allowlist: a Common letter listed" 1
+assert_out "latin-script allowlist: U+00B5 is not flagged by the step" \
+  '^governance/latin-script-allowlist\.txt:1: .*U\+00B5 is not a letter the step flags'
+for malformed in "docs/mixed.md U+41G" "docs/mixed.md" "docs/mixed.md U+D800"; do
+  write_allowlist "$malformed"
+  run_lint "$D" latin-script
+  assert_code "latin-script allowlist: malformed line '$malformed'" 1
+  assert_out "latin-script allowlist: malformed line '$malformed' is named" \
+    '^governance/latin-script-allowlist\.txt:1: .*malformed line'
+done
+write_allowlist "docs/mixed.md U+0416 U+03C3 U+65E5" "docs/mixed.md U+0416"
+run_lint "$D" latin-script
+assert_code "latin-script allowlist: a path listed twice" 1
+assert_out "latin-script allowlist: the second line names the first" \
+  '^governance/latin-script-allowlist\.txt:2: .*docs/mixed\.md is listed twice \(first on line 1\)'
+
+D=$TMP/latin-ok
+make_env "$D"
+mkdir -p "$D/repo/assets"
+printf '\303\251 \303\237 \302\265 \342\204\271 \342\200\224 e\314\201\n' >"$D/repo/docs/latin.md"
+printf '\000\320\226\n' >"$D/repo/assets/blob.bin"
+commit_all "$D/repo" "passing fixtures"
+printf '\320\226\n' >"$D/repo/docs/untracked.md"
+run_lint "$D" latin-script
+assert_code "latin-script: Latin letters, Common letters, a binary and an untracked file" 0
+assert_out "latin-script: the step passes" '^ok +latin-script'
+write_allowlist "assets/blob.bin U+0416"
+run_lint "$D" latin-script
+assert_code "latin-script allowlist: an entry for a binary file" 1
+assert_out "latin-script allowlist: a binary file is not a text file" \
+  '^governance/latin-script-allowlist\.txt:1: .*stale entry: assets/blob\.bin is not a tracked text file'
+
+D=$TMP/latin-space
+make_env "$D"
+printf '\320\226\n' >"$D/repo/docs/with space.md"
+commit_all "$D/repo" "a name with a space"
+run_lint "$D" latin-script
+assert_code "latin-script: a file name with a space" 1
+assert_out "latin-script: the path survives the space" '^docs/with space\.md:1:1: U\+0416$'
+
+D=$TMP/latin-utf8
+make_env "$D"
+printf 'ok \377\n\320\226\n' >"$D/repo/docs/bad.txt"
+commit_all "$D/repo" "a file that is not valid UTF-8"
+run_lint "$D" latin-script
+assert_code "latin-script: a file that is not valid UTF-8" 1
+assert_out "latin-script: the first ill-formed line is named" \
+  '^docs/bad\.txt:1: not valid UTF-8, so its letters cannot be read$'
+assert_no_out "latin-script: the letters of that file are not read" '^docs/bad\.txt:2:'
+
+D=$TMP/latin-path
+make_env "$D"
+printf 'ascii\n' >"$D/repo/docs/"$'\320\226'".md"
+commit_all "$D/repo" "a file name in another script"
+run_lint "$D" latin-script
+assert_code "latin-script: a file name in another script" 1
+assert_out "latin-script: the path is escaped and its letter named" '^docs/<U\+0416>\.md: the path holds U\+0416$'
+assert_eq "latin-script: the output is ASCII only" "$(LC_ALL=C grep -c '[^[:print:][:space:]]' <<<"$OUT")" "0"
+
+D=$TMP/latin-tools
+make_env "$D"
+mkdir "$D/sysbin-without-rg-and-jq"
+for tool_path in "$SYSBIN"/*; do
+  case ${tool_path##*/} in
+  rg | jq) ;;
+  *) ln -s "$(readlink "$tool_path")" "$D/sysbin-without-rg-and-jq/${tool_path##*/}" ;;
+  esac
+done
+EXTRA_ENV="PATH=$D/bin:$D/sysbin-without-rg-and-jq" run_lint "$D" latin-script
+assert_code "latin-script without rg and jq" 1
+assert_out "latin-script without rg and jq: names both tools" 'missing tool\(s\) for the selected steps: rg jq'
+assert_out "latin-script without rg and jq: names the fix" 'mise install'
+assert_no_out "latin-script without rg and jq: no step ran" '==> latin-script'
+
+# ---------------------------------------------------------------------------------------------------------------------
 # GitHub Actions: log groups, annotations and the step summary
 
 D=$TMP/gha
@@ -663,11 +814,11 @@ make_env "$D"
 touch "$D/fail-typos"
 EXTRA_ENV="GITHUB_ACTIONS=true GITHUB_STEP_SUMMARY=$D/summary.md GH_TOKEN=job-token" run_lint "$D" --ci
 assert_code "GitHub Actions" 1
-assert_eq "GitHub Actions: one group per step" "$(grep -c '^::group::' <<<"$OUT")" "11"
-assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<"$OUT")" "11"
+assert_eq "GitHub Actions: one group per step" "$(grep -c '^::group::' <<<"$OUT")" "12"
+assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<"$OUT")" "12"
 assert_out "GitHub Actions: a failed step prints an error" '^::error title=lint::typos failed'
 assert_eq "GitHub Actions: only the failed step prints an error" "$(grep -c '^::error' <<<"$OUT")" "1"
-assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "11"
+assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "12"
 assert_eq "GitHub Actions: the summary row of the failed step" "$(grep -c '^| typos | failed | [0-9]* |$' "$D/summary.md")" "1"
 
 D=$TMP/plain

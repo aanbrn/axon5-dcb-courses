@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-30"
+date: "2026-12-12"
 decision-makers: ["repository author (UAT gap G-03-114 of phase 03)"]
 ---
 
@@ -159,6 +159,49 @@ class.
 - `IdempotencyKey.parse` stays version-agnostic. Clients generate keys (D-12), the service accepts any canonical UUID,
   and Phase 10 derives automation keys from the triggering event ([ADR-0021](0021-idempotency-keys-inside-the-decision.md)).
 
+Amendment of 2026-12-12 (quick task 261212-hgg): the rule that guards the one generator and the one factory now reads
+compiled classes, not source text.
+
+The rule of this ADR started as three regular expressions over the Kotlin sources of the backend, with comments and
+literals masked. Each review round of phase 03 found a spelling that they missed, and each fix opened the next one: an
+anonymous `IdentifierFactory` subclass inside an argument list, `Uuid.Companion` imported without a member name,
+`with(Uuid) { random() }`, a type alias, a default value that hides the list of parent types. On 2026-11-30 the author stopped
+the loop and deferred the findings, and a todo asked for a check that reads resolved types. The same task also gave
+`inParallel` the refinements that the review had deferred; they do not touch this decision.
+
+Three options were weighed for that check:
+
+- **A custom detekt rule over the Kotlin Analysis API.** It is type-resolved, but it needs a new rule module, three
+  governed files (the settings, the Kotlin library convention and the detekt configuration), test infrastructure for the
+  Analysis API, and an API that is still an alpha in detekt 2.0 and moves between pre-releases, so a Renovate bump of
+  detekt could break the rule. detekt also runs per module, so the rule could not count the `IdentifierFactory`
+  subclasses of all modules together. The decision drivers above exclude a new module or a governed build change for one
+  class.
+- **Konsist with explicit alias handling.** Konsist parses syntax and resolves no types. `with(Uuid) { random() }`, a
+  companion held in a variable, a type alias and a renamed import would each need hand-written unwrapping, which is the
+  loop that the author stopped.
+- **ArchUnit over the compiled `main` classes of the backend modules (chosen).** The compiler has already resolved every
+  spelling before the rule looks: an alias or a type alias is erased, `with` is inlined, a default value lives in a
+  synthetic method, an anonymous object is a class with a superclass, and a callable reference is a method reference. The
+  rule sees the owner and the name of each called method and the whole superclass chain, so one spelling cannot differ
+  from another. Java sources are covered too, because the rule reads class files.
+
+The costs of the choice are these. ArchUnit 1.5.1 (the core library, no JUnit engine of its own, so JUnit stays the one
+runner) is a test dependency of the `architectureTest` suite of `:architecture-rules`. That suite now builds the backend
+modules first, because the build script hands their class directories to the test JVM. The module list in that script is
+explicit, and a scope test fails and names the module when a backend module with `main` Kotlin sources contributes no
+class. The probes are compiled code in the suite's own source set, and a probe test asserts the exact list of reported
+declarations, so a rule that stops matching one shape and starts matching another no longer passes. A violation in the
+initializer of a top-level property is named by the file class that holds the property, because the class file keeps no
+property name for it.
+
+The rules changed with the reading. The UUID factory rule is an allowlist: it reports every call and method reference of
+a method of `java.util.UUID` or `kotlin.uuid.Uuid.Companion` that returns a UUID, except `fromString` and the decoders
+that start with `parse` or `from` and the `NIL` constant, so a factory that a later JDK or Kotlin release adds is
+reported until someone allows it. The Java UUID Generator rule reports every dependency of a class on
+`com.fasterxml.uuid` unless the class is compiled from `Version7UuidGenerator.kt` in the kernel package. The subclass rule
+requires the list of production subclasses of `IdentifierFactory` to be exactly the project factory.
+
 ### Consequences
 
 - Good, because entity IDs, idempotency keys and Axon message identifiers come from one source, so the identifiers in the
@@ -206,12 +249,12 @@ class.
   proves inside the Spring context that Axon resolves to the project factory.
 - `CommandServiceIntegrationTest` reads every event and decision record of a command flow back from Axon Server and
   asserts that event identifiers, `commandId` metadata and decision-record identifiers are UUIDv7.
-- `IdentifierArchitectureTest` fails the build on a use of a UUID factory other than the default generator in backend
-  production Kotlin sources (`randomUUID` of the JDK, called or taken as a method reference, `nameUUIDFromBytes`, and
-  `Uuid.random`, `Uuid.generateV4` and the `Uuid.generateV7` family of Kotlin, and an import or a `typealias` of
-  `kotlin.uuid.Uuid` under another name), on a JUG import or fully qualified JUG use outside `Version7UuidGenerator`, and on a second `IdentifierFactory`
-  subclass. A UUID built from raw bits, which decoding needs, and a Java source file are not covered and are left to
-  review.
+- `IdentifierArchitectureTest` reads the compiled `main` classes of the backend modules with ArchUnit (amendment of
+  2026-12-12) and fails the build on a call or a method reference of a UUID factory other than the default generator,
+  on a dependency on the Java UUID Generator from a class that is not compiled from `Version7UuidGenerator.kt`, and on
+  any production subclass of `IdentifierFactory` besides the project factory. Its probe tests assert the exact reported
+  declarations for the spellings that source text missed. Reflection or method handles that look a factory up by name,
+  a UUID built from raw bits, which decoding needs, and third-party code are not covered and are left to review.
 - IDEM-04 states the rule, and the generated business-rules catalogue lists the tests tagged with it;
   `CatalogueArchitectureTest` fails on drift.
 
@@ -292,7 +335,8 @@ class.
   JUG generator difference and the public Axon extension point.
 - Plans 03-27 (the kernel extension point), 03-28 (the factory, its proofs and the architecture rule) and 03-29 (this
   ADR, its pointers and the standing obligation). Quick task 261130-l83 added the identifier-format decision to plan
-  03-29.
+  03-29. Quick task 261212-hgg moved the architecture rule from source text to compiled classes (the amendment of
+  2026-12-12).
 - Revisit this decision:
   - when the second service JVM arrives, so the factory moves into a shared backend module (ROADMAP IDEM-04 row);
   - when a variant of `UuidGenerator` is needed;

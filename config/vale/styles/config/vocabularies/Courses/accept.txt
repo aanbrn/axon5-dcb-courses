@@ -52,6 +52,7 @@ Qodana
 (?i)recompil(?:e|es|ed|ing)
 (?i)Renovate
 (?i)rescans?
+ripgrep
 Ryuk
 shadcn
 shellcheck

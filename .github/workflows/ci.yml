@@ -452,6 +452,7 @@ jobs:
           version: ${{ steps.mise-version.outputs.version }}
           install_args: >-
             aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale
+            aqua:BurntSushi/ripgrep jq
 
       # Every check lints all tracked files, whatever the pull request changed. The checks live in scripts/lint.sh, which
       # developers run too, and `--ci` never skips one. Two steps run them, and a test keeps their union equal to the
