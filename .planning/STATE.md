@@ -372,6 +372,9 @@ Recent decisions affecting current work:
 | 202 | Record the publication of UP-0032 as forum topic 6865 | 2026-12-11 | ba63bcd2 | — |
 | 203 | Record the smcvb reply on the review order of #5392 and #5387 (UP-0020, UP-0004) and the community reply on forum topic 6865 (UP-0032) | 2026-12-12 | 6b65016d | — |
 | 261212-e7v | Add a writing skill for texts people read and a reader role in the reviews | 2026-12-12 | 1a744d1f | [261212-e7v-add-a-writing-skill-for-texts-people-rea](./quick/261212-e7v-add-a-writing-skill-for-texts-people-rea/) |
+| 261212-hgg | Identifier rules as ArchUnit checks over compiled classes, and inParallel waits against one deadline | 2026-12-12 | b832a239 | .planning/quick/261212-hgg-do-the-todo-planning-todos-pending-2026-11-30-replace-identi |
+| 261212-hgh | Lint step latin-script flags letters outside the Latin script, with a governed allowlist | 2026-12-12 | f30955f0 | .planning/quick/261212-hgh-do-the-todo-planning-todos-pending-2026-12-10-add-a-lint-ste |
+| 261212-hgi | Reproduce gsd query commit with file deletions: holds for check-todos, recorded as UP-0033 | 2026-12-12 | 3d943a3d | .planning/quick/261212-hgi-do-the-todo-planning-todos-pending-2026-12-10-check-whether |
 
 ## Deferred Items
 

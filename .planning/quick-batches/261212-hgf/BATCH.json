@@ -4,13 +4,13 @@
   "created_at": "2026-12-12T05:34:06.113Z",
   "options": {},
   "base_revision": "456f8cbd86d42165a38cd641448152f974889d7b",
-  "head_revision": null,
+  "head_revision": "dd335a90c2094869b47a529c98e7c80812300b19",
   "items": [
     {
       "quick_id": "261212-hgg",
       "client_id": null,
       "description": "Do the todo .planning/todos/pending/2026-11-30-replace-identifier-rule-regexes-with-type-resolved-checks.md (read it in full): replace the regular expressions of IdentifierArchitectureTest with type-resolved checks, and fix the inParallel test helper refinements it names; close the todo with an outcome",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "gradle/libs.versions.toml",
@@ -34,14 +34,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "b832a239",
       "failure_reason": null
     },
     {
       "quick_id": "261212-hgh",
       "client_id": null,
       "description": "Do the todo .planning/todos/pending/2026-12-10-add-a-lint-step-that-flags-non-english-text-in-tracked-files.md (read it in full): a lint step in scripts/lint.sh that flags letters outside the Latin script in tracked text files, with an allowlist, covered in scripts/test-lint.sh; decide whether planning artifacts are in scope; close the todo with an outcome",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "mise.toml",
@@ -61,14 +61,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 1,
-      "commit": null,
+      "commit": "f30955f0",
       "failure_reason": null
     },
     {
       "quick_id": "261212-hgi",
       "client_id": null,
       "description": "Do the todo .planning/todos/pending/2026-12-10-check-whether-gsd-query-commit-skips-file-deletions.md (read it in full): reproduce in a scratch repository whether gsd query commit drops a file deletion; if it holds, record an upstream record under docs/upstream/ per ADR-0013 without publishing anything; close the todo with an outcome",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "docs/upstream/0033-gsd-commit-drops-file-deletion.md",
@@ -81,7 +81,7 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "3d943a3d",
       "failure_reason": null
     }
   ]
