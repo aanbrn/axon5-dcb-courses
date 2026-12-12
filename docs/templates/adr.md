@@ -39,13 +39,10 @@ is avoided or explained in plain words where it appears. It reads on its own: it
 identifier and points to no other section of the ADR. When DCB adds a cost that an aggregate design does not have, show
 that cost the same way: the moment, what aggregates give for free, and what DCB has to add. Aggregates are not a
 Considered Option, because the project excludes them. The ADR tells its scenario in words; diagrams, code and the
-comparison across scenarios belong to the documentation (DOC-07, DOC-08). The gate is two scripts, run from the
-repository root: `scripts/adr/shape-check.sh <ADR file>` checks the placement, the room and that the subsection reads on
-its own, and `scripts/adr/reader-test.sh <ADR file> <points file> <output directory>` runs a fresh-agent reader test
-against the points the subsection must convey, kept in a `points-NNNN` block of the plan that writes the ADR. The reader
-test decides by the majority of three runs, and a term that a reader quotes counts as unexplained unless a separate
-judge, reading the reader's answer to a follow-up, finds that the reader does not ask for a definition the subsection
-lacks, as the header comment of the script describes.
+comparison across scenarios belong to the documentation (DOC-07, DOC-08). `scripts/adr/shape-check.sh <ADR file>`, run
+from the repository root, checks the placement, the room and that the subsection reads on its own. Whether the
+subsection is clear for its reader is confirmed by the author alone, who reads it before the ADR is accepted, because no
+check lets a model decide whether a text is clear (author decision of 2026-12-12).
 
 Confirmation says how compliance with the decision is checked (a test, a Gradle check, a review duty). Put the
 criteria for revisiting the decision there or under More Information.
