@@ -1376,7 +1376,7 @@ assert_out "tracked lookalike dependency skill" "^fail  claude-tracking: .claude
 assert_out "tracked lookalike dependency skill" "^      fix: git rm --cached .claude/skills/dependency-conflict-resolver-x/SKILL\\.md"
 
 fresh
-for skill in upstream-contribution orchestrate-gsd reconcile-knowledge; do
+for skill in upstream-contribution orchestrate-gsd reconcile-knowledge writing-for-readers; do
   mkdir -p "$ENV/repo/.claude/skills/$skill"
   echo "skill" >"$ENV/repo/.claude/skills/$skill/SKILL.md"
   git -C "$ENV/repo" add -f ".claude/skills/$skill/SKILL.md"
@@ -1393,6 +1393,15 @@ run_doctor "$ENV"
 assert_code "tracked lookalike project skill" 1
 assert_out "tracked lookalike project skill" "^fail  claude-tracking: .claude/skills/orchestrate-gsd-x/SKILL\\.md is tracked"
 assert_out "tracked lookalike project skill" "^      fix: git rm --cached .claude/skills/orchestrate-gsd-x/SKILL\\.md"
+
+fresh
+mkdir -p "$ENV/repo/.claude/skills/writing-for-readers-x"
+echo "skill" >"$ENV/repo/.claude/skills/writing-for-readers-x/SKILL.md"
+git -C "$ENV/repo" add -f .claude/skills/writing-for-readers-x/SKILL.md
+run_doctor "$ENV"
+assert_code "tracked lookalike writing skill" 1
+assert_out "tracked lookalike writing skill" "^fail  claude-tracking: .claude/skills/writing-for-readers-x/SKILL\\.md is tracked"
+assert_out "tracked lookalike writing skill" "^      fix: git rm --cached .claude/skills/writing-for-readers-x/SKILL\\.md"
 
 fresh
 mkdir -p "$ENV/repo/.claude/skills/reconcile-knowledge"
