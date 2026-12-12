@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "batch_id": "261212-hgf",
+  "created_at": "2026-12-12T05:34:06.113Z",
+  "options": {},
+  "base_revision": "456f8cbd86d42165a38cd641448152f974889d7b",
+  "head_revision": null,
+  "items": [
+    {
+      "quick_id": "261212-hgg",
+      "client_id": null,
+      "description": "Do the todo .planning/todos/pending/2026-11-30-replace-identifier-rule-regexes-with-type-resolved-checks.md (read it in full): replace the regular expressions of IdentifierArchitectureTest with type-resolved checks, and fix the inParallel test helper refinements it names; close the todo with an outcome",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        "gradle/libs.versions.toml",
+        "backend/architecture-rules/build.gradle.kts",
+        "backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt",
+        "backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/identifierprobes/IdentifierFactoryProbes.kt",
+        "backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/identifierprobes/UuidFactoryProbes.kt",
+        "backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/identifierprobes/JugProbes.kt",
+        "backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/identifierprobes/AliasProbes.kt",
+        "backend/contracts/kernel/src/testFixtures/kotlin/io/github/aanbrn/courses/contracts/kernel/fixtures/InParallel.kt",
+        "backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/InParallelTest.kt",
+        "docs/adr/0025-uuidv7-identifiers-from-one-generator.md",
+        "docs/tooling.md",
+        ".planning/phases/03-command-walking-skeleton/03-REVIEW-DISPOSITION.md",
+        ".planning/todos/completed/2026-11-30-replace-identifier-rule-regexes-with-type-resolved-checks.md",
+        ".planning/todos/pending/2026-11-30-replace-identifier-rule-regexes-with-type-resolved-checks.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": null,
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261212-hgh",
+      "client_id": null,
+      "description": "Do the todo .planning/todos/pending/2026-12-10-add-a-lint-step-that-flags-non-english-text-in-tracked-files.md (read it in full): a lint step in scripts/lint.sh that flags letters outside the Latin script in tracked text files, with an allowlist, covered in scripts/test-lint.sh; decide whether planning artifacts are in scope; close the todo with an outcome",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        "mise.toml",
+        "mise.lock",
+        "scripts/lint.sh",
+        "scripts/test-lint.sh",
+        ".github/workflows/ci.yml",
+        "governance/latin-script-allowlist.txt",
+        "governance/governed-paths.txt",
+        "docs/tooling.md",
+        ".planning/todos/completed/2026-12-10-add-a-lint-step-that-flags-non-english-text-in-tracked-files.md",
+        ".planning/todos/pending/2026-12-10-add-a-lint-step-that-flags-non-english-text-in-tracked-files.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 1,
+      "commit": null,
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261212-hgi",
+      "client_id": null,
+      "description": "Do the todo .planning/todos/pending/2026-12-10-check-whether-gsd-query-commit-skips-file-deletions.md (read it in full): reproduce in a scratch repository whether gsd query commit drops a file deletion; if it holds, record an upstream record under docs/upstream/ per ADR-0013 without publishing anything; close the todo with an outcome",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        "docs/upstream/0033-gsd-commit-drops-file-deletion.md",
+        ".planning/todos/completed/2026-12-10-check-whether-gsd-query-commit-skips-file-deletions.md",
+        ".planning/todos/pending/2026-12-10-check-whether-gsd-query-commit-skips-file-deletions.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": null,
+      "failure_reason": null
+    }
+  ]
+}
