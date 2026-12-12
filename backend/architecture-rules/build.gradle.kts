@@ -3,9 +3,8 @@ plugins { id("courses.architecture-tests") }
 
 // A resolvable configuration for the class directories of the backend modules. The dependencies are not transitive and
 // ask for the `classes` variant of the runtime elements, so only the `main` classes of each listed module arrive, and
-// no
-// third-party artifact and no test-fixtures variant. The rules of ADR-0025 read what the compiler produced, so every
-// spelling of a call has been resolved before they look at it.
+// no third-party artifact and no test-fixtures variant. The rules of ADR-0025 read what the compiler produced, so
+// every spelling of a call has been resolved before they look at it.
 val backendProductionClasses: Configuration by configurations.creating {
     isCanBeConsumed = false
     isCanBeResolved = true

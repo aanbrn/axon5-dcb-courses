@@ -15,7 +15,6 @@ import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import org.junit.jupiter.api.Test
 
@@ -36,7 +35,7 @@ class InParallelTest {
     fun `a task that fails while an earlier task waits for ever fails the call with its own exception`() {
         val thrown =
             shouldThrow<IllegalStateException> {
-                inParallel(TASKS_OF_TWO, timeout = SHORT_TIMEOUT) {
+                inParallel(TASKS_OF_TWO, timeout = LONG_TIMEOUT) {
                     if (taskIndex() == 0) Thread.sleep(BLOCKED_MILLIS) else error("task 1 failed")
                 }
             }
@@ -75,7 +74,7 @@ class InParallelTest {
                 }
             }
 
-        thrown.message.shouldContain("2 of 3 tasks did not finish within 300ms")
+        thrown.message.shouldContain("2 of 3 tasks did not finish within 2s")
         thrown.message.shouldContain("task indexes [1, 2]")
     }
 
@@ -84,13 +83,13 @@ class InParallelTest {
         val thrown =
             shouldThrow<TimeoutException> {
                 inParallel(TASKS_OF_TWO, timeout = DEADLINE) {
-                    // The first task ends at 0.7 of the timeout and the second at 1.3 of it. A wait that starts again
-                    // when the first result arrives would give the second task until 1.7.
+                    // The first task ends at 0.3 of the timeout and the second at 1.15 of it. A wait that starts again
+                    // when the first result arrives would give the second task until 1.3.
                     if (taskIndex() == 0) Thread.sleep(DEADLINE_FIRST_MILLIS) else Thread.sleep(DEADLINE_SECOND_MILLIS)
                 }
             }
 
-        thrown.message.shouldMatch(Regex("1 of 2 tasks did not finish within 1s.*task indexes \\[1].*"))
+        thrown.message.shouldMatch(Regex("1 of 2 tasks did not finish within 2s.*task indexes \\[1].*"))
     }
 
     @Test
@@ -166,10 +165,12 @@ class InParallelTest {
         const val BLOCKED_MILLIS = 60_000L
         const val JOIN_SECONDS = 30L
         const val FAILURE_GAP_MILLIS = 200L
-        const val DEADLINE_FIRST_MILLIS = 700L
-        const val DEADLINE_SECOND_MILLIS = 1_300L
-        val SHORT_TIMEOUT = 300.milliseconds
-        val DEADLINE = 1.seconds
+        // A task that has to end before a deadline ends at least 1.4 s before it, so a loaded runner that starts
+        // a thread late cannot change the outcome of a test.
+        const val DEADLINE_FIRST_MILLIS = 600L
+        const val DEADLINE_SECOND_MILLIS = 2_300L
+        val SHORT_TIMEOUT = 2.seconds
+        val DEADLINE = 2.seconds
         val LONG_TIMEOUT = 30.seconds
     }
 }
