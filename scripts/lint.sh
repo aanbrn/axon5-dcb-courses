@@ -16,7 +16,10 @@
 #   --print-tools  print the mise tool ids the Lint job installs (a test keeps them equal to its `install_args`)
 #   --help         print this text
 #   step...        run only these steps, always in the order below (default: all of them)
-# Steps, in CI order: actionlint zizmor shellcheck editorconfig reuse typos vale eol renovate compose shell-tests.
+# Steps, in CI order: actionlint zizmor shellcheck editorconfig reuse typos vale latin-script eol renovate compose
+# shell-tests.
+# The latin-script step fails on every letter that is not in the Latin script, in the content of every tracked text file
+# (see step_latin_script).
 # The shell-tests step runs every tracked shell test with the variables of a GitHub Actions runner set to decoys. It fails
 # when a test fails, and also when a test passes but starts a script of the repository with an inherited environment: it
 # prints one `inherited environment: <test> started <script>` line for each such start (see step_shell_tests).
@@ -42,9 +45,14 @@ readonly ROOT
 
 # The steps in CI order, and the binaries each one needs from mise. The docker and gh binaries are optional and handled
 # in their steps.
-readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale eol renovate compose shell-tests)
+readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale latin-script eol renovate compose shell-tests)
 # The mise tool ids of the Lint job's `install_args`, in its order (scripts/test-lint.sh compares them).
-readonly MISE_TOOLS=(aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale)
+readonly MISE_TOOLS=(aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale
+  aqua:BurntSushi/ripgrep jq)
+# The allowlist of the latin-script step: per repository path, the code points that the file may hold.
+readonly LATIN_ALLOWLIST=governance/latin-script-allowlist.txt
+# A letter (Unicode category L) whose Script is none of Latin, Common and Inherited, as a ripgrep class intersection.
+readonly LATIN_LETTER='[\p{L}&&[^\p{sc=Latin}\p{sc=Common}\p{sc=Inherited}]]'
 
 CI_MODE=false
 SELECTED=()
@@ -75,7 +83,7 @@ notice() {
   printf 'notice: %s\n' "$1"
 }
 
-# binary_of <step>: the mise-provided binary a step calls, or nothing when it needs none.
+# binary_of <step>: the mise-provided binaries a step calls, or nothing when it needs none.
 binary_of() {
   case $1 in
   actionlint) echo actionlint ;;
@@ -85,6 +93,7 @@ binary_of() {
   reuse) echo reuse ;;
   typos) echo typos ;;
   vale) echo vale ;;
+  latin-script) echo rg jq ;;
   renovate) echo renovate-config-validator ;;
   *) echo '' ;;
   esac
@@ -160,6 +169,70 @@ step_typos() {
 
 step_vale() {
   git ls-files -z -- '*.md' | xargs -0 -r vale --no-global --config .vale.ini
+}
+
+# The latin-script step enforces the rule that every artifact is in English (.claude/CLAUDE.md, Constraints). It flags a
+# letter, in Unicode category L, whose Script is none of Latin, Common and Inherited: Latin letters with diacritics pass,
+# and so do the Common letters (the micro sign U+00B5), punctuation, symbols and combining marks. The scope is every
+# tracked file, the planning artifacts and the agent files included, unlike typos and Vale: the text of chat sessions
+# lands there, so a phrase in another language is likeliest there, and the step has no noise to exclude. A tracked file
+# that holds a NUL byte is binary and skipped; that is ripgrep's own test, applied here by a first pass because ripgrep
+# searches a file named on its command line even when it looks binary. ripgrep decides with the Unicode tables that are
+# built into the pinned binary, so a local run and the Lint job give the same verdict, and jq only turns its JSON into
+# the report; no base-system interpreter takes part. Every ripgrep call ignores the personal configuration (--no-config)
+# and reads raw bytes (-E none), and every path comes after `--`, so a path that starts with a dash stays a path. xargs
+# folds every status from 1 to 125 into 123, so the wrapper below lets a ripgrep status of 1 (no match) through and keeps
+# 2 (an error) a failure of the step. jq runs with HOME in the step's temporary directory, so a personal ~/.jq adds
+# nothing. A finding is `<path>:<line>:<column>: U+XXXX`, the column counted in characters.
+latin_rg() {
+  xargs -0 -r "$BASH" -c 'rg "$@"; test "$?" -le 1' rg --no-config -a -E none "$@"
+}
+
+step_latin_script() {
+  (
+    work=$(mktemp -d) || exit 1
+    trap 'rm -rf "$work"' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    # Regular files only: ripgrep follows a symlink and descends into a directory named on its command line, and a gitlink
+    # or a tracked file missing from the working tree is not a file to read.
+    git ls-files -z >"$work/paths" || exit 1
+    : >"$work/files" || exit 1
+    while IFS= read -r -d '' path; do
+      if [[ -f $path && ! -L $path ]]; then printf '%s\0' "$path" >>"$work/files"; fi
+    done <"$work/paths"
+    latin_rg --files-without-match --null -e '(?-u)\x00' -- <"$work/files" >"$work/text" || exit 1
+    latin_rg --json -e "$LATIN_LETTER" -- <"$work/text" >"$work/letters.json" || exit 1
+    # The quoted heredoc keeps the jq program free of shell expansion.
+    cat >"$work/report.jq" <<'JQ'
+def ulen: if . < 128 then 1 elif . < 2048 then 2 elif . < 65536 then 3 else 4 end;
+def hexdigits: if . == 0 then "" else ((. / 16 | floor) | hexdigits) + "0123456789ABCDEF"[(. % 16):(. % 16) + 1] end;
+def codepoint: hexdigits as $h | "U+" + (if ($h | length) < 4 then ("0" * (4 - ($h | length))) + $h else $h end);
+[
+  $letters[] | select(.type == "match") | .data as $d
+  | ([foreach ($d.lines.text | explode)[] as $c (0; . + ($c | ulen); . - ($c | ulen))]) as $offsets
+  | $d.submatches[]
+  | .start as $start
+  | {
+      path: $d.path.text,
+      line: $d.line_number,
+      column: (([$offsets[] | select(. < $start)] | length) + 1),
+      codepoint: (.match.text | explode | .[0])
+    }
+]
+| sort_by([.path, .line, .column])
+| (.[] | "\(.path):\(.line):\(.column): \(.codepoint | codepoint)"),
+  (if length > 0 then
+    "hint: every tracked text file is in English (.claude/CLAUDE.md, Constraints); translate the text, or list the code points of test data, a proper name or quoted upstream text under the path of the file in " + $allow + " with the reason (docs/tooling.md#lint)"
+  else empty end)
+JQ
+    HOME=$work jq -n -r --slurpfile letters "$work/letters.json" --arg allow "$LATIN_ALLOWLIST" -f "$work/report.jq" \
+      >"$work/report" || exit 1
+    if [[ -s $work/report ]]; then
+      cat "$work/report"
+      exit 1
+    fi
+  )
 }
 
 # Renormalise a copy of the index, never the real one, and fail when that would change anything.
@@ -270,10 +343,12 @@ resolve_token() {
 
 # preflight: the selected steps need their binaries; fail before any step runs, and say how to get them.
 preflight() {
-  local id bin missing=()
+  local id bins bin missing=()
   for id in "${SELECTED[@]}"; do
-    bin=$(binary_of "$id")
-    if [[ -n $bin ]] && ! command -v "$bin" >/dev/null 2>&1; then missing+=("$bin"); fi
+    bins=$(binary_of "$id")
+    for bin in $bins; do
+      if ! command -v "$bin" >/dev/null 2>&1; then missing+=("$bin"); fi
+    done
   done
   if [[ ${#missing[@]} -eq 0 ]]; then return 0; fi
   echo "lint.sh: missing tool(s) for the selected steps: ${missing[*]}" >&2
