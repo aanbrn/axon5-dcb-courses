@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372", "https://github.com/AxonIQ/AxonFramework/pull/5392"]
 reported: "2026-12-04"
-updated: "2026-12-11"
+updated: "2026-12-12"
 ---
 
 # UP-0020: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice
@@ -880,3 +880,11 @@ the Kotlin resolver would differ from core after #5392 and asked about a hook in
 read back equal to the texts in [UP-0004](0004-tag-resolver-value-classes.md), which also holds the review of #5387 on
 its own merits. Read on 2026-12-11 at 01:24Z, #5392 is open and not a draft at the head `a4367c291d`, its review
 decision is `REVIEW_REQUIRED`, and it has no reply to the comment and no maintainer comment or review.
+
+### Maintainer reply on the order of AxonIQ/AxonFramework#5392 and #5387 (2026-12-11)
+
+At 16:41:47Z on 2026-12-11 the maintainer `smcvb` answered the comment on the order
+([comment](https://github.com/AxonIQ/AxonFramework/pull/5392#issuecomment-7627549075)): he will follow it, #5392 first
+and then #5387, once he gets to the review. The team first finishes its priority 1 work, and aims to resolve the
+outstanding pull requests before the release candidate of 5.5.0 at the end of the year. The reply asks nothing, so
+nothing is answered. #5392 awaits the review of the maintainers.
