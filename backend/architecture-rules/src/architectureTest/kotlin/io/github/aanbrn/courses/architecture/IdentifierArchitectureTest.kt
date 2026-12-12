@@ -2,10 +2,12 @@
 package io.github.aanbrn.courses.architecture
 
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
+import com.tngtech.archunit.core.domain.AccessTarget
 import com.tngtech.archunit.core.domain.JavaClass
 import com.tngtech.archunit.core.domain.JavaClasses
 import com.tngtech.archunit.core.domain.JavaCodeUnit
 import com.tngtech.archunit.core.importer.ClassFileImporter
+import io.github.aanbrn.courses.architecture.identifierprobes.ALIAS_PROBES_FILE
 import io.github.aanbrn.courses.architecture.identifierprobes.AliasedFactory
 import io.github.aanbrn.courses.architecture.identifierprobes.AnnotatedFactory
 import io.github.aanbrn.courses.architecture.identifierprobes.AnonymousAsDefault
@@ -13,18 +15,47 @@ import io.github.aanbrn.courses.architecture.identifierprobes.AnonymousInPropert
 import io.github.aanbrn.courses.architecture.identifierprobes.DerivedFactory
 import io.github.aanbrn.courses.architecture.identifierprobes.HoldsFactory
 import io.github.aanbrn.courses.architecture.identifierprobes.IDENTIFIER_FACTORY_PROBES_FILE
+import io.github.aanbrn.courses.architecture.identifierprobes.ImportedJugUse
+import io.github.aanbrn.courses.architecture.identifierprobes.JacksonUse
 import io.github.aanbrn.courses.architecture.identifierprobes.NamedFactory
 import io.github.aanbrn.courses.architecture.identifierprobes.QualifiedFactory
+import io.github.aanbrn.courses.architecture.identifierprobes.QualifiedJugUse
+import io.github.aanbrn.courses.architecture.identifierprobes.RenamedJugUse
 import io.github.aanbrn.courses.architecture.identifierprobes.SeededFactory
+import io.github.aanbrn.courses.architecture.identifierprobes.UUID_FACTORY_PROBES_FILE
 import io.github.aanbrn.courses.architecture.identifierprobes.anonymousAsArgument
 import io.github.aanbrn.courses.architecture.identifierprobes.anonymousInLambda
+import io.github.aanbrn.courses.architecture.identifierprobes.companionInVariable
+import io.github.aanbrn.courses.architecture.identifierprobes.importedCompanion
+import io.github.aanbrn.courses.architecture.identifierprobes.importedFunction
+import io.github.aanbrn.courses.architecture.identifierprobes.importedMember
+import io.github.aanbrn.courses.architecture.identifierprobes.inDefaultValue
+import io.github.aanbrn.courses.architecture.identifierprobes.inLambda
 import io.github.aanbrn.courses.architecture.identifierprobes.instantiates
+import io.github.aanbrn.courses.architecture.identifierprobes.jdkDecoding
+import io.github.aanbrn.courses.architecture.identifierprobes.jdkRawBits
+import io.github.aanbrn.courses.architecture.identifierprobes.kotlinFromLongs
+import io.github.aanbrn.courses.architecture.identifierprobes.kotlinNil
+import io.github.aanbrn.courses.architecture.identifierprobes.kotlinParse
+import io.github.aanbrn.courses.architecture.identifierprobes.kotlinRandom
+import io.github.aanbrn.courses.architecture.identifierprobes.kotlinV4
+import io.github.aanbrn.courses.architecture.identifierprobes.kotlinV7
+import io.github.aanbrn.courses.architecture.identifierprobes.kotlinV7At
+import io.github.aanbrn.courses.architecture.identifierprobes.methodReference
+import io.github.aanbrn.courses.architecture.identifierprobes.nameBased
+import io.github.aanbrn.courses.architecture.identifierprobes.namesTheCall
+import io.github.aanbrn.courses.architecture.identifierprobes.qualifiedRandomUuid
+import io.github.aanbrn.courses.architecture.identifierprobes.randomUuids
+import io.github.aanbrn.courses.architecture.identifierprobes.receiverScope
+import io.github.aanbrn.courses.architecture.identifierprobes.renamedClass
+import io.github.aanbrn.courses.architecture.identifierprobes.renamedCompanion
+import io.github.aanbrn.courses.architecture.identifierprobes.renamedDecoding
 import io.github.aanbrn.courses.architecture.identifierprobes.returnsInstance
+import io.github.aanbrn.courses.architecture.identifierprobes.supplierReference
+import io.github.aanbrn.courses.architecture.identifierprobes.throughTypealias
 import io.github.aanbrn.courses.coderules.ArchitectureScopes
-import io.github.aanbrn.courses.coderules.KotlinCodeView
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldContainAll
-import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import java.io.File
 import java.nio.file.Path
@@ -37,28 +68,37 @@ import org.junit.jupiter.api.Test
  * is the one source of UUIDs, and the one `IdentifierFactory` of the services lets Axon draw its message identifiers
  * from it.
  *
- * The rules read the production source set (`main`) of every backend module. Test sources and test fixtures are out of
- * their scope: they keep their seeded generators. Comments and the contents of literals are masked by [KotlinCodeView]
- * first, so documentation that names a forbidden call, such as the KDoc of the factory itself, is not a violation.
- * - No production source uses a UUID factory other than the default generator: the JDK's `randomUUID` (called or taken
- *   as a method reference) and its `nameUUIDFromBytes`, which make version 4 and version 3 UUIDs, or Kotlin's
- *   `Uuid.random`, `Uuid.generateV4` and the `Uuid.generateV7` family, or an import or a `typealias` of
- *   `kotlin.uuid.Uuid` under another name. A use of one would bring back an identifier that the one generator does not
- *   produce. The rule reads the Kotlin files only and names factories, so a UUID that is built from raw bits
- *   (`UUID(msb, lsb)`, which decoding needs) and a Java source file are left to review.
- * - No production source other than the kernel's `Version7UuidGenerator.kt`, which is exempt by its path and not by its
- *   file name, names a package of the Java UUID Generator (JUG), in an import or fully qualified, so the kernel's
- *   default generator stays the only one.
+ * The rules read the compiled `main` classes of every backend module with ArchUnit, not their source text. The compiler
+ * has resolved import aliases, typealiases, receiver scopes such as `with(Uuid)`, default values and anonymous objects
+ * before a rule looks at them, so every spelling of a call or a subclass reaches it as the same owner, method and
+ * superclass chain. The build script of this module lists the modules (`backendProductionClasses`) and hands their
+ * class directories to the suite, and the scope test fails when a backend module with `main` Kotlin sources is missing
+ * from that list. Test sources and test fixtures are out of the scope: they keep their seeded generators. Java sources
+ * are covered like Kotlin sources, because the rules read class files.
+ * - No production class calls a UUID factory other than the default generator, and none takes one as a method
+ *   reference. The rule is an allowlist: it reports every method of `java.util.UUID` that returns a `UUID` except
+ *   `fromString`, and every method of `kotlin.uuid.Uuid.Companion` that returns a `Uuid` except the decoders (names
+ *   that start with `parse` or `from`) and the `NIL` constant. A factory that a later JDK or Kotlin release adds is
+ *   therefore reported until someone allows it explicitly, instead of passing unseen. A UUID that is built from raw
+ *   bits (`UUID(msb, lsb)`, which decoding needs) is no factory call and stays with review.
+ * - No production class other than the ones compiled from the kernel's `Version7UuidGenerator.kt` depends on a class of
+ *   the Java UUID Generator (`com.fasterxml.uuid`). The exemption is the source file name together with the package, so
+ *   a renamed file loses it loudly, and the kernel's default generator stays the only one.
  * - Exactly one production class extends Axon's `IdentifierFactory`, and it is
- *   `io.github.aanbrn.courses.command.UuidGeneratorIdentifierFactory`. The rule reads the compiled `main` classes of
- *   the backend modules with ArchUnit, so a subclass is found whatever its spelling: named, nested, local or anonymous,
- *   direct or through `DefaultIdentifierFactory` or a typealias, in an argument, a default value or a lambda. A second
- *   subclass could be registered too, and Axon would let the classpath order decide every message identifier.
+ *   `io.github.aanbrn.courses.command.UuidGeneratorIdentifierFactory`. A subclass is found whatever its spelling:
+ *   named, nested, local or anonymous, direct or through `DefaultIdentifierFactory` or a typealias, in an argument, a
+ *   default value or a lambda. A second subclass could be registered too, and Axon would let the classpath order decide
+ *   every message identifier.
  *
- * The scope test names the classes and the modules that must be among the imported ones, so an empty or mislocated
- * scope fails instead of passing every rule vacuously. The probe test of the subclass rule imports compiled probes and
- * asserts which declarations the rule reports. The two source rules above still read masked source text until they move
- * to compiled classes too.
+ * A report names the declaration that holds a violation, which is a function, a property holder or a class. A violation
+ * in the initializer of a top-level property has no name of its own in the class file, so it is named by the file class
+ * that holds the property.
+ *
+ * Every rule has compiled probes in the `identifierprobes` package of this source set, and each probe test asserts the
+ * exact list of reported declarations, built from Kotlin references to the probes, including the forms that must not be
+ * reported. A probe test that compared only a number of matches would pass when one shape stopped matching and another
+ * started (IN-20). What stays with review: reflection or method handles that look a factory up by name, a UUID built
+ * from raw bits, and the identifiers that third-party code generates, which the author put out of scope in ADR-0025.
  */
 class IdentifierArchitectureTest {
     private val production: List<KoFileDeclaration> =
@@ -85,24 +125,26 @@ class IdentifierArchitectureTest {
     }
 
     @Test
-    fun `no backend production source uses a UUID factory other than the default generator`() {
-        val violations = production.flatMap { file ->
-            randomUuidCallsIn(file.text).map { "${ArchitectureScopes.relativePath(file.path)}: '$it'" }
-        }
-
-        violations shouldBe emptyList()
+    fun `no backend production class uses a UUID factory other than the default generator`() {
+        uuidFactoryUses(productionClasses) shouldBe emptyList()
     }
 
     @Test
-    fun `no backend production source other than the default generator names the Java UUID Generator`() {
-        val violations =
-            production
-                .filter { ArchitectureScopes.relativePath(it.path) != DEFAULT_GENERATOR_PATH }
-                .flatMap { file ->
-                    jugReferencesIn(file.text).map { "${ArchitectureScopes.relativePath(file.path)}: '$it'" }
-                }
+    fun `no backend production class other than the default generator depends on the Java UUID Generator`() {
+        jugDependencies(productionClasses) shouldBe emptyList()
+    }
 
-        violations shouldBe emptyList()
+    @Test
+    fun `the default generator is the only production file that depends on the Java UUID Generator`() {
+        val files =
+            productionClasses
+                .filter { dependsOnJug(it) }
+                .map { "${it.packageName}/${it.source.flatMap { source -> source.fileName }.orElse("?")}" }
+                .toSet()
+
+        withClue("the exemption of the Java UUID Generator rule names a file that no class compiles from") {
+            files shouldBe setOf("$DEFAULT_GENERATOR_PACKAGE/$DEFAULT_GENERATOR_FILE")
+        }
     }
 
     @Test
@@ -116,67 +158,65 @@ class IdentifierArchitectureTest {
     }
 
     @Test
-    fun `a use of a UUID factory other than the default generator is found, and a comment, a string and a similar name are not`() {
-        val source =
-            """
-            package probe
+    fun `a call or a reference of a UUID factory is reported by its declaration, and a decoding, raw bits and a name are not`() {
+        val reported =
+            uuidFactoryUses(ClassFileImporter().importPackages(PROBE_PACKAGE)).map { it.substringBefore(" -> ") }
 
-            import kotlin.uuid.Uuid.Companion.generateV4
-            import kotlin.uuid.Uuid as Id
-            import kotlin.uuid.Uuid.Companion as U
+        val expected =
+            listOf(
+                    "$UUID_FACTORY_PROBES_FILE.${::qualifiedRandomUuid.name}",
+                    "$UUID_FACTORY_PROBES_FILE.${::methodReference.name}",
+                    "$UUID_FACTORY_PROBES_FILE.${::supplierReference.name}",
+                    "$UUID_FACTORY_PROBES_FILE.${::nameBased.name}",
+                    "$UUID_FACTORY_PROBES_FILE.${::kotlinRandom.name}",
+                    "$UUID_FACTORY_PROBES_FILE.${::kotlinV4.name}",
+                    "$UUID_FACTORY_PROBES_FILE.${::kotlinV7.name}",
+                    "$UUID_FACTORY_PROBES_FILE.${::kotlinV7At.name}",
+                    "$UUID_FACTORY_PROBES_FILE.${::receiverScope.name}",
+                    "$UUID_FACTORY_PROBES_FILE.${::throughTypealias.name}",
+                    "$UUID_FACTORY_PROBES_FILE.${::companionInVariable.name}",
+                    "$UUID_FACTORY_PROBES_FILE.${::inLambda.name}",
+                    "$UUID_FACTORY_PROBES_FILE.${::inDefaultValue.name}",
+                    // The initializer of the top-level property `inPropertyInitializer` is named by the file class.
+                    UUID_FACTORY_PROBES_FILE,
+                    "$ALIAS_PROBES_FILE.${::importedFunction.name}",
+                    "$ALIAS_PROBES_FILE.${::renamedClass.name}",
+                    "$ALIAS_PROBES_FILE.${::importedCompanion.name}",
+                    "$ALIAS_PROBES_FILE.${::renamedCompanion.name}",
+                    "$ALIAS_PROBES_FILE.${::importedMember.name}",
+                )
+                .sorted()
+        // The negative probes are referenced so that a rename breaks the compilation and not the meaning of the test.
+        val notReported =
+            listOf(
+                "$UUID_FACTORY_PROBES_FILE.${::jdkDecoding.name}",
+                "$UUID_FACTORY_PROBES_FILE.${::jdkRawBits.name}",
+                "$UUID_FACTORY_PROBES_FILE.${::kotlinParse.name}",
+                "$UUID_FACTORY_PROBES_FILE.${::kotlinFromLongs.name}",
+                "$UUID_FACTORY_PROBES_FILE.${::kotlinNil.name}",
+                "$UUID_FACTORY_PROBES_FILE.${::namesTheCall.name}",
+                "$UUID_FACTORY_PROBES_FILE.${::randomUuids.name}",
+                "$ALIAS_PROBES_FILE.${::renamedDecoding.name}",
+            )
 
-            typealias Alias = Uuid
-
-            // UUID.randomUUID()
-            val text = "java.util.UUID.randomUUID()"
-
-            fun call() = java.util.UUID.randomUUID()
-
-            fun imported() = randomUUID()
-
-            val reference = UUID::randomUUID
-
-            fun kotlinRandom() = kotlin.uuid.Uuid.random()
-
-            fun kotlinV4() = Uuid.generateV4()
-
-            fun kotlinV7() = Uuid.generateV7()
-
-            fun kotlinV7At() = Uuid.generateV7NonMonotonicAt(now)
-
-            fun companionRandom() = Uuid.Companion.random()
-
-            fun nameBased() = UUID.nameUUIDFromBytes(ByteArray(0))
-
-            fun similar() = Generator.randomUuids()
-
-            fun otherUuid() = Uuid.parse("00000000-0000-7000-8000-000000000000")
-            """
-                .trimIndent()
-
-        randomUuidCallsIn(source) shouldHaveSize PROBED_UUID_FACTORIES
+        reported shouldBe expected
+        reported.intersect(notReported.toSet()) shouldBe emptySet()
     }
 
     @Test
-    fun `an import or a qualified use of the Java UUID Generator is found, and a comment and a string are not`() {
-        val source =
-            """
-            package probe
+    fun `a class that depends on the Java UUID Generator is reported, and a Jackson class and the default generator are not`() {
+        val reported =
+            jugDependencies(ClassFileImporter().importPackages(PROBE_PACKAGE))
+                .map { it.substringBefore(" -> ") }
+                .distinct()
 
-            import com.fasterxml.uuid.Generators
-            import com.fasterxml.uuid.impl.TimeBasedEpochGenerator
-            import java.util.UUID
+        val expected =
+            listOf(ImportedJugUse::class.java.name, QualifiedJugUse::class.java.name, RenamedJugUse::class.java.name)
+                .sorted()
+        val notReported = listOf(JacksonUse::class.java.name)
 
-            val qualified = com.fasterxml.uuid.Generators.randomBasedGenerator().generate()
-
-            val jackson = com.fasterxml.jackson.databind.ObjectMapper()
-
-            // import com.fasterxml.uuid.NoArgGenerator
-            val text = "import com.fasterxml.uuid.Other"
-            """
-                .trimIndent()
-
-        jugReferencesIn(source) shouldHaveSize PROBED_JUG_REFERENCES
+        reported shouldBe expected
+        reported.intersect(notReported.toSet()) shouldBe emptySet()
     }
 
     @Test
@@ -221,8 +261,9 @@ class IdentifierArchitectureTest {
      * stands for the declaration that encloses it, so the report names the function, property holder or lambda owner
      * that a reader has to change, and not a name such as `Probes$1`. A constructor or an initializer stands for its
      * class, because the compiler puts the initializers of properties and the default values of constructor parameters
-     * there. The suffixes that the Kotlin compiler adds to a synthetic function (`$default` for default arguments,
-     * `$lambda$N` for the body of a lambda) are dropped.
+     * there. The part of a function name after the first `$` is dropped, because the Kotlin compiler adds it to a
+     * synthetic function: `$default` for default arguments, `$lambda$N` for the body of a lambda and `$name` for the
+     * adapter of a callable reference.
      */
     private fun declarationOf(javaClass: JavaClass): String =
         when {
@@ -237,7 +278,7 @@ class IdentifierArchitectureTest {
         return when {
             owner.isAnonymousClass || owner.isLocalClass -> declarationOf(owner)
             unit.name == CONSTRUCTOR_NAME || unit.name == STATIC_INITIALIZER_NAME -> owner.name
-            else -> "${owner.name}.${SYNTHETIC_SUFFIX.replace(unit.name, "")}"
+            else -> "${owner.name}.${unit.name.substringBefore(SYNTHETIC_MARKER)}"
         }
     }
 
@@ -253,17 +294,74 @@ class IdentifierArchitectureTest {
             }
             .orElse(null)
 
-    private fun randomUuidCallsIn(source: String): List<String> =
-        RANDOM_UUID_CALL.findAll(KotlinCodeView.of(source)).map { it.value.trim() }.toList()
+    /**
+     * Every call and every method reference from a class to a UUID factory, one line `origin -> owner.method` each. A
+     * factory is a method of `java.util.UUID` that returns a `UUID`, other than `fromString`, or a method of
+     * `kotlin.uuid.Uuid.Companion` that returns a `Uuid`, other than the decoders (`parse...` and `from...`) and the
+     * `NIL` constant.
+     */
+    private fun uuidFactoryUses(classes: JavaClasses): List<String> =
+        classes
+            .flatMap { javaClass ->
+                javaClass.methodCallsFromSelf.map { MethodUse(it.origin, it.target) } +
+                    javaClass.methodReferencesFromSelf.map { MethodUse(it.origin, it.target) }
+            }
+            .filter { it.isUuidFactory() }
+            .map { "${declarationOf(it.origin)} -> ${it.owner}.${it.name}" }
+            .distinct()
+            .sorted()
 
-    private fun jugReferencesIn(source: String): List<String> =
-        JUG_REFERENCE.findAll(KotlinCodeView.of(source)).map { it.value.trim() }.toList()
+    /**
+     * Every dependency of a class on a class of the Java UUID Generator, one line `origin -> target` each, except the
+     * classes that are compiled from the default generator's source file.
+     */
+    private fun jugDependencies(classes: JavaClasses): List<String> =
+        classes
+            .filterNot { isDefaultGenerator(it) }
+            .flatMap { javaClass ->
+                javaClass.directDependenciesFromSelf
+                    .filter { isJugClass(it.targetClass) }
+                    .map { "${declarationOf(javaClass)} -> ${it.targetClass.name}" }
+            }
+            .distinct()
+            .sorted()
+
+    private fun dependsOnJug(javaClass: JavaClass): Boolean =
+        javaClass.directDependenciesFromSelf.any { isJugClass(it.targetClass) }
+
+    private fun isJugClass(javaClass: JavaClass): Boolean =
+        javaClass.packageName == JUG_PACKAGE || javaClass.packageName.startsWith("$JUG_PACKAGE.")
+
+    /** The exemption of the Java UUID Generator rule: the source file name together with the package. */
+    private fun isDefaultGenerator(javaClass: JavaClass): Boolean =
+        javaClass.packageName == DEFAULT_GENERATOR_PACKAGE &&
+            javaClass.source.flatMap { it.fileName }.orElse(null) == DEFAULT_GENERATOR_FILE
+
+    /** A method that a class calls or takes as a reference, read from the compiled target. */
+    private class MethodUse(val origin: JavaCodeUnit, target: AccessTarget.CodeUnitAccessTarget) {
+        val owner: String = target.owner.name
+        val name: String = target.name
+        private val returnType: String = target.rawReturnType.name
+
+        fun isUuidFactory(): Boolean =
+            when (owner) {
+                JAVA_UUID -> returnType == JAVA_UUID && name != "fromString"
+                KOTLIN_UUID_COMPANION ->
+                    returnType == KOTLIN_UUID &&
+                        !name.startsWith("parse") &&
+                        !name.startsWith("from") &&
+                        name != "getNIL"
+                else -> false
+            }
+    }
 
     private companion object {
-        const val DEFAULT_GENERATOR_PATH =
-            "backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGenerator.kt"
-        const val PROBED_UUID_FACTORIES = 13
-        const val PROBED_JUG_REFERENCES = 3
+        const val DEFAULT_GENERATOR_PACKAGE = "io.github.aanbrn.courses.contracts.kernel"
+        const val DEFAULT_GENERATOR_FILE = "Version7UuidGenerator.kt"
+        const val JUG_PACKAGE = "com.fasterxml.uuid"
+        const val JAVA_UUID = "java.util.UUID"
+        const val KOTLIN_UUID = "kotlin.uuid.Uuid"
+        const val KOTLIN_UUID_COMPANION = "kotlin.uuid.Uuid\$Companion"
         const val FACTORY_CLASS = "io.github.aanbrn.courses.command.UuidGeneratorIdentifierFactory"
         const val GENERATOR_CLASS = "io.github.aanbrn.courses.contracts.kernel.UuidGenerator"
         const val DEFAULT_GENERATOR_CLASS = "io.github.aanbrn.courses.contracts.kernel.Version7UuidGenerator"
@@ -274,11 +372,7 @@ class IdentifierArchitectureTest {
         const val CONSTRUCTOR_NAME = "<init>"
         const val STATIC_INITIALIZER_NAME = "<clinit>"
         const val CLASSES_PROPERTY = "courses.backendProductionClasses"
-
-        /**
-         * The suffixes that the Kotlin compiler adds to the name of a synthetic function: defaults and lambda bodies.
-         */
-        val SYNTHETIC_SUFFIX = Regex("""([$]default|[$]lambda([$]\d+)*)[$]""")
+        const val SYNTHETIC_MARKER = '$'
 
         /**
          * The compiled `main` classes of every backend module, imported once for all rules. The build script of this
@@ -293,24 +387,5 @@ class IdentifierArchitectureTest {
             ClassFileImporter()
                 .importPaths(value.split(File.pathSeparator).filter { it.isNotBlank() }.map { Path.of(it) })
         }
-
-        /**
-         * A name that makes a UUID outside the default generator: the JDK's `randomUUID` (a call, an import or a method
-         * reference) and `nameUUIDFromBytes`, and Kotlin's `Uuid.random`, `Uuid.generateV4` and every
-         * `Uuid.generateV7...` function (such as `generateV7NonMonotonicAt`), with or without the `Companion` segment,
-         * so the import `kotlin.uuid.Uuid.Companion.random` is found too, and an import of `kotlin.uuid.Uuid` or
-         * `Uuid.Companion` under another name or a `typealias` of `Uuid`, which would hide those calls behind the
-         * alias. A UUID that a later change needs from another factory must be allowed explicitly, not left unmatched.
-         */
-        val RANDOM_UUID_CALL =
-            Regex(
-                """\brandomUUID\b|\bnameUUIDFromBytes\b""" +
-                    """|\bUuid\s*\.\s*(?:Companion\s*\.\s*)?(?:random|generateV4|generateV7\w*)\b""" +
-                    """|\bkotlin\s*\.\s*uuid\s*\.\s*Uuid(?:\s*\.\s*Companion)?\s+as\b""" +
-                    """|\btypealias\b[^=\n]*=\s*(?:kotlin\s*\.\s*uuid\s*\.\s*)?Uuid\b""",
-            )
-
-        /** A reference to a package of the Java UUID Generator, in an import or fully qualified. */
-        val JUG_REFERENCE = Regex("""\bcom\s*\.\s*fasterxml\s*\.\s*uuid\b""")
     }
 }

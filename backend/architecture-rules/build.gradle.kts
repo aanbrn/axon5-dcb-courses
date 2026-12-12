@@ -33,6 +33,9 @@ dependencies {
     // ArchUnit follows the superclass chain of `DefaultIdentifierFactory` through the classpath.
     architectureTestImplementation(libs.archunit)
     architectureTestImplementation(libs.axon.common)
+    // The probes of the Java UUID Generator rule use its classes and a Jackson annotation as the negative case.
+    architectureTestImplementation(libs.java.uuid.generator)
+    architectureTestImplementation(libs.jackson.annotations)
 
     // The production classes of the backend modules. Every module of the list is named here, because a dependency on a
     // module is the only way to make Gradle build it before the rules run. `IdentifierArchitectureTest` fails and names
