@@ -37,9 +37,13 @@ with one clear question.
 ## Before drafting
 
 Write one line for yourself, not into the text: who reads, what they already know, why they read and what they will ask
-first. Then list the facts the reader needs, and write from that list, not from the order of the work. Typical readers
-are a maintainer who has not seen the problem, a developer who knows Axon Framework 4 aggregates, and the author who
-decides between options.
+first. Then list the facts the reader needs, and write from that list, not from the order of the work. When the reader's
+first question has no answer yet, such as when and how often a user meets a problem through the public entry points of a
+project, find it out first (for a defect, a check through those entry points) instead of drafting around the gap.
+Reason: the first version of AxonIQ/AxonFramework#5379 could not say who meets the hang, because nobody had checked yet;
+a rewrite of that text alone opened with the symptom but still not with who meets it (quick task 261212-e7v). Typical
+readers are a maintainer who has not seen the problem, a developer who knows Axon Framework 4 aggregates, and the author
+who decides between options.
 
 ## The pattern
 
