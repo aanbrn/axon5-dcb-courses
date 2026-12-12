@@ -1,0 +1,31 @@
+---
+created: 2026-12-12T06:20:27.708Z
+title: Check that every project skill is assigned to agents or kept for the main session
+area: tooling
+severity: major
+files:
+  - .planning/config.json
+  - .claude/skills/
+  - docs/adr/0014-claude-code-skills-and-mcp-servers.md
+  - docs/tooling.md
+---
+
+## Problem
+
+A project skill under `.claude/skills/` reaches a GSD agent only through `agent_skills` in `.planning/config.json`; the
+main session picks skills by their description, but a subagent sees only what that list names. When a skill is added,
+nothing asks which agents need it. On 2026-12-12 the `writing-for-readers` skill (quick task 261212-e7v) reached no
+agent until the author asked; it was then attached to `gsd-executor` and `gsd-doc-writer`. The author noted that the
+same miss had happened before.
+
+## Solution
+
+- A check in the build or in `scripts/doctor.sh` that fails when a tracked project skill
+  (`.claude/skills/*/SKILL.md`) is named in no `agent_skills` list and is not on an explicit main-session-only list
+  that gives a reason per skill (candidates: `orchestrate-gsd`, `reconcile-knowledge`, `upstream-contribution`).
+- A step in the skill-adding procedure (ADR-0014, `docs/tooling.md`) that names the agent assignment.
+- One review of the current assignments, for example whether `gsd-code-fixer` or `gsd-planner` need
+  `writing-for-readers` or `upstream-contribution`.
+- The procedure step names both files: an assignment changes `agent_skills` in `.planning/config.json` and the same
+  key in `governance/gsd-config-policy.json` (ADR-0004, "Changing the configuration deliberately"). Batch 261212-hgf
+  changed only the configuration on 2026-12-12, and `checkGsdConfigPolicy` failed until the policy was updated.

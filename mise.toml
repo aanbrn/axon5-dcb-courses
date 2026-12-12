@@ -32,6 +32,10 @@ editorconfig-checker = "4.0.2"
 # days old at pinning time.
 typos = "1.53.0"
 vale = "3.29.0"
+# ripgrep decides the latin-script step of scripts/lint.sh. The Unicode tables that decide it are built into the
+# binary, so the pin fixes the verdict on every machine. Explicit aqua backend, like actionlint and taplo. Newest
+# release at least seven days old at pinning time.
+"aqua:BurntSushi/ripgrep" = "16.0.0"
 # uv and Python install the pipx tools from their committed dependency locks (.mise/locks): such
 # installs need uv >= 0.12.10 and a mise-installed interpreter, so both are pinned here instead of
 # relying on whatever uv or Python the machine or runner happens to have.
