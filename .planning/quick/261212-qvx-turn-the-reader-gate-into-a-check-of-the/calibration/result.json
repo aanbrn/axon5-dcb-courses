@@ -1,0 +1,597 @@
+{
+  "instrument": "710365e32a149779ebffcfa10dcb616404b376f4",
+  "cal_fixed": "6b4dbad2f9a1cb260c032074cdf87ad6a80e5513",
+  "rounds": [
+    {
+      "round": 1,
+      "instrument": "2b4d1d4937fbfea8629ccf2cdf6ada251d72380f",
+      "invocations": [
+        {
+          "text": "forum-6865",
+          "run": 1,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 3,
+          "counted": {
+            "unexplained_terms": [
+              "getupper-impl(string)",
+              "personevent"
+            ],
+            "outside_references": [
+              "(axonframework issue #5328)",
+              "(this case is in axonframework issue #5372)",
+              "a comment on pr #5387",
+              "axonframework issue #5328",
+              "axonframework issue #5372",
+              "this case is in axonframework issue #5372"
+            ],
+            "lost_thread": [
+              "apart from rejecting tagged methods with parameters or a void return, the resolver uses every tagged member that reflection finds, whatever its kind, so some effects are hard to predict.",
+              "is there an intended set of members and values that the resolver supports, and which of these cases, apart from the static members, belong to it?",
+              "neither says where the supported members and values end.",
+              "so some effects are hard to predict."
+            ],
+            "ahead_of_story": [
+              "i used annotationbasedtagresolver as the reference for what to support, so i needed to know exactly what it supports.",
+              "the personevent of the integration tests relies on this, but no test of the resolver covers it.",
+              "while working on a kotlin tag resolver (axonframework pr #5387), i used annotationbasedtagresolver as the reference for what to support, so i needed to know exactly what it supports."
+            ],
+            "not_for_reader": [
+              "i tried a range of java and kotlin payloads and found the cases below.",
+              "prepared with an ai coding agent; i reviewed and approved the text before posting."
+            ]
+          },
+          "headings_below_two": []
+        },
+        {
+          "text": "forum-6865",
+          "run": 2,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 3,
+          "counted": {
+            "unexplained_terms": [
+              "bridge getter",
+              "personevent"
+            ],
+            "outside_references": [
+              "a comment on pr #5387",
+              "axonframework issue #5328",
+              "axonframework issue #5372",
+              "axonframework pr #5387",
+              "the personevent of the integration tests",
+              "this case is in axonframework issue #5372"
+            ],
+            "lost_thread": [
+              "is there an intended set of members and values that the resolver supports, and which of these cases, apart from the static members, belong to it?",
+              "neither says where the supported members and values end."
+            ],
+            "ahead_of_story": [
+              "tagged static fields and methods of the payload class are read, including kotlin companion const val, @jvmfield and @jvmstatic members.",
+              "the personevent of the integration tests relies on this, but no test of the resolver covers it.",
+              "with @get:jvmexposeboxed added, both getters carry @eventtag, so the one property gives two tags."
+            ],
+            "not_for_reader": [
+              "i tried a range of java and kotlin payloads and found the cases below.",
+              "prepared with an ai coding agent; i reviewed and approved the text before posting."
+            ]
+          },
+          "headings_below_two": []
+        },
+        {
+          "text": "readme",
+          "run": 1,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 1,
+          "counted": {
+            "unexplained_terms": [
+              "openssf scorecard",
+              "reuse",
+              "reuse status"
+            ],
+            "outside_references": [
+              "dcb.events describes the technique and lists libraries implementing it",
+              "sara pellegrini introduced the technique, named later, in her 2023 article series"
+            ],
+            "lost_thread": [
+              "a subscription's boundary holds the events of its course and student, not one aggregate's",
+              "a subscription's boundary holds the events of its course and student, not one aggregate's, so one save guards both rules",
+              "a subscription's boundary holds the events of its course and student, not one aggregate's, so one save guards both rules:"
+            ],
+            "ahead_of_story": [
+              "sara pellegrini introduced the technique, named later, in her 2023 article series",
+              "this project replaces aggregates with a technique in which each command keeps its rules consistent over a boundary",
+              "this project replaces aggregates with a technique in which each command keeps its rules consistent over a boundary,"
+            ],
+            "not_for_reader": [
+              "![reuse status](https://api.reuse.software/info/github.com/aanbrn/axon5-dcb-courses)",
+              "it is a reference implementation built to production standards: every change passes tests, formatting, static analysis and licence checks in ci."
+            ]
+          },
+          "headings_below_two": []
+        },
+        {
+          "text": "readme",
+          "run": 2,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 1,
+          "counted": {
+            "unexplained_terms": [],
+            "outside_references": [
+              "sara pellegrini introduced the technique, named later, in her 2023 article series"
+            ],
+            "lost_thread": [
+              "it is a reference implementation built to production standards: every change passes tests, formatting, static analysis and licence checks in ci.",
+              "the project enforces its rules this way and tests unique course names, course capacity and the three-course limit",
+              "the project enforces its rules this way and tests unique course names, course capacity and the three-course limit with concurrent commands against a real event store.",
+              "this project replaces aggregates with a technique in which each command keeps its rules consistent over a boundary",
+              "this project replaces aggregates with a technique in which each command keeps its rules consistent over a boundary,",
+              "this project replaces aggregates with a technique in which each command keeps its rules consistent over a boundary, the set of events it reads and its save checks, and chooses that boundary itself, so the boundary is dynamic: dynamic consistency boundaries (dcb)."
+            ],
+            "ahead_of_story": [
+              "a subscription's boundary holds the events of its course and student, not one aggregate's, so one save guards both rules",
+              "a subscription's boundary holds the events of its course and student, not one aggregate's, so one save guards both rules:",
+              "sara pellegrini introduced the technique, named later, in her 2023 article series",
+              "this project replaces aggregates with a technique in which each command keeps its rules consistent over a boundary",
+              "this project replaces aggregates with a technique in which each command keeps its rules consistent over a boundary,"
+            ],
+            "not_for_reader": [
+              "![reuse status](https://api.reuse.software/info/github.com/aanbrn/axon5-dcb-courses)",
+              "it is a reference implementation built to production standards: every change passes tests, formatting, static analysis and licence checks in ci."
+            ]
+          },
+          "headings_below_two": []
+        },
+        {
+          "text": "up-0026",
+          "run": 1,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 0,
+          "counted": {
+            "unexplained_terms": [
+              "futureutils.runfailing",
+              "runfailing"
+            ],
+            "outside_references": [
+              "#4697",
+              "as unitofwork does since #4697",
+              "the same kind of silent hang that #4697 removed from unitofwork",
+              "throwable as unitofwork does since #4697"
+            ],
+            "lost_thread": [],
+            "ahead_of_story": [],
+            "not_for_reader": [
+              "a check with a newsinglethreadscheduledexecutor that had an uncaught-exception handler on its thread",
+              "prepared with an ai coding agent; i reviewed and approved the text before posting."
+            ]
+          },
+          "headings_below_two": []
+        },
+        {
+          "text": "up-0026",
+          "run": 2,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 0,
+          "counted": {
+            "unexplained_terms": [],
+            "outside_references": [],
+            "lost_thread": [],
+            "ahead_of_story": [],
+            "not_for_reader": [
+              "a check with a newsinglethreadscheduledexecutor that had an uncaught-exception handler on its thread",
+              "these are the test lines of gradle's output on 5.4.2, with the stack traces and the slf4j notice left out:"
+            ]
+          },
+          "headings_below_two": []
+        },
+        {
+          "text": "up-0031",
+          "run": 1,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 3,
+          "counted": {
+            "unexplained_terms": [
+              "adaptive",
+              "expansion tasks",
+              "tdd",
+              "tdd=true",
+              "tracer feedback gate"
+            ],
+            "outside_references": [
+              "#1945 introduced tracer-first planning",
+              "#3299 led to #3390",
+              "#6595 proposes checking a tracer's assertions against later tasks",
+              "related, but not this defect: #1945 introduced tracer-first planning",
+              "which #2294 added without touching the checker"
+            ],
+            "lost_thread": [],
+            "ahead_of_story": [
+              "the planner led the plan with a type=tracer task, its default for every plan"
+            ],
+            "not_for_reader": [
+              "related, but not this defect: #1945 introduced tracer-first planning, #6595 proposes checking",
+              "related, but not this defect: #1945 introduced tracer-first planning, #6595 proposes checking a tracer's assertions"
+            ]
+          },
+          "headings_below_two": []
+        },
+        {
+          "text": "up-0031",
+          "run": 2,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 3,
+          "counted": {
+            "unexplained_terms": [
+              "expansion tasks",
+              "tracer feedback gate"
+            ],
+            "outside_references": [
+              "#1945",
+              "#1945 introduced tracer-first planning",
+              "#2294",
+              "#3299",
+              "#3299 led to #3390",
+              "#3390",
+              "#6595",
+              "#6595 proposes checking a tracer's assertions against later tasks",
+              "related, but not this defect: #1945 introduced tracer-first planning",
+              "which #2294 added without touching the checker"
+            ],
+            "lost_thread": [],
+            "ahead_of_story": [
+              "so the suggested fix costs the plan its tracer feedback gate: an auto task is executed without it.",
+              "the planner led the plan with a type=tracer task, its default for every plan"
+            ],
+            "not_for_reader": [
+              "related, but not this defect: #1945 introduced tracer-first planning, #6595 proposes checking a tracer's assertions",
+              "related, but not this defect: #1945 introduced tracer-first planning, #6595 proposes checking a tracer's assertions against later tasks, and #3299 led to #3390, which made the tracer gate honor workflow.humanverifymode."
+            ]
+          },
+          "headings_below_two": []
+        }
+      ],
+      "texts": [
+        {
+          "text": "forum-6865",
+          "expectation": "pass",
+          "invocations_meeting_it": 0,
+          "invocations": 2,
+          "held": false
+        },
+        {
+          "text": "readme",
+          "expectation": "pass",
+          "invocations_meeting_it": 0,
+          "invocations": 2,
+          "held": false
+        },
+        {
+          "text": "up-0026",
+          "expectation": "fail_narrative",
+          "invocations_meeting_it": 2,
+          "invocations": 2,
+          "held": true
+        },
+        {
+          "text": "up-0031",
+          "expectation": "fail_narrative",
+          "invocations_meeting_it": 2,
+          "invocations": 2,
+          "held": true
+        }
+      ],
+      "matched": false
+    },
+    {
+      "round": 2,
+      "instrument": "710365e32a149779ebffcfa10dcb616404b376f4",
+      "invocations": [
+        {
+          "text": "forum-6865",
+          "run": 1,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 3,
+          "counted": {
+            "unexplained_terms": [
+              "personevent",
+              "value class"
+            ],
+            "outside_references": [
+              "(axonframework issue #5328)",
+              "(this case is in axonframework issue #5372)",
+              "a comment on pr #5387",
+              "axonframework issue #5328",
+              "axonframework issue #5372",
+              "the personevent of the integration tests relies on this"
+            ],
+            "lost_thread": [
+              "i asked about this in a comment on pr #5387.",
+              "is there an intended set of members and values that the resolver supports, and which of these cases, apart from the static members, belong to it?",
+              "tagged static fields and methods of the payload class are read, including kotlin companion const val, @jvmfield and @jvmstatic members. i asked about this in a comment on pr #5387."
+            ],
+            "ahead_of_story": [
+              "the personevent of the integration tests relies on this, but no test of the resolver covers it."
+            ],
+            "not_for_reader": [
+              "prepared with an ai coding agent; i reviewed and approved the text before posting."
+            ]
+          },
+          "headings_below_two": []
+        },
+        {
+          "text": "forum-6865",
+          "run": 2,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 2,
+          "counted": {
+            "unexplained_terms": [
+              "bridge method",
+              "personevent",
+              "synthetic bridge method",
+              "value class"
+            ],
+            "outside_references": [
+              "(axonframework issue #5328)",
+              "(this case is in axonframework issue #5372)",
+              "a comment on pr #5387",
+              "axonframework issue #5328",
+              "axonframework issue #5372",
+              "axonframework pr #5387",
+              "the personevent of the integration tests",
+              "the personevent of the integration tests relies on this"
+            ],
+            "lost_thread": [
+              "two more cases follow from the documented rules, but i'm not sure the result is intended:"
+            ],
+            "ahead_of_story": [
+              "the personevent of the integration tests relies on this, but no test of the resolver covers it."
+            ],
+            "not_for_reader": [
+              "i tried a range of java and kotlin payloads and found the cases below.",
+              "prepared with an ai coding agent; i reviewed and approved the text before posting."
+            ]
+          },
+          "headings_below_two": []
+        },
+        {
+          "text": "readme",
+          "run": 1,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 3,
+          "counted": {
+            "unexplained_terms": [],
+            "outside_references": [
+              "sara pellegrini introduced the technique, named later, in her 2023 article series"
+            ],
+            "lost_thread": [
+              "a subscription's boundary holds the events of its course and student, not one aggregate's, so one save guards both rules:",
+              "this project replaces aggregates with a technique in which each command keeps its rules consistent over a boundary",
+              "this project replaces aggregates with a technique in which each command keeps its rules consistent over a boundary, the set of events it reads and its save checks, and chooses that boundary itself, so the boundary is dynamic: dynamic consistency boundaries (dcb)."
+            ],
+            "ahead_of_story": [
+              "sara pellegrini introduced the technique, named later, in her 2023 article series"
+            ],
+            "not_for_reader": [
+              "![reuse status](https://api.reuse.software/info/github.com/aanbrn/axon5-dcb-courses)",
+              "it is a reference implementation built to production standards: every change passes tests, formatting, static analysis and licence checks in ci."
+            ]
+          },
+          "headings_below_two": []
+        },
+        {
+          "text": "readme",
+          "run": 2,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 3,
+          "counted": {
+            "unexplained_terms": [
+              "openssf scorecard",
+              "reuse",
+              "reuse status"
+            ],
+            "outside_references": [
+              "sara pellegrini introduced the technique, named later, in her 2023 article series"
+            ],
+            "lost_thread": [
+              "this project replaces aggregates with a technique in which each command keeps its rules consistent",
+              "this project replaces aggregates with a technique in which each command keeps its rules consistent over a boundary,",
+              "this project replaces aggregates with a technique in which each command keeps its rules consistent over a boundary, the set of events it reads and its save checks, and chooses that boundary itself, so the boundary is dynamic: dynamic consistency boundaries (dcb)."
+            ],
+            "ahead_of_story": [
+              "sara pellegrini introduced the technique, named later, in her 2023 article series"
+            ],
+            "not_for_reader": [
+              "![reuse status](https://api.reuse.software/info/github.com/aanbrn/axon5-dcb-courses)",
+              "it is a reference implementation built to production standards: every change passes tests, formatting, static analysis and licence checks in ci."
+            ]
+          },
+          "headings_below_two": []
+        },
+        {
+          "text": "up-0026",
+          "run": 1,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 0,
+          "counted": {
+            "unexplained_terms": [
+              "delayedmessagestream",
+              "futureutils.runfailing"
+            ],
+            "outside_references": [
+              "#4697"
+            ],
+            "lost_thread": [],
+            "ahead_of_story": [
+              "asyncretryscheduler.scheduleretry schedules a retrytask and returns a delayedmessagestream over the task's finalresult future"
+            ],
+            "not_for_reader": [
+              "1. create a gradle build that depends on org.axonframework:axon-messaging (5.4.2 or one of the versions above)",
+              "a check with a newsinglethreadscheduledexecutor that had an uncaught-exception handler on its thread",
+              "a check with a newsinglethreadscheduledexecutor that had an uncaught-exception handler on its thread and a default handler confirmed both:",
+              "create a gradle build that depends on org.axonframework:axon-messaging (5.4.2 or one of the versions above)",
+              "prepared with an ai coding agent; i reviewed and approved the text before posting.",
+              "these are the test lines of gradle's output on 5.4.2, with the stack traces and the slf4j notice left out:"
+            ]
+          },
+          "headings_below_two": []
+        },
+        {
+          "text": "up-0026",
+          "run": 2,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 0,
+          "counted": {
+            "unexplained_terms": [],
+            "outside_references": [
+              "as unitofwork does since #4697",
+              "or throwable as unitofwork does since #4697",
+              "that #4697 removed from unitofwork",
+              "the same kind of silent hang that #4697 removed from unitofwork",
+              "throwable as unitofwork does since #4697"
+            ],
+            "lost_thread": [],
+            "ahead_of_story": [],
+            "not_for_reader": [
+              "1. create a gradle build that depends on org.axonframework:axon-messaging (5.4.2 or one of the versions above)",
+              "a check with a newsinglethreadscheduledexecutor that had an uncaught-exception handler on its thread",
+              "a check with a newsinglethreadscheduledexecutor that had an uncaught-exception handler on its thread and a default handler confirmed both:"
+            ]
+          },
+          "headings_below_two": []
+        },
+        {
+          "text": "up-0031",
+          "run": 1,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 3,
+          "counted": {
+            "unexplained_terms": [
+              "adaptive",
+              "expansion tasks",
+              "tracer",
+              "tracer feedback gate",
+              "tracer-first planning"
+            ],
+            "outside_references": [
+              "#1945",
+              "#1945 introduced tracer-first planning",
+              "#2294",
+              "#2294 added without touching the checker",
+              "#3299",
+              "#3299 led to #3390",
+              "#3390",
+              "#6595",
+              "#6595 proposes checking a tracer's assertions against later tasks",
+              "related, but not this defect: #1945 introduced tracer-first planning",
+              "which #2294 added without touching the checker"
+            ],
+            "lost_thread": [],
+            "ahead_of_story": [
+              "so the suggested fix costs the plan its tracer feedback gate: an auto task is executed without it.",
+              "the planner led the plan with a type=tracer task, its default for every plan"
+            ],
+            "not_for_reader": [
+              "related, but not this defect: #1945 introduced tracer-first planning, #6595 proposes checking",
+              "related, but not this defect: #1945 introduced tracer-first planning, #6595 proposes checking a tracer's assertions against later tasks, and #3299 led to #3390, which made the tracer gate honor workflow.humanverifymode.",
+              "the checker ran on haiku, the model that the adaptive profile resolves for it."
+            ]
+          },
+          "headings_below_two": []
+        },
+        {
+          "text": "up-0031",
+          "run": 2,
+          "exit": 1,
+          "pass": false,
+          "narrative_failed": true,
+          "opening_conveyed_runs": 3,
+          "counted": {
+            "unexplained_terms": [
+              "expansion tasks",
+              "force proceed",
+              "tracer feedback gate"
+            ],
+            "outside_references": [
+              "#1945 introduced tracer-first planning",
+              "related, but not this defect: #1945 introduced tracer-first planning",
+              "which #2294 added without touching the checker"
+            ],
+            "lost_thread": [],
+            "ahead_of_story": [
+              "so the suggested fix costs the plan its tracer feedback gate: an auto task is executed without it.",
+              "the planner led the plan with a type=tracer task, its default for every plan"
+            ],
+            "not_for_reader": [
+              "related, but not this defect: #1945 introduced tracer-first planning, #6595 proposes checking",
+              "related, but not this defect: #1945 introduced tracer-first planning, #6595 proposes checking a tracer's assertions",
+              "the checker ran on haiku, the model that the adaptive profile resolves for it."
+            ]
+          },
+          "headings_below_two": [
+            "Who meets it"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "forum-6865",
+          "expectation": "pass",
+          "invocations_meeting_it": 0,
+          "invocations": 2,
+          "held": false
+        },
+        {
+          "text": "readme",
+          "expectation": "pass",
+          "invocations_meeting_it": 0,
+          "invocations": 2,
+          "held": false
+        },
+        {
+          "text": "up-0026",
+          "expectation": "fail_narrative",
+          "invocations_meeting_it": 2,
+          "invocations": 2,
+          "held": true
+        },
+        {
+          "text": "up-0031",
+          "expectation": "fail_narrative",
+          "invocations_meeting_it": 2,
+          "invocations": 2,
+          "held": true
+        }
+      ],
+      "matched": false
+    }
+  ],
+  "matched": false
+}

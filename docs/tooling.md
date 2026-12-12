@@ -610,12 +610,19 @@ codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c model_reasonin
   --output-last-message "$REVIEW_DIR/reader-codex.md" - <"$REVIEW_DIR/reader-prompt-codex.md"
 ```
 
-The fresh agent runs as `scripts/adr/reader-test.sh` runs its readers: print mode, no tools, safe mode (so no
-`CLAUDE.md`, skills, plugins, hooks or MCP servers), no session persistence, and an empty working directory. Codex gets
+The fresh agent runs in print mode, with no tools, in safe mode (so no `CLAUDE.md`, skills, plugins, hooks or MCP
+servers), without session persistence and in an empty working directory. Codex gets
 an empty directory that `git init` makes a repository, so the repository under review is out of its reach and no option
 that bypasses a check is needed. Both commands were run with Claude Code 2.1.346 and codex-cli 0.177.1 on 2026-12-12.
 The author's agent judges the findings of both passes by the criterion above and lists the reader-pass findings next to
 the fact-pass findings.
+
+**Findings, not verdicts.** The reader-role reviews by Claude (the fresh agent) and Codex give findings only, never a
+verdict, so neither says that a text is clear, ready or good enough, and no script, check or gate of this repository lets
+a model decide that. The clarity of a text is confirmed by the author alone, who reads it before approving it
+([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md), second amendment of 2026-12-12). A gate in which model
+readers and judges decided clarity failed its calibration in quick task 261212-qvx, because the readers lost the thread
+more often in the texts the author holds as good than in the bad ones.
 
 **What leaves the machine.** The prompt and every file that Codex reads go to OpenAI, under the signed-in ChatGPT
 account. The author approved this on 2026-12-10. GSD's destination consent check covers only the HTTP lanes, not this

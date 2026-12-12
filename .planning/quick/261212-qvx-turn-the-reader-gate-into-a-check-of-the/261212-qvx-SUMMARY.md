@@ -3,7 +3,7 @@ phase: quick
 plan: 261212-qvx
 subsystem: docs-tooling
 tags: [reader-gate, calibration, shell]
-status: checkpoint
+status: halted
 requires: []
 provides:
   - scripts/docs/reader-gate.sh (document-agnostic narrative reader gate, tested with a stand-in claude)
@@ -28,6 +28,38 @@ plan_head_after: 0a4d452e9fd5ab149f6e99a39a50459a7ad87dc6
 ---
 
 # Quick task 261212-qvx: summary
+
+## Outcome (2026-12-12): dropped
+
+The author dropped the gate on 2026-12-12 and decided that no check may let a model decide whether a text is clear. The
+clarity of a text is confirmed by the author alone. The gate was never merged. Its ten commits (`89c1d4c4` to `0a4d452e`)
+exist only on the agent branch `worktree-agent-a8a72c6e788115fe4`, so the evidence kept here is
+`calibration/result.json` and the tables of this file.
+
+**Why.** The calibration ran the gate on four texts: two that the author holds as good (the README lead and forum topic
+6865) and two that are bad (the first-posted body of AxonIQ/AxonFramework#5379 and the long draft of
+open-gsd/gsd-core#7162). The model readers reported lost threads in the two good texts and in neither bad one, so every
+text failed in every invocation (`pass` false in all 16). The opening judge told the #5379 body apart, but it passed the
+#7162 draft, which is too little to rely on. The table is built from `calibration/result.json`: per text, the lost-thread
+quotes counted per invocation and the number of its three opening runs in which the opening was conveyed.
+
+| Text | Author's verdict | Lost-thread quotes, round 1 | Lost-thread quotes, round 2 | Opening conveyed, round 1 | Opening conveyed, round 2 | Gate result |
+| --- | --- | --- | --- | --- | --- | --- |
+| README lead | good | 3 and 6 | 3 and 3 | 1 and 1 | 3 and 3 | fails every invocation |
+| forum topic 6865 | good | 4 and 2 | 3 and 1 | 3 and 3 | 3 and 2 | fails every invocation |
+| first-posted #5379 body | bad | 0 and 0 | 0 and 0 | 0 and 0 | 0 and 0 | fails every invocation |
+| long #7162 draft | bad | 0 and 0 | 0 and 0 | 3 and 3 | 3 and 3 | fails every invocation |
+
+**Costs.** Round 1 took 136 agent calls, 781 s, 499550 tokens and USD 1.62. Round 2 took 132 agent calls, 831 s, 490821
+tokens and USD 1.50. Together that is 990371 tokens and USD 3.12, about USD 0.2 and 100 seconds per invocation (see the
+Totals paragraph under Calibration).
+
+**What replaced it.** Quick task 261212-vcw removed the ADR reader test and stated in ADR-0013 (second amendment of
+2026-12-12) and in `docs/tooling.md` "Reviews" that the reader-role reviews give findings only, never a verdict.
+
+**Do not repeat the attempt** without new evidence that model readers agree with the author on good texts.
+
+The rest of this file is the record of the attempt as it stood when it halted.
 
 Status: checkpoint. Task 1 and Task 2 Part A are done and committed. Task 2 Part B (calibration) did not match after round 2,
 so Task 3 did not run and the plan stops for the author (see Calibration). `actuals.tokens` is not recorded because the plan

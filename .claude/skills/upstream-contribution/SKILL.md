@@ -44,7 +44,8 @@ record or the issue that prompted it.
   evidence, until the author asked for a plain problem description, and UP-0032 on 2026-12-11, whose forum topic 6865
   named every gray zone so that the maintainers saw the full scope, an addition the reader needed.
 - Both reviewers also run the reader pass of `writing-for-readers`, as a separate run with the text only
-  (`docs/tooling.md`, "Reviews"); its findings are judged by the same criterion.
+  (`docs/tooling.md`, "Reviews"); its findings are judged by the same criterion. It gives findings only, never a
+  verdict, and the author alone confirms that the text is clear (ADR-0013, second amendment of 2026-12-12).
 - An upstream text is self-contained. It has no links to this repository's ADRs, records or internal documents.
 - The footer `_Prepared with an AI coding agent; I reviewed and approved the text before posting._` is the only AI line.
   It is shown in the draft that the author approves. No "Generated with Claude Code" line goes upstream. Reason: it was
