@@ -64,13 +64,23 @@ Bad:
 - (b) A measured reader gate, as `reader-test.sh` does today but aimed at the narrative, for the critical texts:
   documentation (README, the Phase 13 site pages, the ADR sections for readers) and new upstream topics and issues;
   for an upstream pull request body only when the pull request is large. Replies in running discussions (maintainer
-  answers, CodeRabbit replies) get (a) only.
+  answers, CodeRabbit replies) get (a) only (dropped on 2026-12-12, see Update of 2026-12-12).
 
 ## Plan
 
 1. Quick task for (a): todo `2026-12-12-add-a-writing-skill-for-texts-people-read.md`.
 2. Quick task with `--validate` for (b): todo `2026-12-01-generalize-the-reader-gate-beyond-adrs.md`, rewritten for this
-   aim.
+   aim (dropped on 2026-12-12, see Update of 2026-12-12).
 3. The todo on cited sources in the reader test is closed: it treated a symptom of one case.
 4. Then the batch of the three tooling todos (identifier checks by resolved types, the non-English lint step, deletions
    in `gsd query commit`).
+
+## Update of 2026-12-12
+
+- Decision (b) was tried by quick task 261212-qvx and dropped after its calibration failed: the model readers lost the
+  thread in the README lead and forum topic 6865, which the author holds as good, and in neither bad text.
+- The author decided that no check may let a model decide whether a text is clear, and that the clarity of a text is
+  confirmed by the author alone.
+- Decision (a) stays, with the reader pass giving findings only, never a verdict (ADR-0013, second amendment of
+  2026-12-12).
+- Quick task 261212-vcw removed the ADR reader test that the Problem section names.

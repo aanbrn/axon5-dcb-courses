@@ -13,8 +13,8 @@ the order of a text for readers and the reader pass of the reviews. Facts and pu
 - `upstream-contribution` holds the upstream rules and facts on top of ADR-0013. This skill never repeats them.
 - The shapes are `docs/templates/upstream-issue.md` and `docs/templates/doc-page.md`. The commands of the review passes
   are in `docs/tooling.md`, section "Reviews".
-- The measured reader gate of the "Coming from aggregates" subsection of an ADR is `scripts/adr/reader-test.sh`. This
-  skill does not replace it.
+- No check lets a model decide whether a text is clear. The check below and the reader pass give findings only, never a
+  verdict, and the clarity of a text is confirmed by the author alone (ADR-0013, second amendment of 2026-12-12).
 
 ## Why
 
@@ -90,13 +90,14 @@ anyone sees the draft.
 5. Does every addition make the meaning fuller or clearer, and would the reader miss nothing that was cut?
 6. Is every term known to the reader or explained where it first appears?
 
-The reader pass below is the stronger check for a text that matters.
+The reader pass below finds more in a text that matters and, like this check, gives no verdict.
 
 ## Reader pass in the reviews
 
 The fresh agent and Codex each run it as a separate run from the fact check, with the text and one reader line and
 nothing else: no repository, no records, no account of the work. The commands are in `docs/tooling.md`, section
-"Reviews". Paste this brief and fill `<reader>` and `<text>`:
+"Reviews". The pass gives findings only, never a verdict, and the author alone confirms that the text is clear. Paste
+this brief and fill `<reader>` and `<text>`:
 
 ```text
 Read the text below once, from the top, as this reader: <reader>. You have nothing else: no repository, no records, no
@@ -107,6 +108,7 @@ care.
 3. Which sentences or paragraphs could go without you missing anything?
 4. Which term or reference did you have to guess?
 Report only these four kinds of finding. Do not check facts, ask for evidence or review the style.
+Give no overall verdict on whether the text is clear or ready.
 The text: <text>
 ```
 
@@ -128,7 +130,7 @@ meaning fuller or clearer for the reader, with no length norm in either directio
 - No length norms: no counts of words, sentences or paragraphs, in either direction.
 - It is not a style or AI-tell checker.
 - Facts, publication steps and the upstream form rules stay in `upstream-contribution` and ADR-0013.
-- The measured reader gate is `scripts/adr/reader-test.sh`.
+- It is no clarity gate: neither its check nor the reader pass decides that a text is clear, the author does.
 
 ## Sources
 

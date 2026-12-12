@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-12T15:12:31.163Z"
+last_updated: "2026-12-12T16:10:45.270Z"
 last_activity: 2026-12-12
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: 66f9006e957a78eeeea38641a1cd1c57fd08cda5
+state_head: b7b4a865cea2189b89ac0e2a7eb52b193c0e119f
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-12 - Completed quick task 261212-sq7: Fix the flaky InParallelTest that fails CI on main
+Last activity: 2026-12-12 - Completed quick task 261212-vcw: Remove the model-judged reader checks
 
 Progress: [██░░░░░░░░] 23%
 
@@ -131,6 +131,7 @@ Recent decisions affecting current work:
 - [Phase 03]: Every DCB invariant of the walking skeleton lives in one narrow decision per command slice (ADR-0026); unique name, capacity and the per-student limit are proven under real concurrency on Axon Server
 - [Phase 03]: Decision records are diagnostic events kept out of business criteria (ADR-0020); idempotency keys are tags inside the decision (ADR-0021); conflicts retry with capped full jitter and end in a typed overload (ADR-0024)
 - [Phase 03]: ADRs that depart from aggregate practice open their Context with a scenario-led `Coming from aggregates` subsection, gated by `scripts/adr/reader-test.sh` and `scripts/adr/shape-check.sh` (DOC-03, G-03-116); the rule is to reach the Phase 13 site (SEED-261201-dw3)
+- [2026-12-12]: No check lets a model decide whether a text is clear; reader-role reviews give findings only and the author alone confirms clarity (ADR-0013, second amendment of 2026-12-12). `scripts/adr/reader-test.sh` was removed and the narrative reader gate of 261212-qvx was dropped after its calibration failed (quick task 261212-vcw)
 
 ### Pending Todos
 
@@ -142,17 +143,14 @@ Recent decisions affecting current work:
 - [2026-11-30] [docs] Decide the JSON key form of ID-keyed maps — [todo file](.planning/todos/pending/2026-11-30-decide-json-key-form-of-id-keyed-maps.md)
 - [2026-11-30] [docs] Link slice pages to the aggregate comparison in DOC-07 — [todo file](.planning/todos/pending/2026-11-30-link-slice-pages-to-aggregate-comparison.md)
 - [2026-11-30] [planning] Rename the interim milestone audit to v1.0 at the v1 audit — [todo file](.planning/todos/pending/2026-11-30-rename-the-interim-milestone-audit-to-v1-0-at-the-v1-audit.md)
-- [2026-11-30] [tooling] Replace the identifier rule's regular expressions with type-resolved checks — [todo file](.planning/todos/pending/2026-11-30-replace-identifier-rule-regexes-with-type-resolved-checks.md)
-- [2026-12-01] [tooling] Turn the reader gate into a check of the narrative for documentation and new upstream texts — [todo file](.planning/todos/pending/2026-12-01-generalize-the-reader-gate-beyond-adrs.md)
 - [2026-12-07] [tooling] Re-enable Gradle lock file maintenance with a seven-day cooldown when Gradle lockfiles land — [todo file](.planning/todos/pending/2026-12-07-re-enable-gradle-lock-file-maintenance-with-a-seven-day-cool.md)
 - [2026-12-09] [tooling] Adopt the Feature-Sliced Design skill and the frontend agent skills — [todo file](.planning/todos/pending/2026-12-09-adopt-the-feature-sliced-design-skill-and-frontend-skills.md)
-- [2026-12-10] [tooling] Add a lint step that flags non-English text in tracked files — [todo file](.planning/todos/pending/2026-12-10-add-a-lint-step-that-flags-non-english-text-in-tracked-files.md)
-- [2026-12-10] [tooling] Check whether GSD query commit skips file deletions — [todo file](.planning/todos/pending/2026-12-10-check-whether-gsd-query-commit-skips-file-deletions.md)
 - [2026-12-10] [planning] Extract the learnings of phases 1, 2 and 3 before planning Phase 4 — [todo file](.planning/todos/pending/2026-12-10-extract-the-learnings-of-phases-1-2-and-3-before-planning-ph.md)
 - [2026-12-10] [planning] Plan Phase 4 and review its plans with Codex — [todo file](.planning/todos/pending/2026-12-10-plan-phase-4-and-review-its-plans-with-codex.md) — Needs - Run `/gsd-plan-phase 4`.
 - [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
+- [2026-12-12] [tooling] Fix the compiler errors in detekt's analysis of contracts-kernel tests — [todo file](.planning/todos/pending/2026-12-12-fix-the-compiler-errors-in-detekt-s-analysis-of-contracts-ke.md)
 
 ### Blockers/Concerns
 
@@ -376,6 +374,8 @@ Recent decisions affecting current work:
 | 261212-hgh | Lint step latin-script flags letters outside the Latin script, with a governed allowlist | 2026-12-12 | f30955f0 | .planning/quick/261212-hgh-do-the-todo-planning-todos-pending-2026-12-10-add-a-lint-ste |
 | 261212-hgi | Reproduce gsd query commit with file deletions: holds for check-todos, recorded as UP-0033 | 2026-12-12 | 3d943a3d | .planning/quick/261212-hgi-do-the-todo-planning-todos-pending-2026-12-10-check-whether |
 | 261212-sq7 | Fix the flaky InParallelTest that fails CI on main | 2026-12-12 | 66f9006e | [261212-sq7-fix-the-flaky-inparalleltest-that-fails-](./quick/261212-sq7-fix-the-flaky-inparalleltest-that-fails-/) |
+| 261212-qvx | Turn the reader gate into a check of the narrative (dropped: calibration failed) | 2026-12-12 | b7b4a865 | [261212-qvx-turn-the-reader-gate-into-a-check-of-the](./quick/261212-qvx-turn-the-reader-gate-into-a-check-of-the/) |
+| 261212-vcw | Remove the model-judged reader checks | 2026-12-12 | b7b4a865 | [261212-vcw-remove-the-model-judged-reader-checks](./quick/261212-vcw-remove-the-model-judged-reader-checks/) |
 
 ## Deferred Items
 
