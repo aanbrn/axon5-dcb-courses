@@ -125,23 +125,23 @@ findings:
     title: "A timeout in one race test leaves its commands blocked at the barrier and starves the next test"
   - id: WR-12
     severity: warning
-    disposition: deferred
+    disposition: fixed
     title: "An anonymous `IdentifierFactory` subclass inside an argument list is invisible to the rule"
   - id: WR-13
     severity: warning
-    disposition: deferred
+    disposition: fixed
     title: "An import of `Uuid.Companion` without a member name bypasses the UUID factory rule"
   - id: WR-14
     severity: warning
-    disposition: deferred
+    disposition: fixed
     title: "`inParallel` loses the root cause when an earlier task hangs or fails after a later one"
   - id: IN-20
     severity: info
-    disposition: deferred
+    disposition: fixed
     title: "The probe tests assert a count of matches, not which sources matched"
   - id: IN-21
     severity: info
-    disposition: deferred
+    disposition: fixed
     title: "`inParallel` validates nothing and its timeout is not a per-task deadline"
   - id: WR-08
     severity: warning
@@ -302,11 +302,11 @@ recorded: 2026-12-01T04:12:29.559Z
 | IN-25 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
 | IN-26 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
 | IN-27 | info | deferred | info finding of the sixth review round; deferred under the author's rule of 2026-11-30 (fix warnings, defer info) (not in the current review) |
-| WR-12 | warning | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports (not in the current review) |
-| WR-13 | warning | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports (not in the current review) |
-| WR-14 | warning | deferred | test-helper refinement of inParallel; the author stopped the phase 03 review and fix loop on 2026-11-30 after five rounds, production code is unaffected (not in the current review) |
-| IN-20 | info | deferred | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports (not in the current review) |
-| IN-21 | info | deferred | test-helper refinement of inParallel; the author stopped the phase 03 review and fix loop on 2026-11-30 after five rounds, production code is unaffected (not in the current review) |
+| WR-12 | warning | fixed | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports (not in the current review) — fixed by quick task 261212-hgg in db6f51d6 (compiled probes for an anonymous subclass passed as an argument, as the default value of a constructor property and built inside a lambda, each reported by the rule; `IdentifierFactory.setInstance` is absent from Axon 5.4.1, so that input has no probe and the call-argument probe stands for it, because an anonymous class compiles to the same class file whichever function receives it; finding text in 03-REVIEW.md at 89c37c7b) |
+| WR-13 | warning | fixed | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports (not in the current review) — fixed by quick task 261212-hgg in 95e77e42 (probes for `import kotlin.uuid.Uuid.Companion` followed by `Companion.random()` and for `with(Uuid) { random() }`, each reported by the rule; route 1, `import kotlin.uuid.Uuid.Companion.*`, has no probe because the Kotlin compiler rejects an import on demand from an object, `importedMember` probes the nearest spelling that compiles; finding text in 03-REVIEW.md at 89c37c7b) |
+| WR-14 | warning | fixed | test-helper refinement of inParallel; the author stopped the phase 03 review and fix loop on 2026-11-30 after five rounds, production code is unaffected (not in the current review) — fixed by quick task 261212-hgg in ad3035f3 (InParallelTest proves that a failing task is reported while an earlier task waits, that the first of two failures in time is reported with the other suppressed, and that a missed deadline fails with a TimeoutException that names how many tasks and which did not finish; finding text in 03-REVIEW.md at 89c37c7b) |
+| IN-20 | info | fixed | limit of the regular-expression identifier rule; each fix of this rule opened new bypasses in five review rounds, so the author stopped the loop on 2026-11-30 and a todo replaces the rule's regular expressions with Konsist or PSI analysis of types and imports (not in the current review) — fixed by quick task 261212-hgg in db6f51d6 and 95e77e42 (the probe tests of the subclass, UUID factory and JUG rules assert the exact list of reported declarations, built from Kotlin references to the probes, with the negative probes referenced too; finding text in 03-REVIEW.md at 89c37c7b) |
+| IN-21 | info | fixed | test-helper refinement of inParallel; the author stopped the phase 03 review and fix loop on 2026-11-30 after five rounds, production code is unaffected (not in the current review) — fixed by quick task 261212-hgg in ad3035f3 (InParallelTest proves that a non-positive threads or timeout is refused with a message that names the value, and that one deadline from the release of the tasks fails a second task that ends after the timeout but before twice the timeout; finding text in 03-REVIEW.md at 89c37c7b) |
 | WR-08 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-09 | warning | fixed | 03-REVIEW-FIX.md (not in the current review) |
 | WR-10 | warning | deferred | necessity finding: the success-path check(terminated) in inParallel cannot fire but costs nothing as a guard; GSD keeps necessity findings out of the default fix scope, and the author's rule of 2026-11-30 ends the phase 03 review and fix loop (not in the current review) |

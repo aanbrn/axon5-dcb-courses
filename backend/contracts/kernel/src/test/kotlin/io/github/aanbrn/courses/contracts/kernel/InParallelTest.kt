@@ -2,24 +2,115 @@
 package io.github.aanbrn.courses.contracts.kernel
 
 import io.github.aanbrn.courses.contracts.kernel.fixtures.inParallel
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldMatch
 import io.kotest.matchers.types.shouldBeInstanceOf
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import org.junit.jupiter.api.Test
 
 /**
- * Specification of the `inParallel` fixture on the path that its callers rarely take: the interrupt of the calling
- * thread.
+ * Specification of the `inParallel` fixture on the paths that its callers rarely take: the interrupt of the calling
+ * thread, the failure of one task while another waits, several failures, the deadline of the whole call and the
+ * validation of its arguments.
+ *
+ * A test addresses a task by its index, which is the order of submission. The pool of `inParallel` starts one thread
+ * per task, and the factory of the pool numbers its threads in the order they are created, so the name of a thread
+ * carries the index of the task it runs first.
  *
  * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
  */
 class InParallelTest {
+
+    @Test
+    fun `a task that fails while an earlier task waits for ever fails the call with its own exception`() {
+        val thrown =
+            shouldThrow<IllegalStateException> {
+                inParallel(TASKS_OF_TWO, timeout = SHORT_TIMEOUT) {
+                    if (taskIndex() == 0) Thread.sleep(BLOCKED_MILLIS) else error("task 1 failed")
+                }
+            }
+
+        thrown.message shouldBe "task 1 failed"
+    }
+
+    @Test
+    fun `when two tasks fail the call fails with the first failure in time and carries the other as suppressed`() {
+        val firstFailureThrown = AtomicBoolean()
+        val thrown =
+            shouldThrow<IllegalStateException> {
+                inParallel(TASKS_OF_TWO) {
+                    if (taskIndex() == 1) {
+                        firstFailureThrown.set(true)
+                        error("failed first")
+                    } else {
+                        // The later failure belongs to the lower index, so an order by index would report it first.
+                        while (!firstFailureThrown.get()) Thread.onSpinWait()
+                        busyWait()
+                        error("failed second")
+                    }
+                }
+            }
+
+        thrown.message shouldBe "failed first"
+        thrown.suppressed.map { it.message } shouldBe listOf("failed second")
+    }
+
+    @Test
+    fun `a call whose tasks miss the deadline fails and says how many tasks and which did not finish`() {
+        val thrown =
+            shouldThrow<TimeoutException> {
+                inParallel(TASKS_OF_THREE, timeout = SHORT_TIMEOUT) {
+                    if (taskIndex() == 0) 0 else Thread.sleep(BLOCKED_MILLIS)
+                }
+            }
+
+        thrown.message.shouldContain("2 of 3 tasks did not finish within 300ms")
+        thrown.message.shouldContain("task indexes [1, 2]")
+    }
+
+    @Test
+    fun `no wait restarts the clock, so a second task that ends after the timeout fails the call`() {
+        val thrown =
+            shouldThrow<TimeoutException> {
+                inParallel(TASKS_OF_TWO, timeout = DEADLINE) {
+                    // The first task ends at 0.7 of the timeout and the second at 1.3 of it. A wait that starts again
+                    // when the first result arrives would give the second task until 1.7.
+                    if (taskIndex() == 0) Thread.sleep(DEADLINE_FIRST_MILLIS) else Thread.sleep(DEADLINE_SECOND_MILLIS)
+                }
+            }
+
+        thrown.message.shouldMatch(Regex("1 of 2 tasks did not finish within 1s.*task indexes \\[1].*"))
+    }
+
+    @Test
+    fun `results arrive in thread order when every task ends within the timeout`() {
+        val results = inParallel(TASKS_OF_THREE, timeout = LONG_TIMEOUT) { taskIndex() }
+
+        results shouldBe listOf(0, 1, 2)
+    }
+
+    @Test
+    fun `a number of threads or a timeout that is not positive is refused with a message that names the value`() {
+        shouldThrow<IllegalArgumentException> { inParallel(0) { 1 } }.message shouldBe
+            "threads must be positive but was 0"
+        shouldThrow<IllegalArgumentException> { inParallel(-2) { 1 } }.message shouldBe
+            "threads must be positive but was -2"
+        shouldThrow<IllegalArgumentException> { inParallel(1, timeout = 0.seconds) { 1 } }.message shouldBe
+            "timeout must be positive but was 0s"
+        shouldThrow<IllegalArgumentException> { inParallel(1, timeout = (-1).seconds) { 1 } }.message shouldBe
+            "timeout must be positive but was -1s"
+    }
 
     @Test
     fun `a call that is interrupted waits for its threads, rethrows the interrupt and keeps the interrupt flag`() {
@@ -57,9 +148,28 @@ class InParallelTest {
         flagRestored.get().shouldBeTrue()
     }
 
+    /**
+     * The index of the task that runs on the current thread, read from the name `pool-N-thread-M` of the pool thread.
+     */
+    private fun taskIndex(): Int = Thread.currentThread().name.substringAfterLast('-').toInt() - 1
+
+    /** Waits on the clock and not in a sleep, so the interrupt of the shutdown does not end the wait early. */
+    private fun busyWait() {
+        val end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(FAILURE_GAP_MILLIS)
+        while (System.nanoTime() < end) Thread.onSpinWait()
+    }
+
     private companion object {
         const val THREADS = 4
+        const val TASKS_OF_TWO = 2
+        const val TASKS_OF_THREE = 3
         const val BLOCKED_MILLIS = 60_000L
         const val JOIN_SECONDS = 30L
+        const val FAILURE_GAP_MILLIS = 200L
+        const val DEADLINE_FIRST_MILLIS = 700L
+        const val DEADLINE_SECOND_MILLIS = 1_300L
+        val SHORT_TIMEOUT = 300.milliseconds
+        val DEADLINE = 1.seconds
+        val LONG_TIMEOUT = 30.seconds
     }
 }

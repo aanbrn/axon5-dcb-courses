@@ -25,6 +25,8 @@ jackson = "3.3.0"
 java-uuid-generator = "5.2.0"
 # Not in any imported BOM, so :platform constrains it explicitly. Runs the architecture rules of :architecture-rules and :code-rules.
 konsist = "1.0.0-beta.1"
+# Not in any imported BOM, so the library entry names the version itself. Reads the compiled production classes of the backend for the identifier rules of :architecture-rules (ADR-0025).
+archunit = "1.5.1"
 # Container images as full references with tag and digest (INFRA-09). The Axon Server, PostgreSQL and Ryuk entries reach
 # the test tasks as system properties through ContainerImageArguments, so a changed image invalidates the cached test
 # results. Every entry except the ones listed in ComposeVersions.NON_COMPOSE_IMAGES (today ryuk and mermaid-cli) also
@@ -65,6 +67,8 @@ awaitility = { module = "org.awaitility:awaitility" }
 axon-messaging = { module = "org.axonframework:axon-messaging" }
 axon-eventsourcing = { module = "org.axonframework:axon-eventsourcing" }
 axon-modelling = { module = "org.axonframework:axon-modelling" }
+# `IdentifierFactory` lives here. Governed by the Axon Framework BOM like the other Axon entries.
+axon-common = { module = "org.axonframework:axon-common" }
 # Test fixtures of Axon (AxonTestFixture) and the Kotlin extension, all governed by the Axon Framework BOM.
 axon-test = { module = "org.axonframework:axon-test" }
 axon-kotlin = { module = "org.axonframework.extensions.kotlin:axon-kotlin" }
@@ -94,6 +98,8 @@ testcontainers = { module = "org.testcontainers:testcontainers" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
 postgresql = { module = "org.postgresql:postgresql" }
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
+# The core library only, no JUnit engine of its own: JUnit stays the one test runner (TEST-14).
+archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
 logback-classic = { module = "ch.qos.logback:logback-classic" }
 
