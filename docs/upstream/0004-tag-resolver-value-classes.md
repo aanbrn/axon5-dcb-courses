@@ -11,7 +11,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/pull/5387",
   ]
 reported: "2026-11-23"
-updated: "2026-12-11"
+updated: "2026-12-12"
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -2866,3 +2866,11 @@ to its approved text:
 
 No command went to CodeRabbit and no review was requested; its automatic reviews stay paused on #5387. The pull request
 now awaits the maintainers.
+
+### Maintainer reply on the order of the reviews (2026-12-11)
+
+At 16:41:47Z on 2026-12-11 the maintainer `smcvb` answered the comment on AxonIQ/AxonFramework#5392 about the order
+([comment](https://github.com/AxonIQ/AxonFramework/pull/5392#issuecomment-7627549075)): he will review #5392 first and
+then #5387, after the team's priority 1 work, and the team aims to resolve the outstanding pull requests before the
+release candidate of 5.5.0 at the end of the year. The reply asks nothing, so nothing is answered. #5387 has no new
+maintainer comment or review, and it is adapted to the outcome of #5392 once that is decided.

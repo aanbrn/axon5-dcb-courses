@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865"]
 reported: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-12"
 ---
 
 # UP-0032: `AnnotationBasedTagResolver` has no written contract for the members and values it tags
@@ -427,3 +427,18 @@ Is there an intended set of members and values that the resolver supports, and w
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ```
+
+### Community reply on topic 6865 (2026-12-11)
+
+At 18:10:41Z on 2026-12-11 the forum user `davidjones` replied
+([post 2](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865/2)). The profile is hidden and
+carries no staff or moderator flag, so the reply is not a maintainer answer. It reads the bridge method duplication,
+the duplicate keys of a tagged field and the tagged superclass field it shadows, and the tagged record component with
+its tagged explicit accessor as reflection artifacts, bugs or at least undefined, not behaviours to document as
+supported. It proposes one tag per key with an explicit conflict policy: reject ambiguous declarations at startup, or
+prefer the most specific member deterministically. It calls static and companion members more arguable, to be
+documented separately if kept.
+
+The rejection at startup would narrow what the resolver accepts today, which is for the maintainers to decide, and this
+record proposes nothing for removal or narrowing. The author decided on 2026-12-12 not to reply for now and to wait for
+a maintainer's answer.
