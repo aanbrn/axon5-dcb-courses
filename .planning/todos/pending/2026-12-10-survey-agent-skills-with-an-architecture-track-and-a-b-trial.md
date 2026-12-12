@@ -26,6 +26,19 @@ needed, and the author supplied it. The installed skill set is also never re-sel
   dependencies, ADR and trade-off writing, C4, fitness functions, and API and contract design. Filter out
   aggregate-centric DDD advice that contradicts DCB. Map the result to `gsd-planner`, `gsd-phase-researcher`,
   `gsd-plan-checker` and `gsd-code-reviewer`.
+- Emphasis of the architecture track (author, 2026-12-12): skills that raise the agent's design thinking itself, in
+  addition to framework knowledge, which stays useful and keeps its own place in the survey: structural decomposition, low coupling and high cohesion, and finding the simple solution
+  even for a hard problem (essential versus accidental complexity, deep modules with simple interfaces, design it
+  twice). Judge a candidate by whether it changes what the agent proposes, as the A/B trial below measures.
+- Revisiting earlier decisions (author, 2026-12-12): search also for skills that make the agent re-examine an approach
+  that worked before when the situation changes (naming the situation and the assumptions an earlier rule was made
+  for, noticing when a fix keeps needing patches, recording the reason of every rule so that a later reader can tell
+  when it no longer applies), and include it in the A/B trials.
+- Reasonable critical thinking (author, 2026-12-12, if a skill can raise it at all): questioning one's own conclusions
+  and the claims of sources, reviewers and agents in proportion to what is at stake, separating evidence from
+  assumption, and looking for the simplest explanation that fits, without sliding into reflexive doubt or endless
+  hedging. Check first whether any skill measurably changes this, and say so plainly if none does.
+- Reuse the writing-skill research of quick task 261212-e7v (its RESEARCH.md, section "For the skills survey").
 - An A/B trial for the failure above: give an agent the state before the module redesign (git history and phase
   artifacts) and check whether it proposes that decomposition. Add a plan review of a past phase and a review of the
   existing modules.
