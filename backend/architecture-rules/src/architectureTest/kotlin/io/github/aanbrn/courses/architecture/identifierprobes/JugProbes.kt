@@ -12,18 +12,13 @@ import java.util.UUID
  */
 
 /** Uses a JUG class through an import: reported. */
-internal class ImportedJugUse {
-    fun generate(): UUID = Generators.timeBasedEpochRandomGenerator().generate()
-}
-
-/** Uses a JUG class through its package name: reported. */
-internal class QualifiedJugUse {
-    fun generate(): UUID = com.fasterxml.uuid.Generators.randomBasedGenerator().generate()
+internal class ImportedJugUse : () -> UUID {
+    override fun invoke(): UUID = Generators.timeBasedEpochRandomGenerator().generate()
 }
 
 /** Uses a JUG class through an import under another name: reported. */
-internal class RenamedJugUse(private val generator: Generator) {
-    fun generate(): UUID = generator.generate()
+internal class RenamedJugUse(private val generator: Generator) : () -> UUID {
+    override fun invoke(): UUID = generator.generate()
 }
 
 /** Uses a Jackson class: not reported, the package `com.fasterxml.jackson` is not the generator's. */

@@ -17,11 +17,6 @@ internal class NamedFactory : IdentifierFactory() {
     override fun generateIdentifier(): String = "named"
 }
 
-/** A subclass named with its package: reported. */
-internal class QualifiedFactory : org.axonframework.common.IdentifierFactory() {
-    override fun generateIdentifier(): String = "qualified"
-}
-
 /** A subclass of Axon's default factory, which reaches `IdentifierFactory` through one more step: reported. */
 internal class DerivedFactory : DefaultIdentifierFactory()
 
@@ -40,12 +35,17 @@ internal class AliasedFactory : AliasedIdentifierFactory() {
     override fun generateIdentifier(): String = "aliased"
 }
 
-/** Holds an anonymous subclass in a property, so the property is the declaration that a report names. */
-internal object AnonymousInProperty {
-    val factory: IdentifierFactory =
+/**
+ * Holds an anonymous subclass in a property, so the class that holds the property is the declaration that a report
+ * names.
+ */
+internal class AnonymousInProperty : () -> IdentifierFactory {
+    private val factory: IdentifierFactory =
         object : IdentifierFactory() {
             override fun generateIdentifier(): String = "property"
         }
+
+    override fun invoke(): IdentifierFactory = factory
 }
 
 /** The target of [anonymousAsArgument]: it takes any factory and uses it. */
@@ -61,11 +61,13 @@ internal fun anonymousAsArgument(): String =
 
 /** An anonymous subclass as the default value of a constructor property: reported (WR-12). */
 internal class AnonymousAsDefault(
-    val factory: IdentifierFactory =
+    private val factory: IdentifierFactory =
         object : IdentifierFactory() {
             override fun generateIdentifier(): String = "default"
         },
-)
+) : () -> IdentifierFactory {
+    override fun invoke(): IdentifierFactory = factory
+}
 
 /** An anonymous subclass built inside a lambda: reported (WR-12). */
 internal fun anonymousInLambda(): () -> IdentifierFactory = {
@@ -75,7 +77,9 @@ internal fun anonymousInLambda(): () -> IdentifierFactory = {
 }
 
 /** Holds a factory: not reported, it does not subclass the type. */
-internal class HoldsFactory(val factory: IdentifierFactory)
+internal class HoldsFactory(private val factory: IdentifierFactory) : () -> IdentifierFactory {
+    override fun invoke(): IdentifierFactory = factory
+}
 
 /** Returns the factory of the JVM: not reported, a call of `getInstance` makes no subclass. */
 internal fun returnsInstance(): IdentifierFactory = IdentifierFactory.getInstance()

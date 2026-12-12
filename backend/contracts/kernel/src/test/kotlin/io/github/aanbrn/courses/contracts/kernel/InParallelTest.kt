@@ -56,7 +56,7 @@ class InParallelTest {
                     } else {
                         // The later failure belongs to the lower index, so an order by index would report it first.
                         while (!firstFailureThrown.get()) Thread.onSpinWait()
-                        busyWait(FAILURE_GAP_MILLIS)
+                        busyWait()
                         error("failed second")
                     }
                 }
@@ -154,8 +154,8 @@ class InParallelTest {
     private fun taskIndex(): Int = Thread.currentThread().name.substringAfterLast('-').toInt() - 1
 
     /** Waits on the clock and not in a sleep, so the interrupt of the shutdown does not end the wait early. */
-    private fun busyWait(millis: Long) {
-        val end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(millis)
+    private fun busyWait() {
+        val end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(FAILURE_GAP_MILLIS)
         while (System.nanoTime() < end) Thread.onSpinWait()
     }
 

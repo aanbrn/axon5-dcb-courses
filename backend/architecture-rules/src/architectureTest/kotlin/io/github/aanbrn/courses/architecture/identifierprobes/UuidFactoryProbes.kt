@@ -16,9 +16,6 @@ import kotlin.uuid.Uuid
 
 internal typealias UuidAlias = Uuid
 
-/** The JDK's random factory, written with the package: reported. */
-internal fun qualifiedRandomUuid(): UUID = java.util.UUID.randomUUID()
-
 /** The JDK's random factory as a method reference: reported. */
 internal fun methodReference(): () -> UUID = UUID::randomUUID
 
@@ -64,6 +61,9 @@ internal fun inDefaultValue(id: Uuid = Uuid.random()): Uuid = id
 
 /** A factory call in a top-level property initializer: reported by the file class that holds the property. */
 internal val inPropertyInitializer: Uuid = Uuid.random()
+
+/** Reads the property of [inPropertyInitializer]: not reported, a read of a stored value is no call of a factory. */
+internal fun readsProperty(): Uuid = inPropertyInitializer
 
 /** Decodes a text with the JDK: not reported. */
 internal fun jdkDecoding(): UUID = UUID.fromString("00000000-0000-7000-8000-000000000000")

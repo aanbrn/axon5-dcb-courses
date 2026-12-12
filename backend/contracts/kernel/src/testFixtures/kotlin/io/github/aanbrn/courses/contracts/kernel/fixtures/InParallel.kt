@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.contracts.kernel.fixtures
 
-import java.util.concurrent.Callable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.ExecutorCompletionService
@@ -99,12 +98,10 @@ private fun <T> awaitInCompletionOrder(
     val start = CountDownLatch(1)
     val futures =
         List(threads) {
-            completion.submit(
-                Callable {
-                    start.await()
-                    task()
-                },
-            )
+            completion.submit {
+                start.await()
+                task()
+            }
         }
     start.countDown()
     val deadline = System.nanoTime() + timeout.inWholeNanoseconds

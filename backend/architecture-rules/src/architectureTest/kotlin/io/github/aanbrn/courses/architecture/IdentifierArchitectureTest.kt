@@ -18,6 +18,7 @@ import io.github.aanbrn.courses.architecture.identifierprobes.IDENTIFIER_FACTORY
 import io.github.aanbrn.courses.architecture.identifierprobes.ImportedJugUse
 import io.github.aanbrn.courses.architecture.identifierprobes.JacksonUse
 import io.github.aanbrn.courses.architecture.identifierprobes.NamedFactory
+import io.github.aanbrn.courses.architecture.identifierprobes.QUALIFIED_PROBES_FILE
 import io.github.aanbrn.courses.architecture.identifierprobes.QualifiedFactory
 import io.github.aanbrn.courses.architecture.identifierprobes.QualifiedJugUse
 import io.github.aanbrn.courses.architecture.identifierprobes.RenamedJugUse
@@ -46,6 +47,7 @@ import io.github.aanbrn.courses.architecture.identifierprobes.nameBased
 import io.github.aanbrn.courses.architecture.identifierprobes.namesTheCall
 import io.github.aanbrn.courses.architecture.identifierprobes.qualifiedRandomUuid
 import io.github.aanbrn.courses.architecture.identifierprobes.randomUuids
+import io.github.aanbrn.courses.architecture.identifierprobes.readsProperty
 import io.github.aanbrn.courses.architecture.identifierprobes.receiverScope
 import io.github.aanbrn.courses.architecture.identifierprobes.renamedClass
 import io.github.aanbrn.courses.architecture.identifierprobes.renamedCompanion
@@ -164,7 +166,7 @@ class IdentifierArchitectureTest {
 
         val expected =
             listOf(
-                    "$UUID_FACTORY_PROBES_FILE.${::qualifiedRandomUuid.name}",
+                    "$QUALIFIED_PROBES_FILE.${::qualifiedRandomUuid.name}",
                     "$UUID_FACTORY_PROBES_FILE.${::methodReference.name}",
                     "$UUID_FACTORY_PROBES_FILE.${::supplierReference.name}",
                     "$UUID_FACTORY_PROBES_FILE.${::nameBased.name}",
@@ -177,7 +179,8 @@ class IdentifierArchitectureTest {
                     "$UUID_FACTORY_PROBES_FILE.${::companionInVariable.name}",
                     "$UUID_FACTORY_PROBES_FILE.${::inLambda.name}",
                     "$UUID_FACTORY_PROBES_FILE.${::inDefaultValue.name}",
-                    // The initializer of the top-level property `inPropertyInitializer` is named by the file class.
+                    // The initializer of the top-level property `inPropertyInitializer` is named by the file class, and
+                    // `readsProperty`, which only reads it, is a negative probe.
                     UUID_FACTORY_PROBES_FILE,
                     "$ALIAS_PROBES_FILE.${::importedFunction.name}",
                     "$ALIAS_PROBES_FILE.${::renamedClass.name}",
@@ -196,6 +199,7 @@ class IdentifierArchitectureTest {
                 "$UUID_FACTORY_PROBES_FILE.${::kotlinNil.name}",
                 "$UUID_FACTORY_PROBES_FILE.${::namesTheCall.name}",
                 "$UUID_FACTORY_PROBES_FILE.${::randomUuids.name}",
+                "$UUID_FACTORY_PROBES_FILE.${::readsProperty.name}",
                 "$ALIAS_PROBES_FILE.${::renamedDecoding.name}",
             )
 
@@ -302,14 +306,16 @@ class IdentifierArchitectureTest {
      */
     private fun uuidFactoryUses(classes: JavaClasses): List<String> =
         classes
+            .asSequence()
             .flatMap { javaClass ->
-                javaClass.methodCallsFromSelf.map { MethodUse(it.origin, it.target) } +
-                    javaClass.methodReferencesFromSelf.map { MethodUse(it.origin, it.target) }
+                javaClass.methodCallsFromSelf.asSequence().map { MethodUse(it.origin, it.target) } +
+                    javaClass.methodReferencesFromSelf.asSequence().map { MethodUse(it.origin, it.target) }
             }
             .filter { it.isUuidFactory() }
             .map { "${declarationOf(it.origin)} -> ${it.owner}.${it.name}" }
             .distinct()
             .sorted()
+            .toList()
 
     /**
      * Every dependency of a class on a class of the Java UUID Generator, one line `origin -> target` each, except the
@@ -361,7 +367,7 @@ class IdentifierArchitectureTest {
         const val JUG_PACKAGE = "com.fasterxml.uuid"
         const val JAVA_UUID = "java.util.UUID"
         const val KOTLIN_UUID = "kotlin.uuid.Uuid"
-        const val KOTLIN_UUID_COMPANION = "kotlin.uuid.Uuid\$Companion"
+        const val KOTLIN_UUID_COMPANION = $$"kotlin.uuid.Uuid$Companion"
         const val FACTORY_CLASS = "io.github.aanbrn.courses.command.UuidGeneratorIdentifierFactory"
         const val GENERATOR_CLASS = "io.github.aanbrn.courses.contracts.kernel.UuidGenerator"
         const val DEFAULT_GENERATOR_CLASS = "io.github.aanbrn.courses.contracts.kernel.Version7UuidGenerator"
