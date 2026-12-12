@@ -10,6 +10,8 @@ files:
   - docs/adr/0013-upstream-records-and-workaround-markers.md
   - .planning/notes/explain-from-simple-to-complex.md
   - .planning/seeds/SEED-261201-dw3-reader-first-documentation-for-the-phase-13-site.md
+completed: 2026-12-12
+status: completed
 ---
 
 ## Problem
@@ -41,3 +43,16 @@ them (note `.planning/notes/explain-from-simple-to-complex.md`, decision (b), 20
   before the author sees the draft; replies in running discussions do not.
 - Carry the shell tests over and extend them to the new inputs. Address the open review findings on the current script
   if they are still deferred.
+
+## Outcome (2026-12-12)
+
+Dropped, not done.
+
+- Quick task 261212-qvx built the document-agnostic gate and calibrated it. The calibration failed in both rounds: the
+  readers lost the thread in the two good texts (the README lead and forum topic 6865) and in neither bad one (the
+  first-posted body of AxonIQ/AxonFramework#5379 and the long draft of open-gsd/gsd-core#7162), so every text failed.
+- The author decided that no check may let a model decide whether a text is clear, and that the clarity of a text is
+  confirmed by the author alone.
+- Quick task 261212-vcw removed the ADR reader test and recorded the rule for the reader-role reviews in ADR-0013
+  (second amendment of 2026-12-12) and `docs/tooling.md` "Reviews": they give findings only, never a verdict.
+- The evidence is in the 261212-qvx SUMMARY and its `calibration/result.json`.
