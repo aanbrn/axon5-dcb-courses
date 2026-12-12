@@ -20,8 +20,8 @@
 !/.claude/skills/spring-context-di-reasoning/
 /.claude/skills/spring-context-di-reasoning/*
 !/.claude/skills/spring-context-di-reasoning/SKILL.md
-# ADR-0014: the project skills upstream-contribution, orchestrate-gsd and reconcile-knowledge; each directory admits
-# only its SKILL.md
+# ADR-0014: the project skills upstream-contribution, orchestrate-gsd, reconcile-knowledge and writing-for-readers; each
+# directory admits only its SKILL.md
 !/.claude/skills/upstream-contribution/
 /.claude/skills/upstream-contribution/*
 !/.claude/skills/upstream-contribution/SKILL.md
@@ -31,6 +31,9 @@
 !/.claude/skills/reconcile-knowledge/
 /.claude/skills/reconcile-knowledge/*
 !/.claude/skills/reconcile-knowledge/SKILL.md
+!/.claude/skills/writing-for-readers/
+/.claude/skills/writing-for-readers/*
+!/.claude/skills/writing-for-readers/SKILL.md
 
 # Installed GSD capabilities (the bundle of a `--scope project` install lives under .gsd; only the source under
 # governance/gsd-capabilities is committed) and the ledger that such an install writes
