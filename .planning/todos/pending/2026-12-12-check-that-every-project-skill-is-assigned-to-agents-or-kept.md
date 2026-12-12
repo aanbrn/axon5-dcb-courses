@@ -26,3 +26,6 @@ same miss had happened before.
 - A step in the skill-adding procedure (ADR-0014, `docs/tooling.md`) that names the agent assignment.
 - One review of the current assignments, for example whether `gsd-code-fixer` or `gsd-planner` need
   `writing-for-readers` or `upstream-contribution`.
+- The procedure step names both files: an assignment changes `agent_skills` in `.planning/config.json` and the same
+  key in `governance/gsd-config-policy.json` (ADR-0004, "Changing the configuration deliberately"). Batch 261212-hgf
+  changed only the configuration on 2026-12-12, and `checkGsdConfigPolicy` failed until the policy was updated.

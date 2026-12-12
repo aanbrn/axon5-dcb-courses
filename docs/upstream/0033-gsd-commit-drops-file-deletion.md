@@ -60,40 +60,56 @@ C5 is the defect: nothing later in check-todos commits the removal. Two follow-u
 `--files` commits the removal (HEAD shows `D` for the pending path), and a later `query commit --files STATE.md` leaves
 it staged again.
 
-The smallest steps for C5, on a fresh repository (the user name and e-mail of git are configured):
+The smallest steps for C5, in an empty directory, with the user name and e-mail of git configured and `GSD_TOOLS` set
+to the absolute path of the installed `gsd-tools.cjs`. The first block sets up a committed todo:
 
 ```shell
 git init -q -b main
-mkdir -p .planning/todos/pending
+mkdir -p .planning/todos/pending .planning/todos/completed
 echo '{"commit_docs": true}' > .planning/config.json
 echo state > .planning/STATE.md
 echo todo > .planning/todos/pending/t.md
 git add -A
 git commit -q -m initial
-mkdir -p .planning/todos/completed
+```
+
+The second block is what the workflow does, followed by the checks:
+
+```shell
 mv .planning/todos/pending/t.md .planning/todos/completed/
 echo more >> .planning/STATE.md
 git rm --cached .planning/todos/pending/t.md
-node .claude/gsd-core/bin/gsd-tools.cjs query commit "docs: start work on todo - t" --files .planning/todos/completed/t.md .planning/STATE.md
+node "$GSD_TOOLS" query commit "docs: start work on todo - t" --files .planning/todos/completed/t.md .planning/STATE.md
 git show --name-status --no-renames --format= HEAD
 git status --porcelain
 git ls-tree -r --name-only HEAD .planning/todos
 ```
 
-The answer, verbatim:
+The output of the second block, verbatim from the run of 2026-12-12 with `env -i` (the answer of `query commit` ends
+without a newline, so it is shown on lines of its own here):
 
 ```text
+$ git rm --cached .planning/todos/pending/t.md
+rm '.planning/todos/pending/t.md'
+$ node "$GSD_TOOLS" query commit "docs: start work on todo - t" --files .planning/todos/completed/t.md .planning/STATE.md
 {
   "committed": true,
-  "hash": "d3a9595",
+  "hash": "65bf390",
   "reason": "committed"
 }
+$ git show --name-status --no-renames --format= HEAD
 M	.planning/STATE.md
 A	.planning/todos/completed/t.md
+$ git status --porcelain
 D  .planning/todos/pending/t.md
+$ git ls-tree -r --name-only HEAD .planning/todos
 .planning/todos/completed/t.md
 .planning/todos/pending/t.md
 ```
+
+After that state, `git commit -q -m "docs: remove the started todo from pending" -- .planning/todos/pending/t.md`
+commits the removal alone: `git status --porcelain` prints nothing and HEAD lists only the `completed/` path. That is
+the workaround of the issue draft.
 
 ## Root cause
 
@@ -174,15 +190,15 @@ Result: no report of the check-todos step. Related reports, none of them about i
   of `cmdCommit` with `--files-removed`. Different checks.
 
 Nothing was published: no issue, comment or reaction. The independent reviews of the draft below (a fresh agent and
-Codex, each with a fact pass and a reader pass), the repeated search right before the text goes to the author and the
-author's approval are still to come.
+Codex, each with a fact pass and a reader pass) ran on 2026-12-12, and the draft carries their accepted findings. The
+repeated search right before the text goes to the author and the author's approval are still to come.
 
 ## Upstream issue draft
 
 Target: `open-gsd/gsd-core`, created with `gh issue create`, the body writing out the fields of the Bug Report form
 (`.github/ISSUE_TEMPLATE/bug_report.yml`) as `### <label>` sections, as in #7037.
 
-Status on 2026-12-12: not posted. The draft awaits the independent reviews and the author's approval.
+Status on 2026-12-12: not posted. The independent reviews ran; the draft awaits the author's approval.
 
 Title: bug(check-todos): "Work on it now" commits the moved todo but leaves out the removal of the pending file
 
@@ -217,62 +233,61 @@ Updated from a previous version
 
 ### What happened?
 
-When I choose "Work on it now" for a todo in `/gsd-capture --list`, GSD moves the todo from `.planning/todos/pending/` to `.planning/todos/completed/` and commits it with `docs: start work on todo - <title>`, but that commit does not contain the removal of the pending file. `query commit` answers `committed: true` and says nothing about it, HEAD then has the todo under both `pending/` and `completed/`, and `git status` shows the removal staged. This happens every time for a todo that is tracked in git while `commit_docs` is on. Nothing is lost, but the next commit without `--files` takes the removal along under its own message, and a commit with `--files` leaves it out again. The `git_commit` step stages the removal with `git rm --cached` and then names only the new path and `STATE.md` ([`check-todos.md` lines 165 to 172](https://github.com/open-gsd/gsd-core/blob/a2d97ec04071a9d309e0304f11ba23a0c27b2631/gsd-core/workflows/check-todos.md#L165-L172)).
+When I choose "Work on it now" for a todo in `/gsd-capture --list`, GSD moves the todo file from `.planning/todos/pending/` to `.planning/todos/completed/` and commits with `docs: start work on todo - <title>`. That commit adds the file under `completed/` but leaves out the removal of the file under `pending/`, and `query commit` answers `committed: true` without mentioning it. Afterwards HEAD has the todo in both directories, and `git status` shows the removal still staged. Nothing is lost: the removal stays staged until a later commit picks it up. A commit without `--files` takes it along under that commit's own message, and a commit with `--files` leaves it staged once more.
 
 ### What did you expect?
 
-The commit that records the move also records the removal of the pending file, so HEAD has the todo only under `completed/`, or GSD says that it left the removal out.
+The commit that records the move also records the removal, so HEAD has the todo only under `completed/` and nothing is left staged.
 
 ### Steps to reproduce
 
-1. Have a todo under `.planning/todos/pending/` that is tracked in git, with `commit_docs` true.
+1. In a project with `commit_docs` on, have a todo under `.planning/todos/pending/` that is committed.
 2. Run `/gsd-capture --list`, pick the todo and choose "Work on it now".
-3. The workflow then runs the commands below. On a fresh repository (with the git user name and e-mail configured) they are:
+3. Run `git status --porcelain` and `git ls-tree -r --name-only HEAD .planning/todos`.
+
+The same commit from a terminal, in an empty directory, with a git user name and e-mail configured and `GSD_TOOLS` set to the absolute path of the installed `gsd-tools.cjs`. The first block sets up a committed todo:
 
 ```shell
 git init -q -b main
-mkdir -p .planning/todos/pending
+mkdir -p .planning/todos/pending .planning/todos/completed
 echo '{"commit_docs": true}' > .planning/config.json
 echo state > .planning/STATE.md
 echo todo > .planning/todos/pending/t.md
 git add -A
 git commit -q -m initial
-mkdir -p .planning/todos/completed
+```
+
+The second block is what the workflow does: the `mv` of its `execute_action` step, an update of `STATE.md`, and its `git_commit` step:
+
+```shell
 mv .planning/todos/pending/t.md .planning/todos/completed/
 echo more >> .planning/STATE.md
 git rm --cached .planning/todos/pending/t.md
-node .claude/gsd-core/bin/gsd-tools.cjs query commit "docs: start work on todo - t" --files .planning/todos/completed/t.md .planning/STATE.md
-git show --name-status --no-renames --format= HEAD
-git status --porcelain
-git ls-tree -r --name-only HEAD .planning/todos
+node "$GSD_TOOLS" query commit "docs: start work on todo - t" --files .planning/todos/completed/t.md .planning/STATE.md
 ```
 
 ### Error output / logs
 
+The second block, then the checks (the hash differs per run):
+
 ```shell
+$ git rm --cached .planning/todos/pending/t.md
+rm '.planning/todos/pending/t.md'
+$ node "$GSD_TOOLS" query commit "docs: start work on todo - t" --files .planning/todos/completed/t.md .planning/STATE.md
 {
   "committed": true,
-  "hash": "d3a9595",
+  "hash": "65bf390",
   "reason": "committed"
 }
+$ git show --name-status --no-renames --format= HEAD
 M	.planning/STATE.md
 A	.planning/todos/completed/t.md
+$ git status --porcelain
 D  .planning/todos/pending/t.md
+$ git ls-tree -r --name-only HEAD .planning/todos
 .planning/todos/completed/t.md
 .planning/todos/pending/t.md
 ```
-
-### GSD Configuration
-
-_No response_
-
-### GSD State (if relevant)
-
-_No response_
-
-### Runtime settings.json (if relevant)
-
-_No response_
 
 ### How often does this happen?
 
@@ -284,11 +299,11 @@ Minor — Cosmetic or edge case
 
 ### Workaround (if any)
 
-Pass the removal with the commit: `query commit ... --files .planning/todos/completed/t.md .planning/STATE.md --files-removed .planning/todos/pending/t.md`.
+After "Work on it now", commit the staged removal on its own: `git commit -m "docs: remove the started todo from pending" -- .planning/todos/pending/<file>`.
 
 ### Additional context
 
-`execute-phase` and `cleanup` already declare the removal of a moved file with `--files-removed` since #4208; this step still stages it with `git rm --cached` and names only the other paths.
+The `git_commit` step stages the removal with `git rm --cached` and then passes only the new path and `STATE.md` to `query commit --files` ([`check-todos.md` lines 165 to 172](https://github.com/open-gsd/gsd-core/blob/a2d97ec04071a9d309e0304f11ba23a0c27b2631/gsd-core/workflows/check-todos.md#L165-L172)). Since #4208, `query commit` takes such a removal with `--files-removed`, and `execute-phase` and `cleanup` already pass it; #2415 was the same symptom in `close_phase_todos`.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 
