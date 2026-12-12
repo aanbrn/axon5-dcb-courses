@@ -7,8 +7,9 @@ Before drafting, search the project's issues, pull requests, discussions and for
 search in the Prior reports section of the record; link an existing report and add to it instead of opening a duplicate.
 An independent fresh agent reviews the draft before the author sees it, Codex gives a second opinion in addition
 (docs/tooling.md, section "Reviews"; ADR-0013, amendment of 2026-12-10), and the posted text ends with the AI-assistance
-footer, as ADR-0013 prescribes under "Publication (UPS-03)". Both reviewers are asked to check the facts and to cut
-what a user who hit the problem would not write, never to add evidence.
+footer, as ADR-0013 prescribes under "Publication (UPS-03)". Both reviewers are asked to check the facts, to cut what a
+user who hit the problem would not write, and to add only what makes the meaning fuller or clearer for the reader, never
+analysis or evidence chains, which stay in the record.
 The text reads as a user who hit the problem would write it: the command or API, what happened, what was expected, the
 steps and the output, and at most one pointer to the likely place. The analysis stays in the record (ADR-0013, amendment
 of 2026-12-11). The scenario is verified end to end through the public API in the default configuration, and the entry

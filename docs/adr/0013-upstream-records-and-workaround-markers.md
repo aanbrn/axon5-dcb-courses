@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-11"
+date: "2026-12-12"
 decision-makers: ["repository author"]
 ---
 
@@ -328,9 +328,25 @@ with the reason that prompted it.
   texts bullet of the amendment of 2026-12-08 allowed; its end-to-end check of the scenario stays. Why: UP-0031
   (open-gsd/gsd-core#7162) on 2026-12-11.
 - **Review brief for an issue draft.** The brief of the fresh agent and of Codex for an upstream issue draft asks them
-  to check the facts and to cut what such a user would not write, never to add evidence; review findings correct facts
-  and do not grow the text. Why: on 2026-12-11 the issue draft of UP-0031 grew into a source analysis through two review
-  rounds whose brief asked for evidence, and the author asked for a plain problem description.
+  to check the facts, to cut what such a user would not write, and to add only what makes the meaning fuller or clearer
+  for the reader, never analysis or evidence chains, which stay in the record; review findings correct facts and do not
+  grow the text (replaced by the amendment of 2026-12-12 below). Why: on 2026-12-11 the issue draft of UP-0031 grew into
+  a source analysis through two review rounds whose brief asked for evidence, and the author asked for a plain problem
+  description.
+
+Amendment of 2026-12-12 (author decision of 2026-12-12, recorded by quick task 261212-e7v): one rule judges every review
+finding on a text that people read, an upstream issue draft included. A finding counts when the change makes the meaning
+fuller or clearer for the reader, with no length norm in either direction. This replaces the clause "review findings
+correct facts and do not grow the text" of the bullet Review brief for an issue draft of the amendment of 2026-12-11,
+and the brief wording "never to add evidence" of the same bullet. The brief now asks the reviewers to check the facts, to
+cut what such a user would not write, and to add only what makes the meaning fuller or clearer for the reader, never
+analysis or evidence chains. The analysis, the evidence chains and the history of the work stay in the record, as the
+bullet Plain issue texts says. Why: the earlier clause targeted reviews whose brief asked for evidence and grew a report
+into an analysis (UP-0031 on 2026-12-11). The meaning criterion covers that case, because an evidence chain does not make
+the meaning clearer for a user who hit the problem. It also keeps an addition that a reader needs, such as the scope of a
+problem (UP-0032 on 2026-12-11, whose forum topic named every gray zone so that the maintainers saw the full scope). The
+project skill `writing-for-readers` states the same criterion for every text a person reads. No other rule of this ADR
+changes.
 
 ### Consequences
 
@@ -419,5 +435,8 @@ with the reason that prompted it.
   the triage of every review finding against it, the widening as a separate author decision, the meaning of "behaves as
   core", plain issue texts and the review brief for an issue draft. UP-0004 got its section that day, and
   `docs/tooling.md` "Reviews", both upstream templates and the skill `upstream-contribution` follow these rules.
+- The amendment of 2026-12-12 (author decision, recorded by quick task 261212-e7v) replaced the clause on review findings
+  of the amendment of 2026-12-11 with the meaning criterion. `docs/tooling.md` "Reviews" and the skill
+  `upstream-contribution` follow it, and the project skill `writing-for-readers` holds the reader pass.
 - The project skill `upstream-contribution` (`.claude/skills/upstream-contribution/SKILL.md`) holds the working details
   that this ADR does not.

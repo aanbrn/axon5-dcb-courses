@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-10"
+date: "2026-12-12"
 decision-makers: ["repository author"]
 ---
 
@@ -42,6 +42,9 @@ Four questions came up in Phase 2:
 - Tracking the project skills `upstream-contribution`, `orchestrate-gsd` and `reconcile-knowledge` in `.claude/skills/`
   on the same terms (chosen on 2026-12-10), versus keeping their content in Claude Code memory on one machine, versus
   putting all of it into `.claude/CLAUDE.md`.
+- Tracking the project skill `writing-for-readers` in `.claude/skills/` on the same terms (chosen on 2026-12-12), versus
+  adopting a community writing skill as a vendored copy or a pinned plugin, versus adding the rules to
+  `upstream-contribution` only.
 - Vendoring the two skills of `Kotlin/kotlin-backend-agent-skills` that passed the review, each with one marked project
   note in its `SKILL.md` (chosen on 2026-12-10), versus byte-identical copies with the cautions only in
   `docs/tooling.md`, versus not adopting them.
@@ -57,10 +60,11 @@ every version in one reviewed place and every admission a human decision.
 
 `.gitignore` ignores everything under `.claude/` except `settings.json`, `CLAUDE.md`,
 `.claude/skills/spike-findings-*/`, `.claude/skills/dynamic-consistency-boundaries/` (see the vendored skill below),
-`.claude/skills/verify-touched-modules/` (see the project skill below) and the `SKILL.md` of five directories,
+`.claude/skills/verify-touched-modules/` (see the project skill below) and the `SKILL.md` of six directories,
 `.claude/skills/dependency-conflict-resolver/` and `.claude/skills/spring-context-di-reasoning/` (see the vendored
-Kotlin backend skills below), and `.claude/skills/upstream-contribution/`, `.claude/skills/orchestrate-gsd/` and
-`.claude/skills/reconcile-knowledge/` (see the project skills from the memory audit below).
+Kotlin backend skills below), `.claude/skills/upstream-contribution/`, `.claude/skills/orchestrate-gsd/` and
+`.claude/skills/reconcile-knowledge/` (see the project skills from the memory audit below), and
+`.claude/skills/writing-for-readers/` (see the project skill for texts people read below).
 The spike-findings skill is one of the narrow exceptions, because it is a GSD-generated artifact at the path the GSD wrap-up
 expects and appends to. The GSD installation and `settings.local.json` stay ignored. Claude Code documents only
 `.claude/skills/` for project skills, and the GSD wrap-up path is hard-coded, so neither moving the findings nor `.agents/skills`
@@ -180,6 +184,22 @@ was an option.
   (`governance/gsd-capabilities/reconcile-knowledge/`) is governed through `governance/**`.
 - **Exit.** When the plugin of AIDEV-02 lands (Phase 8), the three skills move into it and the exception goes.
 
+### Project skill for texts people read (author decision of 2026-12-12, amending AIDEV-02 and AIDEV-03)
+
+- **What.** One project-owned `SKILL.md`, `writing-for-readers`: the writing discipline for every text a person reads,
+  the check before a draft is shown and the reader pass of the fresh-agent and Codex reviews.
+- **Why.** Texts for people came out as walls of correct terms and analysis, and reviews that asked for evidence made
+  them longer (UP-0026 and UP-0031). No community skill covers the pattern: the closest cover about two of its five
+  points and are single-author or carry no licence file, so the project writes its own and credits the ideas it adapts,
+  with no text copied.
+- **Amendment.** AIDEV-02 names the skill next to the other interim project skills. AIDEV-03 already covers the project
+  skills as a group.
+- **Controls.** `.gitignore` admits only its `SKILL.md`, and the `claude-tracking` allow-list of `scripts/doctor.sh` names
+  it. The aggregate MIT annotation of `REUSE.toml` covers it, because nothing is copied. It is not mapped in
+  `agent_skills`, because any session or agent that writes a text for people loads it by its description. It is not a
+  governed path, because a skill cannot make a CI gate pass.
+- **Exit.** It moves into the plugin of AIDEV-02 in Phase 8, and the exception goes.
+
 ### MCP servers (D-42, AIDEV-04)
 
 - **Installed through mise.** Context7 and Playwright MCP are `npm:` tools in `mise.toml` with an exact version, checksums in
@@ -274,7 +294,7 @@ was an option.
 
 - Good, because GSD agents and ordinary sessions get it now with no install step.
 - Bad, because it is a third exception and moves again when the plugin arrives. The three project skills of the memory
-  audit add a fifth narrow exception that moves with it.
+  audit and `writing-for-readers` make up a fifth narrow exception that moves with it.
 - Building the plugin now would pull Phase 8 work (a marketplace file and a per-clone install) forward for one skill, and
   a directory outside `.claude/` would reach the GSD agents only.
 - For the three skills of the memory audit, keeping the content in memory leaves it on one machine without review, and
@@ -296,13 +316,13 @@ was an option.
 - Decisions: D-39 to D-42, and AIDEV-01, AIDEV-03 and AIDEV-04, and the author decision of 2026-11-25 that vendors the
   DCB skill, the author decision of 2026-11-30 that tracks the `verify-touched-modules` project skill and the author
   decision of 2026-12-10 that vendors two Kotlin backend skills with project notes, and the author decision of
-  2026-12-10 that tracks the project skills `upstream-contribution`, `orchestrate-gsd` and `reconcile-knowledge`.
-  `docs/tooling.md` holds the inventory, the review criteria and the survey verdicts.
+  2026-12-10 that tracks the project skills `upstream-contribution`, `orchestrate-gsd` and `reconcile-knowledge`, and the
+  author decision of 2026-12-12 that tracks the project skill `writing-for-readers`. `docs/tooling.md` holds the inventory, the review criteria and the survey verdicts.
 - Related: ADR-0004 (the `agent_skills` mapping and the GSD configuration policy) and ADR-0012 (the npm developer tools
   are outside the licence check and pass through the AIDEV-04 gate instead).
 - Revisit a deferred verdict when its phase starts or when its blocker is lifted, for example when the Spring Boot
   plugin can be pinned by commit, and revisit a deferred Kotlin backend skill when its trigger in `docs/tooling.md`
   fires. Revisit the exception for the spike-findings skill if GSD changes its wrap-up path. When Axoniq publishes the
   DCB skill in a marketplace, replace the vendored copy with a pinned plugin. When the repository-local plugin of
-  AIDEV-02 lands, move the `verify-touched-modules`, `upstream-contribution`, `orchestrate-gsd` and
-  `reconcile-knowledge` skills into it.
+  AIDEV-02 lands, move the `verify-touched-modules`, `upstream-contribution`, `orchestrate-gsd`, `reconcile-knowledge`
+  and `writing-for-readers` skills into it.
