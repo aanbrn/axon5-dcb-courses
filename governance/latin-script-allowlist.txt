@@ -1,0 +1,33 @@
+# Allowlist of the latin-script step of scripts/lint.sh (docs/tooling.md, section Lint).
+#
+# The step fails on every letter outside the Latin script in a tracked text file, in the planning artifacts and the
+# agent files too, because every artifact of the repository is in English (.claude/CLAUDE.md, Constraints). This file
+# lists the exceptions, per file and per code point.
+#
+# Format. Every line that is not blank and does not start with `#` is one entry: the repository path exactly as
+# `git ls-files` prints it, then one or more code points `U+XXXX` (four to six uppercase hex digits), separated by
+# blanks. The path is everything before the first run of blanks that is followed by `U+`. A listed code point passes in
+# that file only. Entries hold code points and not letters, so a reviewer sees which letter is allowed (a Greek capital
+# alpha looks like a Latin capital A) and this file stays free of the letters it excuses.
+#
+# The step fails on an entry that is malformed, that lists a path twice, that lists a code point the step would not flag
+# (a Latin letter, or a Common letter such as U+00B5), whose path is not a tracked text file, or whose file no longer
+# holds a listed code point, so the list cannot outgrow the tree. Paths have no allowlist: rename the file instead.
+#
+# This file is governed (governance/governed-paths.txt, `governance/**`): a change to it can excuse text in another
+# language. Every entry carries the reason it exists. When the step reports a letter, choose in this order: translate the
+# text; otherwise list the code points here when they are test data, a proper name or quoted upstream text.
+
+# The resolved debug record of the CourseName idempotence finding quotes the Greek sigma forms (capital alpha, capital
+# sigma, small alpha, final sigma, small sigma) that lower casing maps by their position in a word.
+.planning/debug/resolved/course-name-not-idempotent.md U+0391 U+03A3 U+03B1 U+03C2 U+03C3
+
+# Test data: a cell of Cyrillic letters and a cell of double-width Han characters, which prove that MarkdownTable pads by
+# display width.
+backend/architecture-rules/src/test/kotlin/io/github/aanbrn/courses/architecture/catalogue/MarkdownTableTest.kt U+041F U+0432 U+0435 U+0438 U+043C U+0440 U+0442 U+65E5 U+672C
+
+# The KDoc of CAPITAL_LUNATE_SIGMA_SYMBOL names the final and the small sigma that NFKC and lower casing produce.
+backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/CourseNameTest.kt U+03C2 U+03C3
+
+# ADR-0022 quotes the Greek sigma forms to show that lower casing is not case folding.
+docs/adr/0022-valid-by-construction-command-values.md U+0391 U+03A3 U+03B1 U+03C2 U+03C3
