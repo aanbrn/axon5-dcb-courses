@@ -1,0 +1,367 @@
+---
+id: "UP-0034"
+product: "gsd"
+product-version: "1.24.0"
+status: "open"
+workaround: false
+upstream: []
+reported: null
+updated: "2026-12-13"
+---
+
+# UP-0034: `generate-claude-md` keeps no record of what it wrote, so `--auto` has to guess which managed sections a person edited
+
+## Symptom
+
+`gsd-tools generate-claude-md --auto` is meant to leave the sections of `.claude/CLAUDE.md` that a person edited and to
+regenerate the others. GSD stores nothing about what it wrote last time, so `--auto` predicts what a write would leave
+on disk for the text it generates now and compares that with the section. Two faces of that guess reach a user.
+
+- A section that nobody edited is reported as `Skipped (manually edited)` and left as it is. In the scenario S1 below, a
+  source document (`.planning/codebase/CONVENTIONS.md`) gets a new bullet after the last write, and `--auto` answers
+  `Generated 3/6 sections. Fallback: project, skills. Skipped (manually edited): conventions.` The conventions section
+  was never touched, and its text is now stale.
+- A hand edit inside a managed section is lost on a plain run (S2), while `--auto` keeps it and gives the same message
+  as for the unedited section (S3). The message does not tell the two cases apart.
+
+A user reaches `generate-claude-md` and `--auto` through the CLI (`gsd-tools generate-claude-md`) and through the
+`new-project` workflow, which runs `gsd_run query generate-claude-md --output "$INSTRUCTION_FILE"` without `--auto`
+(`gsd-core/workflows/new-project.md` line 1163). At `03712c37e`, the head of
+[open-gsd/gsd-core#7103](https://github.com/open-gsd/gsd-core/pull/7103), that is the only workflow, command or agent
+file that names the command, and none of them passes `--auto`. This is about to change: the maintainer ruling on
+[#7107](https://github.com/open-gsd/gsd-core/issues/7107) of 2026-12-12 ([UP-0027](0027-gsd-map-codebase-claude-md-not-refreshed.md))
+makes `--auto` the last step of `/gsd-map-codebase`, and "hand-edited sections stay untouched" is part of that ruling.
+A wrong answer of `--auto` then stops being a rare event of a power user and becomes a routine step of every refresh.
+
+Why the question comes up now: every review round of #7103 (the fix of
+[#7040](https://github.com/open-gsd/gsd-core/issues/7040), recorded in
+[UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)) found a new case where the prediction and the real write
+disagree, and three open bugs will change the text or the normalizer that the prediction depends on:
+[#7037](https://github.com/open-gsd/gsd-core/issues/7037) (link imports, [UP-0022](0022-gsd-claude-md-link-mode-relative-imports.md)),
+[#7038](https://github.com/open-gsd/gsd-core/issues/7038) (embed drops content,
+[UP-0023](0023-gsd-claude-md-embed-mode-drops-content.md)) and
+[#7119](https://github.com/open-gsd/gsd-core/issues/7119) (fenced blocks,
+[UP-0028](0028-gsd-markdown-write-changes-fenced-blocks.md)).
+
+Impact on this repository: `.claude/CLAUDE.md` holds its hand-written text outside every managed section. The file
+starts with the project start marker, so nothing sits above it. The paragraph "No deviation from GSD" sits between the
+workflow end marker and the profile section, and the sections from "Decision Precedence" to "Working Rules" follow the
+profile end marker. The author's decision of 2026-12-05 to keep the managed Stack, Conventions and Architecture sections
+as they are ([UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)) stays in force, and this record changes nothing
+in the file. The product `gsd` has no pinned key that the dependency-update advisory compares, so the advisory never
+shows this record.
+
+## Minimal reproduction
+
+Run on 2026-12-13 with the built `gsd-core/bin/gsd-tools.cjs` of a build of `03712c37e` in a local worktree of the
+upstream clone, and with nothing else of GSD installed. Each case ran in a fresh `mktemp -d` directory outside any git
+repository, with `env -i` and only `PATH`, `HOME` and `TMPDIR` set, the last two inside the case directory, and with no
+`.planning/config.json`. Paths below are relative to the project directory.
+
+Fixture, three files under `.planning/codebase/`, each a `#` heading, a `##` heading and one bullet:
+
+```text
+STACK.md          # Technology Stack / ## Languages / - Kotlin 2.4
+CONVENTIONS.md    # Conventions / ## Naming / - Classes use PascalCase.
+ARCHITECTURE.md   # Architecture / ## Layers / - Hexagonal.
+```
+
+The first run is `node <build>/gsd-core/bin/gsd-tools.cjs generate-claude-md`. It creates `.claude/CLAUDE.md` with the
+generated sections `stack`, `conventions`, `architecture` and `workflow`, and the fallback text for `project` and
+`skills`. The three cases continue from there:
+
+1. S1, the source changes after the last write. Append the line `- Extra bullet appended later.` to
+   `.planning/codebase/CONVENTIONS.md`, then run `generate-claude-md --auto`. The message is
+   `Generated 3/6 sections. Fallback: project, skills. Skipped (manually edited): conventions.`, with
+   `sections_skipped: ["conventions"]`. Nobody edited the section.
+2. S2, a hand edit lost. Add the line `- hand edit` inside the conventions section of `.claude/CLAUDE.md`, right before
+   `<!-- GSD:conventions-end -->`, then run `generate-claude-md` without `--auto`. The message is
+   `Generated 4/6 sections. Fallback: project, skills.`, there is no skipped section, and `- hand edit` is gone from the
+   file.
+3. S3, the control. The same edit, then `generate-claude-md --auto`. The message is
+   `Generated 3/6 sections. Fallback: project, skills. Skipped (manually edited): conventions.`, the file still holds
+   `- hand edit`, and the message is word for word the one of S1.
+
+The `claude_md_path` of every answer lay inside its case directory.
+
+### The re-spacing probe (research assumption A4)
+
+The question behind the probe: if GSD hashes a section from normalized text and then hands the document to the write,
+which normalizes again, can the second normalization change bytes that the hash covers, or hand text outside the
+markers?
+
+How the build was tied to the ref: the worktree's `HEAD` was `03712c37ea9824d5cc0677c5a31bb6621d4ff6ae`, and its
+`gsd-core/bin/lib/*.cjs` files are build output that git ignores. For all 298 non-declaration `src/**/*.cts` files at that ref
+(subdirectories included), `ts.transpileModule` with the compiler options that `tsconfig.build.json` yields, run with
+the worktree's own TypeScript 6.0.3, gave text equal to the built file: 298 equal, 0 different, 0 missing, among them
+`shell-command-projection`, `markdown-line-diff` and `profile-output`. Nothing was built, checked out or written in the
+worktree, and its `git status --porcelain --untracked-files=all` was identical before and after the run.
+
+The probe calls only `normalizeContent('CLAUDE.md', …)` of that build, so nothing touches disk.
+
+- Hand text outside the markers whose spacing a whole-document normalization would change: a `#` heading followed
+  directly by a paragraph line, a `##` heading followed directly by a two-item list, and a closing paragraph.
+- The prior, standing for the file on disk: that hand text, an empty line, then a `stack` section with the markers that
+  `buildSection` writes, holding `## Technology Stack`, an empty line and one bullet.
+- The document for N pairs: the same text and markers, the section body holding `## Technology Stack`, an empty line and
+  N raw pairs, each a `## H<i>` line directly followed by a `- b<i>` line, joined by single newlines as the generators
+  return them.
+- Pass 1 is `normalizeContent` of the document with that prior. Pass 2 is `normalizeContent` of pass 1 with the same
+  prior, which is what `platformWriteSync` would do to a stamped document written without `verbatim` over the same
+  file.
+
+Result:
+
+```text
+A4 n=20  pass1_keeps_hand=true pass2_changed=false pass2_keeps_hand=true
+A4 n=120 pass1_keeps_hand=true pass2_changed=true  pass2_keeps_hand=false
+A4-BOUNDARY pass2_first_change=101 pass1_first_rewrite=200 max_scoped_edit_distance=400
+```
+
+So the hazard of the research is real on the ref. With 20 pairs the second pass changes nothing. With 120 pairs the first
+pass stays scoped and keeps the hand spacing, and the second pass takes the whole-document path and re-spaces the hand
+text. Over a sweep from 1 to 300 pairs, the second pass first changes the document at 101 pairs and the first pass first
+re-spaces the hand text at 200 pairs. The raw document has two lines per pair and the normalized one four, so the second
+pass crosses the limit of 400 changed lines (`MAX_SCOPED_EDIT_DISTANCE`) at half the size.
+
+Three more probes, with the same prior:
+
+```text
+MARKER changed_with_prior=false changed_without_prior=true
+CRLF normalizes_back=false
+VERBATIM unchanged=true
+CONTROL regular_hand marker_changed_without_prior=false crlf_normalizes_back=true
+```
+
+- `MARKER`: a start marker with an added attribute `sha256:` of 16 hex characters after `source:`, in the normalized
+  20-pair document, is left alone when normalized with the prior.
+- Without a prior the same document changed, and so did the CRLF copy. That is not the attribute and not the CRLF
+  conversion. With no prior the normalizer re-spaces the whole document, and the hand text of this probe has irregular
+  spacing. The `CONTROL` line repeats both probes with hand text that is already in canonical spacing, and then neither
+  the attribute nor the CRLF copy changes anything. The research recorded the two probes as unchanged because it ran
+  them on a regular document.
+- `VERBATIM`: `normalizeContent` with `verbatim: true` returns the 120-pair document unchanged, prior or not.
+
+## Root cause
+
+### How `--auto` decides today
+
+At `03712c37e`, `src/profile-output.cts`:
+
+- `buildSection` (lines 345 to 351) writes `<!-- GSD:<name>-start source:<file> -->`, the body and
+  `<!-- GSD:<name>-end -->`. Every reader finds a marker by the prefix `<!-- GSD:<name>-start` and the first `-->`
+  after it (`extractSectionContent` 334 to 343, `updateSection` 353 to 364), so an attribute added after `source:` is
+  read by this code and by older releases. The managed sections are `project`, `stack`, `conventions`,
+  `architecture`, `skills` and `workflow` (line 1237). The profile section has bare markers and is outside `--auto`.
+- `classifyAutoSection` (lines 381 to 419) answers `edited`, `replace` or `current`. It builds the section as the write
+  would leave it, by normalizing the whole document through `normalizeContent(outputPath, document, { prior })` with the
+  prior of `markdownWritePrior(outputPath)` (line 1366), and compares that with the body generated now and with the
+  fallback body of the current runtime. Its comments name the cases it keeps as written only.
+- GSD stores no record of what it wrote. The limits that #7103 documents follow from that: the fallback text of an older
+  release or another runtime, a source document that changed after the last write, and the effects of the 400-line scope
+  and of the 2 MiB bound on the prior.
+- There is no opt-out. A section whose markers a person removed is appended again at the end of the file (lines 1402 to
+  1405 and `updateSection`).
+- Of the six generators, four are lossy filters of a source document (`project` keeps a subset of
+  `.planning/PROJECT.md`; `stack`, `conventions` and `architecture` keep the headings, bullets and table rows of their
+  documents), `skills` builds a table from `SKILL.md` front matter, and `workflow` is a constant of the code.
+
+`src/shell-command-projection.cts`: `normalizeContent` (line 1537) returns the content unchanged when
+`opts.verbatim === true` (line 1539), `MAX_PRIOR_BYTES` is 2 MiB (line 1646), and `markdownWritePrior` is at line 1687.
+`src/markdown-line-diff.cts` line 19: `MAX_SCOPED_EDIT_DISTANCE = 400`. `classifyAutoSection` exists only on the head of
+#7103: a read of `src/profile-output.cts` at the tag v1.25.0 finds `detectManualEdit` and no `classifyAutoSection`, and so
+does `next`. The marker writer is the same on `next`
+([`buildSection` at `f39554d`](https://github.com/open-gsd/gsd-core/blob/f39554d356b04823d6f754248f26ed5648cab21d/src/profile-output.cts#L345-L351)).
+
+### The three ideas
+
+1. A fingerprint of the persisted section in its start marker. After GSD assembles the document and normalizes it once,
+   it hashes each managed section and adds the hash as an attribute of the start marker, for example
+   `<!-- GSD:stack-start source:codebase/STACK.md sha256:3f2a9c1d4e5b6a70 -->`, then writes the result with
+   `verbatim: true`. `--auto` compares the hash of the section on disk with the recorded one: equal means GSD wrote
+   exactly these bytes and nobody changed them, different means edited. It detects any edit made outside GSD (an
+   editor, Claude Code, another agent, a formatter), at the next run. Older releases read the marker by prefix, rewrite
+   it without the attribute on their next write, and the section falls back to today's comparison. In link mode the
+   section is a heading and an `@` import line, and the fingerprint covers the import line. Verdict: the mechanism that
+   removes the guess.
+2. An explicit keep marker that a person adds, for example a `keep` attribute in the start marker. `--auto` and the plain
+   run skip the section before any comparison. It protects only a person who remembers it, so an unmarked edit is lost
+   as today. It needs no migration and answers the missing opt-out. Verdict: a useful small addition to idea 1, not the
+   mechanism. It adds a concept, so it would be a feature request.
+3. A GSD workflow that routes an edit to the source of the section. For `stack`, `conventions` and `architecture` the
+   generators are lossy filters, so there is no deterministic way back from the embedded text to the source line, and
+   `workflow` has no user-owned source. It cannot see an edit made in an editor or by an agent's direct edit. The
+   existing `hooks/gsd-workflow-guard.js` is advisory, off by default and Claude Code only, and the maintainers kept the
+   rule that repository edits start from a GSD command flat
+   ([`.out-of-scope/claude-md-direct-edit-carve-out.md`](https://github.com/open-gsd/gsd-core/blob/next/.out-of-scope/claude-md-direct-edit-carve-out.md)).
+   Verdict: a good practice to document ("put hand text outside the markers or in the source document"), not a detector.
+
+### Prior art
+
+Tools that must know whether generated text was edited keep a checksum in the generated region or outside the file. The
+in-file form travels with the file through git, copies and CI. The outside form needs its sidecar committed with the
+file, and `.claude/CLAUDE.md` may be committed while `.planning/` is not, depending on `commit_docs`.
+
+| Tool                    | How it tells generated from hand-written                                                                    | Hash in the marker | State outside the file |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------ | ---------------------- |
+| cog                     | `[[[end]]]` carries a checksum of the output, and cog stops to avoid overwriting edited output              | yes, end marker    | no                     |
+| Go generated files      | the header `// Code generated … DO NOT EDIT.`, a convention for humans and tools                            | no                 | no                     |
+| terraform-docs          | `BEGIN_TF_DOCS` and `END_TF_DOCS` comments, the region is replaced, manual changes in replace mode are lost | no                 | no                     |
+| Ansible `blockinfile`   | `# {mark} ANSIBLE MANAGED BLOCK` markers, the module updates the block                                      | no                 | no                     |
+| `Gazelle`               | a `# keep` comment on a rule, attribute or value, honored on every run                                      | n/a                | no                     |
+| `dpkg` `conffiles`      | the md5sum of the shipped file in the `dpkg` database, compared on upgrade                                  | no                 | yes                    |
+| Flyway `validate`       | a checksum per applied migration in the schema history table                                                | no                 | yes                    |
+| Copier update           | regenerates the old template version and diffs it against the project; answers in `.copier-answers.yml`     | not documented     | yes                    |
+| Yeoman                  | every write over an existing file goes through a conflict prompt                                            | no                 | no                     |
+| GSD installer (in-repo) | a SHA-256 per installed file in `gsd-file-manifest.json`, modified files backed up to `gsd-local-patches/`  | n/a                | yes                    |
+
+Sources, read for the research of 2026-12-13: the cog documentation (running cog, `-c`), `go help generate` on pkg.go.dev, the
+terraform-docs output configuration page, the Ansible `blockinfile` module page, the Gazelle reference, the Debian wiki
+page on `dpkg` `conffiles`, the Flyway `validate` documentation, the Copier updating page, the Yeoman file system page and
+`bin/install.js` of GSD at the ref (the manifest and local-patches constants at lines 10700 to 10706, `saveLocalPatches` from line 11339). Not checked: `JHipster`, OpenAPI Generator,
+`doctoc`, markdown-magic, migration checksums of Rails and Django, and agent-file tools beyond a search hit for OpenSpec.
+Two cells rest on documentation that was not read in full (cog on output without a checksum, `dpkg` on a `conffile` without
+a stored checksum), and the table does not rely on them.
+
+### Recommendation
+
+Propose idea 1 as an enhancement of existing behavior, in the narrow form below, and ask whether the maintainers want
+ideas 2 and 3 at all.
+
+- What the hash covers. The text between the `-->` that closes the start marker and the start of the end marker, as
+  `extractSectionContent` returns it, in the canonical form of the #7103 contract: line endings, runs of empty lines and
+  white space at the ends do not count, any other change does. The `source:` attribute is not hashed, because GSD
+  refreshes it. Exact bytes instead would turn a blank line or a formatter pass into an edit.
+- One explicit normalization, then a verbatim write. GSD normalizes the assembled document once (the call that
+  `classifyAutoSection` already makes), computes and stamps the hashes from that text, and writes the result with
+  `verbatim: true`. The reason is the A4 result above: with a large regenerated section, a second normalization on the
+  write changes a document whose first pass kept the hand text, and it can re-space the hand text outside the markers
+  after the hash was taken. The write then stores exactly the bytes that the hash describes.
+- The stamping rule. A fingerprint means that GSD wrote exactly these bytes or verified them as its own. GSD stamps only
+  the sections it replaced in this run and the sections that the legacy comparison judged unedited or current, and never
+  a section classified as edited, because stamping would bless the edit and the next run would overwrite it. An edited
+  section keeps its old marker and stays edited until a plain run regenerates it.
+- Migration. A section without a fingerprint takes today's comparison unchanged, and the first write that classifies it
+  as replace or current stamps it. Files written by 1.24 or earlier have none, so the benefit starts after one run of a
+  release that stamps. Ordering matters: if the generator changes of #7037 and #7038 ship before any stamping run,
+  sections written by the older generator mismatch the new body and read as edited, which is the case the triage of
+  #7037 warns about.
+- What it resolves and what it does not. It removes the guess for every stamped section: fallback text of an older
+  release or another runtime, a source document changed after the last write, the 400-line and 2 MiB effects, and every
+  later change of a generator or of the normalizer. It does not answer whether the generator's output changed since the
+  last write; that still compares the body generated now with the section on disk. A second attribute holding a hash of
+  the raw generated body would answer it without prediction, at the cost of a longer marker.
+- The keep marker as an optional small addition: a feature request only if the maintainers want an opt-out, because
+  removing the markers today appends the section again.
+- The edit workflow as documentation only: one sentence in `docs/CONFIGURATION.md` or the feature page that hand text
+  belongs outside the markers or in the source document.
+- Trade-offs. Gains: an exact, version-independent answer to "did a person change it". Costs: a longer marker line and
+  one more diff line per regenerated section, a change in how `generate-claude-md` writes (the verbatim write), a benefit
+  that lags the first stamping release, and a fingerprint that is tamper-evident but not tamper-proof (a person who edits
+  the text and fixes the hash is, for the file, not an edit). Hazards: a formatter or pre-commit hook that rewrites
+  `CLAUDE.md` turns its sections into "edited" until a plain run, which is why the canonical form matters, and a plain
+  run still overwrites an edited section silently, as documented, unless the maintainers want a backup like
+  `gsd-local-patches/` or a refusal like the one of #3689.
+
+### Questions for the maintainers
+
+1. Is a fingerprint attribute on the start marker acceptable, or does the project prefer state outside the file, such as
+   a manifest like `gsd-file-manifest.json`? This is the one question the upstream text asks.
+2. What counts as an edit: the #7103 contract (line endings, runs of empty lines and white space at the ends do not
+   count), or any byte change? Does a Markdown formatter pass over `CLAUDE.md` count?
+3. May the write for `CLAUDE.md` normalize once explicitly and then write verbatim, so that the hash is of the persisted
+   bytes? Is there an existing seam that returns the persisted text of a write that the project would rather use?
+4. Ordering: should the fingerprint ship before the generator changes of #7037 and #7038 and the normalizer change of
+   #7119, so that files written in between are recognized as GSD's own? What should `--auto` do for a section without a
+   fingerprint whose text matches no known body once generator output has changed?
+5. Should a plain `generate-claude-md` keep overwriting an edited section silently, back it up, or refuse? Is a way to
+   take over a section wanted, as a keep marker or otherwise?
+6. Is "put hand text outside the markers or in the source document" the documented answer for hand edits, and should it
+   be written down in `docs/CONFIGURATION.md` or the feature page whatever the mechanism?
+
+### Relation to open work
+
+The proposal builds on #7103 and replaces its prediction only for stamped sections, so it is proposed next to #7103, not
+against it. #7103 is open, its head is `03712c37e`, its merge state is `blocked`, and its only review (CHANGES_REQUESTED
+by the maintainer, 2026-12-10) is of an older head. #7037, #7038, #7040, #7107 and #7119 are open with `confirmed-bug`.
+#6159 (link mode as the default for stack, conventions and architecture) is open with `approved-enhancement`, and its
+text keeps `embed` available. The time of publication is the author's decision. The latest release is v1.25.0
+(2026-12-12), and `governance/gsd-version` pins 1.24.0.
+
+## Workaround
+
+None, in code or in a marker. This repository keeps its hand text outside the managed sections, as the Symptom section
+describes, and the managed Stack, Conventions and Architecture sections stay as they are (the author's decision of
+2026-12-05 in [UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)).
+
+## Removal criteria
+
+Not applicable while there is no workaround. The record moves to `reported` when the proposal is posted, with its link
+and date, to `fixed-upstream` when a released GSD version records a baseline for its managed sections (the fingerprint
+or another form that the maintainers choose) and `--auto` uses it, and to `wont-fix` if the maintainers decline.
+
+## How to verify removal
+
+On that release, rerun S1 to S3 of the reproduction: S1 regenerates the unedited section and reports no skipped
+section, and S3 still keeps the hand edit. Then rerun the A4 construction through the CLI with a large regenerated
+section (more than 100 heading-and-bullet pairs in a source document, hand text with irregular spacing around the
+markers) and check that the fingerprint recorded in each start marker equals the hash of the section on disk, and that
+the hand text is byte for byte what it was.
+
+## Prior reports
+
+The research of this task searched on 2026-12-13 with GET only: `gh search issues --include-prs` for `CLAUDE.md`,
+`generate-claude-md`, `managed sections`, `claude-md`, `GSD markers`, `hand-edited`, `manually edited`, `checksum`,
+`do not edit` and `claude_md_assembly`, and a read-only GraphQL `search` of Discussions for `CLAUDE.md`,
+`generate-claude-md`, `managed section` and `hand edit`. No result proposed a hash, a keep marker or an edit workflow
+for `CLAUDE.md`.
+
+Repeated on 2026-12-13, all reads, `gh api --method GET` for the REST API and `curl --get` for the public Discussions
+pages (REST has no endpoint for the discussion categories, and GraphQL needs POST). `search/issues` with
+`q=repo:open-gsd/gsd-core <term>`, issues and pull requests in every state, the totals being token matches:
+
+| Query                | Total | Related results                                                                                                 |
+| -------------------- | ----- | --------------------------------------------------------------------------------------------------------------- |
+| `fingerprint`        | 154   | none; the hits are the verification fingerprint (#5056 family, #4623, #4894) and a plan-checker fix             |
+| `checksum`           | 25    | none; installer migration checksums (#670, #675) and a few unrelated items                                      |
+| `sha256`             | 69    | #7107, which is about the refresh and proposes no hash; the rest is the verification digest and unrelated items |
+| `"manually edited"`  | 5     | #7040, #7103, #7107                                                                                             |
+| `hand-edited`        | 339   | #7103, #7040, #7107, #7037, #3689 and unrelated items                                                           |
+| `"managed section"`  | 11    | #7103, #6159, #7040, #7037, #7107 and two Codex config items                                                    |
+| `generate-claude-md` | 1702  | #7037, #7129, #7119, #6159, #7038, #7040, #7107, #7103                                                          |
+| `"keep marker"`      | 45    | none; unrelated markers                                                                                         |
+| `"do not edit"`      | 156   | #7107, #5036, #6159 and unrelated items                                                                         |
+
+The Discussions search page (`discussions_q`) for `CLAUDE.md` listed three topics (2921, 5294, 2298), for
+`generate-claude-md` six (2921, 2298, 742, 2937, 2749, 655) and for `fingerprint` one (2921), none about the ownership of
+sections of `CLAUDE.md`. The Discussions categories are announcements, eos-registry, general, ideas, polls, q-a and
+show-and-tell, and the repository has no `.github/DISCUSSION_TEMPLATE` (a 404), so no category has a form. The newest
+activity in Ideas is dated 2026-10-14, and its latest topics (5385, 5264, 3837, 3759) show no comment.
+
+Related items and how each differs:
+
+- [#1098](https://github.com/open-gsd/gsd-core/issues/1098) (closed, fixed): a file without GSD markers is left alone
+  unless `--force`. The only ownership decision so far; it does not decide anything about text inside the markers.
+- [#3689](https://github.com/open-gsd/gsd-core/issues/3689) and
+  [#3828](https://github.com/open-gsd/gsd-core/pull/3828) (merged 2026-08-24): a ledger write refuses when the rendered
+  table disagrees with its JSON source. A precedent for refusing instead of overwriting a derived region.
+- [#6159](https://github.com/open-gsd/gsd-core/issues/6159) (open, `approved-enhancement`): which text the generated
+  file should hold. Makes link mode the common case; it does not touch the question of which sections a person edited.
+- [#7037](https://github.com/open-gsd/gsd-core/issues/7037), [#7038](https://github.com/open-gsd/gsd-core/issues/7038)
+  and [#7119](https://github.com/open-gsd/gsd-core/issues/7119): they change the generated text or the normalizer and
+  so change what a prediction says; none records what was written.
+- [#7040](https://github.com/open-gsd/gsd-core/issues/7040) and
+  [#7103](https://github.com/open-gsd/gsd-core/pull/7103): the prediction that this record would replace for stamped
+  sections.
+- [#7107](https://github.com/open-gsd/gsd-core/issues/7107): makes `--auto` a routine step.
+- [#7129](https://github.com/open-gsd/gsd-core/issues/7129) (open): `generate-claude-md` with `--output` set to a FIFO;
+  unrelated to the question.
+- `.out-of-scope/claude-md-direct-edit-carve-out.md` (from #5036, 2026-09-27): the rule that repository edits start from a
+  GSD command is deliberate. It concerns repository edits, not edits of `CLAUDE.md`.
+
+Nothing was published: no issue, comment, reaction or label, and no `gh` command other than `gh api --method GET`. The
+forms were read on 2026-12-13 from `next`: `enhancement.yml` (blob `436ee9b35919d1d9697b45e70134121c3c32ca98`, labels
+`enhancement` and `needs-review`) and `feature_request.yml`, with `blank_issues_enabled: false` in `config.yml`.
+CONTRIBUTING sends an improvement of existing behavior straight to the Enhancement form and waits for
+`approved-enhancement`, and a feature needs `approved-feature` after "Discuss first". Five recent enhancement issues
+(#7186, #7154, #7139, #7135, #7134) were labeled `approved-enhancement` within about an hour to three days.
