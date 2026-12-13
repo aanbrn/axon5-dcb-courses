@@ -397,7 +397,7 @@ the author's decision. The refresh that the maintainer ruled for #7107 depends o
 ([UP-0027](0027-gsd-map-codebase-claude-md-not-refreshed.md)). The record stays `reported`, because the lifecycle of
 ADR-0013 moves it to `fixed-upstream` only when a released GSD version contains the fix.
 
-Answer to the review, prepared on 2026-12-13 and not published yet: eight commits on top of `a36ac28eb5`, the last
+Answer to the review, prepared on 2026-12-13: eight commits on top of `a36ac28eb5`, the last
 `03712c37ea9824d5cc0677c5a31bb6621d4ff6ae`, in the local clone. The merge-tree check against `next` at `2154f58acd`
 showed no conflict, so `next` was not merged again; the merge base stays `a2e507b7d6`. Probes on builds of the merge base
 and of the published head showed that Minor 1 was more than a wrong report: an unedited section that the write had
@@ -425,6 +425,17 @@ focused Codex check of `3f7b9b00f`, CodeRabbit run 4 on `a2090a80f`, and a fact 
 reply and the body. Every finding was fixed in code or text, except the two that the Contract answers and the
 documented limit above. The 37 tests of the `#7040` block pass; against a build of the merge base 17 fail (13 fix rows
 and 4 properties) and 20 pass.
+
+Publication on 2026-12-13, approved by the author: the branch was pushed without force from `a36ac28eb5` to
+`03712c37e`, the body was replaced (new head, the changed fix and limit wording, 37 tests, and the full suite in a Linux
+container at `03712c37e` with exit 0: 67,849 tests, 67,525 pass, 0 fail, 323 skipped, 1 todo; a first run at that head
+had one failure in `tests/claude-local-uninstall-settings-local.test.cjs`, `ENOENT` under `hooks/dist/`, which passed on
+the rerun), and the reply was posted at 10:45:25Z
+([comment](https://github.com/open-gsd/gsd-core/pull/7103#issuecomment-7670785836)); the body and the reply read back
+equal to the approved texts. The review request to trek-e through the API returned 404 for the pull request's author,
+so the author's agent pressed "Re-request review" in a browser session the author signed in to, at 10:47:02Z. On
+`03712c37e` every check passed or was skipped except `Reviewed or maintainer`, which waits for a maintainer's approval.
+Next step: wait for trek-e's review; the fingerprint todo of 2026-12-13 starts now.
 
 Title: bug(generate-claude-md): `--auto` treats unedited embedded stack, conventions and architecture sections as manually edited because it compares against text from before normalization
 
