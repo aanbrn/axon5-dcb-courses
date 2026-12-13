@@ -2,10 +2,11 @@
 id: "UP-0034"
 product: "gsd"
 product-version: "1.24.0"
-status: "open"
+status: "reported"
 workaround: false
-upstream: []
-reported: null
+upstream:
+  - "https://github.com/open-gsd/gsd-core/issues/7206"
+reported: "2026-12-13"
 updated: "2026-12-13"
 ---
 
@@ -379,7 +380,7 @@ of the Ideas category have no comment while five recent enhancement issues were 
 days. The fingerprint changes how `--auto` decides and not what a user runs, so it fits the form's first checkbox; the
 keep marker and the workflow are features and appear in the text only as alternatives.
 
-Status on 2026-12-13: not posted. Review round 1 (fact pass and reader pass by a fresh agent and by Codex) changed the
+Review round 1 (fact pass and reader pass by a fresh agent and by Codex) changed the
 text: the #7107 ruling offers `--auto` only when a section still holds fallback text, so it is not a routine step; a
 section already skipped by today's comparison stays unstamped after an upgrade; the write must keep skipped sections
 byte for byte, because a large regenerated sibling can re-space the whole document (Codex reproduced that on the build of
@@ -400,6 +401,12 @@ text outside the markers unchanged (one normalization already re-spaces it from 
 above 2 MiB, and that a run without `--auto` still regenerates every section. A repeated search on 2026-12-13 found no
 proposal of a fingerprint; #6104 generates a region in GSD's own files with a parity check, not in a user's
 `CLAUDE.md`. By the stopping rule of two rounds, the text goes to the author next.
+
+Publication on 2026-12-13, approved by the author: the text below was posted as
+[open-gsd/gsd-core#7206](https://github.com/open-gsd/gsd-core/issues/7206) at 13:22:43Z with `gh issue create`, and its
+body read back equal to the approved text. A bot labeled it `needs-triage`. Next step: wait for the maintainers' answer
+to the question in the start marker or a manifest; a pull request waits for `approved-enhancement`. The record stays
+`reported` until a released GSD version contains a change.
 
 Title: enhancement(generate-claude-md): stamp a fingerprint on each managed section so `--auto` knows what was hand-edited
 
