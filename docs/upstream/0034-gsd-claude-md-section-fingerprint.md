@@ -387,7 +387,19 @@ byte for byte, because a large regenerated sibling can re-space the whole docume
 unpaired markers fall back to today's comparison; the stricter answer for a removed write-added blank line and the
 one-time false edit in teams that mix releases are named as limits; removing the markers of one section re-appends it
 only while another GSD marker remains, so that argument was dropped; and the idea was already mentioned in the reply on
-#7103, which the text now says. The text awaits the second review round and the author's approval and choice of time.
+#7103, which the text now says. Review round 2 (Codex fact and reader passes and a fresh reader pass; the fresh fact
+pass was cut off by a network failure and reran) changed it again: a fingerprint is written and read only for one
+ordered marker pair, because today a missing end marker makes `--auto` append a second section (Codex reproduced that),
+and marker text inside a source must not shorten the span; the write carries skipped and untouched sections into the
+file unchanged and normalizes only what it regenerates; an unstamped section judged unedited gets only a marker change;
+the 400 limit is an edit distance and the 2 MiB bound applies to the existing file; the #7107 offer needs fallback text
+for a section whose map document exists and the user's consent; a mixed-release false edit lasts until a plain run;
+and the #7037 triage concerns the old import line. The rerun fresh fact pass added that the write must also keep the
+text outside the markers unchanged (one normalization already re-spaces it from 200 regenerated pairs, and always above
+2 MiB), that the #7107 offer is planned and not yet added, that the stricter answer also covers blank-line-only changes
+above 2 MiB, and that a run without `--auto` still regenerates every section. A repeated search on 2026-12-13 found no
+proposal of a fingerprint; #6104 generates a region in GSD's own files with a parity check, not in a user's
+`CLAUDE.md`. By the stopping rule of two rounds, the text goes to the author next.
 
 Title: enhancement(generate-claude-md): stamp a fingerprint on each managed section so `--auto` knows what was hand-edited
 
@@ -409,13 +421,13 @@ How `gsd-tools generate-claude-md --auto` decides that a person edited a managed
 
 1. `gsd-tools generate-claude-md` writes the three sections.
 2. I add a bullet to `.planning/codebase/CONVENTIONS.md`.
-3. `gsd-tools generate-claude-md --auto` answers `Generated 3/6 sections. Fallback: project, skills. Skipped (manually edited): conventions.`, and the conventions section keeps its old text, without the new bullet.
+3. `gsd-tools generate-claude-md --auto` returns `sections_skipped: ["conventions"]` with the message `Generated 3/6 sections. Fallback: project, skills. Skipped (manually edited): conventions.`, and the conventions section keeps its old text, without the new bullet.
 
-The section is skipped because GSD keeps no record of what it wrote. `--auto` can only compare the section on disk with the text it would generate now. After the source changed, the two differ, and that difference looks the same as a hand edit. A real hand edit gets the same answer: in a separate copy of the project where I added `- hand edit` to the conventions section, `--auto` kept it and printed the same message, and a run without `--auto` removed it. So the message cannot tell a stale section from an edited one.
+The section is skipped because GSD keeps no record of what it wrote. `--auto` can only compare the section on disk with the text it would generate now. After the source changed, the two differ, and that difference looks the same as a hand edit. A real hand edit gets the same answer: in a separate copy of the project where I added `- hand edit` to the conventions section, `--auto` kept it and printed the same message, and a run without `--auto` removed it. From the result alone, neither a person nor a workflow can tell a stale section from an edited one.
 
-v1.25.0 compares the section with the generated text after trimming it and collapsing blank lines. #7103 also predicts how the write will space that text, and it documents what the prediction still misses: fallback text other than the one the current runtime writes, a source that changed (as above), spacing that an earlier write left, and sections whose rewrite goes beyond the write's scoped re-spacing (400 changed lines, or a file over 2 MiB).
+v1.25.0 compares the section with the generated text after trimming it and collapsing blank lines. #7103 also predicts how the write will space that text. The write normally re-spaces only the lines it changes, but it re-spaces the whole file when the change is larger than 400 lines of edit distance or when the existing file is over 2 MiB. #7103 documents what its prediction still misses: fallback text older than the one the current runtime writes, a source whose generated text changed (as above), and spacing that differs from what a write into today's file would produce, such as spacing an earlier write left.
 
-Today a person runs `--auto` by hand. The ruling on #7107 adds an offer at the end of `/gsd-map-codebase` to run it when a section still holds fallback text, so more users will meet this decision.
+Today a person runs `--auto` by hand. The ruling on #7107 plans an offer at the end of `/gsd-map-codebase`: when `CLAUDE.md` still holds fallback text for a section whose map document now exists, it asks the user whether to run `--auto`, so more users will meet this decision.
 
 ### Proposed behavior
 
@@ -427,29 +439,31 @@ GSD records what it wrote: each managed section it writes gets a fingerprint in 
 
 The fingerprint is a SHA-256 of the section text between the markers as written to disk, after converting CRLF to LF, trimming white space at both ends and collapsing runs of empty lines. Under `--auto`:
 
-- The fingerprint matches: GSD wrote the section and nobody changed it since, so GSD regenerates it, or leaves it alone when the text and the `source:` value it would write now are the same.
+- The fingerprint matches: the section is as GSD wrote it, so GSD may regenerate it. It leaves the section alone when the text and the `source:` value it would write now are the same.
 - The fingerprint differs: someone changed the section (a person, an editor, an agent or a formatter), so GSD keeps it and lists it in `sections_skipped` as today.
-- No fingerprint, one GSD does not recognize, or markers it cannot pair: today's comparison, unchanged.
+- No fingerprint, or one in a format GSD does not recognize: today's comparison, unchanged.
+
+GSD writes and reads a fingerprint only for a section with exactly one start marker followed by one end marker, including when the source text itself contains marker text. Any other section behaves as today.
 
 Three rules keep the fingerprint true to the file:
 
-- GSD stamps a section only when it writes it or judges it unedited, never one it skipped as edited. Stamping an edited section would make the edit look like GSD's text, and the next run would overwrite it.
-- The write keeps every skipped section and every section it left alone byte for byte. Today a large regenerated section can make the write re-space the whole document, which also changes the spacing of a skipped section.
-- The file is written as it was hashed (`verbatim: true`), not normalized a second time. On the #7103 build, normalizing an already normalized document again re-spaced hand-written text outside the markers when the regenerated section had 120 heading-and-bullet pairs.
+- GSD stamps a section when it writes it. A section without a fingerprint that today's comparison judges unedited gets one on its start marker, and its text stays as it is. A section skipped as edited is never stamped: that would make the edit look like GSD's text, and the next run would overwrite it.
+- The write carries the text between the markers of every skipped section and every section it leaves alone, and the text outside the markers, into the file byte for byte, and normalizes only the sections it regenerates. Today a large regenerated section can make the write re-space the whole file, which also changes the spacing of a skipped section.
+- The file is written as it was hashed, with the existing `verbatim: true` option of `platformWriteSync`, and not normalized a second time. On the #7103 build, normalizing an already normalized document again re-spaced hand-written text outside the markers.
 
 Would you accept the fingerprint in the start marker, or would you rather keep that record outside the file, for example in a manifest like the installer's `gsd-file-manifest.json`?
 
 ### Reason and benefit
 
-Why the current behavior is a problem: a stale section is reported as edited and keeps old text, and the message is the same as for a section a person changed, so neither the user nor a workflow can act on it. Every change to the generated text or to the write can open a new case: the open #7037, #7038 and #7119 change one or the other, and the triage of #7037 already has to ask that files written before its fix still count as unedited.
+Why the current behavior is a problem: a stale section is reported as edited and keeps old text, with the same result as a section a person changed. Every change to the generated text or to the write can open a new case: the fixes of #7037, #7038 and #7119 would change one or the other, and the triage of #7037 already requires `--auto` to recognize the old import line that the fix replaces as generated text.
 
 Concrete benefit: for a stamped section, "was it changed after GSD wrote it" no longer depends on predicting the generator or the write. Any change outside the stated white-space rules counts, whoever made it.
 
 Limits:
 
 - An existing file gains fingerprints only as GSD writes or recognizes its sections. A section that today's comparison already skips as edited stays unstamped until a run without `--auto` regenerates it.
-- For a stamped section the answer is stricter than #7103 in one case: removing a blank line that the write added counts as an edit.
-- An older release that re-spaces the whole document can change a stamped section and leave its old fingerprint, so in a team that mixes releases such a section reads as edited once.
+- For a stamped section the answer can be stricter than #7103: removing a blank line that the write added between two lines counts as an edit, and so does a change only to blank lines in a file over 2 MiB.
+- An older release that re-spaces the whole file can change a stamped section and leave its fingerprint. In a team that mixes releases, such a section then reads as edited until a run without `--auto` regenerates it.
 
 ### Scope of changes
 
@@ -457,7 +471,7 @@ Files modified:
 
 - `src/profile-output.cts`: compute and stamp the fingerprint where sections are built, read it where `--auto` classifies a section (`classifyAutoSection` in #7103, `detectManualEdit` on `next`), and keep skipped and unchanged sections byte for byte in the assembled file.
 - `src/shell-command-projection.cts`: only if the write needs a way to return the text it will persist.
-- `tests/claude-md.test.cjs`: matching, differing, missing and malformed fingerprints; a source switch with an unchanged body; a skipped section next to a large regenerated one.
+- `tests/claude-md.test.cjs`: matching, differing, missing and unrecognized fingerprints; unpaired markers and marker text inside a source; a source switch with an unchanged body; a skipped section next to a large regenerated one.
 - `docs/CONFIGURATION.md`: the marker attribute, and that hand-written text belongs outside the markers or in the source document.
 - A changeset.
 
@@ -465,14 +479,14 @@ The change builds on #7103.
 
 ### Breaking changes
 
-None for the CLI options and the JSON fields. The start marker of a section changes when GSD first stamps it and when its text changes. Readers find a marker by the prefix `<!-- GSD:<name>-start`, so older releases read a stamped file. They drop the attribute when they replace a section and keep it on a section they skip.
+None for the CLI options and the JSON field names; the values change where a stamped section is now classified differently. The start marker of a section changes when GSD first stamps it and when GSD rewrites the section. Readers find a marker by the prefix `<!-- GSD:<name>-start`, so older releases read a stamped file. They drop the attribute when they replace a section and keep it on a section they skip.
 
 ### Alternatives considered
 
 - The fingerprint outside the file, in a manifest. The markers stay as they are, but the manifest has to travel with the file wherever the check runs, and a manifest under `.planning/` can be missing from a checkout that has `.claude/CLAUDE.md`.
-- A `keep` attribute that a person adds to a marker. It protects only someone who remembers it, so an unmarked edit is still overwritten by a run without `--auto`.
-- A workflow that routes a requested edit to the source document. It cannot see an edit made in an editor or by an agent, and in embed mode the stack, conventions and architecture sections are filtered from their sources, so an edit of the section has no exact place in the source.
-- Refining the prediction further, as #7103 does. Without a record of what was written, each change to the generator or the write can open another case.
+- A `keep` attribute that a person adds to a marker. It protects only someone who remembers it. A run without `--auto` regenerates every section, and `--auto` would still have to guess about an unmarked edit.
+- A workflow that routes a requested edit to the source document. It cannot see an edit made in an editor or by an agent, and in embed mode the stack, conventions and architecture sections copy selected lines of their sources, so an arbitrary edit of the section cannot always be carried back to the source.
+- Refining the prediction further, as #7103 does. It keeps working without a record of what was written, at the cost of the new cases described above.
 
 ### Area affected
 
@@ -480,7 +494,7 @@ Context management (context engineering, summaries)
 
 ### Additional context
 
-Related: #7040 and #7103 (the comparison this would replace for stamped sections; I mentioned the idea in my reply on #7103 and found no issue that proposes it), #7107, #7037, #7038, #7119, and #6159 (link mode as the default for stack, conventions and architecture; in link mode the fingerprint covers the import line). The classification on the head of #7103: [`classifyAutoSection`](https://github.com/open-gsd/gsd-core/blob/03712c37ea9824d5cc0677c5a31bb6621d4ff6ae/src/profile-output.cts#L381-L419).
+Related: #7040 and #7103 (the comparison this would replace for stamped sections; I raised the idea in a reply on #7103 and found no issue that proposes it), #7107, #7037, #7038, #7119, and #6159 (link mode as the default for stack, conventions and architecture; for a linked section the fingerprint covers the heading and the import line). The classification on the head of #7103: [`classifyAutoSection`](https://github.com/open-gsd/gsd-core/blob/03712c37ea9824d5cc0677c5a31bb6621d4ff6ae/src/profile-output.cts#L381-L419).
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
