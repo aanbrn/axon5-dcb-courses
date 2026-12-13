@@ -369,7 +369,7 @@
       matchDepNames: ["@opengsd/gsd-core"],
       automerge: false,
       prBodyNotes: [
-        "This pull request changes only `governance/gsd-version`, because the GSD installation is not committed. Before merging, read the release notes, review the hook diff with `npm diff --ignore-scripts --diff=@opengsd/gsd-core@{{{currentVersion}}} --diff=@opengsd/gsd-core@{{{newVersion}}} hooks`, check out this branch, install the release with `npx -y @opengsd/gsd-core@{{{newVersion}}} --claude --local` and run `scripts/doctor.sh` until it is green. The pin never takes the governance exemption, so add the `governance-approved` label and merge by hand (docs/tooling.md, GSD updates).",
+        "This pull request changes only `governance/gsd-version`, because the GSD installation is not committed. Before merging, read the release notes, review the hook diff with `npm diff --ignore-scripts --diff=@opengsd/gsd-core@{{{currentVersion}}} --diff=@opengsd/gsd-core@{{{newVersion}}} hooks`, check out this branch, install the release with `npx -y @opengsd/gsd-core@{{{newVersion}}} --claude --local`, run `scripts/doctor.sh` until it is green, then regenerate `.claude/CLAUDE.md` with `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` and commit it to this branch (the `claude-md` lint step compares the file with the output of the pinned release and fails until they match). The pin never takes the governance exemption, so add the `governance-approved` label and merge by hand (docs/tooling.md, GSD updates).",
       ],
     },
 

@@ -43,8 +43,6 @@ extend-exclude = [
 # Each pattern silences exactly one finding of a correct or deliberate text; none is a word list. Prove a new pattern by
 # counting findings before and after, and check with `git grep` that it matches nothing else.
 extend-ignore-re = [
-  # .claude/CLAUDE.md, stack table written by GSD: `-Pagent` is a Gradle project property, not "Pageant".
-  '`-Pagent`',
   # .claude/skills/spike-findings-axon5-dcb-courses/sources/004-axon-server-licence-restart-token/README.md: "mis-set"
   # is the hyphenated prefix "mis-" and the adjective "set".
   'mis-set',

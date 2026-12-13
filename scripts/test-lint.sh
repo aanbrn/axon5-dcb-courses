@@ -3,7 +3,8 @@
 # Self-contained tests for lint.sh. Every case runs the script against a temporary git repository, with fake
 # `actionlint`, `zizmor`, `typos` and the other lint tools first on a PATH that holds nothing else but symlinks to the
 # few real tools the script needs. The fakes stand in for every tool but ripgrep and jq, which the latin-script cases run
-# for real because the verdict of that step is theirs. The PATH of a case holds no perl. Each fake logs its name, its
+# for real because the verdict of that step is theirs. The fake `node` plays the GSD generator of the claude-md step: it
+# answers `runtime-identity` and `generate-claude-md` from case files. The PATH of a case holds no perl. Each fake logs its name, its
 # arguments and whether GH_TOKEN is set, and fails when a marker file says so. So the tests prove which command every step runs, that GH_TOKEN and GITHUB_TOKEN reach zizmor
 # only (and no tool at all when zizmor is not selected), how the script reports a missing tool, what it skips locally
 # and never skips under `--ci`, and that the tool list and the workflow wiring match the real
@@ -29,7 +30,7 @@ trap 'rm -rf "$TMP"' EXIT
 SYSBIN="$TMP/sysbin"
 mkdir -p "$SYSBIN"
 for tool in bash env git xargs mktemp cp rm cat sed awk grep sort tr head tail wc dirname basename touch find printf \
-  cksum mkdir ls rg jq; do
+  cksum mkdir ls rg jq diff; do
   if command -v "$tool" >/dev/null 2>&1; then ln -s "$(command -v "$tool")" "$SYSBIN/$tool"; fi
 done
 # The loop skips a missing tool silently, and the latin-script cases need the real rg and jq.
@@ -39,8 +40,8 @@ if [[ ! -e $SYSBIN/rg || ! -e $SYSBIN/jq ]]; then
 fi
 
 # The ids of the steps in CI order, and the tools that fake_tools installs under their own names.
-STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script eol renovate compose shell-tests'
-FAKE_NAMES='actionlint zizmor shellcheck editorconfig-checker reuse typos vale renovate-config-validator docker gh mise'
+STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-md eol renovate compose shell-tests'
+FAKE_NAMES='actionlint zizmor shellcheck editorconfig-checker reuse typos vale renovate-config-validator docker gh mise node'
 
 passed=0
 failed=0
@@ -50,12 +51,56 @@ CODE=0
 # write_fake_tool <file>: the one script behind every fake tool. It logs `<name> <arguments> [token=yes|]` to calls.log in
 # the case directory; `yes` is printed once per token variable the tool sees (GH_TOKEN, GITHUB_TOKEN). `fail-<name>` makes the tool exit 1, `docker-compose-fails` makes `docker compose version` exit 1,
 # and `gh auth token` prints the file `gh-token` (and exits 1 when the file is absent).
+# The fake `node` stands in for the GSD generator. The claude-md step starts it under `env -i`, so FAKE_DIR is not in its
+# environment and the fake finds the case directory from its own path. `node <tools> runtime-identity` prints the identity
+# JSON (the files `node-package` and `node-version` replace the package name and the version, `fail-identity` makes it
+# exit 1). `node <tools> generate-claude-md --output <file>` exits 1 with a line on standard error when `fail-node`
+# exists; otherwise it replaces the file with `generated-claude-md` when that exists, appends the profile placeholder of
+# the case (`profile-placeholder`) when the file has no profile section, as GSD does, and prints `generate-json` (by
+# default: action updated, no fallback section). Every run of the fake `node` also writes the variables that GSD reads to
+# node-env.log.
 write_fake_tool() {
   cat >"$1" <<'FAKE'
 #!/usr/bin/env bash
 name=${0##*/}
+FAKE_DIR=${FAKE_DIR:-$(cd "${0%/*}/.." && pwd)}
 printf "%s %s [token=%s]\n" "$name" "$*" "${GH_TOKEN:+yes}${GITHUB_TOKEN:+yes}" >>"$FAKE_DIR/calls.log"
 case $name in
+node)
+  printf 'GSD_RUNTIME=%s GSD_WORKSTREAM=%s GSD_HOME=%s HOME=%s LINT_ROOT=%s\n' "${GSD_RUNTIME:-unset}" \
+    "${GSD_WORKSTREAM:-unset}" "${GSD_HOME:-unset}" "${HOME:-unset}" "${LINT_ROOT:-unset}" >>"$FAKE_DIR/node-env.log"
+  case ${2:-} in
+  runtime-identity)
+    [[ -e $FAKE_DIR/fail-identity ]] && { echo "fake node: identity failed" >&2; exit 1; }
+    package=@opengsd/gsd-core
+    [[ -f $FAKE_DIR/node-package ]] && package=$(cat "$FAKE_DIR/node-package")
+    version=1.0.0
+    [[ -f $FAKE_DIR/node-version ]] && version=$(cat "$FAKE_DIR/node-version")
+    printf '{"packageName":"%s","version":"%s"}\n' "$package" "$version"
+    exit 0
+    ;;
+  generate-claude-md)
+    output=''
+    previous=''
+    for argument in "$@"; do
+      [[ $previous == --output ]] && output=$argument
+      previous=$argument
+    done
+    [[ -e $FAKE_DIR/fail-node ]] && { echo "fake node: cannot read .planning/codebase/STACK.md" >&2; exit 1; }
+    [[ -f $FAKE_DIR/generated-claude-md ]] && cat "$FAKE_DIR/generated-claude-md" >"$output"
+    if ! grep -q '^<!-- GSD:profile-start' "$output"; then
+      printf '\n' >>"$output"
+      cat "$FAKE_DIR/profile-placeholder" >>"$output"
+    fi
+    if [[ -f $FAKE_DIR/generate-json ]]; then
+      cat "$FAKE_DIR/generate-json"
+    else
+      printf '{"action":"updated","sections_generated":["project","skills"],"sections_fallback":[],"sections_skipped":[]}\n'
+    fi
+    exit 0
+    ;;
+  esac
+  ;;
 docker)
   if [[ ${1:-} == compose && ${2:-} == version ]]; then
     [[ -e $FAKE_DIR/docker-compose-fails ]] && exit 1
@@ -81,17 +126,72 @@ commit_all() {
   git -C "$1" -c user.name=lint-test -c user.email=lint-test@example.invalid -c commit.gpgsign=false commit -q -m "$2"
 }
 
+# profile_section: the Developer Profile section that `generate-claude-md` appends when a file has none. The fixture's
+# .claude/CLAUDE.md holds it, and the fake `node` appends it from the case's profile-placeholder file.
+profile_section() {
+  cat <<'PROFILE'
+<!-- GSD:profile-start -->
+
+## Developer Profile
+
+> Profile not yet configured. Run `/gsd-profile-user` to generate your developer profile.
+> This section is managed by `generate-claude-profile` -- do not edit manually.
+<!-- GSD:profile-end -->
+PROFILE
+}
+
+# write_claude_md <file>: the fixture's .claude/CLAUDE.md. Hand text sits outside the markers, a hand line mentions a
+# marker inside a sentence (it is no marker), and the generated sections are project, skills and the profile.
+write_claude_md() {
+  cat >"$1" <<'CLAUDE'
+# Fixture instructions
+
+Hand text before the sections.
+
+<!-- GSD:project-start source:PROJECT.md -->
+
+## Project
+
+Fixture project text.
+<!-- GSD:project-end -->
+
+A hand line that mentions <!-- GSD:project-start --> and <!-- GSD:project-end --> inside a sentence.
+
+<!-- GSD:skills-start source:skills/ -->
+
+## Project Skills
+
+| Skill   | Description      | Path                              |
+| ------- | ---------------- | --------------------------------- |
+| fixture | A fixture skill. | `.claude/skills/fixture/SKILL.md` |
+<!-- GSD:skills-end -->
+
+Hand text between the sections.
+
+CLAUDE
+  profile_section >>"$1"
+  cat >>"$1" <<'CLAUDE'
+
+## Hand section
+
+Hand text after the sections.
+CLAUDE
+}
+
 # make_repo <repo>: a clean repository with LF line endings, a .gitattributes file, Markdown files, shell scripts
-# (two of them tests) and one untracked test script that must never run.
+# (two of them tests), the GSD pin and a .claude/CLAUDE.md with generated sections, one untracked test script that must
+# never run, and the untracked GSD installation that the claude-md step runs (an empty file, the fake `node` answers).
 make_repo() {
   local repo=$1
-  mkdir -p "$repo/docs" "$repo/scripts/sub" "$repo/.github/workflows"
+  mkdir -p "$repo/docs" "$repo/scripts/sub" "$repo/.github/workflows" "$repo/governance" "$repo/.claude"
   git -C "$repo" init -q -b main
   printf '* text=auto eol=lf\n' >"$repo/.gitattributes"
   printf '# Readme\n' >"$repo/README.md"
   printf '# Page\n' >"$repo/docs/a.md"
   printf '{}\n' >"$repo/renovate.json5"
   printf 'name: ci\n' >"$repo/.github/workflows/ci.yml"
+  printf '1.0.0\n' >"$repo/governance/gsd-version"
+  write_claude_md "$repo/.claude/CLAUDE.md"
   cat >"$repo/scripts/test-ok.sh" <<'TEST'
 #!/usr/bin/env bash
 echo ok >>"$FAKE_DIR/shell-tests.log"
@@ -107,6 +207,8 @@ TEST
 #!/usr/bin/env bash
 echo untracked >>"$FAKE_DIR/shell-tests.log"
 TEST
+  mkdir -p "$repo/.claude/gsd-core/bin"
+  : >"$repo/.claude/gsd-core/bin/gsd-tools.cjs"
 }
 
 # make_env <dir>: a case directory with the repository `repo`, an empty fake HOME and one fake of every lint tool.
@@ -114,6 +216,8 @@ make_env() {
   local dir=$1 name
   mkdir -p "$dir/home" "$dir/bin" "$dir/tmp"
   : >"$dir/calls.log"
+  : >"$dir/node-env.log"
+  profile_section >"$dir/profile-placeholder"
   for name in $FAKE_NAMES; do
     write_fake_tool "$dir/bin/$name"
   done
@@ -122,15 +226,17 @@ make_env() {
 
 # run_lint <dir> args...: runs lint.sh against dir/repo; sets OUT and CODE. The environment is empty but for what the
 # script is told, so nothing of the machine's setup (a GH_TOKEN, a GITHUB_ACTIONS flag) leaks in. Set EXTRA_ENV to a
-# space-separated list of NAME=value pairs to add to it.
+# space-separated list of NAME=value pairs to add to it, and ROOT_OVERRIDE to run against another root than dir/repo.
 run_lint() {
   local dir=$1
   shift
   CODE=0
   : >"$dir/calls.log"
+  : >"$dir/node-env.log"
   # shellcheck disable=SC2086 # EXTRA_ENV is a word list of NAME=value pairs on purpose
-  OUT=$(env -i HOME="$dir/home" PATH="$dir/bin:$SYSBIN" TMPDIR="$dir/tmp" FAKE_DIR="$dir" LINT_ROOT="$dir/repo" \
-    GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 ${EXTRA_ENV:-} "$BASH_BIN" "$LINT" "$@" 2>&1) || CODE=$?
+  OUT=$(env -i HOME="$dir/home" PATH="$dir/bin:$SYSBIN" TMPDIR="$dir/tmp" FAKE_DIR="$dir" \
+    LINT_ROOT="${ROOT_OVERRIDE:-$dir/repo}" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 ${EXTRA_ENV:-} \
+    "$BASH_BIN" "$LINT" "$@" 2>&1) || CODE=$?
 }
 
 pass() {
@@ -241,6 +347,30 @@ assert_eq "the workflow step of the other checks has no env at all" \
 assert_eq "the Lint job has no token in its job-level env" \
   "$(lint_job | awk '/^    steps:/ {exit} {print}' | grep -c 'TOKEN\|github\.token\|secrets\.')" "0"
 
+# The claude-md step needs the GSD of governance/gsd-version, which is not committed: the Lint job fetches that release
+# in a workflow step of its own, between the mise action and the lint runs.
+FETCH_NAME='Fetch the pinned GSD for the claude-md check'
+fetch_step=$(workflow_step "$FETCH_NAME")
+fetch_line=$(lint_job | grep -n -- "- name: $FETCH_NAME" | cut -d: -f1)
+mise_line=$(lint_job | grep -n -- 'uses: jdx/mise-action' | cut -d: -f1)
+other_line=$(lint_job | grep -n -- '- name: Run the other lint checks' | cut -d: -f1)
+assert_eq "the Lint job has the GSD fetch step" "$([[ -n $fetch_step ]] && echo yes)" "yes"
+assert_eq "the GSD fetch step comes after the mise action and before the lint checks" \
+  "$([[ $mise_line -lt $fetch_line && $fetch_line -lt $other_line ]] && echo yes)" "yes"
+assert_eq "the GSD fetch step reads the pin" "$(grep -c 'cat governance/gsd-version' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step accepts only a plain version" "$(grep -c '\^\[0-9\]+\\\.\[0-9\]+\\\.\[0-9\]+\$' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step packs the pinned release without lifecycle scripts" \
+  "$(grep -c 'npm pack --ignore-scripts .*@opengsd/gsd-core@' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step installs nothing and runs no package" \
+  "$(grep -c 'npm install\|npm ci\|npx\|pnpm\|yarn' <<<"$fetch_step")" "0"
+assert_eq "the GSD fetch step unpacks gsd-core into .claude" \
+  "$(grep -c 'tar .* -C \.claude .*package/gsd-core' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step writes the version file from the tarball" \
+  "$(grep -c 'package/package\.json | jq -j \.version > \.claude/gsd-core/VERSION' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step stops on the first error" "$(grep -c 'set -euo pipefail' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step has no env, token, secret or expression" \
+  "$(grep -c 'env:\|TOKEN\|secrets\.\|github\.token\|[$]{{' <<<"$fetch_step")" "0"
+
 run_lint "$D" --list
 assert_code "list" 0
 assert_eq "list prints the step ids in CI order" "$OUT" "$(tr ' ' '\n' <<<"$STEPS")"
@@ -259,20 +389,25 @@ make_env "$D"
 EXTRA_ENV='GH_TOKEN=job-token' run_lint "$D" --ci
 assert_code "all pass" 0
 assert_eq "all pass: every tool is called once, in CI order" "$(called_tools "$D")" \
-  "actionlint zizmor shellcheck editorconfig-checker reuse typos vale renovate-config-validator docker"
+  "actionlint zizmor shellcheck editorconfig-checker reuse typos vale node node renovate-config-validator docker"
 assert_calls "$D" "all pass: actionlint" '^actionlint  \[token=\]$'
 assert_calls "$D" "all pass: zizmor" '^zizmor --no-progress \.github/workflows \.github/actions \[token=yes\]$'
 assert_calls "$D" "all pass: shellcheck" '^shellcheck scripts/sub/test-nested\.sh scripts/test-ok\.sh \[token=\]$'
 assert_calls "$D" "all pass: editorconfig-checker" '^editorconfig-checker  \[token=\]$'
 assert_calls "$D" "all pass: reuse" '^reuse lint \[token=\]$'
 assert_calls "$D" "all pass: typos" \
-  '^typos --isolated --config _typos\.toml --force-exclude \.gitattributes .*README\.md .*docs/a\.md .*\[token=\]$'
-assert_calls "$D" "all pass: vale" '^vale --no-global --config \.vale\.ini README\.md docs/a\.md \[token=\]$'
+  '^typos --isolated --config _typos\.toml --force-exclude \.claude/CLAUDE\.md \.gitattributes .*README\.md .*docs/a\.md .*\[token=\]$'
+assert_calls "$D" "all pass: vale" \
+  '^vale --no-global --config \.vale\.ini \.claude/CLAUDE\.md README\.md docs/a\.md \[token=\]$'
+assert_calls "$D" "all pass: node asks the identity of GSD" \
+  '^node .*/\.claude/gsd-core/bin/gsd-tools\.cjs runtime-identity --raw \[token=\]$'
+assert_calls "$D" "all pass: node regenerates into a temporary copy" \
+  '^node .*/\.claude/gsd-core/bin/gsd-tools\.cjs generate-claude-md --output .*/copy\.md \[token=\]$'
 assert_calls "$D" "all pass: renovate-config-validator" '^renovate-config-validator --strict renovate\.json5 \[token=\]$'
 assert_calls "$D" "all pass: docker" '^docker compose config --quiet \[token=\]$'
 assert_eq "all pass: both tracked shell tests ran, the untracked one did not" \
   "$(sort "$D/shell-tests.log" | tr '\n' ' ')" "nested ok "
-assert_out "all pass: summary" '12 steps, 12 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "all pass: summary" '13 steps, 13 passed, 0 failed, 0 skipped, 0 partial'
 assert_out "all pass: latin-script" '^ok +latin-script'
 assert_no_out "all pass: the token never appears" 'job-token'
 ALL_TOOLS=$(called_tools "$D")
@@ -314,14 +449,14 @@ make_env "$D"
 run_lint "$D" --skip zizmor
 assert_code "--skip zizmor" 0
 assert_eq "--skip zizmor: every tool but zizmor, in CI order" "$(called_tools "$D")" \
-  "actionlint shellcheck editorconfig-checker reuse typos vale renovate-config-validator docker"
+  "actionlint shellcheck editorconfig-checker reuse typos vale node node renovate-config-validator docker"
 assert_out "--skip zizmor: a notice names the excluded step" '^notice: excluded by --skip: zizmor'
 assert_out "--skip zizmor: the summary names the excluded step" '^  excluded by --skip: zizmor$'
-assert_out "--skip zizmor: the summary counts eleven steps" '11 steps, 11 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "--skip zizmor: the summary counts twelve steps" '12 steps, 12 passed, 0 failed, 0 skipped, 0 partial'
 run_lint "$D" --ci --skip zizmor --skip typos
 assert_code "--ci --skip zizmor --skip typos" 0
 assert_eq "--skip twice: both are left out" "$(called_tools "$D")" \
-  "actionlint shellcheck editorconfig-checker reuse vale renovate-config-validator docker"
+  "actionlint shellcheck editorconfig-checker reuse vale node node renovate-config-validator docker"
 assert_out "--skip twice under --ci: both are named" 'excluded by --skip: zizmor typos'
 touch "$D/fail-typos"
 run_lint "$D" --ci --skip zizmor
@@ -337,7 +472,7 @@ run_lint "$D" --skip zizmor typos
 assert_code "--skip with a step argument" 2
 assert_out "--skip with a step argument: says why" 'cannot be combined'
 run_lint "$D" --skip actionlint --skip zizmor --skip shellcheck --skip editorconfig --skip reuse --skip typos --skip vale \
-  --skip latin-script --skip eol --skip renovate --skip compose --skip shell-tests
+  --skip latin-script --skip claude-md --skip eol --skip renovate --skip compose --skip shell-tests
 assert_code "--skip of every step" 2
 assert_eq "usage errors call no tool" "$(called_tools "$D")" ""
 
@@ -350,10 +485,10 @@ touch "$D/fail-typos"
 EXTRA_ENV='GH_TOKEN=job-token' run_lint "$D" --ci
 assert_code "typos fails" 1
 assert_eq "typos fails: every later step still runs" "$(called_tools "$D")" \
-  "actionlint zizmor shellcheck editorconfig-checker reuse typos vale renovate-config-validator docker"
+  "actionlint zizmor shellcheck editorconfig-checker reuse typos vale node node renovate-config-validator docker"
 assert_out "typos fails: the step result names typos" '^fail +typos'
 assert_out "typos fails: the summary names typos" 'failed steps: typos'
-assert_out "typos fails: summary counts" '12 steps, 11 passed, 1 failed'
+assert_out "typos fails: summary counts" '13 steps, 12 passed, 1 failed'
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Arguments
@@ -807,6 +942,295 @@ assert_out "latin-script without rg and jq: names the fix" 'mise install'
 assert_no_out "latin-script without rg and jq: no step ran" '==> latin-script'
 
 # ---------------------------------------------------------------------------------------------------------------------
+# claude-md: the sections between the GSD markers of .claude/CLAUDE.md must equal what generate-claude-md writes. The fake
+# `node` plays the generator: by default it leaves the copy of the file as it is (and appends the profile placeholder), so
+# the committed file passes; a case file `generated-claude-md` is the text that the generator writes instead.
+
+# edit_claude_md <sed expression>...: rewrites .claude/CLAUDE.md of the repository in $D with sed and commits it.
+edit_claude_md() {
+  sed "$@" "$D/repo/.claude/CLAUDE.md" >"$D/claude-md.new"
+  cat "$D/claude-md.new" >"$D/repo/.claude/CLAUDE.md"
+  commit_all "$D/repo" "edit CLAUDE.md"
+}
+
+# claude_md_snapshot: remembers .claude/CLAUDE.md of $D, for assert_claude_md_untouched.
+claude_md_snapshot() {
+  claude_before=$(cksum <"$D/repo/.claude/CLAUDE.md")
+}
+
+# assert_claude_md_untouched <name>: the step never writes the file, and it leaves no temporary file behind.
+assert_claude_md_untouched() {
+  assert_eq "$1: .claude/CLAUDE.md is not written" "$(cksum <"$D/repo/.claude/CLAUDE.md")" "$claude_before"
+  assert_eq "$1: no temporary file is left" "$(find "$D/tmp" -mindepth 1 | wc -l | tr -d ' ')" "0"
+}
+
+D=$TMP/claude-pass
+make_env "$D"
+claude_md_snapshot
+run_lint "$D" claude-md
+assert_code "claude-md: the committed file equals the generated one" 0
+assert_out "claude-md: the step passes" '^ok +claude-md'
+assert_out "claude-md: the success line names the section count and the GSD version" \
+  '^claude-md: 3 sections equal what generate-claude-md writes \(GSD 1\.0\.0\)$'
+assert_calls "$D" "claude-md: node asks the identity first" '^node .*/\.claude/gsd-core/bin/gsd-tools\.cjs runtime-identity --raw '
+assert_calls "$D" "claude-md: node writes into a copy, never into the file" \
+  '^node .*/gsd-tools\.cjs generate-claude-md --output .*/copy\.md '
+assert_no_calls "$D" "claude-md: the real file is never the output" 'output \.claude/CLAUDE\.md'
+assert_claude_md_untouched "claude-md"
+run_lint "$D" --ci claude-md
+assert_code "claude-md under --ci" 0
+sed 's/^Hand text before the sections\.$/Hand text that the generator keeps.\nOne more hand line./' \
+  "$D/repo/.claude/CLAUDE.md" >"$D/generated-claude-md"
+run_lint "$D" claude-md
+assert_code "claude-md: text outside the markers is not compared" 0
+assert_out "claude-md: a marker inside a sentence is no marker" '3 sections equal'
+assert_claude_md_untouched "claude-md hand text"
+
+D=$TMP/claude-body
+make_env "$D"
+claude_md_snapshot
+sed 's/^Fixture project text\.$/Changed by the generator./' "$D/repo/.claude/CLAUDE.md" >"$D/generated-claude-md"
+run_lint "$D" claude-md
+assert_code "claude-md: a changed section body" 1
+assert_out "claude-md: a changed section body: the step fails" '^fail +claude-md'
+assert_out "claude-md: a changed section body: the summary names the step" 'failed steps: claude-md'
+assert_out "claude-md: the section is named" '^claude-md: section project differs from what generate-claude-md writes$'
+assert_out "claude-md: the diff has the committed header" '^--- \.claude/CLAUDE\.md'
+assert_out "claude-md: the diff has the generated header" '^\+\+\+ generate-claude-md'
+assert_out "claude-md: the diff shows the committed line" '^-Fixture project text\.$'
+assert_out "claude-md: the diff shows the generated line" '^\+Changed by the generator\.$'
+assert_out "claude-md: the output says where the text belongs" \
+  '^where it belongs: .*\.planning/PROJECT\.md.*What This Is, Core Value and Constraints'
+assert_out "claude-md: the hint says who writes the sections and where the docs are" \
+  '^hint: text between the GSD markers is written only by generate-claude-md; .*docs/tooling\.md#lint'
+assert_out "claude-md: the hint names the regeneration command" \
+  'node \.claude/gsd-core/bin/gsd-tools\.cjs generate-claude-md'
+assert_no_out "claude-md: a section that is equal is not named" 'section skills'
+assert_claude_md_untouched "claude-md body"
+run_lint "$D" --ci claude-md
+assert_code "claude-md: a changed section body under --ci" 1
+
+D=$TMP/claude-marker
+make_env "$D"
+sed 's|source:PROJECT\.md|source:codebase/OTHER.md|' "$D/repo/.claude/CLAUDE.md" >"$D/generated-claude-md"
+run_lint "$D" claude-md
+assert_code "claude-md: a changed start marker" 1
+assert_out "claude-md: a changed start marker: the section is named" '^claude-md: section project differs from '
+assert_out "claude-md: a changed start marker: the diff shows the committed marker" \
+  '^-<!-- GSD:project-start source:PROJECT\.md -->$'
+assert_out "claude-md: a changed start marker: the diff shows the generated marker" \
+  '^\+<!-- GSD:project-start source:codebase/OTHER\.md -->$'
+
+D=$TMP/claude-missing-section
+make_env "$D"
+write_claude_md "$D/generated-claude-md"
+edit_claude_md '/^<!-- GSD:skills-start/,/^<!-- GSD:skills-end -->$/d'
+run_lint "$D" claude-md
+assert_code "claude-md: a section missing from the committed file" 1
+assert_out "claude-md: a missing section is named" '^claude-md: section skills is missing from \.claude/CLAUDE\.md$'
+assert_out "claude-md: a missing section: the diff shows the text that is missing" '^\+## Project Skills$'
+assert_out "claude-md: a missing section: the output says where it belongs" \
+  '^where it belongs: the description in the front matter of each skill.s SKILL\.md'
+
+D=$TMP/claude-extra-section
+make_env "$D"
+printf '\n<!-- GSD:extra-start -->\n\n## Extra\n\nHand text inside markers.\n<!-- GSD:extra-end -->\n' \
+  >>"$D/repo/.claude/CLAUDE.md"
+commit_all "$D/repo" "a hand-written section between GSD markers"
+run_lint "$D" claude-md
+assert_code "claude-md: a section that generate-claude-md does not write" 1
+assert_out "claude-md: an unknown section is named" '^claude-md: section extra is not generated by generate-claude-md$'
+assert_out "claude-md: an unknown section: the output says it is no section of the generator" \
+  '^where it belongs: not a section of generate-claude-md'
+
+D=$TMP/claude-profile
+make_env "$D"
+edit_claude_md 's/^> Profile not yet configured\..*$/> A generated profile of a person./'
+run_lint "$D" claude-md
+assert_code "claude-md: a profile that is not the placeholder" 1
+assert_out "claude-md: the profile section is named" '^claude-md: section profile differs from '
+assert_out "claude-md: the profile belongs to GSD's placeholder" \
+  '^where it belongs: GSD.s placeholder, because a generated profile describes a person'
+
+# Malformed markers in the committed file fail with the line number, and the generator never runs.
+claude_md_bad() { # <case name> <expected message regex> <sed expression>...
+  local case_name=$1 expected=$2
+  shift 2
+  D=$TMP/claude-bad-$case_name
+  make_env "$D"
+  edit_claude_md "$@"
+  run_lint "$D" claude-md
+  assert_code "claude-md: $case_name" 1
+  assert_out "claude-md: $case_name: names the file, the line and the problem" "$expected"
+  assert_no_calls "$D" "claude-md: $case_name: the generator does not run" 'generate-claude-md'
+}
+claude_md_bad "nested" '^claude-md: \.claude/CLAUDE\.md:[0-9]+: section skills starts inside section project, which started on line 5 and has no end marker$' \
+  '/^<!-- GSD:project-end -->$/d'
+claude_md_bad "unterminated" '^claude-md: \.claude/CLAUDE\.md:[0-9]+: section extra has no end marker$' \
+  '/^Hand text after the sections\.$/a\
+<!-- GSD:extra-start -->'
+claude_md_bad "duplicate" '^claude-md: \.claude/CLAUDE\.md:[0-9]+: section project appears twice, first on line 5$' \
+  '/^## Hand section$/i\
+<!-- GSD:project-start source:PROJECT.md -->\
+Again.\
+<!-- GSD:project-end -->'
+claude_md_bad "stray-end" '^claude-md: \.claude/CLAUDE\.md:[0-9]+: end marker of section extra has no start marker$' \
+  '/^## Hand section$/i\
+<!-- GSD:extra-end -->'
+claude_md_bad "wrong-end" '^claude-md: \.claude/CLAUDE\.md:[0-9]+: end marker of section skills inside section project$' \
+  's/^<!-- GSD:project-end -->$/<!-- GSD:skills-end -->/'
+
+D=$TMP/claude-fallback
+make_env "$D"
+printf '{"action":"updated","sections_generated":["project"],"sections_fallback":["stack","conventions"],"sections_skipped":[]}\n' \
+  >"$D/generate-json"
+run_lint "$D" claude-md
+assert_code "claude-md: sections that fell back to GSD's placeholder text" 1
+assert_out "claude-md: a fallback names the section and its source" \
+  "^claude-md: section stack fell back to GSD's placeholder text because its source is missing: \\.planning/codebase/STACK\\.md\$"
+assert_out "claude-md: every fallback is named" \
+  "^claude-md: section conventions fell back to GSD's placeholder text because its source is missing: \\.planning/codebase/CONVENTIONS\\.md\$"
+printf '{"action":"skipped","reason":"no GSD markers","sections_fallback":[]}\n' >"$D/generate-json"
+run_lint "$D" claude-md
+assert_code "claude-md: an action that is not updated" 1
+assert_out "claude-md: the action is named" 'generate-claude-md reported action skipped instead of updated'
+printf 'not json at all\n' >"$D/generate-json"
+run_lint "$D" claude-md
+assert_code "claude-md: a report that is not JSON" 1
+assert_out "claude-md: the missing report is named" 'generate-claude-md printed no JSON report'
+
+D=$TMP/claude-generator-fails
+make_env "$D"
+claude_md_snapshot
+touch "$D/fail-node"
+run_lint "$D" claude-md
+assert_code "claude-md: a failing generator" 1
+assert_out "claude-md: a failing generator is named" '^claude-md: generate-claude-md failed \(exit 1\):$'
+assert_out "claude-md: its standard error is printed" 'fake node: cannot read \.planning/codebase/STACK\.md'
+assert_claude_md_untouched "claude-md generator failure"
+
+D=$TMP/claude-no-generator
+make_env "$D"
+rm "$D/repo/.claude/gsd-core/bin/gsd-tools.cjs"
+run_lint "$D" claude-md
+assert_code "claude-md: no GSD installation" 1
+assert_out "claude-md: the missing installation is named" '^claude-md: no GSD installation found'
+assert_out "claude-md: the install command of the pin is printed" \
+  'npx -y @opengsd/gsd-core@1\.0\.0 --claude --local'
+assert_out "claude-md: the CI step that provides GSD is named" 'Fetch the pinned GSD for the claude-md check'
+assert_no_calls "$D" "claude-md: no installation, no node" '^node '
+run_lint "$D" --ci claude-md
+assert_code "claude-md: no GSD installation under --ci" 1
+assert_out "claude-md: no GSD installation under --ci: the step fails and never skips" '^fail +claude-md'
+
+D=$TMP/claude-identity
+make_env "$D"
+printf '1.2.3\n' >"$D/node-version"
+run_lint "$D" claude-md
+assert_code "claude-md: GSD of another version than the pin" 1
+assert_out "claude-md: the version and the pin are named" \
+  '@opengsd/gsd-core 1\.2\.3, but governance/gsd-version pins 1\.0\.0'
+assert_out "claude-md: the reinstall command is printed" 'npx -y @opengsd/gsd-core@1\.0\.0 --claude --local'
+assert_no_calls "$D" "claude-md: another version never generates" 'generate-claude-md'
+rm "$D/node-version"
+printf 'some-other-package\n' >"$D/node-package"
+run_lint "$D" claude-md
+assert_code "claude-md: another package than @opengsd/gsd-core" 1
+assert_out "claude-md: the package is named" 'some-other-package 1\.0\.0, but governance/gsd-version pins 1\.0\.0'
+rm "$D/node-package"
+touch "$D/fail-identity"
+run_lint "$D" claude-md
+assert_code "claude-md: runtime-identity fails" 1
+assert_out "claude-md: a failing runtime-identity is named with its standard error" 'fake node: identity failed'
+assert_no_calls "$D" "claude-md: no identity, no generation" 'generate-claude-md'
+
+D=$TMP/claude-pin
+make_env "$D"
+printf 'latest\n' >"$D/repo/governance/gsd-version"
+commit_all "$D/repo" "a pin that is no version"
+run_lint "$D" claude-md
+assert_code "claude-md: a malformed pin" 1
+assert_out "claude-md: a malformed pin is named" '^claude-md: governance/gsd-version must hold one plain version'
+assert_no_calls "$D" "claude-md: a malformed pin: no node" '^node '
+printf '1.0.0\n2.0.0\n' >"$D/repo/governance/gsd-version"
+commit_all "$D/repo" "two lines in the pin"
+run_lint "$D" claude-md
+assert_code "claude-md: a pin of two lines" 1
+git -C "$D/repo" rm -q governance/gsd-version
+commit_all "$D/repo" "no pin"
+run_lint "$D" claude-md
+assert_code "claude-md: a missing pin" 1
+assert_out "claude-md: a missing pin is named" '^claude-md: governance/gsd-version is missing'
+
+D=$TMP/claude-no-file
+make_env "$D"
+git -C "$D/repo" rm -q .claude/CLAUDE.md
+commit_all "$D/repo" "no CLAUDE.md"
+run_lint "$D" claude-md
+assert_code "claude-md: a missing .claude/CLAUDE.md" 1
+assert_out "claude-md: a missing file is named" '^claude-md: \.claude/CLAUDE\.md is missing'
+
+# Skills: the generator lists every skill directory that holds a SKILL.md, tracked or not, except gsd-*. A skill that git
+# does not track would change the table here and not in CI, so the step fails on it.
+D=$TMP/claude-skills
+make_env "$D"
+mkdir -p "$D/repo/.claude/skills/fixture" "$D/repo/.claude/skills/gsd-installed" "$D/repo/.claude/skills/no-skill-md"
+printf -- '---\nname: fixture\n---\n' >"$D/repo/.claude/skills/fixture/SKILL.md"
+commit_all "$D/repo" "a tracked skill"
+printf -- '---\nname: gsd-installed\n---\n' >"$D/repo/.claude/skills/gsd-installed/SKILL.md"
+printf 'notes\n' >"$D/repo/.claude/skills/no-skill-md/notes.txt"
+run_lint "$D" claude-md
+assert_code "claude-md: a tracked skill, an untracked gsd-* skill and a directory without SKILL.md" 0
+mkdir -p "$D/repo/.claude/skills/new-skill" "$D/repo/.agents/skills/other"
+printf -- '---\nname: new-skill\n---\n' >"$D/repo/.claude/skills/new-skill/SKILL.md"
+printf -- '---\nname: other\n---\n' >"$D/repo/.agents/skills/other/SKILL.md"
+run_lint "$D" claude-md
+assert_code "claude-md: untracked skills" 1
+assert_out "claude-md: an untracked skill of .claude/skills is named" \
+  '^claude-md: the skill \.claude/skills/new-skill/SKILL\.md is not tracked by git'
+assert_out "claude-md: an untracked skill of .agents/skills is named" \
+  '^claude-md: the skill \.agents/skills/other/SKILL\.md is not tracked by git'
+assert_no_out "claude-md: a tracked skill is not named" 'skills/fixture/SKILL'
+assert_no_out "claude-md: a gsd-* skill is not named" 'gsd-installed'
+
+# Isolation: node runs with PATH, HOME and a GSD_HOME of its own, so no user-level GSD state changes the text.
+D=$TMP/claude-isolation
+make_env "$D"
+EXTRA_ENV='GSD_RUNTIME=codex GSD_WORKSTREAM=other GSD_HOME=/nonexistent/gsd-home GH_TOKEN=job-token' run_lint "$D" claude-md
+assert_code "claude-md: GSD variables in the environment" 0
+assert_eq "claude-md: node was started twice, the identity and the generation" "$(grep -c . "$D/node-env.log")" "2"
+assert_eq "claude-md: GSD_RUNTIME and GSD_WORKSTREAM do not reach node, GSD_HOME is the step's own directory" \
+  "$(grep -c "^GSD_RUNTIME=unset GSD_WORKSTREAM=unset GSD_HOME=$D/tmp/[^ ]*/gsd-home HOME=$D/home LINT_ROOT=unset\$" \
+    "$D/node-env.log")" "2"
+assert_no_calls "$D" "claude-md: no tool sees the token" 'token=yes'
+
+# A linked worktree has no GSD installation of its own: the step uses the main checkout's and says so.
+D=$TMP/claude-worktree
+make_env "$D"
+git -C "$D/repo" worktree add -q -b linked "$D/wt"
+ROOT_OVERRIDE="$D/wt" run_lint "$D" claude-md
+assert_code "claude-md: a linked worktree without GSD" 0
+assert_out "claude-md: a linked worktree: a notice names the main checkout" \
+  '^notice: claude-md: .* the GSD of the main checkout'
+assert_calls "$D" "claude-md: a linked worktree: node is the main checkout's" \
+  '^node .*/repo/\.claude/gsd-core/bin/gsd-tools\.cjs runtime-identity '
+assert_no_calls "$D" "claude-md: a linked worktree: the tools of the worktree are not used" '/wt/\.claude/gsd-core'
+rm "$D/repo/.claude/gsd-core/bin/gsd-tools.cjs"
+ROOT_OVERRIDE="$D/wt" run_lint "$D" claude-md
+assert_code "claude-md: a linked worktree and a main checkout without GSD" 1
+assert_out "claude-md: a linked worktree without any GSD names the install command" 'npx -y @opengsd/gsd-core@1\.0\.0'
+
+# Without node the preflight fails before any step runs.
+D=$TMP/claude-no-node
+make_env "$D"
+rm "$D/bin/node"
+run_lint "$D" claude-md
+assert_code "claude-md without node" 1
+assert_out "claude-md without node: names the tool" 'missing tool\(s\) for the selected steps: node'
+assert_out "claude-md without node: names the fix" 'mise install'
+assert_no_out "claude-md without node: no step ran" '==> claude-md'
+
+# ---------------------------------------------------------------------------------------------------------------------
 # GitHub Actions: log groups, annotations and the step summary
 
 D=$TMP/gha
@@ -814,11 +1238,11 @@ make_env "$D"
 touch "$D/fail-typos"
 EXTRA_ENV="GITHUB_ACTIONS=true GITHUB_STEP_SUMMARY=$D/summary.md GH_TOKEN=job-token" run_lint "$D" --ci
 assert_code "GitHub Actions" 1
-assert_eq "GitHub Actions: one group per step" "$(grep -c '^::group::' <<<"$OUT")" "12"
-assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<"$OUT")" "12"
+assert_eq "GitHub Actions: one group per step" "$(grep -c '^::group::' <<<"$OUT")" "13"
+assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<"$OUT")" "13"
 assert_out "GitHub Actions: a failed step prints an error" '^::error title=lint::typos failed'
 assert_eq "GitHub Actions: only the failed step prints an error" "$(grep -c '^::error' <<<"$OUT")" "1"
-assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "12"
+assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "13"
 assert_eq "GitHub Actions: the summary row of the failed step" "$(grep -c '^| typos | failed | [0-9]* |$' "$D/summary.md")" "1"
 
 D=$TMP/plain
