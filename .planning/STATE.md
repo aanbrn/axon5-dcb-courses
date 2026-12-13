@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-13T13:23:53.580Z"
+last_updated: "2026-12-13T15:28:47.753Z"
 last_activity: 2026-12-13
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: c76e910fdd9eee42b1ca44af60411ff39081f4fa
+state_head: 3e94efb67ce93aa6c79ed6fd954b2447777198c3
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-13 - Completed quick task 261213-prv: Research an unambiguous way to edit the GSD-managed CLAUDE.md (UP-0034, upstream #7206)
+Last activity: 2026-12-13 - Completed quick task 261213-sp9: Regenerate CLAUDE.md and gate its GSD-managed sections in lint and CI (part A)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -380,6 +380,7 @@ Recent decisions affecting current work:
 | 261213-dt2 | Record the upstream events of 2026-12-12 and 2026-12-13 in seven UP records | 2026-12-13 | 01f9e1b2 | [261213-dt2-record-the-upstream-events-of-2026-12-12](./quick/261213-dt2-record-the-upstream-events-of-2026-12-12/) |
 | 261213-f7c | Answer the review of the #7040 fix pull request (UP-0025) | 2026-12-13 | 747754c0 | [261213-f7c-answer-the-review-of-the-7040-fix-pull-r](./quick/261213-f7c-answer-the-review-of-the-7040-fix-pull-r/) |
 | 261213-prv | Research an unambiguous way to edit the GSD-managed CLAUDE.md (UP-0034, upstream #7206) | 2026-12-13 | c76e910f | [261213-prv-research-an-unambiguous-way-to-edit-the-](./quick/261213-prv-research-an-unambiguous-way-to-edit-the-/) |
+| 261213-sp9 | Regenerate CLAUDE.md and gate its GSD-managed sections in lint and CI (part A) | 2026-12-13 | 3e94efb6 | [261213-sp9-add-a-local-gate-against-edits-inside-th](./quick/261213-sp9-add-a-local-gate-against-edits-inside-th/) |
 
 ## Deferred Items
 
