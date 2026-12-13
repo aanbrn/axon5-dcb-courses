@@ -286,12 +286,13 @@ pre-commit hook screens only the staged files, so it does not replace the script
 mise x -- scripts/lint.sh
 ```
 
-- **Steps.** Twelve, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
-  `latin-script` (letters outside the Latin script in every tracked file, see **Latin script** below), `eol` (line
-  endings and attributes, checked on a copy of the index), `renovate`, `compose` (validates the compose files) and
+- **Steps.** Thirteen, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
+  `latin-script` (letters outside the Latin script in every tracked file, see **Latin script** below), `claude-md` (the
+  generated sections of `.claude/CLAUDE.md` against their sources, see **Generated CLAUDE.md sections** below), `eol`
+  (line endings and attributes, checked on a copy of the index), `renovate`, `compose` (validates the compose files) and
   `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the environment of a runner,
-  see **Shell tests** below). Each step but `latin-script` holds the command that the job ran as a separate workflow
-  step before 2026-12-10. Name steps to run only those, for example
+  see **Shell tests** below). Each step but `latin-script` and `claude-md` holds the command that the job ran as a
+  separate workflow step before 2026-12-10. Name steps to run only those, for example
   `mise x -- scripts/lint.sh typos vale`; they still run in the order above. `--skip <step>` runs every step except the
   named one (repeatable, and not combined with step names); the output and the summary name each excluded step.
   `--list` prints the step ids and `--print-tools` prints the mise tools the job installs.
@@ -362,18 +363,68 @@ mise x -- scripts/lint.sh
   with fixture repositories: a test that starts its script through `env -i` passes, and a test that starts it plainly,
   through an assignment prefix and its shebang, through an `env` that only removes some variables, or as a copy in a
   temporary directory fails the step with one report line each.
+- **Generated CLAUDE.md sections.** Agents read `.claude/CLAUDE.md` at the start of every session, and GSD writes
+  seven blocks of it between `<!-- GSD:<name>-start ... -->` and `<!-- GSD:<name>-end -->` markers: Project, Technology
+  Stack, Conventions, Architecture, Project Skills, GSD Workflow Enforcement and Developer Profile. Each block copies a
+  source (the list below names them), so a block that is stale or edited by hand tells every later session something
+  the source does not say. The `claude-md` step catches that. It copies the file without its Developer Profile block,
+  runs `generate-claude-md` of the pinned GSD on the copy, and compares every block of the copy with the committed one by
+  name, the start marker (its `source:` value) included. It never writes `.claude/CLAUDE.md`, it compares no text outside
+  the markers, and no list of expected differences exists: any difference fails the step. A failure names the block,
+  prints a `diff -u` of the committed text and the generated text, and says where the text belongs:
+  - _Project_: `.planning/PROJECT.md` (its title and the sections What This Is, Core Value and Constraints).
+  - _Technology Stack_, _Conventions_ and _Architecture_: `.planning/codebase/STACK.md`, `CONVENTIONS.md` and
+    `ARCHITECTURE.md`.
+  - _Project Skills_: the `description` in the front matter of each skill's `SKILL.md`.
+  - _GSD Workflow Enforcement_: GSD's built-in text, which this repository cannot edit.
+  - _Developer Profile_: GSD's placeholder. A generated profile describes a person, and the repository holds no personal
+    facts, so the block is compared with the placeholder that GSD writes when a file has none.
+
+  Text of your own goes outside the markers, or into the source of the block. The hook
+  `scripts/governance/deny-claude-md-managed-edit.sh` denies an Edit, Write or MultiEdit that would change text between
+  the markers of a file named `CLAUDE.md` and says where the text belongs, so an agent learns it before the edit
+  ([ADR-0028](adr/0028-generated-claude-md-sections.md)); a write made from a shell is caught by this step only. To fix
+  a failure, run `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` on the committed file and commit the
+  result. GSD changes only the lines whose source changed, so regenerate the file in place and never from a fresh one.
+  The step fails and never skips, locally and under `--ci`, when:
+  - `.claude/CLAUDE.md` is missing, or `governance/gsd-version` does not hold one plain version;
+  - no GSD installation exists, or `runtime-identity` does not report `@opengsd/gsd-core` at the version of the pin. The
+    text depends on the GSD release, so the message names `npx -y @opengsd/gsd-core@<pin> --claude --local`;
+  - the generator fails (its standard error is printed) or reports an action other than `updated`;
+  - a block fell back to GSD's placeholder text because its source is missing (the message names the source);
+  - a marker is malformed: a start inside a block, a block twice, an end without a start or of another block, or a block
+    without an end (the message names the line). A marker is a whole line, so a marker mentioned inside a sentence is
+    none;
+  - a block exists on one side only, or has a name that `generate-claude-md` does not write;
+  - an untracked skill, not named `gsd-*`, sits in a skill directory of the generator (`.claude/skills`,
+    `.agents/skills`, `.cursor/skills`, `.github/skills`, `.codex/skills`): it would enter the Project Skills table
+    here and not in CI.
+
+  node runs under `env -i` with `PATH`, `HOME` and a `GSD_HOME` that is an empty directory of the step, so no
+  `~/.gsd/defaults.json`, `GSD_RUNTIME` or `GSD_WORKSTREAM` changes the text. The installation is not committed (see
+  [GSD updates](#gsd-updates)), so a linked worktree, including an agent worktree, uses the one of its main checkout and
+  prints a notice. The Lint job has a workflow step of its own that fetches the pin before the checks: it accepts only a
+  plain version in `governance/gsd-version`, runs `npm pack --ignore-scripts` (npm checks the tarball against the
+  integrity value of the registry, runs no lifecycle script and installs no dependency), unpacks only `package/gsd-core`
+  into the ignored `.claude/gsd-core/` and writes `VERSION` from the `package.json` of the tarball, as the installer
+  does. That step has no token. A GSD pin bump and a new or changed project skill therefore regenerate the whole file in
+  the same change (see [GSD updates](#gsd-updates) and [Tracked Claude Code files](#tracked-claude-code-files)).
+
 - **Output.** One result line per step, then a summary with the counts, each skip and each partial step with its
   reason, and the failed steps. Every step runs even when an earlier one failed. The exit code is 0 when no step failed,
   1 when a step failed or a tool is missing, and 2 for a usage error. Under GitHub Actions each step is a log group, a
   failed step is an error annotation, and the step summary of the job holds a table of the steps with their seconds.
 - **It installs nothing.** The script calls the tools by their bare names and never calls mise. A missing tool fails
-  the run before any step starts, with `mise install` as the fix: run the script as `mise x -- scripts/lint.sh`.
+  the run before any step starts, with `mise install` as the fix: run the script as `mise x -- scripts/lint.sh`. The
+  `claude-md` step needs `node` and the GSD installation of the checkout, or of its main checkout in a linked worktree;
+  it installs neither.
 - **Governance.** `scripts/lint.sh` is a governed path, because an edit to it alone can drop a check while the job
   stays green, so a change needs the `governance-approved` label. `scripts/test-lint.sh` guards it: it fails when the
   tool list differs from the `install_args` of the Lint job, when the job's two `scripts/lint.sh --ci` invocations stop
-  covering every step once, or when the token reaches a step other than `zizmor`, and it checks every step with fake
-  tools, except that the `latin-script` cases run the real `rg` and `jq` on fixture repositories. The allowlist of that
-  step lives under the governed `governance/` directory.
+  covering every step once, when the token reaches a step other than `zizmor`, or when the workflow step that fetches
+  the pinned GSD changes (it checks that step against the real workflow). It checks every step with fake tools, except
+  that the `latin-script` cases run the real `rg` and `jq` on fixture repositories, and the `claude-md` cases use a fake
+  `node` as the generator. The allowlist of that step lives under the governed `governance/` directory.
 - **Not part of it.** Qodana runs separately, through `scripts/qodana.sh` (see [Qodana](#qodana)).
 
 ## Prose and spelling
@@ -508,11 +559,14 @@ absent). It runs as many checks as it can instead of stopping at the first failu
      `npx -y @opengsd/gsd-core@<new> --claude --local`, or with `/gsd-update` only when the release it offers is exactly
      `<new>`.
   4. Run `scripts/doctor.sh` until `gsd` and `gsd-capabilities` report ok.
-  5. When the release leaves the `engines.gsd` range of a project capability, check its contribution with
+  5. Regenerate `.claude/CLAUDE.md` with the new release, `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`,
+     read the diff and commit it to the branch. The `claude-md` lint step compares the file with the output of the
+     pinned release and fails until they match (see [Lint](#lint)).
+  6. When the release leaves the `engines.gsd` range of a project capability, check its contribution with
      `loop render-hooks ship:pre --raw` and raise the range in the same pull request, then run
      `capability update <id> --scope project --yes` (doctor prints it): an install is refused by the same range. See
      [Knowledge reconciliation](#knowledge-reconciliation).
-  6. Add `governance-approved` and merge by hand.
+  7. Add `governance-approved` and merge by hand.
 - After merging, every other checkout's doctor fails with "installed GSD <old> differs from `governance/gsd-version`
   <new>" and prints the reinstall command for `<pin>` as its fix. Run it and re-run doctor. An installation ahead of the
   pin fails the same way, so a new release reaches a checkout only through the pin.
@@ -864,11 +918,14 @@ Candidates for other phases, one line each:
 Only these files under `.claude/` are tracked:
 
 - `.claude/settings.json`, the shared project settings: the governance ask rules and hooks
-  ([ADR-0015](adr/0015-governance-hooks-for-worktrees-and-merges.md)), whose scripts live in
+  ([ADR-0015](adr/0015-governance-hooks-for-worktrees-and-merges.md)), the hook that denies an edit inside the generated
+  sections of `.claude/CLAUDE.md` ([ADR-0028](adr/0028-generated-claude-md-sections.md)), whose scripts live in
   `scripts/governance/`, and the marketplace pins above. Its `$schema` names the vendored copy of the Claude Code
   settings schema in `config/json-schemas/` (see [Qodana](#qodana)). Its `env` block raises the Bash timeout cap
   (`BASH_MAX_TIMEOUT_MS`) to 30 minutes for the Codex review lane ([Reviews](#reviews)).
-- `.claude/CLAUDE.md`, the project instructions.
+- `.claude/CLAUDE.md`, the project instructions. The sections between the GSD markers are generated by
+  `generate-claude-md` and checked by the `claude-md` step; the rest is written by hand
+  ([ADR-0028](adr/0028-generated-claude-md-sections.md)).
 - `.claude/skills/spike-findings-*/`, the spike wrap-up skill that GSD generates (a narrow exception
   from the rule that ignores everything else there).
 - `.claude/skills/dynamic-consistency-boundaries/`, the vendored DCB skill of [Vendored skills](#vendored-skills), a
@@ -891,11 +948,11 @@ repository-local plugin outside `.claude/`, introduced in Phase 8. The `verify-t
 Then change these places together: the exception in `.gitignore`, the allow-list of the `claude-tracking` step in
 `scripts/doctor.sh` with a test case in `scripts/test-doctor.sh`, the list above, ADR-0014 and the AIDEV-02 and AIDEV-03
 lines of `.planning/REQUIREMENTS.md`. Write the description as a plain single line, because the GSD generator mangles a
-folded one ([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). Regenerate the Project Skills table of
-`.claude/CLAUDE.md` through a temporary copy of the file and take only the lines between the `GSD:skills-start` and
-`GSD:skills-end` markers, because the other sections of the generator are known to be defective
-([UP-0022](upstream/0022-gsd-claude-md-link-mode-relative-imports.md),
-[UP-0023](upstream/0023-gsd-claude-md-embed-mode-drops-content.md)).
+folded one ([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). Then regenerate the whole
+`.claude/CLAUDE.md` with a plain `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` run and commit it. The
+`claude-md` lint step ([Lint](#lint)) fails on any difference between the file and the generator's output, so the Project
+Skills table and the other generated sections must come from one run. The embed summaries of the generator are lossy
+([UP-0023](upstream/0023-gsd-claude-md-embed-mode-drops-content.md)), which the maintainer accepted on 2026-12-13.
 
 ## Upstream pull request review
 

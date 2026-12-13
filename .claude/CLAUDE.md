@@ -22,240 +22,96 @@ A reference implementation of the classic "students subscribe to courses" domain
 
 <!-- GSD:project-end -->
 
-<!-- GSD:stack-start source:research/STACK.md -->
+<!-- GSD:stack-start source:codebase/STACK.md -->
 
 ## Technology Stack
 
-## Read This First: Findings That Change Roadmap Decisions
+## Languages
 
-## Recommended Stack
+- Kotlin 2.4.21 - every backend module (`backend/**/src/**/*.kt`), the tooling modules (`tooling/code-rules`,
+- Kotlin DSL (Gradle `*.gradle.kts`) - all build scripts: `settings.gradle.kts`, `build.gradle.kts`,
+- Bash - repository scripts under `scripts/` (`scripts/doctor.sh`, `scripts/qodana.sh`, `scripts/format-staged.sh`,
+- YAML - Spring config (`backend/command-service/src/main/resources/application.yml`), Compose (`compose.yaml`,
+- JSON - golden event files (`backend/serialization-jackson/src/test/resources/golden/events/*-v1.json`), governance
+- Markdown + Mermaid - docs (`docs/**`), ADRs (`docs/adr/0001..0027-*.md`), upstream records (`docs/upstream/*.md`),
+- TypeScript / React - Not detected. No `frontend/` directory and no `package.json` exist; `settings.gradle.kts`
 
-### Core Technologies: Backend
+## Runtime
 
-| Technology | Version | Purpose | Why Recommended | Confidence |
-|------------|---------|---------|-----------------|------------|
-| Kotlin | 2.4.21 | Language | Latest stable (2.5.0-RC is pre-release). The official Axon Kotlin example uses 2.4.21 with `languageVersion` 2.2, and `axon-kotlin` is built with 2.4.20. | HIGH |
-| JDK | 25 LTS (Temurin) | Build toolchain and runtime | AF's own CI matrix is JDK 21 and 25. Boot 4.1 supports 25. Run a Gradle toolchain on 25 and set `jvmTarget` to 21 only if a tool breaks. Fallback is 21. | MEDIUM-HIGH |
-| Gradle | 9.9.2 (Kotlin DSL) | Build | Current release. Use version catalog, `build-logic` included build with convention plugins, configuration cache, toolchains, dependency locking and verification. | HIGH |
-| Spring Boot | 4.1.3 | Application framework | Newest 4.1 patch. See finding 5. Springdoc 3.2.0 targets this line. Bump to 4.2.x only after 4.2.1 and an Axon compat check. | MEDIUM |
-| Axon Framework (OSS) | 5.4.2 | Messaging, entities, event sourcing, `axon-test`, Kotlin extension, Micrometer metrics, Reactor extension | Apache 2.0 core, released 2026-11-16. Import `org.axonframework:axon-framework-bom` via the Axoniq BOM. | HIGH |
-| Axoniq Framework | 5.4.2 | `axon-server-connector`, `axoniq-spring-boot-starter`, `axoniq-testcontainer` | The only way to talk to Axon Server and DCB. Commercial terms, free for dev. Import `io.axoniq.framework:axoniq-framework-bom:5.4.2`. | HIGH |
-| Axon Server | 2026.1.8 (`docker.axoniq.io/axoniq/axonserver`) | DCB event store and message routing | Latest 2026.1 patch. 2026.1.5 and 2026.1.6 are marked "Do not use". Java 21 minimum. 2026.1.7 and 2026.1.8 contain DCB fixes. One JAR now, no Standard/Enterprise split. Pin the tag and digest. | HIGH on version, LOW on licence behaviour |
-| Axon Server client lib | `io.axoniq:axonserver-connector-java` 2026.1.1 | gRPC client | Comes transitively. Pin `protobuf-java` 4.36.2 or newer (the official Boot 4 example pins 4.36.2) to avoid the documented `RuntimeVersion` `NoClassDefFoundError`. | HIGH |
-| Jackson | 3.x (`tools.jackson`), Boot-managed | Axon payload conversion and REST | Boot 4 defaults to Jackson 3, and AF5 supports it. Set `axon.converter.general=jackson` as the official example does. Add `tools.jackson.module:jackson-module-kotlin`. | MEDIUM-HIGH |
+- JDK 25 - single source of truth `.java-version` (contents `25`). `courses.kotlin-library` reads it into
+- Node.js 26 - single source `.nvmrc` (contents `26`). Used only to run Prettier inside Spotless; checked by the
+- Test JVMs run with `--enable-native-access=ALL-UNNAMED` (grpc-netty-shaded and JNA load native code), set in
+- Gradle 9.9.3 via wrapper (`gradle/wrapper/gradle-wrapper.properties`, `distributionSha256Sum` pinned,
+- mise (`mise.toml`, `min_version = "2026.11.14"`) installs every CLI tool with `locked = true`; per-platform checksums
+- Lockfile: `mise.lock` present. Gradle dependency locking and `gradle/verification-metadata.xml`: not present.
+- pnpm: Not detected (no `package.json`; `docs/tooling.md` lists it as "not yet pinned (Phase 5)").
 
-### Core Technologies: Service Shape
+## Frameworks
 
-| Technology | Version | Purpose | Why Recommended |
-|------------|---------|---------|-----------------|
-| `spring-boot-starter-webflux` + Kotlin coroutines | Boot-managed | BFF REST and SSE | `QueryGateway.subscriptionQuery` returns a `Publisher`, so Reactor or `Flow` to `text/event-stream` is the natural SSE fit. The official Boot 4 example uses webflux plus springdoc-webflux. |
-| `spring-boot-starter-actuator` | Boot-managed | Health, metrics and probes in all services | Command, query and automation services need no REST API. They are Axon handlers reached through Axon Server, which makes location transparency visible. |
-| `axoniq-spring-boot-starter` | 5.4.2 | Auto-config for Axon on Boot, includes `axon-server-connector` | Single dependency used by the official Boot 4 example. Entities use `@EventSourced`. |
-| `org.axonframework.extensions.spring:axon-spring-boot-starter-test` | 5.4.2 | `@AxonSpringBootTest` | Gives an injected `AxonTestFixture` with Spring wiring. |
+- Spring Boot 4.1.3 - application framework of `:command-service`
+- Spring WebFlux (`spring-boot-starter-webflux`) - serves only the actuator endpoints of `:command-service`, no servlet
+- Spring Boot Actuator (`spring-boot-starter-actuator`) - `health` endpoint with liveness/readiness probes only
+- Axon Framework 5.4.1 (OSS, `org.axonframework:axon-framework-bom`) - `axon-messaging`, `axon-eventsourcing`,
+- Axoniq Framework 5.4.1 (`io.axoniq.framework:axoniq-framework-bom`, shares the `axon` version key) -
+- Jackson 3.3.0 (`tools.jackson`) - payload conversion; `jackson-databind`, `jackson-module-kotlin`,
+- JUnit 6.1.3 (`junit-bom`) - test platform for every suite, `useJUnitJupiter(libs.versions.junit)`.
+- Kotest 6.2.7 - `kotest-assertions-core` and `kotest-property` only (no Kotest runner).
+- Axon `axon-test` (`AxonTestFixture`) and `axon-kotlin-test` - given/when/then for decisions
+- Testcontainers 2.0.5 (`testcontainers`, `testcontainers-postgresql`) + `axoniq-testcontainer` - container singletons
+- Awaitility (Boot-managed) - eventual-consistency polling, added to every suite by `courses.test-suites`.
+- Spring Boot test starter - `componentTest` and `integrationTest` suites of `:command-service`.
+- Konsist 1.0.0-beta.1 - architecture rules in the `architectureTest` suites of `:architecture-rules`
+- Gradle TestKit - functional tests of `build-logic` (`build-logic/src/functionalTest/**`), run in four balanced
+- Test levels are Gradle JVM Test Suites: `test`, `componentTest`, `integrationTest` (`courses.test-suites`) and
+- Gradle convention plugins in included build `build-logic/`: `courses.settings`, `courses.root`, `courses.governance`,
+- Spotless 8.12.0 - ktfmt 0.65 (`kotlinlangStyle`) for `*.kt`/`*.kts`, Prettier 3.10.1 for Markdown/YAML/JSON, taplo
+- detekt 2.0.0-alpha.6 (`dev.detekt`) - type-resolved analysis on every compilation, config
+- Dokka 2.3.0 - KDoc HTML with `failOnWarning`, wired into `check`.
+- Kover 0.9.11 - per-module coverage of every suite; root aggregation in `build.gradle.kts` and tier thresholds in
+- CycloneDX Gradle plugin 3.6.1 - per-module SBOM of runtime classpaths feeding `checkDependencyLicences`
+- Foojay resolver 1.0.0 - JDK toolchain download.
+- Qodana JVM Community 2026.3 (`jetbrains/qodana-jvm-community:2026.3@sha256:...`, pinned only in `qodana.yaml`) with
+- Mermaid CLI 12.0.1 container (`image-mermaid-cli` in the catalog) - `renderDiagrams` / `checkDiagrams` root tasks
+- gradle-profiler 0.26.0 - manual benchmark scenarios in `performance.scenarios`, results in `docs/performance.md`.
+- lefthook 2.2.4 pre-commit hook (`lefthook.yml`): `scripts/format-staged.sh`, gitleaks, reuse, typos, vale,
+- CLI lint tools via mise (`mise.toml`): gitleaks 8.30.1, actionlint 1.7.12, shellcheck 0.11.0, zizmor 1.33.1,
 
-### Database
+## Key Dependencies
 
-| Technology | Version | Purpose | Why |
-|------------|---------|---------|-----|
-| PostgreSQL | 18 (`postgres:18`, currently 18.7) | Read models and token stores | PostgreSQL 19 has an RC but GA is unconfirmed, so use 18. |
-| Spring Data JDBC | Boot-managed | Projection persistence | Immutable Kotlin data classes, no JPA proxies or `kotlin-jpa` plugin, and it shares the Spring transaction with the token store. Use `JdbcClient` for hand-written query projections. |
-| Axon `JdbcTokenStore` | AF 5.4.2 (auto-configured) | Tracking tokens for pooled streaming processors | With a `DataSource` and no JPA, `JdbcAutoConfiguration` registers a Jackson-JSON `JdbcTokenStore` over `SpringDataSourceConnectionProvider`. This avoids the PostgreSQL `@Lob` and `OID` problem in the AF known-issues page, and keeps token and projection writes in one transaction. Still declare the `TokenStore` explicitly, because with no `TokenStore` bean and no `EntityManager` the Boot default is `InMemoryTokenStore`. |
-| Flyway | Boot-managed (12.4.0 in Boot 4.1.3) | Schema migrations including the token table | AF5 requires a `mask` column on the token table. Create the table by migration, not `createSchema`. Use `spring-boot-starter-flyway`. |
+- `io.axoniq.framework:axoniq-spring-boot-starter` - Axon auto-configuration on Spring Boot and the `@EventSourced`
+- `io.axoniq.framework:axon-server-connector` (pulls `io.axoniq:axonserver-connector-java`, gRPC) - client to the DCB
+- `org.axonframework:axon-eventsourcing` / `axon-messaging` / `axon-modelling` - `EventStore`, `EventStorageEngine`,
+- `org.axonframework.extensions.kotlin:axon-kotlin` - Kotlin nullability and value-class support for handlers.
+- `com.fasterxml.uuid:java-uuid-generator` 5.2.0 - UUIDv7 generation behind TypeID entity IDs
+- `tools.jackson.module:jackson-module-kotlin` - Kotlin serialization in `CoursesJsonModule`
+- `kotlin-reflect` - used by `KotlinTagResolver`
+- `org.postgresql:postgresql` - JDBC driver, used only by the component test of `PostgresEnvironment`
+- `ch.qos.logback:logback-classic` - test runtime logging (`backend/command-service/src/*Test/resources/logback-test.xml`).
+- `com.lemonappdev:konsist` - architecture rule engine and catalogue generator (`:architecture-rules`, `:code-rules`).
+- `dev.detekt:detekt-core` - non-transitive `architectureTestRuntimeOnly` jar for the detekt-suppression rule
+- `org.testcontainers:testcontainers` - also used by `:doctor` (`tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt`)
 
-### Core Technologies: Frontend
+## Configuration
 
-| Technology | Version | Purpose | Why | Confidence |
-|------------|---------|---------|-----|------------|
-| Node.js | 24 LTS (24.22.3) | Tooling and CI | Active LTS, matches the dev machine. Node 26 just became LTS and is also supported by Vitest 5. | HIGH |
-| pnpm | 12.x | Package manager | Strict `node_modules`, a `minimumReleaseAge` cooldown, and build-script allow-listing for npm supply-chain control. | MEDIUM |
-| React | 19.3.1 | UI | Current stable. | HIGH |
-| TypeScript | 6.0.3 | Language | See finding 6. | HIGH |
-| Vite | 8.3.8 | Build and dev server | Current. Pair with `@vitejs/plugin-react` 6.3.0. | HIGH |
-| TanStack Router | 1.170.x | Type-safe routing | Typed route params and search params, plus data loaders, in a pure SPA. Alternative is React Router 8.5.2. | MEDIUM |
-| TanStack Query | 5.108.x | Server state | Fits the "snapshot then SSE deltas then `setQueryData`" pattern. | HIGH |
-| Tailwind CSS | 4.3.5 (`@tailwindcss/vite`) | Styling | Standard with shadcn/ui. | HIGH |
-| shadcn/ui (CLI 4.23) + `radix-ui` 1.8 | n/a | Component library | Copy-in accessible components that you own, which makes a polished UI cheap. Add `lucide-react`, `recharts` for the concurrency and capacity charts, and `@tanstack/react-table` 9 for the event explorer. | MEDIUM-HIGH |
-| react-hook-form 7.92 + zod 4.6 | n/a | Forms and validation | Standard pairing. Use zod schemas generated or aligned from OpenAPI. | HIGH |
-| Orval | 8.48 | OpenAPI to TS client, TanStack Query hooks and MSW mocks | Mature (8.x) and generates query hooks and mock handlers, so tests share the contract. Needs Node 22.18+. Alternative: `@hey-api/openapi-ts` 0.99, which is pre-1.0. | MEDIUM |
-| Browser `EventSource` | native | SSE client | Auto-reconnect and `Last-Event-ID`, no library needed. Behind nginx set `proxy_buffering off`, and use HTTP/2 to avoid the 6-connection limit. | HIGH |
+- `gradle/libs.versions.toml` is the single version source. Every `implementation`/`*Implementation` configuration
+- `platform/build.gradle.kts` (`java-platform`, `allowDependencies()`) imports the BOMs of Spring Boot, Axon Framework,
+- Declare new library coordinates without a version in `[libraries]` when a BOM governs them; add a `version.ref` plus
+- Container images are catalog entries `image-*` with tag and digest (`image-axonserver`, `image-postgres`,
+- `allWarningsAsErrors = true`, `-Xjsr305=strict`, `-Xjspecify-annotations=strict` on every Kotlin module
+- `backend/command-service/src/main/resources/application.yml`: `spring.application.name=command-service`,
+- Environment: `.env` file present (untracked, git-ignored) - contains local Compose overrides. `.env.example`
+- `gradle.properties`: configuration cache (problems = fail), build cache, parallel, isolated projects, file-system
+- `settings.gradle.kts`: flat project names (`:contracts-kernel`, `:command-service`, ...) mapped to nested directories
+- Formatting configs: `.editorconfig`, `.editorconfig-checker.json`, `.prettierrc.yaml`, `.taplo.toml`,
+- Prose/spelling configs: `.vale.ini` with vendored `config/vale/styles/`, `_typos.toml` (ADR-0019).
+- Licensing: `LICENSE` (MIT), `REUSE.toml`, `LICENSES/`, `NOTICE`, `governance/dependency-licences.json` (allowed:
 
-### Supporting Libraries: Backend
+## Platform Requirements
 
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| `org.axonframework.extensions.kotlin:axon-kotlin` | 5.4.2 | Reified `queryGateway.query<T>()`, `queryMany`, `@InjectEntity` nullability, value-class IDs, `EventSourcedEntityModuleExt` | Always. Without it, `GiftCard?`-style nullable `@InjectEntity` parameters are treated as non-null. |
-| `org.axonframework.extensions.kotlin:axon-kotlin-test` | 5.4.2 | `whenever(...)` and `exception(KClass, msg)` fixture helpers | Unit tests. `when` is a Kotlin keyword, hence `whenever`. |
-| `org.axonframework.extensions.reactor:axon-reactor` | 5.4.2 | `ReactorQueryGateway` returning `Flux` | BFF. `reactor-core` is mandatory for subscription queries anyway. |
-| `org.axonframework.extensions.metrics:axon-metrics-micrometer` | 5.4.2 | Command, event processor and query metrics | All services. Apache 2.0. |
-| `spring-boot-starter-opentelemetry` | Boot-managed (4.1.3) | OTLP export of metrics, traces and logs via Micrometer | All services. See Observability. |
-| `io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0` | 2.34.0-alpha | Logs to OTLP | Boot does not bridge Logback into the OTel `SdkLoggerProvider` out of the box. Keep log lines trace-correlated. |
-| `org.springdoc:springdoc-openapi-starter-webflux-ui` | 3.2.0 | OpenAPI 3.1 from the BFF | BFF only. 3.2.0 is built on Boot 4.1.2. Write `openapi.json` in a Gradle task, commit it, and fail CI on drift. |
-| `io.github.oshai:kotlin-logging-jvm` | latest 6.x | Idiomatic logging | Optional. Used by the official Kotlin example and by the Platform client. |
-| `io.axoniq.platform:axoniq-platform-spring-boot-starter` | 5.4.4 | Optional AxonIQ Platform connection | Put behind a `platform` Spring profile or Gradle `-P` flag. Needs only OSS AF messaging. Set `axoniq.platform.credentials=ENV_ID:TOKEN` from an env var, never committed. Outbound `34.149.46.65:7000` must be allowed. |
-
-### Testing
-
-| Tool | Version | Purpose | Notes |
-|------|---------|---------|-------|
-| JUnit | 6.x (Boot-managed 6.0.3) | Test platform | AF 5.4.2 itself builds on JUnit 6.1.3, so there is no compat concern. Boot 4.1.3 manages 6.0.3. |
-| `AxonTestFixture` (`org.axonframework:axon-test`) | 5.4.2 | Given/when/then for DCB decisions | `given().event(..)`, `when().command(..)`, `then().success().events(..)`, `.exception(..)`, `.noEvents()`, `await(..)`, `expect(config -> ..)`. Runs on the same `ApplicationConfigurer` as production and exercises real criteria resolution. Use `asIntegrationTest()` for real infrastructure. |
-| MockK | 1.14.12 | Mocking | Use `springmockk` 5.0.1 only if `@MockkBean` is needed in Spring slices. Check Boot 4 compat in Phase 1. |
-| Kotest assertions | 6.2.7 (`kotest-assertions-core` only) | Fluent matchers | Use the assertion library, not the Kotest runner, so JUnit and `AxonTestFixture` stay the one test style. |
-| Testcontainers | 2.0.5 | Real infrastructure in tests | 2.x artifact names are prefixed: `testcontainers-postgresql`, `testcontainers-junit-jupiter`. Use `spring-boot-testcontainers` with `@ServiceConnection`. |
-| `io.axoniq.framework:axoniq-testcontainer` | 5.4.2 | `AxonServerContainer` | `withDcbContext(true)` and `withDevMode(true)` exist. It posts to `/v2/cluster/init?dcb=true` to create the DCB `default` context. `@ServiceConnection` is supported. `SharedAxonServerContainer` allows reuse across modules. |
-| Awaitility | 4.3.0 | Async assertions | Eventual consistency in projections. |
-| Konsist | 1.0.0-beta.1 (fallback 0.18.1) | Kotlin architecture tests | Primary architecture tool. See Alternatives. |
-| ArchUnit | 1.5.1 | Bytecode-level rules | Optional. AF itself uses it. Skip unless a rule needs bytecode. |
-| Gatling | 3.16.1, Gradle plugin `io.gatling.gradle` | Load test of concurrent subscriptions | Kotlin DSL, JVM, Gradle integration, and assertions that can fail CI. |
-| Kover | 0.9.11 | Coverage | Kotlin-aware and merges multi-module reports. XML output is JaCoCo-compatible for Codecov. Instrument unit and component tests, since integration JVMs share the process. |
-| Vitest | 5.1.1 | Frontend unit and component tests | Needs Node 22.12+, 24 or 26+. Coverage via `@vitest/coverage-v8`. |
-| Testing Library | `@testing-library/react` 16.3.3, `user-event` 14.6.13, `jest-dom` 8.0.0 | Component tests | Use `jsdom` (31.x). |
-| MSW | 3.0.7 | API mocking | Orval generates handlers. |
-| Playwright | `@playwright/test` 1.65.1 | E2E and concurrency demo | TypeScript runner in `e2e/`, against `docker compose up --wait`. Add `@axe-core/playwright` 4.14.0 for accessibility checks, and record traces on CI failure. |
-
-### Static Analysis and Formatting
-
-| Tool | Version | Purpose | Notes |
-|------|---------|---------|-------|
-| Spotless Gradle plugin | 8.11.0 with ktlint 1.8.0 | Kotlin and `*.kts` formatting | Use `ratchetFrom("origin/main")` and `spotlessCheck` in CI. |
-| detekt | `dev.detekt` 2.0.0-alpha.6 | Code smells, complexity, KDoc rules | The 1.23.8 line is built on Kotlin 2.0.21 and does not match Kotlin 2.4. 2.0 alpha.6 is built on Kotlin 2.4.10 and tested on JDK 25. **Pre-release, so LOW-MEDIUM.** Fallback: `allWarningsAsErrors` plus ktlint plus Konsist. |
-| Kotlin compiler | `allWarningsAsErrors=true`, `-Xjsr305=strict`, JSpecify strict | First-line static analysis | Boot 4 and Axon 5 use JSpecify nullability. |
-| Biome | 2.6.8 | Frontend lint and format | One fast tool, with no TypeScript-version coupling. Skip ESLint. |
-| Knip | 6.47 | Dead exports and dependencies in the UI | Optional. |
-
-### Infrastructure and CI/CD
-
-| Technology | Version | Purpose | Why |
-|------------|---------|---------|-----|
-| GitHub Actions | `actions/checkout` v7.0.1, `gradle/actions` v6.4.1 (`setup-gradle`), `docker/build-push-action` v7.4.0 | CI | **Pin every action by commit SHA**, with Renovate keeping the tag comment current. Default `permissions: read-all`, with per-job elevation and `persist-credentials: false`. |
-| Renovate | 44.x (GitHub App or `renovatebot/github-action`) | Dependency, action, image, Gradle catalog and wrapper updates | Preferred over Dependabot: `helpers:pinGitHubActionDigests`, Docker digest pinning, grouped updates, `minimumReleaseAge` cooldown (about 7 days), and regex managers for the Axon Server tag in compose and Java sources. Keep Dependabot *alerts* on, and turn Dependabot *version updates* off. |
-| Gradle dependency locking + `verification-metadata.xml` | built in | Reproducible, checksum-verified dependencies | Needed for scanners to see exact versions and to detect tampering. |
-| CycloneDX Gradle plugin | 3.6.1 (`org.cyclonedx.bom`) | SBOM per service | Feeds Grype or Trivy and release attestations. |
-| Syft | 1.57.x | Image SBOM | For the container SBOM, attached as an attestation. |
-| Trivy | 0.76.x binary | Filesystem, IaC and image scanning | Install the pinned release binary and verify its checksum (or run the image by digest) instead of consuming a floating action tag. See finding 8. |
-| Grype | 0.122.x | Second-opinion scan on SBOMs | Cheap with Syft output. Optional but good supply-chain signal. |
-| `actions/dependency-review-action` | latest SHA-pinned | PR gate on newly introduced vulnerable or disallowed-licence dependencies | Native to GitHub. Free on public repos. |
-| gitleaks | 8.30.1 (CLI, not `gitleaks-action`) | Secret detection in CI and a pre-commit hook | The Action needs a licence for organisations. The CLI is MIT. Also enable GitHub secret scanning and push protection. |
-| CodeQL | `github/codeql-action` (SHA-pinned) | SAST for Kotlin and JavaScript/TypeScript | Native and free for public repos. |
-| OpenSSF Scorecard | 5.7.0 | Supply-chain health badge and checks | Showcase value. |
-| Cosign + GitHub artifact attestations | cosign 3.1.x | Keyless image signing and SLSA provenance | Sign images and attach SBOM attestations. |
-| Jib | 3.5.4 (`com.google.cloud.tools.jib`) | Backend images | No Docker daemon, reproducible layers, non-root, base image pinned by digest. Base: `eclipse-temurin:25-jre-noble` (digest-pinned) or `gcr.io/distroless/java25-debian13`. The 3.5.4 Gradle plugin was released 2026-07-14, so confirm Gradle 9.9 compat in the first CI run. |
-| `nginxinc/nginx-unprivileged:stable-alpine` | digest-pinned | UI image | Multi-stage Dockerfile: `node:24-alpine` build, then static files on non-root nginx with an SSE-safe proxy block. |
-| OWASP Dependency-Check 13.0.0 | n/a | **Not recommended** | Slow, NVD-API-key dependent and noisy. Trivy, Grype and dependency-review cover the need. |
-
-### Observability
-
-| Technology | Version | Purpose | Notes |
-|------------|---------|---------|-------|
-| Spring Boot OTel starter path | `spring-boot-starter-opentelemetry` | Traces, metrics, logs over OTLP from Micrometer Observation | Chosen over the OTel Java agent because Axon spans and metrics already go through Micrometer, the one-instrumentation-system rule avoids double spans, and it keeps config in `application.yml`. Set `management.tracing.sampling.probability=1.0` in the demo. |
-| OTel Java agent | 2.34.0 | **Optional** zero-code spans for gRPC (Axon Server leg), JDBC and HTTP | Enable only on a `-Pagent` or compose profile, never together with Micrometer HTTP instrumentation, or spans duplicate. |
-| `axon-metrics-micrometer` | 5.4.2 | Axon capacity, latency and counters | Set `axon.metrics.micrometer.dimensional=true` (default). |
-| Axon span export | custom `SpanFactory` over Micrometer `Tracer` and `Propagator` | Axon command, event, query and entity spans in Tempo | **Spike, LOW-MEDIUM.** AF tracing is built into the framework. Providing a `SpanFactory` bean turns it on, and the `axon.tracing.*` properties tune it. Fallback: `axoniq-tracing-micrometer` 5.4.2 in dev (licensed for production, temporary dev permission otherwise). |
-| `grafana/otel-lgtm` | v0.41.1 (Grafana 13.3.1, Loki 3.7.10), digest-pinned | Local LGTM (Loki, Grafana, Tempo, Mimir/Prometheus) with OTLP on 4317/4318 | Single container, ideal for compose. Pre-provision dashboards for Axon metrics and the invariant demo. |
-| Axoniq Platform | client 5.4.4 | Optional Axon-aware monitoring | Complements, not replaces, Grafana. See supporting libraries. |
-
-### Documentation
-
-| Tool | Version | Purpose | Why |
-|------|---------|---------|-----|
-| Docusaurus | 3.10.2 + `@docusaurus/theme-mermaid` | Docs site (README companion, ADRs, DCB explanation, how-it-was-built) | Same Node and TS toolchain as the UI and one Renovate ecosystem. MDX, versioning and built-in Mermaid (resolves Mermaid 12.3.0). Active, with Docusaurus 4 in canary. Antora would match AxonIQ's own docs, but needs AsciiDoc and a separate toolchain. |
-| Structurizr (`structurizr/structurizr` image) | v2026.10.26 | C4 model as code (DSL), exported to Mermaid or PNG/SVG | Reference implementation of C4. The old `structurizr/cli` and `lite` repos are archived, so use the unified image and its `export` command in CI. Alternative: LikeC4 (mentioned by sibling research, 1.61.0). |
-| Mermaid `eventmodeling` diagrams | Mermaid 12.3.0 (feature since 11.15.0) | Event Modeling in diagrams-as-code | Native swimlane, time-frame notation (`ui`, `cmd`, `evt`, `rmo`, `pcr`). Renders in Docusaurus and on GitHub. |
-| Emlang | 1.3.0 | Optional YAML Event Model with Given/When/Then slices | Optional machine-checkable companion to the diagram. Maintenance activity unverified. |
-| Mermaid / PlantUML | 12.3.0 / 1.2026.10 | Sequence, state and flow diagrams | Prefer Mermaid, because it renders natively in GitHub and Docusaurus. |
-| adr-tools style MADR | n/a | ADRs | Plain markdown under `docs/adr/`. |
-
-## Installation
-
-# Frontend (Node 24 LTS, pnpm 12)
-
-# Docs site
-
-## Alternatives Considered
-
-| Recommended | Alternative | When to Use Alternative |
-|-------------|-------------|-------------------------|
-| Axon Server via `io.axoniq.framework` | Pure Apache-2.0 AF5 with `InMemoryEventStorageEngine` (tests) | Unit tests only. For anything multi-service it has no DCB-capable open-source store, since the JPA store is aggregate-based. |
-| Axon Server (DCB) | `axoniq-postgresql` DCB event store | Only if the project must drop Axon Server. It is a licensed module and loses Axon Server routing, so it fails the project constraint. |
-| Spring Boot 4.1.3 | Boot 3.5.16 | If the Boot 4 and Axon spike fails. Axon builds against 3.5 and it is the lowest-risk pairing, but its OSS support has ended. |
-| Spring Boot 4.1.3 | Boot 4.2.0 | After 4.2.1 and an Axon matrix pass. It aligns Kotlin 2.4.21, JUnit 6.1.3 and Spring 7.1. |
-| WebFlux BFF with coroutines | Spring MVC with virtual threads and `SseEmitter` | If the team dislikes reactive code. Subscription queries are `Publisher` based, so you would bridge them anyway. |
-| Spring Data JDBC + `JdbcTokenStore` | Spring Data JPA/Hibernate 7 | Only if you want JPA entity features. It needs the `kotlin-jpa` and `allopen` plugins and a `bytea` mapping for tokens on Postgres. |
-| Spring Data JDBC | jOOQ 3.21 | Heavy read-model SQL and compile-time-checked queries. Needs codegen wiring. Exposed 1.6 brings its own transaction manager, which conflicts with the token-store transaction. |
-| Konsist | ArchUnit 1.5.1 | Java-heavy or bytecode-level rules. ArchUnit handles Kotlin synthetic classes poorly. Konsist reads Kotlin source and can check KDoc, naming and slice dependencies. |
-| Kover | JaCoCo | Only if a tool needs JaCoCo-native exec files. Kover understands Kotlin inline and generated code. |
-| Gatling (Kotlin DSL) | k6 2.4.0 | If you want JS tests, built-in OTLP output and Grafana integration. It is a second language, so Gatling was chosen. |
-| Biome 2.6.8 | ESLint 10 + typescript-eslint 8.73 | Needs TS below 6.1, and you must pick the formatter separately. Choose only for a specific rule plugin. |
-| TanStack Router | React Router 8.5.2 | Familiarity. React Router is fine for a plain SPA. |
-| Orval | `openapi-typescript` 7.13 + `openapi-fetch` 0.17 | Minimal runtime. Peers TS 5.x, so it works but unsupported. |
-| Docusaurus | MkDocs Material 9.8.2 / Zensical 0.1.x | MkDocs Material is maintenance mode. Zensical is too new to adopt for a showcase. |
-| Docusaurus | Antora | If the docs should match AxonIQ's AsciiDoc. |
-| Renovate | Dependabot | If you refuse a third-party app. Dependabot lacks digest pinning breadth and grouping. |
-| Trivy + Grype + dependency-review | OWASP Dependency-Check | Compliance regimes that demand it. |
-| OTel via Spring Boot starter | OTel Java agent 2.34.0 | When you want JDBC and gRPC spans without code. Don't combine with Micrometer HTTP spans. |
-| Jib | Spring Boot `bootBuildImage` (Paketo) | If you want Paketo SBOMs and JVM tuning. It needs a Docker daemon and is slower. A multi-stage Dockerfile with layered jars is the other option. |
-
-## What NOT to Use
-
-| Avoid | Why | Use Instead |
-|-------|-----|-------------|
-| `org.axonframework:axon-server-connector` 5.0.x or the 5.1.0-RC line | Stale pre-split artifacts. The release line stopped at 5.1.0-RC2 under the Apache group. | `io.axoniq.framework:axon-server-connector` 5.4.2 via `axoniq-spring-boot-starter`. |
-| Axon Framework 4.13 | Aggregate-based. No DCB, no `AxonTestFixture` given/when/then on entities. | AF 5.4.2. |
-| JPA/Hibernate event store (`AggregateBasedJpaEventStorageEngine`) | Not DCB. | Axon Server DCB context. |
-| `axoniq-workflow-*`, `axoniq-legacy` sagas, `axoniq-dead-letter` | Commercial modules that stop the app without a licence. | Plain automation event handlers, idempotency in the decision, and Axon retry or error handlers. |
-| Spring Boot 4.1.0 | Axon handler registration races with `applicationTaskExecutor`. | 4.1.3. |
-| `InMemoryTokenStore` by accident | Silent full replays on restart. | Explicit `JdbcTokenStore` bean in the same database as projections. |
-| Hibernate `@Lob` token tables on Postgres | PostgreSQL large-object `OID` storage makes tokens slow and awkward. | JSON `JdbcTokenStore`. |
-| TypeScript 7.0.2 | Breaks typescript-eslint and `openapi-typescript` peer ranges. | 6.0.3. |
-| `aquasecurity/trivy-action` by tag | March 2026 tag-hijack incident. | Pinned binary or SHA, plus checksum verification. |
-| `gitleaks/gitleaks-action` | Licence required for organisations. | gitleaks CLI. |
-| detekt 1.23.8 | Compiled against Kotlin 2.0.21, so parse or analysis mismatches on Kotlin 2.4. | `dev.detekt` 2.0.0-alpha.6, or drop it. |
-| MkDocs Material for a new docs site | Maintenance mode. | Docusaurus. |
-| Kotest runner | A second test style next to JUnit and `AxonTestFixture`. | JUnit plus Kotest assertions. |
-| WebSocket for live updates | Bidirectional capability is unused. Needs a custom reconnect and auth story. | SSE. |
-| Floating `latest` Docker tags | Non-reproducible and hostile to scanners. | Version tag plus digest, with Renovate. |
-
-## Stack Patterns by Variant
-
-- Document `AXONIQ_PLATFORM_AUTHENTICATION` in `.env.example` for a free Platform workspace, or an "up for under 12 hours" note.
-- Keep CI on short-lived Testcontainers, which are inside the free dev and CI scope.
-- Because the licence reaches Axon Server through the Platform connection, the author's token also covers the demo.
-- Drop to Boot 3.5.16, the version Axon builds against. Keep Kotlin 2.4.21. Switch springdoc to its 2.x line (2.10.0 was released alongside 3.2.0) because springdoc 3.x targets Boot 4. Jackson reverts to 2.x (`com.fasterxml.jackson`), which AF5 also supports.
-- Ship `LoggingSpanFactory` plus HTTP and gRPC spans from the Java agent profile, and document `axoniq-tracing-micrometer` as an opt-in dev profile.
-- Do not enable the Platform starter by default. Make it opt-in through a compose profile and environment variable.
-
-## Version Compatibility
-
-| Package A | Compatible With | Notes |
-|-----------|-----------------|-------|
-| Axon 5.4.2 (OSS and Axoniq) | JDK 21 and 25 | Both in AF CI. Baseline is Java 21. |
-| Axon 5.4.2 | Spring Boot 3.5.16, 4.0.8, 4.1.1+ | AF compat matrix. 4.1.0 known broken. Built on Spring 6.2, tested on Boot 4. |
-| Axon 5.4.2 | Axon Server 2026.1.x | DCB context required. Create via `/v2/cluster/init?dcb=true` or UI. DCB needs Axon Server 2025.1 or newer. |
-| Axon Server 2026.1.8 | Java 21+ | Image is Java 21. Use the `-nonroot` tag where possible. |
-| Axoniq licence V2 | Framework 5, Axon Server 2026.0+ | V1 licences do not work with Framework 5. |
-| Boot 4.1.3 | Kotlin 2.4.21 (override) | BOM manages 2.3.21. Use `extra["kotlin.version"]` or the catalog. Axon Kotlin extension is built on 2.4.20. |
-| Boot 4.1.3 | springdoc 3.2.0 | springdoc 3.2.0 is built on Boot 4.1.2. |
-| Boot 4.1.3 | Testcontainers 2.0.5, JUnit 6.0.3, Hibernate 7.4, Flyway 12.4 | All Boot-managed. |
-| Vite 8.3.8 | `@vitejs/plugin-react` 6.x, Vitest 5.1.1 | `plugin-react` 6 requires Vite 8. Vitest 5 supports Vite 6, 7 and 8. |
-| TypeScript 6.0.3 | typescript-eslint 8.73 (if ever used), `@hey-api/openapi-ts` | TS 7 is outside peer ranges. |
-| Docusaurus 3.10.2 | React 18 or 19, Mermaid 12.3.0 | Event Modeling diagrams need Mermaid 11.15 or newer. |
-
-## Sources
-
-- Maven Central `maven-metadata.xml` and POMs (HIGH, authoritative for versions): `org.axonframework:axon-*` 5.4.2 (released 2026-11-16), `io.axoniq.framework:*` 5.4.2, `io.axoniq.platform:*` 5.4.4, `org.springframework.boot:*` 4.1.3 and 4.2.0, `spring-boot-dependencies` 4.1.3, springdoc 3.2.0, Testcontainers 2.0.5, Kotlin 2.4.21.
-- Gradle plugin portal and `services.gradle.org` for Gradle 9.9.2, Kover, detekt, Spotless, Jib and CycloneDX (HIGH). npm registry for the frontend packages (HIGH). Docker Hub API for base image tags (HIGH).
-- Axon Framework reference 5.4: framework comparison, release notes, Spring Boot integration, event store internals, stateful command handlers, monitoring, tracing, metrics, testing, Kotlin extension (HIGH). `docs.axoniq.io/axon-framework-reference/5.4/`.
-- AF repo `AxonFramework/AxonFramework`: `examples/university-java-springboot-4`, `examples/university-demo-kotlin`, `.github/workflows/main.yml` (JDK 21 and 25 matrix), `.github/workflows/spring-boot-compatibility.yml` (Boot 3.5.16, 4.0.8, 4.1.0 allow-failure, 4.1.1), Spring Boot autoconfigure sources (`JdbcAutoConfiguration`) (HIGH).
-- Axoniq Framework repo `AxonIQ/axoniq-framework`: README and licence statement, `AxoniqAddon` service files showing which modules are licence-gated, `AxonServerContainer` source (HIGH).
-- Axoniq Platform reference: licensing, licence sources, offline licences, Framework connector (HIGH on documented behaviour, LOW where the Axon Server 12-hour claim conflicts with the Docker Hub 14-day text).
-- Axon Server reference 2026.1 release notes and patch notes, Docker Hub `axoniq/axonserver` README (MEDIUM, with the licence conflict above).
-- AxonIQ forum thread "Sudden license change of Axon Server?" (Allard Buijze, 2025-12-10): Developer plan is for development, CI, demos and short PoCs, and not for production (MEDIUM).
-- axoniq.io pricing page (MEDIUM, the page text was partly garbled by the fetch).
-- Spring Boot 4.2 reference pages on observability and tracing (MEDIUM, docs shown are for 4.2, and 4.1.3 behaviour assumed the same).
-- Trivy supply-chain incident: GitHub advisory GHSA-69fq-xp46-6x23 and CVE-2026-33634, with Snyk, CrowdStrike and Aqua write-ups (HIGH on the incident, MEDIUM on exposure window).
-- Material for MkDocs maintenance-mode announcement and Zensical PyPI release history (HIGH).
-- Mermaid Event Modeling docs (`mermaid.js.org/syntax/eventmodeling.html`) and Emlang site (MEDIUM).
-- GitHub releases for detekt, Konsist, Kover, Jib, Gatling, k6, Renovate, Trivy, Grype, gitleaks, Syft, cosign, Structurizr, grafana/docker-otel-lgtm and OpenTelemetry Java instrumentation (HIGH).
+- mise (`mise install` installs every pinned tool), JDK 25, Node 26, a Docker-compatible engine (colima, OrbStack or
+- `docker compose up -d --wait` starts Axon Server and PostgreSQL (`compose.yaml` -> `compose/infra.yaml`).
+- `./gradlew build` runs every check and every test suite; `./gradlew test` is the fast unit loop. Use
+- Not applicable. No deployable image or deployment target exists in the repository; ADR-0008
 
 <!-- GSD:stack-end -->
 
@@ -263,14 +119,290 @@ A reference implementation of the classic "students subscribe to courses" domain
 
 ## Conventions
 
-Conventions not yet established. Will populate as patterns emerge during development.
+## Naming Patterns
+
+- Name a Kotlin file after its main declaration in PascalCase
+- Put one command slice in one file `<Command>Slice.kt` under `command/slice/<lowercasecommand>/`. The file holds the key
+- Put a command, its sealed result and its `<Name>Rejection` table in one file named after the command
+- Give a test class the suffix of its suite and no other suite suffix: `*Test` in `src/test`, `*ComponentTest` in
+- Name golden event files `golden/events/<EventName>-v<version>.json`, one per event version
+- Name an Event Modeling page after the kebab-case of its command class: `docs/event-model/<kebab>.md` with
+- Name shell tests `test-<script>.sh` next to the script (`scripts/governance/test-check-pr.sh`). CI runs every
+- Use the root package `io.github.aanbrn.courses.<module>`: `contracts.kernel`, `contracts.commands`,
+- Put test fixtures in a `fixtures` sub-package
+- Name command-service packages by role: `slice.<command>` for business rules, the root `slice` package for helpers
+- Put diagnostics events in the `diagnostics` sub-package of the events module
+- Use flat Gradle project names (`:contracts-kernel`, `:command-service`, `:code-rules`) and map them to nested
+- Use camelCase in production code. Backticked prose names are for test sources only. A production function with a
+- Name `@EventSourcingHandler` methods `on(event: X)`. When the handler needs no field of the event, declare it without
+- Name the companion `@EventCriteriaBuilder` method `criteria(id)`. Annotate it `@JvmStatic` (ADR-0026).
+- Name a command handler method `handle(command, decision, appender)` in a `@Component` class `<Command>Handler`.
+- Name a test-fixture factory `create(...)` and give optional collaborators default arguments
+- Use camelCase for locals and properties. Expose the mutable state of a decision model as `var x: T = ... private set`
+- Write constants in `UPPER_SNAKE_CASE`, either `const val` at top level (`MAX_COURSES_PER_STUDENT` in
+- Name a logger `LOGGER` and keep it in a `private companion object` (see Logging).
+- Give every command result a sealed interface `<Name>Result` with exactly one success `data object` and one
+- Write rejection codes as unique, lower-case kebab-case strings (`RejectionCode("course-full")`). A released code never
+- Declare entity IDs as `@JvmInline value class <Entity>Id(override val uuid: UUID) : TypedId`. Its `toString()` is the
+- Make a domain value type valid by construction: a `@JvmInline value class` (`Capacity`) or a regular class
+- Use a plain `data class` for a composite decision key, never a value class (`SubscriptionId` in
+- Put registries of string constants in an `object` of `const val` (`Tags`, `MetadataKeys`, `MessageNamespace` in
+- Use a `fun interface` for a single-method extension point (`DecisionRecorder` in
+- Give an infrastructure component its own type instead of registering a JDK type, so no component lookup finds it by
+
+## Code Style
+
+- Format Kotlin and `*.kts` with ktfmt 0.65 in kotlinlang style through Spotless: 4-space indent, 120-column limit.
+- Start every Kotlin file with `// SPDX-License-Identifier: MIT`. Spotless adds it from
+- Spotless also formats JSON, JSON5, YAML and Markdown with Prettier (`.prettierrc.yaml`: `printWidth: 120`,
+- Use the same line width everywhere: 120 in ktfmt, `.editorconfig`, Prettier and taplo. detekt `MaxLineLength` (140)
+- Fix formatting with `mise x -- ./gradlew spotlessApply --console=plain`. `spotlessCheck` gates every change. The
+- Use trailing commas in multi-line argument and parameter lists. ktfmt keeps them, and the sources use them throughout.
+- Compile with `allWarningsAsErrors`, `-Xjsr305=strict` and `-Xjspecify-annotations=strict`, on the JDK that
+- detekt 2.0.0-alpha.6 runs type-resolved on every compilation (`detektMain`, `detektTest`, `detektTestFixtures`,
+- Dokka runs as part of `check` and fails on warnings (`dokka { dokkaPublications.html { failOnWarning.set(true) } }`),
+- Qodana must report zero problems (`qodana.yaml`, `scripts/qodana.sh`, ADR-0018). It analyses the committed HEAD.
+- Never add a suppression annotation, a baseline, an exclude entry, a disabled test, a skipped task or a relaxed
+- An existing `@Suppress` carries a `//` reason on the same line or the line directly above
+- No source or script suppresses a Kotlin compiler diagnostic (`CompilerSuppressionArchitectureTest.kt`), and no
+- A detekt suppression that no longer silences a finding fails `checkStaleSuppressions`
+- Never use `!!`. Use `checkNotNull(x) { "message" }` or `requireNotNull(...)` with a message instead. No production
+
+## Import Organization
+
+- Write one block of explicit imports, sorted lexicographically as ktfmt writes it (`io.github...`, `io.kotest...`,
+- Resolve a name clash with an import alias: `import org.axonframework.messaging.eventstreaming.Tag as AxonTag` next to
+- Contracts production sources import no Spring and no Jackson 3 runtime. They import only the annotation packages of
+- A slice imports nothing from another slice and nothing from the cross-cutting packages `capture`, `retry` and
+- Production messages live in the contracts module of their kind: commands in `:contracts-commands`, events in
+- Keep a dependency that only the runtime needs off the compile classpath of the suites with
+- Not applicable (Kotlin/JVM). Take every dependency version from `gradle/libs.versions.toml`. The `:platform` module
+- A version held back for an upstream defect carries an `UPSTREAM:` comment in the catalog and a Renovate rule that
+
+## Domain and Messaging Patterns
+
+- Every `@Event`, `@Command` and `@Query` declares `namespace`, `name` and `version` as named arguments. `name` equals
+- Every `@EventTag` key references the `Tags` registry. Only diagnostics events carry `Tags.DECISION`, and they carry no
+- Give event properties permissive types only: IDs, `String`, `Int`, `Long`, `Boolean`, their collections and nullable
+- List every event class in `EventCatalogue`
+- Restrict criteria types with `eventName<T>()`, which reads the `@Event` annotation, and never with a string literal
+- Each slice holds exactly one decision model, the class annotated `@EventSourced`, whose whole consistency boundary is
+- Write a handler as a single expression over the decision model: a `when` for several rules, an `if`/`else` for one.
+- Keep only the business rule in a slice. Interceptors and decorators that
+- Generate UUIDs only through the kernel `UuidGenerator` (UUIDv7). `UuidGeneratorIdentifierFactory` is the only
+- Decorate Axon registries instead of replacing them (`registry.registerDecorator(CommandBus::class.java, ORDER) { config, _, bus -> ... }`),
+- Bind service settings to a `@ConfigurationProperties` data class with defaults, validated in `init` so a bad value
+- Declare Spring Boot applications `@SpringBootApplication(proxyBeanMethods = false)` and configuration classes with
+
+## Error Handling
+
+- Validate input in value-type constructors with `require(...)` in `init`, so an invalid value cannot exist and
+- Return business rejections as typed `Rejected(code)` results, never as exceptions (`StateChangingCommand.kt`,
+- Report that conflict retries ran out as the typed, causeless `CommandOverloadedException`, which carries
+- Retry only the failure that is meant to be retried: classify by walking the cause chain
+- In asynchronous code, compose `CompletableFuture`s and unwrap `CompletionException` with `FutureUtils.unwrap`. Wrap
+- On `InterruptedException`, finish the cleanup, log, and restore the flag with `Thread.currentThread().interrupt()`
+- Use `check(...)`/`checkNotNull(...)` for broken internal invariants and `error("...")` for impossible states, with a
+- Throw the framework's own exception when a framework contract is broken (`EntityIdResolutionException` in an
+- Catch broad exceptions only where a worker must survive, and say why in the `@Suppress` reason
+
+## Logging
+
+- Declare one logger per class in a private companion object:
+- Log only operational anomalies, at `WARNING` (retries ran out, records dropped, scheduled retries dropped on an
+- Log the store's own exception inside the service and send the caller a causeless typed error, so no Axon Server text
+- In Gradle tasks, use the task `logger` (`UpstreamRecordCheck.kt`). In the CLI tool, print with `println`
+
+## Comments
+
+- Explain why, and cite the decision or requirement ID behind the code (`D-16`, `SUBS-03`, `ADR-0026`, `INFRA-09`), as
+- Mark every workaround of a third-party defect with an `// UPSTREAM: UP-NNNN <one-line reason>` comment on its own line
+- Put a leading `//` paragraph above every block of a convention plugin that explains what it wires and why
+- Comment every configuration value whose reason is not obvious, in YAML, TOML and properties files too
+- Document every public class, function and property in production and `testFixtures` code with KDoc written in full
+- Document a decision model's consistency boundary in its class KDoc: which tags, restricted to which event types, and
+- Use the `@property`, `@param`, `@return` and `@throws` tags, and link names with `[Name]` (`Capacity.kt`,
+- Give an overridden `toString()` a one-line `/** @return ... */` (`Ids.kt`, `Capacity.kt`).
+- Document a companion object with a one-line KDoc of its role (`/** Builds the criteria of the model. */`,
+
+## Function Design
+
+## Module Design
+
 <!-- GSD:conventions-end -->
 
 <!-- GSD:architecture-start source:ARCHITECTURE.md -->
 
 ## Architecture
 
-Architecture not yet mapped. Follow existing patterns found in the codebase.
+## System Overview
+
+```text
+
+```
+
+## Component Responsibilities
+
+| Component | Responsibility | File |
+|-----------|----------------|------|
+| `CommandServiceApplication` | Spring Boot entry point. The only HTTP surface is actuator health (D-28). | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceApplication.kt` |
+| `CommandServiceConfiguration` | Spring beans: the enhancer with bound `ConflictRetryProperties`, the `DecisionRecorder` registration (`DecisionRecordPublisher`, closed at `Phase.OUTBOUND_EVENT_CONNECTORS`), the `CoursesJsonModule` bean | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfiguration.kt` |
+| `CommandServiceConfigurationEnhancer` | Axon `ConfigurationEnhancer`. Registers the converter (only if absent), `KotlinTagResolver`, `AttemptCounter`, both correlation data providers, both command interceptors, the capture decorator, `RecorderGuard`, `ConflictRetryExecutor` and the `ConflictRetryingCommandBus` decorator | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt` |
+| `KotlinTagResolver` | Resolves `@EventTag` through kotlin-reflect so value-class IDs become TypeID strings. Adds `idempotency=<key>` to every event appended in a keyed command. Workaround UP-0004. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt` |
+| `UuidGeneratorIdentifierFactory` | Axon `IdentifierFactory` backed by the single UUIDv7 `UuidGenerator` (ADR-0025). Registered through `META-INF/services`. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/UuidGeneratorIdentifierFactory.kt`, `backend/command-service/src/main/resources/META-INF/services/org.axonframework.common.IdentifierFactory` |
+| `IdempotencyInterceptor` | Sources `idempotency=<key>` events inside the command's DCB transaction. First use proceeds, a resend with the same fingerprint gets the stored success, a reused key gets `idempotency-key-reused` (ADR-0021) | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/IdempotencyInterceptor.kt` |
+| `IdempotencyMetadataProvider`, `CommandFingerprint`, `CommandOutcomes`, `STATE_CHANGING_COMMANDS` | Stamp key and fingerprint into event metadata. Restore sealed result outcomes by reflection. List every state-changing command. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/` |
+| `DecisionCaptureEngine`, `AttemptCounter` | Decorates the `@Internal` `EventStorageEngine`. Builds one `DecisionRecord` per attempt (sourcing criteria, sourced events, append condition, verdict, conflicting event). Workaround UP-0001/UP-0002/UP-0015 (ADR-0006, ADR-0020) | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt` |
+| `DecisionRecordPublisher` | Best-effort publisher. Bounded `ArrayBlockingQueue`, one daemon worker thread, batched `EventStore.publish(null, batch)`. Never delays or fails a command. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionRecordPublisher.kt` |
+| `RejectionCodeInterceptor`, `DecisionReferenceProvider` | Put the returned rejection code on the record. Stamp `commandId`/`attempt` on appended events. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/` |
+| `ConflictRetryingCommandBus`, `conflictRetryPolicy`, `FullJitterRetryPolicy`, `ConflictRetryProperties`, `CommandOverloadedException` | Handling-side bounded retry of DCB append conflicts composed on `CompletableFuture`s only (no message streams), spaced by capped full jitter. When retries run out the caller gets `CommandOverloadedException` carrying `CommandOverloaded(attempts)`. ADR-0024, UP-0003, UP-0021 | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/` |
+| Slices | One narrow decision model, one ID resolver and one handler per command (ADR-0026) | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/{createcourse,registerstudent,subscribe,unsubscribe}/` |
+| `eventName<T>()` | Reads the `@Event` qualified name so criteria never hold type-name string literals | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/EventNames.kt` |
+| Contracts | TypeID IDs, tag registry, value objects, commands with sealed results, events, event catalogue | `backend/contracts/{kernel,commands,events}/src/main/kotlin/io/github/aanbrn/courses/contracts/` |
+| `CoursesJsonModule` / `coursesJsonMapper()` | Jackson 3 serialization of TypeIDs, value objects and sealed results (ADR-0007) | `backend/serialization-jackson/src/main/kotlin/io/github/aanbrn/courses/serialization/CoursesJsonModule.kt` |
+| `AxonServerEnvironment`, `PostgresEnvironment`, `ContainerImages` | JVM-wide Testcontainers singletons with catalog-pinned images; external Axon Server via `-Pcourses.axonserver.external` | `backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/` |
+| `BackendScopes`, catalogue generator | Konsist scopes of the backend; generator of `docs/catalogues/*.md` from contracts and test tags | `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/` |
+| `ArchitectureScopes`, `KotlinCodeView`, `SuppressAnnotation` | Repository-wide Konsist scopes and source views shared by the rule suites | `tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/` |
+
+## Pattern Overview
+
+- **One narrow decision model per slice (ADR-0026).** `SubscriptionDecision.criteria` in `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt:141` is `EventCriteria.either(course axis, student axis)`. Each axis is restricted by `andBeingOneOfTypes(eventName<...>())` to the event types the model folds.
+- **Composite decision keys** are plain `data class`es (`NewCourseKey`, `SubscriptionId`, `EnrolmentKey`), never value classes. They are resolved by an `EntityIdResolver` named in `@InjectEntity(idResolver = ...)`. A single-ID command uses `@TargetEntityId` on the command and `@EventSourced(idType = UUID::class)` (UP-0005, `slice/registerstudent/RegisterStudentSlice.kt:37`).
+- **Always-initialised models.** Every decision model has exactly one `@ForcedEntityCreator` constructor (UP-0014), so a decision with no prior events still appends with a condition.
+- **Business failures are values.** Handlers return a sealed result (`SubscribeResult.Subscribed` / `SubscribeResult.Rejected(code)`) and append through `EventAppender`. Rules are checked in a fixed order in a `when` expression (D-16).
+- **Handlers hold only business rules (D-10, D-26).** `SliceArchitectureTest` fails the build if a slice imports `command.capture`, `command.retry`, `command.idempotency` or another slice.
+- **Location transparency (D-28).** Commands arrive over Axon Server. The service exposes no command REST API.
+- **Contracts are framework-free at runtime (ADR-0009 D-04, D-44).** Axon and Jackson are `compileOnly` annotation dependencies only. `ContractsArchitectureTest` enforces it.
+- **Upstream workarounds are marked** `// UPSTREAM: UP-NNNN` (also `# UPSTREAM:` in `gradle/libs.versions.toml`, `renovate.json5`) and tracked in `docs/upstream/` (ADR-0013). `checkUpstreamRecords` validates the markers.
+
+## Layers
+
+- Purpose: The shared vocabulary of every message.
+- Location: `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/`
+- Contains: TypeID value-class IDs (`Ids.kt`: `CourseId`, `StudentId`; `TypedId.kt`, `TypeId.kt`), the tag registry (`Tags.kt`: `course`, `student`, `course-name`, `idempotency`, `decision`), `MessageNamespace.kt` (`courses`, `courses-diagnostics`), `MetadataKeys.kt`, `Rejection.kt` (`Rejection`, `RejectionCode`), `IdempotencyRejection.kt`, `StateChangingCommand.kt`, valid-by-construction values (`CourseName.kt`, `StudentName.kt`, `Capacity.kt`, `IdempotencyKey.kt`, `IgnorableCodePoints.kt`; ADR-0022), the UUIDv7 generator (`UuidGenerator.kt`, `Version7UuidGenerator.kt`, selected through `ServiceLoader`).
+- Depends on: `java-uuid-generator` only.
+- Used by: every other contracts module, `:serialization-jackson`, `:command-service`.
+- Purpose: Commands with their sealed results and rejection tables; events; queries (empty).
+- Location: `backend/contracts/commands/src/main/kotlin/io/github/aanbrn/courses/contracts/commands/` (`CreateCourse.kt`, `RegisterStudent.kt`, `SubscribeStudent.kt`, `UnsubscribeStudent.kt`, `CommandOverloaded.kt`), `backend/contracts/events/src/main/kotlin/io/github/aanbrn/courses/contracts/events/` (`CourseEvents.kt`, `StudentEvents.kt`, `EventCatalogue.kt`, `diagnostics/DecisionRecorded.kt`), `backend/contracts/queries/` (build script only).
+- Depends on: `:contracts-kernel` (`api`), Axon/Jackson annotations (`compileOnly`: commands use `axon-messaging`, `axon-modelling`, `jackson-annotations`; events use `axon-messaging`, `axon-eventsourcing`; queries use `axon-messaging`). Commands and events do not depend on each other (D-02).
+- Used by: `:command-service`; later the query service (events + queries) and the BFF (commands + queries).
+- Purpose: The one Jackson 3 mapper shared by services (TypeID strings, `Capacity` as number, sealed results).
+- Location: `backend/serialization-jackson/src/main/kotlin/io/github/aanbrn/courses/serialization/CoursesJsonModule.kt`
+- Depends on: `:contracts-kernel` (`implementation`), `jackson-databind` (`api`), `jackson-module-kotlin`.
+- Used by: `:command-service` (`compileOnly` + `runtimeOnly`). Golden JSON files in `backend/serialization-jackson/src/test/resources/golden/events/` pin every event version.
+- Purpose: Decides commands and appends events.
+- Location: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/`
+- Contains: Wiring in the root package (`CommandServiceApplication`, `CommandServiceConfiguration`, `CommandServiceConfigurationEnhancer`, `KotlinTagResolver`, `UuidGeneratorIdentifierFactory`); cross-cutting packages `capture/`, `idempotency/`, `retry/`; business slices under `slice/`.
+- Depends on: `:contracts-commands`, `:contracts-events`, `axoniq-spring-boot-starter`, `axon-eventsourcing`, `axon-kotlin`, `axon-server-connector`, `spring-boot-starter-actuator`, `spring-boot-starter-webflux`, `kotlin-reflect` (`backend/command-service/build.gradle.kts`).
+- Used by: Nothing at compile time. Its testFixtures are consumed by its own suites.
+- Purpose: The JVM-backend infrastructure test library. As a test library its helpers live in `main`.
+- Location: `backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/`
+- Depends on: `testcontainers`, `axoniq-testcontainer`, `testcontainers-postgresql` (all `api`).
+- Used by: `integrationTestImplementation` of `:command-service`.
+- Purpose: Enforce structure, generate catalogues, check the developer environment, and supply convention plugins plus repository checks.
+- Location: `backend/architecture-rules/`, `tooling/code-rules/`, `tooling/doctor/`, `build-logic/`
+- Depends on: Konsist (`:architecture-rules`, `:code-rules`), Testcontainers (`:doctor`). Product code never imports them (`SliceArchitectureTest` "the command service imports no tooling package").
+- Purpose: `java-platform` that imports the Spring Boot, Axon, Axoniq, Testcontainers, Jackson, Kotlin, JUnit and Kotest BOMs, plus constraints for the Kotlin stdlib, `java-uuid-generator` and Konsist.
+- Location: `platform/build.gradle.kts`
+- Used by: every module through `courses.kotlin-library`.
+
+## Data Flow
+
+### Primary Command Path
+
+### Resend of an Idempotent Command
+
+### Test Wiring Path (no Spring)
+
+- All domain state is events in Axon Server. Decision models are sourced per command and never cached.
+- In-memory state is limited to components owned by the Axon configuration: `AttemptCounter` (bounded map of attempt numbers), the `ConflictRetryExecutor` thread pool (4 daemon threads `conflict-retry-N`) and the publisher queue plus its worker thread `decision-record-publisher`.
+
+## Key Abstractions
+
+- Purpose: The minimal state one invariant needs.
+- Examples: `CourseCreationDecision` + `NewCourseKey` (`slice/createcourse/CreateCourseSlice.kt`), `StudentRegistrationDecision` (`slice/registerstudent/RegisterStudentSlice.kt`), `SubscriptionDecision` + `SubscriptionId` (`slice/subscribe/SubscribeStudentSlice.kt`), `EnrolmentDecision` + `EnrolmentKey` (`slice/unsubscribe/UnsubscribeStudentSlice.kt`).
+- Pattern: `@EventSourced(idType = ...)` class with a single `@ForcedEntityCreator` constructor, `private set` state, `@EventSourcingHandler` folds, and a companion `@JvmStatic @EventCriteriaBuilder fun criteria(key)` built from `Tag.of(Tags.X, id.toString())` and `andBeingOneOfTypes(eventName<E>())`:
+
+```kotlin
+
+```
+- Purpose: Apply the slice's rules to the sourced model and append at most one event.
+- Examples: `CreateCourseHandler` in `slice/createcourse/CreateCourseSlice.kt`, `SubscribeStudentHandler` in `slice/subscribe/SubscribeStudentSlice.kt`.
+- Pattern: Spring `@Component` class with one `@CommandHandler fun handle(command, @InjectEntity(idResolver = XResolver::class) decision, appender: EventAppender): XResult = when { ... }`. The resolver is a top-level `class XResolver : EntityIdResolver<Key>` that throws `EntityIdResolutionException` for an unexpected payload.
+- Purpose: Typed command outcomes and stable rejection codes.
+- Examples: `backend/contracts/commands/src/main/kotlin/io/github/aanbrn/courses/contracts/commands/SubscribeStudent.kt`
+- Pattern: `@Command(namespace = MessageNamespace.COURSES, name = "<Class>", version = "1") data class X(...) : StateChangingCommand<XResult>`; `@JsonTypeInfo(use = SIMPLE_NAME, property = "@type") sealed interface XResult { data object <Success>; data class Rejected(override val code: RejectionCode) : XResult, Rejection }`; `object XRejection { val CODE: RejectionCode = RejectionCode("kebab-case") }` in the same file. Enforced by `CommandContractArchitectureTest`.
+- Purpose: Stored facts tagged for DCB criteria.
+- Examples: `backend/contracts/events/src/main/kotlin/io/github/aanbrn/courses/contracts/events/CourseEvents.kt`
+- Pattern: `@Event(namespace, name, version) data class` with `@EventTag(key = Tags.X)` on ID properties; properties use permissive types only (`EventsPackageArchitectureTest`); every class is listed in `EventCatalogue.all` and has a golden file per version (`GoldenFileArchitectureTest`, ADR-0023).
+- Purpose: Value classes over UUIDv7 whose `toString()` is a TypeID (`course_01h...`), used for tags and JSON.
+- Examples: `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Ids.kt`, `TypedId.kt` (`TypedIdCompanion.of/random/parse/parseOrNull`)
+- Pattern: `@JvmInline value class XId(override val uuid: UUID) : TypedId` with `companion object : TypedIdCompanion<XId>(PREFIX, ::XId)`. New IDs come only from `UuidGenerator.instance` (`IdentifierArchitectureTest`).
+- Purpose: Diagnostic snapshot of each command attempt for the DCB teaching UI.
+- Examples: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionRecord.kt`, `backend/contracts/events/src/main/kotlin/io/github/aanbrn/courses/contracts/events/diagnostics/DecisionRecorded.kt`
+- Pattern: Sealed `Outcome` (`Committed`, `NothingAppended`, `Conflict`, `Failed`) mapped to string constants in `DecisionOutcomes`. The event carries exactly one tag, `decision`, in the `courses-diagnostics` namespace (`DiagnosticsIsolationArchitectureTest`).
+- Purpose: Every module's build behaviour, applied by id.
+- Examples: `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts`, `courses.test-suites.gradle.kts`, `courses.architecture-tests.gradle.kts`, `courses.coverage.gradle.kts`, `courses.governance.gradle.kts`, `courses.licences.gradle.kts`, `courses.root.gradle.kts`, `courses.settings.settings.gradle.kts`.
+- Pattern: Precompiled script plugins; task logic lives in typed task classes under `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/` and is covered by TestKit tests in `build-logic/src/functionalTest/`.
+
+## Entry Points
+
+- Location: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceApplication.kt` (`main`)
+- Triggers: JVM start. Config in `backend/command-service/src/main/resources/application.yml` (`axon.converter.general: jackson`, `axon.axonserver.servers: localhost:8124`, health endpoint only with probes, `courses.command.retry.{base,cap,max-retries}`).
+- Responsibilities: Spring discovers `@Component` handlers and `@EventSourced` models. `CommandServiceConfiguration` installs the enhancer and the recorder.
+- Location: `compose.yaml` (includes `compose/infra.yaml` with `compose/versions.env`)
+- Triggers: `docker compose up -d --wait`
+- Responsibilities: Axon Server (`AXONIQ_AXONSERVER_STANDALONE_DCB=true`, ports 8024/8124 on 127.0.0.1), PostgreSQL 18 with per-service databases from `compose/postgres/init/01-service-databases.sh`, and the optional `probe` profile.
+- `./gradlew build`: every module's `check`, including all test suites, coverage rules and governance checks.
+- `./gradlew :architecture-rules:generateCatalogues`: regenerates `docs/catalogues/*.md` (`backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt`).
+- `./gradlew generateComposeVersions`: writes `compose/versions.env` from `gradle/libs.versions.toml` (`checkComposeVersions` guards drift).
+- `./gradlew renderDiagrams` / `checkDiagrams`: renders `.mmd` sources to light/dark SVG and checks drift (ADR-0017).
+- `./gradlew doctor` / `scripts/doctor.sh`: environment checks, including `testcontainersProbe` (`tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt`).
+- `scripts/qodana.sh`: the Qodana gate (`qodana.yaml`, `.qodana/profiles/courses.xml`).
+- `.github/workflows/ci.yml`: jobs `build`, `integration-test`, `functional-test`, `compose-smoke`, `lint`, `doctor`, `upstream-records`, `secrets`, `qodana`, aggregated by `ci-success`.
+- `.github/workflows/governance.yml`: `governance` and `governance-success` (branch naming, governed paths).
+- Also `codeql.yml`, `scorecard.yml`, `gradle-wrapper-validation.yml`, `labels.yml`, `settings-drift.yml`.
+
+## Architectural Constraints
+
+- **Threading:** Axon units of work are asynchronous (`CompletableFuture`/`MessageStream`). Conflict retries run on `ConflictRetryExecutor` (4 daemon threads, closed last at `Phase.EXTERNAL_CONNECTIONS`, waits up to 10 s for scheduled retries; `CommandServiceConfigurationEnhancer.kt:174`). Decision records are published by one daemon worker.
+- **Axon version hold:** `gradle/libs.versions.toml` pins `axon = "5.4.1"` (shared by the Axon Framework and Axoniq Framework BOMs) until 5.4.3, because 5.4.2's stacked message streams can lose a wake-up and hang a command (ADR-0027, UP-0021). `renovate.json5` excludes 5.4.2. Do not bump the key to 5.4.2.
+- **Retry composes futures only:** `ConflictRetryingCommandBus` replaces Axon's `RetryingCommandBus` + `AsyncRetryScheduler` and must build no message stream (UP-0021). It keeps the same `RetryPolicy`, so switching back changes no decision.
+- **Global state:** `UuidGenerator.instance` (lazy `ServiceLoader` singleton in `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/UuidGenerator.kt`) and `AxonServerEnvironment`/`PostgresEnvironment` objects in `backend/test-support`. Other shared components are registered in the Axon `ComponentRegistry`.
+- **Circular imports:** None. The capture/publisher cycle (recorder → engine → event store) is broken by lazy lookups in `DecisionRecordPublisher.forConfiguration`.
+- **Explicit enhancer registration:** `CommandServiceConfigurationEnhancer` has no `META-INF/services` entry, so it never applies to another service's configuration on the classpath.
+- **No `RetryScheduler` component:** Registering one adds Axon's dispatch-side retry on top of the handling-side retry (`retry/ConflictRetry.kt:32`).
+- **A `DecisionRecorder` is mandatory:** `RecorderGuard` resolves it at `Phase.EXTERNAL_CONNECTIONS`, so a missing recorder stops startup.
+- **New state-changing commands must be added to `STATE_CHANGING_COMMANDS`** (`idempotency/CommandOutcomes.kt:23`). `CommandOutcomesTest` fails when one is missing.
+- **Test fixtures hold only test helpers (ADR-0010).** Code that any `main` needs lives in `main`. `checkTestFixtures` (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/TestFixturesCheck.kt`) fails the build otherwise.
+- **Architecture rules fail the build:** Konsist suites in `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/` (`SliceArchitectureTest`, `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`, `EventsPackageArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`, `CatalogueArchitectureTest`, `EventModelPageArchitectureTest`, `BackendScopeSanityArchitectureTest`) and repository rules in `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/` (no compiler or detekt suppressions, `@Suppress` reasons, no container image literals, test naming, scope sanity).
+- **No suppressions or baselines:** see `.claude/skills/verify-touched-modules/SKILL.md`.
+
+## Anti-Patterns
+
+### Cross-cutting code inside a slice
+
+### Shared or wide decision models
+
+### Type names or tag keys as string literals
+
+### Axon's default tag resolver or a value class as a composite key
+
+### Message-stream composition in the retry path
+
+### Production code in testFixtures
+
+## Error Handling
+
+- A missing or malformed idempotency key returns `MessageStream.failed` (D-12). It is never a business rejection.
+- A reused idempotency key returns the command's own `Rejected(IdempotencyRejection.IDEMPOTENCY_KEY_REUSED)`.
+- A DCB conflict is retried, then reported as `CommandOverloadedException`, a `HandlerExecutionException` whose details are `CommandOverloaded(attempts)` with code `command-overloaded` (`backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/CommandOverloadedException.kt`, `backend/contracts/commands/src/main/kotlin/io/github/aanbrn/courses/contracts/commands/CommandOverloaded.kt`). It has no cause on purpose, so the connector does not leak the store's text (UP-0003).
+- A retry rejected by a shutting-down executor fails the command with the rejection instead of leaving it waiting.
+- Decision capture never changes outcomes. It rethrows the original failure after recording it, and a throwing recorder is logged, not propagated (`capture/DecisionCaptureEngine.kt:345`).
+- The publisher drops and counts records on overload or store failure, and logs sizes and failure types, never payloads.
+
+## Cross-Cutting Concerns
+
 <!-- GSD:architecture-end -->
 
 <!-- GSD:skills-start source:skills/ -->
@@ -319,12 +451,11 @@ else; an improvised substitute needs the author's explicit approval.
 
 ## Decision Precedence
 
-The "Technology Stack" section above is generated from early research (`.planning/research/STACK.md`). Where it conflicts with the Key Decisions in `.planning/PROJECT.md` or with `.planning/REQUIREMENTS.md`, the decisions and requirements win. Notable overrides:
+The sections between the GSD markers above are generated by `generate-claude-md` from `.planning/` and the project skills. Where one of them conflicts with the Key Decisions in `.planning/PROJECT.md` or with `.planning/REQUIREMENTS.md`, the decisions and requirements win. Key Decisions that the generated sections do not state:
 
 - Container images are built with Cloud Native Buildpacks (`bootBuildImage`, Paketo Web Servers), not Jib or Dockerfiles.
-- Kotlin formatting uses ktfmt (KDoc-aware) via Spotless, not ktlint.
-- JDK version comes only from `.java-version`, Node.js from `.nvmrc`, pnpm from `packageManager`; everything else Gradle consumes comes from the version catalog via the `:platform` module.
-- Entity IDs use TypeID; no MapStruct or other mapping generators; no kapt.
+- pnpm takes its version from `packageManager`; everything else Gradle consumes comes from the version catalog via the `:platform` module.
+- No MapStruct or other mapping generators; no kapt.
 - Tags and releases are owned by release-please; GSD works on one branch per phase with squash merges.
 
 ## Build Rules
@@ -389,3 +520,10 @@ Short rules for every session. Long procedures for rare situations live in the p
   changed, because the hook sees only staged files.
 - **Captured output.** In zsh `echo` corrupts JSON escapes: pass data with `printf '%s'`, a here-string or a file, and
   check the plumbing before blaming a tool.
+- **Generated sections.** Project, Technology Stack, Conventions, Architecture, Project Skills, GSD Workflow Enforcement
+  and Developer Profile sit between `<!-- GSD:<name>-start ... -->` and `<!-- GSD:<name>-end -->` markers and are
+  written only by `generate-claude-md`. A rule goes outside the markers or into the source of its section
+  (`.planning/PROJECT.md`, `.planning/codebase/*.md`, the `description` of a skill's `SKILL.md`), then
+  `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` regenerates the file. A skill gets no routing line, and
+  Developer Profile stays GSD's placeholder, because a generated profile describes a person. The `claude-md` lint step
+  and an edit hook enforce this ([ADR-0028](../docs/adr/0028-generated-claude-md-sections.md)).

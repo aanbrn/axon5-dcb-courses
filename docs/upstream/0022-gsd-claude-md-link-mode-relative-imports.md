@@ -28,9 +28,10 @@ below. The code is the same in GSD 1.23.0, the version `governance/gsd-version` 
 on 2026-12-06, which the reproduction used.
 
 Impact on this repository: link mode would keep the Technology Stack, Conventions and Architecture sections short, and
-the managed sections cannot move to it while the imports load nothing. The managed sections stay as they are, and the
-todo that tracks the four `generate-claude-md` defects adopts link mode once it is fixed. The product `gsd` has no
-pinned key that the dependency-update advisory compares, so the advisory never shows this record.
+the managed sections cannot move to it while the imports load nothing. By the author's decision of 2026-12-13
+([ADR-0028](../adr/0028-generated-claude-md-sections.md)) every managed section is kept exactly as a plain run of the
+pinned GSD writes it, in embed mode. The product `gsd` has no pinned key that the dependency-update advisory compares,
+so the advisory never shows this record.
 
 ## Minimal reproduction
 
@@ -129,9 +130,9 @@ generated file `/context` lists no imported document, and with `../` paths it li
 
 ## Workaround
 
-None in code. By the author's decision of 2026-12-05, the managed Technology Stack, Conventions and Architecture
-sections of `.claude/CLAUDE.md` stay as they are, in embed mode, and no file adopts link mode until the imports resolve.
-No file carries a marker for this record.
+None in code. By the author's decision of 2026-12-13 ([ADR-0028](../adr/0028-generated-claude-md-sections.md)) every
+managed section of `.claude/CLAUDE.md` is kept exactly as a plain run of the pinned GSD writes it, in embed mode, and no
+file adopts link mode until the imports resolve. No file carries a marker for this record.
 
 The draft names `claude_md_path` set to `./CLAUDE.md` as a partial workaround. It fits a new root file, or a run
 with `--force`, which appends the GSD sections below the existing text, because a hand-written root `CLAUDE.md` without
