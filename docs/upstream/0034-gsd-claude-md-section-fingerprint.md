@@ -382,7 +382,7 @@ and a reader pass), a repeated search right before it goes to the author, and th
 
 Title: enhancement(generate-claude-md): stamp a fingerprint on each managed section so `--auto` knows what was hand-edited
 
-```markdown
+````markdown
 ### Pre-submission checklist
 
 - [x] I have confirmed this improves existing behavior — it does not add a new command, workflow, or concept
@@ -408,7 +408,9 @@ The reason is that GSD keeps no record of what it wrote. `--auto` predicts what 
 
 GSD stamps a fingerprint of each managed section into its start marker, and `--auto` compares fingerprints instead of predicting a write. For example (the attribute name and the hash length are open):
 
-`<!-- GSD:stack-start source:codebase/STACK.md sha256:3f2a9c1d4e5b6a70 -->`
+```text
+<!-- GSD:stack-start source:codebase/STACK.md sha256:3f2a9c1d4e5b6a70 -->
+```
 
 The fingerprint is a SHA-256 of the section between the markers in the canonical form of the #7103 contract: line endings, runs of empty lines and white space at the ends do not count, any other change does. The `source:` attribute is not hashed. With `--auto`, a section whose hash matches was written by GSD and not changed, so it is regenerated, or left alone when the new text is identical. A section whose hash differs was edited, so it is kept and listed in `sections_skipped` as today. A section without a fingerprint takes today's comparison unchanged.
 
@@ -454,4 +456,4 @@ Context management (context engineering, summaries)
 Related: #7040 and #7103 (the prediction that a fingerprint would replace for stamped sections), #7107 (`--auto` after `/gsd-map-codebase`), #7037, #7038 and #7119 (they change the generated text or the normalizer), #6159 (link mode as the default for stack, conventions and architecture). The function in question is [`classifyAutoSection` on the head of #7103](https://github.com/open-gsd/gsd-core/blob/03712c37ea9824d5cc0677c5a31bb6621d4ff6ae/src/profile-output.cts#L381-L419).
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
-```
+````
