@@ -28,6 +28,15 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Alexey Afanasyev"
 SPDX-License-Identifier = "MIT"
 
+# .claude/CLAUDE.md quotes the SPDX header line of Kotlin files in its generated Conventions section, copied from
+# .planning/codebase/CONVENTIONS.md by generate-claude-md. REUSE would parse the quotation as a licence tag and reject it.
+# "override" makes REUSE ignore the file contents and use this annotation instead, as for the planning documents above.
+[[annotations]]
+path = ".claude/CLAUDE.md"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Alexey Afanasyev"
+SPDX-License-Identifier = "MIT"
+
 # The official TypeID test vectors are copied byte for byte from jetify-com/typeid, spec/valid.yml and
 # spec/invalid.yml at commit 26a84e85491203834ed0d1c3423ba5f679a67114 (spec v0.3.0). They stay under the upstream
 # licence and cannot carry a header without ceasing to be byte-identical copies.
