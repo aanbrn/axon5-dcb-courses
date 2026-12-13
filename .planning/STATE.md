@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-13 - Completed quick task 261213-dt2: Record the upstream events of 2026-12-12 and 2026-12-13 in seven UP records
+Last activity: 2026-12-13 - Completed quick task 261213-f7c: Answer the review of the #7040 fix pull request (UP-0025)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -378,6 +378,7 @@ Recent decisions affecting current work:
 | 261212-qvx | Turn the reader gate into a check of the narrative (dropped: calibration failed) | 2026-12-12 | b7b4a865 | [261212-qvx-turn-the-reader-gate-into-a-check-of-the](./quick/261212-qvx-turn-the-reader-gate-into-a-check-of-the/) |
 | 261212-vcw | Remove the model-judged reader checks | 2026-12-12 | b7b4a865 | [261212-vcw-remove-the-model-judged-reader-checks](./quick/261212-vcw-remove-the-model-judged-reader-checks/) |
 | 261213-dt2 | Record the upstream events of 2026-12-12 and 2026-12-13 in seven UP records | 2026-12-13 | 01f9e1b2 | [261213-dt2-record-the-upstream-events-of-2026-12-12](./quick/261213-dt2-record-the-upstream-events-of-2026-12-12/) |
+| 261213-f7c | Answer the review of the #7040 fix pull request (UP-0025) | 2026-12-13 | 747754c0 | [261213-f7c-answer-the-review-of-the-7040-fix-pull-r](./quick/261213-f7c-answer-the-review-of-the-7040-fix-pull-r/) |
 
 ## Deferred Items
 
