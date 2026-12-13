@@ -47,9 +47,10 @@ disagree, and three open bugs will change the text or the normalizer that the pr
 Impact on this repository: `.claude/CLAUDE.md` holds its hand-written text outside every managed section. The file
 starts with the project start marker, so nothing sits above it. The paragraph "No deviation from GSD" sits between the
 workflow end marker and the profile section, and the sections from "Decision Precedence" to "Working Rules" follow the
-profile end marker. The author's decision of 2026-12-05 to keep the managed Stack, Conventions and Architecture sections
-as they are ([UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)) stays in force, and this record changes nothing
-in the file. The product `gsd` has no pinned key that the dependency-update advisory compares, so the advisory never
+profile end marker. By the author's decision of 2026-12-13 ([ADR-0028](../adr/0028-generated-claude-md-sections.md))
+every managed section is kept exactly as `generate-claude-md` writes it, and the `claude-md` lint step and an edit hook
+enforce that, so the question this record asks does not arise in this repository and the record changes nothing in the
+file. The product `gsd` has no pinned key that the dependency-update advisory compares, so the advisory never
 shows this record.
 
 ## Minimal reproduction
@@ -292,9 +293,10 @@ text keeps `embed` available. The time of publication is the author's decision. 
 
 ## Workaround
 
-None, in code or in a marker. This repository keeps its hand text outside the managed sections, as the Symptom section
-describes, and the managed Stack, Conventions and Architecture sections stay as they are (the author's decision of
-2026-12-05 in [UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)).
+None, in code or in a marker. By the author's decision of 2026-12-13
+([ADR-0028](../adr/0028-generated-claude-md-sections.md)) this repository keeps its hand text outside the managed
+sections, as the Symptom section describes, and every managed section stays exactly as `generate-claude-md` writes it.
+That is a project rule, not a workaround: it stays when GSD ships the fingerprint.
 
 ## Removal criteria
 
@@ -406,6 +408,38 @@ Publication on 2026-12-13, approved by the author: the text below was posted as
 body read back equal to the approved text. A bot labeled it `needs-triage`. Next step: wait for the maintainers' answer
 to the question in the start marker or a manifest; a pull request waits for `approved-enhancement`. The record stays
 `reported` until a released GSD version contains a change.
+
+Comment of 2026-12-13, approved by the author: a comment was posted on the issue at 13:39:26Z
+([comment](https://github.com/open-gsd/gsd-core/issues/7206#issuecomment-7673320869)), and its body read back equal to
+the approved text, which follows. It adds a gap that the fingerprint alone does not close: nothing tells an agent or a
+person where their own text belongs in `CLAUDE.md`, and nothing tells them when text put inside a managed section will
+be lost or will freeze that section. It tells the case of this repository. The spike and sketch wrap-up steps ask the
+agent to add a routing line for the new findings skill and do not say where. The lines went inside the Project Skills
+section (commit 9ae2d94b for the spike findings, 5d73cf95 for the vendored DCB skill, d1cfa670 for
+`verify-touched-modules`), `--auto` then kept the section as edited, so new skills never appeared in it, and commit
+11dce00 regenerated it on 2026-12-05, which replaced the hand-written descriptions with the generated table. The comment
+proposes two changes: tell the agent in advance where project rules belong, and tell the user when a section is kept or
+lost, after the precedent of #3689. It asks whether the second change belongs in the pull request of the fingerprint or
+in a separate proposal, and offers to report the first as a bug of the wrap-up steps. Next step: wait for the
+maintainers' answer to both questions.
+
+<!-- prettier-ignore -->
+````markdown
+A related gap that the fingerprint alone does not close: nothing tells an agent or a person where their own text belongs in `CLAUDE.md`, and nothing tells them when text they put inside a managed section will be lost or will freeze that section.
+
+It happened in my own project. The spike wrap-up workflow (`/gsd-spike --wrap-up`, step `update_claude_md`; the sketch wrap-up has the same step) asks the agent to add a routing line, a line that points to the new findings skill, to the project's `CLAUDE.md`, and it does not say where. The agent put it inside the skills section, between the `GSD:skills` markers, and later lines for other skills followed. From then on `--auto` kept that section as `Skipped (manually edited)`, so new skills never appeared in it, and the message did not say why or what to do. We found the cause ourselves and regenerated the section by hand, which replaced the hand-written descriptions with the generated table.
+
+Two changes around the fingerprint would close this:
+
+- Tell the agent in advance. The text GSD generates into `CLAUDE.md` could say that the content between `GSD:` markers is generated, and that project rules go outside the markers or into the section's source (for the skills table, the `description` in each `SKILL.md`). The wrap-up steps could say the same about their routing line.
+- Tell the user when it happens. For a section with a recognized fingerprint that differs from what GSD last wrote, a run without `--auto` would keep the section instead of replacing it, name it, and give that same advice, with an explicit option to regenerate it anyway. The `--auto` skip message would give the same advice. #3689 took this approach for the generated table of `.planning/WINDOWS.md`: the write checks for hand edits first and refuses instead of reporting the loss afterwards.
+
+Sections without a recognized fingerprint would keep today's behavior.
+
+Would you want the second change in the same pull request as the fingerprint, or as a separate proposal once this one is settled? The first change does not depend on the fingerprint, and I can report it separately as a bug of the wrap-up steps.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
 
 Title: enhancement(generate-claude-md): stamp a fingerprint on each managed section so `--auto` knows what was hand-edited
 

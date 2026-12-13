@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7038"]
 reported: "2026-12-06"
-updated: "2026-12-08"
+updated: "2026-12-13"
 ---
 
 # UP-0023: `generate-claude-md` embed mode drops prose, list continuation lines and the contents of fenced blocks from codebase documents
@@ -28,9 +28,10 @@ so the managed Architecture section was not regenerated. Reproduced on 2026-12-0
 the same in GSD 1.23.0, the version `governance/gsd-version` pins, and in 1.24.0, the latest release on 2026-12-06,
 which the reproduction used.
 
-Impact on this repository: the managed Technology Stack, Conventions and Architecture sections stay as they are, so
-they do not reflect the committed codebase map. The product `gsd` has no pinned key that the dependency-update advisory
-compares, so the advisory never shows this record.
+Impact on this repository: since the regeneration of 2026-12-13 the managed Technology Stack, Conventions and
+Architecture sections are the embed summary of the codebase map, so they lack its prose, numbered lists and
+continuation lines. The author accepted that on 2026-12-13 ([ADR-0028](../adr/0028-generated-claude-md-sections.md)). The
+product `gsd` has no pinned key that the dependency-update advisory compares, so the advisory never shows this record.
 
 ## Minimal reproduction
 
@@ -171,9 +172,10 @@ summary, and no document describes which parts of a codebase document it keeps.
 
 ## Workaround
 
-None in code. By the author's decision of 2026-12-05, the managed Technology Stack, Conventions and Architecture
-sections of `.claude/CLAUDE.md` stay as they are, and they are not regenerated from the codebase map. No file carries a
-marker for this record.
+None in code. By the author's decision of 2026-12-13 ([ADR-0028](../adr/0028-generated-claude-md-sections.md)) the
+managed Technology Stack, Conventions and Architecture sections of `.claude/CLAUDE.md` are regenerated from the codebase
+map and kept exactly as generated, with the lossy summary that this record describes, which the author accepted. No file
+carries a marker for this record.
 
 The draft names link mode with `claude_md_path` set to `./CLAUDE.md` as a partial workaround. Link mode with the default
 `.claude/CLAUDE.md` writes imports that do not resolve (UP-0022), so the draft says so and cites that issue.

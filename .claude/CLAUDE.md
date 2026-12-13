@@ -520,3 +520,10 @@ Short rules for every session. Long procedures for rare situations live in the p
   changed, because the hook sees only staged files.
 - **Captured output.** In zsh `echo` corrupts JSON escapes: pass data with `printf '%s'`, a here-string or a file, and
   check the plumbing before blaming a tool.
+- **Generated sections.** Project, Technology Stack, Conventions, Architecture, Project Skills, GSD Workflow Enforcement
+  and Developer Profile sit between `<!-- GSD:<name>-start ... -->` and `<!-- GSD:<name>-end -->` markers and are
+  written only by `generate-claude-md`. A rule goes outside the markers or into the source of its section
+  (`.planning/PROJECT.md`, `.planning/codebase/*.md`, the `description` of a skill's `SKILL.md`), then
+  `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` regenerates the file. A skill gets no routing line, and
+  Developer Profile stays GSD's placeholder, because a generated profile describes a person. The `claude-md` lint step
+  and an edit hook enforce this ([ADR-0028](../docs/adr/0028-generated-claude-md-sections.md)).

@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7039", "https://github.com/open-gsd/gsd-core/pull/7075"]
 reported: "2026-12-06"
-updated: "2026-12-11"
+updated: "2026-12-13"
 ---
 
 # UP-0024: The Project Skills table of `generate-claude-md` misreads block scalar and quoted skill descriptions
@@ -29,8 +29,8 @@ latest release on 2026-12-06, which the reproduction used.
 
 Impact on this repository: cosmetic. The three skill descriptions of this repository (two folded scalars without an
 empty line and one plain line, checked on 2026-12-06 in `.claude/skills/*/SKILL.md`) hit only the indicator, and no
-description is quoted. The stray `> ` stays in the managed Project Skills section, which is generated and is kept as it
-is, so the two rows keep it. The product `gsd` has no pinned key that the dependency-update advisory compares, so the
+description is quoted. The stray `> ` stays in the managed Project Skills section, which is kept exactly as generated
+([ADR-0028](../adr/0028-generated-claude-md-sections.md)), so the two rows keep it. The product `gsd` has no pinned key that the dependency-update advisory compares, so the
 advisory never shows this record.
 
 ## Minimal reproduction
@@ -140,9 +140,10 @@ and `|2` descriptions without the indicator. `profile-output.cjs` does not use i
 
 ## Workaround
 
-None in code. By the author's decision of 2026-12-05, the managed sections of `.claude/CLAUDE.md` stay as they are,
-and the descriptions keep their folded form, which YAML allows. A plain, unquoted `description` on one line avoids the
-defect, but no file is changed for it. No file carries a marker for this record.
+None in code. By the author's decision of 2026-12-13 ([ADR-0028](../adr/0028-generated-claude-md-sections.md)) the
+managed sections of `.claude/CLAUDE.md` are kept exactly as generated, and the two existing descriptions keep their
+folded form, which YAML allows. A plain, unquoted `description` on one line avoids the defect, and `docs/tooling.md`
+asks new skills for one, but no existing file is changed for it. No file carries a marker for this record.
 
 ## Removal criteria
 

@@ -31,9 +31,11 @@ which still held the fallback text after the codebase map was committed. Reprodu
 below. The code is the same in GSD 1.23.0, the version `governance/gsd-version` pins, and in 1.24.0, the latest release
 on 2026-12-06, which the reproduction used.
 
-Impact on this repository: the managed Technology Stack, Conventions and Architecture sections stay as they are, so
-they do not reflect the committed codebase map. The product `gsd` has no pinned key that the dependency-update advisory
-compares, so the advisory never shows this record.
+Impact on this repository: before 2026-12-13 the managed Technology Stack, Conventions and Architecture sections did
+not reflect the committed codebase map. Since the author's decision of that day
+([ADR-0028](../adr/0028-generated-claude-md-sections.md)) the defect no longer touches the file, because the file is
+regenerated only with a plain run and `--auto` is not used. The product `gsd` has no pinned key that the
+dependency-update advisory compares, so the advisory never shows this record.
 
 ## Minimal reproduction
 
@@ -130,9 +132,9 @@ without GSD markers (`docs/features/configurable-claudemd-path.md`, REQ-CMDPATH-
 
 ## Workaround
 
-None in code. By the author's decision of 2026-12-05, the managed Technology Stack, Conventions and Architecture
-sections of `.claude/CLAUDE.md` stay as they are, and they are not regenerated. A run without `--auto` would regenerate
-them, and it would also overwrite a section that was edited by hand. No file carries a marker for this record.
+None in code. By the author's decision of 2026-12-13 ([ADR-0028](../adr/0028-generated-claude-md-sections.md)) the file
+is regenerated only with a plain run, never with `--auto`, and no managed section holds a hand edit, so a plain run
+loses nothing. No file carries a marker for this record.
 
 ## Removal criteria
 

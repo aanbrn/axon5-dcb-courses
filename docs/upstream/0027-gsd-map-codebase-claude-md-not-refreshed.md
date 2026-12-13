@@ -352,10 +352,11 @@ names as the origin of `detectManualEdit`.
 
 ## Workaround
 
-None in code. By the author's decision of 2026-12-05, the managed Technology Stack, Conventions and Architecture sections
-of `.claude/CLAUDE.md` stay as they are. A plain run of `generate-claude-md` would fill them from the documents, and it
-would also overwrite a section that was edited by hand. A run with `--auto` would skip them, because the fallback text
-counts as an edit; that belongs to [UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md), whose issue #7040 asks for
+None in code. By the author's decision of 2026-12-13 ([ADR-0028](../adr/0028-generated-claude-md-sections.md)) the
+managed sections of `.claude/CLAUDE.md` are regenerated with a plain run of `generate-claude-md` whenever a source
+changes, the codebase map included, and the `claude-md` lint step fails until that happens. A plain run fills them from
+the documents, and it would also overwrite a section that was edited by hand, which no managed section holds. A run with
+`--auto` would skip them while they hold the fallback text, because the fallback text counts as an edit; that belongs to [UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md), whose issue #7040 asks for
 the fix and is triaged as a confirmed bug. A refresh from `/gsd-map-codebase` that keeps hand edits would use `--auto`
 and so depends on that fix. The open pull request #7103 proposes it, and the probe of 2026-12-07 (step 8 of the
 reproduction) shows that with its head commit `--auto` regenerates the three sections from the documents and still skips

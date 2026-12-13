@@ -96,8 +96,8 @@ the `LEARNINGS.md` items. The author approves it as a whole and names the except
 1. Edit the targets with the file tools. A governed path asks first, and the pull request then needs the
    `governance-approved` label.
 2. A new project skill follows the paragraph "Adding a project skill" of `docs/tooling.md` in full: the name, the
-   places that change together, the single-line description and the marker-only regeneration of the Project Skills
-   table. Do not work from a copy of that list.
+   places that change together, the single-line description and the regeneration of the whole `.claude/CLAUDE.md`. Do
+   not work from a copy of that list.
 3. Run the `verify-touched-modules` checks for the touched files and `mise x -- scripts/lint.sh` before the push.
 4. Append a log section (step 11).
 5. Commit `LEARNINGS.md`, the routed changes and the log as `docs(phase-N): reconcile knowledge before ship`.
