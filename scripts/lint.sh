@@ -16,10 +16,13 @@
 #   --print-tools  print the mise tool ids the Lint job installs (a test keeps them equal to its `install_args`)
 #   --help         print this text
 #   step...        run only these steps, always in the order below (default: all of them)
-# Steps, in CI order: actionlint zizmor shellcheck editorconfig reuse typos vale latin-script eol renovate compose
-# shell-tests.
+# Steps, in CI order: actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-md eol renovate
+# compose shell-tests.
 # The latin-script step fails on every letter that is not in the Latin script, in the content of every tracked text file
 # and in every tracked path (see step_latin_script). governance/latin-script-allowlist.txt lists the exceptions, per file and per code point.
+# The claude-md step fails when a section of .claude/CLAUDE.md between GSD markers differs from what the pinned GSD
+# writes from its current sources (see step_claude_md). It needs node and the GSD installation of the checkout, or of its
+# main checkout in a linked worktree; the Lint job fetches the pinned release in a workflow step of its own.
 # The shell-tests step runs every tracked shell test with the variables of a GitHub Actions runner set to decoys. It fails
 # when a test fails, and also when a test passes but starts a script of the repository with an inherited environment: it
 # prints one `inherited environment: <test> started <script>` line for each such start (see step_shell_tests).
@@ -45,7 +48,8 @@ readonly ROOT
 
 # The steps in CI order, and the binaries each one needs from mise. The docker and gh binaries are optional and handled
 # in their steps.
-readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale latin-script eol renovate compose shell-tests)
+readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-md eol renovate compose
+  shell-tests)
 # The mise tool ids of the Lint job's `install_args`, in its order (scripts/test-lint.sh compares them).
 readonly MISE_TOOLS=(aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale
   aqua:BurntSushi/ripgrep jq)
@@ -55,6 +59,17 @@ readonly LATIN_ALLOWLIST=governance/latin-script-allowlist.txt
 readonly LATIN_LETTER='[\p{L}&&[^\p{sc=Latin}\p{sc=Common}\p{sc=Inherited}]]'
 # A well-formed UTF-8 line over raw bytes (RFC 3629, Unicode Table 3-7): no overlong form, no surrogate, nothing above U+10FFFF.
 readonly LATIN_UTF8_LINE='(?-u)^(?:[\x00-\x7F]|[\xC2-\xDF][\x80-\xBF]|\xE0[\xA0-\xBF][\x80-\xBF]|[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}|\xED[\x80-\x9F][\x80-\xBF]|\xF0[\x90-\xBF][\x80-\xBF]{2}|[\xF1-\xF3][\x80-\xBF]{3}|\xF4[\x80-\x8F][\x80-\xBF]{2})*$'
+
+# The claude-md step: the file it checks, the pin of the GSD that writes it, the generator inside the GSD installation,
+# and the package name that the installation must report.
+readonly CLAUDE_MD=.claude/CLAUDE.md
+readonly GSD_PIN_FILE=governance/gsd-version
+readonly GSD_TOOLS=.claude/gsd-core/bin/gsd-tools.cjs
+readonly GSD_PACKAGE=@opengsd/gsd-core
+# The sections that generate-claude-md writes, and the profile section that it adds when a file has none.
+readonly CLAUDE_MD_SECTIONS=(project stack conventions architecture skills workflow profile)
+# The directories in which generate-claude-md looks for project skills.
+readonly CLAUDE_MD_SKILL_DIRS=(.claude/skills .agents/skills .cursor/skills .github/skills .codex/skills)
 
 CI_MODE=false
 SELECTED=()
@@ -96,6 +111,7 @@ binary_of() {
   typos) echo typos ;;
   vale) echo vale ;;
   latin-script) echo rg jq ;;
+  claude-md) echo node jq ;;
   renovate) echo renovate-config-validator ;;
   *) echo '' ;;
   esac
@@ -325,6 +341,263 @@ JQ
       cat "$work/report"
       exit 1
     fi
+  )
+}
+
+# The claude-md step. The sections of .claude/CLAUDE.md between GSD markers are written by `generate-claude-md` from
+# .planning/PROJECT.md, the codebase map under .planning/codebase/ and the project skills, and agents read them at the
+# start of every session, so each must say what its source says. The step regenerates the file into a temporary copy,
+# which never replaces the real one, and fails when any section differs from the committed text, the start marker
+# (its `source:` value) included. It names the section, prints a diff and says where the text belongs. There is no list
+# of expected differences. The Developer Profile section is compared with the placeholder that GSD writes when a file has
+# none (the copy is made without it), because a generated profile describes a person and the repository holds none.
+# Text outside the markers is not compared.
+# The generator is the one of the GSD installation of the checkout, or, in a linked worktree that has none, of its main
+# checkout. The text depends on the GSD release, so the step proves with `runtime-identity` that the installation is
+# @opengsd/gsd-core at the version in governance/gsd-version, and node runs under `env -i` with PATH, HOME and an empty
+# GSD_HOME of its own, so that no user-level GSD state (a defaults file, GSD_RUNTIME, GSD_WORKSTREAM) changes the text. The
+# step fails, locally and under --ci and never skips, when a source is missing (the generator then falls back to a
+# placeholder text), the generator fails, is missing or is of another version, the markers are malformed, a section is on
+# one side only, or an untracked skill would change the Project Skills table here and not in CI (docs/tooling.md#lint).
+
+# claude_md_where <section>: where the text of a section belongs.
+claude_md_where() {
+  case $1 in
+  project) echo ".planning/PROJECT.md (its title and the sections What This Is, Core Value and Constraints)" ;;
+  stack) echo ".planning/codebase/STACK.md" ;;
+  conventions) echo ".planning/codebase/CONVENTIONS.md" ;;
+  architecture) echo ".planning/codebase/ARCHITECTURE.md" ;;
+  skills) echo "the description in the front matter of each skill's SKILL.md" ;;
+  workflow) echo "GSD's built-in text, which this repository cannot edit" ;;
+  profile) echo "GSD's placeholder, because a generated profile describes a person and stays out of the repository" ;;
+  *) echo "not a section of generate-claude-md" ;;
+  esac
+}
+
+# claude_md_source <section>: the file that generate-claude-md reads for a section.
+claude_md_source() {
+  case $1 in
+  project) echo .planning/PROJECT.md ;;
+  stack) echo .planning/codebase/STACK.md ;;
+  conventions) echo .planning/codebase/CONVENTIONS.md ;;
+  architecture) echo .planning/codebase/ARCHITECTURE.md ;;
+  skills) echo "a SKILL.md in one of the skill directories" ;;
+  *) echo "none" ;;
+  esac
+}
+
+# claude_md_node <GSD_HOME> <node arguments>...: node, in an environment of PATH, HOME and the given GSD_HOME only.
+claude_md_node() {
+  env -i PATH="$PATH" HOME="${HOME-}" GSD_HOME="$1" node "${@:2}"
+}
+
+# claude_md_awk_program: a POSIX awk program (no three-argument match) that splits a file at its GSD markers and writes
+# every section, from its start marker line to its end marker line, to the file dir/<name>. A marker is a whole line, so a
+# marker mentioned inside a sentence is none. It fails, naming the label of the file and the line, on a start marker
+# inside a section, a second section of the same name, an end marker without a start marker or of another section, and a
+# section without an end.
+claude_md_awk_program() {
+  cat <<'AWK'
+function name_of(text) {
+  sub(/^<!-- GSD:/, "", text)
+  sub(/-(start|end).*$/, "", text)
+  return text
+}
+function fail(line, message) {
+  printf "claude-md: %s:%d: %s\n", label, line, message
+  failed = 1
+  exit 1
+}
+/^<!-- GSD:[a-z]+-start( .*)? -->$/ {
+  name = name_of($0)
+  if (current != "") {
+    fail(NR, "section " name " starts inside section " current ", which started on line " opened " and has no end marker")
+  }
+  if (name in seen) {
+    fail(NR, "section " name " appears twice, first on line " seen[name])
+  }
+  current = name
+  opened = NR
+  seen[name] = NR
+  print > (dir "/" name)
+  next
+}
+/^<!-- GSD:[a-z]+-end -->$/ {
+  name = name_of($0)
+  if (current == "") {
+    fail(NR, "end marker of section " name " has no start marker")
+  }
+  if (name != current) {
+    fail(NR, "end marker of section " name " inside section " current)
+  }
+  print > (dir "/" name)
+  close(dir "/" name)
+  current = ""
+  next
+}
+current != "" { print > (dir "/" current) }
+END {
+  if (!failed && current != "") {
+    fail(opened, "section " current " has no end marker")
+  }
+}
+AWK
+}
+
+# claude_md_sections <file> <directory> <label>: splits a file into its sections, one file per section in the directory.
+# The program is written next to the directory, inside the step's temporary directory.
+claude_md_sections() {
+  claude_md_awk_program >"$2.awk" || return 1
+  awk -v dir="$2" -v label="$3" -f "$2.awk" "$1"
+}
+
+# claude_md_check <work directory>: the whole step; prints what is wrong and returns 1, or prints one line and returns 0.
+claude_md_check() {
+  local work=$1 pin tools common main_root identity package version skill dir path name names known k status action
+  local fallback left right message diff_text count=0 failures=0
+
+  if [[ ! -f $CLAUDE_MD ]]; then
+    echo "claude-md: $CLAUDE_MD is missing"
+    echo "  create it with: node $GSD_TOOLS generate-claude-md"
+    return 1
+  fi
+  if [[ ! -f $GSD_PIN_FILE ]]; then
+    echo "claude-md: $GSD_PIN_FILE is missing; it holds the version of the GSD that writes $CLAUDE_MD"
+    return 1
+  fi
+  pin=$(<"$GSD_PIN_FILE")
+  if [[ ! $pin =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "claude-md: $GSD_PIN_FILE must hold one plain version such as 1.24.0"
+    return 1
+  fi
+
+  tools=$PWD/$GSD_TOOLS
+  if [[ ! -f $tools ]]; then
+    tools=''
+    common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || common=''
+    main_root=${common%/.git}
+    if [[ $main_root != "$common" && -f $main_root/$GSD_TOOLS ]]; then
+      tools=$main_root/$GSD_TOOLS
+      notice "claude-md: no GSD installation in this checkout, using the GSD of the main checkout: $tools"
+    fi
+  fi
+  if [[ -z $tools ]]; then
+    echo "claude-md: no GSD installation found: $GSD_TOOLS is missing here and in the main checkout"
+    echo "  install the pinned release: npx -y $GSD_PACKAGE@$pin --claude --local"
+    echo "  the CI Lint job provides it in the workflow step \"Fetch the pinned GSD for the claude-md check\""
+    return 1
+  fi
+
+  mkdir "$work/gsd-home" "$work/committed" "$work/generated" || return 1
+  if ! identity=$(claude_md_node "$work/gsd-home" "$tools" runtime-identity --raw 2>"$work/identity.err"); then
+    echo "claude-md: runtime-identity of $tools failed:"
+    sed 's/^/  /' "$work/identity.err"
+    return 1
+  fi
+  package=$(printf '%s' "$identity" | jq -r '.packageName // ""' 2>/dev/null) || package=''
+  version=$(printf '%s' "$identity" | jq -r '.version // ""' 2>/dev/null) || version=''
+  if [[ $package != "$GSD_PACKAGE" || $version != "$pin" ]]; then
+    echo "claude-md: $tools is ${package:-an unknown package} ${version:-of an unknown version}, but $GSD_PIN_FILE pins $pin"
+    echo "  reinstall the pinned release: npx -y $GSD_PACKAGE@$pin --claude --local"
+    return 1
+  fi
+
+  # The generator lists every skill directory that holds a SKILL.md, except gsd-*, tracked or not.
+  for dir in "${CLAUDE_MD_SKILL_DIRS[@]}"; do
+    [[ -d $dir ]] || continue
+    for skill in "$dir"/*/; do
+      skill=${skill%/}
+      [[ -d $skill && ! -L $skill && -f $skill/SKILL.md ]] || continue
+      case ${skill##*/} in gsd-*) continue ;; esac
+      if ! git ls-files --error-unmatch -- "$skill/SKILL.md" >/dev/null 2>&1; then
+        echo "claude-md: the skill $skill/SKILL.md is not tracked by git; it would enter the Project Skills table here and not in CI"
+        echo "  commit it, or move it out of the skill directories"
+        failures=$((failures + 1))
+      fi
+    done
+  done
+  if [[ $failures -gt 0 ]]; then return 1; fi
+
+  claude_md_sections "$CLAUDE_MD" "$work/committed" "$CLAUDE_MD" || return 1
+  # The copy has no profile section, so the generator supplies the placeholder that the committed section must equal.
+  awk '/^<!-- GSD:profile-start( .*)? -->$/ { skip = 1 } !skip { print } /^<!-- GSD:profile-end -->$/ { skip = 0 }' \
+    "$CLAUDE_MD" >"$work/copy.md" || return 1
+  status=0
+  claude_md_node "$work/gsd-home" "$tools" generate-claude-md --output "$work/copy.md" \
+    >"$work/report.json" 2>"$work/generate.err" || status=$?
+  if [[ $status -ne 0 ]]; then
+    echo "claude-md: generate-claude-md failed (exit $status):"
+    sed 's/^/  /' "$work/generate.err"
+    return 1
+  fi
+  if ! action=$(jq -er '.action' "$work/report.json" 2>/dev/null) ||
+    ! fallback=$(jq -r '(.sections_fallback // [])[]' "$work/report.json" 2>/dev/null); then
+    echo "claude-md: generate-claude-md printed no JSON report"
+    return 1
+  fi
+  if [[ $action != updated ]]; then
+    echo "claude-md: generate-claude-md reported action $action instead of updated"
+    jq -r '.reason // empty' "$work/report.json" 2>/dev/null | sed 's/^/  /'
+    return 1
+  fi
+  if [[ -n $fallback ]]; then
+    while IFS= read -r name; do
+      echo "claude-md: section $name fell back to GSD's placeholder text because its source is missing: $(claude_md_source "$name")"
+    done <<<"$fallback"
+    return 1
+  fi
+  claude_md_sections "$work/copy.md" "$work/generated" "generate-claude-md output" || return 1
+
+  # Every section of the known set and every section that either file holds, once and in alphabetical order.
+  names=$(
+    {
+      printf '%s\n' "${CLAUDE_MD_SECTIONS[@]}"
+      for path in "$work/committed"/* "$work/generated"/*; do
+        if [[ -e $path ]]; then echo "${path##*/}"; fi
+      done
+    } | sort -u
+  )
+  while IFS= read -r name; do
+    known=false
+    for k in "${CLAUDE_MD_SECTIONS[@]}"; do
+      if [[ $k == "$name" ]]; then known=true; fi
+    done
+    left=$work/committed/$name
+    right=$work/generated/$name
+    if [[ ! -e $left && ! -e $right ]]; then continue; fi
+    if ! $known || [[ ! -e $right ]]; then
+      message="is not generated by generate-claude-md"
+      right=/dev/null
+    elif [[ ! -e $left ]]; then
+      message="is missing from $CLAUDE_MD"
+      left=/dev/null
+    else
+      message="differs from what generate-claude-md writes"
+    fi
+    if diff_text=$(diff -u -L "$CLAUDE_MD" -L generate-claude-md "$left" "$right"); then
+      count=$((count + 1))
+      continue
+    fi
+    echo "claude-md: section $name $message"
+    printf '%s\n' "$diff_text"
+    echo "where it belongs: $(claude_md_where "$name")"
+    failures=$((failures + 1))
+  done <<<"$names"
+  if [[ $failures -gt 0 ]]; then
+    echo "hint: text between the GSD markers is written only by generate-claude-md; put a project rule outside the markers or change the source of the section, then run node $GSD_TOOLS generate-claude-md (docs/tooling.md#lint)"
+    return 1
+  fi
+  echo "claude-md: $count sections equal what generate-claude-md writes (GSD $pin)"
+}
+
+step_claude_md() {
+  (
+    # The template names TMPDIR, which a mktemp without a template ignores on macOS.
+    work=$(mktemp -d "${TMPDIR:-/tmp}/claude-md.XXXXXX") || exit 1
+    trap 'rm -rf "$work"' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    claude_md_check "$work"
   )
 }
 
