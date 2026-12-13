@@ -121,6 +121,19 @@ VarCouldBeVal and ImplicitDefaultLocale, fail the build. The plain `detekt` task
 NO-SOURCE. To run detekt alone, name the compilation tasks, for example `./gradlew detektMain detektTest`. The rule set
 is `config/detekt/detekt.yml`, with no baseline.
 
+detekt analyses each module compilation at the Kotlin language and API version that its compiler uses. The detekt
+Gradle plugin forwards a version to detekt only when the compile task sets one, and the modules set none, so without
+help detekt would read the code with the Kotlin version of its own compiler. That compiler can be older than the
+project's: detekt 2.0.0-alpha.7 runs on Kotlin 2.4.10 while the modules compile with Kotlin 2.5, and code that is valid
+for the compiler, such as name-based destructuring, then comes back as compiler errors in detekt's analysis. So
+`courses.kotlin-library` gives the type-resolved task of every compilation the language version of its compile task, or
+the default of the Kotlin Gradle plugin when the build sets none, and the API version of the compile task, or else that
+language version. No version number is written in the build, so the alignment follows the Kotlin Gradle plugin. A Kotlin
+minor upgrade therefore waits for a detekt release that analyses with that Kotlin. One bridge flag remains:
+`-Xname-based-destructuring=only-syntax` goes to detekt only, never to the compiler, because Kotlin 2.4.10 still marks
+name-based destructuring experimental while Kotlin 2.5 made this mode stable and its default. Remove the flag in the
+pull request that moves detekt to a release whose analysis runs on Kotlin 2.5 or later; 2.0.0-alpha.8 is the first.
+
 detekt and Qodana deliberately overlap. detekt is the fast local gate that runs in every build without Docker, and
 Qodana is the safety net with wider forms of the same defect and the build scripts that detekt does not analyse. Both
 gates keep every defect class that both report, so a fix is needed to satisfy both. The ADR-0018 amendment of
