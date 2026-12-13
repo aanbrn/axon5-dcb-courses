@@ -189,6 +189,34 @@ change `src/shell-command-projection.cts`, and ten that change `docs/CONFIGURATI
 linked pull request, and `git ls-remote` of `open-gsd/gsd-core` listed no branch for #7037 to #7040: the bot branch
 `fix/7040-bug-generate-claude-md-auto-treats-unedi` that the triage created had been deleted.
 
+## Contract
+
+The contract of the fix in open-gsd/gsd-core#7103, as prepared on 2026-12-13 (local head `877e0b533` when confirmed, `03712c37e` at the end) in answer to
+the review of 2026-12-10 (ADR-0013, amendment of 2026-12-11), confirmed by the author on 2026-12-13. Core is the behaviour of `generate-claude-md` on `next`
+(merge base `a2e507b7d6`) and the normalization of `platformWriteSync`, which the fix reuses and does not change.
+
+- Promise: under `--auto`, a managed section counts as edited by hand, is kept and is listed in `sections_skipped` only
+  when its text matches neither the body generated now nor the fallback body written while its source was missing. Both
+  are compared as `--auto` always compared them, and as the write would persist them into the file as read. Line
+  endings, runs of empty lines and white space at the ends of the section do not count; any other change does.
+- Unedited sections are not written again: one that already holds the body generated now, as the write persists it,
+  stays byte for byte, so text around it keeps its spacing (Minor 1 of the review, found by the probes of 2026-12-13). A
+  section that holds the fallback body is replaced once its source exists.
+- Boundary, documented in `docs/CONFIGURATION.md`: the write re-spaces blank lines across the whole document, hand
+  text outside the markers included, when the file is over 2 MiB or the regenerated sections change more than 400
+  lines. That is core behaviour of every `generate-claude-md` run, not of `--auto`.
+- Not promised: a blank line the write inserted and the author removed is kept in the file but is not listed in
+  `sections_skipped`, because the write would persist the generated body the same way; a carriage return added by hand
+  is normalized away. Marker text inside a source document stays outside #7040.
+- Answered by the contract, not fixed (author's decision of 2026-12-13, findings of the first Codex review round):
+  - the fallback body is the one the runtime of the current run writes, so a Project fallback written for another
+    runtime (`/gsd-new-project` against `$gsd-new-project` on a shared `--output`) counts as a hand edit once the source
+    exists;
+  - a missing end marker leaves an orphan start marker after the first `--auto`, and the second run pairs the markers
+    wrongly and keeps the section; `next` behaves the same, and #7040 does not touch marker pairing.
+- No change of the contract against the published head `a36ac28eb`: the fix of Minor 1 removes a loss of hand edits
+  that the published head caused; it adds no supported case.
+
 ## Local CodeRabbit review
 
 `open-gsd/gsd-core` has a `.coderabbit.yaml`, so ADR-0013 asks for a local review. The run used the binary that
@@ -210,6 +238,14 @@ release archive of `cli.coderabbit.ai` and differed from the 0.9.7 one, and its 
 After run 1 the fix commit was amended once more, to `fe7481d8adc2d0e722f2e0525e6080f3afd2ee22`, on the final review: a
 shorter changeset sentence and a commit message with its lines wrapped again. The code and tests are those of the
 reviewed head, so CodeRabbit did not run again.
+
+- Runs 2 to 4, 2026-12-13, on the answer to the review, base `a2e507b7d6bda891b3bdcbe67a77c4c8c584d43c`, each started
+  with the pinned 0.9.8: run 2 at `877e0b533` gave two minor findings, a surrogate pair split by the property's
+  insertion point and a raw-match `replace` that bypassed the byte-for-byte path, both fixed; run 3 at `762088420` and
+  run 4 at `a2090a80f` gave no new findings. After each run `coderabbit --version` printed 0.9.9, so the CLI replaced
+  itself again during the run, and `MISE_ENV=upstream mise install --force http:coderabbit` restored 0.9.8 from the
+  lock. The documentation read on 2026-12-13 names no setting that turns automatic updates off; `coderabbit doctor`
+  reports "Auto-update is eligible".
 
 ## Upstream issue draft
 
@@ -360,6 +396,46 @@ then ask for the review again, as the amendment of 2026-12-08 says of a response
 the author's decision. The refresh that the maintainer ruled for #7107 depends on this pull request
 ([UP-0027](0027-gsd-map-codebase-claude-md-not-refreshed.md)). The record stays `reported`, because the lifecycle of
 ADR-0013 moves it to `fixed-upstream` only when a released GSD version contains the fix.
+
+Answer to the review, prepared on 2026-12-13: eight commits on top of `a36ac28eb5`, the last
+`03712c37ea9824d5cc0677c5a31bb6621d4ff6ae`, in the local clone. The merge-tree check against `next` at `2154f58acd`
+showed no conflict, so `next` was not merged again; the merge base stays `a2e507b7d6`. Probes on builds of the merge base
+and of the published head showed that Minor 1 was more than a wrong report: an unedited section that the write had
+re-spaced was written back from its raw body, and for a large section that crossed the 400-line scope, so the write
+re-spaced the whole file and lost a blank line removed by hand in another section and the spacing of hand text outside
+the markers. The commits, in order:
+
+- `41a6c9893`: an unedited section that already holds its persisted form is left as it is (`detectManualEdit` became
+  `classifyAutoSection` with the dispositions `edited`, `replace` and `current`); a row pins the over-400-line case.
+- `7cce7002e`: the properties run 50 cases (Minor 2); the block takes about 7 s instead of 24 s.
+- `877e0b533`: a property with one visible character inserted, deleted or replaced inside a random section (Minor 3);
+  a detector that regenerates an unmatched section fails it on the first case.
+- `2a75ba43ace6f209c54ad08c75a6bedf6043eb39` and `762088420`, from review round 1: the white-space exemptions also hold for the persisted form, the
+  byte-for-byte check runs before the comparison of `next`, a moved source refreshes the marker, and the property
+  inserts at code-point boundaries.
+- `3f7b9b00f`, `a2090a80f` and `03712c37e`, option B of the author on 2026-12-13 after review round 2: the write and the
+  detector take `prior` from one function, `markdownWritePrior` (the reviewer's first fix of Minor 1), and
+  `docs/CONFIGURATION.md` names the remaining limit: the prediction models a write into the file as it is now, so a
+  section whose spacing an earlier write left differently, or a large section whose rewrite crosses 400 lines, can be
+  reported as edited; its text is then not replaced. The author chose on 2026-12-13 to finish this pull request with that
+  limit and to take up the fingerprint idea right after it (todo of 2026-12-13).
+
+Reviews: round 1 (fresh agent, Codex, local CodeRabbit run 2) and round 2 (fresh agent, Codex, CodeRabbit run 3), a
+focused Codex check of `3f7b9b00f`, CodeRabbit run 4 on `a2090a80f`, and a fact check and two reader passes of the
+reply and the body. Every finding was fixed in code or text, except the two that the Contract answers and the
+documented limit above. The 37 tests of the `#7040` block pass; against a build of the merge base 17 fail (13 fix rows
+and 4 properties) and 20 pass.
+
+Publication on 2026-12-13, approved by the author: the branch was pushed without force from `a36ac28eb5` to
+`03712c37e`, the body was replaced (new head, the changed fix and limit wording, 37 tests, and the full suite in a Linux
+container at `03712c37e` with exit 0: 67,849 tests, 67,525 pass, 0 fail, 323 skipped, 1 todo; a first run at that head
+had one failure in `tests/claude-local-uninstall-settings-local.test.cjs`, `ENOENT` under `hooks/dist/`, which passed on
+the rerun), and the reply was posted at 10:45:25Z
+([comment](https://github.com/open-gsd/gsd-core/pull/7103#issuecomment-7670785836)); the body and the reply read back
+equal to the approved texts. The review request to trek-e through the API returned 404 for the pull request's author,
+so the author's agent pressed "Re-request review" in a browser session the author signed in to, at 10:47:02Z. On
+`03712c37e` every check passed or was skipped except `Reviewed or maintainer`, which waits for a maintainer's approval.
+Next step: wait for trek-e's review; the fingerprint todo of 2026-12-13 starts now.
 
 Title: bug(generate-claude-md): `--auto` treats unedited embedded stack, conventions and architecture sections as manually edited because it compares against text from before normalization
 
