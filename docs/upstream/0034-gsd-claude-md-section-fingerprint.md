@@ -4,8 +4,7 @@ product: "gsd"
 product-version: "1.24.0"
 status: "reported"
 workaround: false
-upstream:
-  - "https://github.com/open-gsd/gsd-core/issues/7206"
+upstream: ["https://github.com/open-gsd/gsd-core/issues/7206"]
 reported: "2026-12-13"
 updated: "2026-12-13"
 ---
