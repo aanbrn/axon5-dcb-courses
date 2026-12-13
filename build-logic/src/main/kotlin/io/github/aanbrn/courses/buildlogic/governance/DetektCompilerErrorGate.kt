@@ -83,11 +83,14 @@ class DetektCompilerErrorGate private constructor(private val taskPath: String) 
 
         /**
          * Adds a gate to [task]: its start action runs first and its verify action runs after the other actions. The
-         * gate names the task by its path in the whole build tree, read now because a task may not reach its project
-         * while it runs, so the task of an included build reads `:build-logic:detektMain` and not `:detektMain`.
+         * gate names the task by its path, with the name of its build in front when that build is an included one, read
+         * now because a task may not reach its project while it runs. So the task of build-logic reads
+         * `:build-logic:detektMain` and not `:detektMain`.
          */
         fun attachTo(task: Task) {
-            val gate = DetektCompilerErrorGate(task.project.buildTreePath.removeSuffix(":") + ":" + task.name)
+            val gradle = task.project.gradle
+            val buildPrefix = if (gradle.parent == null) "" else ":" + gradle.rootProject.name
+            val gate = DetektCompilerErrorGate(buildPrefix + task.path)
             task.doFirst(StartAction(gate))
             task.doLast(VerifyAction(gate))
         }

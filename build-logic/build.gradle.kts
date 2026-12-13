@@ -46,7 +46,8 @@ detekt {
 // them and the compiler-error gate that covers this task would fail on them.
 val detektMain =
     tasks.named<Detekt>("detektMain") {
-        setSource(layout.projectDirectory.dir("src/main/kotlin").asFileTree.matching { include("**/*.kt") })
+        setSource(layout.projectDirectory.dir("src/main/kotlin"))
+        setIncludes(listOf("**/*.kt"))
     }
 
 // detekt has no Gradle script definition, so for the implicit `Project` receiver, the default imports and the
@@ -60,7 +61,8 @@ val detektMain =
 val detektPrecompiledScripts =
     tasks.register<Detekt>("detektPrecompiledScripts") {
         description = "Analyses the precompiled script plugins with type resolution, outside the compiler-error gate."
-        setSource(layout.projectDirectory.dir("src/main/kotlin").asFileTree.matching { include("*.gradle.kts") })
+        setSource(layout.projectDirectory.dir("src/main/kotlin"))
+        setIncludes(listOf("*.gradle.kts"))
         config.setFrom(detekt.config)
         buildUponDefaultConfig.convention(detekt.buildUponDefaultConfig)
         libraries.from(detektMain.map { it.libraries })
@@ -213,11 +215,14 @@ class DetektCompilerErrorGate private constructor(private val taskPath: String) 
 
         /**
          * Adds a gate to [task]: its start action runs first and its verify action runs after the other actions. The
-         * gate names the task by its path in the whole build tree, read now because a task may not reach its project
-         * while it runs, so the task of an included build reads `:build-logic:detektMain` and not `:detektMain`.
+         * gate names the task by its path, with the name of its build in front when that build is an included one, read
+         * now because a task may not reach its project while it runs. So the task of build-logic reads
+         * `:build-logic:detektMain` and not `:detektMain`.
          */
         fun attachTo(task: Task) {
-            val gate = DetektCompilerErrorGate(task.project.buildTreePath.removeSuffix(":") + ":" + task.name)
+            val gradle = task.project.gradle
+            val buildPrefix = if (gradle.parent == null) "" else ":" + gradle.rootProject.name
+            val gate = DetektCompilerErrorGate(buildPrefix + task.path)
             task.doFirst(StartAction(gate))
             task.doLast(VerifyAction(gate))
         }
