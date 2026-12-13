@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-12T16:10:45.270Z"
+last_updated: "2026-12-13T03:35:59.295Z"
 last_activity: 2026-12-12
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: b7b4a865cea2189b89ac0e2a7eb52b193c0e119f
+state_head: 01f9e1b2fa508623ef1b2330564d4888e95c8391
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-12 - Completed quick task 261212-vcw: Remove the model-judged reader checks
+Last activity: 2026-12-13 - Completed quick task 261213-dt2: Record the upstream events of 2026-12-12 and 2026-12-13 in seven UP records
 
 Progress: [██░░░░░░░░] 23%
 
@@ -376,6 +376,7 @@ Recent decisions affecting current work:
 | 261212-sq7 | Fix the flaky InParallelTest that fails CI on main | 2026-12-12 | 66f9006e | [261212-sq7-fix-the-flaky-inparalleltest-that-fails-](./quick/261212-sq7-fix-the-flaky-inparalleltest-that-fails-/) |
 | 261212-qvx | Turn the reader gate into a check of the narrative (dropped: calibration failed) | 2026-12-12 | b7b4a865 | [261212-qvx-turn-the-reader-gate-into-a-check-of-the](./quick/261212-qvx-turn-the-reader-gate-into-a-check-of-the/) |
 | 261212-vcw | Remove the model-judged reader checks | 2026-12-12 | b7b4a865 | [261212-vcw-remove-the-model-judged-reader-checks](./quick/261212-vcw-remove-the-model-judged-reader-checks/) |
+| 261213-dt2 | Record the upstream events of 2026-12-12 and 2026-12-13 in seven UP records | 2026-12-13 | 01f9e1b2 | [261213-dt2-record-the-upstream-events-of-2026-12-12](./quick/261213-dt2-record-the-upstream-events-of-2026-12-12/) |
 
 ## Deferred Items
 
