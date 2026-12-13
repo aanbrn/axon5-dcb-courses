@@ -347,6 +347,30 @@ assert_eq "the workflow step of the other checks has no env at all" \
 assert_eq "the Lint job has no token in its job-level env" \
   "$(lint_job | awk '/^    steps:/ {exit} {print}' | grep -c 'TOKEN\|github\.token\|secrets\.')" "0"
 
+# The claude-md step needs the GSD of governance/gsd-version, which is not committed: the Lint job fetches that release
+# in a workflow step of its own, between the mise action and the lint runs.
+FETCH_NAME='Fetch the pinned GSD for the claude-md check'
+fetch_step=$(workflow_step "$FETCH_NAME")
+fetch_line=$(lint_job | grep -n -- "- name: $FETCH_NAME" | cut -d: -f1)
+mise_line=$(lint_job | grep -n -- 'uses: jdx/mise-action' | cut -d: -f1)
+other_line=$(lint_job | grep -n -- '- name: Run the other lint checks' | cut -d: -f1)
+assert_eq "the Lint job has the GSD fetch step" "$([[ -n $fetch_step ]] && echo yes)" "yes"
+assert_eq "the GSD fetch step comes after the mise action and before the lint checks" \
+  "$([[ $mise_line -lt $fetch_line && $fetch_line -lt $other_line ]] && echo yes)" "yes"
+assert_eq "the GSD fetch step reads the pin" "$(grep -c 'cat governance/gsd-version' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step accepts only a plain version" "$(grep -c '\^\[0-9\]+\\\.\[0-9\]+\\\.\[0-9\]+\$' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step packs the pinned release without lifecycle scripts" \
+  "$(grep -c 'npm pack --ignore-scripts .*@opengsd/gsd-core@' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step installs nothing and runs no package" \
+  "$(grep -c 'npm install\|npm ci\|npx\|pnpm\|yarn' <<<"$fetch_step")" "0"
+assert_eq "the GSD fetch step unpacks gsd-core into .claude" \
+  "$(grep -c 'tar .* -C \.claude .*package/gsd-core' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step writes the version file from the tarball" \
+  "$(grep -c 'package/package\.json | jq -j \.version > \.claude/gsd-core/VERSION' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step stops on the first error" "$(grep -c 'set -euo pipefail' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step has no env, token, secret or expression" \
+  "$(grep -c 'env:\|TOKEN\|secrets\.\|github\.token\|[$]{{' <<<"$fetch_step")" "0"
+
 run_lint "$D" --list
 assert_code "list" 0
 assert_eq "list prints the step ids in CI order" "$OUT" "$(tr ' ' '\n' <<<"$STEPS")"
