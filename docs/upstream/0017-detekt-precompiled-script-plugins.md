@@ -3,10 +3,10 @@ id: "UP-0017"
 product: "detekt"
 product-version: "2.0.0-alpha.7"
 status: "reported"
-workaround: false
+workaround: true
 upstream: ["https://github.com/detekt/detekt/issues/5501"]
 reported: "2022-11-03"
-updated: "2026-12-07"
+updated: "2026-12-14"
 ---
 
 # UP-0017: detekt resolves precompiled script plugins without a Gradle script definition
@@ -33,6 +33,10 @@ script plugins (`courses.kotlin-library` 165, `courses.root` 130, `courses.gover
 `courses.coverage` 45, `courses.architecture-tests` 30, `courses.licences` 23, `courses.settings` 7). The defect is
 unchanged.
 
+Observed once more on 2026-12-13 with detekt 2.0.0-alpha.7, Gradle 9.9.3 and Kotlin 2.5.0: the task printed 597 compiler
+errors with the same per-file counts, and a scratch copy with detekt 2.0.0-alpha.8, which is built on Kotlin 2.5.0 and
+the official Analysis API artifacts, printed the same 597. A newer detekt does not change this defect.
+
 ## Minimal reproduction
 
 A `kotlin-dsl` project with the detekt 2.0.0-alpha.6 or 2.0.0-alpha.7 Gradle plugin, `detekt { debug.set(true) }`, and a precompiled
@@ -52,20 +56,27 @@ imports and the generated accessors. detekt/detekt#5501 (open since detekt 1.22,
 
 ## Workaround
 
-None. The scripts stay in the type-resolved `detektMain` task, because the rules that need type information report the
-script code that resolves, and analysing the scripts without type information would drop those findings. Code that
-needs full type resolution belongs in the `.kt` sources of build-logic.
+The scripts are analysed by `detektPrecompiledScripts`, a type-resolved task of build-logic with the classpath and the
+language version of `detektMain`, because the rules that need type information report the script code that resolves, and
+analysing the scripts without type information would drop those findings. Every other detekt task of this repository
+fails on compiler errors in its analysis (`DetektCompilerErrorGate`, see docs/tooling.md): the type-resolved tasks of
+every module, and in build-logic `detektMain` (the `.kt` sources), `detektTest` and `detektFunctionalTest`.
+`detektPrecompiledScripts` is the one task outside that gate, because its compiler errors are this defect, and the
+marker `UPSTREAM: UP-0017` sits above its registration in `build-logic/build.gradle.kts`. Code that needs full type
+resolution belongs in the `.kt` sources of build-logic.
 
 ## Removal criteria
 
 A detekt release that analyses Gradle precompiled script plugins with Gradle's script definitions, closed through
 detekt/detekt#5501 or a linked change. A Renovate pull request that bumps `detekt` shows this record in its advisory.
+Then move the scripts back into `detektMain` and delete `detektPrecompiledScripts` with its marker, so that the
+compiler-error gate covers them too.
 
 ## How to verify removal
 
-In a scratch copy, set `debug.set(true)` in the `detekt` block of `build-logic/build.gradle.kts` and run
-`./gradlew :build-logic:detektMain --rerun`. The record is resolved when the output has no "compiler errors found during
-analysis" line.
+In a scratch copy, set `debug.set(true)` on `detektPrecompiledScripts` in `build-logic/build.gradle.kts` and run
+`./gradlew :build-logic:detektPrecompiledScripts --rerun`. The record is resolved when the output has no "compiler errors
+found during analysis" line.
 
 ## Prior reports
 
