@@ -31,7 +31,7 @@ import org.gradle.api.tasks.VerificationException
  * `build-logic/build.gradle.kts` holds a verbatim copy of this region, because a build script cannot load classes of
  * the build it configures. `QualityGatesFunctionalTest` fails when the two differ, so a change goes into both.
  */
-class DetektCompilerErrorGate private constructor() : StandardOutputListener {
+class DetektCompilerErrorGate private constructor(private val taskPath: String) : StandardOutputListener {
     @Volatile private var thread: Thread? = null
     @Volatile private var buffer: StringBuilder? = null
 
@@ -53,12 +53,12 @@ class DetektCompilerErrorGate private constructor() : StandardOutputListener {
     private fun verify(task: Task) {
         task.logging.removeStandardOutputListener(this)
         task.logging.removeStandardErrorListener(this)
-        val current = checkNotNull(buffer) { "The compiler-error gate of ${task.path} did not start." }
+        val current = checkNotNull(buffer) { "The compiler-error gate of $taskPath did not start." }
         val text = synchronized(current) { current.toString() }
         val count = HEADER.find(text)?.groupValues?.get(1)?.toInt() ?: return
         val noun = if (count == 1) "error" else "errors"
         throw VerificationException(
-            "detekt reported $count compiler $noun in the analysis of ${task.path}, so rules that need type " +
+            "detekt reported $count compiler $noun in the analysis of $taskPath, so rules that need type " +
                 "resolution can miss findings. List them by setting `debug` to true on the task and running it with " +
                 "`--rerun`; docs/tooling.md names the known causes.",
         )
@@ -81,9 +81,13 @@ class DetektCompilerErrorGate private constructor() : StandardOutputListener {
         /** The first sentence of detekt's header; its first group is the number of compiler errors. */
         private val HEADER = Regex("There were (\\d+) compiler errors found during analysis\\.")
 
-        /** Adds a gate to [task]: its start action runs first and its verify action runs after the other actions. */
+        /**
+         * Adds a gate to [task]: its start action runs first and its verify action runs after the other actions. The
+         * gate names the task by its path in the whole build tree, read now because a task may not reach its project
+         * while it runs, so the task of an included build reads `:build-logic:detektMain` and not `:detektMain`.
+         */
         fun attachTo(task: Task) {
-            val gate = DetektCompilerErrorGate()
+            val gate = DetektCompilerErrorGate(task.project.buildTreePath.removeSuffix(":") + ":" + task.name)
             task.doFirst(StartAction(gate))
             task.doLast(VerifyAction(gate))
         }

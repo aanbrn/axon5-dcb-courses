@@ -169,17 +169,25 @@ compilation reports. The reasoning and the probe matrix are in
 [ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#compiler-warnings-in-build-logic).
 
 Type resolution in build-logic is complete in the hand-written `.kt` sources and partial in the precompiled script
-plugins. detekt 2.0.0-alpha.7 has no Gradle script definition (re-verified on 2026-12-07, as for alpha.6), so the
-implicit `Project` receiver, the Gradle default imports and the generated accessors of a `courses.*.gradle.kts` plugin
-stay unresolved, and `detektMain` of build-logic reports compiler errors for them
-([UP-0017](upstream/0017-detekt-precompiled-script-plugins.md)). Rules that need type
+plugins, and the two are analysed by different tasks. detekt 2.0.0-alpha.7 has no Gradle script definition (re-verified
+on 2026-12-13, as for alpha.6, and alpha.8 behaves the same), so the implicit `Project` receiver, the Gradle default
+imports and the generated accessors of a `courses.*.gradle.kts` plugin stay unresolved and every analysis of the
+scripts reports compiler errors ([UP-0017](upstream/0017-detekt-precompiled-script-plugins.md)). Rules that need type
 information still report the script code whose types resolve without the receiver, which analysis without type
-information would lose, so the scripts stay in the type-resolved task. detekt also does not apply the SAM-with-receiver
-compiler plugin of `kotlin-dsl`, so the `.kt` sources pass an anonymous function with an explicit receiver, such as
-`fun ExecSpec.() { ... }`, where a Gradle `Action` parameter takes a lambda
-([UP-0016](upstream/0016-detekt-compiler-plugins.md)). To list the compiler errors, set `debug.set(true)` in the
-`detekt` block of `build-logic/build.gradle.kts` in a scratch copy and run `./gradlew :build-logic:detektMain --rerun`:
-every listed error must sit in a `*.gradle.kts` file. The modules and the build-logic test compilations report none.
+information would lose, so the scripts keep type-resolved analysis, in the task `detektPrecompiledScripts`, which takes
+the classpath and the language version of `detektMain` and is part of `check`. It is the one detekt task of the
+repository outside the compiler-error gate. `detektMain` analyses only the `.kt` files of `src/main/kotlin`, and with
+`detektTest` and `detektFunctionalTest` it has the gate, so a compiler error there fails the build. A build script cannot
+load classes of the build it configures, so `build-logic/build.gradle.kts` holds a verbatim copy of the gate class,
+between the lines `// region DetektCompilerErrorGate` and `// endregion`, and a functional test in
+`QualityGatesFunctionalTest` fails `:build-logic:check` when the copy differs from `DetektCompilerErrorGate.kt`; the
+script is an input of the functional-test tasks, so a change of the copy alone reruns that test. detekt also does not
+apply the SAM-with-receiver compiler plugin of `kotlin-dsl`, so the `.kt` sources pass an anonymous function with an
+explicit receiver, such as `fun ExecSpec.() { ... }`, where a Gradle `Action` parameter takes a lambda
+([UP-0016](upstream/0016-detekt-compiler-plugins.md)). To list the compiler errors of the scripts, set `debug.set(true)`
+on `detektPrecompiledScripts` in `build-logic/build.gradle.kts` in a scratch copy and run
+`./gradlew :build-logic:detektPrecompiledScripts --rerun`: every listed error must sit in a `*.gradle.kts` file. The
+modules and the other compilations of build-logic report none.
 
 A suppression of a detekt rule that no longer silences a finding fails the build. detekt drops suppressed findings
 before any extension can see them and has no unused-suppression rule, so the gate lets detekt itself decide, by
