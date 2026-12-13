@@ -35,6 +35,41 @@ class QualityGatesFunctionalTest {
     }
 
     @Test
+    fun `a compiler error in detekt's analysis fails detekt`() {
+        val fixture = GradleFixture.standard(projectDir)
+        // The directory is analysed by detekt only; the Kotlin compile never sees it, so the unresolved type below is
+        // an error of detekt's analysis and no other task can fail first.
+        fixture.file(
+            "lib/build.gradle.kts",
+            """
+                ${GradleFixture.HEADER}
+                plugins { id("courses.kotlin-library") }
+
+                tasks.named<SourceTask>("detektMain") { source("src/detektOnly/kotlin") }
+
+                """
+                .trimIndent(),
+        )
+        fixture.file(
+            "lib/src/detektOnly/kotlin/fixture/Unresolved.kt",
+            """
+                ${GradleFixture.HEADER}
+                package fixture
+
+                /** A value whose declared type exists nowhere. */
+                internal val missing: MissingType? = null
+
+                """
+                .trimIndent(),
+        )
+
+        val result = fixture.runAndFail(":lib:detektMain")
+
+        result.task(":lib:detektMain")?.outcome shouldBe TaskOutcome.FAILED
+        result.output shouldContain "detekt reported 1 compiler error in the analysis of :lib:detektMain"
+    }
+
+    @Test
     fun `a finding that only type resolution reports fails check`() {
         val fixture = GradleFixture.standard(projectDir)
         // A rule the plain detekt task cannot report, because it needs the type of the formatted receiver.

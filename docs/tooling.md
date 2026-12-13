@@ -134,6 +134,25 @@ minor upgrade therefore waits for a detekt release that analyses with that Kotli
 name-based destructuring experimental while Kotlin 2.5 made this mode stable and its default. Remove the flag in the
 pull request that moves detekt to a release whose analysis runs on Kotlin 2.5 or later; 2.0.0-alpha.8 is the first.
 
+A detekt task whose analysis reports compiler errors fails the build. When detekt's compiler cannot resolve the code it
+analyses, the rules that need type information can miss findings, and detekt only prints the line `There were N compiler
+errors found during analysis.` and finishes green, so a gap used to pass unnoticed. detekt has no option to fail on it
+and writes the errors to no report, so `DetektCompilerErrorGate` reads that line from the output of its own task and
+fails the task with a message that names the task and the count. Gradle hands a task-level output listener the output
+of every task that runs at the same time, so the gate keeps only what is written on the thread that runs the actions of
+its task, and a clean task stays green while another one prints the line. This holds while detekt runs inside the Gradle
+process, which is the default; with the Gradle property `detekt.use.worker.api` set to `true` the output arrives on
+another thread and the gate stays silent. The TestKit test `a compiler error in detekt's analysis fails detekt` pins the
+header text and the thread behaviour, and the suite runs again on every change of the version catalog or the Gradle
+version, so a Renovate pull request for a release that rewords the line fails. The type-resolved task of every module
+compilation has the gate. The stale-suppression analysis does not: it analyses one copy of a file per suppression id,
+so detekt reports the repeated declarations as errors by design, and every other compiler error would show in the type-resolved task
+of the same compilation, which has the same classpath and options. To list the errors of a failing task, set `debug` to
+`true` on it in a scratch copy and run it with `--rerun`. The known causes are detekt's Kotlin being older than the
+project's (the alignment above), a classpath entry that is missing, and code that detekt cannot type-check without a
+compiler plugin or a script definition ([UP-0016](upstream/0016-detekt-compiler-plugins.md),
+[UP-0017](upstream/0017-detekt-precompiled-script-plugins.md)).
+
 detekt and Qodana deliberately overlap. detekt is the fast local gate that runs in every build without Docker, and
 Qodana is the safety net with wider forms of the same defect and the build scripts that detekt does not analyse. Both
 gates keep every defect class that both report, so a fix is needed to satisfy both. The ADR-0018 amendment of

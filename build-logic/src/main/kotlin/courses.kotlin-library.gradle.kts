@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import dev.detekt.gradle.Detekt
+import io.github.aanbrn.courses.buildlogic.governance.DetektCompilerErrorGate
 import io.github.aanbrn.courses.buildlogic.governance.StaleSuppressionCheck
 import io.github.aanbrn.courses.buildlogic.governance.StaleSuppressionVariants
 import io.github.aanbrn.courses.buildlogic.governance.TestFixturesCheck
@@ -52,7 +53,8 @@ tasks.withType<Test>().configureEach {
 // Kotlin compilation of the module (main, test, and the fixtures and suites that `courses.test-suites`,
 // `courses.architecture-tests` or `java-test-fixtures` add), and `check` depends on each of those tasks, so rules that
 // need type information gate the build. The plain task, which the plugin wires into `check` itself, gets no sources and
-// reports NO-SOURCE, so nothing is analysed twice.
+// reports NO-SOURCE, so nothing is analysed twice. A task whose analysis reports compiler errors fails too, through
+// `DetektCompilerErrorGate` below, because those errors silently weaken the rules that need type information.
 detekt {
     buildUponDefaultConfig.set(true)
     config.setFrom(rootDirectory.file("config/detekt/detekt.yml"))
@@ -105,6 +107,12 @@ kotlin.target.compilations.configureEach {
     val effectiveLanguageVersion: Provider<KotlinVersion> =
         compileOptions.flatMap { it.languageVersion }.orElse(KotlinVersion.DEFAULT)
     typeResolvedDetekt.configure {
+        // detekt prints a header and stays green when its own analysis hits compiler errors, so rules that need type
+        // resolution can miss findings unnoticed; the gate fails the task instead. The suppression variants below are
+        // not gated: they repeat the declarations of a file, one copy per suppression id, so detekt reports
+        // redeclarations in them by design. The type-resolved task of the same compilation, which has the same
+        // classpath and the same options, is gated and covers every error that is not a property of the copies.
+        DetektCompilerErrorGate.attachTo(this)
         languageVersion.convention(effectiveLanguageVersion.map { it.version })
         apiVersion.convention(
             compileOptions.flatMap { it.apiVersion }.orElse(effectiveLanguageVersion).map { it.version },
