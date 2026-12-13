@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7040"]
 reported: "2026-12-06"
-updated: "2026-12-07"
+updated: "2026-12-13"
 ---
 
 # UP-0025: `generate-claude-md --auto` treats unedited embedded stack, conventions and architecture sections as manually edited because it compares against text from before normalization
@@ -327,6 +327,39 @@ does not remove it. After the author's approval, the pull request body was edite
 `next`" became "Three limits stay as on `next`", with this limit named between the other two. The self-test report
 still validates (`ok_report`), and the re-run checks pass except "Reviewed or maintainer", which waits for a
 maintainer's approval as before.
+
+Maintainer review on 2026-12-10T18:45:33Z: trek-e requested changes at `9b8d3817b0cc2005932a45700ba69f9b65304771`
+([review](https://github.com/open-gsd/gsd-core/pull/7103#pullrequestreview-6286092738)). It is the first review of the
+pull request, with Blocker 0, Major 0, Minor 3 and Nit 0. It finds the acceptance criteria of #7040 met and no conflict
+with `next`, and it ran no test, because CI is its test evidence. Minor 1: `detectManualEdit` re-derives the
+normalization of the write per section instead of sharing it, while the write normalizes the whole document once with
+`prior` from `readPriorMarkdown` (2 MiB cap), so above `MAX_SCOPED_EDIT_DISTANCE` (400 lines,
+`src/markdown-line-diff.cts:19`) the two can disagree and the docs do not cover that case; the fix is one function that
+both the write and the detector call, or a row that pins the over-400-line case and a note in `docs/CONFIGURATION.md`.
+Minor 2: the three properties run the shared 200 runs, each run spawns the CLI two to four times, which is roughly 1,000
+child processes, and the sibling `tests/code-review-disposition.property.test.cjs` lowers `numRuns` for exactly this
+reason; the fix is an explicit lower `numRuns`. Minor 3: "hand-edited sections stay skipped" is generative only for an
+added bullet line, while whitespace-only hand edits have three fixed examples; the fix is a property that applies a
+random single-character edit inside the non-marker text of a section and asserts that the section is kept. No reply and
+no change answer the review yet.
+
+Merge of `next` on 2026-12-13: the branch was behind `next`, and `a2e507b7d6` was merged in cleanly as `a36ac28eb5`,
+with the parents `9b8d3817b0` and `a2e507b7d6`, committed at 2026-12-12T16:35:50Z and pushed on 2026-12-13, with its
+first check suite created at 01:28:01Z. The author approved the push and each body edit of 2026-12-13; that is the
+author's statement and was not read from upstream. The timeline holds no force-push event. The compare
+`a2e507b7d6...a36ac28eb5` reads ahead by 3, behind by 0, four files. The body names the new head and reports the full
+suite in a Linux container with exit 0 and, summed over its 35 chunks, 67,842 tests, 67,518 pass, 0 fail, 323 skipped
+and 1 todo, and 148 tests in the three CLAUDE.md test files. On `a36ac28eb5` the latest run of every check passed or was
+skipped except `Reviewed or maintainer`, which reflects the open changes-requested review.
+
+State on 2026-12-13: read on 2026-12-13, the pull request is open and not a draft, it has no label and no comment, its
+head is `a36ac28eb5`, its merge state is `blocked`, three reviewers of the repository are requested, and the
+changes-requested review of 2026-12-10 is its only review. Next step: answer the three Minor findings with changes and a
+reply through the pull request steps of ADR-0013, with the author's approval before anything is pushed or posted, and
+then ask for the review again, as the amendment of 2026-12-08 says of a response to a CHANGES_REQUESTED review. That is
+the author's decision. The refresh that the maintainer ruled for #7107 depends on this pull request
+([UP-0027](0027-gsd-map-codebase-claude-md-not-refreshed.md)). The record stays `reported`, because the lifecycle of
+ADR-0013 moves it to `fixed-upstream` only when a released GSD version contains the fix.
 
 Title: bug(generate-claude-md): `--auto` treats unedited embedded stack, conventions and architecture sections as manually edited because it compares against text from before normalization
 

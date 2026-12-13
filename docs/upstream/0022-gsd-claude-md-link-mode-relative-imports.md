@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7037"]
 reported: "2026-12-06"
-updated: "2026-12-09"
+updated: "2026-12-13"
 ---
 
 # UP-0022: `generate-claude-md` link mode writes `@` imports relative to the project root, which load nothing from `.claude/CLAUDE.md`
@@ -344,6 +344,65 @@ branch was not rebased again. The pull request has two commits: `f99ccd56619fd18
 `pr: 7127`) as a new commit, without a force-push; the body's self-test report was then edited to name that head and
 read back equal to the draft, apart from a final newline. The four reviewers of the repository were requested
 automatically when the pull request opened.
+
+Maintainer review on 2026-12-10T18:14:26Z: trek-e requested changes at `fb9e3b073d76da44feaa1f29c764030d1dcb84dd`
+([review](https://github.com/open-gsd/gsd-core/pull/7127#pullrequestreview-6285608359)), with Blocker 1 and no other
+finding. Blocker 1: the branch conflicted with `next` at `bc63f54766` in `tests/platform-conformance-tier.test.cjs`,
+which `ad165b7271` (#7128) and `96844df6e5` (#7050) had changed on `next`. The review says that the substance is
+reviewed once the branch merges cleanly, and suggests merging `next`, taking its tier baseline lines plus the pull
+request's own `+N (#7037)` clause, and regenerating both tier lists. The maintainer set the label `needs-review:
+merge-conflict` a second later, at 18:14:27Z. Then #7163, merged into `next` on 2026-12-11 at 15:53:56Z as `896f109b4a`,
+replaced the shared tier size scalars with per-file admission ledgers (`tests/windows-tier-admission.tsv`,
+`tests/macos-tier-admission.tsv` and `tests/helpers/tier-admission-ledger.cjs`). So `WINDOWS_TIER_SIZE_BASELINE`, which
+the preparation above raised by one, no longer exists on `next`. #7163 came after the review and shaped how the conflict
+was resolved, not why the label was set.
+
+Merge of `next` on 2026-12-13: `next` at `a2e507b7d6` (the merge of #7189 of 2026-12-12 at 15:13:45Z) was merged into
+the branch as `9c665fff9f`, with the parents `fb9e3b073d` and `a2e507b7d6`, committed at 2026-12-12T16:32:25Z and pushed
+on 2026-12-13, with its first check suite created at 01:27:59Z. The author approved the push and each body edit of
+2026-12-13; that is the author's statement and was not read from upstream. The timeline holds no force-push event, and
+the two earlier commits stay. The conflict was resolved by taking `next`'s `tests/platform-conformance-tier.test.cjs`,
+which the compare does not list as changed, and by adding one line to `tests/windows-tier-admission.tsv` for
+`tests/claude-md-path.test.cjs`, with the #7037 reason that the file links junctions and proves path behavior only on a
+Windows lane, and the same file name to the generated list `scripts/lib/platform-conformance-tier.generated.cjs`. The
+compare `a2e507b7d6...9c665fff9f` reads ahead by 3, behind by 0, ten files. The body was updated with the author's
+approval, with the results and the self-test report for the new head.
+
+Windows conformance on 2026-12-13: the first Windows conformance run that read the file as part of the tier, on
+`9c665fff9f`, failed nine path comparisons in [the job of shard 4 of
+6](https://github.com/open-gsd/gsd-core/actions/runs/49051221604/job/150880593486), at the step "Run
+platform-conformance-tier tests", and `Required tests` failed with it. The log shows five failures in existing tests
+(two in `cmdGenerateClaudeProfile reads claude_md_path from config` and three in `cmdGenerateClaudeMd reads
+claude_md_path from config`) and four in the `#7037:` block. In each, the child process reported a path under
+`C:\Users\RUNNER~1` while the test expected the same path under `C:\Users\runneradmin`, because the tests had switched
+the expected paths to `fs.realpathSync.native`, which expands Windows 8.3 short names, while the child reports its
+working directory as spelled. Commit `23837dfebc` (committed at 2026-12-13T01:55:14Z, first check suite at 02:32:29Z,
+pushed with the author's approval) changes only `tests/claude-md-path.test.cjs`, by 15 lines, and returns it to
+`fs.realpathSync`, the convention that `tests/helpers.cjs` documents, so the five existing tests are back to their form
+on `next`. The body was updated again with the author's approval: it names the new head, gives 67,828 tests, 67,504
+pass, 0 fail, 323 skipped and 1 todo for the full suite in a Linux container, and says that two earlier runs before the
+last commit each failed `tests/claude-local-uninstall-settings-local.test.cjs` because
+`hooks/dist/gsd-cursor-post-tool.js` was missing, while later runs on both trees passed (the author's statement). On
+`23837dfebc` the latest run of every check passed or was skipped except `Reviewed or maintainer`, including all six
+Windows conformance shards. This supersedes the statements above that the fixture paths use `fs.realpathSync.native` and
+that the body gives a reason for it in five existing tests.
+
+Lesson of 2026-12-13: the body of 2026-12-09 gave a reason for `fs.realpathSync.native` on Windows that no Windows run
+had checked, and the macOS and Linux runs could not disprove it. A test that joins the Windows conformance tier is
+proven only by the Windows lane of the upstream CI, so a statement about Windows path behavior in a pull request body
+waits for the result of that lane or says that it is unverified.
+
+State on 2026-12-13: the GitHub account of the author posted a
+[comment](https://github.com/open-gsd/gsd-core/pull/7127#issuecomment-7664790714) at 02:59:50Z, addressed to trek-e. It
+says that the conflict with `next` is resolved, that `tests/claude-md-path.test.cjs` now joins the Windows tier as its
+own line in the ledger, that CI is green on the new head including the Windows conformance lane, and asks to remove the
+label `needs-review: merge-conflict`. It ends with the AI-assistance footer. Read on 2026-12-13, the pull request is
+open and not a draft, its head is `23837dfebc`, its only label is `needs-review: merge-conflict`, its merge state is
+`blocked`, three reviewers of the repository are requested, and the changes-requested review of 2026-12-10 is the only
+review. The maintainer has not answered yet. Next step: wait for the maintainer to remove the label and to review the
+substance, and answer any maintainer response under ADR-0013 with the author's approval before anything is posted. The
+record stays `reported`, because the lifecycle of ADR-0013 moves it to `fixed-upstream` only when a released GSD version
+contains the fix.
 
 Title: bug(generate-claude-md): link mode writes root-relative `@` imports that do not resolve from the default `.claude/CLAUDE.md`
 
