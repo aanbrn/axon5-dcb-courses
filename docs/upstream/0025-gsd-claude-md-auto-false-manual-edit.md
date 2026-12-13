@@ -189,6 +189,28 @@ change `src/shell-command-projection.cts`, and ten that change `docs/CONFIGURATI
 linked pull request, and `git ls-remote` of `open-gsd/gsd-core` listed no branch for #7037 to #7040: the bot branch
 `fix/7040-bug-generate-claude-md-auto-treats-unedi` that the triage created had been deleted.
 
+## Contract
+
+The contract of the fix in open-gsd/gsd-core#7103, as prepared on 2026-12-13 at the local head `877e0b533` in answer to
+the review of 2026-12-10 (ADR-0013, amendment of 2026-12-11), confirmed by the author on 2026-12-13. Core is the behaviour of `generate-claude-md` on `next`
+(merge base `a2e507b7d6`) and the normalization of `platformWriteSync`, which the fix reuses and does not change.
+
+- Promise: under `--auto`, a managed section counts as edited by hand, is kept and is listed in `sections_skipped` only
+  when its text matches neither the body generated now nor the fallback body written while its source was missing. Both
+  are compared as `--auto` always compared them, and as the write would persist them into the file as read. Line
+  endings, runs of empty lines and white space at the ends of the section do not count; any other change does.
+- Unedited sections are not written again: one that already holds the body generated now, as the write persists it,
+  stays byte for byte, so text around it keeps its spacing (Minor 1 of the review, found by the probes of 2026-12-13). A
+  section that holds the fallback body is replaced once its source exists.
+- Boundary, documented in `docs/CONFIGURATION.md`: the write re-spaces blank lines across the whole document, hand
+  text outside the markers included, when the file is over 2 MiB or the regenerated sections change more than 400
+  lines. That is core behaviour of every `generate-claude-md` run, not of `--auto`.
+- Not promised: a blank line the write inserted and the author removed is kept in the file but is not listed in
+  `sections_skipped`, because the write would persist the generated body the same way; a carriage return added by hand
+  is normalized away. Marker text inside a source document stays outside #7040.
+- No change of the contract against the published head `a36ac28eb`: the fix of Minor 1 removes a loss of hand edits
+  that the published head caused; it adds no supported case.
+
 ## Local CodeRabbit review
 
 `open-gsd/gsd-core` has a `.coderabbit.yaml`, so ADR-0013 asks for a local review. The run used the binary that
