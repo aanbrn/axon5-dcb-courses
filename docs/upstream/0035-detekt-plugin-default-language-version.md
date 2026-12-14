@@ -674,11 +674,13 @@ should answer the issue before any code arrives, which also decides whether they
 CLI's range of language versions (from an artifact that the catalog already holds) or prefer a constant. If the author wants an answer
 first, the pull request waits for it; the patch does not depend on the choice.
 
-- Base `MB`: `243ae073170b456a5e27a39311986c1e88386d25`, the head of `upstream/main` fetched on 2026-12-14 right before
-  the commit (an unchanged head at a second fetch). Branch `B`: `fix/type-resolution-default-language-version`, one
-  commit, `4e9de81e6e2934e2dad5c0830b8c5abe825828a8` (amended after each review round, after the last code round and
-  after the removal of the guard; the earlier versions were `a0d2320e24`, `ef945bdc55`, `ac3491355e`, `1c1e3eb846`,
-  `b9837e5217` and `f8db5a903a`), never pushed; the
+- Base `MB`: `b8e3d969625fd8c93e67593cda86578e8a1d68e2`, the head of `upstream/main` fetched on 2026-12-14 before the
+  approval message. The work was done on `243ae073170b456a5e27a39311986c1e88386d25`; the one commit between them
+  (#9990, lock file maintenance) changes only `bots/yarn.lock` and `website/yarn.lock`, so the rebased diff is byte for
+  byte the one before. Branch `B`: `fix/type-resolution-default-language-version`, one commit,
+  `90a90e2ed6642a76baaed785465a2c298fb9bf01` (amended after each review round, after the last code round and after the
+  removal of the guard, then rebased; the earlier versions were `a0d2320e24`, `ef945bdc55`, `ac3491355e`,
+  `1c1e3eb846`, `b9837e5217`, `f8db5a903a` and `4e9de81e6e`), never pushed; the
   scratch clone has only the remote `upstream`. The diff is kept as `detekt-fix.diff`
   in the quick-task directory of this task.
 - Open pull request detekt/detekt#9948 edits `SharedTasks.kt` near the same two functions (a `sourceFragments`
@@ -743,6 +745,10 @@ first, the pull request waits for it; the patch does not depend on the choice.
       (`plugin-build.log`): exit 0, BUILD SUCCESSFUL after 2 minutes 25 seconds, 22 tasks executed, none from the cache;
       unit suite 53 tests, none skipped (34 of them `DetektJvmSpec`), `functionalTest` 148 tests with 29 skipped,
       `functionalTestMinSupportedGradle` 2 tests.
+  - Rebase onto `b8e3d96962` (2026-12-14), the commit `90a90e2ed6`: the diff against the new base equals the one
+    before (`cmp`). `-PenablePTS=false --rerun-tasks -PwarningsAsErrors=true -pdetekt-gradle-plugin build -x detekt`
+    exit 0, BUILD SUCCESSFUL after 2 minutes 1 second, 22 tasks executed; `detektMain detektTest detektFunctionalTest
+detektTestFixtures` exit 0, 13 tasks executed; no `FROM-CACHE` line in either log (`logs/r8`).
     - `./gradlew -PenablePTS=false --rerun-tasks -pdetekt-gradle-plugin detektMain detektTest detektFunctionalTest
 detektTestFixtures` (`plugin-detekt.log`): exit 0, BUILD SUCCESSFUL after 19 seconds, 13 tasks executed.
     - End to end with `main-SNAPSHOT` republished from this commit (`publish.log`; the jar holds no `PeerRead` class) and
