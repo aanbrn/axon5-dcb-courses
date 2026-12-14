@@ -539,9 +539,7 @@ Fixes #<issue number>
 
 ## Problem
 
-The detekt task and the create baseline task of a compilation take their language and API version from the Kotlin compile task of that compilation, and from nothing else. A compile task that sets none, which is the usual build, leaves them unset, so the tasks pass neither `--language-version` nor `--api-version`, and the CLI analyses at the language version of the Kotlin it is built on.
-
-That goes wrong when the Kotlin Gradle plugin's default version differs from it, in either direction. detekt 2.0.0-alpha.8 is built on Kotlin 2.5.0, and with Kotlin Gradle plugin 2.4.21 this function compiles:
+Take detekt 2.0.0-alpha.8 and a project on Kotlin Gradle plugin 2.4.21 that sets no language version. This function compiles:
 
 ```kotlin
 fun <T : CharSequence?> firstLength(a: String?, b: T): Int {
@@ -552,7 +550,11 @@ fun <T : CharSequence?> firstLength(a: String?, b: T): Int {
 }
 ```
 
-Kotlin 2.5 no longer smart-casts `a` to non-null after `a == b` when `b` has a type parameter with a nullable bound, so detekt, which analyses at 2.5, reports `unsafe call on receiver of nullable type` for it, and `detektMain` prints `There were 1 compiler errors found during analysis`. The other direction is detekt 2.0.0-alpha.7, built on Kotlin 2.4.10, with Kotlin Gradle plugin 2.5.0: a call of `Uuid.generateV7()` compiles, because it needs no opt-in at API version 2.5, but detekt analyses it at 2.4, where it does. In both projects, setting the language and API version in `compilerOptions` to the Kotlin Gradle plugin's default makes the message go away.
+But `detektMain` reports `unsafe call on receiver of nullable type` on `a.length` and prints `There were 1 compiler errors found during analysis`. detekt 2.0.0-alpha.8 is built on Kotlin 2.5.0 and analyses the code at 2.5, and Kotlin 2.5 no longer smart-casts `a` to non-null after `a == b` when the type of `b` is a type parameter with a nullable bound.
+
+It happens the other way round, too. detekt 2.0.0-alpha.7 is built on Kotlin 2.4.10. In a project on Kotlin Gradle plugin 2.5.0, a call of `Uuid.generateV7()` compiles, because at 2.5 it needs no opt-in, but detekt analyses it at 2.4 and asks for one.
+
+The cause is in the plugin. The detekt and create baseline tasks take the language and API version only from the Kotlin compile task. When the build sets none, which is the usual case, the tasks pass neither `--language-version` nor `--api-version`, and the CLI falls back to the Kotlin version it is built on. Setting both versions in `compilerOptions` makes the message go away in both projects.
 
 ## Solution
 
