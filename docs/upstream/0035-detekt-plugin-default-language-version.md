@@ -308,7 +308,7 @@ How each related item differs:
   platforms as separate modules. It edits `SharedTasks.kt` near the same functions (it adds a `sourceFragments`
   convention) but not the version conventions, so it is no competing change; the fix may need a rebase over it.
 
-Nothing has been reported upstream yet; the issue and pull request drafts follow in the next steps of this task.
+Nothing has been reported upstream yet; the issue and pull request drafts follow below.
 
 ## Contract
 
@@ -327,21 +327,176 @@ the first line of the fix. Core is `registerJvmCompilationDetektTask` and `regis
 - Boundary rule: everything else behaves as core. A language or API version that the compile task sets passes unchanged,
   and a value set on the detekt task itself still wins over the convention. The source-set tasks without type resolution
   (detekt/detekt#7471), `jvmTarget`, `freeCompilerArgs` and `optIn` are not touched. Only the two registration functions
-  change, so every kind of compilation that the plugin handles (JVM, Android, Kotlin targets of a shared project) behaves alike.
+  change, so every kind of compilation that the plugin handles (JVM, Android, Kotlin targets of a shared project)
+  behaves alike.
 - Rejections that the fix adds: the CLI rejects a language or API version that its compiler does not know
   (detekt/detekt#9410). Core never gives it one when the build sets none, because it gives none, and analyses at the
   language version of detekt's own compiler. With the fix, a Kotlin Gradle plugin whose default is newer than anything
   the CLI knows reaches that rejection and the task fails, instead of a silent analysis at detekt's own version. The
   probe of 2026-12-14 on detekt 2.0.0-alpha.8 (Kotlin 2.5.0) shows the size of that case: an explicit `2.6` and `2.7`
-  are accepted, because the enum of the 2.5.0 compiler already lists those two versions, while an explicit `3.0` and
-  `9.9` make the task fail with `There was a problem running detekt.` (the CLI's usage error is not printed in the
-  build output). So the rejection only matters when the plugin is more than two language releases ahead of detekt.
+  are accepted, while an explicit `3.0` and `9.9` make the task fail with `There was a problem running detekt.` (the
+  CLI's usage error is not printed in the build output). So the rejection only matters when the plugin is more than two
+  language releases ahead of detekt.
   Capping the fallback at the newest version that detekt knows is the alternative; it is not implemented and is an
   author decision.
 - Changes of the contract: none.
 - Open question to the maintainers: whether the maintainers want the no-flag behaviour that `DetektJvmSpec` pins for the
   main compilation changed. The history says the assertion was added as a control, not as a decision (see Root cause), so
   the pull request changes it and says so.
+
+## Upstream issue draft
+
+Target: `detekt/detekt`, created with `gh issue create` from the template `.github/ISSUE_TEMPLATE/bug_report.md` (the
+template sets the label `bug`), with the body below, which writes out the template's headings. Nothing is posted until
+the author approves the text.
+
+Title: `detektMain` reports "compiler errors found during analysis" for valid code when the build sets no language version
+
+````markdown
+## Expected Behavior
+
+My project uses the Kotlin Gradle plugin 2.5.0 and detekt 2.0.0-alpha.7 and sets no language or API version, so Kotlin compiles it at its default, 2.5. `./gradlew detektMain` then reports compiler errors for code that compiles. I expect detekt to analyse the code at the same language and API version that the compile task uses, as it does when the compile task sets them explicitly.
+
+## Observed Behavior
+
+`compileKotlin` is green, and `detektMain` prints, with the build still green:
+
+```text
+There were 2 compiler errors found during analysis. This affects accuracy of reporting.
+Run detekt CLI with --debug or set `detekt { debug = true }` in Gradle to see the error messages.
+```
+
+With `detekt { debug = true }` the two errors read `this declaration needs opt-in. Its usage must be marked with '@kotlin.uuid.ExperimentalUuidApi' ...`, for `Uuid.generateV7()` and `Uuid.generateV4()`, which need no opt-in at API version 2.5. The command line that the task hands to the CLI carries `--analysis-mode full` and `--jvm-target 25` but neither `--language-version` nor `--api-version`, so the code is analysed at the language version of the Kotlin that detekt is built on, which is 2.4 for 2.0.0-alpha.7.
+
+When the compile task sets both versions, with `kotlin { compilerOptions { languageVersion.set(KotlinVersion.KOTLIN_2_5); apiVersion.set(KotlinVersion.KOTLIN_2_5) } }`, the plugin passes `--language-version 2.5 --api-version 2.5` and the message is gone.
+
+2.0.0-alpha.8 prints no message for this project, but only because it is built on Kotlin 2.5.0. Its plugin still passes no version, and the same gap shows in the other direction on that release (see the last step below). It shows whenever the Kotlin Gradle plugin's default is newer than the Kotlin that detekt is built on, so a user of 2.0.0-alpha.7 could see it from the Kotlin 2.5.0-Beta1 release (2026-09-23) until 2.0.0-alpha.8 (2026-12-11), and it will show again after the next Kotlin language release until a detekt release catches up.
+
+## Steps to Reproduce
+
+A new Gradle project, run with Gradle 9.9.3.
+
+`settings.gradle.kts`:
+
+```kotlin
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "repro"
+```
+
+`build.gradle.kts`:
+
+```kotlin
+plugins {
+    kotlin("jvm") version "2.5.0"
+    id("dev.detekt") version "2.0.0-alpha.7"
+}
+
+repositories {
+    mavenCentral()
+}
+```
+
+`src/main/kotlin/Demo.kt`:
+
+```kotlin
+import kotlin.uuid.Uuid
+
+fun newId(): String = Uuid.generateV7().toString()
+
+fun randomId(): String = Uuid.generateV4().toString()
+```
+
+Run `./gradlew detektMain`.
+
+On 2.0.0-alpha.8 the same gap shows the other way round: change the plugin versions to `kotlin("jvm") version "2.4.21"` and `id("dev.detekt") version "2.0.0-alpha.8"`, and replace `Demo.kt` with
+
+```kotlin
+fun <T : CharSequence?> firstLength(a: String?, b: T): Int {
+    if (a == b) {
+        return a.length
+    }
+    return 0
+}
+```
+
+This compiles at Kotlin 2.4, but `detektMain` prints `There were 1 compiler errors found during analysis` (`unsafe call on receiver of nullable type`), because detekt analyses it at 2.5, where Kotlin disables that smart cast. Setting the language and API version to 2.4 in `compilerOptions` makes the message go away.
+
+## Context
+
+I met this when I moved a multi-module project to Kotlin 2.5.0 and 12 of its detekt tasks printed the message. It says the reporting may be inaccurate, and I cannot tell which findings are missing. #9293 asked for a way to switch the message off; the answer there was that it should not appear for tasks that the Gradle plugin configures and that the cause should be fixed. This looks like that cause: the plugin sets the language and API version of the type resolution task only from the compile task, so a build that sets none gets none ([`registerJvmCompilationDetektTask`](https://github.com/detekt/detekt/blob/243ae073170b456a5e27a39311986c1e88386d25/detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt#L44-L49)). I have a fix ready that falls back to the version the Kotlin compiler uses by default, and I can open a pull request if you want it.
+
+## Your Environment
+
+- Version of detekt used: 2.0.0-alpha.7 (2.0.0-alpha.8 has the same plugin code)
+- Version of Gradle used (if applicable): 9.9.3, with the Kotlin Gradle plugin 2.5.0
+- Gradle scan link (add `--scan` option when running the gradle task): none
+- Operating System and version: macOS 27.2.1, Temurin JDK 25
+- Link to your project (if it's a public repository): none, the three files above reproduce it
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+## Pull request draft
+
+Target: `detekt/detekt:main`, from the branch `fix/type-resolution-default-language-version` of a fork, opened with
+`gh pr create` after the issue exists. The number of the issue replaces `<issue number>` in the body, which is not
+known before the issue is posted. The text follows the shape of the `upstream-contribution` skill and the description
+rule of detekt's `AGENTS.md` (the AI footer is the only AI line).
+
+Title: Fall back to the compiler's default language and API version in type resolution tasks
+
+````markdown
+Projects that set no Kotlin language or API version are now analysed at the version their Kotlin compiler uses, so `detektMain` no longer reports `compiler errors found during analysis` for valid code when the Kotlin Gradle plugin and the Kotlin that detekt is built on differ.
+
+Fixes #<issue number>
+
+## Problem
+
+The plugin sets the language and API version of the type resolution task and of the create baseline task of a compilation from the compile task only. A compile task that sets none, which is the usual build, gives the task no value, so `--language-version` and `--api-version` are left out and the CLI analyses at the language version of its own compiler.
+
+With Kotlin Gradle plugin 2.5.0 and detekt 2.0.0-alpha.7, which is built on Kotlin 2.4.10, a file that calls `Uuid.generateV7()` and `Uuid.generateV4()` compiles, because they need no opt-in at API version 2.5, and `detektMain` prints `There were 2 compiler errors found during analysis`. Setting both versions in `compilerOptions` makes the message go away. With 2.0.0-alpha.8 and Kotlin Gradle plugin 2.4.21 it is the other way round: a smart cast after an equality check that Kotlin 2.5 disables comes back as a compiler error for code that compiles at 2.4.
+
+## Solution
+
+In `registerJvmCompilationDetektTask` and `registerJvmCompilationCreateBaselineTask` the language version convention falls back to `KotlinVersion.DEFAULT` when the compile task sets none, and the API version convention falls back to the effective language version, as the compiler defaults it. Three small private helpers hold the chain, so both functions share it (their KDoc is left out here):
+
+```kotlin
+private fun Provider<KotlinJvmCompile>.effectiveLanguageVersion(): Provider<String> =
+    languageVersionOrDefault().map { it.version }
+
+private fun Provider<KotlinJvmCompile>.effectiveApiVersion(): Provider<String> =
+    flatMap { it.compilerOptions.apiVersion }.orElse(languageVersionOrDefault()).map { it.version }
+
+private fun Provider<KotlinJvmCompile>.languageVersionOrDefault(): Provider<KotlinVersion> =
+    flatMap { it.compilerOptions.languageVersion }.orElse(KotlinVersion.DEFAULT)
+```
+
+Nothing else changes: a version that the compile task sets passes unchanged, a value set on the detekt task still wins, and the tasks without type resolution, `jvmTarget`, `freeCompilerArgs` and `optIn` are untouched.
+
+`DetektJvmSpec` pinned the old behaviour with `doesNotContain("--api-version")` and `doesNotContain("--language-version")` for the main compilation. Those assertions come from the test that added the explicit values for the test compilation, before the conventions of #7400 existed, so I read them as the control of that test and not as a decision, and replaced them.
+
+## Behavior change
+
+A project that sets no version now gets `--language-version X.Y --api-version X.Y` on its type resolution and baseline tasks, with X.Y the default of its Kotlin Gradle plugin. The CLI accepts only versions its compiler knows (#9410). Before this change a plugin ahead of the CLI was analysed silently at the CLI's own version; now a plugin that is further ahead than the CLI's compiler knows makes the task fail. Checked with 2.0.0-alpha.8, which is built on Kotlin 2.5.0: an explicit `2.6` and `2.7` are accepted, `3.0` and `9.9` are rejected.
+
+## Alternative
+
+The CLI could clamp a version it does not know to the newest one it knows, so that the task would not fail. I left it out because it changes what the CLI promises in #9410. It can be a separate change if you want it.
+
+## Verification
+
+- `DetektJvmSpec` has new cases for the default versions, for an API version that follows an explicit language version, and for both versions set, each for the detekt task and the create baseline task. The expected version is read from the version of the Kotlin Gradle plugin that the test applies, not from `KotlinVersion.DEFAULT`. The four cases that cover the default fail without the change and pass with it.
+- `./gradlew -pdetekt-gradle-plugin build -x detekt` and `./gradlew -pdetekt-gradle-plugin detektMain detektTest detektFunctionalTest detektTestFixtures` pass on JDK 17. The Android tests were skipped, as there is no Android SDK here.
+- A project with the plugin built from this branch passes `--language-version 2.5 --api-version 2.5` with Kotlin Gradle plugin 2.5.0 and `--language-version 2.4 --api-version 2.4` with 2.4.21, and the second example of the problem no longer prints the message.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
 
 ## Upstream fix
 
@@ -393,7 +548,7 @@ does not depend on the choice.
   The diff is kept as `detekt-fix.diff` in the quick-task directory of this task.
 - Open pull request detekt/detekt#9948 edits `SharedTasks.kt` near the same two functions (a `sourceFragments`
   convention, not the version conventions), so a rebase may be needed before publication.
-- Files: `detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt` (two private helpers
+- Files: `detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt` (three private helpers
   and the two registration functions) and `detekt-gradle-plugin/src/test/kotlin/dev/detekt/gradle/DetektJvmSpec.kt`.
   The pull request changes no documentation: the website (`website/docs`) does not mention the language or API version
   options of the tasks.
@@ -447,3 +602,20 @@ does not depend on the choice.
   reviewers. The clone's `gradle-wrapper.jar` is the published jar of Gradle 9.8.2 (the last release that
   regenerated it) while the properties pin 9.9.4 with a SHA-256 of the distribution, so the jar's checksum was compared
   with Gradle's published list and matched 9.8.2, not 9.9.4.
+
+## Possible follow-up
+
+A "fail on compiler errors" option for the type resolution tasks is the other half of what this repository's
+`DetektCompilerErrorGate` does (docs/tooling.md): it fails a task when the header `compiler errors found during analysis`
+appears, because in detekt the header is the only sign and the build stays green, as #9293 describes. Search of
+2026-12-14 in the issues and pull requests of detekt/detekt (read-only `gh search`): `fail on compiler errors`,
+`compiler errors fail build`, `compiler errors type resolution fail`, `treat compiler errors as failure` and `compiler
+errors found during analysis fail` return nothing, in issues and in pull requests. The hits for `compiler errors` are
+reports of other causes of the same header (#9602, #7531, #9793, #9304, #9402, #9138) and #9293, which asks to silence
+the message, so nobody has asked to make it fail.
+
+Recommendation: worth proposing, as its own feature issue, and not before the maintainers have answered the
+language-version issue. It has to be opt-in and off by default, because the open reports above show causes that a
+project cannot fix today, and a hard failure would break builds that pass now; its name and default are the
+maintainers' call. Waiting also keeps this fix small, and it removes the cause that this repository met, which is what
+makes the option less urgent for most users. Nothing of it is in the pull request.
