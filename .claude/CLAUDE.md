@@ -526,3 +526,5 @@ by their descriptions.
   `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` regenerates the file. A skill gets no routing line, and
   Developer Profile stays GSD's placeholder, because a generated profile describes a person. The `claude-md` lint step
   and an edit hook enforce this ([ADR-0028](../docs/adr/0028-generated-claude-md-sections.md)).
+- **Coupling and cohesion.** [ADR-0029](../docs/adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md) owns low
+  coupling and high cohesion for every repository artifact, and the review question that checks them.

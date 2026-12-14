@@ -643,6 +643,8 @@ The reviews of this repository cover different kinds of work, and none replaces 
   analysis or evidence chains, which stay in the record
   ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md), amendment of 2026-12-12). Each of these texts also
   gets the reader pass of the `writing-for-readers` skill (see "The reader pass" below).
+- Every review of a new or changed skill, document, ADR or template also answers the review question in the Confirmation
+  section of [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md).
 
 **Why Codex.** It is a model of another family. GSD skips the Claude lane when it runs inside Claude Code, so a setup
 with Claude alone gives the plan reviews no cross-model review.
@@ -1010,6 +1012,8 @@ folded one ([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). Th
 `claude-md` lint step ([Lint](#lint)) fails on any difference between the file and the generator's output, so the Project
 Skills table and the other generated sections must come from one run. The embed summaries of the generator are lossy
 ([UP-0023](upstream/0023-gsd-claude-md-embed-mode-drops-content.md)), which the maintainer accepted on 2026-12-13.
+Answer the review question of [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md) for the new
+skill before it is committed.
 
 ## Upstream pull request review
 

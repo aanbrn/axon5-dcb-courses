@@ -46,6 +46,8 @@ check lets a model decide whether a text is clear (author decision of 2026-12-12
 
 Confirmation says how compliance with the decision is checked (a test, a Gradle check, a review duty). Put the
 criteria for revisiting the decision there or under More Information.
+
+Answer the review question in the Confirmation section of ADR-0029 for the new record before its review.
 -->
 
 # ADR-NNNN: <short title of the problem and its solution>

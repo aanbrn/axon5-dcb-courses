@@ -14,6 +14,8 @@ owns the reasoning, a test owns the proof.
 
 Diagrams are text: use Mermaid blocks (a fenced block marked `mermaid`) and keep each one small enough to read without
 zooming. Name files and code in backticks, and write the full command when a page asks the reader to run something.
+
+Answer the review question in the Confirmation section of ADR-0029 for the new page before its review.
 -->
 
 # <page title>
