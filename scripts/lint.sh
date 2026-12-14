@@ -879,7 +879,8 @@ AWK
 # link_cycles_components_awk_program: reads the links (from, to, file, line, tabs) on standard input, finds the strongly
 # connected components with Tarjan's algorithm and writes to the file named by cyc one line per link inside a component
 # of two or more artifacts: its smallest member, its size, from, to, file and line. It writes to the file named by stats
-# the number of distinct links, of artifacts with a link and of cycles.
+# the number of links (one per target, file and line), of dependencies (distinct pairs of artifacts), of artifacts with
+# a link and of cycles.
 link_cycles_components_awk_program() {
   cat <<'AWK'
 function note(v) {
@@ -942,7 +943,7 @@ END {
     if (c == comp[et[i]] && csize[c] > 1) printf "%s\t%d\t%s\t%s\t%s\t%d\n", cmin[c], csize[c], ef[i], et[i], eloc[i], eline[i] > cyc
   }
   close(cyc)
-  printf "%d %d %d\n", E, V, K > stats
+  printf "%d %d %d %d\n", n, E, V, K > stats
   close(stats)
 }
 AWK
@@ -975,9 +976,14 @@ END { flush() }
 AWK
 }
 
+# link_cycles_count <number> <singular> <plural>: the number with its noun in the right form.
+link_cycles_count() {
+  if [[ $1 -eq 1 ]]; then echo "$1 $2"; else echo "$1 $3"; fi
+}
+
 # link_cycles_check <work directory>: the whole step; prints what is wrong and returns 1, or prints one line and returns 0.
 link_cycles_check() {
-  local work=$1 path edges artifacts cycles tab
+  local work=$1 path links edges artifacts cycles tab
   tab=$(printf '\t')
   git ls-files -z >"$work/paths" || return 1
   : >"$work/md" || return 1
@@ -999,9 +1005,11 @@ link_cycles_check() {
   awk -v md="$work/md" -v skills="$work/skills" -v sources="$work/sources" -f "$work/extract.awk" </dev/null \
     >"$work/links.tsv" || return 1
   awk -v cyc="$work/cycles.tsv" -v stats="$work/stats" -f "$work/components.awk" <"$work/links.tsv" || return 1
-  read -r edges artifacts cycles <"$work/stats" || return 1
+  read -r links edges artifacts cycles <"$work/stats" || return 1
   if [[ $cycles -eq 0 ]]; then
-    echo "link-cycles: $edges links between $artifacts artifacts, no cycle"
+    # One link is a target on a line; a dependency is a pair of artifacts, however many links join it.
+    echo "link-cycles: $(link_cycles_count "$edges" dependency dependencies) from $(link_cycles_count "$links" link links)" \
+      "between $(link_cycles_count "$artifacts" artifact artifacts), no cycle"
     return 0
   fi
   sort -t "$tab" -k1,1 -k3,3 -k4,4 -k5,5 -k6,6n "$work/cycles.tsv" >"$work/sorted.tsv" || return 1

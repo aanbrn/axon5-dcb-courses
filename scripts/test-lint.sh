@@ -1323,7 +1323,7 @@ write_md "$D/repo" docs/b.md 'Back to [a](a.md).'
 commit_all "$D/repo" "links inside fenced code blocks"
 run_lint "$D" link-cycles
 assert_code "link-cycles: a link inside a fenced code block is no link" 0
-assert_out "link-cycles: the fenced links are not counted" '^link-cycles: 1 links between 2 artifacts, no cycle$'
+assert_out "link-cycles: the fenced links are not counted" '^link-cycles: 1 dependency from 1 link between 2 artifacts, no cycle$'
 
 D=$TMP/lc-fence-edges
 make_env "$D"
@@ -1426,7 +1426,19 @@ write_md "$D/repo" docs/untracked.md 'See [a](a.md).'
 run_lint "$D" link-cycles
 assert_code "link-cycles: nothing counts that is no link" 0
 assert_out "link-cycles: the step passes" '^ok +link-cycles'
-assert_out "link-cycles: only the two real links are counted" '^link-cycles: 2 links between 3 artifacts, no cycle$'
+assert_out "link-cycles: only the two real links are counted" '^link-cycles: 2 dependencies from 2 links between 3 artifacts, no cycle$'
+
+# The summary line counts links and dependencies apart: two links on two lines to one artifact are one dependency, and
+# two forms to one artifact on one line are one link.
+D=$TMP/lc-counts
+make_env "$D"
+write_md "$D/repo" docs/a.md "See [b](b.md) and ${BT}docs/b.md${BT} on one line." 'And [b](b.md) again on another.'
+write_md "$D/repo" docs/b.md 'No link here.'
+commit_all "$D/repo" "two links to one artifact"
+run_lint "$D" link-cycles
+assert_code "link-cycles: two links to one artifact" 0
+assert_out "link-cycles: the line counts links and dependencies apart, and the singular is right" \
+  '^link-cycles: 1 dependency from 2 links between 2 artifacts, no cycle$'
 
 D=$TMP/lc-records
 make_env "$D"
@@ -1444,7 +1456,7 @@ commit_all "$D/repo" "one fixture file per entry of the record class"
 run_lint "$D" link-cycles
 assert_code "link-cycles: a link out of a record is a citation, for every entry of the record class" 0
 assert_out "link-cycles: the records are in the graph as link targets" \
-  '^link-cycles: 15 links between 16 artifacts, no cycle$'
+  '^link-cycles: 15 dependencies from 15 links between 16 artifacts, no cycle$'
 
 D=$TMP/lc-ordinary
 make_env "$D"
@@ -1480,7 +1492,7 @@ cat "$D/claude-md.new" >"$D/repo/.claude/CLAUDE.md"
 commit_all "$D/repo" "a reference to docs/a.md inside a generated section"
 run_lint "$D" link-cycles
 assert_code "link-cycles: a reference inside a generated section is no link" 0
-assert_out "link-cycles: only the link into CLAUDE.md is counted" '^link-cycles: 1 links between 2 artifacts, no cycle$'
+assert_out "link-cycles: only the link into CLAUDE.md is counted" '^link-cycles: 1 dependency from 1 link between 2 artifacts, no cycle$'
 
 D=$TMP/lc-hand
 make_env "$D"
