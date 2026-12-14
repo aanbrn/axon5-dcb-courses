@@ -27,7 +27,14 @@ skill in plain text since quick task 261214-ssv, so there is no cycle.
 
 ## Solution
 
-After ADR-0029 merges, in its own change: make the skill the only owner of the procedure and the frequency rule,
-shrink `docs/tooling.md` to the delivery of the capability (the install and its check) with a pointer to the skill,
-and shorten the ADR-0004 decision to the reasons. Replace lines 19 and 21 with pointers to their owners. Review the
-change with the review question of ADR-0029.
+After ADR-0029 merges, in its own change: make the skill the only owner of the procedure and the frequency rule, shrink
+`docs/tooling.md` to the delivery of the capability (the install and its check) with a pointer to the skill, and shorten
+the ADR-0004 decision to the reasons. Replace lines 19 and 21 with pointers to their owners. Review the change with the
+review question of ADR-0029.
+
+## Full-read audit findings (2026-12-14)
+
+The full read of ADR-0004 and ADR-0014 found the knowledge-routing and frequency rule (a short every-session rule goes
+to `.claude/CLAUDE.md`, a long rare procedure to a skill, memory keeps personal facts) written as a rule in SKILL.md:15
+and 70-75, in ADR-0004:484-486, in ADR-0014:174-177, in `.claude/CLAUDE.md` and in `docs/tooling.md`. Choose one owner
+and cite it everywhere else (see the ADR-0004 and ADR-0014 todos).

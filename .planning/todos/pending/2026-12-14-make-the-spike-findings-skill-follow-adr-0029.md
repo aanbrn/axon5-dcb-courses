@@ -16,8 +16,8 @@ which breaks rule 2 of ADR-0029 (one owner, no copy). The reading covered the he
 references, not every line:
 
 - `references/decision-capture-and-retries.md` lines 40-47 and 62-66 restate the retry placement, the 5.4.2 warning and
-  the own `ConflictRetryingCommandBus`, which ADR-0024 (amendment of 2026-12-05) and ADR-0027 own. Lines 8-10 restate the
-  decorator choice of ADR-0006.
+  the own `ConflictRetryingCommandBus`, which ADR-0024 (amendment of 2026-12-05) and ADR-0027 own. Lines 8-10 restate
+  the decorator choice of ADR-0006.
 - `references/kotlin-ids-tags-serialization.md` lines 73-84 restate the tag resolver, entity-ID and sealed-result
   decisions of ADR-0007, and line 84 the `proxyBeanMethods` rule of `.planning/codebase/CONVENTIONS.md` lines 258-259.
 - `references/container-images.md` lines 52-60 restate the buildpack settings of ADR-0008.
@@ -33,5 +33,11 @@ survive a regeneration or be made at its source.
 
 After ADR-0029 merges, in its own change: decide with the author whether the skill stays a snapshot of the spike (a
 record, with a date, that is not read as current rules) or points to the ADRs for every rule that has an owner. Check
-first how a GSD wrap-up regenerates the files, and place the change where it survives. Review the change with the
-review question of ADR-0029.
+first how a GSD wrap-up regenerates the files, and place the change where it survives. Review the change with the review
+question of ADR-0029.
+
+## Full-read audit findings (2026-12-14)
+
+The full read of ADR-0006 found that the creation-slice rule (a creation slice that needs a 'does not exist yet'
+guarantee sources its own criteria) is written as binding both in `references/decision-capture-and-retries.md:67-69` and
+in ADR-0006:66-68. Give it one owner (see the ADR-0006 todo).

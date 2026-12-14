@@ -12,8 +12,8 @@ files:
 
 ## Problem
 
-`.claude/skills/writing-for-readers/SKILL.md` holds copies of rules that other documents own, and the copies drift
-from their owners. The skill was created in quick task 261212-e7v as a summary for upstream texts, so process rules were
+`.claude/skills/writing-for-readers/SKILL.md` holds copies of rules that other documents own, and the copies drift from
+their owners. The skill was created in quick task 261212-e7v as a summary for upstream texts, so process rules were
 copied into it to keep them at hand.
 
 The skill's own content is the writing discipline:
@@ -43,3 +43,8 @@ documents.
   quick task ids, ADR amendment dates), which justify a rule and are not navigation.
 - Check the documents that point to the skill (`docs/tooling.md` "Reviews", ADR-0013, ADR-0014) still describe it
   correctly, and keep the skill's front-matter description accurate (regenerate `.claude/CLAUDE.md` if it changes).
+
+## Full-read audit findings (2026-12-14)
+
+The full read of ADR-0013 names the copies of its rules in this skill: the findings-only clarity rule (SKILL.md:11-12)
+and the meaning criterion of the triage (SKILL.md:124-127). ADR-0013 owns both (amendments of 2026-12-12).

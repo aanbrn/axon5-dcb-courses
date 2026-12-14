@@ -106,63 +106,115 @@ only its project note and project-owned files can violate.
 - `.claude/skills/writing-for-readers/`: existing todo `2026-12-14-keep-only-the-skill-s-own-rules-in-writing-for-readers.md`; read in full
   Rule 2: the "By kind of text" shapes and the clarity-confirmation rule copy ADR-0013, `upstream-contribution` and the
   templates. The existing todo holds the fix.
-- `docs/adr/0001-workflow-permissions-and-required-checks.md`: no violation found; read headings and lines 7
-  The title names one decision. Only the title and the heading list were read.
-- `docs/adr/0002-codeql-kotlin-analysis.md`: no violation found; read headings and lines 7, 45, 64
-  One decision about CodeQL scope, by the title and headings.
-- `docs/adr/0003-governance-gate-trust-boundary.md`: no violation found; read headings and lines 7, 147
-  One decision about the gate's trust boundary, by the title and headings.
-- `docs/adr/0004-gsd-configuration.md`: todo `2026-12-14-make-adr-0004-follow-adr-0029.md`; read headings and lines 7-19, 107-112, 472-490 and 515-531
-  Rule 1: the reconciliation decision (472-531) is not a configuration key and says `config.json` is untouched
-  (line 524).
-- `docs/adr/0005-axon-server-licence-and-platform-token.md`: no violation found; read headings and lines 7, 89, 96, 103, 109
-  One decision about the licence and token variable, by the title and headings.
-- `docs/adr/0006-decision-record-capture.md`: no violation found; read headings and lines 7, 107, 114, 123
-  One decision (the capture decorator), by the title and headings.
-- `docs/adr/0007-kotlin-ids-tags-and-serialization.md`: no violation found; read headings and lines 7, 42, 61, 79, 122, 128, 134, 140, 148
-  The title joins IDs, tags and serialization of one value path; the headings stay inside it.
-- `docs/adr/0008-container-images-with-buildpacks.md`: no violation found; read headings and lines 7, 43, 62, 82, 126, 132, 139, 145
-  One decision (images with buildpacks); the frontend and Boot image sections share its reason to change.
-- `docs/adr/0009-repository-layout-and-project-naming.md`: no violation found; read headings and lines 7, 201, 212, 226, 235, 242, 247, 252, 256, 263
-  One decision about the module layout and the contracts split, by the title and headings.
-- `docs/adr/0010-test-levels-as-jvm-test-suites.md`: no violation found; read headings and lines 7, 41-60, 365, 379, 407-457
-  One purpose (test levels as suites). The bullets of the Decision Outcome (naming, coverage, libraries) all follow
-  from that choice.
-- `docs/adr/0011-local-runtime-and-doctor.md`: no violation found; read headings and lines 7, 44, 68, 111, 118, 123, 129, 136, 143, 148
-  The title joins the compose runtime and `doctor`. They share the reason to change (the local environment), but
-  the author may judge them two decisions.
-- `docs/adr/0012-dependency-licence-policy.md`: no violation found; read headings and lines 7, 73, 106, 111, 117, 123, 128, 135
-  One decision about the licence check, by the title and headings.
-- `docs/adr/0013-upstream-records-and-workaround-markers.md`: todo `2026-12-14-make-adr-0013-follow-adr-0029.md`; read headings and lines 7, 42-46, 69-72, 81-84 and 413-461
-  Rule 1: records and markers (line 42), the advisory (line 69) and publication (line 81) change for different reasons.
-- `docs/adr/0014-claude-code-skills-and-mcp-servers.md`: todo `2026-12-14-make-adr-0014-follow-adr-0029.md`; read headings and lines 7-14, 54-72 and 149-202
-  Rule 1: tracked files, vendored skills, project skills and MCP servers are independent decisions (lines 59-203).
-- `docs/adr/0015-governance-hooks-for-worktrees-and-merges.md`: no violation found; read headings and lines 7, 82, 188
-  One decision about the hooks, by the title and headings.
-- `docs/adr/0016-ci-dependency-downloads.md`: no violation found; read headings and lines 7, 97, 104, 110, 116, 122, 128
-  One decision about CI downloads, by the title and headings.
-- `docs/adr/0017-diagrams-rendered-to-svg.md`: no violation found; read headings and lines 7, 81, 87, 96, 105
-  One decision about diagram rendering, by the title and headings.
-- `docs/adr/0018-qodana-profile-and-axon-framework-plugin.md`: todo `2026-12-14-make-adr-0018-follow-adr-0029.md`; read headings and lines 7, 223-236, 392-396, 483-490, 544-552 and 616-640
-  Rule 1: amendments on detekt (232, 392, 616) in a Qodana ADR.
-- `docs/adr/0019-prose-linting-and-spell-checking.md`: no violation found; read headings and lines 7
-  One decision about prose checks, by the title. No headings below the standard ones.
-- `docs/adr/0020-decision-records-as-diagnostic-events.md`: no violation found; read headings and lines 7, 11, 35, 149, 156, 163, 169, 173, 177, 182
-  One decision, by the title and headings.
-- `docs/adr/0021-idempotency-keys-inside-the-decision.md`: no violation found; read headings and lines 7, 11, 36, 146, 152, 159, 164, 170, 176
-  One decision, by the title and headings.
-- `docs/adr/0022-valid-by-construction-command-values.md`: no violation found; read headings and lines 7, 11, 40, 211, 216, 222, 227, 232, 237
-  The title joins value types and the course name normalisation, which both follow from "valid by construction".
-- `docs/adr/0023-event-catalogue-and-versioning.md`: no violation found; read headings and lines 7, 11, 32, 139, 144, 150, 156, 161
-  One decision, by the title and headings.
-- `docs/adr/0024-bounded-conflict-retry-and-typed-overload.md`: no violation found; read headings and lines 7, 11, 36, 207, 212, 218, 235, 241, 247, 253, 259
-  One decision with amendments that refine it, by the title and headings.
-- `docs/adr/0025-uuidv7-identifiers-from-one-generator.md`: no violation found; read headings and lines 7, 263, 269, 274, 280, 286, 291, 297, 303, 309, 315, 324
-  One decision, by the title and headings.
-- `docs/adr/0026-one-narrow-decision-model-per-slice.md`: no violation found; read headings and lines 7, 11, 30, 136, 141, 148, 156
-  One decision, by the title and headings.
-- `docs/adr/0027-axon-held-at-5-4-1-until-5-4-3.md`: no violation found; read headings and lines 7, 100, 105, 112, 118, 124, 130
-  One decision, by the title and headings.
+- `docs/adr/0001-workflow-permissions-and-required-checks.md`: todo `2026-12-14-make-adr-0001-follow-adr-0029.md`; read in full
+  Rule 1: The title decides workflow token permissions and the two required contexts; the amendment of 2026-12-10 adds a
+  second decision, local/CI parity of the lint checks through scripts/lint.sh (two-step job, local fallbacks, how to add
+  a lint check), which changes when the lint toolchain changes, not when permissions or required contexts change; Rule
+  2: The amendment restates as binding the operational rules that the Lint section of docs/tooling.md owns: --ci never
+  skips, a local run skips exactly three named checks (zizmor online audits without a token, compose without docker, eol
+  while the tree differs from HEAD), the two invocations with the token only in the zizmor step, and test-lint.sh
+  proving the two cover every step once; Rule 2: The consequence about the bypass-free ruleset restates ADR-0003's
+  amendment almost word for word (a context that cannot pass could be worked around only by an administrator editing the
+  ruleset, which the project never does; the repair arrives in a pull request whose own tree runs the repaired
+  workflow), although the same bullet cites ADR-0003 as the owner.
+- `docs/adr/0002-codeql-kotlin-analysis.md`: no violation found; read in full
+  A full read (lines 1-77) found no second decision and no restated rule of another owner..
+- `docs/adr/0003-governance-gate-trust-boundary.md`: todo `2026-12-14-make-adr-0003-follow-adr-0029.md`; read in full
+  Rule 1: The title decides the trigger and checkout of the governance gate (runs from the pull request's own tree).
+- `docs/adr/0004-gsd-configuration.md`: todo `2026-12-14-make-adr-0004-follow-adr-0029.md`; read in full
+  Rule 1: Eight separate decisions under one title, each with its own reason and its own revisit trigger: the whole-file
+  policy pin, planner web search, the agent_skills mapping, the execute-phase gate commands, explicit runtime/model-ID
+  keys, the codebase mapper model/effort, Codex as default reviewer (incl; Rule 2: The knowledge-routing rule (a short
+  rule nearly every session needs goes to .claude/CLAUDE.md, a long rare procedure becomes a project skill, memory keeps
+  personal style and facts about the author) is written as a rule here and also in the reconcile-knowledge skill and in
+  docs/tooling.md; Rule 2: The Codex section restates setup rules that the Reviews section of docs/tooling.md owns and
+  which the ADR itself cites as the setup owner: ~/.codex/config.toml must not set a wider sandbox_mode, and the CLI is
+  a host tool (Homebrew cask, codex login, not pinned in mise, never in CI, checked by doctor).
+- `docs/adr/0005-axon-server-licence-and-platform-token.md`: no violation found; read in full
+  A full read (lines 1-124) found no second decision and no restated rule of another owner..
+- `docs/adr/0006-decision-record-capture.md`: todo `2026-12-14-make-adr-0006-follow-adr-0029.md`; read in full
+  Rule 2: The 'Retries on the handling side' bullet states the retry placement as binding (decorator at Int.MIN_VALUE +
+  10 below DistributedCommandBus, no RetryScheduler component), which ADR-0024 owns and states again; the copy here has
+  drifted: it still names Axon's RetryingCommandBus with exponential backoff, while ADR-0024 records
+  ConflictRetryingCommandBus since 2026-12-05 and capped full jitter; Rule 1: The 'Creation commands' bullet decides a
+  DCB modelling rule unrelated to capture (a creation slice that needs a 'does not exist yet' guarantee must source its
+  own criteria); the same rule is also written as binding in the spike-findings skill.
+- `docs/adr/0007-kotlin-ids-tags-and-serialization.md`: todo `2026-12-14-make-adr-0007-follow-adr-0029.md`; read in full
+  Rule 1: Beyond entity IDs, tags and serialization, the record decides message naming and versioning (namespace
+  courses, class name as name, explicit version, one-way once persisted, D-03), which has its own revisit trigger and
+  changes for event-evolution reasons; ADR-0023 states the same naming rule again as binding for events.
+- `docs/adr/0008-container-images-with-buildpacks.md`: no violation found; read in full
+  A full read (lines 1-158) found no second decision and no restated rule of another owner..
+- `docs/adr/0009-repository-layout-and-project-naming.md`: todo `2026-12-14-make-adr-0009-follow-adr-0029.md`; read in full
+  Rule 1: Besides the layout and project naming of the title, the record decides the framework policy of the contracts
+  (Axon/Jackson only as compileOnly annotations, allowed configurations, scope of ContractsArchitectureTest, D-04/D-44),
+  which has its own revisit trigger and is cited by ADR-0007 as the owner of 'no framework at runtime in the contracts';
+  it changes for dependency-policy reasons, not layout reasons.
+- `docs/adr/0010-test-levels-as-jvm-test-suites.md`: todo `2026-12-14-make-adr-0010-follow-adr-0029.md`; read in full
+  Rule 1: The title decides the test levels and that check runs every suite, but four amendments decide how the
+  build-logic TestKit suite runs on CI: skipping it on pull requests by a git input diff (2026-12-01), parallel fixture
+  modes plus a read-only and a CI dependency cache (2026-12-02), four balanced lanes, hang diagnostics with a watchdog
+  and dump script, and TOML-aware mise input filtering (second 2026-12-02); Rule 2: The test-fixtures rule owned by
+  ADR-0010 (amendment of 2026-12-05) is restated as a binding rule, nearly verbatim, in the hand-written Build Rules of
+  .claude/CLAUDE.md.
+- `docs/adr/0011-local-runtime-and-doctor.md`: todo `2026-12-14-make-adr-0011-follow-adr-0029.md`; read in full
+  Rule 1: The record states outright that it holds two decisions: how the local runtime is composed (compose include
+  structure, generated versions.env, DCB context, PostgreSQL layout, loopback ports) and how the environment is checked
+  (doctor split, one implementation per check, diagnose only, --ci mode); Rule 2: The doctor rules decided here
+  (statuses ok/warn/fail/skip with the fix command, non-zero exit, installs/updates/starts/deletes nothing, never prints
+  a secret, one implementation per check, the shell/Gradle split, the --ci skip list) are restated as rules in
+  docs/tooling.md 'Environment check (doctor)' without citing ADR-0011, and the two check lists have drifted (tooling.md
+  adds gsd-capabilities, plugins, Codex CLI, git release, upstream-removal reminder).
+- `docs/adr/0012-dependency-licence-policy.md`: no violation found; read in full
+  A full read (lines 1-144) found no second decision and no restated rule of another owner..
+- `docs/adr/0013-upstream-records-and-workaround-markers.md`: todo `2026-12-14-make-adr-0013-follow-adr-0029.md`; read in full
+  Rule 1: The title decides upstream records, two-way workaround markers and their check (plus the dependency-update
+  advisory); Rule 2: The ADR itself records that its rules are restated elsewhere: the meaning criterion is 'stated' by
+  writing-for-readers for every text (line 348), and docs/tooling.md, the record template and upstream-contribution
+  'repeat' the CodeRabbit and Codex rules (lines 443-459).
+- `docs/adr/0014-claude-code-skills-and-mcp-servers.md`: todo `2026-12-14-make-adr-0014-follow-adr-0029.md`; read in full
+  Rule 2: The vendored DCB skill's update procedure (when to check, review the upstream diff against the criteria,
+  re-copy, record approval) is restated as the ADR's rule, although the ADR itself says the README beside the copy
+  'holds the verify and update steps'; Rule 2: The six review criteria for third-party skills are listed inline in the
+  ADR, while the ADR's own More Information names docs/tooling.md as the holder of the review criteria, which lists the
+  same six points as its rule; Rule 2: The frequency rule (short every-session rule to .claude/CLAUDE.md, long rare
+  procedure to a skill) is restated in full, uncited, as the reason for the three memory-audit skills; Rule 1: Besides
+  the admission policy for third-party skills and MCP servers that the title names (pinned, approved, never
+  auto-updated; AIDEV-01, AIDEV-04), the record also decides where the project's own skills live until the AIDEV-02
+  plugin exists (four interim admissions of project-owned, unpinned skills).
+- `docs/adr/0015-governance-hooks-for-worktrees-and-merges.md`: no violation found; read in full
+  A full read (lines 1-261) found no second decision and no restated rule of another owner..
+- `docs/adr/0016-ci-dependency-downloads.md`: no violation found; read in full
+  A full read (lines 1-138) found no second decision and no restated rule of another owner..
+- `docs/adr/0017-diagrams-rendered-to-svg.md`: no violation found; read in full
+  A full read (lines 1-118) found no second decision and no restated rule of another owner..
+- `docs/adr/0018-qodana-profile-and-axon-framework-plugin.md`: todo `2026-12-14-make-adr-0018-follow-adr-0029.md`; read in full
+  Rule 1: The title decides the Qodana profile, Spring entry points and the pinned Axon plugin, but amendments add five
+  separate decisions that change for other reasons: (a) the detekt stale-suppression gate checkStaleSuppressions and
+  BuildLogicDetektSuppressionArchitectureTest; (b) the detekt/Qodana overlap policy with its 142-rule verdict tables and
+  the two-id suppression rule; (c) build-logic compiling with allWarningsAsErrors and the compiler-duplicate detekt
+  rules; (d) a vendored, checksum-pinned SchemaStore schema for .claude/settings.json; (e) the detekt 2.0.0-alpha.7
+  upgrade with decisions CD-1 to CD-4 on detekt rule activation.
+- `docs/adr/0019-prose-linting-and-spell-checking.md`: no violation found; read in full
+  A full read (lines 1-128) found no second decision and no restated rule of another owner..
+- `docs/adr/0020-decision-records-as-diagnostic-events.md`: todo `2026-12-14-make-adr-0020-follow-adr-0029.md`; read in full
+  Rule 2: The Decision Outcome bullet 'Type restriction' states as a rule of this ADR that every decision criterion
+  restricts by event type, and says itself that this is not needed for the diagnostics isolation.
+- `docs/adr/0021-idempotency-keys-inside-the-decision.md`: no violation found; read in full
+  A full read (lines 1-201) found no second decision and no restated rule of another owner..
+- `docs/adr/0022-valid-by-construction-command-values.md`: todo `2026-12-14-make-adr-0022-follow-adr-0029.md`; read in full
+  Rule 1: The title joins two decisions with 'and', and the outcome says 'Chosen options' in the plural; Rule 2: The
+  bullet 'Where the key lives' restates two rules that other ADRs own.
+- `docs/adr/0023-event-catalogue-and-versioning.md`: no violation found; read in full
+  A full read (lines 1-178) found no second decision and no restated rule of another owner..
+- `docs/adr/0024-bounded-conflict-retry-and-typed-overload.md`: no violation found; read in full
+  A full read (lines 1-302) found no second decision and no restated rule of another owner..
+- `docs/adr/0025-uuidv7-identifiers-from-one-generator.md`: no violation found; read in full
+  A full read (lines 1-345) found no second decision and no restated rule of another owner..
+- `docs/adr/0026-one-narrow-decision-model-per-slice.md`: no violation found; read in full
+  A full read (lines 1-182) found no second decision and no restated rule of another owner..
+- `docs/adr/0027-axon-held-at-5-4-1-until-5-4-3.md`: no violation found; read in full
+  A full read (lines 1-144) found no second decision and no restated rule of another owner..
 - `docs/adr/0028-generated-claude-md-sections.md`: no violation found; read in full
   One purpose: what the generated sections hold. It owns the rule that other artifacts point to.
 - `docs/templates/adr.md`: no violation found; read in full
@@ -180,3 +232,17 @@ only its project note and project-owned files can violate.
   Rules 1 and 2: the reconciliation procedure (778-791), the shell-test rule (381-385), the review brief (640-645,
   696-712) and the vendored-skill update procedure (864-870) are copies; the file also holds the procedures at 626, 752,
   796, 979 and 1018.
+
+### Full-read audit of the ADRs
+
+At the author's decision of 2026-12-14, four audit agents read ADR-0001 to ADR-0027 in full in slices of about 200 KB,
+each checked against the line count of every file; ADR-0028 had been read in full already. Their verdicts replace the
+partial-depth ADR verdicts above. New todos: `2026-12-14-make-adr-0001-follow-adr-0029.md`,
+`2026-12-14-make-adr-0003-follow-adr-0029.md`, `2026-12-14-make-adr-0006-follow-adr-0029.md`,
+`2026-12-14-make-adr-0007-follow-adr-0029.md`, `2026-12-14-make-adr-0009-follow-adr-0029.md`,
+`2026-12-14-make-adr-0010-follow-adr-0029.md`, `2026-12-14-make-adr-0011-follow-adr-0029.md`,
+`2026-12-14-make-adr-0020-follow-adr-0029.md`, `2026-12-14-make-adr-0022-follow-adr-0029.md`,
+`2026-12-14-make-the-hand-written-claude-md-follow-adr-0029.md`, `2026-12-14-make-the-vale-readme-follow-adr-0029.md`,
+`2026-12-14-make-the-codebase-map-follow-adr-0029.md`. The existing todos of ADR-0004, ADR-0013, ADR-0014, ADR-0018,
+`docs/tooling.md`, `upstream-contribution`, `writing-for-readers`, the spike findings skill and `reconcile-knowledge`
+gained a section with the full-read findings.

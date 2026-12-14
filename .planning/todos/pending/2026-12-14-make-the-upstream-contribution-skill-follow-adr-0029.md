@@ -27,8 +27,13 @@ its owners only (lines 14-19), so rule 3 holds.
 
 ## Solution
 
-After ADR-0029 merges, in its own change: choose one owner of the review brief together with the other four holders
-(see the todos for `docs/tooling.md`, `docs/templates/upstream-issue.md` and ADR-0013), keep in the skill only the
-working details no other artifact holds (the reasons with their UP records, the CLA or DCO step, the self-contained
-text rule, the footer), and replace each copy with a pointer to the owner. Review the change with the review question
-of ADR-0029.
+After ADR-0029 merges, in its own change: choose one owner of the review brief together with the other four holders (see
+the todos for `docs/tooling.md`, `docs/templates/upstream-issue.md` and ADR-0013), keep in the skill only the working
+details no other artifact holds (the reasons with their UP records, the CLA or DCO step, the self-contained text rule,
+the footer), and replace each copy with a pointer to the owner. Review the change with the review question of ADR-0029.
+
+## Full-read audit findings (2026-12-14)
+
+The full read of ADR-0013 confirms more copies of its rules here: the local CodeRabbit finding rule (SKILL.md:89-95),
+the meaning criterion (SKILL.md:39-41) and the findings-only clarity rule (SKILL.md:47-48). Replace them with citations
+of the ADR that owns them after the ADR-0013 split.
