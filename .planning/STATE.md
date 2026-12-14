@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-14 - Completed quick task 261214-ad2: Prepare an upstream contribution to detekt for the missing Kotlin language/API version fallback (UP-0035), unpublished
+Last activity: 2026-12-14 - Completed quick batch 261214-nzq (Opus fresh-agent reviews, the detail tree in writing-for-readers, two shipping rules in orchestrate-gsd); UP-0035 published as detekt issue #9992 and pull request #9993
 
 Progress: [██░░░░░░░░] 23%
 
@@ -152,8 +152,8 @@ Recent decisions affecting current work:
 - [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
-- [2026-12-14] [tooling] Run fresh-agent reviews on Opus by default — [todo file](.planning/todos/pending/2026-12-14-run-fresh-agent-reviews-on-opus-by-default.md)
-- [2026-12-14] [tooling] Teach writing-for-readers to lay out every text as a tree of detail, 5-7 items per level — [todo file](.planning/todos/pending/2026-12-14-teach-writing-for-readers-to-go-from-general-to-specific.md)
+- [2026-12-14] [tooling] Follow low coupling and high cohesion explicitly in every repository artifact — [todo file](.planning/todos/pending/2026-12-14-follow-low-coupling-and-high-cohesion-explicitly.md)
+- [2026-12-14] [tooling] Keep only the skill's own rules in writing-for-readers — [todo file](.planning/todos/pending/2026-12-14-keep-only-the-skill-s-own-rules-in-writing-for-readers.md)
 
 ### Blockers/Concerns
 
@@ -387,6 +387,9 @@ Recent decisions affecting current work:
 | 261213-wqa | Fix the compiler errors in detekt's analysis (Kotlin version alignment) and fail detekt tasks that report compiler errors | 2026-12-14 | 2e6f5466 | [261213-wqa-fix-the-compiler-errors-in-detekt-s-anal](./quick/261213-wqa-fix-the-compiler-errors-in-detekt-s-anal/) |
 | 217 | Update the label sync to ghaction-github-labeler v7 (files input, no checkout, self-triggering dry run) | 2026-12-14 | cdfd5b3b | — |
 | 261214-ad2 | Prepare an upstream contribution to detekt for the missing Kotlin language/API version fallback (UP-0035), unpublished | 2026-12-14 | 014140c3 | [261214-ad2-prepare-an-upstream-contribution-to-dete](./quick/261214-ad2-prepare-an-upstream-contribution-to-dete/) |
+| 261214-nzr | Run fresh-agent reviews on Opus by default: the reader-pass command uses --model opus and docs/tooling.md Reviews states the model rule | 2026-12-14 | 871c6906 | [261214-nzr-do-the-todo-planning-todos-pending-2026-12-14-run-fresh-agen](./quick/261214-nzr-do-the-todo-planning-todos-pending-2026-12-14-run-fresh-agen/) |
+| 261214-nzs | Teach writing-for-readers the detail tree (about 5-7 points per level) and make the skill self-contained, with no links to other documents | 2026-12-14 | 669568f4 | [261214-nzs-do-the-todo-planning-todos-pending-2026-12-14-teach-writing](./quick/261214-nzs-do-the-todo-planning-todos-pending-2026-12-14-teach-writing/) |
+| 261214-nzt | Record in orchestrate-gsd the governance rerun after the label and turning auto-merge off before a further push | 2026-12-14 | 23747daf | [261214-nzt-record-in-claude-skills-orchestrate-gsd-skill-md-section-shi](./quick/261214-nzt-record-in-claude-skills-orchestrate-gsd-skill-md-section-shi/) |
 
 ## Deferred Items
 

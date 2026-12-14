@@ -110,9 +110,41 @@ This is the procedure behind the shipping rule of `.claude/CLAUDE.md`, "Working 
    references and upstream URLs out of the body, because GitHub would cross-reference the upstream thread.
 3. When the task has a `VERIFICATION.md`, check `verification.status` as "Verification before the merge" says, and
    verify again before the merge when it reports `stale`.
-4. Run `gh pr merge --squash --auto`.
+4. Run `gh pr merge --squash --auto`. The rules at the end of this section hold until it merges.
 5. Add no ship-note commit to `STATE.md`. The quick workflow's docs commit records the task.
 6. Do the cleanup of `.claude/CLAUDE.md`, "Agent Git Workflow", after the merge.
 
 The author's merge approval covers only the pull requests that it names. "Merge without waiting" means no further
 confirmation: auto-merge once `ci-success` and `governance-success` are green, and never bypass the `main` ruleset.
+
+Until the pull request merges, two rules hold.
+
+- The author adds the `governance-approved` label after `governance-success` already failed for the missing label.
+  Before waiting on auto-merge, confirm that a governance run started after the label passed.
+  - Run `gh pr checks <N> --required`. It must show `governance-success` passing.
+  - When it does not, list the runs with
+    `gh run list --workflow governance.yml --branch <head branch> --json databaseId,createdAt,status,conclusion`
+    and take the newest one created after the label. The label time is the `labeled` event of
+    `gh api 'repos/{owner}/{repo}/issues/<N>/timeline'`. Rerun that run with `gh run rerun <id>` when it failed or was
+    cancelled.
+  - When no run started after the label, ask the author. Never rerun a run created before the label, and never add
+    the label yourself, because the label is the author's approval.
+  - Why: the label starts a new run of `.github/workflows/governance.yml`, whose `pull_request` types include
+    `labeled`. `scripts/governance/check-pr.sh` reads the labels from the event payload
+    (`github.event.pull_request.labels`, passed as `PR_LABELS_JSON`), and a rerun replays the payload of its original
+    event, so a rerun of the failed run fails again. A later event of the same pull request cancels a governance run
+    still in progress (`cancel-in-progress`), so the run that counts is the newest one created after the label.
+  - Reason: pull request #168 on 2026-12-14. The run of its opening failed without the label, the author added the
+    label three minutes later, and the run of the `labeled` event turned `governance-success` green.
+- A further commit is to be pushed to a pull request whose auto-merge is enabled (step 4). Turn auto-merge off first.
+  - Run `gh pr merge <N> --disable-auto`, then `gh pr view <N> --json state,autoMergeRequest`. It must show the state
+    `OPEN` and no auto-merge request (`autoMergeRequest` is null).
+  - Push, then enable auto-merge again with step 4 once the branch holds everything that should merge. A fix after the
+    verification also follows "Verification before the merge".
+  - When the state is `MERGED`, the commits go to `main` in a new pull request from a new `gsd/phase-<N>-<slug>` branch,
+    as pull request #169 did.
+  - Why: with auto-merge on, GitHub squash-merges as soon as `ci-success` and `governance-success` pass and then
+    deletes the head branch (`delete_branch_on_merge`). A push after that still succeeds: it recreates the branch with
+    no pull request, and its commits never reach `main`.
+  - Reason: pull request #168 merged on 2026-12-14 before two further pushes to its branch, whose commits reached `main`
+    only through pull request #169.

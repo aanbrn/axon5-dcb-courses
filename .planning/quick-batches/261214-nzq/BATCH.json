@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "batch_id": "261214-nzq",
+  "created_at": "2026-12-14T10:16:28.846Z",
+  "options": {},
+  "base_revision": "c78062c3f5f2b0a636ef2f4416136a164b2cf44a",
+  "head_revision": "23747daf8c8331befa060c133c516b44cf3155ad",
+  "items": [
+    {
+      "quick_id": "261214-nzr",
+      "client_id": null,
+      "description": "Do the todo .planning/todos/pending/2026-12-14-run-fresh-agent-reviews-on-opus-by-default.md (read it in full): record in docs/tooling.md \"Reviews\" that fresh-agent review passes run on Opus by default and on Fable only when the author asks, align the reader-pass command that names sonnet, check whether REVIEW-BRIEF templates or the upstream-contribution and writing-for-readers skills name a model; close the todo with an outcome",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "docs/tooling.md",
+        ".planning/todos/completed/2026-12-14-run-fresh-agent-reviews-on-opus-by-default.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "871c6906",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261214-nzs",
+      "client_id": null,
+      "description": "Do the todo .planning/todos/pending/2026-12-14-teach-writing-for-readers-to-go-from-general-to-specific.md (read it in full): add the detail-tree rule (every text and every section opens with its top level of about 5-7 points, then descends one level at a time, about 5-7 per step; long lists split into labelled groups; a measure of attention, not a length norm) to .claude/skills/writing-for-readers/SKILL.md with the UP-0035 pull request sections as the reason, add a matching question to \"Check before showing a draft\" and to the reader-pass brief, check the pull request body shape in upstream-contribution and docs/templates/upstream-issue.md and docs/templates/doc-page.md; close the todo with an outcome",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        ".claude/skills/writing-for-readers/SKILL.md",
+        ".claude/skills/upstream-contribution/SKILL.md",
+        "docs/templates/doc-page.md",
+        ".planning/todos/completed/2026-12-14-teach-writing-for-readers-to-go-from-general-to-specific.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "669568f4",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261214-nzt",
+      "client_id": null,
+      "description": "Record in .claude/skills/orchestrate-gsd/SKILL.md, section \"Shipping a quick-task or docs branch\", the governance rerun lesson: when the author adds the governance-approved label to a pull request after governance-success already failed, rerun the governance workflow run of the `labeled` event (or confirm it re-ran) before waiting on auto-merge; also record that a push to a pull request branch whose auto-merge is enabled can arrive after the squash merge, so disable auto-merge before pushing further commits to it (PR #168 merged before two pushes on 2026-12-14 and needed PR #169). Also correct the \"Last activity\" line of .planning/STATE.md, which still ends with \"unpublished\" although UP-0035 was published as detekt issue #9992 and pull request #9993 on 2026-12-14",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        ".claude/skills/orchestrate-gsd/SKILL.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "23747daf",
+      "failure_reason": null
+    }
+  ]
+}
