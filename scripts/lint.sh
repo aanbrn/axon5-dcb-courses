@@ -619,7 +619,8 @@ step_claude_md() {
 # Plain-text citations (ADR-0013, D-16, a date) match no form. Fenced code blocks are not read, because no reader sees
 # a link there: a fence opens with three or more backticks or tildes, indented by up to three spaces, and closes with at
 # least as many of the same character, as in CommonMark. In .claude/CLAUDE.md the lines between GSD markers are
-# skipped, as the claude-md step delimits them: their sources own that text (ADR-0028). The step reads the whole tracked
+# skipped, as the claude-md step delimits them: their sources own that text (ADR-0028); a start marker with no end marker
+# fails the step, because it would hide every later line. The step reads the whole tracked
 # tree. The only path list is the record class below: a record stays an artifact, so a link into it counts as a
 # dependency, and the step reads no link out of it, because a link out of a record is a citation of its reason. ADR-0029
 # owns the class; a change of it amends the ADR and this list together. A path with a newline fails the step, because the
@@ -832,7 +833,7 @@ function fence_line(line,   i, n, ch) {
   fence_rest = substr(line, i + n + 1)
   return ch
 }
-function scan(f,   line, hidden, guard, fence, fence_len, ch) {
+function scan(f,   line, hidden, opened, guard, fence, fence_len, ch) {
   cur_file = f
   cur_owner = art(f)
   cur_dir = dirname_of(f)
@@ -849,6 +850,7 @@ function scan(f,   line, hidden, guard, fence, fence_len, ch) {
       }
       if (line ~ /^<!-- GSD:[a-z]+-start( .*)? -->$/) {
         hidden = 1
+        opened = cur_line
         continue
       }
     }
@@ -865,6 +867,8 @@ function scan(f,   line, hidden, guard, fence, fence_len, ch) {
     linelinks(line)
   }
   close(f)
+  # An unclosed marker would hide every later line without a word, so it fails the step.
+  if (hidden) print "link-cycles: " f ":" opened " opens a GSD marker that no end marker closes, so the step cannot tell which lines are generated" > problems
 }
 BEGIN {
   PUNCT = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
@@ -1002,8 +1006,12 @@ link_cycles_check() {
   link_cycles_extract_awk_program >"$work/extract.awk" || return 1
   link_cycles_components_awk_program >"$work/components.awk" || return 1
   link_cycles_report_awk_program >"$work/report.awk" || return 1
-  awk -v md="$work/md" -v skills="$work/skills" -v sources="$work/sources" -f "$work/extract.awk" </dev/null \
-    >"$work/links.tsv" || return 1
+  awk -v md="$work/md" -v skills="$work/skills" -v sources="$work/sources" -v problems="$work/problems" \
+    -f "$work/extract.awk" </dev/null >"$work/links.tsv" || return 1
+  if [[ -s $work/problems ]]; then
+    cat "$work/problems"
+    return 1
+  fi
   awk -v cyc="$work/cycles.tsv" -v stats="$work/stats" -f "$work/components.awk" <"$work/links.tsv" || return 1
   read -r links edges artifacts cycles <"$work/stats" || return 1
   if [[ $cycles -eq 0 ]]; then

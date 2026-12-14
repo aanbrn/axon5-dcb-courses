@@ -1512,6 +1512,56 @@ run_lint "$D" link-cycles
 assert_code "link-cycles: a Markdown path with a newline" 1
 assert_out "link-cycles: the step says that it cannot read the path" '^link-cycles: a tracked Markdown path holds a newline'
 
+D=$TMP/lc-reference-title
+make_env "$D"
+write_md "$D/repo" docs/a.md '[ref]: <b.md> "A title"' "[other]: c.md 'Another title'"
+write_md "$D/repo" docs/b.md 'Back to [a](a.md).'
+write_md "$D/repo" docs/c.md 'Back to [a](a.md).'
+commit_all "$D/repo" "reference definitions with a title"
+run_lint "$D" link-cycles
+assert_code "link-cycles: a reference definition with a title" 1
+assert_out "link-cycles: a definition in angle brackets with a title is a link" '^  docs/a\.md -> docs/b\.md: docs/a\.md:3$'
+assert_out "link-cycles: a bare definition with a title is a link" '^  docs/a\.md -> docs/c\.md: docs/a\.md:4$'
+
+D=$TMP/lc-skill-dot
+make_env "$D"
+write_md "$D/repo" docs/a.md 'The skill is at .claude/skills/alpha.'
+write_md "$D/repo" .claude/skills/alpha/SKILL.md 'Back to [a](/docs/a.md).'
+commit_all "$D/repo" "a skill path at the end of a sentence"
+run_lint "$D" link-cycles
+assert_code "link-cycles: a skill path followed by the full stop of its sentence" 1
+assert_out "link-cycles: the trailing dot is not part of the skill name" '^  docs/a\.md -> \.claude/skills/alpha/: docs/a\.md:3$'
+
+D=$TMP/lc-symlink
+make_env "$D"
+write_md "$D/repo" docs/a.md 'See [b](b.md).'
+ln -s a.md "$D/repo/docs/b.md"
+commit_all "$D/repo" "a symlink named like a Markdown file"
+run_lint "$D" link-cycles
+assert_code "link-cycles: a symlinked Markdown file is no artifact" 0
+assert_out "link-cycles: nothing is read through the symlink" '^link-cycles: 0 dependencies from 0 links between 0 artifacts, no cycle$'
+
+D=$TMP/lc-deleted
+make_env "$D"
+write_md "$D/repo" docs/a.md 'See [b](b.md).'
+write_md "$D/repo" docs/b.md 'Back to [a](a.md).'
+commit_all "$D/repo" "two artifacts, one deleted from the working tree"
+rm "$D/repo/docs/b.md"
+run_lint "$D" link-cycles
+assert_code "link-cycles: a tracked file that is deleted from the working tree is no artifact" 0
+
+D=$TMP/lc-open-marker
+make_env "$D"
+write_md "$D/repo" docs/a.md 'See [the rules](../.claude/CLAUDE.md).'
+printf '\n<!-- GSD:extra-start source:fixture -->\nA generated line.\n\nA hand line with %s.\n' "${BT}docs/a.md${BT}" \
+  >>"$D/repo/.claude/CLAUDE.md"
+OPEN_LINE=$(awk '/^<!-- GSD:extra-start/ { print NR }' "$D/repo/.claude/CLAUDE.md")
+commit_all "$D/repo" "a GSD start marker with no end marker"
+run_lint "$D" link-cycles
+assert_code "link-cycles: a start marker with no end marker" 1
+assert_out "link-cycles: the file and line of the open marker are named" \
+  "^link-cycles: \\.claude/CLAUDE\\.md:$OPEN_LINE opens a GSD marker that no end marker closes"
+
 # ---------------------------------------------------------------------------------------------------------------------
 # GitHub Actions: log groups, annotations and the step summary
 

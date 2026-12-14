@@ -115,7 +115,8 @@ A bare file name such as `README.md` is no link, because several tracked files s
 `README.md` that meant the DCB skill's README resolved to the root README and pulled it, and `docs/quick-start.md`, into
 the cycle through a link that did not exist. Self links are dropped, and so are the links between the files of one
 skill. A plain-text citation such as ADR-0013, UP-0035, D-16 or a date matches no form. In `.claude/CLAUDE.md` the
-lines between the GSD markers are skipped, because their sources own them.
+lines between the GSD markers are skipped, because their sources own them. A start marker with no end marker fails the
+step, because it would hide every later line without a word.
 
 Fenced code is not read, because no reader sees a link there: an example of a link inside a fence is no dependency. A
 fence opens with three or more backticks or tildes, indented by at most three spaces, and closes with at least as many
