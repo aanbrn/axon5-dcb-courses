@@ -326,12 +326,13 @@ pre-commit hook screens only the staged files, so it does not replace the script
 mise x -- scripts/lint.sh
 ```
 
-- **Steps.** Thirteen, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
+- **Steps.** Fourteen, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
   `latin-script` (letters outside the Latin script in every tracked file, see **Latin script** below), `claude-md` (the
-  generated sections of `.claude/CLAUDE.md` against their sources, see **Generated CLAUDE.md sections** below), `eol`
-  (line endings and attributes, checked on a copy of the index), `renovate`, `compose` (validates the compose files) and
-  `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the environment of a runner,
-  see **Shell tests** below). Each step but `latin-script` and `claude-md` holds the command that the job ran as a
+  generated sections of `.claude/CLAUDE.md` against their sources, see **Generated CLAUDE.md sections** below),
+  `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below), `eol` (line endings and
+  attributes, checked on a copy of the index), `renovate`, `compose` (validates the compose files) and `shell-tests`
+  (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the environment of a runner, see **Shell
+  tests** below). Each step but `latin-script`, `claude-md` and `link-cycles` holds the command that the job ran as a
   separate workflow step before 2026-12-10. Name steps to run only those, for example
   `mise x -- scripts/lint.sh typos vale`; they still run in the order above. `--skip <step>` runs every step except the
   named one (repeatable, and not combined with step names); the output and the summary name each excluded step.
@@ -413,8 +414,9 @@ mise x -- scripts/lint.sh
   the markers, and no list of expected differences exists: any difference fails the step. A failure names the block,
   prints a `diff -u` of the committed text and the generated text, and says where the text belongs:
   - _Project_: `.planning/PROJECT.md` (its title and the sections What This Is, Core Value and Constraints).
-  - _Technology Stack_, _Conventions_ and _Architecture_: `.planning/codebase/STACK.md`, `CONVENTIONS.md` and
-    `ARCHITECTURE.md`.
+  - _Technology Stack_, _Conventions_ and _Architecture_: `STACK.md`, `CONVENTIONS.md` and `ARCHITECTURE.md` of the
+    codebase map in `.planning/codebase/`, which [ADR-0028](adr/0028-generated-claude-md-sections.md) names as their
+    source.
   - _Project Skills_: the `description` in the front matter of each skill's `SKILL.md`.
   - _GSD Workflow Enforcement_: GSD's built-in text, which this repository cannot edit.
   - _Developer Profile_: GSD's placeholder. A generated profile describes a person, and the repository holds no personal
@@ -450,6 +452,16 @@ mise x -- scripts/lint.sh
   does. That step has no token. A GSD pin bump and a new or changed project skill therefore regenerate the whole file in
   the same change (see [GSD updates](#gsd-updates) and [Tracked Claude Code files](#tracked-claude-code-files)).
 
+- **Link cycles.** The `link-cycles` step lists the tracked files with `git`, reads every Markdown file with POSIX
+  `awk`, `sort`, `sed` and `mktemp`, so it needs no tool from mise, and fails when the links between the artifacts form
+  a cycle.
+  What counts as a link, which files are artifacts and which are records
+  at the bottom of the graph are defined in
+  [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md), and the step restates none of it. A
+  failure prints each cycle with one line per link in it, `<from> -> <to>:` and the file and line of every link, and
+  never prints file contents. To resolve one, keep the link of the artifact that uses what the other one owns, and drop
+  the link that only mentions the other: an inventory entry, a routing line or a pointer to where something is
+  described. When the link to drop sits in a file that a GSD workflow regenerates, drop the other side's link instead.
 - **Output.** One result line per step, then a summary with the counts, each skip and each partial step with its
   reason, and the failed steps. Every step runs even when an earlier one failed. The exit code is 0 when no step failed,
   1 when a step failed or a tool is missing, and 2 for a usage error. Under GitHub Actions each step is a log group, a
@@ -463,8 +475,9 @@ mise x -- scripts/lint.sh
   tool list differs from the `install_args` of the Lint job, when the job's two `scripts/lint.sh --ci` invocations stop
   covering every step once, when the token reaches a step other than `zizmor`, or when the workflow step that fetches
   the pinned GSD changes (it checks that step against the real workflow). It checks every step with fake tools, except
-  that the `latin-script` cases run the real `rg` and `jq` on fixture repositories, and the `claude-md` cases use a fake
-  `node` as the generator. The allowlist of that step lives under the governed `governance/` directory.
+  that the `latin-script` cases run the real `rg` and `jq` on fixture repositories, the `link-cycles` cases run the real
+  `awk` and `sort` on them, and the `claude-md` cases use a fake `node` as the generator. The allowlist of that step
+  lives under the governed `governance/` directory.
 - **Not part of it.** Qodana runs separately, through `scripts/qodana.sh` (see [Qodana](#qodana)).
 
 ## Prose and spelling
@@ -633,6 +646,8 @@ The reviews of this repository cover different kinds of work, and none replaces 
   analysis or evidence chains, which stay in the record
   ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md), amendment of 2026-12-12). Each of these texts also
   gets the reader pass of the `writing-for-readers` skill (see "The reader pass" below).
+- Every review of a new or changed skill, document, ADR or template also answers the review question in the Confirmation
+  section of [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md).
 
 **Why Codex.** It is a model of another family. GSD skips the Claude lane when it runs inside Claude Code, so a setup
 with Claude alone gives the plan reviews no cross-model review.
@@ -644,8 +659,8 @@ UP-0035 (quick task 261214-ad2, 2026-12-14), where the fresh-agent passes ran on
 130,000 to 180,000 tokens, there were three rounds, and together they hit the usage limits too hard. The independence
 of the reviews does not suffer, because the second view comes from Codex, a model of another family (the paragraph
 above). On those reviews Fable found the design-level problems and Codex found the task-level cases that Fable missed,
-so Opus and Codex stay the independent pair at a lower cost. The review briefs in the skills `writing-for-readers` and
-`upstream-contribution` name no model, so a change of the model is made here.
+so Opus and Codex stay the independent pair at a lower cost. No review brief in a project skill names a model, so a
+change of the model is made here.
 
 **Setup.** Install the CLI with `brew install --cask codex`, sign in with `codex login` (a ChatGPT sign-in in the
 browser), and check the state with `codex login status`. `scripts/doctor.sh` checks the installation while
@@ -747,8 +762,8 @@ moves everything else out of memory
 **How it is delivered.**
 
 - The source is `governance/gsd-capabilities/reconcile-knowledge/capability.json`, a project GSD capability. It adds one
-  advisory contribution for the orchestrator at `ship:pre` of `/gsd-ship`. The text names the project skill
-  `reconcile-knowledge` (`.claude/skills/reconcile-knowledge/SKILL.md`), which holds the procedure.
+  advisory contribution for the orchestrator at `ship:pre` of `/gsd-ship`. The contribution asks the orchestrator to run
+  the project skill that holds the procedure.
 - Only `/gsd-ship` runs it, so quick-task and docs branches never fire it. It is advisory: it never blocks a ship.
 - Install it once per clone and once per worktree, from the repository root:
   `node .claude/gsd-core/bin/gsd-tools.cjs capability install ./governance/gsd-capabilities/reconcile-knowledge --scope project --yes`.
@@ -761,7 +776,7 @@ moves everything else out of memory
 - Claude Code asks before it runs either command (ask rules in `.claude/settings.json`). A new worktree starts without
   the install, and its ship then skips the step silently.
 - To check an install, run `scripts/doctor.sh` and read the `gsd-capabilities` step, or run
-  `loop render-hooks ship:pre --raw` through `gsd-tools` and look for the `reconcile-knowledge` contribution.
+  `loop render-hooks ship:pre --raw` through `gsd-tools` and look for the contribution of this capability.
 
 **The procedure in brief.**
 
@@ -981,29 +996,27 @@ Only these files under `.claude/` are tracked:
   from the rule that ignores everything else there).
 - `.claude/skills/dynamic-consistency-boundaries/`, the vendored DCB skill of [Vendored skills](#vendored-skills), a
   second narrow exception.
-- `.claude/skills/verify-touched-modules/`, the project's verification skill for GSD executors and code fixers
-  ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md)), a third narrow exception until the repository-local
-  plugin exists.
 - `.claude/skills/<name>/SKILL.md` of the two vendored Kotlin backend skills (`dependency-conflict-resolver` and
-  `spring-context-di-reasoning`), a fourth narrow exception that admits nothing else in those directories
+  `spring-context-di-reasoning`), a third narrow exception that admits nothing else in those directories
   ([Vendored skills](#vendored-skills)).
-- `.claude/skills/<name>/SKILL.md` of the project skills `upstream-contribution`, `orchestrate-gsd`,
-  `reconcile-knowledge` and `writing-for-readers` ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md)), a fifth
-  narrow exception that admits only each `SKILL.md` until the repository-local plugin exists.
+- The project skills ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md)), each admitted by name in
+  `.gitignore`: the whole directory of one and only the `SKILL.md` of every other, a fourth narrow exception until the
+  repository-local plugin exists.
 
 The GSD installation and `settings.local.json` stay ignored. The project's own skills are to live in a
-repository-local plugin outside `.claude/`, introduced in Phase 8. The `verify-touched-modules`, `upstream-contribution`,
-`orchestrate-gsd`, `reconcile-knowledge` and `writing-for-readers` skills move there then.
+repository-local plugin outside `.claude/`, introduced in Phase 8. Every project skill moves there then.
 
 **Adding a project skill.** Name it without the `gsd-` prefix, because the GSD installer prunes entries with that prefix.
 Then change these places together: the exception in `.gitignore`, the allow-list of the `claude-tracking` step in
-`scripts/doctor.sh` with a test case in `scripts/test-doctor.sh`, the list above, ADR-0014 and the AIDEV-02 and AIDEV-03
+`scripts/doctor.sh` with a test case in `scripts/test-doctor.sh`, ADR-0014 and the AIDEV-02 and AIDEV-03
 lines of `.planning/REQUIREMENTS.md`. Write the description as a plain single line, because the GSD generator mangles a
 folded one ([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). Then regenerate the whole
 `.claude/CLAUDE.md` with a plain `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` run and commit it. The
 `claude-md` lint step ([Lint](#lint)) fails on any difference between the file and the generator's output, so the Project
 Skills table and the other generated sections must come from one run. The embed summaries of the generator are lossy
 ([UP-0023](upstream/0023-gsd-claude-md-embed-mode-drops-content.md)), which the maintainer accepted on 2026-12-13.
+Answer the review question of [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md) for the new
+skill before it is committed.
 
 ## Upstream pull request review
 
@@ -1011,8 +1024,7 @@ Before a pull request goes to an upstream repository that runs CodeRabbit, the m
 the CodeRabbit CLI, inside the upstream clone, as [ADR-0013](adr/0013-upstream-records-and-workaround-markers.md)
 prescribes under Publication. Only maintainers who publish upstream pull requests need the CLI, so it lives in the opt-in
 mise environment `upstream` (`mise.upstream.toml`, with its checksums in `mise.upstream.lock`). CI and other contributors
-never select that environment, and `mise.lock` does not list the CLI. The project skill `upstream-contribution`
-(`.claude/skills/upstream-contribution/SKILL.md`) holds the working details of every upstream text and patch.
+never select that environment, and `mise.lock` does not list the CLI.
 
 **Plan and limits.** The Free plan does not expire: a new organisation gets a 14-day Advanced trial and then reverts to
 Free. The Free CLI allows 3 reviews per hour and 150 files per review

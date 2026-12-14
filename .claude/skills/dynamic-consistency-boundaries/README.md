@@ -11,13 +11,12 @@ GSD maps it to agents through `agent_skills` (ADR-0004).
 - Commit: `f521585912e2915d086158f62e1e6e2c351ae39b` of 2026-06-16
 - Licence: Apache-2.0 (the repository's `LICENSE.txt`; the text is in `LICENSES/Apache-2.0.txt`, and `REUSE.toml` and
   `NOTICE` record it)
-- Approval: by the repository author on 2026-11-25, against the review criteria in `docs/tooling.md` (section Claude
-  Code skills)
+- Approval: by the repository author on 2026-11-25 (ADR-0014, Vendored skill)
 
 ## Why vendored
 
 AxonIQ does not publish the skill in its marketplace `AxonIQ/agent-skills`. Once a marketplace publishes it, a plugin
-pinned by commit replaces this directory (`docs/tooling.md`, Vendored skills).
+pinned by commit replaces this directory and the copy is deleted (ADR-0014).
 
 ## Version caveat
 
@@ -58,4 +57,7 @@ gh api 'repos/AxonIQ/AxonFramework/git/trees/f521585912e2915d086158f62e1e6e2c351
 5. Run the verification above, `reuse lint` and `bash scripts/test-doctor.sh`.
 
 Check whenever Renovate proposes an Axon Framework update and before planning a phase that designs DCB decisions. No
-Renovate manager tracks this skill; the reasons are in `docs/tooling.md`, Vendored skills.
+Renovate manager tracks this skill, for two reasons. A custom manager could change only the commit in this file, while
+copying the new files needs post-upgrade commands that Renovate runs only where its operator allows them, so its pull
+request would leave the pin and the content disagreeing. And a tracker of the framework's main branch would propose
+nearly every framework commit, although this skill changes rarely.

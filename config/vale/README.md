@@ -66,11 +66,10 @@ gh api 'repos/vale-cli/Google/git/trees/a52f66760a243816c8004d3b57399d62100ebf18
 4. Run the verification above against the new tag commit, and update the release, date, tag commit and checksum in this
    file.
 5. Review the levels in `.vale.ini` against changed and new rules (every Google rule is an error, a warning or off, each
-   switched-off rule with a reason), then run both gates over the whole scope as `docs/tooling.md` (section Prose and
-   spelling) describes.
+   switched-off rule with a reason), then run both gates over every tracked file with
+   `mise x -- scripts/lint.sh typos vale`.
 
-Check whenever Renovate proposes a Vale update. No Renovate manager tracks the style, for the reason `docs/tooling.md`
-gives for the vendored DCB skill.
+Check whenever Renovate proposes a Vale update. No Renovate manager tracks the style.
 
 ## Vocabulary
 

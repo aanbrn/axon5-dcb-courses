@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-14T11:38:48.113Z"
-last_activity: 2026-12-14
-last_activity_desc: Extracted the learnings of phases 1-3 (every plan, summary, verification, UAT and review disposition read in full)
-state_head: 40ee2674575960353e95bcbd6879afe15d6e22ce
+last_updated: "2026-12-14T22:54:56.629Z"
+last_activity: 2026-12-15
+last_activity_desc: "Completed quick task 261214-ssv: Write ADR-0029 on low coupling and high cohesion, add the link-cycles lint step, audit every skill, ADR, template and docs/tooling.md"
+state_head: bcde003980d6d93b9a62051b7d9c7c7af16e4b5c
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-14 - Extracted the learnings of phases 1-3 (every plan, summary, verification, UAT and review disposition read in full)
+Last activity: 2026-12-15 - Completed quick task 261214-ssv: Write ADR-0029 on low coupling and high cohesion, add the link-cycles lint step, audit every skill, ADR, template and docs/tooling.md
 
 Progress: [██░░░░░░░░] 23%
 
@@ -147,12 +147,35 @@ Recent decisions affecting current work:
 - [2026-11-30] [planning] Rename the interim milestone audit to v1.0 at the v1 audit — [todo file](.planning/todos/pending/2026-11-30-rename-the-interim-milestone-audit-to-v1-0-at-the-v1-audit.md)
 - [2026-12-07] [tooling] Re-enable Gradle lock file maintenance with a seven-day cooldown when Gradle lockfiles land — [todo file](.planning/todos/pending/2026-12-07-re-enable-gradle-lock-file-maintenance-with-a-seven-day-cool.md)
 - [2026-12-09] [tooling] Adopt the Feature-Sliced Design skill and the frontend agent skills — [todo file](.planning/todos/pending/2026-12-09-adopt-the-feature-sliced-design-skill-and-frontend-skills.md)
-- [2026-12-10] [planning] Plan Phase 4 and review its plans with Codex — [todo file](.planning/todos/pending/2026-12-10-plan-phase-4-and-review-its-plans-with-codex.md) — Needs - Run `/gsd-plan-phase 4`.
+- [2026-12-10] [planning] Plan Phase 4 and review its plans with Codex — [todo file](.planning/todos/pending/2026-12-10-plan-phase-4-and-review-its-plans-with-codex.md)
 - [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
-- [2026-12-14] [tooling] Follow low coupling and high cohesion explicitly in every repository artifact — [todo file](.planning/todos/pending/2026-12-14-follow-low-coupling-and-high-cohesion-explicitly.md)
 - [2026-12-14] [tooling] Keep only the skill's own rules in writing-for-readers — [todo file](.planning/todos/pending/2026-12-14-keep-only-the-skill-s-own-rules-in-writing-for-readers.md)
+- [2026-12-14] [docs] Make ADR-0001 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0001-follow-adr-0029.md)
+- [2026-12-14] [docs] Make ADR-0003 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0003-follow-adr-0029.md)
+- [2026-12-14] [docs] Make ADR-0004 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0004-follow-adr-0029.md)
+- [2026-12-14] [docs] Make ADR-0006 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0006-follow-adr-0029.md)
+- [2026-12-14] [docs] Make ADR-0007 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0007-follow-adr-0029.md)
+- [2026-12-14] [docs] Make ADR-0009 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0009-follow-adr-0029.md)
+- [2026-12-14] [docs] Make ADR-0010 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0010-follow-adr-0029.md)
+- [2026-12-14] [docs] Make ADR-0011 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0011-follow-adr-0029.md)
+- [2026-12-14] [docs] Make ADR-0013 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0013-follow-adr-0029.md)
+- [2026-12-14] [docs] Make ADR-0014 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0014-follow-adr-0029.md)
+- [2026-12-14] [docs] Make ADR-0018 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0018-follow-adr-0029.md)
+- [2026-12-14] [docs] Make ADR-0020 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0020-follow-adr-0029.md)
+- [2026-12-14] [docs] Make ADR-0022 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0022-follow-adr-0029.md)
+- [2026-12-14] [docs] Make docs/tooling.md follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-docs-tooling-md-follow-adr-0029.md)
+- [2026-12-14] [planning] Make the codebase map follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-codebase-map-follow-adr-0029.md)
+- [2026-12-14] [tooling] Make the dependency-conflict-resolver skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-dependency-conflict-resolver-skill-follow-adr-0029.md)
+- [2026-12-14] [docs] Make the hand-written part of .claude/CLAUDE.md follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-hand-written-claude-md-follow-adr-0029.md)
+- [2026-12-14] [tooling] Make the reconcile-knowledge skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-reconcile-knowledge-skill-follow-adr-0029.md)
+- [2026-12-14] [tooling] Make the spike-findings skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-spike-findings-skill-follow-adr-0029.md)
+- [2026-12-14] [tooling] Make the spring-context-di-reasoning skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-spring-context-di-reasoning-skill-follow-adr-0029.md)
+- [2026-12-14] [tooling] Make the upstream-contribution skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-upstream-contribution-skill-follow-adr-0029.md)
+- [2026-12-14] [docs] Make the upstream-issue template follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-upstream-issue-template-follow-adr-0029.md)
+- [2026-12-14] [docs] Make the upstream-record template follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-upstream-record-template-follow-adr-0029.md)
+- [2026-12-14] [docs] Make config/vale/README.md follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-vale-readme-follow-adr-0029.md)
 - [2026-12-14] [planning] Route the learnings of phases 1-3 to their owners — [todo file](.planning/todos/pending/2026-12-14-route-the-learnings-of-phases-1-3-to-their-owners.md)
 
 ### Blockers/Concerns
@@ -390,6 +413,7 @@ Recent decisions affecting current work:
 | 261214-nzr | Run fresh-agent reviews on Opus by default: the reader-pass command uses --model opus and docs/tooling.md Reviews states the model rule | 2026-12-14 | 871c6906 | [261214-nzr-do-the-todo-planning-todos-pending-2026-12-14-run-fresh-agen](./quick/261214-nzr-do-the-todo-planning-todos-pending-2026-12-14-run-fresh-agen/) |
 | 261214-nzs | Teach writing-for-readers the detail tree (about 5-7 points per level) and make the skill self-contained, with no links to other documents | 2026-12-14 | 669568f4 | [261214-nzs-do-the-todo-planning-todos-pending-2026-12-14-teach-writing](./quick/261214-nzs-do-the-todo-planning-todos-pending-2026-12-14-teach-writing/) |
 | 261214-nzt | Record in orchestrate-gsd the governance rerun after the label and turning auto-merge off before a further push | 2026-12-14 | 23747daf | [261214-nzt-record-in-claude-skills-orchestrate-gsd-skill-md-section-shi](./quick/261214-nzt-record-in-claude-skills-orchestrate-gsd-skill-md-section-shi/) |
+| 261214-ssv | Write ADR-0029 on low coupling and high cohesion, add the link-cycles lint step, audit every skill, ADR, template and docs/tooling.md | 2026-12-15 | bcde0039 | [261214-ssv-write-adr-0029-on-low-coupling-and-high-](./quick/261214-ssv-write-adr-0029-on-low-coupling-and-high-/) |
 
 ## Deferred Items
 

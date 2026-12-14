@@ -1,0 +1,255 @@
+---
+status: "accepted"
+date: "2026-12-14"
+decision-makers: ["repository author (quick task 261214-ssv, 2026-12-14)"]
+---
+
+# ADR-0029: Low coupling and high cohesion for every repository artifact
+
+## Context and Problem Statement
+
+A reader who asks where a rule is written wants one answer. For the backend code the repository already gives one:
+[ADR-0026](0026-one-narrow-decision-model-per-slice.md) keeps every command slice to one decision model, and
+`SliceArchitectureTest` fails the build when a slice imports another slice. Low coupling and high cohesion are checked
+there.
+
+The other artifacts had no such rule: skills, documentation pages, ADRs, templates and planning procedures. On
+2026-12-14 the skill `writing-for-readers` showed what that costs. It had three reasons to change: how to write, the
+shape of each kind of text, and the reader pass of the reviews. It linked to `upstream-contribution`, to
+`docs/tooling.md`, to ADR-0013 and to two templates, and every one of them linked back. It also held copies of rules
+that other artifacts own, and the copies had drifted from the originals. Quick batch 261214-nzq removed its navigation
+links, but nothing would have caught the next one.
+
+A measurement of the links across the whole repository the same day found the problem was not one skill. Thirteen
+artifacts formed one cycle: the hand-written part of `.claude/CLAUDE.md`, `docs/tooling.md`, seven skills, one template,
+the Vale README, `.planning/PROJECT.md` and `.planning/codebase/STACK.md`. Each of them pointed to the others, so none
+could change without the others being checked.
+
+The question is how every artifact keeps one purpose and one-way dependencies, and how a violation is caught when the
+artifact is created and not by a later clean-up.
+
+## Decision Drivers
+
+- Catch a violation when an artifact is created, not by a clean-up afterwards.
+- Change a rule in one place.
+- Use a check where the form of the text decides reliably, and a review question where judgment is needed.
+- Models give findings only, never a verdict on clarity; the author alone confirms that a text is clear
+  ([ADR-0013](0013-upstream-records-and-workaround-markers.md), second amendment of 2026-12-12).
+- No baseline, exclusion or relaxed gate for the check.
+- Installed GSD files cannot be edited, so the rule cannot reach them.
+
+## Considered Options
+
+Seven options, from the least checked to the chosen one and its variants. The numbers come from one measurement of
+2026-12-14 on commit 6699acdc, described under More Information.
+
+- A review question only.
+- A cycle check that starts with skills and templates and widens with each audit.
+- A cycle check that counts the links out of every record.
+- Alternative C (chosen): a cycle check over the whole tracked scope, with the ADRs, upstream records, Event Modeling
+  pages, planning history and requirements as records at the bottom: 13 artifacts in the cycle, 28 places to change.
+- Alternative A: the same check with all of `.planning/` read as ordinary artifacts: 16 artifacts, 35 places.
+- Alternative B: the same check with the planning history as records and the requirements ordinary: 14 artifacts, 31
+  places.
+- Alternative D: the same check with `.planning/` left out by path: 11 artifacts, 26 places.
+
+## Decision Outcome
+
+Chosen option: "alternative C", a check of the whole tracked scope with a fixed record class, plus one review question.
+It is the only option that catches a cycle when it is written, keeps no list of exceptions beyond the record class
+below, and leaves what a check cannot judge (one purpose, one owner, copies) to a question that has one written text.
+
+The decision has six parts: the scope and the owner, four rules, how to choose the direction of a link, what the check
+reads, the policy for violations that already exist, and the review question in Confirmation.
+
+### Scope and owner
+
+The rule covers every artifact written and maintained in the repository. Three limits:
+
+- Agent auto-memory never owns a project rule. A rule found there is routed to its owner in the repository.
+- The generated sections of `.claude/CLAUDE.md` are owned by their sources
+  ([ADR-0028](0028-generated-claude-md-sections.md)), so the rule applies to the sources.
+- Installed GSD files (`.claude/gsd-core/`, GSD agents and commands) are out of scope, because they are an upstream
+  release that the repository does not edit.
+
+The owner of a rule is the one artifact where the rule is written: an ADR, the hand-written part of
+`.claude/CLAUDE.md`, a project skill, a page in `docs/`, a template, a `.planning/codebase/` document or another
+planning source. A comment in a config file or in code owns only a fact about the line or block it sits on, for example
+why Renovate looks Axon Server up on Docker Hub. A rule that applies beyond that file needs a document owner.
+
+### The four rules
+
+1. One purpose and one reason to change per artifact, which can be stated in one sentence: a skill's description, an
+   ADR's title, a document's purpose.
+2. One owner per rule. A rule is written once and never copied, and other artifacts depend on its owner.
+3. Dependencies point one way, from the artifact that uses a rule to its owner, never back, and form no cycle.
+4. Reason citations justify a rule and are not dependencies: a record ID, a decision ID, a date, and every link out of
+   a record. Records are therefore the bottom of the graph. A link into a record is an ordinary dependency.
+
+### Choosing the direction of a link
+
+When two artifacts link to each other, keep the link that uses a rule, command, shape or fact that the other artifact
+owns, and drop the link that only mentions the other. Examples of a mention are an inventory entry, a list of tracked
+files, a routing line to a skill, and an owner's pointer to where its rule is described or applied. Claude Code loads a
+skill by its description, so no artifact needs a routing line to one.
+
+When both links are uses, a rule sits in the wrong artifact. Move it to its owner and let the other artifact point to
+it. When the link to drop sits in a file that a GSD workflow regenerates, such as `.planning/codebase/*.md`, a cut
+there would not last: drop the link on the other side and point to the record that owns the fact.
+
+### What the check reads
+
+An artifact is a tracked Markdown file, except that a skill directory (`.claude/skills/<name>/` with a tracked
+`SKILL.md`) is one artifact. A link is one of three forms:
+
+- A Markdown link target, inline as `](target)` or as a reference definition `[label]: target`, without its `#anchor`.
+  URL schemes and anchor-only targets are skipped. A target that starts with `/` is read from the repository root, any
+  other from the directory of the source file. The target is read as CommonMark reads it: the `<...>` form may hold
+  spaces, a bare target may hold balanced parentheses, a title may follow, and `%XX` escapes are decoded (`d%20e.md` is
+  `d e.md`). Text that CommonMark would not take as a link, such as a bare target with a space in it, is no link.
+- A code span that is only a path with at least one `/` in it, ending in `.md`, with an optional `#anchor`. It is read
+  from the repository root first and then from the directory of the source.
+- A code span that is only the name of a skill, or any occurrence of `.claude/skills/<name>` in a line.
+
+A bare file name such as `README.md` is no link, because several tracked files share one name. On 2026-12-14 a bare
+`README.md` that meant the DCB skill's README resolved to the root README and pulled it, and `docs/quick-start.md`, into
+the cycle through a link that did not exist. Self links are dropped, and so are the links between the files of one
+skill. A plain-text citation such as ADR-0013, UP-0035, D-16 or a date matches no form. In `.claude/CLAUDE.md` the
+lines between the GSD markers are skipped, because their sources own them. A start marker with no end marker fails the
+step, because it would hide every later line without a word.
+
+Fenced code is not read, because no reader sees a link there: an example of a link inside a fence is no dependency. A
+fence opens with three or more backticks or tildes, indented by at most three spaces, and closes with at least as many
+of the same character, as in CommonMark; a fence that never closes runs to the end of the file. A fence inside a
+block quote, or indented by four or more spaces as in a deep list item, is not recognised, so a link inside it is still
+read.
+
+The record class is a fixed list, and it is the only path list of the check:
+
+- `docs/adr/`, `docs/upstream/` and `docs/event-model/`;
+- the planning history: `.planning/phases/`, `.planning/quick/`, `.planning/todos/`, `.planning/debug/`,
+  `.planning/spikes/`, `.planning/seeds/`, `.planning/research/` and `.planning/notes/`, then
+  `.planning/RETROSPECTIVE.md`, the knowledge reconciliation log `.planning/knowledge-reconciliation.md` and every
+  milestone audit, a file directly under `.planning/` whose name ends in `-MILESTONE-AUDIT.md`;
+- `.planning/REQUIREMENTS.md`, because a requirement is an approved decision like an ADR, and naming the artifact that
+  fulfils it is traceability.
+
+A directory entry matches as a path prefix, a file entry exactly. A record stays an artifact, so a link into it counts
+as a dependency. The check reads no link out of it, because its links cite reasons. This is not an exclusion: no file
+leaves the graph. Every other tracked Markdown file is read as an ordinary artifact, among them `.planning/PROJECT.md`,
+`.planning/ROADMAP.md`, `.planning/STATE.md` and `.planning/codebase/*.md`. A change of the record class amends this ADR
+and the check together.
+
+The check is the `link-cycles` step of `scripts/lint.sh`. It reads the whole tracked scope from the start with exactly
+this record class, no other include or exclude list and no baseline, and prints each cycle with the file and line of
+every link in it. Installed GSD files are untracked, so it never reads them. The check is lexical, so a dependency
+written in plain text escapes it, and the review question covers that.
+
+### Found violations
+
+Artifacts that already break the rules are audited once, when this decision is made. Each violating artifact gets one
+todo that groups all its violations. The todos are fixed after this ADR merges, each with its own review. The todo for
+`writing-for-readers` is the first.
+
+### Consequences
+
+- Good, because a rule changes in one place, and the artifacts that use it do not carry a copy that can drift.
+- Good, because a cycle fails the Lint job when it is written, with the file and line of every link in it.
+- Good, because the owner definition gives the routing of learnings (to a skill, a document or `.claude/CLAUDE.md`) its
+  targets.
+- Bad, because links that only mention another artifact go away, so a reader sometimes finds a related artifact through
+  its directory or description and not through a link.
+- Bad, because the check is lexical: a dependency written in plain text escapes it, and the review question covers it.
+- Bad, because existing violations remain until their todos close.
+
+### Confirmation
+
+Two checks:
+
+- The `link-cycles` step, run in the CI Lint job and locally with `mise x -- scripts/lint.sh`. Its fixture cases in
+  `scripts/test-lint.sh` cover each link form, the record class entry by entry and the generated sections.
+- The review question, written only here. The reviews that ask it are the author's review of a new or changed project
+  skill, the review of a new ADR, documentation page or template, and the fresh-agent and Codex reviews of a decision
+  document. Three yes-or-no questions:
+  1. Can the artifact's purpose be stated in one sentence, with one reason to change?
+  2. Is every rule it states written only here, copied from no owner and copied by no other artifact?
+  3. Does every link point to the owner of something the artifact uses, with none pointing back to a user or only
+     mentioning another artifact?
+
+A "no" is a finding. It is never a verdict on whether a text is clear, which the author alone decides.
+
+## Pros and Cons of the Options
+
+### A review question only
+
+- Good, because it costs nothing to run.
+- Bad, because nothing notices a cycle. The thirteen-artifact cycle formed with no one choosing it.
+
+### A cycle check that starts with skills and templates and widens with each audit
+
+- Good, because the first version is green with one change of wording.
+- Bad, because the scope is an include list that grows, so the rule is unchecked for the artifacts that were not yet
+  added, and the author decided against a check with a partial scope.
+
+### A cycle check that counts the links out of every record
+
+- Good, because it applies one definition to every file.
+- Bad, because a record cites the reasons it was written for, so it links to many later artifacts and sibling records.
+  The graph measured 59 artifacts in one component, plus a cycle of three upstream records (0004, 0005 and 0020), and
+  the research estimated about 20 sentences to change, 12 forward ADR links and about 35 back links from ADRs.
+
+### Alternative C (chosen)
+
+- Good, because the check covers the whole tracked scope from the start, with a record class that follows a reason: a
+  record cites, an artifact depends.
+- Good, because the places to change are 28, all in artifacts that still use their text, and none in a record.
+- Bad, because the record class is a list that has to be kept in step with the check, which one amendment of this ADR
+  covers.
+
+### Alternative A: all of `.planning/` ordinary
+
+- Good, because it has no special entries in the record class beyond the documents.
+- Bad, because it adds 7 places to change, among them edits of the knowledge reconciliation log, a record written once,
+  and of approved requirements. Every owner that cites a planning record risks a new cycle.
+
+### Alternative B: the planning history as records, `.planning/REQUIREMENTS.md` ordinary
+
+- Good, because the requirements are checked like any document.
+- Bad, because it adds 3 places to change, in `.planning/REQUIREMENTS.md`, and the approved requirements TOOL-01,
+  AIDEV-02 and AIDEV-03 lose the names of the artifacts that fulfil them.
+
+### Alternative D: `.planning/` left out by path
+
+- Good, because it has the fewest places to change.
+- Bad, because it is a path exclusion, which the decision forbids, and the links of `.planning/PROJECT.md` and of the
+  codebase map go unchecked, although both are owners by the definition above.
+
+## More Information
+
+- Measurement of 2026-12-14 on commit 6699acdc, with the definition above:
+
+  | Record class                                                 | Artifacts in the cycle | Places to change |
+  | ------------------------------------------------------------ | ---------------------- | ---------------- |
+  | D: `.planning/` left out by path                             | 11                     | 26               |
+  | C (chosen): planning history and the requirements as records | 13                     | 28               |
+  | B: planning history as records, requirements ordinary        | 14                     | 31               |
+  | A: all of `.planning/` ordinary                              | 16                     | 35               |
+  | Links out of every record counted (third option)             | 59, and a cycle of 3   | not measured     |
+
+  The first research counted ten artifacts in the cycle, because its file set left out the Vale README, the root
+  README, `docs/quick-start.md` and all of `.planning/`. The root README and `docs/quick-start.md` dropped out when a
+  bare file name stopped being a link.
+
+- The places that changed, by kind. The hand-written `.claude/CLAUDE.md` no longer names a skill to route to, and it
+  states no description of a rule that another artifact owns. `docs/tooling.md` names no project skill. The owners of a
+  pin or a procedure no longer point back to the page that lists them. The reconciliation skill's route lists no skills,
+  and the verification skill's example names no document. `.planning/PROJECT.md` no longer names the page that holds
+  the tooling inventory. `docs/tooling.md` names the codebase-map sources of the generated sections through ADR-0028,
+  because `/gsd-map-codebase` regenerates `.planning/codebase/STACK.md`.
+- The audit of the existing skills, ADRs, templates and `docs/tooling.md` was part of quick task 261214-ssv. Its todos
+  group the violations per artifact, and the completed source todo of that task lists a verdict and the depth of
+  reading for every audited artifact.
+- Two pending todos build on this decision: routing the learnings of phases 1 to 3 to their owners, and the
+  architecture track of the agent skills survey.
+- Revisit when an artifact kind appears that the three link forms cannot see, or when a record class entry stops being
+  a citation-only file.

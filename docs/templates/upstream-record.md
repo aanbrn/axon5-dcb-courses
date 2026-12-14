@@ -124,8 +124,8 @@ when approving the final diff and text. Core is the upstream code that the fix b
 Optional in the template, required by ADR-0013 before a pull request goes to an upstream repository that runs CodeRabbit,
 and deleted otherwise. One entry per review run, with:
 
-- the date and the CLI version that `coderabbit --version` printed right before the run, checked against the pin
-  (ADR-0013, amendment of 2026-12-08, and `docs/tooling.md`);
+- the date and the CLI version that `coderabbit --version` printed right before the run, checked against the pin in
+  `mise.upstream.toml` (ADR-0013, amendment of 2026-12-08);
 - the upstream repository, the base revision (the full SHA passed to `--base-commit`) and the reviewed head;
 - the mode, OSS or Free, and how it was determined;
 - every finding with whether it is inside the contract (section Contract) and with its resolution: fixed with the
