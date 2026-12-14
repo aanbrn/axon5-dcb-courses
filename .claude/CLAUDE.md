@@ -469,8 +469,7 @@ Rules of the build that every plan and change must follow from the start; each h
 - A shell test starts every repository script it runs, and every copy of one, with `env -i` and an explicit allowlist
   (`PATH`, a `HOME` and a `TMPDIR` in its own temporary directory, the git isolation pair, the variables of the case),
   never with an inherited environment or an `env` that only unsets names, because a runner exports `GITHUB_*` variables
-  that a workstation lacks. The `shell-tests` step of `scripts/lint.sh` fails otherwise, in the Lint job and locally
-  ([Shell tests](../docs/tooling.md#lint)).
+  that a workstation lacks. The `shell-tests` step of `scripts/lint.sh` fails otherwise, in the Lint job and locally.
 
 ## Agent Git Workflow
 
@@ -507,11 +506,11 @@ How a Claude Code session takes a change from branch to `main` in this repositor
 
 ## Working Rules
 
-Short rules for every session. Long procedures for rare situations live in the project skills `upstream-contribution`,
-`orchestrate-gsd`, `reconcile-knowledge` and `verify-touched-modules`.
+Short rules for every session. Long procedures for rare situations live in the project skills, which Claude Code loads
+by their descriptions.
 
 - **Shipping.** `/gsd-ship` ships a verified phase only. A quick-task or docs branch ships through a pull request with
-  squash auto-merge; the `orchestrate-gsd` skill holds the steps and what "merge without waiting" allows.
+  squash auto-merge.
 - **No half measures.** When a gate fails or a check is flawed, fix the root cause (the check itself when it is wrong)
   and finish. Never offer to ship with a known open item or to defer the fix.
 - **Verify after every fix round.** After a code fixer, an executor or your own edit, run the `verify-touched-modules`
