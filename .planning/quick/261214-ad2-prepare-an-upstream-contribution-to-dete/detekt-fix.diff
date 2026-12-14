@@ -48,7 +48,7 @@ index 53a99290f1..50b5c1d429 100644
      // gradle-public-api is consumed compile-only across every source set: production code,
      // tests, fixtures, and functional tests all rely on Gradle types provided by the runtime
 diff --git a/detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt b/detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt
-index 2bb26d6ae3..4f59d785c8 100644
+index 2bb26d6ae3..66fc592ca1 100644
 --- a/detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt
 +++ b/detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt
 @@ -1,5 +1,6 @@
@@ -110,7 +110,7 @@ index 2bb26d6ae3..4f59d785c8 100644
          )
          /* Note: jvmTarget convention is also set in setCreateBaselineTaskDefaults. There may be a race between setting
             it here as well, but they should both set the same value. This should possibly be revisited in the future. */
-@@ -135,6 +140,99 @@ internal fun Project.registerJvmCompilationCreateBaselineTask(
+@@ -135,6 +140,69 @@ internal fun Project.registerJvmCompilationCreateBaselineTask(
      }
  }
  
@@ -135,13 +135,13 @@ index 2bb26d6ae3..4f59d785c8 100644
 + * - [freeCompilerArgs], those of the detekt task, carry no language or API version, which would be the build's own
 + *   choice that a default must not contradict.
 + *
-+ * A version set on the detekt task itself wins over its convention and steers the other one. The API version follows a
-+ * language version that is set there, and no default language version is passed beside an API version that is set
-+ * there, so the two never form a pair that the compiler rejects.
++ * A version set on the detekt task itself wins over its convention. The API version follows a language version that is
++ * set there.
 + *
 + * Outside this promise are a build that replaces the CLI through the `detekt` configuration or `detektClasspath`, which
-+ * chose its own tool, and a `kotlin.compilerVersion` that makes the compiler differ from the default of the Kotlin
-+ * Gradle plugin.
++ * chose its own tool, a `kotlin.compilerVersion` that makes the compiler differ from the default of the Kotlin Gradle
++ * plugin, and a build that sets only the API version on the detekt task itself, above the default of the Kotlin Gradle
++ * plugin, which chose its versions: the same API version on the compile task would fail `compileKotlin`.
 + */
 +internal fun Provider<KotlinJvmCompile>.setKotlinVersionConventions(
 +    languageVersion: Property<String>,
@@ -152,10 +152,6 @@ index 2bb26d6ae3..4f59d785c8 100644
 +) {
 +    val compileLanguageVersion = flatMap { it.compilerOptions.languageVersion }.map { it.version }
 +    val compileApiVersion = flatMap { it.compilerOptions.apiVersion }.map { it.version }
-+    // The two conventions read each other's property, and Gradle rejects an evaluation that comes back to the property
-+    // it started from. A convention is only evaluated for a property that the build did not set, which is why a read
-+    // that nests inside another one can be answered without evaluating anything.
-+    val peerRead = PeerRead()
 +
 +    fun passable(version: String, freeArgs: List<String>): String? =
 +        version.takeIf {
@@ -165,19 +161,11 @@ index 2bb26d6ae3..4f59d785c8 100644
 +        }
 +
 +    languageVersion.convention(
-+        compileLanguageVersion.orElse(
-+            freeCompilerArgs
-+                .map<String?> { passable(KotlinVersion.DEFAULT.version, it) }
-+                // An API version that is not the compile task's was set on the detekt task, and no default language
-+                // version goes beside a version that the build chose.
-+                .filter { !peerRead.outermost(false) { apiVersion.orNull != compileApiVersion.orNull } }
-+        )
++        compileLanguageVersion.orElse(freeCompilerArgs.map<String?> { passable(KotlinVersion.DEFAULT.version, it) })
 +    )
 +    apiVersion.convention(
 +        compileApiVersion.orElse(
-+            freeCompilerArgs.map<String?> { freeArgs ->
-+                peerRead.outermost(null) { languageVersion.orNull }?.let { passable(it, freeArgs) }
-+            }
++            freeCompilerArgs.map<String?> { freeArgs -> languageVersion.orNull?.let { passable(it, freeArgs) } }
 +        )
 +    )
 +}
@@ -186,24 +174,6 @@ index 2bb26d6ae3..4f59d785c8 100644
 +
 +private fun String.isVersionOption(): Boolean = substringBefore('=') in versionOptions
 +
-+/**
-+ * Lets only the outermost read of a chain evaluate. A read that starts inside it gets the `nested` answer, which is the
-+ * one for a property that the build did not set, because only such a property evaluates its convention.
-+ */
-+private class PeerRead {
-+    private val reading = ThreadLocal.withInitial { false }
-+
-+    fun <T> outermost(nested: T, read: () -> T): T {
-+        if (reading.get()) return nested
-+        reading.set(true)
-+        try {
-+            return read()
-+        } finally {
-+            reading.set(false)
-+        }
-+    }
-+}
-+
 +private fun String.toStdlibKotlinVersion(): StdlibKotlinVersion =
 +    split(".").let { (major, minor) -> StdlibKotlinVersion(major.toInt(), minor.toInt()) }
 +
@@ -211,7 +181,7 @@ index 2bb26d6ae3..4f59d785c8 100644
      provider {
          val kotlinExtension = extensions.getByType(KotlinBaseExtension::class.java)
 diff --git a/detekt-gradle-plugin/src/test/kotlin/dev/detekt/gradle/DetektJvmSpec.kt b/detekt-gradle-plugin/src/test/kotlin/dev/detekt/gradle/DetektJvmSpec.kt
-index b4c6bc1b5e..74af5988a8 100644
+index b4c6bc1b5e..948549ff9a 100644
 --- a/detekt-gradle-plugin/src/test/kotlin/dev/detekt/gradle/DetektJvmSpec.kt
 +++ b/detekt-gradle-plugin/src/test/kotlin/dev/detekt/gradle/DetektJvmSpec.kt
 @@ -1,13 +1,27 @@
@@ -253,7 +223,7 @@ index b4c6bc1b5e..74af5988a8 100644
          assertThat(argumentString).contains("--fail-on-severity error")
      }
  
-@@ -70,4 +84,474 @@ class DetektJvmSpec {
+@@ -70,4 +84,463 @@ class DetektJvmSpec {
          assertThat(argumentString).contains("--language-version 1.6")
          assertThat(argumentString).contains("--fail-on-severity error")
      }
@@ -454,19 +424,10 @@ index b4c6bc1b5e..74af5988a8 100644
 +        }
 +
 +        @Test
-+        fun `an API version above the default language version leaves out the language version`() {
-+            val project = jvmRunner(
-+                projectConfig = { onBothDetektTasks(api = kotlinMajorMinor().nextMinor()) },
-+            ).buildProject()
-+
-+            project.assertGeneratedVersions("--api-version ${project.kotlinMajorMinor().nextMinor()}")
-+        }
-+
-+        @Test
-+        fun `an API version below the default language version leaves out the language version`() {
++        fun `an API version passes unchanged beside the default language version`() {
 +            val project = jvmRunner(projectConfig = { onBothDetektTasks(api = "2.2") }).buildProject()
 +
-+            project.assertGeneratedVersions("--api-version 2.2")
++            project.assertGeneratedVersions("--api-version 2.2", "--language-version ${project.kotlinMajorMinor()}")
 +        }
 +    }
 +
@@ -691,8 +652,6 @@ index b4c6bc1b5e..74af5988a8 100644
 +            it.freeCompilerArgs.addAll(freeCompilerArgs)
 +        }
 +    }
-+
-+    private fun String.nextMinor(): String = split(".").let { (major, minor) -> "$major.${minor.toInt() + 1}" }
 +
 +    /**
 +     * The language and API version that the conventions of a detekt task's properties give when the accepted versions
