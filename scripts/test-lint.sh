@@ -1302,6 +1302,59 @@ run_lint "$D" link-cycles
 assert_code "link-cycles: a reference definition closes a cycle" 1
 assert_out "link-cycles: the reference definition is named" '^  docs/a\.md -> docs/b\.md: docs/a\.md:3$'
 
+# Fenced code is not read: the fence rules are those of CommonMark (ADR-0029).
+D=$TMP/lc-fence
+make_env "$D"
+write_md "$D/repo" docs/a.md \
+  'A backtick fence with a tilde line and a reference definition inside it:' \
+  "${BT}${BT}${BT}markdown" \
+  "See [b](b.md) and ${BT}docs/b.md${BT}." \
+  '~~~' \
+  '[ref]: b.md' \
+  "   ${BT}${BT}${BT}" \
+  'A tilde fence closed by a longer run, with a shorter run inside it:' \
+  '~~~~' \
+  'See [b](b.md).' \
+  '~~~' \
+  'See [b](b.md).' \
+  '~~~~~~ ' \
+  'No link is left in this file.'
+write_md "$D/repo" docs/b.md 'Back to [a](a.md).'
+commit_all "$D/repo" "links inside fenced code blocks"
+run_lint "$D" link-cycles
+assert_code "link-cycles: a link inside a fenced code block is no link" 0
+assert_out "link-cycles: the fenced links are not counted" '^link-cycles: 1 links between 2 artifacts, no cycle$'
+
+D=$TMP/lc-fence-edges
+make_env "$D"
+write_md "$D/repo" docs/a.md \
+  'The fence below is closed, so the link after it counts:' \
+  "${BT}${BT}${BT}" \
+  'See [b](b.md).' \
+  "${BT}${BT}${BT}" \
+  'After the fence: [b](b.md).' \
+  "${BT}${BT}${BT}x${BT}${BT}${BT} is a code span, not a fence, so this link counts: [b](b.md)." \
+  "    ${BT}${BT}${BT}" \
+  'An indent of four spaces is no fence, so this link counts too: [b](b.md).'
+write_md "$D/repo" docs/b.md 'Back to [a](a.md).'
+commit_all "$D/repo" "the lines around a fence"
+run_lint "$D" link-cycles
+assert_code "link-cycles: the lines around a fenced code block are read" 1
+assert_no_out "link-cycles: the link inside the fence is not named" 'docs/a\.md:5'
+assert_out "link-cycles: the links after the fence, after a code span at line start and after an indented fence line are named" \
+  '^  docs/a\.md -> docs/b\.md: docs/a\.md:7 docs/a\.md:8 docs/a\.md:10$'
+
+D=$TMP/lc-fence-open
+make_env "$D"
+write_md "$D/repo" docs/a.md \
+  'A fence that never closes runs to the end of the file:' \
+  "${BT}${BT}${BT}" \
+  'See [b](b.md).'
+write_md "$D/repo" docs/b.md 'Back to [a](a.md).'
+commit_all "$D/repo" "a fence that never closes"
+run_lint "$D" link-cycles
+assert_code "link-cycles: an unclosed fence hides the rest of the file" 0
+
 D=$TMP/lc-not-links
 make_env "$D"
 write_md "$D/repo" docs/a.md \

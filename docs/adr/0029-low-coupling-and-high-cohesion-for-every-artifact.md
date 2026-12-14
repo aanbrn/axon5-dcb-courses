@@ -115,6 +115,12 @@ the cycle through a link that did not exist. Self links are dropped, and so are 
 skill. A plain-text citation such as ADR-0013, UP-0035, D-16 or a date matches no form. In `.claude/CLAUDE.md` the
 lines between the GSD markers are skipped, because their sources own them.
 
+Fenced code is not read, because no reader sees a link there: an example of a link inside a fence is no dependency. A
+fence opens with three or more backticks or tildes, indented by at most three spaces, and closes with at least as many
+of the same character, as in CommonMark; a fence that never closes runs to the end of the file. A fence inside a
+block quote, or indented by four or more spaces as in a deep list item, is not recognised, so a link inside it is still
+read.
+
 The record class is a fixed list, and it is the only path list of the check:
 
 - `docs/adr/`, `docs/upstream/` and `docs/event-model/`;

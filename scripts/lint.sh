@@ -614,7 +614,9 @@ step_claude_md() {
 #      root first and then from the directory of the source; a bare file name is no link, because several tracked files
 #      share one (README.md);
 #   3. a code span that is only the name of a skill, or any occurrence of .claude/skills/<name> in a line.
-# Plain-text citations (ADR-0013, D-16, a date) match no form. In .claude/CLAUDE.md the lines between GSD markers are
+# Plain-text citations (ADR-0013, D-16, a date) match no form. Fenced code blocks are not read, because no reader sees
+# a link there: a fence opens with three or more backticks or tildes, indented by up to three spaces, and closes with at
+# least as many of the same character, as in CommonMark. In .claude/CLAUDE.md the lines between GSD markers are
 # skipped, as the claude-md step delimits them: their sources own that text (ADR-0028). The step reads the whole tracked
 # tree. The only path list is the record class below: a record stays an artifact, so a link into it counts as a
 # dependency, and the step reads no link out of it, because a link out of a record is a citation of its reason. ADR-0029
@@ -736,12 +738,25 @@ function linelinks(line,   rest, t, c, name) {
     if (name in skill) emit(".claude/skills/" name "/")
   }
 }
-function scan(f,   line, hidden, guard) {
+function fence_line(line,   i, n, ch) {
+  i = 0
+  while (i < 3 && substr(line, i + 1, 1) == " ") i++
+  ch = substr(line, i + 1, 1)
+  if (ch != "`" && ch != "~") return ""
+  n = 0
+  while (substr(line, i + n + 1, 1) == ch) n++
+  if (n < 3) return ""
+  fence_n = n
+  fence_rest = substr(line, i + n + 1)
+  return ch
+}
+function scan(f,   line, hidden, guard, fence, fence_len, ch) {
   cur_file = f
   cur_owner = art(f)
   cur_dir = dirname_of(f)
   cur_line = 0
   hidden = 0
+  fence = ""
   guard = (f == ".claude/CLAUDE.md")
   while ((getline line < f) > 0) {
     cur_line++
@@ -754,6 +769,16 @@ function scan(f,   line, hidden, guard) {
         hidden = 1
         continue
       }
+    }
+    ch = fence_line(line)
+    if (fence != "") {
+      if (ch == fence && fence_n >= fence_len && fence_rest ~ /^[ \t]*$/) fence = ""
+      continue
+    }
+    if (ch != "" && !(ch == "`" && index(fence_rest, "`") > 0)) {
+      fence = ch
+      fence_len = fence_n
+      continue
     }
     linelinks(line)
   }
