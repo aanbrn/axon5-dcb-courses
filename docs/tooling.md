@@ -637,6 +637,16 @@ The reviews of this repository cover different kinds of work, and none replaces 
 **Why Codex.** It is a model of another family. GSD skips the Claude lane when it runs inside Claude Code, so a setup
 with Claude alone gives the plan reviews no cross-model review.
 
+**Which Claude model.** The fresh agent runs on Claude Opus by default: its fact passes are Agent calls with
+`model: "opus"`, and its reader passes run `claude -p` with `--model opus` (the commands are under "The reader pass"
+below). It runs on Claude Fable (`fable`) only when the author asks for it. The default comes from the review stage of
+UP-0035 (quick task 261214-ad2, 2026-12-14), where the fresh-agent passes ran on Fable: each fact pass took about
+130,000 to 180,000 tokens, there were three rounds, and together they hit the usage limits too hard. The independence
+of the reviews does not suffer, because the second view comes from Codex, a model of another family (the paragraph
+above). On those reviews Fable found the design-level problems and Codex found the task-level cases that Fable missed,
+so Opus and Codex stay the independent pair at a lower cost. The review briefs in the skills `writing-for-readers` and
+`upstream-contribution` name no model and send the reader to this section, so a change of the model is made here.
+
 **Setup.** Install the CLI with `brew install --cask codex`, sign in with `codex login` (a ChatGPT sign-in in the
 browser), and check the state with `codex login status`. `scripts/doctor.sh` checks the installation while
 `review.default_reviewers` in `.planning/config.json` names codex. The CLI is a host tool, like Claude Code: mise does not
