@@ -45,26 +45,8 @@ the `languageVersion` and `apiVersion` conventions of both registration function
 fallback.
 
 The gap is open whenever the Kotlin Gradle plugin's default language version differs from the Kotlin that the latest
-detekt bundles. Measured dates, each from a cited source:
-
-| Kotlin Gradle plugin | Published on Maven Central | `KotlinVersion.DEFAULT` observed | Next detekt release on that Kotlin |
-| -------------------- | -------------------------- | -------------------------------- | ---------------------------------- |
-| 2.4.0-Beta1          | 2026-03-31                 | 2.4                              | 2.0.0-alpha.4, 2026-06-13          |
-| 2.4.0                | 2026-06-03                 | not probed                       | 2.0.0-alpha.4, 2026-06-13          |
-| 2.5.0-Beta1          | 2026-09-23                 | 2.5                              | 2.0.0-alpha.8, 2026-12-11          |
-| 2.5.0                | 2026-12-02                 | 2.5 (this repository)            | 2.0.0-alpha.8, 2026-12-11          |
-
-Sources: the `Last-Modified` header of the `kotlin-gradle-plugin` POM files under
-`repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/` (checked 2026-12-14); a scratch project per
-pre-release that printed `KotlinVersion.DEFAULT` (2026-12-14); the release dates from `gh release list` of
-detekt/detekt, and the Kotlin version each release bundles from `gradle/libs.versions.toml` at its tag (`kotlin` 2.3.21
-at alpha.3, 2.4.0 at alpha.4 and alpha.5, 2.4.10 at alpha.6, `kotlin-analysisApi` 2.4.10 at alpha.7 and 2.5.0 at
-alpha.8). So for the 79 days from 2.5.0-Beta1 on 2026-09-23 to 2.0.0-alpha.8 on 2026-12-11, the latest detekt release
-(alpha.6 until 2026-11-29, then alpha.7) bundled a Kotlin older than the plugin default, and 9 of those days came after
-the final 2.5.0. The window before it lasted 74 days from 2.4.0-Beta1 to alpha.4, 10 of them after the final 2.4.0. The
-Kotlin documentation says language releases come once in 6 months (`kotlinlang.org/docs/releases.html`), and 2.4.0
-(2026-06-03) and 2.5.0 (2026-12-02) are six months apart, so a Kotlin 2.6 beta is to be expected around late March 2027
-and the next window with it. That last statement is a forecast from two intervals, not a published date.
+detekt bundles, so it comes back with each Kotlin language release until a detekt release is built on it. No date is
+claimed here: the next language release and the next detekt release are not published dates.
 
 The reverse direction exists too, and it is a problem of the current release. A project on Kotlin Gradle plugin 2.4.21
 (default language version 2.4) that detekt 2.0.0-alpha.8 analyses at language version 2.5, because its compiler is
