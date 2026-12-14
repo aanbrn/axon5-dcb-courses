@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-14T22:54:56.629Z"
+last_updated: "2026-12-14T23:09:19.515Z"
 last_activity: 2026-12-15
 last_activity_desc: "Completed quick task 261214-ssv: Write ADR-0029 on low coupling and high cohesion, add the link-cycles lint step, audit every skill, ADR, template and docs/tooling.md"
-state_head: bcde003980d6d93b9a62051b7d9c7c7af16e4b5c
+state_head: 9e884e00740734355a0e1a2bc201bc16acc0dea8
 progress:
   total_phases: 13
   completed_phases: 3
@@ -177,6 +177,7 @@ Recent decisions affecting current work:
 - [2026-12-14] [docs] Make the upstream-record template follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-upstream-record-template-follow-adr-0029.md)
 - [2026-12-14] [docs] Make config/vale/README.md follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-vale-readme-follow-adr-0029.md)
 - [2026-12-14] [planning] Route the learnings of phases 1-3 to their owners — [todo file](.planning/todos/pending/2026-12-14-route-the-learnings-of-phases-1-3-to-their-owners.md)
+- [2026-12-15] [tooling] Compare Astra 6.3 and Sol 6.2 as the independent Codex reviewer — [todo file](.planning/todos/pending/2026-12-15-compare-astra-6-3-and-sol-6-2-as-the-independent-codex-revie.md)
 
 ### Blockers/Concerns
 
@@ -414,6 +415,7 @@ Recent decisions affecting current work:
 | 261214-nzs | Teach writing-for-readers the detail tree (about 5-7 points per level) and make the skill self-contained, with no links to other documents | 2026-12-14 | 669568f4 | [261214-nzs-do-the-todo-planning-todos-pending-2026-12-14-teach-writing](./quick/261214-nzs-do-the-todo-planning-todos-pending-2026-12-14-teach-writing/) |
 | 261214-nzt | Record in orchestrate-gsd the governance rerun after the label and turning auto-merge off before a further push | 2026-12-14 | 23747daf | [261214-nzt-record-in-claude-skills-orchestrate-gsd-skill-md-section-shi](./quick/261214-nzt-record-in-claude-skills-orchestrate-gsd-skill-md-section-shi/) |
 | 261214-ssv | Write ADR-0029 on low coupling and high cohesion, add the link-cycles lint step, audit every skill, ADR, template and docs/tooling.md | 2026-12-15 | bcde0039 | [261214-ssv-write-adr-0029-on-low-coupling-and-high-](./quick/261214-ssv-write-adr-0029-on-low-coupling-and-high-/) |
+| 223 | Add the Simplest first working rule and file the Astra 6.3 versus Sol 6.2 reviewer comparison | 2026-12-15 | 9e884e00 | — |
 
 ## Deferred Items
 
