@@ -28,6 +28,11 @@ none of them asks whether a reader knows after the first paragraph what the text
   tell whether the problem was big or small. Reason: UP-0026, the record of the answer.
 - UP-0031: the draft of open-gsd/gsd-core#7162 grew into a source analysis with the history of our runs through two
   review rounds whose brief asked for evidence, until a plain user report replaced it. Reason: UP-0031, 2026-12-11.
+- UP-0035: the Solution, Behavior change and Verification sections of the detekt pull request draft were long flat
+  lists of implementation details, and no review round, fact pass or reader pass, flagged them. Rewritten top level
+  first, they read much clearer to the author: Solution gives the idea of the fix, then its three guard conditions, then
+  the mechanism; Behavior change a one-sentence summary, then the cases grouped by where a version is set; Verification
+  the three ways of checking, then one labelled list for each. Reason: UP-0035, section Pull request draft, 2026-12-14.
 
 Two texts that work. The README lead opens with two students who press Subscribe for the last free seat, goes through
 what an Axon Framework 4 reader knows and where it breaks, and names DCB only when the story needs it. Forum topic 6865
@@ -37,13 +42,14 @@ with one clear question.
 ## Before drafting
 
 Write one line for yourself, not into the text: who reads, what they already know, why they read and what they will ask
-first. Then list the facts the reader needs, and write from that list, not from the order of the work. When the reader's
-first question has no answer yet, such as when and how often a user meets a problem through the public entry points of a
-project, find it out first (for a defect, a check through those entry points) instead of drafting around the gap.
-Reason: the first version of AxonIQ/AxonFramework#5379 could not say who meets the hang, because nobody had checked yet;
-a rewrite of that text alone opened with the symptom but still not with who meets it (quick task 261212-e7v). Typical
-readers are a maintainer who has not seen the problem, a developer who knows Axon Framework 4 aggregates, and the author
-who decides between options.
+first. Then list the facts the reader needs, and write from that list, not from the order of the work. Before the first
+sentence of the text, sketch the detail tree from that list: the top level, and under each point its next level (point 6
+of the pattern). When the reader's first question has no answer yet, such as when and how often a user meets a problem
+through the public entry points of a project, find it out first (for a defect, a check through those entry points)
+instead of drafting around the gap. Reason: the first version of AxonIQ/AxonFramework#5379 could not say who meets the
+hang, because nobody had checked yet; a rewrite of that text alone opened with the symptom but still not with who meets
+it (quick task 261212-e7v). Typical readers are a maintainer who has not seen the problem, a developer who knows Axon
+Framework 4 aggregates, and the author who decides between options.
 
 ## The pattern
 
@@ -58,6 +64,11 @@ who decides between options.
 5. Length is not the measure; completeness and clarity of the meaning are. An addition that makes the meaning fuller or
    clearer for the reader belongs even when the text grows, as the full scope did in topic 6865. An addition that only
    proves what the reader already accepts, or retells how the work was done, does not.
+6. Lay out the detail as a tree, from general to specific: the detail tree. A reader holds about 5-7 details at once,
+   so the text, and every section of it, opens with its top level of about 5-7 points, then goes one level down, again
+   about 5-7 points per step, and so on down the tree. A longer list splits into labelled groups, each label a point of
+   the level above. The count measures attention: it limits the points at one level, never the length of the text,
+   which point 5 leaves to the meaning.
 
 ## By kind of text
 
@@ -89,6 +100,8 @@ anyone sees the draft.
 4. Is every analysis, evidence chain, source link and history of our runs cut or reduced to one pointer?
 5. Does every addition make the meaning fuller or clearer, and would the reader miss nothing that was cut?
 6. Is every term known to the reader or explained where it first appears?
+7. Does the text, and every section of it, give its top level before any detail, with about 5-7 points per level, and
+   does every longer list come in labelled groups (the detail tree)?
 
 The reader pass below finds more in a text that matters and, like this check, gives no verdict.
 
@@ -107,7 +120,9 @@ other context. Answer in the order you read, and quote the text for every point.
 care.
 3. Which sentences or paragraphs could go without you missing anything?
 4. Which term or reference did you have to guess?
-Report only these four kinds of finding. Do not check facts, ask for evidence or review the style.
+5. Where did a section or a list give you more parts at once than you could keep in mind, before telling you what its
+main parts are? Quote where it starts.
+Report only these five kinds of finding. Do not check facts, ask for evidence or review the style.
 Give no overall verdict on whether the text is clear or ready.
 The text: <text>
 ```
@@ -124,10 +139,13 @@ meaning fuller or clearer for the reader, with no length norm in either directio
 - Decline an addition that only proves what the reader already accepts, adds an evidence chain or retells the work.
   Point 4 keeps those in the record.
 - Accept a cut that the reader would not miss.
+- Accept a regrouping that gives the reader the top level before the details (point 6), because it moves and groups
+  what is there and adds no analysis.
 
 ## Not this skill
 
-- No length norms: no counts of words, sentences or paragraphs, in either direction.
+- No length norms: no counts of words, sentences or paragraphs, in either direction. The about 5-7 of the detail tree
+  counts the points at one level of the tree, never words, sentences, paragraphs or the length of a text.
 - It is not a style or AI-tell checker.
 - Facts, publication steps and the upstream form rules stay in `upstream-contribution` and ADR-0013.
 - It is no clarity gate: neither its check nor the reader pass decides that a text is clear, the author does.
