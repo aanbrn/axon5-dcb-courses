@@ -153,7 +153,7 @@ Recent decisions affecting current work:
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
 - [2026-12-14] [tooling] Run fresh-agent reviews on Opus by default — [todo file](.planning/todos/pending/2026-12-14-run-fresh-agent-reviews-on-opus-by-default.md)
-- [2026-12-14] [tooling] Teach writing-for-readers to go from general to specific — [todo file](.planning/todos/pending/2026-12-14-teach-writing-for-readers-to-go-from-general-to-specific.md)
+- [2026-12-14] [tooling] Teach writing-for-readers to lay out every text as a tree of detail, 5-7 items per level — [todo file](.planning/todos/pending/2026-12-14-teach-writing-for-readers-to-go-from-general-to-specific.md)
 
 ### Blockers/Concerns
 
