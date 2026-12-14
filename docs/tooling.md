@@ -698,7 +698,7 @@ REVIEW_DIR=$(mktemp -d); EMPTY=$(mktemp -d)
 git -C "$EMPTY" init -q
 # write the request to "$REVIEW_DIR/reader-prompt.md", and the Codex request (the same text plus the two sentences that
 # every Codex request carries) to "$REVIEW_DIR/reader-prompt-codex.md"
-(cd "$EMPTY" && claude -p --safe-mode --tools "" --no-session-persistence --model sonnet \
+(cd "$EMPTY" && claude -p --safe-mode --tools "" --no-session-persistence --model opus \
   "$(cat "$REVIEW_DIR/reader-prompt.md")" </dev/null) >"$REVIEW_DIR/reader-claude.md"
 codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c model_reasoning_effort=high --cd "$EMPTY" \
   --output-last-message "$REVIEW_DIR/reader-codex.md" - <"$REVIEW_DIR/reader-prompt-codex.md"
@@ -706,9 +706,10 @@ codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c model_reasonin
 
 The fresh agent runs in print mode, with no tools, in safe mode (so no `CLAUDE.md`, skills, plugins, hooks or MCP
 servers), without session persistence and in an empty working directory. Codex gets an empty directory that `git init`
-makes a repository, so the repository under review is out of its reach and no option that bypasses a check is needed. Both commands were run with Claude Code 2.1.346 and codex-cli 0.177.1 on 2026-12-12.
-The author's agent judges the findings of both passes by the criterion above and lists the reader-pass findings next to
-the fact-pass findings.
+makes a repository, so the repository under review is out of its reach and no option that bypasses a check is needed.
+Both commands were run with Claude Code 2.1.346 and codex-cli 0.177.1 on 2026-12-12,
+and the Claude command again with `--model opus` on Claude Code 2.1.346 on 2026-12-14. The author's agent judges the
+findings of both passes by the criterion above and lists the reader-pass findings next to the fact-pass findings.
 
 **Findings, not verdicts.** The reader-role reviews by Claude (the fresh agent) and Codex give findings only, never a
 verdict, so neither says that a text is clear, ready or good enough, and no script, check or gate of this repository lets
