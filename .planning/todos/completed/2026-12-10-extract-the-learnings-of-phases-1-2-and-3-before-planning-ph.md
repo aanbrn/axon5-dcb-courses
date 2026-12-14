@@ -21,3 +21,13 @@ least five items.
 - Keep `features.global_learnings` unset (off, ADR-0004).
 - Review the three `LEARNINGS.md` files with the author and commit them.
 - This is the catch-up for the reconciliation step. Do it before the agent skills survey and before Phase 4 planning.
+
+## Outcome (2026-12-14)
+
+- `/gsd-extract-learnings` ran for phases 1, 2 and 3; slice agents read every plan and summary in full and per-phase
+  agents merged them with every verification, UAT and review disposition (773 learnings).
+- With the author, the extraction became an interim retrospective in `.planning/RETROSPECTIVE.md` (GSD template, kept
+  compatible with the milestone-end step), and the `LEARNINGS.md` files keep only the 155 items that would change a
+  future plan and that no owner records yet; the full extraction is commit 74ee40ad.
+- `features.global_learnings` stays unset.
+- Routing the kept items to their owners is the todo "Route the learnings of phases 1-3 to their owners".
