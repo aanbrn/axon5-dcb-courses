@@ -113,6 +113,7 @@ kotlin.target.compilations.configureEach {
         // redeclarations in them by design. The type-resolved task of the same compilation, which has the same
         // classpath and the same options, is gated and covers every error that is not a property of the copies.
         DetektCompilerErrorGate.attachTo(this)
+        // UPSTREAM: UP-0035 the detekt plugin forwards no language or API version when the compile task sets none.
         languageVersion.convention(effectiveLanguageVersion.map { it.version })
         apiVersion.convention(
             compileOptions.flatMap { it.apiVersion }.orElse(effectiveLanguageVersion).map { it.version },
