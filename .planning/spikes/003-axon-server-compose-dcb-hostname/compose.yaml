@@ -2,7 +2,7 @@
 name: spike003
 services:
   axonserver:
-    image: docker.axoniq.io/axoniq/axonserver:2026.1.8-nonroot@sha256:9f7171b3b47b0310f897fe14fb803838c0fdd80b40f5293fab55e2356c76cf70
+    image: docker.axoniq.io/axoniq/axonserver:2026.1.9-nonroot@sha256:efe34067df5d9c0b205cf58fe43f2645b7142e0d9498a7247bc76bbaca3b355b
     hostname: axonserver
     environment:
       AXONIQ_AXONSERVER_STANDALONE_DCB: "true"
