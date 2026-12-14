@@ -69,8 +69,7 @@ Give every candidate exactly one route.
 - **a. Repository script or tooling.** A script, or its description in `docs/tooling.md`.
 - **b. `.claude/CLAUDE.md`.** A short rule in the `## Working Rules` section, only when nearly every session needs it
   (the frequency rule). Keep each rule to two lines at most.
-- **c. Project skill.** A long or rare procedure goes to `upstream-contribution`, `orchestrate-gsd`,
-  `verify-touched-modules`, this skill or a new skill.
+- **c. Project skill.** A long or rare procedure goes to the project skill that owns its topic, or to a new skill.
 - **d. Project knowledge of the phase.** Append it to the `LEARNINGS.md` of the phase under decisions, lessons,
   patterns or surprises.
 - **e. Stays in memory.** Personal working style, or a fact about the author.

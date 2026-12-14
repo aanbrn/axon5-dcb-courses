@@ -69,8 +69,7 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
 - Every change: `mise x -- ./gradlew spotlessCheck --console=plain`. Fix a failure with `spotlessApply`.
 - A file outside every module (`docs/`, `governance/`, `scripts/`, `.github/`, root configuration): run the root task
   that reads it, wired into `check` in `build-logic/src/main/kotlin/courses.governance.gradle.kts` (for example
-  `checkAdrs` for `docs/adr/`, `checkGsdConfigPolicy` for `.planning/config.json`, `checkToolingInventory` for
-  `docs/tooling.md`). For a changed shell script, also run its test script `scripts/test-<name>.sh` or
+  `checkAdrs` for `docs/adr/` and `checkGsdConfigPolicy` for `.planning/config.json`). For a changed shell script, also run its test script `scripts/test-<name>.sh` or
   `scripts/<dir>/test-<name>.sh`. Before a push, run `mise x -- scripts/lint.sh`: the checks of the CI Lint job over
   every tracked file (the hook screens only the staged files).
 
