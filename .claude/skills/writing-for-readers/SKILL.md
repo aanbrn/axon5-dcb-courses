@@ -11,8 +11,7 @@ the order of a text for readers and the reader pass of the reviews. Facts and pu
 ## Start here
 
 - `upstream-contribution` holds the upstream rules and facts on top of ADR-0013. This skill never repeats them.
-- The shapes are `docs/templates/upstream-issue.md` and `docs/templates/doc-page.md`. The commands of the review passes
-  are in `docs/tooling.md`, section "Reviews".
+- The commands of the review passes are in `docs/tooling.md`, section "Reviews".
 - No check lets a model decide whether a text is clear. The check below and the reader pass give findings only, never a
   verdict, and the clarity of a text is confirmed by the author alone (ADR-0013, second amendment of 2026-12-12).
 
@@ -83,7 +82,7 @@ Framework 4 aggregates, and the author who decides between options.
   already knows.
 - README or documentation page: choose the kind of page first (tutorial, how-to, reference or explanation, as Diataxis
   names them) and do not mix them. The README lead is an explanation that opens with a scene.
-- ADR section for readers: the "Coming from aggregates" subsection opens with a scenario (`docs/templates/adr.md`).
+- ADR section for readers: the "Coming from aggregates" subsection opens with a scenario.
 
 Issues, topics and replies are read in order, while site pages and long ADRs are skimmed. Only the skimmed texts need
 headings that answer the reader's questions.

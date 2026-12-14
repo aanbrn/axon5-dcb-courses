@@ -38,16 +38,16 @@ count is a measure of attention, not a length norm: it limits the items per leve
 
 ## Outcome (2026-12-14)
 
-Quick task 261214-nzs taught the writing-for-readers skill the detail tree and checked the three shapes the todo named.
+Quick task 261214-nzs taught the writing-for-readers skill the detail tree and checked the shapes the todo named.
 
 - The skill `writing-for-readers` holds the detail tree as point 6 of its pattern, a sketch step in Before drafting, the
   UP-0035 pull request sections as the reason in Why, question 7 of the check, question 5 of the reader-pass brief and a
   triage bullet that accepts a regrouping. No length norms says that the count is per level, never a length, and the
   sentence that no check lets a model decide clarity is unchanged.
-- `upstream-contribution` points its pull request body bullet to the detail tree (reason UP-0035), and
-  `docs/templates/doc-page.md` lays out a page as a detail tree with a pointer to the skill. A page replaces the
-  `## Content` heading with its own second-level headings, the fixed sections count toward the top level of about 5-7,
-  and the next level is third-level headings.
+- `upstream-contribution` points its pull request body bullet to the detail tree (reason UP-0035).
+- `docs/templates/doc-page.md` stays unchanged: the author decided that the skill and the documentation page template
+  are independent, so the detail-tree rule lives only in the skill. The skill names no template: it holds only how to
+  write, and the templates belong to their own processes, which link to them.
 - `docs/templates/upstream-issue.md` stays unchanged. Its sections are already the fixed top level of a user report, the
   template and `upstream-contribution` hold each one to a few sentences, a numbered list of steps or one output, and
   point 6 of `writing-for-readers`, which `upstream-contribution` loads first for every upstream text, covers a section
