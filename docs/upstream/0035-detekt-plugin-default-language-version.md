@@ -2,10 +2,10 @@
 id: "UP-0035"
 product: "detekt"
 product-version: "2.0.0-alpha.7"
-status: "open"
+status: "reported"
 workaround: true
-upstream: []
-reported: null
+upstream: ["https://github.com/detekt/detekt/issues/9992", "https://github.com/detekt/detekt/pull/9993"]
+reported: "2026-12-14"
 updated: "2026-12-14"
 ---
 
@@ -304,7 +304,14 @@ How each related item differs:
   platforms as separate modules. It edits `SharedTasks.kt` near the same functions (it adds a `sourceFragments`
   convention) but not the version conventions, so it is no competing change; the fix may need a rebase over it.
 
-Nothing has been reported upstream yet; the issue and pull request drafts follow below.
+Reported on 2026-12-14, after a last search that found no new report or competing pull request and an unchanged
+`upstream/main` (`b8e3d96962`):
+
+- [#9992](https://github.com/detekt/detekt/issues/9992), the issue, from the issue draft below.
+- [#9993](https://github.com/detekt/detekt/pull/9993), the pull request `Fixes #9992`, from the pull request draft below,
+  branch `fix/type-resolution-default-language-version` of the fork `aanbrn/detekt` at `498025969a`, opened ready for
+  review. The author chose to open it right after the issue (decision (a)), kept the build-time read of the CLI's range
+  of language versions (decision (b)) and the commit as it is.
 
 ## Contract
 
