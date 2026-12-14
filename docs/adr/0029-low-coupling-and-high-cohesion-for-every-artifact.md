@@ -104,7 +104,9 @@ An artifact is a tracked Markdown file, except that a skill directory (`.claude/
 
 - A Markdown link target, inline as `](target)` or as a reference definition `[label]: target`, without its `#anchor`.
   URL schemes and anchor-only targets are skipped. A target that starts with `/` is read from the repository root, any
-  other from the directory of the source file.
+  other from the directory of the source file. The target is read as CommonMark reads it: the `<...>` form may hold
+  spaces, a bare target may hold balanced parentheses, a title may follow, and `%XX` escapes are decoded (`d%20e.md` is
+  `d e.md`). Text that CommonMark would not take as a link, such as a bare target with a space in it, is no link.
 - A code span that is only a path with at least one `/` in it, ending in `.md`, with an optional `#anchor`. It is read
   from the repository root first and then from the directory of the source.
 - A code span that is only the name of a skill, or any occurrence of `.claude/skills/<name>` in a line.
@@ -113,7 +115,14 @@ A bare file name such as `README.md` is no link, because several tracked files s
 `README.md` that meant the DCB skill's README resolved to the root README and pulled it, and `docs/quick-start.md`, into
 the cycle through a link that did not exist. Self links are dropped, and so are the links between the files of one
 skill. A plain-text citation such as ADR-0013, UP-0035, D-16 or a date matches no form. In `.claude/CLAUDE.md` the
-lines between the GSD markers are skipped, because their sources own them.
+lines between the GSD markers are skipped, because their sources own them. A start marker with no end marker fails the
+step, because it would hide every later line without a word.
+
+Fenced code is not read, because no reader sees a link there: an example of a link inside a fence is no dependency. A
+fence opens with three or more backticks or tildes, indented by at most three spaces, and closes with at least as many
+of the same character, as in CommonMark; a fence that never closes runs to the end of the file. A fence inside a
+block quote, or indented by four or more spaces as in a deep list item, is not recognised, so a link inside it is still
+read.
 
 The record class is a fixed list, and it is the only path list of the check:
 
@@ -185,9 +194,9 @@ A "no" is a finding. It is never a verdict on whether a text is clear, which the
 ### A cycle check that counts the links out of every record
 
 - Good, because it applies one definition to every file.
-- Bad, because a record cites the reasons it was written for, so it links to many later artifacts and sibling records. The
-  graph measured 59 artifacts in one component, plus a cycle of three upstream records (0004, 0005 and 0020), and the
-  research estimated about 20 sentences to change, 12 forward ADR links and about 35 back links from ADRs.
+- Bad, because a record cites the reasons it was written for, so it links to many later artifacts and sibling records.
+  The graph measured 59 artifacts in one component, plus a cycle of three upstream records (0004, 0005 and 0020), and
+  the research estimated about 20 sentences to change, 12 forward ADR links and about 35 back links from ADRs.
 
 ### Alternative C (chosen)
 
@@ -219,13 +228,13 @@ A "no" is a finding. It is never a verdict on whether a text is clear, which the
 
 - Measurement of 2026-12-14 on commit 6699acdc, with the definition above:
 
-  | Record class                                                            | Artifacts in the cycle | Places to change |
-  | ----------------------------------------------------------------------- | ---------------------- | ---------------- |
-  | D: `.planning/` left out by path                                        | 11                     | 26               |
-  | C (chosen): planning history and `.planning/REQUIREMENTS.md` as records | 13                     | 28               |
-  | B: planning history as records, requirements ordinary                   | 14                     | 31               |
-  | A: all of `.planning/` ordinary                                         | 16                     | 35               |
-  | Links out of every record counted (third option)                        | 59, and a cycle of 3   | not measured     |
+  | Record class                                                 | Artifacts in the cycle | Places to change |
+  | ------------------------------------------------------------ | ---------------------- | ---------------- |
+  | D: `.planning/` left out by path                             | 11                     | 26               |
+  | C (chosen): planning history and the requirements as records | 13                     | 28               |
+  | B: planning history as records, requirements ordinary        | 14                     | 31               |
+  | A: all of `.planning/` ordinary                              | 16                     | 35               |
+  | Links out of every record counted (third option)             | 59, and a cycle of 3   | not measured     |
 
   The first research counted ten artifacts in the cycle, because its file set left out the Vale README, the root
   README, `docs/quick-start.md` and all of `.planning/`. The root README and `docs/quick-start.md` dropped out when a

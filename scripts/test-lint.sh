@@ -4,9 +4,10 @@
 # `actionlint`, `zizmor`, `typos` and the other lint tools first on a PATH that holds nothing else but symlinks to the
 # few real tools the script needs. The fakes stand in for every tool but ripgrep and jq, which the latin-script cases run
 # for real because the verdict of that step is theirs, and the link-cycles cases run the real awk and sort on fixture
-# repositories, because the verdict of that step is theirs too. The fake `node` plays the GSD generator of the claude-md step: it
-# answers `runtime-identity` and `generate-claude-md` from case files. The PATH of a case holds no perl. Each fake logs its name, its
-# arguments and whether GH_TOKEN is set, and fails when a marker file says so. So the tests prove which command every step runs, that GH_TOKEN and GITHUB_TOKEN reach zizmor
+# repositories, because the verdict of that step is theirs too. The fake `node` plays the GSD generator of the
+# claude-md step: it answers `runtime-identity` and `generate-claude-md` from case files. The PATH of a case holds no
+# perl. Each fake logs its name, its arguments and whether GH_TOKEN is set, and fails when a marker file says so. So the
+# tests prove which command every step runs, that GH_TOKEN and GITHUB_TOKEN reach zizmor
 # only (and no tool at all when zizmor is not selected), how the script reports a missing tool, what it skips locally
 # and never skips under `--ci`, and that the tool list and the workflow wiring match the real
 # `.github/workflows/ci.yml`: the Lint job's two invocations together cover every step once, and only the zizmor
@@ -41,7 +42,8 @@ if [[ ! -e $SYSBIN/rg || ! -e $SYSBIN/jq ]]; then
 fi
 
 # The ids of the steps in CI order, and the tools that fake_tools installs under their own names.
-STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-md link-cycles eol renovate compose shell-tests'
+STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-md link-cycles eol renovate'
+STEPS+=' compose shell-tests'
 FAKE_NAMES='actionlint zizmor shellcheck editorconfig-checker reuse typos vale renovate-config-validator docker gh mise node'
 
 passed=0
@@ -359,7 +361,8 @@ assert_eq "the Lint job has the GSD fetch step" "$([[ -n $fetch_step ]] && echo 
 assert_eq "the GSD fetch step comes after the mise action and before the lint checks" \
   "$([[ $mise_line -lt $fetch_line && $fetch_line -lt $other_line ]] && echo yes)" "yes"
 assert_eq "the GSD fetch step reads the pin" "$(grep -c 'cat governance/gsd-version' <<<"$fetch_step")" "1"
-assert_eq "the GSD fetch step accepts only a plain version" "$(grep -c '\^\[0-9\]+\\\.\[0-9\]+\\\.\[0-9\]+\$' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step accepts only a plain version" \
+  "$(grep -c '\^\[0-9\]+\\\.\[0-9\]+\\\.\[0-9\]+\$' <<<"$fetch_step")" "1"
 assert_eq "the GSD fetch step packs the pinned release without lifecycle scripts" \
   "$(grep -c 'npm pack --ignore-scripts .*@opengsd/gsd-core@' <<<"$fetch_step")" "1"
 assert_eq "the GSD fetch step installs nothing and runs no package" \
@@ -404,7 +407,8 @@ assert_calls "$D" "all pass: node asks the identity of GSD" \
   '^node .*/\.claude/gsd-core/bin/gsd-tools\.cjs runtime-identity --raw \[token=\]$'
 assert_calls "$D" "all pass: node regenerates into a temporary copy" \
   '^node .*/\.claude/gsd-core/bin/gsd-tools\.cjs generate-claude-md --output .*/copy\.md \[token=\]$'
-assert_calls "$D" "all pass: renovate-config-validator" '^renovate-config-validator --strict renovate\.json5 \[token=\]$'
+assert_calls "$D" \
+  "all pass: renovate-config-validator" '^renovate-config-validator --strict renovate\.json5 \[token=\]$'
 assert_calls "$D" "all pass: docker" '^docker compose config --quiet \[token=\]$'
 assert_eq "all pass: both tracked shell tests ran, the untracked one did not" \
   "$(sort "$D/shell-tests.log" | tr '\n' ' ')" "nested ok "
@@ -535,7 +539,8 @@ D=$TMP/token
 make_env "$D"
 EXTRA_ENV='GH_TOKEN=secret-one' run_lint "$D" zizmor actionlint
 assert_code "GH_TOKEN" 0
-assert_calls "$D" "GH_TOKEN: zizmor is online with the token" '^zizmor --no-progress \.github/workflows \.github/actions \[token=yes\]$'
+assert_calls "$D" \
+  "GH_TOKEN: zizmor is online with the token" '^zizmor --no-progress \.github/workflows \.github/actions \[token=yes\]$'
 assert_calls "$D" "GH_TOKEN: every other tool sees none" '^actionlint  \[token=\]$'
 assert_no_calls "$D" "GH_TOKEN: gh is not asked" '^gh '
 assert_no_out "GH_TOKEN: the token is never printed" 'secret-one'
@@ -659,7 +664,8 @@ D=$TMP/shell
 make_env "$D"
 run_lint "$D" shell-tests
 assert_code "shell tests pass" 0
-assert_eq "shell tests: tracked tests ran, the untracked one did not" "$(sort "$D/shell-tests.log" | tr '\n' ' ')" "nested ok "
+assert_eq "shell tests: tracked tests ran, the untracked one did not" \
+  "$(sort "$D/shell-tests.log" | tr '\n' ' ')" "nested ok "
 touch "$D/fail-shell-test"
 run_lint "$D" shell-tests
 assert_code "a failing shell test" 1
@@ -789,7 +795,8 @@ run_lint "$D" shell-tests
 assert_code "inherited environment" 1
 assert_out "inherited environment: the step fails" '^fail +shell-tests'
 assert_out "inherited environment: the summary names the step" 'failed steps: shell-tests'
-assert_eq "inherited environment: one report line per negative fixture" "$(grep -c '^inherited environment: ' <<<"$OUT")" "4"
+assert_eq "inherited environment: one report line per negative fixture" \
+  "$(grep -c '^inherited environment: ' <<<"$OUT")" "4"
 assert_out "inherited environment: a plain start is reported" \
   '^inherited environment: scripts/test-inherits\.sh started scripts/target\.sh$'
 assert_out "inherited environment: an env that only unsets names is reported" \
@@ -798,7 +805,8 @@ assert_out "inherited environment: an assignment prefix and the shebang are repo
   '^inherited environment: scripts/sub/test-prefix\.sh started scripts/target\.sh$'
 assert_out "inherited environment: a copy in a temporary directory is reported" \
   '^inherited environment: scripts/test-copy\.sh started .*/target\.sh$'
-assert_no_out "inherited environment: the isolated fixture is not reported" '^inherited environment: scripts/test-isolated\.sh'
+assert_no_out "inherited environment: the isolated fixture is not reported" \
+  '^inherited environment: scripts/test-isolated\.sh'
 assert_eq "inherited environment: every fixture test passed on its own" "$(grep -c '^fixture-pass ' <<<"$OUT")" "5"
 assert_no_out "inherited environment: no fixture test failed on its own" '^fixture-fail '
 
@@ -824,7 +832,8 @@ assert_out "latin-script: the hint names the allowlist" 'governance/latin-script
 assert_eq "latin-script: the output is ASCII only" "$(LC_ALL=C grep -c '[^[:print:][:space:]]' <<<"$OUT")" "0"
 run_lint "$D" --ci latin-script
 assert_code "latin-script under --ci" 1
-assert_eq "latin-script under --ci: the same three findings" "$(grep -c '^docs/mixed\.md:[0-9]*:[0-9]*: U+' <<<"$OUT")" "3"
+assert_eq "latin-script under --ci: the same three findings" \
+  "$(grep -c '^docs/mixed\.md:[0-9]*:[0-9]*: U+' <<<"$OUT")" "3"
 printf -- '--max-count=1\n' >"$D/rgrc"
 EXTRA_ENV="RIPGREP_CONFIG_PATH=$D/rgrc" run_lint "$D" latin-script
 assert_code "latin-script with a ripgrep config of the developer" 1
@@ -975,7 +984,8 @@ assert_code "claude-md: the committed file equals the generated one" 0
 assert_out "claude-md: the step passes" '^ok +claude-md'
 assert_out "claude-md: the success line names the section count and the GSD version" \
   '^claude-md: 3 sections equal what generate-claude-md writes \(GSD 1\.0\.0\)$'
-assert_calls "$D" "claude-md: node asks the identity first" '^node .*/\.claude/gsd-core/bin/gsd-tools\.cjs runtime-identity --raw '
+assert_calls "$D" \
+  "claude-md: node asks the identity first" '^node .*/\.claude/gsd-core/bin/gsd-tools\.cjs runtime-identity --raw '
 assert_calls "$D" "claude-md: node writes into a copy, never into the file" \
   '^node .*/gsd-tools\.cjs generate-claude-md --output .*/copy\.md '
 assert_no_calls "$D" "claude-md: the real file is never the output" 'output \.claude/CLAUDE\.md'
@@ -1235,9 +1245,9 @@ assert_no_out "claude-md without node: no step ran" '==> claude-md'
 
 # ---------------------------------------------------------------------------------------------------------------------
 # link-cycles: the links between the Markdown artifacts of a fixture repository must form no cycle (ADR-0029). The cases
-# run the real awk and sort, and run lint.sh only through run_lint, which starts it under `env -i`. `write_md <repo> <path>
-# <text>...` writes one file with one line per argument after the heading line and a blank line, so the first text line is
-# line 3.
+# run the real awk and sort, and run lint.sh only through run_lint, which starts it under `env -i`.
+# `write_md <repo> <path> <text>...` writes one file with one line per argument after the heading line and a blank line,
+# so the first text line is line 3.
 # BT is a backtick, so that the fixture texts below stay free of backticks inside single quotes.
 BT=$(printf '\140')
 write_md() {
@@ -1262,12 +1272,14 @@ assert_out "link-cycles: a cycle of two" '^cycle of 2 artifacts:$'
 assert_out "link-cycles: the first link is named with file and line" '^  docs/a\.md -> docs/b\.md: docs/a\.md:3$'
 assert_out "link-cycles: the second link is named with file and line" '^  docs/b\.md -> docs/a\.md: docs/b\.md:3$'
 assert_out "link-cycles: the closing line counts the cycles and names the rule" \
-  '^link-cycles: 1 cycle\(s\); keep the link that uses what the other artifact owns and drop the one that only mentions it \(ADR-0029\)$'
+  '^link-cycles: 1 cycle\(s\); keep the link that uses what the other artifact owns and drop the one that only ''mentions it \(ADR-0029\)$'
 FIRST_REPORT=$(sed -n '/^cycle of/,/^link-cycles:/p' <<<"$OUT")
 run_lint "$D" link-cycles
-assert_eq "link-cycles: the same failing fixture gives the same report" "$(sed -n '/^cycle of/,/^link-cycles:/p' <<<"$OUT")" \
+assert_eq "link-cycles: the same failing fixture gives the same report" \
+  "$(sed -n '/^cycle of/,/^link-cycles:/p' <<<"$OUT")" \
   "$FIRST_REPORT"
-assert_eq "link-cycles: the report holds only printable ASCII" "$(LC_ALL=C grep -c '[^[:print:][:space:]]' <<<"$OUT")" "0"
+assert_eq "link-cycles: the report holds only printable ASCII" \
+  "$(LC_ALL=C grep -c '[^[:print:][:space:]]' <<<"$OUT")" "0"
 
 D=$TMP/lc-forms
 make_env "$D"
@@ -1282,7 +1294,8 @@ assert_out "link-cycles: a cycle of three" '^cycle of 3 artifacts:$'
 assert_out "link-cycles: a skill directory is one artifact" \
   '^  \.claude/skills/alpha/ -> docs/a\.md: \.claude/skills/alpha/references/r\.md:3$'
 assert_out "link-cycles: a code span with a path is a link" '^  docs/a\.md -> docs/b\.md: docs/a\.md:3$'
-assert_out "link-cycles: a code span with a skill name is a link" '^  docs/b\.md -> \.claude/skills/alpha/: docs/b\.md:3$'
+assert_out "link-cycles: a code span with a skill name is a link" \
+  '^  docs/b\.md -> \.claude/skills/alpha/: docs/b\.md:3$'
 
 D=$TMP/lc-skill-path
 make_env "$D"
@@ -1302,6 +1315,116 @@ run_lint "$D" link-cycles
 assert_code "link-cycles: a reference definition closes a cycle" 1
 assert_out "link-cycles: the reference definition is named" '^  docs/a\.md -> docs/b\.md: docs/a\.md:3$'
 
+# Fenced code is not read: the fence rules are those of CommonMark (ADR-0029).
+D=$TMP/lc-fence
+make_env "$D"
+write_md "$D/repo" docs/a.md \
+  'A backtick fence with a tilde line and a reference definition inside it:' \
+  "${BT}${BT}${BT}markdown" \
+  "See [b](b.md) and ${BT}docs/b.md${BT}." \
+  '~~~' \
+  '[ref]: b.md' \
+  "   ${BT}${BT}${BT}" \
+  'A tilde fence closed by a longer run, with a shorter run inside it:' \
+  '~~~~' \
+  'See [b](b.md).' \
+  '~~~' \
+  'See [b](b.md).' \
+  '~~~~~~ ' \
+  'No link is left in this file.'
+write_md "$D/repo" docs/b.md 'Back to [a](a.md).'
+commit_all "$D/repo" "links inside fenced code blocks"
+run_lint "$D" link-cycles
+assert_code "link-cycles: a link inside a fenced code block is no link" 0
+assert_out "link-cycles: the fenced links are not counted" \
+  '^link-cycles: 1 dependency from 1 link between 2 artifacts, no cycle$'
+
+D=$TMP/lc-fence-edges
+make_env "$D"
+write_md "$D/repo" docs/a.md \
+  'The fence below is closed, so the link after it counts:' \
+  "${BT}${BT}${BT}" \
+  'See [b](b.md).' \
+  "${BT}${BT}${BT}" \
+  'After the fence: [b](b.md).' \
+  "${BT}${BT}${BT}x${BT}${BT}${BT} is a code span, not a fence, so this link counts: [b](b.md)." \
+  "    ${BT}${BT}${BT}" \
+  'An indent of four spaces is no fence, so this link counts too: [b](b.md).'
+write_md "$D/repo" docs/b.md 'Back to [a](a.md).'
+commit_all "$D/repo" "the lines around a fence"
+run_lint "$D" link-cycles
+assert_code "link-cycles: the lines around a fenced code block are read" 1
+assert_no_out "link-cycles: the link inside the fence is not named" 'docs/a\.md:5'
+assert_out "link-cycles: the links after the fence, after a code span and after an indented fence line are named" \
+  '^  docs/a\.md -> docs/b\.md: docs/a\.md:7 docs/a\.md:8 docs/a\.md:10$'
+
+D=$TMP/lc-fence-open
+make_env "$D"
+write_md "$D/repo" docs/a.md \
+  'A fence that never closes runs to the end of the file:' \
+  "${BT}${BT}${BT}" \
+  'See [b](b.md).'
+write_md "$D/repo" docs/b.md 'Back to [a](a.md).'
+commit_all "$D/repo" "a fence that never closes"
+run_lint "$D" link-cycles
+assert_code "link-cycles: an unclosed fence hides the rest of the file" 0
+
+# Link targets are read as in CommonMark: percent escapes, the <...> form, parentheses and titles.
+D=$TMP/lc-percent
+make_env "$D"
+write_md "$D/repo" docs/c.md 'See [d](d%20e.md).'
+write_md "$D/repo" "docs/d e.md" 'Back to [c](c.md).'
+commit_all "$D/repo" "a cycle through a name with a space, written with a percent escape"
+run_lint "$D" link-cycles
+assert_code "link-cycles: a percent escape resolves to a name with a space" 1
+assert_out "link-cycles: the escaped target is named by its path" '^  docs/c\.md -> docs/d e\.md: docs/c\.md:3$'
+assert_out "link-cycles: the link back is named" '^  docs/d e\.md -> docs/c\.md: docs/d e\.md:3$'
+
+D=$TMP/lc-angle
+make_env "$D"
+write_md "$D/repo" docs/c.md 'See [d](<d e.md> "a title") and [x](<missing file.md>).'
+write_md "$D/repo" "docs/d e.md" 'Back to [c](c.md).'
+commit_all "$D/repo" "a cycle through a name with a space, written in angle brackets"
+run_lint "$D" link-cycles
+assert_code "link-cycles: an angle-bracket target may hold spaces" 1
+assert_out "link-cycles: the angle-bracket target is named by its path" '^  docs/c\.md -> docs/d e\.md: docs/c\.md:3$'
+
+D=$TMP/lc-parens
+make_env "$D"
+write_md "$D/repo" docs/c.md 'See [f](f(1).md), then [g](g\(2\).md "t (x)") and [h](h.md (a title)).'
+write_md "$D/repo" "docs/f(1).md" 'Back to [c](c.md).'
+write_md "$D/repo" "docs/g(2).md" 'Back to [c](c.md).'
+write_md "$D/repo" docs/h.md 'Back to [c](c.md).'
+commit_all "$D/repo" "targets with parentheses and titles"
+run_lint "$D" link-cycles
+assert_code "link-cycles: parentheses and titles in a target" 1
+assert_out "link-cycles: a balanced pair of parentheses is part of the target" \
+  '^  docs/c\.md -> docs/f\(1\)\.md: docs/c\.md:3$'
+assert_out "link-cycles: an escaped pair of parentheses is part of the target" \
+  '^  docs/c\.md -> docs/g\(2\)\.md: docs/c\.md:3$'
+assert_out "link-cycles: a title in parentheses ends the target" '^  docs/c\.md -> docs/h\.md: docs/c\.md:3$'
+
+D=$TMP/lc-utf8
+make_env "$D"
+write_md "$D/repo" docs/c.md 'See [d](note%C3%A9.md).'
+write_md "$D/repo" $'docs/note\xc3\xa9.md' 'Back to [c](c.md).'
+commit_all "$D/repo" "a cycle through a name with a non-ASCII letter, written with percent escapes"
+run_lint "$D" link-cycles
+assert_code "link-cycles: percent escapes of a UTF-8 name resolve" 1
+assert_out "link-cycles: the escaped UTF-8 target is named" '^  docs/c\.md -> docs/note.*\.md: docs/c\.md:3$'
+
+D=$TMP/lc-malformed
+make_env "$D"
+write_md "$D/repo" docs/a.md \
+  'An unclosed [b](b.md and a space in a bare target [b](b c.md) are no links.' \
+  'A broken angle form [b](<b.md) and a stray percent [b](100%.md) are none either.' \
+  'A title that never ends [b](b.md "title) is none.'
+write_md "$D/repo" docs/b.md 'See [a](a.md).'
+write_md "$D/repo" "docs/b c.md" 'See [a](a.md).'
+commit_all "$D/repo" "link-like text that is no link"
+run_lint "$D" link-cycles
+assert_code "link-cycles: link-like text that CommonMark does not read as a link" 0
+
 D=$TMP/lc-not-links
 make_env "$D"
 write_md "$D/repo" docs/a.md \
@@ -1319,7 +1442,20 @@ write_md "$D/repo" docs/untracked.md 'See [a](a.md).'
 run_lint "$D" link-cycles
 assert_code "link-cycles: nothing counts that is no link" 0
 assert_out "link-cycles: the step passes" '^ok +link-cycles'
-assert_out "link-cycles: only the two real links are counted" '^link-cycles: 2 links between 3 artifacts, no cycle$'
+assert_out "link-cycles: only the two real links are counted" \
+  '^link-cycles: 2 dependencies from 2 links between 3 artifacts, no cycle$'
+
+# The summary line counts links and dependencies apart: two links on two lines to one artifact are one dependency, and
+# two forms to one artifact on one line are one link.
+D=$TMP/lc-counts
+make_env "$D"
+write_md "$D/repo" docs/a.md "See [b](b.md) and ${BT}docs/b.md${BT} on one line." 'And [b](b.md) again on another.'
+write_md "$D/repo" docs/b.md 'No link here.'
+commit_all "$D/repo" "two links to one artifact"
+run_lint "$D" link-cycles
+assert_code "link-cycles: two links to one artifact" 0
+assert_out "link-cycles: the line counts links and dependencies apart, and the singular is right" \
+  '^link-cycles: 1 dependency from 2 links between 2 artifacts, no cycle$'
 
 D=$TMP/lc-records
 make_env "$D"
@@ -1337,7 +1473,7 @@ commit_all "$D/repo" "one fixture file per entry of the record class"
 run_lint "$D" link-cycles
 assert_code "link-cycles: a link out of a record is a citation, for every entry of the record class" 0
 assert_out "link-cycles: the records are in the graph as link targets" \
-  '^link-cycles: 15 links between 16 artifacts, no cycle$'
+  '^link-cycles: 15 dependencies from 15 links between 16 artifacts, no cycle$'
 
 D=$TMP/lc-ordinary
 make_env "$D"
@@ -1348,15 +1484,18 @@ commit_all "$D/repo" "ordinary planning artifacts"
 run_lint "$D" link-cycles
 assert_code "link-cycles: PROJECT.md and the codebase map are ordinary artifacts" 1
 assert_out "link-cycles: a cycle of three" '^cycle of 3 artifacts:$'
-assert_out "link-cycles: the link out of PROJECT.md counts" '^  \.planning/PROJECT\.md -> docs/a\.md: \.planning/PROJECT\.md:3$'
+assert_out "link-cycles: the link out of PROJECT.md counts" \
+  '^  \.planning/PROJECT\.md -> docs/a\.md: \.planning/PROJECT\.md:3$'
 assert_out "link-cycles: the link out of the codebase map counts" \
   '^  \.planning/codebase/STACK\.md -> docs/a\.md: \.planning/codebase/STACK\.md:3$'
 assert_out "link-cycles: the link into PROJECT.md counts" '^  docs/a\.md -> \.planning/PROJECT\.md: docs/a\.md:3$'
-assert_out "link-cycles: the link into the codebase map counts" '^  docs/a\.md -> \.planning/codebase/STACK\.md: docs/a\.md:3$'
+assert_out "link-cycles: the link into the codebase map counts" \
+  '^  docs/a\.md -> \.planning/codebase/STACK\.md: docs/a\.md:3$'
 
 D=$TMP/lc-ordinary-more
 make_env "$D"
-write_md "$D/repo" docs/a.md "Uses ${BT}.planning/ROADMAP.md${BT}, ${BT}.planning/STATE.md${BT} and ${BT}.planning/sub/v1-MILESTONE-AUDIT.md${BT}."
+write_md "$D/repo" docs/a.md \
+  "Uses ${BT}.planning/ROADMAP.md${BT}, ${BT}.planning/STATE.md${BT} and ${BT}.planning/sub/v1-MILESTONE-AUDIT.md${BT}."
 write_md "$D/repo" .planning/ROADMAP.md 'See [a](/docs/a.md).'
 write_md "$D/repo" .planning/STATE.md 'See [a](/docs/a.md).'
 write_md "$D/repo" .planning/sub/v1-MILESTONE-AUDIT.md 'See [a](/docs/a.md).'
@@ -1368,12 +1507,14 @@ assert_out "link-cycles: a cycle of four" '^cycle of 4 artifacts:$'
 D=$TMP/lc-generated
 make_env "$D"
 write_md "$D/repo" docs/a.md 'See [the rules](../.claude/CLAUDE.md).'
-sed "s|^Fixture project text\\.\$|Fixture project text, see ${BT}docs/a.md${BT}.|" "$D/repo/.claude/CLAUDE.md" >"$D/claude-md.new"
+sed "s|^Fixture project text\\.\$|Fixture project text, see ${BT}docs/a.md${BT}.|" "$D/repo/.claude/CLAUDE.md" \
+  >"$D/claude-md.new"
 cat "$D/claude-md.new" >"$D/repo/.claude/CLAUDE.md"
 commit_all "$D/repo" "a reference to docs/a.md inside a generated section"
 run_lint "$D" link-cycles
 assert_code "link-cycles: a reference inside a generated section is no link" 0
-assert_out "link-cycles: only the link into CLAUDE.md is counted" '^link-cycles: 1 links between 2 artifacts, no cycle$'
+assert_out "link-cycles: only the link into CLAUDE.md is counted" \
+  '^link-cycles: 1 dependency from 1 link between 2 artifacts, no cycle$'
 
 D=$TMP/lc-hand
 make_env "$D"
@@ -1383,7 +1524,8 @@ HAND_LINE=$(awk '/^A hand line with/ { print NR }' "$D/repo/.claude/CLAUDE.md")
 commit_all "$D/repo" "a reference to docs/a.md on a hand-written line"
 run_lint "$D" link-cycles
 assert_code "link-cycles: the same reference on a hand-written line is a link" 1
-assert_out "link-cycles: the line of CLAUDE.md is named" "^  \\.claude/CLAUDE\\.md -> docs/a\\.md: \\.claude/CLAUDE\\.md:$HAND_LINE\$"
+assert_out "link-cycles: the line of CLAUDE.md is named" \
+  "^  \\.claude/CLAUDE\\.md -> docs/a\\.md: \\.claude/CLAUDE\\.md:$HAND_LINE\$"
 
 D=$TMP/lc-newline
 make_env "$D"
@@ -1391,7 +1533,61 @@ write_md "$D/repo" "docs/x"$'\n'"y.md" 'A file name with a newline.'
 commit_all "$D/repo" "a Markdown path with a newline"
 run_lint "$D" link-cycles
 assert_code "link-cycles: a Markdown path with a newline" 1
-assert_out "link-cycles: the step says that it cannot read the path" '^link-cycles: a tracked Markdown path holds a newline'
+assert_out "link-cycles: the step says that it cannot read the path" \
+  '^link-cycles: a tracked Markdown path holds a newline'
+
+D=$TMP/lc-reference-title
+make_env "$D"
+write_md "$D/repo" docs/a.md '[ref]: <b.md> "A title"' "[other]: c.md 'Another title'"
+write_md "$D/repo" docs/b.md 'Back to [a](a.md).'
+write_md "$D/repo" docs/c.md 'Back to [a](a.md).'
+commit_all "$D/repo" "reference definitions with a title"
+run_lint "$D" link-cycles
+assert_code "link-cycles: a reference definition with a title" 1
+assert_out "link-cycles: a definition in angle brackets with a title is a link" \
+  '^  docs/a\.md -> docs/b\.md: docs/a\.md:3$'
+assert_out "link-cycles: a bare definition with a title is a link" '^  docs/a\.md -> docs/c\.md: docs/a\.md:4$'
+
+D=$TMP/lc-skill-dot
+make_env "$D"
+write_md "$D/repo" docs/a.md 'The skill is at .claude/skills/alpha.'
+write_md "$D/repo" .claude/skills/alpha/SKILL.md 'Back to [a](/docs/a.md).'
+commit_all "$D/repo" "a skill path at the end of a sentence"
+run_lint "$D" link-cycles
+assert_code "link-cycles: a skill path followed by the full stop of its sentence" 1
+assert_out "link-cycles: the trailing dot is not part of the skill name" \
+  '^  docs/a\.md -> \.claude/skills/alpha/: docs/a\.md:3$'
+
+D=$TMP/lc-symlink
+make_env "$D"
+write_md "$D/repo" docs/a.md 'See [b](b.md).'
+ln -s a.md "$D/repo/docs/b.md"
+commit_all "$D/repo" "a symlink named like a Markdown file"
+run_lint "$D" link-cycles
+assert_code "link-cycles: a symlinked Markdown file is no artifact" 0
+assert_out "link-cycles: nothing is read through the symlink" \
+  '^link-cycles: 0 dependencies from 0 links between 0 artifacts, no cycle$'
+
+D=$TMP/lc-deleted
+make_env "$D"
+write_md "$D/repo" docs/a.md 'See [b](b.md).'
+write_md "$D/repo" docs/b.md 'Back to [a](a.md).'
+commit_all "$D/repo" "two artifacts, one deleted from the working tree"
+rm "$D/repo/docs/b.md"
+run_lint "$D" link-cycles
+assert_code "link-cycles: a tracked file that is deleted from the working tree is no artifact" 0
+
+D=$TMP/lc-open-marker
+make_env "$D"
+write_md "$D/repo" docs/a.md 'See [the rules](../.claude/CLAUDE.md).'
+printf '\n<!-- GSD:extra-start source:fixture -->\nA generated line.\n\nA hand line with %s.\n' "${BT}docs/a.md${BT}" \
+  >>"$D/repo/.claude/CLAUDE.md"
+OPEN_LINE=$(awk '/^<!-- GSD:extra-start/ { print NR }' "$D/repo/.claude/CLAUDE.md")
+commit_all "$D/repo" "a GSD start marker with no end marker"
+run_lint "$D" link-cycles
+assert_code "link-cycles: a start marker with no end marker" 1
+assert_out "link-cycles: the file and line of the open marker are named" \
+  "^link-cycles: \\.claude/CLAUDE\\.md:$OPEN_LINE opens a GSD marker that no end marker closes"
 
 # ---------------------------------------------------------------------------------------------------------------------
 # GitHub Actions: log groups, annotations and the step summary
@@ -1406,7 +1602,8 @@ assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<
 assert_out "GitHub Actions: a failed step prints an error" '^::error title=lint::typos failed'
 assert_eq "GitHub Actions: only the failed step prints an error" "$(grep -c '^::error' <<<"$OUT")" "1"
 assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "14"
-assert_eq "GitHub Actions: the summary row of the failed step" "$(grep -c '^| typos | failed | [0-9]* |$' "$D/summary.md")" "1"
+assert_eq "GitHub Actions: the summary row of the failed step" \
+  "$(grep -c '^| typos | failed | [0-9]* |$' "$D/summary.md")" "1"
 
 D=$TMP/plain
 make_env "$D"

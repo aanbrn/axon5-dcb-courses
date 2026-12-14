@@ -24,8 +24,9 @@
 # writes from its current sources (see step_claude_md). It needs node and the GSD installation of the checkout, or of its
 # main checkout in a linked worktree; the Lint job fetches the pinned release in a workflow step of its own.
 # The link-cycles step fails when the links between the Markdown artifacts of the repository form a cycle, and prints
-# each cycle with the file and line of every link in it (see step_link_cycles). It reads tracked files with base-system
-# tools only. ADR-0029 defines what a link is, which artifacts there are and which files are records.
+# each cycle with the file and line of every link in it (see step_link_cycles). It needs no tool from mise: it lists the
+# tracked files with git and reads them with mktemp, awk, sort and sed (POSIX awk, so BSD and GNU alike). ADR-0029
+# defines what a link is, which artifacts there are and which files are records.
 # The shell-tests step runs every tracked shell test with the variables of a GitHub Actions runner set to decoys. It fails
 # when a test fails, and also when a test passes but starts a script of the repository with an inherited environment: it
 # prints one `inherited environment: <test> started <script>` line for each such start (see step_shell_tests).
@@ -609,13 +610,18 @@ step_claude_md() {
 # cycle. An artifact is a tracked Markdown file, except that a skill directory (.claude/skills/<name>/ with a tracked
 # SKILL.md) is one artifact. A link is one of three forms, resolved to an artifact (self links dropped):
 #   1. a Markdown link target, inline `](target)` or a reference definition `[label]: target`, without its #anchor, URL
-#      schemes and anchor-only targets skipped, a leading / meaning the repository root;
+#      schemes and anchor-only targets skipped, a leading / meaning the repository root. The target is read as in
+#      CommonMark: the <...> form may hold spaces, an unescaped ( ) pair is part of a bare target, a title may follow,
+#      and %XX escapes are decoded;
 #   2. a code span that is only a path with a / in it, ending in .md (and perhaps an #anchor), read from the repository
 #      root first and then from the directory of the source; a bare file name is no link, because several tracked files
 #      share one (README.md);
 #   3. a code span that is only the name of a skill, or any occurrence of .claude/skills/<name> in a line.
-# Plain-text citations (ADR-0013, D-16, a date) match no form. In .claude/CLAUDE.md the lines between GSD markers are
-# skipped, as the claude-md step delimits them: their sources own that text (ADR-0028). The step reads the whole tracked
+# Plain-text citations (ADR-0013, D-16, a date) match no form. Fenced code blocks are not read, because no reader sees
+# a link there: a fence opens with three or more backticks or tildes, indented by up to three spaces, and closes with at
+# least as many of the same character, as in CommonMark. In .claude/CLAUDE.md the lines between GSD markers are
+# skipped, as the claude-md step delimits them: their sources own that text (ADR-0028); a start marker with no end marker
+# fails the step, because it would hide every later line. The step reads the whole tracked
 # tree. The only path list is the record class below: a record stays an artifact, so a link into it counts as a
 # dependency, and the step reads no link out of it, because a link out of a record is a citation of its reason. ADR-0029
 # owns the class; a change of it amends the ADR and this list together. A path with a newline fails the step, because the
@@ -683,16 +689,92 @@ function emit(to) {
 function rel(p) {
   return norm(cur_dir == "" ? p : cur_dir "/" p)
 }
+function unpct(t,   out, k, h) {
+  out = ""
+  while ((k = index(t, "%")) > 0) {
+    h = toupper(substr(t, k + 1, 2))
+    if (h in hexchar) {
+      out = out substr(t, 1, k - 1) hexchar[h]
+      t = substr(t, k + 3)
+    } else {
+      out = out substr(t, 1, k)
+      t = substr(t, k + 1)
+    }
+  }
+  return out t
+}
+function title_end(s, i,   open, closer, c, n) {
+  open = substr(s, i, 1)
+  closer = (open == "(") ? ")" : open
+  n = length(s)
+  for (i++; i <= n; i++) {
+    c = substr(s, i, 1)
+    if (c == "\\") i++
+    else if (c == closer) return i
+  }
+  return 0
+}
+function dest_of(s, inline,   n, i, c, d, depth) {
+  dest_ok = 0
+  dest_end = 0
+  n = length(s)
+  i = 1
+  while (substr(s, i, 1) == " " || substr(s, i, 1) == "\t") i++
+  d = ""
+  if (substr(s, i, 1) == "<") {
+    for (i++; i <= n; i++) {
+      c = substr(s, i, 1)
+      if (c == "\\" && i < n && index(PUNCT, substr(s, i + 1, 1)) > 0) {
+        i++
+        d = d substr(s, i, 1)
+      } else if (c == "<") return ""
+      else if (c == ">") break
+      else d = d c
+    }
+    if (i > n) return ""
+    i++
+  } else {
+    depth = 0
+    for (; i <= n; i++) {
+      c = substr(s, i, 1)
+      if (c == "\\" && i < n && index(PUNCT, substr(s, i + 1, 1)) > 0) {
+        i++
+        d = d substr(s, i, 1)
+        continue
+      }
+      if (c == " " || c == "\t") break
+      if (c == "(") depth++
+      else if (c == ")") {
+        if (depth == 0) break
+        depth--
+      }
+      d = d c
+    }
+    if (depth != 0) return ""
+  }
+  if (inline) {
+    while (substr(s, i, 1) == " " || substr(s, i, 1) == "\t") i++
+    c = substr(s, i, 1)
+    if (c == "\"" || c == "'" || c == "(") {
+      i = title_end(s, i)
+      if (i == 0) return ""
+      i++
+      while (substr(s, i, 1) == " " || substr(s, i, 1) == "\t") i++
+    }
+    if (substr(s, i, 1) != ")") return ""
+    dest_end = i
+  }
+  dest_ok = 1
+  return d
+}
 function mdlink(t,   k, p) {
-  if (substr(t, 1, 1) == "<") t = substr(t, 2)
-  k = match(t, /[ \t>]/)
-  if (k > 0) t = substr(t, 1, k - 1)
   k = index(t, "#")
   if (k > 0) t = substr(t, 1, k - 1)
   k = index(t, "?")
   if (k > 0) t = substr(t, 1, k - 1)
   if (t == "") return
   if (t ~ /^[A-Za-z][A-Za-z0-9+.-]*:/) return
+  t = unpct(t)
   if (substr(t, 1, 1) == "/") p = norm(substr(t, 2))
   else p = rel(t)
   emit(art(p))
@@ -710,17 +792,21 @@ function span(c,   p, k, a) {
   if (a == "") a = art(rel(p))
   emit(a)
 }
-function linelinks(line,   rest, t, c, name) {
+function linelinks(line,   rest, t, c, name, k) {
   rest = line
-  while (match(rest, /\]\([^)]+\)/)) {
-    t = substr(rest, RSTART + 2, RLENGTH - 3)
-    rest = substr(rest, RSTART + RLENGTH)
-    mdlink(t)
+  while ((k = index(rest, "](")) > 0) {
+    rest = substr(rest, k + 2)
+    t = dest_of(rest, 1)
+    if (dest_ok) {
+      rest = substr(rest, dest_end + 1)
+      mdlink(t)
+    }
   }
   if (line ~ /^[ \t]*\[[^]]*\]:[ \t]*[^ \t]/) {
     t = line
     sub(/^[ \t]*\[[^]]*\]:[ \t]*/, "", t)
-    mdlink(t)
+    t = dest_of(t, 0)
+    if (dest_ok) mdlink(t)
   }
   rest = line
   while (match(rest, /`[^`]+`/)) {
@@ -736,12 +822,25 @@ function linelinks(line,   rest, t, c, name) {
     if (name in skill) emit(".claude/skills/" name "/")
   }
 }
-function scan(f,   line, hidden, guard) {
+function fence_line(line,   i, n, ch) {
+  i = 0
+  while (i < 3 && substr(line, i + 1, 1) == " ") i++
+  ch = substr(line, i + 1, 1)
+  if (ch != "`" && ch != "~") return ""
+  n = 0
+  while (substr(line, i + n + 1, 1) == ch) n++
+  if (n < 3) return ""
+  fence_n = n
+  fence_rest = substr(line, i + n + 1)
+  return ch
+}
+function scan(f,   line, hidden, opened, guard, fence, fence_len, ch) {
   cur_file = f
   cur_owner = art(f)
   cur_dir = dirname_of(f)
   cur_line = 0
   hidden = 0
+  fence = ""
   guard = (f == ".claude/CLAUDE.md")
   while ((getline line < f) > 0) {
     cur_line++
@@ -752,14 +851,29 @@ function scan(f,   line, hidden, guard) {
       }
       if (line ~ /^<!-- GSD:[a-z]+-start( .*)? -->$/) {
         hidden = 1
+        opened = cur_line
         continue
       }
+    }
+    ch = fence_line(line)
+    if (fence != "") {
+      if (ch == fence && fence_n >= fence_len && fence_rest ~ /^[ \t]*$/) fence = ""
+      continue
+    }
+    if (ch != "" && !(ch == "`" && index(fence_rest, "`") > 0)) {
+      fence = ch
+      fence_len = fence_n
+      continue
     }
     linelinks(line)
   }
   close(f)
+  # An unclosed marker would hide every later line without a word, so it fails the step.
+  if (hidden) print "link-cycles: " f ":" opened " opens a GSD marker that no end marker closes, so the step cannot tell which lines are generated" > problems
 }
 BEGIN {
+  PUNCT = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+  for (n = 1; n < 256; n++) hexchar[sprintf("%02X", n)] = sprintf("%c", n)
   while ((getline line < md) > 0) mdset[line] = 1
   while ((getline line < skills) > 0) skill[line] = 1
   while ((getline path < sources) > 0) scan(path)
@@ -770,7 +884,8 @@ AWK
 # link_cycles_components_awk_program: reads the links (from, to, file, line, tabs) on standard input, finds the strongly
 # connected components with Tarjan's algorithm and writes to the file named by cyc one line per link inside a component
 # of two or more artifacts: its smallest member, its size, from, to, file and line. It writes to the file named by stats
-# the number of distinct links, of artifacts with a link and of cycles.
+# the number of links (one per target, file and line), of dependencies (distinct pairs of artifacts), of artifacts with
+# a link and of cycles.
 link_cycles_components_awk_program() {
   cat <<'AWK'
 function note(v) {
@@ -833,7 +948,7 @@ END {
     if (c == comp[et[i]] && csize[c] > 1) printf "%s\t%d\t%s\t%s\t%s\t%d\n", cmin[c], csize[c], ef[i], et[i], eloc[i], eline[i] > cyc
   }
   close(cyc)
-  printf "%d %d %d\n", E, V, K > stats
+  printf "%d %d %d %d\n", n, E, V, K > stats
   close(stats)
 }
 AWK
@@ -866,9 +981,14 @@ END { flush() }
 AWK
 }
 
+# link_cycles_count <number> <singular> <plural>: the number with its noun in the right form.
+link_cycles_count() {
+  if [[ $1 -eq 1 ]]; then echo "$1 $2"; else echo "$1 $3"; fi
+}
+
 # link_cycles_check <work directory>: the whole step; prints what is wrong and returns 1, or prints one line and returns 0.
 link_cycles_check() {
-  local work=$1 path edges artifacts cycles tab
+  local work=$1 path links edges artifacts cycles tab
   tab=$(printf '\t')
   git ls-files -z >"$work/paths" || return 1
   : >"$work/md" || return 1
@@ -887,12 +1007,18 @@ link_cycles_check() {
   link_cycles_extract_awk_program >"$work/extract.awk" || return 1
   link_cycles_components_awk_program >"$work/components.awk" || return 1
   link_cycles_report_awk_program >"$work/report.awk" || return 1
-  awk -v md="$work/md" -v skills="$work/skills" -v sources="$work/sources" -f "$work/extract.awk" </dev/null \
-    >"$work/links.tsv" || return 1
+  awk -v md="$work/md" -v skills="$work/skills" -v sources="$work/sources" -v problems="$work/problems" \
+    -f "$work/extract.awk" </dev/null >"$work/links.tsv" || return 1
+  if [[ -s $work/problems ]]; then
+    cat "$work/problems"
+    return 1
+  fi
   awk -v cyc="$work/cycles.tsv" -v stats="$work/stats" -f "$work/components.awk" <"$work/links.tsv" || return 1
-  read -r edges artifacts cycles <"$work/stats" || return 1
+  read -r links edges artifacts cycles <"$work/stats" || return 1
   if [[ $cycles -eq 0 ]]; then
-    echo "link-cycles: $edges links between $artifacts artifacts, no cycle"
+    # One link is a target on a line; a dependency is a pair of artifacts, however many links join it.
+    echo "link-cycles: $(link_cycles_count "$edges" dependency dependencies) from $(link_cycles_count "$links" link links)" \
+      "between $(link_cycles_count "$artifacts" artifact artifacts), no cycle"
     return 0
   fi
   sort -t "$tab" -k1,1 -k3,3 -k4,4 -k5,5 -k6,6n "$work/cycles.tsv" >"$work/sorted.tsv" || return 1

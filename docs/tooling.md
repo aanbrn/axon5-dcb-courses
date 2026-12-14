@@ -452,8 +452,10 @@ mise x -- scripts/lint.sh
   does. That step has no token. A GSD pin bump and a new or changed project skill therefore regenerate the whole file in
   the same change (see [GSD updates](#gsd-updates) and [Tracked Claude Code files](#tracked-claude-code-files)).
 
-- **Link cycles.** The `link-cycles` step reads every tracked Markdown file with base-system tools only and fails when
-  the links between the artifacts form a cycle. What counts as a link, which files are artifacts and which are records
+- **Link cycles.** The `link-cycles` step lists the tracked files with `git`, reads every Markdown file with POSIX
+  `awk`, `sort`, `sed` and `mktemp`, so it needs no tool from mise, and fails when the links between the artifacts form
+  a cycle.
+  What counts as a link, which files are artifacts and which are records
   at the bottom of the graph are defined in
   [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md), and the step restates none of it. A
   failure prints each cycle with one line per link in it, `<from> -> <to>:` and the file and line of every link, and
@@ -474,7 +476,8 @@ mise x -- scripts/lint.sh
   covering every step once, when the token reaches a step other than `zizmor`, or when the workflow step that fetches
   the pinned GSD changes (it checks that step against the real workflow). It checks every step with fake tools, except
   that the `latin-script` cases run the real `rg` and `jq` on fixture repositories, the `link-cycles` cases run the real
-  `awk` and `sort` on them, and the `claude-md` cases use a fake `node` as the generator. The allowlist of that step lives under the governed `governance/` directory.
+  `awk` and `sort` on them, and the `claude-md` cases use a fake `node` as the generator. The allowlist of that step
+  lives under the governed `governance/` directory.
 - **Not part of it.** Qodana runs separately, through `scripts/qodana.sh` (see [Qodana](#qodana)).
 
 ## Prose and spelling
@@ -996,8 +999,8 @@ Only these files under `.claude/` are tracked:
 - `.claude/skills/<name>/SKILL.md` of the two vendored Kotlin backend skills (`dependency-conflict-resolver` and
   `spring-context-di-reasoning`), a third narrow exception that admits nothing else in those directories
   ([Vendored skills](#vendored-skills)).
-- The project skills ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md)), each admitted by name in `.gitignore`:
-  the whole directory of one and only the `SKILL.md` of every other, a fourth narrow exception until the
+- The project skills ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md)), each admitted by name in
+  `.gitignore`: the whole directory of one and only the `SKILL.md` of every other, a fourth narrow exception until the
   repository-local plugin exists.
 
 The GSD installation and `settings.local.json` stay ignored. The project's own skills are to live in a
