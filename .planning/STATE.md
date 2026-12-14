@@ -384,6 +384,7 @@ Recent decisions affecting current work:
 | 261213-sp9 | Regenerate CLAUDE.md and gate its GSD-managed sections in lint and CI (part A) | 2026-12-13 | 3e94efb6 | [261213-sp9-add-a-local-gate-against-edits-inside-th](./quick/261213-sp9-add-a-local-gate-against-edits-inside-th/) |
 | 261213-v8a | Deny agent edits inside the generated CLAUDE.md sections, ADR-0028 and the upstream records (part B) | 2026-12-13 | 5f10ec4f | [261213-v8a-claude-md-managed-section-gate-part-b-de](./quick/261213-v8a-claude-md-managed-section-gate-part-b-de/) |
 | 261213-wqa | Fix the compiler errors in detekt's analysis (Kotlin version alignment) and fail detekt tasks that report compiler errors | 2026-12-14 | 2e6f5466 | [261213-wqa-fix-the-compiler-errors-in-detekt-s-anal](./quick/261213-wqa-fix-the-compiler-errors-in-detekt-s-anal/) |
+| 217 | Update the label sync to ghaction-github-labeler v7 (files input, no checkout, self-triggering dry run) | 2026-12-14 | cdfd5b3b | — |
 | 261214-ad2 | Prepare an upstream contribution to detekt for the missing Kotlin language/API version fallback (UP-0035), unpublished | 2026-12-14 | 014140c3 | [261214-ad2-prepare-an-upstream-contribution-to-dete](./quick/261214-ad2-prepare-an-upstream-contribution-to-dete/) |
 
 ## Deferred Items
