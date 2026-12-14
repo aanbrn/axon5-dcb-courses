@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-13T23:59:50.816Z"
-last_activity: 2026-12-13
+last_updated: "2026-12-14T08:21:46.255Z"
+last_activity: 2026-12-14
 last_activity_desc: "quick task 261208-dao shipped as PR #105"
-state_head: 2e6f546676bf8b91eecff4290f6d74277c808341
+state_head: 014140c3efc801f6ccf4e8729e524431befe23fb
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-14 - Completed quick task 261213-wqa: Fix the compiler errors in detekt's analysis (Kotlin version alignment) and fail detekt tasks that report compiler errors
+Last activity: 2026-12-14 - Completed quick task 261214-ad2: Prepare an upstream contribution to detekt for the missing Kotlin language/API version fallback (UP-0035), unpublished
 
 Progress: [██░░░░░░░░] 23%
 
@@ -133,6 +133,7 @@ Recent decisions affecting current work:
 - [Phase 03]: ADRs that depart from aggregate practice open their Context with a scenario-led `Coming from aggregates` subsection, gated by `scripts/adr/reader-test.sh` and `scripts/adr/shape-check.sh` (DOC-03, G-03-116); the rule is to reach the Phase 13 site (SEED-261201-dw3)
 - [2026-12-12]: No check lets a model decide whether a text is clear; reader-role reviews give findings only and the author alone confirms clarity (ADR-0013, second amendment of 2026-12-12). `scripts/adr/reader-test.sh` was removed and the narrative reader gate of 261212-qvx was dropped after its calibration failed (quick task 261212-vcw)
 - [Quick 261213-wqa]: detekt analyses each module compilation at its compiler's Kotlin language and API version; a detekt task whose analysis reports compiler errors fails the build (`DetektCompilerErrorGate`); build-logic's precompiled scripts are analysed in `detektPrecompiledScripts`, the one task outside that gate (UP-0017).
+- [Quick 261214-ad2]: UP-0035 records that the detekt Gradle plugin passes no Kotlin language or API version when the compile task sets none; a fix (the Kotlin Gradle plugin's default, passed only for the plugin's own CLI, inside the range that CLI accepts and with no version in the task's free compiler arguments) and the issue and pull request drafts are reviewed and stay unpublished until the author approves them
 
 ### Pending Todos
 
@@ -383,6 +384,7 @@ Recent decisions affecting current work:
 | 261213-sp9 | Regenerate CLAUDE.md and gate its GSD-managed sections in lint and CI (part A) | 2026-12-13 | 3e94efb6 | [261213-sp9-add-a-local-gate-against-edits-inside-th](./quick/261213-sp9-add-a-local-gate-against-edits-inside-th/) |
 | 261213-v8a | Deny agent edits inside the generated CLAUDE.md sections, ADR-0028 and the upstream records (part B) | 2026-12-13 | 5f10ec4f | [261213-v8a-claude-md-managed-section-gate-part-b-de](./quick/261213-v8a-claude-md-managed-section-gate-part-b-de/) |
 | 261213-wqa | Fix the compiler errors in detekt's analysis (Kotlin version alignment) and fail detekt tasks that report compiler errors | 2026-12-14 | 2e6f5466 | [261213-wqa-fix-the-compiler-errors-in-detekt-s-anal](./quick/261213-wqa-fix-the-compiler-errors-in-detekt-s-anal/) |
+| 261214-ad2 | Prepare an upstream contribution to detekt for the missing Kotlin language/API version fallback (UP-0035), unpublished | 2026-12-14 | 014140c3 | [261214-ad2-prepare-an-upstream-contribution-to-dete](./quick/261214-ad2-prepare-an-upstream-contribution-to-dete/) |
 
 ## Deferred Items
 
