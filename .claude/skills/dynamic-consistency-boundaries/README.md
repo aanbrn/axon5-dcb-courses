@@ -15,7 +15,8 @@ GSD maps it to agents through `agent_skills` (ADR-0004).
 
 ## Why vendored
 
-AxonIQ does not publish the skill in its marketplace `AxonIQ/agent-skills`.
+AxonIQ does not publish the skill in its marketplace `AxonIQ/agent-skills`. Once a marketplace publishes it, a plugin
+pinned by commit replaces this directory and the copy is deleted (ADR-0014).
 
 ## Version caveat
 
@@ -56,4 +57,7 @@ gh api 'repos/AxonIQ/AxonFramework/git/trees/f521585912e2915d086158f62e1e6e2c351
 5. Run the verification above, `reuse lint` and `bash scripts/test-doctor.sh`.
 
 Check whenever Renovate proposes an Axon Framework update and before planning a phase that designs DCB decisions. No
-Renovate manager tracks this skill.
+Renovate manager tracks this skill, for two reasons. A custom manager could change only the commit in this file, while
+copying the new files needs post-upgrade commands that Renovate runs only where its operator allows them, so its pull
+request would leave the pin and the content disagreeing. And a tracker of the framework's main branch would propose
+nearly every framework commit, although this skill changes rarely.

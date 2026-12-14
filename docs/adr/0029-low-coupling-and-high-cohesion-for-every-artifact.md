@@ -194,9 +194,9 @@ A "no" is a finding. It is never a verdict on whether a text is clear, which the
 ### A cycle check that counts the links out of every record
 
 - Good, because it applies one definition to every file.
-- Bad, because a record cites the reasons it was written for, so it links to many later artifacts and sibling records. The
-  graph measured 59 artifacts in one component, plus a cycle of three upstream records (0004, 0005 and 0020), and the
-  research estimated about 20 sentences to change, 12 forward ADR links and about 35 back links from ADRs.
+- Bad, because a record cites the reasons it was written for, so it links to many later artifacts and sibling records.
+  The graph measured 59 artifacts in one component, plus a cycle of three upstream records (0004, 0005 and 0020), and
+  the research estimated about 20 sentences to change, 12 forward ADR links and about 35 back links from ADRs.
 
 ### Alternative C (chosen)
 
@@ -228,13 +228,13 @@ A "no" is a finding. It is never a verdict on whether a text is clear, which the
 
 - Measurement of 2026-12-14 on commit 6699acdc, with the definition above:
 
-  | Record class                                                            | Artifacts in the cycle | Places to change |
-  | ----------------------------------------------------------------------- | ---------------------- | ---------------- |
-  | D: `.planning/` left out by path                                        | 11                     | 26               |
-  | C (chosen): planning history and `.planning/REQUIREMENTS.md` as records | 13                     | 28               |
-  | B: planning history as records, requirements ordinary                   | 14                     | 31               |
-  | A: all of `.planning/` ordinary                                         | 16                     | 35               |
-  | Links out of every record counted (third option)                        | 59, and a cycle of 3   | not measured     |
+  | Record class                                                 | Artifacts in the cycle | Places to change |
+  | ------------------------------------------------------------ | ---------------------- | ---------------- |
+  | D: `.planning/` left out by path                             | 11                     | 26               |
+  | C (chosen): planning history and the requirements as records | 13                     | 28               |
+  | B: planning history as records, requirements ordinary        | 14                     | 31               |
+  | A: all of `.planning/` ordinary                              | 16                     | 35               |
+  | Links out of every record counted (third option)             | 59, and a cycle of 3   | not measured     |
 
   The first research counted ten artifacts in the cycle, because its file set left out the Vale README, the root
   README, `docs/quick-start.md` and all of `.planning/`. The root README and `docs/quick-start.md` dropped out when a
