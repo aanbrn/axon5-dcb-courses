@@ -137,7 +137,23 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-
+- [2026-11-27] [planning] Choose frontend state management by weighing all alternatives — [todo file](.planning/todos/pending/2026-11-27-choose-frontend-state-management-by-weighing-all-alternative.md)
+- [2026-11-28] [docs] Find a minimal reproduction for UP-0015 — [todo file](.planning/todos/pending/2026-11-28-find-a-minimal-reproduction-for-up-0015.md)
+- [2026-11-30] [tooling] Check the CICD-02 image build on the containerd image store — [todo file](.planning/todos/pending/2026-11-30-check-cicd-02-image-build-on-containerd-store.md)
+- [2026-11-30] [tooling] Check the spike-wrap-up output path when adopting the skills plugin — [todo file](.planning/todos/pending/2026-11-30-check-spike-wrap-up-output-path-when-adopting-the-skills-plugin.md)
+- [2026-11-30] [planning] Choose the documentation-site tool and record it in an ADR — [todo file](.planning/todos/pending/2026-11-30-choose-documentation-site-tool.md)
+- [2026-11-30] [docs] Decide the JSON key form of ID-keyed maps — [todo file](.planning/todos/pending/2026-11-30-decide-json-key-form-of-id-keyed-maps.md)
+- [2026-11-30] [docs] Link slice pages to the aggregate comparison in DOC-07 — [todo file](.planning/todos/pending/2026-11-30-link-slice-pages-to-aggregate-comparison.md)
+- [2026-11-30] [planning] Rename the interim milestone audit to v1.0 at the v1 audit — [todo file](.planning/todos/pending/2026-11-30-rename-the-interim-milestone-audit-to-v1-0-at-the-v1-audit.md)
+- [2026-12-07] [tooling] Re-enable Gradle lock file maintenance with a seven-day cooldown when Gradle lockfiles land — [todo file](.planning/todos/pending/2026-12-07-re-enable-gradle-lock-file-maintenance-with-a-seven-day-cool.md)
+- [2026-12-09] [tooling] Adopt the Feature-Sliced Design skill and the frontend agent skills — [todo file](.planning/todos/pending/2026-12-09-adopt-the-feature-sliced-design-skill-and-frontend-skills.md)
+- [2026-12-10] [planning] Extract the learnings of phases 1, 2 and 3 before planning Phase 4 — [todo file](.planning/todos/pending/2026-12-10-extract-the-learnings-of-phases-1-2-and-3-before-planning-ph.md)
+- [2026-12-10] [planning] Plan Phase 4 and review its plans with Codex — [todo file](.planning/todos/pending/2026-12-10-plan-phase-4-and-review-its-plans-with-codex.md) — Needs - Run `/gsd-plan-phase 4`.
+- [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
+- [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
+- [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
+- [2026-12-14] [tooling] Run fresh-agent reviews on Opus by default — [todo file](.planning/todos/pending/2026-12-14-run-fresh-agent-reviews-on-opus-by-default.md)
+- [2026-12-14] [tooling] Teach writing-for-readers to go from general to specific — [todo file](.planning/todos/pending/2026-12-14-teach-writing-for-readers-to-go-from-general-to-specific.md)
 
 ### Blockers/Concerns
 
