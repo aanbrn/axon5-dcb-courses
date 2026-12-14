@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-14T11:38:48.113Z"
-last_activity: 2026-12-14
-last_activity_desc: Extracted the learnings of phases 1-3 (every plan, summary, verification, UAT and review disposition read in full)
-state_head: 40ee2674575960353e95bcbd6879afe15d6e22ce
+last_updated: "2026-12-14T22:54:56.629Z"
+last_activity: 2026-12-15
+last_activity_desc: "Completed quick task 261214-ssv: Write ADR-0029 on low coupling and high cohesion, add the link-cycles lint step, audit every skill, ADR, template and docs/tooling.md"
+state_head: bcde003980d6d93b9a62051b7d9c7c7af16e4b5c
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-14 - Extracted the learnings of phases 1-3 (every plan, summary, verification, UAT and review disposition read in full)
+Last activity: 2026-12-15 - Completed quick task 261214-ssv: Write ADR-0029 on low coupling and high cohesion, add the link-cycles lint step, audit every skill, ADR, template and docs/tooling.md
 
 Progress: [██░░░░░░░░] 23%
 
@@ -413,6 +413,7 @@ Recent decisions affecting current work:
 | 261214-nzr | Run fresh-agent reviews on Opus by default: the reader-pass command uses --model opus and docs/tooling.md Reviews states the model rule | 2026-12-14 | 871c6906 | [261214-nzr-do-the-todo-planning-todos-pending-2026-12-14-run-fresh-agen](./quick/261214-nzr-do-the-todo-planning-todos-pending-2026-12-14-run-fresh-agen/) |
 | 261214-nzs | Teach writing-for-readers the detail tree (about 5-7 points per level) and make the skill self-contained, with no links to other documents | 2026-12-14 | 669568f4 | [261214-nzs-do-the-todo-planning-todos-pending-2026-12-14-teach-writing](./quick/261214-nzs-do-the-todo-planning-todos-pending-2026-12-14-teach-writing/) |
 | 261214-nzt | Record in orchestrate-gsd the governance rerun after the label and turning auto-merge off before a further push | 2026-12-14 | 23747daf | [261214-nzt-record-in-claude-skills-orchestrate-gsd-skill-md-section-shi](./quick/261214-nzt-record-in-claude-skills-orchestrate-gsd-skill-md-section-shi/) |
+| 261214-ssv | Write ADR-0029 on low coupling and high cohesion, add the link-cycles lint step, audit every skill, ADR, template and docs/tooling.md | 2026-12-15 | bcde0039 | [261214-ssv-write-adr-0029-on-low-coupling-and-high-](./quick/261214-ssv-write-adr-0029-on-low-coupling-and-high-/) |
 
 ## Deferred Items
 

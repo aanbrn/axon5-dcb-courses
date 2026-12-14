@@ -72,7 +72,8 @@ Done by quick task 261214-ssv.
   decides `context_window` in `.planning/config.json` before `/gsd-plan-phase 4`, because the plan workflow loads the
   earlier phases' files only from 500000 up.
 - The todo "Route the learnings of phases 1-3 to their owners" can now use the owner definition of ADR-0029.
-- Twelve audit todos are filed, one per violating artifact. `writing-for-readers` keeps its existing todo.
+- Twenty-four audit todos are filed, one per violating artifact: twelve from the first audit and twelve from the
+  full-read audit of the ADRs below. `writing-for-readers` keeps its existing todo.
 
 ### Audit verdicts
 
