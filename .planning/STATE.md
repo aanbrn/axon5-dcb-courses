@@ -151,7 +151,7 @@ Recent decisions affecting current work:
 - [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
-- [2026-12-13] [docs] Research an unambiguous way to edit the GSD-managed CLAUDE.md — [todo file](.planning/todos/pending/2026-12-13-research-an-unambiguous-way-to-edit-the-gsd-managed-claude-md.md)
+- [2026-12-14] [tooling] Run fresh-agent reviews on Opus by default — [todo file](.planning/todos/pending/2026-12-14-run-fresh-agent-reviews-on-opus-by-default.md)
 
 ### Blockers/Concerns
 
