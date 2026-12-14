@@ -8,12 +8,8 @@ description: Writing discipline for every text a person reads, told as a story f
 Follow this skill for every text that a person reads, from the first draft to the check before anyone sees it. It holds
 the order of a text for readers and the reader pass of the reviews. Facts and publication rules live elsewhere.
 
-## Start here
-
-- `upstream-contribution` holds the upstream rules and facts on top of ADR-0013. This skill never repeats them.
-- The commands of the review passes are in `docs/tooling.md`, section "Reviews".
-- No check lets a model decide whether a text is clear. The check below and the reader pass give findings only, never a
-  verdict, and the clarity of a text is confirmed by the author alone (ADR-0013, second amendment of 2026-12-12).
+No check lets a model decide whether a text is clear. The check below and the reader pass give findings only, never a
+verdict, and the clarity of a text is confirmed by the author alone (ADR-0013, second amendment of 2026-12-12).
 
 ## Why
 
@@ -72,12 +68,11 @@ Framework 4 aggregates, and the author who decides between options.
 ## By kind of text
 
 - Upstream issue: the symptom as a user meets it, what was run, what was expected, the steps and the output, and at most
-  one pointer to the likely place. ADR-0013 and the form of the target project decide the headings, and the scenario
-  opens the first free-text field of a form.
+  one pointer to the likely place. The form of the target project decides the headings, and the scenario opens the
+  first free-text field of a form.
 - Forum topic: why the answer is needed, the problem underneath in one paragraph, cases grouped by meaning with the
   mechanism first and then the effect, and one clear question.
-- Pull request body: the shape that `upstream-contribution` names. Its first paragraph says what a user of the project
-  gains.
+- Pull request body: its first paragraph says what a user of the project gains.
 - Reply in a running thread: the first sentence answers the question that was asked. Never retell what the thread
   already knows.
 - README or documentation page: choose the kind of page first (tutorial, how-to, reference or explanation, as Diataxis
@@ -107,9 +102,8 @@ The reader pass below finds more in a text that matters and, like this check, gi
 ## Reader pass in the reviews
 
 The fresh agent and Codex each run it as a separate run from the fact check, with the text and one reader line and
-nothing else: no repository, no records, no account of the work. The commands are in `docs/tooling.md`, section
-"Reviews". The pass gives findings only, never a verdict, and the author alone confirms that the text is clear. Paste
-this brief and fill `<reader>` and `<text>`:
+nothing else: no repository, no records, no account of the work. The pass gives findings only, never a verdict, and the
+author alone confirms that the text is clear. Paste this brief and fill `<reader>` and `<text>`:
 
 ```text
 Read the text below once, from the top, as this reader: <reader>. You have nothing else: no repository, no records, no
@@ -126,8 +120,7 @@ Give no overall verdict on whether the text is clear or ready.
 The text: <text>
 ```
 
-A Codex request appends the two sentences that `docs/tooling.md` requires of every Codex request. Never add a remark
-about the size of the text or a target size to either request.
+Never add a remark about the size of the text or a target size to either request.
 
 Triage is one rule for every kind of text, an upstream issue draft included (ADR-0013, amendment of 2026-12-12). The
 author's agent judges every finding of the fact pass and of the reader pass by one question: does the change make the
@@ -146,7 +139,7 @@ meaning fuller or clearer for the reader, with no length norm in either directio
 - No length norms: no counts of words, sentences or paragraphs, in either direction. The about 5-7 of the detail tree
   counts the points at one level of the tree, never words, sentences, paragraphs or the length of a text.
 - It is not a style or AI-tell checker.
-- Facts, publication steps and the upstream form rules stay in `upstream-contribution` and ADR-0013.
+- It holds how to write only, not facts, publication steps or form rules.
 - It is no clarity gate: neither its check nor the reader pass decides that a text is clear, the author does.
 
 ## Sources
