@@ -48,7 +48,7 @@ index 53a99290f1..50b5c1d429 100644
      // gradle-public-api is consumed compile-only across every source set: production code,
      // tests, fixtures, and functional tests all rely on Gradle types provided by the runtime
 diff --git a/detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt b/detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt
-index 2bb26d6ae3..66fc592ca1 100644
+index 2bb26d6ae3..e35fa2c781 100644
 --- a/detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt
 +++ b/detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt
 @@ -1,5 +1,6 @@
@@ -110,13 +110,14 @@ index 2bb26d6ae3..66fc592ca1 100644
          )
          /* Note: jvmTarget convention is also set in setCreateBaselineTaskDefaults. There may be a race between setting
             it here as well, but they should both set the same value. This should possibly be revisited in the future. */
-@@ -135,6 +140,69 @@ internal fun Project.registerJvmCompilationCreateBaselineTask(
+@@ -135,6 +140,70 @@ internal fun Project.registerJvmCompilationCreateBaselineTask(
      }
  }
  
 +/**
-+ * The language versions that the detekt CLI of this release accepts, which are the ones that the Kotlin compiler it is
-+ * built on supports. Both ends are read from that compiler when this plugin is built.
++ * The language versions that the detekt CLI of this release accepts, from the first supported version to the last entry
++ * of `LanguageVersion` in the Kotlin compiler it is built on. Both ends are read when this plugin is built. The CLI
++ * checks each entry, and this range assumes that there is no gap between them.
 + */
 +internal val cliLanguageVersions: ClosedRange<StdlibKotlinVersion> = run {
 +    val first = BuildConfig.FIRST_SUPPORTED_LANGUAGE_VERSION.toStdlibKotlinVersion()
@@ -135,8 +136,8 @@ index 2bb26d6ae3..66fc592ca1 100644
 + * - [freeCompilerArgs], those of the detekt task, carry no language or API version, which would be the build's own
 + *   choice that a default must not contradict.
 + *
-+ * A version set on the detekt task itself wins over its convention. The API version follows a language version that is
-+ * set there.
++ * A version set on the detekt task itself wins over its convention. When the compile task sets no API version, the API
++ * version follows a language version that is set there.
 + *
 + * Outside this promise are a build that replaces the CLI through the `detekt` configuration or `detektClasspath`, which
 + * chose its own tool, a `kotlin.compilerVersion` that makes the compiler differ from the default of the Kotlin Gradle
