@@ -74,7 +74,9 @@ explains or verifies promised behaviour.
 - Ask the author before adding behaviour that the brief did not ask for.
 - Collapse characterisation tests into compact table-driven ones.
 - The body holds the problem, the solution, the migration, one paragraph on the alternative and the verification, and
-  every part makes the meaning fuller or clearer for the maintainer (ADR-0013, amendment of 2026-12-12).
+  every part makes the meaning fuller or clearer for the maintainer (ADR-0013, amendment of 2026-12-12). Each part opens
+  with its top level before its details, the detail tree of `writing-for-readers`. Reason: UP-0035 on 2026-12-14, whose
+  Solution, Behavior change and Verification sections read clearly only after that rewrite.
 - The scope of a fix follows ADR-0013, amendment of 2026-12-08.
 
 Reason: the UP-0004 resolver grew to about 1900 lines, 47 tests and a body of 1100 words by 2026-12-08, mostly through
