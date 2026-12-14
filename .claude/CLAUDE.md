@@ -513,6 +513,9 @@ by their descriptions.
   squash auto-merge.
 - **No half measures.** When a gate fails or a check is flawed, fix the root cause (the check itself when it is wrong)
   and finish. Never offer to ship with a known open item or to defer the fix.
+- **Simplest first.** Before showing a change, a plan or a text, compare it with the smallest one that fully meets the
+  goal. Every piece beyond it needs a failure a user would actually meet; otherwise cut it. Never cut what the goal
+  needs: a case a user meets, a test of promised behaviour, or a check that guards a real failure.
 - **Verify after every fix round.** After a code fixer, an executor or your own edit, run the `verify-touched-modules`
   checks before the next gate, in the main session too.
 - **Lint before every push.** Run `mise x -- scripts/lint.sh` after committing, and `scripts/qodana.sh` when Kotlin
