@@ -1,0 +1,195 @@
+diff --git a/detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt b/detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt
+index 2bb26d6ae3..99c0cdc582 100644
+--- a/detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt
++++ b/detekt-gradle-plugin/src/main/kotlin/dev/detekt/gradle/plugin/internal/SharedTasks.kt
+@@ -13,6 +13,7 @@ import org.gradle.api.provider.Provider
+ import org.gradle.api.tasks.TaskProvider
+ import org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode
+ import org.jetbrains.kotlin.gradle.dsl.KotlinBaseExtension
++import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+ import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
+ import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
+ import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
+@@ -41,12 +42,8 @@ internal fun Project.registerJvmCompilationDetektTask(
+             classes,
+             siblingTask.flatMap { it.friendPaths.elements }
+         )
+-        detektTask.apiVersion.convention(
+-            siblingTask.flatMap { it.compilerOptions.apiVersion }.map { it.version }
+-        )
+-        detektTask.languageVersion.convention(
+-            siblingTask.flatMap { it.compilerOptions.languageVersion }.map { it.version }
+-        )
++        detektTask.apiVersion.convention(siblingTask.effectiveApiVersion())
++        detektTask.languageVersion.convention(siblingTask.effectiveLanguageVersion())
+         /* Note: jvmTarget convention is also set in setDetektTaskDefaults. There may be a race between setting it here
+            as well, but they should both set the same value. This should possibly be revisited in the future. */
+         detektTask.jvmTarget.convention(
+@@ -100,12 +97,8 @@ internal fun Project.registerJvmCompilationCreateBaselineTask(
+             classes,
+             siblingTask.flatMap { it.friendPaths.elements }
+         )
+-        createBaselineTask.apiVersion.convention(
+-            siblingTask.flatMap { it.compilerOptions.apiVersion }.map { it.version }
+-        )
+-        createBaselineTask.languageVersion.convention(
+-            siblingTask.flatMap { it.compilerOptions.languageVersion }.map { it.version }
+-        )
++        createBaselineTask.apiVersion.convention(siblingTask.effectiveApiVersion())
++        createBaselineTask.languageVersion.convention(siblingTask.effectiveLanguageVersion())
+         /* Note: jvmTarget convention is also set in setCreateBaselineTaskDefaults. There may be a race between setting
+            it here as well, but they should both set the same value. This should possibly be revisited in the future. */
+         createBaselineTask.jvmTarget.convention(
+@@ -135,6 +128,23 @@ internal fun Project.registerJvmCompilationCreateBaselineTask(
+     }
+ }
+ 
++/**
++ * The language version the Kotlin compiler uses for the compile task: the one set on the task, or the default of the
++ * Kotlin Gradle plugin when the task sets none.
++ */
++private fun Provider<KotlinJvmCompile>.effectiveLanguageVersion(): Provider<String> =
++    languageVersionOrDefault().map { it.version }
++
++/**
++ * The API version the Kotlin compiler uses for the compile task: the one set on the task, or the effective language
++ * version, as the compiler defaults it.
++ */
++private fun Provider<KotlinJvmCompile>.effectiveApiVersion(): Provider<String> =
++    flatMap { it.compilerOptions.apiVersion }.orElse(languageVersionOrDefault()).map { it.version }
++
++private fun Provider<KotlinJvmCompile>.languageVersionOrDefault(): Provider<KotlinVersion> =
++    flatMap { it.compilerOptions.languageVersion }.orElse(KotlinVersion.DEFAULT)
++
+ internal fun Project.mapExplicitArgMode(): Provider<String> =
+     provider {
+         val kotlinExtension = extensions.getByType(KotlinBaseExtension::class.java)
+diff --git a/detekt-gradle-plugin/src/test/kotlin/dev/detekt/gradle/DetektJvmSpec.kt b/detekt-gradle-plugin/src/test/kotlin/dev/detekt/gradle/DetektJvmSpec.kt
+index b4c6bc1b5e..4287083091 100644
+--- a/detekt-gradle-plugin/src/test/kotlin/dev/detekt/gradle/DetektJvmSpec.kt
++++ b/detekt-gradle-plugin/src/test/kotlin/dev/detekt/gradle/DetektJvmSpec.kt
+@@ -4,9 +4,15 @@ import dev.detekt.gradle.plugin.DetektPlugin
+ import dev.detekt.gradle.testkit.DslGradleRunner
+ import dev.detekt.gradle.testkit.ProjectLayout
+ import org.assertj.core.api.Assertions.assertThat
++import org.gradle.api.Project
+ import org.gradle.kotlin.dsl.apply
+ import org.gradle.kotlin.dsl.repositories
++import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptions
++import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+ import org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper
++import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
++import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
++import org.junit.jupiter.api.Nested
+ import org.junit.jupiter.api.Test
+ 
+ class DetektJvmSpec {
+@@ -47,11 +53,22 @@ class DetektJvmSpec {
+         assertThat(argumentString).doesNotContain("--report md:")
+         assertThat(argumentString).contains("--classpath")
+         assertThat(argumentString).contains("--analysis-mode full")
+-        assertThat(argumentString).doesNotContain("--api-version")
+-        assertThat(argumentString).doesNotContain("--language-version")
++        assertThat(argumentString).contains("--api-version ${project.kotlinMajorMinor()}")
++        assertThat(argumentString).contains("--language-version ${project.kotlinMajorMinor()}")
+         assertThat(argumentString).contains("--fail-on-severity error")
+     }
+ 
++    @Test
++    fun `configures detekt create baseline task main with the default Kotlin versions`() {
++        val project = gradleRunner.buildProject()
++
++        val baselineTask = project.tasks.getByPath("detektBaselineMain") as DetektCreateBaselineTask
++        val argumentString = baselineTask.arguments.joinToString(" ")
++
++        assertThat(argumentString).contains("--api-version ${project.kotlinMajorMinor()}")
++        assertThat(argumentString).contains("--language-version ${project.kotlinMajorMinor()}")
++    }
++
+     @Test
+     fun `configures detekt type resolution task test`() {
+         val project = gradleRunner.buildProject()
+@@ -70,4 +87,83 @@ class DetektJvmSpec {
+         assertThat(argumentString).contains("--language-version 1.6")
+         assertThat(argumentString).contains("--fail-on-severity error")
+     }
++
++    @Nested
++    inner class `When the Kotlin compile task sets only the language version` {
++        val gradleRunner = jvmRunner { it.languageVersion.set(KotlinVersion.KOTLIN_2_1) }
++
++        @Test
++        fun `the API version of detekt type resolution task follows the language version`() {
++            val project = gradleRunner.buildProject()
++
++            val detektTask = project.tasks.getByPath("detektMain") as Detekt
++            val argumentString = detektTask.arguments.joinToString(" ")
++
++            assertThat(argumentString).contains("--language-version 2.1")
++            assertThat(argumentString).contains("--api-version 2.1")
++        }
++
++        @Test
++        fun `the API version of detekt create baseline task follows the language version`() {
++            val project = gradleRunner.buildProject()
++
++            val baselineTask = project.tasks.getByPath("detektBaselineMain") as DetektCreateBaselineTask
++            val argumentString = baselineTask.arguments.joinToString(" ")
++
++            assertThat(argumentString).contains("--language-version 2.1")
++            assertThat(argumentString).contains("--api-version 2.1")
++        }
++    }
++
++    @Nested
++    inner class `When the Kotlin compile task sets the language and the API version` {
++        val gradleRunner = jvmRunner {
++            it.languageVersion.set(KotlinVersion.KOTLIN_2_1)
++            it.apiVersion.set(KotlinVersion.KOTLIN_2_0)
++        }
++
++        @Test
++        fun `detekt type resolution task passes both versions unchanged`() {
++            val project = gradleRunner.buildProject()
++
++            val detektTask = project.tasks.getByPath("detektMain") as Detekt
++            val argumentString = detektTask.arguments.joinToString(" ")
++
++            assertThat(argumentString).contains("--language-version 2.1")
++            assertThat(argumentString).contains("--api-version 2.0")
++        }
++
++        @Test
++        fun `detekt create baseline task passes both versions unchanged`() {
++            val project = gradleRunner.buildProject()
++
++            val baselineTask = project.tasks.getByPath("detektBaselineMain") as DetektCreateBaselineTask
++            val argumentString = baselineTask.arguments.joinToString(" ")
++
++            assertThat(argumentString).contains("--language-version 2.1")
++            assertThat(argumentString).contains("--api-version 2.0")
++        }
++    }
++
++    private fun jvmRunner(compilerOptions: (KotlinJvmCompilerOptions) -> Unit): DslGradleRunner =
++        DslGradleRunner(
++            projectLayout = ProjectLayout(numberOfSourceFilesInRootPerSourceDir = 1),
++            buildFileName = "build.gradle.kts",
++            projectScript = {
++                apply<KotlinPluginWrapper>()
++                apply<DetektPlugin>()
++                repositories {
++                    mavenCentral()
++                }
++                tasks.named("compileKotlin", KotlinJvmCompile::class.java) {
++                    compilerOptions(it.compilerOptions)
++                }
++            },
++        ).also(DslGradleRunner::setupProject)
++
++    /**
++     * The Kotlin version that the compiler uses by default is the major and minor version of the Kotlin Gradle plugin,
++     * so the expected value is read from the plugin's version, not from the plugin's own default.
++     */
++    private fun Project.kotlinMajorMinor(): String = getKotlinPluginVersion().split(".").take(2).joinToString(".")
+ }
