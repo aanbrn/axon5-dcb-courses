@@ -24,8 +24,9 @@
 # writes from its current sources (see step_claude_md). It needs node and the GSD installation of the checkout, or of its
 # main checkout in a linked worktree; the Lint job fetches the pinned release in a workflow step of its own.
 # The link-cycles step fails when the links between the Markdown artifacts of the repository form a cycle, and prints
-# each cycle with the file and line of every link in it (see step_link_cycles). It reads tracked files with base-system
-# tools only. ADR-0029 defines what a link is, which artifacts there are and which files are records.
+# each cycle with the file and line of every link in it (see step_link_cycles). It needs no tool from mise: it lists the
+# tracked files with git and reads them with mktemp, awk, sort and sed (POSIX awk, so BSD and GNU alike). ADR-0029
+# defines what a link is, which artifacts there are and which files are records.
 # The shell-tests step runs every tracked shell test with the variables of a GitHub Actions runner set to decoys. It fails
 # when a test fails, and also when a test passes but starts a script of the repository with an inherited environment: it
 # prints one `inherited environment: <test> started <script>` line for each such start (see step_shell_tests).

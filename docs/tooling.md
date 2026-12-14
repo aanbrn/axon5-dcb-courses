@@ -452,8 +452,10 @@ mise x -- scripts/lint.sh
   does. That step has no token. A GSD pin bump and a new or changed project skill therefore regenerate the whole file in
   the same change (see [GSD updates](#gsd-updates) and [Tracked Claude Code files](#tracked-claude-code-files)).
 
-- **Link cycles.** The `link-cycles` step reads every tracked Markdown file with base-system tools only and fails when
-  the links between the artifacts form a cycle. What counts as a link, which files are artifacts and which are records
+- **Link cycles.** The `link-cycles` step lists the tracked files with `git`, reads every Markdown file with POSIX
+  `awk`, `sort`, `sed` and `mktemp`, so it needs no tool from mise, and fails when the links between the artifacts form
+  a cycle.
+  What counts as a link, which files are artifacts and which are records
   at the bottom of the graph are defined in
   [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md), and the step restates none of it. A
   failure prints each cycle with one line per link in it, `<from> -> <to>:` and the file and line of every link, and
