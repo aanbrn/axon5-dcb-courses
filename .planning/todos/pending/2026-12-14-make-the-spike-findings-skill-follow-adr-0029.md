@@ -1,0 +1,37 @@
+---
+created: 2026-12-14T15:40:54.706Z
+title: Make the spike-findings skill follow ADR-0029
+area: tooling
+severity: minor
+files:
+  - .claude/skills/spike-findings-axon5-dcb-courses/SKILL.md
+  - docs/adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md
+---
+
+## Problem
+
+The audit of quick task 261214-ssv found that the `references/` of
+`.claude/skills/spike-findings-axon5-dcb-courses/SKILL.md` state, as rules for the builder, decisions that ADRs own,
+which breaks rule 2 of ADR-0029 (one owner, no copy). The reading covered the heading list and rules of the four
+references, not every line:
+
+- `references/decision-capture-and-retries.md` lines 40-47 and 62-66 restate the retry placement, the 5.4.2 warning and
+  the own `ConflictRetryingCommandBus`, which ADR-0024 (amendment of 2026-12-05) and ADR-0027 own. Lines 8-10 restate the
+  decorator choice of ADR-0006.
+- `references/kotlin-ids-tags-serialization.md` lines 73-84 restate the tag resolver, entity-ID and sealed-result
+  decisions of ADR-0007, and line 84 the `proxyBeanMethods` rule of `.planning/codebase/CONVENTIONS.md` lines 258-259.
+- `references/container-images.md` lines 52-60 restate the buildpack settings of ADR-0008.
+- `references/axon-server-runtime.md` lines 45-59 restate what ADR-0005 and ADR-0011 own.
+
+Rule 1 holds: every reference is the proven pattern of one spike area. Links in the reference files point to the owners
+(for example line 43 to the upstream record), so rule 3 holds.
+
+GSD's spike wrap-up generated this skill and may regenerate it, so an edit by hand can be overwritten. The fix has to
+survive a regeneration or be made at its source.
+
+## Solution
+
+After ADR-0029 merges, in its own change: decide with the author whether the skill stays a snapshot of the spike (a
+record, with a date, that is not read as current rules) or points to the ADRs for every rule that has an owner. Check
+first how a GSD wrap-up regenerates the files, and place the change where it survives. Review the change with the
+review question of ADR-0029.
