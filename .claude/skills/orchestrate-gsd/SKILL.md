@@ -136,3 +136,15 @@ Until the pull request merges, two rules hold.
     still in progress (`cancel-in-progress`), so the run that counts is the newest one created after the label.
   - Reason: pull request #168 on 2026-12-14. The run of its opening failed without the label, the author added the
     label three minutes later, and the run of the `labeled` event turned `governance-success` green.
+- A further commit is to be pushed to a pull request whose auto-merge is enabled (step 4). Turn auto-merge off first.
+  - Run `gh pr merge <N> --disable-auto`, then `gh pr view <N> --json state,autoMergeRequest`. It must show the state
+    `OPEN` and no auto-merge request (`autoMergeRequest` is null).
+  - Push, then enable auto-merge again with step 4 once the branch holds everything that should merge. A fix after the
+    verification also follows "Verification before the merge".
+  - When the state is `MERGED`, the commits go to `main` in a new pull request from a new `gsd/phase-<N>-<slug>` branch,
+    as pull request #169 did.
+  - Why: with auto-merge on, GitHub squash-merges as soon as `ci-success` and `governance-success` pass and then
+    deletes the head branch (`delete_branch_on_merge`). A push after that still succeeds: it recreates the branch with
+    no pull request, and its commits never reach `main`.
+  - Reason: pull request #168 merged on 2026-12-14 before two further pushes to its branch, whose commits reached `main`
+    only through pull request #169.
