@@ -1,13 +1,48 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic
 
+import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
+import java.nio.file.Files
 import java.nio.file.Path
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+
+private const val GATE_REGION = "region DetektCompilerErrorGate"
+private const val GATE_SOURCE =
+    "src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DetektCompilerErrorGate.kt"
+private const val BUILD_SCRIPT = "build.gradle.kts"
+
+/** The packages that Gradle Kotlin scripts import by default and that the gate class uses. */
+private val GRADLE_DEFAULT_IMPORT_PACKAGES = setOf("org.gradle.api", "org.gradle.api.logging", "org.gradle.api.tasks")
+
+/**
+ * The code of the region `DetektCompilerErrorGate` of [file], without blank lines and comments, trimmed.
+ *
+ * Fails with a message that names [file] when the region is missing, appears more than once or has no end.
+ */
+private fun gateRegion(file: Path): List<String> {
+    val lines = Files.readAllLines(file)
+    val starts = lines.indices.filter { lines[it].trim() == "// $GATE_REGION" }
+    check(starts.size == 1) { "$file must hold exactly one line '// $GATE_REGION', but holds ${starts.size}." }
+    val end = lines.indices.firstOrNull { it > starts.single() && lines[it].trim() == "// endregion" }
+    checkNotNull(end) { "The region $GATE_REGION of $file has no '// endregion' line." }
+    return lines
+        .subList(starts.single() + 1, end)
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("//") && !it.startsWith("/*") && !it.startsWith("*") }
+}
+
+/** The text of [file] without the lines of its region `DetektCompilerErrorGate`. */
+private fun textOutsideRegion(file: Path): String {
+    val lines = Files.readAllLines(file)
+    val start = lines.indexOfFirst { it.trim() == "// $GATE_REGION" }
+    val end = lines.indexOfFirst { it.trim() == "// endregion" }
+    return (lines.take(start) + lines.drop(end + 1)).joinToString("\n")
+}
 
 /** Proves each quality gate fails the build on a violation instead of passing silently. */
 class QualityGatesFunctionalTest {
@@ -32,6 +67,69 @@ class QualityGatesFunctionalTest {
 
         result.task(":lib:detektMain")?.outcome shouldBe TaskOutcome.FAILED
         result.output shouldContain "UndocumentedPublicClass"
+    }
+
+    @Test
+    fun `a compiler error in detekt's analysis fails detekt`() {
+        val fixture = GradleFixture.standard(projectDir)
+        // The directory is analysed by detekt only; the Kotlin compile never sees it, so the unresolved type below is
+        // an error of detekt's analysis and no other task can fail first.
+        fixture.file(
+            "lib/build.gradle.kts",
+            """
+                ${GradleFixture.HEADER}
+                plugins { id("courses.kotlin-library") }
+
+                tasks.named<SourceTask>("detektMain") { source("src/detektOnly/kotlin") }
+
+                """
+                .trimIndent(),
+        )
+        fixture.file(
+            "lib/src/detektOnly/kotlin/fixture/Unresolved.kt",
+            """
+                ${GradleFixture.HEADER}
+                package fixture
+
+                /** A value whose declared type exists nowhere. */
+                internal val missing: MissingType? = null
+
+                """
+                .trimIndent(),
+        )
+
+        val result = fixture.runAndFail(":lib:detektMain")
+
+        result.task(":lib:detektMain")?.outcome shouldBe TaskOutcome.FAILED
+        result.output shouldContain "detekt reported 1 compiler error in the analysis of :lib:detektMain"
+    }
+
+    @Test
+    fun `build-logic's own detekt gate is the convention's gate`() {
+        val buildLogic =
+            Path.of(checkNotNull(System.getProperty("buildLogic")) { "System property 'buildLogic' is not set" })
+        val original = buildLogic.resolve(GATE_SOURCE)
+        val script = buildLogic.resolve(BUILD_SCRIPT)
+
+        val originalRegion = gateRegion(original)
+        val scriptRegion = gateRegion(script)
+
+        withClue(
+            "The region $GATE_REGION of $BUILD_SCRIPT differs from the one in $GATE_SOURCE; change both together.",
+        ) {
+            scriptRegion shouldBe originalRegion
+        }
+        withClue("$BUILD_SCRIPT must attach the gate to the detekt tasks of build-logic outside the region.") {
+            textOutsideRegion(script) shouldContain "DetektCompilerErrorGate.attachTo("
+        }
+        // The copy has no imports of its own, so it may name only what a Gradle Kotlin script imports by default.
+        val imports =
+            Files.readAllLines(original).filter { it.startsWith("import ") }.map { it.removePrefix("import ") }
+        withClue(
+            "$GATE_SOURCE may import only default imports of Gradle Kotlin scripts, or the copy would not compile.",
+        ) {
+            imports.filterNot { it.substringBeforeLast('.') in GRADLE_DEFAULT_IMPORT_PACKAGES } shouldBe emptyList()
+        }
     }
 
     @Test

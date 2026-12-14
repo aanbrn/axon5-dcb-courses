@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import dev.detekt.gradle.Detekt
+
 plugins {
     `kotlin-dsl`
     alias(libs.plugins.detekt)
@@ -38,20 +40,65 @@ detekt {
 }
 
 // The kotlin-dsl plugin generates plugin adapters (such as `Courses_rootPlugin`) and accessors under
-// `build/generated-sources`; nobody writes them, so detektMain analyses the hand-written sources
-// only, while the compiled output stays on detekt's classpath for type resolution.
-tasks.named<dev.detekt.gradle.Detekt>("detektMain") {
-    setSource(layout.projectDirectory.dir("src/main/kotlin"))
-}
+// `build/generated-sources`; nobody writes them, so detektMain analyses the hand-written `.kt` sources
+// only, while the compiled output stays on detekt's classpath for type resolution. The precompiled script
+// plugins (`*.gradle.kts`) are analysed by `detektPrecompiledScripts` below, because detekt cannot resolve
+// them and the compiler-error gate that covers this task would fail on them.
+val detektMain =
+    tasks.named<Detekt>("detektMain") {
+        setSource(layout.projectDirectory.dir("src/main/kotlin"))
+        setIncludes(listOf("**/*.kt"))
+    }
+
+// detekt has no Gradle script definition, so for the implicit `Project` receiver, the default imports and the
+// generated accessors of a precompiled script plugin it reports compiler errors, hundreds of them in the eight scripts.
+// Rules that need type information still report the script code whose types resolve without the receiver, so the
+// scripts keep type-resolved analysis, in a task of their own that stays outside the compiler-error gate. The task
+// takes its type resolution from `detektMain`, the way the stale-suppression analysis of a module takes it from the
+// type-resolved task. `*.gradle.kts` matches only the files directly under `src/main/kotlin`, which is where the
+// plugins are.
+// UPSTREAM: UP-0017 detekt has no Gradle script definition, so this task stays outside the compiler-error gate.
+val detektPrecompiledScripts =
+    tasks.register<Detekt>("detektPrecompiledScripts") {
+        description = "Analyses the precompiled script plugins with type resolution, outside the compiler-error gate."
+        setSource(layout.projectDirectory.dir("src/main/kotlin"))
+        setIncludes(listOf("*.gradle.kts"))
+        config.setFrom(detekt.config)
+        buildUponDefaultConfig.convention(detekt.buildUponDefaultConfig)
+        libraries.from(detektMain.map { it.libraries })
+        friendPaths.from(detektMain.map { it.friendPaths })
+        apiVersion.convention(detektMain.flatMap { it.apiVersion })
+        languageVersion.convention(detektMain.flatMap { it.languageVersion })
+        jvmTarget.convention(detektMain.flatMap { it.jvmTarget })
+        jdkHome.convention(detektMain.flatMap { it.jdkHome })
+        optIn.convention(detektMain.flatMap { it.optIn })
+        noJdk.convention(detektMain.flatMap { it.noJdk })
+        // `freeCompilerArgs` is @Incubating in detekt, and Qodana's UnstableApiUsage gate allows no suppression, so the
+        // property is read and set by name.
+        setProperty(
+            "freeCompilerArgs",
+            detektMain.flatMap { task ->
+                (task.property("freeCompilerArgs") as ListProperty<*>).map { arguments ->
+                    arguments.map { it.toString() }
+                }
+            },
+        )
+        multiPlatformEnabled.convention(detektMain.flatMap { it.multiPlatformEnabled })
+    }
 
 // The detekt plugin wires only its plain task into `check`. The type-resolved task of each Kotlin
 // compilation is looked up by the plugin's naming (`detekt` plus the compilation name; the plugin's
 // constant for it is internal), and `tasks.named` makes a renamed task fail configuration instead of
-// silently dropping the gate. `configureEach` also covers the `functionalTest` compilation.
+// silently dropping the gate. `configureEach` also covers the `functionalTest` compilation. Each of these tasks
+// fails on compiler errors in detekt's analysis, as the tasks of every module do; `detektPrecompiledScripts` does
+// not (UP-0017).
 kotlin.target.compilations.configureEach {
-    val typeResolvedDetekt = tasks.named("detekt" + name.replaceFirstChar { it.uppercase() })
+    val typeResolvedDetekt = tasks.named<Detekt>("detekt" + name.replaceFirstChar { it.uppercase() })
     tasks.named("check") { dependsOn(typeResolvedDetekt) }
+    typeResolvedDetekt.configure { DetektCompilerErrorGate.attachTo(this) }
 }
+
+tasks.named("check") { dependsOn(detektPrecompiledScripts) }
 
 dokka {
     dokkaPublications.html { failOnWarning.set(true) }
@@ -84,6 +131,105 @@ class PluginClasspath(@get:Classpath val classpath: FileCollection) : CommandLin
 class TestKitHome(@get:Internal val directory: Provider<String>) : CommandLineArgumentProvider {
     override fun asArguments(): List<String> = listOf("-DtestKitDir=" + directory.get())
 }
+
+// The compiler-error gate that the module conventions attach to the detekt tasks of every module, here for the
+// type-resolved detekt tasks of build-logic itself. The original is `DetektCompilerErrorGate` in
+// `src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DetektCompilerErrorGate.kt`. This build script cannot
+// load classes of the build it configures, so the region below is a verbatim copy. A shared class would need a third
+// build to host it, and `QualityGatesFunctionalTest` fails when the two regions differ, so a change goes into both. The
+// copy needs no imports, because the Gradle Kotlin DSL imports the packages of its types by default.
+// region DetektCompilerErrorGate
+/**
+ * Fails a detekt task whose analysis reported compiler errors.
+ *
+ * detekt analyses with its own Kotlin compiler. When that compiler cannot resolve code, because the project is newer
+ * than detekt's Kotlin, a classpath entry is missing or the code relies on a compiler plugin that detekt does not
+ * apply, the rules that need type resolution can miss findings. detekt has no option to fail on such errors and writes
+ * them to no report: it prints one header line, `There were N compiler errors found during analysis.`, and the task
+ * stays green. The gate reads that line from the output of its own task and fails the task with a message that names
+ * the task and the count.
+ *
+ * Gradle hands a task-level output listener the output of every task that runs at the same time, so the gate keeps only
+ * what is written on the thread that runs the actions of its task. Its state exists only during execution, because the
+ * configuration cache serializes the gate with its task and a JDK buffer captured at configuration time does not
+ * serialize. Use [attachTo] to wire a gate to a task. One gate is shared by the two actions of its task, which keeps
+ * its identity under the configuration cache.
+ *
+ * The gate works only while detekt runs in the Gradle process: with the Gradle property `detekt.use.worker.api` set to
+ * `true` the output would arrive on another thread and the gate would stay silent. It also depends on the text of
+ * detekt's header. The functional test `a compiler error in detekt's analysis fails detekt` pins both, and the suite
+ * runs again on every change of the version catalog and the Gradle version.
+ *
+ * `build-logic/build.gradle.kts` holds a verbatim copy of this region, because a build script cannot load classes of
+ * the build it configures. `QualityGatesFunctionalTest` fails when the two differ, so a change goes into both.
+ */
+class DetektCompilerErrorGate private constructor(private val taskPath: String) : StandardOutputListener {
+    @Volatile private var thread: Thread? = null
+    @Volatile private var buffer: StringBuilder? = null
+
+    /** Keeps [output] when it is written on the thread that runs the actions of the gated task. */
+    override fun onOutput(output: CharSequence) {
+        val current = buffer
+        if (current != null && Thread.currentThread() === thread) {
+            synchronized(current) { current.append(output) }
+        }
+    }
+
+    private fun start(task: Task) {
+        thread = Thread.currentThread()
+        buffer = StringBuilder()
+        task.logging.addStandardOutputListener(this)
+        task.logging.addStandardErrorListener(this)
+    }
+
+    private fun verify(task: Task) {
+        task.logging.removeStandardOutputListener(this)
+        task.logging.removeStandardErrorListener(this)
+        val current = checkNotNull(buffer) { "The compiler-error gate of $taskPath did not start." }
+        val text = synchronized(current) { current.toString() }
+        val count = HEADER.find(text)?.groupValues?.get(1)?.toInt() ?: return
+        val noun = if (count == 1) "error" else "errors"
+        throw VerificationException(
+            "detekt reported $count compiler $noun in the analysis of $taskPath, so rules that need type " +
+                "resolution can miss findings. List them by setting `debug` to true on the task and running it with " +
+                "`--rerun`; docs/tooling.md names the known causes.",
+        )
+    }
+
+    private class StartAction(private val gate: DetektCompilerErrorGate) : Action<Task> {
+        override fun execute(task: Task) {
+            gate.start(task)
+        }
+    }
+
+    private class VerifyAction(private val gate: DetektCompilerErrorGate) : Action<Task> {
+        override fun execute(task: Task) {
+            gate.verify(task)
+        }
+    }
+
+    /** The detekt header that the gate looks for, and the entry point that wires a gate to a task. */
+    companion object {
+        /** The first sentence of detekt's header; its first group is the number of compiler errors. */
+        private val HEADER = Regex("There were (\\d+) compiler errors found during analysis\\.")
+
+        /**
+         * Adds a gate to [task]: its start action runs first and its verify action runs after the other actions. The
+         * gate names the task by its path, with the name of its build in front when that build is an included one, read
+         * now because a task may not reach its project while it runs. So the task of build-logic reads
+         * `:build-logic:detektMain` and not `:detektMain`.
+         */
+        fun attachTo(task: Task) {
+            val gradle = task.project.gradle
+            val buildPrefix = if (gradle.parent == null) "" else ":" + gradle.rootProject.name
+            val gate = DetektCompilerErrorGate(buildPrefix + task.path)
+            task.doFirst(StartAction(gate))
+            task.doLast(VerifyAction(gate))
+        }
+    }
+}
+
+// endregion
 
 // A frozen copy of this build's jar for the TestKit fixtures that load the conventions from an injected classpath.
 // Fixtures that include this directory as a build rebuild its `build/libs` and `build/classes` while other test JVMs
@@ -161,6 +307,9 @@ tasks
             .dir("src/main/kotlin")
             .withPropertyName("conventionSources")
             .withPathSensitivity(PathSensitivity.RELATIVE)
+        // The copy of the compiler-error gate lives in this script, and a test compares it with the one in
+        // `conventionSources`, so a change of the script alone must rerun the tests instead of reusing a result.
+        inputs.file("build.gradle.kts").withPropertyName("buildScript").withPathSensitivity(PathSensitivity.RELATIVE)
         systemProperty("buildLogic", layout.projectDirectory.asFile.absolutePath)
         systemProperty("repoRoot", layout.projectDirectory.dir("..").asFile.absolutePath)
         systemProperty("catalog", layout.projectDirectory.file("../gradle/libs.versions.toml").asFile.absolutePath)
