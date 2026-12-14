@@ -126,7 +126,7 @@ last_mapped_at: 2026-12-06
 **CI Pipeline:** GitHub Actions, every action pinned by commit SHA with a version comment (`actions/checkout` v7.0.1,
 `actions/setup-java` v6.3.0, `actions/setup-node` v7.1.0, `gradle/actions/setup-gradle` v6.4.1, `jdx/mise-action`
 v5.3.0, `actions/cache` v6.1.0, `actions/upload-artifact` v7.0.2, `github/codeql-action` v4.39.5,
-`ossf/scorecard-action` v2.6.0, `crazy-max/ghaction-github-labeler` v6.0.0).
+`ossf/scorecard-action` v2.6.0, `crazy-max/ghaction-github-labeler` v7.0.0).
 - `.github/workflows/ci.yml` - jobs `build`, `integration-test` (all suites plus aggregated Kover coverage),
   `functional-test` (build-logic TestKit lanes), `compose-smoke` (real stack, host and in-network scenarios), `lint`
   (actionlint, zizmor, shellcheck, editorconfig-checker, reuse, typos, Vale, renormalisation, Renovate config
