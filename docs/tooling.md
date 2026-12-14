@@ -645,7 +645,7 @@ UP-0035 (quick task 261214-ad2, 2026-12-14), where the fresh-agent passes ran on
 of the reviews does not suffer, because the second view comes from Codex, a model of another family (the paragraph
 above). On those reviews Fable found the design-level problems and Codex found the task-level cases that Fable missed,
 so Opus and Codex stay the independent pair at a lower cost. The review briefs in the skills `writing-for-readers` and
-`upstream-contribution` name no model and send the reader to this section, so a change of the model is made here.
+`upstream-contribution` name no model, so a change of the model is made here.
 
 **Setup.** Install the CLI with `brew install --cask codex`, sign in with `codex login` (a ChatGPT sign-in in the
 browser), and check the state with `codex login status`. `scripts/doctor.sh` checks the installation while
