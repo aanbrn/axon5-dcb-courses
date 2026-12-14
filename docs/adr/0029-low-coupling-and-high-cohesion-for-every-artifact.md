@@ -104,7 +104,9 @@ An artifact is a tracked Markdown file, except that a skill directory (`.claude/
 
 - A Markdown link target, inline as `](target)` or as a reference definition `[label]: target`, without its `#anchor`.
   URL schemes and anchor-only targets are skipped. A target that starts with `/` is read from the repository root, any
-  other from the directory of the source file.
+  other from the directory of the source file. The target is read as CommonMark reads it: the `<...>` form may hold
+  spaces, a bare target may hold balanced parentheses, a title may follow, and `%XX` escapes are decoded (`d%20e.md` is
+  `d e.md`). Text that CommonMark would not take as a link, such as a bare target with a space in it, is no link.
 - A code span that is only a path with at least one `/` in it, ending in `.md`, with an optional `#anchor`. It is read
   from the repository root first and then from the directory of the source.
 - A code span that is only the name of a skill, or any occurrence of `.claude/skills/<name>` in a line.

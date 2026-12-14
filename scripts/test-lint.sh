@@ -1355,6 +1355,60 @@ commit_all "$D/repo" "a fence that never closes"
 run_lint "$D" link-cycles
 assert_code "link-cycles: an unclosed fence hides the rest of the file" 0
 
+# Link targets are read as in CommonMark: percent escapes, the <...> form, parentheses and titles.
+D=$TMP/lc-percent
+make_env "$D"
+write_md "$D/repo" docs/c.md 'See [d](d%20e.md).'
+write_md "$D/repo" "docs/d e.md" 'Back to [c](c.md).'
+commit_all "$D/repo" "a cycle through a name with a space, written with a percent escape"
+run_lint "$D" link-cycles
+assert_code "link-cycles: a percent escape resolves to a name with a space" 1
+assert_out "link-cycles: the escaped target is named by its path" '^  docs/c\.md -> docs/d e\.md: docs/c\.md:3$'
+assert_out "link-cycles: the link back is named" '^  docs/d e\.md -> docs/c\.md: docs/d e\.md:3$'
+
+D=$TMP/lc-angle
+make_env "$D"
+write_md "$D/repo" docs/c.md 'See [d](<d e.md> "a title") and [x](<missing file.md>).'
+write_md "$D/repo" "docs/d e.md" 'Back to [c](c.md).'
+commit_all "$D/repo" "a cycle through a name with a space, written in angle brackets"
+run_lint "$D" link-cycles
+assert_code "link-cycles: an angle-bracket target may hold spaces" 1
+assert_out "link-cycles: the angle-bracket target is named by its path" '^  docs/c\.md -> docs/d e\.md: docs/c\.md:3$'
+
+D=$TMP/lc-parens
+make_env "$D"
+write_md "$D/repo" docs/c.md 'See [f](f(1).md), then [g](g\(2\).md "t (x)") and [h](h.md (a title)).'
+write_md "$D/repo" "docs/f(1).md" 'Back to [c](c.md).'
+write_md "$D/repo" "docs/g(2).md" 'Back to [c](c.md).'
+write_md "$D/repo" docs/h.md 'Back to [c](c.md).'
+commit_all "$D/repo" "targets with parentheses and titles"
+run_lint "$D" link-cycles
+assert_code "link-cycles: parentheses and titles in a target" 1
+assert_out "link-cycles: a balanced pair of parentheses is part of the target" '^  docs/c\.md -> docs/f\(1\)\.md: docs/c\.md:3$'
+assert_out "link-cycles: an escaped pair of parentheses is part of the target" '^  docs/c\.md -> docs/g\(2\)\.md: docs/c\.md:3$'
+assert_out "link-cycles: a title in parentheses ends the target" '^  docs/c\.md -> docs/h\.md: docs/c\.md:3$'
+
+D=$TMP/lc-utf8
+make_env "$D"
+write_md "$D/repo" docs/c.md 'See [d](note%C3%A9.md).'
+write_md "$D/repo" $'docs/note\xc3\xa9.md' 'Back to [c](c.md).'
+commit_all "$D/repo" "a cycle through a name with a non-ASCII letter, written with percent escapes"
+run_lint "$D" link-cycles
+assert_code "link-cycles: percent escapes of a UTF-8 name resolve" 1
+assert_out "link-cycles: the escaped UTF-8 target is named" '^  docs/c\.md -> docs/note.*\.md: docs/c\.md:3$'
+
+D=$TMP/lc-malformed
+make_env "$D"
+write_md "$D/repo" docs/a.md \
+  'An unclosed [b](b.md and a space in a bare target [b](b c.md) are no links.' \
+  'A broken angle form [b](<b.md) and a stray percent [b](100%.md) are none either.' \
+  'A title that never ends [b](b.md "title) is none.'
+write_md "$D/repo" docs/b.md 'See [a](a.md).'
+write_md "$D/repo" "docs/b c.md" 'See [a](a.md).'
+commit_all "$D/repo" "link-like text that is no link"
+run_lint "$D" link-cycles
+assert_code "link-cycles: link-like text that CommonMark does not read as a link" 0
+
 D=$TMP/lc-not-links
 make_env "$D"
 write_md "$D/repo" docs/a.md \

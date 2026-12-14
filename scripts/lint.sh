@@ -609,7 +609,9 @@ step_claude_md() {
 # cycle. An artifact is a tracked Markdown file, except that a skill directory (.claude/skills/<name>/ with a tracked
 # SKILL.md) is one artifact. A link is one of three forms, resolved to an artifact (self links dropped):
 #   1. a Markdown link target, inline `](target)` or a reference definition `[label]: target`, without its #anchor, URL
-#      schemes and anchor-only targets skipped, a leading / meaning the repository root;
+#      schemes and anchor-only targets skipped, a leading / meaning the repository root. The target is read as in
+#      CommonMark: the <...> form may hold spaces, an unescaped ( ) pair is part of a bare target, a title may follow,
+#      and %XX escapes are decoded;
 #   2. a code span that is only a path with a / in it, ending in .md (and perhaps an #anchor), read from the repository
 #      root first and then from the directory of the source; a bare file name is no link, because several tracked files
 #      share one (README.md);
@@ -685,16 +687,92 @@ function emit(to) {
 function rel(p) {
   return norm(cur_dir == "" ? p : cur_dir "/" p)
 }
+function unpct(t,   out, k, h) {
+  out = ""
+  while ((k = index(t, "%")) > 0) {
+    h = toupper(substr(t, k + 1, 2))
+    if (h in hexchar) {
+      out = out substr(t, 1, k - 1) hexchar[h]
+      t = substr(t, k + 3)
+    } else {
+      out = out substr(t, 1, k)
+      t = substr(t, k + 1)
+    }
+  }
+  return out t
+}
+function title_end(s, i,   open, closer, c, n) {
+  open = substr(s, i, 1)
+  closer = (open == "(") ? ")" : open
+  n = length(s)
+  for (i++; i <= n; i++) {
+    c = substr(s, i, 1)
+    if (c == "\\") i++
+    else if (c == closer) return i
+  }
+  return 0
+}
+function dest_of(s, inline,   n, i, c, d, depth) {
+  dest_ok = 0
+  dest_end = 0
+  n = length(s)
+  i = 1
+  while (substr(s, i, 1) == " " || substr(s, i, 1) == "\t") i++
+  d = ""
+  if (substr(s, i, 1) == "<") {
+    for (i++; i <= n; i++) {
+      c = substr(s, i, 1)
+      if (c == "\\" && i < n && index(PUNCT, substr(s, i + 1, 1)) > 0) {
+        i++
+        d = d substr(s, i, 1)
+      } else if (c == "<") return ""
+      else if (c == ">") break
+      else d = d c
+    }
+    if (i > n) return ""
+    i++
+  } else {
+    depth = 0
+    for (; i <= n; i++) {
+      c = substr(s, i, 1)
+      if (c == "\\" && i < n && index(PUNCT, substr(s, i + 1, 1)) > 0) {
+        i++
+        d = d substr(s, i, 1)
+        continue
+      }
+      if (c == " " || c == "\t") break
+      if (c == "(") depth++
+      else if (c == ")") {
+        if (depth == 0) break
+        depth--
+      }
+      d = d c
+    }
+    if (depth != 0) return ""
+  }
+  if (inline) {
+    while (substr(s, i, 1) == " " || substr(s, i, 1) == "\t") i++
+    c = substr(s, i, 1)
+    if (c == "\"" || c == "'" || c == "(") {
+      i = title_end(s, i)
+      if (i == 0) return ""
+      i++
+      while (substr(s, i, 1) == " " || substr(s, i, 1) == "\t") i++
+    }
+    if (substr(s, i, 1) != ")") return ""
+    dest_end = i
+  }
+  dest_ok = 1
+  return d
+}
 function mdlink(t,   k, p) {
-  if (substr(t, 1, 1) == "<") t = substr(t, 2)
-  k = match(t, /[ \t>]/)
-  if (k > 0) t = substr(t, 1, k - 1)
   k = index(t, "#")
   if (k > 0) t = substr(t, 1, k - 1)
   k = index(t, "?")
   if (k > 0) t = substr(t, 1, k - 1)
   if (t == "") return
   if (t ~ /^[A-Za-z][A-Za-z0-9+.-]*:/) return
+  t = unpct(t)
   if (substr(t, 1, 1) == "/") p = norm(substr(t, 2))
   else p = rel(t)
   emit(art(p))
@@ -712,17 +790,21 @@ function span(c,   p, k, a) {
   if (a == "") a = art(rel(p))
   emit(a)
 }
-function linelinks(line,   rest, t, c, name) {
+function linelinks(line,   rest, t, c, name, k) {
   rest = line
-  while (match(rest, /\]\([^)]+\)/)) {
-    t = substr(rest, RSTART + 2, RLENGTH - 3)
-    rest = substr(rest, RSTART + RLENGTH)
-    mdlink(t)
+  while ((k = index(rest, "](")) > 0) {
+    rest = substr(rest, k + 2)
+    t = dest_of(rest, 1)
+    if (dest_ok) {
+      rest = substr(rest, dest_end + 1)
+      mdlink(t)
+    }
   }
   if (line ~ /^[ \t]*\[[^]]*\]:[ \t]*[^ \t]/) {
     t = line
     sub(/^[ \t]*\[[^]]*\]:[ \t]*/, "", t)
-    mdlink(t)
+    t = dest_of(t, 0)
+    if (dest_ok) mdlink(t)
   }
   rest = line
   while (match(rest, /`[^`]+`/)) {
@@ -785,6 +867,8 @@ function scan(f,   line, hidden, guard, fence, fence_len, ch) {
   close(f)
 }
 BEGIN {
+  PUNCT = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+  for (n = 1; n < 256; n++) hexchar[sprintf("%02X", n)] = sprintf("%c", n)
   while ((getline line < md) > 0) mdset[line] = 1
   while ((getline line < skills) > 0) skill[line] = 1
   while ((getline path < sources) > 0) scan(path)
