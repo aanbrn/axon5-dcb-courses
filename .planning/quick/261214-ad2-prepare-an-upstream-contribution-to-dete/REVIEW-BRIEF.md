@@ -324,15 +324,20 @@ Was leaving the version out on purpose for a build that sets none? If so, please
 
 ## Behavior change
 
-Five cases change, each only when the three conditions above hold:
+In short: where a build leaves a version out, the tasks now get the one that the compiler would use, and every version that the build sets stays. Analysing at the right version can change what detekt finds, which is the point of the change, and with the CLI that the plugin itself brings no task starts to fail because the CLI rejects a version that the plugin added. All cases below apply only when the three conditions of the Solution hold.
 
-- The compile task sets neither version: both tasks now get `--api-version X.Y --language-version X.Y`, with X.Y the Kotlin Gradle plugin's default.
-- It sets only the language version: the tasks keep it and now also get `--api-version` with the same value. That changes the command line only, not the analysis, because the compiler takes the API version from the language version when none is given.
-- It sets only the API version: the tasks keep it and now also get `--language-version` with the default. (An API version above that default never reaches detekt: `compileKotlin` fails first with `-api-version (2.5) cannot be greater than -language-version (2.4)`, before and after the change.)
-- The detekt task itself sets only a language version and the compile task sets no API version: the API version now follows it, where it was none. An API version set on the compile task still wins.
-- The detekt task itself sets only an API version: it keeps it. A language version that the compile task sets stays; when the compile task sets none, the language version is now the default where it was none. An API version above that default would give a pair that `compileKotlin` refuses on the compile task, and such a build is outside the promise.
+Versions set on the compile task:
 
-With the CLI that the plugin itself brings, none of them makes a task fail because the CLI rejects a version that the plugin added. Analysing at the right version can change what detekt finds, which is the point of the change. Where a condition does not hold, the tasks get what they got before: a Kotlin Gradle plugin 2.1, whose default 2.1 is below the 2.2 that this CLI accepts, still gets no version flags. The tasks without type resolution and the `jvmTarget` and `optIn` conventions do not change. `registerJvmCompilationDetektTask` and `registerJvmCompilationCreateBaselineTask` register the JVM, Android and Kotlin multiplatform tasks alike, so they change alike; the new tests run the JVM ones, and the Android tests were skipped here because no Android SDK was available.
+- Neither version: both tasks now get the default for both, `--api-version X.Y --language-version X.Y`, with X.Y the Kotlin Gradle plugin's default.
+- Only the language version: the tasks now also get it as the API version. That changes the command line only, not the analysis, because the compiler does the same when no API version is given.
+- Only the API version: the tasks now also get the default language version. (An API version above that default never reaches detekt: `compileKotlin` fails first with `-api-version (2.5) cannot be greater than -language-version (2.4)`, before and after the change.)
+
+Versions set on the detekt task itself:
+
+- Only a language version: the API version now follows it, where it was none, unless the compile task sets an API version, which still wins.
+- Only an API version: the task keeps it, and the language version is now the default, where it was none, unless the compile task sets a language version, which stays. An API version above the default is outside the promise (see Limits).
+
+Everything else stays as it was. A default that the CLI does not accept is not passed: a Kotlin Gradle plugin 2.1, whose default 2.1 is below the 2.2 that this CLI accepts, still gets no version flags. The tasks without type resolution and the `jvmTarget` and `optIn` conventions do not change. `registerJvmCompilationDetektTask` and `registerJvmCompilationCreateBaselineTask` register the JVM, Android and Kotlin multiplatform tasks alike, so they change alike; the new tests run the JVM ones, and the Android tests were skipped here because no Android SDK was available.
 
 Limits. Three builds chose their own tool or versions and are outside that promise: a build that replaces the CLI through the `detekt` configuration or `detektClasspath`; a build that sets `kotlin.compilerVersion`, whose compiler may use another default than the Kotlin Gradle plugin's; and a build that sets only the API version on the detekt task itself, above the Kotlin Gradle plugin's default, which the same API version on the compile task would fail in `compileKotlin`.
 
@@ -560,15 +565,20 @@ Was leaving the version out on purpose for a build that sets none? If so, please
 
 ## Behavior change
 
-Five cases change, each only when the three conditions above hold:
+In short: where a build leaves a version out, the tasks now get the one that the compiler would use, and every version that the build sets stays. Analysing at the right version can change what detekt finds, which is the point of the change, and with the CLI that the plugin itself brings no task starts to fail because the CLI rejects a version that the plugin added. All cases below apply only when the three conditions of the Solution hold.
 
-- The compile task sets neither version: both tasks now get `--api-version X.Y --language-version X.Y`, with X.Y the Kotlin Gradle plugin's default.
-- It sets only the language version: the tasks keep it and now also get `--api-version` with the same value. That changes the command line only, not the analysis, because the compiler takes the API version from the language version when none is given.
-- It sets only the API version: the tasks keep it and now also get `--language-version` with the default. (An API version above that default never reaches detekt: `compileKotlin` fails first with `-api-version (2.5) cannot be greater than -language-version (2.4)`, before and after the change.)
-- The detekt task itself sets only a language version and the compile task sets no API version: the API version now follows it, where it was none. An API version set on the compile task still wins.
-- The detekt task itself sets only an API version: it keeps it. A language version that the compile task sets stays; when the compile task sets none, the language version is now the default where it was none. An API version above that default would give a pair that `compileKotlin` refuses on the compile task, and such a build is outside the promise.
+Versions set on the compile task:
 
-With the CLI that the plugin itself brings, none of them makes a task fail because the CLI rejects a version that the plugin added. Analysing at the right version can change what detekt finds, which is the point of the change. Where a condition does not hold, the tasks get what they got before: a Kotlin Gradle plugin 2.1, whose default 2.1 is below the 2.2 that this CLI accepts, still gets no version flags. The tasks without type resolution and the `jvmTarget` and `optIn` conventions do not change. `registerJvmCompilationDetektTask` and `registerJvmCompilationCreateBaselineTask` register the JVM, Android and Kotlin multiplatform tasks alike, so they change alike; the new tests run the JVM ones, and the Android tests were skipped here because no Android SDK was available.
+- Neither version: both tasks now get the default for both, `--api-version X.Y --language-version X.Y`, with X.Y the Kotlin Gradle plugin's default.
+- Only the language version: the tasks now also get it as the API version. That changes the command line only, not the analysis, because the compiler does the same when no API version is given.
+- Only the API version: the tasks now also get the default language version. (An API version above that default never reaches detekt: `compileKotlin` fails first with `-api-version (2.5) cannot be greater than -language-version (2.4)`, before and after the change.)
+
+Versions set on the detekt task itself:
+
+- Only a language version: the API version now follows it, where it was none, unless the compile task sets an API version, which still wins.
+- Only an API version: the task keeps it, and the language version is now the default, where it was none, unless the compile task sets a language version, which stays. An API version above the default is outside the promise (see Limits).
+
+Everything else stays as it was. A default that the CLI does not accept is not passed: a Kotlin Gradle plugin 2.1, whose default 2.1 is below the 2.2 that this CLI accepts, still gets no version flags. The tasks without type resolution and the `jvmTarget` and `optIn` conventions do not change. `registerJvmCompilationDetektTask` and `registerJvmCompilationCreateBaselineTask` register the JVM, Android and Kotlin multiplatform tasks alike, so they change alike; the new tests run the JVM ones, and the Android tests were skipped here because no Android SDK was available.
 
 Limits. Three builds chose their own tool or versions and are outside that promise: a build that replaces the CLI through the `detekt` configuration or `detektClasspath`; a build that sets `kotlin.compilerVersion`, whose compiler may use another default than the Kotlin Gradle plugin's; and a build that sets only the API version on the detekt task itself, above the Kotlin Gradle plugin's default, which the same API version on the compile task would fail in `compileKotlin`.
 
