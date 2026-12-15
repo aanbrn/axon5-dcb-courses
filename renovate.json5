@@ -23,6 +23,10 @@
   // manager scope it replaces that list for the gradle manager only: every other manager keeps the preset as Renovate
   // ships it, and the gradle manager skips only scripts/ci/**. The preset's directories hold no Gradle build file here.
   gradle: { ignorePaths: ["scripts/ci/**"] },
+  // The same manager-scope replacement keeps the docker-compose manager out of the spike compose files: they pin
+  // throwaway images of finished experiments and would only open noise pull requests. The preset's directories hold no
+  // compose file here; the only compose file Renovate reads is the root compose.yaml.
+  "docker-compose": { ignorePaths: [".planning/spikes/**", ".claude/skills/spike-findings-*/sources/**"] },
 
   // PR conventions: titles read `build(deps): ...`, every PR carries `deps` plus an ecosystem label
   // from .github/labels.yml, and nothing merges itself unless a rule below opts in (D-12).
@@ -124,7 +128,9 @@
       // The same reference sits in two files on purpose: gradle/libs.versions.toml is the source (the integration
       // tests read it) and compose/versions.env is generated from it. Both match the same depName, so Renovate
       // updates tag and digest in both files in ONE pull request and `checkComposeVersions` stays green. The
-      // `image-*` catalog keys and the `*_IMAGE` variables are the only lines this manager reads.
+      // `image-*` catalog keys and the `*_IMAGE` variables are the only lines this manager reads. The patterns start
+      // with `\b`, not `^`: Renovate applies a match string to the whole file without the multiline flag, so `^`
+      // anchors at the start of the file and finds nothing in a file of many lines.
       customType: "regex",
       description: "Container images: tag and digest in the version catalog and compose/versions.env",
       managerFilePatterns: ["/(^|/)gradle/libs\\.versions\\.toml$/", "/(^|/)compose/versions\\.env$/"],

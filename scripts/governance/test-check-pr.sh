@@ -856,7 +856,9 @@ run_case "G9 an inner carriage return fails closed instead of splitting the entr
 
 # --- governed boundary (WR-01) ------------------------------------------------------------------
 # These cases run against the real governance/governed-paths.txt, so they also prove that the
-# commented file is read as plan 01-16's grammar defines.
+# commented file is read as plan 01-16's grammar defines. When the path of a case is retired or
+# moved, repoint the case to the path that keeps its intent instead of deleting it, and rerun
+# this test.
 
 # boundary_case <path> <governed|ungoverned>
 # A one-file pull request touching <path> by a human, without the label: it must be blocked when the
