@@ -119,6 +119,13 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Files: `.github/workflows/ci.yml:206-360` (`functional-test` job; the lane step has `timeout-minutes: 22` at line 291)
 - Workaround: On failure or cancellation, the job uploads the lanes' binary in-progress results, the daemon logs and process dumps. Use them to diagnose the next occurrence.
 
+**Two TestKit classes failed once each and passed on rerun:**
+- Symptoms: In first full builds of phase 3 plans, `GeneratedFileCheckFunctionalTest` failed once with `UnexpectedBuildSuccess` (plan 03-01), and `AskRulesCheckHooksFunctionalTest` failed once in each of two tests, one with `UnexpectedBuildSuccess` (plan 03-22) and one on a task outcome (`Collection should contain UP_TO_DATE`, plan 03-15). Every one passed on a rerun of its class alone and in the later full builds.
+- Files: `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/governance/GeneratedFileCheckFunctionalTest.kt`, `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/governance/AskRulesCheckHooksFunctionalTest.kt`
+- Evidence: The plans changed nothing under `build-logic`. Their authors suspected timing under the parallel lanes and the state of the shared build cache. The cause is unconfirmed.
+- Trigger: A first full `./gradlew build` of a plan. It cannot be reproduced on demand.
+- Workaround: Rerun the failing class. Tracked by `.planning/todos/pending/2026-12-15-fix-the-flaky-generatedfilecheck-and-askrulescheckhooks-func.md`, which also lists the two entries above as possible common causes.
+
 ## Security Considerations
 
 **No static security analysis of Kotlin:**
@@ -224,6 +231,17 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt`, `backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/AppendBarrier.kt`
 - Why fragile: Both files decorate `EventStorageEngine` and `AppendTransaction`, which Axon marks `@Internal`. Kotlin delegation does not forward Java default methods, so every overload that sources or appends must be overridden explicitly (`DecisionCaptureEngine.kt:106,145-149`). A new overload in an Axon release would bypass capture unseen.
 - Safe modification: After every Axon bump, compare the method list of `EventStorageEngine` with the overrides. `DecisionCaptureIntegrationTest` is the gate, and per-slice stamping is the documented fallback (ADR-0006).
+
+**The wire form of an ID map key is undecided:**
+- Files: `backend/serialization-jackson/src/main/kotlin/io/github/aanbrn/courses/serialization/CoursesJsonModule.kt`, `backend/serialization-jackson/src/test/kotlin/io/github/aanbrn/courses/serialization/JsonRoundTripTest.kt`
+- Why fragile: `CoursesJsonModule` registers `CourseId` and `StudentId` as values only. As a map key, jackson-module-kotlin unboxes the value class, so an ID key is written as its raw UUID and read back from that UUID, and a key in the TypeID form is rejected. No contract holds an ID-keyed map yet. The TypeID form needs a key serializer and a key deserializer together, because a deserializer alone would read TypeID keys while the Kotlin module still writes UUID keys.
+- Safe modification: Decide the key form in an ADR before the first contract holds an ID-keyed map, tracked by `.planning/todos/pending/2026-11-30-decide-json-key-form-of-id-keyed-maps.md`. `JsonRoundTripTest` pins today's behaviour in two tests, so a change of the form fails there.
+
+**The container image rule scans text and misses an image held in a variable:**
+- Files: `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/ContainerImageArchitectureTest.kt`
+- Why fragile: INFRA-09 forbids a container image named in a source. The rule masks comments and string contents, then matches the text of `DockerImageName.parse(` or a `*Container(` constructor with a string literal as its first argument. An image name assigned to a variable first and passed on later is not caught. Konsist 1.0.0-beta.1 has no call-expression model that would see the argument.
+- Safe modification: Replace the text scan with a check over compiled classes that follows the calls and their arguments, as `IdentifierArchitectureTest` does for the identifier rules (`backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt`).
+- Test coverage: The four tests of the rule cover the literal forms and the masking of comments, strings and globs. None covers an image held in a variable.
 
 ## Scaling Limits
 

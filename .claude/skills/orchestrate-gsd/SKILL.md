@@ -1,6 +1,6 @@
 ---
 name: orchestrate-gsd
-description: How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when the post-merge gate fails, when running /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step.
+description: How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when a CI check or the post-merge gate fails, when recording the dispositions of a code review, when running /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step.
 ---
 
 # Orchestrate GSD
@@ -13,6 +13,11 @@ record that prompted it.
 
 The "No deviation from GSD" rule of `.claude/CLAUDE.md` holds. The refinements below are the approved exceptions. For
 anything else that does not fit a workflow, stop and ask the author.
+
+When the verifier's MVP mode guard refuses a phase, because its `**Mode:** mvp` line stands over a goal that is not a
+user story, stop and ask the author. Going past the guard is a deviation. The fix is that Mode line, changed through
+`/gsd-phase` and never by hand. Reason: the verifications of phases 1 and 2 went past that guard; author decision of
+2026-12-14.
 
 ## Plan checker
 
@@ -43,6 +48,15 @@ anything else that does not fit a workflow, stop and ask the author.
   `into == "planner"`) go to the planner as a short summary of each fragment plus the path of a file that holds the
   verbatim JSON. After the planner returns, check the plan for the `<threat_model>` block and for the detector outcomes
   before dispatching. Reason: evaluated in quick task 261204-i2i and approved on 2026-12-04.
+- When a plan changes the git hook (`lefthook.yml` or a script it runs), the prompt tells the executor to prove the hook
+  with `lefthook run pre-commit --no-auto-install` and never to install it. The author installs it once per clone.
+  Reason: plan 01-08, because the hook lives in the shared `.git/hooks`, which every worktree sees.
+- When the sandbox refuses the plan ledger in the shared `.git`, the executor measures `plan_head_before` and the
+  commit count from the base SHA of the worktree branch check. Reason: plans 03-11 and 03-19.
+- The prompt reminds the executor that each `verification[].kind` of the SUMMARY `coverage:` block holds one value of
+  the enum in `.claude/gsd-core/templates/summary.md`, one value per entry: a `componentTest` run is `integration`, a
+  grep or any other command is `other`. Reason: the phase 3 UAT, where the kinds `command`, `component` and
+  `integration, command` sent tests 4 to 16 to a human pass despite passing evidence.
 
 ## Checkpoint returns
 
@@ -53,12 +67,50 @@ After an executor returns at a checkpoint, run `git worktree list`.
 - Send a message to the old agent only while its worktree still exists.
 - Reason: plans 02-02 and 02-21 on 2026-11-23.
 
+## External waits
+
+- A plan that waits on someone outside the repository (forum moderation, a maintainer) halts at a checkpoint and does
+  not hold the phase.
+- File a todo that names the condition that brings it back. This is the one exception of "No half measures" in
+  `.claude/CLAUDE.md`, which holds its wording.
+- When the condition holds, resume the plan from the halted task with a continuation agent, as Checkpoint returns says.
+  The resumed run replaces the halted SUMMARY.
+- A UAT gap that waits on such an event is recorded the same way.
+- Reason: plans 02-28 and 02-29 and the phase 2 UAT; author decision of 2026-12-14.
+
+## Changes to GitHub or a third-party service
+
+- Present the exact read-only dry-run delta of the change in a blocking decision.
+- After the author approves, apply the approved change yourself. The author types only secret values, at a prompt or
+  piped from their generator, and you never print or store them.
+- Then verify read-only and record each item as done, or as External waits says when it waits on an outside event.
+- Reason: plan 01-14; author decision of 2026-12-14.
+
 ## Post-merge gate
 
 When the findings have an obvious in-place fix (no design choice and no conflict between plans), take the workflow's
 "Fix now" path directly: fix it, commit it as `fix: resolve post-merge conflicts from wave {N}` and re-run the gate.
 Ask the author only for a suppression, a change of a plan's must-have, a governed path, or conflicting plan intents.
 Reason: Phase 3, wave 9, on 2026-11-29.
+
+## CI failures
+
+- Read the conclusion of a step from the step list of the jobs API
+  (`gh api repos/{owner}/{repo}/actions/jobs/<job id>`), because a raw log shows the command of a step, not its name.
+  Read a raw log through `gh api` with `--allow-escape-sequences`.
+- Before treating a failure as an infrastructure flake, re-run the failed job on the same SHA. Success confirms the
+  flake. A failure with the same signature (for example the HTTP 429 text of a rate limit) is that cause again. A
+  failure without it refutes the diagnosis, so handle it as a defect.
+- Reason: plan 02-30.
+
+## Code review dispositions
+
+- A later code review of the same phase reuses the finding IDs of an earlier one (WR-01, IN-01, ...), and the GSD
+  disposition step keeps one row per ID, dropping the earlier row of a reused ID.
+- Keep the rows of the earlier review. Record the findings of the new review in a section of the
+  `<NN>-REVIEW-DISPOSITION.md` file of their own, headed with the review date and the diff base, that names the reused
+  IDs.
+- Reason: the phase 2 review of 2026-11-25.
 
 ## UAT in /gsd-verify-work
 
@@ -69,9 +121,16 @@ and get the author's yes first.
 - Mark the items that only CI can prove as blocked.
 - Present the remaining checkpoints at once, each with a `file:line` pointer and what exactly to confirm.
 - Reason: in the phase 3 UAT on 2026-11-30, 20 of 25 checkpoints were already proven by tests.
+- Confirm a gap whose fix lives outside the repository (GitHub settings, a published post) against that live state,
+  read-only, as a code gap is confirmed against HEAD. A claim of a SUMMARY never closes a gap. Reason: the phase 2
+  re-verification of G-02-1, G-02-2 and G-02-5.
 
 ## Verification before the merge
 
+- Earlier evidence still describes HEAD when `git diff --stat <commit of that run> HEAD -- <the paths it tested>` prints
+  nothing. A re-verification then re-runs only what changed since (after documentation-only gap plans, only the new
+  tooling), and a green CI job at a commit with that empty diff stands in for a local run while the local Docker engine
+  is down. Reason: the re-verifications of phases 2 and 3.
 - When a file that the verifier covered changes after the verification, a fix for a CI failure included, the verifier
   runs again before the merge: for a quick task through `.claude/gsd-core/workflows/quick/steps/quick-verification.md`,
   for a phase through `/gsd-execute-phase N`, which resumes at the verification gates. Push the fix together with the new

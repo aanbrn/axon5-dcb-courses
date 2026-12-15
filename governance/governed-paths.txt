@@ -26,6 +26,10 @@
 # 2026-11-24): an edit to one alone can add an exclusion, an override or an ignore entry, switch a
 # rule off, or make the job pass without analysing while CI stays green.
 #
+# Cost. Every entry makes each later edit of its path ask the author and need the label, so a
+# plan that widens this list names that cost first, for example the module list in the root
+# settings script or a future root package.json.
+#
 # Outside the boundary, on purpose:
 #   - module convention plugins: under isolated projects they cannot reach the root project's
 #     tasks, and checkBuildScripts rejects allprojects, subprojects and afterEvaluate. Two are

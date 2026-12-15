@@ -18,7 +18,9 @@ example `tf 01 cmd <CommandName>` followed by `tf 02 evt <EventName>`. Then run 
 to produce `<name>-light.svg` and `<name>-dark.svg` and commit both with the source. `./gradlew checkDiagrams` runs in
 `check`, needs no Docker and fails when a committed SVG no longer matches its source, so never edit an SVG by hand. The
 `<picture>` element below shows the dark variant to readers whose system prefers a dark colour scheme and the light one
-to everyone else.
+to everyone else. A change of the frames of a slice changes the overview board `overview.md` and its source
+`overview.mmd` in the same change: the board shows each frame once, and the architecture test fails when the board and
+a slice diagram disagree about a frame.
 
 This template itself was never checked for rendering in Phase 2: its first version used a Mermaid block that GitHub and
 IntelliJ IDEA do not render for this diagram type (D-36).
@@ -27,9 +29,19 @@ Given/When/Then: write the examples in business language, one per rule the comma
 case that must not conflict. Each example is a test of the decision (TEST-01), so name the same events and tags the
 test uses. End every example with a line `Test:` followed by the backticked prose name of the test that proves it, as it
 appears in the test class (D-35). Examples describe the same cases as the tests; nothing generates tests from the page.
+The architecture test checks only that each `Test:` name exists, so every number, bound and code in the prose is
+checked against the code that defines it.
 
 Consistency boundary: name the criteria the decision reads, as tags and event types, and say why each is in the
-boundary. A tag or type that is not needed to protect the rule widens the boundary and causes avoidable conflicts.
+boundary. A tag or type that is not needed to protect the rule widens the boundary and causes avoidable conflicts. The
+table lists only the criteria of the decision model, copied from its `@EventCriteriaBuilder` method, with a note that
+the service adds the idempotency criterion (ADR-0021).
+
+Rejection codes: the codes come from the `*Rejection` object of the command, and the Business rule column cites the
+requirement ID that the tests carry as their tag.
+
+References: the text of the page explains each rule in words and cites requirement IDs and ADRs, never a phase decision
+ID such as the ones in this comment, which a reader of the public repository cannot resolve.
 -->
 
 # <slice name>

@@ -96,6 +96,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - `gradle/libs.versions.toml` is the single version source. Every `implementation`/`*Implementation` configuration
 - `platform/build.gradle.kts` (`java-platform`, `allowDependencies()`) imports the BOMs of Spring Boot, Axon Framework,
 - Declare new library coordinates without a version in `[libraries]` when a BOM governs them; add a `version.ref` plus
+- A `[versions]` key that no library or plugin alias uses (`ktfmt`, `prettier`) carries a
 - Container images are catalog entries `image-*` with tag and digest (`image-axonserver`, `image-postgres`,
 - `allWarningsAsErrors = true`, `-Xjsr305=strict`, `-Xjspecify-annotations=strict` on every Kotlin module
 - `backend/command-service/src/main/resources/application.yml`: `spring.application.name=command-service`,
@@ -154,6 +155,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 
 - Format Kotlin and `*.kts` with ktfmt 0.65 in kotlinlang style through Spotless: 4-space indent, 120-column limit.
 - Start every Kotlin file with `// SPDX-License-Identifier: MIT`. Spotless adds it from
+- REUSE reads any SPDX tag text as a tag. SPDX text in a string literal, or in prose outside the paths that `REUSE.toml`
 - Spotless also formats JSON, JSON5, YAML and Markdown with Prettier (`.prettierrc.yaml`: `printWidth: 120`,
 - Use the same line width everywhere: 120 in ktfmt, `.editorconfig`, Prettier and taplo. detekt `MaxLineLength` (140)
 - Fix formatting with `mise x -- ./gradlew spotlessApply --console=plain`. `spotlessCheck` gates every change. The
@@ -221,6 +223,8 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Comment every configuration value whose reason is not obvious, in YAML, TOML and properties files too
 - Document every public class, function and property in production and `testFixtures` code with KDoc written in full
 - Document a decision model's consistency boundary in its class KDoc: which tags, restricted to which event types, and
+- Never write a slash-star sequence inside a comment, such as a glob of Markdown files in a path, because Kotlin
+- End the first sentence of a KDoc block with a period, and write `@param` for every parameter or for none (detekt
 - Use the `@property`, `@param`, `@return` and `@throws` tags, and link names with `[Name]` (`Capacity.kt`,
 - Give an overridden `toString()` a one-line `/** @return ... */` (`Ids.kt`, `Capacity.kt`).
 - Document a companion object with a one-line KDoc of its role (`/** Builds the criteria of the model. */`,
@@ -228,7 +232,26 @@ A reference implementation of the classic "students subscribe to courses" domain
 ## Function Design
 
 ## Module Design
-
+- Write convention plugins as precompiled script plugins `courses.<name>.gradle.kts` in
+- A task class is `@CacheableTask abstract class X : DefaultTask()` with abstract `Property` inputs annotated
+- Register tasks lazily (`tasks.register`, `tasks.named`, `configureEach`), and read root files through
+- Read the catalog in a precompiled script plugin through `val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()`
+- Launch every external program by the absolute path that the `ExecutableOnPath` value source resolves over
+- Check an external binary or runtime in its own task (`VerifyNodeVersion`, `VerifyFormatterBinary`), never in a
+- Declare an input whose absence is itself a finding as a `ConfigurableFileCollection`, so the task can raise a message
+- Write the pattern of a line-based source scanner in an escaped form that its own source does not match
+- Read the one TOML table or Markdown table a check needs (the `[tools]` table of `mise.toml`, the tool table of the
+- Keep a file that is derived from one source and committed fresh with a generator task and a cacheable
+- Make a strict check that lands before its data a temporary bridge that empties itself: a task input names the known
+- When a tool cannot express a rule, enforce it with a build-logic task over the tool's report that reads the same
+- Start with `#!/usr/bin/env bash`, the SPDX line and `set -euo pipefail`. Write shellcheck-clean code, and add a
+- Never let a failed read look like an empty result. `set -e` does not reach a command substitution, and it is
+- Keep temporary paths in script-level globals and remove them with an `EXIT` trap that `main` registers before it
+- Validate every input variable first, with a message that names the variable and not its value, so an unset or bad
+- Set `defaults.run.shell: bash` in a workflow, so GitHub runs every step with `-e -o pipefail` and a failing producer
+- Put the decision and parsing logic of a CI policy in a tested script, never in an inline `run:` body, and let the
+- Write for macOS bash 3.2, the `bash` that is first on the local `PATH`: no associative arrays, no expansion of a
+- Fix a shellcheck finding in the code, never with a `disable` directive. For an intentional dollar sign in a
 <!-- GSD:conventions-end -->
 
 <!-- GSD:architecture-start source:ARCHITECTURE.md -->
@@ -413,7 +436,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 |-------|-------------|------|
 | dependency-conflict-resolver | Diagnose and resolve Gradle and Spring classpath conflicts, version drift, and binary incompatibilities in Kotlin applications. Use when `NoSuchMethodError`, `ClassNotFoundException`, linkage errors, duplicate logging bindings, Jackson or Hibernate mismatches, or BOM-versus-explicit-version conflicts appear, and the fix must respect the repository's real version authorities. | `.claude/skills/dependency-conflict-resolver/SKILL.md` |
 | dynamic-consistency-boundaries | > Explain and reason about Dynamic Consistency Boundaries (DCB) and how Axon Framework 5 and Axon Server implement them. Use when the user asks about "DCB", "dynamic consistency boundary", "consistency boundary", "killing the aggregate", modeling consistency across multiple entities, "EventCriteria", "@EventCriteriaBuilder", "@EventTag", "@EventSourcedEntity", "Tag", tags vs streams, "AppendCondition", "SourcingCondition", "ConsistencyMarker", optimistic concurrency in the event store, how to choose a consistency boundary, why an aggregate is too big or too small, or how Axon Server's DCB event store (dcb.proto) sources and appends events with criteria. | `.claude/skills/dynamic-consistency-boundaries/SKILL.md` |
-| orchestrate-gsd | How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when the post-merge gate fails, when running /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step. | `.claude/skills/orchestrate-gsd/SKILL.md` |
+| orchestrate-gsd | How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when a CI check or the post-merge gate fails, when recording the dispositions of a code review, when running /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step. | `.claude/skills/orchestrate-gsd/SKILL.md` |
 | reconcile-knowledge | Knowledge reconciliation before a phase ships. Use it at ship:pre of /gsd-ship (a project GSD capability injects the call), when shipping a phase, or when the author asks to reconcile memory. It extracts the phase learnings, reviews the auto-memories created or changed since the last reconciliation, routes each one with the author's approval and records the run. | `.claude/skills/reconcile-knowledge/SKILL.md` |
 | spike-findings-axon5-dcb-courses | Implementation blueprint from spike experiments. Requirements, proven patterns, and verified knowledge for building axon5-dcb-courses. Auto-loaded during implementation work. | `.claude/skills/spike-findings-axon5-dcb-courses/SKILL.md` |
 | spring-context-di-reasoning | Diagnose Spring application context startup failures, bean graph problems, missing or duplicate beans, circular dependencies, conditional auto-configuration mismatches, and profile-related wiring issues in Kotlin + Spring projects. Use when the app does not start, a bean is not created or is created unexpectedly, auto-configuration behaves strangely, or a minimal DI fix is needed instead of a broad rewrite. | `.claude/skills/spring-context-di-reasoning/SKILL.md` |
@@ -438,8 +461,9 @@ Do not make direct repo edits outside a GSD workflow unless the user explicitly 
 <!-- GSD:workflow-end -->
 
 **No deviation from GSD.** Every step goes through the GSD command, workflow or `gsd-tools` verb that covers it. When
-GSD has no mechanism for a situation, or a workflow step seems not to fit, stop and ask the author before doing anything
-else; an improvised substitute needs the author's explicit approval.
+GSD has no mechanism for a situation, or a workflow step or one of its guards seems not to fit, stop and ask the author
+before doing anything else; an improvised substitute needs the author's explicit approval. Going past a guard that
+refuses, even when the way past it looks clear, is a deviation.
 
 <!-- GSD:profile-start -->
 
@@ -490,6 +514,8 @@ How a Claude Code session takes a change from branch to `main` in this repositor
   `ExitWorktree` (`action: keep`) before `EnterWorktree` creates a new one.
 - **Plain git commands in a worktree.** The sandbox refuses compound commands that mix git with loops, `&&` chains,
   redirects or `cd`; run each git command on its own.
+- **No `git stash`.** Every worktree of the clone shares one stash stack, so a pop can take another session's changes.
+  Set work aside with a temporary commit on the own branch instead.
 - **GSD executors run isolated.** The GSD agent isolation guard requires `isolation: "worktree"` on `gsd-executor`
   dispatches. Commit the quick task's PLAN first, pass the plan commit and its parent as the allowed bases in the
   embedded worktree branch check, and merge the executor's branch back with
@@ -512,16 +538,22 @@ by their descriptions.
 - **Shipping.** `/gsd-ship` ships a verified phase only. A quick-task or docs branch ships through a pull request with
   squash auto-merge.
 - **No half measures.** When a gate fails or a check is flawed, fix the root cause (the check itself when it is wrong)
-  and finish. Never offer to ship with a known open item or to defer the fix.
+  and finish. Never offer to ship with a known open item or to defer the fix. The one exception is a wait on someone
+  outside the repository, such as forum moderation or a maintainer: it is allowed only as a todo that names the
+  condition that brings it back, and unfinished own work never is.
 - **Simplest first.** Before showing a change, a plan or a text, compare it with the smallest one that fully meets the
   goal. Every piece beyond it needs a failure a user would actually meet; otherwise cut it. Never cut what the goal
   needs: a case a user meets, a test of promised behaviour, or a check that guards a real failure.
+- **Acceptance criteria.** Acceptance criteria test behaviour where a test can. A grep gate also counts comments and
+  KDoc, so a name it forbids stays out of them too. A gate that demands a literal shapes the code to the gate (one
+  demanded a thread-pool size literal and forced a magic number), so it is the last resort.
 - **Verify after every fix round.** After a code fixer, an executor or your own edit, run the `verify-touched-modules`
   checks before the next gate, in the main session too.
 - **Lint before every push.** Run `mise x -- scripts/lint.sh` after committing, and `scripts/qodana.sh` when Kotlin
   changed, because the hook sees only staged files.
 - **Captured output.** In zsh `echo` corrupts JSON escapes: pass data with `printf '%s'`, a here-string or a file, and
-  check the plumbing before blaming a tool.
+  check the plumbing before blaming a tool. `status` is read-only in zsh, so a command keeps an exit status under
+  another name (for example `rc`).
 - **Generated sections.** Project, Technology Stack, Conventions, Architecture, Project Skills, GSD Workflow Enforcement
   and Developer Profile sit between `<!-- GSD:<name>-start ... -->` and `<!-- GSD:<name>-end -->` markers and are
   written only by `generate-claude-md`. A rule goes outside the markers or into the source of its section

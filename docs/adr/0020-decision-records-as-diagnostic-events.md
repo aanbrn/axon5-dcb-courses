@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-01"
+date: "2026-12-15"
 decision-makers: ["repository author (decisions D-01 to D-06 of phase 03)"]
 ---
 
@@ -101,8 +101,12 @@ How the pieces fit:
   after command handling has stopped and before the Axon Server connection closes, and drains for at most 5 seconds.
 - **A reference on every event.** `DecisionReferenceProvider` stamps `commandId` and `attempt` into the metadata of
   every event that a command appends (D-04), so an event names the record of the attempt that committed it without
-  carrying the record. The record of a rejection carries its code through `RejectionCodeInterceptor`, which is
-  registered outside the idempotency interceptor so that `idempotency-key-reused` reaches the record too.
+  carrying the record. Axon asks the provider once, when the handling of the command starts, which is before the
+  capture advances `AttemptCounter` at the end of the attempt, so the `attempt` on an event and the record of that
+  attempt agree. The provider only reads the counter of the capture and keeps no count or default of its own, because a
+  second counter would drift from the first. The record of a rejection carries its code through
+  `RejectionCodeInterceptor`, which is registered outside the idempotency interceptor so that `idempotency-key-reused`
+  reaches the record too.
 - **The knowledge marker.** `DecisionRecord.knowledgeMarker` folds the lowest consistency marker the decision saw with
   the rule of Axon's own append position, so it is also present for a decision that appended nothing and equals the
   append marker for one that did. Observed on Axon Server 2026.1.8, the marker equals the token (sequence + 1) of the
@@ -210,3 +214,7 @@ How the pieces fit:
 - The update of 2026-12-01 (code review of plan 03-32, finding IN-37) changed no decision. The subsection now says
   "turned away with nothing stored" for the outcome that the record names `nothing-appended`, because an attempt can end
   without an appended event for a reason other than a rejection.
+- The update of 2026-12-15 (quick task 261215-i6k) changed no decision. The bullet "A reference on every event" now
+  states when Axon asks the provider for the correlation data, once at the start of the handling and before the capture
+  advances the attempt counter, and that the provider reads the counter of the capture instead of keeping a count of its
+  own.

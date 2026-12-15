@@ -87,7 +87,10 @@
 
 - Project compiler flags (`-Xjsr305=strict -Xjspecify-annotations=strict`, `allWarningsAsErrors`) were mirrored; no
   `-Xannotation-default-target` override.
-- `AxonConfiguration`/`MessageStream.reduce` results are JSpecify-nullable in Kotlin (`!!` needed).
+- Under `-Xjspecify-annotations=strict`, `MessageStream.reduce` passes its accumulator as nullable and completes with a
+  nullable result, `executeWithResult` cannot infer its result type, and `AxonConfiguration` lookups return nullable
+  types. Give explicit type arguments, default a nullable accumulator (`count ?: 0`, `orEmpty()`), and turn a value that
+  must be present into a non-null one with `checkNotNull(x) { "message" }` or `requireNotNull(x) { "message" }`.
 - The UUID-id-type approach relies on Kotlin's documented value-class JVM ABI (name mangling, unboxed getters).
   Alternative not tried: a custom `EntityIdResolverDefinition` (also needs a custom criteria resolver).
 - Upstream-record candidates: `AnnotationBasedTagResolver` ignores value classes; `@TargetEntityId` on a value-class

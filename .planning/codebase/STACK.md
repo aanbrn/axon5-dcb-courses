@@ -77,7 +77,10 @@ last_mapped_at: 2026-12-06
   Do not bump `axon` to 5.4.2.
 - Axoniq Framework 5.4.1 (`io.axoniq.framework:axoniq-framework-bom`, shares the `axon` version key) -
   `axoniq-spring-boot-starter`, `axon-server-connector`, `axoniq-testcontainer`. Commercial terms (free for dev/CI);
-  listed as licence exceptions in `governance/dependency-licences.json` and in `NOTICE`.
+  listed as licence exceptions in `governance/dependency-licences.json` and in `NOTICE`. The starter exposes Spring and
+  Spring Boot to its consumers at runtime only, so a module that compiles against `@Component` or
+  `@ConfigurationProperties` declares `spring-context` and `spring-boot` itself
+  (`backend/command-service/build.gradle.kts`).
 - Jackson 3.3.0 (`tools.jackson`) - payload conversion; `jackson-databind`, `jackson-module-kotlin`,
   `jackson-dataformat-yaml` (kernel tests only); annotations stay `com.fasterxml.jackson.core:jackson-annotations`.
   Aligned explicitly via `jackson-bom` in `platform/build.gradle.kts`, free to move ahead of the Boot-managed version.
@@ -178,6 +181,9 @@ metrics, `axon-reactor`, MockK, Gatling, any frontend package, Spring Boot Gradl
 - Declare new library coordinates without a version in `[libraries]` when a BOM governs them; add a `version.ref` plus
   a constraint in `:platform` otherwise. Plugins used by `build-logic` are `[libraries]` entries
   (`*-gradle-plugin`), not `[plugins]`.
+- A `[versions]` key that no library or plugin alias uses (`ktfmt`, `prettier`) carries a
+  `# renovate: datasource=... depName=...` line directly above it. The custom manager in `renovate.json5` reads that
+  line, and without it no manager extracts the version, so Renovate never updates it (`gradle/libs.versions.toml`).
 - Container images are catalog entries `image-*` with tag and digest (`image-axonserver`, `image-postgres`,
   `image-ryuk`, `image-mermaid-cli`). `generateComposeVersions` writes `compose/versions.env` (every image except those
   in `ComposeVersions.NON_COMPOSE_IMAGES`); `ContainerImageArguments` passes them to test JVMs as system properties

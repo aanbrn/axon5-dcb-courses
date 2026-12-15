@@ -39,3 +39,13 @@ naming the owner it belongs in.
   - the known flaky tests and the untested NFKC name-length edge get tracked fixes, not only CONCERNS lines.
 - Items without a `**Route to:**` line stay in `LEARNINGS.md`.
 - Do it after the ADR on low coupling and high cohesion, which defines what an owner is.
+
+## Outcome
+
+2026-12-15: quick batch 261215-i6h routed 120 learnings to the codebase map, `docs/tooling.md`, the templates, ADR-0001,
+ADR-0011 and ADR-0020, the skills and the hand-written rules of `.claude/CLAUDE.md`; the routing tables of its four
+SUMMARY files list each one. With the approval of the author the four governed-path items went to
+`governance/governed-paths.txt`, `renovate.json5` and `scripts/governance/test-check-pr.sh`, and the phase ADR rule to
+the DOC-03 row of `.planning/ROADMAP.md`. The MVP mode item stays in 02-LEARNINGS.md for the todo
+`2026-12-15-decide-the-mode-line-of-phases-4-13-before-planning-phase-4.md`. Three new todos cover the flaky TestKit
+classes, the NFKC name length and the shellcheck directives.
