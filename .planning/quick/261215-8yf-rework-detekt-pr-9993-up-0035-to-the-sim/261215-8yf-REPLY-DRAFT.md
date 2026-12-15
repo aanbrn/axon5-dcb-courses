@@ -2,7 +2,7 @@
 
 - **Target:** a reply on detekt/detekt#9993 to the review of 3flex of 2026-12-14T21:34:20Z, changes requested at
   `5683203d83` (https://github.com/detekt/detekt/pull/9993#pullrequestreview-6339999915).
-- **When:** after the author's own review of the code and his push of the new commit, `d5e23b815a` in the scratch clone.
+- **When:** after the author's own review of the code and his push of the new commit, `0cc05b7a1e` in the scratch clone.
   The reply names that short SHA, which changes if the commit is amended before the push. The author posts it himself,
   because detekt asks that a person writes every reply.
 - **Order of the steps:** push of the new commit, edit of the pull request body (`gh pr edit 9993 --body-file`, the body
@@ -12,7 +12,7 @@
 
 <!-- reply:start -->
 
-@3flex Agreed, the change was more than the problem needs. I simplified it in d5e23b815a.
+@3flex Agreed, the change was more than the problem needs. I simplified it in 0cc05b7a1e.
 
 Removed:
 
