@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-23"
+date: "2026-12-15"
 decision-makers: ["repository author"]
 ---
 
@@ -82,6 +82,14 @@ needs no helper container, keeps one source for every version, and tells the con
   sense on a developer machine (GSD, its defaults, MCP, the Platform token, colima and the Claude Code release) are
   reported as `skip`.
 
+Amendment of 2026-12-15 (from the interim retrospective of phases 1-3 of 2026-12-14, recorded by quick task
+261215-i6k): a check that reads another tool's state file, such as the check of the Claude Code plugin records
+(`claude-plugins`), reads the file with `jq` and runs none of the tool's commands, because a command can write that
+state. It compares paths physically (`cd <dir> && pwd -P`), so a link or a trailing slash never makes two spellings of
+one directory differ. It prints only identifiers that it validated and fixed messages, never a field of the file, and a
+file that it cannot read ends as one warning with the manual fix. The amendment applies "Diagnose only" to the tools
+whose state `doctor` inspects and weakens no rule.
+
 ### Consequences
 
 - Good, because one command starts the runtime from a fresh clone, and one command explains why it does not.
@@ -152,6 +160,8 @@ needs no helper container, keeps one source for every version, and tells the con
 
 ## More Information
 
+- Updated on 2026-12-15 (recorded by quick task 261215-i6k): the amendment of the same day added the rules for a check
+  that reads another tool's state file to the section `doctor`. No earlier decision changed.
 - Spikes: `.planning/spikes/003-axon-server-compose-dcb-hostname/README.md` (the DCB context and the hostname) and
   `.planning/spikes/004-axon-server-licence-restart-token/README.md` (the token, ADR-0005).
 - Decisions: D-23 to D-29, D-46 and D-48, and INFRA-03, INFRA-04, TOOL-03 and TOOL-04. Loopback-only ports come from the

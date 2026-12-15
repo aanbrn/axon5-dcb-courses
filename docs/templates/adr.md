@@ -23,8 +23,9 @@ Title: `# ADR-NNNN: <short title>` carries the file's number.
 
 Required sections: Context and Problem Statement, Considered Options and Decision Outcome. Decision Drivers, Pros and
 Cons of the Options and More Information are optional, so a small decision can stay small: name the problem, list the
-options (the chosen one included) and state the outcome with its consequences. Keep Decision Drivers when the choice
-is a trade-off between named forces, Pros and Cons of the Options when the options need a closer comparison, and More
+options that were actually weighed, in the discussion, the research or a spike (the chosen one included), and no option
+that no source weighed, and state the outcome with its consequences. Keep Decision Drivers when the choice is a
+trade-off between named forces, Pros and Cons of the Options when the options need a closer comparison, and More
 Information for evidence, links and the criteria that make you revisit the decision.
 
 Coming from aggregates: add this level-3 subsection when the decision departs from what an aggregate-based design would
@@ -45,7 +46,10 @@ subsection is clear for its reader is confirmed by the author alone, who reads i
 check lets a model decide whether a text is clear (author decision of 2026-12-12).
 
 Confirmation says how compliance with the decision is checked (a test, a Gradle check, a review duty). Put the
-criteria for revisiting the decision there or under More Information.
+criteria for revisiting the decision there or under More Information. When the evidence is still a spike or a manual run
+and no test checks the decision yet, Confirmation says so and names the check that is to follow. A bound that the
+decision derives (a limit, a count, a timeout) has the values measured against it beside its derivation, in the
+Decision Outcome or under More Information, so a reader sees the margin.
 
 Answer the review question in the Confirmation section of ADR-0029 for the new record before its review.
 -->

@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-10"
+date: "2026-12-15"
 decision-makers: ["repository author (decision D-21)"]
 ---
 
@@ -52,6 +52,20 @@ workflow step only (`scripts/lint.sh --ci zizmor`); a second workflow step runs 
 read it. `scripts/test-lint.sh` proves that the two invocations together cover every step once. Two steps replace the
 eleven former check steps, with log groups and a step summary in place of the per-step timings.
 
+Amendment of 2026-12-15 (from the interim retrospective of phases 1-3 of 2026-12-14, recorded by quick task
+261215-i6k): every workflow passes the default and the pedantic persona of zizmor with no finding. Each permission
+other than `contents: read` carries a one-line comment that says why, and each workflow sets a `concurrency` group. The
+`lint` job runs the default persona, so the pedantic run,
+`mise x -- zizmor --offline --no-progress --persona=pedantic .github/workflows .github/actions`, is a review duty of
+every workflow change. Findings that only the auditor persona reports are accepted, today `secrets-outside-env` for the
+optional cache encryption key that a job passes to `setup-gradle` through `with:` and for the token of the settings
+drift check. A read-only reporting job that runs pull-request code, such as the advisory job of the upstream records,
+gets no secret, no permission beyond `contents: read` and posts no comment. In every workflow an event value reaches a
+`run:` script only through `env`, never as an expression inside `run:` (T-02-43). A script that writes repository text
+or other untrusted text to the log of a workflow writes it behind a fixed prefix or escaped, so no line of it can become
+a workflow command. Its test feeds `::error::` and `::set-output` lines and an encoded `%0A` line, and a retry
+announcement is fixed text, never command output. The amendment adds rules and weakens none.
+
 ### Consequences
 
 - Adding, renaming or removing a job inside `ci.yml` or `governance.yml` never changes the ruleset, because
@@ -80,3 +94,6 @@ eleven former check steps, with log groups and a step summary in place of the pe
   contexts bind administrators, after the `main` ruleset lost its bypass actor.
 - Updated on 2026-12-10 (author decision, recorded by quick task 261210-jq8): the `lint` job runs the shared script
   `scripts/lint.sh --ci` in two steps; the usage is in the Lint section of [docs/tooling.md](../tooling.md#lint).
+- Updated on 2026-12-15 (recorded by quick task 261215-i6k): the amendment of the same day added the rules for the
+  personas of zizmor, for a job that runs pull-request code and for untrusted text in the log of a workflow. No earlier
+  rule changed.
