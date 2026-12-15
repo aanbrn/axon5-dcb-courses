@@ -1132,7 +1132,9 @@ to the base commit passed.
   `setup-node`, which read the same `.java-version` and `.nvmrc` files.
 - CI jobs that run without mise use the `gh` and `jq` preinstalled on the runner image.
 - `mise.lock` (with the sidecar lockfiles under `.mise/locks`) is enforced through `locked = true`,
-  so mise installs only what is pinned there, verified against the recorded checksums.
+  so mise installs only what is pinned there, verified against the recorded checksums. A tool that is new or bumped in
+  `mise.toml` goes into the lockfiles with `mise lock` first, because `mise install` refuses a tool that is not locked
+  and says "is not in the lockfile".
 - `renovate` (`npm:renovate`) is installed under the npm trust policy of mise, with one narrow,
   exact-version exception for a transitive dependency that was published without provenance. The
   reason and the removal condition are documented next to the entry in `mise.toml`.
