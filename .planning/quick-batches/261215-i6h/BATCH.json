@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "batch_id": "261215-i6h",
+  "created_at": "2026-12-15T06:05:22.200Z",
+  "options": {},
+  "base_revision": "6bb4fe22f7d953b6eaa60b823f88c36b0c928e1c",
+  "head_revision": null,
+  "items": [
+    {
+      "quick_id": "261215-i6i",
+      "client_id": null,
+      "description": "Route the learnings of phases 1-3 whose **Route to:** line names .planning/codebase/TESTING.md into that file (todo .planning/todos/pending/2026-12-14-route-the-learnings-of-phases-1-3-to-their-owners.md, read it in full; sources .planning/phases/0[123]-*/0[123]-LEARNINGS.md). Merge items that say the same thing into one entry (acceptance greps, mutation proofs, concurrency proofs, UAT and re-verification, RED evidence), fit each entry to the shape and style of the section it lands in, apply the **Author decision (2026-12-14):** notes on the items, and do NOT edit any LEARNINGS.md: list in the SUMMARY the exact heading of every routed item (file and heading) so the orchestrator removes them afterwards. Simplest first: one rule once, no history; ADR-0029 is the owner rule.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        ".planning/codebase/TESTING.md",
+        ".planning/quick/261215-i6i-route-the-learnings-of-phases-1-3-whose-route-to-line-names/261215-i6i-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": null,
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261215-i6j",
+      "client_id": null,
+      "description": "Route the learnings of phases 1-3 whose **Route to:** line names .planning/codebase/CONVENTIONS.md, CONCERNS.md, STACK.md or STRUCTURE.md into those files (same todo and sources as above, read the todo in full). Merge duplicates (tool path resolution, shell error handling), route only fixes without a suppression (the existing shellcheck disable comments are a separate todo to file), and for the known flaky tests and the untested NFKC name-length edge file one pending todo each with /gsd-capture-style frontmatter instead of only a CONCERNS line. Do NOT edit any LEARNINGS.md; list in the SUMMARY the exact heading of every routed item. Then run node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md so the generated sections of .claude/CLAUDE.md follow, and commit that too.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        ".planning/codebase/CONVENTIONS.md",
+        ".planning/codebase/STACK.md",
+        ".planning/codebase/STRUCTURE.md",
+        ".planning/codebase/CONCERNS.md",
+        ".claude/CLAUDE.md",
+        ".planning/todos/pending/2026-12-15-fix-the-flaky-generatedfilecheck-and-askrulescheckhooks-func.md",
+        ".planning/todos/pending/2026-12-15-test-or-bound-the-nfkc-course-name-length-on-axon-server.md",
+        ".planning/todos/pending/2026-12-15-remove-the-shellcheck-disable-comments-from-the-repository-s.md",
+        ".planning/quick/261215-i6j-route-the-learnings-of-phases-1-3-whose-route-to-line-names/261215-i6j-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": null,
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261215-i6k",
+      "client_id": null,
+      "description": "Route the learnings of phases 1-3 whose **Route to:** line names docs/tooling.md, a file under docs/templates/ or an ADR under docs/adr/ into those owners (same todo and sources, read the todo in full). An ADR takes a rule as a dated amendment in its own style; apply the review question of ADR-0029's Confirmation section to each changed document. Do NOT edit any LEARNINGS.md; list in the SUMMARY the exact heading of every routed item.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        "docs/tooling.md",
+        "docs/templates/adr.md",
+        "docs/templates/event-model-slice.md",
+        "docs/templates/upstream-record.md",
+        "docs/adr/0001-workflow-permissions-and-required-checks.md",
+        "docs/adr/0011-local-runtime-and-doctor.md",
+        "docs/adr/0020-decision-records-as-diagnostic-events.md",
+        ".planning/quick/261215-i6k-route-the-learnings-of-phases-1-3-whose-route-to-line-names/261215-i6k-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": null,
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261215-i6l",
+      "client_id": null,
+      "description": "Route the learnings of phases 1-3 whose **Route to:** line names a skill under .claude/skills/ (orchestrate-gsd, upstream-contribution, verify-touched-modules, the spike-findings reference kotlin-ids-tags-serialization.md, whose line 90 recommending \\!! must be corrected) or the Working Rules of .claude/CLAUDE.md (outside the GSD markers) into those owners (same todo and sources, read the todo in full). Apply the author decisions: going past a GSD guard is a deviation, so stop and ask; after the author approves a change to GitHub or a third-party service the agent applies it itself and the author types only secret values; an external wait is the one stated exception to \"No half measures\", allowed only as a todo with the condition that brings it back. Leave the items routed to renovate.json5, governance/governed-paths.txt and .planning/ROADMAP.md untouched and list them in the SUMMARY as left for the orchestrator. Do NOT edit any LEARNINGS.md; list in the SUMMARY the exact heading of every routed item.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        ".claude/CLAUDE.md",
+        ".claude/skills/orchestrate-gsd/SKILL.md",
+        ".claude/skills/verify-touched-modules/SKILL.md",
+        ".claude/skills/upstream-contribution/SKILL.md",
+        ".claude/skills/spike-findings-axon5-dcb-courses/references/kotlin-ids-tags-serialization.md",
+        ".planning/quick/261215-i6l-route-the-learnings-of-phases-1-3-whose-route-to-line-names/261215-i6l-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 1,
+      "commit": null,
+      "failure_reason": null
+    }
+  ]
+}
