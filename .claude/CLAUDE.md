@@ -436,7 +436,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 |-------|-------------|------|
 | dependency-conflict-resolver | Diagnose and resolve Gradle and Spring classpath conflicts, version drift, and binary incompatibilities in Kotlin applications. Use when `NoSuchMethodError`, `ClassNotFoundException`, linkage errors, duplicate logging bindings, Jackson or Hibernate mismatches, or BOM-versus-explicit-version conflicts appear, and the fix must respect the repository's real version authorities. | `.claude/skills/dependency-conflict-resolver/SKILL.md` |
 | dynamic-consistency-boundaries | > Explain and reason about Dynamic Consistency Boundaries (DCB) and how Axon Framework 5 and Axon Server implement them. Use when the user asks about "DCB", "dynamic consistency boundary", "consistency boundary", "killing the aggregate", modeling consistency across multiple entities, "EventCriteria", "@EventCriteriaBuilder", "@EventTag", "@EventSourcedEntity", "Tag", tags vs streams, "AppendCondition", "SourcingCondition", "ConsistencyMarker", optimistic concurrency in the event store, how to choose a consistency boundary, why an aggregate is too big or too small, or how Axon Server's DCB event store (dcb.proto) sources and appends events with criteria. | `.claude/skills/dynamic-consistency-boundaries/SKILL.md` |
-| orchestrate-gsd | How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when the post-merge gate fails, when running /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step. | `.claude/skills/orchestrate-gsd/SKILL.md` |
+| orchestrate-gsd | How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when a CI check or the post-merge gate fails, when recording the dispositions of a code review, when running /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step. | `.claude/skills/orchestrate-gsd/SKILL.md` |
 | reconcile-knowledge | Knowledge reconciliation before a phase ships. Use it at ship:pre of /gsd-ship (a project GSD capability injects the call), when shipping a phase, or when the author asks to reconcile memory. It extracts the phase learnings, reviews the auto-memories created or changed since the last reconciliation, routes each one with the author's approval and records the run. | `.claude/skills/reconcile-knowledge/SKILL.md` |
 | spike-findings-axon5-dcb-courses | Implementation blueprint from spike experiments. Requirements, proven patterns, and verified knowledge for building axon5-dcb-courses. Auto-loaded during implementation work. | `.claude/skills/spike-findings-axon5-dcb-courses/SKILL.md` |
 | spring-context-di-reasoning | Diagnose Spring application context startup failures, bean graph problems, missing or duplicate beans, circular dependencies, conditional auto-configuration mismatches, and profile-related wiring issues in Kotlin + Spring projects. Use when the app does not start, a bean is not created or is created unexpectedly, auto-configuration behaves strangely, or a minimal DI fix is needed instead of a broad rewrite. | `.claude/skills/spring-context-di-reasoning/SKILL.md` |
@@ -461,8 +461,9 @@ Do not make direct repo edits outside a GSD workflow unless the user explicitly 
 <!-- GSD:workflow-end -->
 
 **No deviation from GSD.** Every step goes through the GSD command, workflow or `gsd-tools` verb that covers it. When
-GSD has no mechanism for a situation, or a workflow step seems not to fit, stop and ask the author before doing anything
-else; an improvised substitute needs the author's explicit approval.
+GSD has no mechanism for a situation, or a workflow step or one of its guards seems not to fit, stop and ask the author
+before doing anything else; an improvised substitute needs the author's explicit approval. Going past a guard that
+refuses, even when the way past it looks clear, is a deviation.
 
 <!-- GSD:profile-start -->
 
@@ -535,16 +536,22 @@ by their descriptions.
 - **Shipping.** `/gsd-ship` ships a verified phase only. A quick-task or docs branch ships through a pull request with
   squash auto-merge.
 - **No half measures.** When a gate fails or a check is flawed, fix the root cause (the check itself when it is wrong)
-  and finish. Never offer to ship with a known open item or to defer the fix.
+  and finish. Never offer to ship with a known open item or to defer the fix. The one exception is a wait on someone
+  outside the repository, such as forum moderation or a maintainer: it is allowed only as a todo that names the
+  condition that brings it back, and unfinished own work never is.
 - **Simplest first.** Before showing a change, a plan or a text, compare it with the smallest one that fully meets the
   goal. Every piece beyond it needs a failure a user would actually meet; otherwise cut it. Never cut what the goal
   needs: a case a user meets, a test of promised behaviour, or a check that guards a real failure.
+- **Acceptance criteria.** Acceptance criteria test behaviour where a test can. A grep gate also counts comments and
+  KDoc, so a name it forbids stays out of them too. A gate that demands a literal shapes the code to the gate (one
+  demanded a thread-pool size literal and forced a magic number), so it is the last resort.
 - **Verify after every fix round.** After a code fixer, an executor or your own edit, run the `verify-touched-modules`
   checks before the next gate, in the main session too.
 - **Lint before every push.** Run `mise x -- scripts/lint.sh` after committing, and `scripts/qodana.sh` when Kotlin
   changed, because the hook sees only staged files.
 - **Captured output.** In zsh `echo` corrupts JSON escapes: pass data with `printf '%s'`, a here-string or a file, and
-  check the plumbing before blaming a tool.
+  check the plumbing before blaming a tool. `status` is read-only in zsh, so a command keeps an exit status under
+  another name (for example `rc`).
 - **Generated sections.** Project, Technology Stack, Conventions, Architecture, Project Skills, GSD Workflow Enforcement
   and Developer Profile sit between `<!-- GSD:<name>-start ... -->` and `<!-- GSD:<name>-end -->` markers and are
   written only by `generate-claude-md`. A rule goes outside the markers or into the source of its section

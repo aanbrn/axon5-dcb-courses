@@ -22,7 +22,9 @@ record or the issue that prompted it.
 ## Before drafting
 
 - Search first (ADR-0013, amendments of 2026-12-06 and 2026-12-08). When a report of the same problem exists, add to it
-  instead of drafting a new one.
+  instead of drafting a new one. The GitHub search API allows 30 requests a minute for issues and pull requests and 10
+  requests a minute for code, so pace a series of searches below that and lose no result. Reason: plan 02-16, where the
+  limit ran out once.
 - When a defect might be intentional and nothing proves either way, the issue goes first, framed as a question with the
   verified inconsistencies. The fix pull request waits for the maintainers' answer, and the record's pull request plan
   opens with that gate. Reason: UP-0018 on 2026-11-29.
@@ -87,6 +89,13 @@ scope added along the way.
 - Qodana runs per ADR-0013 step 4: the inspection profile that the upstream project commits for IntelliJ IDEA, and a
   planted probe that must be reported before the result counts. Test fixtures that only reflection reads are accepted
   only by the author's decision.
+- When a record claims a root cause that can be isolated from the framework, prove the mechanism with a plain
+  reproduction outside it and keep it in the record. Reason: UP-0002, whose plain JDK 25 reproduction shows that a stage
+  after a composed failure sees a `CompletionException` caused by the original exception, while a direct failed future
+  shows the bare one.
+- An experiment on the author's shared tooling (a colima VM, for example) runs on a throwaway resource. Register its
+  deletion in a `trap` first, pass the throwaway name to every command, start it from no template, and confirm at the
+  end that only the author's own resources remain. Reason: plan 02-26.
 - Local CodeRabbit follows the second amendment of 2026-12-10. Every finding of a local run is a near-certain public
   comment. No finding is declined on the agent's own judgment, whether the argument is "by design", "out of scope", "per
   maintainer guidance" or an earlier decision. Each finding is fixed, or shown to the author with its trade-off. Code
@@ -121,6 +130,10 @@ scope added along the way.
 
 ## After publication
 
+- After a forum post is published, fetch `https://discuss.axoniq.io/raw/<topic id>/1` and compare it,
+  whitespace-insensitively, with the approved draft in the record. When the substance differs, replace the draft of the
+  record with the published text; editor normalisations are not substance. Check that the topic URL answers HTTP 200
+  without a login. Reason: plans 02-28 and 02-29.
 - In an upstream status report, list the author's own open pull requests that are still drafts first. When their work is
   complete, recommend `gh pr ready` unprompted and confirm with the author before running it. Reason: maintainers do not
   review drafts and fork CI does not run, and AxonIQ/AxonFramework#5338 sat in draft for a day.
