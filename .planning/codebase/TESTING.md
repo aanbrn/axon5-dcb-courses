@@ -243,10 +243,25 @@ class SubscribeRaceIntegrationTest {
   (`backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/CommandServiceTestApplication.kt`).
 - Create fresh entities from new IDs in every test. The store is never purged, so tests never overlap and can run
   repeatedly against the same server (D-16).
-- Force races deterministically with `AppendBarrier` and `ArrivalBarrier`, which hold the first append of every command
-  until all contenders have decided. Never rely on or assert timing.
-- Publish evidence values with JUnit's `TestReporter.publishEntry(...)` when a test backs a configured default
-  (`reporter.publishEntry("maxAttempt", ...)` in `SubscribeRaceIntegrationTest`).
+- Force races deterministically with `AppendBarrier` and `ArrivalBarrier` on a fixed pool sized to the contenders. The
+  barriers hold the first append round of every command until all contenders have decided. Seed the history with the
+  barrier off, clear the recorder, then arm a new barrier. The default wiring registers no barrier, so test wiring
+  equals production. Never rely on or assert timing.
+- Classify every result of a race by its cause chain into a sealed `Answer` and assert that `Answer.Unexpected` is empty
+  (`OverloadIntegrationTest`). Assert on the decision records and the stored events, not only on the results: the exact
+  number of conflicts, one winner, every retry preceded by a conflict, and stored events equal to the `Subscribed`
+  results. For decisions on disjoint boundaries held at the barrier, assert `attempt == 1` and no `Conflict` record
+  (TEST-01, `NarrowBoundariesIntegrationTest`).
+- Never weaken a concurrency proof to make it pass: no sequential dispatch where contention is the subject, no timing
+  assertion, no swallowed exception, no store purge between tests and no retry bound raised to hide an exhausted race.
+  The `CommandServiceTestApplication` factories take a `retry` parameter, so an overload test runs at `maxRetries = 1`
+  and asserts at least one overload (`OverloadIntegrationTest`).
+- Publish evidence values with JUnit's `TestReporter.publishEntry(...)` for the evidence of a race, and for a test that
+  backs a configured default (`reporter.publishEntry("maxAttempt", ...)` in `SubscribeRaceIntegrationTest`).
+- Assert a stored fact by reading the store the way a projection does: source in a unit of work through
+  `EventStore.transaction(context).source(SourcingCondition)` and convert the payloads with the application's converter
+  (`ConditionalAppendIntegrationTest`). The store returns no tags, so prove a tag by sourcing with a criterion that
+  holds it.
 - For the Spring path against Axon Server, use `@SpringBootTest(webEnvironment = NONE)` with
   `@DirtiesContext(classMode = AFTER_CLASS)` and point the context at the shared server with
   `@DynamicPropertySource` (`registry.add("axon.axonserver.servers") { AxonServerEnvironment.address }`)
