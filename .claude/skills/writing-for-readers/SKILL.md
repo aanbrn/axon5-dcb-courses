@@ -8,9 +8,6 @@ description: Writing discipline for every text a person reads, told as a story f
 Follow this skill for every text that a person reads, from the first draft to the check before anyone sees it. It holds
 the order of a text for readers and the reader pass of the reviews. Facts and publication rules live elsewhere.
 
-No check lets a model decide whether a text is clear. The check below and the reader pass give findings only, never a
-verdict, and the clarity of a text is confirmed by the author alone (ADR-0013, second amendment of 2026-12-12).
-
 ## Why
 
 An agent writes what it learned in the order it learned it, right after reading the code and running the tests. The
@@ -67,17 +64,10 @@ Framework 4 aggregates, and the author who decides between options.
 
 ## By kind of text
 
-- Upstream issue: the symptom as a user meets it, what was run, what was expected, the steps and the output, and at most
-  one pointer to the likely place. The form of the target project decides the headings, and the scenario opens the
-  first free-text field of a form.
-- Forum topic: why the answer is needed, the problem underneath in one paragraph, cases grouped by meaning with the
-  mechanism first and then the effect, and one clear question.
-- Pull request body: its first paragraph says what a user of the project gains.
 - Reply in a running thread: the first sentence answers the question that was asked. Never retell what the thread
   already knows.
 - README or documentation page: choose the kind of page first (tutorial, how-to, reference or explanation, as Diataxis
   names them) and do not mix them. The README lead is an explanation that opens with a scene.
-- ADR section for readers: the "Coming from aggregates" subsection opens with a scenario.
 
 Issues, topics and replies are read in order, while site pages and long ADRs are skimmed. Only the skimmed texts need
 headings that answer the reader's questions.
@@ -97,13 +87,9 @@ anyone sees the draft.
 7. Does the text, and every section of it, give its top level before any detail, with about 5-7 points per level, and
    does every longer list come in labelled groups (the detail tree)?
 
-The reader pass below finds more in a text that matters and, like this check, gives no verdict.
-
 ## Reader pass in the reviews
 
-The fresh agent and Codex each run it as a separate run from the fact check, with the text and one reader line and
-nothing else: no repository, no records, no account of the work. The pass gives findings only, never a verdict, and the
-author alone confirms that the text is clear. Paste this brief and fill `<reader>` and `<text>`:
+Paste this brief and fill `<reader>` and `<text>`:
 
 ```text
 Read the text below once, from the top, as this reader: <reader>. You have nothing else: no repository, no records, no
@@ -120,7 +106,7 @@ Give no overall verdict on whether the text is clear or ready.
 The text: <text>
 ```
 
-Never add a remark about the size of the text or a target size to either request.
+Never add a remark about the size of the text or a target size to the request.
 
 Triage is one rule for every kind of text, an upstream issue draft included (ADR-0013, amendment of 2026-12-12). The
 author's agent judges every finding of the fact pass and of the reader pass by one question: does the change make the
@@ -140,7 +126,6 @@ meaning fuller or clearer for the reader, with no length norm in either directio
   counts the points at one level of the tree, never words, sentences, paragraphs or the length of a text.
 - It is not a style or AI-tell checker.
 - It holds how to write only, not facts, publication steps or form rules.
-- It is no clarity gate: neither its check nor the reader pass decides that a text is clear, the author does.
 
 ## Sources
 
@@ -149,7 +134,6 @@ Ideas adapted and paraphrased; no text is copied from any of them.
 - Google Technical Writing: audience, paragraphs and large documents (developers.google.com/tech-writing).
 - The plain language guide of digital.gov: organize, and paraphrase testing.
 - Simon Tatham, "How to Report Bugs Effectively": symptoms before diagnosis.
-- The bug writing guidelines of Mozilla: steps, expected and actual results, facts apart from speculation.
 - Diataxis (diataxis.fr): explanation as its own kind of page.
 - Kasmik004/clear-technical-writing (MIT): the reader line, concrete before abstract, glosses built from the reader's
   words, and that clear is not short.
