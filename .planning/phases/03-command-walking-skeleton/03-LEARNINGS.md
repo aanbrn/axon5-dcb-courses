@@ -19,20 +19,6 @@ the author on 2026-12-14). Learnings already recorded by an owner (an ADR, `.cla
 **Route to:** line names the owner that should take the item over. The interim retrospective is in
 `.planning/RETROSPECTIVE.md`.
 
-## Decisions
-
-### Phase ADRs get fixed numbers and are written after the mechanisms exist
-
-ADR numbers and file names were fixed in advance so sibling plans could link them in the same wave; quick task
-261127-d2o (ADR-0019, Vale and typos) renumbered the Phase 3 ADRs to 0020..0024. Each ADR states what was built and
-names the test or rule that confirms it in a Confirmation section. ADR-0022 records that input validation is not a
-business rejection (the BFF maps construction failures to 400) and rejects ICU4J case folding.
-
-**Rationale:** Sibling plans can link stable paths, and an ADR written after the fact records evidence, not intent.
-**Source:** 03-20-PLAN.md, 03-20-SUMMARY.md, STATE.md
-
-**Route to:** .planning/ROADMAP.md Cross-Cutting Conventions, DOC-03 row
-
 ## Lessons
 
 ### Plans leave out files their dependencies force them to touch

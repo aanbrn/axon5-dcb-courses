@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-15T07:20:51.011Z"
+last_updated: "2026-12-15T07:21:25.655Z"
 last_activity: 2026-12-15
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 8d25abfa5dbaeeb1dfca2c0e44d4f8193c53e483
+state_head: a1b5017c00f9cbe90893f29e3c628f1ba5fcfaf9
 progress:
   total_phases: 13
   completed_phases: 3
@@ -432,6 +432,7 @@ Recent decisions affecting current work:
 | 234 | Name how GSD and its capabilities work in a linked worktree and forbid git stash | 2026-12-15 | ddf467ed | — |
 | 235 | Remove the 120 routed learnings from the phase 1-3 LEARNINGS.md files | 2026-12-15 | de6d1c40 | — |
 | 236 | Route the governed-path learnings: the cost of a governed entry, the Renovate anchors and spike compose files, and repointed boundary cases | 2026-12-15 | 8d25abfa | — |
+| 237 | Route the phase ADR numbering rule into the DOC-03 row of ROADMAP.md | 2026-12-15 | a1b5017c | — |
 
 ## Deferred Items
 
