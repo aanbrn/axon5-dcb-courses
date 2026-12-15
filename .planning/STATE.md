@@ -177,6 +177,7 @@ Recent decisions affecting current work:
 - [2026-12-14] [docs] Make the upstream-record template follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-upstream-record-template-follow-adr-0029.md)
 - [2026-12-14] [docs] Make config/vale/README.md follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-vale-readme-follow-adr-0029.md)
 - [2026-12-14] [planning] Route the learnings of phases 1-3 to their owners — [todo file](.planning/todos/pending/2026-12-14-route-the-learnings-of-phases-1-3-to-their-owners.md)
+- [2026-12-15] [planning] Decide the Mode line of phases 4-13 before planning phase 4 — [todo file](.planning/todos/pending/2026-12-15-decide-the-mode-line-of-phases-4-13-before-planning-phase-4.md)
 - [2026-12-15] [testing] Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests — [todo file](.planning/todos/pending/2026-12-15-fix-the-flaky-generatedfilecheck-and-askrulescheckhooks-func.md)
 - [2026-12-15] [upstream] Offer detekt a fix for the hidden CLI argument error — [todo file](.planning/todos/pending/2026-12-15-offer-detekt-a-fix-for-the-hidden-cli-argument-error.md)
 - [2026-12-15] [tooling] Remove the shellcheck disable comments from the repository scripts — [todo file](.planning/todos/pending/2026-12-15-remove-the-shellcheck-disable-comments-from-the-repository-s.md)
