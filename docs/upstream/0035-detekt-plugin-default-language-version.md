@@ -964,8 +964,11 @@ plugin shows it. With both `--api-version 2.1` and `--language-version 2.1` reje
 `HandledArgumentViolation(e.message, usageText)`, and the plugin's `processResult` (`DetektInvoker.kt`) falls back to
 its fixed text. The standalone CLI still prints the errors through the usage text. So the change makes this worse
 for a build that sets only a language version of 2.1 on the compile task in core: core passes one flag and shows the
-message, the new code passes both. A first guess at the fix is to take the messages of `MultiUsageError.errors` in
-`parseArguments`, not verified. On 2026-12-15 the author chose to ask the maintainer in the reply whether to fix it in
+message, the new code passes both. The Clikt 5.2.1 sources (`core/exceptions.kt`, `output/AbstractHelpFormatter.kt`)
+confirm it: `MultiUsageError` is built with a null message and only when there is more than one error, and Clikt itself
+renders every error through `formatMessage` in the formatted help, which detekt keeps as `usageText`. Some single
+Clikt errors also leave the message null by design, so the messages of `MultiUsageError.errors` would not cover them;
+the guess at the fix, not verified, is to use the `usageText` when the message is null. No detekt issue reports it. On 2026-12-15 the author chose to ask the maintainer in the reply whether to fix it in
 this pull request or in a separate one; a pending todo tracks it.
 
 Next steps, each after the author's approval: his review of the code, the push, the edit of the pull request body with

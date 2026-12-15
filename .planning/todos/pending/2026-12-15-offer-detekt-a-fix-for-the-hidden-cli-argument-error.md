@@ -19,6 +19,8 @@ default detekt does not support meets the unclear failure.
 ## Solution
 
 Wait for the maintainer's answer to the reply on #9993, which asks whether to fix it in that pull request or apart.
-Then verify the guess (take the messages of `MultiUsageError.errors` in `parseArguments`) with a test and prepare the
+Then verify the guess (when the message is null, show the `usageText` that Clikt's help formatter already
+rendered through `formatMessage`; the messages of `MultiUsageError.errors` alone miss errors whose message is null by
+design) with a test and prepare the
 fix where the maintainer prefers, through the upstream-contribution skill and the author's approval. Search
 detekt/detekt for an existing report first.
