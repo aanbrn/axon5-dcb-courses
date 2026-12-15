@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-15T01:35:45.523Z"
+last_updated: "2026-12-15T02:15:15.948Z"
 last_activity: 2026-12-15
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: df5c3a4d07304a63a9ae01a77602562e82dfa19f
+state_head: 9af536db45102a99e68d9cc2c03e689cc146bc56
 progress:
   total_phases: 13
   completed_phases: 3
@@ -178,6 +178,7 @@ Recent decisions affecting current work:
 - [2026-12-14] [docs] Make config/vale/README.md follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-vale-readme-follow-adr-0029.md)
 - [2026-12-14] [planning] Route the learnings of phases 1-3 to their owners — [todo file](.planning/todos/pending/2026-12-14-route-the-learnings-of-phases-1-3-to-their-owners.md)
 - [2026-12-15] [tooling] Compare Astra 6.3 and Sol 6.2 as the independent Codex reviewer — [todo file](.planning/todos/pending/2026-12-15-compare-astra-6-3-and-sol-6-2-as-the-independent-codex-revie.md)
+- [2026-12-15] [upstream] Offer detekt a fix for the hidden CLI argument error — [todo file](.planning/todos/pending/2026-12-15-offer-detekt-a-fix-for-the-hidden-cli-argument-error.md)
 
 ### Blockers/Concerns
 
@@ -419,6 +420,7 @@ Recent decisions affecting current work:
 | 261215-8yf | Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer | 2026-12-15 | 5dbfc456 | [261215-8yf-rework-detekt-pr-9993-up-0035-to-the-sim](./quick/261215-8yf-rework-detekt-pr-9993-up-0035-to-the-sim/) |
 | 225 | Restore the reading order of the version conventions in the detekt PR 9993 fix | 2026-12-15 | 1ea82d95 | — |
 | 226 | Rename the detekt range check to the plugin's own terms (isSupportedLanguageVersion) | 2026-12-15 | df5c3a4d | — |
+| 227 | Simplify detekt PR 9993 to the plain KotlinVersion.DEFAULT fallback (author decision) and file the CLI error follow-up | 2026-12-15 | 9af536db | — |
 
 ## Deferred Items
 
