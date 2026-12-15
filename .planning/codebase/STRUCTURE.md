@@ -219,6 +219,9 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 - Record: `docs/upstream/NNNN-kebab-title.md` from `docs/templates/upstream-record.md`
 - Marker: `// UPSTREAM: UP-NNNN <reason>` at every workaround site (`checkUpstreamRecords`)
 
+**New generated and committed file:**
+- A generator task plus a `GeneratedFileCheck` (expected text, committed file, fix command) registered in `check` in `build-logic/src/main/kotlin/courses.governance.gradle.kts`, as `checkComposeVersions` does for `compose/versions.env`. INFRA-17 reuses it for `.env.example`.
+
 **New architectural decision:**
 - `docs/adr/NNNN-kebab-title.md` from `docs/templates/adr.md` (`checkAdrs`)
 
