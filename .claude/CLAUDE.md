@@ -514,6 +514,8 @@ How a Claude Code session takes a change from branch to `main` in this repositor
   `ExitWorktree` (`action: keep`) before `EnterWorktree` creates a new one.
 - **Plain git commands in a worktree.** The sandbox refuses compound commands that mix git with loops, `&&` chains,
   redirects or `cd`; run each git command on its own.
+- **No `git stash`.** Every worktree of the clone shares one stash stack, so a pop can take another session's changes.
+  Set work aside with a temporary commit on the own branch instead.
 - **GSD executors run isolated.** The GSD agent isolation guard requires `isolation: "worktree"` on `gsd-executor`
   dispatches. Commit the quick task's PLAN first, pass the plan commit and its parent as the allowed bases in the
   embedded worktree branch check, and merge the executor's branch back with

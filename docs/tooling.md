@@ -583,10 +583,13 @@ absent). It runs as many checks as it can instead of stopping at the first failu
   such as `runtime` and `resolve_model_ids` into it. The project sets those two keys explicitly
   ([ADR-0004](adr/0004-gsd-configuration.md)), so they never come from the machine. Review the other keys the step lists
   and delete those this project must not inherit, as the fix hint says.
-- The GSD checks belong to the main checkout. `.claude/gsd-*` is git-ignored, so a linked worktree, such as an agent's,
-  has no GSD installation: `gsd` fails with ".claude/gsd-file-manifest.json is missing, so GSD is not installed" and
-  `gsd-capabilities` skips. The install command that the failure prints would put GSD into the worktree and is not the
-  fix. Run those two checks in the main checkout.
+- The `gsd` check belongs to the main checkout. `.claude/gsd-*` is git-ignored, so a linked worktree has no GSD
+  installation of its own: there `gsd` fails with ".claude/gsd-file-manifest.json is missing, so GSD is not installed"
+  and `gsd-capabilities` skips. The install command that the failure prints would put GSD into the worktree and is not
+  the fix, because GSD commands in a worktree already run the copy of the main checkout. A worktree has its own project
+  capabilities, though, and `gsd-capabilities` in the main checkout says nothing about them. In a worktree that ships,
+  check the capability with `loop render-hooks ship:pre --raw` (see
+  [Knowledge reconciliation](#knowledge-reconciliation)). The worktrees of GSD executors never ship and need neither.
 
 ## MCP servers
 
@@ -786,7 +789,9 @@ moves everything else out of memory
 - Install it once per clone and once per worktree, from the repository root:
   `node .claude/gsd-core/bin/gsd-tools.cjs capability install ./governance/gsd-capabilities/reconcile-knowledge --scope project --yes`.
   After the source changes, update the installed copy with
-  `node .claude/gsd-core/bin/gsd-tools.cjs capability update reconcile-knowledge --scope project --yes`.
+  `node .claude/gsd-core/bin/gsd-tools.cjs capability update reconcile-knowledge --scope project --yes`. A linked
+  worktree has no `.claude/gsd-core`, so in a worktree give both commands the absolute path of the main checkout's
+  `.claude/gsd-core/bin/gsd-tools.cjs`, still from the worktree root: the install then lands in the worktree.
 - The install writes the ignored bundle under `.gsd/capabilities/` and the ignored ledger `.gsd-capabilities.json`.
   GSD records your consent in `~/.gsd/consent.json`, outside the repository. The consent is bound to the content of the
   bundle and to the path of the project, so a cloned repository cannot switch the capability on by itself, and a changed
