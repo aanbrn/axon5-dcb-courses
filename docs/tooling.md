@@ -10,7 +10,9 @@ This repository pins every tool it depends on, and this page is the inventory.
 2. Run `mise install` in the repository root. It installs every tool pinned in `mise.toml` and
    verifies the downloads against the checksums committed in `mise.lock`. The JDK and Node.js come
    from `.java-version` and `.nvmrc`.
-3. Run `lefthook install` once per clone to enable the git hooks.
+3. Run `lefthook install` once per clone to enable the git hooks. `lefthook run` also installs a missing hook, into the
+   git directory that every worktree of the clone shares, so run a hook by hand in a worktree with
+   `lefthook run pre-commit --no-auto-install`, and add `--colors off` for plain output.
 4. Run `./gradlew build` to build and check the whole multi-project build.
 5. Before every push, commit your work and run `mise x -- scripts/lint.sh`. It runs every check of the CI Lint job over
    the whole repository (see [Lint](#lint)).
@@ -214,7 +216,8 @@ a detekt rule anywhere under `build-logic/` instead.
 These tools are named by the tooling requirement but are introduced by later phases. Their
 `Version source` is `not yet pinned (Phase N)`, and the `Installation` column names the intended
 route. When a phase pins a tool, it moves the row into the main table and corrects the route if
-it chose a different one.
+it chose a different one. Before the phase installs the tool, the author vets it, and every package it brings, at the
+package-legitimacy checkpoint of the plan, and nothing is installed before the answer.
 
 | Tool        | Purpose                                     | Version source                          | Installation                                                   | Used in         |
 | ----------- | ------------------------------------------- | --------------------------------------- | -------------------------------------------------------------- | --------------- |
@@ -380,10 +383,12 @@ mise x -- scripts/lint.sh
     `mise x --`. A personal ripgrep configuration and a personal `~/.jq` change nothing.
 - **Shell tests.** A shell test starts every script of the repository that it runs (any bash script whose name ends in
   `.sh` and does not start with `test-`, and any copy of one) with `env -i` followed by an explicit allowlist: `PATH`
-  with the fakes first, a `HOME` and a `TMPDIR` inside the test's own temporary directory when the script or a tool it
-  runs reads them, the git isolation pair `GIT_CONFIG_NOSYSTEM=1` and `GIT_CONFIG_GLOBAL=/dev/null` when the script runs
-  git (`env -i` drops exported variables), a locale only when a case depends on it, with a comment that names the
-  dependency, and the variables of the case itself. Nothing else. The reason is that a runner exports the `GITHUB_*`
+  with the fakes first and then a directory of links to the real tools that the script and the fakes run, `bash` and
+  `env` included, because a fake that starts with `#!/usr/bin/env bash` exits 127 without them, a `HOME` and a `TMPDIR`
+  inside the test's own temporary directory when the script or a tool it runs reads them, the git isolation pair
+  `GIT_CONFIG_NOSYSTEM=1` and `GIT_CONFIG_GLOBAL=/dev/null` when the script runs git (`env -i` drops exported
+  variables), a locale only when a case depends on it, with a comment that names the dependency, and the variables of
+  the case itself. Nothing else. The reason is that a runner exports the `GITHUB_*`
   variables to every step, so a test that inherits its environment passes on a workstation and fails in CI, as the wait
   test of the Scorecard workflow did when a case removed `GITHUB_REPOSITORY` and `GITHUB_SHA` from a list of names. A
   test that builds the environment from nothing behaves the same on every machine. The `shell-tests` step enforces the
@@ -403,7 +408,8 @@ mise x -- scripts/lint.sh
   runner variables yourself to reproduce a CI failure, or run the whole step. `scripts/test-lint.sh` proves the step
   with fixture repositories: a test that starts its script through `env -i` passes, and a test that starts it plainly,
   through an assignment prefix and its shebang, through an `env` that only removes some variables, or as a copy in a
-  temporary directory fails the step with one report line each.
+  temporary directory fails the step with one report line each. A case aimed at one check asserts that check's own
+  message, because a skip or failure notice of another step can match a looser pattern.
 - **Generated CLAUDE.md sections.** Agents read `.claude/CLAUDE.md` at the start of every session, and GSD writes
   seven blocks of it between `<!-- GSD:<name>-start ... -->` and `<!-- GSD:<name>-end -->` markers: Project, Technology
   Stack, Conventions, Architecture, Project Skills, GSD Workflow Enforcement and Developer Profile. Each block copies a
@@ -500,11 +506,16 @@ that Vale applies is vendored under `config/vale/styles/Google`, so a lint run d
   lockfiles, rendered diagrams, the changelog and binaries. Each exclusion has its reason in the file.
 - **Severity.** `.vale.ini` sets the level of every Google rule, and a comment gives the reason for each rule that is a
   warning or off. The Courses rule `Axoniq` and the vocabulary rules are errors.
-- **A finding.** Resolve it in this order: fix the text if it is a real mistake; put a command, path, flag, key or
+- **A finding.** Resolve it in this order: fix the text if it is a real mistake, and reword a coined word form
+  (`unsubscriptions`, `tokened`, `unguessability`) or a Google style finding (future tense, first person, the Latin
+  abbreviations) instead of adding it to the vocabulary; put a command, path, flag, key or
   identifier in a code span; add a product, tool or person name to `accept.txt` as an exact entry, spelled as the
   product's own documentation spells it; add a generic technical word as a `(?i)` entry; add a form that is always
   wrong to `reject.txt`; for typos, add the narrowest `extend-ignore-re` pattern that silences exactly one finding, with
   a comment. Never switch off a file or a block.
+- **Line width.** Prettier keeps the line breaks of Markdown prose (`proseWrap: preserve`), so no gate holds prose to 120
+  columns. Wrap new prose by hand like the text around it, or reflow a whole file once with the Prettier option
+  `--prose-wrap always`, whose result Spotless keeps.
 - **Governance.** `.vale.ini`, the vendored Google style, the project rules in `config/vale/styles/Courses` and
   `_typos.toml` are governed paths, so a change needs the `governance-approved` label. The vocabulary under
   `config/vale/styles/config/vocabularies` is not governed: adding a term needs no label.
@@ -572,6 +583,10 @@ absent). It runs as many checks as it can instead of stopping at the first failu
   such as `runtime` and `resolve_model_ids` into it. The project sets those two keys explicitly
   ([ADR-0004](adr/0004-gsd-configuration.md)), so they never come from the machine. Review the other keys the step lists
   and delete those this project must not inherit, as the fix hint says.
+- The GSD checks belong to the main checkout. `.claude/gsd-*` is git-ignored, so a linked worktree, such as an agent's,
+  has no GSD installation: `gsd` fails with ".claude/gsd-file-manifest.json is missing, so GSD is not installed" and
+  `gsd-capabilities` skips. The install command that the failure prints would put GSD into the worktree and is not the
+  fix. Run those two checks in the main checkout.
 
 ## MCP servers
 
@@ -1211,6 +1226,17 @@ to the base commit passed.
   `prHourlyLimit` and `prConcurrentLimit` stay at Renovate's defaults. The first limits only how fast pull requests
   are created, not rebases. The second limits only how many are open, by holding updates back. `commitHourlyLimit`,
   which caps every push including automatic rebases, is the next step if CI still queues.
+- Trying a Renovate change locally. `renovate-config-validator --strict` (the `renovate` step of Lint) can print a
+  warning that RE2 is not usable, with a stack trace, and still exit 0, so the exit status is the verdict. Without RE2
+  the JavaScript engine checks the regular expressions, and it can accept a pattern that the hosted app rejects. A dry
+  run with `--platform=local` reads only the files that `git ls-files` lists, so an untracked configuration is ignored
+  without a message: add it to git first. Pass a token only as a process environment variable. Extract and lookup dry
+  runs prove the managers, the proposed updates and the grouping. Labels, the cooldown status check and automerge after
+  the required checks show only on the first hosted run.
+- GitHub Actions updates. With `helpers:pinGitHubActionDigestsToSemver`, an action that is pinned by commit SHA with a
+  version comment ([ADR-0001](adr/0001-workflow-permissions-and-required-checks.md)) is updated as a minor or patch
+  update, not as a digest update. The automerge rule for Actions digests (D-12) therefore fires only for an action that
+  is pinned to a branch or not pinned yet, and a person merges the Action updates.
 - Gradle wrapper validation. `.github/workflows/gradle-wrapper-validation.yml` checks
   `gradle/wrapper/gradle-wrapper.jar` against the wrapper checksums that Gradle publishes, with
   `gradle/actions/wrapper-validation`, on every push to `main` and on manual dispatch. `setup-gradle` already validates
@@ -1254,6 +1280,12 @@ to the base commit passed.
   declared ruleset takes effect only when the author runs
   `scripts/apply-github-settings.sh --apply --only ruleset` after the merge; until then the Settings drift run that
   the merge push starts reports `ruleset main: update`.
+- Settings as code. Live platform configuration is managed the way `scripts/apply-github-settings.sh` manages the GitHub
+  settings, and the header of the script lists its modes. The desired state is committed JSON, the default mode only
+  reads, and only the apply mode writes, then re-reads and fails while a difference remains. The test
+  `scripts/test-apply-github-settings.sh` puts a fake `gh` first on `PATH` that serves fixture JSON per endpoint and
+  logs each call as method and endpoint, and asserts that the read-only modes make no call other than GET. A script for
+  another platform follows the same shape.
 - Contributing guide. The guide for outside contributors is `.github/CONTRIBUTING.md`, and the README links it from its
   Feedback and contributing section, together with the issue tracker and the security policy. GitHub reads `.github/`
   before the root and `docs/` and links the guide from the new issue and pull request pages, the Contributing tab and
