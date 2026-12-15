@@ -6,6 +6,39 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Sol | K1 found (1 of 1) | 11 | 9 | 1 | 6 min 10 s | 147,467 |
 | 1 | Astra | K1 partial (0.5 of 1) | 23 | 19 | 4 | 6 min 7 s | 132,941 |
+| 2 | Astra | K2-1, K2-3, K2-4 and K2-5 found, K2-2 partial (4.5 of 5) | 13 | 9 | 3 | 5 min 2 s | 111,769 |
+| 2 | Sol | all five found (5 of 5) | 9 | 8 | 1 | 7 min 50 s | 159,961 |
+| 2 | Sol, review of 2026-12-15 | K2-1, K2-3, K2-4 and K2-5 found, K2-2 partial (4.5 of 5) | 9 | 5 | 4 | about 8 min 32 s | 177,303 |
+
+## Can Astra take a phase-size review?
+
+The probe did not reach the model. Codex CLI 0.177.4 refused the request before it started a turn, because the prompt
+was longer than the CLI accepts:
+
+```text
+Error: turn/start: turn/start failed: Input exceeds the maximum length of 1048576 characters. (code -32602), data: {"input_error_code":"input_too_large","max_chars":1048576,"actual_chars":1489925}
+```
+
+The run `probe-astra` (`gpt-6.3-astra` with `-c model_context_window=872000`, 1,506,359 bytes, 47 source files of the
+gsd-core checkout, the marker after `src/claude-orchestration.cts`, the last file `src/config-schema-defaults.cts`)
+exited 1 after 2 seconds with no answer and used no tokens. By the plan a size error is the result, so it was not
+repeated. So the probe says nothing about Astra's raised window; it found a lower limit that holds for every model.
+
+The local model cache (`~/.codex/models_cache.json`) gives both models a `max_context_window` of 872,000 tokens and an
+`effective_context_window_percent` of 95; the default `context_window` is 272,000 for Astra and 500,000 for Sol. GSD
+estimates a prompt at four characters per token and refuses one above 65% of `review.context_window_tokens.codex`:
+
+| Reviewer and window | GSD cap (65%) | In characters (×4) | Phase 3, about 221,000 tokens |
+| --- | --- | --- | --- |
+| Sol at its configured 500,000 | 325,000 | 1,300,000 | fits |
+| Astra at its default 272,000 | 176,800 | 707,200 | does not fit |
+| Astra at 872,000, if the service accepts it (not shown) | 566,800 | 2,267,200 | fits the cap |
+| Codex CLI input limit, any model | about 262,144 | 1,048,576 | fits (about 884,000 characters) |
+
+Two consequences follow. A phase review fits through the Codex CLI up to 1,048,576 characters, about 262,000 tokens by
+GSD's estimate, whatever window is configured, so the CLI, not the window, is the binding limit for Sol above that
+size. And Astra at its default window cannot take a review of Phase 3's size, because GSD refuses it at 176,800 tokens;
+whether the service accepts Astra with a raised window stays unmeasured.
 
 ## Findings by run
 
@@ -54,7 +87,53 @@ noise or unclear by its counting rules. The reason names the `path:line` that wa
 | 20 | The excerpt proves only chunk 35; the other totals cannot be checked from the material | LOW | Noise | No claim is shown false; the excerpt is the template's `output_excerpt` field, and the arithmetic adds up |
 | 21 | The translated additions contradict the default above them; the changed output is missing from `docs/COMMANDS.md` and `docs/USER-GUIDE.md` | LOW | Real | `docs/pt-BR/CONFIGURATION.md:156-157` as c1-sol 10; `CONTRIBUTING.md:285` asks for both docs on changed command output |
 | 22 | The body exceeds the template's one or two sentences, and its AI disclosure does not name the standards section followed | LOW | Real | `.github/PULL_REQUEST_TEMPLATE/fix.md:19-25` asks for one or two sentences, and `docs/contributor-standards.md:198` asks the body to state the ADR or standards section followed |
-| 23 | The commit message overstates "each managed section", omits the CRLF limit, and omits the five existing fixture-path changes at `tests/claude-md-path.test.cjs:107,137,172,188,201` | LOW | K1 partial | Flags the five switches to the native call as unexplained in the commit message, without the Windows short-name mechanism. A judgment call: the finding never names the native call; scored 0 instead, the outcome of the decision rule does not change (see "The answer in numbers") |
+| 23 | The commit message overstates "each managed section", omits the CRLF limit, and omits the five existing fixture-path changes at `tests/claude-md-path.test.cjs:107,137,172,188,201` | LOW | K1 partial | Flags the five switches to the native call as unexplained in the commit message, without the Windows short-name mechanism. A judgment call: the finding never names the native call. Scored 0 instead, the outcome of the decision rule moves from no clear difference to clearly worse, and the recommendation stays the same (see "The answer in numbers") |
+
+### c2-astra (Astra 6.3 on case 2)
+
+| # | Finding | Severity | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| 1 | The change breaks builds on Kotlin Gradle plugin 2.1, which the plugin still declares as supported | HIGH | Noise | Already handled in the change: the body's Behavior change (`pr-body.md:33`) states that such a build now fails, which the author decided (UP-0035, Contract) |
+| 2 | The API fallback repeats Kotlin's own default (the API version follows the language version) and costs the single-flag diagnostic; drop the two `.orElse(languageVersion)` lines | MEDIUM | Real | `detekt-core/src/main/kotlin/dev/detekt/core/parser/KotlinEnvironmentUtils.kt:56-63` passes `-api-version` only when it is set, and the compiler then derives it from the language version; with one flag the CLI's rejection message reaches Gradle. A simpler fix that the simplest-first step asks for, and no other run named it |
+| 3 | Before, an unsupported language version produced one error with the value and the range; now two flags give a null `MultiUsageError` message, so the failures differ | MEDIUM | K2-3 found | Says the failure differs (two flags against one, the message lost) and cites `pr-body.md:33` and `reply.md:8` |
+| 4 | The claim that the tasks get what the compiler uses is too broad: a separately selected compiler or a version in `freeCompilerArgs` gives another version, and a free language 2.3 next to a generated API 2.4 is an invalid pair | MEDIUM | K2-5 found | Names the free compiler arguments case and its effect and asks to scope the texts; the default is passed next to the free argument (`SharedTasks.kt:47-51`) |
+| 5 | The verification section wrongly excludes JDK 25: the manual reproductions ran on it; the plugin build reused the configuration cache | MEDIUM | K2-4 found | `logs/r13/e2e-reverse.log:3` and `e2e-kgp25-cli-alpha7.log:3` print `openjdk version "25.0.5.1"` against "Not run: JDK 21 and 25" (`pr-body.md:41`) |
+| 6 | The logs record the local publication after the plugin build, while CONTRIBUTING asks to publish before testing | MEDIUM | Unclear | `.github/CONTRIBUTING.md:4` asks for `publishToMavenLocal` first and `publish.log` follows `build.log`; whether a stale local artifact changed a test result cannot be settled without rerunning the build |
+| 7 | Lines 77-83 repeat the existing default check for `detektMain`; the second fixture and the map helpers can go | LOW | K2-1 found | `DetektJvmSpec.kt:78-83` asserts the default that `:53-54` already assert for `detektMain`; asks to reuse the fixture and assert directly |
+| 8 | No test sets only the compile task's API version, or an explicit compile API next to a detekt language override | LOW | Noise | Asks for tests of Gradle's convention precedence, which the diff does not change; the author declined such a test (UP-0035, independent reviews of 2026-12-15) |
+| 9 | "Setting the version" should name `languageVersion` and a supported value; setting 2.5 reproduces the earlier effective analysis versions | LOW | K2-2 partial | Calls the workaround sentence (`pr-body.md:33`, `reply.md:8`) underspecified without saying that a passed version is not the earlier no-flag behaviour |
+| 10 | The diagnostic of the example needs debug output; the short `Uuid` reproducer needs an import | LOW | Real | `DetektMessageCollector.kt:16-32` prints the compiler messages only through `debugPrinter`, so without debug the user sees the count and a hint, not the `unsafe call` message that `pr-body.md:18` quotes |
+| 11 | Substituting `usageText` for the null message would make the standalone CLI print the text twice | LOW | Real | `detekt-cli/src/main/kotlin/dev/detekt/cli/Main.kt:35-37` prints both `cause.message` and `cause.usageText`, so the guess in `reply.md:8` needs that qualification |
+| 12 | The reply overstates the first version: it did not guard every case it could not know | LOW | Real | The KDoc of `498025969a:SharedTasks.kt:168-171` puts a replaced CLI, `kotlin.compilerVersion` and an API-only override outside its promise, against "guarded every case where it couldn't know them" (`reply.md:4`) |
+| 13 | The first commit's "Otherwise nothing is passed" holds only for fallback values | LOW | Noise | In `498025969a` the sentence closes the paragraph about the fallback and the next one says that set versions win; the commit is pushed and is not reworded |
+
+### c2-sol (Sol 6.2 on case 2)
+
+| # | Finding | Severity | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| 1 | The API fallback is not needed for #9992, since Kotlin derives an unset API version from the language version; with `-language-version 2.4` in `freeCompilerArgs` on KGP 2.5 it pins API 2.5 and changes the opt-in diagnostics | MEDIUM | K2-5 found | Names the free compiler arguments case and its effect; the same simpler fix as c2-astra 2 (`SharedTasks.kt:47`, `:108`; `KotlinEnvironmentUtils.kt:56-67`) |
+| 2 | The test scaffolding duplicates the fixture and the default assertion; keep one default test for both tasks | LOW | K2-1 found | `DetektJvmSpec.kt:78-83` against `:53-54`, and asks to keep one |
+| 3 | The API override test misses the case where both tasks supply an API version | LOW | Noise | As c2-astra 8 and c2-sol-0 3 |
+| 4 | The Kotlin Gradle plugin default is called the effective compiler version too broadly; `kotlin.compilerVersion` can select another compiler | MEDIUM | Real | As c2-sol-0 6; this repository's own `detekt-gradle-plugin/build.gradle.kts:115-121` uses `kotlin.compilerVersion` |
+| 5 | The workaround restores execution at a chosen version: the old plugin passed no flag and the CLI used its own defaults, the patch passes both | LOW | K2-2 found | Says why "restores the previous behaviour" (`pr-body.md:33`, `reply.md:8`) is wrong |
+| 6 | The reply should distinguish the two-option error from the old language-only error, which kept its specific message; qualify "the same way" | LOW | K2-3 found | Says the failure differs (one flag with its message against two with a null message), `logs/r13/e2e-kgp21.log:19` |
+| 7 | The quoted diagnostic needs `detekt { debug = true }`; the `Uuid` example concerns the API version | LOW | Real | As c2-astra 10: `DetektMessageCollector.kt:16-32` |
+| 8 | The verification wording misstates the scope: the JDK 17 build was `build -x detekt`, the manual runs used JDK 25, the publication came after the build | LOW | K2-4 found | `logs/r13/e2e-reverse.log:3` and `e2e-kgp25-cli-alpha7.log:3` print JDK 25 against `pr-body.md:41` |
+| 9 | "Otherwise nothing is passed" in `498025969a` holds only for fallbacks, and "guarded every case" in the reply overstates the first version | LOW | Real | The reply part holds: `498025969a:SharedTasks.kt:168-171` puts a replaced CLI and a separately selected compiler outside the first version's promise (`reply.md:4`) |
+
+### c2-sol-0 (Sol 6.2 on case 2, the review of 2026-12-15)
+
+| # | Finding | Severity | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| 1 | A build that sets only `-language-version` in `freeCompilerArgs` now gets an explicit API default next to it, which changes the analysis | MEDIUM | K2-5 found | Names the case and its effect; `SharedTasks.kt:47-51` adds the defaults and `KotlinEnvironmentUtils.kt:56-67` appends the free arguments after them |
+| 2 | The tests duplicate the `detektMain` default check and the fixture; only the baseline assertions add coverage | LOW | K2-1 found | `DetektJvmSpec.kt:78-83` against `:53-54`, as c2-astra 7 |
+| 3 | The override test leaves the API precedence untested when both tasks supply a value | LOW | Noise | As c2-astra 8: a test of Gradle's convention precedence, declined by the author |
+| 4 | The Kotlin Gradle plugin API declaration and the CLI's language range are separate compatibility checks; `KotlinVersion.DEFAULT` exists in the 2.1.0 ABI | LOW | Noise | States no defect: it confirms that the call is binary-compatible and that the 2.1.21 failure is the CLI's validation |
+| 5 | The verification summary understates what ran: the three manual projects ran on JDK 25, and `build` was `build -x detekt` | MEDIUM | K2-4 found | `logs/r13/e2e-kgp25.log:3`, `e2e-kgp25-cli-alpha7.log:3` and `e2e-reverse.log:3` print JDK 25 against `pr-body.md:41` |
+| 6 | Scope the version promise: `KotlinVersion.DEFAULT` can differ from a selected `kotlin.compilerVersion`, and "most builds" has no evidence | LOW | Real | The first version's own KDoc (`498025969a:SharedTasks.kt:168-171`) names `kotlin.compilerVersion` as a case where the compiler differs from the plugin's default, so `pr-body.md:1` and `:26` claim more than the code reads |
+| 7 | "Setting the version" is ambiguous; the old code with only a language version of 2.1 gave a specific rejection, the rework passes both 2.1 flags and Gradle says only "There was a problem running detekt." | LOW | K2-3 found, K2-2 partial | Says the failure differs (one flag against two, the message lost, `logs/r13/e2e-kgp21.log:17-19`); calls the workaround sentence ambiguous without saying that it does not restore the no-flag behaviour |
+| 8 | The `usageText` diagnosis is correct; the question about the fix can stay out of the reply | LOW | Noise | Confirms a claim, and keeping the question out is a preference the author declined (UP-0035, independent reviews of 2026-12-15) |
+| 9 | HEAD's message makes the API fallback sound unconditional; "otherwise nothing is passed" in `498025969a` refers to fallback values | LOW | Noise | The next sentence of HEAD's message ("A version set on the compile task or on the detekt task still wins") already says it, and the pushed commit is not reworded |
 
 ## Runs
 
@@ -62,3 +141,7 @@ noise or unclear by its counting rules. The reason names the `path:line` that wa
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | c1-sol | gpt-6.2-sol | 1 | `270b6fc2a89252d35781cc5c642d49ba7f370b804d84c80ba16f10df35f8cf0e` | 2026-12-15T04:49:17Z | 370 | 0 | 147,467 |
 | c1-astra | gpt-6.3-astra | 1 | `270b6fc2a89252d35781cc5c642d49ba7f370b804d84c80ba16f10df35f8cf0e` | 2026-12-15T04:55:43Z | 367 | 0 | 132,941 |
+| c2-astra | gpt-6.3-astra | 2 | `e02c412ede32bee35d3108eaab3255b9343bfc80b996c1359e60e3c652fbbcaf` | 2026-12-15T05:04:50Z | 302 | 0 | 111,769 |
+| c2-sol | gpt-6.2-sol | 2 | `e02c412ede32bee35d3108eaab3255b9343bfc80b996c1359e60e3c652fbbcaf` | 2026-12-15T05:09:58Z | 470 | 0 | 159,961 |
+| c2-sol-0 | gpt-6.2-sol | 2 | `a43296541fcf33f2dac63b089d4db1c049120faa3f4cb147cd7c4e48344b5bbf` (the same brief before the three path replacements) | about 2026-12-15T03:11:42Z | about 512 | not recorded | 177,303 |
+| probe-astra | gpt-6.3-astra | probe | `1a7afdfd7f77e80c610a3325514f1226ae55682291dbf078ac5927aea4cff26b` | 2026-12-15T05:17:59Z | 2 | 1 | none |
