@@ -31,6 +31,11 @@ last_mapped_at: 2026-12-06
 - Every suite gets `kotest-assertions-core`, `kotest-property` and `awaitility` from `courses.test-suites`, so no module
   declares them for its suites. The build-logic `functionalTest` suite declares `kotest-assertions-core` itself
   (`build-logic/build.gradle.kts`).
+- Under `allWarningsAsErrors` a deprecated Kotest matcher fails the build, so use the `io.kotest.matchers.comparables`
+  variants (`shouldBeBetween` in `FullJitterRetryPolicyTest.kt`) instead of the deprecated type-specific ones. A
+  property whose generator uses `filter` loops forever when no value can pass, for example against a RED stub whose
+  `toString()` is empty, and leaves a test worker spinning: give the stub a value the filter can accept or generate the
+  wanted values directly.
 
 **Run Commands:**
 ```bash
@@ -50,7 +55,8 @@ scripts/qodana.sh                                              # Zero-problem ga
 ```
 `check` runs every suite of a module. There is no `quickCheck` or `fullCheck` (ADR-0010). A targeted `--tests` run, a
 compile task or `spotlessCheck` alone is never enough evidence for a commit
-(`.claude/skills/verify-touched-modules/SKILL.md` section 6).
+(`.claude/skills/verify-touched-modules/SKILL.md` section 6). Run `:architecture-rules:generateCatalogues` on its own
+before the architecture suite: in one invocation with `architectureTest` the catalogue drift test can fail.
 
 ## Test File Organization
 
@@ -65,7 +71,8 @@ compile task or `spotlessCheck` alone is never enough evidence for a commit
   - `src/integrationTest`: a real Axon Server container (conditional appends, races, overload, serialization). Single
     fork.
   - `src/architectureTest`: Konsist rules, added by `courses.architecture-tests`
-    (`build-logic/src/main/kotlin/courses.architecture-tests.gradle.kts`).
+    (`build-logic/src/main/kotlin/courses.architecture-tests.gradle.kts`), which wires the suite into `check` with an
+    explicit `dependsOn`. A suite registered outside `courses.test-suites` runs in `check` only through such wiring.
   - `build-logic/src/functionalTest`: TestKit tests of the convention plugins and governance tasks.
   - `src/testFixtures`: shared test helpers, opt-in per module through `java-test-fixtures`.
 - Suites run in the order `test`, `componentTest`, `integrationTest`, `architectureTest`, enforced with `mustRunAfter`.
@@ -243,10 +250,25 @@ class SubscribeRaceIntegrationTest {
   (`backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/CommandServiceTestApplication.kt`).
 - Create fresh entities from new IDs in every test. The store is never purged, so tests never overlap and can run
   repeatedly against the same server (D-16).
-- Force races deterministically with `AppendBarrier` and `ArrivalBarrier`, which hold the first append of every command
-  until all contenders have decided. Never rely on or assert timing.
-- Publish evidence values with JUnit's `TestReporter.publishEntry(...)` when a test backs a configured default
-  (`reporter.publishEntry("maxAttempt", ...)` in `SubscribeRaceIntegrationTest`).
+- Force races deterministically with `AppendBarrier` and `ArrivalBarrier` on a fixed pool sized to the contenders. The
+  barriers hold the first append round of every command until all contenders have decided. Seed the history with the
+  barrier off, clear the recorder, then arm a new barrier. The default wiring registers no barrier, so test wiring
+  equals production. Never rely on or assert timing.
+- Classify every result of a race by its cause chain into a sealed `Answer` and assert that `Answer.Unexpected` is empty
+  (`OverloadIntegrationTest`). Assert on the decision records and the stored events, not only on the results: the exact
+  number of conflicts, one winner, every retry preceded by a conflict, and stored events equal to the `Subscribed`
+  results. For decisions on disjoint boundaries held at the barrier, assert `attempt == 1` and no `Conflict` record
+  (TEST-01, `NarrowBoundariesIntegrationTest`).
+- Never weaken a concurrency proof to make it pass: no sequential dispatch where contention is the subject, no timing
+  assertion, no swallowed exception, no store purge between tests and no retry bound raised to hide an exhausted race.
+  The `CommandServiceTestApplication` factories take a `retry` parameter, so an overload test runs at `maxRetries = 1`
+  and asserts at least one overload (`OverloadIntegrationTest`).
+- Publish evidence values with JUnit's `TestReporter.publishEntry(...)` for the evidence of a race, and for a test that
+  backs a configured default (`reporter.publishEntry("maxAttempt", ...)` in `SubscribeRaceIntegrationTest`).
+- Assert a stored fact by reading the store the way a projection does: source in a unit of work through
+  `EventStore.transaction(context).source(SourcingCondition)` and convert the payloads with the application's converter
+  (`ConditionalAppendIntegrationTest`). The store returns no tags, so prove a tag by sourcing with a criterion that
+  holds it.
 - For the Spring path against Axon Server, use `@SpringBootTest(webEnvironment = NONE)` with
   `@DirtiesContext(classMode = AFTER_CLASS)` and point the context at the shared server with
   `@DynamicPropertySource` (`registry.add("axon.axonserver.servers") { AxonServerEnvironment.address }`)
@@ -279,7 +301,22 @@ class SubscribeRaceIntegrationTest {
 - Give each rule probe tests that write a synthetic violating source to a `@TempDir` and assert that the rule reports
   it, and that comments and string literals do not count (`RuleTagArchitectureTest.kt`, `IdentifierArchitectureTest.kt`).
 - Declare any file a rule reads outside the module as a test-task input in `courses.architecture-tests.gradle.kts`
-  (`scannedKotlinFiles`, `scannedDataFiles`). Otherwise Gradle serves a stale cached pass.
+  (`scannedKotlinFiles`, `scannedDataFiles`): golden files, Event Modeling pages, catalogues and the requirements file.
+  Otherwise Gradle serves a stale cached pass (T-03-19).
+- Give a test that reads a contract annotation by reflection the annotation's library on its runtime classpath. The
+  contracts carry Axon only as `compileOnly`, so without it the annotation is absent and reflection silently finds
+  nothing: `:serialization-jackson` adds `axon-messaging` as `testImplementation` so `GoldenEventJsonTest` can read
+  `@Event` (`backend/serialization-jackson/build.gradle.kts`).
+- Mind the Konsist resolution details. An annotation argument's `value` is the unquoted literal, and its `text`
+  (`name = "X"`) tells a string literal from a constant reference. `KoScope.annotations` holds no parameter
+  annotations, so collect `@EventTag` from class properties and primary-constructor parameters (a violation is then
+  reported twice). A parent name carries its type arguments (`StateChangingCommand<R>`). `KoTypeDeclaration.packagee`
+  is the package of the mentioning file, so resolve through `asClassDeclaration()?.packagee` (`SliceArchitectureTest`).
+  `Konsist.scopeFromFile` takes a repository-relative path and doubles an absolute one
+  (`EventModelPageArchitectureTest`).
+- Write a rule about what code does, such as which call creates an ID, as a type-resolved check over compiled classes
+  with ArchUnit's `ClassFileImporter` (`IdentifierArchitectureTest`), never as a regex over source text. A regex misses
+  a companion-qualified call, an anonymous subclass in an argument list and nested parentheses.
 
 **Functional test (TestKit):**
 ```kotlin
@@ -306,15 +343,43 @@ class NoticeCheckFunctionalTest {
   `GradleFixture` (`standard`, `testSuites`, `governance` factories; `file`, `copyFromRepo`, `include`, `run`,
   `runAndFail`, `runWithout(tool, ...)`), and assert task outcomes with `shouldBeIn GradleFixture.PASSED`
   (`SUCCESS` or `FROM_CACHE`).
+- A test that must prove a task really ran, or that an input invalidates its result, is the exception: it runs with
+  `--no-build-cache` and asserts `SUCCESS` against `UP_TO_DATE`, because TestKit shares the user's Gradle home, whose
+  build cache otherwise answers `FROM_CACHE` (`ContainerImageInputsFunctionalTest`, `TestSuitesFunctionalTest`). A
+  fixture that needs another catalog edits a copy of the real one through `changeCatalog`, which fails when the edit
+  changes nothing. A fixture that must prove a source set is analysed adds it to detekt in the fixture build file.
 - Use the default injected-classpath mode. Opt into `includeBuildLogic = true` only when the test asserts something
   about the included build itself (`DiagramsFunctionalTest`, `CiMavenMirrorFunctionalTest`). Such runs hold a
   cross-fork lock (`GradleFixture.exclusively`).
+- Prove every quality gate three ways: it fails on a violation, its fix (`spotlessApply` for formatting) repairs the
+  file and the gate then passes, and a second apply changes nothing (`FormattingFunctionalTest`).
+- Assert configuration-cache reuse text only in the test that proves the reuse (`ConventionsFunctionalTest`). Gradle can
+  stop the reuse for an internal system property (`platform.random.idempotence.check.rate`), so every other test asserts
+  `UP_TO_DATE` or `FROM_CACHE` and the isolated-projects flags.
+- Exercise behaviour that depends on the environment (a tool version switched on PATH, a warm daemon) by changing the
+  environment between the builds of one test, because a guard test that only shows the wiring exists does not cover it.
+  Give such a test its own daemon with a per-test `-Djava.io.tmpdir=<fresh dir>` in `org.gradle.jvmargs`, keeping
+  Gradle's default `-Xmx512m -XX:MaxMetaspaceSize=384m`, and print `daemon-pid=` from a `doLast` to prove every build
+  reused it (`ExecutableOnPathFunctionalTest`).
 
 **Shell self-test:**
 - Write `scripts/<dir>/test-<name>.sh` as a self-contained script: build inputs in `mktemp -d` with a `trap` cleanup,
   run the real script under `env -i`, and check exit code and output with a `run_case <name> <code> <regex> [VAR=value]`
   helper that prints `ok   -` or `FAIL -` (`scripts/governance/test-check-pr.sh`). CI runs every tracked
   `scripts/test-*.sh` and `scripts/*/test-*.sh` with `bash` (`.github/workflows/ci.yml`).
+- Keep the logic that CI runs in one function of the script, which the test calls, and build fixtures from real tool
+  output (a real `mise lock` diff), never by hand.
+- When a shell script and a build-logic parser read one file, cross-reference them in comments, state the grammar in the
+  Kotlin KDoc and run one case table on both sides (G1-G9 in `scripts/governance/test-check-pr.sh`, K1-K9 in
+  `GovernedPathsFormatFunctionalTest`). A change to `load_globs` changes `GovernedPaths.parse` and both tables together.
+- Pin every governed path, and every exclusion that the comments of `governance/governed-paths.txt` state, with
+  `boundary_case <path> <governed|ungoverned>`. It runs the real gate against the real commented list with no label and
+  a human author: governed expects exit 1 with `touches governed files`, ungoverned exit 0 with
+  `no governed file is touched` (`scripts/governance/test-check-pr.sh`).
+- Give a cleanup test its own empty `TMPDIR` (`run_tmpdir_case`). It passes only when the exit code and output match, a
+  log written by a wrapper shows that the temp file existed during the run, and the directory is empty afterwards.
+- Keep every token-shaped literal out of tests, plans, summaries and committed files. A test of secret scanning
+  generates a synthetic token at run time into a scratch file that it deletes (T-01-14).
 
 ## Mocking
 
@@ -351,6 +416,8 @@ ConflictRetryingCommandBus(bus, conflictRetryPolicy(properties, SplittableRandom
   `ClockedUuidV7Generator`).
 - Use a `fun interface` lambda for a collaborator that can be ignored (`DecisionRecorder {}` as the default recorder in
   `CommandServiceFixture.create`).
+- For narrow use of a wide Axon interface, build the double with `java.lang.reflect.Proxy` so that it fails on any call
+  the code under test must not make (`DecisionRecordPublisherTest`).
 
 **What to Mock:**
 - Clocks, random sources, executors and the bus or recorder directly under a decorator under test, through
@@ -393,6 +460,9 @@ val ids = inParallel(THREADS) { List(ROUNDS / THREADS) { CourseId.random() } }.f
     (`onAxonServer`, `inMemory`, `send`, `submitDecision`), `SliceRegistrations.kt` (`registerCommandSlices`),
     `CollectingDecisionRecorder`, `AppendBarrier`, `ArrivalBarrier` in
     `backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/`.
+- Declare another module's types that the public signatures of a fixture use with `testFixturesApi`, otherwise the
+  consuming suites do not compile (`backend/command-service/build.gradle.kts` exposes `axon-eventsourcing`,
+  `:contracts-events` and `axon-test` this way).
 - Test fixtures hold only test helpers that tests consume. Never put code that `main` needs there (ADR-0010,
   `checkTestFixtures`). Document fixtures with full KDoc: detekt does not exempt `testFixtures`.
 - Shared container environments live in `main` of `:test-support`, one lazy container per JVM:
@@ -444,6 +514,12 @@ mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain
   (`ConflictRetryTest.kt`, `ConflictRetryExecutorTest.kt`, `DecisionCaptureEngineTest.kt`, `IdempotencyTest.kt`).
 - Pure helpers of the tooling modules (`KotlinCodeViewTest.kt`, `SuppressAnnotationTest.kt` in `tooling/code-rules`,
   `MarkdownTableTest.kt`, `RequirementsTest.kt` in `backend/architecture-rules`).
+- Test each JSON edge that a message crosses explicitly. A top-level JSON `null` never reaches a Jackson deserializer,
+  so test a null value inside a message. A constant property beside the constructor properties
+  (`CommandOverloaded.code`) needs `@JsonIgnoreProperties` and a round-trip test.
+- Pin a valid-by-construction value or a persisted normalisation with property tests that draw from the whole Unicode
+  range mixed with tricky code points, and pin idempotence, whitespace invariance, locale independence (under a `tr-TR`
+  default locale) and the exact bounds (`CourseNameTest`).
 
 **Component Tests:**
 - `@SpringBootTest` of one service with its real context and an in-memory event store
@@ -466,6 +542,11 @@ mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain
 - TestKit builds in a `@TempDir` through `GradleFixture`, one class per convention or governance check
   (`build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/`). `check` and CI run them in four
   parallel lanes (`functionalTestLanes` in `build-logic/build.gradle.kts`).
+
+**Process-Wide Wiring:**
+- Prove process-wide wiring, such as the identifier factory, on the real store (`CommandServiceIntegrationTest`), inside
+  the running Spring context (`CommandServiceComponentTest`) and in a unit specification
+  (`UuidGeneratorIdentifierFactoryTest`). Only the unit specification carries the requirement tag.
 
 **E2E Tests:**
 - Not used. No frontend or BFF module exists.
@@ -506,6 +587,31 @@ withClue("an event class or version has no golden file under $GOLDEN_DIRECTORY (
 ```
 (`ConflictRetryTest.kt`, `SubscribeStudentTest.kt`,
 `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/GoldenFileArchitectureTest.kt`)
+
+**Non-Vacuous Tests:**
+- Prove every new test or rule can fail with a mutation run, and record it in the plan summary. Break only the code
+  under test (swallow the conflict, drop the conflicting event, add one rule violation, remove the one condition the
+  test is about), confirm the failure names the offending declaration, then restore and confirm no leftover diff. When
+  the passing state could be explained by the scenario not happening, add a control probe in the same run. For a cached
+  task or rule, also show invalidation: up to date, then a violating edit makes it run and fail.
+- Assert how many cases a data-driven test read, so an empty resource cannot pass (`valid shouldHaveSize 9` and
+  `invalid shouldHaveSize 21` in `TypeIdVectorsTest`), and let a verify command check `tests="N"` in the JUnit result
+  XML, not only the exit code.
+- Record which kind of RED a test had. A test of a new type may fail only to compile (`Unresolved reference`), recorded
+  as `build_failure`. A characterisation test of behaviour that already exists, or a test ordered after the tracer that
+  delivered the behaviour, is green on its first run and records no RED commit: its mutation run is the evidence. Never
+  present a compile error as a behavioural RED.
+
+**Fake Tools on PATH:**
+- A fake that replaces a tool acts by variables (`FAKE_GH_LOG`, `FAKE_GH_STDOUT`, `FAKE_GH_EXIT` in
+  `scripts/governance/test-list-pr-files.sh`). Chain cases run the real gate on its output to prove that the gate
+  evaluates the real data or fails closed.
+- A pass-through wrapper first on PATH `exec`s the real binary and either logs its arguments to a file outside the
+  fixture, to prove which executable a build launched (`ExecutableOnPathFunctionalTest`), or breaks one call chosen by
+  a mode variable (`fake_jq` with `FAKE_JQ_MODE` in `scripts/governance/test-check-pr.sh`), so that each of several
+  independent guards is proven to fail on its own.
+- Find the real binary through an oracle independent of the production resolver (`realNode()`), and keep wrappers and
+  logs in a directory outside the Spotless targets (`toolsDir`).
 
 ---
 
