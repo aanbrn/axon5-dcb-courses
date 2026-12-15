@@ -6,8 +6,9 @@ last_mapped_at: 2026-12-06
 
 **Analysis Date:** 2026-12-06
 
-Every convention below is enforced by a check (Kotlin compiler, Spotless, detekt, Dokka, Konsist, a governance task or
-Qodana) or fixed by an ADR. The evidence follows each bullet. Before committing, run the checks that
+Most conventions below are enforced by a check (Kotlin compiler, Spotless, detekt, Dokka, Konsist, a governance task or
+Qodana) or fixed by an ADR, and a few are rules of practice that no check reads. The evidence follows each bullet, and
+the checks that enforce a rule are named where they exist. Before committing, run the checks that
 `.claude/skills/verify-touched-modules/SKILL.md` names for the touched modules.
 
 ## Naming Patterns
@@ -107,6 +108,10 @@ Qodana) or fixed by an ADR. The evidence follows each bullet. Before committing,
 - Start every Kotlin file with `// SPDX-License-Identifier: MIT`. Spotless adds it from
   `config/spotless/license-header.txt`. Shell scripts carry `# SPDX-License-Identifier: MIT` on line 2, under the
   shebang (`config/spotless/license-header-shell.txt`).
+- REUSE reads any SPDX tag text as a tag. SPDX text in a string literal, or in prose outside the paths that `REUSE.toml`
+  overrides (`.planning/**` and `.claude/CLAUDE.md`), sits between `REUSE-IgnoreStart` and `REUSE-IgnoreEnd` comments,
+  never rewritten and never overridden by a new path entry, so the source keeps its own authoritative header
+  (`build-logic/src/main/kotlin/courses.root.gradle.kts`, `REUSE.toml`).
 - Spotless also formats JSON, JSON5, YAML and Markdown with Prettier (`.prettierrc.yaml`: `printWidth: 120`,
   `tabWidth: 2`, `proseWrap: preserve`), TOML with taplo (`.taplo.toml`) and shell with shfmt (2-space indent). Plain
   text files get whitespace and final-newline checks only.
@@ -114,8 +119,8 @@ Qodana) or fixed by an ADR. The evidence follows each bullet. Before committing,
   only catches lines that no formatter can break (`config/detekt/detekt.yml`).
 - Fix formatting with `mise x -- ./gradlew spotlessApply --console=plain`. `spotlessCheck` gates every change. The
   `lefthook.yml` pre-commit hook formats staged files (`scripts/format-staged.sh`) and runs gitleaks, reuse, typos, vale,
-  actionlint, zizmor and shellcheck. CI also runs `editorconfig-checker`, which the hook does not: run
-  `mise x -- editorconfig-checker` locally before pushing.
+  actionlint, zizmor and shellcheck. Never skip the hook with `--no-verify`. CI also runs `editorconfig-checker`, which
+  the hook does not: run `mise x -- editorconfig-checker` locally before pushing.
 - Use trailing commas in multi-line argument and parameter lists. ktfmt keeps them, and the sources use them throughout.
 
 **Linting and compiler:**
@@ -294,8 +299,12 @@ Qodana) or fixed by an ADR. The evidence follows each bullet. Before committing,
   `EventNames.kt`).
 - Throw the framework's own exception when a framework contract is broken (`EntityIdResolutionException` in an
   `EntityIdResolver`, `CreateCourseSlice.kt`, `SubscribeStudentSlice.kt`). In Gradle tasks, throw `GradleException`
-  with a message that lists every problem, and write the same list to the task's report file first
-  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/NoticeCheck.kt`).
+  with a message that lists every problem and names the offending file and how to fix it (the command to run, the
+  policy to update, the label to request), and write the same list to the task's report file first
+  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/NoticeCheck.kt`,
+  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DaemonJvmConsistencyCheck.kt`,
+  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/JavaVersionFile.kt`, which names `.java-version` when
+  the file is empty or not numeric).
 - Catch broad exceptions only where a worker must survive, and say why in the `@Suppress` reason
   (`DecisionRecordPublisher.kt`). Fail fast at startup when a required component is missing (the `RecorderGuard` in
   `CommandServiceConfigurationEnhancer.kt`).
@@ -337,8 +346,10 @@ the root level (`backend/command-service/src/componentTest/resources/logback-tes
   `// UPSTREAM: UP-0021 Axon 5.4.2's RetryingCommandBus can lose a retried result; retry on futures until 5.4.3.`
   (`ConflictRetry.kt`), `# UPSTREAM: UP-0021 Held at 5.4.1 until 5.4.3 ...` (`gradle/libs.versions.toml`).
 - Put a leading `//` paragraph above every block of a convention plugin that explains what it wires and why
-  (`build-logic/src/main/kotlin/courses.test-suites.gradle.kts`, `courses.kotlin-library.gradle.kts`). Comment every
-  non-obvious dependency declaration in a module build script (`backend/command-service/build.gradle.kts`).
+  (`build-logic/src/main/kotlin/courses.test-suites.gradle.kts`, `courses.kotlin-library.gradle.kts`). Put a file-level
+  explanation below the `plugins` block, never above it, because the licence-header step of the Spotless `kotlinGradle`
+  target replaces every comment above the first statement. Comment every non-obvious dependency declaration in a module
+  build script (`backend/command-service/build.gradle.kts`).
 - Comment every configuration value whose reason is not obvious, in YAML, TOML and properties files too
   (`backend/command-service/src/main/resources/application.yml`, `gradle/libs.versions.toml`).
 
@@ -348,6 +359,12 @@ the root level (`backend/command-service/src/componentTest/resources/logback-tes
   but every test class still begins with KDoc that states the behaviour it specifies and the requirements it covers.
 - Document a decision model's consistency boundary in its class KDoc: which tags, restricted to which event types, and
   what stays outside (`SubscriptionDecision`, `CourseCreationDecision`, `StudentRegistrationDecision`).
+- Never write a slash-star sequence inside a comment, such as a glob of Markdown files in a path, because Kotlin
+  comments nest and the sequence opens a comment that breaks compilation.
+- End the first sentence of a KDoc block with a period, and write `@param` for every parameter or for none (detekt
+  `EndOfSentenceFormat` and `OutdatedDocumentation`, `config/detekt/detekt.yml`). Name JDK, Gradle and Spotless types in
+  backticks instead of `[Name]` links, because Dokka fails on a link it cannot resolve
+  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/ExecutableOnPath.kt`).
 - Use the `@property`, `@param`, `@return` and `@throws` tags, and link names with `[Name]` (`Capacity.kt`,
   `SubscribeStudent.kt`, `ConflictRetry.kt`). Document a value type's `init` failure with `@throws` on the class.
 - Give an overridden `toString()` a one-line `/** @return ... */` (`Ids.kt`, `Capacity.kt`).
@@ -404,9 +421,68 @@ therefore live in `main` of `:test-support`
   (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/ExecutableOnPath.kt`,
   `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyNodeVersion.kt`,
   `build-logic/src/main/kotlin/courses.root.gradle.kts`).
+- Check an external binary or runtime in its own task (`VerifyNodeVersion`, `VerifyFormatterBinary`), never in a
+  `doFirst`, because Spotless fingerprints its step state before any `doFirst` runs and only an upstream task can fail
+  first with a useful message. The task runs every build (`outputs.upToDateWhen { false }`), writes its result to a file,
+  and every dependent cacheable task takes that file as an input
+  (`build-logic/src/main/kotlin/courses.root.gradle.kts`,
+  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyFormatterBinary.kt`).
+- Declare an input whose absence is itself a finding as a `ConfigurableFileCollection`, so the task can raise a message
+  that names the missing file
+  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DaemonJvmConsistencyCheck.kt`,
+  `QodanaProfileCheck.kt`).
+- Write the pattern of a line-based source scanner in an escaped form that its own source does not match
+  (`\btasks\.(create|getByName)\(`, not the call it forbids), and change a rule only together with its test
+  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/BuildScriptLintCheck.kt`,
+  `BuildScriptLintCheckFunctionalTest.kt`).
+- Read the one TOML table or Markdown table a check needs (the `[tools]` table of `mise.toml`, the tool table of the
+  tooling page) with a line reader instead of adding a parser to build-logic, and tolerate the column padding that
+  Prettier writes
+  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ToolingTableCheck.kt`).
+- Keep a file that is derived from one source and committed fresh with a generator task and a cacheable
+  `GeneratedFileCheck` in `check` that fails with the fix command. Render the text in one function that both use
+  (`ComposeVersions.render`), so the check and the generator compare the same text
+  (`build-logic/src/main/kotlin/courses.governance.gradle.kts`,
+  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/ComposeVersions.kt`).
+- Make a strict check that lands before its data a temporary bridge that empties itself: a task input names the known
+  gaps it tolerates, logs them as a warning, and fails as soon as a tolerated entry gets a record or loses its marker
+  (`UpstreamRecordCheck.unrecordedMarkers`, empty now,
+  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/UpstreamRecordCheck.kt`).
+- When a tool cannot express a rule, enforce it with a build-logic task over the tool's report that reads the same
+  constants as the tool's own configuration (`CoverageTiers` feeds the Kover rules and `checkCoverageTiers`), so the two
+  enforcers cannot drift apart
+  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt`,
+  `build-logic/src/main/kotlin/courses.coverage.gradle.kts`).
 
-**Shell scripts:** Start with `#!/usr/bin/env bash`, the SPDX line and `set -euo pipefail`. Write shellcheck-clean
-code, and add a self-contained `test-<name>.sh` (`scripts/governance/test-check-pr.sh`).
+**Shell scripts:**
+- Start with `#!/usr/bin/env bash`, the SPDX line and `set -euo pipefail`. Write shellcheck-clean code, and add a
+  self-contained `test-<name>.sh` (`scripts/governance/test-check-pr.sh`).
+- Never let a failed read look like an empty result. `set -e` does not reach a command substitution, and it is
+  suspended inside a function that is called from an `||` list, so end such a line with an explicit `|| exit 1` or
+  `|| return 1`, or capture the status (`|| status=$?`) and fail with a message that names it. Run an API call as a
+  plain command, never inside a pipeline, check its status, reject empty output, then count what the consumer saw, which
+  also catches a producer that exits 0 but wrote a short or torn result
+  (`scripts/governance/list-pr-files.sh`, `scripts/governance/check-pr.sh`, `scripts/apply-github-settings.sh`).
+- Keep temporary paths in script-level globals and remove them with an `EXIT` trap that `main` registers before it
+  creates the first temporary file, because the trap runs after `main` has returned and no longer sees a `local`. Create
+  a result next to its destination and rename it onto the destination, after removing a stale destination
+  (`scripts/governance/list-pr-files.sh`, `RECORDS_FILE` in `scripts/governance/check-pr.sh`).
+- Validate every input variable first, with a message that names the variable and not its value, so an unset or bad
+  value stops the script instead of reaching the first command that uses it
+  (`validate_inputs` in `scripts/governance/list-pr-files.sh`).
+- Set `defaults.run.shell: bash` in a workflow, so GitHub runs every step with `-e -o pipefail` and a failing producer
+  of a pipeline is no longer invisible (`.github/workflows/governance.yml`).
+- Put the decision and parsing logic of a CI policy in a tested script, never in an inline `run:` body, and let the
+  workflow only wire `env:` values into it. Use NUL-separated output of `jq` for file names that hold odd characters
+  (`scripts/governance/check-pr.sh`, `.github/workflows/governance.yml`).
+- Write for macOS bash 3.2, the `bash` that is first on the local `PATH`: no associative arrays, no expansion of a
+  possibly empty array under `set -u`, and an unquoted replacement in a pattern substitution, because bash 3.2 keeps
+  the quotes of a quoted replacement (`${content//"$old"/$new}`, `replace_in` in
+  `scripts/upstream/test-changed-dependencies.sh`). Start a shim with `#!/bin/sh`. Start a heredoc line at column 0 or at
+  a multiple of two spaces, because `editorconfig-checker` reads the indent size of shell files from `.editorconfig`.
+- Fix a shellcheck finding in the code, never with a `disable` directive. For an intentional dollar sign in a
+  single-quoted string (SC2016), write the string in double quotes with the dollar sign escaped (`"\$HOME"`,
+  `scripts/ci/test-retry-on-rate-limit.sh`).
 
 **Barrel Files:** Not applicable.
 

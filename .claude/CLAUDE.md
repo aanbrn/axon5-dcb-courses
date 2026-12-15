@@ -96,6 +96,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - `gradle/libs.versions.toml` is the single version source. Every `implementation`/`*Implementation` configuration
 - `platform/build.gradle.kts` (`java-platform`, `allowDependencies()`) imports the BOMs of Spring Boot, Axon Framework,
 - Declare new library coordinates without a version in `[libraries]` when a BOM governs them; add a `version.ref` plus
+- A `[versions]` key that no library or plugin alias uses (`ktfmt`, `prettier`) carries a
 - Container images are catalog entries `image-*` with tag and digest (`image-axonserver`, `image-postgres`,
 - `allWarningsAsErrors = true`, `-Xjsr305=strict`, `-Xjspecify-annotations=strict` on every Kotlin module
 - `backend/command-service/src/main/resources/application.yml`: `spring.application.name=command-service`,
@@ -154,6 +155,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 
 - Format Kotlin and `*.kts` with ktfmt 0.65 in kotlinlang style through Spotless: 4-space indent, 120-column limit.
 - Start every Kotlin file with `// SPDX-License-Identifier: MIT`. Spotless adds it from
+- REUSE reads any SPDX tag text as a tag. SPDX text in a string literal, or in prose outside the paths that `REUSE.toml`
 - Spotless also formats JSON, JSON5, YAML and Markdown with Prettier (`.prettierrc.yaml`: `printWidth: 120`,
 - Use the same line width everywhere: 120 in ktfmt, `.editorconfig`, Prettier and taplo. detekt `MaxLineLength` (140)
 - Fix formatting with `mise x -- ./gradlew spotlessApply --console=plain`. `spotlessCheck` gates every change. The
@@ -221,6 +223,8 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Comment every configuration value whose reason is not obvious, in YAML, TOML and properties files too
 - Document every public class, function and property in production and `testFixtures` code with KDoc written in full
 - Document a decision model's consistency boundary in its class KDoc: which tags, restricted to which event types, and
+- Never write a slash-star sequence inside a comment, such as a glob of Markdown files in a path, because Kotlin
+- End the first sentence of a KDoc block with a period, and write `@param` for every parameter or for none (detekt
 - Use the `@property`, `@param`, `@return` and `@throws` tags, and link names with `[Name]` (`Capacity.kt`,
 - Give an overridden `toString()` a one-line `/** @return ... */` (`Ids.kt`, `Capacity.kt`).
 - Document a companion object with a one-line KDoc of its role (`/** Builds the criteria of the model. */`,
@@ -233,6 +237,21 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Register tasks lazily (`tasks.register`, `tasks.named`, `configureEach`), and read root files through
 - Read the catalog in a precompiled script plugin through `val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()`
 - Launch every external program by the absolute path that the `ExecutableOnPath` value source resolves over
+- Check an external binary or runtime in its own task (`VerifyNodeVersion`, `VerifyFormatterBinary`), never in a
+- Declare an input whose absence is itself a finding as a `ConfigurableFileCollection`, so the task can raise a message
+- Write the pattern of a line-based source scanner in an escaped form that its own source does not match
+- Read the one TOML table or Markdown table a check needs (the `[tools]` table of `mise.toml`, the tool table of the
+- Keep a file that is derived from one source and committed fresh with a generator task and a cacheable
+- Make a strict check that lands before its data a temporary bridge that empties itself: a task input names the known
+- When a tool cannot express a rule, enforce it with a build-logic task over the tool's report that reads the same
+- Start with `#!/usr/bin/env bash`, the SPDX line and `set -euo pipefail`. Write shellcheck-clean code, and add a
+- Never let a failed read look like an empty result. `set -e` does not reach a command substitution, and it is
+- Keep temporary paths in script-level globals and remove them with an `EXIT` trap that `main` registers before it
+- Validate every input variable first, with a message that names the variable and not its value, so an unset or bad
+- Set `defaults.run.shell: bash` in a workflow, so GitHub runs every step with `-e -o pipefail` and a failing producer
+- Put the decision and parsing logic of a CI policy in a tested script, never in an inline `run:` body, and let the
+- Write for macOS bash 3.2, the `bash` that is first on the local `PATH`: no associative arrays, no expansion of a
+- Fix a shellcheck finding in the code, never with a `disable` directive. For an intentional dollar sign in a
 <!-- GSD:conventions-end -->
 
 <!-- GSD:architecture-start source:ARCHITECTURE.md -->
