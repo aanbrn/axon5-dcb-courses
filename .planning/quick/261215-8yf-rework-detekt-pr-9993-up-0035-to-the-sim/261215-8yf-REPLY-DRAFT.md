@@ -8,7 +8,7 @@
 - **Order of the steps:** push of the new commit, edit of the pull request body (`gh pr edit 9993 --body-file`, the body
   is the Pull request draft of UP-0035), this reply, re-requested review.
 - **Mention:** `@3flex` is intentional. The reply asks the maintainer a question.
-- **AI footer:** the draft carries none. The author decides whether to add one.
+- **AI footer:** included, by the author's decision of 2026-12-15.
 
 <!-- reply:start -->
 
@@ -25,5 +25,7 @@ The failure only says "There was a problem running detekt." As far as I can tell
 The reproducer is in #9992 under Steps to Reproduce. The shortest one: Kotlin Gradle plugin 2.5.0, detekt 2.0.0-alpha.7 and `fun newId(): String = Uuid.generateV7().toString()`; `detektMain` asks for an opt-in that 2.5 doesn't need, because detekt analyses at 2.4 without the fix and at 2.5 with it.
 
 Do you see anything else in the fix that could be simpler? And does the guess about the error message sound right to you? If so, I'm happy to fix it here or in a separate PR, whichever you prefer.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
 
 <!-- reply:end -->
