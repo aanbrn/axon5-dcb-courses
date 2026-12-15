@@ -31,6 +31,11 @@ last_mapped_at: 2026-12-06
 - Every suite gets `kotest-assertions-core`, `kotest-property` and `awaitility` from `courses.test-suites`, so no module
   declares them for its suites. The build-logic `functionalTest` suite declares `kotest-assertions-core` itself
   (`build-logic/build.gradle.kts`).
+- Under `allWarningsAsErrors` a deprecated Kotest matcher fails the build, so use the `io.kotest.matchers.comparables`
+  variants (`shouldBeBetween` in `FullJitterRetryPolicyTest.kt`) instead of the deprecated type-specific ones. A
+  property whose generator uses `filter` loops forever when no value can pass, for example against a RED stub whose
+  `toString()` is empty, and leaves a test worker spinning: give the stub a value the filter can accept or generate the
+  wanted values directly.
 
 **Run Commands:**
 ```bash
@@ -50,7 +55,8 @@ scripts/qodana.sh                                              # Zero-problem ga
 ```
 `check` runs every suite of a module. There is no `quickCheck` or `fullCheck` (ADR-0010). A targeted `--tests` run, a
 compile task or `spotlessCheck` alone is never enough evidence for a commit
-(`.claude/skills/verify-touched-modules/SKILL.md` section 6).
+(`.claude/skills/verify-touched-modules/SKILL.md` section 6). Run `:architecture-rules:generateCatalogues` on its own
+before the architecture suite: in one invocation with `architectureTest` the catalogue drift test can fail.
 
 ## Test File Organization
 
@@ -65,7 +71,8 @@ compile task or `spotlessCheck` alone is never enough evidence for a commit
   - `src/integrationTest`: a real Axon Server container (conditional appends, races, overload, serialization). Single
     fork.
   - `src/architectureTest`: Konsist rules, added by `courses.architecture-tests`
-    (`build-logic/src/main/kotlin/courses.architecture-tests.gradle.kts`).
+    (`build-logic/src/main/kotlin/courses.architecture-tests.gradle.kts`), which wires the suite into `check` with an
+    explicit `dependsOn`. A suite registered outside `courses.test-suites` runs in `check` only through such wiring.
   - `build-logic/src/functionalTest`: TestKit tests of the convention plugins and governance tasks.
   - `src/testFixtures`: shared test helpers, opt-in per module through `java-test-fixtures`.
 - Suites run in the order `test`, `componentTest`, `integrationTest`, `architectureTest`, enforced with `mustRunAfter`.
@@ -409,6 +416,8 @@ ConflictRetryingCommandBus(bus, conflictRetryPolicy(properties, SplittableRandom
   `ClockedUuidV7Generator`).
 - Use a `fun interface` lambda for a collaborator that can be ignored (`DecisionRecorder {}` as the default recorder in
   `CommandServiceFixture.create`).
+- For narrow use of a wide Axon interface, build the double with `java.lang.reflect.Proxy` so that it fails on any call
+  the code under test must not make (`DecisionRecordPublisherTest`).
 
 **What to Mock:**
 - Clocks, random sources, executors and the bus or recorder directly under a decorator under test, through
@@ -451,6 +460,9 @@ val ids = inParallel(THREADS) { List(ROUNDS / THREADS) { CourseId.random() } }.f
     (`onAxonServer`, `inMemory`, `send`, `submitDecision`), `SliceRegistrations.kt` (`registerCommandSlices`),
     `CollectingDecisionRecorder`, `AppendBarrier`, `ArrivalBarrier` in
     `backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/`.
+- Declare another module's types that the public signatures of a fixture use with `testFixturesApi`, otherwise the
+  consuming suites do not compile (`backend/command-service/build.gradle.kts` exposes `axon-eventsourcing`,
+  `:contracts-events` and `axon-test` this way).
 - Test fixtures hold only test helpers that tests consume. Never put code that `main` needs there (ADR-0010,
   `checkTestFixtures`). Document fixtures with full KDoc: detekt does not exempt `testFixtures`.
 - Shared container environments live in `main` of `:test-support`, one lazy container per JVM:
@@ -502,6 +514,12 @@ mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain
   (`ConflictRetryTest.kt`, `ConflictRetryExecutorTest.kt`, `DecisionCaptureEngineTest.kt`, `IdempotencyTest.kt`).
 - Pure helpers of the tooling modules (`KotlinCodeViewTest.kt`, `SuppressAnnotationTest.kt` in `tooling/code-rules`,
   `MarkdownTableTest.kt`, `RequirementsTest.kt` in `backend/architecture-rules`).
+- Test each JSON edge that a message crosses explicitly. A top-level JSON `null` never reaches a Jackson deserializer,
+  so test a null value inside a message. A constant property beside the constructor properties
+  (`CommandOverloaded.code`) needs `@JsonIgnoreProperties` and a round-trip test.
+- Pin a valid-by-construction value or a persisted normalisation with property tests that draw from the whole Unicode
+  range mixed with tricky code points, and pin idempotence, whitespace invariance, locale independence (under a `tr-TR`
+  default locale) and the exact bounds (`CourseNameTest`).
 
 **Component Tests:**
 - `@SpringBootTest` of one service with its real context and an in-memory event store
@@ -524,6 +542,11 @@ mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain
 - TestKit builds in a `@TempDir` through `GradleFixture`, one class per convention or governance check
   (`build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/`). `check` and CI run them in four
   parallel lanes (`functionalTestLanes` in `build-logic/build.gradle.kts`).
+
+**Process-Wide Wiring:**
+- Prove process-wide wiring, such as the identifier factory, on the real store (`CommandServiceIntegrationTest`), inside
+  the running Spring context (`CommandServiceComponentTest`) and in a unit specification
+  (`UuidGeneratorIdentifierFactoryTest`). Only the unit specification carries the requirement tag.
 
 **E2E Tests:**
 - Not used. No frontend or BFF module exists.
@@ -564,6 +587,31 @@ withClue("an event class or version has no golden file under $GOLDEN_DIRECTORY (
 ```
 (`ConflictRetryTest.kt`, `SubscribeStudentTest.kt`,
 `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/GoldenFileArchitectureTest.kt`)
+
+**Non-Vacuous Tests:**
+- Prove every new test or rule can fail with a mutation run, and record it in the plan summary. Break only the code
+  under test (swallow the conflict, drop the conflicting event, add one rule violation, remove the one condition the
+  test is about), confirm the failure names the offending declaration, then restore and confirm no leftover diff. When
+  the passing state could be explained by the scenario not happening, add a control probe in the same run. For a cached
+  task or rule, also show invalidation: up to date, then a violating edit makes it run and fail.
+- Assert how many cases a data-driven test read, so an empty resource cannot pass (`valid shouldHaveSize 9` and
+  `invalid shouldHaveSize 21` in `TypeIdVectorsTest`), and let a verify command check `tests="N"` in the JUnit result
+  XML, not only the exit code.
+- Record which kind of RED a test had. A test of a new type may fail only to compile (`Unresolved reference`), recorded
+  as `build_failure`. A characterisation test of behaviour that already exists, or a test ordered after the tracer that
+  delivered the behaviour, is green on its first run and records no RED commit: its mutation run is the evidence. Never
+  present a compile error as a behavioural RED.
+
+**Fake Tools on PATH:**
+- A fake that replaces a tool acts by variables (`FAKE_GH_LOG`, `FAKE_GH_STDOUT`, `FAKE_GH_EXIT` in
+  `scripts/governance/test-list-pr-files.sh`). Chain cases run the real gate on its output to prove that the gate
+  evaluates the real data or fails closed.
+- A pass-through wrapper first on PATH `exec`s the real binary and either logs its arguments to a file outside the
+  fixture, to prove which executable a build launched (`ExecutableOnPathFunctionalTest`), or breaks one call chosen by
+  a mode variable (`fake_jq` with `FAKE_JQ_MODE` in `scripts/governance/test-check-pr.sh`), so that each of several
+  independent guards is proven to fail on its own.
+- Find the real binary through an oracle independent of the production resolver (`realNode()`), and keep wrappers and
+  logs in a directory outside the Spotless targets (`toolsDir`).
 
 ---
 
