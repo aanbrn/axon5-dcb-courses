@@ -67,6 +67,10 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
   `mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain`. These are the root project's coverage rules
   over the merged suites of every module, and no module check enforces them.
 - Every change: `mise x -- ./gradlew spotlessCheck --console=plain`. Fix a failure with `spotlessApply`.
+- A change to `compose.yaml` or `compose/**`: start the stack as the CI job "Compose smoke test" does,
+  `docker compose up -d --wait`, under a `COMPOSE_PROJECT_NAME` unique to your worktree, set `POSTGRES_PORT` to a free
+  host port when 5432 is taken, and end with `docker compose down -v`. Axon Server keeps the fixed host ports 8024 and
+  8124, so only one stack runs on a machine at a time.
 - A file outside every module (`docs/`, `governance/`, `scripts/`, `.github/`, root configuration): run the root task
   that reads it, wired into `check` in `build-logic/src/main/kotlin/courses.governance.gradle.kts` (for example
   `checkAdrs` for `docs/adr/`, `checkGsdConfigPolicy` for `.planning/config.json` and `checkToolingInventory` for the
@@ -96,6 +100,9 @@ A check counts for a commit only if it ran on exactly the content being committe
 - Run every command whose result the unit needs in the foreground: the checks of sections 2 and 3 and the
   regression-gate build of section 1. Give the call a tool timeout that covers the run, and take the exit status and
   the output from that call.
+- Send the output of a long gate to a log in a directory of your own (`mktemp -d`), never to a fixed shared name,
+  because parallel agents share the machine. Print only the log path and its last lines, and read the full log only
+  after a failure.
 - Run a gate in the background only when it can outlast the longest timeout that the shell tool allows. When the tool
   itself runs the command in the background and reports its end (the Claude Code Bash tool with `run_in_background`
   does), that report is the wait: start no wait loop next to it.
