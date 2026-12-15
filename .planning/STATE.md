@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-15T07:05:08.598Z"
+last_updated: "2026-12-15T07:05:42.608Z"
 last_activity: 2026-12-15
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: ddf467ed2f2331820bc33db645f5b2495ce73697
+state_head: de6d1c4093f6e018d152fd0440fe8f3a2032af22
 progress:
   total_phases: 13
   completed_phases: 3
@@ -430,6 +430,7 @@ Recent decisions affecting current work:
 | 261215-i6k | Route the phase 1-3 learnings into docs/tooling.md, the templates and ADR-0001, 0011 and 0020 | 2026-12-15 | cfb40b57 | .planning/quick/261215-i6k-route-the-learnings-of-phases-1-3-whose-route-to-line-names |
 | 261215-i6l | Route the phase 1-3 learnings into the skills and the hand-written rules of CLAUDE.md | 2026-12-15 | 86559b7f | .planning/quick/261215-i6l-route-the-learnings-of-phases-1-3-whose-route-to-line-names |
 | 234 | Name how GSD and its capabilities work in a linked worktree and forbid git stash | 2026-12-15 | ddf467ed | — |
+| 235 | Remove the 120 routed learnings from the phase 1-3 LEARNINGS.md files | 2026-12-15 | de6d1c40 | — |
 
 ## Deferred Items
 
