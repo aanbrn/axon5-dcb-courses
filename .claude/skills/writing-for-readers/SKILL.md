@@ -70,8 +70,6 @@ Framework 4 aggregates, and the author who decides between options.
 - Upstream issue: the symptom as a user meets it, what was run, what was expected, the steps and the output, and at most
   one pointer to the likely place. The form of the target project decides the headings, and the scenario opens the
   first free-text field of a form.
-- Forum topic: why the answer is needed, the problem underneath in one paragraph, cases grouped by meaning with the
-  mechanism first and then the effect, and one clear question.
 - Pull request body: its first paragraph says what a user of the project gains.
 - Reply in a running thread: the first sentence answers the question that was asked. Never retell what the thread
   already knows.

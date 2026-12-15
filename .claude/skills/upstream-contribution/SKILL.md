@@ -37,6 +37,9 @@ record or the issue that prompted it.
 - An issue reads as a user who hit the problem would write it: the command or API, what happened, what was expected, the
   steps and the output, and at most one pointer to the likely place (ADR-0013, amendment of 2026-12-11). Test each
   sentence by asking whether such a user would write it. The analysis stays in the UP record.
+- A forum topic says why the answer is needed, gives the problem underneath in one paragraph, groups the cases by
+  meaning with the mechanism first and then the effect, and ends with one clear question. Reason: forum topic 6865 of
+  UP-0032 on 2026-12-11, a text the author holds as good.
 - The brief for an upstream issue draft (fresh agent and Codex, `docs/tooling.md` "Reviews") asks the reviewers to check
   the facts, to cut what such a user would not write, and to add only what makes the meaning fuller or clearer for the
   reader, never analysis or evidence chains, which stay in the record. A finding counts when the change makes the
