@@ -1,6 +1,19 @@
 # Astra 6.3 or Sol 6.2 as the independent Codex reviewer
 
+On 2026-12-13 you asked whether Astra 6.3 (`gpt-6.3-astra`) would be a better independent reviewer than the pinned Sol
+6.2 (`gpt-6.2-sol`), and whether Astra could take a review the size of a phase. The answer is to keep Sol. On two pull
+requests with known defects Astra scored 5 of 6 against Sol's 6 of 6, with a little more noise, and the rule fixed
+before the runs calls that no clear difference. Astra did not report the Windows path defect of the gsd-core pull
+request, the defect that raised the question; it only noted the changed lines in a remark on the commit message. It was
+about a fifth cheaper and faster. With its default window GSD would refuse a review of Phase 3's size, and the probe
+of a raised window never reached the model, because the Codex CLI refuses any request above 1,048,576 characters. So
+the phase plan reviews and the upstream second opinions stay on Sol, and nothing changes in the configuration.
+
 ## The answer in numbers
+
+Two cases, one run per model per case, every finding scored against the answer key (`261215-fy2-ANSWER-KEY.md`)
+that was committed before the first run. Case 1 has one known defect (K1), case 2 has five (K2-1 to K2-5). The Sol
+review of the same detekt state from 2026-12-15 is scored too, to show how much single runs vary.
 
 | Case | Model | Known defects found | Findings | Real | Noise | Wall time | Tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -10,35 +23,130 @@
 | 2 | Sol | all five found (5 of 5) | 9 | 8 | 1 | 7 min 50 s | 159,961 |
 | 2 | Sol, review of 2026-12-15 | K2-1, K2-3, K2-4 and K2-5 found, K2-2 partial (4.5 of 5) | 9 | 5 | 4 | about 8 min 32 s | 177,303 |
 
+Findings that are neither real nor noise are unclear (one in c1-sol, one in c2-astra); the key counts them in neither.
+
+The decision rule of the key, applied to the four new runs (a known defect found scores 1, partial 0.5; precision
+is real findings divided by real plus noise):
+
+| Model | Score, case 1 | Score, case 2 | Score | Real | Noise | Precision |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sol | 1 | 5 | 6 | 17 | 2 | 17 / 19 = 0.89 |
+| Astra | 0.5 | 4.5 | 5 | 28 | 7 | 28 / 35 = 0.80 |
+
+- Astra would be clearly better with a score at least 1.5 above Sol's and a precision at most 0.1 below. Its score is
+  1 below Sol's, so it is not.
+- It would be clearly worse with a score at least 1.5 below. It is 1 below, so the outcome is **no clear difference**,
+  and the rule recommends keeping Sol.
+- Spread: the new Sol run and the Sol run of 2026-12-15 differ by 0.5 on case 2 (5 against 4.5), as much as Astra and
+  Sol differ there (4.5 against 5). So the case-2 difference lies within the spread of single runs.
+
+The outcome rests on two judgment calls, and neither changes the recommendation:
+
+- Astra's only touch of K1 is a clause of a commit-message finding (c1-astra 23), credited as partial. Scored 0, Astra
+  ends 1.5 below Sol with the lower precision, which the rule calls clearly worse.
+- Sol found K1 after it had read the later fix `23837dfeb` from a branch of the gsd-core clone (see "How the comparison
+  ran"). Without that credit Sol scores 5, the same as Astra: again no clear difference.
+
+What the numbers do not show: Astra wrote almost twice as many findings (36 against 20) and more real ones (28 against
+17), among them three that no Sol run made: tests that cannot tell an ignored path override from a used one
+(c1-astra 6), the doc pages that gsd-core's contribution rules ask for (c1-astra 21), and the caveat that the proposed
+detekt CLI fix would print the CLI's error text twice (c2-astra 11). It also cost less: 244,710 tokens and 11 min 9 s
+for both cases against 307,428 tokens and 14 min for Sol.
+
 ## Can Astra take a phase-size review?
 
-The probe did not reach the model. Codex CLI 0.177.4 refused the request before it started a turn, because the prompt
-was longer than the CLI accepts:
+Not at its default window, and the larger window could not be tested. The probe sent Astra (`gpt-6.3-astra` with
+`-c model_context_window=872000`) a prompt of 1,506,359 bytes: 47 source files of the gsd-core checkout with a marker
+line in the middle. Codex CLI 0.177.4 refused it before it started a turn:
 
 ```text
 Error: turn/start: turn/start failed: Input exceeds the maximum length of 1048576 characters. (code -32602), data: {"input_error_code":"input_too_large","max_chars":1048576,"actual_chars":1489925}
 ```
 
-The run `probe-astra` (`gpt-6.3-astra` with `-c model_context_window=872000`, 1,506,359 bytes, 47 source files of the
-gsd-core checkout, the marker after `src/claude-orchestration.cts`, the last file `src/config-schema-defaults.cts`)
-exited 1 after 2 seconds with no answer and used no tokens. By the plan a size error is the result, so it was not
-repeated. So the probe says nothing about Astra's raised window; it found a lower limit that holds for every model.
+The run exited 1 after 2 seconds, with no answer and no tokens used. By the plan a size error is the result and is not
+repeated, so the probe says nothing about Astra's raised window; it found a lower limit that holds for every model.
 
 The local model cache (`~/.codex/models_cache.json`) gives both models a `max_context_window` of 872,000 tokens and an
 `effective_context_window_percent` of 95; the default `context_window` is 272,000 for Astra and 500,000 for Sol. GSD
 estimates a prompt at four characters per token and refuses one above 65% of `review.context_window_tokens.codex`:
 
-| Reviewer and window | GSD cap (65%) | In characters (×4) | Phase 3, about 221,000 tokens |
+| Reviewer and window | GSD cap (65%) | The cap in characters | Phase 3, about 221,000 tokens |
 | --- | --- | --- | --- |
 | Sol at its configured 500,000 | 325,000 | 1,300,000 | fits |
 | Astra at its default 272,000 | 176,800 | 707,200 | does not fit |
-| Astra at 872,000, if the service accepts it (not shown) | 566,800 | 2,267,200 | fits the cap |
+| Astra at 872,000, if the service accepts it (not measured) | 566,800 | 2,267,200 | fits |
 | Codex CLI input limit, any model | about 262,144 | 1,048,576 | fits (about 884,000 characters) |
 
-Two consequences follow. A phase review fits through the Codex CLI up to 1,048,576 characters, about 262,000 tokens by
-GSD's estimate, whatever window is configured, so the CLI, not the window, is the binding limit for Sol above that
-size. And Astra at its default window cannot take a review of Phase 3's size, because GSD refuses it at 176,800 tokens;
-whether the service accepts Astra with a raised window stays unmeasured.
+Two consequences follow:
+
+- Astra at its default window cannot take a review of Phase 3's size: GSD refuses it above 176,800 tokens. Whether the
+  service accepts Astra with a raised window stays unmeasured; a probe under 1,048,576 characters and above Astra's
+  default window would answer it.
+- Every Codex review, on either model, ends at 1,048,576 characters, about 262,000 tokens by GSD's estimate. For Sol
+  that limit is lower than the 325,000-token cap that `docs/tooling.md` names, so a phase review between the two sizes
+  would be refused by the CLI, not by GSD.
+
+## Recommendation
+
+**Keep Sol 6.2** for both the GSD phase plan reviews and the second opinions and reader passes of `docs/tooling.md`.
+This is what the rule gives, and it holds under both judgment calls above. A Sol review on these cases cost about
+150,000 tokens and 6 to 8 minutes; it takes a Phase 3 review today.
+
+The alternatives the numbers leave open, for a later decision:
+
+- **Switch both the GSD lane and the second opinion to Astra, with a raised window.** About a fifth fewer tokens and
+  less time per review (111,769 to 132,941 tokens and 5 to 6 minutes on these cases), and more real findings per
+  review, but it missed the HIGH defect of case 1. It first needs a probe that the service accepts the raised window,
+  and even then a review stops at the CLI's 1,048,576 characters.
+- **Switch only the second-opinion and reader-pass commands to Astra, keep Sol for phase plan reviews.** The same
+  savings on the upstream texts and decision documents, whose prompts are small, with no window question; the same
+  risk of a missed defect on the reviews where it matters most.
+
+A switch would be a separate GSD task, after you decide, and would change:
+
+- in `.planning/config.json`, `review.models.codex` and, for a raised window, `review.context_window_tokens.codex`
+  (a governed file, so its pull request needs the `governance-approved` label);
+- in `docs/tooling.md`, section "Reviews", the two `codex exec` commands (second opinion and reader pass) and the
+  sentences that name the model, the window and the 325,000-token cap.
+
+Nothing of this changed here. Independent of the choice, the CLI limit found by the probe means that the cap sentence
+of `docs/tooling.md` overstates what a Sol review can take; correcting it is a separate documentation change.
+
+## How the comparison ran
+
+- **The cases.** Case 1 is open-gsd/gsd-core#7127 as opened (`fb9e3b073` on `c50452d777`, the body of
+  2026-12-09T01:10:50Z), whose tests compare paths from `fs.realpathSync.native` and failed on the Windows lane
+  (UP-0022). It is the case the question named, and no Codex review of it had ever run. Case 2 is detekt/detekt#9993 at
+  `1e0759a4e1` with the body and reply of commit `70e105b3`, before the independent reviews of 2026-12-15 found its
+  five defects (UP-0035). Both are real pull requests of this project whose defects are known from what happened next.
+- **The briefs.** Case 1 got a new brief in the shape of the case-2 brief. Case 2 reused the brief of the Sol review of
+  2026-12-15 (`rev-8yf/fact-prompt.md`) with only its three material paths moved, so that review is a third data
+  point on the same brief. Both models read the same prompt file per case (one sha256 each, under Runs).
+- **The command.** The second-opinion command of `docs/tooling.md` (`codex exec --sandbox read-only --ephemeral
+  -c model_reasoning_effort=high`, `--cd` into a detached worktree of the clone), with only `--model` changed and, for
+  the probe, one more `-c` key. Every log header confirms the model, `sandbox: read-only` and `reasoning effort: high`.
+- **The order.** The answer key was committed at 2026-12-15T04:48:38Z, before the first run started at 04:49:17Z. The
+  runs ran one at a time, Sol first on case 1 and Astra first on case 2, and the probe last.
+- **The state.** Both clones ended as they started (same HEAD, branch, clean status, worktree count and, for detekt,
+  remote-tracking ref), both worktrees were clean after the runs and were removed, and `~/.codex/config.toml` has the
+  same sha256 before and after.
+
+The limits of the method:
+
+- **One run per model per case.** The two Sol runs on case 2 differ by 0.5, as much as Astra and Sol do there.
+- **The worktrees shared the clones' branches.** A detached worktree still sees every ref of its clone. On case 1 Sol
+  listed the branches, read `fix/7037-link-imports-from-output-dir` and its fix `23837dfeb`, and links that commit in
+  its K1 finding; Astra listed the branches too but did not open the fix. On case 2 neither run looked at the amended
+  commit `a0e5d001b7` on the clone's branch. The key does not change after its commit, so this is named here instead
+  of scored away.
+- **The case-2 key came from reviews that included Sol.** Its five defects are those the reviews of 2026-12-15, a
+  fresh agent on Opus and the Sol run `c2-sol-0`, agreed on, so the key leans towards what Sol finds. A defect that
+  those reviews missed earns no score: both new runs proposed dropping the API fallback (c2-astra 2, c2-sol 1), which
+  counts only as a real finding.
+- **The brief shapes what is found.** Both briefs ask for simplest-first lines and claim checks, which invites many LOW
+  findings; a different brief can change the ratio.
+- **Wall time depends on server load.** The runs ran within half an hour of each other, so the times compare, but they
+  are not a property of the models.
 
 ## Findings by run
 
@@ -137,6 +245,10 @@ noise or unclear by its counting rules. The reason names the `path:line` that wa
 
 ## Runs
 
+The raw outputs stay in the scratch directory of the session (`fy2/out/<run>.md` and `<run>.log`); the review of
+2026-12-15 is `rev-8yf/fact-codex.md`. Its start time and seconds come from the modification times of its prompt and its
+output, so they are approximate.
+
 | Run | Model | Case | Prompt sha256 | Start (UTC) | Seconds | Exit | Tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | c1-sol | gpt-6.2-sol | 1 | `270b6fc2a89252d35781cc5c642d49ba7f370b804d84c80ba16f10df35f8cf0e` | 2026-12-15T04:49:17Z | 370 | 0 | 147,467 |
@@ -145,3 +257,8 @@ noise or unclear by its counting rules. The reason names the `path:line` that wa
 | c2-sol | gpt-6.2-sol | 2 | `e02c412ede32bee35d3108eaab3255b9343bfc80b996c1359e60e3c652fbbcaf` | 2026-12-15T05:09:58Z | 470 | 0 | 159,961 |
 | c2-sol-0 | gpt-6.2-sol | 2 | `a43296541fcf33f2dac63b089d4db1c049120faa3f4cb147cd7c4e48344b5bbf` (the same brief before the three path replacements) | about 2026-12-15T03:11:42Z | about 512 | not recorded | 177,303 |
 | probe-astra | gpt-6.3-astra | probe | `1a7afdfd7f77e80c610a3325514f1226ae55682291dbf078ac5927aea4cff26b` | 2026-12-15T05:17:59Z | 2 | 1 | none |
+
+From `fy2/state.txt`: the gsd-core clone stayed on `fix/7037-link-imports-from-output-dir` at `23837dfebc`, clean, five
+worktrees; the detekt clone stayed on `fix/type-resolution-default-language-version` at `a0e5d001b7`, clean, one
+worktree, with `origin/` at the same commit; both added worktrees had an empty `git status` after the runs and were
+removed; `~/.codex/config.toml` kept its sha256 (starting `7394fe17`); codex-cli 0.177.4, signed in with ChatGPT.
