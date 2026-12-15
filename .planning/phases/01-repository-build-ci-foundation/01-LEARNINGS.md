@@ -21,19 +21,6 @@ the author on 2026-12-14). Learnings already recorded by an owner (an ADR, `.cla
 
 ## Lessons
 
-### Governing a path has a friction cost that must be named in advance
-
-Newly governed root build files mean every later edit (for example adding a module to `settings.gradle.kts` in Phase 2)
-needs the label and prompts the agent; Renovate Gradle wrapper PRs are manual merges since the jar is not a version-only
-diff (D-12 already). Governing `.mise/locks/**` and a future root `package.json` add similar friction.
-
-**Context:** Widening the governed list in plans 01-17 and 01-19. **Source:** 01-17-PLAN.md, 01-17-SUMMARY.md,
-01-19-SUMMARY.md
-
----
-
-**Route to:** governance/governed-paths.txt (header, Boundary rule)
-
 ### A STOP rule in the plan caught plan errors instead of letting the executor improvise
 
 The plan told the executor to stop and report on unexpected RED outcomes, and execution used it three times. The

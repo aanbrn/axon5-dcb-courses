@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-15T07:21:25.655Z"
+last_updated: "2026-12-15T07:22:26.133Z"
 last_activity: 2026-12-15
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: a1b5017c00f9cbe90893f29e3c628f1ba5fcfaf9
+state_head: fe8563757aed872650c6fb699a6d573033a5509c
 progress:
   total_phases: 13
   completed_phases: 3
@@ -176,7 +176,6 @@ Recent decisions affecting current work:
 - [2026-12-14] [docs] Make the upstream-issue template follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-upstream-issue-template-follow-adr-0029.md)
 - [2026-12-14] [docs] Make the upstream-record template follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-upstream-record-template-follow-adr-0029.md)
 - [2026-12-14] [docs] Make config/vale/README.md follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-vale-readme-follow-adr-0029.md)
-- [2026-12-14] [planning] Route the learnings of phases 1-3 to their owners — [todo file](.planning/todos/pending/2026-12-14-route-the-learnings-of-phases-1-3-to-their-owners.md)
 - [2026-12-15] [planning] Decide the Mode line of phases 4-13 before planning phase 4 — [todo file](.planning/todos/pending/2026-12-15-decide-the-mode-line-of-phases-4-13-before-planning-phase-4.md)
 - [2026-12-15] [testing] Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests — [todo file](.planning/todos/pending/2026-12-15-fix-the-flaky-generatedfilecheck-and-askrulescheckhooks-func.md)
 - [2026-12-15] [upstream] Offer detekt a fix for the hidden CLI argument error — [todo file](.planning/todos/pending/2026-12-15-offer-detekt-a-fix-for-the-hidden-cli-argument-error.md)
@@ -434,6 +433,7 @@ Recent decisions affecting current work:
 | 235 | Remove the 120 routed learnings from the phase 1-3 LEARNINGS.md files | 2026-12-15 | de6d1c40 | — |
 | 236 | Route the governed-path learnings: the cost of a governed entry, the Renovate anchors and spike compose files, and repointed boundary cases | 2026-12-15 | 8d25abfa | — |
 | 237 | Route the phase ADR numbering rule into the DOC-03 row of ROADMAP.md | 2026-12-15 | a1b5017c | — |
+| 238 | Remove the governed-path learnings and close the routing todo of phases 1-3 | 2026-12-15 | fe856375 | — |
 
 ## Deferred Items
 

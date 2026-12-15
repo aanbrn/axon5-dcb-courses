@@ -28,23 +28,6 @@ list.
 
 **Context:** A repository-wide grep for remaining references found it. **Source:** 02-03-SUMMARY.md
 
-### Renovate custom-regex `matchStrings` anchored with `^` found no dependencies
-
-The log said "No dependencies found in file for custom regex manager" for both files.
-
-**Context:** Replacing `^` with `\b` extracted all five images. **Source:** 02-12-SUMMARY.md
-
-**Route to:** renovate.json5, comment above the image regex manager
-
-### Renovate's built-in docker-compose manager also picks up spike compose files
-
-The local extraction lists compose files under `.planning/spikes` and `.claude/skills/spike-findings-*/sources`
-(`eclipse-temurin:25-jre`, `spike005-*:latest`).
-
-**Context:** This can create noisy PRs; excluding them was deferred as out of scope. **Source:** 02-12-SUMMARY.md
-
-**Route to:** renovate.json5
-
 ### The MVP mode guard does not fit a non-story phase goal
 
 ROADMAP marks Phase 2 `Mode: mvp`, but the goal is not a "As a ..., I want ..., so that ..." story, so the MVP guard
@@ -87,15 +70,6 @@ Criteria such as "no exclude covers `testFixtures`", "no version number in `docs
 
 **When to use:** Any acceptance criterion that protects a deliberate restriction. **Source:** 02-02-PLAN.md,
 02-04-PLAN.md, 02-05-PLAN.md, 02-24-PLAN.md, 02-25-PLAN.md, 02-26-PLAN.md, 02-31-PLAN.md
-
-### Repoint, never delete, a governance boundary case
-
-When a module is retired, the governance `boundary_case` lines keep their intent against new paths (T-02-52), and
-`test-check-pr.sh` is re-run (132 passed, 0 failed).
-
-**When to use:** Removing or moving a path referenced by governance tests. **Source:** 02-03-PLAN.md, 02-03-SUMMARY.md
-
-**Route to:** docs/tooling.md (governance tests)
 
 ### Line-scanning checks instead of a parser
 
