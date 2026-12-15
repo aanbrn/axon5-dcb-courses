@@ -983,9 +983,12 @@ Clikt errors also leave the message null by design, so the messages of `MultiUsa
 the guess at the fix, not verified, is to use the `usageText` when the message is null. No detekt issue reports it. On 2026-12-15 the author chose to ask the maintainer in the reply whether to fix it in
 this pull request or in a separate one; a pending todo tracks it.
 
-Next steps, each after the author's approval: his review of the code, the push, the edit of the pull request body with
-`gh pr edit 9993 --body-file`, the reply to the review (`261215-8yf-REPLY-DRAFT.md` in the quick-task directory) and the
-re-requested review.
+Published on 2026-12-15 after the author's review and approval: `a0e5d001b7` pushed on top of `5683203d83` without a
+force-push, the pull request body replaced with the Pull request draft above, and the reply posted at the author's
+request (https://github.com/detekt/detekt/pull/9993#issuecomment-7723002002, with the AI footer by his decision). The
+re-request of the review failed with HTTP 404, because a contributor from a fork cannot request reviewers; the
+`@3flex` mention of the reply notifies the maintainer instead. Waiting for the maintainer's answer, which also decides
+the pending todo on the hidden CLI error.
 
 ## Possible follow-up
 
