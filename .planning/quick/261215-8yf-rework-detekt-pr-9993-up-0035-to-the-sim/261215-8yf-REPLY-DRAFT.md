@@ -20,10 +20,10 @@ I removed everything else: the check of the selected tool version, the check of 
 
 One consequence: a project on Kotlin Gradle plugin 2.1, whose default language version 2.1 is older than detekt supports, now fails `detektMain`. Setting a version that detekt supports on the detekt task, such as `languageVersion = "2.2"`, keeps it green.
 
-The failure only says "There was a problem running detekt." As far as I can tell, that is because the Gradle plugin now passes both `--api-version 2.1` and `--language-version 2.1`: Clikt reports two rejected options as one `MultiUsageError`, which has no message of its own, and the Gradle plugin shows only the message of `HandledArgumentViolation`. Clikt renders both errors into the formatted help, which `parseArguments` in `Main.kt` already keeps as `usageText`, so passing that text as the message there when the message is null might be enough to show both `"2.1" passed to ..., expected one of [...]` errors in the Gradle output. Would you rather have that fixed in this PR or in a separate one?
+The failure only says "There was a problem running detekt." As far as I can tell, that is because the Gradle plugin now passes both `--api-version 2.1` and `--language-version 2.1`: Clikt reports two rejected options as one `MultiUsageError`, which has no message of its own, and the Gradle plugin shows only the message of `HandledArgumentViolation`. Clikt renders both errors into the formatted help, which `parseArguments` in `Main.kt` already keeps as `usageText`, so passing that text as the message there when the message is null might be enough to show both `"2.1" passed to ..., expected one of [...]` errors in the Gradle output.
 
 The reproducer is in #9992 under Steps to Reproduce. The shortest one: Kotlin Gradle plugin 2.5.0, detekt 2.0.0-alpha.7 and `fun newId(): String = Uuid.generateV7().toString()`; `detektMain` asks for an opt-in that 2.5 doesn't need, because detekt analyses at 2.4 without the fix and at 2.5 with it.
 
-Do you see anything else that could be simpler?
+Do you see anything else in the fix that could be simpler? And does the guess about the error message sound right to you? If so, I'm happy to fix it here or in a separate PR, whichever you prefer.
 
 <!-- reply:end -->
