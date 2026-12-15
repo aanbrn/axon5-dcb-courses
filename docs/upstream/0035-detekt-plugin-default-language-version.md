@@ -315,7 +315,7 @@ Reported on 2026-12-14, after a last search that found no new report or competin
 
 ## Contract
 
-Since 2026-12-15 (`ebd7e9d864`, after the maintainer review described under Upstream fix) the contract is this. The
+Since 2026-12-15 (`d5e23b815a`, after the maintainer review described under Upstream fix) the contract is this. The
 language version is the one the compile task sets, else the default of the Kotlin Gradle plugin (`KotlinVersion.DEFAULT`)
 when the CLI supports it. The API version is the one the compile task sets, else the language version of the receiving
 task, so a pair stays valid (X-1). A value set on the detekt task wins. "The CLI supports it" means the same major as
@@ -890,13 +890,16 @@ the pushed commits, and to review the code himself before anything is published.
   of the tests.
 - Kept: one range check, so that a project on Kotlin Gradle plugin 2.1, green today, does not start to fail; the
   precedence (compile task unchanged, detekt task wins, the API version follows the receiving task's own language
-  version); one helper for both registration functions.
+  version). The two conventions keep their original shape in both registration functions, each with one `.orElse`.
 - The window is the one at the top of Contract. The reason for one above detekt's own Kotlin is the issue's own case:
   detekt 2.0.0-alpha.7 on Kotlin 2.4.10 with Kotlin Gradle plugin 2.5.0. What it costs is stated there too. In addition,
   across a major boundary (detekt on 3.1 with a default 2.9) the default is left out, because the number of minors of a
   major cannot be derived.
 
-The new commit is `ebd7e9d864c9fa119753abc565c0cb84fb4780ad` on top of `5683203d83`, not pushed, in the scratch clone.
+The new commit is `d5e23b815a6b77e853659e438ffe24abb7e1b55d` on top of `5683203d83`, not pushed, in the scratch clone.
+It is `ebd7e9d864` amended after the author's review on 2026-12-15: a helper `setKotlinVersionConventions`, called as
+`siblingTask.setKotlinVersionConventions(detektTask...)`, reversed the reading order of the neighbouring
+`detektTask.x.convention(siblingTask...)` lines, so the conventions were written back in place with one `.orElse` each.
 The message, verbatim:
 
 ```text
@@ -917,13 +920,14 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
 
 Against the base `b8e3d96962` the commit changes three files (`git diff --numstat`): the build script 1 added and 0
-deleted, `SharedTasks.kt` 45 and 12, `DetektJvmSpec.kt` 75 and 2. The one build script line is the Kotlin Gradle plugin
+deleted, `SharedTasks.kt` 36 and 0, `DetektJvmSpec.kt` 75 and 2. The one build script line is the Kotlin Gradle plugin
 API on the unit test suite: without it `buildHealth` fails with "These transitive dependencies should be declared
 directly" and names `testImplementation(libs.kotlin.gradlePluginApi)`, because the spec sets the compile task's
 versions through `KotlinJvmCompile` and `KotlinVersion`.
 
 Verification, on JDK 17 through the clone's wrapper with `--no-daemon`, no GitHub token, `-PenablePTS=false`, the build
-cache off, logs with their exit status kept outside the repository (`logs/r10`):
+cache off, logs with their exit status kept outside the repository (`logs/r10`; after the amend the build, the
+self-analysis and `buildHealth` were run again on `d5e23b815a`, all exit 0, `logs/r11`):
 
 - `DetektJvmSpec`: 10 of 10 pass, none skipped (2 existing, 3 new, and the 5 rows of the window table, among them
   `2.6, true`).

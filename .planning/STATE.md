@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-15T00:40:42.574Z"
+last_updated: "2026-12-15T01:21:02.023Z"
 last_activity: 2026-12-15
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 5dbfc456fbe4539ae1481996a41e8a6fd2d11215
+state_head: 1ea82d95365ec5b708be92aa878420461cb1bc05
 progress:
   total_phases: 13
   completed_phases: 3
@@ -417,6 +417,7 @@ Recent decisions affecting current work:
 | 261214-ssv | Write ADR-0029 on low coupling and high cohesion, add the link-cycles lint step, audit every skill, ADR, template and docs/tooling.md | 2026-12-15 | bcde0039 | [261214-ssv-write-adr-0029-on-low-coupling-and-high-](./quick/261214-ssv-write-adr-0029-on-low-coupling-and-high-/) |
 | 223 | Add the Simplest first working rule and file the Astra 6.3 versus Sol 6.2 reviewer comparison | 2026-12-15 | 9e884e00 | — |
 | 261215-8yf | Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer | 2026-12-15 | 5dbfc456 | [261215-8yf-rework-detekt-pr-9993-up-0035-to-the-sim](./quick/261215-8yf-rework-detekt-pr-9993-up-0035-to-the-sim/) |
+| 225 | Restore the reading order of the version conventions in the detekt PR 9993 fix | 2026-12-15 | 1ea82d95 | — |
 
 ## Deferred Items
 
