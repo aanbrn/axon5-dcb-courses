@@ -177,7 +177,10 @@ Recent decisions affecting current work:
 - [2026-12-14] [docs] Make the upstream-record template follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-upstream-record-template-follow-adr-0029.md)
 - [2026-12-14] [docs] Make config/vale/README.md follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-vale-readme-follow-adr-0029.md)
 - [2026-12-14] [planning] Route the learnings of phases 1-3 to their owners — [todo file](.planning/todos/pending/2026-12-14-route-the-learnings-of-phases-1-3-to-their-owners.md)
+- [2026-12-15] [testing] Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests — [todo file](.planning/todos/pending/2026-12-15-fix-the-flaky-generatedfilecheck-and-askrulescheckhooks-func.md)
 - [2026-12-15] [upstream] Offer detekt a fix for the hidden CLI argument error — [todo file](.planning/todos/pending/2026-12-15-offer-detekt-a-fix-for-the-hidden-cli-argument-error.md)
+- [2026-12-15] [tooling] Remove the shellcheck disable comments from the repository scripts — [todo file](.planning/todos/pending/2026-12-15-remove-the-shellcheck-disable-comments-from-the-repository-s.md)
+- [2026-12-15] [testing] Test or bound the NFKC course name length on Axon Server — [todo file](.planning/todos/pending/2026-12-15-test-or-bound-the-nfkc-course-name-length-on-axon-server.md)
 
 ### Blockers/Concerns
 
@@ -422,6 +425,10 @@ Recent decisions affecting current work:
 | 227 | Simplify detekt PR 9993 to the plain KotlinVersion.DEFAULT fallback (author decision) and file the CLI error follow-up | 2026-12-15 | 9af536db | — |
 | 261215-fy2 | Compare Astra 6.3 and Sol 6.2 as the independent Codex reviewer (keep Sol) | 2026-12-15 | 55268f40 | [261215-fy2-compare-astra-6-3-and-sol-6-2-as-the-ind](./quick/261215-fy2-compare-astra-6-3-and-sol-6-2-as-the-ind/) |
 | 229 | Name the Codex CLI input limit in docs/tooling.md and close the Astra versus Sol todo | 2026-12-15 | 3b3cdf3d | — |
+| 261215-i6i | Route the phase 1-3 learnings on testing into TESTING.md | 2026-12-15 | 0f195086 | .planning/quick/261215-i6i-route-the-learnings-of-phases-1-3-whose-route-to-line-names |
+| 261215-i6j | Route the phase 1-3 learnings into CONVENTIONS, STACK, STRUCTURE and CONCERNS and file three todos | 2026-12-15 | e8c04eed | .planning/quick/261215-i6j-route-the-learnings-of-phases-1-3-whose-route-to-line-names |
+| 261215-i6k | Route the phase 1-3 learnings into docs/tooling.md, the templates and ADR-0001, 0011 and 0020 | 2026-12-15 | cfb40b57 | .planning/quick/261215-i6k-route-the-learnings-of-phases-1-3-whose-route-to-line-names |
+| 261215-i6l | Route the phase 1-3 learnings into the skills and the hand-written rules of CLAUDE.md | 2026-12-15 | 86559b7f | .planning/quick/261215-i6l-route-the-learnings-of-phases-1-3-whose-route-to-line-names |
 
 ## Deferred Items
 
