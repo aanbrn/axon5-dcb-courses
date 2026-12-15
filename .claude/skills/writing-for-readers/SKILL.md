@@ -67,15 +67,10 @@ Framework 4 aggregates, and the author who decides between options.
 
 ## By kind of text
 
-- Upstream issue: the symptom as a user meets it, what was run, what was expected, the steps and the output, and at most
-  one pointer to the likely place. The form of the target project decides the headings, and the scenario opens the
-  first free-text field of a form.
-- Pull request body: its first paragraph says what a user of the project gains.
 - Reply in a running thread: the first sentence answers the question that was asked. Never retell what the thread
   already knows.
 - README or documentation page: choose the kind of page first (tutorial, how-to, reference or explanation, as Diataxis
   names them) and do not mix them. The README lead is an explanation that opens with a scene.
-- ADR section for readers: the "Coming from aggregates" subsection opens with a scenario.
 
 Issues, topics and replies are read in order, while site pages and long ADRs are skimmed. Only the skimmed texts need
 headings that answer the reader's questions.
@@ -147,7 +142,6 @@ Ideas adapted and paraphrased; no text is copied from any of them.
 - Google Technical Writing: audience, paragraphs and large documents (developers.google.com/tech-writing).
 - The plain language guide of digital.gov: organize, and paraphrase testing.
 - Simon Tatham, "How to Report Bugs Effectively": symptoms before diagnosis.
-- The bug writing guidelines of Mozilla: steps, expected and actual results, facts apart from speculation.
 - Diataxis (diataxis.fr): explanation as its own kind of page.
 - Kasmik004/clear-technical-writing (MIT): the reader line, concrete before abstract, glosses built from the reader's
   words, and that clear is not short.
