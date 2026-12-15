@@ -323,8 +323,8 @@ accepts: a default that detekt does not support fails the task, the same way an 
 task already does in core, and a value set on the detekt task is the way out. The author decided this on 2026-12-15,
 replacing the rule of 2026-12-14 that no task may start to fail: a clear failure for a Kotlin version that detekt does
 not support is a reasonable outcome, and every check the plugin could make without the CLI's own `LanguageVersion` is a
-guess. The failure is not clear today: the CLI's message does not reach the Gradle output (Maintainer review of
-2026-12-14 and the simpler fix), which is a separate defect for a separate pull request. Outside the promise, as
+guess. The failure is not clear: with both flags rejected the CLI's message does not reach the Gradle output
+(Maintainer review of 2026-12-14 and the simpler fix); the reply asks the maintainer whether to fix that here or apart. Outside the promise, as
 before: a version given only through free compiler arguments, a CLI replaced through the `detekt` configuration or
 `detektClasspath`, and a `kotlin.compilerVersion` that differs from the default of the Kotlin Gradle plugin. The text
 below is the contract of the first version (`498025969a`, `5683203d83`), kept as history.
@@ -957,12 +957,16 @@ off, logs kept outside the repository (`logs/r13`):
   the issue) passes 2.5 and prints no compiler-errors message; 2.1.21 fails `detektMain`.
 
 The 2.1.21 failure shows only `Execution failed for task ':detektMain'` and `There was a problem running detekt.`, also
-with `--stacktrace` (`e2e-kgp21-stacktrace.log`). The CLI turns a parse error into
-`HandledArgumentViolation(e.message, usageText)` (`Main.kt`, `parseArguments`), the message of an error raised by
-`fail(...)` is null there, and the plugin's `processResult` (`DetektInvoker.kt`) shows the message or that fixed text, so
-the CLI's `"2.1" passed to --language-version, expected one of [...]` never reaches the user. An unsupported version set
-on the compile task shows the same text in core. The author chose on 2026-12-15 to leave it out of this pull request and
-to offer a separate small fix (show the usage text when the message is empty); a pending todo tracks it.
+with `--stacktrace` (`e2e-kgp21-stacktrace.log`). Replaying the task's arguments against the CLI jar shows why. With
+one rejected option the CLI's exception carries `"2.1" passed to --language-version, expected one of [...]`, and the
+plugin shows it. With both `--api-version 2.1` and `--language-version 2.1` rejected, Clikt throws one
+`MultiUsageError` whose message is null; `parseArguments` (`Main.kt`) passes it on as
+`HandledArgumentViolation(e.message, usageText)`, and the plugin's `processResult` (`DetektInvoker.kt`) falls back to
+its fixed text. The standalone CLI still prints the errors through the usage text. So the change makes this worse
+for a build that sets only a language version of 2.1 on the compile task in core: core passes one flag and shows the
+message, the new code passes both. A first guess at the fix is to take the messages of `MultiUsageError.errors` in
+`parseArguments`, not verified. On 2026-12-15 the author chose to ask the maintainer in the reply whether to fix it in
+this pull request or in a separate one; a pending todo tracks it.
 
 Next steps, each after the author's approval: his review of the code, the push, the edit of the pull request body with
 `gh pr edit 9993 --body-file`, the reply to the review (`261215-8yf-REPLY-DRAFT.md` in the quick-task directory) and the

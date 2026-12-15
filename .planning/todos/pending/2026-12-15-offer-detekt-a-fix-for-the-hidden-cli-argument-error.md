@@ -9,17 +9,16 @@ files:
 
 ## Problem
 
-When the detekt CLI rejects an argument, the Gradle task shows only `There was a problem running detekt.`, also with
-`--stacktrace`. The CLI wraps a parse error as `HandledArgumentViolation(e.message, usageText)` (`detekt-cli`,
-`Main.kt`, `parseArguments`); for an error raised by `fail(...)` the message is null, and the plugin's `processResult`
-(`detekt-gradle-plugin`, `DetektInvoker.kt`) shows the message or that fixed text, so the CLI's own text, such as
-`"2.1" passed to --language-version, expected one of [...]`, never reaches the user. With the simplified fix of detekt
-PR #9993 (UP-0035) a project whose Kotlin Gradle plugin default detekt does not support now hits this failure, as an
-unsupported version set on the compile task already does. The author chose on 2026-12-15 to keep it out of #9993 and to
-offer a separate small fix.
+When the detekt CLI rejects both `--api-version` and `--language-version`, the Gradle task shows only `There was a
+problem running detekt.`, also with `--stacktrace`. Clikt reports the two errors as one `MultiUsageError` whose message
+is null; `parseArguments` in `detekt-cli` `Main.kt` passes that null on in `HandledArgumentViolation`, and the plugin's
+`processResult` (`DetektInvoker.kt`) falls back to its fixed text. With one rejected option the message reaches the
+user. The simplified fix of detekt PR #9993 (UP-0035) always passes both flags, so a project whose Kotlin Gradle plugin
+default detekt does not support meets the unclear failure.
 
 ## Solution
 
-After the maintainer has answered the reply on #9993 (the reply offers this fix): a small pull request that shows the
-usage text of `HandledArgumentViolation` when its message is empty, with a test, through the upstream-contribution
-skill and the author's approval. Search detekt/detekt for an existing report first.
+Wait for the maintainer's answer to the reply on #9993, which asks whether to fix it in that pull request or apart.
+Then verify the guess (take the messages of `MultiUsageError.errors` in `parseArguments`) with a test and prepare the
+fix where the maintainer prefers, through the upstream-contribution skill and the author's approval. Search
+detekt/detekt for an existing report first.
