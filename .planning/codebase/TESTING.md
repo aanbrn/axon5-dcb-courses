@@ -294,7 +294,22 @@ class SubscribeRaceIntegrationTest {
 - Give each rule probe tests that write a synthetic violating source to a `@TempDir` and assert that the rule reports
   it, and that comments and string literals do not count (`RuleTagArchitectureTest.kt`, `IdentifierArchitectureTest.kt`).
 - Declare any file a rule reads outside the module as a test-task input in `courses.architecture-tests.gradle.kts`
-  (`scannedKotlinFiles`, `scannedDataFiles`). Otherwise Gradle serves a stale cached pass.
+  (`scannedKotlinFiles`, `scannedDataFiles`): golden files, Event Modeling pages, catalogues and the requirements file.
+  Otherwise Gradle serves a stale cached pass (T-03-19).
+- Give a test that reads a contract annotation by reflection the annotation's library on its runtime classpath. The
+  contracts carry Axon only as `compileOnly`, so without it the annotation is absent and reflection silently finds
+  nothing: `:serialization-jackson` adds `axon-messaging` as `testImplementation` so `GoldenEventJsonTest` can read
+  `@Event` (`backend/serialization-jackson/build.gradle.kts`).
+- Mind the Konsist resolution details. An annotation argument's `value` is the unquoted literal, and its `text`
+  (`name = "X"`) tells a string literal from a constant reference. `KoScope.annotations` holds no parameter
+  annotations, so collect `@EventTag` from class properties and primary-constructor parameters (a violation is then
+  reported twice). A parent name carries its type arguments (`StateChangingCommand<R>`). `KoTypeDeclaration.packagee`
+  is the package of the mentioning file, so resolve through `asClassDeclaration()?.packagee` (`SliceArchitectureTest`).
+  `Konsist.scopeFromFile` takes a repository-relative path and doubles an absolute one
+  (`EventModelPageArchitectureTest`).
+- Write a rule about what code does, such as which call creates an ID, as a type-resolved check over compiled classes
+  with ArchUnit's `ClassFileImporter` (`IdentifierArchitectureTest`), never as a regex over source text. A regex misses
+  a companion-qualified call, an anonymous subclass in an argument list and nested parentheses.
 
 **Functional test (TestKit):**
 ```kotlin
@@ -321,15 +336,43 @@ class NoticeCheckFunctionalTest {
   `GradleFixture` (`standard`, `testSuites`, `governance` factories; `file`, `copyFromRepo`, `include`, `run`,
   `runAndFail`, `runWithout(tool, ...)`), and assert task outcomes with `shouldBeIn GradleFixture.PASSED`
   (`SUCCESS` or `FROM_CACHE`).
+- A test that must prove a task really ran, or that an input invalidates its result, is the exception: it runs with
+  `--no-build-cache` and asserts `SUCCESS` against `UP_TO_DATE`, because TestKit shares the user's Gradle home, whose
+  build cache otherwise answers `FROM_CACHE` (`ContainerImageInputsFunctionalTest`, `TestSuitesFunctionalTest`). A
+  fixture that needs another catalog edits a copy of the real one through `changeCatalog`, which fails when the edit
+  changes nothing. A fixture that must prove a source set is analysed adds it to detekt in the fixture build file.
 - Use the default injected-classpath mode. Opt into `includeBuildLogic = true` only when the test asserts something
   about the included build itself (`DiagramsFunctionalTest`, `CiMavenMirrorFunctionalTest`). Such runs hold a
   cross-fork lock (`GradleFixture.exclusively`).
+- Prove every quality gate three ways: it fails on a violation, its fix (`spotlessApply` for formatting) repairs the
+  file and the gate then passes, and a second apply changes nothing (`FormattingFunctionalTest`).
+- Assert configuration-cache reuse text only in the test that proves the reuse (`ConventionsFunctionalTest`). Gradle can
+  stop the reuse for an internal system property (`platform.random.idempotence.check.rate`), so every other test asserts
+  `UP_TO_DATE` or `FROM_CACHE` and the isolated-projects flags.
+- Exercise behaviour that depends on the environment (a tool version switched on PATH, a warm daemon) by changing the
+  environment between the builds of one test, because a guard test that only shows the wiring exists does not cover it.
+  Give such a test its own daemon with a per-test `-Djava.io.tmpdir=<fresh dir>` in `org.gradle.jvmargs`, keeping
+  Gradle's default `-Xmx512m -XX:MaxMetaspaceSize=384m`, and print `daemon-pid=` from a `doLast` to prove every build
+  reused it (`ExecutableOnPathFunctionalTest`).
 
 **Shell self-test:**
 - Write `scripts/<dir>/test-<name>.sh` as a self-contained script: build inputs in `mktemp -d` with a `trap` cleanup,
   run the real script under `env -i`, and check exit code and output with a `run_case <name> <code> <regex> [VAR=value]`
   helper that prints `ok   -` or `FAIL -` (`scripts/governance/test-check-pr.sh`). CI runs every tracked
   `scripts/test-*.sh` and `scripts/*/test-*.sh` with `bash` (`.github/workflows/ci.yml`).
+- Keep the logic that CI runs in one function of the script, which the test calls, and build fixtures from real tool
+  output (a real `mise lock` diff), never by hand.
+- When a shell script and a build-logic parser read one file, cross-reference them in comments, state the grammar in the
+  Kotlin KDoc and run one case table on both sides (G1-G9 in `scripts/governance/test-check-pr.sh`, K1-K9 in
+  `GovernedPathsFormatFunctionalTest`). A change to `load_globs` changes `GovernedPaths.parse` and both tables together.
+- Pin every governed path, and every exclusion that the comments of `governance/governed-paths.txt` state, with
+  `boundary_case <path> <governed|ungoverned>`. It runs the real gate against the real commented list with no label and
+  a human author: governed expects exit 1 with `touches governed files`, ungoverned exit 0 with
+  `no governed file is touched` (`scripts/governance/test-check-pr.sh`).
+- Give a cleanup test its own empty `TMPDIR` (`run_tmpdir_case`). It passes only when the exit code and output match, a
+  log written by a wrapper shows that the temp file existed during the run, and the directory is empty afterwards.
+- Keep every token-shaped literal out of tests, plans, summaries and committed files. A test of secret scanning
+  generates a synthetic token at run time into a scratch file that it deletes (T-01-14).
 
 ## Mocking
 
