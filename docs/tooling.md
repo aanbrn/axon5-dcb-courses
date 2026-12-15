@@ -673,7 +673,10 @@ which never runs Codex. The project pins the model and the reasoning effort (`re
 **Running `/gsd-review` in Claude Code.** The lane runs up to 20 minutes. The project settings raise
 `BASH_MAX_TIMEOUT_MS` to 1800000, so give the Bash call that runs the lane loop `timeout: 1800000`. GSD refuses, and
 never trims, a prompt above 65% of the window in `review.context_window_tokens.codex` (500000, so 325,000 tokens by GSD's
-estimate). A phase of Phase 3's size, about 221,000 tokens, fits.
+estimate, which is the prompt's length in characters divided by 4). The Codex CLI sets a lower limit: codex-cli 0.177.4
+refuses a turn whose input exceeds 1,048,576 characters (`input_too_large`, quick task 261215-fy2), which is 262,144
+tokens by the same estimate. A prompt between the two limits passes GSD and fails in the CLI, so 262,144 is the
+effective limit of the lane. A phase of Phase 3's size, about 221,000 tokens, fits.
 
 **`AGENTS.md`.** Codex reads it in every run in this repository. The first rule says that the final message of
 `codex exec`, which GSD stores as `REVIEWS.md`, is a repository file written in English. The second rule tells Codex
