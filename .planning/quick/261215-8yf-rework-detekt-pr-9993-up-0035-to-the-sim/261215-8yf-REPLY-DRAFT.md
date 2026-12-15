@@ -14,6 +14,8 @@
 
 @3flex Agreed, it was far more than the problem needs. The fix is now one `.orElse` on each version convention in `SharedTasks.kt`, in 1e0759a4e1: the language version falls back to `KotlinVersion.DEFAULT`, and the API version to the task's language version.
 
+The first version tried to guarantee that no build would start to fail because of the new default, so it checked the default against the versions the CLI accepts and guarded every case where it couldn't know them. That guarantee cost far more than it's worth: an unsupported version set on the compile task already fails the same way today.
+
 The reproducer is in #9992 under Steps to Reproduce. The shortest one: Kotlin Gradle plugin 2.5.0, detekt 2.0.0-alpha.7 and `fun newId(): String = Uuid.generateV7().toString()`; `detektMain` asks for an opt-in that 2.5 doesn't need.
 
 I removed everything else: the check of the selected tool version, the check of version options in the free compiler arguments, reading the CLI's supported language versions at build time, and most of the tests.
