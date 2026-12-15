@@ -228,7 +228,11 @@ A reference implementation of the classic "students subscribe to courses" domain
 ## Function Design
 
 ## Module Design
-
+- Write convention plugins as precompiled script plugins `courses.<name>.gradle.kts` in
+- A task class is `@CacheableTask abstract class X : DefaultTask()` with abstract `Property` inputs annotated
+- Register tasks lazily (`tasks.register`, `tasks.named`, `configureEach`), and read root files through
+- Read the catalog in a precompiled script plugin through `val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()`
+- Launch every external program by the absolute path that the `ExecutableOnPath` value source resolves over
 <!-- GSD:conventions-end -->
 
 <!-- GSD:architecture-start source:ARCHITECTURE.md -->

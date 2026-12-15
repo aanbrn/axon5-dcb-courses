@@ -382,13 +382,28 @@ design error (ADR-0010, `checkTestFixtures` in `courses.kotlin-library.gradle.kt
 therefore live in `main` of `:test-support`
 (`backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/`).
 
-**Gradle code:** Write convention plugins as precompiled script plugins `courses.<name>.gradle.kts` in
-`build-logic/src/main/kotlin/`, and task logic as Kotlin classes in `io.github.aanbrn.courses.buildlogic`. A task class
-is `@CacheableTask abstract class X : DefaultTask()` with abstract `Property` inputs annotated
-`@get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE)`, an `@get:OutputFile` report, and one `@TaskAction`
-(`NoticeCheck.kt`). Register tasks lazily (`tasks.register`, `tasks.named`, `configureEach`), and read root files through
-`isolated.rootProject.projectDirectory` so the build stays isolated-projects safe. Read the catalog in a precompiled
-script plugin through `val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()` (`UPSTREAM: UP-0008`).
+**Gradle code:**
+- Write convention plugins as precompiled script plugins `courses.<name>.gradle.kts` in
+  `build-logic/src/main/kotlin/`, and task logic as Kotlin classes in `io.github.aanbrn.courses.buildlogic`.
+- A task class is `@CacheableTask abstract class X : DefaultTask()` with abstract `Property` inputs annotated
+  `@get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE)`, an `@get:OutputFile` report, and one `@TaskAction`
+  (`NoticeCheck.kt`).
+- Register tasks lazily (`tasks.register`, `tasks.named`, `configureEach`), and read root files through
+  `isolated.rootProject.projectDirectory` so the build stays isolated-projects safe.
+- Read the catalog in a precompiled script plugin through `val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()`
+  (`UPSTREAM: UP-0008`).
+- Launch every external program by the absolute path that the `ExecutableOnPath` value source resolves over
+  `System.getenv("PATH")`, never by a bare name, because the JDK resolves a bare name against the `PATH` it cached at its
+  first process launch, so a warm daemon runs the binary of a stale `PATH` (G-01-2, JDK-6413313). Feed the one resolved
+  path to both the version guard and the tool: `nodePath` of `courses.root` goes to `verifyNodeVersion` and to the
+  Spotless `nodeExecutable`, and `VerifyNodeVersion` takes it as an `@Input @Optional executable`, so a missing binary
+  fails that task first. `ExecutableOnPath` returns the first absolute `PATH` entry that holds an executable regular
+  file, skips relative and empty entries and does not resolve symlinks. Keep it the only build-logic main source that
+  reads the environment (`grep -rl getenv build-logic/src/main` lists only it): as a value source it invalidates the
+  configuration cache only when the resolved path changes, unlike a direct read of `PATH`
+  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/ExecutableOnPath.kt`,
+  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyNodeVersion.kt`,
+  `build-logic/src/main/kotlin/courses.root.gradle.kts`).
 
 **Shell scripts:** Start with `#!/usr/bin/env bash`, the SPDX line and `set -euo pipefail`. Write shellcheck-clean
 code, and add a self-contained `test-<name>.sh` (`scripts/governance/test-check-pr.sh`).
