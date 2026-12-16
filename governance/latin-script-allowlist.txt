@@ -29,5 +29,5 @@ backend/architecture-rules/src/test/kotlin/io/github/aanbrn/courses/architecture
 # The KDoc of CAPITAL_LUNATE_SIGMA_SYMBOL names the final and the small sigma that NFKC and lower casing produce.
 backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/CourseNameTest.kt U+03C2 U+03C3
 
-# ADR-0022 quotes the Greek sigma forms to show that lower casing is not case folding.
-docs/adr/0022-valid-by-construction-command-values.md U+0391 U+03A3 U+03B1 U+03C2 U+03C3
+# ADR-0039 quotes the Greek sigma forms to show that lower casing is not case folding.
+docs/adr/0039-one-normalisation-for-course-names.md U+0391 U+03A3 U+03B1 U+03C2 U+03C3
