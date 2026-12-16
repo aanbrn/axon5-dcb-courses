@@ -70,11 +70,7 @@ announcement is fixed text, never command output. The amendment adds rules and w
 - The required `governance-success` context is evaluated by code from the pull request's own tree.
   [ADR-0003](0003-governance-gate-trust-boundary.md) records why that residual is accepted and when to revisit
   it.
-- The ruleset declares no bypass actor ([ADR-0003](0003-governance-gate-trust-boundary.md), amendment of
-  2026-12-02), so the two contexts bind administrators too: no pull request reaches `main` while either has failed or
-  not reported. A context that cannot pass could be worked around only by an administrator editing the ruleset for the
-  time being, which the project never does to merge; the repair arrives in a pull request, whose own tree runs the
-  repaired workflow.
+- The two contexts bind administrators too, because the `main` ruleset declares no bypass actor (ADR-0037).
 
 ## More Information
 
@@ -86,4 +82,5 @@ announcement is fixed text, never command output. The amendment adds rules and w
 - Updated on 2026-12-16 (quick task 261216-doa): no decision changed. The lint decision of the amendment of 2026-12-10,
   one script for the local run and the `lint` job, moved to ADR-0036, which supersedes it, because it changes with the
   lint toolchain and not with the token permissions or the required contexts (ADR-0029, Rule 1). The rule that the job
-  token reaches the zizmor step alone stays here.
+  token reaches the zizmor step alone stays here. The consequence on the `main` ruleset cites ADR-0037, which owns the
+  ruleset settings, instead of restating them (ADR-0029, Rule 2).
