@@ -449,16 +449,15 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   runs only for HTTP lanes and installed third-party reviewer capabilities, so it does not cover this first-party lane,
   which runs the local `codex` binary under the signed-in ChatGPT account. This ADR and ADR-0013 record the approval
   instead.
-- The sandbox. `codex exec` runs in a read-only sandbox by default and the lane passes no sandbox option, so
-  `~/.codex/config.toml` must not set a wider `sandbox_mode`. The read-only sandbox stops writes and network access of
+- The sandbox. `codex exec` runs in a read-only sandbox by default and the lane passes no sandbox option; the
+  setup in `docs/tooling.md`, section "Reviews", keeps it read-only. The read-only sandbox stops writes and network access of
   the commands that Codex runs, not reads.
 - Residual risk, accepted by the author on 2026-12-10 after the question was put to them directly: Codex can open the
   git-ignored `.env`. The rule of `AGENTS.md` is honoured by the model, not enforced by the sandbox, and Codex 0.175 has
   no per-file read deny. No review prompt points at such files. The Platform token in `.env` is a development credential
   that can be rotated.
-- The Codex CLI is a host tool, like Claude Code: Homebrew cask, `codex login`, not pinned in mise and never in CI.
-  `scripts/doctor.sh` checks it on a developer machine while `review.default_reviewers` names codex. `docs/tooling.md`,
-  section "Reviews", has the setup and the second-opinion command.
+- The Codex CLI is a host tool, like Claude Code (option 30). `docs/tooling.md`, section "Reviews", has the setup and
+  the second-opinion command.
 
 ### Consequences
 
@@ -491,7 +490,9 @@ Why: an independent model family should review the plans in `/gsd-review --phase
 - Updated on 2026-12-16 (recorded by quick task 261216-anp): the decision that knowledge is reconciled before a phase
   ships moved, with its rejected options, consequences and revisit trigger, to
   [ADR-0032](0032-knowledge-reconciliation-before-a-phase-ships.md), because it pins no key of `.planning/config.json`
-  (ADR-0029, rule 1). No decision that stays here changed.
+  (ADR-0029, rule 1). The Codex decision cites
+  `docs/tooling.md`, section "Reviews", for the setup of the CLI instead of restating it (ADR-0029, rule 2). No decision
+  that stays here changed.
 
 ### Recording later keys
 
