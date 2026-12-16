@@ -13,6 +13,10 @@ decision finds a stored event by that name. Unless a message declares its name, 
 from the package of the class and the name from the class. The question is which names messages carry in the event
 store, and when a name becomes impossible to change.
 
+## Decision Drivers
+
+- Message names and versions are persisted with the first event, so they must be chosen once and deliberately.
+
 ## Considered Options
 
 - Explicit message names and versions (chosen) versus the package-derived default.
@@ -29,6 +33,13 @@ package or the location of a class.
   event**: renaming a message, changing its namespace or reusing a version breaks replay and needs upcasters or a new
   store (D-03 of Phase 2).
 
+### Consequences
+
+- Good, because the stored name is a literal on the message itself, so a rename or move of the class cannot change it
+  unnoticed: `MessageArchitectureTest` fails until the name and the class agree again.
+- Bad, because a message name or version chosen now cannot change cheaply, so every new message needs a deliberate
+  name.
+
 ### Confirmation
 
 - `MessageArchitectureTest` requires, on every message of every backend source set (a test message included), the
@@ -42,3 +53,12 @@ package or the location of a class.
 
 - Good, because a rename or move of a class no longer changes the persisted name, and the namespace is short.
 - Bad, because the author must choose a name and version for every message.
+
+## More Information
+
+- Until 2026-12-16 this decision was part of ADR-0007, which keeps the entity IDs, their tags and the serialization.
+  Quick task 261216-k8w moved it here because it changes for message-evolution reasons, not for ID, tag or serialization
+  reasons (ADR-0029, rule 1). This record supersedes that part of ADR-0007, states the rule in the form that
+  `MessageArchitectureTest` checks today, and changes no decision.
+- Decisions: D-03 of Phase 2.
+- Revisit the message naming only with upcasters in hand.

@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-01"
+date: "2026-12-16"
 decision-makers: ["repository author (decisions D-19 to D-25 of phase 03)"]
 ---
 
@@ -120,7 +120,8 @@ Chosen options: the first of each pair, because together they keep the stored hi
 - Bad, because `CourseCreated` carries two names, and the pattern repeats for every renaming event of Phase 8.
 - Bad, because the naming rule is mostly a convention. `MessageArchitectureTest` checks that the declared name is the
   class name, but not that the name is a subject plus a past-tense verb; review holds that part.
-- Bad, because type names, fields and versions are one-way once stored: a wrong name costs an upcaster or a migration.
+- Bad, because the fields of a stored event are one-way, like its name and version (ADR-0042): a wrong field costs an
+  upcaster or a migration.
 
 ### Confirmation
 
@@ -132,7 +133,6 @@ Chosen options: the first of each pair, because together they keep the stored hi
   class, compares it with a hand-built instance, and fails on an orphan file or a table row without a file.
 - `EventTagsTest` (TEST-02) compares the tags that `KotlinTagResolver` resolves for every catalogued event with the
   table above, including both entity tags on a subscription, no duplicate key, and no `decision` tag on a domain event.
-- `MessageArchitectureTest` checks the namespace, the name and the explicit version of every message.
 
 ## Pros and Cons of the Options
 
@@ -165,8 +165,9 @@ Chosen options: the first of each pair, because together they keep the stored hi
 ## More Information
 
 - Decisions D-19 to D-25 of phase 3.
-- The tags of the events and their one-way persistence: [ADR-0007](0007-kotlin-ids-tags-and-serialization.md). The
-  diagnostics event: [ADR-0020](0020-decision-records-as-diagnostic-events.md).
+- The tags of the events: [ADR-0007](0007-kotlin-ids-tags-and-serialization.md). The namespace, name and version of
+  every message and their one-way persistence: ADR-0042. The diagnostics event:
+  [ADR-0020](0020-decision-records-as-diagnostic-events.md).
 - Revisit this decision when a real change needs a version 2 (this ADR then gains the first upcaster as its worked
   example), or when the minimal facts make a projection unreasonably expensive.
 - The update of 2026-11-30 (plan 03-26, UAT gap G-03-20) changed no decision. It added the subsection Coming from
@@ -176,3 +177,6 @@ Chosen options: the first of each pair, because together they keep the stored hi
   aggregates as a scenario for a reader who knows aggregates and not DCB, moved it to the start of the Context and put
   the rest of the Context, unchanged, under In this project. Diagrams, code and the comparison across scenarios follow
   with DOC-07 and DOC-08 in Phase 13.
+- The update of 2026-12-16 (quick task 261216-k8w) changed no decision. The message naming rule (D-03 of Phase 2) is
+  owned by ADR-0042; this record cites it and keeps the event names, the catalogue and the versioning of events
+  (ADR-0029).
