@@ -9,10 +9,7 @@ decision-makers: ["repository author"]
 ## Context and Problem Statement
 
 A contributor has to run the whole system locally with a single command (INFRA-03), and applications started from the IDE
-have to reach the same Axon Server as services inside compose (INFRA-04). The environment that makes this work is
-fragile: a pinned container engine on macOS (colima or Docker Desktop), mise-pinned tools, a DCB context in Axon Server,
-Testcontainers settings and an AI tooling installation. A contributor who sees a failure needs to learn the cause and the
-fix without reading the build.
+have to reach the same Axon Server as services inside compose (INFRA-04).
 
 Two decisions follow: how the runtime is composed, and how the environment is checked.
 
@@ -33,7 +30,6 @@ Two decisions follow: how the runtime is composed, and how the environment is ch
 - One PostgreSQL server with a database and a login role per service (chosen), versus one database with a schema per
   service, versus a PostgreSQL container per service.
 - `doctor` as a shell bootstrap plus a Gradle task (chosen), versus shell only, versus Gradle only.
-- A `doctor` that prints the fix command (chosen), versus one with a `--fix` mode.
 - A `doctor --ci` job in CI (chosen), versus a local-only `doctor`.
 
 ## Decision Outcome
@@ -75,26 +71,14 @@ needs no helper container, keeps one source for every version, and tells the con
   connectivity through the Testcontainers library itself (`:doctor`).
 - **One implementation per check (D-48).** The shell delegates the checks Gradle already owns instead of repeating them. When
   Java is missing, the shell reports that as the failure and the delegated checks as skipped.
-- **Diagnose only.** Every check ends as `ok`, `warn`, `fail` or `skip` with the exact fix command, and the script exits
-  non-zero on any `fail`. It installs, updates, starts and deletes nothing, and never prints a secret. A `--fix` mode was
-  not adopted.
 - **`--ci` mode.** A separate `Doctor` CI job runs `scripts/doctor.sh --ci` on Ubuntu with Docker. The checks that only make
   sense on a developer machine (GSD, its defaults, MCP, the Platform token, colima and the Claude Code release) are
   reported as `skip`.
-
-Amendment of 2026-12-15 (from the interim retrospective of phases 1-3 of 2026-12-14, recorded by quick task
-261215-i6k): a check that reads another tool's state file, such as the check of the Claude Code plugin records
-(`claude-plugins`), reads the file with `jq` and runs none of the tool's commands, because a command can write that
-state. It compares paths physically (`cd <dir> && pwd -P`), so a link or a trailing slash never makes two spellings of
-one directory differ. It prints only identifiers that it validated and fixed messages, never a field of the file, and a
-file that it cannot read ends as one warning with the manual fix. The amendment applies "Diagnose only" to the tools
-whose state `doctor` inspects and weakens no rule.
 
 ### Consequences
 
 - Good, because one command starts the runtime from a fresh clone, and one command explains why it does not.
 - Good, because no version appears in a compose file, and a stale generated file fails the build instead of the runtime.
-- Good, because a diagnosis is safe to run at any time and in CI.
 - Bad, because the in-network scenario is proven at network level only, so a gRPC problem that affects containers and not the
   host would first show up with the first service container.
 - Bad, because Axon Server's own setting creates the context: a defect there cannot be worked around by a script. Upstream
@@ -110,7 +94,6 @@ whose state `doctor` inspects and weakens no rule.
 
 ### Confirmation
 
-- `scripts/test-doctor.sh` runs in CI with the other shell tests, and the `Doctor` job runs `scripts/doctor.sh --ci`.
 - The `Compose smoke test` job proves the two scenarios, and `checkComposeVersions` proves the generated file is current.
 - `docker compose config --quiet` runs in the lint job.
 
@@ -147,11 +130,6 @@ whose state `doctor` inspects and weakens no rule.
   runs the checks that already exist as tasks.
 - Bad, because the split needs the D-48 rule that every check has one home. Shell only would repeat the Node, formatter and
   daemon-JVM checks, and Gradle only cannot run without Java.
-
-### Diagnose and print the fix, or fix
-
-- Good, because a diagnosing `doctor` is safe to run at any time and in CI and never surprises a developer's machine.
-- Bad, because the contributor runs the fix. A `--fix` mode changes the machine and was deferred (D-28).
 
 ### `doctor --ci` in CI, or local only
 
