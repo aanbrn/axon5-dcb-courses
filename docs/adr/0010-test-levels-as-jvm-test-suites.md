@@ -60,11 +60,10 @@ settle the details:
   `./gradlew build checkDependencyLicences checkStaleSuppressions checkTestFixtures -x integrationTest -x :build-logic:functionalTestLanes -x :koverVerify -x :checkCoverageTiers`
   (amendment of 2026-12-05), `integration-test` runs
   `./gradlew integrationTest :command-service:integrationTest --rerun` with the Kover tasks, and `functional-test`
-  runs `./gradlew :build-logic:functionalTestLanes`, on a pull request only when it changes an input of the suite
-  (amendment of 2026-12-01); `ci-success` aggregates all three, so together they are `check`. The
+  runs the TestKit suite of `build-logic` as [ADR-0033](0033-ci-execution-of-the-build-logic-testkit-suite.md)
+  decides; `ci-success` aggregates all three, so together they are `check`. The
   TestKit suite of `build-logic` got its own job on 2026-11-25: it ran its fixtures one at a time then and took about 9
-  of the 13.5 minutes of the `build` job (CI run 45507745588). It ran in four forks after the first amendment of
-  2026-12-02 and runs in four balanced lanes since the second. Locally, `check` still runs it (D-19).
+  of the 13.5 minutes of the `build` job (CI run 45507745588). Locally, `check` still runs it (D-19).
 - **Shared infrastructure.** Testcontainers singletons live in a small `:test-support` module (D-18), because
   they belong to no module's types. Helpers for a module's own types live in that module's `testFixtures`: ID fixtures and
   `Arb` generators in the kernel, builders in events, the capture fixtures in the command service. The module owns its
@@ -105,41 +104,6 @@ make a job slower than a run in which every task executes. The cold local run of
 cold CI runs of the Phase 2 job took 2 minutes 31 seconds to 3 minutes 8 seconds. So `timeout-minutes` stays 30 for
 `integration-test` and 20 for `compose-smoke`. The gate side of the change is in
 [ADR-0004](0004-gsd-configuration.md).
-
-Amendment of 2026-12-01 (author decision): the TestKit suite of `build-logic` takes about 14 minutes and is the longest
-CI job, and most pull requests, such as documentation, upstream records and domain code, cannot change its result. A pull
-request now runs the suite only when its merge commit changes an input of it. The first step of `functional-test` after
-the checkout runs `scripts/ci/functional-test-inputs.sh`. The script compares the merge commit that `actions/checkout`
-checks out with its first parent, which is the base the pull request merges into, and the checkout fetches both with
-`fetch-depth: 2`. When no input changed, every later step is skipped by its own `if:` and the job still ends with
-`success`. A job that is skipped as a whole would count as a failure of `ci-success` under
-[ADR-0001](0001-workflow-permissions-and-required-checks.md), so the job itself never carries an `if:`. The decision is
-plain git in a repository script, so no third-party paths-filter action joins the supply chain and the decision is
-testable locally.
-
-The inputs come from what the suite reads, in the three groups of the script. First, `build-logic` and the build that
-compiles and runs it: the settings, the properties, the version catalog, the wrapper, the daemon JVM criteria and
-`.java-version`. Second, the repository files that the `functionalTest` task declares as inputs, which are the files the
-fixtures copy or read, plus `scripts/ci`. Third, the environment of the job: the workflow, the `maven-central-mirror`
-action, and the mise configuration, lock and run-control files that pin the shfmt and taplo the job installs; since the
-second amendment of 2026-12-02 a change of `mise.toml` or `mise.lock` counts only through what the job reads, and
-`.mise/locks` is no input. The root build
-script, the module build scripts, documentation and the other workflows are deliberately not inputs, because the fixtures
-never read them. The rule for the future is that a fixture that reads a new repository file declares it as a
-`functionalTest` input, which Gradle needs anyway for the task to stay cacheable, after which
-`scripts/ci/test-functional-test-inputs.sh` fails until the script lists the file.
-
-The decision fails safe. Every push to main, every `workflow_dispatch` run and every other event runs the suite, and so
-does a pull-request checkout whose HEAD lacks the two parents of a merge commit. Only a proven skip writes `skip=true`,
-and the later steps run on `skip != 'true'`, so a missing step output runs the suite as well. The step prints why it
-decided and every changed file, raises a notice annotation on a skip, and puts the file listing between
-`::stop-commands::` and its random resume token, because a changed file name is text that the pull request author
-controls.
-
-The cost is that a skipped pull request relies on the last push run of main for the same inputs. The up-to-date branch
-rule of the `main` ruleset makes the tip of main the base, and every push to main runs the suite in full. Drift outside
-the repository, such as the runner image or a remote repository, shows on the next push to main, and `workflow_dispatch`
-on a branch forces a full run. Locally, `check` still runs the suite (D-19), so no Gradle file changed.
 
 Amendment of 2026-12-02 (quick task 261201-x4k): the TestKit suite of `build-logic` runs in parallel, in four forks
 until the second amendment of 2026-12-02 replaced them with four balanced lanes. It ran serially
@@ -323,21 +287,6 @@ against 67, 50 and 49 percent for the others. No run of this task logged `OutOfM
 `DaemonDisappearedException`, so the limit stays; raise it only when a run shows that error or a dump shows a fixture
 daemon at 85 percent or more.
 
-The mise inputs. The amendment of 2026-12-01 counted every change of `mise.toml`, `mise.lock` and `.mise` as an input,
-so a Renovate pull request that bumps a tool the job never installs ran the whole suite: pull request #60 bumped
-`npm:renovate` in `mise.toml`, in `mise.lock` and in its sidecar lock files under `.mise/locks`. The job installs only
-`aqua:mvdan/sh` and `aqua:tamasfe/taplo` (the `install_args` of its mise-action step) and reads `min_version`. Now
-`scripts/ci/functional-test-inputs.sh` compares the base and head versions of each of the two files with the standard
-library's `tomllib` under `python3 -I`, after dropping from the top-level `tools` table every entry of a tool the job
-does not install, and counts the file only when the rest differs. So `min_version`, `[settings]`, `[env]` and any other
-table that can change an install still count, as do the shfmt and taplo entries and their lock entries. A missing file
-on either side, TOML that does not parse, a missing python3 and any other failure of the comparison count the file, so
-they run the suite. taplo is not an option, because the runner image does not ship it and mise-action installs it only
-after the decision; the ubuntu-26.04 image ships Python 3.14.4, and `-I` keeps a module planted in the checkout off
-the import path. The sidecar lock files under `.mise/locks` belong to npm and pipx tools the job never installs and
-are no longer an input; every other mise location still is. The comparison prints only fixed text, and the file
-listing stays inside the stop-commands block.
-
 D-19 and the job's `timeout-minutes: 30` do not change.
 
 Amendment of 2026-12-05 (author decision of 2026-12-05, quick task 261205-k9d): a `testFixtures` source set holds only
@@ -385,8 +334,6 @@ projects. The empty-`main` flag is included because it is cheap and catches the 
 - `koverXmlReport` of any module that applies the convention lists the code reached by every suite; no module needs
   coverage configuration of its own.
 - `ci.yml` has the three jobs and the `ci-success` aggregate, which makes all three required through ADR-0001.
-- `scripts/ci/test-functional-test-inputs.sh`, run by the `lint` job, proves the decision on real merge commits and
-  shallow clones and fails when the list misses a declared `functionalTest` input or a file a fixture copies.
 - The canary test of `ConventionsFunctionalTest` proves that a default-mode fixture includes no build and applies
   `courses.root` from a jar with the content of the frozen `plugin-under-test` jar, and `GradleFixture.runAndFail` fails
   a test whose build could not load the conventions, so the parallel suite cannot pass on a fixture that loads nothing.
@@ -395,10 +342,6 @@ projects. The empty-`main` flag is included because it is cheap and catches the 
 - `scripts/ci/test-dump-java-processes.sh`, run by the `lint` job, proves on a stub `jcmd` that the dump script dumps
   every JVM but the entry of `jcmd` itself, survives a JVM that `jcmd` cannot reach, copies the TestKit daemon logs and never a heap
   dump, prints nothing it dumped, and leaves no `sleep` behind when a TERM ends its wait.
-- The `mise` cases of `scripts/ci/test-functional-test-inputs.sh` prove that the pull request #60 shape and a
-  comment-only change skip the suite, that a change of `min_version`, `[settings]`, `[env]` or the shfmt and taplo
-  entries runs it, that malformed TOML on either side, a failing python3 and a deleted file run it, and that the
-  script's job-tool list equals the `install_args` of the `functional-test` job.
 - `TestFixturesCheckFunctionalTest` proves that `implementation`, `api`, `compileOnly`, `runtimeOnly`, a
   `requireCapability` declaration and a transitive `api` exposure each fail `checkTestFixtures`, that the test
   configurations pass and an unchanged rerun is up to date, and that test fixtures without `main` code fail;
