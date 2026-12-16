@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-12"
+date: "2026-12-16"
 decision-makers: ["repository author"]
 ---
 
@@ -61,9 +61,8 @@ was an option.
 ### Skills (D-40, AIDEV-01)
 
 - **Survey, then install what is needed.** The survey covers Axon, Kotlin, Gradle, Spring Boot, Playwright, React and shadcn,
-  Feature-Sliced Design, GitHub Actions and Paketo, and `docs/tooling.md` records a verdict for every candidate, with the review
-  criteria: owner and licence, Markdown-only content, a full commit SHA, no auto-update, what the plugin can read or run, and
-  the author's approval. Only the plugins needed in Phases 2 to 4 are installed: `axoniq-app-development` (Axon) and
+  Feature-Sliced Design, GitHub Actions and Paketo, and `docs/tooling.md` records a verdict for every candidate, judged on the
+  points of its section Review criteria. Only the plugins needed in Phases 2 to 4 are installed: `axoniq-app-development` (Axon) and
   `gradle-skills` (Gradle). The survey rejected the Kotlin skills as not applicable (JPA and Android, and a bundled unpinned remote
   MCP server), deferred the Spring Boot plugin until it can be pinned by commit (it installs from a CDN URL, downloads and
   runs a language server and ships hooks), and deferred the Playwright, React and FSD skills to their phases.
@@ -97,9 +96,8 @@ was an option.
   README, because copying the new files needs post-upgrade commands, which Renovate runs only where its operator allows
   them, so its pull request would leave the pin and the content disagreeing. A tracker of the framework's main branch
   would also propose nearly every framework commit, although the skill has changed in one commit so far. The marketplace
-  plugin pins are updated by hand for the same reason of review. The update is by hand: check whenever Renovate proposes
-  an Axon Framework update and before planning a phase that designs DCB decisions, review the upstream diff against the
-  criteria, re-copy the files and record the author's approval in the pull request.
+  plugin pins are updated by hand for the same reason of review. The update is by hand, with the steps and the cadence of the
+  Update section of `.claude/skills/dynamic-consistency-boundaries/README.md`.
 - **Caveat.** The skill targets the framework's main branch (5.5.0-SNAPSHOT at the pinned commit), while the project
   pins a 5.4 release (the `axon` key of `gradle/libs.versions.toml`). The spike findings skill and the ADRs win where
   they disagree.
@@ -165,7 +163,7 @@ was an option.
 - Good, because the diagnosis of Spring context failures and of classpath conflicts gets guidance that yields to the
   ADRs inside the file the agent reads.
 - Bad, because the tracked exceptions are a rule with four kinds of hole that a reader must remember, the spike-findings
-  skill, the vendored skill, the project's verification skill and the vendored Kotlin backend skills, and the
+  skill, the vendored skill, the project skills of ADR-0043 and the vendored Kotlin backend skills, and the
   spike-findings skill is generated content in the repository.
 - Bad, because the vendored copy can fall behind upstream unnoticed between manual checks.
 - Bad, because the Kotlin backend copies differ from upstream by their notes, so every re-pin must re-insert them.
@@ -177,11 +175,10 @@ was an option.
 
 - `checkToolingInventory` keeps `docs/tooling.md` in step with `mise.toml`, and `checkClaudeAskRules` keeps the ask rules for the
   governed files.
-- `scripts/doctor.sh` checks the MCP servers, the tracked `.claude/` files and the Claude Code release against the minimum.
-  Its tracked-file check names the vendored directory, the verification skill's directory and the `SKILL.md` of the two
-  Kotlin backend skills, and `reuse lint` checks the licence of the vendored files. The strip-and-hash command of the
-  pin file `config/agent-skills/kotlin-backend-agent-skills.properties` proves that each Kotlin backend copy equals its
-  pinned upstream blob apart from the note.
+- `scripts/doctor.sh` checks the MCP servers, the tracked `.claude/` files against the allow-list of its `claude-tracking`
+  step and the Claude Code release against the minimum, and `reuse lint` checks the licence of the vendored files. The
+  strip-and-hash command of the pin file `config/agent-skills/kotlin-backend-agent-skills.properties` proves that each
+  Kotlin backend copy equals its pinned upstream blob apart from the note.
 - Renovate's configuration check (`renovate-config-validator`) runs in CI, and the agent-tooling rule is the last of the
   automerge-related rules.
 
@@ -245,3 +242,9 @@ was an option.
   plugin can be pinned by commit, and revisit a deferred Kotlin backend skill when its trigger in `docs/tooling.md`
   fires. Revisit the exception for the spike-findings skill if GSD changes its wrap-up path. When Axoniq publishes the
   DCB skill in a marketplace, replace the vendored copy with a pinned plugin.
+- Update of 2026-12-16 (quick task 261216-k8y): the interim placement of the project's own skills, with its three dated
+  decisions, their options, the consequence for the executor and the code fixer and their revisit criterion, moved to
+  ADR-0043, which supersedes that part of this record, so that each ADR has one reason to change (ADR-0029). The
+  tracked-files rule and its Confirmation cite the `claude-tracking` allow-list of `scripts/doctor.sh` instead of listing
+  the skills, the update of the vendored DCB skill cites the Update section of its README, and the survey cites the
+  review criteria of `docs/tooling.md`, their one owner. No decision changed.
