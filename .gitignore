@@ -10,7 +10,7 @@
 !/.claude/skills/spike-findings-*/
 # ADR-0014: the vendored dynamic-consistency-boundaries skill of AxonIQ/AxonFramework is a second narrow exception
 !/.claude/skills/dynamic-consistency-boundaries/
-# ADR-0014: the project's verify-touched-modules skill is a third narrow exception until the AIDEV-02 plugin
+# ADR-0043: the project's verify-touched-modules skill is a third narrow exception until the AIDEV-02 plugin
 !/.claude/skills/verify-touched-modules/
 # ADR-0014: agent skills of Kotlin/kotlin-backend-agent-skills are vendored with a project note; each directory
 # admits only its SKILL.md
@@ -20,7 +20,7 @@
 !/.claude/skills/spring-context-di-reasoning/
 /.claude/skills/spring-context-di-reasoning/*
 !/.claude/skills/spring-context-di-reasoning/SKILL.md
-# ADR-0014: the project skills upstream-contribution, orchestrate-gsd, reconcile-knowledge and writing-for-readers; each
+# ADR-0043: the project skills upstream-contribution, orchestrate-gsd, reconcile-knowledge and writing-for-readers; each
 # directory admits only its SKILL.md
 !/.claude/skills/upstream-contribution/
 /.claude/skills/upstream-contribution/*
