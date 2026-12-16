@@ -14,9 +14,8 @@ capacity is range-checked, before the command exists, so the decision never sees
 the range.
 
 Two rules guard the creation, and they are checked in a fixed order: an existing course ID is reported before a taken
-name, so the same repeated command always yields the same code. A name is compared by its normalised form: Unicode NFKC
-form, lower-cased and normalised to NFKC again, white space collapsed and trimmed (ADR-0039).
-"Event Modeling", "event MODELING" and the same words written with full-width letters are one name.
+name, so the same repeated command always yields the same code. A name is compared by its normalised form (ADR-0039),
+so "Event Modeling", "event MODELING" and the same words written with full-width letters are one name.
 
 ## Diagram
 
