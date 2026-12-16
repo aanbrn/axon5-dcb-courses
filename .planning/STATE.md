@@ -173,6 +173,7 @@ Recent decisions affecting current work:
 - [2026-12-16] [docs] Cite ADR-0015 for the hook coverage in ADR-0003 — [todo file](.planning/todos/pending/2026-12-16-cite-adr-0015-for-the-hook-coverage-in-adr-0003.md)
 - [2026-12-16] [upstream] Implement the GSD section fingerprint after PR 7103 merges — [todo file](.planning/todos/pending/2026-12-16-implement-the-gsd-section-fingerprint-after-pr-7103-merges.md)
 - [2026-12-16] [docs] Move the action SHA pinning rule out of ADR-0001 — [todo file](.planning/todos/pending/2026-12-16-move-the-action-sha-pinning-rule-out-of-adr-0001.md)
+- [2026-12-16] [governance] Reconcile the unattributed-changes approval of the live main ruleset — [todo file](.planning/todos/pending/2026-12-16-reconcile-the-unattributed-changes-approval-of-the-live-ruleset.md)
 - [2026-12-16] [docs] Remove the copies of ADR-0037 and ADR-0039 rules — [todo file](.planning/todos/pending/2026-12-16-remove-the-copies-of-adr-0037-and-adr-0039-rules.md)
 - [2026-12-16] [upstream] Resume the GSD embed-mode fix PR after 7103 and 7127 merge — [todo file](.planning/todos/pending/2026-12-16-resume-the-gsd-embed-mode-fix-pr-after-7103-and-7127-merge.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7107-map-codebase-claude-md-refresh.md)
