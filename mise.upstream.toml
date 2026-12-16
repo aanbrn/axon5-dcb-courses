@@ -1,5 +1,5 @@
 # The opt-in `upstream` mise environment for maintainers who publish pull requests to upstream
-# repositories (ADR-0013, Publication). mise reads this file only with `MISE_ENV=upstream`, so CI and
+# repositories (ADR-0030). mise reads this file only with `MISE_ENV=upstream`, so CI and
 # other contributors never install what it pins.
 #
 # `[settings]` such as `locked = true` come from `mise.toml`: the tools below install only from the
