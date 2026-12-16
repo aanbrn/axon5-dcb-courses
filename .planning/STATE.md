@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-16T05:45:22.566Z"
-last_activity: 2026-12-15
+last_updated: "2026-12-16T09:27:01.267Z"
+last_activity: 2026-12-16
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 1a4465c559413fc65b70f6b39c9189ff71c70210
+state_head: 91f77b3ade93774114ce1fffda14d751be992b79
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-16 - Completed quick batch 261216-k8u: ADR-0029 batch 3 (ADR-0040 to ADR-0043)
+Last activity: 2026-12-16 - Completed quick task 261216-l5e: Repoint the citations made stale by the ADR-0029 batch 3 splits and add the stop-commands form to ADR-0040
 
 Progress: [██░░░░░░░░] 23%
 
@@ -449,6 +449,7 @@ Recent decisions affecting current work:
 | 261216-k8y | Move the interim placement of the project skills out of ADR-0014 into ADR-0043 | 2026-12-16 | c28e18e1 | [261216-k8y-make-adr-0014-follow-adr-0029](./quick/261216-k8y-make-adr-0014-follow-adr-0029-todo-planning-todos-pending-20/) |
 | 261216-k8z | Move the workflow hardening rules out of ADR-0001 into ADR-0040 | 2026-12-16 | 5bd1d91d | [261216-k8z-split-the-workflow-hardening-](./quick/261216-k8z-split-the-workflow-hardening-amendment-out-of-adr-0001-todo/) |
 | 261216-k90 | Move the governed-list scope out of ADR-0003 into ADR-0041 | 2026-12-16 | 8caeb3b8 | [261216-k90-split-the-governed-list-scope](./quick/261216-k90-split-the-governed-list-scope-out-of-adr-0003-todo-planning/) |
+| 261216-l5e | Repoint the citations made stale by the ADR-0029 batch 3 splits and add the stop-commands form to ADR-0040 | 2026-12-16 | 91f77b3a | [261216-l5e-repoint-the-citations-made-stale-by-the-](./quick/261216-l5e-repoint-the-citations-made-stale-by-the-/) |
 
 ## Deferred Items
 
