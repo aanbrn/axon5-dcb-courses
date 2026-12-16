@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-15"
+date: "2026-12-16"
 decision-makers: ["repository author (decisions D-01 to D-06 of phase 03)"]
 ---
 
@@ -113,9 +113,9 @@ How the pieces fit:
   newest stored event at the time the decision sourced. An event was known to the decision exactly when its token is at
   most the marker, so a reader reconstructs a decision by sourcing its criteria from the start and keeping the entries
   with `token <= knowledgeMarker`. The comparison uses the token of a sourced entry, never its sequence.
-- **Type restriction.** Every decision criterion also restricts by event type (`andBeingOneOfTypes`). This is not needed
-  for the isolation above; it keeps later events that share a tag, such as the rename of a course in Phase 8, outside
-  the boundary of a decision that does not need them.
+
+The type restriction in the criteria of the decision models (`andBeingOneOfTypes`) is the narrow-boundary rule of
+[ADR-0026](0026-one-narrow-decision-model-per-slice.md) and is not needed for the isolation of the records.
 
 ### Consequences
 
@@ -218,3 +218,6 @@ How the pieces fit:
   states when Axon asks the provider for the correlation data, once at the start of the handling and before the capture
   advances the attempt counter, and that the provider reads the counter of the capture instead of keeping a count of its
   own.
+- The update of 2026-12-16 (quick task 261216-k8x) changed no decision. The bullet Type restriction is now one sentence
+  that names the type restriction as the narrow-boundary rule of ADR-0026, which owns it, so that this record states
+  only its own decision (ADR-0029).
