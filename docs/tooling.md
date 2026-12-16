@@ -617,10 +617,11 @@ absent). It runs as many checks as it can instead of stopping at the first failu
   because `config:best-practices` lowers npm packages to three days. The pull request comes from a
   `renovate/opengsd-gsd-core-*` branch, carries `deps` and `deps:npm`, is never automerged, changes only the pin, and
   its body repeats the steps below.
-- The governance decision, stated plainly: `governance/**` is governed, and the `renovate[bot]` version-only exemption of
-  `scripts/governance/check-pr.sh` deliberately does not cover the pin (`NEVER_EXEMPT_PATHS`,
-  [ADR-0003](adr/0003-governance-gate-trust-boundary.md)). A GSD release replaces hooks that execute in the maintainer's
-  Claude Code session, so the pull request needs the `governance-approved` label from a human.
+- The governance decision, stated plainly: `governance/**` is governed, and the `renovate[bot]` version-only exemption
+  of `scripts/governance/check-pr.sh` deliberately does not cover the pin (`NEVER_EXEMPT_PATHS`,
+  [ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md)). A GSD release replaces hooks that
+  execute in the maintainer's Claude Code session, so the pull request needs the `governance-approved` label from a
+  human.
 - Before merging:
   1. Read the release notes, in the pull request body or in the changelog that `/gsd-update` shows.
   2. Review the hook diff with
@@ -1022,7 +1023,8 @@ Only these files under `.claude/` are tracked:
 - `.claude/skills/<name>/SKILL.md` of the two vendored Kotlin backend skills (`dependency-conflict-resolver` and
   `spring-context-di-reasoning`), a third narrow exception that admits nothing else in those directories
   ([Vendored skills](#vendored-skills)).
-- The project skills ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md)), each admitted by name in
+- The project skills
+  ([ADR-0043](adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md)), each admitted by name in
   `.gitignore`: the whole directory of one and only the `SKILL.md` of every other, a fourth narrow exception until the
   repository-local plugin exists.
 
@@ -1031,7 +1033,7 @@ repository-local plugin outside `.claude/`, introduced in Phase 8. Every project
 
 **Adding a project skill.** Name it without the `gsd-` prefix, because the GSD installer prunes entries with that prefix.
 Then change these places together: the exception in `.gitignore`, the allow-list of the `claude-tracking` step in
-`scripts/doctor.sh` with a test case in `scripts/test-doctor.sh`, ADR-0014 and the AIDEV-02 and AIDEV-03
+`scripts/doctor.sh` with a test case in `scripts/test-doctor.sh`, ADR-0043 and the AIDEV-02 and AIDEV-03
 lines of `.planning/REQUIREMENTS.md`. Write the description as a plain single line, because the GSD generator mangles a
 folded one ([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). Then regenerate the whole
 `.claude/CLAUDE.md` with a plain `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` run and commit it. The

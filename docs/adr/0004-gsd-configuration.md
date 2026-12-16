@@ -197,7 +197,7 @@ set and then in Qodana, because the code fixers had verified only targeted tests
 configuration key for the code fixer's verification command, so the skill gives the executor and the code fixer the
 gate commands scoped to the modules they touch, and forbids marking work fixed or done on narrower evidence. It is
 tracked as a narrow exception until the repository-local plugin of AIDEV-02 exists
-([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)).
+([ADR-0043](0043-project-skills-in-claude-skills-until-the-plugin-exists.md)).
 
 The Kotlin backend skills of `Kotlin/kotlin-backend-agent-skills` are vendored at `fd0ed52` with project notes
 ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md); the full SHA lives in the pin file). The two vendored skills,
@@ -517,7 +517,7 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   handle these keys (check this during the GSD update review in `docs/tooling.md`, section "GSD updates"), or when the
   author starts using `--auto` or `--chain`, which flips the pinned `workflow._auto_chain_active` flag.
 - The verification skill: revisit when a GSD release adds a verification-command key or a Kotlin check for the code
-  fixer, and when the repository-local plugin of AIDEV-02 lands in Phase 8, which takes the skill over.
+  fixer, and when the repository-local plugin of AIDEV-02 lands in Phase 8, which takes the skill over (ADR-0043).
 - Explicit runtime and model-ID keys: revisit when the project runs GSD on a second runtime, when a GSD release changes
   the default of `resolve_model_ids` or the keys it merges from `~/.gsd/defaults.json` (check this during the GSD update
   review in `docs/tooling.md`, section "GSD updates"), or when a key this file leaves unset turns out to be inherited
