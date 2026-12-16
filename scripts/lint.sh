@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 # Runs the checks of the CI Lint job over every tracked file (ADR-0036). The Lint job runs it
-# with `--ci`; developers run `mise x -- scripts/lint.sh` before a push, so the two cannot drift apart. Every step runs
+# with `--ci`; developers run `mise x -- scripts/lint.sh` before a push. Every step runs
 # even when an earlier one failed, and the run ends with one summary. Nothing is installed or changed: the script calls
 # the tools by their bare names, as `scripts/format-staged.sh` does, and never calls mise.
 #
 # Usage: lint.sh [--ci] [--list] [--print-tools] [--help] [--skip step]... [step...]
 #   --ci           the Lint job's mode: no step is ever skipped by a fallback, and a missing GitHub token fails the
 #                  zizmor step
-#   --skip step    run every step except this one (repeatable; not combined with step arguments). The Lint job runs
-#                  zizmor in a workflow step of its own, with the job token, and everything else with --skip zizmor, so
-#                  no other check has the token. The excluded step is named in the output and in the summary, also
-#                  under --ci.
+#   --skip step    run every step except this one (repeatable; not combined with step arguments). The second workflow
+#                  step of the Lint job uses it to leave zizmor out (ADR-0036). The excluded step is named in the
+#                  output and in the summary, also under --ci.
 #   --list         print the step ids, one per line, in the order they run
 #   --print-tools  print the mise tool ids the Lint job installs (a test keeps them equal to its `install_args`)
 #   --help         print this text
@@ -36,8 +35,7 @@
 #   - compose is skipped when docker or its compose plugin is missing.
 #   - eol is skipped while tracked files differ from HEAD, because the check re-adds the working tree: commit first.
 # The token: it is read only when the zizmor step is selected, and GH_TOKEN and GITHUB_TOKEN are unset on every run, so
-# no tool inherits them; the zizmor step alone passes the value to zizmor. In CI the token is in the environment of the
-# zizmor workflow step only, and the step that runs the other checks has none.
+# no tool inherits them; the zizmor step alone passes the value to zizmor. ADR-0036 says where CI places the token.
 # Output: one result line per step, then the summary. Under GITHUB_ACTIONS every step is a log group, a failed step is an
 # error annotation, and a table of the steps goes to GITHUB_STEP_SUMMARY.
 # Environment (for the shell tests): LINT_ROOT is the repository root (default: the parent of this script's directory).
