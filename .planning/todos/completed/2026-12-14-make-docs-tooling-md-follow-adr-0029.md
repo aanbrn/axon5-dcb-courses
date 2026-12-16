@@ -77,3 +77,27 @@ its owner:
 - `.github/workflows/ci.yml:476-480`, the comment above the two lint steps (the two steps, the test that keeps their
   union equal to the step list, the token in the `zizmor` step alone). The owner is ADR-0036. It is a governed path, so
   the change needs the `governance-approved` label.
+
+## Outcome
+
+2026-12-16, quick task 261216-nee: `docs/tooling.md` cites the owner of each decision it used to restate and keeps its
+commands, inventories, tool-table rows, check descriptions and every heading. Owners now cited: ADR-0033 for the TestKit
+suite runs; ADR-0035 for the overlap of detekt with Qodana, the four rules that repeat compiler warnings, the
+SAM-with-receiver coding rule and the design of the stale-suppression gate; ADR-0018 for the Qodana profile, the one
+mechanism per annotation, the settings schema, the IDE parity and import, the exclude list and the wrapper freshness;
+ADR-0041 for the plugin pin, the GSD pin and the governed `scripts/lint.sh`; ADR-0036 for the one shared lint script and
+the two workflow steps; ADR-0028 for the `claude-md` design; ADR-0029 for the direction of a link; the Build Rules of
+`.claude/CLAUDE.md` for the shell-test rule; ADR-0019 for the scope, severity, governance and language of the prose
+gates; ADR-0034 for the doctor rules; ADR-0014 for the MCP servers, the skills, the vendored skills and the tracked
+files; ADR-0030 for the reviews, the issue-draft brief and the local CodeRabbit review; ADR-0004 for the Codex decision,
+the AGENTS.md rules and what leaves the machine; ADR-0044, by its plain ID, for the meaning criterion and the
+findings-only rule; ADR-0032 for the knowledge reconciliation; the Update section of the README of the DCB skill for
+its update steps; ADR-0043 for the interim exception of the project skills; ADR-0037 for the ruleset settings. The three
+anchors into ADR-0018 that went stale when its detekt sections moved to ADR-0035 now point at ADR-0035, and every
+anchor of the page resolves. The header of `scripts/lint.sh` and the comment above the zizmor step of
+`.github/workflows/ci.yml` cite ADR-0036 for the two-step shape and the token, in comment text only. The sections
+Reviews, Knowledge reconciliation, Claude Code skills and Upstream pull request review stay on the page and no heading
+changes, because after the citations they hold only tool usage, setup, checks and the lists that ADR-0004 and ADR-0014
+assign to the page, and other artifacts cite the sections by name (D-A1, D-A8). Rules that no owner states stay on the
+page as findings. The SUMMARY of the task lists every citation and every finding. Both governed files need the
+`governance-approved` label.
