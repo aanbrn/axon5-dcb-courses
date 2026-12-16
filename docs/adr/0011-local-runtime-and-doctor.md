@@ -1,20 +1,18 @@
 ---
 status: "accepted"
-date: "2026-12-15"
+date: "2026-12-16"
 decision-makers: ["repository author"]
 ---
 
-# ADR-0011: The local runtime is one compose project, and `doctor` diagnoses the environment without changing it
+# ADR-0011: The local runtime is one compose project
 
 ## Context and Problem Statement
 
 A contributor has to run the whole system locally with a single command (INFRA-03), and applications started from the IDE
-have to reach the same Axon Server as services inside compose (INFRA-04). The environment that makes this work is
-fragile: a pinned container engine on macOS (colima or Docker Desktop), mise-pinned tools, a DCB context in Axon Server,
-Testcontainers settings and an AI tooling installation. A contributor who sees a failure needs to learn the cause and the
-fix without reading the build.
+have to reach the same Axon Server as services inside compose (INFRA-04).
 
-Two decisions follow: how the runtime is composed, and how the environment is checked.
+The question is how the runtime is composed: which files make up the compose project, where its versions come from, and
+how the Axon Server context and the databases come into being.
 
 ## Decision Drivers
 
@@ -22,7 +20,6 @@ Two decisions follow: how the runtime is composed, and how the environment is ch
 - Images come from the version catalog, pinned by digest, and the compose files hold no image literal (INFRA-09).
 - Both connection scenarios work against the same Axon Server without reconfiguration: services inside compose, and
   applications on the host.
-- A diagnosis must never change the machine, and each environment check must have one implementation.
 - The development Axon Server has no access control, and the PostgreSQL passwords are development defaults.
 
 ## Considered Options
@@ -32,14 +29,11 @@ Two decisions follow: how the runtime is composed, and how the environment is ch
   `/v2/cluster/init?dcb=true`.
 - One PostgreSQL server with a database and a login role per service (chosen), versus one database with a schema per
   service, versus a PostgreSQL container per service.
-- `doctor` as a shell bootstrap plus a Gradle task (chosen), versus shell only, versus Gradle only.
-- A `doctor` that prints the fix command (chosen), versus one with a `--fix` mode.
-- A `doctor --ci` job in CI (chosen), versus a local-only `doctor`.
 
 ## Decision Outcome
 
-Chosen option: "an included compose project with a self-creating DCB context, and a diagnose-only `doctor`", because it
-needs no helper container, keeps one source for every version, and tells the contributor what to run without running it.
+Chosen option: "an included compose project with a self-creating DCB context", because it needs no helper container and
+keeps one source for every version.
 
 ### The runtime (D-23 to D-26, D-46)
 
@@ -65,36 +59,10 @@ needs no helper container, keeps one source for every version, and tells the con
   clients arrive with the services of Phases 3 and 6. The `Compose smoke test` CI job runs both against the stack a
   contributor starts.
 
-### `doctor` (D-27 to D-29, D-48)
-
-- **Entry point.** `scripts/doctor.sh` runs the checks that must work before Gradle can start or that Gradle does not
-  own: mise and its tools, a Java runtime for the wrapper, the Docker engine and its image store, the Testcontainers
-  settings, the pinned GSD installation against the hashes of its manifest, the global GSD defaults, the MCP servers, the
-  Platform token, colima, the Claude Code release and the tracked `.claude/` files. It then runs `./gradlew doctor`, which
-  holds the JVM-side checks: the Node major, the formatter binaries, the daemon JVM criteria and Testcontainers
-  connectivity through the Testcontainers library itself (`:doctor`).
-- **One implementation per check (D-48).** The shell delegates the checks Gradle already owns instead of repeating them. When
-  Java is missing, the shell reports that as the failure and the delegated checks as skipped.
-- **Diagnose only.** Every check ends as `ok`, `warn`, `fail` or `skip` with the exact fix command, and the script exits
-  non-zero on any `fail`. It installs, updates, starts and deletes nothing, and never prints a secret. A `--fix` mode was
-  not adopted.
-- **`--ci` mode.** A separate `Doctor` CI job runs `scripts/doctor.sh --ci` on Ubuntu with Docker. The checks that only make
-  sense on a developer machine (GSD, its defaults, MCP, the Platform token, colima and the Claude Code release) are
-  reported as `skip`.
-
-Amendment of 2026-12-15 (from the interim retrospective of phases 1-3 of 2026-12-14, recorded by quick task
-261215-i6k): a check that reads another tool's state file, such as the check of the Claude Code plugin records
-(`claude-plugins`), reads the file with `jq` and runs none of the tool's commands, because a command can write that
-state. It compares paths physically (`cd <dir> && pwd -P`), so a link or a trailing slash never makes two spellings of
-one directory differ. It prints only identifiers that it validated and fixed messages, never a field of the file, and a
-file that it cannot read ends as one warning with the manual fix. The amendment applies "Diagnose only" to the tools
-whose state `doctor` inspects and weakens no rule.
-
 ### Consequences
 
-- Good, because one command starts the runtime from a fresh clone, and one command explains why it does not.
+- Good, because one command starts the runtime from a fresh clone.
 - Good, because no version appears in a compose file, and a stale generated file fails the build instead of the runtime.
-- Good, because a diagnosis is safe to run at any time and in CI.
 - Bad, because the in-network scenario is proven at network level only, so a gRPC problem that affects containers and not the
   host would first show up with the first service container.
 - Bad, because Axon Server's own setting creates the context: a defect there cannot be worked around by a script. Upstream
@@ -106,11 +74,9 @@ whose state `doctor` inspects and weakens no rule.
   workaround there is `axoniq.axonserver.autocluster.dcb=true`. This compose file uses `standalone-dcb` with an optional token
   on fresh volumes and was tested on 2026.1.8 without a token only. Check this combination before relying on the token with
   empty volumes.
-- Bad, because `doctor` reads `.env` for the token and cannot see a variable exported only in the shell.
 
 ### Confirmation
 
-- `scripts/test-doctor.sh` runs in CI with the other shell tests, and the `Doctor` job runs `scripts/doctor.sh --ci`.
 - The `Compose smoke test` job proves the two scenarios, and `checkComposeVersions` proves the generated file is current.
 - `docker compose config --quiet` runs in the lint job.
 
@@ -141,33 +107,15 @@ whose state `doctor` inspects and weakens no rule.
 - A schema per service in one database would let one service's role reach another's tables unless grants are managed, and a
   container per service multiplies containers for a local runtime.
 
-### A shell bootstrap plus a Gradle task
-
-- Good, because the shell runs when Java or mise is missing, which is exactly when a contributor needs a diagnosis, and Gradle
-  runs the checks that already exist as tasks.
-- Bad, because the split needs the D-48 rule that every check has one home. Shell only would repeat the Node, formatter and
-  daemon-JVM checks, and Gradle only cannot run without Java.
-
-### Diagnose and print the fix, or fix
-
-- Good, because a diagnosing `doctor` is safe to run at any time and in CI and never surprises a developer's machine.
-- Bad, because the contributor runs the fix. A `--fix` mode changes the machine and was deferred (D-28).
-
-### `doctor --ci` in CI, or local only
-
-- Good, because the diagnosis then has a continuously verified implementation, with the machine-specific checks skipped.
-- Bad, because it is one more CI job under the required `ci-success`.
-
 ## More Information
 
-- Updated on 2026-12-15 (recorded by quick task 261215-i6k): the amendment of the same day added the rules for a check
-  that reads another tool's state file to the section `doctor`. No earlier decision changed.
+- Updated on 2026-12-16 (quick task 261216-anr): how the environment is checked, the `doctor` decision with its
+  refinement of 2026-12-15, moved to ADR-0034, because it changes for other reasons than the runtime (ADR-0029, rule 1).
+  No decision changed.
 - Spikes: `.planning/spikes/003-axon-server-compose-dcb-hostname/README.md` (the DCB context and the hostname) and
   `.planning/spikes/004-axon-server-licence-restart-token/README.md` (the token, ADR-0005).
-- Decisions: D-23 to D-29, D-46 and D-48, and INFRA-03, INFRA-04, TOOL-03 and TOOL-04. Loopback-only ports come from the
-  threat model of plan 02-10 (T-02-24 to T-02-27).
-- Upstream records: [UP-0013](../upstream/0013-axon-server-dcb-context-flag.md) (the v1 context flag),
-  [UP-0011](../upstream/0011-colima-aaaa-dns.md) and [UP-0012](../upstream/0012-docker-containerd-platform-export.md) (the
-  colima and image-store checks of `doctor`, ADR-0008).
+- Decisions: D-23 to D-26 and D-46, and INFRA-03 and INFRA-04. Loopback-only ports come from the threat model of plan
+  02-10 (T-02-24 to T-02-27).
+- Upstream record: [UP-0013](../upstream/0013-axon-server-dcb-context-flag.md) (the v1 context flag).
 - Revisit the in-network proof when the first service container joins the compose project, and the context creation when
   the forum report above is resolved or reproduced on 2026.1.8.
