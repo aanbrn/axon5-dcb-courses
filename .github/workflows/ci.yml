@@ -475,9 +475,7 @@ jobs:
 
       # Every check lints all tracked files, whatever the pull request changed. The checks live in scripts/lint.sh, which
       # developers run too, and `--ci` never skips one. Two steps run them, and a test keeps their union equal to the
-      # script's step list. The job token is for zizmor's online audits (impostor commits, ref confusion), so only the
-      # zizmor step has it in its environment; the second step has no token, and the processes of its checks (npm
-      # packages, the shell tests) never see one.
+      # script's step list. Only the zizmor step gets the job token, as ADR-0036 decides.
       - name: Run the zizmor check
         env:
           GH_TOKEN: ${{ github.token }}

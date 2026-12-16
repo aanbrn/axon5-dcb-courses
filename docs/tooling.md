@@ -1,6 +1,7 @@
 # Tooling
 
-This repository pins every tool it depends on, and this page is the inventory.
+This page lists the tools the repository uses, where each one is pinned, how to install, run and update it, and what its
+check does. The decisions behind the tools are in the records that the page cites.
 
 ## Getting started
 
@@ -85,7 +86,7 @@ environment carry `mise.upstream.toml` as their `Version source` and are install
 | Renovate (`npm:renovate`)                                     | Validates the Renovate configuration with `renovate-config-validator`                                                                 | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | jq (`jq`)                                                     | JSON processing in scripts, including the report of the latin-script step                                                             | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI           |
 | GitHub CLI (`gh`)                                             | GitHub command-line client                                                                                                            | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI           |
-| CodeRabbit CLI (`http:coderabbit`)                            | Local review of an upstream patch before its pull request (ADR-0013)                                                                  | `mise.upstream.toml`                       | `MISE_ENV=upstream mise install` (opt-in)                                                                                                                                                  | local               |
+| CodeRabbit CLI (`http:coderabbit`)                            | Local review of an upstream patch before its pull request (ADR-0030)                                                                  | `mise.upstream.toml`                       | `MISE_ENV=upstream mise install` (opt-in)                                                                                                                                                  | local               |
 | Context7 MCP server (`npm:@upstash/context7-mcp`)             | Current library documentation for Claude Code (Axon 5, Gradle 9, Spring Boot 4)                                                       | `mise`                                     | `mise install`                                                                                                                                                                             | local (Claude Code) |
 | Playwright MCP server (`npm:@playwright/mcp`)                 | Browser-driven UI verification for Claude Code                                                                                        | `mise`                                     | `mise install`                                                                                                                                                                             | local (Claude Code) |
 | Axoniq agent skills (`axoniq-app-development@axoniq`)         | Axon 5 entity, DCB, event store and testing guidance for Claude Code                                                                  | `.claude/settings.json (ref)`              | Claude Code marketplace plugin, installed once per clone with `claude plugin install axoniq-app-development@axoniq --scope project`                                                        | local (Claude Code) |
@@ -97,13 +98,14 @@ For a fast loop while developing, run `./gradlew test` or `./gradlew componentTe
 `./gradlew build` run every suite, including the integration tests and the TestKit functional tests of `build-logic` (CI
 runs each of these in a parallel job of its own, and skips the TestKit suite on a pull request that changes none of its
 inputs, as `scripts/ci/functional-test-inputs.sh` decides; see
-[ADR-0010](adr/0010-test-levels-as-jvm-test-suites.md)). `check` and CI run the TestKit suite of `build-logic` through
-`functionalTestLanes`, in four balanced single-fork lanes; `./gradlew :build-logic:functionalTest --tests ...` runs a
-focused part of it in four round-robin forks (ADR-0010). In CI the `functional-test` job gives the fixtures a TestKit
-home of their own through `COURSES_TESTKIT_DIR` and restores its dependency cache, which only main writes; elsewhere the
-lanes share one TestKit home under `build-logic/build`. Every CI run that executes the suite uploads its XML results as
-the `functional-test-results` artifact, and a failed, cancelled or hung run also uploads thread dumps of every JVM, the
-TestKit daemon logs and the binary test results as `functional-test-diagnostics`.
+[ADR-0033](adr/0033-ci-execution-of-the-build-logic-testkit-suite.md#which-runs-execute-the-suite)). `check` and CI run
+the TestKit suite of `build-logic` through `functionalTestLanes`, in four balanced single-fork lanes;
+`./gradlew :build-logic:functionalTest --tests ...` runs a focused part of it in four round-robin forks (ADR-0033). In CI
+the `functional-test` job gives the fixtures a TestKit home of their own through `COURSES_TESTKIT_DIR` and restores its
+dependency cache, which only main writes; elsewhere the lanes share one TestKit home under `build-logic/build`. Every CI
+run that executes the suite uploads its XML results as the `functional-test-results` artifact, and a failed, cancelled
+or hung run also uploads thread dumps of every JVM, the TestKit daemon logs and the binary test results as
+`functional-test-diagnostics`.
 
 The `architectureTest` suites of `:architecture-rules` and `:code-rules` run from `check` and scan the Kotlin sources of
 the whole repository with Konsist. `:architecture-rules` (`backend/architecture-rules`) holds the DCB rules of the
@@ -155,26 +157,20 @@ project's (the alignment above), a classpath entry that is missing, and code tha
 compiler plugin or a script definition ([UP-0016](upstream/0016-detekt-compiler-plugins.md),
 [UP-0017](upstream/0017-detekt-precompiled-script-plugins.md)).
 
-detekt and Qodana deliberately overlap. detekt is the fast local gate that runs in every build without Docker, and
-Qodana is the safety net with wider forms of the same defect and the build scripts that detekt does not analyse. Both
-gates keep every defect class that both report, so a fix is needed to satisfy both. The ADR-0018 amendment of
-2026-11-28 lists the overlap rule by rule
-([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#duplicates-the-same-defect-in-both-tools-42-rules)).
-The amendment for detekt 2.0.0-alpha.7 re-ran the corpus for the rules that release activates by default and for the
-seven rules that the config activates
-([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#detekt-200-alpha7)).
-Four detekt rules repeat Kotlin compiler warnings, which fail every module compilation, and build-logic now compiles
-with warnings as errors like every module. The four rules still stay active. The `kotlin-dsl` plugin compiles build-logic
-at Kotlin language version 2.2, where the compiler does not report the unnecessary `!!`, the unnecessary `?.` or the
-impossible cast, and `UnusedUnaryOperator` also reports a unary operator that starts a continuation line, which no
-compilation reports. The reasoning and the probe matrix are in
-[ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#compiler-warnings-in-build-logic).
+detekt and Qodana overlap on purpose, so one defect can fail both gates. Fix it once, at its cause, and both gates pass.
+[ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#overlap-with-qodana) decides the overlap, and its
+tables give the verdict of each rule under
+[Duplicates: the same defect in both tools](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#duplicates-the-same-defect-in-both-tools-51-rules).
+It also says why four detekt rules that repeat Kotlin compiler warnings are active
+([Rules that repeat compiler warnings](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#rules-that-repeat-compiler-warnings))
+and lists the rule set of the detekt release that the build pins
+([Active rules](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#active-rules)).
 
 Type resolution in build-logic is complete in the hand-written `.kt` sources and partial in the precompiled script
-plugins, and the two are analysed by different tasks. detekt 2.0.0-alpha.7 has no Gradle script definition (re-verified
-on 2026-12-13, as for alpha.6, and alpha.8 behaves the same), so the implicit `Project` receiver, the Gradle default
-imports and the generated accessors of a `courses.*.gradle.kts` plugin stay unresolved and every analysis of the
-scripts reports compiler errors ([UP-0017](upstream/0017-detekt-precompiled-script-plugins.md)). Rules that need type
+plugins, and the two are analysed by different tasks. detekt has no Gradle script definition, so the implicit `Project`
+receiver, the Gradle default imports and the generated accessors of a `courses.*.gradle.kts` plugin stay unresolved and
+every analysis of the scripts reports compiler errors
+([UP-0017](upstream/0017-detekt-precompiled-script-plugins.md)). Rules that need type
 information still report the script code whose types resolve without the receiver, which analysis without type
 information would lose, so the scripts keep type-resolved analysis, in the task `detektPrecompiledScripts`, which takes
 the classpath and the language version of `detektMain` and is part of `check`. It is the one detekt task of the
@@ -183,17 +179,17 @@ repository outside the compiler-error gate. `detektMain` analyses only the `.kt`
 load classes of the build it configures, so `build-logic/build.gradle.kts` holds a verbatim copy of the gate class,
 between the lines `// region DetektCompilerErrorGate` and `// endregion`, and a functional test in
 `QualityGatesFunctionalTest` fails `:build-logic:check` when the copy differs from `DetektCompilerErrorGate.kt`; the
-script is an input of the functional-test tasks, so a change of the copy alone reruns that test. detekt also does not
-apply the SAM-with-receiver compiler plugin of `kotlin-dsl`, so the `.kt` sources pass an anonymous function with an
-explicit receiver, such as `fun ExecSpec.() { ... }`, where a Gradle `Action` parameter takes a lambda
-([UP-0016](upstream/0016-detekt-compiler-plugins.md)). To list the compiler errors of the scripts, set `debug.set(true)`
+script is an input of the functional-test tasks, so a change of the copy alone reruns that test. How the `.kt` sources
+pass an anonymous function where a Gradle `Action` takes a lambda, and why, is in
+[ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#rules-that-repeat-compiler-warnings) and
+[UP-0016](upstream/0016-detekt-compiler-plugins.md). To list the compiler errors of the scripts, set `debug.set(true)`
 on `detektPrecompiledScripts` in `build-logic/build.gradle.kts` in a scratch copy and run
 `./gradlew :build-logic:detektPrecompiledScripts --rerun`: every listed error must sit in a `*.gradle.kts` file. The
 modules and the other compilations of build-logic report none.
 
-A suppression of a detekt rule that no longer silences a finding fails the build. detekt drops suppressed findings
-before any extension can see them and has no unused-suppression rule, so the gate lets detekt itself decide, by
-mutation. Which ids count comes from the catalogue in the `detekt-core` jar of the build's detekt version
+A suppression of a detekt rule that no longer silences a finding fails the build.
+[ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#stale-suppressions) decides the gate and why it works
+by mutation. Which ids count comes from the catalogue in the `detekt-core` jar of the build's detekt version
 (`default-detekt-config.yml`): a rule id, an alias of a rule, the forms `<ruleSet>.<rule>` and `<ruleSet>:<rule>`, any of
 these behind a `detekt.` or `detekt:` prefix, and `ALL`. For every Kotlin compilation, `staleSuppressionVariants<Name>`
 writes one copy of a file per such id with only that id switched off, `detektStaleSuppression<Name>` runs the stock
@@ -207,9 +203,10 @@ has no copies: the analysis task reports NO-SOURCE and an unchanged rerun comes 
 the two copies in the command service takes about 8 seconds, and a warm run over the whole build about 2 seconds. The
 analysis task sets `ignoreFailures`, because a copy is meant to produce findings, and layers
 `config/detekt/stale-suppression-variants.yml` over the shared config to switch off its console report, so a green
-build does not print them; the real detekt tasks never load that file and keep reporting. To run the gate alone, use `./gradlew checkStaleSuppressions`; it runs `detektMain` and its siblings first.
-build-logic cannot apply its own task classes, so `BuildLogicDetektSuppressionArchitectureTest` forbids a suppression of
-a detekt rule anywhere under `build-logic/` instead.
+build does not print them; the real detekt tasks never load that file and keep reporting. To run the gate alone, use
+`./gradlew checkStaleSuppressions`; it runs `detektMain` and its siblings first. build-logic cannot apply its own task
+classes, so `BuildLogicDetektSuppressionArchitectureTest` forbids a suppression of a detekt rule anywhere under
+`build-logic/` instead.
 
 ## Planned tools
 
@@ -236,46 +233,38 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   `.qodana/profiles/courses.xml` over the whole tree and fails on any problem (`failThreshold: 0`, no
   baseline). It is required through `ci-success`. The execute-phase post-merge and regression gates run
   `scripts/qodana.sh` after the Gradle build (ADR-0004).
-- The profile is IntelliJ's `Default` plus three deviations (ADR-0018): `SameParameterValue` reports only
-  private methods (`highestModifier=PRIVATE`; `PACKAGE_LOCAL` and `packageLocal` were dropped from the effective profile), so a public contract is not reported
-  because of its in-project call sites, and `Annotator` also reports other highlighting problems
-  (`runVisitors=true`), which surfaces compiler-level errors that the IDE shows, such as an inaccessible
-  annotation. `LatestMinorVersion` (Gradle best practices) is off, because Renovate keeps the Gradle wrapper
-  current with its seven-day cooldown and the inspection failed every pull request on the day a newer Gradle
-  appeared (see the [Notes](#notes)). Every other Gradle inspection stays on. `checkQodanaProfile` pins the profile,
-  the entry-point list and the exclude list of `qodana.yaml`, and fails on any other tool, option, switched-off
-  inspection, entry point or exclusion.
-- Framework annotations each have exactly one mechanism. Spring `@Bean` and `@DynamicPropertySource` are entry points: IntelliJ keeps
-  entry points per project, so `scripts/qodana.sh` installs the committed `.qodana/entry-points.xml` as
-  `.idea/misc.xml` of the analysed copy before Qodana starts (the Community image has no Spring plugin).
-  Axon is covered only by the Axon Framework IntelliJ plugin, pinned in `.qodana/axon-plugin.properties`
-  with its SHA-256; no Axon annotation is ever an entry point, so a plugin that fails to load brings the
-  findings back and fails the gate. A framework entry point is never handled by suppression.
+- The profile is IntelliJ's `Default` plus three deviations (`SameParameterValue`, `Annotator` and
+  `LatestMinorVersion`), and [ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-profile) gives each one
+  with its reason. `checkQodanaProfile` pins the profile, the entry-point list and the exclude list of `qodana.yaml`, and
+  fails on any other tool, option, switched-off inspection, entry point or exclusion.
+- Framework annotations each have exactly one mechanism
+  ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#one-mechanism-per-annotation)). Spring `@Bean` and
+  `@DynamicPropertySource` are entry points: IntelliJ keeps entry points per project, so `scripts/qodana.sh` installs
+  the committed `.qodana/entry-points.xml` as `.idea/misc.xml` of the analysed copy before Qodana starts (the Community
+  image has no Spring plugin). The Axon Framework IntelliJ plugin, pinned in `.qodana/axon-plugin.properties` with its
+  SHA-256, covers Axon.
 - Updating the plugin: Renovate proposes a new version (7-day cooldown, no automerge). Download the zip
   from `https://plugins.jetbrains.com/plugin/download?pluginId=io.axoniq.ide.intellij&version=<version>`,
   compute `shasum -a 256`, set `version` and `sha256` in the pin, run `scripts/qodana.sh`, and update the
-  IDE plugin to the same version. The pin never takes the `renovate[bot]` governance exemption, so the pull
-  request needs the `governance-approved` label.
+  IDE plugin to the same version. The pull request needs the `governance-approved` label
+  ([ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome)).
 - The settings schema: `JsonSchemaCompliance` validates `.claude/settings.json` against the schema that its `$schema`
   names, and that is the relative path `../config/json-schemas/claude-code-settings.json`, a byte for byte copy of the
   SchemaStore file ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#pinned-claude-code-settings-schema)).
-  Neither the gate nor the IDE reads a remote document that changes without notice.
   `config/json-schemas/claude-code-settings.properties` pins the commit and the SHA-256. Before Docker starts,
   `scripts/qodana.sh` refuses a copy that differs from the pin, a pin whose source is not a SchemaStore URL at a full
   commit, a symbolic link in place of a regular file, and any other `$schema`. `scripts/test-qodana.sh` proves each
-  refusal. IntelliJ IDEA resolves a relative `$schema` against the file, so the IDE needs no configuration. Claude Code
-  declares `$schema` as an optional string, so it accepts the relative value.
-- Updating the settings schema: no Renovate manager tracks the copy, because the `git-refs` data source follows the head
-  of a branch and no data source follows one file of a repository, and re-copying a file needs post-upgrade commands. Check
-  for a newer version when `.claude/settings.json` starts to use a Claude Code field that the copy lacks, and whenever the
-  minimum Claude Code release that `scripts/doctor.sh` enforces moves.
+  refusal. IntelliJ IDEA resolves a relative `$schema` against the file, so the IDE needs no configuration.
+- Updating the settings schema: no Renovate manager tracks the copy (ADR-0018 gives the reasons), so this procedure takes
+  its place. Check for a newer version when `.claude/settings.json` starts to use a Claude Code field that the copy
+  lacks, and whenever the minimum Claude Code release that `scripts/doctor.sh` enforces moves.
   1. Find the newest SchemaStore commit that changed `src/schemas/json/claude-code-settings.json` and is at least seven
      days old. If it is the pinned commit, there is nothing to do.
   2. Read the compare view of the file between the two commits, and get the author's approval in the pull request.
   3. Download the file by the full commit into an empty directory, and check its blob id against the GitHub contents API.
   4. Replace the copy byte for byte with that download. Never re-serialise it.
   5. Update `source` and `sha256` in the pin, run `bash scripts/test-qodana.sh` and `scripts/qodana.sh`, and give the pull
-     request the `governance-approved` label.
+     request the `governance-approved` label (ADR-0018).
 - IDE parity rule: the year.minor of the image tag in `qodana.yaml` must equal the IntelliJ IDEA
   release used for development, and the IDE runs the same Axon Framework plugin version as the pin and
   the committed profile. An older image lacks inspections the IDE has. When Renovate proposes a new
@@ -284,18 +273,20 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   gear next to Profile, Import Profile..., choose `.qodana/profiles/courses.xml`. The import always stores
   `courses` in the IDE, so select it, then the gear, Copy to Project, select the copy under Stored in
   Project, and delete the IDE copy. IDEA keeps the project copy under the git-ignored
-  `.idea/inspectionProfiles/`, so repeat these steps after the committed file changes. The IDE needs no entry-point configuration, because
-  its bundled Spring plugin and the Axon Framework plugin already treat these members as used.
+  `.idea/inspectionProfiles/`, so repeat these steps after the committed file changes. The IDE needs no entry-point
+  configuration ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide)).
 - Two exclusions keep the gate quiet without hiding real findings. Build output and generated Kotlin
   DSL accessors are excluded, and `EditorConfigOptionRedundancy` is excluded for `.editorconfig`, because INFRA-14
   requires it to define settings for every file type explicitly. `checkQodanaProfile` pins the exclude list against
-  the policy in `courses.governance.gradle.kts`, so a new module adds its build directory in both places in the same
-  pull request: to `qodana.yaml` and to the `All` entry of the policy. Only directory prefixes work, because a glob
-  excludes nothing in this Qodana CLI and the `inspections:` key aborts the run. The reader accepts one fixed shape
-  and reports any other line by number. The overlap with detekt is not excluded on the Qodana side
-  ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md)).
-- The policy is to fix a finding. When the fix reads worse, add `@Suppress("<InspectionId>")` with a
-  reason comment. Qodana's `RedundantSuppression` reports a suppression of an IntelliJ inspection id
+  the policy in `courses.governance.gradle.kts`, and the amendment of 2026-11-28 in the
+  [More Information](adr/0018-qodana-profile-and-axon-framework-plugin.md#more-information) of ADR-0018 says what a new
+  module adds and where, and why only directory prefixes work. The reader accepts one fixed shape and reports any other
+  line by number. The overlap with detekt is not excluded on the Qodana side
+  ([ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#overlap-with-qodana)).
+- Suppressions: the decision on which id a site needs, where detekt and Qodana both report it, and why fixing the
+  finding stays the default is in ADR-0035
+  ([Overlap with Qodana](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#overlap-with-qodana)). Each kind of
+  suppression has its own gate. Qodana's `RedundantSuppression` reports a suppression of an IntelliJ inspection id
   (`UnstableApiUsage`, `ConvertCallChainIntoSequence`) once nothing under it is reported any more, in production
   code, tests and build scripts alike, so the gate fails. A suppression of a Kotlin compiler diagnostic
   (`UNCHECKED_CAST`, `UNUSED_PARAMETER`) is not allowed, because no gate reports one that has gone stale:
@@ -304,14 +295,11 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   compiler diagnostic, in every Kotlin source and script of the repository, in any spelling the compiler
   matches: any letter case, and the catch-all keys `warnings`, `infos` and `errors`. A real exception goes into
   the allowlist of that rule with a reason. A suppression of a detekt rule id (`TooGenericExceptionCaught`) is verified
-  by `checkStaleSuppressions` in every module, and it is forbidden under `build-logic/` by
-  `BuildLogicDetektSuppressionArchitectureTest`, because build-logic's own build script cannot apply the gate's task
-  classes. An id that IntelliJ and detekt both honour (`unused`, `RedundantVisibilityModifier`, `ALL`) counts as a
-  detekt id, so it must silence a detekt finding where it stands, and a finding that only IntelliJ reports under such an
-  id is fixed in the code. A suppression uses the id of the tool that reports the finding, so where detekt and Qodana
-  both report a site, both ids are needed, each kept honest by its own gate (`checkStaleSuppressions` and
-  `RedundantSuppression`); fixing the finding stays the default. detekt does not analyse module build scripts or `scripts/**/*.kts`, so a detekt id there never
-  takes effect and no gate reports it: do not write one.
+  by `checkStaleSuppressions` in every module and forbidden under `build-logic/` by
+  `BuildLogicDetektSuppressionArchitectureTest`
+  ([Stale suppressions](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#stale-suppressions)). detekt does not
+  analyse module build scripts or `scripts/**/*.kts`, so a detekt id there never takes effect and no gate reports it: do
+  not write one.
 - Local run: `scripts/qodana.sh` analyses the committed HEAD with the same image and flags as CI, in
   `QODANA_WORK_DIR`. The first run takes about half an hour (a multi-GB image, Gradle and JDK
   downloads), later runs a few minutes. The work directory holds `cache/gradle` (the Gradle home, shared
@@ -321,9 +309,10 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
 
 ## Lint
 
-`scripts/lint.sh` holds every check of the CI Lint job (ADR-0036). The job runs it with `--ci`, and you run it before a
-push, so the local run and the job cannot drift apart. It lints every tracked file, whatever your change touched. The
-pre-commit hook screens only the staged files, so it does not replace the script. Commit first and then run:
+`scripts/lint.sh` holds every check of the CI Lint job, and the job and your local run share it
+([ADR-0036](adr/0036-one-lint-script-for-local-and-ci-runs.md#decision-outcome)). The job runs it with `--ci`, and you
+run it before a push. It lints every tracked file, whatever your change touched. The pre-commit hook screens only the
+staged files, so it does not replace the script. Commit first and then run:
 
 ```shell
 mise x -- scripts/lint.sh
@@ -346,13 +335,14 @@ mise x -- scripts/lint.sh
   from `HEAD`, `eol` is skipped, because it re-adds the working tree: commit first. A run with a fallback ends with
   `PARTIAL`, and it is not equivalent to the job.
 - **`--ci` never skips.** The Lint job passes `--ci`: a missing token or docker fails the step instead of skipping it,
-  and `eol` always runs. The job has two workflow steps: `scripts/lint.sh --ci zizmor`, the only step with the job
-  token in its environment, and `scripts/lint.sh --ci --skip zizmor`, which runs every other check with no token at all.
+  and `eol` always runs. The job has two workflow steps, `scripts/lint.sh --ci zizmor` and
+  `scripts/lint.sh --ci --skip zizmor`; ADR-0036 decides the split and where the job token goes.
   `scripts/test-lint.sh` proves that the two together cover every step once.
 - **The token.** The script reads `GH_TOKEN`, `GITHUB_TOKEN` or `gh auth token` only when `zizmor` is selected, never
-  prints it, and removes both variables from the environment on every run, so no tool inherits them: `zizmor` alone receives the value.
-- **Latin script.** Every artifact of the repository is in English (`.claude/CLAUDE.md`, Constraints), and this step is
-  the mechanical check of that rule. It fails on a letter, in Unicode category L, whose Script is none of Latin, Common
+  prints it, and removes both variables from the environment on every run, so no tool inherits them: `zizmor` alone
+  receives the value.
+- **Latin script.** Every artifact of the repository is in English (`.planning/PROJECT.md`, section Constraints), and
+  this step is the mechanical check of that rule. It fails on a letter, in Unicode category L, whose Script is none of Latin, Common
   and Inherited. Latin letters with diacritics pass, and so do the Common letters (the micro sign U+00B5 and U+2139 occur
   in the planning files), punctuation, symbols and combining marks. A finding is one line per occurrence, in the form
   `<path>:<line>:<column>: U+XXXX`, with the column counted in characters. It names the code point and not the letter,
@@ -381,18 +371,16 @@ mise x -- scripts/lint.sh
     where the step runs over the whole tree. jq turns the JSON of ripgrep into the report and consults no Unicode
     property. Both are in the tool list of the script and in the `install_args` of the job, so run the script through
     `mise x --`. A personal ripgrep configuration and a personal `~/.jq` change nothing.
-- **Shell tests.** A shell test starts every script of the repository that it runs (any bash script whose name ends in
-  `.sh` and does not start with `test-`, and any copy of one) with `env -i` followed by an explicit allowlist: `PATH`
-  with the fakes first and then a directory of links to the real tools that the script and the fakes run, `bash` and
-  `env` included, because a fake that starts with `#!/usr/bin/env bash` exits 127 without them, a `HOME` and a `TMPDIR`
-  inside the test's own temporary directory when the script or a tool it runs reads them, the git isolation pair
-  `GIT_CONFIG_NOSYSTEM=1` and `GIT_CONFIG_GLOBAL=/dev/null` when the script runs git (`env -i` drops exported
-  variables), a locale only when a case depends on it, with a comment that names the dependency, and the variables of
-  the case itself. Nothing else. The reason is that a runner exports the `GITHUB_*`
-  variables to every step, so a test that inherits its environment passes on a workstation and fails in CI, as the wait
-  test of the Scorecard workflow did when a case removed `GITHUB_REPOSITORY` and `GITHUB_SHA` from a list of names. A
-  test that builds the environment from nothing behaves the same on every machine. The `shell-tests` step enforces the
-  rule on every run, locally and in the job, and the check does not read the test source. The step runs each test with
+- **Shell tests.** The Build Rules of `.claude/CLAUDE.md` own the rule for shell tests: a test starts every script of
+  the repository that it runs (any bash script whose name ends in `.sh` and does not start with `test-`, and any copy of
+  one) with `env -i` followed by an explicit allowlist. A valid allowlist holds `PATH` with the fakes first and then a
+  directory of links to the real tools that the script and the fakes run, `bash` and `env` included, because a fake that
+  starts with `#!/usr/bin/env bash` exits 127 without them, a `HOME` and a `TMPDIR` inside the test's own temporary
+  directory when the script or a tool it runs reads them, the git isolation pair `GIT_CONFIG_NOSYSTEM=1` and
+  `GIT_CONFIG_GLOBAL=/dev/null` when the script runs git (`env -i` drops exported variables), a locale only when a case
+  depends on it, with a comment that names the dependency, and the variables of the case itself. Nothing else. The
+  `shell-tests` step enforces the rule on every run, locally and in the job, and the check does not read the test
+  source. The step runs each test with
   the variables of a runner set to decoys (`GITHUB_ACTIONS`, `CI`, `GITHUB_REPOSITORY`, `GITHUB_SHA`, `GITHUB_BASE_REF`,
   `GITHUB_HEAD_REF`, `GITHUB_EVENT_NAME`, `GITHUB_OUTPUT`, `GITHUB_STEP_SUMMARY`, `GITHUB_ENV`, `GITHUB_PATH`,
   `GITHUB_STATE`, `RUNNER_TEMP` and `JAVA_HOME`, where the files and directories lie in a temporary directory of the
@@ -410,11 +398,11 @@ mise x -- scripts/lint.sh
   through an assignment prefix and its shebang, through an `env` that only removes some variables, or as a copy in a
   temporary directory fails the step with one report line each. A case aimed at one check asserts that check's own
   message, because a skip or failure notice of another step can match a looser pattern.
-- **Generated CLAUDE.md sections.** Agents read `.claude/CLAUDE.md` at the start of every session, and GSD writes
-  seven blocks of it between `<!-- GSD:<name>-start ... -->` and `<!-- GSD:<name>-end -->` markers: Project, Technology
-  Stack, Conventions, Architecture, Project Skills, GSD Workflow Enforcement and Developer Profile. Each block copies a
-  source (the list below names them), so a block that is stale or edited by hand tells every later session something
-  the source does not say. The `claude-md` step catches that. It copies the file without its Developer Profile block,
+- **Generated CLAUDE.md sections.** GSD writes seven blocks of `.claude/CLAUDE.md` between
+  `<!-- GSD:<name>-start ... -->` and `<!-- GSD:<name>-end -->` markers: Project, Technology Stack, Conventions,
+  Architecture, Project Skills, GSD Workflow Enforcement and Developer Profile. Each block copies a source (the list
+  below names them), and [ADR-0028](adr/0028-generated-claude-md-sections.md#decision-outcome) decides how a stale or
+  hand-edited block is caught. The `claude-md` step does it: it copies the file without its Developer Profile block,
   runs `generate-claude-md` of the pinned GSD on the copy, and compares every block of the copy with the committed one by
   name, the start marker (its `source:` value) included. It never writes `.claude/CLAUDE.md`, it compares no text outside
   the markers, and no list of expected differences exists: any difference fails the step. A failure names the block,
@@ -428,11 +416,9 @@ mise x -- scripts/lint.sh
   - _Developer Profile_: GSD's placeholder. A generated profile describes a person, and the repository holds no personal
     facts, so the block is compared with the placeholder that GSD writes when a file has none.
 
-  Text of your own goes outside the markers, or into the source of the block. The hook
-  `scripts/governance/deny-claude-md-managed-edit.sh` denies an Edit, Write or MultiEdit that would change text between
-  the markers of a file named `CLAUDE.md` and says where the text belongs, so an agent learns it before the edit
-  ([ADR-0028](adr/0028-generated-claude-md-sections.md)); a write made from a shell is caught by this step only. To fix
-  a failure, run `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` on the committed file and commit the
+  ADR-0028 also owns the rule on text of your own. The hook `scripts/governance/deny-claude-md-managed-edit.sh` denies
+  an Edit, Write or MultiEdit that would change text between the markers of a file named `CLAUDE.md` and says where the
+  text belongs; a write made from a shell is caught by this step only. To fix a failure, run `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` on the committed file and commit the
   result. GSD changes only the lines whose source changed, so regenerate the file in place and never from a fresh one.
   The step fails and never skips, locally and under `--ci`, when:
   - `.claude/CLAUDE.md` is missing, or `governance/gsd-version` does not hold one plain version;
@@ -465,9 +451,9 @@ mise x -- scripts/lint.sh
   at the bottom of the graph are defined in
   [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md), and the step restates none of it. A
   failure prints each cycle with one line per link in it, `<from> -> <to>:` and the file and line of every link, and
-  never prints file contents. To resolve one, keep the link of the artifact that uses what the other one owns, and drop
-  the link that only mentions the other: an inventory entry, a routing line or a pointer to where something is
-  described. When the link to drop sits in a file that a GSD workflow regenerates, drop the other side's link instead.
+  never prints file contents. To resolve one, follow the section
+  [Choosing the direction of a link](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md#choosing-the-direction-of-a-link)
+  of ADR-0029.
 - **Output.** One result line per step, then a summary with the counts, each skip and each partial step with its
   reason, and the failed steps. Every step runs even when an earlier one failed. The exit code is 0 when no step failed,
   1 when a step failed or a tool is missing, and 2 for a usage error. Under GitHub Actions each step is a log group, a
@@ -476,8 +462,9 @@ mise x -- scripts/lint.sh
   the run before any step starts, with `mise install` as the fix: run the script as `mise x -- scripts/lint.sh`. The
   `claude-md` step needs `node` and the GSD installation of the checkout, or of its main checkout in a linked worktree;
   it installs neither.
-- **Governance.** `scripts/lint.sh` is a governed path, because an edit to it alone can drop a check while the job
-  stays green, so a change needs the `governance-approved` label. `scripts/test-lint.sh` guards it: it fails when the
+- **Governance.** `scripts/lint.sh` is a governed path
+  ([ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome)), so a change needs
+  the `governance-approved` label. `scripts/test-lint.sh` guards it: it fails when the
   tool list differs from the `install_args` of the Lint job, when the job's two `scripts/lint.sh --ci` invocations stop
   covering every step once, when the token reaches a step other than `zizmor`, or when the workflow step that fetches
   the pinned GSD changes (it checks that step against the real workflow). It checks every step with fake tools, except
