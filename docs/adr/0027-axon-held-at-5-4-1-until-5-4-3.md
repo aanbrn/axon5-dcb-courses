@@ -92,8 +92,9 @@ project code, and because it leaves the retry decorator to the removal steps tha
   `axon-server-connector` 5.4.1 on the runtime classpath of the command service.
 - `renovate-config-validator --strict renovate.json5` accepts the rule.
 - `:command-service:check` passes on 5.4.1, with `SubscribeRaceIntegrationTest` and `OverloadIntegrationTest`.
-- The dependency-update advisory of [ADR-0013](0013-upstream-records-and-workaround-markers.md) lists UP-0021 with its
-  removal criteria on every change of the `axon` key, so the pull request that lifts the pin shows them.
+- The dependency-update advisory of [ADR-0031](0031-dependency-update-advisory-for-upstream-workarounds.md) lists
+  UP-0021 with its removal criteria on every change of the `axon` key, so the pull request that lifts the pin shows
+  them.
 
 ## Pros and Cons of the Options
 
