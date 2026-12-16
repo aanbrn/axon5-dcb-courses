@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-16T01:57:44.512Z"
+last_updated: "2026-12-16T05:45:22.566Z"
 last_activity: 2026-12-15
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: fa4f15663a96a2f7ba3843d40e332b29bb4ac35e
+state_head: 1a4465c559413fc65b70f6b39c9189ff71c70210
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-15 - Completed quick task 261215-vhm: Keep only the skill's own rules in writing-for-readers
+Last activity: 2026-12-16 - Completed quick task 261216-gi1: Repoint the citations made stale by the ADR-0029 batch 2 splits to ADR-0036 to ADR-0039
 
 Progress: [██░░░░░░░░] 23%
 
@@ -444,6 +444,7 @@ Recent decisions affecting current work:
 | 261216-dob | Move the main ruleset settings out of ADR-0003 into ADR-0037 | 2026-12-16 | 25396e6b | [261216-dob-make-adr-0003-follow-adr-0029](./quick/261216-dob-make-adr-0003-follow-adr-0029-todo-planning-todos-pending-20/) |
 | 261216-doc | Move the contracts framework policy out of ADR-0009 into ADR-0038 | 2026-12-16 | 2fe39892 | [261216-doc-make-adr-0009-follow-adr-0029](./quick/261216-doc-make-adr-0009-follow-adr-0029-todo-planning-todos-pending-20/) |
 | 261216-dod | Split the course-name normalisation out of ADR-0022 into ADR-0039 | 2026-12-16 | 057e8d28 | [261216-dod-make-adr-0022-follow-adr-0029](./quick/261216-dod-make-adr-0022-follow-adr-0029-todo-planning-todos-pending-20/) |
+| 261216-gi1 | Repoint the citations made stale by the ADR-0029 batch 2 splits to ADR-0036 to ADR-0039 | 2026-12-16 | 1a4465c5 | [261216-gi1-repoint-the-citations-that-the-adr-0029-](./quick/261216-gi1-repoint-the-citations-that-the-adr-0029-/) |
 
 ## Deferred Items
 
