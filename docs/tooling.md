@@ -475,24 +475,23 @@ mise x -- scripts/lint.sh
 
 ## Prose and spelling
 
-Two gates check the words of the repository (ADR-0019). Vale lints the human-facing documentation, and typos checks the
-spelling of every tracked file, code and comments included. Both tools are pinned in `mise.toml`, and the Google style
-that Vale applies is vendored under `config/vale/styles/Google`, so a lint run downloads nothing.
+Two gates check the words of the repository, and
+[ADR-0019](adr/0019-prose-linting-and-spell-checking.md#decision-outcome) decides what they cover. Vale lints the
+human-facing documentation, and typos checks the spelling of every tracked file, code and comments included. Both tools
+are pinned in `mise.toml`, and the Google style that Vale applies is vendored under `config/vale/styles/Google`, so a
+lint run downloads nothing.
 
 - **Where they run.** The pre-commit hook runs both on the staged files (`typos` on every staged file, `vale` on every
   staged Markdown file). The CI Lint job runs both over every tracked file. A finding that is an error fails the hook
   and the job; a warning is shown and does not fail.
 - **Run them locally.** `mise x -- scripts/lint.sh typos vale` runs both over every tracked file, as the Lint job does
   (see [Lint](#lint)).
-- **Scope of Vale.** `README.md`, `docs/**/*.md` and `.github/**/*.md`, selected by the section header of `.vale.ini`;
-  both entry points pass every Markdown file and Vale lints only the matched ones. A new root-level document, such as a
-  community file, joins the scope by an edit of that header. The planning artifacts under `.planning/` and the agent
-  files under `.claude/` are not linted.
-- **Scope of typos.** Every tracked file except the exclusions of `_typos.toml`: the planning artifacts, the vendored
-  copies (the DCB skill and the Google style), the TypeID test vectors, the licence texts, generated files and
-  lockfiles, rendered diagrams, the changelog and binaries. Each exclusion has its reason in the file.
+- **Scope of Vale.** The section header of `.vale.ini` selects the files; both entry points pass every Markdown file and
+  Vale lints only the matched ones. A new root-level document, such as a community file, joins the scope by an edit of
+  that header.
+- **Scope of typos.** Every tracked file except the exclusions of `_typos.toml`, each with its reason in the file.
 - **Severity.** `.vale.ini` sets the level of every Google rule, and a comment gives the reason for each rule that is a
-  warning or off. The Courses rule `Axoniq` and the vocabulary rules are errors.
+  warning or off.
 - **A finding.** Resolve it in this order: fix the text if it is a real mistake, and reword a coined word form
   (`unsubscriptions`, `tokened`, `unguessability`) or a Google style finding (future tense, first person, the Latin
   abbreviations) instead of adding it to the vocabulary; put a command, path, flag, key or
@@ -504,10 +503,11 @@ that Vale applies is vendored under `config/vale/styles/Google`, so a lint run d
   columns. Wrap new prose by hand like the text around it, or reflow a whole file once with the Prettier option
   `--prose-wrap always`, whose result Spotless keeps.
 - **Governance.** `.vale.ini`, the vendored Google style, the project rules in `config/vale/styles/Courses` and
-  `_typos.toml` are governed paths, so a change needs the `governance-approved` label. The vocabulary under
-  `config/vale/styles/config/vocabularies` is not governed: adding a term needs no label.
-- **Language.** The prose is British English, for example licence, behaviour and analyse. Upstream issue drafts follow
-  the upstream project's templates. Letters outside the Latin script fail the `latin-script` step ([Lint](#lint)).
+  `_typos.toml` are governed paths (ADR-0019), so a change needs the `governance-approved` label. Adding a term to the
+  vocabulary under `config/vale/styles/config/vocabularies` needs none.
+- **Language.** Write British English (ADR-0019), for example licence, behaviour and analyse. Upstream issue drafts
+  follow the upstream project's templates. Letters outside the Latin script fail the `latin-script` step
+  ([Lint](#lint)).
 - **The vendored style.** `config/vale/README.md` holds the pinned release, the verification and the update procedure.
 
 ## Docker engine and Testcontainers
@@ -540,9 +540,10 @@ Desktop is available on the author's machine.
 ## Environment check (doctor)
 
 `scripts/doctor.sh` diagnoses the environment and prints every check as `ok`, `warn`, `fail` or `skip`, with the exact
-command that fixes it. It exits with a non-zero status when a check fails, and it never changes anything: it installs,
-updates, starts and deletes nothing, and it never prints a secret (the Platform token is only classified as set, empty or
-absent). It runs as many checks as it can instead of stopping at the first failure.
+command that fixes it. It exits with a non-zero status when a check fails. One run reports every check instead of
+stopping at the first failure. What a run may touch and what it must never print are decided in
+[ADR-0034](adr/0034-doctor-diagnoses-the-environment.md#decision-outcome); the Platform token is only classified as set,
+empty or absent.
 
 - The script itself runs the checks that must work before Gradle can start, and the ones Gradle does not own: mise and
   its pinned tools, a Java runtime for the Gradle wrapper, the Docker engine and its image store, the Testcontainers
@@ -556,15 +557,15 @@ absent). It runs as many checks as it can instead of stopping at the first failu
   `.claude/` files and the upstream-removal reminder: every `docs/upstream` record
   whose status is `fixed-upstream` while its workaround markers remain in a tracked file is listed with its removal
   criteria, whatever its product (a warning, never a failure).
-- `./gradlew doctor` runs the rest, so that every check has one implementation: the Node.js major
+- `./gradlew doctor` runs the rest (D-48 in ADR-0034): the Node.js major
   (`verifyNodeVersion`), the formatter binaries (`verifyShfmt`, `verifyTaplo`), the daemon JVM criteria
   (`checkDaemonJvm`) and Testcontainers connectivity through the Testcontainers library itself
   (`testcontainersProbe`). The script calls it last, with `--continue`, so every failure shows its task's own fix hint.
   Without a Java runtime the script reports that as the failure and skips this step.
-- `scripts/doctor.sh --ci` is what the `Doctor` CI job runs. It skips the checks that only make sense on a developer
-  machine: GSD, the global GSD defaults, the project GSD capabilities, the MCP servers, the Platform token, colima, the Claude Code release, the
-  Claude Code plugins, the Codex CLI and the git release the governance hooks need. The tracked-file checks (`.claude/` and upstream-removal) read only repository
-  files, so they run in `--ci` too.
+- `scripts/doctor.sh --ci` is what the `Doctor` CI job runs (ADR-0034). It skips the checks that only make sense on a
+  developer machine: GSD, the global GSD defaults, the project GSD capabilities, the MCP servers, the Platform token,
+  colima, the Claude Code release, the Claude Code plugins, the Codex CLI and the git release the governance hooks need.
+  The tracked-file checks (`.claude/` and upstream-removal) read only repository files, so they run in `--ci` too.
 - The `gsd-defaults` step warns while `~/.gsd/defaults.json` sets any key. Since GSD 1.23.0, GSD fills several keys that
   `.planning/config.json` leaves unset from that machine-wide file, and installing GSD for another runtime writes keys
   such as `runtime` and `resolve_model_ids` into it. The project sets those two keys explicitly
@@ -582,16 +583,16 @@ absent). It runs as many checks as it can instead of stopping at the first failu
 
 - Project-scope MCP servers live in `.mcp.json` and start from the mise-installed binaries
   (`mise x -- context7-mcp`, `mise x -- playwright-mcp`), so each one is pinned once, in `mise.toml`.
-  Each user approves them in Claude Code the first time it asks; the repository never pre-approves
-  them (`claude mcp list` shows them as pending until then).
+  Each user approves them in Claude Code the first time it asks, and `claude mcp list` shows them as pending until then
+  ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#mcp-servers-d-42-aidev-04)).
 - Context7 works without a key. To lift its rate limit, export `CONTEXT7_API_KEY` in your own
   environment; `.mcp.json` carries no `env` block and no secret.
 - Playwright MCP runs `--isolated` (in-memory browser profile) and writes its output to
   `.playwright-mcp/`, which is git-ignored. Install the browser once, through the server's
   `browser_install` tool or the Playwright install command for the bundled version.
-- Personal servers are never committed. Add the IntelliJ MCP server and, if you want it, the GitHub
+- Personal servers stay out of the repository (ADR-0014). Add the IntelliJ MCP server and, if you want it, the GitHub
   MCP server in local scope: `claude mcp add --scope local <name> ...`.
-- Updates arrive as Renovate pull requests. They are never automerged: read the changelog, run
+- Updates arrive as Renovate pull requests, and ADR-0014 keeps them out of automerge: read the changelog, run
   `claude mcp list`, and merge by hand.
 
 ## GSD updates
@@ -604,11 +605,9 @@ absent). It runs as many checks as it can instead of stopping at the first failu
   because `config:best-practices` lowers npm packages to three days. The pull request comes from a
   `renovate/opengsd-gsd-core-*` branch, carries `deps` and `deps:npm`, is never automerged, changes only the pin, and
   its body repeats the steps below.
-- The governance decision, stated plainly: `governance/**` is governed, and the `renovate[bot]` version-only exemption
-  of `scripts/governance/check-pr.sh` deliberately does not cover the pin (`NEVER_EXEMPT_PATHS`,
-  [ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md)). A GSD release replaces hooks that
-  execute in the maintainer's Claude Code session, so the pull request needs the `governance-approved` label from a
-  human.
+- The pull request needs the `governance-approved` label from a human: the pin is on `NEVER_EXEMPT_PATHS`, which
+  [ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome) decides in its
+  third rule.
 - Before merging:
   1. Read the release notes, in the pull request body or in the changelog that `/gsd-update` shows.
   2. Review the hook diff with
@@ -644,37 +643,32 @@ The reviews of this repository cover different kinds of work, and none replaces 
   HIGH concern is left.
 - Quick tasks: `/gsd-quick --validate` adds the plan checker (up to two revision rounds) and a verification after the
   execution. `--full` adds discussion and research on top. GSD's cross-AI review covers phase plans only.
-- Texts that GSD does not review: upstream issue, comment and pull request drafts
-  ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md)), and decision documents that put options to the
-  author. An independent fresh agent reviews them, and Codex gives a second opinion. Both reviews run, and neither
-  replaces the other. For an upstream issue draft, both briefs ask the reviewers to check the facts, to cut what a user
-  who hit the problem would not write, and to add only what makes the meaning fuller or clearer for the reader, never
-  analysis or evidence chains, which stay in the record
-  ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md), amendment of 2026-12-12). Each of these texts also
-  gets the reader pass of the `writing-for-readers` skill (see "The reader pass" below).
+- Texts that GSD does not review: upstream issue, comment and pull request drafts, and decision documents that put
+  options to the author. An independent fresh agent reviews them, and Codex gives a second opinion.
+  [ADR-0030](adr/0030-upstream-publication-after-reviews-and-approval.md#reviews) owns the rules of both reviews and the
+  brief for an upstream issue draft. Each of these texts also gets the reader pass of the `writing-for-readers` skill
+  (see "The reader pass" below).
 - Every review of a new or changed skill, document, ADR or template also answers the review question in the Confirmation
   section of [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md).
 
-**Why Codex.** It is a model of another family. GSD skips the Claude lane when it runs inside Claude Code, so a setup
-with Claude alone gives the plan reviews no cross-model review.
+**Why Codex.** [ADR-0004](adr/0004-gsd-configuration.md#decision-codex-is-the-default-cross-ai-reviewer) decides it and
+gives the reason.
 
 **Which Claude model.** The fresh agent runs on Claude Opus by default: its fact passes are Agent calls with
 `model: "opus"`, and its reader passes run `claude -p` with `--model opus` (the commands are under "The reader pass"
 below). It runs on Claude Fable (`fable`) only when the author asks for it. The default comes from the review stage of
 UP-0035 (quick task 261214-ad2, 2026-12-14), where the fresh-agent passes ran on Fable: each fact pass took about
 130,000 to 180,000 tokens, there were three rounds, and together they hit the usage limits too hard. The independence
-of the reviews does not suffer, because the second view comes from Codex, a model of another family (the paragraph
-above). On those reviews Fable found the design-level problems and Codex found the task-level cases that Fable missed,
+of the reviews does not suffer, because the second view comes from Codex, a model of another family (ADR-0004). On those
+reviews Fable found the design-level problems and Codex found the task-level cases that Fable missed,
 so Opus and Codex stay the independent pair at a lower cost. No review brief in a project skill names a model, so a
 change of the model is made here.
 
 **Setup.** Install the CLI with `brew install --cask codex`, sign in with `codex login` (a ChatGPT sign-in in the
 browser), and check the state with `codex login status`. `scripts/doctor.sh` checks the installation while
-`review.default_reviewers` in `.planning/config.json` names codex. The CLI is a host tool, like Claude Code: mise does not
-pin it, because GSD looks for it on `PATH` in the Claude Code session and a pin in `mise.toml` would put it into CI,
-which never runs Codex. The project pins the model and the reasoning effort (`review.models.codex` is `gpt-6.2-sol`,
-`review.effort.codex` is `high`), so `~/.codex/config.toml` does not decide them. Keep `sandbox_mode` there unset or
-`read-only`.
+`review.default_reviewers` in `.planning/config.json` names codex. The CLI is a host tool, like Claude Code, and mise
+does not pin it. The project pins the model and the reasoning effort in `review.models.codex` and `review.effort.codex`,
+so `~/.codex/config.toml` does not decide them (both in ADR-0004). Keep `sandbox_mode` there unset or `read-only`.
 
 **Running `/gsd-review` in Claude Code.** The lane runs up to 20 minutes. The project settings raise
 `BASH_MAX_TIMEOUT_MS` to 1800000, so give the Bash call that runs the lane loop `timeout: 1800000`. GSD refuses, and
@@ -684,9 +678,7 @@ refuses a turn whose input exceeds 1,048,576 characters (`input_too_large`, quic
 tokens by the same estimate. A prompt between the two limits passes GSD and fails in the CLI, so 262,144 is the
 effective limit of the lane. A phase of Phase 3's size, about 221,000 tokens, fits.
 
-**`AGENTS.md`.** Codex reads it in every run in this repository. The first rule says that the final message of
-`codex exec`, which GSD stores as `REVIEWS.md`, is a repository file written in English. The second rule tells Codex
-never to open, read, print or quote `.env` or any other git-ignored file that can hold secrets.
+**`AGENTS.md`.** Codex reads it in every run in this repository, and ADR-0004 owns its two rules.
 
 **The second opinion.** Run it from any directory. The command is verified against `codex exec --help` of codex-cli
 0.175.0 (2026-12-10):
@@ -709,18 +701,14 @@ The request holds:
 - the draft, or for a patch the merge base to diff against and the pull request text;
 - the instruction to verify every claim against the code and the record, to cite `path:line` and to rate each finding
   HIGH, MEDIUM or LOW;
-- for an upstream issue draft, the instruction to check the facts, to cut what a user who hit the problem would not
-  write, and to add only what makes the meaning fuller or clearer for the reader, never analysis or evidence chains,
-  which stay in the record;
+- for an upstream issue draft, the brief that ADR-0030 holds;
 - the sentence "Write the review in English: it is stored as a file of a repository.";
 - the sentence "Never open, read, print or quote `.env` or any other git-ignored file that can hold secrets."
 
-Both sentences are needed, because a run in an upstream clone does not see this repository's `AGENTS.md`. Triage each
-finding: fix it or answer it with a reason. Every finding, on an issue draft too, counts when the change makes the
-meaning fuller or clearer for the reader, with no length norm; the analysis, the evidence chains and the history of the
-work stay in the record ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md), amendment of 2026-12-12). List
-the findings next to the fresh-agent findings in the summary of the task that applies the reviews. The author sees the
-draft only after both reviews.
+Both sentences are needed, because a run in an upstream clone does not see this repository's `AGENTS.md`. Triage follows
+ADR-0030 (a finding is fixed or answered with a reason) and ADR-0044 (a finding counts by its meaning). List the
+findings next to the fresh-agent findings in the summary of the task that applies the reviews. The author sees the draft
+only after both reviews (ADR-0030).
 
 **The reader pass.** Besides the fact check, every text that these reviews cover gets a separate run of the fresh agent
 and of Codex that reads it cold as its target reader, with the text and one reader line and nothing else. The request
@@ -743,37 +731,24 @@ servers), without session persistence and in an empty working directory. Codex g
 makes a repository, so the repository under review is out of its reach and no option that bypasses a check is needed.
 Both commands were run with Claude Code 2.1.346 and codex-cli 0.177.1 on 2026-12-12,
 and the Claude command again with `--model opus` on Claude Code 2.1.346 on 2026-12-14. The author's agent judges the
-findings of both passes by the criterion above and lists the reader-pass findings next to the fact-pass findings.
-
-**Findings, not verdicts.** The reader-role reviews by Claude (the fresh agent) and Codex give findings only, never a
-verdict, so neither says that a text is clear, ready or good enough, and no script, check or gate of this repository lets
-a model decide that. The clarity of a text is confirmed by the author alone, who reads it before approving it
-([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md), second amendment of 2026-12-12). A gate in which model
-readers and judges decided clarity failed its calibration in quick task 261212-qvx, because the readers lost the thread
-more often in the texts the author holds as good than in the bad ones.
+findings of both passes by their meaning (ADR-0044) and lists the reader-pass findings next to the fact-pass findings.
+Both reader passes give findings only, never a verdict, and the author alone confirms the clarity of a text (ADR-0044).
 
 **What leaves the machine.** The prompt and every file that Codex reads go to OpenAI, under the signed-in ChatGPT
-account. The author approved this on 2026-12-10. GSD's destination consent check covers only the HTTP lanes, not this
-lane ([ADR-0004](adr/0004-gsd-configuration.md)). The read-only sandbox stops the writes and the network access of the
-commands that Codex runs, but not their reads, so Codex can open any file the user can read, git-ignored files such as
-`.env` included. The `AGENTS.md` rule and the matching sentence of the second-opinion request tell Codex never to open
-them, and no review prompt points at them. The model honours that rule, and the sandbox does not enforce it: Codex 0.175
-has no per-file read deny. The author accepted this residual risk on 2026-12-10 (recorded in ADR-0004). In the reader
-pass Codex reads no repository file, so only the request goes to OpenAI. CI never runs Codex.
+account. [ADR-0004](adr/0004-gsd-configuration.md#decision-codex-is-the-default-cross-ai-reviewer) records the author's
+approval, what GSD's destination consent check covers and the residual risk of the read-only sandbox. In the reader pass
+Codex reads no repository file, so only the request goes to OpenAI. CI never runs Codex.
 
 ## Knowledge reconciliation
 
-Procedures and project knowledge belong in the repository, where they are reviewed and shared. Claude Code memory keeps
-only the author's personal working style and facts about the author. Before each phase ships, a reconciliation step
-moves everything else out of memory
-([ADR-0004](adr/0004-gsd-configuration.md)).
+Before each phase ships, a reconciliation step moves project knowledge out of Claude Code memory into the repository.
+[ADR-0032](adr/0032-knowledge-reconciliation-before-a-phase-ships.md#what-runs-and-when) decides what runs and when,
+and the reconcile-knowledge skill holds the procedure and the routing of each memory.
 
 **How it is delivered.**
 
-- The source is `governance/gsd-capabilities/reconcile-knowledge/capability.json`, a project GSD capability. It adds one
-  advisory contribution for the orchestrator at `ship:pre` of `/gsd-ship`. The contribution asks the orchestrator to run
-  the project skill that holds the procedure.
-- Only `/gsd-ship` runs it, so quick-task and docs branches never fire it. It is advisory: it never blocks a ship.
+- The source is `governance/gsd-capabilities/reconcile-knowledge/capability.json`, a project GSD capability. ADR-0032
+  says what it adds and where it runs.
 - Install it once per clone and once per worktree, from the repository root:
   `node .claude/gsd-core/bin/gsd-tools.cjs capability install ./governance/gsd-capabilities/reconcile-knowledge --scope project --yes`.
   After the source changes, update the installed copy with
@@ -781,45 +756,30 @@ moves everything else out of memory
   worktree has no `.claude/gsd-core`, so in a worktree give both commands the absolute path of the main checkout's
   `.claude/gsd-core/bin/gsd-tools.cjs`, still from the worktree root: the install then lands in the worktree.
 - The install writes the ignored bundle under `.gsd/capabilities/` and the ignored ledger `.gsd-capabilities.json`.
-  GSD records your consent in `~/.gsd/consent.json`, outside the repository. The consent is bound to the content of the
-  bundle and to the path of the project, so a cloned repository cannot switch the capability on by itself, and a changed
-  bundle is inactive until you install or update it again.
+  GSD records your consent in `~/.gsd/consent.json`, outside the repository, and a changed bundle is inactive until you
+  install or update it again
+  ([How a checkout installs it](adr/0032-knowledge-reconciliation-before-a-phase-ships.md#how-a-checkout-installs-it)).
 - Claude Code asks before it runs either command (ask rules in `.claude/settings.json`). A new worktree starts without
   the install, and its ship then skips the step silently.
 - To check an install, run `scripts/doctor.sh` and read the `gsd-capabilities` step, or run
   `loop render-hooks ship:pre --raw` through `gsd-tools` and look for the contribution of this capability.
 
-**The procedure in brief.**
-
-- The skill checks that the capability is installed, applies the memory edits that earlier runs approved once their
-  pull request is merged, and runs `/gsd-extract-learnings` for the phase.
-- It lists the memories created or changed since the last reconciliation and routes each one: a script or tooling
-  description, a short rule in the `## Working Rules` section of `.claude/CLAUDE.md`, a project skill, the
-  `LEARNINGS.md` of the phase, a stay in memory, or a deletion or a todo for stale items.
-- The frequency rule decides between `.claude/CLAUDE.md` and a skill: only a short rule that nearly every session needs
-  goes to `.claude/CLAUDE.md`, and a long procedure for a rare situation becomes a skill.
-- Before it routes anything into the repository, it searches the repository, so it never duplicates a record.
-- You approve one table as a whole and name the exceptions. Nothing changes before that. The table stays in the chat.
-- The repository changes go to the phase branch with one log section in `.planning/knowledge-reconciliation.md`. The
-  heading time of the last section is the baseline of the next run.
-- Memory edits wait until the pull request is merged, so knowledge leaves memory only once `main` holds it.
-
-**What it does not do.** It never sets `features.global_learnings`, which stays off. It has no blocking gate. The
-promotion of recurring learnings across phases stays with GSD graduation.
+**The procedure.** The reconcile-knowledge skill owns it, with the routing of each memory and the log of each run, and
+Claude Code loads it by its description.
+[ADR-0032](adr/0032-knowledge-reconciliation-before-a-phase-ships.md) says what the capability leaves alone.
 
 ## Claude Code skills
 
-Third-party skills are agent instructions, so each one is vetted before it is enabled. Only the
-areas of Phases 2 to 4 (Axon, Kotlin, Gradle, Spring Boot, GitHub Actions) get skills now; every
-other area records its decision here and waits for its phase.
+Each third-party skill is vetted and approved before it is enabled, and the Survey below records the verdict for every
+candidate. [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#skills-d-40-aidev-01) owns the vetting, the survey
+scope and the plugin rules.
 
 ### How skills are installed
 
 - A third-party skill is installed as a marketplace plugin. The marketplace is registered in
-  `.claude/settings.json` under `extraKnownMarketplaces`, with `ref` set to a full 40-character
-  commit SHA, and the plugin is enabled under `enabledPlugins`. A branch, a tag or `latest` is never
-  used as `ref`. A vetted skill that no marketplace publishes is vendored instead (see
-  [Vendored skills](#vendored-skills)).
+  `.claude/settings.json` under `extraKnownMarketplaces`, pinned by commit in `ref`, and the plugin is enabled under
+  `enabledPlugins` (ADR-0014 owns the pinning rules). A vetted skill that no marketplace publishes is vendored instead
+  (see [Vendored skills](#vendored-skills)).
 - Registering and enabling is not installing. Claude Code never installs a plugin that only repository settings enable
   when its marketplace is a remote source, so each contributor installs both plugins once per clone, in the main
   checkout:
@@ -839,14 +799,13 @@ other area records its decision here and waits for its phase.
   `Plugin "<id>" is not installed`, and the skills do not load. `scripts/doctor.sh` warns about every enabled plugin
   that has no install for the clone and prints the command above as its fix.
 - A plugin is never copied into `.claude/`; it lives in Claude Code's own plugin cache.
-- Updates are deliberate pull requests that change the SHA after the new content has been reviewed
-  against the criteria below. Nothing updates itself.
+- An update is a pull request that changes the SHA after the new content has been reviewed against the criteria below
+  (ADR-0014).
 - Pinning a marketplace by commit needs a minimum Claude Code version. `scripts/doctor.sh` checks
   it, so this page names no version. The stable release channel of Claude Code (for example the
   Homebrew cask `claude-code`) can lag behind that minimum; if so, use the `latest` channel (the cask
   `claude-code@latest`).
-- A plugin is enabled only after the author approved that candidate and that commit. The approval is
-  recorded in the pull request.
+- A plugin is enabled only after the approval that ADR-0014 requires.
 
 ### Vendored skills
 
@@ -861,30 +820,24 @@ other area records its decision here and waits for its phase.
   only place of that commit and of the blob id of every skill.
 - Project note: each Kotlin backend `SKILL.md` carries one block between the marker comments
   `<!-- project-note:begin -->` and `<!-- project-note:end -->`, directly after the front matter. It says only where the
-  skill yields to an ADR and where it does not apply to this project. Agents read only `SKILL.md`, so a note in a file
-  beside it would not bind them. Deleting the block restores the upstream bytes, which the strip-and-hash command in
-  the pin file proves by comparing the git blob id. The DCB skill has no note.
+  skill yields to an ADR and where it does not apply to this project. Deleting the block restores the upstream bytes,
+  which the strip-and-hash command in the pin file proves by comparing the git blob id. The DCB skill has no note.
 - Tracking and licence: a narrow `.gitignore` exception tracks the directory, and the `claude-tracking` check of
   `scripts/doctor.sh` mirrors it. `REUSE.toml` annotates the copied files with their upstream licence and `NOTICE`
   names them. `.claude/` is outside Spotless and editorconfig-checker, so no formatter rewrites the upstream text. For
   the Kotlin backend skills only `SKILL.md` is tracked. The `agents/openai.yaml` beside each upstream skill is not
-  vendored: it is interface metadata for another tool (`display_name`, `short_description`, `default_prompt`) that
-  Claude Code and GSD never read, and a re-pin must not bring it back. `scripts/test-doctor.sh` proves that a tracked
-  `agents/openai.yaml` and a lookalike directory fail the check.
+  vendored, and a re-pin must not bring it back. `scripts/test-doctor.sh` proves that a tracked `agents/openai.yaml` and
+  a lookalike directory fail the check. The reasons for the tracking and licence choices are in
+  [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#vendored-skill-author-decision-of-2026-11-25-amending-aidev-01-and-aidev-03)
+  and
+  [its Kotlin backend section](adr/0014-claude-code-skills-and-mcp-servers.md#vendored-kotlin-backend-skills-author-decision-of-2026-12-10-amending-aidev-01-and-aidev-03).
 - Loading: Claude Code lists every project skill by its description in each session. GSD agents see the names and
   descriptions in the project-skill manifest and read a body when its description fits the task; `agent_skills` forces
   the full read only of the skills it maps to an agent, and the two vendored Kotlin backend skills are mapped to none
   ([ADR-0004](adr/0004-gsd-configuration.md)). There is nothing to install.
-- Updates: No Renovate manager tracks a vendored skill. A custom manager could change only the commit in the README or
-  the pin file, because copying the new files needs post-upgrade commands, which Renovate runs only where its operator
-  allows them, so its pull request would leave the pin and the content disagreeing. A tracker of the framework's main
-  branch would also propose nearly every framework commit, although the DCB skill has changed in one commit so far. The
-  marketplace plugin pins are updated by hand for the same reason of review. The DCB skill follows the procedure in its
-  README: check whenever Renovate proposes an Axon Framework update and before planning a phase that designs DCB
-  decisions, review the upstream diff against the review criteria, re-copy the files, and record the author's approval
-  in the pull request. The Kotlin backend skills have two more reasons against a manager. The `git-refs` data source of
-  Renovate has no release timestamps, so the seven-day `minimumReleaseAge` cannot apply. It would follow the head of the
-  whole upstream repository of 25 skills, although two are vendored. They are updated by hand:
+- Updates: No Renovate manager tracks a vendored skill, and ADR-0014 gives the reasons in its two vendored sections.
+  The DCB skill follows the steps and the cadence of the Update section of
+  `.claude/skills/dynamic-consistency-boundaries/README.md`. The Kotlin backend skills are updated by hand:
   1. For each vendored skill, find the newest upstream commit that changed `.agents/skills/<name>/SKILL.md` and is at
      least seven days old, with
 
@@ -909,12 +862,8 @@ other area records its decision here and waits for its phase.
   cooldown of `renovate.json5` (CICD-04). The upstream has no releases or tags, so the commit date is the only release
   date available.
 
-- Precedence and exit: the DCB skill targets the framework's main branch, ahead of the release the project pins, so
-  where it disagrees with the `spike-findings-axon5-dcb-courses` skill or an ADR, those win. The same holds for the
-  Kotlin backend skills, and each now states it inside the file. Once a marketplace publishes a vendored skill, a plugin
-  pinned by commit replaces the copy and the exception is removed
-  ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md)); for the Kotlin backend skills that needs a new
-  evaluation, because a plugin cannot carry the project notes.
+- Precedence and exit: ADR-0014 decides where a vendored skill yields to the project's own guidance and when a
+  marketplace plugin replaces a copy. Each Kotlin backend skill states the precedence inside the file.
 
 ### Review criteria
 
@@ -927,9 +876,9 @@ Every candidate is judged on the same points:
 5. What it can read or run, once enabled.
 6. Explicit author approval, recorded in the pull request.
 
-When third-party guidance conflicts with the project's `spike-findings-axon5-dcb-courses` skill or
-with an ADR, the skill and the ADR win. Third-party output can be wrong and still has to pass every
-quality gate.
+For a conflict between third-party guidance and the project's own, see the Caveat of
+[ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#vendored-skill-author-decision-of-2026-11-25-amending-aidev-01-and-aidev-03).
+Third-party output can be wrong and still has to pass every quality gate.
 
 ### Survey
 
