@@ -38,3 +38,19 @@ The full read of ADR-0004 and ADR-0014 found the knowledge-routing and frequency
 to `.claude/CLAUDE.md`, a long rare procedure to a skill, memory keeps personal facts) written as a rule in SKILL.md:15
 and 70-75, in ADR-0004:484-486, in ADR-0014:174-177, in `.claude/CLAUDE.md` and in `docs/tooling.md`. Choose one owner
 and cite it everywhere else (see the ADR-0004 and ADR-0014 todos).
+
+## Outcome
+
+2026-12-16, quick task 261216-neg: the skill is the one owner of the reconciliation procedure, its routing and the
+frequency rule (route b), which ADR-0032 and ADR-0043 cite. It cites ADR-0032 for the decision instead of ADR-0004, and
+no longer points to `docs/tooling.md` as a description of its procedure. The rules it restated from other owners became
+pointers: the GSD configuration and graduation to ADR-0032 (the section Graduation went, so Log format and Report are
+now steps 10 and 11), the edits of `.claude/CLAUDE.md` to ADR-0028, the governed paths to ADR-0003 and ADR-0015, the
+checks before the push to the section Working Rules of `.claude/CLAUDE.md`, and the timing of the memory edits and the
+reason for the self-check to ADR-0032. The sentence on the language and style of repository text went without a
+pointer, because its owners, the Language constraint of `.planning/PROJECT.md` and the `writing-for-readers` skill,
+reach every session; the skill keeps its own part, that repository text carries no personal fact about the author. The
+other copies this todo names have their own changes: the decision left ADR-0004 for ADR-0032 without the routing (quick
+task 261216-anp), ADR-0043 cites the routing in place of ADR-0014 (quick task 261216-k8y), and `docs/tooling.md` and the
+hand-written part of `.claude/CLAUDE.md` are items 261216-nee and 261216-nei of this batch. The SUMMARY lists the
+remaining citations and copies.
