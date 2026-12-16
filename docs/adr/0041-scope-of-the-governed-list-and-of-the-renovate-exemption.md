@@ -1,0 +1,94 @@
+---
+status: "accepted"
+date: "2026-12-16"
+decision-makers:
+  [
+    "repository author (decisions of 2026-11-24 in quick tasks 261124-eum, 261124-gju and 261124-hbh, recorded in ADR-0003, moved by quick task 261216-k90, 2026-12-16)",
+  ]
+---
+
+# ADR-0041: Scope of the governed list and of the Renovate exemption
+
+## Context and Problem Statement
+
+A pull request that touches a governed path fails `governance-success` until the maintainer adds the
+`governance-approved` label. That is the governance gate of [ADR-0003](0003-governance-gate-trust-boundary.md).
+`governance/governed-paths.txt` lists the governed paths. `scripts/governance/check-pr.sh` applies the label rule with
+one exemption: a `renovate[bot]` pull request whose governed diffs change only versions, as that script defines them.
+
+The list was first drawn around the governance checks themselves, their policy files and their wiring. Two things were
+left open. The configuration of the other jobs that `ci-success` requires, the launchers those jobs run and the module
+convention plugin that wires the build-job gates into every Kotlin module stayed outside, so an unlabelled edit to one of
+them could relax a required gate while CI stays green. And the exemption covered every governed path, so Renovate could
+bump the GSD pin without the label. The pin selects the release whose hooks and agents run in the maintainer's Claude
+Code session, so that bump would pass the gate with no human review of the release.
+
+The question is which paths the list covers beyond the governance checks, and which governed paths the Renovate
+exemption leaves out.
+
+## Decision Drivers
+
+- An unlabelled edit never relaxes a required gate while CI stays green.
+- A release that runs code in the maintainer's Claude Code session is adopted only after a human has reviewed it.
+- Routine Renovate version bumps of governed paths need no label.
+
+## Considered Options
+
+- The list covers only the governance checks, their policy files and their wiring, versus also the configuration of
+  every job that `ci-success` requires, under every file name and directory level its tool reads, and the launchers those
+  jobs run (chosen).
+- Every module convention plugin stays outside the list, versus `courses.kotlin-library` governed for its gate wiring
+  (chosen).
+- The GSD pin takes the version-only exemption like every other governed path, versus never (chosen).
+
+## Decision Outcome
+
+Chosen option: "the list covers the required jobs' configuration and launchers and `courses.kotlin-library`, and the
+exemption never covers the pins named in `NEVER_EXEMPT_PATHS`", because then no unlabelled edit relaxes a required gate
+while CI stays green, no release that runs in the maintainer's Claude Code session is adopted unreviewed, and Renovate's
+other version bumps still pass without the label.
+
+Three rules follow, one for each option:
+
+- **The required jobs' configuration and launchers are governed.** The list covers the configuration of every job that
+  `ci-success` requires, under every file name and directory level its tool reads, and the launchers those jobs run. An
+  edit to one of them alone can add an exclusion, an override or an ignore entry, switch a rule off, or make the job pass
+  without analysing, while CI stays green. `governance/governed-paths.txt` names the paths and records each exclusion
+  with its reason, so this ADR names no tool and no path of that list.
+- **`courses.kotlin-library` is governed for its gate wiring.** In every Kotlin module it applies detekt with the
+  governed rule set, sets `allWarningsAsErrors`, applies `courses.licences` and sets Dokka's `failOnWarning`, so an
+  unlabelled edit to it could switch a required build-job gate off while CI stays green. The other module convention
+  plugins and every module's own build script stay outside, because under isolated projects they cannot reach the root
+  project's governance tasks.
+- **A pin in `NEVER_EXEMPT_PATHS` never takes the exemption.** The list sits in `scripts/governance/check-pr.sh`, and a
+  path on it needs the label whatever its diff, so its bump waits for a human merge. `governance/gsd-version` is on it
+  because the pin selects the GSD release whose hooks and agents run in the maintainer's Claude Code session, so the
+  bump is adopted only after a human has reviewed the release. `.qodana/axon-plugin.properties` is on it under the rule
+  that [ADR-0018](0018-qodana-profile-and-axon-framework-plugin.md#the-axon-framework-plugin) owns. Every other governed
+  path takes the exemption on a diff that `check-pr.sh` counts as version-only.
+
+### Consequences
+
+- Good, because an unlabelled edit to a required job's configuration or launcher, or to the gate wiring of every Kotlin
+  module, fails `governance-success`.
+- Good, because Renovate's version-only bumps of every governed path other than the two pins still need no label.
+- Bad, because every governed path makes each later edit of it ask the author and need the label.
+- Bad, because a module's own build script can still switch off that module's detekt task, licence task or compiler
+  options. Such a line shows only in the diff the maintainer reads, and `governance/governed-paths.txt` records that
+  residual.
+- Bad, because a bump of either pin waits for a human merge.
+
+### Confirmation
+
+`scripts/governance/test-check-pr.sh` pins both rules. The shell-tests step of `scripts/lint.sh` runs it in the Lint job
+and locally. Its boundary cases pin governed and ungoverned paths: nested configuration files and `courses.kotlin-library`
+are governed, the other module convention plugins and a module build script are not. Its Renovate cases pin the
+exemption: a version-only bump passes, a human author with a version-only diff needs the label, and a bump of either pin
+is told that the pin is never exempt. The `governance-success` job runs `check-pr.sh` on every pull request.
+
+## More Information
+
+- The author decided these rules on 2026-11-24: the pin never takes the exemption in quick task 261124-eum, the required
+  jobs' configuration and launchers in quick task 261124-gju, and `courses.kotlin-library` in quick task 261124-hbh.
+  ADR-0003 recorded them as Consequences until quick task 261216-k90 moved them here on 2026-12-16, so that each ADR has
+  one reason to change (ADR-0029). This ADR supersedes that part of ADR-0003.
