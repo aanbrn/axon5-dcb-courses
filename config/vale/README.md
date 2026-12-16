@@ -20,8 +20,7 @@ empty `vocab.txt` and the licence. It has no script or metric rule, so it runs n
 
 ## Why vendored
 
-The gates never download anything at lint time: the style is pinned to one release, reviewable in a pull request and
-available offline (ADR-0019). Vale's own package download is not used, and `.vale.ini` sets no `Packages` key.
+Vendoring instead of Vale's package download is the decision of ADR-0019, so `.vale.ini` sets no `Packages` key.
 
 ## Verify
 
@@ -47,8 +46,8 @@ gh api 'repos/vale-cli/Google/git/trees/a52f66760a243816c8004d3b57399d62100ebf18
 
 ## Update
 
-1. Find the newest release that is at least seven days old, the cooldown that Renovate enforces. If it is `v0.7.2`,
-   there is nothing to do.
+1. Find the newest release that has passed the cooldown of `renovate.json5` (CICD-04). If it is `v0.7.2`, there is
+   nothing to do.
 
    ```shell
    gh release list -R vale-cli/Google
@@ -65,18 +64,13 @@ gh api 'repos/vale-cli/Google/git/trees/a52f66760a243816c8004d3b57399d62100ebf18
 
 4. Run the verification above against the new tag commit, and update the release, date, tag commit and checksum in this
    file.
-5. Review the levels in `.vale.ini` against changed and new rules (every Google rule is an error, a warning or off, each
-   switched-off rule with a reason), then run both gates over every tracked file with
-   `mise x -- scripts/lint.sh typos vale`.
+5. Review the levels in `.vale.ini` against changed and new rules by the severity rule of ADR-0019, then run both gates
+   over every tracked file with `mise x -- scripts/lint.sh typos vale`.
 
 Check whenever Renovate proposes a Vale update. No Renovate manager tracks the style.
 
 ## Vocabulary
 
-`styles/config/vocabularies/Courses/accept.txt` holds the canonical spellings of product names and the accepted domain
-terms, one regular expression per line, sorted case-insensitively without the `(?i)` prefix. An exact entry such as
-`Axon Server` makes `Vale.Terms` enforce its case everywhere, sentence starts included, and a `(?i)` entry accepts a
-word in any case: a generic word such as `buildpack`, a name whose lowercase form is also a literal value, such as
-`gradle` in the front matter of an upstream record (Vale checks front matter values, and `TokenIgnores` does not reach
-them), and `Axoniq`, whose only check is the `Courses.Axoniq` rule. `reject.txt` holds the forms that are always wrong, which `Vale.Avoid` reports. Commands, paths, flags and
-identifiers belong in code spans, which Vale does not check, and not in the vocabulary.
+`styles/config/vocabularies/Courses/accept.txt` and `reject.txt` hold one regular expression per line, sorted
+case-insensitively without the `(?i)` prefix. ADR-0019 decides which terms go into each file, in which form, and which
+belong in code spans instead: the Vocabulary and Vendor name paragraphs of its Decision Outcome and its Consequences.
