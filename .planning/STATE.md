@@ -178,6 +178,8 @@ Recent decisions affecting current work:
 - [2026-12-16] [upstream] Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7107-map-codebase-claude-md-refresh.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7119 fenced-block blank lines — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7119-fenced-block-blank-lines.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7129 special output targets — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7129-special-output-targets.md)
+- [2026-12-16] [docs] Split the governed-list scope out of ADR-0003 — [todo file](.planning/todos/pending/2026-12-16-split-the-governed-list-scope-out-of-adr-0003.md)
+- [2026-12-16] [docs] Split the workflow hardening amendment out of ADR-0001 — [todo file](.planning/todos/pending/2026-12-16-split-the-workflow-hardening-amendment-out-of-adr-0001.md)
 
 ### Blockers/Concerns
 
