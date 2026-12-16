@@ -31,7 +31,6 @@ The question is which steps a text or a patch goes through before it leaves the 
 - No duplicate report and no competing pull request reaches an upstream project.
 - A finding that a public reviewer would post is settled before publication.
 - A fix promises nothing beyond what the upstream code does, unless the maintainers ask for more.
-- No model decides whether a text is clear.
 
 ## Considered Options
 
@@ -44,10 +43,6 @@ The question is which steps a text or a patch goes through before it leaves the 
   collapsed details block.
 - The prepared pull request as the answer to an approach suggestion (chosen), versus a comment that accepts, promises or
   designs a fix ahead of it.
-- Review findings on a text that count when they make the meaning fuller or clearer (chosen), versus findings that only
-  correct facts and never grow the text.
-- Reviews that give findings only, with the author confirming that a text is clear (chosen), versus a gate in which
-  model readers and judges decide whether a text is clear.
 
 ## Decision Outcome
 
@@ -66,7 +61,7 @@ text and a patch.
 - **Approval.** Nothing is published, commented on or reacted to before the author has approved the final text, and for
   a pull request the final diff. The draft stays in the record ([ADR-0013](0013-upstream-records-and-workaround-markers.md)),
   in a verbatim publishable block, until then. The author's reading before the approval is where the clarity of an
-  upstream text is confirmed (part Reviews).
+  upstream text is confirmed (ADR-0044).
 - **Self-contained.** Every text is self-contained for maintainers who do not know this repository, so it points at none
   of its internal documents, such as its records, ADRs or planning files.
 - **Verified.** Every statement in a text, whether an issue, a pull request, a comment or a forum post, is verified
@@ -180,30 +175,11 @@ texts went to the author.
   disposition by itself. Why: a finding declined locally was posted by the bot on AxonIQ/AxonFramework#5387 for UP-0004
   on 2026-12-08, and again on AxonIQ/AxonFramework#5338 for UP-0001 on 2026-12-09, with a second face of it on the
   rollback side.
-- **Findings judged by their meaning.** One rule judges every review finding on a text that people read: an upstream
-  issue draft, comment, forum post or pull request text, and equally a decision document, an ADR section or a
-  documentation page. A finding counts when the change makes the meaning fuller or clearer for the reader, with no
-  length norm in either direction. The analysis, the evidence chains and the history of the work stay in the record.
-  So the brief of the fresh agent and of Codex for an upstream issue draft asks them to check the facts, to cut what
-  such a user would not write, and to add only what makes the meaning fuller or clearer for the reader, never
-  analysis or evidence chains. Why: on 2026-12-11 the issue draft of UP-0031 grew into a source analysis through two
-  review rounds whose brief asked for evidence, and the author asked for a plain problem description. An evidence
-  chain does not make the meaning clearer for a user who hit the problem, so the rule rejects it. It also keeps an
-  addition that a reader needs, such as the scope of a problem (UP-0032 on 2026-12-11, whose forum topic named every
-  gray zone so that the maintainers saw the full scope).
-- **Clarity confirmed by the author alone.** No check, review or gate lets a model decide whether a text is clear. The
-  reader-role reviews by Claude (the fresh agent) and Codex give findings only, never a verdict, on every text they
-  cover: upstream issue, comment, forum post and pull request drafts, decision documents, ADR sections for readers and
-  documentation pages. The clarity of a text is confirmed by the author alone, when the author reads it; for an
-  upstream text that is the reading before the approval. The author's agent still judges each finding by the meaning
-  rule above. Why: a gate in which model readers and judges decided whether a text tells its story was calibrated on
-  four texts. Two the author holds as good: the README lead and forum topic 6865 (UP-0032). Two are bad: the
-  first-posted body of AxonIQ/AxonFramework#5379 (UP-0026) and the long draft of open-gsd/gsd-core#7162 (UP-0031). In
-  both calibration rounds the readers counted one to six lost-thread quotes per invocation on the good texts and none on
-  the bad ones, so the gate failed all four. Its opening judge, the one condition that told a bad text apart, failed
-  only the #5379 body and passed the #7162 draft, which is too little to rely on. The same decision removed the ADR
-  reader test of DOC-03 (`scripts/adr/reader-test.sh` and its shell test), whose readers and judges also decided
-  clarity. `scripts/adr/shape-check.sh` stays, because it checks by fixed rules and no model judges anything there.
+- **Review brief for an issue draft.** The brief of the fresh agent and of Codex for an upstream issue draft asks them
+  to check the facts, to cut what such a user would not write, and to add only what makes the meaning fuller or clearer
+  for the reader, never analysis or evidence chains. Every finding on an upstream text is judged by the meaning rule of
+  ADR-0044. Why: on 2026-12-11 the issue draft of UP-0031 grew into a source analysis through two review rounds whose
+  brief asked for evidence, and the author asked for a plain problem description.
 
 ### Pull request steps
 
@@ -328,3 +304,9 @@ near it is `checkUpstreamRecords`, which requires the section Prior reports once
   - Only the diff of the selected comparison is sent, and code is not used for training
     (https://docs.coderabbit.ai/ide/privacy, https://www.coderabbit.ai/legal/msa).
 - Revisit the publication gate when a second maintainer joins.
+- Update of 2026-12-16 (quick batch 261216-nec): the two rules of 2026-12-12 that cover every text people read, that
+  review findings count by their meaning and that the author alone confirms clarity, moved to ADR-0044 with their
+  driver, their two considered options and their reasons, because they also cover texts that never leave the repository
+  (ADR-0029, rule 1). ADR-0044 supersedes that part of this record. This record keeps the brief of a fact pass on an
+  upstream issue draft and the author's reading before the approval, and cites ADR-0044 for both rules. No decision
+  changed.
