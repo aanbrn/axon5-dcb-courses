@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "batch_id": "261216-do9",
+  "created_at": "2026-12-16T02:50:43.866Z",
+  "options": {},
+  "base_revision": "639cfc95841304ed3536c4db0c4fa2077e6a6f96",
+  "head_revision": "9751d9631c12eae7863f6054bb9b3babfb73288b",
+  "items": [
+    {
+      "quick_id": "261216-doa",
+      "client_id": null,
+      "description": "Make ADR-0001 follow ADR-0029 (todo .planning/todos/pending/2026-12-14-make-adr-0001-follow-adr-0029.md, read it in full). Move the lint-check parity decision (the amendment of 2026-12-10: scripts/lint.sh as the one entry point locally and in CI, the two-step job) into the new ADR docs/adr/0036-<slug>.md (use no other number), following docs/templates/adr.md, stated once in its current form with only the decision and its reason, citing docs/tooling.md (section Lint) for the fallback list and invocation details instead of restating them. ADR-0001 keeps workflow token permissions and the required contexts, including that the job token reaches the zizmor step alone, and cites the new ADR; replace its restatement of the ADR-0003 ruleset consequence with a citation. Do not edit docs/tooling.md, scripts or workflows: list in the SUMMARY every place that cites ADR-0001 for a moved rule. Apply the review question of ADR-0029. Close the todo with an Outcome note (move it to .planning/todos/completed/).",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "docs/adr/0036-one-lint-script-for-local-and-ci-runs.md",
+        "docs/adr/0001-workflow-permissions-and-required-checks.md",
+        ".planning/todos/completed/2026-12-14-make-adr-0001-follow-adr-0029.md",
+        ".planning/todos/pending/2026-12-14-make-adr-0001-follow-adr-0029.md",
+        ".planning/quick/261216-doa-make-adr-0001-follow-adr-0029-todo-planning-todos-pending-20/261216-doa-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "5f9d5ebc",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261216-dob",
+      "client_id": null,
+      "description": "Make ADR-0003 follow ADR-0029 (todo .planning/todos/pending/2026-12-14-make-adr-0003-follow-adr-0029.md, read it in full). Move the settings of the main ruleset (the amendment of 2026-12-02: no bypass actor, stale review dismissal, approval counts, the OpenSSF Scorecard Branch-Protection tiers) into the new ADR docs/adr/0037-<slug>.md (use no other number), following docs/templates/adr.md, stated once in its current form; ADR-0003 keeps the trigger and checkout of the governance gate and cites the new ADR in its option 3. Do not edit .github files or other documents: list in the SUMMARY every place that cites ADR-0003 for a moved rule. Apply the review question of ADR-0029. Close the todo with an Outcome note.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "docs/adr/0003-governance-gate-trust-boundary.md",
+        "docs/adr/0037-main-ruleset-binds-administrators-and-requires-no-approval.md",
+        ".planning/todos/completed/2026-12-14-make-adr-0003-follow-adr-0029.md",
+        ".planning/quick/261216-dob-make-adr-0003-follow-adr-0029-todo-planning-todos-pending-20/261216-dob-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "25396e6b",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261216-doc",
+      "client_id": null,
+      "description": "Make ADR-0009 follow ADR-0029 (todo .planning/todos/pending/2026-12-14-make-adr-0009-follow-adr-0029.md, read it in full). Move the framework policy of the contracts modules (Axon and Jackson only as compileOnly annotation dependencies, the allowed configurations, the test-scope allowance, the scope of ContractsArchitectureTest, D-04 and D-44) into the new ADR docs/adr/0038-<slug>.md (use no other number), following docs/templates/adr.md, stated once in its current form; ADR-0009 keeps the repository layout and project naming and cites the new ADR for the contracts split. Do not edit code, build scripts or other documents: list in the SUMMARY every place (ADR-0007, code comments, docs, codebase map) that cites ADR-0009 for the moved policy. Apply the review question of ADR-0029. Close the todo with an Outcome note.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "docs/adr/0009-repository-layout-and-project-naming.md",
+        "docs/adr/0038-contracts-carry-framework-annotations-as-metadata-only.md",
+        ".planning/todos/completed/2026-12-14-make-adr-0009-follow-adr-0029.md",
+        ".planning/quick/261216-doc-make-adr-0009-follow-adr-0029-todo-planning-todos-pending-20/261216-doc-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "2fe39892",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261216-dod",
+      "client_id": null,
+      "description": "Make ADR-0022 follow ADR-0029 (todo .planning/todos/pending/2026-12-14-make-adr-0022-follow-adr-0029.md, read it in full). Split the course-name normalisation (D-13, the uniqueness key and normalizeCourseName) into the new ADR docs/adr/0039-<slug>.md (use no other number), following docs/templates/adr.md, stated once in its current form; ADR-0022 keeps the valid-by-construction command values (D-14, D-15), and the two cite each other where the validity rule and the dropped code points must agree. Cut the bullet \"Where the key lives\" down to the D-13 fact that the course-name tag value comes from normalizeCourseName, citing ADR-0023 (D-21) for the event shape and ADR-0026 for the criteria. Do not edit code or other documents: list in the SUMMARY every place (code comments, KDoc, docs, event-model pages, tests) that cites ADR-0022 for D-13. Apply the review question of ADR-0029. Close the todo with an Outcome note.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "docs/adr/0022-valid-by-construction-command-values.md",
+        "docs/adr/0039-one-normalisation-for-course-names.md",
+        "governance/latin-script-allowlist.txt",
+        ".planning/todos/completed/2026-12-14-make-adr-0022-follow-adr-0029.md",
+        ".planning/quick/261216-dod-make-adr-0022-follow-adr-0029-todo-planning-todos-pending-20/261216-dod-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "057e8d28",
+      "failure_reason": null
+    }
+  ]
+}
