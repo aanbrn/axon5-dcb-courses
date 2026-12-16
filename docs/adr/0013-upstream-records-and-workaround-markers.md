@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-12"
+date: "2026-12-16"
 decision-makers: ["repository author"]
 ---
 
@@ -14,30 +14,25 @@ Axon Server running with dead endpoints, a container engine that cannot export a
 upstream-first policy: a workaround is temporary, so it must be findable, justified and removable when upstream fixes the
 defect (UPS-01 to UPS-04).
 
-Without a system a workaround is a comment that nobody removes, or a record that nobody can tie to code. The questions are
-how records and code stay consistent, how a dependency update reminds the author of removable workarounds, and when a
-defect is published to an upstream tracker.
+Without a system a workaround is a comment that nobody removes, or a record that nobody can tie to code. The
+question is how records and code stay consistent.
 
 ## Decision Drivers
 
 - Every workaround in the code points to a record, and every open record points to its workaround.
 - The consistency is enforced by `check`, so it cannot rot.
-- A dependency update surfaces the workarounds it might make removable, without noise and without write access.
-- Nothing is published to a third party without the author's approval.
 - The records feed the documentation site.
 
 ## Considered Options
 
 - A record per defect under `docs/upstream/` with `UPSTREAM: UP-NNNN` markers in the workaround sites, checked by a Gradle
   task in `build-logic` (chosen).
-- A targeted CI check on pull requests that prints the affected records in the job summary and as a warning annotation
-  (chosen), versus a pull request comment, versus a static note in the Renovate pull request body.
 - The check logic as a Gradle task with TestKit (chosen), shared with the ADR check, versus separate parsers.
 
 ## Decision Outcome
 
-Chosen option: "records, two-way markers and a read-only advisory", because it turns the policy into checks that fail
-the build at the introducing commit and into a reminder at the moment a dependency moves.
+Chosen option: "records and two-way markers", because it turns the policy into checks that fail the build at the
+introducing commit.
 
 ### Records and markers (UPS-01, UPS-02, D-33, D-45)
 
@@ -68,25 +63,12 @@ the build at the introducing commit and into a reminder at the moment a dependen
 
 ### The dependency-update advisory (UPS-04, D-32)
 
-`scripts/upstream/changed-dependencies.sh`, run by the `Upstream records advisory` job of `ci.yml`, compares the pinned
-versions between the base and the head revision: the keys of the catalog and of the `[tools]` table of `mise.toml`, the
-mise version (`min_version` of `mise.toml`, reported as the key `mise`), the Gradle wrapper, `.java-version`,
-`.nvmrc` and the `uses:` lines of the workflows. For each record whose `status` is `open`, `reported` or `fixed-upstream` and
-whose `product` equals a changed key, it prints the removal criteria in the job summary and as a warning annotation. It
-has read-only permissions, never fails on a match and posts no comment. Records are read from the head revision, so a
-record added in the same change is judged as merged, and record text is escaped so that it cannot inject a workflow
-command. A base that is not in the checkout, as after a force push, skips the advisory with exit 0, because the job
-sits under the required `ci-success`.
+ADR-0031 decides the dependency-update advisory (UPS-04, D-32) and supersedes this section.
 
 ### Publication (UPS-03)
 
-An issue is published, commented on or reacted to only after the author has approved the draft. The draft stays in the
-record, in a verbatim publishable block, until then. Publication of the first batch followed this rule: the author approved
-UP-0001, UP-0002, UP-0003, UP-0004 and UP-0007, which became AxonIQ/AxonFramework#5326, #5327 and #5328 and
-AxonIQ/axoniq-framework#811 and #812, and the records moved to `reported` with those links. UP-0005 is `reported` through an
-existing upstream issue (AxonIQ/AxonFramework#3761). UP-0006 and UP-0013 are `reported` through topics that the author posted to
-the Axoniq forum on 2026-11-25 (UP-0006 after moderation released the account, UP-0013 afterwards). UP-0010 and UP-0011 are withheld until their reproductions are re-verified on a clean setup, and UP-0008,
-UP-0009 and UP-0012 link upstream issues that already exist.
+ADR-0030 decides the publication of upstream texts and patches (UPS-03), with all the amendments of this section, and
+supersedes this section.
 
 A draft for a Discourse forum, such as the Axoniq forum at `discuss.axoniq.io`, is never filled into the composer in one
 automated action. Discourse sends a post from an account at trust level 0 to the moderation queue when its composer was
@@ -367,24 +349,15 @@ anything there. No other rule of this ADR changes.
 ### Consequences
 
 - Good, because a workaround without a record, or an open record without a workaround, fails the build.
-- Good, because a Renovate or hand-made version bump shows which workarounds to re-test, with their removal criteria, in the
-  pull request.
-- Good, because the same data feeds the documentation site, and publication has one visible gate.
-- Bad, because the advisory matches version keys, so a record about a product without a pinned key (colima, GSD) never matches,
-  and the record says so itself.
-- Good, because `scripts/doctor.sh` lists every fixed-upstream record whose markers remain, with its removal criteria,
-  whatever its product, which covers the records the advisory cannot match.
+- Good, because the same data feeds the documentation site.
 - Bad, because markers are text conventions: a workaround that is not marked is invisible to the check. Reviewing new
   workarounds for a marker is a review duty.
-- Bad, because publication needs the author, so a defect can wait unreported.
 
 ### Confirmation
 
 - `checkUpstreamRecords` runs in `check`, with TestKit tests in `build-logic`; it fails on a missing record, a missing or
   surplus marker, a malformed marker, a `reported` record without link and date and a record whose status is not `open`
   without a non-empty Prior reports section.
-- `scripts/upstream/test-changed-dependencies.sh` runs with the other shell tests in CI, and the `Upstream records advisory`
-  job runs the script on every pull request.
 - Each published record carries the issue link, the date and the Prior reports section, which the check requires.
 
 ## Pros and Cons of the Options
@@ -394,68 +367,13 @@ anything there. No other rule of this ADR changes.
 - Good, because consistency in both directions is machine-checked.
 - Bad, because every workaround costs a record and a marker.
 
-### A targeted CI check with job summary and annotation
-
-- Good, because it needs read-only permission, posts nothing and shows only the records that the change touches.
-- Bad, because it is visible only to someone who opens the job or the pull request checks.
-
-### A pull request comment
-
-- Good, because it sits in the conversation of the pull request.
-- Bad, because it needs write permission on pull requests, which the workflows avoid, and a comment from a job is one more
-  thing to maintain.
-
-### A static note in the Renovate pull request body
-
-- Good, because it needs no job.
-- Bad, because it is not tied to what the change touches, so it cannot name the records that the update affects.
-
 ## More Information
 
-- Decisions: D-32, D-33 and D-45 (clarifying UPS-02), and UPS-01 to UPS-04.
-- The templates are `docs/templates/upstream-record.md` and `docs/templates/upstream-issue.md`.
-- Revisit the advisory when records matching a product without a pinned key become common (then a key for it is needed), and
-  the publication gate when a second maintainer joins.
-- The amendment of 2026-11-27 (author decision, recorded by quick task 261127-iih) added the pull request steps under
-  Publication. UP-0004 records the overlap with AxonIQ/AxonFramework#4995 that the search rule of the amendment of
-  2026-12-06, to which step 2 now refers, guards against.
-- The amendment of 2026-11-28 (author decision, recorded by quick task 261128-cl6 and refined the same day by quick task
-  261128-dm9) added under Publication when a maintainer response on an issue, pull request or forum topic is answered
-  there, when a short acknowledgment comes first, that no answer states the obvious, and that every statement in an
-  upstream text is verified against the facts before it is posted. UP-0003 logs the reply on
-  AxonIQ/axoniq-framework#811 that prompted it.
-- The amendment of 2026-12-01 (author decision, recorded by debug session ci-tool-download-checksum) made the advisory
-  report a changed top-level `min_version` of `mise.toml` as the key `mise`. Before it, the advisory compared only the
-  `[tools]` table of `mise.toml`, so a pull request that bumps mise changed no key and a record about mise itself, such
-  as UP-0019, never showed.
+- Decisions: D-33 and D-45 (clarifying UPS-02), and UPS-01 and UPS-02.
 - The amendment of 2026-12-06 (author decision, recorded by quick task 261206-d7h) made the search for an existing report
   the rule before every upstream publication, recorded in the Prior reports section that `checkUpstreamRecords` requires
-  past `open`, folded step 2 into it, wrote down the rest of the publication checklist, and backfilled the 18 records
-  past `open`. UP-0004 records the overlap that prompted it.
-- The second amendment of 2026-12-06 (author decision, recorded by quick task 261206-qr3) added the local CodeRabbit
-  review under Publication, its record section `Local CodeRabbit review` and its tooling in `docs/tooling.md`.
-- The amendment of 2026-12-08 (author decision, recorded by quick task 261208-br8) added under Publication the rules for
-  issue texts, the search right before each text, the answer to an approach suggestion, the scope of a fix, the check of
-  shared code first, the stop to ask about scope, the re-requested review and the CodeRabbit version check, with a
-  pointer from steps 2, 5 and 7 and from the second amendment of 2026-12-06. UP-0024 got a dated correction of its CLI
-  versions. `docs/tooling.md` got the version check, the restore and the section `Upstream test suites`, and the two
-  upstream templates were aligned with the new rules.
-- The amendment of 2026-12-10 (author decision, recorded by quick task 261210-fuf) added the Codex second opinion on
-  upstream texts and patches, in addition to the fresh-agent review. `docs/tooling.md` got the section "Reviews" with the
-  command, and both upstream templates repeat the rule.
-- Second amendment of 2026-12-10 (author decisions of 2026-12-08 and 2026-12-09, recorded by quick task 261210-jq8)
-  changed step 4 to the committed IDE profile with a planted probe and made every local CodeRabbit finding a fix or a
-  decision of the author. `docs/tooling.md` and the record template repeat the CodeRabbit rule.
-- The amendment of 2026-12-11 (author decisions of 2026-12-11, recorded by quick task 261211-q1r) added under
-  Publication the contract of an upstream fix, with its record section Contract in `docs/templates/upstream-record.md`,
-  the triage of every review finding against it, the widening as a separate author decision, the meaning of "behaves as
-  core", plain issue texts and the review brief for an issue draft. UP-0004 got its section that day, and
-  `docs/tooling.md` "Reviews", both upstream templates and the skill `upstream-contribution` follow these rules.
-- The amendment of 2026-12-12 (author decision, recorded by quick task 261212-e7v) replaced the clause on review findings
-  of the amendment of 2026-12-11 with the meaning criterion. `docs/tooling.md` "Reviews" and the skill
-  `upstream-contribution` follow it, and the project skill `writing-for-readers` holds the reader pass.
-- The second amendment of 2026-12-12 (author decision, recorded by quick task 261212-vcw) made every reader-role review
-  a source of findings only and left the confirmation of clarity to the author. `docs/tooling.md` "Reviews" and the
-  skills `writing-for-readers` and `upstream-contribution` follow it.
-- The project skill `upstream-contribution` (`.claude/skills/upstream-contribution/SKILL.md`) holds the working details
-  that this ADR does not.
+  past `open`, and backfilled the 18 records past `open`. UP-0004 records the overlap that prompted it.
+- Update of 2026-12-16 (quick task 261216-ano): the section Publication (UPS-03) with its amendments of 2026-11-27 to
+  2026-12-12, among them the two rules of 2026-12-12 on review findings and on who confirms clarity (the amendment and
+  the second amendment of that day), moved to ADR-0030, and the advisory (UPS-04, D-32) with its change of 2026-12-01
+  moved to ADR-0031, so that each ADR has one reason to change (ADR-0029).
