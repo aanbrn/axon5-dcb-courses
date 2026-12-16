@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-05"
+date: "2026-12-16"
 decision-makers: ["repository author"]
 ---
 
@@ -105,190 +105,6 @@ cold CI runs of the Phase 2 job took 2 minutes 31 seconds to 3 minutes 8 seconds
 `integration-test` and 20 for `compose-smoke`. The gate side of the change is in
 [ADR-0004](0004-gsd-configuration.md).
 
-Amendment of 2026-12-02 (quick task 261201-x4k): the TestKit suite of `build-logic` runs in parallel, in four forks
-until the second amendment of 2026-12-02 replaced them with four balanced lanes. It ran serially
-because every fixture included the real `build-logic` directory through `includeBuild`. Those nested builds compile that
-directory into its own build directory, so two fixtures running at once would rewrite the classes the other one loads,
-and in a fresh TestKit home, as on every CI runner, each fixture resolved the plugin classpath of `build-logic` again.
-The Phase 1 finding that an injected plugin classpath cannot resolve the typed `libs` accessor no longer holds on Gradle
-9.9.3: the runtime classpath of `build-logic` carries the accessor classes, and with them the accessor resolves.
-
-The fixture now has two modes. By default it loads `build-logic` through `GradleRunner.withPluginClasspath` from a
-frozen copy of its jar, which the `syncPluginUnderTest` task writes into `build-logic/build/plugin-under-test` before the
-Test task starts, followed by the runtime dependencies of `build-logic`. The Test task gets that classpath as a
-`@Classpath` input of a `CommandLineArgumentProvider`, so Gradle infers that the sync runs first. Five tests keep the
-included mode, because their subject is the included build itself: the four tests of `CiMavenMirrorFunctionalTest`
-assert the repositories of the included `build-logic` build, and `check depends on checkDiagrams` of
-`DiagramsFunctionalTest` runs the root `check`, which `courses.root` wires to the `check` of the included `build-logic`.
-A sixth test, `different majors fail and name the regeneration command` of `DaemonJvmCheckFunctionalTest`, first ran
-its fixture daemon on JDK 21 in the included mode. It now creates the mismatch through `.java-version`, with the daemon
-JVM properties at the build JDK, and runs in the default mode (author decision of 2026-12-02, chosen over the private
-copy of `build-logic` that the debug session below proposed). So no fixture daemon runs on JDK 21, and the real
-`build-logic` is compiled only on the build JDK. Every included-mode run holds an exclusive `FileChannel` lock on a file
-under `build-logic/build/tmp/functionalTest`, across forks. The lock must stay: two included builds in different forks
-would write the same build directory at the same time, and the configuration cache test holds it across both of its
-runs.
-
-Every fixture build also reads the outer Gradle user home's `caches` directory as a read-only dependency cache through
-`GRADLE_RO_DEP_CACHE`, which halved the cold suite in the research for this task (505 seconds to 254 seconds). Gradle's
-documentation advises against pointing the read-only cache at the cache of a Gradle installation in use, because that
-cache may be written while it is read. That risk is accepted (author decision of 2026-12-02): Gradle never writes to a
-read-only cache, a torn read can only fail a fixture build and never make one pass, the CI job runs no other Gradle work
-while the Test task runs, and one line of `GradleFixture` reverts it. The forks are a fixed four rather than a share of
-the processors, because a fork mostly waits on its fixture daemon.
-
-No test may pass because the plugin is loaded differently. `GradleFixture.runAndFail` fails a test whose build output
-carries a plugin-load failure (`was not found in any of the following sources`, a missing `LibrariesForLibs`
-extension, `UnsupportedClassVersionError`, `NoClassDefFoundError`, or a missing included `build-logic`), so such a
-failure cannot satisfy a test that expects some other failure. A canary test proves that a default fixture includes no
-build and applies `courses.root` from a jar with the content of the frozen jar (Gradle loads it from a copy in its
-transforms cache). A one-off mutation of a message in `JavaVersionFile.kt` failed the test that asserts that message
-and re-ran `syncPluginUnderTest`, and every run counts exactly 308 tests: the 307 that existed before and the canary.
-
-Measured locally on a 10-core Mac with 32 GB of memory, macOS 27.2.1, Temurin 25.0.5.1 and Gradle 9.9.3, each run with
-`--rerun`: one fork with a cold TestKit home, on the code before this amendment, took 13 minutes 25 seconds (the test
-window was 804 seconds) for 307 tests. Four forks with a cold TestKit home took 3 minutes 41 seconds (window 219
-seconds), and with a warm one 3 minutes 51 seconds (window 229 seconds), each for 308 tests. The machine ran other work
-during the four-fork runs (load average 6 to 11, against 3 at the start of the serial run), so the four-fork times are,
-if anything, pessimistic. The summed resident memory of all `java` processes, sampled every 20 seconds, peaked at 5.9 GiB
-in the cold run, 3.9 GiB above the sample taken before it. The research for
-this task measured a warm serial run at 718 seconds. In CI the gain is smaller: the first run of the four-fork suite (pull
-request #53, 2026-12-02) took 8 minutes 9 seconds for the `Functional tests` step on the 4-vCPU GitHub-hosted runner,
-against 10 minutes 46 seconds for the serial suite in main run 46665561582 (2026-12-01). That single comparison
-understates the gain: over 51 serial CI runs the median test window was 637 seconds, and the two first four-fork runs
-had windows of 413 and 437 seconds, about a third less. Debug session `testkit-ci-speedup-gap` found why CI gains less
-than a local machine. First, the read-only dependency cache serves the fixtures nothing on the runner: the outer Gradle
-home there holds only what the outer build resolves, and it resolved that through the CI-only Maven Central mirror,
-while the fixtures resolve from `mavenCentral()`, and Gradle keys its cache per repository; so every run downloads the
-fixture dependencies again. Second, Gradle deals the test classes to the four forks up front, and the fork that gets
-`CiMavenMirrorFunctionalTest` and its compiles of the real build logic finishes last at about twice the balanced time.
-The CPU count matters little: four instead of ten CPUs cost only 4 to 11 percent in the same container.
-
-The remedy for the first cause (quick task 261202-dsd) gives the fixtures a dependency cache of their own on CI. The
-`functional-test` job sets `COURSES_TESTKIT_DIR` on its Gradle step. The functional-test tasks hand it to the test JVM
-as the system property `testKitDir` through an `@Internal` argument provider, so the location never enters the task's
-cache key, and `GradleFixture` uses it as the TestKit home of every fixture build. Elsewhere the variable stays unset,
-and the functional-test tasks hand the fixtures one default home under `build-logic/build` (second amendment of
-2026-12-02). Before the suite, the job restores that home's `caches/modules-2` with `actions/cache/restore`. The lock
-files and `gc.properties` stay out of the saved entry, as Gradle's guidance for copying the dependency cache says; the
-second amendment of 2026-12-02 corrects how. The key hashes the version catalog, the wrapper properties (a copied cache needs a compatible Gradle
-version), `platform/build.gradle.kts` and the build scripts and sources of `build-logic`, and a prefix restore key
-reuses the latest entry when one of them changes. Only a passing run on main without an exact hit saves the cache,
-so pull requests only read it. An entry holds about 420 MB (the cold run below left 422 MB) and shares the repository's
-10 GB cache budget with the setup-gradle and Qodana entries. The mirror init script stays out of the TestKit home: the
-fixtures resolve from `mavenCentral()`, the repository the cached entries were written under, and
-`CiMavenMirrorFunctionalTest` keeps testing the declared repositories. Every run that executes the suite also uploads
-its XML results as the artifact `functional-test-results`, kept 30 days, so the CI test windows can be compared over
-runs; the HTML reports keep their upload on a failure or a cancellation.
-
-The effect on CI is small. Debug session `testkit-warm-cache-no-gain` compared the main runs before and after the
-first warm run: the restored cache saves the runner only about 10 seconds of downloads per fork, net about 15 seconds on
-the critical fork, and the summed class time, normalised by each run's speed factor, is the same cold and warm (927
-seconds against 925 seconds), because the runner reaches Maven Central at data-centre speed. The cache is kept because
-it spares Maven Central about 400 MB per run. Locally the gain looked large: on the same Mac with an outer Gradle home
-that emulates the runner (fresh, the mirror init script in `init.d`, only the Gradle distribution reused), each run
-with `--rerun` and four forks, the code before this remedy with a cold TestKit home took 8 minutes 27 seconds (test
-window 384 seconds, summed class times 829 seconds), both changes with a cold TestKit home 7 minutes 45 seconds (window
-357 seconds, class times 762 seconds), and both changes with a TestKit home that held only the restored
-`caches/modules-2` of the cold run 5 minutes 41 seconds (window 238 seconds, class times 503 seconds), each for 308
-tests in 28 result files, none skipped. That gain was the download time over the author's connection, which a runner
-never pays, so it does not carry over. The round-robin fork imbalance, the second cause, is addressed by the second
-amendment of 2026-12-02.
-
-For this remedy the inputs in `scripts/ci/functional-test-inputs.sh`, the skip rule, D-19 and the job's
-`timeout-minutes: 30` did not change.
-
-Second amendment of 2026-12-02 (quick task 261202-ov2, author decision of 2026-12-02): the suite runs in four balanced
-lanes, a hanging run leaves diagnostics behind, the TestKit dependency cache drops its lock files before the save, and
-a change of `mise.toml` or `mise.lock` counts as an input of the suite only through what the job installs.
-
-The lanes. Gradle deals the test classes of one Test task to its forks round-robin and up front. A model of that
-dealing over the class files of the suite reproduced the fork groups of all six CI runs 271 to 281, and in every one of
-them the fork that got `CiMavenMirrorFunctionalTest` ended at 1.3 to 1.8 times the balanced bound. More forks of the
-one task do not help on the runner, because every test JVM takes a worker lease, so at most `--max-workers` of them run
-at once across all Test tasks, four on the 4-vCPU runner (in Gradle 9.9.3 `ForkingTestDefinitionProcessor` takes a
-lease per fork, and `TestMainAction` releases the task's own lease while it waits). With the per-class times of those
-runs normalised by a per-run speed factor, the model gave 374 seconds for the critical fork as it was, 416 seconds for
-one lane with `CiMavenMirrorFunctionalTest` plus three round-robin forks, which is worse, 261 seconds for one lane plus
-four forks, which needs five leases, and 218 to 219 seconds for four explicit lanes from a longest-first assignment.
-Those are model predictions, not results.
-
-So `check` and the `functional-test` job run the suite through the lifecycle task `functionalTestLanes`, which depends
-on four single-fork Test tasks, `functionalTestLane1` to `functionalTestLane4`. Lanes 1 to 3 run the explicit class
-lists in `build-logic/build.gradle.kts`, assigned longest first from the normalised CI class times. Lane 1 holds the
-two included-mode classes, `CiMavenMirrorFunctionalTest` and `DiagramsFunctionalTest`, so they never wait for each
-other's lock. Lane 4 runs every class the lists do not name, so a new or renamed class still runs, and a check at
-configuration time rejects a class listed for two lanes. `functionalTest` stays the whole suite in four round-robin
-forks for a focused `--tests` run and is no longer wired into `check`. The shared inputs, system properties and
-argument providers are declared once for all five tasks, and every one of them now passes `testKitDir`:
-`COURSES_TESTKIT_DIR` on CI, and elsewhere one shared home under `build-logic/build/tmp/functionalTest/work`, the
-directory that was TestKit's default home for the forks of the one task. The `build` job excludes
-`:build-logic:functionalTestLanes`, and the `functional-test-results` artifact holds one directory per lane.
-
-Measured on the same Mac with the method above (a fresh outer Gradle home with the mirror init script, a TestKit home
-that held only the restored `caches/modules-2`) plus `--max-workers=4`, the runner's lease count, each run with
-`--rerun`. The four round-robin forks of the code before this amendment took 8 minutes 17 seconds with a cold TestKit
-home (window 365 seconds, summed class times 754 seconds, the fork with `CiMavenMirrorFunctionalTest` ending last while
-the others ended at 93, 98 and 198 seconds), and 5 minutes 54 seconds and 5 minutes 28 seconds warm (windows 240 and 207
-seconds, class times 507 and 494 seconds, the same fork last, the others ending at 150 seconds or earlier). The four
-lanes took 4 minutes 54 seconds through `functionalTestLanes` and 4 minutes 34 seconds with every lane named, both warm
-(windows 181 and 174 seconds, class times 468 and 490 seconds). The lanes started within a second of each other in
-both runs and ended at 109, 181, 119 and 59 seconds and at 130, 174, 114 and 72 seconds; locally lane 2, with
-`TestSuitesFunctionalTest`, `FormattingFunctionalTest` and `QualityGatesFunctionalTest`, ends last, because those
-classes weigh more on the Mac than on the runner. Every run counted 311 tests in 28 result files, none skipped, and
-each lane held exactly its planned classes. The load average before the runs was 2, 10, 36, 4 and 5, because other
-agents shared the machine.
-
-How the CI effect is read. The step time is no measure: it includes the outer build's setup, and the runners differ in
-speed by a factor of 1.7. The window is: the earliest class start to the latest class end over the XML of every lane
-directory of the `functional-test-results` artifact. A run's speed factor is the median, over the test cases whose mean
-over the reference runs is at least 1 second, of the case's time divided by that mean, and the normalised window is the
-window divided by the speed factor. The reference is the six four-fork runs 271 to 281, whose normalised windows were
-418, 389, 379, 430, 368 and 398 seconds, median 393 seconds; their per-case means are kept in
-`.planning/quick/261202-ov2-balance-the-testkit-forks-make-hangs-dia/261202-ov2-ci-reference.json`, because the
-artifacts expire. The lanes' effect is the median normalised window of at least three runs with lanes against 393
-seconds. This amendment claims no CI number for the lanes.
-
-The cache correction. The restore and save steps of the TestKit dependency cache listed `caches/modules-2` with two
-negated entries for its `*.lock` files and `gc.properties`. Those entries had no effect: actions/cache resolves its
-paths without implicit descendants and archives a listed directory whole, so a negated pattern below it excludes
-nothing (actions/toolkit#713, actions/cache#494). Both steps now list the one path
-`${{ runner.temp }}/gradle-test-kit/caches/modules-2`, which keeps restore and save on one cache version (the first
-main run after the merge starts a new one), and a step with the save step's condition deletes every `*.lock` file and
-`gc.properties` below it before the save. The comments of the job and the remedy above now state the CI-measured
-effect of the cache instead of the local one.
-
-Hang diagnostics. CI run 282 hung for more than 29 minutes until the job timeout ended it, and left nothing that showed
-where: Gradle writes the XML results only when a Test task ends, and the post-job cleanup killed seven java processes
-without a trace. Four layers now make such a run diagnosable. First, every functional test has a default JUnit timeout
-of 8 minutes (`build-logic/src/functionalTest/resources/junit-platform.properties`), about three times the largest
-single test seen (152.6 seconds in the six CI runs on the slowest runner, 161 seconds locally with a cold TestKit home),
-so one hung test plus the slowest normal step, about 12.5 minutes, still ends inside the step timeout. The test runs in
-a separate thread, so it fails at the timeout even when the TestKit call ignores the interrupt, and JUnit prints a dump
-of every thread to the test's standard output before it interrupts the test. A probe with a 5-second default ended the
-four tests of `CiMavenMirrorFunctionalTest` with timeout failures that name each test in 22 seconds, and the class XML
-held the stack of the blocked `GradleRunner` call in the failures and in the dump. Second, the `Functional tests` step
-has `timeout-minutes: 22`, which leaves the job's 30 minutes room for the dumps and uploads. Third, a watchdog inside the
-step runs `scripts/ci/dump-java-processes.sh` once when the Gradle command still runs after 18 minutes, beyond any
-normal run, while the test workers still live; a step timeout cancels the Gradle client, and the cancellation stops the
-test workers. A step after it runs the same script on a failure or a cancellation. The script writes the thread dump
-with locks, the command line, the class-metadata summary (`VM.metaspace`) and the heap summary of every JVM, the process table and the TestKit daemon
-logs, and never system properties, the environment or a heap dump. Fourth, the `functional-test-diagnostics` artifact
-keeps those dumps and the lanes' binary test results for 7 days. While a lane runs, its results so far sit in
-`binary/in-progress-results-generic.bin`, and a finished lane has `binary/results-generic.bin`, so a hung run still
-shows which lanes ended and what the hung one ran.
-
-Two probes on the real suite, with a random value in the environment of every fixture build, dumped the live test
-workers with their `Test worker` thread inside `GradleRunner` and the fixture daemons of the TestKit home. The random
-value appeared in no dump and no copied log: the TestKit daemon logs list environment variable names at debug level,
-never their values, so the copy of those logs stays. The fixture daemons run with TestKit's default
-`-XX:MaxMetaspaceSize=384m` and `-Xmx512m`, and the largest class-metadata use seen was 295 MB, 77 percent of the limit,
-against 67, 50 and 49 percent for the others. No run of this task logged `OutOfMemoryError: Metaspace` or
-`DaemonDisappearedException`, so the limit stays; raise it only when a run shows that error or a dump shows a fixture
-daemon at 85 percent or more.
-
-D-19 and the job's `timeout-minutes: 30` do not change.
-
 Amendment of 2026-12-05 (author decision of 2026-12-05, quick task 261205-k9d): a `testFixtures` source set holds only
 test helpers that tests of other modules consume. Code that any `main` source set needs lives in `main` and is consumed
 with a plain project dependency. A module whose only code is test fixtures is a design error. The cause was the first
@@ -334,14 +150,6 @@ projects. The empty-`main` flag is included because it is cheap and catches the 
 - `koverXmlReport` of any module that applies the convention lists the code reached by every suite; no module needs
   coverage configuration of its own.
 - `ci.yml` has the three jobs and the `ci-success` aggregate, which makes all three required through ADR-0001.
-- The canary test of `ConventionsFunctionalTest` proves that a default-mode fixture includes no build and applies
-  `courses.root` from a jar with the content of the frozen `plugin-under-test` jar, and `GradleFixture.runAndFail` fails
-  a test whose build could not load the conventions, so the parallel suite cannot pass on a fixture that loads nothing.
-- `build-logic/build.gradle.kts` rejects, at configuration time, a test class listed for two lanes, and lane 4 runs
-  every class the other lists do not name, so the lanes can neither run a class twice nor drop one.
-- `scripts/ci/test-dump-java-processes.sh`, run by the `lint` job, proves on a stub `jcmd` that the dump script dumps
-  every JVM but the entry of `jcmd` itself, survives a JVM that `jcmd` cannot reach, copies the TestKit daemon logs and never a heap
-  dump, prints nothing it dumped, and leaves no `sleep` behind when a TERM ends its wait.
 - `TestFixturesCheckFunctionalTest` proves that `implementation`, `api`, `compileOnly`, `runtimeOnly`, a
   `requireCapability` declaration and a transitive `api` exposure each fail `checkTestFixtures`, that the test
   configurations pass and an unchanged rerun is up to date, and that test fixtures without `main` code fail;
@@ -404,17 +212,12 @@ projects. The empty-`main` flag is included because it is cheap and catches the 
 - The amendment of 2026-11-28 (author decision, recorded by quick task 261128-fk7) changes the `integration-test` and
   `compose-smoke` jobs. Revisit it when another module gets an Axon Server integration suite (add its path to both jobs
   and to the gate command of ADR-0004) and when a job approaches its timeout.
-- The amendment of 2026-12-02 (quick task 261201-x4k) runs the TestKit suite in four forks. Lower the forks to 3 or 2
-  when a CI run shows memory pressure, drop the read-only dependency cache if a fixture build ever fails reading it,
-  and revisit the list of included-mode tests when `courses.root` stops reaching the included build. Drop the TestKit
-  dependency cache of the `functional-test` job when a restored cache fails a fixture build or its entries evict the
-  setup-gradle or Qodana caches.
-- The second amendment of 2026-12-02 (quick task 261202-ov2) runs the suite in four lanes. Rebalance the lane lists
-  when the `functional-test-results` windows show one lane ending far after the others, revisit the per-test timeout
-  when a legitimate test passes 3 minutes on CI, and drop the TestKit dependency cache if its entries evict the
-  setup-gradle or Qodana caches or a restored cache fails a fixture build.
 - The amendment of 2026-12-05 (quick task 261205-k9d) adds `checkTestFixtures`. When a module gets a second production
   source set, for example the `aot` source set of Spring Boot's AOT plugin, add its classpaths to the check, which reads
   only `main` today.
 - Revisit the fork settings when measurements justify in-fork parallelism, the level boundaries when the Axon Server
   boundary stops being the cost driver, and the convention when the JVM Test Suite API leaves incubation.
+- The update of 2026-12-16 (quick task 261216-anq) changed no decision. The decisions of the amendment of 2026-12-01
+  and of both amendments of 2026-12-02 on how CI runs the TestKit suite of `build-logic` moved to
+  [ADR-0033](0033-ci-execution-of-the-build-logic-testkit-suite.md), which supersedes them, because they change for
+  CI-runtime reasons and not for test-level reasons (ADR-0029, Rule 1).
