@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-15T15:59:59.596Z"
+last_updated: "2026-12-16T01:57:44.512Z"
 last_activity: 2026-12-15
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 0242ac322e339622d06ffa2eb451501aad4a36f3
+state_head: fa4f15663a96a2f7ba3843d40e332b29bb4ac35e
 progress:
   total_phases: 13
   completed_phases: 3
@@ -434,6 +434,7 @@ Recent decisions affecting current work:
 | 237 | Route the phase ADR numbering rule into the DOC-03 row of ROADMAP.md | 2026-12-15 | a1b5017c | — |
 | 238 | Remove the governed-path learnings and close the routing todo of phases 1-3 | 2026-12-15 | fe856375 | — |
 | 261215-vhm | Keep only the skill's own rules in writing-for-readers | 2026-12-15 | 0242ac32 | [261215-vhm-keep-only-the-skill-s-own-rules-in-writi](./quick/261215-vhm-keep-only-the-skill-s-own-rules-in-writi/) |
+| 240 | Record the #7206 ruling and the follow-up issue #7219 in UP-0034 | 2026-12-16 | fa4f1566 | — |
 
 ## Deferred Items
 
