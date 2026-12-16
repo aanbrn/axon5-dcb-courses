@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-16 - Completed quick task 261216-gi1: Repoint the citations made stale by the ADR-0029 batch 2 splits to ADR-0036 to ADR-0039
+Last activity: 2026-12-16 - Completed quick batch 261216-k8u: ADR-0029 batch 3 (ADR-0040 to ADR-0043)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -151,12 +151,8 @@ Recent decisions affecting current work:
 - [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
-- [2026-12-14] [docs] Make ADR-0006 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0006-follow-adr-0029.md)
-- [2026-12-14] [docs] Make ADR-0007 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0007-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0010 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0010-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0011 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0011-follow-adr-0029.md)
-- [2026-12-14] [docs] Make ADR-0014 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0014-follow-adr-0029.md)
-- [2026-12-14] [docs] Make ADR-0020 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0020-follow-adr-0029.md)
 - [2026-12-14] [docs] Make docs/tooling.md follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-docs-tooling-md-follow-adr-0029.md)
 - [2026-12-14] [planning] Make the codebase map follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-codebase-map-follow-adr-0029.md)
 - [2026-12-14] [tooling] Make the dependency-conflict-resolver skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-dependency-conflict-resolver-skill-follow-adr-0029.md)
@@ -179,8 +175,6 @@ Recent decisions affecting current work:
 - [2026-12-16] [upstream] Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7107-map-codebase-claude-md-refresh.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7119 fenced-block blank lines — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7119-fenced-block-blank-lines.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7129 special output targets — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7129-special-output-targets.md)
-- [2026-12-16] [docs] Split the governed-list scope out of ADR-0003 — [todo file](.planning/todos/pending/2026-12-16-split-the-governed-list-scope-out-of-adr-0003.md)
-- [2026-12-16] [docs] Split the workflow hardening amendment out of ADR-0001 — [todo file](.planning/todos/pending/2026-12-16-split-the-workflow-hardening-amendment-out-of-adr-0001.md)
 
 ### Blockers/Concerns
 
@@ -446,6 +440,12 @@ Recent decisions affecting current work:
 | 261216-doc | Move the contracts framework policy out of ADR-0009 into ADR-0038 | 2026-12-16 | 2fe39892 | [261216-doc-make-adr-0009-follow-adr-0029](./quick/261216-doc-make-adr-0009-follow-adr-0029-todo-planning-todos-pending-20/) |
 | 261216-dod | Split the course-name normalisation out of ADR-0022 into ADR-0039 | 2026-12-16 | 057e8d28 | [261216-dod-make-adr-0022-follow-adr-0029](./quick/261216-dod-make-adr-0022-follow-adr-0029-todo-planning-todos-pending-20/) |
 | 261216-gi1 | Repoint the citations made stale by the ADR-0029 batch 2 splits to ADR-0036 to ADR-0039 | 2026-12-16 | 1a4465c5 | [261216-gi1-repoint-the-citations-that-the-adr-0029-](./quick/261216-gi1-repoint-the-citations-that-the-adr-0029-/) |
+| 261216-k8v | Make ADR-0006 follow ADR-0029: capture only, retries cite ADR-0024, creation-slice rule moves to ADR-0026 | 2026-12-16 | 25c937c2 | [261216-k8v-make-adr-0006-follow-adr-0029](./quick/261216-k8v-make-adr-0006-follow-adr-0029-todo-planning-todos-pending-20/) |
+| 261216-k8w | Move the message naming and versioning rule out of ADR-0007 into ADR-0042 | 2026-12-16 | a467e441 | [261216-k8w-make-adr-0007-follow-adr-0029](./quick/261216-k8w-make-adr-0007-follow-adr-0029-todo-planning-todos-pending-20/) |
+| 261216-k8x | Make ADR-0020 cite ADR-0026 for the type restriction | 2026-12-16 | ae01768a | [261216-k8x-make-adr-0020-follow-adr-0029](./quick/261216-k8x-make-adr-0020-follow-adr-0029-todo-planning-todos-pending-20/) |
+| 261216-k8y | Move the interim placement of the project skills out of ADR-0014 into ADR-0043 | 2026-12-16 | c28e18e1 | [261216-k8y-make-adr-0014-follow-adr-0029](./quick/261216-k8y-make-adr-0014-follow-adr-0029-todo-planning-todos-pending-20/) |
+| 261216-k8z | Move the workflow hardening rules out of ADR-0001 into ADR-0040 | 2026-12-16 | 5bd1d91d | [261216-k8z-split-the-workflow-hardening-](./quick/261216-k8z-split-the-workflow-hardening-amendment-out-of-adr-0001-todo/) |
+| 261216-k90 | Move the governed-list scope out of ADR-0003 into ADR-0041 | 2026-12-16 | 8caeb3b8 | [261216-k90-split-the-governed-list-scope](./quick/261216-k90-split-the-governed-list-scope-out-of-adr-0003-todo-planning/) |
 
 ## Deferred Items
 

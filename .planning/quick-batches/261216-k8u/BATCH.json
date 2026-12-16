@@ -4,13 +4,13 @@
   "created_at": "2026-12-16T07:34:36.859Z",
   "options": {},
   "base_revision": "f256b067943be7dc2e01260cf0063c59ecf711b2",
-  "head_revision": null,
+  "head_revision": "8caeb3b8d96ec9a250d8b137fc0c94ab9d8ff4b4",
   "items": [
     {
       "quick_id": "261216-k8v",
       "client_id": null,
       "description": "Make ADR-0006 follow ADR-0029 (todo .planning/todos/pending/2026-12-14-make-adr-0006-follow-adr-0029.md, read it in full). Reduce the bullet \"Retries on the handling side\" to what capture needs (every retry is a separate attempt record) and cite ADR-0024 as the owner of the retry placement, dropping the drifted copy. Give the creation-slice rule (a creation slice that needs a \"does not exist yet\" guarantee sources its own criteria) one owner: ADR-0026, the slice-modelling record; if ADR-0026 does not already state it, add it there in its current form with a dated update note, and keep in ADR-0006 at most a citation in its consequence about uncovered decisions. Create no new ADR. Do not edit the spike-findings skill: list in the SUMMARY every place that restates or cites ADR-0006 for a moved rule. Apply the review question of ADR-0029. Close the todo with an Outcome note (move it to .planning/todos/completed/).",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "docs/adr/0006-decision-record-capture.md",
@@ -24,14 +24,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "25c937c2",
       "failure_reason": null
     },
     {
       "quick_id": "261216-k8w",
       "client_id": null,
       "description": "Make ADR-0007 follow ADR-0029 (todo .planning/todos/pending/2026-12-14-make-adr-0007-follow-adr-0029.md, read it in full, including its section \"Restatements found by quick task 261216-gi1\"). Move the message naming and versioning rule (namespace, class name as name, explicit version, one-way once persisted, D-03) for every message into the new ADR docs/adr/0042-<slug>.md (use no other number), following docs/templates/adr.md, stated once in its current form; ADR-0007 keeps entity IDs, tags and serialization and cites ADR-0042, and ADR-0023 replaces its own restatement of the naming rule for events with a citation of ADR-0042 and keeps the catalogue and versioning of events. Replace the two restatements of the compileOnly policy in ADR-0007 (lines 85-86 and 144) with citations of ADR-0038. Do not edit code or other documents: list in the SUMMARY every place that cites ADR-0007 or ADR-0023 for the naming rule. Apply the review question of ADR-0029. Close the todo with an Outcome note.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "docs/adr/0007-kotlin-ids-tags-and-serialization.md",
@@ -46,14 +46,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "a467e441",
       "failure_reason": null
     },
     {
       "quick_id": "261216-k8x",
       "client_id": null,
       "description": "Make ADR-0020 follow ADR-0029 (todo .planning/todos/pending/2026-12-14-make-adr-0020-follow-adr-0029.md, read it in full). Replace the Decision Outcome bullet \"Type restriction\" with one sentence saying that the type restriction is ADR-0026's narrow-boundary rule and is not needed for the diagnostics isolation, citing ADR-0026. Create no new ADR and edit no other document; list in the SUMMARY every place that cites ADR-0020 for the type restriction. Apply the review question of ADR-0029. Close the todo with an Outcome note.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "docs/adr/0020-decision-records-as-diagnostic-events.md",
@@ -66,14 +66,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "ae01768a",
       "failure_reason": null
     },
     {
       "quick_id": "261216-k8y",
       "client_id": null,
       "description": "Make ADR-0014 follow ADR-0029 (todo .planning/todos/pending/2026-12-14-make-adr-0014-follow-adr-0029.md, read it in full, including the full-read audit findings). Move the interim placement of the project-owned skills (verify-touched-modules, upstream-contribution, orchestrate-gsd, reconcile-knowledge, writing-for-readers, until the AIDEV-02 plugin) into the new ADR docs/adr/0043-<slug>.md (use no other number), following docs/templates/adr.md, stated once in its current form; ADR-0014 keeps the admission of pinned third-party skills and MCP servers and cites ADR-0043. In ADR-0014 replace the copies the audit lists with citations of their owners: the skill list inside the tracked-files rule (owner: the claude-tracking allow-list of scripts/doctor.sh), the update steps of the vendored DCB skill (owner: its README, section Update), the six review criteria (keep one owner, choosing between ADR-0014 and docs/tooling.md \"Review criteria\" and saying why), and the frequency rule (owner: whichever ADR states it after batch 1, ADR-0004 or ADR-0032; check). Do not edit scripts/doctor.sh, docs/tooling.md, skills or .claude/CLAUDE.md: list in the SUMMARY every place that cites ADR-0014 for a moved rule or copies the moved text. Apply the review question of ADR-0029. Close the todo with an Outcome note.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "docs/adr/0014-claude-code-skills-and-mcp-servers.md",
@@ -87,14 +87,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "c28e18e1",
       "failure_reason": null
     },
     {
       "quick_id": "261216-k8z",
       "client_id": null,
       "description": "Split the workflow hardening amendment out of ADR-0001 (todo .planning/todos/pending/2026-12-16-split-the-workflow-hardening-amendment-out-of-adr-0001.md, read it in full). Move the amendment of 2026-12-15 (zizmor personas, permission comments, concurrency groups, the pedantic run as a review duty, accepted auditor findings, read-only reporting jobs that run pull-request code, event values only through env, untrusted text in the log behind a fixed prefix or escaped) into the new ADR docs/adr/0040-<slug>.md (use no other number), following docs/templates/adr.md, stated once in its current form; ADR-0001 keeps the token permissions and the required contexts (including that the job token reaches the zizmor step alone) and cites ADR-0040 by plain-text ID. Do not edit workflows, scripts or other documents: list in the SUMMARY every place that cites ADR-0001 for a hardening rule. Apply the review question of ADR-0029. Close the todo with an Outcome note.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "docs/adr/0040-workflow-hardening-rules.md",
@@ -109,14 +109,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "5bd1d91d",
       "failure_reason": null
     },
     {
       "quick_id": "261216-k90",
       "client_id": null,
       "description": "Split the governed-list scope out of ADR-0003 (todo .planning/todos/pending/2026-12-16-split-the-governed-list-scope-out-of-adr-0003.md, read it in full). Move the three Consequences bullets of 2026-11-24 (the Renovate version-only exemption and the two bullets on what the governed list covers) into the new ADR docs/adr/0041-<slug>.md (use no other number), following docs/templates/adr.md, stated once in its current form; ADR-0003 cites ADR-0041, and its Context bullet on the declared ruleset is shortened so it no longer repeats the review settings that ADR-0037 owns (cite ADR-0037). Do not edit scripts/governance/check-pr.sh, governance/ or other documents: list in the SUMMARY every place that cites ADR-0003 for a moved rule. Apply the review question of ADR-0029. Close the todo with an Outcome note.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "docs/adr/0003-governance-gate-trust-boundary.md",
@@ -130,7 +130,7 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "8caeb3b8",
       "failure_reason": null
     }
   ]
