@@ -17,7 +17,7 @@ extracts from the ADRs and docs of this repository. `intel.enabled` indexes the 
 
 ## Solution
 
-After the ADR-0029 batches, on a throwaway branch: enable graphify, build the graph, and compare `query ADR-0014` (and one
-or two other moved rules) with the citation tables of quick tasks 261216-k8y and 261216-l5e. Report what the graph finds
-that `git grep` missed, what it misses, and its cost (build time, tokens, files it adds). The author decides from that
-whether to enable it for good; nothing is enabled before.
+After the ADR-0029 batches, on a throwaway branch: enable graphify, build the graph, and compare `query ADR-0014` (and
+one or two other moved rules) with the citation tables of quick tasks 261216-k8y and 261216-l5e. Report what the graph
+finds that `git grep` missed, what it misses, and its cost (build time, tokens, files it adds). The author decides from
+that whether to enable it for good; nothing is enabled before.
