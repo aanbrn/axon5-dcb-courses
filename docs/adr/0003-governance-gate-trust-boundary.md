@@ -26,8 +26,8 @@ The Phase 1 research assumed the gate would not run pull request code. The imple
 What else holds such a pull request today:
 
 - The declared ruleset (`.github/rulesets/main.json`, applied once both required contexts are green on the
-  phase pull request) requires a pull request into `main` and squash merging, with zero approving reviews and
-  no code-owner review.
+  phase pull request) requires a pull request into `main` and squash merging (ADR-0037 holds the review
+  settings).
 - No CODEOWNERS file exists.
 - Every file of the gate is itself governed (`.github/**`, `scripts/governance/**`, `governance/**`), so a
   pull request that touches them in good faith needs the label anyway. The protection, however, is evaluated
@@ -92,25 +92,6 @@ Reasons:
   applies to changes in `.github/**`.
 - The approval label is not bound to a commit (review finding WR-02). That is a separate residual, deferred by
   the author.
-- The `renovate[bot]` version-only exemption of `scripts/governance/check-pr.sh` deliberately excludes
-  `governance/gsd-version` (`NEVER_EXEMPT_PATHS`, author decision of 2026-11-24). The pin selects the GSD release
-  whose hooks and agents run in the maintainer's Claude Code session, so a Renovate bump of it always needs
-  `governance-approved`, after the review described in `docs/tooling.md` (GSD updates). Every other governed file
-  keeps the exemption for version-only diffs.
-- The governed list also covers the configuration of every job that `ci-success` requires and the launchers those
-  jobs run, under every file name and directory level the tool reads (EditorConfig and editorconfig-checker, git
-  attributes, REUSE, Prettier, taplo, the Spotless licence headers, shellcheck, zizmor, gitleaks, Qodana, and the
-  doctor job's `scripts/doctor.sh` and `tooling/doctor/**`), by author decision of 2026-11-24. An unlabelled edit
-  to one of them could otherwise relax a required gate while CI stays green. `governance/governed-paths.txt` names
-  the paths and records the exclusions. No Renovate manager reads a version from these files, so the version-only
-  exemption needs no new exception.
-- The module convention plugin `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts` is governed too, by
-  author decision of 2026-11-24, although module convention plugins otherwise stay outside because under isolated
-  projects they cannot reach the root project's governance tasks. It applies detekt with the governed rule set, sets
-  `allWarningsAsErrors` and applies `courses.licences` in every Kotlin module, so an unlabelled edit to it could
-  switch off two required gates while CI stays green. A module's own build script stays outside, and
-  `governance/governed-paths.txt` records that residual. No Renovate manager reads a version from the file, so the
-  version-only exemption needs no new exception.
 
 ## More Information
 
@@ -118,6 +99,10 @@ Reasons:
   which set the `main` ruleset to no bypass actor and to dismissing stale approvals and kept its approvals off, moved to
   ADR-0037 together with the reasoning on the OpenSSF Scorecard Branch-Protection score, so that each ADR has one reason
   to change (ADR-0029).
+- Update of 2026-12-16 (quick task 261216-k90): the three Consequences bullets of 2026-11-24 (author decisions, quick
+  tasks 261124-eum, 261124-gju and 261124-hbh), on what the governed list covers and on the paths the Renovate exemption
+  leaves out, moved to ADR-0041. The Context bullet on the declared ruleset now leaves its review settings to ADR-0037,
+  so that each ADR has one reason to change and each rule one owner (ADR-0029).
 
 ### When to revisit
 
