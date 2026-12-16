@@ -278,7 +278,7 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
 - Two exclusions keep the gate quiet without hiding real findings. Build output and generated Kotlin
   DSL accessors are excluded, and `EditorConfigOptionRedundancy` is excluded for `.editorconfig`, because INFRA-14
   requires it to define settings for every file type explicitly. `checkQodanaProfile` pins the exclude list against
-  the policy in `courses.governance.gradle.kts`, and the amendment of 2026-11-28 in the
+  the policy in `courses.governance.gradle.kts`, and the
   [More Information](adr/0018-qodana-profile-and-axon-framework-plugin.md#more-information) of ADR-0018 says what a new
   module adds and where, and why only directory prefixes work. The reader accepts one fixed shape and reports any other
   line by number. The overlap with detekt is not excluded on the Qodana side
@@ -957,15 +957,14 @@ Only these files under `.claude/` are tracked:
 - `.claude/skills/dynamic-consistency-boundaries/`, the vendored DCB skill of [Vendored skills](#vendored-skills), a
   second narrow exception.
 - `.claude/skills/<name>/SKILL.md` of the two vendored Kotlin backend skills (`dependency-conflict-resolver` and
-  `spring-context-di-reasoning`), a third narrow exception that admits nothing else in those directories
+  `spring-context-di-reasoning`), which admits nothing else in those directories
   ([Vendored skills](#vendored-skills)).
-- The project skills
-  ([ADR-0043](adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md)), each admitted by name in
-  `.gitignore`: the whole directory of one and only the `SKILL.md` of every other, a fourth narrow exception until the
-  repository-local plugin exists.
+- The project skills, each admitted by name in `.gitignore`: the whole directory of one and only the `SKILL.md` of every
+  other. [ADR-0043](adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md#exit) owns this interim
+  exception and its exit.
 
-The GSD installation and `settings.local.json` stay ignored. The project's own skills are to live in a
-repository-local plugin outside `.claude/`, introduced in Phase 8. Every project skill moves there then.
+[ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#tracked-files-d-39-amending-aidev-03) owns the rule that only
+these files are tracked. The GSD installation and `settings.local.json` stay ignored.
 
 **Adding a project skill.** Name it without the `gsd-` prefix, because the GSD installer prunes entries with that prefix.
 Then change these places together: the exception in `.gitignore`, the allow-list of the `claude-tracking` step in
@@ -975,17 +974,18 @@ folded one ([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). Th
 `.claude/CLAUDE.md` with a plain `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` run and commit it. The
 `claude-md` lint step ([Lint](#lint)) fails on any difference between the file and the generator's output, so the Project
 Skills table and the other generated sections must come from one run. The embed summaries of the generator are lossy
-([UP-0023](upstream/0023-gsd-claude-md-embed-mode-drops-content.md)), which the maintainer accepted on 2026-12-13.
+([UP-0023](upstream/0023-gsd-claude-md-embed-mode-drops-content.md)).
 Answer the review question of [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md) for the new
 skill before it is committed.
 
 ## Upstream pull request review
 
 Before a pull request goes to an upstream repository that runs CodeRabbit, the maintainer reviews the patch locally with
-the CodeRabbit CLI, inside the upstream clone, as [ADR-0013](adr/0013-upstream-records-and-workaround-markers.md)
-prescribes under Publication. Only maintainers who publish upstream pull requests need the CLI, so it lives in the opt-in
-mise environment `upstream` (`mise.upstream.toml`, with its checksums in `mise.upstream.lock`). CI and other contributors
-never select that environment, and `mise.lock` does not list the CLI.
+the CodeRabbit CLI, inside the upstream clone, as
+[ADR-0030](adr/0030-upstream-publication-after-reviews-and-approval.md#reviews) prescribes. Only maintainers who publish
+upstream pull requests need the CLI, so it lives in the opt-in mise environment `upstream` (`mise.upstream.toml`, with
+its checksums in `mise.upstream.lock`). CI and other contributors never select that environment, and `mise.lock` does
+not list the CLI.
 
 **Plan and limits.** The Free plan does not expire: a new organisation gets a 14-day Advanced trial and then reverts to
 Free. The Free CLI allows 3 reviews per hour and 150 files per review
@@ -1001,9 +1001,8 @@ CLI command outside the Review block below runs through `MISE_ENV=upstream mise 
 `MISE_ENV=upstream scripts/doctor.sh` checks the installation, and `MISE_ENV=upstream mise x -- coderabbit doctor`
 checks the CLI itself. Never run `coderabbit update`: it replaces the pinned binary with the latest release. The CLI
 prints a prompt to install CodeRabbit skills (`coderabbit skills`) and an update banner (`Run: coderabbit update`).
-Ignore both: the review uses the CLI alone ([ADR-0013](adr/0013-upstream-records-and-workaround-markers.md)), and
-`coderabbit update` is never run. The CLI also replaces itself in place during a run, without that command, so the pin
-fixes the install and not the version that runs
+Ignore both: the review uses the CLI alone (ADR-0030), and `coderabbit update` is never run. The CLI also replaces
+itself in place during a run, without that command, so the pin fixes the install and not the version that runs
 ([UP-0025](upstream/0025-gsd-claude-md-auto-false-manual-edit.md),
 [UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). The vendor's CLI reference names no setting that turns
 this off (read on 2026-12-08).
@@ -1038,12 +1037,9 @@ The command names the comparison point with `--base-commit`, because `--base` sa
 Git preference of the clone. Add `--fresh` to review the whole patch instead of continuing from the previous local
 checkpoint of the clone. The `--plain` option makes the output non-interactive, so it can be recorded.
 
-Triage every finding as a comment that CodeRabbit posts publicly. Fix it in the commit that introduced the code, with
-a test for a defect. A finding that is not fixed goes to the author with its trade-off before publication, and the author
-decides. The pull request then answers it in its body or in a prepared reply (ADR-0013, second amendment of 2026-12-10).
-Run the review again after the fixes until no finding is left unresolved. The Free limit of 3 reviews per hour allows a
-few rounds. When it is reached, the CLI refuses the review with "Review limit reached", as it did for the fourth review
-within an hour on 2026-12-06, and the next review waits for the next hour.
+ADR-0030 owns the triage of every finding and the rounds until none is left unresolved. The Free limit of 3 reviews per
+hour allows a few rounds. When it is reached, the CLI refuses the review with "Review limit reached", as it did for the
+fourth review within an hour on 2026-12-06, and the next review waits for the next hour.
 
 **Record.** Each run goes into the section `Local CodeRabbit review` of the record (`docs/templates/upstream-record.md`):
 date, the CLI version that `"$CODERABBIT" --version` printed right before the run, the base revision and the reviewed
@@ -1101,10 +1097,9 @@ to the base commit passed.
   was adopted three days after its push, for IDE parity (see [Qodana](#qodana)). The Gradle wrapper 9.9.3 was
   adopted on 2026-12-01, four days after its release on 2026-11-27. It happened because Qodana's
   `LatestMinorVersion` inspection, then enabled by the committed profile, reported the older wrapper and the gate
-  failed on every pull request. Since 2026-12-02 the profile switches that inspection off
-  ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md)). Keeping the wrapper current is Renovate's job
-  alone. A new Gradle release waits out its cooldown like every other dependency and no longer fails unrelated pull
-  requests. Renovate's `gradle-wrapper` manager proposes it, and a person merges that pull request.
+  failed on every pull request. How the wrapper stays current since is in
+  [ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#gradle-version-freshness). Renovate's `gradle-wrapper`
+  manager proposes it, and a person merges that pull request.
 - The cooldown of lock file maintenance lives in mise, not in Renovate. Renovate's weekly lock file maintenance (for
   mise it runs `mise lock --bump`, which refreshes `mise.lock` and the sidecar lockfiles under `.mise/locks`) carries no
   release timestamp. Under the default `timestamp-required` behaviour, `renovate/stability-days` therefore stayed
@@ -1211,19 +1206,11 @@ to the base commit passed.
   `private_vulnerability_reporting` in `.github/repository-settings.json`, applied by `scripts/apply-github-settings.sh`
   and compared by the Settings drift workflow. Scorecard scores the file on its links, its free text and its words about
   vulnerabilities and disclosure, so the policy keeps its link to the private reporting form.
-- Branch protection. The `main` ruleset (`.github/rulesets/main.json`) declares no bypass actor, so its rules, the two
-  required contexts included, apply to administrators too, and it dismisses stale approvals when new commits are pushed.
-  It requires no approving review, no code-owner review and no approval of the last push, because with one maintainer
-  GitHub does not accept an author's approval of their own pull request; the reasoning and the consequence for a
-  required check that cannot pass are in
-  [ADR-0037](adr/0037-main-ruleset-binds-administrators-and-requires-no-approval.md). OpenSSF Scorecard's
-  Branch-Protection check therefore stays at 4 and its alert stays open: Scorecard counts a tier only when every
-  earlier tier is fully met, tier 2 asks for a required approval and approval of the last
-  push, and administrators and stale review dismissal belong to tier 5 (see
-  [Branch-Protection](https://github.com/ossf/scorecard/blob/main/docs/checks.md#branch-protection)). A change to the
-  declared ruleset takes effect only when the author runs
-  `scripts/apply-github-settings.sh --apply --only ruleset` after the merge; until then the Settings drift run that
-  the merge push starts reports `ruleset main: update`.
+- Branch protection. The `main` ruleset is `.github/rulesets/main.json`, and
+  [ADR-0037](adr/0037-main-ruleset-binds-administrators-and-requires-no-approval.md#decision-outcome) owns its settings,
+  their reasons and the Scorecard Branch-Protection score. A change to the declared ruleset takes effect only when the
+  author runs `scripts/apply-github-settings.sh --apply --only ruleset` after the merge; until then the Settings drift
+  run that the merge push starts reports `ruleset main: update`.
 - Settings as code. Live platform configuration is managed the way `scripts/apply-github-settings.sh` manages the GitHub
   settings, and the header of the script lists its modes. The desired state is committed JSON, the default mode only
   reads, and only the apply mode writes, then re-reads and fails while a difference remains. The test
