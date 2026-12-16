@@ -6,6 +6,10 @@ severity: minor
 files:
   - docs/tooling.md
   - docs/adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md
+  - docs/adr/0036-one-lint-script-for-local-and-ci-runs.md
+  - docs/adr/0037-main-ruleset-binds-administrators-and-requires-no-approval.md
+  - scripts/lint.sh
+  - .github/workflows/ci.yml
 ---
 
 ## Problem
@@ -55,3 +59,21 @@ citation of the owner:
   CodeRabbit rule;
 - lines 754-755 and 785-786 restate the knowledge-routing rule that ADR-0004:484-486 and the `reconcile-knowledge` skill
   also state.
+
+## Restatements found by quick task 261216-gi1
+
+The ADR-0029 splits of ADR-0001 and ADR-0003 left these copies of moved rules. The fix replaces each with a citation of
+its owner:
+
+- `docs/tooling.md:324-353`, the decision text of the section Lint (the script holds every check of the Lint job so the
+  local run and the job cannot drift apart; the job runs it in two workflow steps, with the job token in the `zizmor`
+  step alone). The owner is ADR-0036, and the token rule stays with ADR-0001. The step list, the fallbacks and the
+  invocations stay on the page, because ADR-0036 cites the section for them.
+- `docs/tooling.md:1276-1288`, the bullet Branch protection (the ruleset settings, the consequence for a required check
+  that cannot pass, the Scorecard tier reasoning and the apply step). The owner is ADR-0037.
+- `scripts/lint.sh:3-4` and `scripts/lint.sh:11-13`, the header (one script for the Lint job and the local run, the two
+  workflow steps and the token). The owner is ADR-0036. It is a governed path, so the change needs the
+  `governance-approved` label.
+- `.github/workflows/ci.yml:476-480`, the comment above the two lint steps (the two steps, the test that keeps their
+  union equal to the step list, the token in the `zizmor` step alone). The owner is ADR-0036. It is a governed path, so
+  the change needs the `governance-approved` label.

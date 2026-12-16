@@ -8,7 +8,7 @@ import java.util.Locale
 private val WHITESPACE_RUN = Regex("(?U)\\s+")
 
 /**
- * Produces the uniqueness key of a course name: the one definition of "the same name" (D-13).
+ * Produces the uniqueness key of a course name: the one definition of "the same name" (ADR-0039).
  *
  * Ignorable code points are dropped first, so that a name with an invisible character is the same name as the one
  * without it: format characters (Unicode category `Cf`, such as the zero-width space), the other default-ignorable code
@@ -17,9 +17,9 @@ private val WHITESPACE_RUN = Regex("(?U)\\s+")
  * the function idempotent: one between a letter and a combining mark, or between two Hangul jamo, blocks their
  * composition, so text that lost it after NFKC would no longer be NFKC. The text is then normalised to Unicode NFKC,
  * lower-cased with [Locale.ROOT], so that the outcome never depends on the default locale of the JVM, and normalised to
- * NFKC again. ICU4J full case folding is deliberately not used (D-13). Lower-casing comes after the first NFKC because
- * NFKC turns some compatibility characters, such as the modifier letter capital C U+A7F2, into capital letters. The
- * second NFKC is needed because lower-casing NFKC text does not always give NFKC text: the dotted capital I U+0130
+ * NFKC again. ICU4J full case folding is deliberately not used (ADR-0039). Lower-casing comes after the first NFKC
+ * because NFKC turns some compatibility characters, such as the modifier letter capital C U+A7F2, into capital letters.
+ * The second NFKC is needed because lower-casing NFKC text does not always give NFKC text: the dotted capital I U+0130
  * becomes `i` and a combining dot above, which NFKC moves behind a following mark below, and a letter with a mark such
  * as `h` with a line below has a precomposed form only in lower case. Without it, a capital spelling and the lower-case
  * spelling would be two names, and the function would not be idempotent. Last, every run of white space becomes one

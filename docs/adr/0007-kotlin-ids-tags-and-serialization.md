@@ -22,7 +22,7 @@ not agree with it:
 ## Decision Drivers
 
 - The canonical TypeID string is the only representation, and a wrong tag silently disables a DCB invariant.
-- The contracts modules carry no framework at runtime (ADR-0009), so serialization concerns cannot live in them.
+- The contracts modules carry no framework at runtime (ADR-0038), so serialization concerns cannot live in them.
 - One Jackson configuration serves Axon and, later, the BFF.
 - Message names and versions are persisted with the first event, so they must be chosen once and deliberately.
 
@@ -115,7 +115,7 @@ Chosen options: the first of each pair above, for the reasons below.
   and a sealed result through the command gateway on a real Axon Server.
 - `MessageArchitectureTest` requires the `courses` namespace, the class name and an explicit version on every message, and
   an `@EventTag` key that is a reference into `Tags`. `ContractsArchitectureTest` keeps Jackson and Axon out of the
-  contracts except as annotations (ADR-0009).
+  contracts except as annotations (ADR-0038).
 
 ## Pros and Cons of the Options
 

@@ -6,7 +6,7 @@ severity: major
 files:
   - backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/CourseName.kt
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/createcourse/CreateCourseSlice.kt
-  - docs/adr/0022-valid-by-construction-command-values.md
+  - docs/adr/0039-one-normalisation-for-course-names.md
   - .planning/phases/03-command-walking-skeleton/03-VERIFICATION.md
 ---
 
@@ -22,4 +22,4 @@ typed result and never in a technical error. It is not a confirmed defect.
 
 First write an integration test on Axon Server that creates a course whose name is `MAX_LENGTH` copies of U+FDFA and
 asserts a typed result. If the store fails, decide with the author between a bound on the length of the normalised name,
-which amends ADR-0022, and another key form for the name. Write code points as U+XXXX in every file.
+which amends ADR-0039, and another key form for the name. Write code points as U+XXXX in every file.

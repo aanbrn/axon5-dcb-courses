@@ -22,7 +22,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 
 /**
- * Tests of the course name and of the one function that defines the uniqueness key (D-13..D-15).
+ * Tests of the course name and of the one function that defines the uniqueness key (ADR-0022, ADR-0039).
  *
  * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
  */
@@ -328,7 +328,7 @@ class CourseNameTest {
         /**
          * The Greek capital lunate sigma symbol U+03F9, the one capital whose spelling and lower-case spelling stay two
          * names. NFKC turns it into the capital sigma, which lower-cases to `σ`, while its lower case U+03F2 becomes
-         * the final sigma `ς` under NFKC. Lower casing is not case folding, a limit that ADR-0022 accepts.
+         * the final sigma `ς` under NFKC. Lower casing is not case folding, a limit that ADR-0039 accepts.
          */
         const val CAPITAL_LUNATE_SIGMA_SYMBOL = 0x03F9
 

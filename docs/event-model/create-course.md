@@ -15,8 +15,8 @@ the range.
 
 Two rules guard the creation, and they are checked in a fixed order: an existing course ID is reported before a taken
 name, so the same repeated command always yields the same code. A name is compared by its normalised form: Unicode NFKC
-form, lower-cased and normalised to NFKC again, white space collapsed and trimmed. "Event Modeling", "event MODELING"
-and the same words written with full-width letters are one name.
+form, lower-cased and normalised to NFKC again, white space collapsed and trimmed (ADR-0039).
+"Event Modeling", "event MODELING" and the same words written with full-width letters are one name.
 
 ## Diagram
 
@@ -127,6 +127,7 @@ idempotency key of the command, which the command service adds to every decision
   tagged `COURSE-02`.
 - Decisions: [ADR-0020: Decision records are diagnostic events in the DCB context](../adr/0020-decision-records-as-diagnostic-events.md),
   [ADR-0021: Idempotency keys are enforced inside the DCB decision](../adr/0021-idempotency-keys-inside-the-decision.md),
-  [ADR-0022: Command input is valid by construction; course names have one normalisation](../adr/0022-valid-by-construction-command-values.md),
-  [ADR-0023: Events are minimal, permissive facts with golden files](../adr/0023-event-catalogue-and-versioning.md) and
-  [ADR-0026: One narrow decision model per slice](../adr/0026-one-narrow-decision-model-per-slice.md).
+  [ADR-0022: Command input is valid by construction](../adr/0022-valid-by-construction-command-values.md),
+  [ADR-0023: Events are minimal, permissive facts with golden files](../adr/0023-event-catalogue-and-versioning.md),
+  [ADR-0026: One narrow decision model per slice](../adr/0026-one-narrow-decision-model-per-slice.md) and
+  [ADR-0039: One normalisation decides when two course names are the same](../adr/0039-one-normalisation-for-course-names.md).
