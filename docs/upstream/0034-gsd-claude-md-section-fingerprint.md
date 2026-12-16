@@ -4,9 +4,9 @@ product: "gsd"
 product-version: "1.24.0"
 status: "reported"
 workaround: false
-upstream: ["https://github.com/open-gsd/gsd-core/issues/7206"]
+upstream: ["https://github.com/open-gsd/gsd-core/issues/7206", "https://github.com/open-gsd/gsd-core/issues/7219"]
 reported: "2026-12-13"
-updated: "2026-12-13"
+updated: "2026-12-16"
 ---
 
 # UP-0034: `generate-claude-md` keeps no record of what it wrote, so `--auto` has to guess which managed sections a person edited
@@ -437,6 +437,105 @@ Two changes around the fingerprint would close this:
 Sections without a recognized fingerprint would keep today's behavior.
 
 Would you want the second change in the same pull request as the fingerprint, or as a separate proposal once this one is settled? The first change does not depend on the fingerprint, and I can report it separately as a bug of the wrap-up steps.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+Maintainer ruling of 2026-12-15 ([comment](https://github.com/open-gsd/gsd-core/issues/7206#issuecomment-7752191057),
+trek-e, 22:38:30Z; the issue is labeled `approved-enhancement`): the proposal is approved with the fingerprint in the
+section's start marker, because the record travels with `CLAUDE.md` through git and team checkouts while the installer's
+file manifest is a per-install record. Both follow-up changes of the comment are separate proposals: keeping a section
+whose fingerprint does not match on a run without `--auto`, with an offer to regenerate it, is its own enhancement, filed
+once the fingerprint is settled; guidance on where project text belongs, including the spike and sketch wrap-up steps,
+goes in its own issue. The fingerprint builds on the fix of #7040 (pull request #7103) and lands after it.
+
+Follow-up issue of 2026-12-16, approved by the author: the guidance asked for in the ruling was posted as
+[open-gsd/gsd-core#7219](https://github.com/open-gsd/gsd-core/issues/7219) at 01:50:09Z with `gh issue create`, in the
+fields of the Bug Report form, and its body read back equal to the approved text, which follows. It went through two
+review rounds (fact and reader passes by a fresh agent and by Codex). Round 1 isolated the routing line in the
+reproduction, because a new skill alone already makes `--auto` skip the section, and added the required form fields.
+Round 2 narrowed the effect of the line to what it causes itself (`--auto` reports the section as edited with no source
+change, and a run without `--auto` drops the line), tied the mode of the proposed wrap-up run to #7206, and said what the
+step does when the user declines adding GSD sections to a hand-written `CLAUDE.md`. On the author's direction the
+expected behavior routes the findings skill through `generate-claude-md` instead of a hand-written line, with no
+separate section and no fallback to a line outside the markers. Next step: the pull request of the fingerprint after
+#7103 merges; the keep-on-mismatch proposal after the fingerprint is settled; wait for the triage of #7219.
+
+<!-- prettier-ignore -->
+````markdown
+Title: bug(spike-wrap-up, sketch-wrap-up): the hand-written routing line for the findings skill can land inside the generated skills section of `CLAUDE.md`
+
+### Pre-submission checklist
+
+- [x] I have searched existing issues and this bug has not already been reported
+
+### GSD Version
+
+1.24.0
+
+### Runtime
+
+Claude Code
+
+### Operating System
+
+macOS
+
+### Node.js Version
+
+v24.20.0
+
+### Shell
+
+/bin/zsh
+
+### Installation Method
+
+Updated from a previous version
+
+### What happened?
+
+This is the separate issue asked for in the [ruling on #7206](https://github.com/open-gsd/gsd-core/issues/7206#issuecomment-7752191057): where project text belongs in `CLAUDE.md`, including the spike and sketch wrap-up steps.
+
+`/gsd-spike --wrap-up` asks the agent to add a routing line for the new findings skill (`spike-findings-<project>`) to the project's `CLAUDE.md` (step `update_claude_md` of `spike-wrap-up.md`), and it does not say where. `/gsd-sketch --wrap-up` has the same step for `sketch-findings-<project>`. In my project `.claude/CLAUDE.md` is written by `generate-claude-md`, and the agent put the line inside the generated Project Skills section, between the `GSD:skills` markers. There it breaks either way: `generate-claude-md --auto` then reports the section as manually edited even when no skill changed, and a run without `--auto` regenerates the section and drops the line without a word.
+
+The generated text does not say that the content between `GSD:` markers is generated, except in the Developer Profile placeholder ("do not edit manually"), so neither an agent nor a person can tell where their own text belongs.
+
+### What did you expect?
+
+That the wrap-up steps put the findings skill into `CLAUDE.md` through `generate-claude-md` instead of writing a line by hand. The skill would then appear in the generated skills table with the `description` the wrap-up already writes into its `SKILL.md`, which says what the skill is for. Which mode the step should run depends on #7206: today `--auto` would skip the skills section as edited as soon as the new skill changes the table, and a plain run regenerates all six generated sections.
+
+When `CLAUDE.md` has no GSD sections yet, `generate-claude-md` leaves the file alone unless it gets `--force`, which adds the GSD sections after the existing text. A project with a hand-written `CLAUDE.md` would then get nothing, so the step would ask the user first, and on a no it would name the skill in its summary instead of writing a line.
+
+And that the generated `CLAUDE.md` says once that the content between the `GSD:` markers is generated and that project text goes outside them.
+
+### Steps to reproduce
+
+1. In a fresh project, put `# Demo` in `.planning/PROJECT.md` and create `.claude/skills/spike-findings-demo/SKILL.md` with the front matter `name: spike-findings-demo` and `description: Spike findings for demo.`. Run `gsd-tools generate-claude-md --output .claude/CLAUDE.md`. The Project Skills table lists `spike-findings-demo`.
+2. Insert the routing line of `spike-wrap-up.md` just before `<!-- GSD:skills-end -->`, where it landed in my project:
+   ``- **Spike findings for demo** (implementation patterns, constraints, gotchas) → `Skill("spike-findings-demo")` ``
+3. Run `gsd-tools generate-claude-md --output .claude/CLAUDE.md --auto`. Without step 2 this run reports no skipped section; with it, the output below.
+4. Run `gsd-tools generate-claude-md --output .claude/CLAUDE.md` without `--auto`. The table is regenerated and the routing line is gone.
+
+### Error output / logs
+
+"message": "Generated 2/6 sections. Fallback: stack, conventions, architecture. Skipped (manually edited): skills."
+
+### How often does this happen?
+
+Every time (100% reproducible)
+
+### Impact
+
+Moderate — Feature is broken but I have a workaround
+
+### Workaround (if any)
+
+Move the routing line outside the `GSD:` markers and run `gsd-tools generate-claude-md --output .claude/CLAUDE.md` once without `--auto`. That run regenerates all six generated sections, so it also drops any other text inside their markers.
+
+### Privacy Checklist
+
+- [x] I have reviewed all pasted output for PII (usernames, paths, API keys) and redacted where necessary
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````

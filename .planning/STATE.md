@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-15T15:59:59.596Z"
+last_updated: "2026-12-16T01:57:44.512Z"
 last_activity: 2026-12-15
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 0242ac322e339622d06ffa2eb451501aad4a36f3
+state_head: fa4f15663a96a2f7ba3843d40e332b29bb4ac35e
 progress:
   total_phases: 13
   completed_phases: 3
@@ -436,6 +436,7 @@ Recent decisions affecting current work:
 | 261216-anq | Move the CI execution of the build-logic TestKit suite out of ADR-0010 into ADR-0033 | 2026-12-16 | 4097e35e | [261216-anq-make-adr-0010-follow-adr-0029](./quick/261216-anq-make-adr-0010-follow-adr-0029-rule-1-item-only-todo-planning/) |
 | 261216-anr | Split the doctor out of ADR-0011 into ADR-0034 | 2026-12-16 | a50872f3 | [261216-anr-make-adr-0011-follow-adr-0029](./quick/261216-anr-make-adr-0011-follow-adr-0029-rule-1-item-only-todo-planning/) |
 | 261216-ans | Move the detekt rule set and the stale-suppression gate out of ADR-0018 into ADR-0035 | 2026-12-16 | 0a60b2f5 | [261216-ans-make-adr-0018-follow-adr-0029](./quick/261216-ans-make-adr-0018-follow-adr-0029-todo-planning-todos-pending-20/) |
+| 240 | Record the #7206 ruling and the follow-up issue #7219 in UP-0034 | 2026-12-16 | fa4f1566 | — |
 
 ## Deferred Items
 
