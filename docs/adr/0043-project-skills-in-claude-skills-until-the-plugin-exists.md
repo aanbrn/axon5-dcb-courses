@@ -1,0 +1,135 @@
+---
+status: "accepted"
+date: "2026-12-16"
+decision-makers: ["repository author"]
+---
+
+# ADR-0043: Project skills are tracked in `.claude/skills/` until the repository-local plugin exists
+
+## Context and Problem Statement
+
+The project writes skills of its own: instructions that Claude Code loads when their description fits a task. AIDEV-02
+places them in a repository-local plugin outside `.claude/`, and that plugin arrives in Phase 8. ADR-0014 decides which
+files under `.claude/` are tracked and how third-party skills are admitted.
+
+From 2026-11-30 on, the project needed skills of its own before that plugin exists, and had five of them by 2026-12-12.
+The question is where they live until the plugin arrives, and on what terms.
+
+## Decision Drivers
+
+- AIDEV-02: the project's own skills belong in a repository-local plugin outside `.claude/`, which arrives in Phase 8.
+- Claude Code loads project skills only from `.claude/skills/`.
+- A procedure that lives in the memory of one machine is not reviewed and not shared.
+- Each admission is a decision of the author.
+
+## Considered Options
+
+- Tracking each project skill in `.claude/skills/` until the plugin of AIDEV-02 exists (chosen on 2026-11-30 for
+  `verify-touched-modules`, and on the same terms on 2026-12-10 for `upstream-contribution`, `orchestrate-gsd` and
+  `reconcile-knowledge`, and on 2026-12-12 for `writing-for-readers`).
+- Building the plugin now, ahead of Phase 8 (weighed on 2026-11-30).
+- A directory outside `.claude/` that only GSD's `agent_skills` reads (weighed on 2026-11-30).
+- Keeping the content of the three skills of 2026-12-10 in Claude Code memory on one machine (weighed on 2026-12-10).
+- Putting all of that content into `.claude/CLAUDE.md` (weighed on 2026-12-10).
+- Adopting a community writing skill as a vendored copy or a pinned plugin (weighed on 2026-12-12).
+- Adding the writing rules to `upstream-contribution` only (weighed on 2026-12-12).
+
+## Decision Outcome
+
+Chosen option: "tracking each project skill in `.claude/skills/` until the plugin of AIDEV-02 exists", because Claude Code
+loads project skills only from there, so every session and every GSD agent gets them now with no install step, and the
+plugin arrives only in Phase 8.
+
+### The rule
+
+Each project skill is a project-owned `SKILL.md` under `.claude/skills/<name>/`, tracked by name as a narrow exception of
+the tracked `.claude/` files of ADR-0014 until the plugin of AIDEV-02 exists. A further project skill before the plugin
+is admitted on the same terms by a decision of the author that this ADR records.
+
+The amendment: AIDEV-02 names the five skills below as an interim exception, and AIDEV-03 covers the project skills as a
+group. `.planning/REQUIREMENTS.md` says so.
+
+### The admitted skills
+
+- **`verify-touched-modules` (2026-11-30).** A single `SKILL.md`: the checks that an agent runs before it commits (the
+  Gradle checks, the architecture suite, the coverage rules and Qodana), and the rule that nothing is marked fixed or
+  done on narrower evidence. On 2026-11-30 the phase 03 regression gate failed twice on a test fixture of `:contracts-kernel`, in detekt
+  on the `testFixtures` source set and then in Qodana, because the code fixers had verified only targeted tests and
+  Spotless. GSD has no configuration key for the code fixer's verification command, and its syntax check has no Kotlin
+  row. The author named the path in the task of 2026-11-30.
+- **`upstream-contribution`, `orchestrate-gsd` and `reconcile-knowledge` (2026-12-10).** Three skills, each a single
+  `SKILL.md`, that serve the orchestrating session. `upstream-contribution` holds the working details of every text or
+  patch that goes upstream, on top of ADR-0013. `orchestrate-gsd` holds how the orchestrating session runs GSD workflows
+  where the project refines them. `reconcile-knowledge` holds the knowledge reconciliation of ADR-0032. An audit of the
+  Claude Code memory of this project found procedures that lived on one machine only, and the frequency rule, which the
+  routing of the `reconcile-knowledge` skill owns (ADR-0032), sent each of them to a skill. The skills are reviewed
+  repository files, so every contributor and every worktree gets them.
+- **`writing-for-readers` (2026-12-12).** A single `SKILL.md`: the writing discipline for every text a person reads, the
+  check before a draft is shown and the reader pass of the fresh-agent and Codex reviews. Texts for people came out as
+  walls of correct terms and analysis, and reviews that asked for evidence made them longer (UP-0026 and UP-0031). No
+  community skill covers the pattern: the closest cover about two of its five points and are single-author or carry no
+  licence file, so the project writes its own and credits the ideas it adapts, with no text copied.
+
+### Controls
+
+- The skills are Markdown only and project-owned, so the aggregate MIT annotation of `REUSE.toml` covers them.
+- `.gitignore` admits each skill by name, and the `claude-tracking` allow-list of `scripts/doctor.sh` names the same
+  paths.
+- Which GSD agents load a project skill is the `agent_skills` mapping of ADR-0004, pinned by its whole-file policy. Every
+  session and every agent also finds a project skill by its description.
+- No project skill is a governed path, because a skill cannot make a CI gate pass. `verify-touched-modules` only tells
+  agents to run the gates that CI runs anyway.
+
+### Exit
+
+When the plugin of AIDEV-02 lands in Phase 8, every project skill moves into it, an `agent_skills` entry changes to the
+plugin reference and the exception goes.
+
+### Consequences
+
+- Good, because GSD agents and every session get the project skills now with no install step, and every contributor and
+  every worktree gets them as reviewed repository files.
+- Good, because the executor and the code fixer run the gate commands, scoped to what they touch, before they commit.
+- Bad, because the tracked `.claude/` files of ADR-0014 carry one more narrow exception, and the skills move again when
+  the plugin arrives.
+
+### Confirmation
+
+- The `claude-tracking` step of `scripts/doctor.sh` fails on a tracked `.claude/` file outside its allow-list, locally
+  and in the CI `doctor` job (`scripts/doctor.sh --ci`).
+- The author reviews a new or changed project skill with the review question of ADR-0029.
+
+## Pros and Cons of the Options
+
+### Tracking each project skill in `.claude/skills/` until the plugin exists
+
+- Good, because GSD agents and ordinary sessions get it now with no install step.
+- Bad, because it is a narrow exception to the tracked `.claude/` files of ADR-0014, and it moves again when the plugin
+  arrives.
+
+### Building the plugin now, or a directory outside `.claude/`
+
+- Building the plugin now would pull Phase 8 work (a marketplace file and a per-clone install) forward for one skill, and
+  a directory outside `.claude/` would reach the GSD agents only.
+
+### Claude Code memory or `.claude/CLAUDE.md` for the three skills of 2026-12-10
+
+- Keeping the content in memory leaves it on one machine without review, and putting all of it into `.claude/CLAUDE.md`
+  would load long rare procedures into every session.
+
+### A community writing skill, or `upstream-contribution` only
+
+- A community skill does not fit: the closest cover about two of the five points of `writing-for-readers` and are
+  single-author or carry no licence file.
+- Adding the rules to `upstream-contribution` would tie them to upstream texts, while the rules apply to every text a
+  person reads.
+
+## More Information
+
+- Until 2026-12-16 this decision was part of ADR-0014, in three sections dated 2026-11-30, 2026-12-10 and 2026-12-12.
+  ADR-0014 keeps the admission of third-party skills and MCP servers and the tracked `.claude/` files. Quick task
+  261216-k8y moved the decision here because it changes for a different reason, the plugin of AIDEV-02 (ADR-0029,
+  rule 1). This ADR supersedes that part of ADR-0014. The rules are stated in their current form, and no decision
+  changed.
+- Decisions: the author decisions of 2026-11-30, 2026-12-10 and 2026-12-12. Requirements: AIDEV-02 and AIDEV-03.
+- Revisit this decision when the plugin of AIDEV-02 lands.
