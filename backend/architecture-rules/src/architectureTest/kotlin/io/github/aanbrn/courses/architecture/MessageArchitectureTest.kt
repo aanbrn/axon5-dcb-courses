@@ -9,10 +9,9 @@ import org.junit.jupiter.api.Test
 /**
  * Every message names itself explicitly (D-03) and every event tag key comes from the registry (D-10, INFRA-02).
  *
- * A message name and version are one-way after the first persisted event, so they are never derived from the class name
- * or from a default: `@Event`, `@Command` and `@Query` declare `namespace`, `name` and `version` as named arguments.
- * The namespace is `MessageNamespace.COURSES` for every message, except in the diagnostics package of the events, where
- * it is `MessageNamespace.DIAGNOSTICS`: the technical events that publish decision records never share a namespace with
+ * `@Event`, `@Command` and `@Query` declare `namespace`, `name` and `version` as named arguments (ADR-0042). The
+ * namespace is `MessageNamespace.COURSES` for every message, except in the diagnostics package of the events, where it
+ * is `MessageNamespace.DIAGNOSTICS`: the technical events that publish decision records never share a namespace with
  * business history, and no business event may claim the diagnostics namespace (D-02, D-06). The rules run over all
  * source sets of the backend, so a test message obeys them too. The module placement of production messages is asserted
  * once over the whole message scope, which is non-empty through the events and commands of the contracts; no assertion

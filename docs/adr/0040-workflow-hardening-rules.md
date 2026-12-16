@@ -56,8 +56,11 @@ Five rules apply to every workflow:
 - **Event values.** In every workflow an event value reaches a `run:` script only through `env`, never as an expression
   inside `run:` (T-02-43).
 - **Log text.** A script that writes repository text or other untrusted text to the log of a workflow writes it behind a
-  fixed prefix or escaped, so no line of it can become a workflow command. Its test feeds `::error::` and `::set-output`
-  lines and an encoded `%0A` line, and a retry announcement is fixed text, never command output.
+  fixed prefix, escaped, or inside a `::stop-commands::` block whose token is random per run and is repeated in the line
+  that resumes commands, so no line of it can become a workflow command. For a prefix or escaping, its test feeds
+  `::error::` and `::set-output` lines and an encoded `%0A` line; for a block, its test feeds a line that looks like a
+  workflow command and checks that the line stays inside the block. A retry announcement is fixed text, never command
+  output.
 
 ### Consequences
 
@@ -73,8 +76,8 @@ Five rules apply to every workflow:
 Two rules have an automated check and the rest are review duties.
 
 - Automated: the zizmor step of the CI `lint` job runs the default persona, and a finding fails the job. The shell
-  tests of the scripts that write untrusted text feed the injection lines of the log rule, so a script of that kind
-  without such a test is incomplete.
+  tests of the scripts that write untrusted text feed the injection lines of the log rule for the form each script uses,
+  so a script of that kind without such a test is incomplete.
 - Review duty: the pedantic run, the accepted auditor findings, the shape of a reporting job and the injection test of
   a new script.
 
@@ -115,3 +118,7 @@ No check runs the pedantic or the auditor persona.
   drift check. Every workflow sets a `concurrency` group.
 - Revisit when a read-only reporting job needs a secret, a write permission or a comment, when the `lint` job gates on
   the pedantic persona, or when the auditor persona reports a finding beyond the accepted ones.
+- The update of 2026-12-16 (quick task 261216-l5e) added a third form to the log rule, a decision of the author of the
+  same day: a listing inside a `::stop-commands::` block whose token is random per run.
+  `scripts/ci/functional-test-inputs.sh` already wrote its file listing that way (ADR-0033), while the rule named only a
+  fixed prefix and escaping.

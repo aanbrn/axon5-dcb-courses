@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-05"
+date: "2026-12-16"
 decision-makers: ["repository author (decisions D-33 and D-34 of phase 03)"]
 ---
 
@@ -130,11 +130,12 @@ that sees the typed conflict, and because it gives the callers a category of fai
   no rule of the domain produces it, so business rejections stay typed results only. The BFF maps the overload to 503
   with `Retry-After` in Phase 5, and an idempotency key makes the client's own retry safe.
 - **Relation to UP-0003.** The handling-side placement is the workaround for UP-0003, and a marker
-  `// UPSTREAM: UP-0003` sits in `ConflictRetry.kt` and in the registration of the enhancer. It refines the retry
-  sketched in [ADR-0006](0006-decision-record-capture.md), which had a fixed number of attempts and exponential
-  back-off. The experiment of 2026-11-28 showed that the dispatch-side retry with a text-matching policy works too, and
-  the decorator stays for the two reasons given under the options below: that policy depends on the wording of a
-  message, and an overload translated on the dispatching side carries the store's text to the caller.
+  `// UPSTREAM: UP-0003` sits in `ConflictRetry.kt` and in the registration of the enhancer. This decision replaced the
+  first retry design that [ADR-0006](0006-decision-record-capture.md) recorded on 2026-11-23, which had a fixed number
+  of attempts and exponential back-off. The experiment of 2026-11-28 showed that the dispatch-side retry with a
+  text-matching policy works too, and the decorator stays for the two reasons given under the options below: that
+  policy depends on the wording of a message, and an overload translated on the dispatching side carries the store's
+  text to the caller.
 
 Amendment of 2026-12-05 (author decision of 2026-12-05, debug session conflict-retry-test-hang): the retry no longer
 goes through Axon's `RetryingCommandBus`. `ConflictRetryTest` timed out once in CI on a documentation-only pull request:
@@ -300,3 +301,6 @@ steps of UP-0021 describe.
 - The update of 2026-12-05 (debug session subscribe-race-test-hang) changed no decision. It refers to
   [ADR-0027](0027-axon-held-at-5-4-1-until-5-4-3.md), which holds the `axon` key at 5.4.1 until 5.4.3 because the same
   defect also stops Axon's own event-store reads. The decorator, its placement and its removal at 5.4.3 are unchanged.
+- The update of 2026-12-16 (quick task 261216-l5e) changed no decision. The bullet Relation to UP-0003 said that this
+  decision refines the retry sketched in ADR-0006, which ADR-0006 no longer describes since quick task 261216-k8v; it
+  now says that this decision replaced the first retry design that ADR-0006 recorded on 2026-11-23.
