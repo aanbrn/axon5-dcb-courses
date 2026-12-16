@@ -151,16 +151,12 @@ Recent decisions affecting current work:
 - [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
-- [2026-12-14] [docs] Make ADR-0001 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0001-follow-adr-0029.md)
-- [2026-12-14] [docs] Make ADR-0003 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0003-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0006 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0006-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0007 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0007-follow-adr-0029.md)
-- [2026-12-14] [docs] Make ADR-0009 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0009-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0010 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0010-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0011 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0011-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0014 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0014-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0020 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0020-follow-adr-0029.md)
-- [2026-12-14] [docs] Make ADR-0022 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0022-follow-adr-0029.md)
 - [2026-12-14] [docs] Make docs/tooling.md follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-docs-tooling-md-follow-adr-0029.md)
 - [2026-12-14] [planning] Make the codebase map follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-codebase-map-follow-adr-0029.md)
 - [2026-12-14] [tooling] Make the dependency-conflict-resolver skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-dependency-conflict-resolver-skill-follow-adr-0029.md)
@@ -442,6 +438,10 @@ Recent decisions affecting current work:
 | 261216-anr | Split the doctor out of ADR-0011 into ADR-0034 | 2026-12-16 | a50872f3 | [261216-anr-make-adr-0011-follow-adr-0029](./quick/261216-anr-make-adr-0011-follow-adr-0029-rule-1-item-only-todo-planning/) |
 | 261216-ans | Move the detekt rule set and the stale-suppression gate out of ADR-0018 into ADR-0035 | 2026-12-16 | 0a60b2f5 | [261216-ans-make-adr-0018-follow-adr-0029](./quick/261216-ans-make-adr-0018-follow-adr-0029-todo-planning-todos-pending-20/) |
 | 240 | Record the #7206 ruling and the follow-up issue #7219 in UP-0034 | 2026-12-16 | fa4f1566 | — |
+| 261216-doa | Move the lint-script parity decision out of ADR-0001 into ADR-0036 | 2026-12-16 | 5f9d5ebc | [261216-doa-make-adr-0001-follow-adr-0029](./quick/261216-doa-make-adr-0001-follow-adr-0029-todo-planning-todos-pending-20/) |
+| 261216-dob | Move the main ruleset settings out of ADR-0003 into ADR-0037 | 2026-12-16 | 25396e6b | [261216-dob-make-adr-0003-follow-adr-0029](./quick/261216-dob-make-adr-0003-follow-adr-0029-todo-planning-todos-pending-20/) |
+| 261216-doc | Move the contracts framework policy out of ADR-0009 into ADR-0038 | 2026-12-16 | 2fe39892 | [261216-doc-make-adr-0009-follow-adr-0029](./quick/261216-doc-make-adr-0009-follow-adr-0029-todo-planning-todos-pending-20/) |
+| 261216-dod | Split the course-name normalisation out of ADR-0022 into ADR-0039 | 2026-12-16 | 057e8d28 | [261216-dod-make-adr-0022-follow-adr-0029](./quick/261216-dod-make-adr-0022-follow-adr-0029-todo-planning-todos-pending-20/) |
 
 ## Deferred Items
 
