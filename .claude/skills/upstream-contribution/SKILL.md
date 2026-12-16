@@ -37,6 +37,9 @@ record or the issue that prompted it.
 - An issue reads as a user who hit the problem would write it: the command or API, what happened, what was expected, the
   steps and the output, and at most one pointer to the likely place (ADR-0013, amendment of 2026-12-11). Test each
   sentence by asking whether such a user would write it. The analysis stays in the UP record.
+- A forum topic says why the answer is needed, gives the problem underneath in one paragraph, groups the cases by
+  meaning with the mechanism first and then the effect, and ends with one clear question. Reason: forum topic 6865 of
+  UP-0032 on 2026-12-11, a text the author holds as good.
 - The brief for an upstream issue draft (fresh agent and Codex, `docs/tooling.md` "Reviews") asks the reviewers to check
   the facts, to cut what such a user would not write, and to add only what makes the meaning fuller or clearer for the
   reader, never analysis or evidence chains, which stay in the record. A finding counts when the change makes the
@@ -76,9 +79,10 @@ explains or verifies promised behaviour.
 - Ask the author before adding behaviour that the brief did not ask for.
 - Collapse characterisation tests into compact table-driven ones.
 - The body holds the problem, the solution, the migration, one paragraph on the alternative and the verification, and
-  every part makes the meaning fuller or clearer for the maintainer (ADR-0013, amendment of 2026-12-12). Each part opens
-  with its top level before its details, the detail tree of `writing-for-readers`. Reason: UP-0035 on 2026-12-14, whose
-  Solution, Behavior change and Verification sections read clearly only after that rewrite.
+  every part makes the meaning fuller or clearer for the maintainer (ADR-0013, amendment of 2026-12-12). Its first
+  paragraph says what a user of the project gains. Each part opens with its top level before its details, the detail
+  tree of `writing-for-readers`. Reason: UP-0035 on 2026-12-14, whose Solution, Behavior change and Verification
+  sections read clearly only after that rewrite.
 - The scope of a fix follows ADR-0013, amendment of 2026-12-08.
 
 Reason: the UP-0004 resolver grew to about 1900 lines, 47 tests and a body of 1100 words by 2026-12-08, mostly through

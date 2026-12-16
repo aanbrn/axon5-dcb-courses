@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-15T07:22:26.133Z"
+last_updated: "2026-12-15T15:59:59.596Z"
 last_activity: 2026-12-15
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: fe8563757aed872650c6fb699a6d573033a5509c
+state_head: 0242ac322e339622d06ffa2eb451501aad4a36f3
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-15 - Completed quick task 261215-fy2: Compare Astra 6.3 and Sol 6.2 as the independent Codex reviewer (keep Sol)
+Last activity: 2026-12-15 - Completed quick task 261215-vhm: Keep only the skill's own rules in writing-for-readers
 
 Progress: [██░░░░░░░░] 23%
 
@@ -151,7 +151,6 @@ Recent decisions affecting current work:
 - [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
-- [2026-12-14] [tooling] Keep only the skill's own rules in writing-for-readers — [todo file](.planning/todos/pending/2026-12-14-keep-only-the-skill-s-own-rules-in-writing-for-readers.md)
 - [2026-12-14] [docs] Make ADR-0001 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0001-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0003 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0003-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0004 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0004-follow-adr-0029.md)
@@ -434,6 +433,7 @@ Recent decisions affecting current work:
 | 236 | Route the governed-path learnings: the cost of a governed entry, the Renovate anchors and spike compose files, and repointed boundary cases | 2026-12-15 | 8d25abfa | — |
 | 237 | Route the phase ADR numbering rule into the DOC-03 row of ROADMAP.md | 2026-12-15 | a1b5017c | — |
 | 238 | Remove the governed-path learnings and close the routing todo of phases 1-3 | 2026-12-15 | fe856375 | — |
+| 261215-vhm | Keep only the skill's own rules in writing-for-readers | 2026-12-15 | 0242ac32 | [261215-vhm-keep-only-the-skill-s-own-rules-in-writi](./quick/261215-vhm-keep-only-the-skill-s-own-rules-in-writi/) |
 
 ## Deferred Items
 

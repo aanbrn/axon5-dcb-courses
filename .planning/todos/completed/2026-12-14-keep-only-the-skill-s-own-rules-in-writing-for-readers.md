@@ -48,3 +48,12 @@ documents.
 
 The full read of ADR-0013 names the copies of its rules in this skill: the findings-only clarity rule (SKILL.md:11-12)
 and the meaning criterion of the triage (SKILL.md:124-127). ADR-0013 owns both (amendments of 2026-12-12).
+
+## Outcome
+
+2026-12-15, quick task 261215-vhm: the skill keeps the reader line, the pattern with the detail tree, the check
+before showing a draft, the reader-pass brief, the triage criterion and three writing rules no other document states
+(reply in a running thread, the kind of a documentation page, texts read in order versus skimmed). The upstream issue
+and ADR section shapes, the findings-only rule and the reader-pass process were removed, because ADR-0013, the templates
+and `docs/tooling.md` state them. The forum topic shape and the opening of a pull request body moved to
+`upstream-contribution`, which did not state them. The SUMMARY lists each removed copy with its owner.
