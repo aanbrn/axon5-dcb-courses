@@ -13,15 +13,30 @@ fragile: a pinned container engine on macOS (colima or Docker Desktop), mise-pin
 Testcontainers settings and an AI tooling installation. A contributor who sees a failure needs to learn the cause and the
 fix without reading the build. The question is how that environment is checked.
 
+## Decision Drivers
+
+- A diagnosis must never change the machine, and each environment check must have one implementation.
+
 ## Considered Options
 
+- `doctor` as a shell bootstrap plus a Gradle task (chosen), versus shell only, versus Gradle only.
 - A `doctor` that prints the fix command (chosen), versus one with a `--fix` mode.
+- A `doctor --ci` job in CI (chosen), versus a local-only `doctor`.
 
 ## Decision Outcome
 
-Chosen option: "a `doctor` that prints the fix command", because it tells the contributor what to run without running
-it.
+Chosen option: "a diagnose-only `doctor` that is a shell bootstrap plus a Gradle task and runs in CI as well", because
+it tells the contributor what to run without running it, and because the shell part still runs when Java or mise is
+missing, which is exactly when a contributor needs a diagnosis.
 
+- **Entry point.** `scripts/doctor.sh` runs the checks that must work before Gradle can start or that Gradle does not
+  own: mise and its tools, a Java runtime for the wrapper, the Docker engine and its image store, the Testcontainers
+  settings, the pinned GSD installation against the hashes of its manifest, the global GSD defaults, the MCP servers, the
+  Platform token, colima, the Claude Code release and the tracked `.claude/` files. It then runs `./gradlew doctor`, which
+  holds the JVM-side checks: the Node major, the formatter binaries, the daemon JVM criteria and Testcontainers
+  connectivity through the Testcontainers library itself (`:doctor`).
+- **One implementation per check (D-48).** The shell delegates the checks Gradle already owns instead of repeating them. When
+  Java is missing, the shell reports that as the failure and the delegated checks as skipped.
 - **Diagnose only.** Every check ends as `ok`, `warn`, `fail` or `skip` with the exact fix command, and the script exits
   non-zero on any `fail`. It installs, updates, starts and deletes nothing, and never prints a secret. A `--fix` mode was
   not adopted.
@@ -30,10 +45,15 @@ it.
   write that state. It compares paths physically (`cd <dir> && pwd -P`), so a link or a trailing slash never makes two
   spellings of one directory differ. It prints only identifiers that it validated and fixed messages, never a field of
   the file, and a file that it cannot read ends as one warning with the manual fix.
+- **`--ci` mode.** A separate `Doctor` CI job runs `scripts/doctor.sh --ci` on Ubuntu with Docker. The checks that only make
+  sense on a developer machine (GSD, its defaults, MCP, the Platform token, colima and the Claude Code release) are
+  reported as `skip`.
 
 ### Consequences
 
+- Good, because one command explains why the environment does not work and what fixes it.
 - Good, because a diagnosis is safe to run at any time and in CI.
+- Bad, because `doctor` reads `.env` for the token and cannot see a variable exported only in the shell.
 
 ### Confirmation
 
@@ -41,12 +61,31 @@ it.
 
 ## Pros and Cons of the Options
 
+### A shell bootstrap plus a Gradle task
+
+- Good, because the shell runs when Java or mise is missing, which is exactly when a contributor needs a diagnosis, and Gradle
+  runs the checks that already exist as tasks.
+- Bad, because the split needs the D-48 rule that every check has one home. Shell only would repeat the Node, formatter and
+  daemon-JVM checks, and Gradle only cannot run without Java.
+
 ### Diagnose and print the fix, or fix
 
 - Good, because a diagnosing `doctor` is safe to run at any time and in CI and never surprises a developer's machine.
 - Bad, because the contributor runs the fix. A `--fix` mode changes the machine and was deferred (D-28).
 
+### `doctor --ci` in CI, or local only
+
+- Good, because the diagnosis then has a continuously verified implementation, with the machine-specific checks skipped.
+- Bad, because it is one more CI job under the required `ci-success`.
+
 ## More Information
 
+- Until 2026-12-16 this decision was the second half of ADR-0011, which keeps the local runtime. Quick task 261216-anr
+  moved it here because it changes for other reasons than the runtime (ADR-0029, rule 1). The rules are stated in their
+  current form, and no decision changed.
 - The rule for a check that reads another tool's state file comes from the interim retrospective of phases 1-3 of
   2026-12-14 and was recorded on 2026-12-15 by quick task 261215-i6k.
+- Decisions: D-27 to D-29 and D-48, and TOOL-03 and TOOL-04.
+- Upstream records: [UP-0011](../upstream/0011-colima-aaaa-dns.md) and
+  [UP-0012](../upstream/0012-docker-containerd-platform-export.md) (the colima and image-store checks of `doctor`,
+  ADR-0008).
