@@ -153,15 +153,12 @@ Recent decisions affecting current work:
 - [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
 - [2026-12-14] [docs] Make ADR-0001 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0001-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0003 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0003-follow-adr-0029.md)
-- [2026-12-14] [docs] Make ADR-0004 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0004-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0006 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0006-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0007 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0007-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0009 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0009-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0010 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0010-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0011 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0011-follow-adr-0029.md)
-- [2026-12-14] [docs] Make ADR-0013 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0013-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0014 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0014-follow-adr-0029.md)
-- [2026-12-14] [docs] Make ADR-0018 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0018-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0020 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0020-follow-adr-0029.md)
 - [2026-12-14] [docs] Make ADR-0022 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0022-follow-adr-0029.md)
 - [2026-12-14] [docs] Make docs/tooling.md follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-docs-tooling-md-follow-adr-0029.md)
@@ -434,6 +431,11 @@ Recent decisions affecting current work:
 | 237 | Route the phase ADR numbering rule into the DOC-03 row of ROADMAP.md | 2026-12-15 | a1b5017c | — |
 | 238 | Remove the governed-path learnings and close the routing todo of phases 1-3 | 2026-12-15 | fe856375 | — |
 | 261215-vhm | Keep only the skill's own rules in writing-for-readers | 2026-12-15 | 0242ac32 | [261215-vhm-keep-only-the-skill-s-own-rules-in-writi](./quick/261215-vhm-keep-only-the-skill-s-own-rules-in-writi/) |
+| 261216-ano | Split the publication process and the dependency-update advisory out of ADR-0013 into ADR-0030 and ADR-0031 | 2026-12-16 | 25f911be | [261216-ano-make-adr-0013-follow-adr-0029](./quick/261216-ano-make-adr-0013-follow-adr-0029-todo-planning-todos-pending-20/) |
+| 261216-anp | Move the knowledge-reconciliation decision out of ADR-0004 into ADR-0032 | 2026-12-16 | 83e399f8 | [261216-anp-make-adr-0004-follow-adr-0029](./quick/261216-anp-make-adr-0004-follow-adr-0029-todo-planning-todos-pending-20/) |
+| 261216-anq | Move the CI execution of the build-logic TestKit suite out of ADR-0010 into ADR-0033 | 2026-12-16 | 4097e35e | [261216-anq-make-adr-0010-follow-adr-0029](./quick/261216-anq-make-adr-0010-follow-adr-0029-rule-1-item-only-todo-planning/) |
+| 261216-anr | Split the doctor out of ADR-0011 into ADR-0034 | 2026-12-16 | a50872f3 | [261216-anr-make-adr-0011-follow-adr-0029](./quick/261216-anr-make-adr-0011-follow-adr-0029-rule-1-item-only-todo-planning/) |
+| 261216-ans | Move the detekt rule set and the stale-suppression gate out of ADR-0018 into ADR-0035 | 2026-12-16 | 0a60b2f5 | [261216-ans-make-adr-0018-follow-adr-0029](./quick/261216-ans-make-adr-0018-follow-adr-0029-todo-planning-todos-pending-20/) |
 
 ## Deferred Items
 
