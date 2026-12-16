@@ -15,7 +15,8 @@ review. The fix of #7038 (embed mode drops prose, list continuation lines and fe
 2026-12-08 after three review rounds, each of which found new Markdown cases that break the block-aware summary (local
 branch `fix/7038-embed-keeps-whole-blocks`, section "Paused fix pull request" of UP-0023). Nothing tracks the resume.
 
-Condition that brings this back: #7103 and #7127 are merged into `next`, since all three change `src/profile-output.cts`.
+Condition that brings this back: #7103 and #7127 are merged into `next`, since all three change
+`src/profile-output.cts`.
 
 ## Solution
 

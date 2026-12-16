@@ -83,7 +83,9 @@ workaround can ship.
 Defects in upstream projects that are not vulnerabilities follow
 [ADR-0013](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0013-upstream-records-and-workaround-markers.md):
 an upstream record under `docs/upstream/` with markers at the workaround, published upstream after the author's
-approval. An upstream security defect gets a public record here only after the upstream project has disclosed it.
+approval
+([ADR-0030](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0030-upstream-publication-after-reviews-and-approval.md)).
+An upstream security defect gets a public record here only after the upstream project has disclosed it.
 
 ## Safe harbour
 

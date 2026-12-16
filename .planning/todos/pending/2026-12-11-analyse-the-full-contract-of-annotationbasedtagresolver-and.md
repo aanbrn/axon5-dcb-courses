@@ -40,7 +40,7 @@ process rules", whose rule 4 (check core behaviour for intent before matching it
 1. Probe matrix at the upstream merge base: member kinds, inheritance and overriding, bridge and synthetic methods,
    value types, keys, failures, with Java and Kotlin payloads.
 2. Classify each behaviour as intended (documented or tested in core, meaningful result), incidental or undefined.
-3. Search existing issues and forum threads first (ADR-0013), then draft one short proposal to the maintainers to
+3. Search existing issues and forum threads first (ADR-0030), then draft one short proposal to the maintainers to
    write down the contract of `AnnotationBasedTagResolver` (which members it reads, how values become tags, which keys,
    what it rejects and how): the current behaviour as the draft contract, described and not narrowed, and a short list
    of the main gray zones, each with the question "is this intended?", no defect claims, and an offer to document and

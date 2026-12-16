@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-16 - Completed quick task 261216-l5e: Repoint the citations made stale by the ADR-0029 batch 3 splits and add the stop-commands form to ADR-0040
+Last activity: 2026-12-16 - Completed quick batch 261216-nec: ADR-0029 batch 4 (ADR-0044 and nine artifacts cite their owners)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -151,33 +151,32 @@ Recent decisions affecting current work:
 - [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
-- [2026-12-14] [docs] Make ADR-0010 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0010-follow-adr-0029.md)
-- [2026-12-14] [docs] Make ADR-0011 follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-adr-0011-follow-adr-0029.md)
-- [2026-12-14] [docs] Make docs/tooling.md follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-docs-tooling-md-follow-adr-0029.md)
 - [2026-12-14] [planning] Make the codebase map follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-codebase-map-follow-adr-0029.md)
 - [2026-12-14] [tooling] Make the dependency-conflict-resolver skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-dependency-conflict-resolver-skill-follow-adr-0029.md)
-- [2026-12-14] [docs] Make the hand-written part of .claude/CLAUDE.md follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-hand-written-claude-md-follow-adr-0029.md)
-- [2026-12-14] [tooling] Make the reconcile-knowledge skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-reconcile-knowledge-skill-follow-adr-0029.md)
 - [2026-12-14] [tooling] Make the spike-findings skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-spike-findings-skill-follow-adr-0029.md)
 - [2026-12-14] [tooling] Make the spring-context-di-reasoning skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-spring-context-di-reasoning-skill-follow-adr-0029.md)
-- [2026-12-14] [tooling] Make the upstream-contribution skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-upstream-contribution-skill-follow-adr-0029.md)
-- [2026-12-14] [docs] Make the upstream-issue template follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-upstream-issue-template-follow-adr-0029.md)
-- [2026-12-14] [docs] Make the upstream-record template follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-upstream-record-template-follow-adr-0029.md)
-- [2026-12-14] [docs] Make config/vale/README.md follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-vale-readme-follow-adr-0029.md)
 - [2026-12-15] [planning] Decide the Mode line of phases 4-13 before planning phase 4 — [todo file](.planning/todos/pending/2026-12-15-decide-the-mode-line-of-phases-4-13-before-planning-phase-4.md)
 - [2026-12-15] [testing] Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests — [todo file](.planning/todos/pending/2026-12-15-fix-the-flaky-generatedfilecheck-and-askrulescheckhooks-func.md)
 - [2026-12-15] [upstream] Offer detekt a fix for the hidden CLI argument error — [todo file](.planning/todos/pending/2026-12-15-offer-detekt-a-fix-for-the-hidden-cli-argument-error.md)
 - [2026-12-15] [tooling] Remove the shellcheck disable comments from the repository scripts — [todo file](.planning/todos/pending/2026-12-15-remove-the-shellcheck-disable-comments-from-the-repository-s.md)
 - [2026-12-15] [testing] Test or bound the NFKC course name length on Axon Server — [todo file](.planning/todos/pending/2026-12-15-test-or-bound-the-nfkc-course-name-length-on-axon-server.md)
 - [2026-12-16] [docs] Add writing-for-readers to the agent_skills mapping of ADR-0004 — [todo file](.planning/todos/pending/2026-12-16-add-writing-for-readers-to-the-agent-skills-mapping-of-adr-0004.md)
+- [2026-12-16] [tooling] Check Markdown anchor links — [todo file](.planning/todos/pending/2026-12-16-check-markdown-anchor-links.md)
 - [2026-12-16] [docs] Cite ADR-0015 for the hook coverage in ADR-0003 — [todo file](.planning/todos/pending/2026-12-16-cite-adr-0015-for-the-hook-coverage-in-adr-0003.md)
+- [2026-12-16] [docs] Cite owners for the leftover copies found in ADR-0029 batch 4 — [todo file](.planning/todos/pending/2026-12-16-cite-owners-for-the-leftover-copies-of-batch-4.md)
+- [2026-12-16] [docs] Give the tooling-page rules without an owner an owner — [todo file](.planning/todos/pending/2026-12-16-give-the-tooling-page-rules-without-an-owner-an-owner.md)
 - [2026-12-16] [upstream] Implement the GSD section fingerprint after PR 7103 merges — [todo file](.planning/todos/pending/2026-12-16-implement-the-gsd-section-fingerprint-after-pr-7103-merges.md)
+- [2026-12-16] [planning] Make the PROJECT.md Key Decisions and the ADR template cite owners — [todo file](.planning/todos/pending/2026-12-16-make-project-md-key-decisions-and-the-adr-template-cite-owners.md)
 - [2026-12-16] [docs] Move the action SHA pinning rule out of ADR-0001 — [todo file](.planning/todos/pending/2026-12-16-move-the-action-sha-pinning-rule-out-of-adr-0001.md)
-- [2026-12-16] [docs] Remove the copies of ADR-0037 and ADR-0039 rules — [todo file](.planning/todos/pending/2026-12-16-remove-the-copies-of-adr-0037-and-adr-0039-rules.md)
+- [2026-12-16] [governance] Reconcile the unattributed-changes approval of the live main ruleset — [todo file](.planning/todos/pending/2026-12-16-reconcile-the-unattributed-changes-approval-of-the-live-ruleset.md)
+- [2026-12-16] [tooling] Remove the reconcile-knowledge copies outside the skill — [todo file](.planning/todos/pending/2026-12-16-remove-the-reconcile-knowledge-copies-outside-the-skill.md)
 - [2026-12-16] [upstream] Resume the GSD embed-mode fix PR after 7103 and 7127 merge — [todo file](.planning/todos/pending/2026-12-16-resume-the-gsd-embed-mode-fix-pr-after-7103-and-7127-merge.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7107-map-codebase-claude-md-refresh.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7119 fenced-block blank lines — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7119-fenced-block-blank-lines.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7129 special output targets — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7129-special-output-targets.md)
+- [2026-12-16] [docs] State the one-run-reports-every-check rule in ADR-0034 — [todo file](.planning/todos/pending/2026-12-16-state-the-one-run-reports-every-check-rule-in-adr-0034.md)
+- [2026-12-16] [ci] Submit the Gradle dependency graph for vulnerability alerts — [todo file](.planning/todos/pending/2026-12-16-submit-the-gradle-dependency-graph-for-vulnerability-alerts.md)
+- [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
 
 ### Blockers/Concerns
 
@@ -450,6 +449,15 @@ Recent decisions affecting current work:
 | 261216-k8z | Move the workflow hardening rules out of ADR-0001 into ADR-0040 | 2026-12-16 | 5bd1d91d | [261216-k8z-split-the-workflow-hardening-](./quick/261216-k8z-split-the-workflow-hardening-amendment-out-of-adr-0001-todo/) |
 | 261216-k90 | Move the governed-list scope out of ADR-0003 into ADR-0041 | 2026-12-16 | 8caeb3b8 | [261216-k90-split-the-governed-list-scope](./quick/261216-k90-split-the-governed-list-scope-out-of-adr-0003-todo-planning/) |
 | 261216-l5e | Repoint the citations made stale by the ADR-0029 batch 3 splits and add the stop-commands form to ADR-0040 | 2026-12-16 | 91f77b3a | [261216-l5e-repoint-the-citations-made-stale-by-the-](./quick/261216-l5e-repoint-the-citations-made-stale-by-the-/) |
+| 261216-ned | Give the rules for every text people read their own ADR (ADR-0044) | 2026-12-16 | fcb035be | [261216-ned-give-the-rules-for-every-text](./quick/261216-ned-give-the-rules-for-every-text-people-read-their-own-adr-find/) |
+| 261216-nee | Make docs/tooling.md follow ADR-0029 | 2026-12-16 | 0892e130 | [261216-nee-make-docs-tooling-md-follow-a](./quick/261216-nee-make-docs-tooling-md-follow-adr-0029-todo-planning-todos-pen/) |
+| 261216-nef | Make the upstream-contribution skill follow ADR-0029 | 2026-12-16 | 0d717462 | [261216-nef-make-the-upstream-contributio](./quick/261216-nef-make-the-upstream-contribution-skill-follow-adr-0029-todo-pl/) |
+| 261216-neg | Make the reconcile-knowledge skill follow ADR-0029 | 2026-12-16 | a4aae2ce | [261216-neg-make-the-reconcile-knowledge-](./quick/261216-neg-make-the-reconcile-knowledge-skill-follow-adr-0029-todo-plan/) |
+| 261216-neh | Make the upstream-issue and upstream-record templates follow ADR-0029 | 2026-12-16 | e9b18f60 | [261216-neh-make-the-upstream-issue-and-u](./quick/261216-neh-make-the-upstream-issue-and-upstream-record-templates-follow/) |
+| 261216-nei | Make the hand-written part of .claude/CLAUDE.md follow ADR-0029 | 2026-12-16 | 7cddfae4 | [261216-nei-make-the-hand-written-part-of](./quick/261216-nei-make-the-hand-written-part-of-claude-claude-md-follow-adr-00/) |
+| 261216-nej | Make config/vale/README.md follow ADR-0029 | 2026-12-16 | 65b178a2 | [261216-nej-make-config-vale-readme-md-fo](./quick/261216-nej-make-config-vale-readme-md-follow-adr-0029-todo-planning-tod/) |
+| 261216-nek | Remove the copies of ADR-0037 and ADR-0039 rules | 2026-12-16 | 36db353a | [261216-nek-remove-the-copies-of-adr-0037](./quick/261216-nek-remove-the-copies-of-adr-0037-and-adr-0039-rules-todo-planni/) |
+| 261216-nel | Repoint the remaining ADR-0013 citations to ADR-0030, ADR-0031 and ADR-0044 | 2026-12-16 | d320f921 | [261216-nel-repoint-the-remaining-citatio](./quick/261216-nel-repoint-the-remaining-citations-of-adr-0013-for-rules-that-b/) |
 
 ## Deferred Items
 
