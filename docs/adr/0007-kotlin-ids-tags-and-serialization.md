@@ -33,7 +33,6 @@ not agree with it:
 - `typeid-js` in the frontend (chosen) versus a second own codec.
 - Jackson 3 with the Kotlin module through the Axon converter (chosen) versus kotlinx.serialization.
 - `@JsonTypeInfo` directly on the sealed command results (chosen) versus a Jackson mix-in registered in the shared module.
-- Explicit message names and versions (chosen) versus the package-derived default.
 
 ## Decision Outcome
 
@@ -86,11 +85,8 @@ Chosen options: the first of each pair above, for the reasons below.
   the contracts, the same rule as for Axon annotations (D-44). It is needed even inside one JVM, because command results
   cross the wire: without it Axon Server fails with `Cannot construct instance of … SubscribeResult` for the abstract
   type.
-- **Message names and versions.** Every message declares `@Event`, `@Command` or `@Query` with the namespace
-  `courses`, its class name as `name` and an explicit `version`. Axon Server stores the qualified type as
-  `courses.CourseCreated#1` and the payload as the Jackson JSON with the TypeID strings. **They become one-way with the
-  first persisted event**: renaming a message, changing its namespace or reusing a version breaks replay and needs
-  upcasters or a new store (D-03).
+- **Stored form.** Axon Server stores the payload of a message as the Jackson JSON with the TypeID strings, under the
+  qualified type name that ADR-0042 decides.
 
 ### Consequences
 
@@ -113,9 +109,8 @@ Chosen options: the first of each pair above, for the reasons below.
   UUID, the guard for the silent mismatch.
 - `JsonRoundTripTest` and `AxonServerSerializationIntegrationTest` prove the Jackson round trip, the stored type names
   and a sealed result through the command gateway on a real Axon Server.
-- `MessageArchitectureTest` requires the `courses` namespace, the class name and an explicit version on every message, and
-  an `@EventTag` key that is a reference into `Tags`. `ContractsArchitectureTest` keeps Jackson and Axon out of the
-  contracts except as annotations (ADR-0038).
+- `MessageArchitectureTest` requires an `@EventTag` key that is a reference into `Tags`. `ContractsArchitectureTest`
+  keeps Jackson and Axon out of the contracts except as annotations (ADR-0038).
 
 ## Pros and Cons of the Options
 
@@ -144,11 +139,6 @@ Chosen options: the first of each pair above, for the reasons below.
 - Bad, because the contracts depend on `jackson-annotations` as `compileOnly` metadata. The spike's mix-in design,
   registered in the shared module so the contracts stayed annotation-free, is the rejected alternative (D-44): it works,
   but it keeps a rule about a contract type in a different module from the type.
-
-### Explicit names and versions versus the package-derived default
-
-- Good, because a rename or move of a class no longer changes the persisted name, and the namespace is short.
-- Bad, because the author must choose a name and version for every message.
 
 ## More Information
 

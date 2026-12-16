@@ -67,8 +67,8 @@ Chosen options: the first of each pair, because together they keep the stored hi
 
 - **Naming (D-19).** An event is named by its subject and a verb in the past tense: `CourseCreated`,
   `StudentRegistered`, `StudentSubscribed`, `StudentUnsubscribed`, and later `CourseRenamed`, `CourseCapacityChanged`,
-  `StudentTransferred` and `StudentWaitlisted`. The namespace carries the context, so the name stays short. The message
-  name equals the class name and the version is explicit; the technical events of ADR-0020 use their own namespace.
+  `StudentTransferred` and `StudentWaitlisted`. The namespace carries the context, so the name stays short. How every
+  message declares its namespace, name and version is decided in ADR-0042.
 - **Permissive types (D-20).** An event field is an identifier, a `String` or an `Int`, never a validating type. A rule
   that tightens later, such as the length of a name, must not make a stored event unreadable. A command carries the
   validating types of [ADR-0022](0022-valid-by-construction-command-values.md); the event of the same fact stores the
