@@ -500,7 +500,7 @@ error or a dump shows a fixture daemon at 85 percent or more.
   whose normalised windows were 418, 389, 379, 430, 368 and 398 seconds, median 393 seconds; their per-case means are in
   `.planning/quick/261202-ov2-balance-the-testkit-forks-make-hangs-dia/261202-ov2-ci-reference.json`, because the
   artifacts expire. The effect of the lanes is the median normalised window of at least three runs with lanes against
-  393 seconds. No CI number for the lanes is recorded yet.
+  393 seconds. The decision to run the lanes claimed no CI number for them.
 - Revisit criteria:
   - Lower the four forks of `functionalTest` to 3 or 2 when a CI run shows memory pressure.
   - Drop the read-only dependency cache if a fixture build ever fails reading it.
