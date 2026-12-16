@@ -36,5 +36,5 @@ and unassigned code points, the page's copy had lost. The review question of ADR
 Decisions rows of `.planning/PROJECT.md` restate rules that other artifacts own: the reader test and clarity (ADR-0030),
 the Renovate exemption (ADR-0041), the Qodana gate and its switched-off inspection (ADR-0018, two rows), the
 functional-test skip (ADR-0033) and the Renovate rebase rule (the tooling page). The page restates the bounds of
-ADR-0022 in its first paragraph. Both went to the SUMMARY of quick task 261216-nek as proposals for the orchestrator, one todo
-for the Key Decisions rows and one line for the page, and nothing else was edited.
+ADR-0022 in its first paragraph. Both went to the SUMMARY of quick task 261216-nek as proposals for the orchestrator,
+one todo for the Key Decisions rows and one line for the page, and nothing else was edited.
