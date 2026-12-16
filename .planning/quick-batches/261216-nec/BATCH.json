@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "batch_id": "261216-nec",
+  "created_at": "2026-12-16T09:50:49.621Z",
+  "options": {},
+  "base_revision": "650839f69f39ca42e7b651ee799e446aa721be73",
+  "head_revision": null,
+  "items": [
+    {
+      "quick_id": "261216-ned",
+      "client_id": null,
+      "description": "Give the rules for every text people read their own ADR (finding D-B of quick task 261216-ano, .planning/quick/261216-ano-make-adr-0013-follow-adr-0029-todo-planning-todos-pending-20/261216-ano-SUMMARY.md). Move the two bullets \"Findings judged by their meaning\" and \"Clarity confirmed by the author alone\" of ADR-0030, whose written scope covers decision documents, ADR sections and documentation pages, into the new ADR docs/adr/0044-<slug>.md (use no other number), following docs/templates/adr.md, stated once in their current form; ADR-0030 keeps what concerns upstream texts only (including what the brief of a fact pass on an upstream issue draft asks) and cites ADR-0044 by plain-text ID. Repoint the citations in .claude/skills/writing-for-readers/SKILL.md that still name ADR-0013 amendments for rules that now live in ADR-0030 or ADR-0044 (citation only). Leave docs/tooling.md, the upstream-contribution skill and the templates to their sibling items. Apply the review question of ADR-0029.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        "docs/adr/0044-findings-by-meaning-and-clarity-by-the-author.md",
+        "docs/adr/0030-upstream-publication-after-reviews-and-approval.md",
+        ".claude/skills/writing-for-readers/SKILL.md",
+        ".planning/quick/261216-ned-give-the-rules-for-every-text-people-read-their-own-adr-find/261216-ned-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": null,
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261216-nee",
+      "client_id": null,
+      "description": "Make docs/tooling.md follow ADR-0029 (todo .planning/todos/pending/2026-12-14-make-docs-tooling-md-follow-adr-0029.md, read it in full with every appended section, and the remaining Rule 2 item of .planning/todos/pending/2026-12-14-make-adr-0011-follow-adr-0029.md). Replace each restated decision with a citation of its owner ADR in its current form (ADR-0030 to ADR-0043; the rules on every text people read are owned by ADR-0044, created by sibling item 1, cited by plain-text ID), keep usage and commands, fix the dangling anchors that point into ADR-0035, and decide for the two doctor behaviours whether they are usage that stays or a rule for ADR-0034 (edit no ADR here; record a rule for ADR-0034 as a finding). Close both todos with Outcome notes. Apply the review question of ADR-0029.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        "docs/tooling.md",
+        "scripts/lint.sh",
+        ".github/workflows/ci.yml",
+        ".planning/todos/completed/2026-12-14-make-docs-tooling-md-follow-adr-0029.md",
+        ".planning/todos/completed/2026-12-14-make-adr-0011-follow-adr-0029.md",
+        ".planning/quick/261216-nee-make-docs-tooling-md-follow-adr-0029-todo-planning-todos-pen/261216-nee-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": null,
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261216-nef",
+      "client_id": null,
+      "description": "Make the upstream-contribution skill follow ADR-0029 (todo .planning/todos/pending/2026-12-14-make-the-upstream-contribution-skill-follow-adr-0029.md, read it in full). Replace restated rules with citations of their current owners (ADR-0030, ADR-0031, ADR-0013; ADR-0044 for the rules on every text people read, created by sibling item 1, by plain-text ID), keeping the working details the skill owns. Close the todo with an Outcome note. Apply the review question of ADR-0029.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        ".claude/skills/upstream-contribution/SKILL.md",
+        ".claude/CLAUDE.md",
+        ".planning/todos/completed/2026-12-14-make-the-upstream-contribution-skill-follow-adr-0029.md",
+        ".planning/quick/261216-nef-make-the-upstream-contribution-skill-follow-adr-0029-todo-pl/261216-nef-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": null,
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261216-neg",
+      "client_id": null,
+      "description": "Make the reconcile-knowledge skill follow ADR-0029 (todo .planning/todos/pending/2026-12-14-make-the-reconcile-knowledge-skill-follow-adr-0029.md, read it in full). The skill owns the frequency rule (ADR-0043 and ADR-0032 cite its routing); replace the other restated rules with citations of their current owners (ADR-0032 and others) in their current form. Close the todo with an Outcome note. Apply the review question of ADR-0029.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        ".claude/skills/reconcile-knowledge/SKILL.md",
+        ".planning/todos/completed/2026-12-14-make-the-reconcile-knowledge-skill-follow-adr-0029.md",
+        ".planning/quick/261216-neg-make-the-reconcile-knowledge-skill-follow-adr-0029-todo-plan/261216-neg-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": null,
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261216-neh",
+      "client_id": null,
+      "description": "Make the upstream-issue and upstream-record templates follow ADR-0029 (todos .planning/todos/pending/2026-12-14-make-the-upstream-issue-template-follow-adr-0029.md and .planning/todos/pending/2026-12-14-make-the-upstream-record-template-follow-adr-0029.md, read both in full). Replace restated rules in docs/templates/upstream-issue.md and docs/templates/upstream-record.md with citations of their current owners (ADR-0013, ADR-0030, ADR-0031; ADR-0044 for the rules on every text people read, created by sibling item 1, by plain-text ID). Close both todos with Outcome notes. Apply the review question of ADR-0029.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        "docs/templates/upstream-record.md",
+        "docs/templates/upstream-issue.md",
+        ".planning/todos/completed/2026-12-14-make-the-upstream-issue-template-follow-adr-0029.md",
+        ".planning/todos/completed/2026-12-14-make-the-upstream-record-template-follow-adr-0029.md",
+        ".planning/quick/261216-neh-make-the-upstream-issue-and-upstream-record-templates-follow/261216-neh-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": null,
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261216-nei",
+      "client_id": null,
+      "description": "Make the hand-written part of .claude/CLAUDE.md follow ADR-0029 (todo .planning/todos/pending/2026-12-14-make-the-hand-written-claude-md-follow-adr-0029.md, read it in full, and the remaining Rule 2 item of .planning/todos/pending/2026-12-14-make-adr-0010-follow-adr-0029.md on the Build Rules bullet). Edit only outside the GSD markers; reduce each restated rule to the short every-session rule plus a citation of its owner. Close both todos with Outcome notes. Apply the review question of ADR-0029.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        ".claude/CLAUDE.md",
+        ".planning/todos/completed/2026-12-14-make-the-hand-written-claude-md-follow-adr-0029.md",
+        ".planning/todos/completed/2026-12-14-make-adr-0010-follow-adr-0029.md",
+        ".planning/todos/pending/2026-12-14-make-the-codebase-map-follow-adr-0029.md",
+        ".planning/quick/261216-nei-make-the-hand-written-part-of-claude-claude-md-follow-adr-00/261216-nei-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 1,
+      "commit": null,
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261216-nej",
+      "client_id": null,
+      "description": "Make config/vale/README.md follow ADR-0029 (todo .planning/todos/pending/2026-12-14-make-the-vale-readme-follow-adr-0029.md, read it in full). Replace restated decisions with citations of their owners (ADR-0019 and others). Close the todo with an Outcome note. Apply the review question of ADR-0029.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        "config/vale/README.md",
+        ".planning/todos/completed/2026-12-14-make-the-vale-readme-follow-adr-0029.md",
+        ".planning/quick/261216-nej-make-config-vale-readme-md-follow-adr-0029-todo-planning-tod/261216-nej-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": null,
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261216-nek",
+      "client_id": null,
+      "description": "Remove the copies of ADR-0037 and ADR-0039 rules (todo .planning/todos/pending/2026-12-16-remove-the-copies-of-adr-0037-and-adr-0039-rules.md, read it in full): the Key Decisions row at .planning/PROJECT.md:150 and docs/event-model/create-course.md lines 16-18. Close the todo with an Outcome note. Apply the review question of ADR-0029.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        ".planning/PROJECT.md",
+        "docs/event-model/create-course.md",
+        ".planning/todos/completed/2026-12-16-remove-the-copies-of-adr-0037-and-adr-0039-rules.md",
+        ".planning/todos/pending/2026-12-16-remove-the-copies-of-adr-0037-and-adr-0039-rules.md",
+        ".planning/quick/261216-nek-remove-the-copies-of-adr-0037-and-adr-0039-rules-todo-planni/261216-nek-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": null,
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261216-nel",
+      "client_id": null,
+      "description": "Repoint the remaining citations of ADR-0013 for rules that batch 1 moved to ADR-0030 (publication) and ADR-0031 (dependency-update advisory): .github/SECURITY.md:84, renovate.json5:114, mise.upstream.toml:2 (governed paths edited with the Edit tool only), plus every other such citation that git grep finds outside the files of the sibling items, the generated .claude/CLAUDE.md sections, .planning/codebase/, planning history and STATE.md. Change only the citation (ID, link target, link text). Record in the SUMMARY every citation left for another owner.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        ".github/SECURITY.md",
+        "renovate.json5",
+        "mise.upstream.toml",
+        "docs/adr/0004-gsd-configuration.md",
+        "docs/adr/0027-axon-held-at-5-4-1-until-5-4-3.md",
+        "docs/adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md",
+        "docs/adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md",
+        ".planning/todos/pending/2026-11-28-find-a-minimal-reproduction-for-up-0015.md",
+        ".planning/todos/pending/2026-11-30-check-spike-wrap-up-output-path-when-adopting-the-skills-plugin.md",
+        ".planning/todos/pending/2026-12-09-adopt-the-feature-sliced-design-skill-and-frontend-skills.md",
+        ".planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md",
+        ".planning/quick/261216-nel-repoint-the-remaining-citations-of-adr-0013-for-rules-that-b/261216-nel-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": null,
+      "failure_reason": null
+    }
+  ]
+}
