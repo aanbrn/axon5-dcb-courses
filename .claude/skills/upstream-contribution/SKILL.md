@@ -1,20 +1,22 @@
 ---
 name: upstream-contribution
-description: Working details for every text or patch that leaves this repository for an upstream project, on top of ADR-0013. Use it when drafting, reviewing or publishing an upstream issue, comment, forum post or pull request, when answering a maintainer, when planning, sizing or verifying an upstream fix, when triaging local CodeRabbit findings, or when reporting upstream status.
+description: Working details for every text or patch that leaves this repository for an upstream project, on top of ADR-0030. Use it when drafting, reviewing or publishing an upstream issue, comment, forum post or pull request, when answering a maintainer, when planning, sizing or verifying an upstream fix, when triaging local CodeRabbit findings, or when reporting upstream status.
 ---
 
 # Upstream contribution
 
 Every text or patch that leaves this repository for an upstream project follows this skill, on top of the rules of
-ADR-0013. Follow it from the first draft to the status report after publication. The reason after each rule names the
+ADR-0030. Follow it from the first draft to the status report after publication. The reason after each rule names the
 record or the issue that prompted it.
 
 ## Start here
 
 - Draft and check every text with the `writing-for-readers` skill first: the pattern of a text for people, the check
   before a draft is shown and the reader pass of the reviews. This skill adds the upstream rules on top of it.
-- ADR-0013 (`docs/adr/0013-upstream-records-and-workaround-markers.md`), section Publication, is the rule: steps 1 to 7
-  and every amendment under them.
+- ADR-0030 (`docs/adr/0030-upstream-publication-after-reviews-and-approval.md`) is the rule: the approval gate, the
+  search that comes first, the texts that maintainers read, the reviews, the pull request steps 1 to 7 and the contract
+  of a fix. ADR-0044 holds the rules for every text people read: findings judged by their meaning, and clarity confirmed
+  by the author alone. ADR-0013 holds the upstream records and their workaround markers.
 - `docs/tooling.md`, sections "Reviews" and "Upstream pull request review", hold the commands. The shapes are
   `docs/templates/upstream-record.md` and `docs/templates/upstream-issue.md`.
 - This skill holds the working details that those documents do not. It never repeats them.
