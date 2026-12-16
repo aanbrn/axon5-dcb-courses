@@ -4,10 +4,9 @@ package io.github.aanbrn.courses.contracts.kernel
 /**
  * The message namespaces of the system.
  *
- * Every `@Event`, `@Command` and `@Query` declares a namespace, and Axon Server stores a message type as
+ * Every `@Event`, `@Command` and `@Query` declares a namespace (ADR-0042), and Axon Server stores a message type as
  * `<namespace>.<Name>#<version>`. Every domain message uses [COURSES]; technical diagnostics, which are not part of the
- * business history, use [DIAGNOSTICS]. A name and a version are one-way after the first persisted event: renaming or
- * reusing them breaks replay.
+ * business history, use [DIAGNOSTICS].
  */
 object MessageNamespace {
     /** The namespace of every domain message in this system. */

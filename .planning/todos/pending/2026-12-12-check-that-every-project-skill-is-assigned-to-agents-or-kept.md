@@ -7,6 +7,7 @@ files:
   - .planning/config.json
   - .claude/skills/
   - docs/adr/0014-claude-code-skills-and-mcp-servers.md
+  - docs/adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md
   - docs/tooling.md
 ---
 
@@ -23,7 +24,7 @@ same miss had happened before.
 - A check in the build or in `scripts/doctor.sh` that fails when a tracked project skill
   (`.claude/skills/*/SKILL.md`) is named in no `agent_skills` list and is not on an explicit main-session-only list
   that gives a reason per skill (candidates: `orchestrate-gsd`, `reconcile-knowledge`, `upstream-contribution`).
-- A step in the skill-adding procedure (ADR-0014, `docs/tooling.md`) that names the agent assignment.
+- A step in the skill-adding procedure (ADR-0014, ADR-0043, `docs/tooling.md`) that names the agent assignment.
 - One review of the current assignments, for example whether `gsd-code-fixer` or `gsd-planner` need
   `writing-for-readers` or `upstream-contribution`.
 - The procedure step names both files: an assignment changes `agent_skills` in `.planning/config.json` and the same

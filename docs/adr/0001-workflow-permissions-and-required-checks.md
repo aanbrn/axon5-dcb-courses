@@ -43,20 +43,6 @@ Amendment of 2026-12-10 (author decision, recorded by quick task 261210-jq8): th
 the environment of its zizmor workflow step only. No other step of the job has it, so no other tool, not even an npm
 package or a shell test, can read it. ADR-0036 decides how the job runs the lint checks.
 
-Amendment of 2026-12-15 (from the interim retrospective of phases 1-3 of 2026-12-14, recorded by quick task
-261215-i6k): every workflow passes the default and the pedantic persona of zizmor with no finding. Each permission
-other than `contents: read` carries a one-line comment that says why, and each workflow sets a `concurrency` group. The
-`lint` job runs the default persona, so the pedantic run,
-`mise x -- zizmor --offline --no-progress --persona=pedantic .github/workflows .github/actions`, is a review duty of
-every workflow change. Findings that only the auditor persona reports are accepted, today `secrets-outside-env` for the
-optional cache encryption key that a job passes to `setup-gradle` through `with:` and for the token of the settings
-drift check. A read-only reporting job that runs pull-request code, such as the advisory job of the upstream records,
-gets no secret, no permission beyond `contents: read` and posts no comment. In every workflow an event value reaches a
-`run:` script only through `env`, never as an expression inside `run:` (T-02-43). A script that writes repository text
-or other untrusted text to the log of a workflow writes it behind a fixed prefix or escaped, so no line of it can become
-a workflow command. Its test feeds `::error::` and `::set-output` lines and an encoded `%0A` line, and a retry
-announcement is fixed text, never command output. The amendment adds rules and weakens none.
-
 ### Consequences
 
 - Adding, renaming or removing a job inside `ci.yml` or `governance.yml` never changes the ruleset, because
@@ -76,11 +62,11 @@ announcement is fixed text, never command output. The amendment adds rules and w
 
 - Updated on 2026-12-02 (author decision, recorded by quick task 261202-9ls): the consequence that the required
   contexts bind administrators, after the `main` ruleset lost its bypass actor.
-- Updated on 2026-12-15 (recorded by quick task 261215-i6k): the amendment of the same day added the rules for the
-  personas of zizmor, for a job that runs pull-request code and for untrusted text in the log of a workflow. No earlier
-  rule changed.
 - Updated on 2026-12-16 (quick task 261216-doa): no decision changed. The lint decision of the amendment of 2026-12-10,
   one script for the local run and the `lint` job, moved to ADR-0036, which supersedes it, because it changes with the
   lint toolchain and not with the token permissions or the required contexts (ADR-0029, Rule 1). The rule that the job
   token reaches the zizmor step alone stays here. The consequence on the `main` ruleset cites ADR-0037, which owns the
   ruleset settings, instead of restating them (ADR-0029, Rule 2).
+- Updated on 2026-12-16 (quick task 261216-k8z): no decision changed. The workflow hardening rules of the amendment of
+  2026-12-15 moved to ADR-0040, which supersedes that amendment, because they change with the workflow hardening
+  practice and not with the token permissions or the required contexts (ADR-0029, Rule 1).

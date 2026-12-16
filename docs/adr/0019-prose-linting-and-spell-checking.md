@@ -13,7 +13,7 @@ Boundaries, so terminology drift (`AxonServer`, `Axon-Server`, two spellings of 
 in the documentation are a quality risk of their own. The constraints that apply:
 
 - Every tool is pinned through `mise.toml` with `locked = true`, and the configuration of every required gate is a
-  governed path (ADR-0003).
+  governed path (ADR-0041).
 - The repository has no npm toolchain yet; the first `package.json` arrives with the frontend in Phase 5.
 - The gate must be low-noise: a gate that reports hundreds of findings on the existing text is switched off sooner or
   later.

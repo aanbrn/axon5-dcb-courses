@@ -41,3 +41,8 @@ question of ADR-0029.
 The full read of ADR-0006 found that the creation-slice rule (a creation slice that needs a 'does not exist yet'
 guarantee sources its own criteria) is written as binding both in `references/decision-capture-and-retries.md:67-69` and
 in ADR-0006:66-68. Give it one owner (see the ADR-0006 todo).
+
+## Owner of the creation-slice rule (2026-12-16)
+
+The ADR-0006 todo is closed: quick task 261216-k8v moved the creation-slice rule into ADR-0026, bullet Creation slices,
+and ADR-0006 now cites it. ADR-0026 is the owner that the finding above asks for (recorded by quick task 261216-l5e).

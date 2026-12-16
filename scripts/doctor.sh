@@ -933,7 +933,7 @@ check_git() {
 # and CLAUDE.md, the spike-findings skills (D-39), the vendored dynamic-consistency-boundaries skill and the project's
 # verify-touched-modules skill, the SKILL.md of the project skills upstream-contribution, orchestrate-gsd,
 # reconcile-knowledge and writing-for-readers, and the SKILL.md of the skills vendored from
-# Kotlin/kotlin-backend-agent-skills (ADR-0014). The GSD installation and local settings stay untracked.
+# Kotlin/kotlin-backend-agent-skills (ADR-0014, ADR-0043). The GSD installation and local settings stay untracked.
 check_claude_tracking() {
   if ! has git || ! git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     report skip claude-tracking "the repository is not a git work tree"

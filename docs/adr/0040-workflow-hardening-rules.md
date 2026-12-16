@@ -1,0 +1,124 @@
+---
+status: "accepted"
+date: "2026-12-16"
+decision-makers:
+  [
+    "repository author (interim retrospective of phases 1-3 of 2026-12-14, recorded by quick task 261215-i6k, moved by quick task 261216-k8z)",
+  ]
+---
+
+# ADR-0040: Workflow hardening rules
+
+## Context and Problem Statement
+
+A contributor who changes a workflow wants to know which rules the change must keep beyond the token grants of the job,
+and how to check them before review.
+
+The job grants of [ADR-0001](0001-workflow-permissions-and-required-checks.md) (workflow-level `permissions: {}`, each
+job granting itself what it needs) limit what the token of a job can do. They do not cover the other ways in which a
+workflow is attacked or misused:
+
+- a job that runs pull-request code and holds a secret;
+- an event value that is expanded into a `run:` script;
+- repository text in the log that the runner reads as a workflow command;
+- a permission that nobody can explain;
+- runs of one workflow that pile up.
+
+zizmor checks workflows in three personas: default, pedantic and auditor. The CI `lint` job gates on the default one.
+Plans 01-09, 01-10, 01-12, 02-18 and 02-24 met each of these cases. The question is which rules every workflow keeps
+beyond its grants, and how each is checked.
+
+## Considered Options
+
+- Only the default persona of zizmor clean, as the `lint` job gates it.
+- No secret for any job that runs pull-request code.
+- Both the default and the pedantic persona clean, with the pedantic run as a review duty, the auditor-only findings
+  accepted, and rules for read-only reporting jobs, event values and log text (chosen).
+
+## Decision Outcome
+
+Chosen option: "both personas clean, with the rules for reporting jobs, event values and log text", because the
+pedantic persona reports what the default persona suppresses, and because the rule on secrets has to name the jobs it
+can hold for: the Gradle jobs of `ci.yml` run pull-request code and need the optional cache encryption key.
+
+Five rules apply to every workflow:
+
+- **zizmor personas.** Every workflow passes the default and the pedantic persona of zizmor with no finding. The `lint`
+  job runs the default persona, so the pedantic run,
+  `mise x -- zizmor --offline --no-progress --persona=pedantic .github/workflows .github/actions`, is a review duty of
+  every workflow change. Findings that only the auditor persona reports are accepted, today `secrets-outside-env` for
+  the optional cache encryption key that a job passes to `setup-gradle` through `with:` and for the token of the
+  settings drift check.
+- **Permissions and runs.** Each permission other than `contents: read` carries a one-line comment that says why, and
+  each workflow sets a `concurrency` group.
+- **Reporting jobs.** A read-only reporting job that runs pull-request code, such as the advisory job of the upstream
+  records, gets no secret, no permission beyond `contents: read` and posts no comment.
+- **Event values.** In every workflow an event value reaches a `run:` script only through `env`, never as an expression
+  inside `run:` (T-02-43).
+- **Log text.** A script that writes repository text or other untrusted text to the log of a workflow writes it behind a
+  fixed prefix, escaped, or inside a `::stop-commands::` block whose token is random per run and is repeated in the line
+  that resumes commands, so no line of it can become a workflow command. For a prefix or escaping, its test feeds
+  `::error::` and `::set-output` lines and an encoded `%0A` line; for a block, its test feeds a line that looks like a
+  workflow command and checks that the line stays inside the block. A retry announcement is fixed text, never command
+  output.
+
+### Consequences
+
+- Good, because a workflow change meets the pedantic findings before merge although CI gates only the default persona.
+- Good, because no event value and no repository text in the log can turn into a script or a workflow command.
+- Bad, because the pedantic run is a review duty and not a gate, so a review that skips it lets a finding through.
+- Bad, because the two secrets that the auditor persona names stay outside a dedicated environment.
+- Bad, because the reporting-job rule does not cover the Gradle jobs, which run pull-request code with the optional
+  cache encryption key.
+
+### Confirmation
+
+Two rules have an automated check and the rest are review duties.
+
+- Automated: the zizmor step of the CI `lint` job runs the default persona, and a finding fails the job. The shell
+  tests of the scripts that write untrusted text feed the injection lines of the log rule for the form each script uses,
+  so a script of that kind without such a test is incomplete.
+- Review duty: the pedantic run, the accepted auditor findings, the shape of a reporting job and the injection test of
+  a new script.
+
+No check runs the pedantic or the auditor persona.
+
+## Pros and Cons of the Options
+
+### Only the default persona of zizmor clean, as the `lint` job gates it
+
+- Good, because a check already gates it and a review has nothing to add.
+- Bad, because the default persona suppresses what the pedantic one reports: in plan 01-10 it suppressed an
+  uncommented `issues: read` permission.
+- Bad, because plan 01-12 met undocumented permissions and missing concurrency limits that only the pedantic persona
+  reported, a standing requirement from earlier plans.
+
+### No secret for any job that runs pull-request code
+
+- Good, because it is one short rule with no exception to remember.
+- Bad, because the Gradle jobs of `ci.yml` run pull-request code and receive the optional cache encryption key, so the
+  rule would be false for them from the day it was written (quick task 261215-i6k found this in its first wording).
+
+### Both personas clean, with the rules for reporting jobs, event values and log text (chosen)
+
+- Good, because each rule names one failure that the phases met: an unexplained permission, piling runs, a token in a
+  reporting job, an event value in a script, a log line read as a command.
+- Good, because the accepted auditor findings are named, so a new one stands out in review.
+- Bad, because the pedantic run depends on the review, as the Consequences say.
+
+## More Information
+
+- Origin: the learnings of plans 01-09, 01-10, 01-12, 02-18 (threats T-02-42 and T-02-43) and 02-24, routed by the
+  interim retrospective of phases 1-3 of 2026-12-14 and recorded as an amendment of ADR-0001 by quick task 261215-i6k.
+- Moved by quick task 261216-k8z: this record supersedes that amendment, so that ADR-0001 keeps one reason to change,
+  the token permissions and the required contexts (ADR-0029). `checkAdrs` knows only whole-ADR supersession, so ADR-0001
+  stays `accepted` and its update note names the move.
+- Measured on 2026-12-16: the pedantic persona reports no finding, and the auditor persona reports six
+  `secrets-outside-env` findings, five for the cache encryption key in `ci.yml` and one for the token of the settings
+  drift check. Every workflow sets a `concurrency` group.
+- Revisit when a read-only reporting job needs a secret, a write permission or a comment, when the `lint` job gates on
+  the pedantic persona, or when the auditor persona reports a finding beyond the accepted ones.
+- The update of 2026-12-16 (quick task 261216-l5e) added a third form to the log rule, a decision of the author of the
+  same day: a listing inside a `::stop-commands::` block whose token is random per run.
+  `scripts/ci/functional-test-inputs.sh` already wrote its file listing that way (ADR-0033), while the rule named only a
+  fixed prefix and escaping.
