@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-15"
+date: "2026-12-16"
 decision-makers: ["repository author (decision D-21)"]
 ---
 
@@ -39,18 +39,9 @@ Two findings from the Phase 1 prototype contradict that wording:
   failure.
 - The repository ruleset requires exactly two contexts: `ci-success` and `governance-success`.
 
-Amendment of 2026-12-10 (author decision, recorded by quick task 261210-jq8): the `lint` job, which `ci-success`
-aggregates, runs the checks through `scripts/lint.sh --ci` in two steps, and developers run the same script,
-`mise x -- scripts/lint.sh`, before a push, so the two cannot drift. On 2026-11-24 a push failed the job on editorconfig-checker,
-which no local step ran. `--ci` never skips a step, and a local run skips only three named checks, each with a notice:
-the zizmor online audits without a GitHub token, the compose validation without docker, and the line-ending check
-while tracked files differ from `HEAD`. The job installs exactly the tools the script needs, and `scripts/test-lint.sh`
-fails when the two lists or the wiring drift. The script is a governed path
-([ADR-0015](0015-governance-hooks-for-worktrees-and-merges.md)). The job token is in the environment of the zizmor
-workflow step only (`scripts/lint.sh --ci zizmor`); a second workflow step runs every other check with
-`scripts/lint.sh --ci --skip zizmor` and has no token, so no other tool, not even an npm package or a shell test, can
-read it. `scripts/test-lint.sh` proves that the two invocations together cover every step once. Two steps replace the
-eleven former check steps, with log groups and a step summary in place of the per-step timings.
+Amendment of 2026-12-10 (author decision, recorded by quick task 261210-jq8): the job token of the `lint` job is in
+the environment of its zizmor workflow step only. No other step of the job has it, so no other tool, not even an npm
+package or a shell test, can read it. ADR-0036 decides how the job runs the lint checks.
 
 Amendment of 2026-12-15 (from the interim retrospective of phases 1-3 of 2026-12-14, recorded by quick task
 261215-i6k): every workflow passes the default and the pedantic persona of zizmor with no finding. Each permission
@@ -84,16 +75,15 @@ announcement is fixed text, never command output. The amendment adds rules and w
   not reported. A context that cannot pass could be worked around only by an administrator editing the ruleset for the
   time being, which the project never does to merge; the repair arrives in a pull request, whose own tree runs the
   repaired workflow.
-- Adding a lint check means adding a step function to `scripts/lint.sh`, and its tool to the script's tool list and to
-  the `install_args` of the `lint` job together. The workflow needs no other edit, and a step that exists only in the
-  script cannot be skipped by the job, because the job's two invocations are `zizmor` and everything but `zizmor`.
 
 ## More Information
 
 - Updated on 2026-12-02 (author decision, recorded by quick task 261202-9ls): the consequence that the required
   contexts bind administrators, after the `main` ruleset lost its bypass actor.
-- Updated on 2026-12-10 (author decision, recorded by quick task 261210-jq8): the `lint` job runs the shared script
-  `scripts/lint.sh --ci` in two steps; the usage is in the Lint section of [docs/tooling.md](../tooling.md#lint).
 - Updated on 2026-12-15 (recorded by quick task 261215-i6k): the amendment of the same day added the rules for the
   personas of zizmor, for a job that runs pull-request code and for untrusted text in the log of a workflow. No earlier
   rule changed.
+- Updated on 2026-12-16 (quick task 261216-doa): no decision changed. The lint decision of the amendment of 2026-12-10,
+  one script for the local run and the `lint` job, moved to ADR-0036, which supersedes it, because it changes with the
+  lint toolchain and not with the token permissions or the required contexts (ADR-0029, Rule 1). The rule that the job
+  token reaches the zizmor step alone stays here.
