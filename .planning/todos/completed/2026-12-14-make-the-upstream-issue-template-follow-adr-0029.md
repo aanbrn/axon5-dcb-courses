@@ -27,3 +27,14 @@ After ADR-0029 merges, in its own change: keep in the comment what shapes the dr
 that wins, the sections) and replace the process rules with one pointer to their owner, chosen together with the review
 brief owner (see the todo for the skill `upstream-contribution`). Review the change with the review question of
 ADR-0029.
+
+## Outcome
+
+2026-12-16, quick task 261216-neh: `docs/templates/upstream-issue.md` keeps its skeleton, byte-identical, and a
+five-line comment that says who reads the draft, where it is filled and that an issue form's layout wins, the one rule
+it owns alone. One sentence points to ADR-0030, which decides how the draft reads (as a user who hit the problem would
+write it), what stays in the record and how the draft is searched for, reviewed, approved and published. The restated
+approval, forum, search, review, footer and plain-text rules went to ADR-0030, and the privacy rule is written once, in
+the Publication paragraph of `docs/templates/upstream-record.md`. The review question of ADR-0029 answered yes to all
+three questions; the one place that could read as a mention (the directory `docs/upstream/`, in prose and with no link)
+is recorded in the SUMMARY of the task.
