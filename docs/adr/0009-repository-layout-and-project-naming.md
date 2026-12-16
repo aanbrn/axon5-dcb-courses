@@ -44,8 +44,6 @@ Four questions followed:
   2026-12-05).
 - Contracts split by message kind into four modules (chosen), versus one contracts module with a kernel and packages whose
   boundaries only Konsist enforces, versus modules by domain area (course, student, subscription).
-- Framework annotations as `compileOnly` metadata in the contracts (chosen), versus pure Kotlin contracts with names and tags
-  registered in the services, versus deciding by spike.
 - The Axon wiring in `backend/command-service`, a plain library in Phase 2 (chosen), versus keeping it in the spike directory
   until the Spring Boot command service exists.
 
@@ -83,12 +81,6 @@ place and makes the dependency graph readable.
 - **Contracts by message kind (D-02).** The kernel holds the TypeID IDs, the tag registry and the shared `Rejection` and
   result base types. Commands, events and queries are three more modules. The graph shows the CQRS boundaries: the
   query service depends on events and queries, and the BFF on commands and queries but not on events.
-- **Metadata only (D-04, D-44).** The contracts may carry Axon and Jackson annotations, with the libraries as
-  `compileOnly` dependencies, so a contracts module has no framework at runtime. `ContractsArchitectureTest` enforces it
-  and the author accepted its scope when it was written: Spring is banned in every source set, while Axon and Jackson
-  imports are banned in `src/main` only, restricted to the annotation packages. A contracts build script may declare an
-  Axon or Jackson library as `compileOnly`, `testImplementation` or `testRuntimeOnly`, never as `implementation`, `api`
-  or `runtimeOnly`.
 - **The command service starts as a library (D-43).** The `KotlinTagResolver`, the decision-capture decorator, the
   handling-side retry and the permanent Axon Server tests live in `backend/command-service`, a plain Kotlin library in
   Phase 2. Phase 3 turns it into the Spring Boot command service.
@@ -190,9 +182,8 @@ paths.
 
 ### Confirmation
 
-- `ContractsArchitectureTest` in `:architecture-rules` checks the import rules, the allowed configurations in the
-  contracts build scripts and that exactly the four contracts modules have a build script. `check` runs it with every
-  other suite.
+- `ContractsArchitectureTest` in `:architecture-rules` checks that exactly the four contracts modules have a build
+  script. `check` runs it with every other suite.
 - `MessageArchitectureTest` checks that a production message lives in the contracts module of its kind.
 - The layout comment in `settings.gradle.kts` states the mapping, and a new module that breaks it fails review.
 
@@ -252,13 +243,6 @@ paths.
 ### Contracts by domain area
 
 - Bad, because DCB decisions span entities, so a course or student module would cut across the decisions it serves.
-
-### `compileOnly` annotations
-
-- Good, because the contracts carry names, versions and tags as metadata and no framework at runtime.
-- Bad, because the contracts compile against the framework, so a rule is needed to keep any other import out.
-- Pure Kotlin contracts would register names and tags in the services, away from the types they describe. Deciding by spike
-  was not needed: the spikes confirmed that the annotations work as metadata (spike 002).
 
 ### The wiring in `backend/command-service`
 
