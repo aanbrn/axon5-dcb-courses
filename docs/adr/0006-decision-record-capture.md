@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-23"
+date: "2026-12-16"
 decision-makers: ["repository author"]
 ---
 
@@ -53,19 +53,9 @@ How the pieces fit:
   no event, after waits of 10 ms that double up to 640 ms, about 1.3 s in all, and the waits hold no thread
   (`firstEventOf`). The original failure is always re-raised. When no event is readable by the last read, or a read
   fails, the record names no conflicting event and a warning is logged.
-- **Retries on the handling side.** A `RetryingCommandBus` is registered as a `CommandBus` decorator at order
-  `Int.MIN_VALUE + 10`, with a filtering policy on `AppendEventsTransactionRejectedException`, a maximum number of
-  attempts and exponential backoff. That order puts it below the `DistributedCommandBus`
-  (`Int.MIN_VALUE + 50`), so it wraps the local segment and sees the real, typed exception. Axon's default retry sits at
-  the dispatch side, where the conflict arrives as `CommandExecutionException` carrying AXONIQ-4005 and only the text of
-  the original, the type erased (UP-0003): a policy there that checks the type never retries, and one that matches the
-  message text does, as an experiment of 2026-11-28 showed. No `RetryScheduler` component is registered, because that
-  would add the outer, dispatch-side retry as well.
-  [ADR-0024](0024-bounded-conflict-retry-and-typed-overload.md) refines this retry with a configurable bound, capped
-  full-jitter back-off and a typed overload on exhaustion, and weighs the dispatch-side options.
-- **Creation commands.** A command that sources nothing appends with `AppendCondition.none()`, so there is no
-  consistency check at all, and two concurrent creations of the same ID both succeed. A creation slice that needs a
-  "does not exist yet" guarantee must source its own criteria, for example the course tag.
+- **Retries.** Each retry of a conflict, which [ADR-0024](0024-bounded-conflict-retry-and-typed-overload.md) places and
+  bounds, is a new attempt of the same command: the decorator writes a record of its own for it and numbers the
+  attempts of one command by the command identifier.
 
 ### Consequences
 
@@ -74,10 +64,8 @@ How the pieces fit:
 - Good, because every retry is a full record with its own marker and outcome, tied together by the command identifier.
 - Bad, because `EventStorageEngine` and its nested `AppendTransaction` are `@Internal` ("may undergo breaking changes"),
   so any Axon release can break the decorator without a deprecation period.
-- Bad, because the retry placement depends on the order constant of the `DistributedCommandBus`, an implementation detail
-  of Axon.
 - Bad, because decisions that source nothing leave a gap that the decorator cannot close: it records them, but no
-  invariant protects them.
+  invariant protects them (see Creation slices in [ADR-0026](0026-one-narrow-decision-model-per-slice.md)).
 - Bad, because a conflict whose event Axon Server does not show yet delays the failure, and with it the retry, by the
   repeated reads: one wait of 10 ms covered every miss observed, and the waits add up to about 1.3 s at most.
 
@@ -133,15 +121,19 @@ How the pieces fit:
   (the wiring lives in `backend/command-service`).
 - Upstream records: [UP-0001](../upstream/0001-decision-capture-extension-point.md) (public extension point),
   [UP-0002](../upstream/0002-conflict-diagnosis-completion-exception.md) (the diagnosing engine does not unwrap
-  `CompletionException`), [UP-0003](../upstream/0003-remote-conflict-classification.md) (the dispatch side can
-  recognise a remote conflict only by its message text, not by its type) and
-  [UP-0015](../upstream/0015-conflict-read-before-visibility.md) (Axon Server can reject an append before the
-  conflicting event is readable, so the engine reads beyond the marker again).
+  `CompletionException`) and [UP-0015](../upstream/0015-conflict-read-before-visibility.md) (Axon Server can reject an
+  append before the conflicting event is readable, so the engine reads beyond the marker again).
 - Revisit this decision when Axon publishes a supported extension point (switch the decorator to it and close UP-0001),
   or when an Axon update changes `EventStorageEngine` so that the capture test cannot be repaired cheaply (then evaluate
   per-slice stamping).
 - The update of 2026-11-28 (quick task 261128-e19) changed no decision. It added the repeated read of the conflicting
   event and the delay it can add, which commit `7941ef2` introduced after `DecisionCaptureIntegrationTest` had failed
-  in four of five runs (UP-0015), stated that a dispatch-side policy can recognise a remote conflict by its message
-  text, as the experiment of quick task 261128-9ax showed (UP-0003), and brought Confirmation in line with the test,
-  which has raced twelve creations of one course name since plan 03-11.
+  in four of five runs (UP-0015), and brought Confirmation in line with the test, which has raced twelve creations of one
+  course name since plan 03-11.
+- The update of 2026-12-16 (quick task 261216-k8v) changed no decision. The bullet on retries had restated the placement
+  of the retry, which ADR-0024 owns, and had drifted from it: it still named the retrying bus of Axon with its back-off,
+  which ADR-0024 replaced on 2026-12-05. The bullet now keeps only what capture needs and cites ADR-0024. The
+  consequence on the order constant, the entry of the remote-conflict record and the dispatch-side statement of the
+  update of 2026-11-28 left with the copy. The rule that a creation slice sources its own criteria moved to ADR-0026,
+  the record of the slice model, and the consequence on decisions that source nothing cites it, so that each rule has
+  one owner (ADR-0029).

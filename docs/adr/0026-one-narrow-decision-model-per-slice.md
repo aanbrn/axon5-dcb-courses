@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-01"
+date: "2026-12-16"
 decision-makers: ["repository author (decision D-26 of phase 03)"]
 ---
 
@@ -73,6 +73,11 @@ tests exercise, and shows the framework without a layer of the project's own bet
 - **The decision model.** A class annotated `@EventSourced(idType = ...)`, with a companion `@EventCriteriaBuilder` method
   `criteria` that is the whole boundary, and `@EventSourcingHandler` methods that fold only what the rule needs. Exactly
   one such class lives in each slice.
+- **Creation slices.** A command that sources nothing appends with `AppendCondition.none()`, which the store checks
+  against nothing, so two concurrent creations of the same ID both succeed. A slice that creates an entity and needs the
+  guarantee that it does not exist yet therefore sources the creation event tagged with the ID it creates, as
+  `createcourse` and `registerstudent` do in the table below: a creation of an ID that exists is rejected, and of two
+  concurrent creations of one ID the later append conflicts.
 - **The creator** (amendment of 2026-11-26). The only creator of a model is a `@ForcedEntityCreator` constructor without
   a payload, and an `@InjectEntityId` parameter is allowed: the create-course and the subscribe models take their key,
   the registration and the unsubscribe models take nothing, because the unsubscribe model never reads its key. No second
@@ -180,3 +185,5 @@ tests exercise, and shows the framework without a layer of the project's own bet
   aggregates as a scenario for a reader who knows aggregates and not DCB, moved it to the start of the Context and put
   the rest of the Context, unchanged, under In this project. Diagrams, code and the comparison across scenarios follow
   with DOC-07 and DOC-08 in Phase 13.
+- The update of 2026-12-16 (quick task 261216-k8v) changed no decision. It added the bullet Creation slices: the rule,
+  found by spike 001, was stated in ADR-0006 until then and now has one owner, the record of the slice model (ADR-0029).
