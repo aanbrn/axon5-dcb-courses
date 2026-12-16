@@ -321,7 +321,7 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
 
 ## Lint
 
-`scripts/lint.sh` holds every check of the CI Lint job (ADR-0001). The job runs it with `--ci`, and you run it before a
+`scripts/lint.sh` holds every check of the CI Lint job (ADR-0036). The job runs it with `--ci`, and you run it before a
 push, so the local run and the job cannot drift apart. It lints every tracked file, whatever your change touched. The
 pre-commit hook screens only the staged files, so it does not replace the script. Commit first and then run:
 
@@ -1277,9 +1277,10 @@ to the base commit passed.
   required contexts included, apply to administrators too, and it dismisses stale approvals when new commits are pushed.
   It requires no approving review, no code-owner review and no approval of the last push, because with one maintainer
   GitHub does not accept an author's approval of their own pull request; the reasoning and the consequence for a
-  required check that cannot pass are in [ADR-0003](adr/0003-governance-gate-trust-boundary.md) (amendment of
-  2026-12-02). OpenSSF Scorecard's Branch-Protection check therefore stays at 4 and its alert stays open: Scorecard
-  counts a tier only when every earlier tier is fully met, tier 2 asks for a required approval and approval of the last
+  required check that cannot pass are in
+  [ADR-0037](adr/0037-main-ruleset-binds-administrators-and-requires-no-approval.md). OpenSSF Scorecard's
+  Branch-Protection check therefore stays at 4 and its alert stays open: Scorecard counts a tier only when every
+  earlier tier is fully met, tier 2 asks for a required approval and approval of the last
   push, and administrators and stale review dismissal belong to tier 5 (see
   [Branch-Protection](https://github.com/ossf/scorecard/blob/main/docs/checks.md#branch-protection)). A change to the
   declared ruleset takes effect only when the author runs

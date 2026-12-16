@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Runs the checks of the CI Lint job over every tracked file (ADR-0001, amendment of 2026-12-10). The Lint job runs it
+# Runs the checks of the CI Lint job over every tracked file (ADR-0036). The Lint job runs it
 # with `--ci`; developers run `mise x -- scripts/lint.sh` before a push, so the two cannot drift apart. Every step runs
 # even when an earlier one failed, and the run ends with one summary. Nothing is installed or changed: the script calls
 # the tools by their bare names, as `scripts/format-staged.sh` does, and never calls mise.
