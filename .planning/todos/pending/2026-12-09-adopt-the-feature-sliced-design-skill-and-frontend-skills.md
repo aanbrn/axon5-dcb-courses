@@ -27,7 +27,7 @@ must not decide it by default.
 
 ## Solution
 
-- Ask the maintainers of feature-sliced/skills about a license early, through the ADR-0013 upstream steps (search for
+- Ask the maintainers of feature-sliced/skills about a license early, through the ADR-0030 upstream steps (search for
   an existing question first, a short question issue, the author's approval before posting), so the answer is there
   when the frontend phase starts. Until then, at most a local, uncommitted `npx skills add feature-sliced/skills`.
 - Before adoption, read each skill in full and check it against the project decisions: the Steiger configuration, the

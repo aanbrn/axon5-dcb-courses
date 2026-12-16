@@ -26,6 +26,6 @@ On 2026-11-30 no upstream issue asked for a configurable output path (searched s
 
 When phase 8 implements AIDEV-02, move verify-touched-modules and the vendored skill into the plugin and update
 `agent_skills`, ADR-0014 and ADR-0043. For spike-findings, check whether a later GSD release lets spike-wrap-up write
-into the plugin; if not and the plugin move needs it, propose a configurable output location upstream (ADR-0013
+into the plugin; if not and the plugin move needs it, propose a configurable output location upstream (ADR-0030
 process: search first, issue with the concrete case, draft reviewed before posting), or keep the spike-findings
 exception with that reason recorded.

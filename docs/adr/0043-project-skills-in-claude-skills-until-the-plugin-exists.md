@@ -59,7 +59,7 @@ group. `.planning/REQUIREMENTS.md` says so.
   row. The author named the path in the task of 2026-11-30.
 - **`upstream-contribution`, `orchestrate-gsd` and `reconcile-knowledge` (2026-12-10).** Three skills, each a single
   `SKILL.md`, that serve the orchestrating session. `upstream-contribution` holds the working details of every text or
-  patch that goes upstream, on top of ADR-0013. `orchestrate-gsd` holds how the orchestrating session runs GSD workflows
+  patch that goes upstream, on top of ADR-0030. `orchestrate-gsd` holds how the orchestrating session runs GSD workflows
   where the project refines them. `reconcile-knowledge` holds the knowledge reconciliation of ADR-0032. An audit of the
   Claude Code memory of this project found procedures that lived on one machine only, and the frequency rule, which the
   routing of the `reconcile-knowledge` skill owns (ADR-0032), sent each of them to a skill. The skills are reviewed

@@ -447,7 +447,7 @@ Why: an independent model family should review the plans in `/gsd-review --phase
 - What goes to OpenAI: the review prompt, which holds the planning files listed above, and every file that Codex reads
   while it checks claims. The author approved this on 2026-12-10. GSD's destination consent check (`egress_host_changed`)
   runs only for HTTP lanes and installed third-party reviewer capabilities, so it does not cover this first-party lane,
-  which runs the local `codex` binary under the signed-in ChatGPT account. This ADR and ADR-0013 record the approval
+  which runs the local `codex` binary under the signed-in ChatGPT account. This ADR and ADR-0030 record the approval
   instead.
 - The sandbox. `codex exec` runs in a read-only sandbox by default and the lane passes no sandbox option; the
   setup in `docs/tooling.md`, section "Reviews", keeps it read-only. The read-only sandbox stops writes and network access of

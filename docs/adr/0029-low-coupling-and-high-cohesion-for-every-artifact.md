@@ -33,8 +33,7 @@ artifact is created and not by a later clean-up.
 - Catch a violation when an artifact is created, not by a clean-up afterwards.
 - Change a rule in one place.
 - Use a check where the form of the text decides reliably, and a review question where judgment is needed.
-- Models give findings only, never a verdict on clarity; the author alone confirms that a text is clear
-  ([ADR-0013](0013-upstream-records-and-workaround-markers.md), second amendment of 2026-12-12).
+- Models give findings only, never a verdict on clarity; the author alone confirms that a text is clear (ADR-0044).
 - No baseline, exclusion or relaxed gate for the check.
 - Installed GSD files cannot be edited, so the rule cannot reach them.
 

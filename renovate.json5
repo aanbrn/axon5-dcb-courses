@@ -111,7 +111,7 @@
       // the binaries, so its publish time is a conservative release timestamp for the cooldown. Renovate reads only its
       // registry metadata and never installs it.
       customType: "regex",
-      description: "CodeRabbit CLI version in mise.upstream.toml (opt-in upstream mise environment, ADR-0013)",
+      description: "CodeRabbit CLI version in mise.upstream.toml (opt-in upstream mise environment, ADR-0030)",
       managerFilePatterns: ["/^mise\\.upstream\\.toml$/"],
       matchStrings: ['\\[tools\\."http:coderabbit"\\]\\s+version = "(?<currentValue>[^"]+)"'],
       depNameTemplate: "coderabbit",

@@ -24,4 +24,4 @@ inferred from timing (debug session .planning/debug/resolved/decision-capture-co
 TBD. Hints from the debug session: reproducing it needs a slower winning write (larger or more events, more tags) or a
 faster read; the in-project race (DecisionCaptureIntegrationTest, 11 conflicting creations of one course name behind a
 barrier) reproduced ~4/5 before the fix. Scratch code and logs: ~/.cache/axon5-dcb-courses/decision-capture-fix/up0015/.
-Once reproducible, publish the draft per ADR-0013 (author approval, AI-assistance disclosure, self-contained text).
+Once reproducible, publish the draft per ADR-0030 (author approval, AI-assistance disclosure, self-contained text).
