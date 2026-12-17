@@ -7,11 +7,10 @@ description: "An admin creates a course with an ID, a name and a capacity; the d
 
 ## Command
 
-`CreateCourse`: the caller asks the command service to create a course with a client-generated ID, a name and a capacity
-between 1 and 1000. The caller is an admin, who reaches the command service through the BFF from Phase 5; until then the
-command is sent directly. The result is `Created` or a rejection with a stable code. The name is trimmed and length-limited, and the
-capacity is range-checked, before the command exists, so the decision never sees a blank name or a capacity outside
-the range.
+`CreateCourse`: the caller asks the command service to create a course with a client-generated ID, a name and a
+capacity. The caller is an admin, who reaches the command service through the BFF from Phase 5; until then the command
+is sent directly. The result is `Created` or a rejection with a stable code. The name and the capacity are valid before
+the command exists (ADR-0022), so the decision never sees an invalid value.
 
 Two rules guard the creation, and they are checked in a fixed order: an existing course ID is reported before a taken
 name, so the same repeated command always yields the same code. A name is compared by its normalised form (ADR-0039),
