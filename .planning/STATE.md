@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-16T09:27:01.267Z"
+last_updated: "2026-12-17T01:26:00.274Z"
 last_activity: 2026-12-16
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 91f77b3ade93774114ce1fffda14d751be992b79
+state_head: 0a1977b6e5f4fe2c95bea23f6d0df95bfe27d1fe
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-16 - Completed quick batch 261216-nec: ADR-0029 batch 4 (ADR-0044 and nine artifacts cite their owners)
+Last activity: 2026-12-17 - Completed quick task 261216-poq: Submit the Gradle dependency graph for vulnerability alerts (ADR-0045)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -175,7 +175,6 @@ Recent decisions affecting current work:
 - [2026-12-16] [upstream] Send the GSD fix PR for 7119 fenced-block blank lines — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7119-fenced-block-blank-lines.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7129 special output targets — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7129-special-output-targets.md)
 - [2026-12-16] [docs] State the one-run-reports-every-check rule in ADR-0034 — [todo file](.planning/todos/pending/2026-12-16-state-the-one-run-reports-every-check-rule-in-adr-0034.md)
-- [2026-12-16] [ci] Submit the Gradle dependency graph for vulnerability alerts — [todo file](.planning/todos/pending/2026-12-16-submit-the-gradle-dependency-graph-for-vulnerability-alerts.md)
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
 - [2026-12-17] [backend] Keep axoniq-testcontainer off the runtime classpath — [todo file](.planning/todos/pending/2026-12-17-keep-axoniq-testcontainer-off-the-runtime-classpath.md)
 
@@ -459,6 +458,7 @@ Recent decisions affecting current work:
 | 261216-nej | Make config/vale/README.md follow ADR-0029 | 2026-12-16 | 65b178a2 | [261216-nej-make-config-vale-readme-md-fo](./quick/261216-nej-make-config-vale-readme-md-follow-adr-0029-todo-planning-tod/) |
 | 261216-nek | Remove the copies of ADR-0037 and ADR-0039 rules | 2026-12-16 | 36db353a | [261216-nek-remove-the-copies-of-adr-0037](./quick/261216-nek-remove-the-copies-of-adr-0037-and-adr-0039-rules-todo-planni/) |
 | 261216-nel | Repoint the remaining ADR-0013 citations to ADR-0030, ADR-0031 and ADR-0044 | 2026-12-16 | d320f921 | [261216-nel-repoint-the-remaining-citatio](./quick/261216-nel-repoint-the-remaining-citations-of-adr-0013-for-rules-that-b/) |
+| 261216-poq | Submit the Gradle dependency graph for vulnerability alerts (ADR-0045) | 2026-12-17 | 0a1977b6 | [261216-poq-submit-the-gradle-dependency-graph-for-v](./quick/261216-poq-submit-the-gradle-dependency-graph-for-v/) |
 
 ## Deferred Items
 
