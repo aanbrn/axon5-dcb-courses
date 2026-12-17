@@ -22,22 +22,8 @@ gradle/libs.versions.toml, a tool key of mise.toml, `mise` for the mise version 
 mise.toml), or `gradle`, `java`, `node`, or `action:<owner>/<repo>` for a GitHub action. A record whose product has no
 pinned key, such as colima, never matches the advisory; that is fine, say so in the Symptom section.
 
-Status lifecycle: open -> reported -> fixed-upstream -> workaround-removed, or wont-fix.
-- open: found and recorded, not yet reported upstream.
-- reported: moving here needs the issue or pull request URL in `upstream` and the date in `reported`, and the Prior
-  reports section; the check fails without them. A link to an existing upstream issue counts, with that issue's opening
-  date.
-- fixed-upstream: a released version contains the fix; the workaround is still in the code.
-- workaround-removed: the workaround is gone from the code, no marker is left and the Removal criteria are met.
-- wont-fix: upstream declined. A wont-fix record with `workaround: true` keeps its markers, because the workaround is
-  now permanent.
-Every status but open also needs the Prior reports section below; the check fails without it, and fails an empty one in
-any status.
-
-Workaround and markers: a record with `workaround: true` and any status but workaround-removed needs at least one
-`UPSTREAM: UP-NNNN` comment (with the record's own number) next to the workaround in the code or configuration. A
-record with `workaround: false`, or with status workaround-removed, has none. List every marker location in the
-Workaround section.
+Status and markers: set `status` and `workaround`, and place the `UPSTREAM: UP-NNNN` markers, by the Lifecycle and
+Markers rules of ADR-0013.
 
 Publication: ADR-0030 decides how an upstream text or patch for this record is searched for, reviewed, approved and
 published, and how a maintainer's response is answered. Keep tokens, local paths with user names, e-mail addresses and
