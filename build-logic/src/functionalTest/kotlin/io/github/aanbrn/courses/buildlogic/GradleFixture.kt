@@ -59,12 +59,15 @@ class GradleFixture(
 ) {
     private val buildLogic = requiredProperty("buildLogic")
     private val repoRoot = Path.of(requiredProperty("repoRoot"))
-    private val mirrorArguments =
-        if (mavenCentralMirror) {
-            listOf("--init-script", repoRoot.resolve(MAVEN_CENTRAL_MIRROR_SCRIPT).toString())
-        } else {
-            emptyList()
-        }
+    // The flags of every run: the configuration cache and isolated projects, and the mirror script when the switch is
+    // on.
+    private val fixedArguments =
+        listOf("--configuration-cache", "--isolated-projects", "--stacktrace", "--console=plain") +
+            if (mavenCentralMirror) {
+                listOf("--init-script", repoRoot.resolve(MAVEN_CENTRAL_MIRROR_SCRIPT).toString())
+            } else {
+                emptyList()
+            }
     private val includedBuildLock = Path.of(buildLogic, "build", "tmp", "functionalTest", "included-build.lock")
     private val includedProjects = mutableListOf<String>()
     private var holdsLock = false
@@ -184,11 +187,7 @@ class GradleFixture(
                 }
                 testKitDir()?.let(::withTestKitDir)
             }
-            .withArguments(
-                args.toList() +
-                    listOf("--configuration-cache", "--isolated-projects", "--stacktrace", "--console=plain") +
-                    mirrorArguments,
-            )
+            .withArguments(args.toList() + fixedArguments)
             .withEnvironment(
                 System.getenv() +
                     ("GRADLE_RO_DEP_CACHE" to requiredProperty("outerGradleCaches")) +
