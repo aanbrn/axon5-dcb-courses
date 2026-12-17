@@ -30,9 +30,8 @@ class CiMavenMirrorFunctionalTest {
 
     // The subject is the repositories of the real included build-logic build, so every test includes it, the
     // configuration cache test too: the init script must also be compatible with the included build. The subject is
-    // also
-    // the repository order with and without the script, so the fixture opts out of the mirror switch of the run, which
-    // would add the script to the runs that must go without it.
+    // also the repository order with and without the script, so the fixture opts out of the mirror switch of the run,
+    // which would add the script to the runs that must go without it.
     private val fixture by lazy {
         GradleFixture(projectDir, includeBuildLogic = true, mavenCentralMirror = false).apply {
             file("build.gradle.kts", "${GradleFixture.HEADER}\n")

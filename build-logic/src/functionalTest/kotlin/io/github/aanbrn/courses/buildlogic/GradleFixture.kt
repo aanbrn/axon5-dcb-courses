@@ -59,8 +59,8 @@ class GradleFixture(
 ) {
     private val buildLogic = requiredProperty("buildLogic")
     private val repoRoot = Path.of(requiredProperty("repoRoot"))
-    // The flags of every run: the configuration cache and isolated projects, and the mirror script when the switch is
-    // on.
+    // The flags of every run: the configuration cache and isolated projects, plus the mirror script when the switch
+    // is on.
     private val fixedArguments =
         listOf("--configuration-cache", "--isolated-projects", "--stacktrace", "--console=plain") +
             if (mavenCentralMirror) {
