@@ -6,6 +6,10 @@ severity: minor
 files:
   - .claude/skills/spike-findings-axon5-dcb-courses/SKILL.md
   - docs/adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md
+  - .claude/skills/spike-findings-axon5-dcb-courses/references/decision-capture-and-retries.md
+  - .claude/skills/spike-findings-axon5-dcb-courses/references/kotlin-ids-tags-serialization.md
+  - .claude/skills/spike-findings-axon5-dcb-courses/references/axon-server-runtime.md
+  - .claude/skills/spike-findings-axon5-dcb-courses/references/container-images.md
 ---
 
 ## Problem
@@ -46,3 +50,14 @@ in ADR-0006:66-68. Give it one owner (see the ADR-0006 todo).
 
 The ADR-0006 todo is closed: quick task 261216-k8v moved the creation-slice rule into ADR-0026, bullet Creation slices,
 and ADR-0006 now cites it. ADR-0026 is the owner that the finding above asks for (recorded by quick task 261216-l5e).
+
+## Outcome
+
+2026-12-17, quick task 261217-kez: the open question is answered with pointers. The requirements, the reference index
+and the four references cite ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0011, ADR-0024, ADR-0025, ADR-0026 and
+ADR-0042, the Removal criteria of UP-0026 and the rule on `!!` in `.planning/codebase/CONVENTIONS.md`, and keep the
+observed facts, error messages, measurements and spike snippets word for word. Four stale copies became citations of
+their current owners: the classic image store, the retry in Axon's own chain, the Jackson mix-ins and the `env_file`
+token. The edits survive the spike-wrap-up workflow, which skips the processed spikes and rewrites a reference only when
+a new spike joins its area. ADR-0029 review: one purpose, yes; no rule written only here, yes; links one way to the
+owners, yes, with no cycle. The SUMMARY lists every citation.
