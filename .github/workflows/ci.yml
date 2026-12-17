@@ -264,22 +264,22 @@ jobs:
         if: steps.suite-inputs.outputs.skip != 'true'
         uses: ./.github/actions/maven-central-mirror # zizmor: ignore[self-repository]
 
-      # The fixtures' own dependency cache, about 430 MB. It must be theirs: they resolve from `mavenCentral()`, Gradle
-      # keys its dependency cache per repository, and the outer Gradle home resolved everything through the mirror, so
-      # its read-only cache serves the fixtures nothing. The mirror init script is not installed into the TestKit home,
-      # because CiMavenMirrorFunctionalTest proves the declared repositories without it and the cached entries were
-      # written under `mavenCentral()`. On the runner it saves only about 10 s of downloads per fork, net about 15 s on
-      # the critical fork, and the summed class time normalised by each run's speed factor is the same cold and warm
-      # (927 s against 925 s, debug session `testkit-warm-cache-no-gain`), because the runner reaches Maven Central at
-      # data-centre speed. It is kept because it spares Maven Central about 400 MB per run. The lock and cleanup files
-      # are deleted before the save. See the two ADR-0010 amendments of 2026-12-02.
+      # The fixtures keep a dependency cache of their own, the `caches/modules-2` of the TestKit home. On CI the fixture
+      # builds resolve through the Maven Central mirror, which GradleFixture adds to each build when the `Functional
+      # tests` step below switches it on. It is not a file in the TestKit home's `init.d`: that would reach the runs of
+      # CiMavenMirrorFunctionalTest too, whose subject is the declared repositories without the script. Gradle keys
+      # cached metadata per repository, so the mirror script is part of the key below: it defines the repository the
+      # entry was written under. The cache spares the downloads from the mirror and, between dependency updates, the
+      # downloads of CiMavenMirrorFunctionalTest's declared-repository runs from Maven Central. The lock and cleanup
+      # files are deleted before the save. Sizes, timings and the reasons for keeping the cache are in ADR-0033; the
+      # mirror and its retry are in ADR-0016.
       - id: testkit-deps
         if: steps.suite-inputs.outputs.skip != 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ${{ runner.temp }}/gradle-test-kit/caches/modules-2
-          key: testkit-deps-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'platform/build.gradle.kts', 'build-logic/*.gradle.kts', 'build-logic/src/**') }}
+          key: testkit-deps-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'platform/build.gradle.kts', 'build-logic/*.gradle.kts', 'build-logic/src/**', 'scripts/ci/maven-central-mirror.init.gradle.kts') }}
           restore-keys: testkit-deps-${{ runner.os }}-
 
       # A watchdog dumps every live JVM, the test workers included, once 18 minutes into the step, beyond any normal run
@@ -293,6 +293,9 @@ jobs:
           # Step level, because job-level `env` cannot read the `runner` context. build-logic/build.gradle.kts hands it
           # to the fixtures as their TestKit home.
           COURSES_TESTKIT_DIR: ${{ runner.temp }}/gradle-test-kit
+          # build-logic/build.gradle.kts hands it to GradleFixture, which then adds the Maven Central mirror init script
+          # to every fixture build except those of CiMavenMirrorFunctionalTest (ADR-0016).
+          COURSES_TESTKIT_MAVEN_MIRROR: "true"
         run: |
           scripts/ci/dump-java-processes.sh --after 1080 \
             build-logic/build/functional-test-diagnostics/watchdog "$COURSES_TESTKIT_DIR" &
