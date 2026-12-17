@@ -628,8 +628,9 @@ empty or absent.
 - After merging, every other checkout's doctor fails with "installed GSD <old> differs from `governance/gsd-version`
   <new>" and prints the reinstall command for `<pin>` as its fix. Run it and re-run doctor. An installation ahead of the
   pin fails the same way, so a new release reaches a checkout only through the pin.
-- Security pull requests: Renovate skips the cooldown for a vulnerability fix, but the rule never automerges and the
-  label is still required.
+- No vulnerability alert reaches the pin, because the dependency graph does not read `governance/gsd-version`. A fixed
+  release arrives as the normal update described above. [ADR-0045](adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md#decision-outcome)
+  decides what the alerts cover.
 
 ## Reviews
 
