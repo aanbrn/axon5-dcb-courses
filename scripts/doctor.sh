@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Diagnoses the development environment and says how to fix every problem (TOOL-03, D-27). It runs every
-# check, prints each as ok, warn, fail or skip with the exact fix command, exits 1 when any check fails,
-# and changes nothing: no install, update, start, pull or write. The fix lines are suggestions for you.
+# Diagnoses the development environment and says how to fix every problem (TOOL-03, D-27). ADR-0034 decides
+# how a run reports its checks. It prints each as ok, warn, fail or skip with the exact fix command, exits 1
+# when any check fails, and changes nothing: no install, update, start, pull or write. The fix lines are
+# suggestions for you.
 #
 # Which checks live where (D-48, one implementation per check):
 #   - This script runs only what must work before Gradle can start (mise and its tools, a Java runtime

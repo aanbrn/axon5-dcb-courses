@@ -540,8 +540,8 @@ Desktop is available on the author's machine.
 ## Environment check (doctor)
 
 `scripts/doctor.sh` diagnoses the environment and prints every check as `ok`, `warn`, `fail` or `skip`, with the exact
-command that fixes it. It exits with a non-zero status when a check fails. One run reports every check instead of
-stopping at the first failure. What a run may touch and what it must never print are decided in
+command that fixes it. It exits with a non-zero status when a check fails. How a run reports its checks, what it may
+touch and what it must never print are decided in
 [ADR-0034](adr/0034-doctor-diagnoses-the-environment.md#decision-outcome); the Platform token is only classified as set,
 empty or absent.
 
