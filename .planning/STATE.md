@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-17T02:44:19.901Z"
+last_updated: "2026-12-17T04:25:37.737Z"
 last_activity: 2026-12-17
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 9a34d155dc70bee1730e2aaeb1bd18b0b229468b
+state_head: 5b5f699bb72d7ed203658c8cb67819c9e78ab5f7
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-17 - Completed quick task 261217-cas: Fix the transitive Guava alert and record how transitive alerts are fixed (ADR-0045)
+Last activity: 2026-12-17 - Completed quick task 261217-e8o: Upgrade Axon Framework and Axoniq Framework to 5.4.3 and lift the UP-0021 hold
 
 Progress: [██░░░░░░░░] 23%
 
@@ -462,6 +462,7 @@ Recent decisions affecting current work:
 | 261216-nel | Repoint the remaining ADR-0013 citations to ADR-0030, ADR-0031 and ADR-0044 | 2026-12-16 | d320f921 | [261216-nel-repoint-the-remaining-citatio](./quick/261216-nel-repoint-the-remaining-citations-of-adr-0013-for-rules-that-b/) |
 | 261216-poq | Submit the Gradle dependency graph for vulnerability alerts (ADR-0045) | 2026-12-17 | 0a1977b6 | [261216-poq-submit-the-gradle-dependency-graph-for-v](./quick/261216-poq-submit-the-gradle-dependency-graph-for-v/) |
 | 261217-cas | Fix the transitive Guava alert and record how transitive alerts are fixed (ADR-0045) | 2026-12-17 | 9a34d155 | [261217-cas-fix-the-first-dependabot-alert-transitiv](./quick/261217-cas-fix-the-first-dependabot-alert-transitiv/) |
+| 261217-e8o | Upgrade Axon Framework and Axoniq Framework to 5.4.3 and lift the UP-0021 hold | 2026-12-17 | 5b5f699b | [261217-e8o-upgrade-axon-framework-and-axoniq-framew](./quick/261217-e8o-upgrade-axon-framework-and-axoniq-framew/) |
 
 ## Deferred Items
 
