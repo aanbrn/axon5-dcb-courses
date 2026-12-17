@@ -177,6 +177,7 @@ Recent decisions affecting current work:
 - [2026-12-16] [docs] State the one-run-reports-every-check rule in ADR-0034 — [todo file](.planning/todos/pending/2026-12-16-state-the-one-run-reports-every-check-rule-in-adr-0034.md)
 - [2026-12-16] [ci] Submit the Gradle dependency graph for vulnerability alerts — [todo file](.planning/todos/pending/2026-12-16-submit-the-gradle-dependency-graph-for-vulnerability-alerts.md)
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
+- [2026-12-17] [backend] Keep axoniq-testcontainer off the runtime classpath — [todo file](.planning/todos/pending/2026-12-17-keep-axoniq-testcontainer-off-the-runtime-classpath.md)
 
 ### Blockers/Concerns
 
