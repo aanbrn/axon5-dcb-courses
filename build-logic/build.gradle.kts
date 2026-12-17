@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import dev.detekt.gradle.Detekt
+import org.gradle.api.tasks.testing.logging.TestLogEvent
 
 plugins {
     `kotlin-dsl`
@@ -344,6 +345,15 @@ tasks
                         },
                     ),
             )
+        // The console shows the standard error of a test next to the failure, so that the line GradleFixture writes
+        // there
+        // for a build that met an HTTP 429 reaches scripts/ci/retry-on-rate-limit.sh. Gradle's lifecycle default is
+        // `FAILED` alone, which prints the class and place of a failure but never its message. No functional test
+        // writes
+        // to standard error otherwise, so a passing run stays quiet. Standard output, which holds the thread dumps of
+        // the
+        // JUnit timeout, stays off the console. ADR-0016 records the decision (amendment of 2026-12-17).
+        testLogging { events(TestLogEvent.FAILED, TestLogEvent.STANDARD_ERROR) }
         // Hands the mirror switch to GradleFixture. Only the `Functional tests` step of the CI job sets
         // COURSES_TESTKIT_MAVEN_MIRROR, to `true`; unset means false, so local runs resolve from the declared
         // repositories, and any other text fails the build. With the switch on, GradleFixture adds the Maven Central

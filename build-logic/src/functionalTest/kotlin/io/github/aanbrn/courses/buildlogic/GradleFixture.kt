@@ -9,6 +9,7 @@ import java.nio.file.StandardOpenOption
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.TaskOutcome
+import org.gradle.testkit.runner.UnexpectedBuildResultException
 
 /**
  * A throwaway Gradle build in [projectDir] that applies the real conventions from this repository, in one of two modes.
@@ -37,6 +38,13 @@ import org.gradle.testkit.runner.TaskOutcome
  * front of the declared repositories, as every other Gradle build of the job does (ADR-0016). Locally and in an IDE the
  * switch is off and the fixtures resolve from exactly the repositories their settings declare. A test whose subject is
  * the declared repositories passes `mavenCentralMirror = false`.
+ *
+ * A fixture build whose output carries Gradle's line for a request that a server answered with HTTP 429 always fails
+ * its test, whether the build failed, was expected to fail or passed, because a rate-limited download proves nothing
+ * about what the test asserts. The failure message names the line, and the line is also written to the standard error
+ * of the test. The functional-test tasks print that standard error on the console, where
+ * `scripts/ci/retry-on-rate-limit.sh` finds the line and reruns the CI step once (ADR-0016). Gradle's default console
+ * format for a failed test prints no message, so without that echo the line would reach only the reports.
  *
  * @property projectDir the empty directory the fixture build is written to, normally a JUnit temporary directory.
  * @param includeBuildLogic whether the fixture includes the real `build-logic` directory as a build instead of loading
@@ -112,18 +120,24 @@ class GradleFixture(
      * Every run enables the configuration cache and isolated projects, so a convention that breaks either fails the
      * test that exercised it. When [path] is not null, the build runs in the test JVM's environment with `PATH`
      * replaced by it, which must be passed by name.
+     *
+     * A build that met an HTTP 429 fails the test, even when it passed: see the class description.
      */
-    fun run(vararg args: String, path: String? = null): BuildResult = exclusively { runner(args, path).build() }
+    fun run(vararg args: String, path: String? = null): BuildResult = exclusively {
+        rejectingRateLimit { runner(args, path).build() }
+    }
 
     /**
      * Runs Gradle with [args] under the same flags as [run] and expects the build to fail. The optional [path] replaces
      * `PATH` as it does for [run].
      *
-     * A build that failed because it could not load the conventions at all fails the test instead, naming the matched
-     * text, so that such a failure can never satisfy what a test asserts about the failure it expects.
+     * A build that met an HTTP 429 fails the test before anything else is checked, because the rate limit can also
+     * produce text that looks like a missing plugin, and such a failure must stay retryable. A build that failed
+     * because it could not load the conventions at all fails the test instead, naming the matched text, so that such a
+     * failure can never satisfy what a test asserts about the failure it expects.
      */
     fun runAndFail(vararg args: String, path: String? = null): BuildResult {
-        val result = exclusively { runner(args, path).buildAndFail() }
+        val result = exclusively { rejectingRateLimit { runner(args, path).buildAndFail() } }
         requireConventionsLoaded(result.output)
         return result
     }
@@ -363,6 +377,51 @@ class GradleFixture(
                 "System property '$name' is not set; run the fixture through the functionalTest task."
             }
     }
+}
+
+/**
+ * The start of the line Gradle prints for a request that a server answered with HTTP 429, for example `Received status
+ * code 429 from server: Too Many Requests`. `scripts/ci/retry-on-rate-limit.sh` matches the same text on the console,
+ * and `GradleFixtureRateLimitFunctionalTest` proves against Gradle itself that its message still carries it.
+ */
+private const val RATE_LIMIT_MESSAGE = "Received status code 429 from server"
+
+/**
+ * Runs [call], a TestKit build, and fails the test when the output of its result, or of the result that a TestKit
+ * exception carries, holds [RATE_LIMIT_MESSAGE]. A TestKit exception without that line is rethrown unchanged.
+ */
+private fun rejectingRateLimit(call: () -> BuildResult): BuildResult {
+    val result =
+        try {
+            call()
+        } catch (unexpected: UnexpectedBuildResultException) {
+            rejectRateLimit(unexpected.buildResult.output, unexpected)
+            throw unexpected
+        }
+    rejectRateLimit(result.output, null)
+    return result
+}
+
+/**
+ * Throws when [output] holds [RATE_LIMIT_MESSAGE], after it has written each distinct line that holds it to the
+ * standard error of the test. Only those lines are written, never the whole output, which stays in the failure message
+ * and so in the reports.
+ */
+private fun rejectRateLimit(output: String, cause: Throwable?) {
+    val lines = output.lineSequence().filter { RATE_LIMIT_MESSAGE in it }.distinct().toList()
+    if (lines.isEmpty()) return
+    lines.forEach { System.err.println(it) }
+    val message = buildList {
+        add(
+            "The fixture build got an HTTP 429 from a repository, so it proves nothing, and CI runs the step once more.",
+        )
+        add("The lines:")
+        addAll(lines)
+        add("The output:")
+        add(output)
+    }
+        .joinToString(System.lineSeparator())
+    throw IllegalStateException(message, cause)
 }
 
 /** Output text that means a fixture build could not load the conventions, which [GradleFixture.runAndFail] rejects. */
