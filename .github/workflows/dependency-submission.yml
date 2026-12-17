@@ -1,0 +1,67 @@
+name: Dependency submission
+
+# Submits the resolved runtime classpaths of the services and libraries to the GitHub dependency graph, so that
+# Dependabot alerts, and through them Renovate's security pull requests, cover the JVM dependencies the services run
+# with. docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md decides what is submitted, why
+# there are two jobs and why this is a workflow of its own and not a required context.
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# Runs of main queue, so the newest commit's graph is the last one submitted.
+concurrency:
+  group: dependency-submission-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Generate the dependency graph
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+
+      # The next step both sets up Gradle and runs it, and the basic cache provider restores the cache into the Gradle
+      # user home that already holds this init script. See docs/adr/0016-ci-dependency-downloads.md.
+      - name: Use the Maven Central mirror (CI only)
+        uses: ./.github/actions/maven-central-mirror # zizmor: ignore[self-repository]
+
+      - uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          dependency-graph: generate-and-upload
+          cache-provider: basic
+          # The basic cache key is shared by every job of main, and a home that holds only resolved dependencies must
+          # not be the entry that the build jobs restore.
+          cache-read-only: true
+          # Like every setup-gradle step of ci.yml.
+          validate-wrappers: true
+          # ADR-0045 names the excluded projects. They are a list of what does not ship, so a new service or library
+          # is covered with no edit here.
+          dependency-graph-include-configurations: runtimeClasspath
+          dependency-graph-exclude-projects: ":(build-logic|test-support|architecture-rules|code-rules|doctor)"
+
+  submit:
+    name: Submit the dependency graph
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # submit the snapshot through the dependency submission API
+    steps:
+      # The write token reaches only this step, which downloads the graph of this run and posts it. No repository code
+      # runs in this job: it checks nothing out and runs no Gradle.
+      - uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          dependency-graph: download-and-submit
+          cache-disabled: true
