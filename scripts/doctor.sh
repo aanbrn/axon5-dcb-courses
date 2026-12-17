@@ -511,7 +511,7 @@ check_gsd_defaults() {
 # gsd-capabilities (local only): every project GSD capability that the repository defines under
 # governance/gsd-capabilities/<id>/ is installed for this checkout, consented and active, and its installed copy under
 # .gsd/capabilities/<id>/ equals the source, and `loop render-hooks` lists its hook at every point the source declares
-# (ADR-0004, docs/tooling.md, section Knowledge reconciliation). Only the
+# (ADR-0032, docs/tooling.md, section Knowledge reconciliation). Only the
 # source is committed: `capability install --scope project` writes the ignored bundle and ledger per clone and per
 # worktree, and GSD records the consent outside the repository. A checkout without the install skips the capability's
 # hook silently at ship time, so this warning is the reminder. It warns and never fails, because the hook is advisory,

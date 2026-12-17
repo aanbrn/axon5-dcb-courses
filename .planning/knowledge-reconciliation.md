@@ -1,9 +1,7 @@
 # Knowledge reconciliation log
 
-This log records each run of the `reconcile-knowledge` project skill (`.claude/skills/reconcile-knowledge/SKILL.md`).
-The skill writes one section per run. The time in the heading of the last section is the baseline of the next run: it
-reviews only the memories created or changed after that time. The log names only the memories that are routed out of
-memory, never one that stays.
+This log records each run of the `reconcile-knowledge` project skill, in the form of the section "Log format" of
+`.claude/skills/reconcile-knowledge/SKILL.md`.
 
 ## 2026-12-10T07:45:17Z, quick task 261210-jq8
 
