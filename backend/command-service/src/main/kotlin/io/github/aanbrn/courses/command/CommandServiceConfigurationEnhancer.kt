@@ -63,7 +63,7 @@ import org.axonframework.messaging.core.interception.HandlerInterceptorRegistry
  *   whose append conflicted on the handling side, where the conflict is still a typed exception. The retries are
  *   bounded and spaced by capped full jitter, both set by [ConflictRetryProperties], and when they run out the caller
  *   receives a [CommandOverloadedException] instead of the store's own error. It stands in for Axon's
- *   `RetryingCommandBus`, which can lose the result of a retry in Axon Framework 5.4.2. No `RetryScheduler` component
+ *   `RetryingCommandBus`, whose scheduler never completes a retry whose dispatch throws. No `RetryScheduler` component
  *   is registered, because that would add Axon's own dispatch-side retry.
  *
  * Applications and tests register the enhancer explicitly, and there is no `META-INF/services` entry: scanning would
@@ -143,8 +143,8 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
         )
         // UPSTREAM: UP-0003 A dispatch-side retry sees a DCB conflict from Axon Server only as message text, not as a
         // type, and matching that text has the drawbacks ADR-0024 names, so the retry decorates the handling side.
-        // UPSTREAM: UP-0021 Axon 5.4.2's RetryingCommandBus can lose the result of a retry, so the project's own
-        // decorator retries on futures until Axon 5.4.3.
+        // UPSTREAM: UP-0021 5.4.3 fixed the lost retry result; the project's own decorator stays on futures until the
+        // UP-0026 fix lets Axon's retry chain return.
         registry.registerDecorator(CommandBus::class.java, CONFLICT_RETRY_DECORATION_ORDER) { config, _, bus ->
             ConflictRetryingCommandBus(
                 bus,
