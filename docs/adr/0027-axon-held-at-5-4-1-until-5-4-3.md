@@ -1,6 +1,6 @@
 ---
-status: "accepted"
-date: "2026-12-05"
+status: "deprecated"
+date: "2026-12-17"
 decision-makers: ["repository author (debug session subscribe-race-test-hang, 2026-12-05)"]
 ---
 
@@ -143,3 +143,13 @@ project code, and because it leaves the retry decorator to the removal steps tha
   and set this ADR to `deprecated` with an update note. Revisit earlier when a phase plans event processors, a token
   store or subscription queries while 5.4.3 is unreleased.
 - ADR-0024 keeps the decision about the retry and refers to this ADR.
+- The update of 2026-12-17 (quick task 261217-e8o) deprecates this ADR, because its revisit condition is met and no new
+  decision replaces it: the project follows Axon releases again. Axon Framework 5.4.3 contains pull request #5330, and
+  the check of the fix ran here. Both standalone reproductions of UP-0021 completed on 5.4.3 and hung on 5.4.2, and the
+  probe on the production wiring and a real Axon Server completed 6,000 of 6,000 iterations on 5.4.3, while the same
+  probe with the key forced to 5.4.2 hung in its first iteration. What went: the `axon` key moved to 5.4.3, and the
+  catalog comment, the Renovate package rule and their markers were deleted. This replaced Renovate pull request #186,
+  which would only have moved the key. The retry decorator stays under
+  [ADR-0024](0024-bounded-conflict-retry-and-typed-overload.md), because 5.4.3 does not contain the fix of
+  [UP-0026](../upstream/0026-retry-dispatcher-throw-never-completes.md), which is on `main` for 5.5.0. The title, the
+  file name and the text above stay as the history of the pin.
