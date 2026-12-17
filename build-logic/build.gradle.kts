@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import dev.detekt.gradle.Detekt
+import org.gradle.api.tasks.testing.logging.TestLogEvent
 
 plugins {
     `kotlin-dsl`
@@ -130,6 +131,16 @@ class PluginClasspath(@get:Classpath val classpath: FileCollection) : CommandLin
  */
 class TestKitHome(@get:Internal val directory: Provider<String>) : CommandLineArgumentProvider {
     override fun asArguments(): List<String> = listOf("-DtestKitDir=" + directory.get())
+}
+
+/**
+ * Hands the Maven Central mirror switch of the fixtures to the test JVM as the system property `mavenCentralMirror`.
+ * Gradle calls it when the Test task runs, so the value is read then and never at configuration time. Unlike the
+ * TestKit home, the switch is an `@Input`: it decides which repositories the fixture builds resolve from, so a result
+ * proven with the switch off must never stand in for a run with it on.
+ */
+class MavenCentralMirrorSwitch(@get:Input val enabled: Provider<Boolean>) : CommandLineArgumentProvider {
+    override fun asArguments(): List<String> = listOf("-DmavenCentralMirror=" + enabled.get())
 }
 
 // The compiler-error gate that the module conventions attach to the detekt tasks of every module, here for the
@@ -333,6 +344,24 @@ tasks
                             it.asFile.absolutePath
                         },
                     ),
+            )
+        // The console shows the standard error of a test next to the failure, so that the line GradleFixture writes
+        // there for a build that met an HTTP 429 reaches scripts/ci/retry-on-rate-limit.sh. Gradle's lifecycle default
+        // is `FAILED` alone, which prints the class and place of a failure but never its message. No functional test
+        // writes to standard error otherwise, so a passing run stays quiet. Standard output, which holds the thread
+        // dumps of the JUnit timeout, stays off the console. ADR-0016 records the decision (amendment of 2026-12-17).
+        testLogging { events(TestLogEvent.FAILED, TestLogEvent.STANDARD_ERROR) }
+        // Hands the mirror switch to GradleFixture. Only the `Functional tests` step of the CI job sets
+        // COURSES_TESTKIT_MAVEN_MIRROR, to `true`; unset means false, so local runs resolve from the declared
+        // repositories, and any other text fails the build. With the switch on, GradleFixture adds the Maven Central
+        // mirror init script to every fixture build, except those of a test that opts out. ADR-0016 (amendment of
+        // 2026-12-17) records the decision.
+        jvmArgumentProviders +=
+            MavenCentralMirrorSwitch(
+                providers
+                    .environmentVariable("COURSES_TESTKIT_MAVEN_MIRROR")
+                    .map { it.toBooleanStrict() }
+                    .orElse(false),
             )
     }
 

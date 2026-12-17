@@ -19,21 +19,28 @@ import org.junit.jupiter.api.io.TempDir
  * A probe init script prints the lists at `settingsEvaluated`, after the settings scripts and their plugins have added
  * their own repositories. Every run uses the configuration cache and isolated projects, as every fixture run does, so
  * the init script is also proven to be compatible with both.
+ *
+ * It also proves the switch of [GradleFixture]: a fixture with the switch on gets the mirror first exactly once, and a
+ * default fixture follows the `COURSES_TESTKIT_MAVEN_MIRROR` value of the test run, which only the CI job sets. The
+ * fixture of the repository-order tests opts out of the switch, because their subject is the order with and without the
+ * script, so that fixture must never add the script itself.
  */
 class CiMavenMirrorFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
     // The subject is the repositories of the real included build-logic build, so every test includes it, the
-    // configuration cache test too: the init script must also be compatible with the included build.
+    // configuration cache test too: the init script must also be compatible with the included build. The subject is
+    // also the repository order with and without the script, so the fixture opts out of the mirror switch of the run,
+    // which would add the script to the runs that must go without it.
     private val fixture by lazy {
-        GradleFixture(projectDir, includeBuildLogic = true).apply {
+        GradleFixture(projectDir, includeBuildLogic = true, mavenCentralMirror = false).apply {
             file("build.gradle.kts", "${GradleFixture.HEADER}\n")
         }
     }
 
     private val mirrorScript: Path by lazy {
         val repoRoot = checkNotNull(System.getProperty("repoRoot")) { "System property 'repoRoot' is not set." }
-        Path.of(repoRoot).resolve("scripts/ci/maven-central-mirror.init.gradle.kts")
+        Path.of(repoRoot).resolve(GradleFixture.MAVEN_CENTRAL_MIRROR_SCRIPT)
     }
 
     @Test
@@ -77,14 +84,53 @@ class CiMavenMirrorFunctionalTest {
         }
     }
 
-    private fun runHelp(withMirror: Boolean): String {
-        val probe = fixture.file(PROBE_FILE, PROBE_SCRIPT).toString()
+    @Test
+    fun `with the mirror switch on a fixture build puts the mirror first once`() {
+        val builds =
+            repositoriesOf(
+                runHelp(
+                    withMirror = false,
+                    target = GradleFixture(projectDir, mavenCentralMirror = true).withEmptyRootBuild(),
+                ),
+            )
+
+        builds.getValue(FIXTURE_BUILD).plugins shouldContainExactly listOf(MIRROR, PLUGIN_PORTAL)
+        builds.getValue(FIXTURE_BUILD).dependencies shouldContainExactly listOf(MIRROR, MAVEN_CENTRAL)
+    }
+
+    @Test
+    fun `a fixture build follows the mirror switch of the run`() {
+        val switchOn = System.getenv("COURSES_TESTKIT_MAVEN_MIRROR") == "true"
+
+        val builds =
+            repositoriesOf(runHelp(withMirror = false, target = GradleFixture(projectDir).withEmptyRootBuild()))
+
+        if (switchOn) {
+            builds.getValue(FIXTURE_BUILD).plugins shouldContainExactly listOf(MIRROR, PLUGIN_PORTAL)
+            builds.getValue(FIXTURE_BUILD).dependencies shouldContainExactly listOf(MIRROR, MAVEN_CENTRAL)
+        } else {
+            builds.getValue(FIXTURE_BUILD).plugins shouldContainExactly emptyList()
+            builds.getValue(FIXTURE_BUILD).dependencies shouldContainExactly listOf(MAVEN_CENTRAL)
+        }
+    }
+
+    /** Gives this default-mode fixture an empty root build, which is all the probe needs. */
+    private fun GradleFixture.withEmptyRootBuild(): GradleFixture = apply {
+        file("build.gradle.kts", "${GradleFixture.HEADER}\n")
+    }
+
+    /**
+     * Runs `help` on [target] with the probe, and with the mirror script too when [withMirror] is true, which is the
+     * script passed by the test itself and not the one the fixture's own switch adds.
+     */
+    private fun runHelp(withMirror: Boolean, target: GradleFixture = fixture): String {
+        val probe = target.file(PROBE_FILE, PROBE_SCRIPT).toString()
         val arguments = buildList {
             add("help")
             if (withMirror) addAll(listOf("--init-script", mirrorScript.toString()))
             addAll(listOf("--init-script", probe))
         }
-        return fixture.run(*arguments.toTypedArray()).output
+        return target.run(*arguments.toTypedArray()).output
     }
 
     /** The plugin and dependency repository URLs of one build, in the order Gradle resolves them. */
