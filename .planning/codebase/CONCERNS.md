@@ -12,22 +12,6 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 ## Tech Debt
 
-**The Axon Framework version is held at 5.4.1, and Phase 4 needs fixes that only 5.4.2 has:**
-- Issue: `gradle/libs.versions.toml:17-19` pins `axon = "5.4.1"` (marker `UP-0021`). A Renovate rule in `renovate.json5:349-359` skips 5.4.2. Both follow ADR-0027 (`docs/adr/0027-axon-held-at-5-4-1-until-5-4-3.md`). One key sets both the Axon Framework BOM and the Axoniq Framework BOM, so the connector, the starter, `axoniq-testcontainer` and `axon-kotlin` all resolve to 5.4.1. Phase 4, the current phase (`.planning/STATE.md`), adds event processors, a token store and subscription queries. Version 5.4.1 lacks the 5.4.2 fixes for exactly those components:
-  - #5233: the pooled streaming coordinator can lose a wake-up.
-  - #5272: token claims are extended in time.
-  - #5270: token store operations need a processing context.
-  - #5229: subscription queries lose update counts and trace context.
-- Files: `gradle/libs.versions.toml`, `renovate.json5`, `docs/adr/0027-axon-held-at-5-4-1-until-5-4-3.md`, `docs/upstream/0021-stacked-message-stream-lost-callback.md`
-- Impact: Projections or subscription queries built on 5.4.1 can show the stalls and token defects that 5.4.2 fixed. A projection that stalls in a test looks like a bug in the project's own code. ADR-0027 itself says a plan that uses these components must revisit the pin.
-- Fix approach: Check first whether Axon Framework 5.4.3 (containing #5330 or #5322) is on Maven Central. If it is, take the Renovate PR and follow the removal steps of UP-0021 and the revisit steps of ADR-0027. If it is not, the Phase 4 plan states which of #5233, #5272, #5270 and #5229 it depends on and adds a test that pins each one. Examples are a processor that catches up after idle time, and token claims of segments that stay idle.
-
-**Two workarounds stand for one defect until 5.4.3:**
-- Issue: The 5.4.1 pin already removes the stream defect of UP-0021. The project's `ConflictRetryingCommandBus` still replaces Axon's `RetryingCommandBus` anyway. Its KDoc and markers explain it in terms of "Axon 5.4.2", which is not the version on the classpath. The upstream records of UP-0001 to UP-0005, UP-0014, UP-0018, UP-0020 and UP-0021 all state `product-version: "5.4.2"`. ADR-0027 records that they were not re-observed one by one on 5.4.1.
-- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt:81-92`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:62-67,144-147`, `docs/upstream/00*.md` (front matter)
-- Impact: Readers misread which version the comments describe. A workaround can stay in place for a defect that does not exist on the pinned version, or one can be missing for a defect that exists only there.
-- Fix approach: Keep both until 5.4.3, as ADR-0027 decides. When the pin lifts, follow UP-0021's removal steps in a single PR. Until then, do not add a new workaround justified by a 5.4.2 observation without reproducing it on 5.4.1.
-
 **Upstream workarounds in the command service's production wiring:**
 - Issue: The main code carries workarounds for eight Axon gaps:
   - UP-0001: decision capture decorates the `@Internal` `EventStorageEngine`.
@@ -56,11 +40,11 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
   The CI job `upstream-records` (`.github/workflows/ci.yml:565`) flags workarounds that a dependency bump may have made removable.
 
-**Removing UP-0021 brings back a second Axon retry defect:**
-- Issue: UP-0021's removal step restores `RetryingCommandBus` with `AsyncRetryScheduler`. In Axon 5.4.2, that scheduler never completes the result when the dispatcher *throws* instead of returning a failed stream. The project's decorator treats a thrown failure like a returned one through `FutureUtils.runFailing` (`ConflictRetry.kt:136`). Axon's chain does not, and no UP record covers this defect yet.
-- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`, `docs/upstream/0021-stacked-message-stream-lost-callback.md` (step 3 of "How to verify removal"), `.planning/todos/completed/2026-12-05-investigate-the-second-axon-5-4-2-retry-defect-for-a-up-reco.md`
-- Impact: If the workaround is removed after the Renovate bump to 5.4.3, callers can again wait forever.
-- Fix approach: Reproduce the defect against 5.4.3 before removing the workaround, and record it as its own UP record. The case "a conflict that the bus throws instead of returning is retried like a returned one" (`backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetryTest.kt:147`) stays as the gate.
+**Axon's retry chain still hangs on a retry whose dispatch throws (UP-0026):**
+- Issue: `AsyncRetryScheduler` never completes the result when the dispatcher *throws* instead of returning a failed stream. UP-0026 records it, and its fix #5380 is merged into `main` for 5.5.0 only: its milestone is "Release 5.5.0", and 5.4.3 does not contain it. The project's decorator treats a thrown failure like a returned one through `FutureUtils.runFailing` (`ConflictRetry.kt`). Axon's chain does not.
+- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`, `docs/upstream/0026-retry-dispatcher-throw-never-completes.md`, `docs/upstream/0021-stacked-message-stream-lost-callback.md` (step 3 of "How to verify removal")
+- Impact: If `RetryingCommandBus` with `AsyncRetryScheduler` is restored before a release that contains #5380, callers can wait forever.
+- Fix approach: Do not restore Axon's chain before a release that meets the Removal criteria of UP-0026. The case "a conflict that the bus throws instead of returning is retried like a returned one" (`backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetryTest.kt`) stays as the gate.
 
 **Hand-maintained functional-test lane lists:**
 - Issue: The TestKit lanes are balanced by a hard-coded list of class names, which was derived from CI runs 271 to 281.
@@ -262,11 +246,6 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 ## Dependencies at Risk
 
-**Axon Framework held behind its latest patch:**
-- Risk: The `axon` key is pinned to 5.4.1, one patch behind 5.4.2, which is skipped on purpose (see Tech Debt). The release date of 5.4.3 is unknown.
-- Impact: Fixes in 5.4.2 for event processors, token stores and subscription queries are missing exactly when Phase 4 introduces those components. The 5.4.1 `QualifiedName.namespace()` is nullable, which caused the one test change in `backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/EventNamesTest.kt`.
-- Migration plan: Move to 5.4.3 through the Renovate PR, whose body note links the removal steps. Delete the Renovate rule and both `UP-0021` pin markers in the same PR.
-
 **Pre-release static analysis tools:**
 - Risk: detekt `2.0.0-alpha.6` and Konsist `1.0.0-beta.1` (`gradle/libs.versions.toml:8,26`) are pre-releases. detekt also has open gaps. It does not apply compiler plugins to Gradle `Action` lambdas (UP-0016, ten markers in `build-logic/src/main/kotlin/**`), and it does not resolve precompiled script plugins (UP-0017).
 - Impact: A breaking alpha or beta change can block the build, because every Kotlin compilation runs detekt with type resolution.
@@ -315,12 +294,6 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Files: `backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/DecisionRecordIntegrationTest.kt`, `backend/serialization-jackson/src/test/resources/golden/events/DecisionRecorded-v1.json`
 - Risk: An Axon upgrade changes the persisted diagnostics without any test failing.
 - Priority: Medium. It becomes High once Phase 11 reads these fields.
-
-**The 5.4.2 fixes that the read side may need:**
-- What's not tested: Behaviour of processors, token claims and subscription queries on 5.4.1 that #5233, #5272, #5270 and #5229 fixed in 5.4.2.
-- Files: Phase 4 query-service tests (not yet written), `docs/adr/0027-axon-held-at-5-4-1-until-5-4-3.md`
-- Risk: Intermittent stalls in projections or live queries that look like project bugs.
-- Priority: High while the 5.4.1 pin stands
 
 **Gates present in every module:**
 - What's not tested: That every Kotlin module registers `checkTestFixtures`, `checkStaleSuppressions` and `checkDependencyLicences`.

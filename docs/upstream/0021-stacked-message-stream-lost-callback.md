@@ -6,7 +6,7 @@ status: "fixed-upstream"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/pull/5322", "https://github.com/AxonIQ/AxonFramework/pull/5330"]
 reported: "2026-11-21"
-updated: "2026-12-09"
+updated: "2026-12-17"
 ---
 
 # UP-0021: Stacked message streams lose the callback for an entry that arrives during a nested read, so a command can wait for good
@@ -246,7 +246,13 @@ at 13:53:28Z with every item closed (25 of 25). The tag contains the merge commi
 from that commit to the tag reports it behind by 0) and every change of 5.4.2 (the compare from `axon-5.4.2` reports
 the tag ahead by 61 commits and behind by 0). Maven Central lists 5.4.3 as the release of `axon-framework-bom`
 (`<lastUpdated>20261208134824</lastUpdated>`), `axon-messaging` (`20261208134830`) and `axoniq-framework-bom`
-(`20261208151330`). The fix has still not been run here. Removal step 1 runs it on the release.
+(`20261208151330`).
+
+Run on 2026-12-17 (quick task 261217-e8o): the fix works on the release, and it does so in the event-store read as well
+as in the retry. Both reproductions above ran as a standalone Gradle build over `axon-messaging` from Maven Central,
+five times each. On 5.4.3 every run printed `COMPLETED with payload` or `COMPLETED with 2 entries`. On 5.4.2, the
+control, every run printed a `HANG` line. The probe of the event-store read, rebuilt for this check (see Workaround),
+completed 6,000 of 6,000 iterations on 5.4.3 and hung in its first iteration on 5.4.2.
 
 [signal-progress]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/core/AbstractMessageStream.java#L556-L569
 [perform-retry]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/messaging/src/main/java/org/axonframework/messaging/commandhandling/retry/RetryingCommandBus.java#L95-L101
@@ -256,7 +262,8 @@ the tag ahead by 61 commits and behind by 0). Maven Central lists 5.4.3 as the r
 
 ## Workaround
 
-Two workarounds stand until the upgrade: a retry decorator of the project's own, and Axon held at 5.4.1.
+One workaround stands: a retry decorator of the project's own. A second one, Axon held at 5.4.1, was set on 2026-12-05
+and lifted on 2026-12-17.
 
 **The retry decorator.** The retry of conflicting commands no longer goes through message streams.
 `ConflictRetryingCommandBus`, the project's own decorator, takes the place of Axon's `RetryingCommandBus` with an
@@ -272,20 +279,28 @@ hung 3 times in 1,945 iterations, the decorator completed 50,000 of 50,000 comma
 `dispatch` and `get`, 30,000 of 30,000 when the bus completed its futures on a separate thread, and 30,000 of 30,000
 with a 0 to 0.3 ms spin.
 
-**Axon held at 5.4.1.** The decorator covers the command retry only, and the event-store read hung after it was in
-place. The `axon` key of `gradle/libs.versions.toml`, which sets the Axon Framework BOM and the Axoniq Framework BOM,
-therefore stays at 5.4.1, which predates the defect, until 5.4.3. A Renovate package rule keeps 5.4.2 from being
-proposed again and lets 5.4.3 and every later release through. The decorator stays as it is, and its removal stays with
-the steps below ([ADR-0027](../adr/0027-axon-held-at-5-4-1-until-5-4-3.md)). On 5.4.1 one line of `EventNamesTest`
-changed, because `QualifiedName.namespace()` is nullable there; the new line holds on both versions. With the pin, the
-probe of the event-store read described under Minimal reproduction completed 6,000 of 6,000 iterations.
+**Axon held at 5.4.1 (set on 2026-12-05, lifted on 2026-12-17).** The decorator covers the command retry only, and the event-store
+read hung after it was in place. The `axon` key of `gradle/libs.versions.toml`, which sets the Axon Framework BOM and
+the Axoniq Framework BOM, therefore stayed at 5.4.1, which predates the defect, until 5.4.3, and a Renovate package rule
+kept 5.4.2 from being proposed again ([ADR-0027](../adr/0027-axon-held-at-5-4-1-until-5-4-3.md), deprecated on
+2026-12-17). On 5.4.1 one line of `EventNamesTest` changed, because `QualifiedName.namespace()` is nullable there; the
+new line holds on both versions. With the pin, the probe of the event-store read described under Minimal reproduction
+completed 6,000 of 6,000 iterations.
+
+Quick task 261217-e8o lifted the pin. It moved the key to 5.4.3 and deleted the catalog comment and the Renovate rule
+with their markers. The probe of the event-store read, rebuilt from the description above on the production wiring and
+a real Axon Server (the same race of one student and four concurrent `SubscribeStudent` commands, a 0 to 3 ms spin in
+`isCompleted()` of every stream the storage engine returns, an 8 s timeout), completed 6,000 of 6,000 iterations on
+5.4.3 in 582 s without a hang, and its log named `axon-messaging-5.4.3.jar`. With the key forced to 5.4.2 for the
+control, it hung in the first iteration, in each of two runs. The first version of the probe
+wrapped no stream, because it overrode only the one-argument `source` of the storage engine and Axon's entity sourcing
+calls the two-argument one: on 5.4.2 it completed 300 of 300 iterations. A control that does not hang means a broken
+probe, so the probe was fixed and the control repeated, never the threshold.
 
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`: the class
   `ConflictRetryingCommandBus`, carrying `UPSTREAM: UP-0021`.
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`: the
   registration of the decorator, carrying `UPSTREAM: UP-0021`.
-- `gradle/libs.versions.toml`: the comment above the `axon` key, carrying `UPSTREAM: UP-0021`.
-- `renovate.json5`: the package rule that skips Axon 5.4.2, carrying `UPSTREAM: UP-0021`.
 
 ## Removal criteria
 
@@ -307,16 +322,15 @@ pull request is merged by hand and rebased only when it conflicts. Its body carr
 these steps and to ADR-0027. The bump is not made now, and the cooldown is not waived: ticking the checkbox of the
 Dependency Dashboard would force the branch inside the cooldown, which only the author can approve.
 
-Next steps:
-
-1. On the Renovate pull request (about 2026-12-15), run step 1 and step 2 of How to verify removal. In step 2 Renovate
-   moves the key; delete the catalog comment with its marker and the Renovate rule with its marker, and set ADR-0027 to
-   `deprecated` with an update note. Run the event-store probe of step 6 for at least 6,000 iterations as well. The bump
-   also brings back the 5.4.2 fixes that ADR-0027 lists as needed by the read side of Phase 4.
-2. Steps 3 to 5 and the status change of step 6 wait. 5.4.3 does not contain #5380, the fix of
-   [UP-0026](0026-retry-dispatcher-throw-never-completes.md), which is on `main` for 5.5.0 only. After the bump the
-   decorator therefore stays with the markers of both records, and this record stays `fixed-upstream` until a release
-   that contains #5380. The release expected to contain it is 5.5.0, whose milestone is due 2027-01-14.
+State on 2026-12-17: quick task 261217-e8o moved the key to 5.4.3 and replaced Renovate pull request #186, which would
+only have moved the key. Steps 1 and 2 of How to verify removal ran, and so did the probe of the event-store read of
+step 6 (results under Root cause and Workaround). The bump also brings back the 5.4.2 fixes that ADR-0027 lists as
+needed by the read side of Phase 4. Steps 3 to 5 and the status change of step 6 wait for a release that meets the
+Removal criteria of [UP-0026](0026-retry-dispatcher-throw-never-completes.md). 5.4.3 does not contain #5380, its fix,
+which is merged into `main` only, in the milestone "Release 5.5.0" (due 2027-01-14, with 61 open items of 192 on
+2026-12-17). The check of 2026-12-17 found `AsyncRetryScheduler.java` unchanged at the tag `axon-5.4.3`, its last commit
+still `fe22bc9995`. The decorator therefore stays with the markers of both records, and this record stays
+`fixed-upstream` until that release.
 
 ## How to verify removal
 

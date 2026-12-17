@@ -12,9 +12,8 @@ last_mapped_at: 2026-12-06
 - Axon Server 2026.1.8 (`docker.axoniq.io/axoniq/axonserver:2026.1.8-nonroot@sha256:90a4...`, catalog entry
   `image-axonserver` in `gradle/libs.versions.toml`) - the DCB event store of the system. The command service sources
   and conditionally appends events through it.
-  - SDK/Client: `io.axoniq.framework:axon-server-connector` 5.4.1 (gRPC, pulls `io.axoniq:axonserver-connector-java`),
-    wired by `io.axoniq.framework:axoniq-spring-boot-starter`. The `axon` catalog key is held at 5.4.1 until 5.4.3
-    (`docs/adr/0027-axon-held-at-5-4-1-until-5-4-3.md`, UP-0021).
+  - SDK/Client: `io.axoniq.framework:axon-server-connector` 5.4.3 (gRPC, pulls `io.axoniq:axonserver-connector-java`),
+    wired by `io.axoniq.framework:axoniq-spring-boot-starter`, at the version of the `axon` catalog key.
   - Address: `axon.axonserver.servers: localhost:8124` in
     `backend/command-service/src/main/resources/application.yml`. In Compose the gRPC port is `8124` and the HTTP
     dashboard/actuator `8024`, both published on `127.0.0.1` only (`compose/infra.yaml`). Fixed `hostname: axonserver`
@@ -43,7 +42,7 @@ last_mapped_at: 2026-12-06
 - `retry/ConflictRetry.kt` (`ConflictRetryingCommandBus`) decorates the `CommandBus` to retry DCB append conflicts on
   the handling side with capped full-jitter backoff (`retry/FullJitterRetryPolicy.kt`, `courses.command.retry.*`),
   scheduling retries on the `ConflictRetryExecutor` (4 daemon threads, owned by the Axon configuration) and throwing
-  `CommandOverloadedException` when exhausted (UP-0003, UP-0021, ADR-0024). No Axon `RetryScheduler` is registered.
+  `CommandOverloadedException` when exhausted (UP-0003, UP-0021, UP-0026, ADR-0024). No Axon `RetryScheduler` is registered.
 - Wire these through `CommandServiceConfigurationEnhancer.kt` (a `ConfigurationEnhancer` registering components and
   decorators; exposed as a bean by `CommandServiceConfiguration.kt`). Add new Axon infrastructure hooks there, not as
   ad-hoc Spring beans, and never via a `META-INF/services` enhancer entry.
@@ -149,7 +148,7 @@ v5.3.0, `actions/cache` v6.1.0, `actions/upload-artifact` v7.0.2, `github/codeql
   `helpers:pinGitHubActionDigestsToSemver`, 7-day `minimumReleaseAge` (also for npm), automerge off except three
   narrow rules, custom regex managers for `.java-version`, `.qodana/axon-plugin.properties` (JetBrains Marketplace),
   `governance/gsd-version`, `mise.toml`, `qodana.yaml` and the `image-*` entries of `gradle/libs.versions.toml` /
-  `compose/versions.env`. A rule skips Axon/Axoniq 5.4.2 (ADR-0027).
+  `compose/versions.env`.
 - Releases: Not detected (no release-please configuration file in the repository).
 
 ## Environment Configuration

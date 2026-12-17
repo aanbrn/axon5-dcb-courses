@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865"]
 reported: "2026-12-11"
-updated: "2026-12-12"
+updated: "2026-12-17"
 ---
 
 # UP-0032: `AnnotationBasedTagResolver` has no written contract for the members and values it tags
@@ -28,7 +28,7 @@ side effects of reviews: the static members that core reads (the question of
 [UP-0020](0020-record-component-tag-resolved-twice.md).
 
 The impact on this repository is none in code: its event payloads are Kotlin classes whose tagged members are plain
-properties. This repository pins `axon` 5.4.1 (held by UP-0021); no released version was probed. The record describes
+properties. On 2026-12-11 this repository pinned `axon` 5.4.1 (held by UP-0021); no released version was probed. The record describes
 the code of upstream `main` at the commit named below, whose root `pom.xml` has the revision `5.5.0-SNAPSHOT`.
 
 ## Minimal reproduction

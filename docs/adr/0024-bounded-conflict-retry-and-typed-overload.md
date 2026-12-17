@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-17"
 decision-makers: ["repository author (decisions D-33 and D-34 of phase 03)"]
 ---
 
@@ -176,8 +176,9 @@ steps of UP-0021 describe.
 - Good, because no retried command can wait for good on a lost callback of Axon's message streams: with the decorator
   the probe of UP-0021 completed 110,000 of 110,000 commands, while the old chain hung 3 times in 1,945 iterations of
   the same probe (amendment of 2026-12-05).
-- Bad, because until Axon Framework 5.4.3 the project maintains a retry decorator of its own, which has to make the
-  same decisions as Axon's chain (amendment of 2026-12-05).
+- Bad, because until a release of Axon Framework that also fixes UP-0026, expected to be 5.5.0, the project maintains a
+  retry decorator of its own, which has to make the same decisions as Axon's chain (amendment of 2026-12-05, corrected
+  on 2026-12-17).
 - Bad, because the defaults rest on one load shape, a race for the last seats. A different shape, such as many
   contenders on a hot student, needs its own measurement; the load tests of Phase 9 are the place for it.
 
@@ -304,3 +305,9 @@ steps of UP-0021 describe.
 - The update of 2026-12-16 (quick task 261216-l5e) changed no decision. The bullet Relation to UP-0003 said that this
   decision refines the retry sketched in ADR-0006, which ADR-0006 no longer describes since quick task 261216-k8v; it
   now says that this decision replaced the first retry design that ADR-0006 recorded on 2026-11-23.
+- The update of 2026-12-17 (quick task 261217-e8o) changed no decision. The `axon` key reached 5.4.3, the revisit point
+  of the amendment of 2026-12-05, and the revisit found that 5.4.3 fixes
+  [UP-0021](../upstream/0021-stacked-message-stream-lost-callback.md) but not
+  [UP-0026](../upstream/0026-retry-dispatcher-throw-never-completes.md). Restoring Axon's chain now would bring back the
+  hang of a retry whose dispatch throws, so the decorator stays until a release meets the Removal criteria of UP-0026,
+  expected to be 5.5.0 (#5380, merged into `main`). [ADR-0027](0027-axon-held-at-5-4-1-until-5-4-3.md) is deprecated.

@@ -78,18 +78,19 @@ fun conflictRetryPolicy(
  * and would classify the overload as non-transient by the store's exception. The store failure stays in this service's
  * log.
  *
- * This decorator takes the place of Axon's `RetryingCommandBus` with an `AsyncRetryScheduler` until Axon Framework
- * 5.4.3. In 5.4.2 that bus reads the result of a retry through nested message streams, and those streams can lose the
- * wake-up when a retry completes on the executor while the dispatching thread is still reading, so the command's future
- * never completes although its result has arrived. This decorator composes [CompletableFuture]s only and builds no
- * message stream. The same policy is kept, so the switch back changes no retry decision.
+ * This decorator takes the place of Axon's `RetryingCommandBus` with an `AsyncRetryScheduler`, because that scheduler
+ * never completes a retry whose dispatch throws, so the command's future waits for good. Upstream fixed that only for
+ * Axon Framework 5.5.0. Before 5.4.3 the bus could also lose a retried result in its nested message streams, when a
+ * retry completed on the executor while the dispatching thread was still reading. This decorator composes
+ * [CompletableFuture]s only and builds no message stream. The same policy is kept, so the switch back changes no retry
+ * decision.
  *
  * @param delegate the bus that handles the command, below the retry
  * @param policy decides after each failed attempt whether and when the command is dispatched again, see
  *   [conflictRetryPolicy]
  * @param executor runs the delayed retries; the caller owns it and shuts it down with the application
  */
-// UPSTREAM: UP-0021 Axon 5.4.2's RetryingCommandBus can lose a retried result; retry on futures until 5.4.3.
+// UPSTREAM: UP-0021 5.4.3 fixed the lost retry result; restoring Axon's retry chain waits for the UP-0026 fix.
 class ConflictRetryingCommandBus(
     private val delegate: CommandBus,
     private val policy: RetryPolicy,
