@@ -51,8 +51,8 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Spring Boot 4.1.3 - application framework of `:command-service`
 - Spring WebFlux (`spring-boot-starter-webflux`) - serves only the actuator endpoints of `:command-service`, no servlet
 - Spring Boot Actuator (`spring-boot-starter-actuator`) - `health` endpoint with liveness/readiness probes only
-- Axon Framework 5.4.1 (OSS, `org.axonframework:axon-framework-bom`) - `axon-messaging`, `axon-eventsourcing`,
-- Axoniq Framework 5.4.1 (`io.axoniq.framework:axoniq-framework-bom`, shares the `axon` version key) -
+- Axon Framework 5.4.3 (OSS, `org.axonframework:axon-framework-bom`) - `axon-messaging`, `axon-eventsourcing`,
+- Axoniq Framework 5.4.3 (`io.axoniq.framework:axoniq-framework-bom`, shares the `axon` version key) -
 - Jackson 3.3.0 (`tools.jackson`) - payload conversion; `jackson-databind`, `jackson-module-kotlin`,
 - JUnit 6.1.3 (`junit-bom`) - test platform for every suite, `useJUnitJupiter(libs.versions.junit)`.
 - Kotest 6.2.7 - `kotest-assertions-core` and `kotest-property` only (no Kotest runner).
@@ -278,7 +278,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 | `DecisionCaptureEngine`, `AttemptCounter` | Decorates the `@Internal` `EventStorageEngine`. Builds one `DecisionRecord` per attempt (sourcing criteria, sourced events, append condition, verdict, conflicting event). Workaround UP-0001/UP-0002/UP-0015 (ADR-0006, ADR-0020) | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt` |
 | `DecisionRecordPublisher` | Best-effort publisher. Bounded `ArrayBlockingQueue`, one daemon worker thread, batched `EventStore.publish(null, batch)`. Never delays or fails a command. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionRecordPublisher.kt` |
 | `RejectionCodeInterceptor`, `DecisionReferenceProvider` | Put the returned rejection code on the record. Stamp `commandId`/`attempt` on appended events. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/` |
-| `ConflictRetryingCommandBus`, `conflictRetryPolicy`, `FullJitterRetryPolicy`, `ConflictRetryProperties`, `CommandOverloadedException` | Handling-side bounded retry of DCB append conflicts composed on `CompletableFuture`s only (no message streams), spaced by capped full jitter. When retries run out the caller gets `CommandOverloadedException` carrying `CommandOverloaded(attempts)`. ADR-0024, UP-0003, UP-0021 | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/` |
+| `ConflictRetryingCommandBus`, `conflictRetryPolicy`, `FullJitterRetryPolicy`, `ConflictRetryProperties`, `CommandOverloadedException` | Handling-side bounded retry of DCB append conflicts composed on `CompletableFuture`s only (no message streams), spaced by capped full jitter. When retries run out the caller gets `CommandOverloadedException` carrying `CommandOverloaded(attempts)`. ADR-0024, UP-0003, UP-0021, UP-0026 | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/` |
 | Slices | One narrow decision model, one ID resolver and one handler per command (ADR-0026) | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/{createcourse,registerstudent,subscribe,unsubscribe}/` |
 | `eventName<T>()` | Reads the `@Event` qualified name so criteria never hold type-name string literals | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/EventNames.kt` |
 | Contracts | TypeID IDs, tag registry, value objects, commands with sealed results, events, event catalogue | `backend/contracts/{kernel,commands,events}/src/main/kotlin/io/github/aanbrn/courses/contracts/` |
@@ -389,8 +389,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 ## Architectural Constraints
 
 - **Threading:** Axon units of work are asynchronous (`CompletableFuture`/`MessageStream`). Conflict retries run on `ConflictRetryExecutor` (4 daemon threads, closed last at `Phase.EXTERNAL_CONNECTIONS`, waits up to 10 s for scheduled retries; `CommandServiceConfigurationEnhancer.kt:174`). Decision records are published by one daemon worker.
-- **Axon version hold:** `gradle/libs.versions.toml` pins `axon = "5.4.1"` (shared by the Axon Framework and Axoniq Framework BOMs) until 5.4.3, because 5.4.2's stacked message streams can lose a wake-up and hang a command (ADR-0027, UP-0021). `renovate.json5` excludes 5.4.2. Do not bump the key to 5.4.2.
-- **Retry composes futures only:** `ConflictRetryingCommandBus` replaces Axon's `RetryingCommandBus` + `AsyncRetryScheduler` and must build no message stream (UP-0021). It keeps the same `RetryPolicy`, so switching back changes no decision.
+- **Retry composes futures only:** `ConflictRetryingCommandBus` replaces Axon's `RetryingCommandBus` + `AsyncRetryScheduler` until a release fixes UP-0026 (a retry whose dispatch throws never completes) and must build no message stream (UP-0021). It keeps the same `RetryPolicy`, so switching back changes no decision.
 - **Global state:** `UuidGenerator.instance` (lazy `ServiceLoader` singleton in `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/UuidGenerator.kt`) and `AxonServerEnvironment`/`PostgresEnvironment` objects in `backend/test-support`. Other shared components are registered in the Axon `ComponentRegistry`.
 - **Circular imports:** None. The capture/publisher cycle (recorder → engine → event store) is broken by lazy lookups in `DecisionRecordPublisher.forConfiguration`.
 - **Explicit enhancer registration:** `CommandServiceConfigurationEnhancer` has no `META-INF/services` entry, so it never applies to another service's configuration on the classpath.
@@ -411,7 +410,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 
 ### Axon's default tag resolver or a value class as a composite key
 
-### Message-stream composition in the retry path
+### Axon's retry chain in the retry path
 
 ### Production code in testFixtures
 

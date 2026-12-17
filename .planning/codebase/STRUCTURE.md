@@ -142,7 +142,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 
 **Configuration:**
 - `settings.gradle.kts`: project list and `projectDir` mapping
-- `gradle/libs.versions.toml`: every version and image tag, consumed through `:platform` and `ContainerImageArguments` (`axon = "5.4.1"` held by ADR-0027)
+- `gradle/libs.versions.toml`: every version and image tag, consumed through `:platform` and `ContainerImageArguments`
 - `platform/build.gradle.kts`: BOM imports and constraints
 - `.java-version`, `.nvmrc`, `mise.toml`: tool versions
 - `backend/command-service/src/main/resources/application.yml`: Axon Server address, Jackson converter, health exposure, `courses.command.retry.*`
@@ -150,7 +150,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 - `config/detekt/detekt.yml`: detekt rules
 - `.qodana/profiles/courses.xml`, `qodana.yaml`: Qodana gate
 - `.claude/settings.json`: Claude Code ask rules and governance hooks (checked by `checkClaudeAskRules`)
-- `renovate.json5`: dependency update rules (excludes Axon 5.4.2)
+- `renovate.json5`: dependency update rules
 
 **Core Logic:**
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/`: decision models and handlers

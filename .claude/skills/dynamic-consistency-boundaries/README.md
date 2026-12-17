@@ -20,8 +20,8 @@ pinned by commit replaces this directory and the copy is deleted (ADR-0014).
 
 ## Version caveat
 
-The skill is written against the framework's main branch (5.5.0-SNAPSHOT at the pinned commit), while the project pins
-Axon Framework 5.4.2 in `gradle/libs.versions.toml`. Where it disagrees with the `spike-findings-axon5-dcb-courses`
+The skill is written against the framework's main branch (5.5.0-SNAPSHOT at the pinned commit), while the project takes its
+Axon Framework version from the `axon` key of `gradle/libs.versions.toml`. Where it disagrees with the `spike-findings-axon5-dcb-courses`
 skill or an ADR, those win. Paths such as `examples/university-java/` refer to the Axon Framework repository.
 
 ## Verify

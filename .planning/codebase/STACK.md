@@ -68,14 +68,10 @@ last_mapped_at: 2026-12-06
   container.
 - Spring Boot Actuator (`spring-boot-starter-actuator`) - `health` endpoint with liveness/readiness probes only
   (`backend/command-service/src/main/resources/application.yml`).
-- Axon Framework 5.4.1 (OSS, `org.axonframework:axon-framework-bom`) - `axon-messaging`, `axon-eventsourcing`,
+- Axon Framework 5.4.3 (OSS, `org.axonframework:axon-framework-bom`) - `axon-messaging`, `axon-eventsourcing`,
   `axon-modelling`, `axon-kotlin` (`org.axonframework.extensions.kotlin`). DCB decision models, command handling, tags,
-  `EventCriteria`, `ConfigurationEnhancer`. Deliberately held at 5.4.1 (not 5.4.2) until 5.4.3 because of the stacked
-  message stream lost-wake-up defect: `docs/adr/0027-axon-held-at-5-4-1-until-5-4-3.md`,
-  `docs/upstream/0021-stacked-message-stream-lost-callback.md`, marker `UPSTREAM: UP-0021` on the `axon` key in
-  `gradle/libs.versions.toml`, and a matching Renovate rule (`allowedVersions: "!/^5\\.4\\.2$/"`) in `renovate.json5`.
-  Do not bump `axon` to 5.4.2.
-- Axoniq Framework 5.4.1 (`io.axoniq.framework:axoniq-framework-bom`, shares the `axon` version key) -
+  `EventCriteria`, `ConfigurationEnhancer`.
+- Axoniq Framework 5.4.3 (`io.axoniq.framework:axoniq-framework-bom`, shares the `axon` version key) -
   `axoniq-spring-boot-starter`, `axon-server-connector`, `axoniq-testcontainer`. Commercial terms (free for dev/CI);
   listed as licence exceptions in `governance/dependency-licences.json` and in `NOTICE`. The starter exposes Spring and
   Spring Boot to its consumers at runtime only, so a module that compiles against `@Component` or

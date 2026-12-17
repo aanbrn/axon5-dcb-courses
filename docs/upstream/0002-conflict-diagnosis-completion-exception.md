@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5327"]
 reported: "2026-11-23"
-updated: "2026-12-06"
+updated: "2026-12-17"
 ---
 
 # UP-0002: ConflictDiagnosingEventStorageEngine does not unwrap CompletionException, so it never diagnoses on Axon Server
@@ -91,6 +91,9 @@ An Axon Framework release in which `ConflictDiagnosingEventStorageEngine`, or it
 rejection in the cause chain, so that a rejected append on Axon Server carries its conflicting event. The release notes
 or the changed `diagnose` method show it. Upstream plans the fix for Axon Framework 5.4.3 (milestone on 2026-11-24), so
 the release notes of that version are the first place to check.
+
+State on 2026-12-17: 5.4.3 does not contain the fix. Its release notes do not list #5327, which is open in the
+milestone "Release 5.5.0" (due 2027-01-14). The workaround stays.
 
 ## How to verify removal
 
