@@ -178,6 +178,7 @@ Recent decisions affecting current work:
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
 - [2026-12-17] [backend] Keep axoniq-testcontainer off the runtime classpath — [todo file](.planning/todos/pending/2026-12-17-keep-axoniq-testcontainer-off-the-runtime-classpath.md)
 - [2026-12-17] [ci] Name CI jobs in one style — [todo file](.planning/todos/pending/2026-12-17-name-ci-jobs-in-one-style.md)
+- [2026-12-17] [ci] Review the dependencies a pull request brings — [todo file](.planning/todos/pending/2026-12-17-review-the-dependencies-a-pull-request-brings.md)
 
 ### Blockers/Concerns
 
