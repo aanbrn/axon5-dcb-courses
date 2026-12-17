@@ -27,9 +27,9 @@ estimate:
 must_haves:
   truths:
     - "On every push to main, .github/workflows/dependency-submission.yml generates the Gradle dependency graph in a job that holds only `contents: read` and submits it in a second job that holds `contents: write` (with a one-line reason), checks nothing out and runs no Gradle; the workflow has no pull-request trigger, uses no secret, and is not a need of `ci-success`"
-    - "The generated graph holds the `runtimeClasspath` of every project of the root build except :test-support, :architecture-rules, :code-rules and :doctor, and nothing of :build-logic: a local generation with the action's own Gradle flags and the same filters lists Spring Boot, Axon Framework 5.4.1, Jackson 3, gRPC and Netty packages and no JUnit, Kotest, Testcontainers, Konsist, detekt or Spotless package, and its --info log includes only `runtimeClasspath` of the six product projects"
+    - "The generated graph reports what ships: the `runtimeClasspath` of every project of the root build except :test-support, :architecture-rules, :code-rules and :doctor, and nothing of :build-logic. A local generation with the action's own Gradle flags and the same filters lists Spring Boot, Axon Framework 5.4.1, Jackson 3, gRPC and Netty packages; lists no Konsist, detekt, Spotless or Gradle plugin package and no Kotest package other than the kotest-bom platform node; lists the test libraries that are on the runtime classpath today (Testcontainers, JUnit, Awaitility, Hamcrest and their dependencies) only as packages reachable from io.axoniq.framework:axoniq-testcontainer:5.4.1, which Axoniq's auto-configuration declares in compile scope (F13), none of them a direct dependency; and its --info log includes only `runtimeClasspath` of the six product projects"
     - "Both uses of gradle/actions/dependency-submission are pinned to 8da46b539cd8fe6ab27ca75128919a18d757604c with `# v6.4.1`, the commit the setup-gradle and wrapper-validation pins already use; actionlint, zizmor (online, default persona) and the zizmor pedantic persona report nothing, and the auditor persona reports no finding in the new file"
-    - "ADR-0045 owns the vulnerability monitoring of dependencies: Dependabot alerts from the dependency graph (Dependabot security updates off), Renovate's vulnerabilityAlerts (cooldown waived, never automerged), the Gradle submission (scope, two jobs, own workflow), what the alerts leave out, and why osvVulnerabilityAlerts stays off; checkAdrs passes"
+    - "ADR-0045 owns the vulnerability monitoring of dependencies: Dependabot alerts from the dependency graph (Dependabot security updates off), Renovate's vulnerabilityAlerts (cooldown waived, never automerged), the Gradle submission (scope, two jobs, own workflow), what the alerts leave out, why osvVulnerabilityAlerts stays off, and the known consequence that Testcontainers and JUnit alerts are real while axoniq-testcontainer puts them on the runtime classpath, with the planned exclusion named by description and no UP number; checkAdrs passes"
     - "renovate.json5 cites ADR-0045 in the comment above `vulnerabilityAlerts`, whose setting line is unchanged and no other non-comment line changes; the security bullet of docs/tooling.md GSD updates cites ADR-0045 and no longer promises a security pull request for the GSD pin; .github/SECURITY.md says which dependencies the alerts track and cites ADR-0045"
     - "gradle.properties, .github/workflows/ci.yml and .github/workflows/gradle-wrapper-validation.yml are unchanged; spotlessCheck, both architecture suites and the full scripts/lint.sh pass on the final commit"
     - "The todo is in .planning/todos/completed/ with its front matter, Problem and Solution unchanged and an Outcome note naming 261216-poq and ADR-0045"
@@ -99,7 +99,12 @@ Decisions taken in planning (the planner's discretion, reported to the author at
 - P3, scope: `runtimeClasspath` of every project of the root build, without `:test-support`, `:architecture-rules`,
   `:code-rules`, `:doctor` and the included build `:build-logic`. An exclude list, not an include list, so a new
   service or library (Phase 4 adds the query service) is covered with no edit, and a forgotten new tooling module only
-  adds alerts. The plugin reports the Gradle version that ran the build regardless of the filters.
+  adds alerts. The plugin reports the Gradle version that ran the build regardless of the filters. The graph reports
+  what ships (the author's decision of 2026-12-17, after the executor's first probe): the runtime classpath of
+  `:command-service` holds test libraries today because Axoniq's auto-configuration declares `axoniq-testcontainer`
+  in compile scope (F13), so they are reported and their alerts are real while they ship. The pending todo "Keep
+  axoniq-testcontainer off the runtime classpath" (2026-12-17) removes them in a separate quick task; this task does
+  not exclude them from the graph.
 - P4, `osvVulnerabilityAlerts` stays off. With the graph submitted, Dependabot alerts cover every dependency the
   services ship, transitive ones included, from the GitHub Advisory Database. Renovate's OSV alerts cover direct
   dependencies only, so they would add only direct test, tooling and build-plugin dependencies, and every alert PR
@@ -197,8 +202,21 @@ Researched by the planner on 2026-12-16; the executor relies on them and re-chec
   `gradle/actions/wrapper-validation@` (`checks/raw/binary_artifact.go` at d7552fb), so a workflow that uses
   `gradle/actions/dependency-submission` does not change which workflow Scorecard reads for the wrapper.
 - F12. Not in the graph and not reached by the submission: `governance/gsd-version`, the container images, the aqua and
-  GitHub-release tools of mise, the Gradle plugins and build-logic, the test and tooling libraries. The npm and PyPI
-  packages of the graph come from the mise sidecar lockfiles under `.mise/locks`.
+  GitHub-release tools of mise, the Gradle plugins and build-logic, the test and tooling libraries that only the test
+  suites and tooling modules use. The npm and PyPI packages of the graph come from the mise sidecar lockfiles under
+  `.mise/locks`.
+- F13. Verified by the orchestrator on 2026-12-17: the POM of `io.axoniq.framework:axoniq-spring-boot-autoconfigure:5.4.1`,
+  which `axoniq-spring-boot-starter` brings in, declares `io.axoniq.framework:axoniq-testcontainer:5.4.1` with scope
+  `compile` and no `optional` flag. Through it the `runtimeClasspath` of `:command-service` holds
+  `org.testcontainers:testcontainers` 2.0.5 (with docker-java, JNA, commons-compress and duct-tape),
+  `org.junit.jupiter:junit-jupiter` 6.1.3 with engine, api, params, the `org.junit.platform` modules and opentest4j,
+  `org.awaitility:awaitility` with `org.hamcrest:hamcrest`, and gson. The kotest-bom, junit-bom and testcontainers-bom
+  appear as platform nodes from `:platform`. The executor's first probe passed (a) and (b) and failed only the former
+  absence check for JUnit and Testcontainers.
+- F14. Snapshot format (`GitHubDependency.kt` and `GitHubRepositorySnapshotBuilder.kt` of the plugin at v1.5.1): each
+  manifest's `resolved` map is keyed by component ID, and each entry carries `package_url`, `relationship` (`direct` or
+  `indirect`), `scope` and `dependencies`, a list of keys of the same map. Project components are left out, their
+  dependencies are reported with the project.
 </facts>
 </context>
 
@@ -238,11 +256,22 @@ configuration cache of gradle.properties with problems set to fail and that no e
 `:contracts-kernel`, `:contracts-events`, `:contracts-commands`, `:contracts-queries`, `:serialization-jackson`,
 `:command-service`, and no including line names `:build-logic`, `:test-support`, `:architecture-rules`, `:code-rules`
 or `:doctor`;
-(c) the snapshot JSON in the report directory (`.manifests[].resolved[].package_url`, read with jq) holds `pkg:maven/`
-URLs for `org.springframework.boot/spring-boot`, `org.axonframework/axon-messaging@5.4.1`,
-`tools.jackson.core/jackson-databind`, at least one `io.grpc/` and at least one `io.netty/` package, and none whose
-group starts with `org.junit`, `io.kotest`, `org.testcontainers`, `com.lemonappdev`, `dev.detekt` or
-`com.diffplug`. Record the count of `pkg:maven/` URLs and the Gradle build tool entry the plugin added.
+(c) the snapshot JSON in the report directory, read with jq over `.manifests[].resolved` (F14), passes three groups
+of checks.
+(c1) Presence: `pkg:maven/` URLs for `org.springframework.boot/spring-boot`, `org.axonframework/axon-messaging@5.4.1`,
+`tools.jackson.core/jackson-databind`, at least one `io.grpc/` and at least one `io.netty/` package.
+(c2) Absence of build and tooling libraries, which are on no runtime classpath: no URL whose group starts with
+`com.lemonappdev`, `dev.detekt`, `com.diffplug`, `org.jetbrains.dokka`, `org.jetbrains.kotlinx/kover` or
+`org.cyclonedx`, no URL whose artifact name ends in `.gradle.plugin` or contains `gradle-plugin`, and no `io.kotest/`
+URL other than `io.kotest/kotest-bom@`.
+(c3) The test libraries that are on the runtime classpath are explained by the Axoniq path of F13: the entry
+`pkg:maven/io.axoniq.framework/axoniq-testcontainer@5.4.1` exists; the set of keys reachable from it by following
+`dependencies` to a fixed point contains every key whose URL group starts with `org.junit`, `org.testcontainers`,
+`org.opentest4j`, `org.awaitility`, `org.hamcrest`, `com.github.docker-java` or `org.rnorth.duct-tape`, except
+artifacts whose name ends in `-bom` (the platform nodes of `:platform`); and none of those keys has `relationship`
+`direct`, so no product project declares a test library itself.
+Record the count of `pkg:maven/` URLs, the count of test-library packages reached through `axoniq-testcontainer`, and
+the Gradle build tool entry the plugin added.
 If (a) fails on a configuration-cache problem that the third-party init script or plugin causes, do not touch
 gradle.properties: rerun the probe with `--no-configuration-cache` added, and if it then passes, the workflow passes the
 same flag through `additional-arguments` with a comment that quotes the problem, and Task 2 records it in the ADR. If the
@@ -305,8 +334,9 @@ the mirror step. Run `mise x -- ./gradlew spotlessCheck --console=plain` (Pretti
     - exit status of git diff --quiet over ci.yml, gradle-wrapper-validation.yml and gradle.properties [HEAD=0 EXPECT==0 @0324c9c8 GUARD MUTATION: any edit of ci.yml, gradle-wrapper-validation.yml or gradle.properties]
   </verify>
   <done>
-The probe of Step 1 passed checks (a), (b) and (c), and its numbers (Maven package count, included projects, the Gradle
-build tool entry, whether the configuration cache stayed on) are noted for the SUMMARY. The workflow exists in the shape
+The probe of Step 1 passed checks (a), (b), (c1), (c2) and (c3), and its numbers (Maven package count, test-library
+packages reached through `axoniq-testcontainer`, included projects, the Gradle build tool entry, whether the
+configuration cache stayed on) are noted for the SUMMARY. The workflow exists in the shape
 of Step 2, both jobs named, the generate job read-only with no secret, the submit job the only one with
 `contents: write`, without checkout and Gradle. actionlint, zizmor online, pedantic and auditor (no new finding) and
 spotlessCheck pass on the committed file.
@@ -355,16 +385,25 @@ from aggregates subsection. Content, told from what a maintainer knows to what i
   Renovate waives the cooldown for a security pull request, which carries the `security` label and is never
   automerged, so a human reviews it); **The submission** (the workflow, every push to `main`, `runtimeClasspath` of
   every project of the root build except the four named tooling and test projects and nothing of `:build-logic`, the
-  Gradle version reported too, and why an exclude list); **Two jobs** (F4 with a link to `sources/src/execution/gradle.ts`
+  Gradle version reported too, and why an exclude list; the graph reports what ships, so it is not filtered further
+  by group or artifact); **Test libraries that ship today** (F13 and the probe's (c3) count: Testcontainers, JUnit,
+  Awaitility, Hamcrest and their dependencies are on the runtime classpath of `:command-service` only through
+  `io.axoniq.framework:axoniq-testcontainer:5.4.1`, which Axoniq's auto-configuration declares in compile scope, so
+  their alerts are real while they ship and are handled like any other; a planned separate change keeps
+  `axoniq-testcontainer` off the runtime classpath of the service, marked as an upstream workaround with its own
+  upstream record, and then these packages leave the graph with no change to the workflow. Name that change by
+  description only: no upstream record number exists yet, so write none and no upstream marker); **Two jobs** (F4 with a link to `sources/src/execution/gradle.ts`
   at 8da46b5); **A workflow of its own** (P1, not a need of `ci-success`, a failed run shows on the `main` commit);
-  **What the alerts leave out** (F12: the Gradle plugins and build-logic, test and tooling libraries, container images,
+  **What the alerts leave out** (F12: the Gradle plugins and build-logic, the test and tooling libraries that only the
+  test suites and tooling modules use, container images,
   mise tools outside npm and PyPI and the GSD pin, all of which reach new versions only through Renovate's normal
   updates after the cooldown; container image scanning is a planned tool of Phase 6 on the tooling page);
   **Renovate's OSV alerts stay off** (P4 with F9); **The Gradle run** (gradle.properties unchanged; the action runs this
   one build without isolated projects through its own flags, F3; whether the configuration cache stays on, as the
   Task 1 probe found; no configuration-cache entry is restored, P6).
 - Consequences: Good and Bad, the Bad ones including that a run which resolves no graph uploads nothing and still ends
-  green (F5), that the excluded dependencies get no alert, that the generate job runs Gradle without isolated projects,
+  green (F5), that the excluded dependencies get no alert, that the test libraries of F13 raise alerts for code that
+  should not ship until the planned exclusion lands, that the generate job runs Gradle without isolated projects,
   and that the graph plugin is downloaded without checksum verification until Gradle dependency verification lands
   (Phase 6), with a read-only token in that job.
 - Confirmation: the Lint job's actionlint and zizmor steps and the ADR-0040 persona duty for the workflow; the
@@ -373,8 +412,9 @@ from aggregates subsection. Content, told from what a maintainer knows to what i
   `vulnerability_alerts` and `automated_security_fixes`. State that no vulnerable dependency is planted to prove an
   alert: the proof is that the submitted packages appear in the graph that Dependabot reads, cross-checked against the
   advisory database.
-- More Information: the measurement and the probe numbers from Task 1; the facts with their sources (F1 to F12, links
-  at the pinned commits); revisit when CICD-05 lands (a scan that fails a build), when the build holds release secrets
+- More Information: the measurement and the probe numbers from Task 1; the facts with their sources (F1 to F14, links
+  at the pinned commits; for F13 the POM of `axoniq-spring-boot-autoconfigure` 5.4.1 on Maven Central); revisit when
+  the planned exclusion of `axoniq-testcontainer` lands, when CICD-05 lands (a scan that fails a build), when the build holds release secrets
   (signed releases, Phase 12) and its classpaths then matter, when the action stops passing its environment to Gradle,
   when GitHub's automatic submission gains filters and a pinnable action, or when Renovate's malicious-package
   detection leaves experimental or works without `osvVulnerabilityAlerts`.
@@ -401,11 +441,12 @@ answer the three questions of ADR-0029's Confirmation for the ADR, the tooling b
 SUMMARY), and commit with a `docs(261216-poq): ...` subject.
   </action>
   <verify>
-    <automated>mise x -- ./gradlew checkAdrs checkToolingInventory checkImageReferences checkUpstreamRecords spotlessCheck --console=plain && mise x -- ./gradlew :architecture-rules:architectureTest :code-rules:architectureTest --console=plain && mise x -- scripts/lint.sh vale typos latin-script link-cycles renovate && test -f docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md && test "$(grep -c '^# ADR-0045: ' docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md)" -eq 1 && test "$(grep -c 'osvVulnerabilityAlerts' docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md)" -ge 1 && test "$(grep -c 'docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md' renovate.json5)" -eq 1 && test "$(grep -c '^  vulnerabilityAlerts: { addLabels: \["security"\], automerge: false, rebaseWhen: "conflicted" },$' renovate.json5)" -eq 1 && renovate_diff="$(git diff 0324c9c8 -- renovate.json5)" && test -z "$(printf '%s\n' "$renovate_diff" | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) ' | grep -vE '^[-+] *//')" && test "$(grep -c 'adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md' docs/tooling.md)" -ge 1 && test "$(grep -c 'docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md' .github/SECURITY.md)" -eq 1</automated>
+    <automated>mise x -- ./gradlew checkAdrs checkToolingInventory checkImageReferences checkUpstreamRecords spotlessCheck --console=plain && mise x -- ./gradlew :architecture-rules:architectureTest :code-rules:architectureTest --console=plain && mise x -- scripts/lint.sh vale typos latin-script link-cycles renovate && test -f docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md && test "$(grep -c '^# ADR-0045: ' docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md)" -eq 1 && test "$(grep -c 'osvVulnerabilityAlerts' docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md)" -ge 1 && test "$(grep -c 'axoniq-testcontainer' docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md)" -ge 1 && test "$(grep -c 'docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md' renovate.json5)" -eq 1 && test "$(grep -c '^  vulnerabilityAlerts: { addLabels: \["security"\], automerge: false, rebaseWhen: "conflicted" },$' renovate.json5)" -eq 1 && renovate_diff="$(git diff 0324c9c8 -- renovate.json5)" && test -z "$(printf '%s\n' "$renovate_diff" | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) ' | grep -vE '^[-+] *//')" && test "$(grep -c 'adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md' docs/tooling.md)" -ge 1 && test "$(grep -c 'docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md' .github/SECURITY.md)" -eq 1</automated>
     Gate baselines, measured on HEAD 0324c9c8 (git diff runs first and its status is checked before the filter reads it):
     - the ADR file [HEAD=absent EXPECT==present @0324c9c8]
     - its `# ADR-0045: ` title line [HEAD=error:2 EXPECT==1 @0324c9c8]
     - `osvVulnerabilityAlerts` in the ADR [HEAD=error:2 EXPECT>=1 @0324c9c8]
+    - `axoniq-testcontainer` in the ADR, the known consequence of F13 [HEAD=error:2 EXPECT>=1 @0324c9c8]
     - ADR-0045 path in renovate.json5 [HEAD=0 EXPECT==1 @0324c9c8]
     - ADR-0045 path in docs/tooling.md [HEAD=0 EXPECT>=1 @0324c9c8]
     - ADR-0045 path in .github/SECURITY.md [HEAD=0 EXPECT==1 @0324c9c8]
@@ -431,15 +472,17 @@ checkUpstreamRecords, checkToolingInventory and spotlessCheck pass on the commit
   <action>
 Move the todo with plain `git mv` from `.planning/todos/pending/` to `.planning/todos/completed/`, keep its front matter,
 Problem and Solution unchanged, and append a `## Outcome` section dated 2026-12-16 that names quick task 261216-poq and
-ADR-0045 and says what landed: the workflow and its two jobs, the submitted scope, the local probe result, that
-`osvVulnerabilityAlerts` stays off and why in one clause, the corrected GSD-pin bullet, and that the orchestrator
+ADR-0045 and says what landed: the workflow and its two jobs, the submitted scope, the local probe result, the test
+libraries that ship through `axoniq-testcontainer` and the follow-up todo "Keep axoniq-testcontainer off the runtime
+classpath", that `osvVulnerabilityAlerts` stays off and why in one clause, the corrected GSD-pin bullet, and that the orchestrator
 confirms the Maven packages in the dependency graph after the merge (the check in this plan's verification section),
 because the first submission runs on the merge push. Commit with a `docs(261216-poq): ...` subject.
 
 Then run the full gate on the final commit: `mise x -- scripts/lint.sh` (all steps; its eol step needs a clean tree, so
 run it after the commit) and confirm that only the planned files changed:
 `git diff --name-status 0324c9c8 HEAD` lists exactly the files of this plan's `files_modified` (the todo as a rename)
-plus the PLAN.md that the orchestrator committed. No Kotlin or Gradle file changed, so Qodana and the regression-gate
+plus the files of the orchestrator's planning commits (this PLAN.md, COVERAGE.md, `.planning/STATE.md` and the
+follow-up todo `.planning/todos/pending/2026-12-17-keep-axoniq-testcontainer-off-the-runtime-classpath.md`). No Kotlin or Gradle file changed, so Qodana and the regression-gate
 build are not required (verify-touched-modules sections 1 and 3); say so in the SUMMARY.
 
 Write the SUMMARY with: the Verification list in the form of verify-touched-modules section 7 (every command of Tasks 1
@@ -500,8 +543,10 @@ After merge (orchestrator, read-only GET calls; the merge push runs the first su
 2. The dependency graph lists Maven packages:
    `gh api --method GET repos/aanbrn/axon5-dcb-courses/dependency-graph/sbom --jq '[.sbom.packages[].externalRefs[]?.referenceLocator | select(startswith("pkg:maven/"))] | length'`
    is greater than 0, the list holds `pkg:maven/org.springframework.boot/spring-boot@` and
-   `pkg:maven/org.axonframework/axon-messaging@5.4.1`, and holds no `org.junit`, `io.kotest`, `org.testcontainers` or
-   `com.lemonappdev` package.
+   `pkg:maven/org.axonframework/axon-messaging@5.4.1`, holds no `com.lemonappdev`, `dev.detekt` or `com.diffplug`
+   package and no `io.kotest` package other than `kotest-bom`. `org.testcontainers` and `org.junit` packages are
+   expected next to `pkg:maven/io.axoniq.framework/axoniq-testcontainer@5.4.1` until the follow-up todo "Keep
+   axoniq-testcontainer off the runtime classpath" lands (F13).
 3. Alerts are computed for them: `gh api --method GET repos/aanbrn/axon5-dcb-courses/dependabot/alerts -f ecosystem=maven -f state=open`
    answers, and for the submitted Maven versions the global advisory database
    (`gh api --method GET /advisories -f ecosystem=maven -f affects=<package@version,...>`, in batches) returns no
