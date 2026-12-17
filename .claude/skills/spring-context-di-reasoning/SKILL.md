@@ -4,14 +4,11 @@ description: Diagnose Spring application context startup failures, bean graph pr
 ---
 <!-- project-note:begin -->
 > **Project note** (added by this repository, not part of the upstream skill; ADR-0014 in `docs/adr/`). The ADRs in
-> `docs/adr/` and the `spike-findings-axon5-dcb-courses` skill win over this skill. The services build without the
-> Kotlin Spring compiler plugin, so their `@SpringBootApplication` and `@Configuration` classes set
-> `proxyBeanMethods = false` (spike findings `references/kotlin-ids-tags-serialization.md`, KDoc of
-> `CommandServiceApplication`). Do not fix a wiring failure by adding that plugin or by opening classes unless an
-> ADR decides it. `project-context-ingestion` is not installed: read `.claude/CLAUDE.md` and the ADRs instead. Run
-> Gradle through mise (`mise x -- ./gradlew :module:check --console=plain`) and confirm a fix with the scoped checks
-> of the `verify-touched-modules` skill, not with `./gradlew test` alone; add no suppression or baseline. When a GSD
-> agent uses this skill, its own output format replaces the Output Contract below.
+> `docs/adr/` and the `spike-findings-axon5-dcb-courses` skill win over this skill, and so does the rule on
+> `proxyBeanMethods` and the Kotlin Spring plugin in `.planning/codebase/CONVENTIONS.md`, which every fix of a wiring
+> failure keeps. `project-context-ingestion` is not installed: read `.claude/CLAUDE.md` and the ADRs instead. Run
+> Gradle and confirm a fix as the `verify-touched-modules` skill says. When a GSD agent uses this skill, its own output
+> format replaces the Output Contract below.
 <!-- project-note:end -->
 
 # Spring Context DI Reasoning
