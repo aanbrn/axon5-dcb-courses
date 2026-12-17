@@ -1,7 +1,7 @@
 ---
 status: "accepted"
-date: "2026-12-16"
-decision-makers: ["repository author (decisions of 2026-12-01 and 2026-12-02, restated by quick task 261216-anq)"]
+date: "2026-12-17"
+decision-makers: ["repository author (decisions of 2026-12-01, 2026-12-02 and 2026-12-17, restated by 261216-anq)"]
 ---
 
 # ADR-0033: CI execution of the build-logic TestKit suite
@@ -171,7 +171,8 @@ classpath cannot resolve the typed `libs` accessor no longer holds on Gradle 9.9
 `build-logic` carries the accessor classes, and with them the accessor resolves.
 
 Five tests keep the included mode, because their subject is the included build itself: the four tests of
-`CiMavenMirrorFunctionalTest` assert the repositories of the included `build-logic` build, and
+`CiMavenMirrorFunctionalTest` assert the repositories of the included `build-logic` build (its two tests of the mirror
+switch, added on 2026-12-17, run in the default mode), and
 `check depends on checkDiagrams` of `DiagramsFunctionalTest` runs the root `check`, which `courses.root` wires to the
 `check` of the included `build-logic`. Every included-mode run holds an exclusive `FileChannel` lock on a file under
 `build-logic/build/tmp/functionalTest`, across forks. The lock must stay: two included builds in different forks would
@@ -243,18 +244,23 @@ The fixture builds read two dependency caches, and one of them is kept although 
 - **Its accepted risk.** Gradle advises against it for a cache in use, and the author accepted that.
 - **The TestKit home.** The test tasks hand one home to every fixture through the system property `testKitDir`.
 - **The CI cache.** The job restores and saves the dependencies of that home.
-- **What stays out of it.** Lock files, `gc.properties` and the mirror init script.
-- **Why it is kept.** It spares Maven Central about 400 MB per run.
+- **What stays out of it.** Lock files and `gc.properties`.
+- **The key.** The hash covers the mirror init script too (amendment of 2026-12-17).
+- **Why it is kept.** It spares the mirror most of the fixture downloads, and Maven Central those of the
+  declared-repository runs of `CiMavenMirrorFunctionalTest` between dependency updates (amendment of 2026-12-17). Until
+  that amendment the reason was that it spared Maven Central about 400 MB per run.
 
 Every fixture build reads the outer Gradle user home's `caches` directory as a read-only dependency cache through
 `GRADLE_RO_DEP_CACHE`, which halved the cold suite in the research for the parallel fixtures (505 seconds to 254
 seconds). Gradle's documentation advises against pointing the read-only cache at the cache of a Gradle installation in
 use, because that cache may be written while it is read. That risk is accepted (author decision of 2026-12-02): Gradle
 never writes to a read-only cache, a torn read can only fail a fixture build and never make one pass, the CI job runs no
-other Gradle work while the Test tasks run, and one line of `GradleFixture` reverts it. On the runner the cache serves
-the fixtures nothing: the outer Gradle home there holds only what the outer build resolves, it resolved that through the
-CI-only Maven Central mirror (ADR-0016), while the fixtures resolve from `mavenCentral()`, and Gradle keys its cache per
-repository.
+other Gradle work while the Test tasks run, and one line of `GradleFixture` reverts it. Until the amendment of
+2026-12-17 the cache served the fixtures nothing on the runner: the outer Gradle home there holds only what the outer
+build resolves, it resolved that through the CI-only Maven Central mirror (ADR-0016), while the fixtures resolved from
+`mavenCentral()`, and Gradle keys its cache per repository. Since that amendment the fixtures put the same mirror first
+(ADR-0016), so the cache is expected to serve them what the outer build resolved. That follows from the same
+per-repository keying and has not been measured.
 
 The fixtures get a TestKit home of their own. The test tasks hand it to the test JVM as the system property `testKitDir`
 through an `@Internal` argument provider, so the location never enters the task's cache key, and `GradleFixture` uses it
@@ -267,7 +273,9 @@ The CI cache of that home works like this:
 - **Restore.** Before the suite, the job restores the one path `${{ runner.temp }}/gradle-test-kit/caches/modules-2`
   with `actions/cache/restore`. The key is `testkit-deps-`, the runner OS and a hash of the version catalog, the wrapper
   properties (a copied cache needs a compatible Gradle version), `platform/build.gradle.kts`, the `*.gradle.kts` files
-  of `build-logic` and its sources. A prefix restore key reuses the latest entry when one of them changes.
+  of `build-logic`, its sources and, since the amendment of 2026-12-17, the mirror init script. Gradle keys the cached
+  metadata by repository, so the script that defines the mirror repository is part of what the entry holds. A prefix
+  restore key reuses the latest entry when one of them changes.
 - **Save.** Only a passing run on main without an exact hit saves the cache, so pull requests only read it. The save
   step lists the same path as the restore step, because a different path list is a different cache version.
 - **Lock files.** Gradle's guidance for a copied dependency cache leaves out the lock files and `gc.properties`. A
@@ -276,15 +284,28 @@ The CI cache of that home works like this:
   step's condition deletes every `*.lock` file and `gc.properties` below the path before the save.
 - **Size.** An entry holds about 430 MB (the comment of the job; the cold local run left 422 MB) and shares the
   repository's 10 GB cache budget with the setup-gradle and Qodana entries.
-- **The mirror.** The mirror init script stays out of the TestKit home: the fixtures resolve from `mavenCentral()`, the
-  repository the cached entries were written under, and `CiMavenMirrorFunctionalTest` keeps testing the declared
-  repositories.
+- **The mirror.** The `init.d` of the TestKit home stays empty. On CI each fixture build gets the mirror from
+  `GradleFixture` (ADR-0016, amendment of 2026-12-17), and `CiMavenMirrorFunctionalTest` opts out and keeps testing the
+  declared repositories. The first run after that amendment fetches the fixture metadata from the mirror once, and
+  reuses the cached artifacts after a checksum fetch (experiment E1 of the debug session
+  `testkit-429-after-dep-update`).
 
 The cache is kept for a reason other than speed. The CI-measured effect is small (debug session
 `testkit-warm-cache-no-gain`): the restored cache saves the runner about 10 seconds of downloads per fork, net about 15
 seconds on the critical fork, and the summed class time, normalised by each run's speed factor, is the same cold and
-warm (927 seconds against 925 seconds), because the runner reaches Maven Central at data-centre speed. It is kept
-because it spares Maven Central about 400 MB per run.
+warm (927 seconds against 925 seconds), because the runner reaches Maven Central at data-centre speed. It was kept
+because it spared Maven Central about 400 MB per run, and since the amendment of 2026-12-17 because it spares the
+mirror most of the fixture downloads, and Maven Central those of the declared-repository runs of
+`CiMavenMirrorFunctionalTest` between dependency updates.
+
+Amendment of 2026-12-17 (author decision, recorded by quick task 261217-hbb; debug session
+testkit-429-after-dep-update): a dependency update changed the key and made a job fail for good. Pull request #197 raised
+Axon Framework to 5.4.3. The first run on `main` restored an older cache entry by prefix, which lacked the two new BOM
+POMs, and the fixtures, which resolved from `mavenCentral()` with no mirror, fetched them from Maven Central while it
+rate-limited the runner's IP address (run 49977514630). So the fixture builds of CI now resolve through the mirror, which
+`GradleFixture` adds to each build when the `Functional tests` step switches it on, and the key hashes the mirror
+script. ADR-0016 owns the mirror, the switch and the retry of a 429; this ADR owns what the cache holds. The growth of
+the cache, which a key change carries along, is the separate todo "Keep the TestKit dependency cache from growing".
 
 ### The hang diagnostics
 
@@ -443,17 +464,20 @@ error or a dump shows a fixture daemon at 85 percent or more.
 ### The outer Gradle home's caches, read-only
 
 - Good, because it halved the cold suite in the research for the parallel fixtures.
-- Bad, because Gradle advises against it for a cache in use, and on the runner it serves nothing.
+- Bad, because Gradle advises against it for a cache in use, and until the amendment of 2026-12-17 it served nothing on
+  the runner.
 
 ### A dependency cache of the fixtures' own on CI, kept
 
-- Good, because it spares Maven Central about 400 MB per run.
+- Good, because it spares the mirror most of the fixture downloads, and Maven Central those of the declared-repository
+  runs of `CiMavenMirrorFunctionalTest` between dependency updates (amendment of 2026-12-17).
 - Bad, because it saves the runner little and takes part of the 10 GB cache budget.
 
 ### A dependency cache of the fixtures' own on CI, dropped
 
 - Good, because it removes a cache entry of about 430 MB and three steps of the job.
-- Bad, because every run then downloads the fixture dependencies from Maven Central again.
+- Bad, because every run then downloads the fixture dependencies from the mirror again, and the declared-repository
+  runs of `CiMavenMirrorFunctionalTest` from Maven Central (amendment of 2026-12-17).
 
 ## More Information
 
@@ -509,6 +533,10 @@ error or a dump shows a fixture daemon at 85 percent or more.
     entries evict the setup-gradle or Qodana caches.
   - Rebalance the lane lists when the `functional-test-results` windows show one lane ending far after the others.
   - Revisit the per-test timeout when a legitimate test passes 3 minutes on CI.
+- The amendment of 2026-12-17 (author decision, recorded by quick task 261217-hbb) changed what the fixtures resolve
+  from on CI and what the key of the dependency cache hashes. The evidence is run 49977514630 and the debug session
+  `.planning/debug/testkit-429-after-dep-update.md`; the decision itself is in
+  [ADR-0016](0016-ci-dependency-downloads.md).
 - This ADR supersedes three amendments of ADR-0010, which held these decisions until ADR-0010 moved them here on
   2026-12-16: the amendment of 2026-12-01 (the skip, quick task 261201-u51), the amendment of 2026-12-02 (quick task
   261201-x4k) and the second amendment of 2026-12-02 (quick task 261202-ov2).

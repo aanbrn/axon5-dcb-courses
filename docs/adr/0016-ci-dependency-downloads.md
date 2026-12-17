@@ -1,7 +1,7 @@
 ---
 status: "accepted"
-date: "2026-11-25"
-decision-makers: ["repository author (gap G-02-1 decision, 2026-11-25)"]
+date: "2026-12-17"
+decision-makers: ["repository author (gap G-02-1 decision, 2026-11-25; amendment decision, 2026-12-17)"]
 ---
 
 # ADR-0016: CI dependency downloads go through a Maven Central mirror first, with a one-retry rate-limit wrapper
@@ -62,6 +62,45 @@ what local builds and Renovate read or weakening the cache policy.
   when Gradle reports HTTP 429 from whichever host answered.
 - `cache-provider: basic` and `cache-read-only` on pull requests stay as they are.
 
+Amendment of 2026-12-17 (author decision, recorded by quick task 261217-hbb; debug session
+testkit-429-after-dep-update): the TestKit fixture builds of the `functional-test` job resolve through the mirror too,
+and a 429 inside one of them fails its test where the wrapper can see it.
+
+What happened. Pull request #197 raised Axon Framework to 5.4.3, and with it the key of the `testkit-deps` cache. The
+first run on `main` restored an older entry by prefix, and that entry lacked the two new BOM POMs. The fixture builds
+fetched them from Maven Central, which was rate-limiting the runner's IP address at that moment, so 28 TestKit tests
+failed (run 49977514630). The wrapper never ran the step a second time. The fixture builds run in TestKit's own Gradle
+home, which has no `init.d` script, so they had no mirror, and Gradle's console output of a test run names the exception
+class of a failed test and never its message, so the 429 line stayed in the test reports and never reached the job log
+that the wrapper reads. The rerun of the job passed.
+
+What changes.
+
+- On CI, `GradleFixture` adds `scripts/ci/maven-central-mirror.init.gradle.kts` to every fixture build with
+  `--init-script`. The switch is the environment variable `COURSES_TESTKIT_MAVEN_MIRROR`, which only the `Functional
+tests` step sets. `build-logic/build.gradle.kts` hands it to the test JVM as an input of the test tasks, so a result
+  that was proven with the switch off never stands in for a run with it on. The script is not a file in the `init.d` of
+  the TestKit home: that directory reaches every build of the shared home, the declared-repository runs of
+  `CiMavenMirrorFunctionalTest` included, and that test, whose subject is the repository order with and without the
+  script, opts out of the switch. Local fixture builds and fixtures in an IDE are unchanged and read exactly the
+  repositories their settings declare.
+- A fixture build whose output carries Gradle's 429 line fails its test, whether the build failed, was expected to fail
+  or passed, and the failure message names the line. `GradleFixture` also writes the matched lines to the standard error
+  of the test, and the functional-test tasks print the standard error of a test on the console, so the unchanged wrapper
+  finds the line and runs the step once more. A failure without that line is never retried, and a passing run prints
+  neither the line nor a standard-error block.
+
+Rejected, with one reason each:
+
+- Installing the script into the `init.d` of the TestKit home: it would reach the runs of `CiMavenMirrorFunctionalTest`
+  that must go without it.
+- Warming the TestKit cache through the mirror: Gradle keeps cached metadata per repository, so a cache filled through
+  the mirror cannot serve a build that declares `mavenCentral()` (experiment E1 of the debug session ended with "No
+  cached version ... available for offline mode").
+- Widening the wrapper's scan to the test result files: the seven `runAndFail` tests that failed in run 49977514630
+  carry no 429 line there, and it would change the contract of a governed script.
+- The full exception format on the console: it prints 47 to 138 KB of fixture output for one real failure.
+
 ### Consequences
 
 - Good, because a Maven Central rate limit no longer reaches a job as long as the mirror serves the file.
@@ -78,16 +117,28 @@ what local builds and Renovate read or weakening the cache policy.
 - Bad, because the jobs now depend on the mirror's availability. A 5xx from the mirror disables it and fails the build
   without moving on, and the wrapper retries only a 429. Accepted because the outage risk of the Google-hosted mirror is
   lower than Maven Central's per-IP rate limit for shared runners.
-- Bad, because two residuals stay: TestKit fixture builds inside the `functional-test` job use TestKit's own Gradle user
-  home, which has no `init.d` script, so they still resolve from the declared repositories (the wrapper covers a 429
-  there only if Gradle's message reaches the job log); and the `qodana` job runs Gradle in its own container with its own
-  Gradle home, so it is unchanged.
+- Good, because a fixture build that tolerates a 429 (the CycloneDX case, which passed with the line in its output)
+  no longer passes with degraded output (amendment of 2026-12-17).
+- Bad, because two residuals stay. The first (amendment of 2026-12-17): the run of `CiMavenMirrorFunctionalTest`
+  without the script resolves the classpath of `build-logic` from the Plugin Portal and Maven Central, so an update of
+  a `build-logic` dependency still exposes that one test to a 429, and the retry now covers it. The second: the `qodana`
+  job runs Gradle in its own container with its own Gradle home, so it is unchanged.
+- Bad, because the retry runs on the same runner IP address after 60 seconds, and Maven Central's operator publishes no block duration,
+  so the second run can meet the 429 again (amendment of 2026-12-17).
 
 ### Confirmation
 
 `CiMavenMirrorFunctionalTest` (build-logic `functionalTest` suite) runs the real script, a fixture build and the real
 `build-logic` build under `--configuration-cache --isolated-projects`, and asserts the order of both repository lists with
-and without the script and the configuration-cache reuse of a second run. The first run of the CI workflow on GitHub
+and without the script and the configuration-cache reuse of a second run. Its fixture opts out of the mirror switch of
+the run, because its subject is the order without the script too. Since the amendment of 2026-12-17 two more tests of
+that class pin the switch: `with the mirror switch on a fixture build puts the mirror first once`, and `a fixture build
+follows the mirror switch of the run`, which fails on CI when the chain from the `Functional tests` step through
+`build-logic/build.gradle.kts` to `GradleFixture` breaks. `GradleFixtureRateLimitFunctionalTest` proves, against a
+loopback server that answers every request with 429, that a `run`, a `runAndFail` and a passing build that met a 429
+fail their test with Gradle's line in the message and on standard error. Its loopback case also pins Gradle's own
+wording of that line, which the wrapper matches too: a Gradle upgrade that changes it fails that test in its Renovate
+pull request, instead of silently ending the retry. The first run of the CI workflow on GitHub
 runners is plan 02-30. Revisit the decision when CICD-05 adds dependency verification (the mirror then needs no further
 trust note), when Maven Central stops rate-limiting shared runners, or when the mirror stops serving a file the build
 needs.
@@ -136,3 +187,7 @@ needs.
 - `scripts/ci/maven-central-mirror.init.gradle.kts` and `scripts/ci/retry-on-rate-limit.sh` carry the same reasoning in
   their header comments. Both live under the governed path `scripts/ci/**`, so a pull request that changes one needs the
   `governance-approved` label (ADR-0003, ADR-0015).
+- The amendment of 2026-12-17 (author decision, recorded by quick task 261217-hbb) brought the mirror and the one retry
+  to the TestKit fixture builds. The evidence is run 49977514630 (attempt 1 failed 28 tests, the rerun passed) and the
+  debug session `.planning/debug/testkit-429-after-dep-update.md`. The growth of the TestKit cache is a separate todo
+  and not part of it.
