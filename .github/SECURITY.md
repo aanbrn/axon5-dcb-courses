@@ -60,9 +60,10 @@ Not in scope:
   [`compose/infra.yaml`](https://github.com/aanbrn/axon5-dcb-courses/blob/main/compose/infra.yaml)) and is meant for a
   developer machine. A weakness that reaches beyond that machine is in scope.
 - **Anything that needs a production deployment.** There is none.
-- **An advisory that is already published for a dependency version this repository pins.** It is public already, and
-  Dependabot alerts and Renovate security pull requests track it. A normal issue, or a pull request that bumps the
-  version, is welcome.
+- **An advisory that is already published for a dependency version this repository pins.** It is public already.
+  Dependabot alerts and Renovate security pull requests track it for the dependencies that the services ship, and
+  [ADR-0045](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md)
+  lists what they leave out. A normal issue, or a pull request that bumps the version, is welcome.
 - **Vulnerabilities of upstream projects.** The next section covers them.
 
 ## Vulnerabilities in upstream projects

@@ -38,10 +38,9 @@
   platformAutomerge: true,
   automergeType: "pr",
   automergeStrategy: "squash",
-  // Renovate waives the cooldown for vulnerability fixes, so a security PR can appear before the
-  // release is seven days old. That is the only exception Renovate itself makes: such a PR is never
-  // merged by a rule, a human always reviews it. Security PRs are manual too, so like the other manual PRs they are
-  // rebased only when they conflict (see the last package rule).
+  // docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md decides how a security PR is treated:
+  // Renovate waives the cooldown, a rule never merges it and a human reviews it. Security PRs are manual too, so like
+  // the other manual PRs they are rebased only when they conflict (see the last package rule).
   vulnerabilityAlerts: { addLabels: ["security"], automerge: false, rebaseWhen: "conflicted" },
 
   // The JetBrains Marketplace has no built-in datasource. Its updates API lists every release of a plugin by numeric
