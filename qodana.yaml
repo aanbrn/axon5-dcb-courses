@@ -1,12 +1,12 @@
 # Configuration of the required `qodana` CI gate, which runs the IntelliJ IDEA inspections that the
 # compiler, detekt and ktfmt cannot see. scripts/qodana.sh runs it locally and in CI with exactly the
-# same image and flags; docs/tooling.md explains the IDE parity rule and the local run.
+# same image and flags; ADR-0018 owns the IDE parity rule, and docs/tooling.md explains the local run.
 
 # The configuration schema version.
 version: "1.0"
 
 # The only place the image is pinned. Renovate updates the tag and the digest together. The tag's
-# year.minor must equal the IntelliJ IDEA release used for development, so the gate reproduces the IDE.
+# year.minor follows the IDE parity rule of ADR-0018.
 linter: jetbrains/qodana-jvm-community:2026.3@sha256:68b958e80146950bbd4b45972ac319a74f564a29cb9d46ce016d81e6613ef663
 
 # The committed profile: the IDE's own `Default` plus the deviations of ADR-0018, so Qodana reports what

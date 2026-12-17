@@ -65,7 +65,7 @@ environment carry `mise.upstream.toml` as their `Version source` and are install
 | Codex CLI                                                     | Cross-AI reviewer of the GSD plan reviews and the second opinion on texts that GSD does not review ([Reviews](#reviews))              | `host (not pinned)`                        | Homebrew cask `codex`, signed in with `codex login`; `scripts/doctor.sh` checks it while `review.default_reviewers` names it                                                               | local               |
 | Qodana JVM Community                                          | Runs the committed inspection profile, the Spring entry points and the pinned Axon plugin (ADR-0018) as the required `qodana` CI gate | `qodana.yaml (linter)`                     | Container image by tag and digest, run by `scripts/qodana.sh` on the Docker-compatible engine                                                                                              | local, CI           |
 | Axon Framework IntelliJ plugin (`io.axoniq.ide.intellij`)     | Marks the members that only Axon Framework calls as used in the Qodana gate                                                           | `.qodana/axon-plugin.properties`           | Downloaded by version from the JetBrains Marketplace and checked against the pinned SHA-256 by `scripts/qodana.sh`; Renovate proposes new versions                                         | local, CI           |
-| IntelliJ IDEA                                                 | IDE; its year.minor must equal the Qodana image tag                                                                                   | `qodana.yaml (linter year.minor)`          | Host installation (host prerequisite)                                                                                                                                                      | local               |
+| IntelliJ IDEA                                                 | IDE, at the year.minor of the Qodana image (ADR-0018)                                                                                 | `qodana.yaml (linter year.minor)`          | Host installation (host prerequisite)                                                                                                                                                      | local               |
 | gitleaks (`gitleaks`)                                         | Secret scanning                                                                                                                       | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | actionlint (`aqua:rhysd/actionlint`)                          | Lints GitHub Actions workflows                                                                                                        | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | shellcheck (`shellcheck`)                                     | Lints shell scripts                                                                                                                   | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
@@ -125,18 +125,11 @@ VarCouldBeVal and ImplicitDefaultLocale, fail the build. The plain `detekt` task
 NO-SOURCE. To run detekt alone, name the compilation tasks, for example `./gradlew detektMain detektTest`. The rule set
 is `config/detekt/detekt.yml`, with no baseline.
 
-detekt analyses each module compilation at the Kotlin language and API version that its compiler uses. The detekt
-Gradle plugin forwards a version to detekt only when the compile task sets one, and the modules set none, so without
-help detekt would read the code with the Kotlin version of its own compiler. That compiler can be older than the
-project's: detekt 2.0.0-alpha.7 runs on Kotlin 2.4.10 while the modules compile with Kotlin 2.5, and code that is valid
-for the compiler, such as name-based destructuring, then comes back as compiler errors in detekt's analysis. So
-`courses.kotlin-library` gives the type-resolved task of every compilation the language version of its compile task, or
-the default of the Kotlin Gradle plugin when the build sets none, and the API version of the compile task, or else that
-language version. No version number is written in the build, so the alignment follows the Kotlin Gradle plugin. A Kotlin
-minor upgrade therefore waits for a detekt release that analyses with that Kotlin. One bridge flag remains:
-`-Xname-based-destructuring=only-syntax` goes to detekt only, never to the compiler, because Kotlin 2.4.10 still marks
-name-based destructuring experimental while Kotlin 2.5 made this mode stable and its default. Remove the flag in the
-pull request that moves detekt to a release whose analysis runs on Kotlin 2.5 or later; 2.0.0-alpha.8 is the first.
+detekt analyses each module compilation at the Kotlin language and API version that its compiler uses:
+`courses.kotlin-library` hands those versions to the type-resolved task, because the detekt Gradle plugin hands detekt
+none when the compile task sets none ([UP-0035](upstream/0035-detekt-plugin-default-language-version.md)).
+[ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#the-kotlin-version-of-the-analysis) decides it, says
+why a Kotlin minor upgrade waits for a detekt release and when the one bridge flag, which goes to detekt only, leaves.
 
 A detekt task whose analysis reports compiler errors fails the build. When detekt's compiler cannot resolve the code it
 analyses, the rules that need type information can miss findings, and detekt only prints the line `There were N compiler
@@ -265,10 +258,10 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   4. Replace the copy byte for byte with that download. Never re-serialise it.
   5. Update `source` and `sha256` in the pin, run `bash scripts/test-qodana.sh` and `scripts/qodana.sh`, and give the pull
      request the `governance-approved` label (ADR-0018).
-- IDE parity rule: the year.minor of the image tag in `qodana.yaml` must equal the IntelliJ IDEA
-  release used for development, and the IDE runs the same Axon Framework plugin version as the pin and
-  the committed profile. An older image lacks inspections the IDE has. When Renovate proposes a new
-  year.minor, update the IDE in the same step; a digest-only update needs nothing.
+- Updating the image: when Renovate proposes a new year.minor, update IntelliJ IDEA in the same pull request and keep
+  its Axon Framework plugin at the pinned version; a digest-only update needs nothing
+  ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule and
+  its reason).
 - To use the profile in IntelliJ IDEA without committing `.idea/`: Settings | Editor | Inspections, the
   gear next to Profile, Import Profile..., choose `.qodana/profiles/courses.xml`. The import always stores
   `courses` in the IDE, so select it, then the gear, Copy to Project, select the copy under Stored in
@@ -276,8 +269,8 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   `.idea/inspectionProfiles/`, so repeat these steps after the committed file changes. The IDE needs no entry-point
   configuration ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide)).
 - Two exclusions keep the gate quiet without hiding real findings. Build output and generated Kotlin
-  DSL accessors are excluded, and `EditorConfigOptionRedundancy` is excluded for `.editorconfig`, because INFRA-14
-  requires it to define settings for every file type explicitly. `checkQodanaProfile` pins the exclude list against
+  DSL accessors are excluded, and `EditorConfigOptionRedundancy` is excluded for `.editorconfig`; the comment beside
+  that entry in `qodana.yaml` gives the reason (INFRA-14). `checkQodanaProfile` pins the exclude list against
   the policy in `courses.governance.gradle.kts`, and the
   [More Information](adr/0018-qodana-profile-and-axon-framework-plugin.md#more-information) of ADR-0018 says what a new
   module adds and where, and why only directory prefixes work. The reader accepts one fixed shape and reports any other
@@ -289,15 +282,14 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   suppression has its own gate. Qodana's `RedundantSuppression` reports a suppression of an IntelliJ inspection id
   (`UnstableApiUsage`, `ConvertCallChainIntoSequence`) once nothing under it is reported any more, in production
   code, tests and build scripts alike, so the gate fails. A suppression of a Kotlin compiler diagnostic
-  (`UNCHECKED_CAST`, `UNUSED_PARAMETER`) is not allowed, because no gate reports one that has gone stale:
-  Qodana, the Kotlin compiler and detekt all stay silent (quick task 261127-va6). The architecture rule
-  `CompilerSuppressionArchitectureTest` fails `check` on any `@Suppress` or `@file:Suppress` whose id names a
-  compiler diagnostic, in every Kotlin source and script of the repository, in any spelling the compiler
-  matches: any letter case, and the catch-all keys `warnings`, `infos` and `errors`. A real exception goes into
-  the allowlist of that rule with a reason. A suppression of a detekt rule id (`TooGenericExceptionCaught`) is verified
-  by `checkStaleSuppressions` in every module and forbidden under `build-logic/` by
-  `BuildLogicDetektSuppressionArchitectureTest`
-  ([Stale suppressions](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#stale-suppressions)). detekt does not
+  (`UNCHECKED_CAST`, `UNUSED_PARAMETER`) is not allowed
+  ([Stale suppressions](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#stale-suppressions) gives the reason and
+  says how a real exception is recorded). The architecture rule `CompilerSuppressionArchitectureTest` fails `check` on
+  any `@Suppress` or `@file:Suppress` whose id names a compiler diagnostic, in every Kotlin source and script of the
+  repository, in any spelling the compiler matches: any letter case, and the catch-all keys `warnings`, `infos` and
+  `errors`. A suppression of a detekt rule id (`TooGenericExceptionCaught`) is verified by `checkStaleSuppressions` in
+  every module and forbidden under `build-logic/` by `BuildLogicDetektSuppressionArchitectureTest` (same section of
+  ADR-0035). detekt does not
   analyse module build scripts or `scripts/**/*.kts`, so a detekt id there never takes effect and no gate reports it: do
   not write one.
 - Local run: `scripts/qodana.sh` analyses the committed HEAD with the same image and flags as CI, in
@@ -505,9 +497,9 @@ lint run downloads nothing.
 - **Governance.** `.vale.ini`, the vendored Google style, the project rules in `config/vale/styles/Courses` and
   `_typos.toml` are governed paths (ADR-0019), so a change needs the `governance-approved` label. Adding a term to the
   vocabulary under `config/vale/styles/config/vocabularies` needs none.
-- **Language.** Write British English (ADR-0019), for example licence, behaviour and analyse. Upstream issue drafts
-  follow the upstream project's templates. Letters outside the Latin script fail the `latin-script` step
-  ([Lint](#lint)).
+- **Language.** Write British English, for example licence, behaviour and analyse;
+  [ADR-0019](adr/0019-prose-linting-and-spell-checking.md#decision-outcome) decides it and names the exception for
+  upstream issue drafts. Letters outside the Latin script fail the `latin-script` step ([Lint](#lint)).
 - **The vendored style.** `config/vale/README.md` holds the pinned release, the verification and the update procedure.
 
 ## Docker engine and Testcontainers
