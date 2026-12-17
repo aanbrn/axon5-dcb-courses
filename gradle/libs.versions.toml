@@ -25,6 +25,10 @@ jackson = "3.3.0"
 java-uuid-generator = "5.2.0"
 # Not in any imported BOM, so :platform constrains it explicitly. Runs the architecture rules of :architecture-rules and :code-rules.
 konsist = "1.0.0-beta.1"
+# In no imported BOM, and no module depends on it directly. :platform constrains it, and the comment there gives the
+# reason and the removal condition. It is the -android flavour because gRPC requests that one. Guava's Gradle module
+# metadata gives a JVM project the -jre jar for either flavour, and Renovate keeps the flavour (workarounds:guavaVariants).
+guava = "33.8.0-android"
 # Not in any imported BOM, so the library entry names the version itself. Reads the compiled production classes of the backend for the identifier rules of :architecture-rules (ADR-0025).
 archunit = "1.5.1"
 # Container images as full references with tag and digest (INFRA-09). The Axon Server, PostgreSQL and Ryuk entries reach
@@ -79,6 +83,7 @@ jackson-databind = { module = "tools.jackson.core:jackson-databind" }
 jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
 jackson-dataformat-yaml = { module = "tools.jackson.dataformat:jackson-dataformat-yaml" }
 java-uuid-generator = { module = "com.fasterxml.uuid:java-uuid-generator", version.ref = "java-uuid-generator" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
 # Governed by the Axoniq Framework BOM (the Axon Server connector and the Testcontainers module live there, not in the
 # Apache-licensed Axon Framework BOM).
 axon-server-connector = { module = "io.axoniq.framework:axon-server-connector" }
