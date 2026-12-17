@@ -33,13 +33,30 @@ import org.gradle.testkit.runner.TaskOutcome
  * `build-logic/build/tmp/functionalTest/work` that the lanes and `functionalTest` share. Without it, in a run outside
  * Gradle, TestKit keeps its own default home.
  *
+ * On CI the functional-test job turns the Maven Central mirror switch on, so every fixture build puts the mirror in
+ * front of the declared repositories, as every other Gradle build of the job does (ADR-0016). Locally and in an IDE the
+ * switch is off and the fixtures resolve from exactly the repositories their settings declare. A test whose subject is
+ * the declared repositories passes `mavenCentralMirror = false`.
+ *
  * @property projectDir the empty directory the fixture build is written to, normally a JUnit temporary directory.
  * @param includeBuildLogic whether the fixture includes the real `build-logic` directory as a build instead of loading
  *   the injected classpath.
+ * @param mavenCentralMirror whether every run of the fixture adds the Maven Central mirror init script. It defaults to
+ *   the switch of the test run, the system property `mavenCentralMirror`, which is false when the property is absent.
  */
-class GradleFixture(val projectDir: Path, private val includeBuildLogic: Boolean = false) {
+class GradleFixture(
+    val projectDir: Path,
+    private val includeBuildLogic: Boolean = false,
+    mavenCentralMirror: Boolean = System.getProperty("mavenCentralMirror")?.toBooleanStrict() ?: false,
+) {
     private val buildLogic = requiredProperty("buildLogic")
     private val repoRoot = Path.of(requiredProperty("repoRoot"))
+    private val mirrorArguments =
+        if (mavenCentralMirror) {
+            listOf("--init-script", repoRoot.resolve(MAVEN_CENTRAL_MIRROR_SCRIPT).toString())
+        } else {
+            emptyList()
+        }
     private val includedBuildLock = Path.of(buildLogic, "build", "tmp", "functionalTest", "included-build.lock")
     private val includedProjects = mutableListOf<String>()
     private var holdsLock = false
@@ -155,7 +172,8 @@ class GradleFixture(val projectDir: Path, private val includeBuildLogic: Boolean
             }
             .withArguments(
                 args.toList() +
-                    listOf("--configuration-cache", "--isolated-projects", "--stacktrace", "--console=plain"),
+                    listOf("--configuration-cache", "--isolated-projects", "--stacktrace", "--console=plain") +
+                    mirrorArguments,
             )
             .withEnvironment(
                 System.getenv() +
@@ -198,6 +216,9 @@ class GradleFixture(val projectDir: Path, private val includeBuildLogic: Boolean
         const val HEADER = "// SPDX-License-Identifier: MIT"
 
         // REUSE-IgnoreEnd
+
+        /** The CI script that puts the Maven Central mirror first in every build, relative to the repository root. */
+        const val MAVEN_CENTRAL_MIRROR_SCRIPT = "scripts/ci/maven-central-mirror.init.gradle.kts"
 
         /**
          * Creates a fixture in [projectDir] with the `courses.root` plugin on the root project, the repository's own

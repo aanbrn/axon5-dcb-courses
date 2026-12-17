@@ -132,6 +132,16 @@ class TestKitHome(@get:Internal val directory: Provider<String>) : CommandLineAr
     override fun asArguments(): List<String> = listOf("-DtestKitDir=" + directory.get())
 }
 
+/**
+ * Hands the Maven Central mirror switch of the fixtures to the test JVM as the system property `mavenCentralMirror`.
+ * Gradle calls it when the Test task runs, so the value is read then and never at configuration time. Unlike the
+ * TestKit home, the switch is an `@Input`: it decides which repositories the fixture builds resolve from, so a result
+ * proven with the switch off must never stand in for a run with it on.
+ */
+class MavenCentralMirrorSwitch(@get:Input val enabled: Provider<Boolean>) : CommandLineArgumentProvider {
+    override fun asArguments(): List<String> = listOf("-DmavenCentralMirror=" + enabled.get())
+}
+
 // The compiler-error gate that the module conventions attach to the detekt tasks of every module, here for the
 // type-resolved detekt tasks of build-logic itself. The original is `DetektCompilerErrorGate` in
 // `src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DetektCompilerErrorGate.kt`. This build script cannot
@@ -333,6 +343,18 @@ tasks
                             it.asFile.absolutePath
                         },
                     ),
+            )
+        // Hands the mirror switch to GradleFixture. Only the `Functional tests` step of the CI job sets
+        // COURSES_TESTKIT_MAVEN_MIRROR, to `true`; unset means false, so local runs resolve from the declared
+        // repositories, and any other text fails the build. With the switch on, GradleFixture adds the Maven Central
+        // mirror init script to every fixture build, except those of a test that opts out. ADR-0016 (amendment of
+        // 2026-12-17) records the decision.
+        jvmArgumentProviders +=
+            MavenCentralMirrorSwitch(
+                providers
+                    .environmentVariable("COURSES_TESTKIT_MAVEN_MIRROR")
+                    .map { it.toBooleanStrict() }
+                    .orElse(false),
             )
     }
 
