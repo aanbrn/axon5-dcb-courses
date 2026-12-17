@@ -12,7 +12,7 @@ last_mapped_at: 2026-12-06
 - JUnit 6.1.3 (Jupiter on the JUnit Platform), version `junit` in `gradle/libs.versions.toml`. The convention plugin
   sets it with `useJUnitJupiter(libs.versions.junit)` on every suite
   (`build-logic/src/main/kotlin/courses.test-suites.gradle.kts`).
-- Axon `AxonTestFixture` (`org.axonframework:axon-test`, at the catalog's `axon` version, held at 5.4.1 by ADR-0027)
+- Axon `AxonTestFixture` (`org.axonframework:axon-test`, at the catalog's `axon` version, 5.4.3)
   with the Kotlin `whenever()` helper (`org.axonframework.extension.kotlin.test.whenever`, from `axon-kotlin-test`) for
   given-when-then decision tests.
 - Konsist 1.0.0-beta.1 for architecture tests (`backend/architecture-rules`, `tooling/code-rules`).

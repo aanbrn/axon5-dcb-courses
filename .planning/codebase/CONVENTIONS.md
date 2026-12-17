@@ -185,7 +185,8 @@ the checks that enforce a rule are named where they exist. Before committing, ru
   aligns every `implementation` configuration. The JDK version lives only in `.java-version`, Node.js in `.nvmrc`
   (`courses.kotlin-library.gradle.kts`, `build-logic/src/main/kotlin/courses.root.gradle.kts`).
 - A version held back for an upstream defect carries an `UPSTREAM:` comment in the catalog and a Renovate rule that
-  skips the broken version (`axon = "5.4.1"` in `gradle/libs.versions.toml`, `renovate.json5`, ADR-0027).
+  skips the broken version. ADR-0027 was the past case: the `axon` key stayed on 5.4.1 until 5.4.3, and the pin was
+  lifted and the ADR deprecated on 2026-12-17.
 
 ## Domain and Messaging Patterns
 
@@ -343,8 +344,9 @@ the root level (`backend/command-service/src/componentTest/resources/logback-tes
   directly above the code (or `# UPSTREAM:` in YAML and TOML). It must name an existing record in `docs/upstream/`
   (ADR-0013, checked by `checkUpstreamRecords` in
   `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/UpstreamRecordCheck.kt`). Examples:
-  `// UPSTREAM: UP-0021 Axon 5.4.2's RetryingCommandBus can lose a retried result; retry on futures until 5.4.3.`
-  (`ConflictRetry.kt`), `# UPSTREAM: UP-0021 Held at 5.4.1 until 5.4.3 ...` (`gradle/libs.versions.toml`).
+  `// UPSTREAM: UP-0021 5.4.3 fixed the lost retry result; restoring Axon's retry chain waits for the UP-0026 fix.`
+  (`ConflictRetry.kt`), `# UPSTREAM: UP-0009 @yarnpkg/libzip@3.2.2 was published without provenance (yarnpkg/berry#7182).`
+  (`mise.toml`).
 - Put a leading `//` paragraph above every block of a convention plugin that explains what it wires and why
   (`build-logic/src/main/kotlin/courses.test-suites.gradle.kts`, `courses.kotlin-library.gradle.kts`). Put a file-level
   explanation below the `plugins` block, never above it, because the licence-header step of the Spotless `kotlinGradle`

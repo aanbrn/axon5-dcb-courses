@@ -64,7 +64,7 @@ PostgreSQL:        runs in `compose/infra.yaml` for the planned query/automation
 | `DecisionCaptureEngine`, `AttemptCounter` | Decorates the `@Internal` `EventStorageEngine`. Builds one `DecisionRecord` per attempt (sourcing criteria, sourced events, append condition, verdict, conflicting event). Workaround UP-0001/UP-0002/UP-0015 (ADR-0006, ADR-0020) | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt` |
 | `DecisionRecordPublisher` | Best-effort publisher. Bounded `ArrayBlockingQueue`, one daemon worker thread, batched `EventStore.publish(null, batch)`. Never delays or fails a command. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionRecordPublisher.kt` |
 | `RejectionCodeInterceptor`, `DecisionReferenceProvider` | Put the returned rejection code on the record. Stamp `commandId`/`attempt` on appended events. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/` |
-| `ConflictRetryingCommandBus`, `conflictRetryPolicy`, `FullJitterRetryPolicy`, `ConflictRetryProperties`, `CommandOverloadedException` | Handling-side bounded retry of DCB append conflicts composed on `CompletableFuture`s only (no message streams), spaced by capped full jitter. When retries run out the caller gets `CommandOverloadedException` carrying `CommandOverloaded(attempts)`. ADR-0024, UP-0003, UP-0021 | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/` |
+| `ConflictRetryingCommandBus`, `conflictRetryPolicy`, `FullJitterRetryPolicy`, `ConflictRetryProperties`, `CommandOverloadedException` | Handling-side bounded retry of DCB append conflicts composed on `CompletableFuture`s only (no message streams), spaced by capped full jitter. When retries run out the caller gets `CommandOverloadedException` carrying `CommandOverloaded(attempts)`. ADR-0024, UP-0003, UP-0021, UP-0026 | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/` |
 | Slices | One narrow decision model, one ID resolver and one handler per command (ADR-0026) | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/{createcourse,registerstudent,subscribe,unsubscribe}/` |
 | `eventName<T>()` | Reads the `@Event` qualified name so criteria never hold type-name string literals | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/EventNames.kt` |
 | Contracts | TypeID IDs, tag registry, value objects, commands with sealed results, events, event catalogue | `backend/contracts/{kernel,commands,events}/src/main/kotlin/io/github/aanbrn/courses/contracts/` |
@@ -250,8 +250,7 @@ class CourseCreationDecision @ForcedEntityCreator constructor(@InjectEntityId pr
 ## Architectural Constraints
 
 - **Threading:** Axon units of work are asynchronous (`CompletableFuture`/`MessageStream`). Conflict retries run on `ConflictRetryExecutor` (4 daemon threads, closed last at `Phase.EXTERNAL_CONNECTIONS`, waits up to 10 s for scheduled retries; `CommandServiceConfigurationEnhancer.kt:174`). Decision records are published by one daemon worker.
-- **Axon version hold:** `gradle/libs.versions.toml` pins `axon = "5.4.1"` (shared by the Axon Framework and Axoniq Framework BOMs) until 5.4.3, because 5.4.2's stacked message streams can lose a wake-up and hang a command (ADR-0027, UP-0021). `renovate.json5` excludes 5.4.2. Do not bump the key to 5.4.2.
-- **Retry composes futures only:** `ConflictRetryingCommandBus` replaces Axon's `RetryingCommandBus` + `AsyncRetryScheduler` and must build no message stream (UP-0021). It keeps the same `RetryPolicy`, so switching back changes no decision.
+- **Retry composes futures only:** `ConflictRetryingCommandBus` replaces Axon's `RetryingCommandBus` + `AsyncRetryScheduler` until a release fixes UP-0026 (a retry whose dispatch throws never completes) and must build no message stream (UP-0021). It keeps the same `RetryPolicy`, so switching back changes no decision.
 - **Global state:** `UuidGenerator.instance` (lazy `ServiceLoader` singleton in `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/UuidGenerator.kt`) and `AxonServerEnvironment`/`PostgresEnvironment` objects in `backend/test-support`. Other shared components are registered in the Axon `ComponentRegistry`.
 - **Circular imports:** None. The capture/publisher cycle (recorder → engine → event store) is broken by lazy lookups in `DecisionRecordPublisher.forConfiguration`.
 - **Explicit enhancer registration:** `CommandServiceConfigurationEnhancer` has no `META-INF/services` entry, so it never applies to another service's configuration on the classpath.
@@ -288,11 +287,11 @@ class CourseCreationDecision @ForcedEntityCreator constructor(@InjectEntityId pr
 **Why it's wrong:** The default resolver tags the raw UUID, so criteria built from TypeIDs match nothing (UP-0004). A composite key needs stable `equals`/`hashCode` and is not a single TypeID.
 **Do this instead:** Keep `KotlinTagResolver` registered and declare composite keys as `data class` (`SubscriptionId`).
 
-### Message-stream composition in the retry path
+### Axon's retry chain in the retry path
 
-**What happens:** Restoring Axon's `RetryingCommandBus`, registering a `RetryScheduler`, or rewriting `ConflictRetryingCommandBus` on `MessageStream`.
-**Why it's wrong:** On Axon 5.4.2 nested message streams can drop the wake-up of a retried result, so a command never completes (UP-0021); a `RetryScheduler` also adds a dispatch-side retry that sees only remote error text (UP-0003).
-**Do this instead:** Keep `retry/ConflictRetry.kt` composing `CompletableFuture`s; follow the removal steps in `docs/upstream/0021-stacked-message-stream-lost-callback.md` only after Axon 5.4.3.
+**What happens:** Restoring Axon's `RetryingCommandBus` with `AsyncRetryScheduler`, registering a `RetryScheduler`, or rewriting `ConflictRetryingCommandBus` on `MessageStream`.
+**Why it's wrong:** Axon's scheduler never completes a retry whose dispatch throws, so a command never completes (UP-0026, fixed upstream for 5.5.0); a `RetryScheduler` also adds a dispatch-side retry that sees only remote error text (UP-0003).
+**Do this instead:** Keep `retry/ConflictRetry.kt` composing `CompletableFuture`s; run the removal steps in `docs/upstream/0021-stacked-message-stream-lost-callback.md` only after a release that meets the Removal criteria of UP-0026.
 
 ### Production code in testFixtures
 
