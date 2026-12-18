@@ -28,3 +28,20 @@ settings.
 3. Extend ADR-0045 with both questions it left open: how a new alert reaches the author (GitHub notifications, not CI,
    because an advisory arrives independently of any push) and how a pull request is kept from bringing a vulnerable
    version.
+
+## Outcome (2026-12-18)
+
+Done by quick task 261218-ts2.
+
+- A pull request from a branch of this repository now submits its Gradle graph: `dependency-submission.yml` also runs
+  on `pull_request`, and a fork pull request skips both jobs, so no fork gets a write token.
+- The required job `Dependency review` of `ci.yml` (a need of `ci-success`) first runs
+  `scripts/ci/wait-for-dependency-snapshots.sh`, which waits until GitHub holds a snapshot of both compared commits and
+  fails after 30 minutes, and then runs the pinned `actions/dependency-review-action` v5.0.1. It fails on every added
+  version that an advisory covers, at every severity, in the scopes runtime, development and unknown, with the licence
+  and Scorecard checks off.
+- The action sees the Gradle graph of a pull request through the snapshot of the head commit that the submission posts.
+  A fork pull request is reviewed only for what GitHub reads from the tree, the pins of the workflows, and its Gradle
+  dependencies are covered by the alert after the merge.
+- ADR-0045 records both answers: the review rule with the options weighed, and the rule that a new alert reaches the
+  author by GitHub's email notification, not by CI.
