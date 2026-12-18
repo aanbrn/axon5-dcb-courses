@@ -725,7 +725,7 @@ makes a repository, so the repository under review is out of its reach and no op
 Both commands were run with Claude Code 2.1.346 and codex-cli 0.177.1 on 2026-12-12,
 and the Claude command again with `--model opus` on Claude Code 2.1.346 on 2026-12-14. The author's agent judges the
 findings of both passes by their meaning (ADR-0044) and lists the reader-pass findings next to the fact-pass findings.
-Both reader passes give findings only, never a verdict, and the author alone confirms the clarity of a text (ADR-0044).
+The author alone confirms the clarity of a text (ADR-0044).
 
 **What leaves the machine.** The prompt and every file that Codex reads go to OpenAI, under the signed-in ChatGPT
 account. [ADR-0004](adr/0004-gsd-configuration.md#decision-codex-is-the-default-cross-ai-reviewer) records the author's
