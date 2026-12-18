@@ -133,7 +133,7 @@ No check runs the pedantic or the auditor persona.
   `scripts/ci/functional-test-inputs.sh` already wrote its file listing that way (ADR-0033), while the rule named only a
   fixed prefix and escaping.
 - The update of 2026-12-18 (quick task 261217-kf3) moved the rule on action pins here from the first Decision Outcome
-  bullet of ADR-0001, which stated it since phase 1 for requirement CICD-03, because it changes with supply-chain
+  bullet of ADR-0001, which stated it since phase 1 for requirement CICD-03, because it changes with supply chain
   practice and not with the token permissions or the required contexts (ADR-0029, Rule 1); the rule did not change.
   Measured on that day with zizmor 1.33.1: an action referenced by a tag fails in the default and the pedantic persona;
   an action pinned by commit SHA passes with a correct version comment; without a version comment it passes the default

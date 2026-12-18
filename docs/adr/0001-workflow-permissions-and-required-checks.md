@@ -70,5 +70,5 @@ package or a shell test, can read it. ADR-0036 decides how the job runs the lint
   2026-12-15 moved to ADR-0040, which supersedes that amendment, because they change with the workflow hardening
   practice and not with the token permissions or the required contexts (ADR-0029, Rule 1).
 - Updated on 2026-12-18 (quick task 261217-kf3): no decision changed. The rule on action pins moved to ADR-0040, which
-  owns the workflow hardening rules, because it changes with supply-chain practice and not with the token permissions
+  owns the workflow hardening rules, because it changes with supply chain practice and not with the token permissions
   or the required contexts (ADR-0029, Rule 1).
