@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-18"
 decision-makers:
   ["repository author (decision of 2026-12-10, recorded by quick task 261210-jq8, moved by quick task 261216-doa)"]
 ---
@@ -48,6 +48,10 @@ other tool.
   the token rule of ADR-0001. Every other check runs in a second step without the token. The second step names the one
   check it leaves out and not the checks it runs, so a check added to the script runs in the job with no workflow
   edit.
+- The script itself keeps a token away from every tool but zizmor, in the job and in a local run, where a developer's
+  shell may export one. It reads a GitHub token only when the zizmor check is selected and never prints it. It removes
+  `GH_TOKEN` and `GITHUB_TOKEN` from its environment on every run, whatever the selection, and passes the value to
+  zizmor alone, so no other tool, not even an npm package or a shell test, gets a token.
 - The job installs exactly the tools that the script needs.
 
 The section Lint of [docs/tooling.md](../tooling.md#lint) lists the checks that can fall back locally, with their
@@ -67,8 +71,10 @@ conditions, and the commands of both runs.
 ### Confirmation
 
 `scripts/test-lint.sh`, which the job runs among the shell tests, fails when the job's tool installation or its two
-invocations drift from the script. What it checks in detail is in the section Lint of the tooling page. No other check
-enforces the decision.
+invocations drift from the script. It also fails when the job token appears anywhere in the Lint job but the environment
+of the zizmor step, when a token reaches a tool other than zizmor or a shell test, when a token is read while zizmor is
+not selected, and when a token is printed. What it checks in detail is in the section Lint of the tooling page. No other
+check enforces the decision.
 
 ## Pros and Cons of the Options
 
@@ -103,3 +109,7 @@ enforces the decision.
   task 261216-doa moved the decision here, so that each ADR has one reason to change (ADR-0029).
 - Revisit when another lint check needs the job token or a secret, because the two steps assume that zizmor is the only
   one.
+- Updated on 2026-12-18 (quick task 261218-ts7): no decision changed. The Decision Outcome now states how the script
+  keeps the token from every other tool, which the section Lint of the tooling page and the header of `scripts/lint.sh`
+  stated without an owner. They now point here, and the comment of the Lint job in `ci.yml` already did (ADR-0029,
+  Rule 2).
