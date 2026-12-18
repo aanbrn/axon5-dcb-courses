@@ -12,7 +12,7 @@ last_mapped_at: 2026-12-06
 - Kotlin 2.4.21 - every backend module (`backend/**/src/**/*.kt`), the tooling modules (`tooling/code-rules`,
   `tooling/doctor`) and the convention plugins and governance checks of `build-logic/`
   (`build-logic/src/main/kotlin/**`). Version pinned as `kotlin` in `gradle/libs.versions.toml`. `build-logic` itself
-  compiles with the `kotlin-dsl` plugin's own language/API level 2.2 (ADR-0018).
+  compiles with the `kotlin-dsl` plugin's own language/API level 2.2 (ADR-0035).
 - Kotlin DSL (Gradle `*.gradle.kts`) - all build scripts: `settings.gradle.kts`, `build.gradle.kts`,
   `platform/build.gradle.kts`, per-module `backend/**/build.gradle.kts` and `tooling/*/build.gradle.kts`, precompiled
   script plugins `build-logic/src/main/kotlin/courses.*.gradle.kts`.
@@ -139,7 +139,7 @@ last_mapped_at: 2026-12-06
 - `org.axonframework:axon-eventsourcing` / `axon-messaging` / `axon-modelling` - `EventStore`, `EventStorageEngine`,
   `TagResolver`, `CommandBus`, `EventCriteria`, interceptor and correlation registries, all decorated in
   `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`.
-  The contracts modules take them `compileOnly` (annotations only, no Axon runtime).
+  The contracts modules take them `compileOnly` (ADR-0038).
 - `org.axonframework.extensions.kotlin:axon-kotlin` - Kotlin nullability and value-class support for handlers.
 - `com.fasterxml.uuid:java-uuid-generator` 5.2.0 - UUIDv7 generation behind TypeID entity IDs
   (`backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Version7UuidGenerator.kt`),
@@ -217,7 +217,7 @@ metrics, `axon-reactor`, MockK, Gatling, any frontend package, Spring Boot Gradl
 **Development:**
 - mise (`mise install` installs every pinned tool), JDK 25, Node 26, a Docker-compatible engine (colima, OrbStack or
   Docker Desktop) with Docker Compose, git. `scripts/doctor.sh` plus `./gradlew doctor` (`tooling/doctor`) diagnose the
-  environment (ADR-0011).
+  environment (ADR-0034).
 - `docker compose up -d --wait` starts Axon Server and PostgreSQL (`compose.yaml` -> `compose/infra.yaml`).
 - `./gradlew build` runs every check and every test suite; `./gradlew test` is the fast unit loop. Use
   `-Pcourses.axonserver.external=localhost:8124` to point the infrastructure suites at a running Axon Server.

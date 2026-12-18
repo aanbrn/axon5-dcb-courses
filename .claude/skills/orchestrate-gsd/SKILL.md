@@ -150,6 +150,12 @@ the per-phase next step instead, even when a workflow's Next Up block offers the
 in the middle of a milestone, stop and ask instead of improvising a scope or a file name. Reason: 2026-11-23. The rename
 of that interim audit is a pending todo.
 
+After a phase merges, the next step is a full `/gsd-map-codebase` run (the Refresh choice), committed on the branch of the
+next phase, before `/gsd-discuss-phase`, even when a workflow's Next Up block names the discussion. Then regenerate
+`.claude/CLAUDE.md` (ADR-0028), read the diff of the map against its committed version, and fix, in a follow-up commit
+on that branch, any line that lost a citation or a line routed by hand, or that restates a rule another artifact owns.
+Reason: ADR-0004, author decision of 2026-12-17.
+
 ## Shipping a phase
 
 - `/gsd-ship` is for phases only (`.claude/CLAUDE.md`, "Working Rules").
