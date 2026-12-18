@@ -4,7 +4,7 @@
   "created_at": "2026-12-18T14:26:25.321Z",
   "options": {},
   "base_revision": "f6adeb970bf12d3f74abff79d92f4e060f78d9d8",
-  "head_revision": null,
+  "head_revision": "4c10c84e0305bb6ad472e55bf94f243875d20986",
   "items": [
     {
       "quick_id": "261218-ts1",
@@ -38,7 +38,7 @@
       "quick_id": "261218-ts2",
       "client_id": null,
       "description": "Review the dependencies a pull request brings with actions/dependency-review-action pinned by SHA, find how it sees the Gradle graph of a pull request without a write token for forks, and extend ADR-0045 with both open questions (todo .planning/todos/pending/2026-12-17-review-the-dependencies-a-pull-request-brings.md)",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "scripts/ci/wait-for-dependency-snapshots.sh",
@@ -59,14 +59,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "7a1f0c4c",
       "failure_reason": null
     },
     {
       "quick_id": "261218-ts3",
       "client_id": null,
       "description": "Reconcile the undeclared unattributed-changes parameter of the live main ruleset with .github/rulesets/main.json or ADR-0037, and fix the drift check if it compares only declared keys; applying a ruleset to GitHub waits for the author's approval (todo .planning/todos/pending/2026-12-16-reconcile-the-unattributed-changes-approval-of-the-live-ruleset.md)",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         ".github/rulesets/main.json",
@@ -83,14 +83,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "a842f646",
       "failure_reason": null
     },
     {
       "quick_id": "261218-ts4",
       "client_id": null,
       "description": "Cite ADR-0013 for the product key in the upstream-record template (todo .planning/todos/pending/2026-12-18-cite-adr-0013-for-the-product-key-in-the-upstream-record-tem.md)",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "docs/templates/upstream-record.md",
@@ -104,14 +104,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "54a803d5",
       "failure_reason": null
     },
     {
       "quick_id": "261218-ts5",
       "client_id": null,
       "description": "Cite ADR-0044 for the length rule in the writing-for-readers skill (todo .planning/todos/pending/2026-12-18-cite-adr-0044-for-the-length-rule-in-the-writing-for-readers.md)",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         ".claude/skills/writing-for-readers/SKILL.md",
@@ -125,14 +125,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "2a945f9f",
       "failure_reason": null
     },
     {
       "quick_id": "261218-ts6",
       "client_id": null,
       "description": "Cite ADR-0036 for what lint.sh runs in the contributing guide, a governed path (todo .planning/todos/pending/2026-12-18-cite-adr-0036-for-what-lint-sh-runs-in-the-contributing-guid.md)",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         ".github/CONTRIBUTING.md",
@@ -146,14 +146,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "7d9f6f18",
       "failure_reason": null
     },
     {
       "quick_id": "261218-ts7",
       "client_id": null,
       "description": "Give the zizmor token rule one owner in ADR-0036 and reduce the copies in docs/tooling.md, scripts/lint.sh and ci.yml to pointers (todo .planning/todos/pending/2026-12-18-give-the-zizmor-token-rule-one-owner.md)",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "docs/adr/0036-one-lint-script-for-local-and-ci-runs.md",
@@ -169,14 +169,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "f9d0e809",
       "failure_reason": null
     },
     {
       "quick_id": "261218-ts8",
       "client_id": null,
       "description": "Make the remaining Key Decisions rows of .planning/PROJECT.md cite their owners (todo .planning/todos/pending/2026-12-18-make-the-remaining-key-decisions-rows-cite-their-owners.md)",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         ".planning/PROJECT.md",
@@ -190,14 +190,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "8ca0f213",
       "failure_reason": null
     },
     {
       "quick_id": "261218-ts9",
       "client_id": null,
       "description": "Check the ADR-0044 glosses in the upstream-contribution skill and docs/tooling.md and keep only those that name the rule (todo .planning/todos/pending/2026-12-18-check-the-adr-0044-glosses-in-upstream-contribution-and-the.md)",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "docs/tooling.md",
@@ -211,7 +211,7 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 1,
-      "commit": null,
+      "commit": "14fbd997",
       "failure_reason": null
     }
   ]
