@@ -168,6 +168,12 @@ Recent decisions affecting current work:
 - [2026-12-17] [ci] Keep the TestKit dependency cache from growing — [todo file](.planning/todos/pending/2026-12-17-keep-the-testkit-dependency-cache-from-growing.md)
 - [2026-12-17] [ci] Name CI jobs in one style — [todo file](.planning/todos/pending/2026-12-17-name-ci-jobs-in-one-style.md)
 - [2026-12-17] [ci] Review the dependencies a pull request brings — [todo file](.planning/todos/pending/2026-12-17-review-the-dependencies-a-pull-request-brings.md)
+- [2026-12-18] [tooling] Check the ADR-0044 glosses in upstream-contribution and the tooling page — [todo file](.planning/todos/pending/2026-12-18-check-the-adr-0044-glosses-in-upstream-contribution-and-the.md)
+- [2026-12-18] [docs] Cite ADR-0013 for the product key in the upstream-record template — [todo file](.planning/todos/pending/2026-12-18-cite-adr-0013-for-the-product-key-in-the-upstream-record-tem.md)
+- [2026-12-18] [docs] Cite ADR-0036 for what lint.sh runs in the contributing guide — [todo file](.planning/todos/pending/2026-12-18-cite-adr-0036-for-what-lint-sh-runs-in-the-contributing-guid.md)
+- [2026-12-18] [tooling] Cite ADR-0044 for the length rule in the writing-for-readers skill — [todo file](.planning/todos/pending/2026-12-18-cite-adr-0044-for-the-length-rule-in-the-writing-for-readers.md)
+- [2026-12-18] [ci] Give the zizmor token rule one owner — [todo file](.planning/todos/pending/2026-12-18-give-the-zizmor-token-rule-one-owner.md)
+- [2026-12-18] [planning] Make the remaining Key Decisions rows cite their owners — [todo file](.planning/todos/pending/2026-12-18-make-the-remaining-key-decisions-rows-cite-their-owners.md)
 
 ### Blockers/Concerns
 
