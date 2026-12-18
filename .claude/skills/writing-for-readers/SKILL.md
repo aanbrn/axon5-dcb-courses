@@ -120,8 +120,8 @@ The author's agent judges every finding of the fact pass and of the reader pass 
 
 ## Not this skill
 
-- No length norms: no counts of words, sentences or paragraphs, in either direction. The about 5-7 of the detail tree
-  counts the points at one level of the tree, never words, sentences, paragraphs or the length of a text.
+- No length norms (ADR-0044). The about 5-7 of the detail tree counts the points at one level of the tree, never
+  words, sentences, paragraphs or the length of a text.
 - It is not a style or AI-tell checker.
 - It holds how to write only, not facts, publication steps or form rules.
 
