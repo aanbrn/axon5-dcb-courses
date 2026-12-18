@@ -304,9 +304,9 @@ class SubscribeRaceIntegrationTest {
   (`scannedKotlinFiles`, `scannedDataFiles`): golden files, Event Modeling pages, catalogues and the requirements file.
   Otherwise Gradle serves a stale cached pass (T-03-19).
 - Give a test that reads a contract annotation by reflection the annotation's library on its runtime classpath. The
-  contracts carry Axon only as `compileOnly`, so without it the annotation is absent and reflection silently finds
-  nothing: `:serialization-jackson` adds `axon-messaging` as `testImplementation` so `GoldenEventJsonTest` can read
-  `@Event` (`backend/serialization-jackson/build.gradle.kts`).
+  contracts carry Axon only as `compileOnly` (ADR-0038), so without it the annotation is absent and reflection
+  silently finds nothing: `:serialization-jackson` adds `axon-messaging` as `testImplementation` so
+  `GoldenEventJsonTest` can read `@Event` (`backend/serialization-jackson/build.gradle.kts`).
 - Mind the Konsist resolution details. An annotation argument's `value` is the unquoted literal, and its `text`
   (`name = "X"`) tells a string literal from a constant reference. `KoScope.annotations` holds no parameter
   annotations, so collect `@EventTag` from class properties and primary-constructor parameters (a violation is then
@@ -463,8 +463,8 @@ val ids = inParallel(THREADS) { List(ROUNDS / THREADS) { CourseId.random() } }.f
 - Declare another module's types that the public signatures of a fixture use with `testFixturesApi`, otherwise the
   consuming suites do not compile (`backend/command-service/build.gradle.kts` exposes `axon-eventsourcing`,
   `:contracts-events` and `axon-test` this way).
-- Test fixtures hold only test helpers that tests consume. Never put code that `main` needs there (ADR-0010,
-  `checkTestFixtures`). Document fixtures with full KDoc: detekt does not exempt `testFixtures`.
+- Test fixtures hold only test helpers (ADR-0010, `checkTestFixtures`). Document fixtures with full KDoc: detekt does
+  not exempt `testFixtures`.
 - Shared container environments live in `main` of `:test-support`, one lazy container per JVM:
   `AxonServerEnvironment.address` (DCB context, dev mode, reuse opt-in locally) and `PostgresEnvironment`
   (`backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/AxonServerEnvironment.kt`,
