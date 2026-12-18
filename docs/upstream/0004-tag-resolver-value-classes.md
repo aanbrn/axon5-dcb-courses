@@ -3045,6 +3045,43 @@ direction to the hook, the rewritten forum reply, comment and replies to 4955430
 of the same four passes on 2026-12-18, the second one the last; its findings were applied, among them the exact tags of
 a `@JvmExposeBoxed` getter with the hook and the narrower exception for value class members.
 
+### CodeRabbit reviews of the guide section (2026-12-18)
+
+CodeRabbit had paused its reviews of AxonIQ/AxonFramework#5387; the author chose to post `@coderabbitai resume`
+([7838665359](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7838665359)), and five cloud reviews
+followed, one per pushed commit. Each finding was checked against the code, and a local CodeRabbit run (0.9.9,
+`--fresh`, whole branch) preceded every push; all of them reported no new findings except the last but one, whose two
+unverified findings were checked and refuted: the parameterized test "same tags as the AnnotationBasedTagResolver"
+already covers Java payloads, private, companion and inherited members, and the four example files of the guide compile
+together with `kotlinc -jvm-target 21` on the classpath of the module.
+
+| Review of    | Finding                                                                                     | Disposition                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `d532230b8c` | Major: on `AggregateBasedJpaEventStorageEngine` both-tag criteria join no history           | fixed in `2082b31d72`, completed in `f7192466cb`                             |
+| `d532230b8c` | Major, review body: an old tag value of one id can equal a new value of another             | fixed in `2082b31d72`; CodeRabbit confirmed                                  |
+| `d532230b8c` | Minor: the `-<hash>` is also stripped from a `@JvmName` set by hand                         | no code change: `@JvmName` is invisible to reflection; an explicit key helps |
+| `2082b31d72` | Major: the item tags of a wrapped collection can select another id                          | fixed in `f7192466cb`                                                        |
+| `f7192466cb` | Major: the criteria never reach the entity; Major: no remedy for a creation without loading | note recast in `c4fb723055`                                                  |
+| `c4fb723055` | Major: a builder that takes a value class is unreachable for a value class id               | confirmed by a compiled probe, fixed in `6203d2622b`                         |
+| `6203d2622b` | Minor: name when the `Any` parameter gets a boxed id                                        | fixed in `241723f188`                                                        |
+| `6203d2622b` | Major, review body: a creation without loading while both formats remain                    | repeat; answered without change (7841311183)                                 |
+
+After the third round the agent proposed to accept only factual errors from then on; the author called that categorical
+rather than reasonable. Each finding was instead judged by whether it helps the reader of the guide, and `c4fb723055`
+recast the migration note: register the resolver before the first event or migrate the stored events first, and use
+criteria that match both tags only as a stopgap that the entity's `@EventCriteriaBuilder` returns, with its limits in
+one paragraph. `6203d2622b` adds that Kotlin compiles a builder taking a value class to a method taking the underlying
+value, which core skips for an id of the value class type (a compiled probe showed `criteria-<hash>(UUID)` failing
+`isInstance` for a boxed `CourseId`), so such a builder declares its parameter as `Any`.
+
+Every push was a fast-forward approved by the author, and every reply was posted after the author approved its text:
+inline replies 4976830185, 4976830467, 4977016363, 4977016624, 4977455615, 4977455859, 4977611690 and 4977795705, and
+pull request comments 7839198238 and 7841311183. The branch head is now `241723f188`.
+
+Decision (2026-12-18): the author asked whether CodeRabbit would stop raising findings; it may not, as each push starts
+a new review of the new lines. Later CodeRabbit findings on #5387 are therefore triaged in one pass, when a maintainer
+reviews or when a substantive push is made anyway, such as the switch to the hook, and no longer one push per review.
+
 ### Next steps (2026-12-18)
 
 1. Done on 2026-12-18 after the author's approval: `8619ea95a4..d532230b8c` pushed as a fast-forward, the forum reply
