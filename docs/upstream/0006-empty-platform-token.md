@@ -9,7 +9,7 @@ upstream:
     "https://discuss.axoniq.io/t/axon-server-2026-1-8-empty-axoniq-platform-authentication-is-treated-as-configured-and-crashes-the-startup-runner/6851",
   ]
 reported: "2026-11-25"
-updated: "2026-12-06"
+updated: "2026-12-18"
 ---
 
 # UP-0006: An empty Axoniq Platform token leaves Axon Server running with dead HTTP and gRPC endpoints
@@ -126,6 +126,13 @@ Maintainer response on 2026-11-25 (Marc Gathier, Axoniq,
 "In the next release we will ensure that a blank authentication value is treated the same as when it is not set." The
 record stays `reported` and the workaround stays until an Axon Server release ships the fix and meets the removal
 criteria.
+
+On 2026-12-18 an account outside the Axoniq team, `michaeltaylor`, with trust level 0 and a hidden profile, replied
+under the maintainer's answer
+([post 3](https://discuss.axoniq.io/t/axon-server-2026-1-8-empty-axoniq-platform-authentication-is-treated-as-configured-and-crashes-the-startup-runner/6851/3))
+and asked whether the other two fixes of the report, validating the `<id>:<token>` shape and terminating the process
+when the startup runner fails, will ship too. The author decided not to answer: the maintainer has the full report, and
+the release notes of the next release will show what ships.
 
 ````markdown
 # Empty `AXONIQ_PLATFORM_AUTHENTICATION` is treated as configured and crashes the startup runner

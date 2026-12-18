@@ -1012,3 +1012,22 @@ branch as a fast-forward, the four inline replies above were posted (4976405679,
 and the body edit applied, each read back equal to the approved text. The review of MateuszNaKodach was re-requested
 through the "Re-request review" button in the author's signed-in browser session, because the API returns 404 for a
 contributor from a fork. Next step: wait for his review and the maintainers' decision on the merge order with #5387.
+
+### CodeRabbit reviews after the answers to MateuszNaKodach (2026-12-18)
+
+The cloud review of `c4dd063f8b` posted one inline "Minor" comment (4976446962) with a title and no description; the
+CodeRabbit app showed nothing more. With the author's approval the agent asked in the thread
+([4976593420](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r4976593420)), and CodeRabbit withdrew the
+finding and resolved the thread. Two additional comments of that review, citing the project's `CLAUDE.md`, asked for
+AssertJ and `EventTestUtils` in `AnnotationBasedTagResolverModuleTest`. Commit `724ebe0656` applies both: the
+assertions use `assertThat`, and the event message comes from `EventTestUtils.asEventMessage`. Gates: the module test
+and the 41 resolver tests pass on JDK 21 and 25, the IntelliJ formatter leaves the files unchanged, Qodana reports only
+the two problems of the planted probe, and local CodeRabbit (0.9.9, `--fresh`, run 22) reports no new findings. The
+author approved the push, `c4dd063f8b..724ebe0656`.
+
+The cloud review of `724ebe0656` had no inline comment and three major architecture findings in its body: the check of
+a creation without loading, an accessor that returns `null` or an empty collection, and an entity that loads by the old
+tag. All three repeat the findings answered on 2026-12-10 and follow from the behaviour change that the description and
+the 5.5 release notes name. With the author's approval the agent answered without a code change
+([7839328108](https://github.com/AxonIQ/AxonFramework/pull/5392#issuecomment-7839328108)). Next step unchanged: the
+review of MateuszNaKodach and the maintainers' decision on the merge order with #5387.
