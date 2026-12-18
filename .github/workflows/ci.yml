@@ -637,9 +637,67 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # Fails a pull request that brings a version that an advisory covers, before the merge, instead of the Dependabot alert
+  # after it (docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md decides the review). It is
+  # a need of `ci-success`, so it is required, and an automerged update cannot bring a vulnerable version either. The
+  # steps carry the conditions and the job does not, because a skipped job fails `ci-success`, as for `functional-test`:
+  # on a push or a dispatch there is nothing to compare and the job ends with `success`. The review compares the
+  # dependency graphs of the base and the head commit. A pull request from a branch of this repository has a snapshot of
+  # the head commit once the Dependency submission workflow has run, so the wait step holds the review back until
+  # GitHub has both snapshots and fails when they do not come (scripts/ci/wait-for-dependency-snapshots.sh says why the
+  # action's own retry is not enough). A fork pull request gets no submission, so waiting would never end: it skips the
+  # wait and is reviewed for what GitHub reads from the tree, the pins of the workflows.
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      # The wait script is the only thing taken from the tree.
+      - if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The wait of up to 30 minutes is at least the timeouts of the two submission jobs. The runner image provides gh
+      # and jq, and the runner sets GITHUB_REPOSITORY.
+      - name: Wait for the dependency snapshots of both commits
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: scripts/ci/wait-for-dependency-snapshots.sh
+
+      - name: Review the dependencies of the pull request
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          # Every advisory, because Dependabot raises an alert for every one of them and ADR-0045 fixes every alert.
+          fail-on-severity: low
+          # The Gradle version is submitted in the scope `development`, which the default scope `runtime` would let pass.
+          fail-on-scopes: runtime, development, unknown
+          # ADR-0012 owns the licence policy, through checkDependencyLicences.
+          license-check: false
+          # A lookup of a third-party service on every run, with warnings that no rule here acts on.
+          show-openssf-scorecard: false
+
   ci-success:
     name: ci-success
-    needs: [build, functional-test, lint, secrets, qodana, integration-test, compose-smoke, doctor, upstream-records]
+    needs:
+      [
+        build,
+        functional-test,
+        lint,
+        secrets,
+        qodana,
+        integration-test,
+        compose-smoke,
+        doctor,
+        upstream-records,
+        dependency-review,
+      ]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

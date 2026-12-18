@@ -4,20 +4,28 @@ name: Dependency submission
 # Dependabot alerts, and through them Renovate's security pull requests, cover the JVM dependencies the services run
 # with. docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md decides what is submitted, why
 # there are two jobs and why this is a workflow of its own and not a required context.
+#
+# The workflow also submits the graph of a pull request from a branch of this repository, so that the Dependency review
+# job of ci.yml can compare the graphs of both commits. A pull request from a fork gets no submission: both jobs are
+# skipped, and nothing here uses a trigger that would hand a fork a write token. The ADR decides this too.
 on:
   push:
     branches: [main]
+  pull_request:
 
 permissions: {}
 
-# Runs of main queue, so the newest commit's graph is the last one submitted.
+# Runs of main queue, so the newest commit's graph is the last one submitted. A newer push to a pull request cancels
+# the older run, because only the head commit of the pull request is reviewed.
 concurrency:
   group: dependency-submission-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   generate:
     name: Generate the dependency graph
+    # The `submit` job needs this one, so a fork pull request skips both.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
