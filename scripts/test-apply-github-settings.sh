@@ -362,6 +362,25 @@ run_apply "$FX" --check --repo owner/repo
 assert_code "stale review dismissal switched off is drift" 1
 assert_out "stale review dismissal switched off is drift" "dismiss_stale_reviews_on_push"
 
+# GitHub adds parameters with a default to the rules of a ruleset. The file declares every parameter
+# of its rules (ADR-0037), so a parameter that only the live ruleset carries is a change nobody
+# declared, and the check reports it.
+fresh
+make_state "$FX" . '.rules |= map(if .type == "pull_request"
+  then .parameters.a_parameter_github_adds = true else . end)'
+run_apply "$FX" --check --repo owner/repo
+assert_code "an undeclared rule parameter on the live ruleset is drift" 1
+assert_out "an undeclared rule parameter on the live ruleset is drift" "ruleset main: update"
+assert_out "an undeclared rule parameter on the live ruleset is drift" "a_parameter_github_adds"
+
+# The top level of the ruleset document is the server's own: it adds identifiers, links and
+# timestamps there, and a field it adds later must not turn the drift run red.
+fresh
+make_state "$FX" . '. + {a_field_github_adds: {nested: true}}'
+run_apply "$FX" --check --repo owner/repo
+assert_code "a top-level field the server adds is not drift" 0
+assert_out "a top-level field the server adds is not drift" "no drift"
+
 fresh
 make_state "$FX" . '.rules |= map(select(.type != "non_fast_forward"))'
 run_apply "$FX" --check --repo owner/repo
