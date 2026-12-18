@@ -55,7 +55,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 **Empty `contracts-queries` module:**
 - Issue: `backend/contracts/queries` holds only `build.gradle.kts` and has no `src/`. `settings.gradle.kts:23,38` still includes it.
 - Files: `backend/contracts/queries/build.gradle.kts`, `settings.gradle.kts`
-- Impact: Every Kotlin-module task runs for a module with no code. That covers detekt, Dokka, `checkTestFixtures` and `checkStaleSuppressions*`. The module must not gain `testFixtures` before `main`, or `checkTestFixtures` fails it.
+- Impact: Every Kotlin-module task runs for a module with no code. That covers detekt, Dokka, `checkTestFixtures` and `checkStaleSuppressions*`. `checkTestFixtures` fails the module if it gains `testFixtures` before `main` (ADR-0010).
 - Fix approach: Put the first query contract into it in Phase 4. That code goes in `src/main`.
 
 **Comment lines broken mid-sentence:**
@@ -142,7 +142,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Current mitigation: Authentication is out of scope for v1 by decision (AUTH-01 and AUTH-02 are deferred to v2). Only `health` is exposed over HTTP (`backend/command-service/src/main/resources/application.yml:15-23`).
 - Recommendations: Once the BFF exists, keep Axon Server unreachable from outside the compose network.
 
-**CI workflows:** No concern found. All workflows declare minimal top-level permissions and elevate per job. Actions are SHA-pinned (`.github/workflows/*.yml`). gitleaks runs as a CLI in the `secrets` job.
+**CI workflows:** No concern found. All workflows declare minimal top-level permissions and elevate per job. Actions are SHA-pinned (ADR-0040, `.github/workflows/*.yml`). gitleaks runs as a CLI in the `secrets` job.
 
 ## Performance Bottlenecks
 

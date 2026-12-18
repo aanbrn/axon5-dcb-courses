@@ -21,10 +21,8 @@ Spike sessions wrapped: 2026-11-22
 ### phase2-runtime-dcb-foundations
 
 - Spikes run in the order 003 → 001 → 002 → 004 → 005 (author's choice); numbering reflects risk.
-- Decision-record capture uses the `EventStorageEngine` decorator (variant A), accepting the `@Internal` API with the
-  D-13 safeguards; conflict retries run handling-side.
-- Local Docker (colima) runs with explicit `network.dns` and the classic image store (`containerd-snapshotter: false`);
-  author-approved during spike 005.
+- Decision-record capture follows ADR-0006, and conflict retries follow ADR-0024.
+- The local Docker prerequisites follow ADR-0008 (section Local prerequisites).
 - Spike code lives in `.planning/spikes/`, built by a standalone Gradle build whose versions come from the main catalog.
 </requirements>
 
@@ -33,10 +31,10 @@ Spike sessions wrapped: 2026-11-22
 
 | Area | Reference | Key Finding |
 |------|-----------|-------------|
-| Axon Server runtime | references/axon-server-runtime.md | `AXONIQ_AXONSERVER_STANDALONE_DCB=true` + fixed `hostname` serve compose and host clients; every restart resets the 12 h window; token only via optional `env_file` (empty value zombies the server) |
-| Decision capture and retries | references/decision-capture-and-retries.md | `@Internal` `EventStorageEngine` decorator captures everything incl. conflicting event; retry must wrap the local segment (`CommandBus` order `MIN+10`); creation without sourcing has no consistency check |
-| Kotlin ids, tags, serialization | references/kotlin-ids-tags-serialization.md | Default tag resolver writes raw UUIDs for value classes (silent DCB failure) → `KotlinTagResolver`; entities registered with `UUID` id type + axon-kotlin; own TypeID codec; sealed results via Jackson mix-ins |
-| Container images | references/container-images.md | Custom `nginx.conf` + `BootBuildImage` for the UI; `BPE_PREPEND_JAVA_TOOL_OPTIONS` not `DEFAULT`; `BPE_*` invisible in `Config.Env`; colima DNS and Docker 29 image store must be fixed locally |
+| Axon Server runtime | references/axon-server-runtime.md | Compose service, client wiring and Axon Server facts that the spikes proved; ADR-0011 owns the runtime decisions and ADR-0005 the licence and the token |
+| Decision capture and retries | references/decision-capture-and-retries.md | How the `@Internal` `EventStorageEngine` decorator records each attempt; ADR-0006 owns the capture, ADR-0024 the retry and ADR-0026 the creation slices |
+| Kotlin ids, tags, serialization | references/kotlin-ids-tags-serialization.md | TypeID codec, tag resolver, entity-ID and Jackson patterns that the spike proved; ADR-0007 owns their decisions |
+| Container images | references/container-images.md | Boot and nginx image recipes and Paketo facts that the spike proved; ADR-0008 owns the image settings and the local prerequisites |
 
 ## Source Files
 

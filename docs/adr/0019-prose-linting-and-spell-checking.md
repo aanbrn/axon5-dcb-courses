@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-10"
+date: "2026-12-17"
 decision-makers: ["repository author (decision of 2026-11-27, quick task 261127-d2o)"]
 ---
 
@@ -61,7 +61,9 @@ copies (the DCB skill and the Google style), the TypeID test vectors, licence te
 rendered diagrams, the changelog that release-please writes, and `*.jar` binaries. Both entry points run
 `typos --isolated --config _typos.toml --force-exclude`, because without `--isolated` a nested configuration file is
 discovered from each file's parents and can silence findings. The locale stays at the default `en`, which accepts the
-British and American spellings; the prose is British and no variant rule exists.
+British and American spellings; the prose is British and no variant rule exists. An upstream issue draft is the
+exception: it keeps the conventions of the upstream project's issue template (decision of 2026-11-27, quick task
+261127-d2o).
 
 **Severity.** An error fails the hook and CI; a warning is shown and does not fail. Every rule of the Google style is an
 error, a warning or off, and the reason for each deviation from the defaults is a comment in `.vale.ini`:
@@ -126,3 +128,6 @@ text under `.planning/` passes; these probes are never committed.
   Harper matures for editor use, and when the documentation site adds MDX in Phase 4 or 5.
 - Quick task 261127-d2o took this number, so the Phase 3 decision records that plan 03-20 reserves move to ADR-0020
   through ADR-0024.
+- Updated on 2026-12-17 (quick task 261217-kf1): no decision changed. The exception for upstream issue drafts, decided
+  on 2026-11-27 and until now stated only on the tooling page, is written in the Decision Outcome, and the page cites it
+  (ADR-0029, rule 2).

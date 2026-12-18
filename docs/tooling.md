@@ -65,7 +65,7 @@ environment carry `mise.upstream.toml` as their `Version source` and are install
 | Codex CLI                                                     | Cross-AI reviewer of the GSD plan reviews and the second opinion on texts that GSD does not review ([Reviews](#reviews))              | `host (not pinned)`                        | Homebrew cask `codex`, signed in with `codex login`; `scripts/doctor.sh` checks it while `review.default_reviewers` names it                                                               | local               |
 | Qodana JVM Community                                          | Runs the committed inspection profile, the Spring entry points and the pinned Axon plugin (ADR-0018) as the required `qodana` CI gate | `qodana.yaml (linter)`                     | Container image by tag and digest, run by `scripts/qodana.sh` on the Docker-compatible engine                                                                                              | local, CI           |
 | Axon Framework IntelliJ plugin (`io.axoniq.ide.intellij`)     | Marks the members that only Axon Framework calls as used in the Qodana gate                                                           | `.qodana/axon-plugin.properties`           | Downloaded by version from the JetBrains Marketplace and checked against the pinned SHA-256 by `scripts/qodana.sh`; Renovate proposes new versions                                         | local, CI           |
-| IntelliJ IDEA                                                 | IDE; its year.minor must equal the Qodana image tag                                                                                   | `qodana.yaml (linter year.minor)`          | Host installation (host prerequisite)                                                                                                                                                      | local               |
+| IntelliJ IDEA                                                 | IDE, at the year.minor of the Qodana image (ADR-0018)                                                                                 | `qodana.yaml (linter year.minor)`          | Host installation (host prerequisite)                                                                                                                                                      | local               |
 | gitleaks (`gitleaks`)                                         | Secret scanning                                                                                                                       | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | actionlint (`aqua:rhysd/actionlint`)                          | Lints GitHub Actions workflows                                                                                                        | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
 | shellcheck (`shellcheck`)                                     | Lints shell scripts                                                                                                                   | `mise`                                     | `mise install`                                                                                                                                                                             | local, CI, hook     |
@@ -125,18 +125,11 @@ VarCouldBeVal and ImplicitDefaultLocale, fail the build. The plain `detekt` task
 NO-SOURCE. To run detekt alone, name the compilation tasks, for example `./gradlew detektMain detektTest`. The rule set
 is `config/detekt/detekt.yml`, with no baseline.
 
-detekt analyses each module compilation at the Kotlin language and API version that its compiler uses. The detekt
-Gradle plugin forwards a version to detekt only when the compile task sets one, and the modules set none, so without
-help detekt would read the code with the Kotlin version of its own compiler. That compiler can be older than the
-project's: detekt 2.0.0-alpha.7 runs on Kotlin 2.4.10 while the modules compile with Kotlin 2.5, and code that is valid
-for the compiler, such as name-based destructuring, then comes back as compiler errors in detekt's analysis. So
-`courses.kotlin-library` gives the type-resolved task of every compilation the language version of its compile task, or
-the default of the Kotlin Gradle plugin when the build sets none, and the API version of the compile task, or else that
-language version. No version number is written in the build, so the alignment follows the Kotlin Gradle plugin. A Kotlin
-minor upgrade therefore waits for a detekt release that analyses with that Kotlin. One bridge flag remains:
-`-Xname-based-destructuring=only-syntax` goes to detekt only, never to the compiler, because Kotlin 2.4.10 still marks
-name-based destructuring experimental while Kotlin 2.5 made this mode stable and its default. Remove the flag in the
-pull request that moves detekt to a release whose analysis runs on Kotlin 2.5 or later; 2.0.0-alpha.8 is the first.
+detekt analyses each module compilation at the Kotlin language and API version that its compiler uses:
+`courses.kotlin-library` hands those versions to the type-resolved task, because the detekt Gradle plugin hands detekt
+none when the compile task sets none ([UP-0035](upstream/0035-detekt-plugin-default-language-version.md)).
+[ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#the-kotlin-version-of-the-analysis) decides it, says
+why a Kotlin minor upgrade waits for a detekt release and when the one bridge flag, which goes to detekt only, leaves.
 
 A detekt task whose analysis reports compiler errors fails the build. When detekt's compiler cannot resolve the code it
 analyses, the rules that need type information can miss findings, and detekt only prints the line `There were N compiler
@@ -265,10 +258,10 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   4. Replace the copy byte for byte with that download. Never re-serialise it.
   5. Update `source` and `sha256` in the pin, run `bash scripts/test-qodana.sh` and `scripts/qodana.sh`, and give the pull
      request the `governance-approved` label (ADR-0018).
-- IDE parity rule: the year.minor of the image tag in `qodana.yaml` must equal the IntelliJ IDEA
-  release used for development, and the IDE runs the same Axon Framework plugin version as the pin and
-  the committed profile. An older image lacks inspections the IDE has. When Renovate proposes a new
-  year.minor, update the IDE in the same step; a digest-only update needs nothing.
+- Updating the image: when Renovate proposes a new year.minor, update IntelliJ IDEA in the same pull request and keep
+  its Axon Framework plugin at the pinned version; a digest-only update needs nothing
+  ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule and
+  its reason).
 - To use the profile in IntelliJ IDEA without committing `.idea/`: Settings | Editor | Inspections, the
   gear next to Profile, Import Profile..., choose `.qodana/profiles/courses.xml`. The import always stores
   `courses` in the IDE, so select it, then the gear, Copy to Project, select the copy under Stored in
@@ -276,8 +269,8 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   `.idea/inspectionProfiles/`, so repeat these steps after the committed file changes. The IDE needs no entry-point
   configuration ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide)).
 - Two exclusions keep the gate quiet without hiding real findings. Build output and generated Kotlin
-  DSL accessors are excluded, and `EditorConfigOptionRedundancy` is excluded for `.editorconfig`, because INFRA-14
-  requires it to define settings for every file type explicitly. `checkQodanaProfile` pins the exclude list against
+  DSL accessors are excluded, and `EditorConfigOptionRedundancy` is excluded for `.editorconfig`; the comment beside
+  that entry in `qodana.yaml` gives the reason (INFRA-14). `checkQodanaProfile` pins the exclude list against
   the policy in `courses.governance.gradle.kts`, and the
   [More Information](adr/0018-qodana-profile-and-axon-framework-plugin.md#more-information) of ADR-0018 says what a new
   module adds and where, and why only directory prefixes work. The reader accepts one fixed shape and reports any other
@@ -289,15 +282,14 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   suppression has its own gate. Qodana's `RedundantSuppression` reports a suppression of an IntelliJ inspection id
   (`UnstableApiUsage`, `ConvertCallChainIntoSequence`) once nothing under it is reported any more, in production
   code, tests and build scripts alike, so the gate fails. A suppression of a Kotlin compiler diagnostic
-  (`UNCHECKED_CAST`, `UNUSED_PARAMETER`) is not allowed, because no gate reports one that has gone stale:
-  Qodana, the Kotlin compiler and detekt all stay silent (quick task 261127-va6). The architecture rule
-  `CompilerSuppressionArchitectureTest` fails `check` on any `@Suppress` or `@file:Suppress` whose id names a
-  compiler diagnostic, in every Kotlin source and script of the repository, in any spelling the compiler
-  matches: any letter case, and the catch-all keys `warnings`, `infos` and `errors`. A real exception goes into
-  the allowlist of that rule with a reason. A suppression of a detekt rule id (`TooGenericExceptionCaught`) is verified
-  by `checkStaleSuppressions` in every module and forbidden under `build-logic/` by
-  `BuildLogicDetektSuppressionArchitectureTest`
-  ([Stale suppressions](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#stale-suppressions)). detekt does not
+  (`UNCHECKED_CAST`, `UNUSED_PARAMETER`) is not allowed
+  ([Stale suppressions](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#stale-suppressions) gives the reason and
+  says how a real exception is recorded). The architecture rule `CompilerSuppressionArchitectureTest` fails `check` on
+  any `@Suppress` or `@file:Suppress` whose id names a compiler diagnostic, in every Kotlin source and script of the
+  repository, in any spelling the compiler matches: any letter case, and the catch-all keys `warnings`, `infos` and
+  `errors`. A suppression of a detekt rule id (`TooGenericExceptionCaught`) is verified by `checkStaleSuppressions` in
+  every module and forbidden under `build-logic/` by `BuildLogicDetektSuppressionArchitectureTest` (same section of
+  ADR-0035). detekt does not
   analyse module build scripts or `scripts/**/*.kts`, so a detekt id there never takes effect and no gate reports it: do
   not write one.
 - Local run: `scripts/qodana.sh` analyses the committed HEAD with the same image and flags as CI, in
@@ -505,9 +497,9 @@ lint run downloads nothing.
 - **Governance.** `.vale.ini`, the vendored Google style, the project rules in `config/vale/styles/Courses` and
   `_typos.toml` are governed paths (ADR-0019), so a change needs the `governance-approved` label. Adding a term to the
   vocabulary under `config/vale/styles/config/vocabularies` needs none.
-- **Language.** Write British English (ADR-0019), for example licence, behaviour and analyse. Upstream issue drafts
-  follow the upstream project's templates. Letters outside the Latin script fail the `latin-script` step
-  ([Lint](#lint)).
+- **Language.** Write British English, for example licence, behaviour and analyse;
+  [ADR-0019](adr/0019-prose-linting-and-spell-checking.md#decision-outcome) decides it and names the exception for
+  upstream issue drafts. Letters outside the Latin script fail the `latin-script` step ([Lint](#lint)).
 - **The vendored style.** `config/vale/README.md` holds the pinned release, the verification and the update procedure.
 
 ## Docker engine and Testcontainers
@@ -540,8 +532,8 @@ Desktop is available on the author's machine.
 ## Environment check (doctor)
 
 `scripts/doctor.sh` diagnoses the environment and prints every check as `ok`, `warn`, `fail` or `skip`, with the exact
-command that fixes it. It exits with a non-zero status when a check fails. One run reports every check instead of
-stopping at the first failure. What a run may touch and what it must never print are decided in
+command that fixes it. It exits with a non-zero status when a check fails. How a run reports its checks, what it may
+touch and what it must never print are decided in
 [ADR-0034](adr/0034-doctor-diagnoses-the-environment.md#decision-outcome); the Platform token is only classified as set,
 empty or absent.
 
@@ -1093,66 +1085,22 @@ to the base commit passed.
 - `renovate` (`npm:renovate`) is installed under the npm trust policy of mise, with one narrow,
   exact-version exception for a transitive dependency that was published without provenance. The
   reason and the removal condition are documented next to the entry in `mise.toml`.
-- Renovate holds every release back for seven days (CICD-04). A release inside that cooldown is adopted by
-  hand only as an exception that the author approves. There have been two such exceptions. The Qodana image 2026.3
-  was adopted three days after its push, for IDE parity (see [Qodana](#qodana)). The Gradle wrapper 9.9.3 was
-  adopted on 2026-12-01, four days after its release on 2026-11-27. It happened because Qodana's
-  `LatestMinorVersion` inspection, then enabled by the committed profile, reported the older wrapper and the gate
-  failed on every pull request. How the wrapper stays current since is in
-  [ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#gradle-version-freshness). Renovate's `gradle-wrapper`
+- Renovate holds every release back for seven days (CICD-04), and a release inside that cooldown is adopted by hand only
+  as an exception that the author approves. [ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) owns the rule and lists
+  every exception with its reason. How the Gradle wrapper stays current is in
+  [ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#gradle-version-freshness): Renovate's `gradle-wrapper`
   manager proposes it, and a person merges that pull request.
-- The cooldown of lock file maintenance lives in mise, not in Renovate. Renovate's weekly lock file maintenance (for
-  mise it runs `mise lock --bump`, which refreshes `mise.lock` and the sidecar lockfiles under `.mise/locks`) carries no
-  release timestamp. Under the default `timestamp-required` behaviour, `renovate/stability-days` therefore stayed
-  pending on the lock file maintenance pull request since 2026-11-23.
-  - **Where it lives.** `minimum_release_age = "7d"` under `[settings]` in `mise.toml`. It applies when mise resolves a
-    request (Node.js from `.nvmrc`, `latest`) and when `mise lock --bump` re-resolves. `aube` and `uv` apply it to the
-    transitive dependencies of the npm and pipx tools. Exact pins and locked versions are not filtered, so
-    `mise install` and CI replay the lock unchanged. The `upstream` environment inherits the setting. Renovate's own
-    cooldown still governs every version it proposes in `mise.toml`.
-  - **The rule.** A package rule in `renovate.json5` removes Renovate's own check from lock file maintenance of the mise
-    manager only. The cooldown moved; this is not an exception like the two listed in the bullet above.
-  - **Gradle.** Renovate creates a lock file maintenance update for every Gradle build file, even without a
-    `gradle.lockfile`, and all of them share one branch, so the Gradle update kept the stability check of the shared pull
-    request pending. Gradle has no release-age cooldown of its own, and the update changes no file today, so a package
-    rule switches it off until Phase 6 adds Gradle lockfiles. The pending todo
-    `.planning/todos/pending/2026-12-07-re-enable-gradle-lock-file-maintenance-with-a-seven-day-cool.md` tracks
-    re-enabling it with a way to wait seven days.
-  - **The limit.** mise reads project settings only for a trusted configuration. Renovate's mise documentation defaults
-    to mise safe mode, which ignores project `[settings]`. The hosted Renovate runs `mise trust` and `mise lock` for this
-    repository: its refreshes keep `node` and `java`, which a safe-mode refresh drops. If that ever changes, the refresh
-    falls back to mise's 24-hour default and drops `node` and `java`. The pull request is never automerged, and its body
-    asks the reviewer to check for both.
-  - **The evidence.** On 2026-12-07 a scratch refresh with the setting held back `jose` 6.3.0 and `undici` 7.30.5, which the
-    same refresh without it took.
+- The cooldown of lock file maintenance lives in mise, not in Renovate ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md)).
+  `minimum_release_age = "7d"` under `[settings]` in `mise.toml` holds back the versions that `mise lock --bump` takes,
+  so Renovate shows no stability check on the weekly mise pull request. Before merging it, confirm that `mise.lock` still
+  lists `node` and `java` and that no version it adds is younger than seven days: a refresh that ran in mise safe mode
+  uses mise's 24-hour default and drops both. Gradle lock file maintenance is switched off until Gradle lockfiles
+  exist, and ADR-0046 names the todo that re-enables it.
 - Renovate posts no stability check on Docker digest and pin-digest pull requests, and the seven-day cooldown still
-  holds for them. Only Renovate's own status check is off, as
-  [UP-0030](upstream/0030-renovate-digest-stability-check-pending.md) records.
-  - **Where the cooldown lives.** Renovate's lookup stage, under `internalChecksFilter` set to strict, ages a digest or
-    pin-digest update against the registry's push time of its tag (Docker Hub `tag_last_pushed`), holds it for seven
-    days and restarts the wait on a re-push. A registry that reports no push time, like ghcr.io for the mermaid-cli
-    image, holds it for good. Observed: every digest of pull requests 35, 67 and 99 and the Axon Server pin of pull
-    request 28 entered its branch seven days and two to ten hours after the push.
-  - **Why the check never passed.** The branch stage, which posts `renovate/stability-days`, reads a release timestamp
-    that Renovate never sets for a digest, so it reported pending on every run, although the lookup stage had passed the
-    update (upstream issue 45236).
-  - **The rule.** A package rule in `renovate.json5` turns off only that status check for Docker digest and pin-digest
-    updates, and the pull request body says why. The cooldown did not move and was not waived, so this is not an
-    exception like the two listed above. `timestamp-optional`, the workaround that the upstream issue suggests, was not
-    used, because it would also let the lookup stage pass a digest without a push time: the GHCR images, and any Docker
-    Hub image while the Docker Hub tag API fails.
-  - **Grouped branches.** A branch takes the setting from its first update after sorting. A local lookup on a copy of
-    the repository found no branch that mixes a Docker digest or pin-digest update with another kind of update, so
-    today the setting applies to whole branches only. A mixed branch would appear if `pin` updates of another manager
-    joined the shared "Pin Dependencies" branch (for example frontend `devDependencies` under `:pinDevDependencies`), or
-    if a workflow `container:` or `services:` image joined the GitHub Actions group, which regroups digest updates. In
-    such a branch either the false pending stays or the real status of the other update is hidden. The lookup hold
-    applies either way.
-  - **Older pull requests.** A pending status that Renovate set before the rule stays on its commit until Renovate
-    pushes a new one. Ticking the rebase/retry checkbox before a manual merge, as the next bullet asks, replaces it.
-  - **Removal.** Delete the rule once the hosted Renovate runs a release with the fix (upstream pull request 46645 or a
-    successor). The version the Mend app ran is `updatedInVer` in the base64 `renovate-debug` comment at the end of the
-    body of a Renovate pull request. The steps are in the record.
+  holds for them ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) gives the reason,
+  [UP-0030](upstream/0030-renovate-digest-stability-check-pending.md) the upstream issue and the steps to remove the
+  rule). A pending status that Renovate set before the rule existed stays on its commit until Renovate pushes a new
+  one. Ticking the rebase/retry checkbox before a manual merge, as the next bullet asks, replaces it.
 - Renovate rebases a pull request that it does not automerge only when the pull request conflicts with `main`. The
   setting is `rebaseWhen: "conflicted"`, set by the last package rule of `renovate.json5` and in
   `vulnerabilityAlerts`. Renovate's default, `auto`, rebased every open pull request whenever `main` moved, because the
@@ -1173,33 +1121,16 @@ to the base commit passed.
   runs prove the managers, the proposed updates and the grouping. Labels, the cooldown status check and automerge after
   the required checks show only on the first hosted run.
 - GitHub Actions updates. With `helpers:pinGitHubActionDigestsToSemver`, an action that is pinned by commit SHA with a
-  version comment ([ADR-0001](adr/0001-workflow-permissions-and-required-checks.md)) is updated as a minor or patch
+  version comment ([ADR-0040](adr/0040-workflow-hardening-rules.md)) is updated as a minor or patch
   update, not as a digest update. The automerge rule for Actions digests (D-12) therefore fires only for an action that
   is pinned to a branch or not pinned yet, and a person merges the Action updates.
-- Gradle wrapper validation. `.github/workflows/gradle-wrapper-validation.yml` checks
-  `gradle/wrapper/gradle-wrapper.jar` against the wrapper checksums that Gradle publishes, with
-  `gradle/actions/wrapper-validation`, on every push to `main` and on manual dispatch. `setup-gradle` already validates
-  the wrapper in every Gradle job of `ci.yml` (its `validate-wrappers` input defaults to true), and that stays the merge
-  gate through `ci-success`. The separate workflow is for OpenSSF Scorecard: its Binary-Artifacts check accepts the
-  committed jar only when a workflow uses the dedicated action and a run of that workflow file succeeded on the newest
-  commit of `main` (see
-  [`binary_artifact.go`](https://github.com/ossf/scorecard/blob/d7552fb3cdc05e9f6426177d3328887304fce554/checks/raw/binary_artifact.go),
-  Scorecard v5.7.0). Hence it has no path filter, lives apart from `ci.yml` (whose run succeeds only when every job
-  does, up to an hour after the push) and is not a required context (ADR-0001). It has no pull-request trigger, because
-  Scorecard reads only the first page of 30 successful runs of the file, with no branch filter (see
-  [`workflows.go`](https://github.com/ossf/scorecard/blob/d7552fb3cdc05e9f6426177d3328887304fce554/clients/githubrepo/workflows.go#L39-L52)),
-  so pull-request runs could push the run of `main` out of that page. Pull requests still validate the wrapper through
-  `setup-gradle` in `ci.yml`. A push starts the Scorecard workflow and this workflow at the same time, so the first job
-  of the Scorecard workflow runs `scripts/ci/wait-for-wrapper-validation.sh`. It polls the runs of
-  `gradle-wrapper-validation.yml` for the pushed commit until one succeeded or all completed, for at most about ten
-  minutes. The analysis runs after it, even when the wait fails, so Scorecard still publishes and then reports the jar.
-  The wait is a separate job because the Scorecard publication verifier allows only allowlisted `uses` steps in the job
-  that calls scorecard-action. The Scorecard workflow has no `workflow_run` trigger on the validation, because zizmor
-  reports that trigger as dangerous. Only `gradle-wrapper-validation.yml` may use the validation action, because
-  Scorecard takes the first workflow file that uses it. When another push lands on `main` during a Scorecard run, that
-  run can report the jar, because it waits for its own commit while Scorecard analyses the head of `main`. The next
-  queued Scorecard run waits for its own commit and settles the result. After a failed validation run on `main`, re-run
-  it and then dispatch the Scorecard workflow, whose wait job finds the successful re-run.
+- Gradle wrapper validation. `.github/workflows/gradle-wrapper-validation.yml` checks `gradle/wrapper/gradle-wrapper.jar`
+  against the wrapper checksums that Gradle publishes, with `gradle/actions/wrapper-validation`, on every push to `main`
+  and on manual dispatch. `setup-gradle` in `ci.yml` validates the wrapper in every Gradle job and stays the merge gate
+  through `ci-success`; the separate workflow serves OpenSSF Scorecard. The headers of that workflow and of
+  `.github/workflows/scorecard.yml` give the design and its reasons, and `scripts/ci/test-wait-for-wrapper-validation.sh`
+  guards it, among other things by failing when a second workflow uses the validation action. After a failed validation
+  run on `main`, re-run it and then dispatch the Scorecard workflow, whose wait job finds the successful re-run.
 - Security policy. The policy is `.github/SECURITY.md`. GitHub reads `.github/` before the root and `docs/`, and
   Scorecard's Security-Policy check accepts all three and reads only the first match, so it stays the only policy file.
   Under `.github/` it is in Vale's scope and governed, so a pull request cannot change where reports go without the

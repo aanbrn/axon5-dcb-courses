@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-18"
 decision-makers: ["repository author (decision D-14 and the planner web-search setting)"]
 ---
 
@@ -94,6 +94,13 @@ The chosen options are the decisions under Decision Outcome. The rejected altern
 32. No repository `AGENTS.md`. The final message of a review is stored as a file of the repository, and nothing makes it
     English.
 33. The English rule only in the GSD prompt. GSD owns that prompt, and a GSD update can change it.
+34. Refreshing the codebase map rarely, the cadence stated with the mapper decision until 2026-12-17. Discuss-phase and
+    the planner then read a map that misses recent code, and the hand edits made between remaps became copies of rules
+    that other artifacts own.
+35. A step of the orchestrating session that converts restated rules after each remap. It cleans up after the
+    generation instead of preventing the copies, and it depends on the session remembering the step.
+36. Accepting the codebase map as a generated summary that names its owners. The copies stay and drift whenever an owner
+    changes.
 
 ## Decision Outcome
 
@@ -166,18 +173,22 @@ Mitigations:
 approved the mapping below on 2026-11-23, after the skills survey of plan 02-05 (decision D-41). On 2026-11-25 the
 author added the DCB skill for the planner, the executor, the phase researcher and the verifier. On 2026-11-30 the
 author added the project's `verify-touched-modules` skill for the executor and the code fixer. On 2026-12-10 the
-author removed `gradle-best-practices` from the planner. A project skill is referenced by its directory path. A plugin
+author removed `gradle-best-practices` from the planner. On 2026-12-12 the author added the project's
+`writing-for-readers` skill for the executor and the doc writer. On 2026-12-17 the author added the project's
+`codebase-map-citations` skill for the codebase mapper. A project skill is referenced by its directory path. A plugin
 skill is referenced as `global:<plugin>:<skill>`, and GSD emits it on the Claude runtime only.
 
-| Agent                  | Skills                                                                                 | Reason                                                                                                                                                                                      |
-| ---------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gsd-planner`          | spike findings, DCB, `axoniq-app-dev` (Axon)                                           | Plans must reflect the proven Axon, DCB and build facts and conventions, and follow the DCB concepts and the Axon 5 and Axon Server DCB API map.                                            |
-| `gsd-executor`         | spike findings, DCB, verify touched modules, `axoniq-app-dev`, `gradle-best-practices` | It writes the Kotlin and Axon code and the Gradle changes, and follows the DCB concepts and the Axon 5 and Axon Server DCB API map. It verifies every module it touched before each commit. |
-| `gsd-phase-researcher` | spike findings, DCB, `axoniq-app-dev`                                                  | Research starts from verified facts, DCB theory and Axon 5 guidance.                                                                                                                        |
-| `gsd-pattern-mapper`   | spike findings                                                                         | It maps new work to the patterns the spikes proved.                                                                                                                                         |
-| `gsd-code-reviewer`    | spike findings, `gradle-best-practices`                                                | It reviews code and build files against the proven constraints and build practices.                                                                                                         |
-| `gsd-code-fixer`       | verify touched modules                                                                 | It fixes review findings in Kotlin and Gradle files, and its own syntax check has no Kotlin row, so the skill supplies its evidence: the module `check`, the architecture suite and Qodana. |
-| `gsd-verifier`         | spike findings, DCB                                                                    | It checks the result against verified requirements and constraints, and checks DCB semantics, for example that a consistency boundary is as narrow as the invariant allows.                 |
+| Agent                  | Skills                                                                                                      | Reason                                                                                                                                                                                                                                                                     |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gsd-planner`          | spike findings, DCB, `axoniq-app-dev` (Axon)                                                                | Plans must reflect the proven Axon, DCB and build facts and conventions, and follow the DCB concepts and the Axon 5 and Axon Server DCB API map.                                                                                                                           |
+| `gsd-executor`         | spike findings, DCB, verify touched modules, writing for readers, `axoniq-app-dev`, `gradle-best-practices` | It writes the Kotlin and Axon code and the Gradle changes, and follows the DCB concepts and the Axon 5 and Axon Server DCB API map. It verifies every module it touched before each commit. It also writes the ADRs, documentation pages and other texts that people read. |
+| `gsd-phase-researcher` | spike findings, DCB, `axoniq-app-dev`                                                                       | Research starts from verified facts, DCB theory and Axon 5 guidance.                                                                                                                                                                                                       |
+| `gsd-pattern-mapper`   | spike findings                                                                                              | It maps new work to the patterns the spikes proved.                                                                                                                                                                                                                        |
+| `gsd-code-reviewer`    | spike findings, `gradle-best-practices`                                                                     | It reviews code and build files against the proven constraints and build practices.                                                                                                                                                                                        |
+| `gsd-code-fixer`       | verify touched modules                                                                                      | It fixes review findings in Kotlin and Gradle files, and its own syntax check has no Kotlin row, so the skill supplies its evidence: the module `check`, the architecture suite and Qodana.                                                                                |
+| `gsd-verifier`         | spike findings, DCB                                                                                         | It checks the result against verified requirements and constraints, and checks DCB semantics, for example that a consistency boundary is as narrow as the invariant allows.                                                                                                |
+| `gsd-doc-writer`       | writing for readers                                                                                         | It writes and updates the documentation pages that people read.                                                                                                                                                                                                            |
+| `gsd-codebase-mapper`  | codebase map citations                                                                                      | It regenerates the codebase map at the start of every phase, and a regeneration without the skill brought back copies of rules that other artifacts own and dropped the lines that were routed by hand.                                                                    |
 
 The spike findings skill is the project's own `spike-findings-axon5-dcb-courses`. The two plugin skills come from
 the plugins approved in plan 02-05: `axoniq-app-dev` from `AxonIQ/agent-skills` at commit `59e7beb` and
@@ -404,8 +415,13 @@ GSD bakes effort into the `effort:` key of `.claude/agents/gsd-*.md` at install 
 `gsd-tools effort sync --apply` rewrites the agent files, and a GSD update or reinstall must keep the override (check
 this during the GSD update review in `docs/tooling.md`, section "GSD updates").
 
-Cost: a full map runs four mapper agents on `opus`, a few minutes and a few hundred thousand tokens per run. Maps are
-refreshed rarely, and the drift gate can remap only the paths that changed.
+Cost: a full map runs four mapper agents on `opus`, a few minutes and a few hundred thousand tokens per run. The author
+decided on 2026-12-17 that the map is regenerated with `/gsd-map-codebase` at the start of every phase, after the
+previous phase merges and before `/gsd-discuss-phase`, so this cost recurs once per phase, and the author accepted it.
+The reasons: the readers named under Why take the map as their picture of the code, a phase adds code that the map does
+not know yet (Phase 4 adds services), and hand edits of the map between remaps produced copies of rules that other
+artifacts own. A regenerated document keeps its citations and the lines routed by hand through the
+codebase map citations skill of the `agent_skills` table above.
 
 ### Decision: Codex is the default cross-AI reviewer
 
@@ -475,8 +491,9 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   the Gradle part. Every other gate replays it, up to date or from the build cache, at no measurable cost: over two
   samples the replay added between no measurable time and 28 seconds, within the noise of a machine shared with other
   agents. The gate now also covers CI's `functional-test` job.
-- A codebase map costs several times more than with the shipped defaults, and a GSD update review must check that the
-  mapper's effort override survives.
+- A codebase map costs several times more than with the shipped defaults, it is regenerated at the start of every phase,
+  so the cost recurs once per phase, and a GSD update review must check that the mapper's effort override survives.
+  Every mapper spawn loads the codebase map citations skill.
 - `runtime` and `resolve_model_ids` no longer depend on the machine that runs GSD. The other keys GSD merges from
   `~/.gsd/defaults.json` still do, and only doctor's warning shows them.
 - Every `/gsd-review` and convergence run sends planning artifacts to OpenAI and needs the Codex CLI on `PATH` with a
@@ -493,6 +510,16 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   (ADR-0029, rule 1). The Codex decision cites
   `docs/tooling.md`, section "Reviews", for the setup of the CLI instead of restating it (ADR-0029, rule 2). No decision
   that stays here changed.
+- Updated on 2026-12-17 (recorded by quick task 261217-kf6): the `agent_skills` decision now names the addition of
+  `writing-for-readers` for the executor and the doc writer, which the author made on 2026-12-12 and which
+  `.planning/config.json` and `governance/gsd-config-policy.json` have held since quick batch 261212-hgf. The list stays
+  here because each row gives the reason an agent gets its skills, which the configuration cannot hold. No other
+  decision changed.
+- Updated on 2026-12-18 (recorded by quick task 261217-key): the author decided on 2026-12-17 that the codebase map is
+  regenerated at the start of every phase, which replaced the earlier cadence statement of the mapper decision. The
+  mapper loads the project's `codebase-map-citations` skill through `agent_skills`, so a regenerated document keeps its
+  citations and the lines routed by hand, and options 34 to 36 record what the author weighed. No other decision
+  changed.
 
 ### Recording later keys
 
@@ -523,8 +550,9 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   review in `docs/tooling.md`, section "GSD updates"), or when a key this file leaves unset turns out to be inherited
   from a machine's defaults. Decide then, as a policy change, whether to set it too.
 - The codebase mapper: revisit when a GSD release changes the mapper's default model or effort, when `effort sync`
-  stops reaching the agent file, when a map at `high` still infers instead of reading, or when the cost of a full map
-  becomes a problem.
+  stops reaching the agent file, when a map at `high` still infers instead of reading, when the cost of a full map per
+  phase becomes a problem, when a remap still brings back copies of owned rules although the mappers load the skill, or
+  when GSD offers its own way to instruct the mappers or to regenerate a document from its committed version.
 - The default reviewer: revisit when a newer Codex model is available (change `models.codex` and read its
   `context_window` again), when Codex adds a dedicated effort option or drops `-c`, when a GSD release changes the
   Codex lane (default effort, window, timeout or arguments; check this during the GSD update review in
