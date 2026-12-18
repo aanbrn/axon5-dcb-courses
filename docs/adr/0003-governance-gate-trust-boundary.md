@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-17"
 decision-makers: ["repository author (gap-closure decision on review finding WR-06)"]
 ---
 
@@ -68,14 +68,8 @@ Reasons:
 - The single maintainer merges every pull request. Through the ruleset, every change to `main` arrives as a
   squash-merged pull request whose diff the maintainer reads, including a rewrite of the gate.
 - Claude Code's ask rules and the governance hooks of [ADR-0015](0015-governance-hooks-for-worktrees-and-merges.md)
-  cover every governed path (`.claude/settings.json`, kept in step with `governance/governed-paths.txt` by
-  `checkClaudeAskRules`) for the agent's file-edit tools in the main checkout and in worktrees that are not agent
-  worktrees, governed changes made in an agent worktree when a merge brings them into the main checkout, and the
-  merges that bring changes to one into a worktree, so an edit to the gate through those tools needs the author's
-  confirmation (AIDEV-08).
-  They match neither every shell command that writes files nor every git command that integrates changes, so they
-  make an unconfirmed change unlikely rather than impossible; they are a guard rail, not a security boundary, and
-  the maintainer's review of the diff remains the control.
+  ask the author to confirm agent changes to governed paths, the gate included (AIDEV-08), which makes an unconfirmed
+  change to the gate unlikely; ADR-0015 states which changes they catch and which they miss.
 - T-01-20 already accepted the residual at ASVS L1. The alternatives under Considered Options either run pull
   request-adjacent logic in a privileged context or do not close the gap.
 
@@ -83,8 +77,7 @@ Reasons:
 
 - `governance-success` stays one of the two required contexts (ADR-0001) and keeps catching unlabelled
   governed changes made in good faith, whether by the maintainer or by the agent. It does not stop an agent
-  change that edits the gate itself, whether through a confirmed edit or through a shell command the ask rules
-  do not match; the maintainer's diff review covers that case.
+  change that edits the gate itself, even one the author confirmed; the maintainer's diff review covers that case.
 - Before merging, the maintainer reads the diff of every governed file, with particular care for
   `.github/workflows/governance.yml`, `scripts/governance/**` and `governance/**`, because a change there can
   change the verdict of the check that runs on the same pull request.
@@ -103,6 +96,9 @@ Reasons:
   tasks 261124-eum, 261124-gju and 261124-hbh), on what the governed list covers and on the paths the Renovate exemption
   leaves out, moved to ADR-0041. The Context bullet on the declared ruleset now leaves its review settings to ADR-0037,
   so that each ADR has one reason to change and each rule one owner (ADR-0029).
+- Update of 2026-12-17 (quick task 261217-kf5): the Reasons bullet on the ask rules and hooks now cites ADR-0015 for
+  which changes they catch and which they miss instead of listing them, and the first Consequences bullet no longer
+  names a change they miss, so that each rule has one owner (ADR-0029).
 
 ### When to revisit
 
