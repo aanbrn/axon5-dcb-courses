@@ -3081,6 +3081,8 @@ pull request comments 7839198238 and 7841311183. The branch head is now `241723f
 Decision (2026-12-18): the author asked whether CodeRabbit would stop raising findings; it may not, as each push starts
 a new review of the new lines. Later CodeRabbit findings on #5387 are therefore triaged in one pass, when a maintainer
 reviews or when a substantive push is made anyway, such as the switch to the hook, and no longer one push per review.
+CodeRabbit paused its automatic reviews again at 13:09Z after reviewing `6203d2622b`, at its limit of reviewed commits,
+so `241723f188` is not reviewed yet; the pause stays until that pass, which starts with `@coderabbitai resume`.
 
 ### Next steps (2026-12-18)
 
