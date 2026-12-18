@@ -41,9 +41,8 @@ identifier and points to no other section of the ADR. When DCB adds a cost that 
 that cost the same way: the moment, what aggregates give for free, and what DCB has to add. Aggregates are not a
 Considered Option, because the project excludes them. The ADR tells its scenario in words; diagrams, code and the
 comparison across scenarios belong to the documentation (DOC-07, DOC-08). `scripts/adr/shape-check.sh <ADR file>`, run
-from the repository root, checks the placement, the room and that the subsection reads on its own. Whether the
-subsection is clear for its reader is confirmed by the author alone, who reads it before the ADR is accepted, because no
-check lets a model decide whether a text is clear (author decision of 2026-12-12).
+from the repository root, checks the placement, the room and that the subsection reads on its own. The author alone
+confirms that the subsection is clear for its reader by reading it before the ADR is accepted (ADR-0044).
 
 Confirmation says how compliance with the decision is checked (a test, a Gradle check, a review duty). Put the
 criteria for revisiting the decision there or under More Information. When the evidence is still a spike or a manual run
