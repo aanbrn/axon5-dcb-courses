@@ -78,13 +78,13 @@ PostgreSQL:        runs in `compose/infra.yaml` for the planned query/automation
 **Overall:** CQRS command side organised as DCB vertical slices. Every command has its own event-sourced decision model whose `@EventCriteriaBuilder` defines both the read filter and the conflict condition of the append. Cross-cutting behaviour (tagging, idempotency, decision capture, conflict retry) is wired around the slices by one Axon `ConfigurationEnhancer`.
 
 **Key Characteristics:**
-- **One narrow decision model per slice (ADR-0026).** `SubscriptionDecision.criteria` in `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt:141` is `EventCriteria.either(course axis, student axis)`. Each axis is restricted by `andBeingOneOfTypes(eventName<...>())` to the event types the model folds.
+- **One narrow decision model per slice (ADR-0026).** `SubscriptionDecision.criteria` in `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt:141` is `EventCriteria.either(course axis, student axis)`.
 - **Composite decision keys** are plain `data class`es (`NewCourseKey`, `SubscriptionId`, `EnrolmentKey`), never value classes. They are resolved by an `EntityIdResolver` named in `@InjectEntity(idResolver = ...)`. A single-ID command uses `@TargetEntityId` on the command and `@EventSourced(idType = UUID::class)` (UP-0005, `slice/registerstudent/RegisterStudentSlice.kt:37`).
-- **Always-initialised models.** Every decision model has exactly one `@ForcedEntityCreator` constructor (UP-0014), so a decision with no prior events still appends with a condition.
+- **Always-initialised models (ADR-0026, UP-0014).** Every decision model has a `@ForcedEntityCreator` constructor, so a decision with no prior events still appends with a condition.
 - **Business failures are values.** Handlers return a sealed result (`SubscribeResult.Subscribed` / `SubscribeResult.Rejected(code)`) and append through `EventAppender`. Rules are checked in a fixed order in a `when` expression (D-16).
-- **Handlers hold only business rules (D-10, D-26).** `SliceArchitectureTest` fails the build if a slice imports `command.capture`, `command.retry`, `command.idempotency` or another slice.
+- **Handlers hold only business rules (ADR-0026, D-10, D-26).** `SliceArchitectureTest` fails the build when a slice breaks it.
 - **Location transparency (D-28).** Commands arrive over Axon Server. The service exposes no command REST API.
-- **Contracts are framework-free at runtime (ADR-0009 D-04, D-44).** Axon and Jackson are `compileOnly` annotation dependencies only. `ContractsArchitectureTest` enforces it.
+- **Contracts carry framework annotations as metadata only (ADR-0038).** `ContractsArchitectureTest` enforces it.
 - **Upstream workarounds are marked** `// UPSTREAM: UP-NNNN` (also `# UPSTREAM:` in `gradle/libs.versions.toml`, `renovate.json5`) and tracked in `docs/upstream/` (ADR-0013). `checkUpstreamRecords` validates the markers.
 
 ## Layers
@@ -99,7 +99,7 @@ PostgreSQL:        runs in `compose/infra.yaml` for the planned query/automation
 **Contracts by message kind (`:contracts-commands`, `:contracts-events`, `:contracts-queries`):**
 - Purpose: Commands with their sealed results and rejection tables; events; queries (empty).
 - Location: `backend/contracts/commands/src/main/kotlin/io/github/aanbrn/courses/contracts/commands/` (`CreateCourse.kt`, `RegisterStudent.kt`, `SubscribeStudent.kt`, `UnsubscribeStudent.kt`, `CommandOverloaded.kt`), `backend/contracts/events/src/main/kotlin/io/github/aanbrn/courses/contracts/events/` (`CourseEvents.kt`, `StudentEvents.kt`, `EventCatalogue.kt`, `diagnostics/DecisionRecorded.kt`), `backend/contracts/queries/` (build script only).
-- Depends on: `:contracts-kernel` (`api`), Axon/Jackson annotations (`compileOnly`: commands use `axon-messaging`, `axon-modelling`, `jackson-annotations`; events use `axon-messaging`, `axon-eventsourcing`; queries use `axon-messaging`). Commands and events do not depend on each other (D-02).
+- Depends on: `:contracts-kernel` (`api`), Axon/Jackson annotations (`compileOnly`, ADR-0038: commands use `axon-messaging`, `axon-modelling`, `jackson-annotations`; events use `axon-messaging`, `axon-eventsourcing`; queries use `axon-messaging`). Commands and events do not depend on each other (D-02).
 - Used by: `:command-service`; later the query service (events + queries) and the BFF (commands + queries).
 
 **Serialization (`:serialization-jackson`):**
@@ -136,7 +136,7 @@ PostgreSQL:        runs in `compose/infra.yaml` for the planned query/automation
 ### Primary Command Path
 
 1. A dispatcher calls `CommandGateway.send(command, metadata)` with `idempotencyKey` metadata (see `CommandServiceFixture.keyed(key)` used in `backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/CommandServiceIntegrationTest.kt:252`). Axon Server routes it to the command service.
-2. `ConflictRetryingCommandBus.dispatch` wraps the local handling segment. It is registered at `CONFLICT_RETRY_DECORATION_ORDER = Int.MIN_VALUE + 10`, below the distributed bus at `Int.MIN_VALUE + 50` (`backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt:36`, `CommandServiceConfigurationEnhancer.kt:148`).
+2. `ConflictRetryingCommandBus.dispatch` wraps the local handling segment, below the distributed bus (ADR-0024; `CONFLICT_RETRY_DECORATION_ORDER` in `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt:36`, registered at `CommandServiceConfigurationEnhancer.kt:148`).
 3. Handler interceptors run outermost first: `RejectionCodeInterceptor` wraps `IdempotencyInterceptor` (`CommandServiceConfigurationEnhancer.kt:105`).
 4. `IdempotencyInterceptor.interceptOnHandle` parses the key. A missing or malformed key is a technical `MessageStream.failed`. It then sources `idempotency=<key>` through `eventStore.transaction(...)` of the same unit of work, so the key criterion joins the append condition. The result is proceed, restore success or reject with `idempotency-key-reused` (`idempotency/IdempotencyInterceptor.kt:68`).
 5. Axon resolves the decision key (`@InjectEntity(idResolver = SubscriptionIdResolver::class)`) and sources the model with its `@EventCriteriaBuilder` criteria (`slice/subscribe/SubscribeStudentSlice.kt:141`). `DecisionCaptureEngine.source` records the criteria and every sourced event (`capture/DecisionCaptureEngine.kt:81`).
@@ -167,7 +167,7 @@ PostgreSQL:        runs in `compose/infra.yaml` for the planned query/automation
 **Decision model (per slice):**
 - Purpose: The minimal state one invariant needs.
 - Examples: `CourseCreationDecision` + `NewCourseKey` (`slice/createcourse/CreateCourseSlice.kt`), `StudentRegistrationDecision` (`slice/registerstudent/RegisterStudentSlice.kt`), `SubscriptionDecision` + `SubscriptionId` (`slice/subscribe/SubscribeStudentSlice.kt`), `EnrolmentDecision` + `EnrolmentKey` (`slice/unsubscribe/UnsubscribeStudentSlice.kt`).
-- Pattern: `@EventSourced(idType = ...)` class with a single `@ForcedEntityCreator` constructor, `private set` state, `@EventSourcingHandler` folds, and a companion `@JvmStatic @EventCriteriaBuilder fun criteria(key)` built from `Tag.of(Tags.X, id.toString())` and `andBeingOneOfTypes(eventName<E>())`:
+- Pattern: the decision model of ADR-0026, as in this example from `slice/createcourse/CreateCourseSlice.kt`:
 
 ```kotlin
 @EventSourced(idType = NewCourseKey::class)
@@ -250,14 +250,14 @@ class CourseCreationDecision @ForcedEntityCreator constructor(@InjectEntityId pr
 ## Architectural Constraints
 
 - **Threading:** Axon units of work are asynchronous (`CompletableFuture`/`MessageStream`). Conflict retries run on `ConflictRetryExecutor` (4 daemon threads, closed last at `Phase.EXTERNAL_CONNECTIONS`, waits up to 10 s for scheduled retries; `CommandServiceConfigurationEnhancer.kt:174`). Decision records are published by one daemon worker.
-- **Retry composes futures only:** `ConflictRetryingCommandBus` replaces Axon's `RetryingCommandBus` + `AsyncRetryScheduler` until a release fixes UP-0026 (a retry whose dispatch throws never completes) and must build no message stream (UP-0021). It keeps the same `RetryPolicy`, so switching back changes no decision.
+- **Retry composes futures only (ADR-0024):** `ConflictRetryingCommandBus` builds no message stream (UP-0021) and replaces Axon's retry chain until UP-0026 is fixed (`retry/ConflictRetry.kt`).
 - **Global state:** `UuidGenerator.instance` (lazy `ServiceLoader` singleton in `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/UuidGenerator.kt`) and `AxonServerEnvironment`/`PostgresEnvironment` objects in `backend/test-support`. Other shared components are registered in the Axon `ComponentRegistry`.
 - **Circular imports:** None. The capture/publisher cycle (recorder → engine → event store) is broken by lazy lookups in `DecisionRecordPublisher.forConfiguration`.
 - **Explicit enhancer registration:** `CommandServiceConfigurationEnhancer` has no `META-INF/services` entry, so it never applies to another service's configuration on the classpath.
-- **No `RetryScheduler` component:** Registering one adds Axon's dispatch-side retry on top of the handling-side retry (`retry/ConflictRetry.kt:32`).
+- **No `RetryScheduler` component (ADR-0024):** The enhancer registers none (`retry/ConflictRetry.kt:32`).
 - **A `DecisionRecorder` is mandatory:** `RecorderGuard` resolves it at `Phase.EXTERNAL_CONNECTIONS`, so a missing recorder stops startup.
 - **New state-changing commands must be added to `STATE_CHANGING_COMMANDS`** (`idempotency/CommandOutcomes.kt:23`). `CommandOutcomesTest` fails when one is missing.
-- **Test fixtures hold only test helpers (ADR-0010).** Code that any `main` needs lives in `main`. `checkTestFixtures` (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/TestFixturesCheck.kt`) fails the build otherwise.
+- **Test fixtures hold only test helpers (ADR-0010).** `checkTestFixtures` (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/TestFixturesCheck.kt`) fails the build otherwise.
 - **Architecture rules fail the build:** Konsist suites in `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/` (`SliceArchitectureTest`, `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`, `EventsPackageArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`, `CatalogueArchitectureTest`, `EventModelPageArchitectureTest`, `BackendScopeSanityArchitectureTest`) and repository rules in `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/` (no compiler or detekt suppressions, `@Suppress` reasons, no container image literals, test naming, scope sanity).
 - **No suppressions or baselines:** see `.claude/skills/verify-touched-modules/SKILL.md`.
 
@@ -266,14 +266,14 @@ class CourseCreationDecision @ForcedEntityCreator constructor(@InjectEntityId pr
 ### Cross-cutting code inside a slice
 
 **What happens:** Idempotency checks, tagging, retry or record stamping are added to a handler or decision model.
-**Why it's wrong:** It breaks D-10/D-26, duplicates enhancer behaviour, and `SliceArchitectureTest` rejects imports of `command.capture`, `command.retry` or `command.idempotency` from `command.slice.*`.
+**Why it's wrong:** It breaks D-10/D-26 (ADR-0026) and duplicates enhancer behaviour, and `SliceArchitectureTest` rejects it.
 **Do this instead:** Extend the `idempotency/`, `capture/` or `retry/` package and wire it in `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`.
 
 ### Shared or wide decision models
 
 **What happens:** One entity is injected by several commands, or criteria select every event of a tag.
-**Why it's wrong:** It widens the consistency boundary and causes false conflicts (ADR-0026). `SliceArchitectureTest` requires exactly one decision model per slice and a handler that injects only its own.
-**Do this instead:** Give each slice its own model, with criteria restricted by `andBeingOneOfTypes(eventName<...>())` as in `slice/subscribe/SubscribeStudentSlice.kt`.
+**Why it's wrong:** It breaks the narrow boundary of ADR-0026, which `SliceArchitectureTest` enforces.
+**Do this instead:** Give each slice its own model, as `slice/subscribe/SubscribeStudentSlice.kt` does (ADR-0026).
 
 ### Type names or tag keys as string literals
 
@@ -290,14 +290,14 @@ class CourseCreationDecision @ForcedEntityCreator constructor(@InjectEntityId pr
 ### Axon's retry chain in the retry path
 
 **What happens:** Restoring Axon's `RetryingCommandBus` with `AsyncRetryScheduler`, registering a `RetryScheduler`, or rewriting `ConflictRetryingCommandBus` on `MessageStream`.
-**Why it's wrong:** Axon's scheduler never completes a retry whose dispatch throws, so a command never completes (UP-0026, fixed upstream for 5.5.0); a `RetryScheduler` also adds a dispatch-side retry that sees only remote error text (UP-0003).
-**Do this instead:** Keep `retry/ConflictRetry.kt` composing `CompletableFuture`s; run the removal steps in `docs/upstream/0021-stacked-message-stream-lost-callback.md` only after a release that meets the Removal criteria of UP-0026.
+**Why it's wrong:** It brings back the hang and the dispatch-side retry that ADR-0024 replaced (UP-0021, UP-0026, UP-0003).
+**Do this instead:** Keep `retry/ConflictRetry.kt` composing `CompletableFuture`s, and take the removal steps of UP-0021 only after a release that meets the Removal criteria of UP-0026.
 
 ### Production code in testFixtures
 
 **What happens:** A class in `src/testFixtures` is used from a `main` source set or another production configuration.
-**Why it's wrong:** It violates ADR-0010, and `checkTestFixtures` fails the build.
-**Do this instead:** Put it in `main` of the owning module and depend on it with a plain project dependency.
+**Why it's wrong:** It breaks the test-fixtures rule of ADR-0010, and `checkTestFixtures` fails the build.
+**Do this instead:** Follow ADR-0010; `checkTestFixtures` names the offending classpath and edge.
 
 ## Error Handling
 

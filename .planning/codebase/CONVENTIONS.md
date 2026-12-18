@@ -18,9 +18,8 @@ the checks that enforce a rule are named where they exist. Before committing, ru
   (`backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Capacity.kt`). A file that groups
   related messages of one entity takes a plural name (`backend/contracts/events/src/main/kotlin/io/github/aanbrn/courses/contracts/events/CourseEvents.kt`,
   `StudentEvents.kt`).
-- Put one command slice in one file `<Command>Slice.kt` under `command/slice/<lowercasecommand>/`. The file holds the key
-  type (when the key is composite), the decision model, an `EntityIdResolver` when the key is composite, and the handler
-  (ADR-0026). The slices are `slice/createcourse/CreateCourseSlice.kt`, `slice/registerstudent/RegisterStudentSlice.kt`,
+- Put one command slice in one file `<Command>Slice.kt` under `command/slice/<lowercasecommand>/` (ADR-0026). The slices
+  are `slice/createcourse/CreateCourseSlice.kt`, `slice/registerstudent/RegisterStudentSlice.kt`,
   `slice/subscribe/SubscribeStudentSlice.kt` and `slice/unsubscribe/UnsubscribeStudentSlice.kt` under
   `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/`.
 - Put a command, its sealed result and its `<Name>Rejection` table in one file named after the command
@@ -49,8 +48,8 @@ the checks that enforce a rule are named where they exist. Before committing, ru
   (`backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/`).
 - Put diagnostics events in the `diagnostics` sub-package of the events module
   (`backend/contracts/events/src/main/kotlin/io/github/aanbrn/courses/contracts/events/diagnostics/DecisionRecorded.kt`).
-- Use flat Gradle project names (`:contracts-kernel`, `:command-service`, `:code-rules`) and map them to nested
-  directories in `settings.gradle.kts` with `project(":x").projectDir = file("...")` (ADR-0009).
+- Use flat Gradle project names (ADR-0009), such as `:contracts-kernel`, `:command-service` and `:code-rules`, mapped to
+  nested directories in `settings.gradle.kts`.
 
 **Functions:**
 - Use camelCase in production code. Backticked prose names are for test sources only. A production function with a
@@ -127,12 +126,9 @@ the checks that enforce a rule are named where they exist. Before committing, ru
 - Compile with `allWarningsAsErrors`, `-Xjsr305=strict` and `-Xjspecify-annotations=strict`, on the JDK that
   `.java-version` names (`build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts`). build-logic also compiles
   with `allWarningsAsErrors` (`build-logic/build.gradle.kts`).
-- detekt 2.0.0-alpha.6 runs type-resolved on every compilation (`detektMain`, `detektTest`, `detektTestFixtures`,
-  `detektComponentTest`, `detektIntegrationTest`, `detektArchitectureTest`, `detektFunctionalTest`), with
-  `buildUponDefaultConfig` and the shared overrides in `config/detekt/detekt.yml`. The overrides turn on the
-  `UndocumentedPublic*`, `OutdatedDocumentation`, `KDocReferencesNonPublicProperty` and `EndOfSentenceFormat` rules,
-  and exempt every test suite (but not `testFixtures`) from `FunctionNaming`, `TooManyFunctions`, `SpreadOperator` and
-  the `UndocumentedPublic*` rules.
+- detekt 2.0.0-alpha.6 runs with the rule set of ADR-0035 in `config/detekt/detekt.yml`, type-resolved on every
+  compilation (`detektMain`, `detektTest`, `detektTestFixtures`, `detektComponentTest`, `detektIntegrationTest`,
+  `detektArchitectureTest`, `detektFunctionalTest`).
 - Dokka runs as part of `check` and fails on warnings (`dokka { dokkaPublications.html { failOnWarning.set(true) } }`),
   so broken KDoc links fail the build (`courses.kotlin-library.gradle.kts`).
 - Qodana must report zero problems (`qodana.yaml`, `scripts/qodana.sh`, ADR-0018). It analyses the committed HEAD.
@@ -166,9 +162,8 @@ the checks that enforce a rule are named where they exist. Before committing, ru
   (`backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/SubscribeRaceIntegrationTest.kt`).
 
 **Module boundaries (enforced by Konsist):**
-- Contracts production sources import no Spring and no Jackson 3 runtime. They import only the annotation packages of
-  Axon and Jackson, declared `compileOnly`
-  (`backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/ContractsArchitectureTest.kt`).
+- Contracts carry framework annotations as metadata only (ADR-0038,
+  `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/ContractsArchitectureTest.kt`).
 - A slice imports nothing from another slice and nothing from the cross-cutting packages `capture`, `retry` and
   `idempotency`. The root `slice` package (`EventNames.kt`) is open to every slice. A handler injects only its own
   slice's decision model. The command service imports no tooling package, and the contracts import nothing from the
@@ -190,9 +185,8 @@ the checks that enforce a rule are named where they exist. Before committing, ru
 
 ## Domain and Messaging Patterns
 
-- Every `@Event`, `@Command` and `@Query` declares `namespace`, `name` and `version` as named arguments. `name` equals
-  the class name. The namespace is `MessageNamespace.COURSES`, or `MessageNamespace.DIAGNOSTICS` in the `diagnostics`
-  package of the events (`MessageArchitectureTest.kt`):
+- Every `@Event`, `@Command` and `@Query` declares its namespace, name and version explicitly (ADR-0042,
+  `MessageArchitectureTest.kt`):
   ```kotlin
   @Event(namespace = MessageNamespace.COURSES, name = "StudentSubscribed", version = "1")
   data class StudentSubscribed(
@@ -211,9 +205,9 @@ the checks that enforce a rule are named where they exist. Before committing, ru
   golden JSON file for each version (ADR-0023, `GoldenFileArchitectureTest.kt`).
 - Restrict criteria types with `eventName<T>()`, which reads the `@Event` annotation, and never with a string literal
   (`backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/EventNames.kt`).
-- Each slice holds exactly one decision model, the class annotated `@EventSourced`, whose whole consistency boundary is
-  its companion `@EventCriteriaBuilder` method (ADR-0026, `SliceArchitectureTest.kt`). Its only creator is a
-  `@ForcedEntityCreator` constructor. Choose the id type and the creator by the key:
+- Each slice holds exactly one decision model, the `@EventSourced` class of ADR-0026 (`SliceArchitectureTest.kt`), with
+  its companion `@EventCriteriaBuilder` method as the whole boundary and a `@ForcedEntityCreator` constructor as its only
+  creator. Choose the id type and the creator by the key:
   - **Composite key** (create-course, subscribe, unsubscribe): `@EventSourced(idType = <Key>::class)`, a
     `<Key>Resolver : EntityIdResolver<Key>` in the same file, and `@InjectEntity(idResolver = <Key>Resolver::class)` on
     the handler parameter. Take the key in the creator, `@ForcedEntityCreator constructor(@InjectEntityId private val
@@ -223,8 +217,8 @@ the checks that enforce a rule are named where they exist. Before committing, ru
   - **Single TypeID key** (register-student): `@EventSourced(idType = UUID::class)`, a no-argument
     `@ForcedEntityCreator constructor()`, the command's `@TargetEntityId`, and a plain `@InjectEntity` parameter. The
     criteria builder still takes the value class (`criteria(studentId: StudentId)`) (`RegisterStudentSlice.kt`).
-  Put the `// UPSTREAM: UP-0014 ...` comment above every decision class, and `// UPSTREAM: UP-0005 ...` above one whose
-  id type is `UUID`, as those files do.
+  Mark the decision classes as ADR-0026 says (UP-0014) and, for an id type of `UUID`, with the marker of UP-0005
+  (ADR-0007), as those files do.
 - Write a handler as a single expression over the decision model: a `when` for several rules, an `if`/`else` for one.
   Check the rules in the declared order of the `<Name>Rejection` object, so the first broken rule wins and a repeated
   command gets the same code:
@@ -245,7 +239,7 @@ the checks that enforce a rule are named where they exist. Before committing, ru
       }
   ```
   (`backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/createcourse/CreateCourseSlice.kt`)
-- Keep only the business rule in a slice. Interceptors and decorators that
+- Keep only the business rule in a slice (ADR-0026). Interceptors and decorators that
   `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`
   registers apply tagging, idempotency, decision capture, decision references and conflict retry (ADR-0020, ADR-0021,
   ADR-0024). When you add a slice, register it in Spring through its stereotypes (`@EventSourced`, `@Component`) and in
@@ -340,9 +334,8 @@ the root level (`backend/command-service/src/componentTest/resources/logback-tes
 **When to Comment:**
 - Explain why, and cite the decision or requirement ID behind the code (`D-16`, `SUBS-03`, `ADR-0026`, `INFRA-09`), as
   `SubscribeStudentSlice.kt` and `ConflictRetryProperties.kt` do.
-- Mark every workaround of a third-party defect with an `// UPSTREAM: UP-NNNN <one-line reason>` comment on its own line
-  directly above the code (or `# UPSTREAM:` in YAML and TOML). It must name an existing record in `docs/upstream/`
-  (ADR-0013, checked by `checkUpstreamRecords` in
+- Mark every workaround of a third-party defect with an `// UPSTREAM: UP-NNNN <one-line reason>` comment (ADR-0013,
+  checked by `checkUpstreamRecords` in
   `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/UpstreamRecordCheck.kt`). Examples:
   `// UPSTREAM: UP-0021 5.4.3 fixed the lost retry result; restoring Axon's retry chain waits for the UP-0026 fix.`
   (`ConflictRetry.kt`), `# UPSTREAM: UP-0009 @yarnpkg/libzip@3.2.2 was published without provenance (yarnpkg/berry#7182).`
@@ -395,10 +388,8 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
 (`FullJitterRetryPolicy.kt`, `IgnorableCodePoints.kt`, `ConflictRetryExecutor`), and keep everything else `private`.
 `:contracts-queries` exists in `settings.gradle.kts` but holds no sources yet.
 
-**Test fixtures:** Java Test Fixtures hold only test helpers that tests of other modules consume. Code that any `main`
-needs lives in `main` and is consumed with a plain project dependency. A module whose only code is test fixtures is a
-design error (ADR-0010, `checkTestFixtures` in `courses.kotlin-library.gradle.kts`). Shared container environments
-therefore live in `main` of `:test-support`
+**Test fixtures:** Java Test Fixtures hold only test helpers (ADR-0010, `checkTestFixtures` in
+`courses.kotlin-library.gradle.kts`). Shared container environments therefore live in `main` of `:test-support`
 (`backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/`).
 
 **Gradle code:**
@@ -474,8 +465,8 @@ therefore live in `main` of `:test-support`
   (`validate_inputs` in `scripts/governance/list-pr-files.sh`).
 - Set `defaults.run.shell: bash` in a workflow, so GitHub runs every step with `-e -o pipefail` and a failing producer
   of a pipeline is no longer invisible (`.github/workflows/governance.yml`).
-- Put the decision and parsing logic of a CI policy in a tested script, never in an inline `run:` body, and let the
-  workflow only wire `env:` values into it. Use NUL-separated output of `jq` for file names that hold odd characters
+- Put the decision and parsing logic of a CI policy in a tested script, never in an inline `run:` body (event values
+  reach it through `env`, ADR-0040). Use NUL-separated output of `jq` for file names that hold odd characters
   (`scripts/governance/check-pr.sh`, `.github/workflows/governance.yml`).
 - Write for macOS bash 3.2, the `bash` that is first on the local `PATH`: no associative arrays, no expansion of a
   possibly empty array under `set -u`, and an unquoted replacement in a pattern substitution, because bash 3.2 keeps
