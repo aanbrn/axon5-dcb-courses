@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-18"
 decision-makers: ["repository author (decision D-21)"]
 ---
 
@@ -32,8 +32,7 @@ Two findings from the Phase 1 prototype contradict that wording:
 ## Decision Outcome
 
 - Every workflow declares `permissions: {}` at workflow level. Each job grants itself only what it needs,
-  typically `contents: read`. Every checkout uses `persist-credentials: false`, and every third-party action
-  is pinned by full commit SHA with a version comment.
+  typically `contents: read`. Every checkout uses `persist-credentials: false`.
 - `ci.yml` and `governance.yml` each end in an aggregator job that runs with `if: always()` and passes only
   when every needed job finished with the result `success`. Skipped, cancelled and failed jobs all count as
   failure.
@@ -70,3 +69,6 @@ package or a shell test, can read it. ADR-0036 decides how the job runs the lint
 - Updated on 2026-12-16 (quick task 261216-k8z): no decision changed. The workflow hardening rules of the amendment of
   2026-12-15 moved to ADR-0040, which supersedes that amendment, because they change with the workflow hardening
   practice and not with the token permissions or the required contexts (ADR-0029, Rule 1).
+- Updated on 2026-12-18 (quick task 261217-kf3): no decision changed. The rule on action pins moved to ADR-0040, which
+  owns the workflow hardening rules, because it changes with supply-chain practice and not with the token permissions
+  or the required contexts (ADR-0029, Rule 1).
