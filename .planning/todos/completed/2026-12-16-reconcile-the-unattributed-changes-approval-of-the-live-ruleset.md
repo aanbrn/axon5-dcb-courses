@@ -24,3 +24,12 @@ before the parameter appeared. It did not block Renovate PRs #186 and #187 (PR #
 Find GitHub's documentation of the parameter, then either declare it in `.github/rulesets/main.json` with the value
 ADR-0037 implies (and apply it), or record in ADR-0037 why the default stays. Check why the drift check did not report
 the undeclared parameter, or whether it runs again and catches it, and fix the check if it compares only declared keys.
+
+## Outcome
+
+2026-12-18, quick task 261218-ts3: GitHub documents the parameter as the extra approval for unattributed Copilot pull
+requests, on by default and without effect at zero approvals. `.github/rulesets/main.json` now declares it as true,
+together with the two other defaults that GitHub returns for the rules (`required_reviewers` and
+`do_not_enforce_on_create`), and ADR-0037 records why the default stays. The drift check missed it because it compared
+only the keys the file declares; it now compares every parameter of the rules and ignores only the top-level fields the
+server adds. Nothing was applied to GitHub, because the declared values equal the live ones.

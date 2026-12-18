@@ -39,7 +39,7 @@ jobs:
   # The analysis waits for the Gradle wrapper validation of the same commit; the header of
   # scripts/ci/wait-for-wrapper-validation.sh says why.
   wrapper-validation:
-    name: Wait for the Gradle wrapper validation
+    name: Gradle wrapper validation wait
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

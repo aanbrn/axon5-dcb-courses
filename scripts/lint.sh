@@ -34,8 +34,7 @@
 #     audits (impostor commits, ref confusion) are skipped.
 #   - compose is skipped when docker or its compose plugin is missing.
 #   - eol is skipped while tracked files differ from HEAD, because the check re-adds the working tree: commit first.
-# The token: it is read only when the zizmor step is selected, and GH_TOKEN and GITHUB_TOKEN are unset on every run, so
-# no tool inherits them; the zizmor step alone passes the value to zizmor. ADR-0036 says where CI places the token.
+# The token: zizmor alone receives a GitHub token, locally and in CI. ADR-0036 decides how no other tool gets one.
 # Output: one result line per step, then the summary. Under GITHUB_ACTIONS every step is a log group, a failed step is an
 # error annotation, and a table of the steps goes to GITHUB_STEP_SUMMARY.
 # Environment (for the shell tests): LINT_ROOT is the repository root (default: the parent of this script's directory).

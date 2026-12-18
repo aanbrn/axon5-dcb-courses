@@ -243,8 +243,9 @@ class CourseCreationDecision @ForcedEntityCreator constructor(@InjectEntityId pr
 - `scripts/qodana.sh`: the Qodana gate (`qodana.yaml`, `.qodana/profiles/courses.xml`).
 
 **CI:**
-- `.github/workflows/ci.yml`: jobs `build`, `integration-test`, `functional-test`, `compose-smoke`, `lint`, `doctor`, `upstream-records`, `secrets`, `qodana`, aggregated by `ci-success`.
+- `.github/workflows/ci.yml`: jobs `build`, `integration-test`, `functional-test`, `compose-smoke`, `lint`, `doctor`, `upstream-records`, `secrets`, `qodana`, `dependency-review` (ADR-0045), aggregated by `ci-success`.
 - `.github/workflows/governance.yml`: `governance` and `governance-success` (branch naming, governed paths).
+- `.github/workflows/dependency-submission.yml`: `generate` and `submit`, the Gradle dependency graph of `main` and of pull requests from branches of this repository (ADR-0045).
 - Also `codeql.yml`, `scorecard.yml`, `gradle-wrapper-validation.yml`, `labels.yml`, `settings-drift.yml`.
 
 ## Architectural Constraints

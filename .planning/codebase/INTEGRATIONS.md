@@ -126,10 +126,12 @@ v7.0.1, `actions/setup-java` v6.3.0, `actions/setup-node` v7.1.0, `gradle/action
 - `.github/workflows/ci.yml` - jobs `build`, `integration-test` (all suites plus aggregated Kover coverage),
   `functional-test` (build-logic TestKit lanes), `compose-smoke` (real stack, host and in-network scenarios), `lint`
   (actionlint, zizmor, shellcheck, editorconfig-checker, reuse, typos, Vale, renormalisation, Renovate config
-  validation, `docker compose config`, shell tests), `doctor`, `upstream-records`, `secrets` (gitleaks CLI), `qodana`;
-  aggregated by the required `ci-success` job. Gradle steps run through `scripts/ci/retry-on-rate-limit.sh`.
+  validation, `docker compose config`, shell tests), `doctor`, `upstream-records`, `secrets` (gitleaks CLI), `qodana`, `dependency-review` (the pinned dependency review
+  action behind a bounded wait for the dependency snapshots, ADR-0045); aggregated by the required `ci-success` job. Gradle steps run through `scripts/ci/retry-on-rate-limit.sh`.
 - `.github/workflows/codeql.yml` - CodeQL for `actions` only (Kotlin extractor blocked, UP-0010, ADR-0002); weekly
   schedule.
+- `.github/workflows/dependency-submission.yml` - submits the runtime classpaths of the product projects to the GitHub
+  dependency graph on every push to `main` and on every pull request from a branch of this repository (ADR-0045).
 - `.github/workflows/scorecard.yml` - OpenSSF Scorecard, SARIF uploaded, results published.
 - `.github/workflows/governance.yml` - `governance-success`: governed paths (`governance/governed-paths.txt`) need the
   `governance-approved` label and branch names must match `gsd/phase-<N>-<slug>` (or bot prefixes); scripts

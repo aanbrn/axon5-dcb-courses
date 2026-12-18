@@ -1,9 +1,10 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-18"
 decision-makers:
   [
     "repository author (decision of 2026-12-02, recorded in ADR-0003 by quick task 261202-9ls, moved by quick task 261216-dob, 2026-12-16)",
+    "repository author (the approval of unattributed Copilot pull requests and the complete declaration of the ruleset, quick task 261218-ts3)",
   ]
 ---
 
@@ -21,7 +22,13 @@ reported. OpenSSF Scorecard's Branch-Protection check (code-scanning alert #1, s
 rules did not apply to administrators, stale review dismissal was off, and no approval, code-owner review or approval of
 the last push was required.
 
-The question is which bypass and review settings the ruleset declares.
+GitHub has since added a parameter to the pull-request rule of the live ruleset,
+`require_extra_approval_for_unattributed_changes`, with the value true, as it does by default for new and existing
+rulesets. The file did not declare it, and the Settings drift workflow did not report it, because that workflow
+compared only the parameters the file declares.
+
+The question is which bypass and review settings the ruleset declares, and how a setting that GitHub adds with a default
+is handled.
 
 ## Decision Drivers
 
@@ -35,6 +42,10 @@ The question is which bypass and review settings the ruleset declares.
 - A required approval with code-owner review and approval of the most recent push, as tier 2 of the Branch-Protection
   check asks, versus no required approval of any kind (chosen).
 - Approvals that stay valid after a new push, versus stale approvals dismissed on push (chosen).
+- The extra approval for unattributed Copilot pull requests turned off, versus GitHub's default kept and declared
+  (chosen).
+- A drift check that compares only the parameters the file declares, versus one that compares every parameter of the
+  rules (chosen).
 
 ## Decision Outcome
 
@@ -42,7 +53,7 @@ Chosen option: "no bypass actor, stale approvals dismissed on push and no requir
 nobody, administrators included, merges past a failed or missing required context, and the one maintainer can still
 merge every pull request.
 
-`.github/rulesets/main.json` declares three settings:
+`.github/rulesets/main.json` declares four settings:
 
 - `bypass_actors` is an empty list, so the rules and both required contexts apply to administrators too.
 - `required_approving_review_count` is 0, and `require_code_owner_review` and `require_last_push_approval` are false.
@@ -50,6 +61,16 @@ merge every pull request.
   block every pull request of the one maintainer.
 - `dismiss_stale_reviews_on_push` is true. It changes no merge while no approval is required, and takes effect once
   approvals are.
+- `require_extra_approval_for_unattributed_changes` is true, GitHub's default. When Copilot opens a pull request under
+  its own identity that no person is attributed to, the ruleset then requires one approval more than configured
+  ([Additional approval for unattributed Copilot pull requests](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#additional-approval-for-unattributed-copilot-pull-requests)).
+  GitHub documents that it has no effect while the ruleset requires zero approvals, so `main` still requires no approval
+  of any kind. Like stale review dismissal it changes no merge now and takes effect once approvals are required. GitHub
+  marks it as a public preview.
+
+The file declares every parameter that GitHub returns for its rules, defaults included, so it also declares the empty
+`required_reviewers` list and `do_not_enforce_on_create` false. A parameter that GitHub adds later is reported as drift
+and is decided here before the file declares it.
 
 A change of these settings is a change of that file. It takes effect when the author applies it with
 `scripts/apply-github-settings.sh --apply --only ruleset` after the merge; until then the Settings drift workflow
@@ -59,6 +80,10 @@ reports the difference.
 
 - Good, because `ci-success` and `governance-success` bind everyone, administrators included
   ([ADR-0001](0001-workflow-permissions-and-required-checks.md) owns the two required contexts).
+- Good, because a parameter that GitHub adds to a rule shows up in the next Settings drift run instead of taking effect
+  unseen.
+- Bad, because every parameter that GitHub adds turns the Settings drift run red until the file declares it, even one
+  without effect here, and an apply cannot clear that drift, because the file does not carry the parameter.
 - Bad, because a required context that cannot pass could be worked around only by an administrator editing the ruleset
   for the time being, and the project never bypasses a required check, so that edit is no way to merge. Every
   `pull_request` workflow runs from the pull request's own tree
@@ -75,8 +100,8 @@ reports the difference.
 
 - `.github/rulesets/main.json` declares the settings.
 - `scripts/test-apply-github-settings.sh`, which the shell-tests step of `scripts/lint.sh` runs in the Lint job, proves
-  that a bypass actor on the live ruleset, a live ruleset without the `bypass_actors` field and switched-off stale
-  review dismissal are each reported as drift.
+  that a bypass actor on the live ruleset, a live ruleset without the `bypass_actors` field, switched-off stale review
+  dismissal and a rule parameter that the file does not declare are each reported as drift.
 - The Settings drift workflow compares the live ruleset with the declared one every Monday and on every push to `main`
   that touches the ruleset or the settings script.
 
@@ -86,5 +111,10 @@ reports the difference.
 - The author decided these settings on 2026-12-02 (quick task 261202-9ls). ADR-0003 recorded them until quick task
   261216-dob moved them here on 2026-12-16, so that each ADR has one reason to change (ADR-0029). This ADR supersedes
   that part of ADR-0003.
+- Updated on 2026-12-18 (quick task 261218-ts3): the parameter `require_extra_approval_for_unattributed_changes` had
+  appeared on the live ruleset by 2026-12-16. The drift check had compared only the parameters the file declares and now
+  compares every parameter of the rules. The file declares the parameter with GitHub's default and the two other
+  defaults, `required_reviewers` and `do_not_enforce_on_create`. No setting of the live ruleset changed, so nothing was
+  applied.
 - Revisit when a second person gets merge rights. A required approval, code-owner review and approval of the most recent
   push then become meaningful, and they are what raises the Branch-Protection score.

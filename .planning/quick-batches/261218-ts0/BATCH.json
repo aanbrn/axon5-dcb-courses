@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "batch_id": "261218-ts0",
+  "created_at": "2026-12-18T14:26:25.321Z",
+  "options": {},
+  "base_revision": "f6adeb970bf12d3f74abff79d92f4e060f78d9d8",
+  "head_revision": "8f2430fca37d8cab4db365aaa99cf35402c64244",
+  "items": [
+    {
+      "quick_id": "261218-ts1",
+      "client_id": null,
+      "description": "Name CI jobs in one style: state the job-naming rule in its owner ADR and rename the imperative job names, after checking that nothing refers to a job by its display name (todo .planning/todos/pending/2026-12-17-name-ci-jobs-in-one-style.md)",
+      "status": "complete",
+      "depends_on": [
+        "261218-ts2"
+      ],
+      "planned_files": [
+        "docs/adr/0047-workflow-and-job-names-as-sentence-case-noun-phrases.md",
+        ".github/workflows/labels.yml",
+        ".github/workflows/dependency-submission.yml",
+        ".github/workflows/scorecard.yml",
+        ".github/workflows/codeql.yml",
+        ".github/workflows/ci.yml",
+        ".planning/todos/pending/2026-12-17-name-ci-jobs-in-one-style.md",
+        ".planning/todos/completed/2026-12-17-name-ci-jobs-in-one-style.md",
+        ".planning/quick/261218-ts1-name-ci-jobs-in-one-style-state-the-job-naming-rule-in-its-o/261218-ts1-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 2,
+      "commit": "5f180629",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261218-ts2",
+      "client_id": null,
+      "description": "Review the dependencies a pull request brings with actions/dependency-review-action pinned by SHA, find how it sees the Gradle graph of a pull request without a write token for forks, and extend ADR-0045 with both open questions (todo .planning/todos/pending/2026-12-17-review-the-dependencies-a-pull-request-brings.md)",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "scripts/ci/wait-for-dependency-snapshots.sh",
+        "scripts/ci/test-wait-for-dependency-snapshots.sh",
+        ".github/workflows/ci.yml",
+        ".github/workflows/dependency-submission.yml",
+        "docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md",
+        ".planning/codebase/ARCHITECTURE.md",
+        ".planning/codebase/INTEGRATIONS.md",
+        ".claude/CLAUDE.md",
+        ".planning/todos/pending/2026-12-17-review-the-dependencies-a-pull-request-brings.md",
+        ".planning/todos/completed/2026-12-17-review-the-dependencies-a-pull-request-brings.md",
+        ".planning/quick/261218-ts2-review-the-dependencies-a-pull-request-brings-with-actions-d/261218-ts2-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "7a1f0c4c",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261218-ts3",
+      "client_id": null,
+      "description": "Reconcile the undeclared unattributed-changes parameter of the live main ruleset with .github/rulesets/main.json or ADR-0037, and fix the drift check if it compares only declared keys; applying a ruleset to GitHub waits for the author's approval (todo .planning/todos/pending/2026-12-16-reconcile-the-unattributed-changes-approval-of-the-live-ruleset.md)",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        ".github/rulesets/main.json",
+        "scripts/apply-github-settings.sh",
+        "scripts/test-apply-github-settings.sh",
+        "docs/adr/0037-main-ruleset-binds-administrators-and-requires-no-approval.md",
+        ".planning/todos/pending/2026-12-16-reconcile-the-unattributed-changes-approval-of-the-live-ruleset.md",
+        ".planning/todos/completed/2026-12-16-reconcile-the-unattributed-changes-approval-of-the-live-ruleset.md",
+        ".planning/quick/261218-ts3-reconcile-the-undeclared-unattributed-changes-parameter-of-t/261218-ts3-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "a842f646",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261218-ts4",
+      "client_id": null,
+      "description": "Cite ADR-0013 for the product key in the upstream-record template (todo .planning/todos/pending/2026-12-18-cite-adr-0013-for-the-product-key-in-the-upstream-record-tem.md)",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "docs/templates/upstream-record.md",
+        ".planning/todos/pending/2026-12-18-cite-adr-0013-for-the-product-key-in-the-upstream-record-tem.md",
+        ".planning/todos/completed/2026-12-18-cite-adr-0013-for-the-product-key-in-the-upstream-record-tem.md",
+        ".planning/quick/261218-ts4-cite-adr-0013-for-the-product-key-in-the-upstream-record-tem/261218-ts4-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "54a803d5",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261218-ts5",
+      "client_id": null,
+      "description": "Cite ADR-0044 for the length rule in the writing-for-readers skill (todo .planning/todos/pending/2026-12-18-cite-adr-0044-for-the-length-rule-in-the-writing-for-readers.md)",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        ".claude/skills/writing-for-readers/SKILL.md",
+        ".planning/todos/pending/2026-12-18-cite-adr-0044-for-the-length-rule-in-the-writing-for-readers.md",
+        ".planning/todos/completed/2026-12-18-cite-adr-0044-for-the-length-rule-in-the-writing-for-readers.md",
+        ".planning/quick/261218-ts5-cite-adr-0044-for-the-length-rule-in-the-writing-for-readers/261218-ts5-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "2a945f9f",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261218-ts6",
+      "client_id": null,
+      "description": "Cite ADR-0036 for what lint.sh runs in the contributing guide, a governed path (todo .planning/todos/pending/2026-12-18-cite-adr-0036-for-what-lint-sh-runs-in-the-contributing-guid.md)",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        ".github/CONTRIBUTING.md",
+        ".planning/todos/pending/2026-12-18-cite-adr-0036-for-what-lint-sh-runs-in-the-contributing-guid.md",
+        ".planning/todos/completed/2026-12-18-cite-adr-0036-for-what-lint-sh-runs-in-the-contributing-guid.md",
+        ".planning/quick/261218-ts6-cite-adr-0036-for-what-lint-sh-runs-in-the-contributing-guid/261218-ts6-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "7d9f6f18",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261218-ts7",
+      "client_id": null,
+      "description": "Give the zizmor token rule one owner in ADR-0036 and reduce the copies in docs/tooling.md, scripts/lint.sh and ci.yml to pointers (todo .planning/todos/pending/2026-12-18-give-the-zizmor-token-rule-one-owner.md)",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "docs/adr/0036-one-lint-script-for-local-and-ci-runs.md",
+        "docs/tooling.md",
+        "scripts/lint.sh",
+        ".planning/todos/pending/2026-12-18-give-the-zizmor-token-rule-one-owner.md",
+        ".planning/todos/completed/2026-12-18-give-the-zizmor-token-rule-one-owner.md",
+        ".planning/quick/261218-ts7-give-the-zizmor-token-rule-one-owner-in-adr-0036-and-reduce/261218-ts7-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "f9d0e809",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261218-ts8",
+      "client_id": null,
+      "description": "Make the remaining Key Decisions rows of .planning/PROJECT.md cite their owners (todo .planning/todos/pending/2026-12-18-make-the-remaining-key-decisions-rows-cite-their-owners.md)",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        ".planning/PROJECT.md",
+        ".planning/todos/pending/2026-12-18-make-the-remaining-key-decisions-rows-cite-their-owners.md",
+        ".planning/todos/completed/2026-12-18-make-the-remaining-key-decisions-rows-cite-their-owners.md",
+        ".planning/quick/261218-ts8-make-the-remaining-key-decisions-rows-of-planning-project-md/261218-ts8-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "8ca0f213",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261218-ts9",
+      "client_id": null,
+      "description": "Check the ADR-0044 glosses in the upstream-contribution skill and docs/tooling.md and keep only those that name the rule (todo .planning/todos/pending/2026-12-18-check-the-adr-0044-glosses-in-upstream-contribution-and-the.md)",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "docs/tooling.md",
+        ".planning/todos/pending/2026-12-18-check-the-adr-0044-glosses-in-upstream-contribution-and-the.md",
+        ".planning/todos/completed/2026-12-18-check-the-adr-0044-glosses-in-upstream-contribution-and-the.md",
+        ".planning/quick/261218-ts9-check-the-adr-0044-glosses-in-the-upstream-contribution-skil/261218-ts9-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 1,
+      "commit": "14fbd997",
+      "failure_reason": null
+    }
+  ]
+}

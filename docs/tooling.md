@@ -330,9 +330,8 @@ mise x -- scripts/lint.sh
   and `eol` always runs. The job has two workflow steps, `scripts/lint.sh --ci zizmor` and
   `scripts/lint.sh --ci --skip zizmor`; ADR-0036 decides the split and where the job token goes.
   `scripts/test-lint.sh` proves that the two together cover every step once.
-- **The token.** The script reads `GH_TOKEN`, `GITHUB_TOKEN` or `gh auth token` only when `zizmor` is selected, never
-  prints it, and removes both variables from the environment on every run, so no tool inherits them: `zizmor` alone
-  receives the value.
+- **The token.** Only `zizmor` receives a GitHub token, in a local run as in the job, and
+  [ADR-0036](adr/0036-one-lint-script-for-local-and-ci-runs.md#decision-outcome) decides how no other tool gets one.
 - **Latin script.** Every artifact of the repository is in English (`.planning/PROJECT.md`, section Constraints), and
   this step is the mechanical check of that rule. It fails on a letter, in Unicode category L, whose Script is none of Latin, Common
   and Inherited. Latin letters with diacritics pass, and so do the Common letters (the micro sign U+00B5 and U+2139 occur
@@ -380,8 +379,8 @@ mise x -- scripts/lint.sh
   `env -i` drops it, so only a script that a test started with a cleared environment never loads it. At the first
   command of a started script the hook records the test and the script when the script's name ends in `.sh` and does
   not start with `test-`. The step prints one line `inherited environment: <test> started <script>` per recorded pair
-  and fails, even when every test passed. Neither token variable is a decoy, because `lint.sh` removes `GH_TOKEN` and
-  `GITHUB_TOKEN` before any step runs: no test sees a token. The limits of the check: it reports the scripts that a test
+  and fails, even when every test passed. Neither token variable is a decoy, because no test sees a token
+  (see **The token** above). The limits of the check: it reports the scripts that a test
   starts with bash, not `bash -c` commands, executables without a `.sh` name or the scripts that a script under test
   starts in turn (a grandchild), and a test that removes `BASH_ENV` escapes it, which a review has to catch. To run one
   test alone, use `mise x -- bash scripts/<dir>/test-<name>.sh`: it has neither the decoys nor the hook, so export
@@ -725,7 +724,7 @@ makes a repository, so the repository under review is out of its reach and no op
 Both commands were run with Claude Code 2.1.346 and codex-cli 0.177.1 on 2026-12-12,
 and the Claude command again with `--model opus` on Claude Code 2.1.346 on 2026-12-14. The author's agent judges the
 findings of both passes by their meaning (ADR-0044) and lists the reader-pass findings next to the fact-pass findings.
-Both reader passes give findings only, never a verdict, and the author alone confirms the clarity of a text (ADR-0044).
+The author alone confirms the clarity of a text (ADR-0044).
 
 **What leaves the machine.** The prompt and every file that Codex reads go to OpenAI, under the signed-in ChatGPT
 account. [ADR-0004](adr/0004-gsd-configuration.md#decision-codex-is-the-default-cross-ai-reviewer) records the author's
