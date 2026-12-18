@@ -26,29 +26,24 @@ readonly SCRIPT_DIR
 readonly RULESET_FILE="$SCRIPT_DIR/../.github/rulesets/main.json"
 readonly SETTINGS_FILE="$SCRIPT_DIR/../.github/repository-settings.json"
 
-# jq helpers. `norm` drops the fields the server adds and sorts every list whose order carries no
-# meaning, so two equal rulesets compare equal. `proj` keeps only the keys the desired document
-# declares: the server also returns defaults and read-only fields this repository never sets.
+# jq helpers. `norm` sorts every list whose order carries no meaning, so two equal rulesets compare
+# equal. `proj` keeps only the top-level fields the desired document declares, because the server
+# adds its own metadata there (identifiers, links, timestamps, the caller's bypass ability). Below
+# the top level nothing is dropped: the conditions, the bypass actors and every parameter of every
+# rule are compared in full, so a parameter that the server adds to a rule is drift until the file
+# declares it (ADR-0037).
 JQ_LIB=''
 read -r -d '' JQ_LIB <<'JQ' || true
 def sort_params:
   (if has("required_status_checks") then .required_status_checks |= sort_by(.context) else . end)
   | (if has("allowed_merge_methods") then .allowed_merge_methods |= sort else . end);
 def norm:
-  del(.id, .node_id, ._links, .created_at, .updated_at, .source, .source_type,
-    .current_user_can_bypass)
-  | (if has("rules") then
+  (if has("rules") then
     .rules |= (map(if has("parameters") then .parameters |= sort_params else . end)
       | sort_by(.type))
   else . end)
   | (if has("bypass_actors") then .bypass_actors |= sort_by(.actor_type, .actor_id) else . end);
-def proj($d):
-  if ($d | type) == "object" and type == "object" then
-    . as $c | reduce ($d | keys_unsorted[]) as $k ({};
-      if $c | has($k) then .[$k] = ($c[$k] | proj($d[$k])) else . end)
-  elif ($d | type) == "array" and type == "array" and length == ($d | length) then
-    [range(0; length) as $i | .[$i] | proj($d[$i])]
-  else . end;
+def proj($d): with_entries(select(.key as $k | $d | has($k)));
 JQ
 readonly JQ_LIB
 

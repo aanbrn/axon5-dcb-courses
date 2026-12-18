@@ -76,8 +76,8 @@ CODE=0
 # make_state <dir> [repo jq filter] [ruleset jq filter or "absent"] [alerts on|off|error]
 #           [private reporting true|false] [automated fixes true|false]
 # Writes fixtures for a repository that already matches the declared settings, then applies the
-# filters to introduce differences. The live ruleset carries server-only fields, reversed lists and
-# an extra parameter, so a match proves the normalisation and the projection.
+# filters to introduce differences. The live ruleset carries the server's top-level fields and a
+# reversed rule list, so a match proves the sorting and that top-level server fields are not compared.
 make_state() {
   local dir=$1 repo_filter=${2:-.} ruleset_filter=${3:-.} alerts=${4:-on} pvr=${5:-true}
   local asf=${6:-false} base=owner__repo
@@ -96,8 +96,7 @@ make_state() {
     jq '. + {id: 42, node_id: "RRS_x", source_type: "Repository", source: "owner/repo",
       created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-02T00:00:00Z",
       _links: {}, current_user_can_bypass: "always"}
-      | .rules |= (reverse | map(if .type == "pull_request"
-        then .parameters += {required_reviewers: []} else . end))' \
+      | .rules |= reverse' \
       "$RULESET" | jq "$ruleset_filter" >"$dir/repos__$base""__rulesets__42"
   fi
   case $alerts in
@@ -361,6 +360,25 @@ make_state "$FX" . '.rules |= map(if .type == "pull_request"
 run_apply "$FX" --check --repo owner/repo
 assert_code "stale review dismissal switched off is drift" 1
 assert_out "stale review dismissal switched off is drift" "dismiss_stale_reviews_on_push"
+
+# GitHub adds parameters with a default to the rules of a ruleset. The file declares every parameter
+# of its rules (ADR-0037), so a parameter that only the live ruleset carries is a change nobody
+# declared, and the check reports it.
+fresh
+make_state "$FX" . '.rules |= map(if .type == "pull_request"
+  then .parameters.a_parameter_github_adds = true else . end)'
+run_apply "$FX" --check --repo owner/repo
+assert_code "an undeclared rule parameter on the live ruleset is drift" 1
+assert_out "an undeclared rule parameter on the live ruleset is drift" "ruleset main: update"
+assert_out "an undeclared rule parameter on the live ruleset is drift" "a_parameter_github_adds"
+
+# The top level of the ruleset document is the server's own: it adds identifiers, links and
+# timestamps there, and a field it adds later must not turn the drift run red.
+fresh
+make_state "$FX" . '. + {a_field_github_adds: {nested: true}}'
+run_apply "$FX" --check --repo owner/repo
+assert_code "a top-level field the server adds is not drift" 0
+assert_out "a top-level field the server adds is not drift" "no drift"
 
 fresh
 make_state "$FX" . '.rules |= map(select(.type != "non_fast_forward"))'
