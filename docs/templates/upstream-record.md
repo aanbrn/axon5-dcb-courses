@@ -17,10 +17,8 @@ Front matter: only flat `key: value` lines and lists, on one line or in the mult
 list, are accepted, with double-quoted or bare strings, `true`, `false` and `null`. All eight keys are required and `id`
 must be UP-NNNN with the file's number.
 
-Product key: name the key that the dependency-update advisory (ADR-0031) matches, that is a version alias of
-gradle/libs.versions.toml, a tool key of mise.toml, `mise` for the mise version (the top-level `min_version` of
-mise.toml), or `gradle`, `java`, `node`, or `action:<owner>/<repo>` for a GitHub action. A record whose product has no
-pinned key, such as colima, never matches the advisory; that is fine, say so in the Symptom section.
+Product key: name in `product` a key that the Records rule of ADR-0013 lists. When the product has no such key, such as
+colima, the dependency-update advisory (ADR-0031) never matches the record; that is fine, say so in the Symptom section.
 
 Status and markers: set `status` and `workaround`, and place the `UPSTREAM: UP-NNNN` markers, by the Lifecycle and
 Markers rules of ADR-0013.
