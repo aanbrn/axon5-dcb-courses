@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-18T10:57:21.615Z"
+last_updated: "2026-12-18T13:29:33.957Z"
 last_activity: 2026-12-18
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 8ff34d0232377cb3dadcceb19e9f0b3682c0883d
+state_head: 7d26354c6de34e9421cc7753aec966d0fe3a7737
 progress:
   total_phases: 13
   completed_phases: 3
@@ -463,6 +463,7 @@ Recent decisions affecting current work:
 | 261217-key | Make the codebase map follow ADR-0029 with the codebase-map-citations mapper skill and a remap at every phase | 2026-12-18 | d7648649 | .planning/quick/261217-key-make-the-codebase-map-follow-adr-0029-todo-planning-todos-pe |
 | 261217-kf1 | Give the rules that only docs/tooling.md states an owner, and state the one-run rule in ADR-0034 | 2026-12-18 | d2ccd56c | .planning/quick/261217-kf1-give-the-rules-that-only-docs-tooling-md-states-an-owner-and |
 | 261218-k0p | Answer the 2026-12-17 reviews of #5392, #5387 and #4995, take the protected hook as the direction of #5387 and reply in forum topic 6865 | 2026-12-18 | 8ff34d02 | [261218-k0p-answer-the-2026-12-17-reviews-of-mateusz](./quick/261218-k0p-answer-the-2026-12-17-reviews-of-mateusz/) |
+| 281 | Record the CodeRabbit round of 2026-12-18 on the Axon pull requests (UP-0004, UP-0020) and a third-party forum question (UP-0006) | 2026-12-18 | 7d26354c | — |
 
 ## Deferred Items
 
