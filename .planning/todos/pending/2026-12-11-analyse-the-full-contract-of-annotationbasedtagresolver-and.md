@@ -79,3 +79,12 @@ intended, 11 incidental and 8 undefined, each with its evidence. The record foll
 discuss.axoniq.io, the framing (document and test the current behaviour, nothing proposed for removal or rejection) and
 one "is this intended?" question per gray zone. What remains is step 3: the draft of the post, the fresh-agent and Codex
 reviews and the author's approval. The todo stays pending until then.
+
+## Waiting for the answer (2026-12-18)
+
+Step 3 was published on 2026-12-11 as forum topic 6865. Quick task 261218-k0p prepared a reply to its only answer and a
+comment on #5387 that asks smcvb and MateuszNaKodach to wait for the team's answer in the topic before choosing between
+a `protected` hook in core and the duplicated member handling, because neither choice says which of core's reflection
+results are intended (author decision of 2026-12-18). This todo comes back when the Axon Framework team answers in
+topic 6865 or smcvb decides on #5387: then implement the direction in #5387, including enum entries and
+`@JvmExposeBoxed` getters, and follow the agreed contract in the documentation and tests (UP-0004 Next steps, UP-0032).
