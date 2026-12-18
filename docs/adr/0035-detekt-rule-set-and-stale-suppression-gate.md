@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-17"
 decision-makers: ["repository author (amendments of ADR-0018 of 2026-11-28 and 2026-12-07)"]
 ---
 
@@ -13,7 +13,7 @@ Every Kotlin compilation of this repository is analysed by detekt, type-resolved
 and build-logic compile with warnings as errors (INFRA-12), and Qodana runs the IDE inspections as a second gate
 ([ADR-0018](0018-qodana-profile-and-axon-framework-plugin.md)).
 
-Four questions follow, and each one came up when detekt or the build changed:
+Five questions follow, and each one came up when detekt or the build changed:
 
 - Which rules run, in particular when a detekt release switches new ones on?
 - Does a rule go when the compiler already reports the same defect?
@@ -21,6 +21,8 @@ Four questions follow, and each one came up when detekt or the build changed:
 - What catches a detekt suppression that silences nothing? Qodana's `RedundantSuppression` ignores detekt ids, detekt
   2.0.0-alpha.7 has no rule for an unused suppression, and `CompilerSuppressionArchitectureTest` forbids suppressions of
   compiler diagnostics outright.
+- At which Kotlin version does detekt analyse, when its Gradle plugin hands detekt a language and API version only if
+  the compile task sets one ([UP-0035](../upstream/0035-detekt-plugin-default-language-version.md))?
 
 ## Decision Drivers
 
@@ -58,9 +60,18 @@ Stale suppressions:
 - Reproduce detekt's own handling of aliases, prefixes, excludes and inactive rules, or hook into detekt where it sees a
   suppressed finding, which detekt does not offer (rejected).
 
+The Kotlin version of the analysis:
+
+- Give the type-resolved task of every compilation the versions of its compile task, or the default of the Kotlin Gradle
+  plugin, with the API version following the language version (chosen).
+- Write the Kotlin version into the build as a literal (rejected: the analysis has to follow the Kotlin Gradle plugin,
+  and `checkBuildScripts` fails on a version literal).
+- Pass `-Xname-based-destructuring=only-syntax` to detekt only (chosen), or to the compiler as well (rejected: pull
+  request #121 keeps the compiler free of experimental flags).
+
 ## Decision Outcome
 
-Chosen, one option for each of the four parts:
+Chosen, one option for each of the five parts:
 
 - Active rules: follow detekt's defaults, fix the code when a release activates a rule, and add a rule only with a
   reason (CD-1 to CD-4).
@@ -70,6 +81,8 @@ Chosen, one option for each of the four parts:
   tool that reports the finding.
 - Stale suppressions: a mutation check per detekt id, plus an architecture test that keeps detekt ids out of
   build-logic.
+- The Kotlin version of the analysis: detekt takes the language and API version of each compile task, with no version
+  literal in the build, and one bridge flag for detekt alone until detekt analyses on Kotlin 2.5 or later.
 
 ### Active rules
 
@@ -242,7 +255,14 @@ The verdicts come from a probe corpus, run through both tools:
 
 D-27 says that a suppression exists only while it is needed, and nothing enforced that for detekt ids: Qodana's
 `RedundantSuppression` ignores them, detekt has no rule for an unused suppression (alpha.7 still has none), and
-`CompilerSuppressionArchitectureTest` covers compiler diagnostics only. Two mechanisms close the gap.
+`CompilerSuppressionArchitectureTest` covers compiler diagnostics only.
+
+A suppression of a Kotlin compiler diagnostic is forbidden outright, because once it silences nothing no tool reports
+it: Qodana, the Kotlin compiler with warnings as errors and detekt all stay silent (measured by quick task 261127-va6).
+`CompilerSuppressionArchitectureTest` therefore bans it, and a real exception goes into the allowlist of that rule with a
+reason.
+
+Two mechanisms close the gap for detekt ids.
 
 - `checkStaleSuppressions` runs in every Kotlin module. It is part of `check` and the CI build step names it. It decides
   by mutation: for each detekt id it writes a copy of the file with only that id switched off and runs the stock detekt
@@ -258,6 +278,27 @@ An id that IntelliJ and detekt both honour (`unused`, `RedundantVisibilityModifi
 must silence a detekt finding where it stands. The build scripts of the modules and `scripts/**/*.kts` are not analysed
 by detekt, so a detekt id there never takes effect and no gate reports it. That gap is documented in `docs/tooling.md`
 and not gated.
+
+### The Kotlin version of the analysis
+
+detekt reads the code with a Kotlin compiler of its own, and that compiler can be older than the one that builds the
+modules. The detekt Gradle plugin hands detekt a language and API version only when the compile task sets one
+([UP-0035](../upstream/0035-detekt-plugin-default-language-version.md)), and the modules set none. So on 2026-12-13
+(quick task 261213-wqa) detekt 2.0.0-alpha.7, which runs on Kotlin 2.4.10, analysed modules that compile with Kotlin
+2.5.0 at its own language version, and code that is valid for the compiler, such as name-based destructuring, came back
+as compiler errors in 12 of the 27 type-resolved detekt tasks that have sources. Three parts of the decision follow.
+
+- **The versions.** `courses.kotlin-library` gives the type-resolved task of every compilation the language version of
+  its compile task, or the default of the Kotlin Gradle plugin when the build sets none, and the API version of the
+  compile task, or that language version, as the compiler defaults it. No version number is written in the build, so the
+  analysis follows the Kotlin Gradle plugin.
+- **A Kotlin minor upgrade waits.** The upgrade has to wait until a detekt release analyses with that Kotlin, because the
+  compiler-error gate of `docs/tooling.md` fails the detekt tasks otherwise.
+- **The bridge flag.** `-Xname-based-destructuring=only-syntax` goes to detekt only, never to the compiler: Kotlin 2.4.10
+  still marks name-based destructuring experimental, while Kotlin 2.5 made this mode stable and its default, and pull
+  request #121 keeps the compiler free of experimental flags. The flag leaves in the pull request that moves detekt to a
+  release whose analysis runs on Kotlin 2.5 or later (2.0.0-alpha.8 is the first), because Kotlin 2.5 accepts it
+  silently and nothing else forces its removal. UP-0035 holds the removal criteria of the version conventions.
 
 ### Consequences
 
@@ -277,6 +318,9 @@ and not gated.
   Qodana image.
 - Good, because a stale detekt suppression fails `check`, with no baseline and no exclusion.
 - Bad, because a detekt id in a module build script or in `scripts/**/*.kts` never takes effect, and no gate reports it.
+- Good, because detekt analyses at the version the compiler uses, so valid code no longer comes back as compiler errors,
+  and no version literal sits in the build.
+- Bad, because a Kotlin minor upgrade waits for a detekt release that analyses with that Kotlin.
 
 ### Confirmation
 
@@ -290,6 +334,9 @@ and not gated.
   in `TypedId.kt`, which was removed.
 - The compiler probe logs in `~/.cache/axon5-dcb-courses/ol9-evidence/` and the scratch copy in which each of the four
   compilations of build-logic failed on an unused expression.
+- The TestKit test `a compiler error in detekt's analysis fails detekt` (`QualityGatesFunctionalTest`) pins the gate
+  that fails a detekt task whose analysis reports compiler errors, so a gap between detekt's Kotlin and the project's
+  comes back as a red build and never as a printed line.
 
 ## Pros and Cons of the Options
 
@@ -334,6 +381,13 @@ and not gated.
   Once build-logic fails on the first three constructs, those rules qualify for removal, while `UnusedUnaryOperator`
   stays as long as the continuation form compiles silently.
 - Revisit `MissingStackTraceRecoverable` with the coroutine-based BFF.
+- Revisit the Kotlin version of the analysis when the project moves to detekt 2.0.0-alpha.8 or later: remove the bridge
+  flag in that pull request, and check whether the plugin now hands detekt the default language version itself, which is
+  the removal criterion of UP-0035.
+- Updated on 2026-12-17 (quick task 261217-kf1): no decision changed. The reason why a suppression of a Kotlin compiler
+  diagnostic is forbidden (section Stale suppressions) and the Kotlin version of detekt's analysis (section The Kotlin
+  version of the analysis), decided on 2026-12-13 by quick task 261213-wqa and until now stated only on the tooling page
+  and in a build comment, are written here, and the page cites them (ADR-0029, rule 2).
 
 ### Duplicates: the same defect in both tools (51 rules)
 

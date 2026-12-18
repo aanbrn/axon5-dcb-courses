@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/renovatebot/renovate/issues/45236", "https://github.com/renovatebot/renovate/pull/46645"]
 reported: "2026-08-12"
-updated: "2026-12-09"
+updated: "2026-12-17"
 ---
 
 # UP-0030: Renovate's branch-stage release-age check stays pending for good on Docker digest and pin-digest updates
@@ -32,7 +32,7 @@ the local config validator, a separate install. So the dependency-update advisor
 `scripts/doctor.sh` lists it once its status is `fixed-upstream` while its marker remains.
 
 The upstream issue also names lock file maintenance. This repository's two lock file maintenance rules have their own
-reasons (docs/tooling.md, Notes) and are not workarounds of this record.
+reasons (ADR-0046) and are not workarounds of this record.
 
 ## Minimal reproduction
 
@@ -125,7 +125,8 @@ A Renovate release that contains a fix of renovatebot/renovate#45236 (the pull r
 hosted app running that release or a later one. Read the version the app runs from `updatedInVer` in the base64 JSON of
 the `renovate-debug` comment at the end of the body of a Renovate pull request that was opened or updated afterwards. Then
 the rule, its comment block, the sentences that point to it in the top-level and ordering comments of `renovate.json5`
-and the Notes bullet of docs/tooling.md go, and this record moves to `workaround-removed`.
+and the Notes bullet of docs/tooling.md go, the digest part of ADR-0046 gets an update note, and this record moves to
+`workaround-removed`.
 
 ## How to verify removal
 

@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-17"
 decision-makers: ["repository author"]
 ---
 
@@ -37,8 +37,9 @@ missing, which is exactly when a contributor needs a diagnosis.
   connectivity through the Testcontainers library itself (`:doctor`).
 - **One implementation per check (D-48).** The shell delegates the checks Gradle already owns instead of repeating them. When
   Java is missing, the shell reports that as the failure and the delegated checks as skipped.
-- **Diagnose only.** Every check ends as `ok`, `warn`, `fail` or `skip` with the exact fix command, and the script exits
-  non-zero on any `fail`. It installs, updates, starts and deletes nothing, and never prints a secret. A `--fix` mode was
+- **Diagnose only.** One run reports every check and does not stop at the first check that fails, so a contributor sees
+  every problem at once (D-28). Every check ends as `ok`, `warn`, `fail` or `skip` with the exact fix command, and the
+  script exits non-zero on any `fail`. It installs, updates, starts and deletes nothing, and never prints a secret. A `--fix` mode was
   not adopted.
 - **Another tool's state file.** A check that reads another tool's state file, such as the check of the Claude Code
   plugin records (`claude-plugins`), reads the file with `jq` and runs none of the tool's commands, because a command can
@@ -86,6 +87,9 @@ missing, which is exactly when a contributor needs a diagnosis.
 - The rule for a check that reads another tool's state file comes from the interim retrospective of phases 1-3 of
   2026-12-14 and was recorded on 2026-12-15 by quick task 261215-i6k.
 - Decisions: D-27 to D-29 and D-48, and TOOL-03 and TOOL-04.
+- Updated on 2026-12-17 (quick task 261217-kf1): no decision changed. The part of D-28 that only the tooling page and the
+  header of `scripts/doctor.sh` stated, that one run reports every check, is now written in the Diagnose only bullet,
+  and both cite this record instead of restating it (ADR-0029, rule 2).
 - Upstream records: [UP-0011](../upstream/0011-colima-aaaa-dns.md) and
   [UP-0012](../upstream/0012-docker-containerd-platform-export.md) (the colima and image-store checks of `doctor`,
   ADR-0008).

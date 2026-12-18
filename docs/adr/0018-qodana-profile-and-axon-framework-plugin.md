@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-17"
 decision-makers: ["repository author (decision D-27 of phase 03, as amended on 2026-11-26)"]
 ---
 
@@ -151,6 +151,14 @@ in the governed `courses.governance.gradle.kts`. To use the profile in IntelliJ 
 (Settings | Editor | Inspections | Import Profile...) and select `courses`; the IDE needs no entry-point configuration
 because its bundled Spring plugin and the Axon Framework plugin already apply.
 
+**IDE parity.** The year.minor of the image tag in `qodana.yaml` is the IntelliJ IDEA release used for development, and
+the IDE runs the Axon Framework plugin at the version of `.qodana/axon-plugin.properties` with the committed profile
+imported. The reason is the decision driver that the gate and the IDE agree: an image older than the IDE misses
+inspections that the IDE runs, and the 2026.2 image lacked one in the evaluation behind the Key Decision of 2026-11-22.
+When Renovate proposes a new year.minor, the IDE moves to it in the same pull request. A digest-only update needs no
+change of the IDE. The rule spans `qodana.yaml`, the plugin pin and the developer's IDE, so no one config comment can
+own it.
+
 ### Consequences
 
 - Good, because the gate reports zero findings with no suppression, no baseline and no exclusion change, and the IDE and
@@ -234,6 +242,9 @@ this ADR the way the entry for `DynamicPropertySource` did.
   when detekt changes, not when Qodana changes, which rule 1 of
   [ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md) keeps apart. A change of the year.minor of the
   image also re-runs the probe corpus of ADR-0035.
+- Updated on 2026-12-17 (quick task 261217-kf1): no decision changed. The IDE parity rule, which only the tooling page,
+  `qodana.yaml` and `renovate.json5` stated, is now written in the section The guard and the IDE, and they cite it
+  (ADR-0029, rule 2).
 
 Amendment of 2026-11-28 (author decision): the `exclude` list of `qodana.yaml` is now pinned like the profile and the
 entry-point list: `checkQodanaProfile` compares it with the policy in `courses.governance.gradle.kts` and fails on an
