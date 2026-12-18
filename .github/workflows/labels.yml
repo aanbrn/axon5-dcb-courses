@@ -23,7 +23,7 @@ concurrency:
 # the jobs need no checkout; `contents: read` lets it read the file.
 jobs:
   validate:
-    name: Validate labels
+    name: Label validation
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -39,7 +39,7 @@ jobs:
           dry-run: true
 
   sync:
-    name: Sync labels
+    name: Label sync
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
