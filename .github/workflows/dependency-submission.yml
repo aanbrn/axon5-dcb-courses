@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   generate:
-    name: Generate the dependency graph
+    name: Dependency graph generation
     # The `submit` job needs this one, so a fork pull request skips both.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -60,7 +60,7 @@ jobs:
           dependency-graph-exclude-projects: ":(build-logic|test-support|architecture-rules|code-rules|doctor)"
 
   submit:
-    name: Submit the dependency graph
+    name: Dependency graph submission
     needs: generate
     runs-on: ubuntu-latest
     timeout-minutes: 10
