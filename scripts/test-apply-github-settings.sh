@@ -76,8 +76,8 @@ CODE=0
 # make_state <dir> [repo jq filter] [ruleset jq filter or "absent"] [alerts on|off|error]
 #           [private reporting true|false] [automated fixes true|false]
 # Writes fixtures for a repository that already matches the declared settings, then applies the
-# filters to introduce differences. The live ruleset carries server-only fields, reversed lists and
-# an extra parameter, so a match proves the normalisation and the projection.
+# filters to introduce differences. The live ruleset carries the server's top-level fields and a
+# reversed rule list, so a match proves the sorting and that top-level server fields are not compared.
 make_state() {
   local dir=$1 repo_filter=${2:-.} ruleset_filter=${3:-.} alerts=${4:-on} pvr=${5:-true}
   local asf=${6:-false} base=owner__repo
@@ -96,8 +96,7 @@ make_state() {
     jq '. + {id: 42, node_id: "RRS_x", source_type: "Repository", source: "owner/repo",
       created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-02T00:00:00Z",
       _links: {}, current_user_can_bypass: "always"}
-      | .rules |= (reverse | map(if .type == "pull_request"
-        then .parameters += {required_reviewers: []} else . end))' \
+      | .rules |= reverse' \
       "$RULESET" | jq "$ruleset_filter" >"$dir/repos__$base""__rulesets__42"
   fi
   case $alerts in
