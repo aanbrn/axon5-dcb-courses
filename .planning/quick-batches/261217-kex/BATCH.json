@@ -4,18 +4,34 @@
   "created_at": "2026-12-17T07:41:55.022Z",
   "options": {},
   "base_revision": "714f74af1000db95906fdffbc6c73828ebacf2d1",
-  "head_revision": null,
+  "head_revision": "0236733ab4e9d04583ee69acf2d4b99b55b2639a",
   "items": [
     {
       "quick_id": "261217-key",
       "client_id": null,
       "description": "Make the codebase map follow ADR-0029 (todo .planning/todos/pending/2026-12-14-make-the-codebase-map-follow-adr-0029.md, read it first): turn the restatements of ADR-0026 and ADR-0010 rules in .planning/codebase/*.md into citations of their owners so that a regeneration by /gsd-map-codebase keeps them (follow the todo's solution), regenerate .claude/CLAUDE.md with gsd-tools generate-claude-md, and close the todo.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [
+        "261217-kez",
+        "261217-kf0",
+        "261217-kf1",
         "261217-kf2",
-        "261217-kf3"
+        "261217-kf3",
+        "261217-kf4",
+        "261217-kf5",
+        "261217-kf6"
       ],
       "planned_files": [
+        ".claude/skills/codebase-map-citations/SKILL.md",
+        ".gitignore",
+        "scripts/doctor.sh",
+        "scripts/test-doctor.sh",
+        ".planning/config.json",
+        "governance/gsd-config-policy.json",
+        ".claude/CLAUDE.md",
+        "docs/adr/0004-gsd-configuration.md",
+        "docs/adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md",
+        ".planning/REQUIREMENTS.md",
         ".claude/skills/orchestrate-gsd/SKILL.md",
         ".planning/codebase/ARCHITECTURE.md",
         ".planning/codebase/CONVENTIONS.md",
@@ -24,8 +40,8 @@
         ".planning/codebase/STRUCTURE.md",
         ".planning/codebase/INTEGRATIONS.md",
         ".planning/codebase/CONCERNS.md",
-        ".claude/CLAUDE.md",
-        ".planning/todos/completed/2026-12-14-make-the-codebase-map-follow-adr-0029.md"
+        ".planning/todos/completed/2026-12-14-make-the-codebase-map-follow-adr-0029.md",
+        ".planning/quick/261217-key-make-the-codebase-map-follow-adr-0029-todo-planning-todos-pe/261217-key-SUMMARY.md"
       ],
       "directory": null,
       "worktree": null,
@@ -33,14 +49,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 3,
-      "commit": null,
+      "commit": "d7648649",
       "failure_reason": null
     },
     {
       "quick_id": "261217-kez",
       "client_id": null,
       "description": "Make the dependency-conflict-resolver, spike-findings and spring-context-di-reasoning skills follow ADR-0029 (todos .planning/todos/pending/2026-12-14-make-the-dependency-conflict-resolver-skill-follow-adr-0029.md, 2026-12-14-make-the-spike-findings-skill-follow-adr-0029.md and 2026-12-14-make-the-spring-context-di-reasoning-skill-follow-adr-0029.md, read them first): replace each restated rule with a citation of its owner, keep the skills' own working knowledge, and close the three todos.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         ".claude/skills/dependency-conflict-resolver/SKILL.md",
@@ -61,14 +77,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "a1e16ffa",
       "failure_reason": null
     },
     {
       "quick_id": "261217-kf0",
       "client_id": null,
       "description": "Cite the owners for the leftover copies of batch 4 (todo .planning/todos/pending/2026-12-16-cite-owners-for-the-leftover-copies-of-batch-4.md, read it first): turn every listed leftover copy into a citation of its owning ADR and close the todo.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         ".claude/skills/verify-touched-modules/SKILL.md",
@@ -87,14 +103,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "593f3629",
       "failure_reason": null
     },
     {
       "quick_id": "261217-kf1",
       "client_id": null,
       "description": "Give the rules that only docs/tooling.md states an owner, and state the one-run-reports-every-check rule in ADR-0034 (todos .planning/todos/pending/2026-12-16-give-the-tooling-page-rules-without-an-owner-an-owner.md and 2026-12-16-state-the-one-run-reports-every-check-rule-in-adr-0034.md, read them first): move each rule to its owner (an existing ADR, or a new ADR for the Renovate policy when no ADR fits), leave citations on the page and in the scripts/doctor.sh header, and close both todos; the Gradle lock-file maintenance todo stays open.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "docs/adr/0034-doctor-diagnoses-the-environment.md",
@@ -119,14 +135,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "d2ccd56c",
       "failure_reason": null
     },
     {
       "quick_id": "261217-kf2",
       "client_id": null,
       "description": "Make the Key Decisions of .planning/PROJECT.md and the ADR template cite owners (todo .planning/todos/pending/2026-12-16-make-project-md-key-decisions-and-the-adr-template-cite-owners.md, read it first): turn each restatement into a citation of its owner as quick task 261216-nek did, keep the template's prompt to the writer citing ADR-0044, regenerate .claude/CLAUDE.md if a generated section changes, and close the todo.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [
         "261217-kf1"
       ],
@@ -144,14 +160,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 2,
-      "commit": null,
+      "commit": "c33362c3",
       "failure_reason": null
     },
     {
       "quick_id": "261217-kf3",
       "client_id": null,
       "description": "Move the action SHA pinning rule out of ADR-0001 (todo .planning/todos/pending/2026-12-16-move-the-action-sha-pinning-rule-out-of-adr-0001.md, read it first): give the hardening rule its owner as the todo says, repoint the docs/tooling.md link and every other citation, and close the todo.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [
         "261217-kf1"
       ],
@@ -169,14 +185,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 2,
-      "commit": null,
+      "commit": "e889b7ed",
       "failure_reason": null
     },
     {
       "quick_id": "261217-kf4",
       "client_id": null,
       "description": "Remove the reconcile-knowledge copies outside the skill (todo .planning/todos/pending/2026-12-16-remove-the-reconcile-knowledge-copies-outside-the-skill.md, read it first): make the capability fragment name the skill, make the log lead point to the skill's Log format, repoint the scripts/doctor.sh comment to ADR-0032 (governed files with the Edit tool only), and close the todo.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "governance/gsd-capabilities/reconcile-knowledge/capability.json",
@@ -191,14 +207,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 1,
-      "commit": null,
+      "commit": "74e31b48",
       "failure_reason": null
     },
     {
       "quick_id": "261217-kf5",
       "client_id": null,
       "description": "Cite ADR-0015 for the hook coverage in ADR-0003 (todo .planning/todos/pending/2026-12-16-cite-adr-0015-for-the-hook-coverage-in-adr-0003.md, read it first): replace the restatement with a citation per the todo and close it.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "docs/adr/0003-governance-gate-trust-boundary.md",
@@ -211,14 +227,14 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "9a6e4eb6",
       "failure_reason": null
     },
     {
       "quick_id": "261217-kf6",
       "client_id": null,
       "description": "Add writing-for-readers to the agent-skills mapping of ADR-0004 (todo .planning/todos/pending/2026-12-16-add-writing-for-readers-to-the-agent-skills-mapping-of-adr-0004.md, read it first): bring the ADR's mapping list in line with .planning/config.json per the todo and close it.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "docs/adr/0004-gsd-configuration.md",
@@ -231,7 +247,7 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "48c734a2",
       "failure_reason": null
     }
   ]
