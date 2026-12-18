@@ -1,0 +1,135 @@
+---
+status: "accepted"
+date: "2026-12-17"
+decision-makers:
+  [
+    "repository author (CICD-04 and D-11 of phase 01, the exceptions approved on 2026-11-22 and 2026-12-01, the decisions of 2026-12-07 and 2026-12-09, moved here by quick task 261217-kf1)",
+  ]
+---
+
+# ADR-0046: Renovate holds every update for seven days, with a short list of exceptions
+
+## Context and Problem Statement
+
+A dependency update that Renovate proposes is a release that someone published a few days ago. A compromised release is
+usually found within days, so the project waits seven days before it takes any update (CICD-04). The wait is easy to
+state and hard to enforce in three places, and each one showed up as a pull request that a reviewer could not read:
+
+- Renovate's own check of the release age, the status `renovate/stability-days`, stayed pending on the weekly lock file
+  maintenance pull request, because a lock file refresh carries no release timestamp.
+- The same status stayed pending on every Docker digest and pin-digest pull request, although the update had waited.
+- A release that the project needs sooner has no rule to follow, so each one needs an agreed way to be adopted.
+
+The question is where the seven days are enforced for each kind of update, and who may shorten them.
+
+## Decision Drivers
+
+- The seven days hold for every update and every manager, so no kind of update is a silent gap.
+- A pull request shows a status that a reviewer can trust, so a check that can never pass is not left on it.
+- A shortened wait is rare, visible and approved by the author.
+- Prefer the enforcement that the tool performing the update already offers, and record its limit.
+
+## Considered Options
+
+- Seven days for every update, set once at the top level of `renovate.json5` for every manager and restored where a
+  preset lowers it (chosen).
+- An update inside the hold:
+  - Adopted by hand only as an exception that the author approves, each one listed here (chosen).
+- Lock file maintenance of mise:
+  - Keep Renovate's check, which can never pass (rejected).
+  - Waive the cooldown for it (rejected).
+  - Hold the versions in mise itself and remove only Renovate's duplicate check (chosen).
+- Lock file maintenance of Gradle:
+  - Exempt it from the cooldown (rejected, Gradle has no release-age cooldown to take over).
+  - Switch it off until Gradle lockfiles exist (chosen).
+- Docker digest and pin-digest updates:
+  - Set `minimumReleaseAgeBehaviour` to `timestamp-optional`, the workaround that the upstream issue suggests
+    (rejected).
+  - Turn off only Renovate's status check for them (chosen).
+
+## Decision Outcome
+
+Chosen: seven days for every update, enforced where each kind of update can be aged, and shortened only by an exception
+that the author approves.
+
+- **Seven days for every update.** `minimumReleaseAge: "7 days"` is set at the top level of `renovate.json5`, so it
+  applies to every manager, GitHub Actions digest updates included. `internalChecksFilter` is `strict`, so a pending
+  release-age check holds an update back instead of letting it create a branch early. The preset
+  `config:best-practices` lowers npm packages to three days, so the first package rule restores seven days for the
+  `major`, `minor` and `patch` updates of npm packages. It leaves the opt-outs of the preset for the other update types
+  alone, because those carry no release timestamp and would wait for ever. A security pull request waives the wait by
+  design and is decided in [ADR-0045](0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md).
+- **Exceptions.** A release inside the hold is adopted by hand only when the author approves it, and the approval is
+  recorded in the pull request. Each exception is listed here with its reason, and a later one is added to the list.
+  - The Qodana image 2026.3, adopted three days after its push, so that the gate and the IDE agree
+    ([ADR-0018](0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide)).
+  - The Gradle wrapper 9.9.3, adopted on 2026-12-01, four days after its release on 2026-11-27 (quick task 261201-s93,
+    pull request #42), because the `LatestMinorVersion` inspection failed the gate of every pull request until the
+    wrapper moved. How the wrapper stays current since is decided in
+    [ADR-0018](0018-qodana-profile-and-axon-framework-plugin.md#gradle-version-freshness).
+- **Lock file maintenance of mise.** The weekly refresh runs `mise lock --bump`, which updates `mise.lock` and the
+  sidecar lockfiles under `.mise/locks`. The hold lives in mise: `minimum_release_age = "7d"` under `[settings]` in
+  `mise.toml`.
+  - It applies when mise resolves a request (Node.js from `.nvmrc`, `latest`) and when `mise lock --bump` re-resolves,
+    and `aube` and `uv` apply it to the transitive dependencies of the npm and pipx tools. Exact pins and locked
+    versions are not filtered, so `mise install` and CI replay the lock unchanged. The `upstream` environment inherits
+    the setting. Renovate's own cooldown still governs every version it proposes in `mise.toml`.
+  - A package rule removes Renovate's own check from lock file maintenance of the mise manager only. The hold moved and
+    was not waived, so this is not an exception. The pull request is never automerged, and its body asks the reviewer
+    to confirm that `mise.lock` still lists `node` and `java` and that no added version is younger than seven days.
+- **Lock file maintenance of Gradle.** Renovate creates a lock file maintenance update for every Gradle build file, even
+  without a `gradle.lockfile`, and all of them share one branch, so the Gradle update kept the status of the shared pull
+  request pending. Gradle has no release-age cooldown of its own, and the update changes no file today, so a package
+  rule switches it off until Gradle lockfiles exist (Phase 6). The open todo "Re-enable Gradle lock file maintenance
+  with a seven-day cooldown when Gradle lockfiles land", of 2026-12-07, changes that.
+- **Docker digest and pin-digest updates.** The hold happens in Renovate's lookup stage, where `internalChecksFilter`
+  set to `strict` ages the update against the registry's push time of its tag (Docker Hub `tag_last_pushed`). It holds
+  the update for seven days, restarts the wait when the tag is pushed again, and holds for good where a registry reports
+  no push time, as ghcr.io does for the mermaid-cli image. Only the status check of the branch stage is off for these
+  updates, through a package rule, because that stage reads a release timestamp that Renovate never sets for a digest,
+  so `renovate/stability-days` stayed pending on every run although the lookup stage had passed the update (upstream
+  issue 45236, recorded as [UP-0030](../upstream/0030-renovate-digest-stability-check-pending.md)). The hold did not move
+  and was not waived. `timestamp-optional` was not used, because it would also let the lookup stage pass a digest
+  without a push time: the GHCR images, and any Docker Hub image while the Docker Hub tag API fails.
+
+### Consequences
+
+- Good, because every kind of update waits seven days, and each place where Renovate cannot show the wait has a named
+  owner.
+- Good, because a reviewer sees no status that can never pass.
+- Good, because an exception is rare, listed and approved by the author.
+- Bad, because the hold of mise applies only when mise reads the project settings. mise reads them for a trusted
+  configuration only, and Renovate's mise documentation defaults to mise safe mode, which ignores them. The hosted
+  Renovate runs `mise trust` and `mise lock` for this repository, and its refreshes keep `node` and `java`, which a
+  safe-mode refresh drops. If that ever changes, the refresh falls back to mise's 24-hour default and drops both, which
+  is why the pull request is never automerged and its note asks for both checks.
+- Bad, because a branch takes the status setting of its first update after sorting. A local lookup found no branch that
+  mixes a Docker digest or pin-digest update with another kind of update, so the setting applies to whole branches
+  today. A mixed branch would appear if `pin` updates of another manager joined the shared "Pin Dependencies" branch (for
+  example frontend `devDependencies` under `:pinDevDependencies`), or if a workflow `container:` or `services:` image
+  joined the GitHub Actions group, which regroups digest updates. In such a branch either the false pending status stays
+  or the real status of the other update is hidden. The lookup hold applies either way.
+- Bad, because a Gradle lock refresh waits for the open todo, so until Gradle lockfiles exist nothing refreshes them.
+
+### Confirmation
+
+- The `renovate` step of `scripts/lint.sh` runs `renovate-config-validator --strict` over `renovate.json5`, in the Lint
+  job and locally.
+- Observed for Docker digests: every digest of pull requests 35, 67 and 99 and the Axon Server pin of pull request 28
+  entered its branch seven days and two to ten hours after the push of its tag.
+- Observed for mise: on 2026-12-07 a scratch refresh with the setting held back `jose` 6.3.0 and `undici` 7.30.5, which
+  the same refresh without it took, and a local Renovate lookup showed one lock file maintenance update, for mise, and
+  none for Gradle.
+- A review duty: an exception carries the author's approval in its pull request and is added to the list above.
+
+## More Information
+
+- On 2026-12-17 (quick task 261217-kf1) these rules moved here from the Notes of `docs/tooling.md`, where no record owned
+  them, and from the comments of `renovate.json5` and UP-0030, which now cite this record (ADR-0029, rule 2). No decision
+  changed.
+- The lock file maintenance decisions come from pull request #90 (2026-12-07, quick task 261207-hwp), and the Docker
+  digest decision from pull request #115 (2026-12-09, quick task 261209-dhs).
+- Revisit the digest part when the hosted Renovate runs a release with the fix of UP-0030: the package rule and this part
+  of the record go together, and the record gets an update note then.
+- Revisit the lock file part when Gradle lockfiles land (Phase 6), which closes the open todo, and when the hosted
+  Renovate changes its mise safe mode.
