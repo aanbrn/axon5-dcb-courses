@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865"]
 reported: "2026-12-11"
-updated: "2026-12-17"
+updated: 2026-12-18
 ---
 
 # UP-0032: `AnnotationBasedTagResolver` has no written contract for the members and values it tags
@@ -442,3 +442,38 @@ documented separately if kept.
 The rejection at startup would narrow what the resolver accepts today, which is for the maintainers to decide, and this
 record proposes nothing for removal or narrowing. The author decided on 2026-12-12 not to reply for now and to wait for
 a maintainer's answer.
+
+### Reviews of 2026-12-17 and the next step (2026-12-18)
+
+The reviews of MateuszNaKodach on AxonIQ/AxonFramework#5392 and #5387 of 2026-12-17 answer some cases of the topic for
+those pull requests, as his view and not as the maintainers' answer to the topic: he accepts the record component read
+once through its accessor and the single-pass `Iterable` with two keys as bug fixes for the 5.5.0 release notes
+(UP-0020), and on #5387 he proposes to keep tagging static and companion members as core does and asks `smcvb` whether to
+move the Kotlin member handling into a `protected` hook of core (UP-0004). The only reply in the topic, by `davidjones` on
+2026-12-11, reads the bridge, shadowed-field and record-accessor cases as reflection artifacts and proposes one tag per
+key with an explicit conflict policy; no one from Axoniq has answered.
+
+The author decided on 2026-12-18 that the reflection behaviour of `AnnotationBasedTagResolver` is a problem of core
+that exists on its own. With the `protected` hook, which #5387 itself offered as an alternative and MateuszNaKodach
+prefers, the Kotlin resolver follows core and the problem stays in one place; a copy of the member handling would make
+two. So #5387 goes to the hook once `smcvb` agrees and does not wait for this topic. The topic gets a reply now because
+the review raised some of its cases, and the #5387 comment invites both reviewers here. The reply asks softly, since
+the team has other priorities. #5392 is not named: it is an optimisation, not a contract question.
+
+Draft reply to `davidjones`:
+
+> @davidjones Thanks, that is how I read several of these cases too: they look like the result of how reflection sees the class rather than of a decision about what `@EventTag` means.
+>
+> The review of [#5387](https://github.com/AxonIQ/AxonFramework/pull/5387) has since run into some of the same cases, such as tagged enum entries and the boxed getters of `@JvmExposeBoxed`. There, I offered a `protected` hook in core as an alternative, for how the value of a tagged member is read and what its default key is, and the reviewer prefers it. With it, the Kotlin resolver reuses core's member handling, so these questions stay in one place, `AnnotationBasedTagResolver`, instead of being copied into a second resolver, and an answer here would settle them for both.
+>
+> There's no rush, but I'd welcome the view of anyone from the Axon Framework team here.
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Posted on 2026-12-18 at 10:54:07Z after the author's approval, as
+[post 3](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865/3) in reply to post 2, from the
+author's signed-in browser session through the Discourse `POST /posts.json` call, as on 2026-12-11; the author signed in
+themselves. Read back from `/raw/6865/3`, it equals the draft above.
+
+Next step: when the team answers, the documentation and tests of both resolvers follow the contract the answer gives
+(UP-0004 for #5387).

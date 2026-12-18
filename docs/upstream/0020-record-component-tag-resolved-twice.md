@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372", "https://github.com/AxonIQ/AxonFramework/pull/5392"]
 reported: "2026-12-04"
-updated: "2026-12-12"
+updated: 2026-12-18
 ---
 
 # UP-0020: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice
@@ -251,6 +251,35 @@ returned only #5392 and #5332 (sealed event types, the known neighbour). `gh sea
 review, comment or thread reply by anyone other than CodeRabbit on #5392, no comment on #5372 after the one of 2026-12-09T11:47:11Z, and no
 competing pull request, so nothing stopped the work.
 
+The search before the answer to the review of 2026-12-17 ran on 2026-12-18, with GET requests only. `gh search prs`
+for open pull requests on `TagResolver` returned only #5387 and the unrelated #4334, `gh search issues` for open issues on
+`EventTag` returned #5372, #5328 and the older #4177 and #4735, and `gh search prs` for "5.5.0 release notes" returned
+only #5392. No 5.5 section exists in the release notes of `upstream/main` (`594fc32c58`), and `upstream/main` changed no
+file of the pull request since its merge base, so nothing competes and no merge is needed.
+
+## Contract
+
+The contract of the fix in AxonIQ/AxonFramework#5392 (ADR-0013, amendment of 2026-12-11), confirmed by the author on
+2026-12-18 before the review of 2026-12-17 was triaged. Core is `AnnotationBasedTagResolver` at `0640e63a64`, the merge
+base of the pull request.
+
+- Difference: tagged declarations are grouped by the member they come down to, a method by the method the JVM
+  dispatches to (`ReflectionUtils.dispatchTarget`) and the field of a record component by its accessor when the accessor
+  itself carries `@EventTag`; each group is read once and every declaration keeps its own keys and default key. Core
+  reads every declaration on its own.
+- Difference: when a record component and its explicit accessor both carry `@EventTag`, the value of the accessor gives the
+  tags of both declarations.
+- Difference: a member read once gives one value for all its keys; the text of each element of an `Iterable` value is
+  taken once for all keys, and a single-pass `Iterable` gives tags for every key where core gave only the first key or
+  failed.
+- Difference, `widens the contract`: a group is read through a declaration that needs no `setAccessible` where there is
+  one, preferring one whose package is exported to the reading module (`a4367c291d`), so a member declared more than
+  once in a module that does not open its package resolves where core failed. It came from the answer to the CodeRabbit
+  review and was published with the author's approval (subsection CodeRabbit review of AxonIQ/AxonFramework#5392).
+- Boundary rule: everything else behaves as core; the "Behaviour changes" list of the published body is the complete
+  list.
+- Rejections added: none. Open questions to the maintainers: none.
+
 ## Local CodeRabbit review
 
 `AxonIQ/AxonFramework` runs the CodeRabbit bot on every pull request, so ADR-0013 asks for a local review before the fix
@@ -297,6 +326,11 @@ each; after each, the binary reported 0.9.9 without `coderabbit update` being ru
   commit, later amended in its Javadoc wording only.
 - Run 19, 2026-12-10: head `a4367c291d`, version 0.9.7 (after: 0.9.9, restored), `--fresh`, no new findings; again only
   the stored finding of run 11, fixed.
+- Run 20, 2026-12-18: head `8afe90dc8fc9274fa037586ec2787cacfdff8678`, base `0640e63a64`, version 0.9.9, the pin of `mise.upstream.toml` since the
+  Renovate update (after: 1.0.0 without `coderabbit update`, restored to 0.9.9), no new findings; the stored finding of
+  run 11 was listed again, fixed at `72c77cc9b5`.
+- Run 21, 2026-12-18: head `ce67bbddff`, the answer to the review of 2026-12-17 after both fact rounds, base
+  `0640e63a64`, version 0.9.9 (after: 1.0.0 without `coderabbit update`, restored to 0.9.9), no new findings.
 
 ## Upstream issue draft
 
@@ -622,7 +656,7 @@ The resolver now groups the tagged declarations by the member they come down to:
 The smaller change discussed in the issue comments, built on `collectMatchingMethodsAndFields`, does not work: the helper leaves out a record field whenever the record has a same-named method, so tags that only the field carries would be lost, such as a component tag with an explicit, untagged accessor or a meta-annotation that targets fields only.
 
 Behaviour changes:
-- When a component and its explicit accessor both carry `@EventTag`, the accessor's value gives the tags of both. The upper-casing accessor from the issue yields `C-1` instead of `c-1` and `C-1`; an accessor that returns `null` or an empty collection now yields no tags for that component, and a failure to read it names the accessor.
+- When a component and its explicit accessor both carry `@EventTag`, the value of the accessor gives the tags of both. The upper-casing accessor from the issue yields `C-1` instead of `c-1` and `C-1`; an accessor that returns `null` or an empty collection now yields no tags for that component, and a failure to read it names the accessor.
 - A member read once yields one value for all its keys, also when its value differs on every call, and the text of each element of an `Iterable` value is taken once for all keys.
 - A single-pass `Iterable` now yields tags for every key of one tagged member; before, only the first key did, or the resolution failed.
 - In a module that does not open its package to Axon, a member declared more than once now resolves when one of its declarations can be read without `setAccessible`; before, a failure to make any of them accessible failed the resolution. This is checked with a module-path probe only, as the test setup runs on the class path.
@@ -888,3 +922,93 @@ At 16:41:47Z on 2026-12-11 the maintainer `smcvb` answered the comment on the or
 and then #5387, once he gets to the review. The team first finishes its priority 1 work, and aims to resolve the
 outstanding pull requests before the release candidate of 5.5.0 at the end of the year. The reply asks nothing, so
 nothing is answered. #5392 awaits the review of the maintainers.
+
+### Review of AxonIQ/AxonFramework#5392 by MateuszNaKodach (2026-12-17)
+
+MateuszNaKodach reviewed the pull request at `a4367c291d` (review 6396932224, `COMMENTED`, 23:34:20Z) with four inline
+notes. He accepted both behaviour changes and built a compatibility probe on the branch `probe/5392-compat` of the
+upstream repository. The live re-read of 2026-12-18 found no other note and no answer by `smcvb`.
+
+| Note       | Ask                                                                                | Answer                                               |
+| ---------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| 4966572436 | a 5.5.0 release-notes line for the record component read once through its accessor | `c4dd063f8b`, new `[#release_5_5]` section           |
+| 4966572661 | its own release-notes line for the single-pass `Iterable` with two keys            | `c4dd063f8b`, second item of that section            |
+| 4966572902 | a module-path test of the export check                                             | `c75863c106`, `AnnotationBasedTagResolverModuleTest` |
+| 4966573119 | optional: one holder per target instead of two maps, with a `register` helper      | `4ef6c89278`, `TargetGroup`, without the helper      |
+
+The three commits sit on top of the published head; nothing is pushed before the author approves.
+
+- `c75863c106` compiles a named module at test time with the JDK compiler: an exported interface tags a method that a
+  public class of a package the module does not export overrides with its own `@EventTag`. It loads the module in its
+  own layer with the test class loader as parent and resolves the tags. With the export check of
+  `isReadableWithoutSetAccessible` removed in a scratch build, it fails with a `TagResolutionException` whose root cause
+  is `IllegalAccessException: ... module tagged does not export tagged.internal to unnamed module`; at the head it
+  passes with `[iface=hidden, own=hidden]`, the result of the earlier module-path probe. No dependency is added.
+- `4ef6c89278` replaces the two maps by one `TargetGroup` per target, created with its first declaration. The first
+  Qodana run flagged the field that started as `null` (`NotNullFieldNotInitialized`, `ConstantValue`), so the
+  constructor takes the first declaration. The `register` helper was left out, because with the holder each loop
+  already adds its declaration in one call; the resolver tests pass unchanged.
+- `c4dd063f8b` adds a `[#release_5_5]` section to `major-releases.adoc` with a short introduction, as the 5.3 section
+  has, and three items: the record component read once, the single-pass `Iterable` with two or more keys, and a method
+  tagged in several declarations or through a bridge method called once, the sixth failure of the compatibility probe
+  (`CountsOnEveryCall`). The two fact reviews found the two-item version incomplete. The release notes of upstream list
+  pull request titles at release time, so the section holds only these behaviour changes. Vale with the upstream
+  configuration reports nothing on the new lines.
+- #5392 stays out of the forum reply and the #5387 comment: it is an optimisation, not a contract question (decision of
+  2026-12-11), and nothing should read as if it were incomplete.
+
+Gates on 2026-12-18: `common,eventsourcing` builds with `verify -DskipTests` at `c75863c106` (the code of the checked
+`4f85ea0bb6` with one Javadoc line wrapped anew) and at `4ef6c89278`; `./mvnw -pl eventsourcing,modelling,test -am verify` on
+Temurin 21 succeeded on the code of `c4dd063f8b`; the two test classes pass on Temurin 25 (41 and 1 tests); the
+`javadoc` profile succeeded at `8afe90dc8fc9274fa037586ec2787cacfdff8678` with no warning on the resolver. JaCoCo through the `coverage` profile: all
+58 executable changed lines of `AnnotationBasedTagResolver` covered, with no missed branch; the module test now reaches
+the not-exported branch that the run of 2026-12-12 missed. The IntelliJ formatter with `axon_code_style.xml` wrapped
+one Javadoc line of the module test anew, folded into its commit, and would indent the blank lines of its two text blocks,
+which the compiler strips (declined). Qodana in diff mode from `0640e63a64` with the committed project profile: a
+planted unused method was reported first; the first run also found `NotNullFieldNotInitialized` and `ConstantValue` on
+`TargetGroup.readMember`, fixed in `4ef6c89278`, and the rerun found only the planted probe's two problems. Local
+CodeRabbit run 21 at `ce67bbddff` (the code of `c4dd063f8b` but the Javadoc line): no new findings.
+
+The body edit replaces the sentence that the module-path behaviour "is checked with a module-path probe only, as the
+test setup runs on the class path" by "`AnnotationBasedTagResolverModuleTest` checks this in a named module that it
+compiles at test time", "in the check of a creation without loading" by "when a creation command is checked without
+loading the entity", and the Verification line names the new test class and "the test classes on JDK 25".
+
+Draft reply to 4966572436:
+
+> Added in c4dd063f8b: a new 5.5 section in `major-releases.adoc` lists the tag changes and asks users with one of those shapes to check their criteria.
+> The record component item also says that an accessor returning `null` or an empty collection now gives no tags for the component, as in the last two rows of your table.
+> Besides the two cases you named, it lists a third: a method tagged where it is declared and where it is overridden is now called once for all its keys.
+> Before, it was called once for each tagged declaration, so a getter that returns a new value on every call gave a tag for each value, as in the sixth failure of your compatibility probe.
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Draft reply to 4966572661:
+
+> Added in c4dd063f8b as its own item in the new 5.5 section of `major-releases.adoc`, next to the record component item.
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Draft reply to 4966572902:
+
+> Added in c75863c106: `AnnotationBasedTagResolverModuleTest` shows that a tagged method declared in a package the module does not export is read through its exported declaration, and fails without the export check.
+> The test compiles a small named module at test time and loads it in its own module layer.
+> The module exports an interface with a tagged method, and a public class in a package it does not export overrides that method with its own `@EventTag`.
+> Both tags are found from the declarations; the export check only chooses the interface method to invoke, and without it the call through the class fails with a `TagResolutionException`, ultimately caused by an `IllegalAccessException`.
+> It needs only the JDK compiler, so no dependency is added.
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Draft reply to 4966573119:
+
+> Done in 4ef6c89278: one `TargetGroup` per target member now replaces the two maps and holds the declaration to read through and the keys, so the field loop and the method loop each add a declaration with one call.
+> I left out the separate `register` helper: with the holder, each loop already adds in one call, so the helper would add a method without removing a line.
+> The resolver tests pass unchanged.
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Publication on 2026-12-18, after the author's explicit approval: `a4367c291d..c4dd063f8b` was pushed to the fork
+branch as a fast-forward, the four inline replies above were posted (4976405679, 4976406034, 4976406389, 4976406746)
+and the body edit applied, each read back equal to the approved text. The review of MateuszNaKodach was re-requested
+through the "Re-request review" button in the author's signed-in browser session, because the API returns 404 for a
+contributor from a fork. Next step: wait for his review and the maintainers' decision on the merge order with #5387.

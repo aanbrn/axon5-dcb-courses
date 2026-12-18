@@ -9,9 +9,10 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/issues/5328",
     "https://github.com/AxonIQ/AxonFramework/pull/5374",
     "https://github.com/AxonIQ/AxonFramework/pull/5387",
+    "https://github.com/AxonIQ/AxonFramework/pull/4995",
   ]
 reported: "2026-11-23"
-updated: "2026-12-12"
+updated: 2026-12-18
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -228,7 +229,8 @@ The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `8619
 
 - Differences from core: the opt-in `AnnotationBasedKotlinTagResolver` of the Kotlin extension tags a value class
   property, and a tagged function without a key that returns a value class, with the value class instead of its unboxed
-  value, and keys a mangled getter or function by the property name. A payload whose tagged members need neither boxing
+  value, and keys a mangled getter or function by the key that core gives it with only the `-<hash>` of the mangling
+  removed (`b58282f64e`, from the review of 2026-12-17; before, a getter was keyed by its property name). A payload whose tagged members need neither boxing
   nor a different default key, or that has an invalid tagged method, goes to `AnnotationBasedTagResolver` as a whole.
 - Boundary rule, added to the guide and the class KDoc by `f2ec1bb865`: "Beyond that, it supports nothing that
   `AnnotationBasedTagResolver` does not support. A tag that `AnnotationBasedTagResolver` rejects is rejected here too,
@@ -252,7 +254,17 @@ The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `8619
   core) and fails once one is added (this resolver then resolves it itself).
 - Open question to the maintainers: whether tags on static members are intended, asked in
   [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810) on 2026-12-11. The
-  answer decides whether the support of companion object members stays.
+  answer decides whether the support of companion object members stays. MateuszNaKodach answered on 2026-12-17 to keep what core
+  does, which this pull request already does, and asked `smcvb`; the support stays unless `smcvb` decides otherwise.
+- Waiting for `smcvb` (review of 2026-12-17): the direction is the `protected` hook in core that the description of
+  this pull request offered under "Alternatives in core", that the author asked about in comment 7605449155 and that
+  MateuszNaKodach built and prefers. The author decided on 2026-12-18 to go that way: the reflection behaviour of
+  `AnnotationBasedTagResolver` whose intent is open stays in core with the hook, while a copy of the member handling
+  would carry it into a second resolver. `smcvb` had leaned in #5328 towards a Kotlin-specific resolver because the
+  draft #5374 changed the behaviour of core, so the comment asks for his OK first. With the hook, an enum entry is
+  tagged as core tags it and a `@JvmExposeBoxed` getter gives the same tag as the property; until then both rejections
+  above stay. Forum topic 6865 (UP-0032) is a separate question about core, and the comment invites both reviewers
+  there.
 
 ## Local CodeRabbit review
 
@@ -373,6 +385,11 @@ kept it, as their entries say. Accepted fixes were folded into the commit that i
 - Run 24, 2026-12-11: CLI 0.9.7, head `8619ea95a4d31f8050b4f95d6c32d281b8a5bc23`, the final head, after the fold of
   the confirming fresh round, the same base, mode OSS. "No new findings", with the same previous finding. The pin was
   restored to 0.9.7 after the run. The head did not change after the run, so the final head is a reviewed head.
+- Run 25, 2026-12-18: CLI 0.9.9, head `d532230b8c`, the answer to the review of 2026-12-17, base `a43b1e85c1`, mode OSS.
+  No verified findings and two unverified ones, both refuted: the `$$"$delegate"` literal needs Kotlin 2.2 (the module
+  builds with Kotlin 2.5.0), and the top-level names of `TagResolverExamples.kt` might clash with other examples of the
+  package (the samples module compiled after the change). The CLI replaced itself with 1.0.0 during the run and was
+  restored to 0.9.9.
 
 ## Upstream issue draft
 
@@ -2874,3 +2891,169 @@ At 16:41:47Z on 2026-12-11 the maintainer `smcvb` answered the comment on AxonIQ
 then #5387, after the team's priority 1 work, and the team aims to resolve the outstanding pull requests before the
 release candidate of 5.5.0 at the end of the year. The reply asks nothing, so nothing is answered. #5387 has no new
 maintainer comment or review, and it is adapted to the outcome of #5392 once that is decided.
+
+### Review of AxonIQ/AxonFramework#5387 by MateuszNaKodach (2026-12-17)
+
+MateuszNaKodach reviewed the pull request at `8619ea95a4` (review 6382967177, 23:34:10Z) with six inline notes and two
+pull request comments, and built probes on the branch `probe/5387-review-probes` of the upstream repository. He hit the
+problem in his own application, finds the opt-in right, and prefers a `protected` hook in core over the member handling
+of this resolver, which he asked `smcvb` to decide. The live re-read of 2026-12-18 found no answer by `smcvb`.
+
+| Note                   | Ask                                                                      | Answer                                                   |
+| ---------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------- |
+| 4955430429, 7824671768 | the `protected` hook in core instead of the member handling (to `smcvb`) | agreed; the pull request comment asks `smcvb` for his OK |
+| 4955430630, 7824672203 | static and companion members as core; enum entry and boxed getter        | static members already as core; the rest with the hook   |
+| 4955430837             | key a mangled getter as core does, minus the `-<hash>`                   | `b58282f64e`                                             |
+| 4955431046             | a shorter guide section with three missing facts                         | `d532230b8c`                                             |
+| 4965049366             | the entity id recipes                                                    | `d532230b8c`, both recipes                               |
+| 4966347274             | tag a value class with its underlying value                              | a separate issue, offered in the reply                   |
+
+- `b58282f64e` keys a getter or function whose JVM name the compiler mangles by core's key with only the `-<hash>`
+  removed. `javap` on the test fixtures shows `getURL-27f304c`, `getCourse-id-27f304c` and
+  `getInternalCourse-27f304c$axon_kotlin`. A new table-driven test compares the key with core's key of the same getter
+  of a `String`: at `8619ea95a4` the acronym (`URL` against `uRL`) and the internal property (`internalCourse` against
+  `internalCourse$axon_kotlin`) fail, and at the new head all three cases pass. An internal property now keeps its
+  `$<module>` part, as core keeps it; the existing case of `AllPlacements` was updated to it.
+- `d532230b8c` rewrites the guide section from the proposal of the review (about 350 words against 879) and drops the
+  now unused `value-class-tag` region of `TagResolverExamples.kt`. It keeps both entity id recipes. The probes seemed to
+  disagree on the value class as the entity id type: `EntityIdProbe5387Test` `C idProperty, kotlin resolver` stores two
+  events, but the probe branch changes `AnnotationBasedEventCriteriaResolver` to unbox a value class id unless
+  `-Dprobe5387.unwrap=false`, and that test leaves it on; `SwitchProbe5387Test` sets it off, as on `main`, and its case 2
+  rejects the second `BuildDwelling`, and its case 3 covers the `toString()` recipe. Two review rounds made the section
+  exact on the `Iterable` or `Map` value class, the two rejected kinds of member, the conditions of the entity lines,
+  the key in the migration criteria and when the aggregate-based JPA engine starts a new aggregate.
+- The idea of tagging with the underlying value changes what a tag holds and needs the matching unwrap when an entity
+  loads, so it is answered by the bounded contract of this pull request: the reply proposes a separate opt-in issue and
+  asks whether to open it, and the guide gives the recipes meanwhile.
+- The direction (author, 2026-12-18): the reflection behaviour of `AnnotationBasedTagResolver`, whose intent nobody
+  from the team has stated, is a problem of core. With the hook it stays there and the Kotlin resolver follows core;
+  a copy of the member handling would make two problems out of one. The hook goes ahead once `smcvb` agrees, and the
+  forum topic, where the review's cases about intent belong, gets its own reply inviting the team. An earlier draft
+  that asked to wait for the forum answer before choosing was dropped: it read the hook as deciding nothing about
+  behaviour, which a fact review showed to be wrong, since with the hook the Kotlin resolver takes core's behaviour.
+
+Draft pull request comment:
+
+> @smcvb @MateuszNaKodach I'd go with the hook from the alternatives in the description, now that the review has built and measured it: +30/-6 lines in core, and every test of this pull request but the enum entry one passes on it.
+> Core finds tagged members through reflection, so its tags follow whatever the compiler puts into a class, and for several of those results nobody from the Axon Framework team has said yet whether they are intended.
+> With the hook, that question stays in core and the Kotlin resolver simply follows core, while the copy of the member handling in this pull request carries the same question into a second resolver.
+> As the review showed, the hook doesn't have to wait for #5392.
+>
+> @smcvb in #5328 you leaned towards a Kotlin-specific resolver because the draft #5374 changed the behaviour of `AnnotationBasedTagResolver`, so I'd like your OK first: the hook adds two `protected` methods, `readValue` and `defaultKeyOf`, that do what core does today, so its behaviour stays the same and the value class handling stays in the Kotlin module.
+> If you agree, I'll switch this pull request to it.
+>
+> The cases raised in the review, such as tagged enum entries and the `@JvmExposeBoxed` getters, are among those open questions, and the forum topic [Which `@EventTag` behaviours are intended?](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865) lists them with the rest.
+> Your views there would be very welcome.
+>
+> Meanwhile I pushed the fix of the default key of a mangled getter and the shorter guide section from the review, with details in the inline replies.
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Draft reply to 4955430429:
+
+> Thanks for building the hook from the description and measuring it. I agree with going that way and asked for the maintainers' OK in the pull request comment, since it touches core.
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Draft reply to 4955430630:
+
+> On enum entries and `@JvmExposeBoxed` getters you're right: rejecting them breaks payloads that core tags today, and for an enum entry even one without a value class.
+> For now this pull request still rejects both.
+> With the hook, an enum entry is tagged as core tags it, and the boxed getter gives the same tag as the property's own getter, so the property gets one tag instead of core's two.
+> Whether core should tag these at all is one of the cases in the [forum topic](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865).
+>
+> Agreed on the static and companion members of a payload class: in this pull request, and with the hook, they are tagged as core tags them, except that a member whose type is a value class is tagged with the `toString()` of the value class, and the default key of a mangled getter loses the `-<hash>`.
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Draft reply to 4955430837:
+
+> Fixed in b58282f64e: a mangled getter or function is now keyed as core keys it, with only the `-<hash>` removed, so `@get:EventTag val URL: CourseId` gives `uRL`, as `val URL: String` does.
+> An internal property now keeps the `$<module>` part of the key, as core keeps it for a getter of any other type.
+> A new test compares the key with core's key of the same getter of another type, for an acronym, a name with a dash and an internal property.
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Draft reply to 4955431046:
+
+> Thanks for the shorter version. I took it in d532230b8c, with these changes to your text:
+>
+> - The heading keeps the class name, as the other sections of the page do.
+> - A value class that implements `Iterable` or `Map` is expanded, as core expands any `Iterable` or `Map`.
+> - After "Everything else is tagged as `AnnotationBasedTagResolver` tags it", the guide names the members that are rejected for now, such as enum entries and `@JvmExposeBoxed` getters.
+> - The entity lines give both of your recipes, say what `@TargetEntityId` needs and what happens without it.
+> - The migration box says to match both the old and the new tag, key and value: a getter tagged without a key also gets a new key, without the `-<hash>` that Kotlin adds to its name. This also covers the item tags of a value class that wraps an `Iterable` or a `Map`, so the separate lines for that case are gone.
+> - The box also says that with `AggregateBasedJpaEventStorageEngine`, registering this resolver starts a new aggregate only when it changes the tag value.
+> - The Spring Boot line links to the Event tagging section of the core guide.
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Draft reply to 4965049366:
+
+> Added to the same section in d532230b8c, with both of your recipes: read the id with `@InjectEntity(idProperty = ...)` and register the entity with the value class as its id type, or override `toString()` to return the underlying value.
+> It also says that `@TargetEntityId` reads the underlying value, so it needs the `toString()` recipe.
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Draft reply to 4966347274:
+
+> I'd keep this pull request to tagging the value class with its `toString()`.
+> Tagging with the underlying value changes what a tag holds and needs the matching unwrap when an entity is loaded, so it touches entity loading too.
+> That fits better in its own issue, opt-in as you say, and your `RawBothSidesProbe5387Test` is a good start for it.
+> Until then, the guide shows how to make the tag and the entity id the same text.
+> Shall I open that issue?
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+### The fixes of #5328 in AxonIQ/AxonFramework#4995 (2026-12-17)
+
+MateuszNaKodach took the two null fixes offered on 2026-11-27 into his pull request #4995, with the author as co-author
+(`2a317e18c0` "Return null for a Kotlin property that holds null" and `efc24427c8` "Return null for a nullable value
+class property that holds null"), each with a test that fails without it, together with the `PropertySequencingPolicy`
+test for a Java payload and the `@Nullable` on `AbstractMethodPropertyAccessStrategy#propertyFor` (review 6396867460).
+He then fixed a CodeRabbit finding in his own `dd4b4d961f`; the later CodeRabbit finding on `canAccess` with a static
+getter is on that commit, not on the co-authored ones. He asks whether anything is missing.
+
+For #5328 this means that everything the closed #5374 carried besides the resolver now lives in #4995, and #5387 does
+not depend on it: its resolver does not use `KotlinReflectPropertyAccessStrategy`, and none of its files changed on
+`upstream/main` since its merge base.
+
+Draft reply to review 6396867460:
+
+> Thanks, nothing is missing from my side: both fixes with their tests, the `PropertySequencingPolicy` test for a Java payload and the `@Nullable` cover what I had.
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Posted on 2026-12-18 at 10:55:00Z as [comment 7838267282](https://github.com/AxonIQ/AxonFramework/pull/4995#issuecomment-7838267282), read back equal.
+
+The body of #5387 says that a mangled getter "is keyed by the property name, and such a function is keyed as if its name
+were not mangled", which `b58282f64e` makes false, and counts 41 tests where there are 44. The body edit replaces the
+first by "is keyed as `AnnotationBasedTagResolver` keys it with only the `-<hash>` removed (`courseId`), and so is such a
+function" and the count by 44; nothing else in the body changes.
+
+Gates on 2026-12-18 at `8d39287662`, which `d532230b8c` changes in guide text only: `./mvnw -pl common,eventsourcing,extensions/kotlin/kotlin,extensions/kotlin/kotlin-test,docs/_samples-kotlin -am verify`
+on Temurin 21 succeeded, `AnnotationBasedKotlinTagResolverTest` passes on Temurin 25 (44 tests), `b58282f64e` builds on
+its own with `verify -DskipTests`, and Vale with the upstream configuration reports nothing on the section. Qodana in diff mode from `a43b1e85c1` with the committed project profile at `d532230b8c`
+reported the planted unused function first (81 problems in all); the others are kinds accepted before on reflection fixtures
+(`UnusedSymbol`, `unused`, `SameReturnValue`, `FieldCanBeLocal`, `EmptyMethod`), more of them for the new fixtures of the
+key test, the unused top-level value `courseCriteriaDuringMigration` of the documentation sample, as before, and four
+`PropertyName` on the fixtures `URL` and `` `course-id` `` of the key test, whose names are the input under test; no
+suppression was added, and the author decides on them. Reviews of
+the texts: three fact rounds (fresh agent on Opus and Codex) and three reader rounds, with the stopping rule that the
+third round is the last and its remaining minor findings become caveats for the author. After the author changed the
+direction to the hook, the rewritten forum reply, comment and replies to 4955430429 and 4955430630 had two more rounds
+of the same four passes on 2026-12-18, the second one the last; its findings were applied, among them the exact tags of
+a `@JvmExposeBoxed` getter with the hook and the narrower exception for value class members.
+
+### Next steps (2026-12-18)
+
+1. Done on 2026-12-18 after the author's approval: `8619ea95a4..d532230b8c` pushed as a fast-forward, the forum reply
+   posted first (UP-0032), then the [comment](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7838256723) at 10:54:33Z, the six
+   inline replies (4976402132, 4976402522, 4976402939, 4976403369, 4976403752, 4976404063) and the body edit; every
+   text read back equal to the approved one. The review request through the API returned 404 for a contributor from a
+   fork, so the author's agent pressed "Re-request review from MateuszNaKodach" in the author's signed-in browser
+   session; the pull request now awaits MateuszNaKodach, `hatzlj` and `schananas`.
+2. When `smcvb` agrees to the hook: switch this pull request to it, with an enum entry and a `@JvmExposeBoxed` getter
+   tagged through core, and update the guide section and the body. If he declines, keep the member handling and accept
+   both as core does.
+3. When the team answers in topic 6865: follow the answer in the guide and the tests.
