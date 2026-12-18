@@ -42,7 +42,7 @@ axon5-dcb-courses/
 ├── .github/                         # workflows, rulesets, composite action, labels, settings, PR template
 ├── .qodana/                         # Qodana profile, entry points, Axon plugin properties
 ├── .planning/                       # GSD planning artifacts (phases, quick, research, spikes, codebase)
-├── .claude/                         # tracked: settings.json, CLAUDE.md, three project skills
+├── .claude/                         # tracked: settings.json, CLAUDE.md, skills (ADR-0014, ADR-0043)
 ├── LICENSES/, REUSE.toml, NOTICE    # REUSE licensing (MIT code, Apache-2.0 vendored)
 ├── settings.gradle.kts              # project list + projectDir mapping
 ├── build.gradle.kts                 # root: courses.root, courses.governance, courses.coverage, kover aggregation
@@ -166,7 +166,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 ## Naming Conventions
 
 **Files:**
-- One file per command slice, `<Command>Slice.kt`, holding the key class, decision model, ID resolver and `<Command>Handler`: `slice/subscribe/SubscribeStudentSlice.kt`.
+- One file per command slice, `<Command>Slice.kt` (ADR-0026): `slice/subscribe/SubscribeStudentSlice.kt`.
 - One contract file per command, `<Command>.kt`, holding the command, `<Command>Result` and `<Command>Rejection`: `contracts/commands/SubscribeStudent.kt`.
 - Events grouped by area: `CourseEvents.kt`, `StudentEvents.kt`. Diagnostic events in `events/diagnostics/`.
 - Decision models end in `Decision` (`SubscriptionDecision`), composite keys are nouns (`SubscriptionId`, `EnrolmentKey`, `NewCourseKey`), resolvers end in `Resolver`.
@@ -204,7 +204,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 **New service (query, automation, BFF):**
 - Directory: `backend/<service-name>/` (`query-service`, `automation-service`, `bff`), named like its compose service and image.
 - Registration: add `":<service-name>"` to `include(...)` and `project(":<service-name>").projectDir = file("backend/<service-name>")` in `settings.gradle.kts`. Add `kover(project(":<service-name>"))` in the root `build.gradle.kts`.
-- Build script: `plugins { id("courses.test-suites") }`, plus `java-test-fixtures` only if other modules' tests need its helpers.
+- Build script: `plugins { id("courses.test-suites") }`, plus `java-test-fixtures` only if other modules' tests need its helpers (ADR-0010).
 - Contracts: the query service depends on `:contracts-events` and `:contracts-queries`; the BFF on `:contracts-commands` and `:contracts-queries`, never on events (ADR-0009 D-02).
 - Queries: `backend/contracts/queries/src/main/kotlin/io/github/aanbrn/courses/contracts/queries/`
 - Database: `compose/postgres/init/01-service-databases.sh` already creates `query_service` and `automation_service`; `PostgresEnvironment` in `backend/test-support` serves component tests.
@@ -217,7 +217,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 
 **New upstream workaround:**
 - Record: `docs/upstream/NNNN-kebab-title.md` from `docs/templates/upstream-record.md`
-- Marker: `// UPSTREAM: UP-NNNN <reason>` at every workaround site (`checkUpstreamRecords`)
+- Marker: `// UPSTREAM: UP-NNNN <reason>` at every workaround site (ADR-0013, `checkUpstreamRecords`)
 
 **New generated and committed file:**
 - A generator task plus a `GeneratedFileCheck` (expected text, committed file, fix command) registered in `check` in `build-logic/src/main/kotlin/courses.governance.gradle.kts`, as `checkComposeVersions` does for `compose/versions.env`. INFRA-17 reuses it for `.env.example`.
@@ -226,7 +226,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 - `docs/adr/NNNN-kebab-title.md` from `docs/templates/adr.md` (`checkAdrs`)
 
 **Utilities:**
-- Code that any `main` source set needs: `main` of the owning module (shared message types in `:contracts-kernel`).
+- Code that any `main` source set needs: `main` of the owning module (ADR-0010; shared message types in `:contracts-kernel`).
 - Test helpers that other modules' tests consume: `src/testFixtures/kotlin/.../fixtures/` of the owning module (`checkTestFixtures`, ADR-0010).
 - Infrastructure test environments (containers): `backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/`
 - Build checks and conventions: `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/` with a FunctionalTest in `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/`.
@@ -254,7 +254,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 - Committed: Yes (`checkComposeVersions` fails on drift)
 
 **`docs/upstream/`:**
-- Purpose: Upstream records UP-NNNN referenced by `UPSTREAM: UP-NNNN` markers
+- Purpose: Upstream records UP-NNNN referenced by `UPSTREAM: UP-NNNN` markers (ADR-0013)
 - Generated: No
 - Committed: Yes
 
@@ -269,7 +269,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 - Committed: Yes
 
 **`.claude/`:**
-- Purpose: Only `settings.json`, `CLAUDE.md` and the skills `spike-findings-axon5-dcb-courses`, `dynamic-consistency-boundaries` and `verify-touched-modules` are tracked. The GSD install (`.claude/gsd-core/`) stays untracked.
+- Purpose: Only `settings.json`, `CLAUDE.md` and the skills that ADR-0014 and ADR-0043 admit are tracked. The GSD install (`.claude/gsd-core/`) stays untracked.
 - Generated: No
 - Committed: Partly
 

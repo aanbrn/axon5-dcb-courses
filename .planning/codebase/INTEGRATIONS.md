@@ -17,14 +17,11 @@ last_mapped_at: 2026-12-06
   - Address: `axon.axonserver.servers: localhost:8124` in
     `backend/command-service/src/main/resources/application.yml`. In Compose the gRPC port is `8124` and the HTTP
     dashboard/actuator `8024`, both published on `127.0.0.1` only (`compose/infra.yaml`). Fixed `hostname: axonserver`
-    so stored contexts survive container recreation.
-  - DCB context: created at boot by `AXONIQ_AXONSERVER_STANDALONE_DCB=true` (never through `/v2/cluster/init`, which
-    corrupts the single-node Raft group on a second call). Dev mode `AXONIQ_AXONSERVER_DEVMODE_ENABLED=true`, update
-    checker off (`AXONIQ_UPDATE_CHECKER_DISABLED=true`).
-  - Auth: none (development Axon Server has no access control). Optional `AXONIQ_PLATFORM_AUTHENTICATION`
-    (`<environment-id>:<token>`) passed through from `.env` to lift the ~12-hour limit of an unregistered server
-    (`docs/adr/0005-axon-server-licence-and-platform-token.md`). Never set it to an empty value (UP-0006,
-    `docs/upstream/0006-empty-platform-token.md`).
+    (ADR-0011).
+  - DCB context: created at boot by `AXONIQ_AXONSERVER_STANDALONE_DCB=true`, with no init container (ADR-0011). Dev mode
+    `AXONIQ_AXONSERVER_DEVMODE_ENABLED=true`, update checker off (`AXONIQ_UPDATE_CHECKER_DISABLED=true`).
+  - Auth: none (development Axon Server has no access control). Optional `AXONIQ_PLATFORM_AUTHENTICATION` passed
+    through from `.env` (ADR-0005). Never set it to an empty value (UP-0006).
   - Licence: Axoniq Terms of Service, free for development and CI; exceptions recorded in
     `governance/dependency-licences.json` and `NOTICE`.
 
@@ -122,9 +119,9 @@ last_mapped_at: 2026-12-06
 - Not applicable; local runtime only via `docker compose up -d --wait` (`compose.yaml` includes `compose/infra.yaml`
   with `env_file: compose/versions.env`).
 
-**CI Pipeline:** GitHub Actions, every action pinned by commit SHA with a version comment (`actions/checkout` v7.0.1,
-`actions/setup-java` v6.3.0, `actions/setup-node` v7.1.0, `gradle/actions/setup-gradle` v6.4.1, `jdx/mise-action`
-v5.3.0, `actions/cache` v6.1.0, `actions/upload-artifact` v7.0.2, `github/codeql-action` v4.39.5,
+**CI Pipeline:** GitHub Actions, every action pinned by commit SHA with a version comment (ADR-0040; `actions/checkout`
+v7.0.1, `actions/setup-java` v6.3.0, `actions/setup-node` v7.1.0, `gradle/actions/setup-gradle` v6.4.1,
+`jdx/mise-action` v5.3.0, `actions/cache` v6.1.0, `actions/upload-artifact` v7.0.2, `github/codeql-action` v4.39.5,
 `ossf/scorecard-action` v2.6.0, `crazy-max/ghaction-github-labeler` v7.0.0).
 - `.github/workflows/ci.yml` - jobs `build`, `integration-test` (all suites plus aggregated Kover coverage),
   `functional-test` (build-logic TestKit lanes), `compose-smoke` (real stack, host and in-network scenarios), `lint`
@@ -136,7 +133,8 @@ v5.3.0, `actions/cache` v6.1.0, `actions/upload-artifact` v7.0.2, `github/codeql
 - `.github/workflows/scorecard.yml` - OpenSSF Scorecard, SARIF uploaded, results published.
 - `.github/workflows/governance.yml` - `governance-success`: governed paths (`governance/governed-paths.txt`) need the
   `governance-approved` label and branch names must match `gsd/phase-<N>-<slug>` (or bot prefixes); scripts
-  `scripts/governance/list-pr-files.sh`, `scripts/governance/check-pr.sh` (ADR-0003).
+  `scripts/governance/list-pr-files.sh`, `scripts/governance/check-pr.sh` (ADR-0003; scope of the governed list,
+  ADR-0041).
 - `.github/workflows/gradle-wrapper-validation.yml`, `.github/workflows/labels.yml` (labels from `.github/labels.yml`),
   `.github/workflows/settings-drift.yml` (read-only comparison against `.github/rulesets/main.json` and
   `.github/repository-settings.json`).
@@ -186,8 +184,7 @@ v5.3.0, `actions/cache` v6.1.0, `actions/upload-artifact` v7.0.2, `github/codeql
 - MCP servers for Claude Code in `.mcp.json`, started through `mise x --`: Context7 (`npm:@upstash/context7-mcp`
   4.9.1) and Playwright (`npm:@playwright/mcp` 0.0.86, `--isolated`, output in `.playwright-mcp/`). ADR-0014.
 - Claude Code plugins enabled in `.claude/settings.json`: `axoniq-app-development@axoniq`, `gradle-skills@gradle-skills`;
-  project skills in `.claude/skills/` (`dynamic-consistency-boundaries`, `spike-findings-axon5-dcb-courses`,
-  `verify-touched-modules`).
+  skills in `.claude/skills/` as ADR-0014 and ADR-0043 admit them.
 - GSD version pinned in `governance/gsd-version` (1.23.0), config policy in `governance/gsd-config-policy.json`
   (ADR-0004); governance hooks for worktrees and merges per ADR-0015.
 

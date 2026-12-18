@@ -9,8 +9,8 @@ description: "An admin registers a student with a name; the decision refuses a s
 
 `RegisterStudent`: the caller asks the command service to register a student with an ID and a name. The caller is an
 admin, who reaches the command service through the BFF from Phase 5; until then the command is sent directly. The result
-is `Registered` or a rejection with a stable code. The name is trimmed and limited to 100 characters before the command
-exists, so the decision never sees a blank name.
+is `Registered` or a rejection with a stable code. The name is valid before the command exists (ADR-0022), so the
+decision never sees an invalid name.
 
 ## Diagram
 

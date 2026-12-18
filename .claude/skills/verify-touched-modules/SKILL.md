@@ -75,8 +75,8 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
   that reads it, wired into `check` in `build-logic/src/main/kotlin/courses.governance.gradle.kts` (for example
   `checkAdrs` for `docs/adr/`, `checkGsdConfigPolicy` for `.planning/config.json` and `checkToolingInventory` for the
   tool table of the tooling page). For a changed shell script, also run its test script `scripts/test-<name>.sh` or
-  `scripts/<dir>/test-<name>.sh`. Before a push, run `mise x -- scripts/lint.sh`: the checks of the CI Lint job over
-  every tracked file (the hook screens only the staged files).
+  `scripts/<dir>/test-<name>.sh`. Before a push, run `mise x -- scripts/lint.sh` (ADR-0036), because the hook screens
+  only the staged files.
 
 A check counts for a commit only if it ran on exactly the content being committed.
 

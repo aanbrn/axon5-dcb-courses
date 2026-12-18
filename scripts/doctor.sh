@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Diagnoses the development environment and says how to fix every problem (TOOL-03, D-27). It runs every
-# check, prints each as ok, warn, fail or skip with the exact fix command, exits 1 when any check fails,
-# and changes nothing: no install, update, start, pull or write. The fix lines are suggestions for you.
+# Diagnoses the development environment and says how to fix every problem (TOOL-03, D-27). ADR-0034 decides
+# how a run reports its checks. It prints each as ok, warn, fail or skip with the exact fix command, exits 1
+# when any check fails, and changes nothing: no install, update, start, pull or write. The fix lines are
+# suggestions for you.
 #
 # Which checks live where (D-48, one implementation per check):
 #   - This script runs only what must work before Gradle can start (mise and its tools, a Java runtime
@@ -511,7 +512,7 @@ check_gsd_defaults() {
 # gsd-capabilities (local only): every project GSD capability that the repository defines under
 # governance/gsd-capabilities/<id>/ is installed for this checkout, consented and active, and its installed copy under
 # .gsd/capabilities/<id>/ equals the source, and `loop render-hooks` lists its hook at every point the source declares
-# (ADR-0004, docs/tooling.md, section Knowledge reconciliation). Only the
+# (ADR-0032, docs/tooling.md, section Knowledge reconciliation). Only the
 # source is committed: `capability install --scope project` writes the ignored bundle and ledger per clone and per
 # worktree, and GSD records the consent outside the repository. A checkout without the install skips the capability's
 # hook silently at ship time, so this warning is the reminder. It warns and never fails, because the hook is advisory,
@@ -932,7 +933,7 @@ check_git() {
 # claude-tracking (AIDEV-03, also in --ci): the only tracked content under .claude/ is the project-owned settings.json
 # and CLAUDE.md, the spike-findings skills (D-39), the vendored dynamic-consistency-boundaries skill and the project's
 # verify-touched-modules skill, the SKILL.md of the project skills upstream-contribution, orchestrate-gsd,
-# reconcile-knowledge and writing-for-readers, and the SKILL.md of the skills vendored from
+# reconcile-knowledge, writing-for-readers and codebase-map-citations, and the SKILL.md of the skills vendored from
 # Kotlin/kotlin-backend-agent-skills (ADR-0014, ADR-0043). The GSD installation and local settings stay untracked.
 check_claude_tracking() {
   if ! has git || ! git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -942,14 +943,14 @@ check_claude_tracking() {
   local tracked unexpected path count
   tracked=$(git -C "$ROOT" ls-files -- .claude)
   unexpected=$(printf '%s\n' "$tracked" |
-    grep -vE '^$|^\.claude/(settings\.json|CLAUDE\.md|skills/spike-findings-[^/]+/.*|skills/dynamic-consistency-boundaries/.*|skills/verify-touched-modules/.*|skills/(dependency-conflict-resolver|spring-context-di-reasoning|upstream-contribution|orchestrate-gsd|reconcile-knowledge|writing-for-readers)/SKILL\.md)$' || true)
+    grep -vE '^$|^\.claude/(settings\.json|CLAUDE\.md|skills/spike-findings-[^/]+/.*|skills/dynamic-consistency-boundaries/.*|skills/verify-touched-modules/.*|skills/(dependency-conflict-resolver|spring-context-di-reasoning|upstream-contribution|orchestrate-gsd|reconcile-knowledge|writing-for-readers|codebase-map-citations)/SKILL\.md)$' || true)
   if [[ -z $unexpected ]]; then
     count=$(printf '%s\n' "$tracked" | grep -c . || true)
     report ok claude-tracking "only project-owned files are tracked under .claude ($count files)"
     return
   fi
   while IFS= read -r path; do
-    report fail claude-tracking "$path is tracked, but only settings.json, CLAUDE.md, skills/spike-findings-*, skills/dynamic-consistency-boundaries, skills/verify-touched-modules, the SKILL.md of the project skills upstream-contribution, orchestrate-gsd, reconcile-knowledge and writing-for-readers and the SKILL.md of the vendored Kotlin backend skills may be (AIDEV-03)" \
+    report fail claude-tracking "$path is tracked, but only settings.json, CLAUDE.md, skills/spike-findings-*, skills/dynamic-consistency-boundaries, skills/verify-touched-modules, the SKILL.md of the project skills upstream-contribution, orchestrate-gsd, reconcile-knowledge, writing-for-readers and codebase-map-citations and the SKILL.md of the vendored Kotlin backend skills may be (AIDEV-03)" \
       "git rm --cached $path"
   done <<<"$unexpected"
 }

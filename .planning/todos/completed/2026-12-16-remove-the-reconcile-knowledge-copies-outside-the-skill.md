@@ -22,3 +22,12 @@ now owns.
 Make the fragment name the skill instead of retelling its steps, make the log lead point to the skill's Log format,
 and repoint the doctor comment to ADR-0032. Edit the governed files with the Edit tool; the pull request needs the
 `governance-approved` label.
+
+## Outcome
+
+2026-12-17, quick task 261217-kf4: the three copies now point to the skill. The inline fragment of the capability names
+the skill and no longer retells its steps, and the capability description does the same; the fragment keeps only its
+own instruction to the orchestrator, that the step never blocks the ship and that a skipped run or a missing skill file
+is reported in one line. The lead of `.planning/knowledge-reconciliation.md` points to the section "Log format" of the
+skill instead of restating the baseline and the naming rule. The comment above `check_gsd_capabilities` in
+`scripts/doctor.sh` cites ADR-0032, which owns the capability since quick task 261216-anp.

@@ -116,7 +116,8 @@
       ".claude/skills/spike-findings-axon5-dcb-courses",
       ".claude/skills/dynamic-consistency-boundaries"
     ],
-    "gsd-doc-writer": [".claude/skills/writing-for-readers"]
+    "gsd-doc-writer": [".claude/skills/writing-for-readers"],
+    "gsd-codebase-mapper": [".claude/skills/codebase-map-citations"]
   },
   "claude_md_path": "./.claude/CLAUDE.md",
   "plan_review": {

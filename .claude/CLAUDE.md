@@ -123,7 +123,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 ## Naming Patterns
 
 - Name a Kotlin file after its main declaration in PascalCase
-- Put one command slice in one file `<Command>Slice.kt` under `command/slice/<lowercasecommand>/`. The file holds the key
+- Put one command slice in one file `<Command>Slice.kt` under `command/slice/<lowercasecommand>/` (ADR-0026). The slices
 - Put a command, its sealed result and its `<Name>Rejection` table in one file named after the command
 - Give a test class the suffix of its suite and no other suite suffix: `*Test` in `src/test`, `*ComponentTest` in
 - Name golden event files `golden/events/<EventName>-v<version>.json`, one per event version
@@ -133,7 +133,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Put test fixtures in a `fixtures` sub-package
 - Name command-service packages by role: `slice.<command>` for business rules, the root `slice` package for helpers
 - Put diagnostics events in the `diagnostics` sub-package of the events module
-- Use flat Gradle project names (`:contracts-kernel`, `:command-service`, `:code-rules`) and map them to nested
+- Use flat Gradle project names (ADR-0009), such as `:contracts-kernel`, `:command-service` and `:code-rules`, mapped to
 - Use camelCase in production code. Backticked prose names are for test sources only. A production function with a
 - Name `@EventSourcingHandler` methods `on(event: X)`. When the handler needs no field of the event, declare it without
 - Name the companion `@EventCriteriaBuilder` method `criteria(id)`. Annotate it `@JvmStatic` (ADR-0026).
@@ -161,7 +161,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Fix formatting with `mise x -- ./gradlew spotlessApply --console=plain`. `spotlessCheck` gates every change. The
 - Use trailing commas in multi-line argument and parameter lists. ktfmt keeps them, and the sources use them throughout.
 - Compile with `allWarningsAsErrors`, `-Xjsr305=strict` and `-Xjspecify-annotations=strict`, on the JDK that
-- detekt 2.0.0-alpha.6 runs type-resolved on every compilation (`detektMain`, `detektTest`, `detektTestFixtures`,
+- detekt 2.0.0-alpha.6 runs with the rule set of ADR-0035 in `config/detekt/detekt.yml`, type-resolved on every
 - Dokka runs as part of `check` and fails on warnings (`dokka { dokkaPublications.html { failOnWarning.set(true) } }`),
 - Qodana must report zero problems (`qodana.yaml`, `scripts/qodana.sh`, ADR-0018). It analyses the committed HEAD.
 - Never add a suppression annotation, a baseline, an exclude entry, a disabled test, a skipped task or a relaxed
@@ -174,7 +174,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 
 - Write one block of explicit imports, sorted lexicographically as ktfmt writes it (`io.github...`, `io.kotest...`,
 - Resolve a name clash with an import alias: `import org.axonframework.messaging.eventstreaming.Tag as AxonTag` next to
-- Contracts production sources import no Spring and no Jackson 3 runtime. They import only the annotation packages of
+- Contracts carry framework annotations as metadata only (ADR-0038,
 - A slice imports nothing from another slice and nothing from the cross-cutting packages `capture`, `retry` and
 - Production messages live in the contracts module of their kind: commands in `:contracts-commands`, events in
 - Keep a dependency that only the runtime needs off the compile classpath of the suites with
@@ -182,15 +182,14 @@ A reference implementation of the classic "students subscribe to courses" domain
 - A version held back for an upstream defect carries an `UPSTREAM:` comment in the catalog and a Renovate rule that
 
 ## Domain and Messaging Patterns
-
-- Every `@Event`, `@Command` and `@Query` declares `namespace`, `name` and `version` as named arguments. `name` equals
+- Every `@Event`, `@Command` and `@Query` declares its namespace, name and version explicitly (ADR-0042,
 - Every `@EventTag` key references the `Tags` registry. Only diagnostics events carry `Tags.DECISION`, and they carry no
 - Give event properties permissive types only: IDs, `String`, `Int`, `Long`, `Boolean`, their collections and nullable
 - List every event class in `EventCatalogue`
 - Restrict criteria types with `eventName<T>()`, which reads the `@Event` annotation, and never with a string literal
-- Each slice holds exactly one decision model, the class annotated `@EventSourced`, whose whole consistency boundary is
+- Each slice holds exactly one decision model, the `@EventSourced` class of ADR-0026 (`SliceArchitectureTest.kt`), with
 - Write a handler as a single expression over the decision model: a `when` for several rules, an `if`/`else` for one.
-- Keep only the business rule in a slice. Interceptors and decorators that
+- Keep only the business rule in a slice (ADR-0026). Interceptors and decorators that
 - Generate UUIDs only through the kernel `UuidGenerator` (UUIDv7). `UuidGeneratorIdentifierFactory` is the only
 - Decorate Axon registries instead of replacing them (`registry.registerDecorator(CommandBus::class.java, ORDER) { config, _, bus -> ... }`),
 - Bind service settings to a `@ConfigurationProperties` data class with defaults, validated in `init` so a bad value
@@ -218,7 +217,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 ## Comments
 
 - Explain why, and cite the decision or requirement ID behind the code (`D-16`, `SUBS-03`, `ADR-0026`, `INFRA-09`), as
-- Mark every workaround of a third-party defect with an `// UPSTREAM: UP-NNNN <one-line reason>` comment on its own line
+- Mark every workaround of a third-party defect with an `// UPSTREAM: UP-NNNN <one-line reason>` comment (ADR-0013,
 - Put a leading `//` paragraph above every block of a convention plugin that explains what it wires and why
 - Comment every configuration value whose reason is not obvious, in YAML, TOML and properties files too
 - Document every public class, function and property in production and `testFixtures` code with KDoc written in full
@@ -249,7 +248,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Keep temporary paths in script-level globals and remove them with an `EXIT` trap that `main` registers before it
 - Validate every input variable first, with a message that names the variable and not its value, so an unset or bad
 - Set `defaults.run.shell: bash` in a workflow, so GitHub runs every step with `-e -o pipefail` and a failing producer
-- Put the decision and parsing logic of a CI policy in a tested script, never in an inline `run:` body, and let the
+- Put the decision and parsing logic of a CI policy in a tested script, never in an inline `run:` body (event values
 - Write for macOS bash 3.2, the `bash` that is first on the local `PATH`: no associative arrays, no expansion of a
 - Fix a shellcheck finding in the code, never with a `disable` directive. For an intentional dollar sign in a
 <!-- GSD:conventions-end -->
@@ -288,14 +287,13 @@ A reference implementation of the classic "students subscribe to courses" domain
 | `ArchitectureScopes`, `KotlinCodeView`, `SuppressAnnotation` | Repository-wide Konsist scopes and source views shared by the rule suites | `tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/` |
 
 ## Pattern Overview
-
-- **One narrow decision model per slice (ADR-0026).** `SubscriptionDecision.criteria` in `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt:141` is `EventCriteria.either(course axis, student axis)`. Each axis is restricted by `andBeingOneOfTypes(eventName<...>())` to the event types the model folds.
+- **One narrow decision model per slice (ADR-0026).** `SubscriptionDecision.criteria` in `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt:141` is `EventCriteria.either(course axis, student axis)`.
 - **Composite decision keys** are plain `data class`es (`NewCourseKey`, `SubscriptionId`, `EnrolmentKey`), never value classes. They are resolved by an `EntityIdResolver` named in `@InjectEntity(idResolver = ...)`. A single-ID command uses `@TargetEntityId` on the command and `@EventSourced(idType = UUID::class)` (UP-0005, `slice/registerstudent/RegisterStudentSlice.kt:37`).
-- **Always-initialised models.** Every decision model has exactly one `@ForcedEntityCreator` constructor (UP-0014), so a decision with no prior events still appends with a condition.
+- **Always-initialised models (ADR-0026, UP-0014).** Every decision model has a `@ForcedEntityCreator` constructor, so a decision with no prior events still appends with a condition.
 - **Business failures are values.** Handlers return a sealed result (`SubscribeResult.Subscribed` / `SubscribeResult.Rejected(code)`) and append through `EventAppender`. Rules are checked in a fixed order in a `when` expression (D-16).
-- **Handlers hold only business rules (D-10, D-26).** `SliceArchitectureTest` fails the build if a slice imports `command.capture`, `command.retry`, `command.idempotency` or another slice.
+- **Handlers hold only business rules (ADR-0026, D-10, D-26).** `SliceArchitectureTest` fails the build when a slice breaks it.
 - **Location transparency (D-28).** Commands arrive over Axon Server. The service exposes no command REST API.
-- **Contracts are framework-free at runtime (ADR-0009 D-04, D-44).** Axon and Jackson are `compileOnly` annotation dependencies only. `ContractsArchitectureTest` enforces it.
+- **Contracts carry framework annotations as metadata only (ADR-0038).** `ContractsArchitectureTest` enforces it.
 - **Upstream workarounds are marked** `// UPSTREAM: UP-NNNN` (also `# UPSTREAM:` in `gradle/libs.versions.toml`, `renovate.json5`) and tracked in `docs/upstream/` (ADR-0013). `checkUpstreamRecords` validates the markers.
 
 ## Layers
@@ -307,7 +305,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Used by: every other contracts module, `:serialization-jackson`, `:command-service`.
 - Purpose: Commands with their sealed results and rejection tables; events; queries (empty).
 - Location: `backend/contracts/commands/src/main/kotlin/io/github/aanbrn/courses/contracts/commands/` (`CreateCourse.kt`, `RegisterStudent.kt`, `SubscribeStudent.kt`, `UnsubscribeStudent.kt`, `CommandOverloaded.kt`), `backend/contracts/events/src/main/kotlin/io/github/aanbrn/courses/contracts/events/` (`CourseEvents.kt`, `StudentEvents.kt`, `EventCatalogue.kt`, `diagnostics/DecisionRecorded.kt`), `backend/contracts/queries/` (build script only).
-- Depends on: `:contracts-kernel` (`api`), Axon/Jackson annotations (`compileOnly`: commands use `axon-messaging`, `axon-modelling`, `jackson-annotations`; events use `axon-messaging`, `axon-eventsourcing`; queries use `axon-messaging`). Commands and events do not depend on each other (D-02).
+- Depends on: `:contracts-kernel` (`api`), Axon/Jackson annotations (`compileOnly`, ADR-0038: commands use `axon-messaging`, `axon-modelling`, `jackson-annotations`; events use `axon-messaging`, `axon-eventsourcing`; queries use `axon-messaging`). Commands and events do not depend on each other (D-02).
 - Used by: `:command-service`; later the query service (events + queries) and the BFF (commands + queries).
 - Purpose: The one Jackson 3 mapper shared by services (TypeID strings, `Capacity` as number, sealed results).
 - Location: `backend/serialization-jackson/src/main/kotlin/io/github/aanbrn/courses/serialization/CoursesJsonModule.kt`
@@ -344,8 +342,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 
 - Purpose: The minimal state one invariant needs.
 - Examples: `CourseCreationDecision` + `NewCourseKey` (`slice/createcourse/CreateCourseSlice.kt`), `StudentRegistrationDecision` (`slice/registerstudent/RegisterStudentSlice.kt`), `SubscriptionDecision` + `SubscriptionId` (`slice/subscribe/SubscribeStudentSlice.kt`), `EnrolmentDecision` + `EnrolmentKey` (`slice/unsubscribe/UnsubscribeStudentSlice.kt`).
-- Pattern: `@EventSourced(idType = ...)` class with a single `@ForcedEntityCreator` constructor, `private set` state, `@EventSourcingHandler` folds, and a companion `@JvmStatic @EventCriteriaBuilder fun criteria(key)` built from `Tag.of(Tags.X, id.toString())` and `andBeingOneOfTypes(eventName<E>())`:
-
+- Pattern: the decision model of ADR-0026, as in this example from `slice/createcourse/CreateCourseSlice.kt`:
 ```kotlin
 
 ```
@@ -389,14 +386,14 @@ A reference implementation of the classic "students subscribe to courses" domain
 ## Architectural Constraints
 
 - **Threading:** Axon units of work are asynchronous (`CompletableFuture`/`MessageStream`). Conflict retries run on `ConflictRetryExecutor` (4 daemon threads, closed last at `Phase.EXTERNAL_CONNECTIONS`, waits up to 10 s for scheduled retries; `CommandServiceConfigurationEnhancer.kt:174`). Decision records are published by one daemon worker.
-- **Retry composes futures only:** `ConflictRetryingCommandBus` replaces Axon's `RetryingCommandBus` + `AsyncRetryScheduler` until a release fixes UP-0026 (a retry whose dispatch throws never completes) and must build no message stream (UP-0021). It keeps the same `RetryPolicy`, so switching back changes no decision.
+- **Retry composes futures only (ADR-0024):** `ConflictRetryingCommandBus` builds no message stream (UP-0021) and replaces Axon's retry chain until UP-0026 is fixed (`retry/ConflictRetry.kt`).
 - **Global state:** `UuidGenerator.instance` (lazy `ServiceLoader` singleton in `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/UuidGenerator.kt`) and `AxonServerEnvironment`/`PostgresEnvironment` objects in `backend/test-support`. Other shared components are registered in the Axon `ComponentRegistry`.
 - **Circular imports:** None. The capture/publisher cycle (recorder → engine → event store) is broken by lazy lookups in `DecisionRecordPublisher.forConfiguration`.
 - **Explicit enhancer registration:** `CommandServiceConfigurationEnhancer` has no `META-INF/services` entry, so it never applies to another service's configuration on the classpath.
-- **No `RetryScheduler` component:** Registering one adds Axon's dispatch-side retry on top of the handling-side retry (`retry/ConflictRetry.kt:32`).
+- **No `RetryScheduler` component (ADR-0024):** The enhancer registers none (`retry/ConflictRetry.kt:32`).
 - **A `DecisionRecorder` is mandatory:** `RecorderGuard` resolves it at `Phase.EXTERNAL_CONNECTIONS`, so a missing recorder stops startup.
 - **New state-changing commands must be added to `STATE_CHANGING_COMMANDS`** (`idempotency/CommandOutcomes.kt:23`). `CommandOutcomesTest` fails when one is missing.
-- **Test fixtures hold only test helpers (ADR-0010).** Code that any `main` needs lives in `main`. `checkTestFixtures` (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/TestFixturesCheck.kt`) fails the build otherwise.
+- **Test fixtures hold only test helpers (ADR-0010).** `checkTestFixtures` (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/TestFixturesCheck.kt`) fails the build otherwise.
 - **Architecture rules fail the build:** Konsist suites in `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/` (`SliceArchitectureTest`, `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`, `EventsPackageArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`, `CatalogueArchitectureTest`, `EventModelPageArchitectureTest`, `BackendScopeSanityArchitectureTest`) and repository rules in `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/` (no compiler or detekt suppressions, `@Suppress` reasons, no container image literals, test naming, scope sanity).
 - **No suppressions or baselines:** see `.claude/skills/verify-touched-modules/SKILL.md`.
 
@@ -433,6 +430,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 
 | Skill | Description | Path |
 |-------|-------------|------|
+| codebase-map-citations | How a document of the codebase map is written in this repository, by starting from the committed document, keeping the lines that others rely on and citing the owner of a rule instead of restating it. Use it when a gsd-codebase-mapper writes or updates a map document in /gsd-map-codebase, when a map document is edited by hand, and when the diff of a regenerated map is checked. | `.claude/skills/codebase-map-citations/SKILL.md` |
 | dependency-conflict-resolver | Diagnose and resolve Gradle and Spring classpath conflicts, version drift, and binary incompatibilities in Kotlin applications. Use when `NoSuchMethodError`, `ClassNotFoundException`, linkage errors, duplicate logging bindings, Jackson or Hibernate mismatches, or BOM-versus-explicit-version conflicts appear, and the fix must respect the repository's real version authorities. | `.claude/skills/dependency-conflict-resolver/SKILL.md` |
 | dynamic-consistency-boundaries | > Explain and reason about Dynamic Consistency Boundaries (DCB) and how Axon Framework 5 and Axon Server implement them. Use when the user asks about "DCB", "dynamic consistency boundary", "consistency boundary", "killing the aggregate", modeling consistency across multiple entities, "EventCriteria", "@EventCriteriaBuilder", "@EventTag", "@EventSourcedEntity", "Tag", tags vs streams, "AppendCondition", "SourcingCondition", "ConsistencyMarker", optimistic concurrency in the event store, how to choose a consistency boundary, why an aggregate is too big or too small, or how Axon Server's DCB event store (dcb.proto) sources and appends events with criteria. | `.claude/skills/dynamic-consistency-boundaries/SKILL.md` |
 | orchestrate-gsd | How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when a CI check or the post-merge gate fails, when recording the dispositions of a code review, when running /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step. | `.claude/skills/orchestrate-gsd/SKILL.md` |
