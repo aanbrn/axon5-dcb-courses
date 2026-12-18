@@ -1,9 +1,10 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-18"
 decision-makers:
   [
     "repository author (interim retrospective of phases 1-3 of 2026-12-14, recorded by quick task 261215-i6k, moved by quick task 261216-k8z)",
+    "repository author (requirement CICD-03, the rule on action pins moved from ADR-0001 by quick task 261217-kf3)",
   ]
 ---
 
@@ -22,11 +23,13 @@ workflow is attacked or misused:
 - an event value that is expanded into a `run:` script;
 - repository text in the log that the runner reads as a workflow command;
 - a permission that nobody can explain;
-- runs of one workflow that pile up.
+- runs of one workflow that pile up;
+- a third-party action whose tag or branch its owner moves to other code, which every workflow that names the reference
+  then runs.
 
 zizmor checks workflows in three personas: default, pedantic and auditor. The CI `lint` job gates on the default one.
-Plans 01-09, 01-10, 01-12, 02-18 and 02-24 met each of these cases. The question is which rules every workflow keeps
-beyond its grants, and how each is checked.
+Plans 01-09, 01-10, 01-12, 02-18 and 02-24 met the first five of these cases, and requirement CICD-03 names the sixth.
+The question is which rules every workflow keeps beyond its grants, and how each is checked.
 
 ## Considered Options
 
@@ -41,7 +44,7 @@ Chosen option: "both personas clean, with the rules for reporting jobs, event va
 pedantic persona reports what the default persona suppresses, and because the rule on secrets has to name the jobs it
 can hold for: the Gradle jobs of `ci.yml` run pull-request code and need the optional cache encryption key.
 
-Five rules apply to every workflow:
+Six rules apply to every workflow:
 
 - **zizmor personas.** Every workflow passes the default and the pedantic persona of zizmor with no finding. The `lint`
   job runs the default persona, so the pedantic run,
@@ -61,11 +64,14 @@ Five rules apply to every workflow:
   `::error::` and `::set-output` lines and an encoded `%0A` line; for a block, its test feeds a line that looks like a
   workflow command and checks that the line stays inside the block. A retry announcement is fixed text, never command
   output.
+- **Action pins.** Every third-party action is pinned by full commit SHA with a version comment.
 
 ### Consequences
 
 - Good, because a workflow change meets the pedantic findings before merge although CI gates only the default persona.
 - Good, because no event value and no repository text in the log can turn into a script or a workflow command.
+- Good, because an owner who moves a tag or a branch cannot change the code that a workflow runs, and a new version
+  arrives only as a pull request that changes the pin.
 - Bad, because the pedantic run is a review duty and not a gate, so a review that skips it lets a finding through.
 - Bad, because the two secrets that the auditor persona names stay outside a dedicated environment.
 - Bad, because the reporting-job rule does not cover the Gradle jobs, which run pull-request code with the optional
@@ -73,13 +79,17 @@ Five rules apply to every workflow:
 
 ### Confirmation
 
-Two rules have an automated check and the rest are review duties.
+Three rules have an automated check and the rest are review duties.
 
 - Automated: the zizmor step of the CI `lint` job runs the default persona, and a finding fails the job. The shell
   tests of the scripts that write untrusted text feed the injection lines of the log rule for the form each script uses,
   so a script of that kind without such a test is incomplete.
-- Review duty: the pedantic run, the accepted auditor findings, the shape of a reporting job and the injection test of
-  a new script.
+- Automated, for the action pins: the same step fails on an action that is referenced by a tag or a branch, because the
+  `unpinned-uses` audit of the pinned zizmor requires a full commit SHA for every action by default, and on a version
+  comment that names another version than the pinned commit (`ref-version-mismatch`, which the step reports because it
+  runs online with a token).
+- Review duty: the pedantic run, the accepted auditor findings, the shape of a reporting job, the injection test of a
+  new script and a missing version comment, which only the pedantic persona reports.
 
 No check runs the pedantic or the auditor persona.
 
@@ -122,3 +132,10 @@ No check runs the pedantic or the auditor persona.
   same day: a listing inside a `::stop-commands::` block whose token is random per run.
   `scripts/ci/functional-test-inputs.sh` already wrote its file listing that way (ADR-0033), while the rule named only a
   fixed prefix and escaping.
+- The update of 2026-12-18 (quick task 261217-kf3) moved the rule on action pins here from the first Decision Outcome
+  bullet of ADR-0001, which stated it since phase 1 for requirement CICD-03, because it changes with supply chain
+  practice and not with the token permissions or the required contexts (ADR-0029, Rule 1); the rule did not change.
+  Measured on that day with zizmor 1.33.1: an action referenced by a tag fails in the default and the pedantic persona;
+  an action pinned by commit SHA passes with a correct version comment; without a version comment it passes the default
+  persona and only the pedantic persona reports it; with a comment that names another version it fails in both personas.
+  The last two results need the online run with a token, which the `lint` job has.

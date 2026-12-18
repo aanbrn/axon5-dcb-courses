@@ -1121,7 +1121,7 @@ to the base commit passed.
   runs prove the managers, the proposed updates and the grouping. Labels, the cooldown status check and automerge after
   the required checks show only on the first hosted run.
 - GitHub Actions updates. With `helpers:pinGitHubActionDigestsToSemver`, an action that is pinned by commit SHA with a
-  version comment ([ADR-0001](adr/0001-workflow-permissions-and-required-checks.md)) is updated as a minor or patch
+  version comment ([ADR-0040](adr/0040-workflow-hardening-rules.md)) is updated as a minor or patch
   update, not as a digest update. The automerge rule for Actions digests (D-12) therefore fires only for an action that
   is pinned to a branch or not pinned yet, and a person merges the Action updates.
 - Gradle wrapper validation. `.github/workflows/gradle-wrapper-validation.yml` checks `gradle/wrapper/gradle-wrapper.jar`
