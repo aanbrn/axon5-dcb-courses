@@ -12,7 +12,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/pull/4995",
   ]
 reported: "2026-11-23"
-updated: "2026-12-18"
+updated: 2026-12-18
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -3024,6 +3024,8 @@ Draft reply to review 6396867460:
 >
 > _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 
+Posted on 2026-12-18 at 10:55:00Z as [comment 7838267282](https://github.com/AxonIQ/AxonFramework/pull/4995#issuecomment-7838267282), read back equal.
+
 The body of #5387 says that a mangled getter "is keyed by the property name, and such a function is keyed as if its name
 were not mangled", which `b58282f64e` makes false, and counts 41 tests where there are 44. The body edit replaces the
 first by "is keyed as `AnnotationBasedTagResolver` keys it with only the `-<hash>` removed (`courseId`), and so is such a
@@ -3045,8 +3047,12 @@ a `@JvmExposeBoxed` getter with the hook and the narrower exception for value cl
 
 ### Next steps (2026-12-18)
 
-1. After the author approves: push both branches as fast-forwards, post the reply in forum topic 6865 (UP-0032) first,
-   then the comment and the replies above, edit the body of #5387, and re-request the review of MateuszNaKodach.
+1. Done on 2026-12-18 after the author's approval: `8619ea95a4..d532230b8c` pushed as a fast-forward, the forum reply
+   posted first (UP-0032), then the [comment](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7838256723) at 10:54:33Z, the six
+   inline replies (4976402132, 4976402522, 4976402939, 4976403369, 4976403752, 4976404063) and the body edit; every
+   text read back equal to the approved one. The review request through the API returned 404 for a contributor from a
+   fork, so the author's agent pressed "Re-request review from MateuszNaKodach" in the author's signed-in browser
+   session; the pull request now awaits MateuszNaKodach, `hatzlj` and `schananas`.
 2. When `smcvb` agrees to the hook: switch this pull request to it, with an enum entry and a `@JvmExposeBoxed` getter
    tagged through core, and update the guide section and the body. If he declines, keep the member handling and accept
    both as core does.

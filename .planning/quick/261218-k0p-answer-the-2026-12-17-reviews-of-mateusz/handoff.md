@@ -1,6 +1,6 @@
 # Handoff of quick task 261218-k0p
 
-State at the end of the task, before the author's approval. Nothing is pushed or posted.
+State at the end of the task: everything below was pushed and posted on 2026-12-18 after the author's approval.
 
 - #5392 fork branch `enhancement/5372/resolve-record-component-once` in `/Users/afanasyev/.cache/af-5372/wt`: published
   head `a4367c291d`, local commits `c75863c106`, `4ef6c89278`, `c4dd063f8b`. Drafts in `review/drafts/` of that

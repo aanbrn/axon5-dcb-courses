@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865"]
 reported: "2026-12-11"
-updated: "2026-12-18"
+updated: 2026-12-18
 ---
 
 # UP-0032: `AnnotationBasedTagResolver` has no written contract for the members and values it tags
@@ -469,6 +469,11 @@ Draft reply to `davidjones`:
 > There's no rush, but I'd welcome the view of anyone from the Axon Framework team here.
 >
 > _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Posted on 2026-12-18 at 10:54:07Z after the author's approval, as
+[post 3](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865/3) in reply to post 2, from the
+author's signed-in browser session through the Discourse `POST /posts.json` call, as on 2026-12-11; the author signed in
+themselves. Read back from `/raw/6865/3`, it equals the draft above.
 
 Next step: when the team answers, the documentation and tests of both resolvers follow the contract the answer gives
 (UP-0004 for #5387).

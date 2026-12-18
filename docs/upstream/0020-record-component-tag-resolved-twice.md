@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372", "https://github.com/AxonIQ/AxonFramework/pull/5392"]
 reported: "2026-12-04"
-updated: "2026-12-18"
+updated: 2026-12-18
 ---
 
 # UP-0020: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice
@@ -1006,3 +1006,9 @@ Draft reply to 4966573119:
 > The resolver tests pass unchanged.
 >
 > _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Publication on 2026-12-18, after the author's explicit approval: `a4367c291d..c4dd063f8b` was pushed to the fork
+branch as a fast-forward, the four inline replies above were posted (4976405679, 4976406034, 4976406389, 4976406746)
+and the body edit applied, each read back equal to the approved text. The review of MateuszNaKodach was re-requested
+through the "Re-request review" button in the author's signed-in browser session, because the API returns 404 for a
+contributor from a fork. Next step: wait for his review and the maintainers' decision on the merge order with #5387.
