@@ -379,8 +379,9 @@ A reference implementation of the classic "students subscribe to courses" domain
 - `./gradlew renderDiagrams` / `checkDiagrams`: renders `.mmd` sources to light/dark SVG and checks drift (ADR-0017).
 - `./gradlew doctor` / `scripts/doctor.sh`: environment checks, including `testcontainersProbe` (`tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt`).
 - `scripts/qodana.sh`: the Qodana gate (`qodana.yaml`, `.qodana/profiles/courses.xml`).
-- `.github/workflows/ci.yml`: jobs `build`, `integration-test`, `functional-test`, `compose-smoke`, `lint`, `doctor`, `upstream-records`, `secrets`, `qodana`, aggregated by `ci-success`.
+- `.github/workflows/ci.yml`: jobs `build`, `integration-test`, `functional-test`, `compose-smoke`, `lint`, `doctor`, `upstream-records`, `secrets`, `qodana`, `dependency-review` (ADR-0045), aggregated by `ci-success`.
 - `.github/workflows/governance.yml`: `governance` and `governance-success` (branch naming, governed paths).
+- `.github/workflows/dependency-submission.yml`: `generate` and `submit`, the Gradle dependency graph of `main` and of pull requests from branches of this repository (ADR-0045).
 - Also `codeql.yml`, `scorecard.yml`, `gradle-wrapper-validation.yml`, `labels.yml`, `settings-drift.yml`.
 
 ## Architectural Constraints
