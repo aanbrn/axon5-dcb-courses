@@ -158,7 +158,6 @@ Recent decisions affecting current work:
 - [2026-12-15] [testing] Test or bound the NFKC course name length on Axon Server — [todo file](.planning/todos/pending/2026-12-15-test-or-bound-the-nfkc-course-name-length-on-axon-server.md)
 - [2026-12-16] [tooling] Check Markdown anchor links — [todo file](.planning/todos/pending/2026-12-16-check-markdown-anchor-links.md)
 - [2026-12-16] [upstream] Implement the GSD section fingerprint after PR 7103 merges — [todo file](.planning/todos/pending/2026-12-16-implement-the-gsd-section-fingerprint-after-pr-7103-merges.md)
-- [2026-12-16] [governance] Reconcile the unattributed-changes approval of the live main ruleset — [todo file](.planning/todos/pending/2026-12-16-reconcile-the-unattributed-changes-approval-of-the-live-ruleset.md)
 - [2026-12-16] [upstream] Resume the GSD embed-mode fix PR after 7103 and 7127 merge — [todo file](.planning/todos/pending/2026-12-16-resume-the-gsd-embed-mode-fix-pr-after-7103-and-7127-merge.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7107-map-codebase-claude-md-refresh.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7119 fenced-block blank lines — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7119-fenced-block-blank-lines.md)
@@ -166,14 +165,6 @@ Recent decisions affecting current work:
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
 - [2026-12-17] [backend] Keep axoniq-testcontainer off the runtime classpath — [todo file](.planning/todos/pending/2026-12-17-keep-axoniq-testcontainer-off-the-runtime-classpath.md)
 - [2026-12-17] [ci] Keep the TestKit dependency cache from growing — [todo file](.planning/todos/pending/2026-12-17-keep-the-testkit-dependency-cache-from-growing.md)
-- [2026-12-17] [ci] Name CI jobs in one style — [todo file](.planning/todos/pending/2026-12-17-name-ci-jobs-in-one-style.md)
-- [2026-12-17] [ci] Review the dependencies a pull request brings — [todo file](.planning/todos/pending/2026-12-17-review-the-dependencies-a-pull-request-brings.md)
-- [2026-12-18] [tooling] Check the ADR-0044 glosses in upstream-contribution and the tooling page — [todo file](.planning/todos/pending/2026-12-18-check-the-adr-0044-glosses-in-upstream-contribution-and-the.md)
-- [2026-12-18] [docs] Cite ADR-0013 for the product key in the upstream-record template — [todo file](.planning/todos/pending/2026-12-18-cite-adr-0013-for-the-product-key-in-the-upstream-record-tem.md)
-- [2026-12-18] [docs] Cite ADR-0036 for what lint.sh runs in the contributing guide — [todo file](.planning/todos/pending/2026-12-18-cite-adr-0036-for-what-lint-sh-runs-in-the-contributing-guid.md)
-- [2026-12-18] [tooling] Cite ADR-0044 for the length rule in the writing-for-readers skill — [todo file](.planning/todos/pending/2026-12-18-cite-adr-0044-for-the-length-rule-in-the-writing-for-readers.md)
-- [2026-12-18] [ci] Give the zizmor token rule one owner — [todo file](.planning/todos/pending/2026-12-18-give-the-zizmor-token-rule-one-owner.md)
-- [2026-12-18] [planning] Make the remaining Key Decisions rows cite their owners — [todo file](.planning/todos/pending/2026-12-18-make-the-remaining-key-decisions-rows-cite-their-owners.md)
 
 ### Blockers/Concerns
 
@@ -478,6 +469,7 @@ Recent decisions affecting current work:
 | 261218-ts7 | Give the zizmor token rule one owner in ADR-0036 and reduce the copies in docs/tooling.md, scripts/lint.sh and ci.yml to pointers (todo .planning/todos/pending/2026-12-18-give-the-zizmor-token-rule-one-owner.md) | 2026-12-18 | f9d0e809 | .planning/quick/261218-ts7-give-the-zizmor-token-rule-one-owner-in-adr-0036-and-reduce |
 | 261218-ts8 | Make the remaining Key Decisions rows of .planning/PROJECT.md cite their owners (todo .planning/todos/pending/2026-12-18-make-the-remaining-key-decisions-rows-cite-their-owners.md) | 2026-12-18 | 8ca0f213 | .planning/quick/261218-ts8-make-the-remaining-key-decisions-rows-of-planning-project-md |
 | 261218-ts9 | Check the ADR-0044 glosses in the upstream-contribution skill and docs/tooling.md and keep only those that name the rule (todo .planning/todos/pending/2026-12-18-check-the-adr-0044-glosses-in-upstream-contribution-and-the.md) | 2026-12-18 | 14fbd997 | .planning/quick/261218-ts9-check-the-adr-0044-glosses-in-the-upstream-contribution-skil |
+| 261218-ts1 | Name CI jobs in one style: state the job-naming rule in its owner ADR and rename the imperative job names, after checking that nothing refers to a job by its display name (todo .planning/todos/pending/2026-12-17-name-ci-jobs-in-one-style.md) | 2026-12-18 | 5f180629 | .planning/quick/261218-ts1-name-ci-jobs-in-one-style-state-the-job-naming-rule-in-its-o |
 
 ## Deferred Items
 

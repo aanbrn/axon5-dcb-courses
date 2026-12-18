@@ -4,13 +4,13 @@
   "created_at": "2026-12-18T14:26:25.321Z",
   "options": {},
   "base_revision": "f6adeb970bf12d3f74abff79d92f4e060f78d9d8",
-  "head_revision": "4c10c84e0305bb6ad472e55bf94f243875d20986",
+  "head_revision": "cdd8eaa0b13125900ee5ba02d3ced8a7c68edbf7",
   "items": [
     {
       "quick_id": "261218-ts1",
       "client_id": null,
       "description": "Name CI jobs in one style: state the job-naming rule in its owner ADR and rename the imperative job names, after checking that nothing refers to a job by its display name (todo .planning/todos/pending/2026-12-17-name-ci-jobs-in-one-style.md)",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [
         "261218-ts2"
       ],
@@ -31,7 +31,7 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 2,
-      "commit": null,
+      "commit": "5f180629",
       "failure_reason": null
     },
     {
