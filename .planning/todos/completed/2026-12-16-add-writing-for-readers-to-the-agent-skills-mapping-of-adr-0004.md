@@ -19,3 +19,12 @@ that addition. ADR-0014 called the skill unmapped; that statement left with the 
 
 Bring the mapping list of ADR-0004 in line with `.planning/config.json` with a dated update note, or, if the mapping is
 better owned by the config file alone, replace the list with a citation of it. Apply the review question of ADR-0029.
+
+## Outcome
+
+2026-12-17, quick task 261217-kf6: the `agent_skills` decision of ADR-0004 now names `writing-for-readers` for
+`gsd-executor` and `gsd-doc-writer`, with a reason per agent, the author's addition of 2026-12-12 in the dated prose and
+a dated update note in More Information. The list stays in the record and is not replaced by a citation of
+`.planning/config.json`: each row gives the reason an agent gets its skills, which the JSON file cannot hold, and
+ADR-0004 puts a key's decision and reason in its own record. `.planning/config.json` and
+`governance/gsd-config-policy.json` did not change. The ADR-0029 review question found no "no" for the changed decision.
