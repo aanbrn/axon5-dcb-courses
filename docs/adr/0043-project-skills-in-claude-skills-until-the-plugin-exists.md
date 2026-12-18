@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-18"
 decision-makers: ["repository author"]
 ---
 
@@ -26,7 +26,7 @@ The question is where they live until the plugin arrives, and on what terms.
 
 - Tracking each project skill in `.claude/skills/` until the plugin of AIDEV-02 exists (chosen on 2026-11-30 for
   `verify-touched-modules`, and on the same terms on 2026-12-10 for `upstream-contribution`, `orchestrate-gsd` and
-  `reconcile-knowledge`, and on 2026-12-12 for `writing-for-readers`).
+  `reconcile-knowledge`, on 2026-12-12 for `writing-for-readers` and on 2026-12-17 for `codebase-map-citations`).
 - Building the plugin now, ahead of Phase 8 (weighed on 2026-11-30).
 - A directory outside `.claude/` that only GSD's `agent_skills` reads (weighed on 2026-11-30).
 - Keeping the content of the three skills of 2026-12-10 in Claude Code memory on one machine (weighed on 2026-12-10).
@@ -46,7 +46,7 @@ Each project skill is a project-owned `SKILL.md` under `.claude/skills/<name>/`,
 the tracked `.claude/` files of ADR-0014 until the plugin of AIDEV-02 exists. A further project skill before the plugin
 is admitted on the same terms by a decision of the author that this ADR records.
 
-The amendment: AIDEV-02 names the five skills below as an interim exception, and AIDEV-03 covers the project skills as a
+The amendment: AIDEV-02 names the six skills below as an interim exception, and AIDEV-03 covers the project skills as a
 group. `.planning/REQUIREMENTS.md` says so.
 
 ### The admitted skills
@@ -69,6 +69,12 @@ group. `.planning/REQUIREMENTS.md` says so.
   walls of correct terms and analysis, and reviews that asked for evidence made them longer (UP-0026 and UP-0031). No
   community skill covers the pattern: the closest cover about two of its five points and are single-author or carry no
   licence file, so the project writes its own and credits the ideas it adapts, with no text copied.
+- **`codebase-map-citations` (2026-12-17).** A single `SKILL.md`: how a document of the codebase map is written, by
+  starting from the committed document, keeping the lines that others rely on and citing the owner of a rule instead of
+  restating it. Every `gsd-codebase-mapper` spawn loads it through `agent_skills` (ADR-0004). The mappers write each
+  document fresh and read neither the committed map nor the owners of the rules, the map is regenerated at the start of
+  every phase, and `agent_skills` is the only project-controlled input of a mapper, so the instruction has to be a
+  skill. The author decided this on 2026-12-17.
 
 ### Controls
 
@@ -131,5 +137,8 @@ plugin reference and the exception goes.
   261216-k8y moved the decision here because it changes for a different reason, the plugin of AIDEV-02 (ADR-0029,
   rule 1). This ADR supersedes that part of ADR-0014. The rules are stated in their current form, and no decision
   changed.
-- Decisions: the author decisions of 2026-11-30, 2026-12-10 and 2026-12-12. Requirements: AIDEV-02 and AIDEV-03.
+- Updated on 2026-12-18 (recorded by quick task 261217-key): the author admitted `codebase-map-citations` on 2026-12-17
+  on the terms above. The rule, the controls and the exit did not change.
+- Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12 and 2026-12-17. Requirements: AIDEV-02 and
+  AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.
