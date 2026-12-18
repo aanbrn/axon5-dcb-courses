@@ -256,11 +256,15 @@ The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `8619
   [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810) on 2026-12-11. The
   answer decides whether the support of companion object members stays. MateuszNaKodach answered on 2026-12-17 to keep what core
   does, which this pull request already does, and asked `smcvb`; the support stays unless `smcvb` decides otherwise.
-- Waiting for the maintainers (review of 2026-12-17): the `protected` hook in core that MateuszNaKodach prefers, or this
-  resolver with an enum entry and a `@JvmExposeBoxed` getter accepted as core accepts them. The author decided on
-  2026-12-18 that the answer in forum topic 6865 (UP-0032) sets the direction: either choice only decides where the
-  member handling lives, not which of core's reflection results are intended, so the comment asks `smcvb` to wait for
-  that answer before choosing. Until then both rejections above stay.
+- Waiting for `smcvb` (review of 2026-12-17): the direction is the `protected` hook in core that the description of
+  this pull request offered under "Alternatives in core", that the author asked about in comment 7605449155 and that
+  MateuszNaKodach built and prefers. The author decided on 2026-12-18 to go that way: the reflection behaviour of
+  `AnnotationBasedTagResolver` whose intent is open stays in core with the hook, while a copy of the member handling
+  would carry it into a second resolver. `smcvb` had leaned in #5328 towards a Kotlin-specific resolver because the
+  draft #5374 changed the behaviour of core, so the comment asks for his OK first. With the hook, an enum entry is
+  tagged as core tags it and a `@JvmExposeBoxed` getter gives the same tag as the property; until then both rejections
+  above stay. Forum topic 6865 (UP-0032) is a separate question about core, and the comment invites both reviewers
+  there.
 
 ## Local CodeRabbit review
 
@@ -2895,14 +2899,14 @@ pull request comments, and built probes on the branch `probe/5387-review-probes`
 problem in his own application, finds the opt-in right, and prefers a `protected` hook in core over the member handling
 of this resolver, which he asked `smcvb` to decide. The live re-read of 2026-12-18 found no answer by `smcvb`.
 
-| Note                   | Ask                                                                      | Answer                                                      |
-| ---------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| 4955430429, 7824671768 | the `protected` hook in core instead of the member handling (to `smcvb`) | wait for the answer in topic 6865; the pull request comment |
-| 4955430630, 7824672203 | static and companion members as core; enum entry and boxed getter        | static members already as core; the rest follows the answer |
-| 4955430837             | key a mangled getter as core does, minus the `-<hash>`                   | `b58282f64e`                                                |
-| 4955431046             | a shorter guide section with three missing facts                         | `d532230b8c`                                                |
-| 4965049366             | the entity id recipes                                                    | `d532230b8c`, both recipes                                  |
-| 4966347274             | tag a value class with its underlying value                              | a separate issue, offered in the reply                      |
+| Note                   | Ask                                                                      | Answer                                                   |
+| ---------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------- |
+| 4955430429, 7824671768 | the `protected` hook in core instead of the member handling (to `smcvb`) | agreed; the pull request comment asks `smcvb` for his OK |
+| 4955430630, 7824672203 | static and companion members as core; enum entry and boxed getter        | static members already as core; the rest with the hook   |
+| 4955430837             | key a mangled getter as core does, minus the `-<hash>`                   | `b58282f64e`                                             |
+| 4955431046             | a shorter guide section with three missing facts                         | `d532230b8c`                                             |
+| 4965049366             | the entity id recipes                                                    | `d532230b8c`, both recipes                               |
+| 4966347274             | tag a value class with its underlying value                              | a separate issue, offered in the reply                   |
 
 - `b58282f64e` keys a getter or function whose JVM name the compiler mangles by core's key with only the `-<hash>`
   removed. `javap` on the test fixtures shows `getURL-27f304c`, `getCourse-id-27f304c` and
@@ -2921,35 +2925,44 @@ of this resolver, which he asked `smcvb` to decide. The live re-read of 2026-12-
 - The idea of tagging with the underlying value changes what a tag holds and needs the matching unwrap when an entity
   loads, so it is answered by the bounded contract of this pull request: the reply proposes a separate opt-in issue and
   asks whether to open it, and the guide gives the recipes meanwhile.
-- The direction (author, 2026-12-18): `AnnotationBasedTagResolver` relies entirely on reflection, which gives
-  non-obvious behaviour, more so in Kotlin, and nobody has said which of it is intended. The hook would not change
-  that, so the comment points both reviewers to forum topic 6865 and asks to wait for its answer before choosing, and
-  the reply on the enum entry admits that rejecting it breaks a payload that core tags today.
+- The direction (author, 2026-12-18): the reflection behaviour of `AnnotationBasedTagResolver`, whose intent nobody
+  from the team has stated, is a problem of core. With the hook it stays there and the Kotlin resolver follows core;
+  a copy of the member handling would make two problems out of one. The hook goes ahead once `smcvb` agrees, and the
+  forum topic, where the review's cases about intent belong, gets its own reply inviting the team. An earlier draft
+  that asked to wait for the forum answer before choosing was dropped: it read the hook as deciding nothing about
+  behaviour, which a fact review showed to be wrong, since with the hook the Kotlin resolver takes core's behaviour.
 
 Draft pull request comment:
 
-> @smcvb @MateuszNaKodach before you choose between the hook and the duplicated member handling: that choice decides where the member handling lives, but not which behaviour it should have.
-> `AnnotationBasedTagResolver` relies entirely on reflection, so tagging follows whatever the compiler puts into a class, and in Kotlin that adds renamed getters, companion members and the boxed getters of `@JvmExposeBoxed` to the Java cases, such as tagged enum entries.
-> Whether core means to tag those is still open; I asked it in the forum topic [Which `@EventTag` behaviours are intended?](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865), with the full list of cases.
-> Either way this resolver ends up repeating core's behaviour, through the hook or by hand, so I'd wait for that answer before choosing; it tells which of these behaviours are worth repeating at all.
-> I'll follow whichever direction you choose then.
+> @smcvb @MateuszNaKodach I'd go with the hook from the alternatives in the description, now that the review has built and measured it: +30/-6 lines in core, and every test of this pull request but the enum entry one passes on it.
+> Core finds tagged members through reflection, so its tags follow whatever the compiler puts into a class, and for several of those results nobody from the Axon Framework team has said yet whether they are intended.
+> With the hook, that question stays in core and the Kotlin resolver simply follows core, while the copy of the member handling in this pull request carries the same question into a second resolver.
+> As the review showed, the hook doesn't have to wait for #5392.
 >
-> Meanwhile I pushed the fix of the default key of a mangled getter and the shorter guide section from your review, with details in the inline replies.
+> @smcvb in #5328 you leaned towards a Kotlin-specific resolver because the draft #5374 changed the behaviour of `AnnotationBasedTagResolver`, so I'd like your OK first: the hook adds two `protected` methods, `readValue` and `defaultKeyOf`, that do what core does today, so its behaviour stays the same and the value class handling stays in the Kotlin module.
+> If you agree, I'll switch this pull request to it.
+>
+> The cases raised in the review, such as tagged enum entries and the `@JvmExposeBoxed` getters, are among those open questions, and the forum topic [Which `@EventTag` behaviours are intended?](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865) lists them with the rest.
+> Your views there would be very welcome.
+>
+> Meanwhile I pushed the fix of the default key of a mangled getter and the shorter guide section from the review, with details in the inline replies.
 >
 > _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 
 Draft reply to 4955430429:
 
-> I answered in the pull request comment to both of you: I'd wait for the answer in the forum topic before choosing.
+> Thanks for building the hook from the description and measuring it. I agree with going that way and asked for the maintainers' OK in the pull request comment, since it touches core.
 >
 > _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 
 Draft reply to 4955430630:
 
-> On enum entries and `@JvmExposeBoxed` getters you're right: rejecting a tagged enum entry breaks a payload that core tags today, even one without a value class.
-> For now this pull request still rejects them. Whether core should tag them is one of the cases in the forum topic, so once the direction from the pull request comment is clear, this resolver will accept them as core does, through the hook or here.
+> On enum entries and `@JvmExposeBoxed` getters you're right: rejecting them breaks payloads that core tags today, and for an enum entry even one without a value class.
+> For now this pull request still rejects both.
+> With the hook, an enum entry is tagged as core tags it, and the boxed getter gives the same tag as the property's own getter, so the property gets one tag instead of core's two.
+> Whether core should tag these at all is one of the cases in the [forum topic](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865).
 >
-> Agreed on the static and companion members of a payload class: they are tagged as core tags them, except that a member whose type is a value class gets its `toString()` and a key without the `-<hash>`.
+> Agreed on the static and companion members of a payload class: in this pull request, and with the hook, they are tagged as core tags them, except that a member whose type is a value class is tagged with the `toString()` of the value class, and the default key of a mangled getter loses the `-<hash>`.
 >
 > _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 
@@ -3025,11 +3038,16 @@ key test, the unused top-level value `courseCriteriaDuringMigration` of the docu
 `PropertyName` on the fixtures `URL` and `` `course-id` `` of the key test, whose names are the input under test; no
 suppression was added, and the author decides on them. Reviews of
 the texts: three fact rounds (fresh agent on Opus and Codex) and three reader rounds, with the stopping rule that the
-third round is the last and its remaining minor findings become caveats for the author.
+third round is the last and its remaining minor findings become caveats for the author. After the author changed the
+direction to the hook, the rewritten forum reply, comment and replies to 4955430429 and 4955430630 had two more rounds
+of the same four passes on 2026-12-18, the second one the last; its findings were applied, among them the exact tags of
+a `@JvmExposeBoxed` getter with the hook and the narrower exception for value class members.
 
 ### Next steps (2026-12-18)
 
 1. After the author approves: push both branches as fast-forwards, post the reply in forum topic 6865 (UP-0032) first,
    then the comment and the replies above, edit the body of #5387, and re-request the review of MateuszNaKodach.
-2. When the team answers in topic 6865 and `smcvb` decides on #5387: implement the chosen direction, including what the
-   answer says about enum entries and `@JvmExposeBoxed` getters.
+2. When `smcvb` agrees to the hook: switch this pull request to it, with an enum entry and a `@JvmExposeBoxed` getter
+   tagged through core, and update the guide section and the body. If he declines, keep the member handling and accept
+   both as core does.
+3. When the team answers in topic 6865: follow the answer in the guide and the tests.

@@ -453,23 +453,22 @@ move the Kotlin member handling into a `protected` hook of core (UP-0004). The o
 2026-12-11, reads the bridge, shadowed-field and record-accessor cases as reflection artifacts and proposes one tag per
 key with an explicit conflict policy; no one from Axoniq has answered.
 
-The author decided on 2026-12-18 that the answer in this topic sets the direction for both resolvers. The point of the
-topic is that `AnnotationBasedTagResolver` relies entirely on reflection, which gives non-obvious behaviour, more so in
-Kotlin, and nobody has said which of it is intended; a hook in core would not change that. So the topic gets a reply
-now, before `smcvb` decides on #5387, and the #5387 comment points to it. #5392 is not named in either: it is an
-optimisation, not a contract question.
+The author decided on 2026-12-18 that the reflection behaviour of `AnnotationBasedTagResolver` is a problem of core
+that exists on its own. With the `protected` hook, which #5387 itself offered as an alternative and MateuszNaKodach
+prefers, the Kotlin resolver follows core and the problem stays in one place; a copy of the member handling would make
+two. So #5387 goes to the hook once `smcvb` agrees and does not wait for this topic. The topic gets a reply now because
+the review raised some of its cases, and the #5387 comment invites both reviewers here. The reply asks softly, since
+the team has other priorities. #5392 is not named: it is an optimisation, not a contract question.
 
 Draft reply to `davidjones`:
 
-> @davidjones Thanks, that is how I read several of these cases too: they come from how reflection sees the class, not from a decision about what `@EventTag` means. Which of them are intended is what I'd like the Axon Framework team to settle, because a pull request now depends on it.
+> @davidjones Thanks, that is how I read several of these cases too: they look like the result of how reflection sees the class rather than of a decision about what `@EventTag` means.
 >
-> `AnnotationBasedTagResolver` relies entirely on reflection, so whatever the compiler puts into a class becomes tagging behaviour. In Java that gives the shadowed fields, tagged enum constants and inherited default methods of the list; in Kotlin the compiler adds renamed getters, companion members and boxed getters. The Javadoc describes the general rules, but neither it nor the code says which of these results are intended and which are accidental.
+> The review of [#5387](https://github.com/AxonIQ/AxonFramework/pull/5387) has since run into some of the same cases, such as tagged enum entries and the boxed getters of `@JvmExposeBoxed`. There, I offered a `protected` hook in core as an alternative, for how the value of a tagged member is read and what its default key is, and the reviewer prefers it. With it, the Kotlin resolver reuses core's member handling, so these questions stay in one place, `AnnotationBasedTagResolver`, instead of being copied into a second resolver, and an answer here would settle them for both.
 >
-> Kotlin makes it urgent. [#5387](https://github.com/AxonIQ/AxonFramework/pull/5387) adds a Kotlin resolver for value classes and has to decide, case by case, which of core's reflection results to repeat. Its review proposed a `protected` hook in core through which it would reuse core's member handling, but that would only carry core's choice of members, with the same open questions, over to Kotlin.
->
-> Could someone from the team say which behaviour `AnnotationBasedTagResolver` is meant to have: which members and values it supports, and what happens with the rest? The resolvers and the documentation could then follow one contract instead of whatever reflection finds.
+> There's no rush, but I'd welcome the view of anyone from the Axon Framework team here.
 >
 > _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 
-Next step: when the team answers, the direction is implemented in #5387 (UP-0004), and the documentation and tests follow
-the contract the answer gives.
+Next step: when the team answers, the documentation and tests of both resolvers follow the contract the answer gives
+(UP-0004 for #5387).
