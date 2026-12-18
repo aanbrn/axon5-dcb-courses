@@ -108,9 +108,7 @@ The text: <text>
 
 Never add a remark about the size of the text or a target size to the request.
 
-Triage is one rule for every kind of text, an upstream issue draft included (ADR-0044). The
-author's agent judges every finding of the fact pass and of the reader pass by one question: does the change make the
-meaning fuller or clearer for the reader, with no length norm in either direction.
+The author's agent judges every finding of the fact pass and of the reader pass by the meaning rule of ADR-0044:
 
 - Accept an addition when the finding names an open question of the reader that the text leaves unanswered, such as the
   scope of a problem (forum topic 6865 of UP-0032).

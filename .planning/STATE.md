@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-17 - Completed quick task 261217-hbb: Stop the build-logic functional-test job from failing for good when Maven Central answers 429
+Last activity: 2026-12-18 - Completed quick batch 261217-kex: batch 5 of the ADR-0029 follow-ups (9 items)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -151,30 +151,18 @@ Recent decisions affecting current work:
 - [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
-- [2026-12-14] [planning] Make the codebase map follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-codebase-map-follow-adr-0029.md)
-- [2026-12-14] [tooling] Make the dependency-conflict-resolver skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-dependency-conflict-resolver-skill-follow-adr-0029.md)
-- [2026-12-14] [tooling] Make the spike-findings skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-spike-findings-skill-follow-adr-0029.md)
-- [2026-12-14] [tooling] Make the spring-context-di-reasoning skill follow ADR-0029 — [todo file](.planning/todos/pending/2026-12-14-make-the-spring-context-di-reasoning-skill-follow-adr-0029.md)
 - [2026-12-15] [planning] Decide the Mode line of phases 4-13 before planning phase 4 — [todo file](.planning/todos/pending/2026-12-15-decide-the-mode-line-of-phases-4-13-before-planning-phase-4.md)
 - [2026-12-15] [testing] Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests — [todo file](.planning/todos/pending/2026-12-15-fix-the-flaky-generatedfilecheck-and-askrulescheckhooks-func.md)
 - [2026-12-15] [upstream] Offer detekt a fix for the hidden CLI argument error — [todo file](.planning/todos/pending/2026-12-15-offer-detekt-a-fix-for-the-hidden-cli-argument-error.md)
 - [2026-12-15] [tooling] Remove the shellcheck disable comments from the repository scripts — [todo file](.planning/todos/pending/2026-12-15-remove-the-shellcheck-disable-comments-from-the-repository-s.md)
 - [2026-12-15] [testing] Test or bound the NFKC course name length on Axon Server — [todo file](.planning/todos/pending/2026-12-15-test-or-bound-the-nfkc-course-name-length-on-axon-server.md)
-- [2026-12-16] [docs] Add writing-for-readers to the agent_skills mapping of ADR-0004 — [todo file](.planning/todos/pending/2026-12-16-add-writing-for-readers-to-the-agent-skills-mapping-of-adr-0004.md)
 - [2026-12-16] [tooling] Check Markdown anchor links — [todo file](.planning/todos/pending/2026-12-16-check-markdown-anchor-links.md)
-- [2026-12-16] [docs] Cite ADR-0015 for the hook coverage in ADR-0003 — [todo file](.planning/todos/pending/2026-12-16-cite-adr-0015-for-the-hook-coverage-in-adr-0003.md)
-- [2026-12-16] [docs] Cite owners for the leftover copies found in ADR-0029 batch 4 — [todo file](.planning/todos/pending/2026-12-16-cite-owners-for-the-leftover-copies-of-batch-4.md)
-- [2026-12-16] [docs] Give the tooling-page rules without an owner an owner — [todo file](.planning/todos/pending/2026-12-16-give-the-tooling-page-rules-without-an-owner-an-owner.md)
 - [2026-12-16] [upstream] Implement the GSD section fingerprint after PR 7103 merges — [todo file](.planning/todos/pending/2026-12-16-implement-the-gsd-section-fingerprint-after-pr-7103-merges.md)
-- [2026-12-16] [planning] Make the PROJECT.md Key Decisions and the ADR template cite owners — [todo file](.planning/todos/pending/2026-12-16-make-project-md-key-decisions-and-the-adr-template-cite-owners.md)
-- [2026-12-16] [docs] Move the action SHA pinning rule out of ADR-0001 — [todo file](.planning/todos/pending/2026-12-16-move-the-action-sha-pinning-rule-out-of-adr-0001.md)
 - [2026-12-16] [governance] Reconcile the unattributed-changes approval of the live main ruleset — [todo file](.planning/todos/pending/2026-12-16-reconcile-the-unattributed-changes-approval-of-the-live-ruleset.md)
-- [2026-12-16] [tooling] Remove the reconcile-knowledge copies outside the skill — [todo file](.planning/todos/pending/2026-12-16-remove-the-reconcile-knowledge-copies-outside-the-skill.md)
 - [2026-12-16] [upstream] Resume the GSD embed-mode fix PR after 7103 and 7127 merge — [todo file](.planning/todos/pending/2026-12-16-resume-the-gsd-embed-mode-fix-pr-after-7103-and-7127-merge.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7107-map-codebase-claude-md-refresh.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7119 fenced-block blank lines — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7119-fenced-block-blank-lines.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7129 special output targets — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7129-special-output-targets.md)
-- [2026-12-16] [docs] State the one-run-reports-every-check rule in ADR-0034 — [todo file](.planning/todos/pending/2026-12-16-state-the-one-run-reports-every-check-rule-in-adr-0034.md)
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
 - [2026-12-17] [backend] Keep axoniq-testcontainer off the runtime classpath — [todo file](.planning/todos/pending/2026-12-17-keep-axoniq-testcontainer-off-the-runtime-classpath.md)
 - [2026-12-17] [ci] Keep the TestKit dependency cache from growing — [todo file](.planning/todos/pending/2026-12-17-keep-the-testkit-dependency-cache-from-growing.md)
@@ -465,6 +453,15 @@ Recent decisions affecting current work:
 | 261217-cas | Fix the transitive Guava alert and record how transitive alerts are fixed (ADR-0045) | 2026-12-17 | 9a34d155 | [261217-cas-fix-the-first-dependabot-alert-transitiv](./quick/261217-cas-fix-the-first-dependabot-alert-transitiv/) |
 | 261217-e8o | Upgrade Axon Framework and Axoniq Framework to 5.4.3 and lift the UP-0021 hold | 2026-12-17 | 5b5f699b | [261217-e8o-upgrade-axon-framework-and-axoniq-framew](./quick/261217-e8o-upgrade-axon-framework-and-axoniq-framew/) |
 | 261217-hbb | Stop the build-logic functional-test job from failing for good when Maven Central answers 429 | 2026-12-17 | 70e9f302 | [261217-hbb-stop-the-build-logic-functional-test-job](./quick/261217-hbb-stop-the-build-logic-functional-test-job/) |
+| 261217-kez | Make the dependency-conflict-resolver, spike-findings and spring-context-di-reasoning skills follow ADR-0029 | 2026-12-18 | a1e16ffa | .planning/quick/261217-kez-make-the-dependency-conflict-resolver-spike-findings-and-spr |
+| 261217-kf0 | Cite the owners for the leftover copies of batch 4 | 2026-12-18 | 593f3629 | .planning/quick/261217-kf0-cite-the-owners-for-the-leftover-copies-of-batch-4-todo-plan |
+| 261217-kf4 | Remove the reconcile-knowledge copies outside the skill | 2026-12-18 | 74e31b48 | .planning/quick/261217-kf4-remove-the-reconcile-knowledge-copies-outside-the-skill-todo |
+| 261217-kf5 | Cite ADR-0015 for the hook coverage in ADR-0003 | 2026-12-18 | 9a6e4eb6 | .planning/quick/261217-kf5-cite-adr-0015-for-the-hook-coverage-in-adr-0003-todo-plannin |
+| 261217-kf6 | Add writing-for-readers to the agent-skills mapping of ADR-0004 | 2026-12-18 | 48c734a2 | .planning/quick/261217-kf6-add-writing-for-readers-to-the-agent-skills-mapping-of-adr-0 |
+| 261217-kf2 | Make the Key Decisions of PROJECT.md and the ADR template cite owners | 2026-12-18 | c33362c3 | .planning/quick/261217-kf2-make-the-key-decisions-of-planning-project-md-and-the-adr-te |
+| 261217-kf3 | Move the action SHA pinning rule out of ADR-0001 into ADR-0040 | 2026-12-18 | e889b7ed | .planning/quick/261217-kf3-move-the-action-sha-pinning-rule-out-of-adr-0001-todo-planni |
+| 261217-key | Make the codebase map follow ADR-0029 with the codebase-map-citations mapper skill and a remap at every phase | 2026-12-18 | d7648649 | .planning/quick/261217-key-make-the-codebase-map-follow-adr-0029-todo-planning-todos-pe |
+| 261217-kf1 | Give the rules that only docs/tooling.md states an owner, and state the one-run rule in ADR-0034 | 2026-12-18 | d2ccd56c | .planning/quick/261217-kf1-give-the-rules-that-only-docs-tooling-md-states-an-owner-and |
 
 ## Deferred Items
 

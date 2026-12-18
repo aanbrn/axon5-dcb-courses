@@ -7,12 +7,12 @@
   // manager, including GitHub Actions digest updates (CICD-04). Package rules override it, and
   // `config:best-practices` lowers npm packages to three days through one, so the first package rule
   // below restores seven days for them. A release inside the cooldown is adopted by hand only as an
-  // exception approved by the author, and the Notes of docs/tooling.md list each such exception with its reason.
+  // exception approved by the author, and ADR-0046 lists each such exception with its reason.
   // Lock file maintenance carries no release timestamp, so Renovate's own check could never pass for it. For mise the
   // cooldown therefore lives in `mise.toml` (`minimum_release_age`) and a package rule below removes Renovate's
-  // duplicate check, which is not an exception to the seven days (see docs/tooling.md, Notes). Docker digest and
+  // duplicate check, which is not an exception to the seven days (see ADR-0046). Docker digest and
   // pin-digest updates keep the cooldown, but Renovate's own status check for it can never pass on them, so a package
-  // rule below turns off only that check (UP-0030, docs/tooling.md, Notes).
+  // rule below turns off only that check (ADR-0046, UP-0030).
   minimumReleaseAge: "7 days",
   // Do not let a pending minimum-release-age check create a branch or PR early.
   internalChecksFilter: "strict",
@@ -171,7 +171,7 @@
       matchUpdateTypes: ["lockFileMaintenance"],
       minimumReleaseAge: null,
       prBodyNotes: [
-        "mise holds lock file maintenance to its own seven-day cooldown (`minimum_release_age` in `mise.toml`), so Renovate shows no stability check on this pull request. Before merging, confirm that `mise.lock` still lists `node` and `java` and that no version this pull request adds is younger than seven days: mise reads the setting only while Renovate runs `mise lock` outside mise safe mode, and a safe-mode refresh uses mise's 24-hour default and drops `node` and `java` (docs/tooling.md, Notes).",
+        "mise holds lock file maintenance to its own seven-day cooldown (`minimum_release_age` in `mise.toml`), so Renovate shows no stability check on this pull request. Before merging, confirm that `mise.lock` still lists `node` and `java` and that no version this pull request adds is younger than seven days: mise reads the setting only while Renovate runs `mise lock` outside mise safe mode, and a safe-mode refresh uses mise's 24-hour default and drops `node` and `java` (ADR-0046).",
       ],
     },
     // Lock file maintenance of Gradle is switched off, not exempted from the cooldown. Renovate creates a lock file
@@ -199,14 +199,14 @@
     // setting stays at its default: `timestamp-optional` would also let the lookup check pass a digest whose registry
     // reports no push time (the GHCR images, or any Docker Hub image while its tag API fails), a silent waiver. A
     // branch takes this setting from its first update after sorting, so in a branch that groups such an update with
-    // another update the check follows whichever sorts first (see docs/tooling.md, Notes).
+    // another update the check follows whichever sorts first (see ADR-0046).
     {
       description: "Docker digest and pin-digest updates: no stability status check, which cannot pass for them; the cooldown holds",
       matchDatasources: ["docker"],
       matchUpdateTypes: ["digest", "pinDigest"],
       statusCheckWhen: { minimumReleaseAge: "never" },
       prBodyNotes: [
-        "Renovate posts no `renovate/stability-days` check for a Docker digest or pin-digest update, because its branch-stage check cannot see the age of a digest. The seven-day cooldown still applies, as Renovate proposes such an update only after the registry has reported its tag pushed at least seven days earlier (docs/tooling.md, Notes).",
+        "Renovate posts no `renovate/stability-days` check for a Docker digest or pin-digest update, because its branch-stage check cannot see the age of a digest. The seven-day cooldown still applies, as Renovate proposes such an update only after the registry has reported its tag pushed at least seven days earlier (ADR-0046).",
       ],
     },
 
@@ -432,13 +432,13 @@
       ],
     },
 
-    // Qodana: the image tag must match the IntelliJ IDEA release used for development (docs/tooling.md).
+    // Qodana: the image tag follows the IntelliJ IDEA release used for development (the IDE parity rule of ADR-0018).
     {
       description: "Qodana linter image: year.minor tags only, with the IntelliJ IDEA parity reminder",
       matchDepNames: ["jetbrains/qodana-jvm-community"],
       allowedVersions: "/^\\d{4}\\.\\d+$/",
       prBodyNotes: [
-        "The Qodana tag must equal the IntelliJ IDEA year.minor used for development (docs/tooling.md). If this PR changes the year.minor, update IntelliJ IDEA to the same release, run `scripts/qodana.sh`, and fix or justify every new finding in this PR before merging. A digest-only update needs no IDE change.",
+        "The Qodana tag must equal the IntelliJ IDEA year.minor used for development (ADR-0018). If this PR changes the year.minor, update IntelliJ IDEA to the same release, run `scripts/qodana.sh`, and fix or justify every new finding in this PR before merging. A digest-only update needs no IDE change.",
       ],
     },
 

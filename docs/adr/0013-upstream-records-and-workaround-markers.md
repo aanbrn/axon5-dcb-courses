@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-17"
 decision-makers: ["repository author"]
 ---
 
@@ -41,12 +41,14 @@ introducing commit.
   heading and the sections Symptom, Minimal reproduction, Root cause, Workaround, Removal criteria and How to verify removal
   and, once the status leaves `open`, Prior reports. The `product` names a version key of the catalog, a tool key of
   `mise.toml`, or `mise` (the mise version, the top-level `min_version` of `mise.toml`), `gradle`, `java`, `node` or
-  `action:<owner>/<repo>`, which is what the advisory matches.
-- **Lifecycle.** `open`, then `reported`, then `fixed-upstream`, then `workaround-removed`, or `wont-fix`. A `reported` record
-  needs a non-empty `upstream` list with the issue or pull request URL and the `reported` date; a link to an existing
-  upstream issue counts, with that issue's opening date. Every status but `open` also needs the section Prior reports,
-  which says where and with which queries the search for an existing upstream report ran, on which day and what it found
-  (amendment of 2026-12-06).
+  `action:<owner>/<repo>`, which is what the dependency-update advisory (ADR-0031) matches.
+- **Lifecycle.** `open` (found and recorded, not yet reported upstream), then `reported`, then `fixed-upstream` (a
+  released version contains the fix; the workaround is still in the code), then `workaround-removed` (the workaround is
+  gone from the code and the Removal criteria are met), or `wont-fix`. A `reported` record needs a non-empty `upstream`
+  list with the issue or pull request URL and the `reported` date; a link to an existing upstream issue counts, with
+  that issue's opening date. Every status but `open` also needs the section Prior reports, which says where and with
+  which queries the search for an existing upstream report ran, on which day and what it found (amendment of
+  2026-12-06). A Prior reports section that a record has is never empty, whatever its status.
 - **Markers.** A comment `UPSTREAM: UP-NNNN` sits on its own line next to the workaround. Every marker must name an existing
   record. A record with `workaround: true` needs at least one marker unless its status is `workaround-removed`, and a record
   with `workaround: false` or the status `workaround-removed` has none. The malformed `UP-00010` or `UP-0001x` are errors, not
@@ -101,3 +103,7 @@ supersedes this section.
   2026-12-12, among them the two rules of 2026-12-12 on review findings and on who confirms clarity (the amendment and
   the second amendment of that day), moved to ADR-0030, and the advisory (UPS-04, D-32) with its change of 2026-12-01
   moved to ADR-0031, so that each ADR has one reason to change (ADR-0029).
+- Update of 2026-12-17 (quick task 261217-kf0): the meaning of the statuses `open`, `fixed-upstream` and
+  `workaround-removed`, and the rule that a Prior reports section is never empty, moved here from the record template.
+  The template now cites this ADR for the lifecycle and the markers, so that one artifact states them (ADR-0029). The
+  Records bullet names ADR-0031 as the owner of the advisory that the product key serves.
