@@ -110,8 +110,8 @@ This ADR moves no procedure.
 - Bad, because every contributor who prepares a change needs access to Claude Code. A person who only reports does not.
 - Bad, because the procedures depend on one agent product, so a change of agent moves them again.
 - Bad, because a pull request made by hand waits for the maintainer's agent.
-- Bad, because until the moves land, the tooling page, ADR-0004, ADR-0030 and the hand-written part of
-  `.claude/CLAUDE.md` still hold procedures.
+- Bad, because a few agent procedures stay on the tooling page, in the README of the DCB skill and in Renovate pull
+  request notes until the follow-up todo moves them.
 
 ### Confirmation
 
@@ -152,6 +152,8 @@ and the required checks of ADR-0001 run on every pull request.
   repository. It names six points; this ADR owns the first four and the sixth and gives the order of the fifth.
 - The discussion forum of GitHub is switched off on 2026-12-19 (`has_discussions` is false). GH-09 of the requirements,
   planned for Phase 13, routes questions to it.
-- Next step: the pending todo that moves the agent procedures from the docs into skills, in the order above.
+- Update of 2026-12-19 (quick batch 261219-gtj): no decision changed. The procedures of ADR-0004, ADR-0030, the Agent
+  Git Workflow of `.claude/CLAUDE.md` and most of the tooling page moved into skills. The remaining ones are listed in a
+  pending todo, and the Bad consequence above says so.
 - Revisit when Claude Code stops loading project skills by description, when a second agent has to prepare changes, or
   when issues show that people who cannot use Claude Code want to contribute changes.

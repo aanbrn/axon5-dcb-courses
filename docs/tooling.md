@@ -601,27 +601,13 @@ empty or absent.
   Like every npm update, the pin waits the repository's seven-day minimum release age, which a package rule restores
   because `config:best-practices` lowers npm packages to three days. The pull request comes from a
   `renovate/opengsd-gsd-core-*` branch, carries `deps` and `deps:npm`, is never automerged, changes only the pin, and
-  its body repeats the steps below.
+  its body says how to start the review.
 - The pull request needs the `governance-approved` label from a human: the pin is on `NEVER_EXEMPT_PATHS`, which
   [ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome) decides in its
   third rule.
-- Before merging:
-  1. Read the release notes, in the pull request body or in the changelog that `/gsd-update` shows.
-  2. Review the hook diff with
-     `npm diff --ignore-scripts --diff=@opengsd/gsd-core@<old> --diff=@opengsd/gsd-core@<new> hooks`, which runs no
-     package scripts.
-  3. Check out the pull request branch (`gh pr checkout <number>`) and install the release with
-     `npx -y @opengsd/gsd-core@<new> --claude --local`, or with `/gsd-update` only when the release it offers is exactly
-     `<new>`.
-  4. Run `scripts/doctor.sh` until `gsd` and `gsd-capabilities` report ok.
-  5. Regenerate `.claude/CLAUDE.md` with the new release, `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`,
-     read the diff and commit it to the branch. The `claude-md` lint step compares the file with the output of the
-     pinned release and fails until they match (see [Lint](#lint)).
-  6. When the release leaves the `engines.gsd` range of a project capability, check its contribution with
-     `loop render-hooks ship:pre --raw` and raise the range in the same pull request, then run
-     `capability update <id> --scope project --yes` (doctor prints it): an install is refused by the same range. See
-     [Knowledge reconciliation](#knowledge-reconciliation).
-  7. Add `governance-approved` and merge by hand.
+- To adopt a GSD update, ask Claude Code to adopt the update of that pull request. The update-dependencies skill holds
+  the steps: Claude Code shows you the release notes and the hook diff, installs the release on the branch,
+  regenerates `.claude/CLAUDE.md` there and merges after you add `governance-approved`.
 - After merging, every other checkout's doctor fails with "installed GSD <old> differs from `governance/gsd-version`
   <new>" and prints the reinstall command for `<pin>` as its fix. Run it and re-run doctor. An installation ahead of the
   pin fails the same way, so a new release reaches a checkout only through the pin.
@@ -641,26 +627,23 @@ The reviews of this repository cover different kinds of work, and none replaces 
   HIGH concern is left.
 - Quick tasks: `/gsd-quick --validate` adds the plan checker (up to two revision rounds) and a verification after the
   execution. `--full` adds discussion and research on top. GSD's cross-AI review covers phase plans only.
-- Texts that GSD does not review: upstream issue, comment and pull request drafts, and decision documents that put
-  options to the author. An independent fresh agent reviews them, and Codex gives a second opinion.
-  [ADR-0030](adr/0030-upstream-publication-after-reviews-and-approval.md#reviews) owns the rules of both reviews and the
-  brief for an upstream issue draft. Each of these texts also gets the reader pass of the `writing-for-readers` skill
-  (see "The reader pass" below).
+- Texts and patches that GSD does not review: upstream issue, comment and pull request drafts, upstream patches, and
+  decision documents that put options to the author. A fresh Claude agent checks the facts, Codex gives a second
+  opinion, and both read the text cold as its target reader.
+  [ADR-0030](adr/0030-upstream-publication-after-reviews-and-approval.md#reviews) owns the rules of these reviews and
+  [ADR-0044](adr/0044-findings-by-meaning-and-clarity-by-the-author.md) decides how their findings count. The skill for
+  independent reviews holds the brief for an upstream issue draft.
 - Every review also answers the review questions in the Confirmation section of
   [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md).
 
+**How these reviews start and what to expect.** Ask Claude Code to review a draft, for example in a `/gsd-quick` task,
+or let the task that writes such a text or patch run the reviews. The agent follows its skill for independent reviews by
+itself. Expect the findings of every pass side by side in the summary of the task, each one fixed or answered with a
+reason (ADR-0030), and the draft only after both reviews (ADR-0030). The author alone confirms that a text is clear
+(ADR-0044). Codex needs the setup below.
+
 **Why Codex.** [ADR-0004](adr/0004-gsd-configuration.md#decision-codex-is-the-default-cross-ai-reviewer) decides it and
 gives the reason.
-
-**Which Claude model.** The fresh agent runs on Claude Opus by default: its fact passes are Agent calls with
-`model: "opus"`, and its reader passes run `claude -p` with `--model opus` (the commands are under "The reader pass"
-below). It runs on Claude Fable (`fable`) only when the author asks for it. The default comes from the review stage of
-UP-0035 (quick task 261214-ad2, 2026-12-14), where the fresh-agent passes ran on Fable: each fact pass took about
-130,000 to 180,000 tokens, there were three rounds, and together they hit the usage limits too hard. The independence
-of the reviews does not suffer, because the second view comes from Codex, a model of another family (ADR-0004). On those
-reviews Fable found the design-level problems and Codex found the task-level cases that Fable missed,
-so Opus and Codex stay the independent pair at a lower cost. No review brief in a project skill names a model, so a
-change of the model is made here.
 
 **Setup.** Install the CLI with `brew install --cask codex`, sign in with `codex login` (a ChatGPT sign-in in the
 browser), and check the state with `codex login status`. `scripts/doctor.sh` checks the installation while
@@ -668,8 +651,8 @@ browser), and check the state with `codex login status`. `scripts/doctor.sh` che
 does not pin it. The project pins the model and the reasoning effort in `review.models.codex` and `review.effort.codex`,
 so `~/.codex/config.toml` does not decide them (both in ADR-0004). Keep `sandbox_mode` there unset or `read-only`.
 
-**Running `/gsd-review` in Claude Code.** The lane runs up to 20 minutes. The project settings raise
-`BASH_MAX_TIMEOUT_MS` to 1800000, so give the Bash call that runs the lane loop `timeout: 1800000`. GSD refuses, and
+**What to expect from `/gsd-review`.** The lane runs up to 20 minutes, and the project settings raise
+`BASH_MAX_TIMEOUT_MS` to 1800000, so that one Bash call can hold the whole lane. GSD refuses, and
 never trims, a prompt above 65% of the window in `review.context_window_tokens.codex` (500000, so 325,000 tokens by GSD's
 estimate, which is the prompt's length in characters divided by 4). The Codex CLI sets a lower limit: codex-cli 0.177.4
 refuses a turn whose input exceeds 1,048,576 characters (`input_too_large`, quick task 261215-fy2), which is 262,144
@@ -677,60 +660,6 @@ tokens by the same estimate. A prompt between the two limits passes GSD and fail
 effective limit of the lane. A phase of Phase 3's size, about 221,000 tokens, fits.
 
 **`AGENTS.md`.** Codex reads it in every run in this repository, and ADR-0004 owns what the file holds.
-
-**The second opinion.** Run it from any directory. The command is verified against `codex exec --help` of codex-cli
-0.175.0 (2026-12-10):
-
-```bash
-REVIEW_DIR=$(mktemp -d)
-# write the request to "$REVIEW_DIR/prompt.md"
-codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c model_reasoning_effort=high --cd <directory> \
-  --output-last-message "$REVIEW_DIR/review.md" - <"$REVIEW_DIR/prompt.md"
-```
-
-`--sandbox read-only` confines the commands that Codex runs, `--ephemeral` keeps no session files on disk, `--cd` sets
-the working directory (this repository's root for a draft, the upstream clone for a patch), `--output-last-message`
-writes the review to a file, and `-` reads the request from standard input. `--model` and `-c model_reasoning_effort`
-match the GSD lane (`review.models.codex`, `review.effort.codex`); change them together with those keys. Pass no option
-that widens or bypasses the sandbox, the approvals or the project trust.
-
-The request holds:
-
-- the draft, or for a patch the merge base to diff against and the pull request text;
-- the instruction to verify every claim against the code and the record, to cite `path:line` and to rate each finding
-  HIGH, MEDIUM or LOW;
-- for an upstream issue draft, the brief that ADR-0030 holds;
-- the sentence "Write the review in English: it is stored as a file of a repository.";
-- the sentence "Never open, read, print or quote `.env` or any other git-ignored file that can hold secrets."
-
-Both sentences are needed, because a run in an upstream clone does not see this repository's `AGENTS.md`. Triage follows
-ADR-0030 (a finding is fixed or answered with a reason) and ADR-0044 (a finding counts by its meaning). List the
-findings next to the fresh-agent findings in the summary of the task that applies the reviews. The author sees the draft
-only after both reviews (ADR-0030).
-
-**The reader pass.** Besides the fact check, every text that these reviews cover gets a separate run of the fresh agent
-and of Codex that reads it cold as its target reader, with the text and one reader line and nothing else. The request
-(the brief and the reader line) and the triage rule are in `.claude/skills/writing-for-readers/SKILL.md`, section
-"Reader pass in the reviews". This section holds the commands:
-
-```bash
-REVIEW_DIR=$(mktemp -d); EMPTY=$(mktemp -d)
-git -C "$EMPTY" init -q
-# write the request to "$REVIEW_DIR/reader-prompt.md", and the Codex request (the same text plus the two sentences that
-# every Codex request carries) to "$REVIEW_DIR/reader-prompt-codex.md"
-(cd "$EMPTY" && claude -p --safe-mode --tools "" --no-session-persistence --model opus \
-  "$(cat "$REVIEW_DIR/reader-prompt.md")" </dev/null) >"$REVIEW_DIR/reader-claude.md"
-codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c model_reasoning_effort=high --cd "$EMPTY" \
-  --output-last-message "$REVIEW_DIR/reader-codex.md" - <"$REVIEW_DIR/reader-prompt-codex.md"
-```
-
-The fresh agent runs in print mode, with no tools, in safe mode (so no `CLAUDE.md`, skills, plugins, hooks or MCP
-servers), without session persistence and in an empty working directory. Codex gets an empty directory that `git init`
-makes a repository, so the repository under review is out of its reach and no option that bypasses a check is needed.
-Both commands were run with Claude Code 2.1.346 and codex-cli 0.177.1 on 2026-12-12,
-and the Claude command again with `--model opus` on Claude Code 2.1.346 on 2026-12-14. The author's agent judges the
-findings of both passes by their meaning (ADR-0044) and lists the reader-pass findings next to the fact-pass findings.
-The author alone confirms the clarity of a text (ADR-0044).
 
 **What leaves the machine.** The prompt and every file that Codex reads go to OpenAI, under the signed-in ChatGPT
 account. [ADR-0004](adr/0004-gsd-configuration.md#decision-codex-is-the-default-cross-ai-reviewer) records the author's
@@ -762,8 +691,9 @@ and the reconcile-knowledge skill holds the procedure and the routing of each me
 - To check an install, run `scripts/doctor.sh` and read the `gsd-capabilities` step, or run
   `loop render-hooks ship:pre --raw` through `gsd-tools` and look for the contribution of this capability.
 
-**The procedure.** The reconcile-knowledge skill owns it, with the routing of each memory and the log of each run, and
-Claude Code loads it by its description.
+**How it starts.** It runs by itself at `ship:pre` of `/gsd-ship`. To run it at another time, ask Claude Code to
+reconcile knowledge. The reconcile-knowledge skill holds the steps, and you approve one table of memories and their
+targets before anything changes.
 [ADR-0032](adr/0032-knowledge-reconciliation-before-a-phase-ships.md) says what the capability leaves alone.
 
 ## Claude Code skills
@@ -833,33 +763,9 @@ scope and the plugin rules.
   descriptions in the project-skill manifest and read a body when its description fits the task; `agent_skills` forces
   the full read only of the skills it maps to an agent, and the two vendored Kotlin backend skills are mapped to none
   ([ADR-0004](adr/0004-gsd-configuration.md)). There is nothing to install.
-- Updates: No Renovate manager tracks a vendored skill, and ADR-0014 gives the reasons in its two vendored sections.
-  The DCB skill follows the steps and the cadence of the Update section of
-  `.claude/skills/dynamic-consistency-boundaries/README.md`. The Kotlin backend skills are updated by hand:
-  1. For each vendored skill, find the newest upstream commit that changed `.agents/skills/<name>/SKILL.md` and is at
-     least seven days old, with
-
-     ```bash
-     gh api --jq '.[0] | [.sha, .commit.committer.date] | @tsv' \
-       'repos/Kotlin/kotlin-backend-agent-skills/commits?sha=main&path=.agents/skills/<name>/SKILL.md&until=<date seven days ago>&per_page=1'
-     ```
-
-     If every result is the pinned commit or older, stop. Otherwise the newest result across all vendored skills is the
-     candidate and becomes the new `commit`, and a skill unchanged at it keeps its blob id.
-
-  2. Review the compare view between the pin and the candidate against the review criteria and the ADRs, and recheck
-     each project note and the deferred and rejected verdicts.
-  3. Fetch each `SKILL.md` at the candidate by its full SHA into an empty temporary directory, check its blob id
-     against the git tree of the candidate, copy it byte for byte and re-insert the note unchanged. Never re-serialise
-     or format it.
-  4. Update `commit`, `committed` and the `blob.` lines of the pin file, run the strip-and-hash check, `reuse lint`,
-     `bash scripts/test-doctor.sh` and typos, and record the author's approval in the pull request.
-
-  The cadence is: at each milestone start, when a vendored skill is mapped to a further agent, when the trigger of a
-  deferred verdict fires, and when the Spring Boot or Kotlin pin moves by a minor version. The seven days are the
-  cooldown of `renovate.json5` (CICD-04). The upstream has no releases or tags, so the commit date is the only release
-  date available.
-
+- Updates: No Renovate manager tracks a vendored skill, and ADR-0014 gives the reasons in its two vendored sections. To
+  update the vendored skills, ask Claude Code to do it: the update-dependencies skill holds the steps and the cadence of
+  both sources, and you approve the new commit in the pull request.
 - Precedence and exit: ADR-0014 decides where a vendored skill yields to the project's own guidance and when a
   marketplace plugin replaces a copy. Each Kotlin backend skill states the precedence inside the file.
 
@@ -910,7 +816,7 @@ The `Kotlin/kotlin-backend-agent-skills` repository is a catalogue of 25 skills 
 the backend batch, and all nine were read in full. The author approved the source and every verdict below in the pull
 request that vendors the two adopted skills. The pin file `config/agent-skills/kotlin-backend-agent-skills.properties`
 holds the pinned commit and the blob ids, and [Vendored skills](#vendored-skills) describes the project note, the
-tracking and the update procedure.
+tracking and how an update starts.
 
 | Skill                                     | Verdict                     | Reason                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Mapping, trigger or phase                                                                                                                                                                                                    |
 | ----------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -995,7 +901,7 @@ pull request.
 **Install.** From the repository root, run `MISE_ENV=upstream mise install`. It installs the CLI only from the
 checksums in `mise.upstream.lock`, because `locked = true` comes from `mise.toml`. If mise asks, trust the file with
 `mise trust mise.upstream.toml`. The `coderabbit` command is not on `PATH` without mise activation in the shell, so each
-CLI command outside the Review block below runs through `MISE_ENV=upstream mise x --`.
+CLI command on this page runs through the `MISE_ENV=upstream mise x --` prefix.
 `MISE_ENV=upstream scripts/doctor.sh` checks the installation, and `MISE_ENV=upstream mise x -- coderabbit doctor`
 checks the CLI itself. Never run `coderabbit update`: it replaces the pinned binary with the latest release. The CLI
 prints a prompt to install CodeRabbit skills (`coderabbit skills`) and an update banner (`Run: coderabbit update`).
@@ -1011,47 +917,16 @@ login on your machine, not in the repository; the CLI help and documentation do 
 `MISE_ENV=upstream mise x -- coderabbit auth logout` removes the login. Never pass `--api-key` on a command line or
 write a key into any file of a repository.
 
-**Review.** Resolve the pinned binary in this repository, then run it in the upstream clone, because the CLI has no
-option for the working directory and reads the upstream `.coderabbit.yaml` from the clone:
-
-```bash
-CODERABBIT=$(MISE_ENV=upstream mise which coderabbit)
-"$CODERABBIT" --version
-cd <upstream clone>
-git fetch <upstream remote>
-MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
-"$CODERABBIT" review --committed --base-commit "$MERGE_BASE" --plain
-```
-
-Compare the version that `"$CODERABBIT" --version` prints with the one in `mise.upstream.toml` before each run. On a
-mismatch, the review does not run: `MISE_ENV=upstream mise install --force http:coderabbit` reinstalls the pin from the
-checksum in `mise.upstream.lock`, and the check repeats. Check again after each run, because the replacement happens
-during a run and takes effect on the next one.
-
-Sync the branch with the upstream default branch first, and pass no `--config` from this repository, so that the
-upstream configuration applies. Only the diff of that comparison goes to CodeRabbit, and the vendor states that code is
+**How it runs and what to expect.** The author's agent runs the review inside the upstream clone while it prepares an
+upstream pull request, after the review rounds of ADR-0030 have closed, as its skill for upstream contributions says.
+Only the diff of the comparison with the upstream default branch goes to CodeRabbit, and the vendor states that code is
 not used for training ([privacy](https://docs.coderabbit.ai/ide/privacy), [terms](https://www.coderabbit.ai/legal/msa)).
-The command names the comparison point with `--base-commit`, because `--base` saves its branch as the `coderabbit.baseBranch`
-Git preference of the clone. Add `--fresh` to review the whole patch instead of continuing from the previous local
-checkpoint of the clone. The `--plain` option makes the output non-interactive, so it can be recorded.
-
-ADR-0030 owns the triage of every finding and the rounds until none is left unresolved. The Free limit of 3 reviews per
-hour allows a few rounds. When it is reached, the CLI refuses the review with "Review limit reached", as it did for the
-fourth review within an hour on 2026-12-06, and the next review waits for the next hour.
-
-**Record.** Each run goes into the section `Local CodeRabbit review` of the record (`docs/templates/upstream-record.md`):
-date, the CLI version that `"$CODERABBIT" --version` printed right before the run, the base revision and the reviewed
-head, the mode, and each finding with its resolution. The CLI prints the mode it uses. On 2026-12-06, in a clone whose
-`origin` was the fork, it named the fork, not the upstream repository, said that it "is not connected to a CodeRabbit
-organization you can access" and used the free CLI allowance
-([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). For an upstream repository with CodeRabbit installed,
-such as AxonFramework/AxonFramework, read the mode line that the CLI prints and record it; do not assume OSS.
+Expect every finding to be fixed or shown with its trade-off before publication (ADR-0030), and one entry per run in the
+record section `Local CodeRabbit review`. The author confirms that the section is present when approving the final diff
+and text (ADR-0030).
 
 **Updates.** The pin moves only through a pull request: Renovate proposes a new CLI version from the npm package
-`coderabbit` (never automerged, after the seven-day cooldown) and the pull request body lists the steps. By hand, run
-`MISE_ENV=upstream mise lock http:coderabbit --platform linux-arm64,linux-x64,macos-arm64,macos-x64`, verify `SHA256SUMS` of
-`https://cli.coderabbit.ai/releases/<version>/` against `SHA256SUMS.sig` with the release key in the vendor's
-`install.sh`, compare the four checksums in `mise.upstream.lock` with it, and run `MISE_ENV=upstream mise install`.
+`coderabbit` (never automerged, after the seven-day cooldown) and the pull request body lists the steps.
 
 The review covers upstream pull requests only. Issue drafts stay with the fresh-agent review and the Codex second opinion
 of [Reviews](#reviews), and CodeRabbit on this repository's own pull requests is a separate decision.
@@ -1097,34 +972,31 @@ to the base commit passed.
   manager proposes it, and a person merges that pull request.
 - The cooldown of lock file maintenance lives in mise, not in Renovate ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md)).
   `minimum_release_age = "7d"` under `[settings]` in `mise.toml` holds back the versions that `mise lock --bump` takes,
-  so Renovate shows no stability check on the weekly mise pull request. Before merging it, confirm that `mise.lock` still
-  lists `node` and `java` and that no version it adds is younger than seven days: a refresh that ran in mise safe mode
-  uses mise's 24-hour default and drops both. Gradle lock file maintenance is switched off until Gradle lockfiles
-  exist, and ADR-0046 names the todo that re-enables it.
+  so Renovate shows no stability check on the weekly mise pull request. Claude Code checks `mise.lock` before it merges
+  that pull request, as the update-dependencies skill says. Gradle lock file maintenance is switched off until Gradle
+  lockfiles exist, and ADR-0046 names the todo that re-enables it.
 - Renovate posts no stability check on Docker digest and pin-digest pull requests, and the seven-day cooldown still
   holds for them ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) gives the reason,
   [UP-0030](upstream/0030-renovate-digest-stability-check-pending.md) the upstream issue and the steps to remove the
   rule). A pending status that Renovate set before the rule existed stays on its commit until Renovate pushes a new
-  one. Ticking the rebase/retry checkbox before a manual merge, as the next bullet asks, replaces it.
+  one.
 - Renovate rebases a pull request that it does not automerge only when the pull request conflicts with `main`. The
   setting is `rebaseWhen: "conflicted"`, set by the last package rule of `renovate.json5` and in
   `vulnerabilityAlerts`. Renovate's default, `auto`, rebased every open pull request whenever `main` moved, because the
   `main` ruleset requires up-to-date branches. Each rebase reran every CI job, including the build-logic TestKit suite
   of about 14 minutes, and on 2026-12-01 Renovate runs queued ahead of project pull requests. Pull requests that
   automerge (D-12) still rebase whenever they fall behind, because platform automerge merges only an up-to-date
-  branch. To merge a manual Renovate pull request, tick its rebase/retry checkbox, wait for CI, then merge. GitHub's
-  Update branch button adds a commit by another author, and Renovate then stops updating the branch. A group pull
-  request that mixes an automerge update with a manual one is never automerged and rebases like its first update.
+  branch. To merge a manual Renovate pull request, name it and ask Claude Code to merge it: the update-dependencies skill
+  holds the steps, which let Renovate rebase the branch first. A group pull request that mixes an automerge update with
+  a manual one is never automerged and rebases like its first update.
   `prHourlyLimit` and `prConcurrentLimit` stay at Renovate's defaults. The first limits only how fast pull requests
   are created, not rebases. The second limits only how many are open, by holding updates back. `commitHourlyLimit`,
   which caps every push including automatic rebases, is the next step if CI still queues.
 - Trying a Renovate change locally. `renovate-config-validator --strict` (the `renovate` step of Lint) can print a
   warning that RE2 is not usable, with a stack trace, and still exit 0, so the exit status is the verdict. Without RE2
-  the JavaScript engine checks the regular expressions, and it can accept a pattern that the hosted app rejects. A dry
-  run with `--platform=local` reads only the files that `git ls-files` lists, so an untracked configuration is ignored
-  without a message: add it to git first. Pass a token only as a process environment variable. Extract and lookup dry
-  runs prove the managers, the proposed updates and the grouping. Labels, the cooldown status check and automerge after
-  the required checks show only on the first hosted run.
+  the JavaScript engine checks the regular expressions, and it can accept a pattern that the hosted app rejects. Claude
+  Code proves a Renovate change with local dry runs, as the verify-touched-modules skill says. Labels, the cooldown
+  status check and automerge after the required checks show only on the first hosted run.
 - GitHub Actions updates. With `helpers:pinGitHubActionDigestsToSemver`, an action that is pinned by commit SHA with a
   version comment ([ADR-0040](adr/0040-workflow-hardening-rules.md)) is updated as a minor or patch
   update, not as a digest update. The automerge rule for Actions digests (D-12) therefore fires only for an action that
@@ -1134,8 +1006,8 @@ to the base commit passed.
   and on manual dispatch. `setup-gradle` in `ci.yml` validates the wrapper in every Gradle job and stays the merge gate
   through `ci-success`; the separate workflow serves OpenSSF Scorecard. The headers of that workflow and of
   `.github/workflows/scorecard.yml` give the design and its reasons, and `scripts/ci/test-wait-for-wrapper-validation.sh`
-  guards it, among other things by failing when a second workflow uses the validation action. After a failed validation
-  run on `main`, re-run it and then dispatch the Scorecard workflow, whose wait job finds the successful re-run.
+  guards it, among other things by failing when a second workflow uses the validation action. Claude Code handles a
+  failed validation run on `main` as the orchestrate-gsd skill says.
 - Security policy. The policy is `.github/SECURITY.md`. GitHub reads `.github/` before the root and `docs/`, and
   Scorecard's Security-Policy check accepts all three and reads only the first match, so it stays the only policy file.
   Under `.github/` it is in Vale's scope and governed, so a pull request cannot change where reports go without the

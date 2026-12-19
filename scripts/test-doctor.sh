@@ -1376,7 +1376,7 @@ assert_out "tracked lookalike dependency skill" "^fail  claude-tracking: .claude
 assert_out "tracked lookalike dependency skill" "^      fix: git rm --cached .claude/skills/dependency-conflict-resolver-x/SKILL\\.md"
 
 fresh
-for skill in upstream-contribution orchestrate-gsd reconcile-knowledge writing-for-readers codebase-map-citations; do
+for skill in upstream-contribution orchestrate-gsd reconcile-knowledge writing-for-readers codebase-map-citations independent-reviews update-dependencies complete-hand-made-pull-request; do
   mkdir -p "$ENV/repo/.claude/skills/$skill"
   echo "skill" >"$ENV/repo/.claude/skills/$skill/SKILL.md"
   git -C "$ENV/repo" add -f ".claude/skills/$skill/SKILL.md"

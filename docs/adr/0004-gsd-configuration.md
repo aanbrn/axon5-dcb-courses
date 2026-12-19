@@ -114,26 +114,23 @@ This implements decision D-14.
   only, never values, because a configuration file can hold credentials.
 - The whole file is pinned rather than a list of keys. Keys added by a GSD update and keys written at runtime
   then become visible, reviewable diffs instead of silent drift.
+- The reason for every non-obvious key is recorded in this ADR. `model_profile`, `git.branching_strategy` and
+  `workflow.security_enforcement` are examples of keys that may need one; none has a recorded reason now.
+- A key that GSD writes at runtime is reset before committing and is never copied into the policy to make the check
+  pass, and the failure message of the check names the offending key path. `workflow._auto_chain_active` is the one
+  exception: it is committed at `false` for the reason given in
+  [the execute-phase gates decision](#decision-the-execute-phase-gates-run-the-gradle-build), and a `true` value is
+  never committed.
+- Both files are governed paths. The author confirms a change of either through the ask rules of AIDEV-08 in
+  `.claude/settings.json` and the hooks of [ADR-0015](0015-governance-hooks-for-worktrees-and-merges.md), and the pull
+  request needs the `governance-approved` label for `governance-success` to pass
+  ([ADR-0001](0001-workflow-permissions-and-required-checks.md)). The gate runs from the pull request's own tree, so
+  the label guards against accidental change and the maintainer's reading of the diff remains the control
+  ([ADR-0003](0003-governance-gate-trust-boundary.md)).
 
-### Changing the configuration deliberately
-
-1. Change `.planning/config.json`, through GSD or by hand. The ask rules in `.claude/settings.json` (AIDEV-08)
-   make the author confirm both routes: the rule for edits to the file and the rule for `config-set` calls. In an
-   agent worktree the edit rule does not match and the edit hook of
-   [ADR-0015](0015-governance-hooks-for-worktrees-and-merges.md) does not ask at edit time. The `config-set` rule
-   (path-independent) still asks, and the merge hook of ADR-0015 asks when the change is merged into the main checkout.
-2. Make the same change to `governance/gsd-config-policy.json` in the same pull request.
-   `checkGsdConfigPolicy` passes only when the two agree.
-3. Both files are governed paths, so the pull request needs the `governance-approved` label for
-   `governance-success` to pass ([ADR-0001](0001-workflow-permissions-and-required-checks.md)). Keep in mind the
-   point of [ADR-0003](0003-governance-gate-trust-boundary.md): the gate runs from the pull request's own tree,
-   so the label guards against accidental change and the maintainer's reading of the diff remains the control.
-4. Record the reason for a non-obvious key in this ADR.
-
-`workflow._auto_chain_active` is committed at `false` on purpose, for the reason given in
-[the execute-phase gates decision](#decision-the-execute-phase-gates-run-the-gradle-build). A `true` value is still
-never committed. Every other transient runtime key is still reset before committing, and is never copied into the
-policy to make the check pass. The failure message of the check names the offending key path.
+To change the configuration, ask Claude Code for the change. The session follows the steps in the orchestrate GSD
+skill, asks the author to confirm the change and ships it in a pull request that waits for the author's
+`governance-approved` label.
 
 ### Decision: the planner may search the web
 
@@ -384,9 +381,9 @@ What the values mean:
 - `false` is GSD's documented default. GSD passes Claude Code the tier aliases (`opus`, `sonnet`, `haiku`) that
   `model_profile` selects per agent, and Claude Code maps them to its current models.
 - `claude` is the runtime this repository installs GSD for (`--claude --local`, `docs/tooling.md`). Its runtime
-  descriptor declares `dispatch.isolation: harness-worktree`, which the isolated executor dispatches of
-  `.claude/CLAUDE.md` ("Agent Git Workflow") rely on. The project key comes before the per-install marker wherever GSD
-  resolves the runtime.
+  descriptor declares `dispatch.isolation: harness-worktree`, which the isolated executor dispatches of the
+  `orchestrate-gsd` skill ("Executor worktrees") rely on. The project key comes before the per-install marker wherever
+  GSD resolves the runtime.
 
 No behaviour change today: with a clean `~/.gsd/defaults.json` GSD already resolved both values, and `resolve-model`
 returns `opus` for `gsd-planner`, `sonnet` for `gsd-executor` and `haiku` for `gsd-plan-checker` before and after.
@@ -411,9 +408,9 @@ source. The map was discarded and run again with `opus` at `high`, and the secon
 through the actual classes and reported new, evidenced concerns.
 
 How it reaches the agent: `model_overrides` is read per spawn. Claude Code's Agent tool has no per-spawn effort, so
-GSD bakes effort into the `effort:` key of `.claude/agents/gsd-*.md` at install time; after a change to `effort`,
-`gsd-tools effort sync --apply` rewrites the agent files, and a GSD update or reinstall must keep the override (check
-this during the GSD update review in `docs/tooling.md`, section "GSD updates").
+GSD bakes effort into the `effort:` key of `.claude/agents/gsd-*.md` at install time, so a change to `effort` reaches
+the agent only when the agent files are synced again. A GSD update or reinstall must keep the override (check this
+during the GSD update review of the `update-dependencies` skill).
 
 Cost: a full map runs four mapper agents on `opus`, a few minutes and a few hundred thousand tokens per run. The author
 decided on 2026-12-17 that the map is regenerated with `/gsd-map-codebase` at the start of every phase, after the
@@ -475,8 +472,8 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   git-ignored `.env`. The rule of `AGENTS.md` is honoured by the model, not enforced by the sandbox, and Codex 0.175 has
   no per-file read deny. No review prompt points at such files. The Platform token in `.env` is a development credential
   that can be rotated.
-- The Codex CLI is a host tool, like Claude Code (option 30). `docs/tooling.md`, section "Reviews", has the setup and
-  the second-opinion command.
+- The Codex CLI is a host tool, like Claude Code (option 30). The setup of the CLI is in `docs/tooling.md`, section
+  "Reviews", and the second-opinion command is in the project skill `independent-reviews`.
 
 ### Consequences
 
@@ -526,12 +523,15 @@ Why: an independent model family should review the plans in `/gsd-review --phase
 - Updated on 2026-12-19 (recorded by quick task 261219-bp9): the root `AGENTS.md` gained a pointer to the review
   questions of ADR-0029, so that Codex meets them in every review, because Codex never reads `.claude/CLAUDE.md`. No
   decision of this ADR changed.
-
-### Recording later keys
-
-Further non-obvious keys get a short section in this ADR, in the same pull request that changes the key. The
-section states the decision, the reason and a revisit trigger. `model_profile`, `git.branching_strategy` and
-`workflow.security_enforcement` are examples of keys that may need one. No decision is recorded for them now.
+- Updated on 2026-12-19 (recorded by quick task 261219-gtk): the second-opinion command moved from the Reviews section
+  of `docs/tooling.md` to the project skill `independent-reviews`, as ADR-0048 decides; the setup of the CLI stays on
+  the page. No decision changed.
+- Updated on 2026-12-19 (recorded by quick task 261219-gtm): the steps of a configuration change moved to the
+  orchestrate GSD skill, because an ADR holds the decision and a skill the procedure that carries it out (ADR-0048).
+  They were the numbered steps of a deliberate change, the rule for keys recorded later and the sync step of the agent
+  files in the codebase mapper decision. The decisions those texts held now stand in the policy decision: the reason
+  for every non-obvious key is recorded here, a key that GSD writes at runtime is never committed or copied into the
+  policy, and both files are governed paths. No decision changed.
 
 ### When to revisit
 
@@ -547,13 +547,13 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   the gate command, the policy and both CI jobs of [ADR-0010](0010-test-levels-as-jvm-test-suites.md)), when a
   component or unit test proves flaky, when a gate replays a cached pass of a test that is later found flaky, when a
   GSD release offers its own way to bypass the cache in gates, when a GSD update changes how the gates or `config-set`
-  handle these keys (check this during the GSD update review in `docs/tooling.md`, section "GSD updates"), or when the
+  handle these keys (check this during the GSD update review of the `update-dependencies` skill), or when the
   author starts using `--auto` or `--chain`, which flips the pinned `workflow._auto_chain_active` flag.
 - The verification skill: revisit when a GSD release adds a verification-command key or a Kotlin check for the code
   fixer, and when the repository-local plugin of AIDEV-02 lands in Phase 8, which takes the skill over (ADR-0043).
 - Explicit runtime and model-ID keys: revisit when the project runs GSD on a second runtime, when a GSD release changes
   the default of `resolve_model_ids` or the keys it merges from `~/.gsd/defaults.json` (check this during the GSD update
-  review in `docs/tooling.md`, section "GSD updates"), or when a key this file leaves unset turns out to be inherited
+  review of the `update-dependencies` skill), or when a key this file leaves unset turns out to be inherited
   from a machine's defaults. Decide then, as a policy change, whether to set it too.
 - The codebase mapper: revisit when a GSD release changes the mapper's default model or effort, when `effort sync`
   stops reaching the agent file, when a map at `high` still infers instead of reading, when the cost of a full map per
@@ -561,8 +561,8 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   when GSD offers its own way to instruct the mappers or to regenerate a document from its committed version.
 - The default reviewer: revisit when a newer Codex model is available (change `models.codex` and read its
   `context_window` again), when Codex adds a dedicated effort option or drops `-c`, when a GSD release changes the
-  Codex lane (default effort, window, timeout or arguments; check this during the GSD update review in
-  `docs/tooling.md`, section "GSD updates"), when GSD gains a project-level language or instruction key for
+  Codex lane (default effort, window, timeout or arguments; check this during the GSD update review of the
+  `update-dependencies` skill), when GSD gains a project-level language or instruction key for
   reviewer prompts (then the English rule of `AGENTS.md` may go), when a Codex release adds a per-file read deny to its
   sandbox or configuration (then enforce the `.env` rule there), when Claude Code raises its default Bash cap, when a
   second maintainer prefers another reviewer, and when a GSD install for the Codex runtime would write its own

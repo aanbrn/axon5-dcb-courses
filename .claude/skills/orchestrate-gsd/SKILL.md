@@ -1,6 +1,6 @@
 ---
 name: orchestrate-gsd
-description: How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when a CI check or the post-merge gate fails, when recording the dispositions of a code review, when running /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step.
+description: How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when the GSD configuration in .planning/config.json changes, when a CI check or the post-merge gate fails, when recording the dispositions of a code review, when running /gsd-review or /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step.
 ---
 
 # Orchestrate GSD
@@ -30,6 +30,13 @@ user story, stop and ask the author. Going past the guard is a deviation. The fi
 - Reason: quick task 261211-k1a, where the revision changed the tracer to `auto` and the executor ran it without the
   tracer feedback gate, and quick task 261211-mho, where it was one of the two warnings left after the second check.
 
+## Cross-AI plan review
+
+- Run the review lane of `/gsd-review` in one Bash call whose timeout parameter is 1800000 ms. The lane runs up to 20
+  minutes, and the project settings let a Bash call run 30 minutes (`BASH_MAX_TIMEOUT_MS`, ADR-0004).
+- When the lane refuses a prompt as too large, the limits are in `docs/tooling.md`, section "Reviews".
+- Reason: quick task 261210-fuf, which made Codex the default reviewer on 2026-12-10.
+
 ## Executor dispatch context
 
 - In every `gsd-executor` dispatch, the `<execution_context>` block lists these GSD files by absolute path of the main
@@ -57,6 +64,18 @@ user story, stop and ask the author. Going past the guard is a deviation. The fi
   the enum in `.claude/gsd-core/templates/summary.md`, one value per entry: a `componentTest` run is `integration`, a
   grep or any other command is `other`. Reason: the phase 3 UAT, where the kinds `command`, `component` and
   `integration, command` sent tests 4 to 16 to a human pass despite passing evidence.
+
+## Executor worktrees
+
+- Dispatch every `gsd-executor` with `isolation: "worktree"`, which the GSD agent isolation guard requires.
+- For a quick task, commit its PLAN first, and pass the plan commit and its parent as the allowed bases in the embedded
+  worktree branch check.
+- Merge the executor's branch back with `gsd-tools query worktree.cleanup-wave --manifest <file>`. Pass the manifest and
+  the refs as literal values, so the merge hook of ADR-0015 can resolve them.
+- When the merge brings governed files, read the governed diff of the branch (`git diff HEAD...<branch>`) before the
+  author confirms the merge prompt.
+- Reason: the agent git workflow of 2026-11-22 (pull request #15), and the governance hooks of ADR-0015 (phase 2, pull
+  request #21).
 
 ## Checkpoint returns
 
@@ -86,6 +105,29 @@ After an executor returns at a checkpoint, run `git worktree list`.
 - Then verify read-only and record each item as done, or as External waits says when it waits on an outside event.
 - Reason: plan 01-14; author decision of 2026-12-14.
 
+## Changing the GSD configuration
+
+These steps carry out the policy decision of ADR-0004 for every change of `.planning/config.json`, whether
+`/gsd-settings`, `/gsd-config`, a `config-set` call or the Edit tool makes it.
+
+1. Change `.planning/config.json` and make the same change to `governance/gsd-config-policy.json`.
+   `checkGsdConfigPolicy` passes only when the two agree. The author confirms the change when the ask rules of AIDEV-08
+   or the hooks of ADR-0015 ask: at the edit, at the `config-set` call, or at the merge out of an agent worktree.
+2. For a key whose reason is not obvious, record the decision in ADR-0004 in the same pull request: a `### Decision:`
+   section under Decision Outcome with the decision and its reason, a revisit trigger under When to revisit, and the
+   update note and date that `docs/templates/adr.md` asks for.
+3. Before each commit, read `git diff -- .planning/config.json` and reset to its committed value every key that a GSD
+   run wrote at runtime, for example `workflow._auto_chain_active` set to `true` by a run with `--auto`, as ADR-0004
+   decides for such keys.
+4. Ship the change in the pull request of its phase or quick task. Both files are governed paths, so that pull request
+   needs the author's `governance-approved` label (ADR-0001).
+5. When the change touches `effort`, run `node .claude/gsd-core/bin/gsd-tools.cjs effort sync --apply` in the main
+   checkout once the change is there, and check the `effort:` line of the changed agent's file under `.claude/agents/`.
+   The codebase mapper decision of ADR-0004 says why.
+
+Reason: decision D-14 and ADR-0004. The steps moved here from ADR-0004 on 2026-12-19 (quick task 261219-gtm), because an
+ADR holds the decision and a skill the procedure (ADR-0048).
+
 ## Post-merge gate
 
 When the findings have an obvious in-place fix (no design choice and no conflict between plans), take the workflow's
@@ -101,6 +143,10 @@ Reason: Phase 3, wave 9, on 2026-11-29.
 - Before treating a failure as an infrastructure flake, re-run the failed job on the same SHA. Success confirms the
   flake. A failure with the same signature (for example the HTTP 429 text of a rate limit) is that cause again. A
   failure without it refutes the diagnosis, so handle it as a defect.
+- After a failed run of the Gradle wrapper validation workflow on `main`, re-run it (`gh run rerun <id>`), then start
+  the Scorecard workflow (`gh workflow run scorecard.yml`), whose wait job finds the successful re-run. The headers of
+  `.github/workflows/gradle-wrapper-validation.yml` and `.github/workflows/scorecard.yml` give the design. Reason: quick
+  task 261211-k1a.
 - Reason: plan 02-30.
 
 ## Code review dispositions
@@ -163,8 +209,8 @@ Reason: ADR-0004, author decision of 2026-12-17.
 - At `ship:pre`, the `reconcile-knowledge` capability injects the reconciliation. When the doctor step
   `gsd-capabilities` warns for this checkout, install the capability first (`docs/tooling.md`, "Knowledge
   reconciliation"), or run the skill by hand before the push.
-- After the merge, follow step 9 of the `reconcile-knowledge` skill ("After the merge") and the cleanup of
-  `.claude/CLAUDE.md`, "Agent Git Workflow".
+- After the merge, follow step 9 of the `reconcile-knowledge` skill ("After the merge"), then "Leaving a worktree"
+  below.
 
 ## Shipping a quick-task or docs branch
 
@@ -177,7 +223,7 @@ This is the procedure behind the shipping rule of `.claude/CLAUDE.md`, "Working 
    verify again before the merge when it reports `stale`.
 4. Run `gh pr merge --squash --auto`. The rules at the end of this section hold until it merges.
 5. Add no ship-note commit to `STATE.md`. The quick workflow's docs commit records the task.
-6. Do the cleanup of `.claude/CLAUDE.md`, "Agent Git Workflow", after the merge.
+6. After the merge, leave the worktree as "Leaving a worktree" below says.
 
 The author's merge approval covers only the pull requests that it names. "Merge without waiting" means no further
 confirmation: auto-merge once `ci-success` and `governance-success` are green, and never bypass the `main` ruleset.
@@ -213,3 +259,21 @@ Until the pull request merges, two rules hold.
     no pull request, and its commits never reach `main`.
   - Reason: pull request #168 merged on 2026-12-14 before two further pushes to its branch, whose commits reached `main`
     only through pull request #169.
+
+## Leaving a worktree
+
+While the session sits in a worktree, git in the main checkout is refused (`.claude/CLAUDE.md`, "Working Rules"), so
+take these steps yourself once the pull request has merged.
+
+1. Leave the worktree with `ExitWorktree` (`action: remove`). Pass `discard_changes: true` only when its branch is
+   already squash-merged.
+2. In the main checkout, check `git status --short`.
+3. Run `git pull --ff-only`.
+4. Delete the local branch.
+5. Run `git fetch --prune`.
+6. When `mise.toml` or `mise.lock` changed, run `mise install`.
+
+When the human deleted the session's worktree, run `ExitWorktree` (`action: keep`) before `EnterWorktree` creates a new
+one.
+
+Reason: the agent git workflow of 2026-11-22 (pull request #15).
