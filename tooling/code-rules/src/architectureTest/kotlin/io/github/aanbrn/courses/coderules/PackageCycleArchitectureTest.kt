@@ -39,12 +39,20 @@ class PackageCycleArchitectureTest {
     }
 
     @Test
-    fun `the import graph of the repository holds edges from backend, tooling and build-logic sources`() {
+    fun `the import graph of the repository holds the sources of backend, tooling and build-logic and their imports`() {
         val files = repositoryFiles()
         val edges = importEdges(files)
 
         withClue("no Kotlin source entered the import graph") { files.shouldNotBeEmpty() }
+        // A tooling module keeps each of its source sets in one package, so no import of a tooling file leaves its
+        // package: the sources of the three roots must be in the graph, and the roots with several packages must
+        // have edges.
         listOf("backend/", "tooling/", "build-logic/").forEach { prefix ->
+            withClue("the import graph holds no file below $prefix") {
+                files.any { it.path.startsWith(prefix) } shouldBe true
+            }
+        }
+        listOf("backend/", "build-logic/").forEach { prefix ->
             withClue("the import graph holds no edge from a file below $prefix") {
                 edges.any { it.path.startsWith(prefix) } shouldBe true
             }
@@ -53,15 +61,15 @@ class PackageCycleArchitectureTest {
 
     @Test
     fun `two packages that import each other form one ring that names both imports`() {
-        val x = source("m/src/main/kotlin/a/x/X.kt", "a.x", setOf("X"), listOf(SourceImport("a.y.Y", 3)))
-        val y = source("m/src/main/kotlin/a/y/Y.kt", "a.y", setOf("Y"), listOf(SourceImport("a.x.X", 4)))
+        val x = source("m/src/main/kotlin/a/x/X.kt", "a.x", setOf("X"), listOf(SourceImport("a.y.Y", 1)))
+        val y = source("m/src/main/kotlin/a/y/Y.kt", "a.y", setOf("Y"), listOf(SourceImport("a.x.X", 2)))
 
         val rings = findRings(importEdges(listOf(x, y)))
 
         rings shouldHaveSize 1
         rings.single().nodes shouldHaveSize 2
-        rings.single().report() shouldContain "m/src/main/kotlin/a/x/X.kt:3"
-        rings.single().report() shouldContain "m/src/main/kotlin/a/y/Y.kt:4"
+        rings.single().report() shouldContain "m/src/main/kotlin/a/x/X.kt:1"
+        rings.single().report() shouldContain "m/src/main/kotlin/a/y/Y.kt:2"
     }
 
     @Test
@@ -71,8 +79,8 @@ class PackageCycleArchitectureTest {
         val rings = findRings(importEdges(files))
 
         rings shouldHaveSize 1
-        rings.single().nodes shouldHaveSize 3
-        rings.single().edges shouldHaveSize 3
+        rings.single().nodes shouldHaveSize files.size
+        rings.single().edges shouldHaveSize files.size
     }
 
     @Test
@@ -98,7 +106,7 @@ class PackageCycleArchitectureTest {
                 "m/src/test/kotlin/p/PTest.kt",
                 "p",
                 setOf("PTest"),
-                listOf(SourceImport("f.F", 3)),
+                listOf(SourceImport("f.F", 1)),
                 sourceSet = "test",
             )
 
@@ -115,13 +123,13 @@ class PackageCycleArchitectureTest {
                 "m/src/main/kotlin/a/x/X.kt",
                 "a.x",
                 setOf("X"),
-                listOf(SourceImport("a.y.Outer.Inner", 3), SourceImport("a.y.Registry.KEY", 4)),
+                listOf(SourceImport("a.y.Outer.Inner", 1), SourceImport("a.y.Registry.KEY", 2)),
             )
         val owner = source("m/src/main/kotlin/a/y/Y.kt", "a.y", setOf("Outer", "Registry"))
 
         val edges = importEdges(listOf(importer, owner))
 
-        edges.map { it.line } shouldBe listOf(3, 4)
+        edges.map { it.line } shouldBe listOf(1, 2)
         edges.map { it.to.packageName }.toSet() shouldBe setOf("a.y")
     }
 
@@ -132,7 +140,7 @@ class PackageCycleArchitectureTest {
                 "m/src/main/kotlin/a/x/X.kt",
                 "a.x",
                 setOf("X"),
-                listOf(SourceImport("kotlin.io.path.Path", 3), SourceImport("a.x.Own", 4)),
+                listOf(SourceImport("kotlin.io.path.Path", 1), SourceImport("a.x.Own", 2)),
             )
         val sibling = source("m/src/main/kotlin/a/x/Own.kt", "a.x", setOf("Own"))
 
@@ -145,7 +153,7 @@ class PackageCycleArchitectureTest {
     ) {
         val file = directory.resolve("m/src/main/kotlin/a/x/X.kt")
         file.parent.createDirectories()
-        file.writeText(
+        val source =
             """
             package a.x
 
@@ -164,16 +172,24 @@ class PackageCycleArchitectureTest {
 
             typealias Names = List<String>
             """
-                .trimIndent(),
-        )
+                .trimIndent()
+        file.writeText(source)
 
         val read =
             Konsist.scopeFromExternalDirectory(directory.toString()).files.single().let { sourceFile(it, it.path) }
 
         read.node.packageName shouldBe "a.x"
         read.declarations shouldBe setOf("X", "Registry", "helper", "CONSTANT", "Names")
-        read.imports shouldBe listOf(SourceImport("a.y.Y", 3), SourceImport("a.y.Outer.Inner", 4))
+        read.imports shouldBe
+            listOf(
+                SourceImport("a.y.Y", lineStartingWith(source, "import a.y.Y")),
+                SourceImport("a.y.Outer.Inner", lineStartingWith(source, "import a.y.Outer.Inner")),
+            )
     }
+
+    /** The 1-based number of the first line of [source] that starts with [prefix]. */
+    private fun lineStartingWith(source: String, prefix: String): Int =
+        source.lines().indexOfFirst { it.startsWith(prefix) } + 1
 
     /** One package of one source set of one module: the node of the import graph. */
     private data class PackageNode(val module: String, val sourceSet: String, val packageName: String)
@@ -256,25 +272,83 @@ class PackageCycleArchitectureTest {
     /** Packages `p`, `q` and `r` of one source set, each importing the next, and `r` importing `p` when [closeLoop]. */
     private fun threePackages(closeLoop: Boolean): List<SourceFile> =
         listOf(
-            source("m/src/main/kotlin/p/P.kt", "p", setOf("P"), listOf(SourceImport("q.Q", 3))),
-            source("m/src/main/kotlin/q/Q.kt", "q", setOf("Q"), listOf(SourceImport("r.R", 3))),
+            source("m/src/main/kotlin/p/P.kt", "p", setOf("P"), listOf(SourceImport("q.Q", 1))),
+            source("m/src/main/kotlin/q/Q.kt", "q", setOf("Q"), listOf(SourceImport("r.R", 1))),
             source(
                 "m/src/main/kotlin/r/R.kt",
                 "r",
                 setOf("R"),
-                if (closeLoop) listOf(SourceImport("p.P", 3)) else emptyList(),
+                if (closeLoop) listOf(SourceImport("p.P", 1)) else emptyList(),
             ),
         )
 
-    /** The edges of the import graph of [files]. */
-    private fun importEdges(files: List<SourceFile>): List<ImportEdge> =
-        files.take(0).map { ImportEdge(it.node, it.node, it.path, 0, "") }
+    /**
+     * The edges of the import graph of [files]: one for each import that names a top-level declaration of the
+     * repository, or a member of one, in a package or source set other than the one of the importing file.
+     */
+    private fun importEdges(files: List<SourceFile>): List<ImportEdge> {
+        val owners =
+            files
+                .flatMap { file -> file.declarations.map { qualifiedName(file.node.packageName, it) to file.node } }
+                .groupBy({ it.first }, { it.second })
+        return files.flatMap { file ->
+            file.imports.flatMap { import ->
+                ownersOf(import.name, owners)
+                    .filter { it != file.node }
+                    .map { ImportEdge(file.node, it, file.path, import.line, import.name) }
+            }
+        }
+    }
 
-    /** The rings of the graph of [edges]. */
-    private fun findRings(edges: List<ImportEdge>): List<PackageRing> =
-        edges.take(0).map { PackageRing(emptyList(), emptyList()) }
+    /** The nodes that declare the longest dotted prefix of [importName] that some file declares, or none. */
+    private fun ownersOf(importName: String, owners: Map<String, List<PackageNode>>): Set<PackageNode> =
+        generateSequence(importName) { name -> name.substringBeforeLast('.', "").ifEmpty { null } }
+            .firstNotNullOfOrNull { owners[it] }
+            .orEmpty()
+            .toSet()
+
+    private fun qualifiedName(packageName: String, name: String): String =
+        if (packageName.isEmpty()) name else "$packageName.$name"
+
+    /**
+     * The rings of the graph of [edges]: every strongly connected set of two or more packages, found from the set of
+     * packages that each package reaches. A node is in the ring of another when each reaches the other. The result is
+     * sorted, so a failure reads the same on every run.
+     */
+    private fun findRings(edges: List<ImportEdge>): List<PackageRing> {
+        val successors = edges.groupBy({ it.from }, { it.to }).mapValues { it.value.toSet() }
+        val reachable = successors.keys.associateWith { reachableFrom(it, successors) }
+        return reachable.keys
+            .map { node -> setOf(node) + reachable.getValue(node).filter { node in reachable[it].orEmpty() } }
+            .filter { it.size > 1 }
+            .toSet()
+            .map { component ->
+                PackageRing(
+                    nodes = component.sortedWith(NODE_ORDER),
+                    edges =
+                        edges
+                            .filter { it.from in component && it.to in component }
+                            .sortedWith(compareBy({ it.path }, { it.line }, { it.importName })),
+                )
+            }
+            .sortedWith(compareBy(NODE_ORDER) { it.nodes.first() })
+    }
+
+    /** The packages that [start] reaches through one or more imports, by an iterative walk. */
+    private fun reachableFrom(start: PackageNode, successors: Map<PackageNode, Set<PackageNode>>): Set<PackageNode> {
+        val reached = mutableSetOf<PackageNode>()
+        val pending = ArrayDeque(successors[start].orEmpty())
+        while (pending.isNotEmpty()) {
+            val node = pending.removeLast()
+            if (reached.add(node)) pending.addAll(successors[node].orEmpty())
+        }
+        return reached
+    }
 
     private companion object {
+        /** The order of the packages in a report: module, source set, package. */
+        val NODE_ORDER: Comparator<PackageNode> = compareBy({ it.module }, { it.sourceSet }, { it.packageName })
+
         /** The end of a Konsist location, `path:line:column`. */
         val LOCATION = Regex(""":(\d+):\s*\d+$""")
     }
