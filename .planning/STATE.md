@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-19T04:19:59.338Z"
+last_updated: "2026-12-19T08:12:53.728Z"
 last_activity: 2026-12-19
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: c30a3694c3a8a8558b990c1a92b81e027efd34d0
+state_head: e6f91e754bca71bc97633efde9db44c80e51893d
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-19 - Completed quick batch 261219-gtj: agent procedures moved from the docs into skills (ADR-0048)
+Last activity: 2026-12-19 - Completed quick task 261219-kdq: Widen the untrusted-data rule of ADR-0048 to every pull request from outside
 
 Progress: [██░░░░░░░░] 23%
 
@@ -485,6 +485,7 @@ Recent decisions affecting current work:
 | 261219-gto | Move the Agent Git Workflow from CLAUDE.md into orchestrate-gsd | 2026-12-19 | 79dcacdc | .planning/quick/261219-gto-move-the-agent-git-workflow-procedure-out-of-the-hand-writte |
 | 261219-gtp | Add the skill for completing a hand-made pull request | 2026-12-19 | d29c40f1 | .planning/quick/261219-gtp-add-a-project-skill-for-completing-a-hand-made-pull-request |
 | 261219-gtn | Move the publication steps of ADR-0030 into skills | 2026-12-19 | 23a02f31 | .planning/quick/261219-gtn-move-the-step-by-step-procedures-out-of-docs-adr-0030-upstre |
+| 261219-kdq | Widen the untrusted-data rule of ADR-0048 to every pull request from outside | 2026-12-19 | e6f91e75 | [261219-kdq-widen-the-untrusted-data-rule-of-adr-004](./quick/261219-kdq-widen-the-untrusted-data-rule-of-adr-004/) |
 
 ## Deferred Items
 
