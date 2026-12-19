@@ -1,14 +1,14 @@
 ---
 name: update-dependencies
-description: How an agent takes in a dependency update of this repository that is not merged automatically. Use it when a Renovate pull request waits for a manual merge, when Renovate proposes a new GSD release in governance/gsd-version, when the weekly lock file maintenance pull request of mise is open, and at the start of a milestone or whenever a vendored skill is due for a re-pin.
+description: How an agent takes in a dependency update that is not merged automatically, the vendored copies included: the DCB and Kotlin backend skills, the Google style of Vale and the Claude Code settings schema. Use it when a Renovate pull request waits for a manual merge, when Renovate proposes a GSD release in governance/gsd-version or an Axon Framework or Vale update, when the mise lock file pull request is open, when .claude/settings.json needs a field the schema copy lacks, before a phase that designs DCB decisions, and at a milestone start or when a vendored copy is due.
 ---
 
 # Update dependencies
 
 Renovate proposes every dependency update after the seven-day cooldown of ADR-0046, and it automerges the safe ones
 (D-12 of `renovate.json5`). This skill holds the steps for the updates that wait for a merge by hand and for the vendored
-skills that no manager tracks. ADR-0048 places these steps here and leaves one line on `docs/tooling.md`, or in the note
-of the Renovate pull request, that says how a person starts each of them.
+copies that no manager tracks. ADR-0048 places these steps here and leaves one line on `docs/tooling.md`, in the note of
+the Renovate pull request, or in the README beside a vendored copy, that says how a person starts each of them.
 
 ## Ground rules
 
