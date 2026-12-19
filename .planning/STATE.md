@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-19T08:37:42.557Z"
+last_updated: "2026-12-19T14:19:52.177Z"
 last_activity: 2026-12-19
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 707c54c127e53f5b5e97ad4cde53c025b3fdaf38
+state_head: 78df99a6d6fd019654a24c1f52807887b44db809
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-19 - Completed quick batch 261219-p70: Move the remaining agent procedures into skills (ADR-0048)
+Last activity: 2026-12-19 - Completed quick task 261219-syb: Amend ADR-0029 with a naming question, whole-artifact review and a second audit
 
 Progress: [██░░░░░░░░] 23%
 
@@ -489,6 +489,7 @@ Recent decisions affecting current work:
 | 261219-p71 | Move the agent procedures of the Renovate pull request notes into the update-dependencies skill | 2026-12-19 | f138d165 | .planning/quick/261219-p71-move-the-agent-procedures-of-the-renovate-pull-request-notes |
 | 261219-p72 | Move the update procedures of the vendored copies into the update-dependencies skill | 2026-12-19 | 34f3cfc2 | .planning/quick/261219-p72-move-the-update-procedures-of-the-vendored-copies-into-the-u |
 | 261219-p73 | Move the last agent procedures into skills and close the ADR-0048 follow-up todo | 2026-12-19 | 06d8b464 | .planning/quick/261219-p73-move-the-last-agent-procedures-into-skills-and-close-the-tod |
+| 261219-syb | Amend ADR-0029 with a naming question, whole-artifact review and a second audit | 2026-12-19 | 78df99a6 | [261219-syb-amend-adr-0029-with-a-naming-question-an](./quick/261219-syb-amend-adr-0029-with-a-naming-question-an/) |
 
 ## Deferred Items
 
