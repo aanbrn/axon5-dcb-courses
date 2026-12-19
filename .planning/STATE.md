@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-18T13:29:33.957Z"
+last_updated: "2026-12-19T00:20:36.862Z"
 last_activity: 2026-12-18
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 7d26354c6de34e9421cc7753aec966d0fe3a7737
+state_head: 7e6df54131c501bcc943ee307ee5d3ec530b80cf
 progress:
   total_phases: 13
   completed_phases: 3
@@ -470,6 +470,7 @@ Recent decisions affecting current work:
 | 261218-ts8 | Make the remaining Key Decisions rows of .planning/PROJECT.md cite their owners (todo .planning/todos/pending/2026-12-18-make-the-remaining-key-decisions-rows-cite-their-owners.md) | 2026-12-18 | 8ca0f213 | .planning/quick/261218-ts8-make-the-remaining-key-decisions-rows-of-planning-project-md |
 | 261218-ts9 | Check the ADR-0044 glosses in the upstream-contribution skill and docs/tooling.md and keep only those that name the rule (todo .planning/todos/pending/2026-12-18-check-the-adr-0044-glosses-in-upstream-contribution-and-the.md) | 2026-12-18 | 14fbd997 | .planning/quick/261218-ts9-check-the-adr-0044-glosses-in-the-upstream-contribution-skil |
 | 261218-ts1 | Name CI jobs in one style: state the job-naming rule in its owner ADR and rename the imperative job names, after checking that nothing refers to a job by its display name (todo .planning/todos/pending/2026-12-17-name-ci-jobs-in-one-style.md) | 2026-12-18 | 5f180629 | .planning/quick/261218-ts1-name-ci-jobs-in-one-style-state-the-job-naming-rule-in-its-o |
+| 291 | Add the working rule on operating a tool to .claude/CLAUDE.md and drop the auto-memory it replaces | 2026-12-19 | 7e6df541 | — |
 
 ## Deferred Items
 
