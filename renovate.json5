@@ -422,13 +422,14 @@
     },
 
     // The Axon Framework plugin runs third-party code inside the required Qodana gate, so a release is reviewed by hand
-    // like the GSD pin: never automerged, never exempt from the governance label (scripts/governance/check-pr.sh).
+    // like the GSD pin: never automerged, never exempt from the governance label (scripts/governance/check-pr.sh). The
+    // update-dependencies skill holds the checksum steps.
     {
-      description: "Axon Framework IntelliJ plugin: never automerge, with the checksum steps",
+      description: "Axon Framework IntelliJ plugin: never automerge, with the checksum steps in the update-dependencies skill",
       matchDepNames: ["io.axoniq.ide.intellij"],
       automerge: false,
       prBodyNotes: [
-        "This pull request changes only the `version` in `.qodana/axon-plugin.properties`. Before merging, download `https://plugins.jetbrains.com/plugin/download?pluginId=io.axoniq.ide.intellij&version={{{newVersion}}}`, compute `shasum -a 256` of the zip, and update `sha256` in the same file by hand: `scripts/qodana.sh` refuses a zip that does not match the pin. Read the release notes, run `scripts/qodana.sh` on this branch (the plugin must load and Axon handlers must stay unreported), and update the IDE plugin to the same version. The pin never takes the governance exemption, so add the `governance-approved` label and merge by hand.",
+        "This pull request changes only the `version` in `.qodana/axon-plugin.properties`, and the Qodana gate refuses the new zip until `sha256` in the same file matches it. Ask Claude Code to adopt this plugin update: its update-dependencies skill holds the checksum and Qodana steps. Then update the Axon Framework plugin of your IntelliJ IDEA to the same version (ADR-0018). The pin never takes the governance exemption, so add the `governance-approved` label.",
       ],
     },
 

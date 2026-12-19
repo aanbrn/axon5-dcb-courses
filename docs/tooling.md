@@ -239,11 +239,12 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   the committed `.qodana/entry-points.xml` as `.idea/misc.xml` of the analysed copy before Qodana starts (the Community
   image has no Spring plugin). The Axon Framework IntelliJ plugin, pinned in `.qodana/axon-plugin.properties` with its
   SHA-256, covers Axon.
-- Updating the plugin: Renovate proposes a new version (7-day cooldown, no automerge). Download the zip
-  from `https://plugins.jetbrains.com/plugin/download?pluginId=io.axoniq.ide.intellij&version=<version>`,
-  compute `shasum -a 256`, set `version` and `sha256` in the pin, run `scripts/qodana.sh`, and update the
-  IDE plugin to the same version. The pull request needs the `governance-approved` label
-  ([ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome)).
+- Updating the plugin: Renovate proposes a new version (7-day cooldown, no automerge). To adopt it, ask Claude Code to
+  adopt the plugin update of that pull request. The update-dependencies skill holds the download, checksum and Qodana
+  steps: Claude Code shows you the release notes and merges after you add the `governance-approved` label
+  ([ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome)). You update the
+  Axon Framework plugin of your IntelliJ IDEA to the same version
+  ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule).
 - The settings schema: `JsonSchemaCompliance` validates `.claude/settings.json` against the schema that its `$schema`
   names, and that is the relative path `../config/json-schemas/claude-code-settings.json`, a byte for byte copy of the
   SchemaStore file ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#pinned-claude-code-settings-schema)).
