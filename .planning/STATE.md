@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-19T00:54:31.305Z"
+last_updated: "2026-12-19T04:19:59.338Z"
 last_activity: 2026-12-19
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 1ffeb1307ddd8dfcf51b907c1e736f2272be21eb
+state_head: c30a3694c3a8a8558b990c1a92b81e027efd34d0
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-19 - Completed quick task 261219-a3b: Give the rule copies found by quick batch 6 one owner each (ADR-0029)
+Last activity: 2026-12-19 - Completed quick task 261219-f42: Record the documentation boundary between people and agents (ADR-0048, CONTRIBUTING)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -167,7 +167,6 @@ Recent decisions affecting current work:
 - [2026-12-17] [ci] Keep the TestKit dependency cache from growing — [todo file](.planning/todos/pending/2026-12-17-keep-the-testkit-dependency-cache-from-growing.md)
 - [2026-12-19] [planning] Close the milestone with archive-quick — [todo file](.planning/todos/pending/2026-12-19-close-the-milestone-with-archive-quick.md)
 - [2026-12-19] [docs] Move agent procedures from the docs into skills — [todo file](.planning/todos/pending/2026-12-19-move-agent-procedures-from-the-docs-into-skills.md)
-- [2026-12-19] [docs] Record the documentation boundary between people and agents — [todo file](.planning/todos/pending/2026-12-19-record-the-documentation-boundary-between-people-and-agents.md)
 - [2026-12-19] [docs] Review the reference appendices of ADR-0035, ADR-0033 and ADR-0018 — [todo file](.planning/todos/pending/2026-12-19-review-the-reference-appendices-of-adr-0035-0033-and-0018.md)
 
 ### Blockers/Concerns
@@ -479,6 +478,7 @@ Recent decisions affecting current work:
 | 293 | Give the coupling and cohesion working rule its trigger | 2026-12-19 | 1ffeb130 | — |
 | 261219-bp9 | Make low coupling and high cohesion apply to every agent in every kind of work and to program code (ADR-0029, package ring rule) | 2026-12-19 | 2962c848 | .planning/quick/261219-bp9-make-low-coupling-and-high-cohesion-apply-to-every-agent-in |
 | 261219-bpa | Bound and retry the pull of the Qodana image (ADR-0018) | 2026-12-19 | d48d119d | .planning/quick/261219-bpa-make-the-qodana-ci-job-robust-against-a-stalled-image-downlo |
+| 261219-f42 | Record the documentation boundary between people and agents (ADR-0048, CONTRIBUTING) | 2026-12-19 | c30a3694 | [261219-f42-record-the-documentation-boundary-betwee](./quick/261219-f42-record-the-documentation-boundary-betwee/) |
 
 ## Deferred Items
 
