@@ -21,7 +21,8 @@
 /.claude/skills/spring-context-di-reasoning/*
 !/.claude/skills/spring-context-di-reasoning/SKILL.md
 # ADR-0043: the project skills upstream-contribution, orchestrate-gsd, reconcile-knowledge, writing-for-readers,
-# codebase-map-citations, independent-reviews and update-dependencies; each directory admits only its SKILL.md
+# codebase-map-citations, independent-reviews, update-dependencies and complete-hand-made-pull-request; each directory
+# admits only its SKILL.md
 !/.claude/skills/upstream-contribution/
 /.claude/skills/upstream-contribution/*
 !/.claude/skills/upstream-contribution/SKILL.md
@@ -43,6 +44,9 @@
 !/.claude/skills/update-dependencies/
 /.claude/skills/update-dependencies/*
 !/.claude/skills/update-dependencies/SKILL.md
+!/.claude/skills/complete-hand-made-pull-request/
+/.claude/skills/complete-hand-made-pull-request/*
+!/.claude/skills/complete-hand-made-pull-request/SKILL.md
 
 # Installed GSD capabilities (the bundle of a `--scope project` install lives under .gsd; only the source under
 # governance/gsd-capabilities is committed) and the ledger that such an install writes
