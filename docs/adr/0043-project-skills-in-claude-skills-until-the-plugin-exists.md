@@ -90,10 +90,10 @@ group. `.planning/REQUIREMENTS.md` says so.
   covered these updates: `orchestrate-gsd` holds refinements of GSD workflows, so Renovate behaviour would give it a
   second reason to change (ADR-0029, rule 1). On 2026-12-18 an agent missed the Renovate rebase procedure that lived
   only on that page. The author decided this on 2026-12-19 through item 261219-gtl of quick batch 261219-gtj.
-- **`complete-hand-made-pull-request` (2026-12-19).** A single `SKILL.md`: how the maintainer's session completes a pull
-  request that a person made by hand. ADR-0048 decides that such a pull request is a proposal that the maintainer's
-  agent completes and that an agent procedure lives in a skill, and Claude Code loads this one by its description when
-  the maintainer asks to complete one. No GSD agent loads it through `agent_skills`, because the orchestrating session
+- **`complete-hand-made-pull-request` (2026-12-19).** A single `SKILL.md`: how the maintainer's session handles a pull
+  request from outside the repository as data, completing one that a person made by hand and merging one prepared
+  through Claude Code at the commit the maintainer read. ADR-0048 decides both and that an agent procedure lives in a
+  skill, and Claude Code loads this one by its description when the maintainer asks to review, merge or complete one. No GSD agent loads it through `agent_skills`, because the orchestrating session
   runs it and hands the planner and the executors the proposal as marked data. The author decided this on 2026-12-19
   through quick batch 261219-gtj.
 
@@ -166,6 +166,9 @@ plugin reference and the exception goes.
   on the terms above. The rule, the controls and the exit did not change.
 - Updated on 2026-12-19 (recorded by quick task 261219-gtp): the author admitted `complete-hand-made-pull-request` on
   2026-12-19 on the terms above. The rule, the controls and the exit did not change.
+- Updated on 2026-12-19 (recorded by quick task 261219-kdq): the scope of `complete-hand-made-pull-request` widened to
+  every pull request from outside the repository, as ADR-0048 now decides. The rule, the controls and the exit did not
+  change.
 - Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17 and 2026-12-19. Requirements:
   AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.
