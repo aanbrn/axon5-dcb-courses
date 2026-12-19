@@ -1,6 +1,6 @@
 ---
 name: reconcile-knowledge
-description: Knowledge reconciliation before a phase ships. Use it at ship:pre of /gsd-ship (a project GSD capability injects the call), when shipping a phase, or when the author asks to reconcile memory. It extracts the phase learnings, reviews the auto-memories created or changed since the last reconciliation, routes each one with the author's approval and records the run.
+description: Knowledge reconciliation before a phase ships, and the steps of adding a project skill. Use it at ship:pre of /gsd-ship (a project GSD capability injects the call), when shipping a phase, when the author asks to reconcile memory, or when a task adds a project skill. It extracts the phase learnings, reviews the auto-memories created or changed since the last reconciliation, routes each one with the author's approval and records the run.
 ---
 
 # Reconcile knowledge
@@ -8,6 +8,10 @@ description: Knowledge reconciliation before a phase ships. Use it at ship:pre o
 Procedures and project knowledge must live in the repository, where they are reviewed and shared. Claude Code memory
 keeps only the author's personal working style and facts about the author. This skill moves everything else out of
 memory, step by step and only with the author's approval. The decision is recorded in ADR-0032.
+
+The routing of this skill decides when knowledge becomes a new project skill (route c), so the section Adding a project
+skill also holds the steps of adding one, for any task that adds a skill. The Rules and steps 1 to 11 are the
+reconciliation, and a task that only adds a skill follows that section alone.
 
 ## Rules
 
@@ -91,7 +95,7 @@ the `LEARNINGS.md` items. The author approves it as a whole and names the except
 ## 8. Apply on the phase branch
 
 1. Edit the targets with the file tools. A governed path follows ADR-0003 and ADR-0015.
-2. A new project skill follows the paragraph "Adding a project skill" of `docs/tooling.md` in full.
+2. A new project skill follows the section Adding a project skill below in full.
 3. Before the push, verify and lint as the section "Working Rules" of `.claude/CLAUDE.md` asks.
 4. Append a log section (step 10).
 5. Commit `LEARNINGS.md`, the routed changes and the log as `docs(phase-N): reconcile knowledge before ship`.
@@ -120,3 +124,21 @@ The log names only memories that are routed out of memory, never one that stays.
 ## 11. Report
 
 End with the counts per route, the files changed and the memory edits that wait for the merge.
+
+## Adding a project skill
+
+A task that adds a project skill, whether a reconciliation routes knowledge there (route c) or any other task, carries
+out these steps in one change.
+
+1. A project skill exists only by the author's decision, which ADR-0043 records in its section The rule. Ask for it
+   before you write the skill. In a reconciliation, the approved table of step 7 carries it.
+2. Name the skill without the `gsd-` prefix, because the GSD installer prunes entries with that prefix.
+3. Write the description as one plain line, because the GSD generator mangles a folded one (UP-0024).
+4. Change these places together: the exception in `.gitignore`, the allow-list of the `claude-tracking` step in
+   `scripts/doctor.sh` with a test case in `scripts/test-doctor.sh`, ADR-0043 (its admitted skills and a dated note
+   under More Information) and the AIDEV-02 and AIDEV-03 lines of `.planning/REQUIREMENTS.md`.
+5. Answer the review question of ADR-0029 for the new skill before it is committed.
+6. Regenerate the whole `.claude/CLAUDE.md` with a plain `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`
+   run and commit it. The `claude-md` step of `scripts/lint.sh` fails on any difference between the file and the
+   generator's output, so the Project Skills table and the other generated sections come from one run, and the embed
+   summaries of the generator are lossy (UP-0023).

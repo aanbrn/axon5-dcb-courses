@@ -868,17 +868,10 @@ Only these files under `.claude/` are tracked:
 [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#tracked-files-d-39-amending-aidev-03) owns the rule that only
 these files are tracked. The GSD installation and `settings.local.json` stay ignored.
 
-**Adding a project skill.** Name it without the `gsd-` prefix, because the GSD installer prunes entries with that prefix.
-Then change these places together: the exception in `.gitignore`, the allow-list of the `claude-tracking` step in
-`scripts/doctor.sh` with a test case in `scripts/test-doctor.sh`, ADR-0043 and the AIDEV-02 and AIDEV-03
-lines of `.planning/REQUIREMENTS.md`. Write the description as a plain single line, because the GSD generator mangles a
-folded one ([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). Then regenerate the whole
-`.claude/CLAUDE.md` with a plain `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` run and commit it. The
-`claude-md` lint step ([Lint](#lint)) fails on any difference between the file and the generator's output, so the Project
-Skills table and the other generated sections must come from one run. The embed summaries of the generator are lossy
-([UP-0023](upstream/0023-gsd-claude-md-embed-mode-drops-content.md)).
-Answer the review question of [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md) for the new
-skill before it is committed.
+**Adding a project skill.** The author admits each project skill
+([ADR-0043](adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md)). To add one, ask Claude Code. The
+reconcile-knowledge skill holds the steps, among them the places that change together and the regeneration of
+`.claude/CLAUDE.md`, and you approve the new skill in the pull request.
 
 ## Upstream pull request review
 
