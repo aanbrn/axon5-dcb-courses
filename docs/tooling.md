@@ -665,8 +665,8 @@ browser), and check the state with `codex login status`. `scripts/doctor.sh` che
 does not pin it. The project pins the model and the reasoning effort in `review.models.codex` and `review.effort.codex`,
 so `~/.codex/config.toml` does not decide them (both in ADR-0004). Keep `sandbox_mode` there unset or `read-only`.
 
-**Running `/gsd-review` in Claude Code.** The lane runs up to 20 minutes. The project settings raise
-`BASH_MAX_TIMEOUT_MS` to 1800000, so give the Bash call that runs the lane loop `timeout: 1800000`. GSD refuses, and
+**What to expect from `/gsd-review`.** The lane runs up to 20 minutes, and the project settings raise
+`BASH_MAX_TIMEOUT_MS` to 1800000, so that one Bash call can hold the whole lane. GSD refuses, and
 never trims, a prompt above 65% of the window in `review.context_window_tokens.codex` (500000, so 325,000 tokens by GSD's
 estimate, which is the prompt's length in characters divided by 4). The Codex CLI sets a lower limit: codex-cli 0.177.4
 refuses a turn whose input exceeds 1,048,576 characters (`input_too_large`, quick task 261215-fy2), which is 262,144
@@ -938,7 +938,7 @@ pull request.
 **Install.** From the repository root, run `MISE_ENV=upstream mise install`. It installs the CLI only from the
 checksums in `mise.upstream.lock`, because `locked = true` comes from `mise.toml`. If mise asks, trust the file with
 `mise trust mise.upstream.toml`. The `coderabbit` command is not on `PATH` without mise activation in the shell, so each
-CLI command outside the Review block below runs through `MISE_ENV=upstream mise x --`.
+CLI command on this page runs through the `MISE_ENV=upstream mise x --` prefix.
 `MISE_ENV=upstream scripts/doctor.sh` checks the installation, and `MISE_ENV=upstream mise x -- coderabbit doctor`
 checks the CLI itself. Never run `coderabbit update`: it replaces the pinned binary with the latest release. The CLI
 prints a prompt to install CodeRabbit skills (`coderabbit skills`) and an update banner (`Run: coderabbit update`).
@@ -954,47 +954,16 @@ login on your machine, not in the repository; the CLI help and documentation do 
 `MISE_ENV=upstream mise x -- coderabbit auth logout` removes the login. Never pass `--api-key` on a command line or
 write a key into any file of a repository.
 
-**Review.** Resolve the pinned binary in this repository, then run it in the upstream clone, because the CLI has no
-option for the working directory and reads the upstream `.coderabbit.yaml` from the clone:
-
-```bash
-CODERABBIT=$(MISE_ENV=upstream mise which coderabbit)
-"$CODERABBIT" --version
-cd <upstream clone>
-git fetch <upstream remote>
-MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
-"$CODERABBIT" review --committed --base-commit "$MERGE_BASE" --plain
-```
-
-Compare the version that `"$CODERABBIT" --version` prints with the one in `mise.upstream.toml` before each run. On a
-mismatch, the review does not run: `MISE_ENV=upstream mise install --force http:coderabbit` reinstalls the pin from the
-checksum in `mise.upstream.lock`, and the check repeats. Check again after each run, because the replacement happens
-during a run and takes effect on the next one.
-
-Sync the branch with the upstream default branch first, and pass no `--config` from this repository, so that the
-upstream configuration applies. Only the diff of that comparison goes to CodeRabbit, and the vendor states that code is
+**How it runs and what to expect.** The author's agent runs the review inside the upstream clone while it prepares an
+upstream pull request, after the review rounds of ADR-0030 have closed, as its skill for upstream contributions says.
+Only the diff of the comparison with the upstream default branch goes to CodeRabbit, and the vendor states that code is
 not used for training ([privacy](https://docs.coderabbit.ai/ide/privacy), [terms](https://www.coderabbit.ai/legal/msa)).
-The command names the comparison point with `--base-commit`, because `--base` saves its branch as the `coderabbit.baseBranch`
-Git preference of the clone. Add `--fresh` to review the whole patch instead of continuing from the previous local
-checkpoint of the clone. The `--plain` option makes the output non-interactive, so it can be recorded.
-
-ADR-0030 owns the triage of every finding and the rounds until none is left unresolved. The Free limit of 3 reviews per
-hour allows a few rounds. When it is reached, the CLI refuses the review with "Review limit reached", as it did for the
-fourth review within an hour on 2026-12-06, and the next review waits for the next hour.
-
-**Record.** Each run goes into the section `Local CodeRabbit review` of the record (`docs/templates/upstream-record.md`):
-date, the CLI version that `"$CODERABBIT" --version` printed right before the run, the base revision and the reviewed
-head, the mode, and each finding with its resolution. The CLI prints the mode it uses. On 2026-12-06, in a clone whose
-`origin` was the fork, it named the fork, not the upstream repository, said that it "is not connected to a CodeRabbit
-organization you can access" and used the free CLI allowance
-([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). For an upstream repository with CodeRabbit installed,
-such as AxonFramework/AxonFramework, read the mode line that the CLI prints and record it; do not assume OSS.
+Expect every finding to be fixed or shown with its trade-off before publication (ADR-0030), and one entry per run in the
+record section `Local CodeRabbit review`. The author confirms that the section is present when approving the final diff
+and text (ADR-0030).
 
 **Updates.** The pin moves only through a pull request: Renovate proposes a new CLI version from the npm package
-`coderabbit` (never automerged, after the seven-day cooldown) and the pull request body lists the steps. By hand, run
-`MISE_ENV=upstream mise lock http:coderabbit --platform linux-arm64,linux-x64,macos-arm64,macos-x64`, verify `SHA256SUMS` of
-`https://cli.coderabbit.ai/releases/<version>/` against `SHA256SUMS.sig` with the release key in the vendor's
-`install.sh`, compare the four checksums in `mise.upstream.lock` with it, and run `MISE_ENV=upstream mise install`.
+`coderabbit` (never automerged, after the seven-day cooldown) and the pull request body lists the steps.
 
 The review covers upstream pull requests only. Issue drafts stay with the fresh-agent review and the Codex second opinion
 of [Reviews](#reviews), and CodeRabbit on this repository's own pull requests is a separate decision.

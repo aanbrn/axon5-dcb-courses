@@ -17,8 +17,9 @@ record or the issue that prompted it.
   search that comes first, the texts that maintainers read, the reviews, the pull request steps 1 to 7 and the contract
   of a fix. ADR-0044 holds the rules for every text people read: findings judged by their meaning, and clarity confirmed
   by the author alone. ADR-0013 holds the upstream records and their workaround markers.
-- `docs/tooling.md`, sections "Reviews" and "Upstream pull request review", hold the commands. The shapes are
-  `docs/templates/upstream-record.md` and `docs/templates/upstream-issue.md`.
+- The `independent-reviews` skill holds the steps of the fresh-agent and Codex reviews, and the section Local CodeRabbit
+  review of this skill holds the CodeRabbit run. The shapes are `docs/templates/upstream-record.md` and
+  `docs/templates/upstream-issue.md`.
 - This skill holds the working details that those documents do not. It never repeats them.
 
 ## Before drafting
@@ -84,17 +85,55 @@ scope added along the way.
 - An experiment on the author's shared tooling (a colima VM, for example) runs on a throwaway resource. Register its
   deletion in a `trap` first, pass the throwaway name to every command, start it from no template, and confirm at the
   end that only the author's own resources remain. Reason: plan 02-26.
-- Local CodeRabbit findings are handled as ADR-0030 says (part Reviews, bullet Local CodeRabbit findings).
 - Every finding on an upstream fix, from any review, is triaged against the contract as ADR-0030 says (part The
   contract of a fix, bullet Triage against the contract).
 - Set the stopping rule of an endgame before the review rounds start: the number of rounds or the exit criterion, and
   that later minor findings become caveats in the text, with no new measurement rounds. Reason: the UP-0004 endgame of
   2026-12-04.
 
+## Local CodeRabbit review
+
+ADR-0030 (part Reviews) decides when the review runs, that the CLI version is checked before each run and how every
+finding is handled. The maintainer installs the CLI and signs in as `docs/tooling.md`, section "Upstream pull request
+review", says. When the CLI is missing or not signed in, stop and ask the author.
+
+Resolve the pinned binary in this repository, then run it in the upstream clone, because the CLI has no option for the
+working directory and reads the upstream `.coderabbit.yaml` from the clone:
+
+```bash
+CODERABBIT=$(MISE_ENV=upstream mise which coderabbit)
+"$CODERABBIT" --version
+cd <upstream clone>
+git fetch <upstream remote>
+MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
+"$CODERABBIT" review --committed --base-commit "$MERGE_BASE" --plain
+```
+
+- Compare the version that `"$CODERABBIT" --version` prints with the one in `mise.upstream.toml` before each run. On a
+  mismatch, the review does not run: `MISE_ENV=upstream mise install --force http:coderabbit` reinstalls the pin from the
+  checksum in `mise.upstream.lock`, and the check repeats. Check again after each run, because the replacement happens
+  during a run and takes effect on the next one. ADR-0030 (bullet The CodeRabbit CLI and its version) gives the reason.
+- Never run the update command of the CLI, and install none of the CodeRabbit skills it offers, because the review uses
+  the CLI alone (ADR-0030).
+- Sync the branch with the upstream default branch first, and pass no `--config` from this repository, so that the
+  upstream configuration applies.
+- The command names the comparison point with `--base-commit`, because `--base` saves its branch as the
+  `coderabbit.baseBranch` Git preference of the clone.
+- Add `--fresh` to review the whole patch instead of continuing from the previous local checkpoint of the clone. The
+  `--plain` option makes the output non-interactive, so it can be recorded.
+- The Free limit is 3 reviews per hour, which allows a few rounds. When it is reached, the CLI refuses the review with
+  "Review limit reached", as it did for the fourth review within an hour on 2026-12-06, and the next review waits for
+  the next hour.
+- Record each run in the section `Local CodeRabbit review` of the record, in the shape of
+  `docs/templates/upstream-record.md`, with the version printed right before the run. Read the mode line that the CLI
+  prints and record it; never assume OSS. Reason: UP-0024 on 2026-12-06, where a clone whose `origin` was the fork made
+  the CLI name the fork and use the free allowance.
+- Local CodeRabbit findings are handled as ADR-0030 says (part Reviews, bullet Local CodeRabbit findings).
+
 ## Approval and publication
 
 - The approval message carries the final diff and text, the findings of the independent reviews, fact pass and reader
-  pass (fresh agent and Codex, `docs/tooling.md` "Reviews"), every local CodeRabbit finding that is not fixed in code
+  pass (fresh agent and Codex, the `independent-reviews` skill), every local CodeRabbit finding that is not fixed in code
   with its trade-off and the decision asked (or the sentence that all local findings are fixed), every item that widens
   the contract, listed on its own as ADR-0030 says (part The contract of a fix, bullet Widening the contract), and the
   publication plan: push, pull request, body edit, reply and the re-requested review.

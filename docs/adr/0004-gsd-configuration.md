@@ -475,8 +475,8 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   git-ignored `.env`. The rule of `AGENTS.md` is honoured by the model, not enforced by the sandbox, and Codex 0.175 has
   no per-file read deny. No review prompt points at such files. The Platform token in `.env` is a development credential
   that can be rotated.
-- The Codex CLI is a host tool, like Claude Code (option 30). `docs/tooling.md`, section "Reviews", has the setup and
-  the second-opinion command.
+- The Codex CLI is a host tool, like Claude Code (option 30). The setup of the CLI is in `docs/tooling.md`, section
+  "Reviews", and the second-opinion command is in the project skill `independent-reviews`.
 
 ### Consequences
 
@@ -526,6 +526,9 @@ Why: an independent model family should review the plans in `/gsd-review --phase
 - Updated on 2026-12-19 (recorded by quick task 261219-bp9): the root `AGENTS.md` gained a pointer to the review
   questions of ADR-0029, so that Codex meets them in every review, because Codex never reads `.claude/CLAUDE.md`. No
   decision of this ADR changed.
+- Updated on 2026-12-19 (recorded by quick task 261219-gtk): the second-opinion command moved from the Reviews section
+  of `docs/tooling.md` to the project skill `independent-reviews`, as ADR-0048 decides; the setup of the CLI stays on
+  the page. No decision changed.
 
 ### Recording later keys
 

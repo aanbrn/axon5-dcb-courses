@@ -1,6 +1,6 @@
 ---
 name: orchestrate-gsd
-description: How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when a CI check or the post-merge gate fails, when recording the dispositions of a code review, when running /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step.
+description: How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when a CI check or the post-merge gate fails, when recording the dispositions of a code review, when running /gsd-review or /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step.
 ---
 
 # Orchestrate GSD
@@ -29,6 +29,13 @@ user story, stop and ask the author. Going past the guard is a deviation. The fi
 - Drop this rule once UP-0031 is `fixed-upstream` and the project runs the fixed release.
 - Reason: quick task 261211-k1a, where the revision changed the tracer to `auto` and the executor ran it without the
   tracer feedback gate, and quick task 261211-mho, where it was one of the two warnings left after the second check.
+
+## Cross-AI plan review
+
+- Run the review lane of `/gsd-review` in one Bash call whose timeout parameter is 1800000 ms. The lane runs up to 20
+  minutes, and the project settings let a Bash call run 30 minutes (`BASH_MAX_TIMEOUT_MS`, ADR-0004).
+- When the lane refuses a prompt as too large, the limits are in `docs/tooling.md`, section "Reviews".
+- Reason: quick task 261210-fuf, which made Codex the default reviewer on 2026-12-10.
 
 ## Executor dispatch context
 
