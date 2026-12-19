@@ -413,7 +413,7 @@ through the actual classes and reported new, evidenced concerns.
 How it reaches the agent: `model_overrides` is read per spawn. Claude Code's Agent tool has no per-spawn effort, so
 GSD bakes effort into the `effort:` key of `.claude/agents/gsd-*.md` at install time; after a change to `effort`,
 `gsd-tools effort sync --apply` rewrites the agent files, and a GSD update or reinstall must keep the override (check
-this during the GSD update review in `docs/tooling.md`, section "GSD updates").
+this during the GSD update review of the `update-dependencies` skill).
 
 Cost: a full map runs four mapper agents on `opus`, a few minutes and a few hundred thousand tokens per run. The author
 decided on 2026-12-17 that the map is regenerated with `/gsd-map-codebase` at the start of every phase, after the
@@ -550,13 +550,13 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   the gate command, the policy and both CI jobs of [ADR-0010](0010-test-levels-as-jvm-test-suites.md)), when a
   component or unit test proves flaky, when a gate replays a cached pass of a test that is later found flaky, when a
   GSD release offers its own way to bypass the cache in gates, when a GSD update changes how the gates or `config-set`
-  handle these keys (check this during the GSD update review in `docs/tooling.md`, section "GSD updates"), or when the
+  handle these keys (check this during the GSD update review of the `update-dependencies` skill), or when the
   author starts using `--auto` or `--chain`, which flips the pinned `workflow._auto_chain_active` flag.
 - The verification skill: revisit when a GSD release adds a verification-command key or a Kotlin check for the code
   fixer, and when the repository-local plugin of AIDEV-02 lands in Phase 8, which takes the skill over (ADR-0043).
 - Explicit runtime and model-ID keys: revisit when the project runs GSD on a second runtime, when a GSD release changes
   the default of `resolve_model_ids` or the keys it merges from `~/.gsd/defaults.json` (check this during the GSD update
-  review in `docs/tooling.md`, section "GSD updates"), or when a key this file leaves unset turns out to be inherited
+  review of the `update-dependencies` skill), or when a key this file leaves unset turns out to be inherited
   from a machine's defaults. Decide then, as a policy change, whether to set it too.
 - The codebase mapper: revisit when a GSD release changes the mapper's default model or effort, when `effort sync`
   stops reaching the agent file, when a map at `high` still infers instead of reading, when the cost of a full map per
@@ -564,8 +564,8 @@ section states the decision, the reason and a revisit trigger. `model_profile`, 
   when GSD offers its own way to instruct the mappers or to regenerate a document from its committed version.
 - The default reviewer: revisit when a newer Codex model is available (change `models.codex` and read its
   `context_window` again), when Codex adds a dedicated effort option or drops `-c`, when a GSD release changes the
-  Codex lane (default effort, window, timeout or arguments; check this during the GSD update review in
-  `docs/tooling.md`, section "GSD updates"), when GSD gains a project-level language or instruction key for
+  Codex lane (default effort, window, timeout or arguments; check this during the GSD update review of the
+  `update-dependencies` skill), when GSD gains a project-level language or instruction key for
   reviewer prompts (then the English rule of `AGENTS.md` may go), when a Codex release adds a per-file read deny to its
   sandbox or configuration (then enforce the `.env` rule there), when Claude Code raises its default Bash cap, when a
   second maintainer prefers another reviewer, and when a GSD install for the Codex runtime would write its own

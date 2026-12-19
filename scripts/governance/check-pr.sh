@@ -33,7 +33,7 @@ readonly APPROVAL_LABEL="governance-approved"
 readonly BOT_AUTHOR="renovate[bot]"
 # Governed paths that never take the renovate[bot] exemption, compared byte for byte as whole paths. The GSD pin
 # selects the release whose hooks and agents run in the maintainer's Claude Code session, so its bump is reviewed like
-# code (docs/tooling.md, GSD updates; ADR-0041). The Axon Framework plugin pin selects third-party code that runs inside
+# code (the update-dependencies skill; ADR-0041). The Axon Framework plugin pin selects third-party code that runs inside
 # the required Qodana gate, so a new plugin release is reviewed like the GSD pin (ADR-0018).
 readonly NEVER_EXEMPT_PATHS=(governance/gsd-version .qodana/axon-plugin.properties)
 readonly PHASE_BRANCH_PATTERN='^gsd/phase-[0-9]+(\.[0-9]+)?-[a-z0-9][a-z0-9-]*$'

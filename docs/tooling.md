@@ -601,27 +601,13 @@ empty or absent.
   Like every npm update, the pin waits the repository's seven-day minimum release age, which a package rule restores
   because `config:best-practices` lowers npm packages to three days. The pull request comes from a
   `renovate/opengsd-gsd-core-*` branch, carries `deps` and `deps:npm`, is never automerged, changes only the pin, and
-  its body repeats the steps below.
+  its body says how to start the review.
 - The pull request needs the `governance-approved` label from a human: the pin is on `NEVER_EXEMPT_PATHS`, which
   [ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome) decides in its
   third rule.
-- Before merging:
-  1. Read the release notes, in the pull request body or in the changelog that `/gsd-update` shows.
-  2. Review the hook diff with
-     `npm diff --ignore-scripts --diff=@opengsd/gsd-core@<old> --diff=@opengsd/gsd-core@<new> hooks`, which runs no
-     package scripts.
-  3. Check out the pull request branch (`gh pr checkout <number>`) and install the release with
-     `npx -y @opengsd/gsd-core@<new> --claude --local`, or with `/gsd-update` only when the release it offers is exactly
-     `<new>`.
-  4. Run `scripts/doctor.sh` until `gsd` and `gsd-capabilities` report ok.
-  5. Regenerate `.claude/CLAUDE.md` with the new release, `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`,
-     read the diff and commit it to the branch. The `claude-md` lint step compares the file with the output of the
-     pinned release and fails until they match (see [Lint](#lint)).
-  6. When the release leaves the `engines.gsd` range of a project capability, check its contribution with
-     `loop render-hooks ship:pre --raw` and raise the range in the same pull request, then run
-     `capability update <id> --scope project --yes` (doctor prints it): an install is refused by the same range. See
-     [Knowledge reconciliation](#knowledge-reconciliation).
-  7. Add `governance-approved` and merge by hand.
+- To adopt a GSD update, ask Claude Code to adopt the update of that pull request. The update-dependencies skill holds
+  the steps: Claude Code shows you the release notes and the hook diff, installs the release on the branch,
+  regenerates `.claude/CLAUDE.md` there and merges after you add `governance-approved`.
 - After merging, every other checkout's doctor fails with "installed GSD <old> differs from `governance/gsd-version`
   <new>" and prints the reinstall command for `<pin>` as its fix. Run it and re-run doctor. An installation ahead of the
   pin fails the same way, so a new release reaches a checkout only through the pin.
@@ -776,33 +762,9 @@ scope and the plugin rules.
   descriptions in the project-skill manifest and read a body when its description fits the task; `agent_skills` forces
   the full read only of the skills it maps to an agent, and the two vendored Kotlin backend skills are mapped to none
   ([ADR-0004](adr/0004-gsd-configuration.md)). There is nothing to install.
-- Updates: No Renovate manager tracks a vendored skill, and ADR-0014 gives the reasons in its two vendored sections.
-  The DCB skill follows the steps and the cadence of the Update section of
-  `.claude/skills/dynamic-consistency-boundaries/README.md`. The Kotlin backend skills are updated by hand:
-  1. For each vendored skill, find the newest upstream commit that changed `.agents/skills/<name>/SKILL.md` and is at
-     least seven days old, with
-
-     ```bash
-     gh api --jq '.[0] | [.sha, .commit.committer.date] | @tsv' \
-       'repos/Kotlin/kotlin-backend-agent-skills/commits?sha=main&path=.agents/skills/<name>/SKILL.md&until=<date seven days ago>&per_page=1'
-     ```
-
-     If every result is the pinned commit or older, stop. Otherwise the newest result across all vendored skills is the
-     candidate and becomes the new `commit`, and a skill unchanged at it keeps its blob id.
-
-  2. Review the compare view between the pin and the candidate against the review criteria and the ADRs, and recheck
-     each project note and the deferred and rejected verdicts.
-  3. Fetch each `SKILL.md` at the candidate by its full SHA into an empty temporary directory, check its blob id
-     against the git tree of the candidate, copy it byte for byte and re-insert the note unchanged. Never re-serialise
-     or format it.
-  4. Update `commit`, `committed` and the `blob.` lines of the pin file, run the strip-and-hash check, `reuse lint`,
-     `bash scripts/test-doctor.sh` and typos, and record the author's approval in the pull request.
-
-  The cadence is: at each milestone start, when a vendored skill is mapped to a further agent, when the trigger of a
-  deferred verdict fires, and when the Spring Boot or Kotlin pin moves by a minor version. The seven days are the
-  cooldown of `renovate.json5` (CICD-04). The upstream has no releases or tags, so the commit date is the only release
-  date available.
-
+- Updates: No Renovate manager tracks a vendored skill, and ADR-0014 gives the reasons in its two vendored sections. To
+  update the vendored skills, ask Claude Code to do it: the update-dependencies skill holds the steps and the cadence of
+  both sources, and you approve the new commit in the pull request.
 - Precedence and exit: ADR-0014 decides where a vendored skill yields to the project's own guidance and when a
   marketplace plugin replaces a copy. Each Kotlin backend skill states the precedence inside the file.
 
@@ -853,7 +815,7 @@ The `Kotlin/kotlin-backend-agent-skills` repository is a catalogue of 25 skills 
 the backend batch, and all nine were read in full. The author approved the source and every verdict below in the pull
 request that vendors the two adopted skills. The pin file `config/agent-skills/kotlin-backend-agent-skills.properties`
 holds the pinned commit and the blob ids, and [Vendored skills](#vendored-skills) describes the project note, the
-tracking and the update procedure.
+tracking and how an update starts.
 
 | Skill                                     | Verdict                     | Reason                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Mapping, trigger or phase                                                                                                                                                                                                    |
 | ----------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1009,10 +971,9 @@ to the base commit passed.
   manager proposes it, and a person merges that pull request.
 - The cooldown of lock file maintenance lives in mise, not in Renovate ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md)).
   `minimum_release_age = "7d"` under `[settings]` in `mise.toml` holds back the versions that `mise lock --bump` takes,
-  so Renovate shows no stability check on the weekly mise pull request. Before merging it, confirm that `mise.lock` still
-  lists `node` and `java` and that no version it adds is younger than seven days: a refresh that ran in mise safe mode
-  uses mise's 24-hour default and drops both. Gradle lock file maintenance is switched off until Gradle lockfiles
-  exist, and ADR-0046 names the todo that re-enables it.
+  so Renovate shows no stability check on the weekly mise pull request. Claude Code checks `mise.lock` before it merges
+  that pull request, as the update-dependencies skill says. Gradle lock file maintenance is switched off until Gradle
+  lockfiles exist, and ADR-0046 names the todo that re-enables it.
 - Renovate posts no stability check on Docker digest and pin-digest pull requests, and the seven-day cooldown still
   holds for them ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) gives the reason,
   [UP-0030](upstream/0030-renovate-digest-stability-check-pending.md) the upstream issue and the steps to remove the
