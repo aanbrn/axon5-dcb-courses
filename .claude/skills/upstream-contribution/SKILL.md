@@ -112,9 +112,8 @@ MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
 - Compare the version that `"$CODERABBIT" --version` prints with the one in `mise.upstream.toml` before each run. On a
   mismatch, the review does not run: `MISE_ENV=upstream mise install --force http:coderabbit` reinstalls the pin from the
   checksum in `mise.upstream.lock`, and the check repeats. Check again after each run, because the replacement happens
-  during a run and takes effect on the next one. ADR-0030 (bullet The CodeRabbit CLI and its version) gives the reason.
-- Never run the update command of the CLI, and install none of the CodeRabbit skills it offers, because the review uses
-  the CLI alone (ADR-0030).
+  during a run and takes effect on the next one. ADR-0030 (bullet The CodeRabbit CLI and its version) owns the rule and
+  its reason, including that the update command is never run.
 - Sync the branch with the upstream default branch first, and pass no `--config` from this repository, so that the
   upstream configuration applies.
 - The command names the comparison point with `--base-commit`, because `--base` saves its branch as the
@@ -125,9 +124,9 @@ MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
   "Review limit reached", as it did for the fourth review within an hour on 2026-12-06, and the next review waits for
   the next hour.
 - Record each run in the section `Local CodeRabbit review` of the record, in the shape of
-  `docs/templates/upstream-record.md`, with the version printed right before the run. Read the mode line that the CLI
-  prints and record it; never assume OSS. Reason: UP-0024 on 2026-12-06, where a clone whose `origin` was the fork made
-  the CLI name the fork and use the free allowance.
+  `docs/templates/upstream-record.md`. Read the mode line that the CLI prints and record it; never assume OSS. Reason:
+  UP-0024 on 2026-12-06, where a clone whose `origin` was the fork made the CLI name the fork and use the free
+  allowance.
 - Local CodeRabbit findings are handled as ADR-0030 says (part Reviews, bullet Local CodeRabbit findings).
 
 ## Approval and publication

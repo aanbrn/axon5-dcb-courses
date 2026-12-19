@@ -37,11 +37,10 @@ pin (ADR-0004). The commands below name both, so they change together with those
 
 ## Fact pass
 
-The fresh agent gets the text or the diff and what it rests on, but no earlier conclusions. It works read-only and
-verifies each of its findings with a probe, as ADR-0030 (part Reviews, bullet Fresh agent) decides for an upstream text
-or patch. A decision document for the author gets the same pass. The agent also answers the review questions of
-ADR-0029 (Confirmation). Its findings go into the summary of the task that applies the reviews, next to those of the
-other passes.
+The fresh agent of ADR-0030 (part Reviews, bullet Fresh agent) checks the facts of an upstream text or patch, and a
+decision document for the author gets the same pass on the same terms. Dispatch it as an Agent call with the model of
+"The reviewers", and have it answer the review questions of ADR-0029 (Confirmation). Its findings go into the summary
+of the task that applies the reviews, next to those of the other passes.
 
 ## Codex second opinion
 
@@ -77,9 +76,8 @@ only after both reviews (ADR-0030).
 ## Reader pass
 
 Besides the fact check, every text that these reviews cover gets a separate run of the fresh agent and of Codex that
-reads it cold as its target reader, with the text and one reader line and nothing else. The `writing-for-readers` skill,
-section "Reader pass in the reviews", holds the request (the brief and the reader line) and the triage rule. These are
-the commands:
+reads it cold as its target reader. The `writing-for-readers` skill, section "Reader pass in the reviews", holds the
+request (the brief and the reader line) and the triage rule. These are the commands:
 
 ```bash
 REVIEW_DIR=$(mktemp -d); EMPTY=$(mktemp -d)
