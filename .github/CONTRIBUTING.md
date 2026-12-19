@@ -93,24 +93,28 @@ for the reasons.
 
 ## Requirements for a contribution
 
-- **The build passes.** `./gradlew build` succeeds on your machine. It checks the formatting with Spotless (ktfmt for
-  Kotlin, Prettier for Markdown, JSON and YAML, taplo for TOML and shfmt for shell scripts; `./gradlew spotlessApply`
-  fixes it), analyses the Kotlin code with detekt, compiles with all warnings as errors, runs every test suite, enforces
-  the coverage bounds and runs the repository's own consistency checks.
-- **Qodana reports no problem.** The required Qodana gate runs IntelliJ inspections and fails on any finding.
+- **The build passes.** `./gradlew build` succeeds on your machine, and `./gradlew spotlessApply` fixes the formatting.
+  The section [Tools](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/tooling.md#tools) of the tooling page
+  lists every tool that the build runs, the formatters included.
+- **Qodana reports no problem.** The required Qodana gate fails on any finding
+  ([ADR-0018](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0018-qodana-profile-and-axon-framework-plugin.md)).
   `scripts/qodana.sh` runs the same analysis on your committed HEAD (see
   [Qodana](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/tooling.md#qodana)). It needs the Docker engine
   and takes a while on a first run.
 - **Findings are fixed, not hidden.** Fix each finding at its cause. A baseline, an excluded file, a lowered coverage
   bound or a disabled test is not accepted. A suppression needs the maintainer's agreement in the review and its reason
-  next to it, and the build fails on a suppression that no longer silences anything.
+  next to it. The rules are in
+  [ADR-0035](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0035-detekt-rule-set-and-stale-suppression-gate.md)
+  and
+  [ADR-0018](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0018-qodana-profile-and-axon-framework-plugin.md).
 - **New behaviour comes with tests.** A change in behaviour comes with tests at the level that proves it: unit,
   component or integration (see
   [the test levels](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0010-test-levels-as-jvm-test-suites.md)).
   A bug fix comes with a test that fails without the fix.
-- **Documentation stays current.** Public Kotlin declarations carry KDoc, which detekt enforces. Update the README and
-  the pages under `docs/` that the change affects, and record a significant decision as an architecture decision record
-  under [`docs/adr/`](https://github.com/aanbrn/axon5-dcb-courses/tree/main/docs/adr).
+- **Documentation stays current.** Public Kotlin declarations carry KDoc, as
+  [ADR-0035](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0035-detekt-rule-set-and-stale-suppression-gate.md)
+  requires. Update the README and the pages under `docs/` that the change affects, and record a significant decision as
+  an architecture decision record under [`docs/adr/`](https://github.com/aanbrn/axon5-dcb-courses/tree/main/docs/adr).
 - **Every file carries licence information.** The repository is [REUSE](https://reuse.software/) compliant:
   [`REUSE.toml`](https://github.com/aanbrn/axon5-dcb-courses/blob/main/REUSE.toml) gives every file the project's MIT
   licence, and Kotlin and shell files also start with an SPDX header, which `./gradlew spotlessApply` adds. Content
@@ -119,18 +123,19 @@ for the reasons.
 - **Dependencies have an allowed licence.** Declare a new dependency in the version catalog
   [`gradle/libs.versions.toml`](https://github.com/aanbrn/axon5-dcb-courses/blob/main/gradle/libs.versions.toml). Its
   licence must be allowed by the
-  [dependency licence policy](https://github.com/aanbrn/axon5-dcb-courses/blob/main/governance/dependency-licences.json),
-  which `./gradlew build` checks.
-- **The git hooks and linters pass.** The pre-commit hook that `lefthook install` sets up formats the staged files and
-  runs gitleaks, REUSE, typos, Vale, editorconfig-checker and the workflow and shell linters on them. Before you push,
-  run `mise x -- scripts/lint.sh` (see
+  [dependency licence policy](https://github.com/aanbrn/axon5-dcb-courses/blob/main/governance/dependency-licences.json).
+  [ADR-0012](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0012-dependency-licence-policy.md) gives the
+  policy and its reasons.
+- **The git hooks and linters pass.** Set up the pre-commit hook with `lefthook install`. Before you push, run
+  `mise x -- scripts/lint.sh`, the script that the CI lint job runs too (see
   [ADR-0036](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0036-one-lint-script-for-local-and-ci-runs.md)
-  and [Lint](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/tooling.md#lint)).
+  and [Lint](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/tooling.md#lint), which list the checks).
 - **No secrets.** Never commit credentials or tokens. gitleaks scans the full history in CI.
-- **Commits follow Conventional Commits.** Commit messages and the pull request title use the Conventional Commits
-  form.
+- **Commits follow Conventional Commits.** Commit messages and the pull request title use the Conventional Commits form
+  of step 5 above.
 - **Everything is in English.** Code, identifiers, comments, documentation, commit messages and pull request text are in
-  English, and prose uses British spelling, as typos and Vale check.
+  English, and prose uses British spelling
+  ([ADR-0019](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0019-prose-linting-and-spell-checking.md)).
 
 ## Licence of contributions
 

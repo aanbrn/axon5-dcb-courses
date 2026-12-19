@@ -18,9 +18,8 @@ question had an answer.
 
 Everybody who sets up the project opens `docs/tooling.md`, and that page shows the problem. It has 1162 lines
 (measured on 2026-12-19) and holds three kinds of text at once: reference (which tools exist, where each is pinned,
-what each check does), step-by-step procedures (Reviews, Upstream pull request review, GSD updates, Knowledge
-reconciliation and the Renovate procedure under Notes) and the reasons behind them. A page with three kinds of text has
-several reasons to change (ADR-0029, rule 1).
+what each check does), step-by-step procedures (the Measurement under More Information names the sections) and the
+reasons behind them. A page with three kinds of text has several reasons to change (ADR-0029, rule 1).
 
 Most of those procedures are carried out by an agent, not by a person, and an agent finds a page only when it knows to
 open it. On 2026-12-18 the agent missed the documented Renovate rebase procedure. ADR-0004, ADR-0030 and the
@@ -115,8 +114,6 @@ This ADR moves no procedure.
 - Bad, because every contributor who prepares a change needs access to Claude Code. A person who only reports does not.
 - Bad, because the procedures depend on one agent product, so a change of agent moves them again.
 - Bad, because a pull request made by hand waits for the maintainer's agent.
-- Bad, because a few agent procedures stay on the tooling page, in the README of the DCB skill and in Renovate pull
-  request notes until the follow-up todo moves them.
 
 ### Confirmation
 
@@ -151,8 +148,10 @@ and the required checks of ADR-0001 run on every pull request.
 
 ## More Information
 
-- Measurement of 2026-12-19: `docs/tooling.md` has 1162 lines. Five of its sections hold step-by-step agent
-  procedures: Reviews, Upstream pull request review, GSD updates, Knowledge reconciliation and Notes.
+- Measurement of 2026-12-19: `docs/tooling.md` has 1162 lines. Eleven of its sections held step-by-step agent
+  procedures: Qodana, Prose and spelling, MCP servers, GSD updates, Reviews, Knowledge reconciliation, Claude Code
+  skills, Tracked Claude Code files, Upstream pull request review, Upstream test suites and Notes. The first measurement
+  counted five of them, and the sweep of the follow-up found the other six.
 - Source: the decision of the author in an exploration session of 2026-12-19, kept in the planning notes of the
   repository. It names six points; this ADR owns the first four and the sixth and gives the order of the fifth.
 - The discussion forum of GitHub is switched off on 2026-12-19 (`has_discussions` is false). GH-09 of the requirements,
@@ -165,5 +164,12 @@ and the required checks of ADR-0001 run on every pull request.
   the maintainer's agent did not write, and the planning files of such a pull request, its plan above all, are written
   as instructions to an agent. Where a pull request comes from decides how the agent reads it, not how it was made. The
   completion of a pull request made by hand did not change.
+- Update of 2026-12-19 (quick batch 261219-p70): no decision changed. The procedures that stayed behind moved into
+  skills: the Renovate pull request notes and the matching passages of the tooling page, and the update steps of the
+  vendored copies, went to the update-dependencies skill; the Upstream test suites went to the upstream-contribution
+  skill, the steps of adding a project skill to the reconcile-knowledge skill and the order of resolving a prose finding
+  to the verify-touched-modules skill. The requirements of the contributing guide now cite their owners. A sweep of the
+  tooling page, both READMEs of vendored copies and the Renovate configuration found no agent procedure left. The
+  Measurement above is corrected to the eleven sections.
 - Revisit when Claude Code stops loading project skills by description, when a second agent has to prepare changes, or
   when issues show that people who cannot use Claude Code want to contribute changes.

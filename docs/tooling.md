@@ -486,13 +486,8 @@ lint run downloads nothing.
 - **Scope of typos.** Every tracked file except the exclusions of `_typos.toml`, each with its reason in the file.
 - **Severity.** `.vale.ini` sets the level of every Google rule, and a comment gives the reason for each rule that is a
   warning or off.
-- **A finding.** Resolve it in this order: fix the text if it is a real mistake, and reword a coined word form
-  (`unsubscriptions`, `tokened`, `unguessability`) or a Google style finding (future tense, first person, the Latin
-  abbreviations) instead of adding it to the vocabulary; put a command, path, flag, key or
-  identifier in a code span; add a product, tool or person name to `accept.txt` as an exact entry, spelled as the
-  product's own documentation spells it; add a generic technical word as a `(?i)` entry; add a form that is always
-  wrong to `reject.txt`; for typos, add the narrowest `extend-ignore-re` pattern that silences exactly one finding, with
-  a comment. Never switch off a file or a block.
+- **A finding.** When the hook or the lint script reports a Vale or typos finding, ask Claude Code to resolve it. The
+  verify-touched-modules skill holds the order of the fixes, and never a switched-off file or block.
 - **Line width.** Prettier keeps the line breaks of Markdown prose (`proseWrap: preserve`), so no gate holds prose to 120
   columns. Wrap new prose by hand like the text around it, or reflow a whole file once with the Prettier option
   `--prose-wrap always`, whose result Spotless keeps.
@@ -868,17 +863,10 @@ Only these files under `.claude/` are tracked:
 [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#tracked-files-d-39-amending-aidev-03) owns the rule that only
 these files are tracked. The GSD installation and `settings.local.json` stay ignored.
 
-**Adding a project skill.** Name it without the `gsd-` prefix, because the GSD installer prunes entries with that prefix.
-Then change these places together: the exception in `.gitignore`, the allow-list of the `claude-tracking` step in
-`scripts/doctor.sh` with a test case in `scripts/test-doctor.sh`, ADR-0043 and the AIDEV-02 and AIDEV-03
-lines of `.planning/REQUIREMENTS.md`. Write the description as a plain single line, because the GSD generator mangles a
-folded one ([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). Then regenerate the whole
-`.claude/CLAUDE.md` with a plain `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` run and commit it. The
-`claude-md` lint step ([Lint](#lint)) fails on any difference between the file and the generator's output, so the Project
-Skills table and the other generated sections must come from one run. The embed summaries of the generator are lossy
-([UP-0023](upstream/0023-gsd-claude-md-embed-mode-drops-content.md)).
-Answer the review question of [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md) for the new
-skill before it is committed.
+**Adding a project skill.** The author admits each project skill
+([ADR-0043](adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md)). To add one, ask Claude Code. The
+reconcile-knowledge skill holds the steps, among them the places that change together and the regeneration of
+`.claude/CLAUDE.md`, and you approve the new skill in the pull request.
 
 ## Upstream pull request review
 
@@ -933,16 +921,9 @@ of [Reviews](#reviews), and CodeRabbit on this repository's own pull requests is
 
 ## Upstream test suites
 
-Before an upstream project's full test suite runs in its clone, align the refs that the suite treats as the base with
-the upstream default branch that the pull request targets, or pin the base the way upstream CI pins it. Otherwise a
-base-relative test fails for a reason that has nothing to do with the change. For gsd-core, set `GSD_EMITTED_BASE` to the
-base commit, as its `test.yml` does with the base of the pull request. The emitted-attribution gate
-(`differential attribution over the real tree`) measures the commits between that base and `HEAD`. Without the variable
-it falls back to the refs `upstream/next`, `origin/next` and `next` of the clone (`baseRefCandidates`, read at the
-upstream `next` on 2026-12-08), and when those lag behind upstream it counts commits that are not part of the branch. The
-case is [UP-0025](upstream/0025-gsd-claude-md-auto-false-manual-edit.md): the first container run failed that test
-because the `next` and `origin/next` of the clone pointed at an older commit, and the rerun with `GSD_EMITTED_BASE` set
-to the base commit passed.
+When Claude Code verifies an upstream fix, it runs the full test suite of the upstream project in the clone. The
+upstream-contribution skill says how it first aligns the base that base-relative tests measure from, so that no test
+fails for a reason outside the change.
 
 ## Notes
 

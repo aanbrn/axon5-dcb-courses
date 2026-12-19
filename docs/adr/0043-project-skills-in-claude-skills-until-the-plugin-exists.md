@@ -61,8 +61,9 @@ group. `.planning/REQUIREMENTS.md` says so.
 - **`upstream-contribution`, `orchestrate-gsd` and `reconcile-knowledge` (2026-12-10).** Three skills, each a single
   `SKILL.md`, that serve the orchestrating session. `upstream-contribution` holds the working details of every text or
   patch that goes upstream, on top of ADR-0030. `orchestrate-gsd` holds how the orchestrating session runs GSD workflows
-  where the project refines them. `reconcile-knowledge` holds the knowledge reconciliation of ADR-0032. An audit of the
-  Claude Code memory of this project found procedures that lived on one machine only, and the frequency rule, which the
+  where the project refines them. `reconcile-knowledge` holds the knowledge reconciliation of ADR-0032 and, because its
+  routing decides when knowledge becomes a new skill, also the steps of adding a project skill. An audit of the Claude
+  Code memory of this project found procedures that lived on one machine only, and the frequency rule, which the
   routing of the `reconcile-knowledge` skill owns (ADR-0032), sent each of them to a skill. The skills are reviewed
   repository files, so every contributor and every worktree gets them.
 - **`writing-for-readers` (2026-12-12).** A single `SKILL.md`: the writing discipline for every text a person reads, the
@@ -173,6 +174,9 @@ plugin reference and the exception goes.
 - Updated on 2026-12-19 (recorded by quick task 261219-p72): the scope of `update-dependencies` widened from the
   vendored skills to every vendored copy that no manager tracks, as the author decided through item 261219-p72 of quick
   batch 261219-p70 (ADR-0048). The rule, the controls and the exit did not change.
+- Updated on 2026-12-19 (recorded by quick task 261219-p73): the scope of `reconcile-knowledge` widened to the steps of
+  adding a project skill, which moved there from `docs/tooling.md` (ADR-0048), as the author decided through item
+  261219-p73 of quick batch 261219-p70. The rule, the controls and the exit did not change.
 - Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17 and 2026-12-19. Requirements:
   AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.
