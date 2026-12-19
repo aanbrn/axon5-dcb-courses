@@ -110,13 +110,13 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
    commit, and mount the git directory of the repository into the container so that the worktree resolves. Plant a
    probe, an unused private function in a test class, and count the result only when the run reports it. Test fixtures
    that only reflection reads are accepted only by the author's decision. Reason: ADR-0030 (part Pull requests).
-5. **Review rounds.** Each round is the fresh-agent review of the `independent-reviews` skill, on the diff and the
-   issue. Repeat the rounds until none finds a major defect, and close them with a control review of the whole branch.
-   While the branch is unpublished, fold each fix into the commit that introduced the code, with a test that fails
-   without the fix. When the rounds keep finding new layers of the same root problem, stop and ask the maintainers about
-   scope, as ADR-0030 says (part The contract of a fix, bullet Stop and ask about scope). Once the rounds have closed
-   and the branch is synced, run the local CodeRabbit review (section "Local CodeRabbit review") and the Codex second
-   opinion (the `independent-reviews` skill) together, and run CodeRabbit again after the fixes.
+5. **Review rounds.** Each round is the fresh-agent review of the `independent-reviews` skill. Repeat the rounds until
+   none finds a major defect, and close them with a control review of the whole branch. While the branch is unpublished,
+   fold each fix into the commit that introduced the code, with a test that fails without the fix. When the rounds keep
+   finding new layers of the same root problem, stop and ask the maintainers about scope, as ADR-0030 says (part The
+   contract of a fix, bullet Stop and ask about scope). Once the rounds have closed and the branch is synced, run the
+   local CodeRabbit review (section "Local CodeRabbit review") and the Codex second opinion (the `independent-reviews`
+   skill) together, and run CodeRabbit again after the fixes.
 6. **Final review.** Once the base and the sync are final, run a last review that checks the code for regressions after
    the rebase and checks the pull request text against the code: every claim, table and behaviour list. It also covers
    the fixes of the Codex and CodeRabbit reviews.

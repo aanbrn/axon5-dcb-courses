@@ -39,9 +39,10 @@ pin (ADR-0004). The commands below name both, so they change together with those
 
 The fresh agent of ADR-0030 (part Reviews, bullet Fresh agent) checks the facts of an upstream text or patch, and a
 decision document for the author gets the same pass on the same terms. Dispatch it as an Agent call with the model of
-"The reviewers", and have it answer the review questions of ADR-0029 (Confirmation). It gets the text or the diff, and
-the issue, but no earlier conclusions, and it verifies its findings with probes. Its findings go into the summary of the
-task that applies the reviews, next to those of the other passes.
+"The reviewers", and have it answer the review questions of ADR-0029 (Confirmation) about each whole artifact under
+review. It gets the text, or a diff together with the path of every file that the diff creates or changes, so that it
+reads each one whole, and the issue, but no earlier conclusions, and it verifies its findings with probes. Its findings
+go into the summary of the task that applies the reviews, next to those of the other passes.
 
 The brief of the fact pass, and of the Codex request, for an upstream issue draft asks the reviewer to check the facts,
 to cut what a user who hit the problem would not write, and to add only what makes the meaning fuller or clearer for
@@ -72,13 +73,17 @@ The request holds:
 - the instruction to verify every claim against the code and the record, to cite `path:line` and to rate each finding
   HIGH, MEDIUM or LOW;
 - for an upstream issue draft, the brief of the fact pass above;
+- the instruction to answer the review questions of ADR-0029 (Confirmation) about each whole artifact that the draft or
+  the patch creates or changes, with the absolute path of
+  `docs/adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md` in this repository's checkout, which the
+  read-only sandbox can read from any directory;
 - the sentence "Write the review in English: it is stored as a file of a repository.";
 - the sentence "Never open, read, print or quote `.env` or any other git-ignored file that can hold secrets."
 
-Both sentences are needed, because a run in an upstream clone does not see this repository's `AGENTS.md`. Triage follows
-ADR-0030 (a finding is fixed or answered with a reason) and ADR-0044 (a finding counts by its meaning). List the
-findings next to the fresh-agent findings in the summary of the task that applies the reviews. The author sees the draft
-only after both reviews (ADR-0030).
+The instruction and both sentences are needed, because a run in an upstream clone does not see this repository's
+`AGENTS.md`. Triage follows ADR-0030 (a finding is fixed or answered with a reason) and ADR-0044 (a finding counts by
+its meaning). List the findings next to the fresh-agent findings in the summary of the task that applies the reviews.
+The author sees the draft only after both reviews (ADR-0030).
 
 ## Reader pass
 

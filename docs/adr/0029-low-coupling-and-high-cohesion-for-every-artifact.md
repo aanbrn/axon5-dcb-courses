@@ -5,6 +5,7 @@ decision-makers:
   [
     "repository author (quick task 261214-ssv, 2026-12-14)",
     "repository author (direction of 2026-12-19, quick task 261219-bp9)",
+    "repository author (decision of 2026-12-19 on the naming question and a second audit, recorded by quick task 261219-syb)",
   ]
 ---
 
@@ -66,7 +67,8 @@ Seven options, from the least checked to the chosen one and its variants. The nu
 
 Chosen option: "alternative C", a check of the whole tracked scope with a fixed record class, plus one review question.
 It is the only option that catches a cycle when it is written, keeps no list of exceptions beyond the record class
-below, and leaves what a check cannot judge (one purpose, one owner, copies) to a question that has one written text.
+below, and leaves what a check cannot judge (one purpose, a name that states it, one owner, copies) to a question that
+has one written text.
 
 The decision has seven parts: the scope and the owner, four rules, how to choose the direction of a link, what the link
 check reads, what checks program code, the policy for violations that already exist, and the review question in
@@ -93,7 +95,9 @@ why Renovate looks Axon Server up on Docker Hub. A rule that applies beyond that
 ### The four rules
 
 1. One purpose and one reason to change per artifact, which can be stated in one sentence: a skill's description, an
-   ADR's title, a document's purpose, the KDoc of a module's main type, of a package, of a class or of a function.
+   ADR's title, a document's purpose, the KDoc of a module's main type, of a package, of a class or of a function. The
+   artifact's name states that purpose, because a reader often meets the name alone, in a list of skills, files or
+   tasks.
 2. One owner per rule. A rule is written once and never copied, and other artifacts depend on its owner.
 3. Dependencies point one way, from the artifact that uses a rule to its owner, never back, and form no cycle.
 4. Reason citations justify a rule and are not dependencies: a record ID, a decision ID, a date, and every link out of
@@ -212,8 +216,13 @@ todo that groups all its violations. The todos are fixed after this ADR merges, 
 `writing-for-readers` is the first.
 
 For program code the measurement of 2026-12-19 found no ring in any source set, so no code needed a fix and no todo was
-opened. The questions that need judgment, one responsibility and one owner per piece of knowledge, apply whenever an
-agent creates, changes or reviews code, with no separate audit of the existing code.
+opened. The questions that need judgment, one responsibility, a name that states it, and one owner per piece of
+knowledge, apply whenever an agent creates, changes or reviews code, with no separate audit of the existing code.
+
+The author amended this on 2026-12-19: the existing artifacts, program code included, are audited once more, against
+all four questions of Confirmation. For that audit this paragraph replaces the statement above that the existing code
+gets no separate audit. Each violating artifact gets one todo that groups all its violations, as the first paragraph
+says. The update of quick task 261219-syb under More Information gives the reason.
 
 ### Consequences
 
@@ -242,8 +251,9 @@ Three checks and one review question:
 - Gradle itself, for the project dependencies of the modules.
 - The review question, written only here. Every agent asks it, in every kind of work, about every artifact it creates,
   changes or reviews: when it plans, before each commit when it executes, and in every review, the code review and the
-  reviews by Codex included. A review with a separate cold reader pass has the fact pass ask it. Three yes-or-no
-  questions, each with its form for program code where the wording differs:
+  reviews by Codex included. A review with a separate cold reader pass has the fact pass ask it. The agent asks all four
+  questions about the whole artifact, not only about its diff, because a name or a purpose that a change leaves alone
+  can still be wrong. Four yes-or-no questions, each with its form for program code where the wording differs:
   1. Can the artifact's purpose be stated in one sentence, with one reason to change? For code: one responsibility for
      each module, package, class and function.
   2. Is every rule it states written only here, copied from no owner and copied by no other artifact? For code: one
@@ -251,6 +261,9 @@ Three checks and one review question:
   3. Does every link point to the owner of something the artifact uses, with none pointing back to a user or only
      mentioning another artifact? For code: dependencies point one way, from the user to the owner, with no ring between
      modules or packages.
+  4. Does the artifact's name state its one purpose? This covers the name of a file, a skill, a document, a workflow or
+     a script, and the title of an ADR. For code: the name of each module, package, class, function, Gradle task and
+     script states its one responsibility.
 
 A "no" is a finding. It is never a verdict on whether a text is clear, which the author alone decides.
 
@@ -340,6 +353,14 @@ A "no" is a finding. It is never a verdict on whether a text is clear, which the
   named as the checks of program code. The trigger reaches an agent through the hand-written part of `.claude/CLAUDE.md`
   for Claude and through `AGENTS.md` for Codex, which never reads `.claude/CLAUDE.md`. No decision of the link check
   changed.
+- Updated on 2026-12-19 (recorded by quick task 261219-syb, on the decision of the author): the review question gains a
+  fourth question on the name of an artifact, with its form for program code, rule 1 says that the name states the
+  purpose, the agent asks all four questions about the whole artifact and not only about its diff, and Found violations
+  records a second audit of the existing artifacts against all four questions. The reason: the name of the project skill
+  `verify-touched-modules` says that it verifies the touched modules, while its responsibility is to verify a change
+  before it is committed. The skill passed questions 1 to 3, which ask about purpose, owners and links and not about a
+  name, and an agent that changed an artifact asked the questions about its diff only, so a name that no diff touched
+  was never questioned. No decision of the link check or of the code checks changed.
 - Revisit when an artifact kind appears that the three link forms cannot see, or when a record class entry stops being
   a citation-only file. Revisit the code check when Kotlin code names a declaration of another package by its full name
   instead of an import, when Konsist gains a cycle assertion of its own, or when a second JVM language joins the
