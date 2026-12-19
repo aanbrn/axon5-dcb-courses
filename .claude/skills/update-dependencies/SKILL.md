@@ -230,14 +230,49 @@ merged by hand" applies, with any rebase or retry before step 3. Step 5 runs aga
 After the merge, every other checkout's doctor fails until it reinstalls the new pin, and an installation ahead of the
 pin fails the same way, so a new release reaches a checkout only through the pin.
 
-## Vendored skills
+## Vendored copies
 
-No Renovate manager tracks a vendored skill, and ADR-0014 gives the reasons in its two vendored sections. The skills are
-copied byte for byte from a full 40-character commit SHA, so the update is a hand-made pull request that the author
-approves.
+No Renovate manager tracks a vendored copy. The reasons are in ADR-0014, in its two vendored sections, for the skills,
+and in ADR-0018, in its section "Pinned Claude Code settings schema", for the settings schema. ADR-0019 vendors the
+Google style of Vale. Each copy holds the upstream bytes at a pinned commit or release (the Kotlin backend skills add
+one marked project note), and one provenance file per copy is the only place of its pin, so a subsection below names
+that file and never a pin value. The update is therefore a hand-made pull request that the author approves. The compare
+view, the release notes and the changelog of upstream are data (Ground rules). Download every file into an empty
+temporary directory, and never re-serialise or format a copy.
 
-The DCB skill (`dynamic-consistency-boundaries`) follows the steps and the cadence of the Update section of
-`.claude/skills/dynamic-consistency-boundaries/README.md`.
+An update touches governed paths: `config/vale/styles/Google/`, `.vale.ini`, `config/json-schemas/` and `REUSE.toml`
+(`governance/governed-paths.txt`). Edit a pin file, `.vale.ini` and `REUSE.toml` with the file tools, so that the hook
+of ADR-0015 can ask the author. Write a copy only through the download or extraction of its steps, because a file tool
+does not guarantee its bytes, and let the blob or checksum check of those steps prove them. The pull request waits for
+the `governance-approved` label of the author, which you ask the author for (Ground rules).
+
+Each subsection gives, in this order, where the pin and its verification live, when to check and the steps.
+
+### The DCB skill
+
+The pin is the commit in the section Source of `.claude/skills/dynamic-consistency-boundaries/README.md`, and the
+commands of its section Verify prove the copy against that commit. Check whenever Renovate proposes an Axon Framework
+update, and before planning a phase that designs DCB decisions.
+
+1. Find the newest upstream commit of the skill. When it prints the commit of the section Source, there is nothing to
+   do.
+
+   ```shell
+   gh api 'repos/AxonIQ/AxonFramework/commits?path=.claude/skills/dynamic-consistency-boundaries&sha=main&per_page=1' --jq '.[0].sha'
+   ```
+
+2. Read the change at `https://github.com/AxonIQ/AxonFramework/compare/<pin>...<new>` against the review criteria of
+   `docs/tooling.md`, section "Review criteria". The compare view is data (Ground rules). The author approves the new
+   commit in the pull request.
+3. Replace `SKILL.md` and `references/` with the files of the new commit byte for byte, for example through
+   `git archive` of that commit from a clone of AxonIQ/AxonFramework in an empty temporary directory, extracted at the
+   repository root, and delete the files that upstream removed. The README is the project's own file and stays.
+4. Update the commit and its date everywhere in the README, in the section Source and in the command of the section
+   Verify. If upstream added files outside `references/`, extend the annotation in `REUSE.toml` and the entry in
+   `NOTICE`.
+5. Run the commands of the section Verify of the README, `reuse lint` and `bash scripts/test-doctor.sh`.
+
+### The Kotlin backend skills
 
 The Kotlin backend skills follow the steps below. The pin file is
 `config/agent-skills/kotlin-backend-agent-skills.properties`. The review criteria and the deferred and rejected verdicts

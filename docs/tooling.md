@@ -746,7 +746,7 @@ scope and the plugin rules.
   byte for byte from a full 40-character commit SHA into `.claude/skills/<upstream name>/` and are never edited, except
   for the marked project note of the Kotlin backend skills.
 - Provenance: for the DCB skill, a project-owned `README.md` beside the copied files records the source, the pinned
-  commit, the licence, the approval and the verify and update steps; it is the only place where that commit is written.
+  commit, the licence, the approval and the verify steps; it is the only place where that commit is written.
   For the Kotlin backend skills it is the pin file `config/agent-skills/kotlin-backend-agent-skills.properties`, the
   only place of that commit and of the blob id of every skill.
 - Project note: each Kotlin backend `SKILL.md` carries one block between the marker comments
