@@ -640,8 +640,8 @@ The reviews of this repository cover different kinds of work, and none replaces 
   [ADR-0030](adr/0030-upstream-publication-after-reviews-and-approval.md#reviews) owns the rules of both reviews and the
   brief for an upstream issue draft. Each of these texts also gets the reader pass of the `writing-for-readers` skill
   (see "The reader pass" below).
-- Every review of a new or changed skill, document, ADR or template also answers the review question in the Confirmation
-  section of [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md).
+- Every review also answers the review questions in the Confirmation section of
+  [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md).
 
 **Why Codex.** [ADR-0004](adr/0004-gsd-configuration.md#decision-codex-is-the-default-cross-ai-reviewer) decides it and
 gives the reason.
@@ -670,7 +670,7 @@ refuses a turn whose input exceeds 1,048,576 characters (`input_too_large`, quic
 tokens by the same estimate. A prompt between the two limits passes GSD and fails in the CLI, so 262,144 is the
 effective limit of the lane. A phase of Phase 3's size, about 221,000 tokens, fits.
 
-**`AGENTS.md`.** Codex reads it in every run in this repository, and ADR-0004 owns its two rules.
+**`AGENTS.md`.** Codex reads it in every run in this repository, and ADR-0004 owns what the file holds.
 
 **The second opinion.** Run it from any directory. The command is verified against `codex exec --help` of codex-cli
 0.175.0 (2026-12-10):
