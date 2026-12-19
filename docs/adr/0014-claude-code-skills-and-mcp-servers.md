@@ -89,15 +89,16 @@ was an option.
 - **Amendment.** AIDEV-01 says that third-party skills are installed as marketplace plugins with nothing copied into
   `.claude/`, and AIDEV-03 limits the tracked `.claude/` files. Both now allow this one vendored skill.
 - **Controls.** The copy is never edited and sits outside the formatters. Its README is the one place of the pin and holds
-  the verify and update steps. The `.gitignore` exception and the `claude-tracking` allow-list of `scripts/doctor.sh` name
-  exactly this directory. `REUSE.toml` resolves the copies to Apache-2.0 with the Axoniq copyright, and `NOTICE` names
-  them. The `agent_skills` mapping is pinned by the whole-file policy of ADR-0004.
+  the verify steps, and the update-dependencies skill holds the update steps. The `.gitignore` exception and the
+  `claude-tracking` allow-list of `scripts/doctor.sh` name exactly this directory. `REUSE.toml` resolves the copies to
+  Apache-2.0 with the Axoniq copyright, and `NOTICE` names them. The `agent_skills` mapping is pinned by the whole-file
+  policy of ADR-0004.
 - **Updates.** No Renovate manager tracks the vendored skill. A custom manager could change only the commit in the
   README, because copying the new files needs post-upgrade commands, which Renovate runs only where its operator allows
   them, so its pull request would leave the pin and the content disagreeing. A tracker of the framework's main branch
   would also propose nearly every framework commit, although the skill has changed in one commit so far. The marketplace
-  plugin pins are updated by hand for the same reason of review. The update is by hand, with the steps and the cadence of the
-  Update section of `.claude/skills/dynamic-consistency-boundaries/README.md`.
+  plugin pins are updated by hand for the same reason of review. The update is by hand, with the steps and the cadence
+  of the update-dependencies skill.
 - **Caveat.** The skill targets the framework's main branch (5.5.0-SNAPSHOT at the pinned commit), while the project
   pins a 5.4 release (the `axon` key of `gradle/libs.versions.toml`). The spike findings skill and the ADRs win where
   they disagree.
@@ -251,3 +252,6 @@ was an option.
   review criteria of `docs/tooling.md`, their one owner. No decision changed.
 - Update of 2026-12-19 (quick task 261219-p71): the decision that a person approves every MCP server update did not
   change. Who carries out the review steps follows ADR-0048: Claude Code does, through the update-dependencies skill.
+- Update of 2026-12-19 (quick task 261219-p72): no decision changed. The update steps and the cadence of the vendored
+  DCB skill moved from its README into the update-dependencies skill (ADR-0048). The README keeps the pin, the verify
+  steps and a start line for people, and cites the bullet Updates of the section Vendored skill for the reasons.
