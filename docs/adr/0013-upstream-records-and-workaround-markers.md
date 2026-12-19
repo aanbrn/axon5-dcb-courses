@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-17"
+date: "2026-12-19"
 decision-makers: ["repository author"]
 ---
 
@@ -36,10 +36,11 @@ introducing commit.
 
 ### Records and markers (UPS-01, UPS-02, D-33, D-45)
 
-- **Records.** `docs/upstream/NNNN-<slug>.md`, from `docs/templates/upstream-record.md`, has front matter with the eight keys
-  `id`, `product`, `product-version`, `status`, `workaround`, `upstream`, `reported` and `updated`, a `# UP-NNNN: <title>`
-  heading and the sections Symptom, Minimal reproduction, Root cause, Workaround, Removal criteria and How to verify removal
-  and, once the status leaves `open`, Prior reports. The `product` names a version key of the catalog, a tool key of
+- **Records.** `docs/upstream/NNNN-<slug>.md`, from `docs/templates/upstream-record.md`, has front matter with the eight
+  keys `id` (`UP-NNNN` with the number of the file name), `product`, `product-version`, `status`, `workaround`,
+  `upstream`, `reported` and `updated`, a `# UP-NNNN: <title>` heading and the sections Symptom, Minimal reproduction,
+  Root cause, Workaround, Removal criteria and How to verify removal and, once the status leaves `open`, Prior reports.
+  The `product` names a version key of the catalog, a tool key of
   `mise.toml`, or `mise` (the mise version, the top-level `min_version` of `mise.toml`), `gradle`, `java`, `node` or
   `action:<owner>/<repo>`, which is what the dependency-update advisory (ADR-0031) matches.
 - **Lifecycle.** `open` (found and recorded, not yet reported upstream), then `reported`, then `fixed-upstream` (a
@@ -107,3 +108,7 @@ supersedes this section.
   `workaround-removed`, and the rule that a Prior reports section is never empty, moved here from the record template.
   The template now cites this ADR for the lifecycle and the markers, so that one artifact states them (ADR-0029). The
   Records bullet names ADR-0031 as the owner of the advisory that the product key serves.
+- Update of 2026-12-19 (quick task 261219-a3b): the Records bullet states that `id` carries the number of the file name,
+  which until then only the record template stated. The record template and the ADR template now cite this ADR for the
+  record keys and for the parser that `checkUpstreamRecords` shares with `checkAdrs`, so that one artifact states each
+  (ADR-0029).

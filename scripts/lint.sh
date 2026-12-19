@@ -29,11 +29,8 @@
 # The shell-tests step runs every tracked shell test with the variables of a GitHub Actions runner set to decoys. It fails
 # when a test fails, and also when a test passes but starts a script of the repository with an inherited environment: it
 # prints one `inherited environment: <test> started <script>` line for each such start (see step_shell_tests).
-# Local fallbacks (never under --ci; each one is named in the summary, and a run with one is marked partial or skipped):
-#   - zizmor runs with --offline when no GitHub token is found in GH_TOKEN, GITHUB_TOKEN or `gh auth token`; the online
-#     audits (impostor commits, ref confusion) are skipped.
-#   - compose is skipped when docker or its compose plugin is missing.
-#   - eol is skipped while tracked files differ from HEAD, because the check re-adds the working tree: commit first.
+# Local fallbacks: on a developer machine some steps fall back instead of failing, and the summary names each one; the
+# Local fallbacks bullet of docs/tooling.md lists them and their conditions.
 # The token: zizmor alone receives a GitHub token, locally and in CI. ADR-0036 decides how no other tool gets one.
 # Output: one result line per step, then the summary. Under GITHUB_ACTIONS every step is a log group, a failed step is an
 # error annotation, and a table of the steps goes to GITHUB_STEP_SUMMARY.
