@@ -239,11 +239,12 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   the committed `.qodana/entry-points.xml` as `.idea/misc.xml` of the analysed copy before Qodana starts (the Community
   image has no Spring plugin). The Axon Framework IntelliJ plugin, pinned in `.qodana/axon-plugin.properties` with its
   SHA-256, covers Axon.
-- Updating the plugin: Renovate proposes a new version (7-day cooldown, no automerge). Download the zip
-  from `https://plugins.jetbrains.com/plugin/download?pluginId=io.axoniq.ide.intellij&version=<version>`,
-  compute `shasum -a 256`, set `version` and `sha256` in the pin, run `scripts/qodana.sh`, and update the
-  IDE plugin to the same version. The pull request needs the `governance-approved` label
-  ([ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome)).
+- Updating the plugin: Renovate proposes a new version (7-day cooldown, no automerge). To adopt it, ask Claude Code to
+  adopt the plugin update of that pull request. The update-dependencies skill holds the download, checksum and Qodana
+  steps: Claude Code shows you the release notes and merges after you add the `governance-approved` label
+  ([ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome)). You update the
+  Axon Framework plugin of your IntelliJ IDEA to the same version
+  ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule).
 - The settings schema: `JsonSchemaCompliance` validates `.claude/settings.json` against the schema that its `$schema`
   names, and that is the relative path `../config/json-schemas/claude-code-settings.json`, a byte for byte copy of the
   SchemaStore file ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#pinned-claude-code-settings-schema)).
@@ -264,7 +265,8 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
 - Updating the image: when Renovate proposes a new year.minor, update IntelliJ IDEA in the same pull request and keep
   its Axon Framework plugin at the pinned version; a digest-only update needs nothing
   ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule and
-  its reason).
+  its reason). Then ask Claude Code to merge the pull request. The update-dependencies skill runs Qodana on the branch,
+  fixes the new findings and brings you any it would not fix.
 - To use the profile in IntelliJ IDEA without committing `.idea/`: Settings | Editor | Inspections, the
   gear next to Profile, Import Profile..., choose `.qodana/profiles/courses.xml`. The import always stores
   `courses` in the IDE, so select it, then the gear, Copy to Project, select the copy under Stored in
@@ -589,8 +591,9 @@ empty or absent.
   `browser_install` tool or the Playwright install command for the bundled version.
 - Personal servers stay out of the repository (ADR-0014). Add the IntelliJ MCP server and, if you want it, the GitHub
   MCP server in local scope: `claude mcp add --scope local <name> ...`.
-- Updates arrive as Renovate pull requests, and ADR-0014 keeps them out of automerge: read the changelog, run
-  `claude mcp list`, and merge by hand.
+- Updates arrive as Renovate pull requests, and ADR-0014 keeps them out of automerge. To take one in, name the pull
+  request and ask Claude Code to merge it. The update-dependencies skill holds the steps: Claude Code shows you the
+  changelog and whether both servers still connect, and merges after your approval.
 
 ## GSD updates
 
@@ -926,7 +929,9 @@ record section `Local CodeRabbit review`. The author confirms that the section i
 and text (ADR-0030).
 
 **Updates.** The pin moves only through a pull request: Renovate proposes a new CLI version from the npm package
-`coderabbit` (never automerged, after the seven-day cooldown) and the pull request body lists the steps.
+`coderabbit` (never automerged, after the seven-day cooldown of ADR-0046). To take it in, name the pull request and ask
+Claude Code to merge it. The update-dependencies skill refreshes `mise.upstream.lock` on the branch and checks it
+against the signed checksums of the vendor, and Claude Code merges after your approval.
 
 The review covers upstream pull requests only. Issue drafts stay with the fresh-agent review and the Codex second opinion
 of [Reviews](#reviews), and CodeRabbit on this repository's own pull requests is a separate decision.

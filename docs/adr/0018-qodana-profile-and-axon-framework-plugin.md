@@ -117,8 +117,9 @@ plugin loads: `Axon Framework (io.axoniq.ide.intellij, 0.10.1)` appears in `idea
 
 - Renovate proposes new versions from the JetBrains Marketplace updates API with the 7-day cooldown and no automerge.
   The pull request uses the repository's existing `deps` label, because the `deps:*` labels belong to
-  `.github/labels.yml`; its body note lists the checksum steps. The pin never takes the `renovate[bot]` governance
-  exemption, so a bump needs the `governance-approved` label (three cases in `test-check-pr.sh`).
+  `.github/labels.yml`; its body note tells a person to ask Claude Code, and the update-dependencies skill holds the
+  checksum steps. The pin never takes the `renovate[bot]` governance exemption, so a bump needs the
+  `governance-approved` label (three cases in `test-check-pr.sh`).
 - **Sentry.** The plugin bundles a Sentry client. Static analysis of the jar: `ReportingService` initialises Sentry with a
   hard-coded DSN, `sampleRate` 1.0 and `enableUncaughtExceptionHandler` false, and is referenced only by the `Report to AxonIQ`
   button of the IDE error dialog and a Tools-menu action, both user actions. The inspections and the usage provider
@@ -245,6 +246,8 @@ this ADR the way the entry for `DynamicPropertySource` did.
 - Updated on 2026-12-17 (quick task 261217-kf1): no decision changed. The IDE parity rule, which only the tooling page,
   `qodana.yaml` and `renovate.json5` stated, is now written in the section The guard and the IDE, and they cite it
   (ADR-0029, rule 2).
+- Updated on 2026-12-19 (quick task 261219-p71): no decision changed. The checksum steps of a plugin update moved from
+  the Renovate note into the update-dependencies skill, and the note now tells a person to ask Claude Code (ADR-0048).
 
 Amendment of 2026-11-28 (author decision): the `exclude` list of `qodana.yaml` is now pinned like the profile and the
 entry-point list: `checkQodanaProfile` compares it with the policy in `courses.governance.gradle.kts` and fails on an

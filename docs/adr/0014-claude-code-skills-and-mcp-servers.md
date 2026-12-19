@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-19"
 decision-makers: ["repository author"]
 ---
 
@@ -148,7 +148,8 @@ was an option.
   paths.
 - **No automerge for agent tooling.** A Renovate rule keeps the two servers out of every automerge rule. It sits after all of
   them, because later rules win and every Playwright MCP release is a `0.0.N` patch bump that the patch automerge rule for mise
-  tools would otherwise merge unreviewed. The author reads the changelog, runs `claude mcp list` and merges by hand.
+  tools would otherwise merge unreviewed. Claude Code reviews such a pull request through the update-dependencies skill,
+  which reads the changelog and runs `claude mcp list`, and merges it only with the author's approval by name.
 - **Personal servers stay local.** The IntelliJ MCP server and, optionally, the GitHub MCP server are added in local scope and
   documented, never committed.
 
@@ -248,3 +249,5 @@ was an option.
   tracked-files rule and its Confirmation cite the `claude-tracking` allow-list of `scripts/doctor.sh` instead of listing
   the skills, the update of the vendored DCB skill cites the Update section of its README, and the survey cites the
   review criteria of `docs/tooling.md`, their one owner. No decision changed.
+- Update of 2026-12-19 (quick task 261219-p71): the decision that a person approves every MCP server update did not
+  change. Who carries out the review steps follows ADR-0048: Claude Code does, through the update-dependencies skill.
