@@ -25,3 +25,10 @@ its document by kind of text (reference, human how-to, agent procedure, explanat
 then moves the agent procedures into the matching project skill (existing ones such as `orchestrate-gsd` and
 `upstream-contribution` first, a new skill only for a procedure no skill covers), leaves in the document a line on how
 a person starts the process, and keeps ADR-0029 free of cycles (point 5 of the note).
+
+## Outcome
+
+Done in quick batch 261219-gtj on 2026-12-19: the procedures of the tooling page sections, ADR-0004, ADR-0030 and
+the Agent Git Workflow moved into the skills `independent-reviews`, `update-dependencies`, `orchestrate-gsd` and
+`upstream-contribution`, and `complete-hand-made-pull-request` was added. The passages no item covered are in the
+todo "Move the remaining agent procedures into skills".
