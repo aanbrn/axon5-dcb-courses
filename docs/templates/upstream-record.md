@@ -1,6 +1,6 @@
 ---
 id: "UP-NNNN"
-product: "<catalog version key, mise tool key, mise, gradle, java, node or action:<owner>/<repo>>"
+product: "<a key that the Records rule of ADR-0013 lists>"
 product-version: "<version>"
 status: "open"
 workaround: true
@@ -13,9 +13,9 @@ updated: "YYYY-MM-DD"
 Template for a record in docs/upstream/. Copy it to docs/upstream/NNNN-<slug>.md (four digits, lowercase slug),
 replace every placeholder, and delete this comment. `./gradlew checkUpstreamRecords` validates the result.
 
-Front matter: only flat `key: value` lines and lists, on one line or in the multi-line form Prettier writes for a long
-list, are accepted, with double-quoted or bare strings, `true`, `false` and `null`. All eight keys are required and `id`
-must be UP-NNNN with the file's number.
+Front matter: keep the flat shape above. `checkUpstreamRecords` reads it with the parser that it shares with `checkAdrs`
+(`FrontMatter` in build-logic, ADR-0013) and fails on any line outside that parser's subset. The keys and the form of
+`id` are those of the Records rule of ADR-0013.
 
 Product key: name in `product` a key that the Records rule of ADR-0013 lists. When the product has no such key, such as
 colima, the dependency-update advisory (ADR-0031) never matches the record; that is fine, say so in the Symptom section.

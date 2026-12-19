@@ -114,8 +114,9 @@ the checks that enforce a rule are named where they exist. Before committing, ru
 - Spotless also formats JSON, JSON5, YAML and Markdown with Prettier (`.prettierrc.yaml`: `printWidth: 120`,
   `tabWidth: 2`, `proseWrap: preserve`), TOML with taplo (`.taplo.toml`) and shell with shfmt (2-space indent). Plain
   text files get whitespace and final-newline checks only.
-- Use the same line width everywhere: 120 in ktfmt, `.editorconfig`, Prettier and taplo. detekt `MaxLineLength` (140)
-  only catches lines that no formatter can break (`config/detekt/detekt.yml`).
+- Use one line width for every formatter, as the Maximum line width row of the Key Decisions decides: `maxLineWidth`
+  (120) in `build-logic/src/main/kotlin/courses.root.gradle.kts`. detekt `MaxLineLength` (140,
+  `config/detekt/detekt.yml`) is only a backstop.
 - Fix formatting with `mise x -- ./gradlew spotlessApply --console=plain`. `spotlessCheck` gates every change. The
   `lefthook.yml` pre-commit hook formats staged files (`scripts/format-staged.sh`) and runs gitleaks, reuse, typos, vale,
   actionlint, zizmor and shellcheck. Never skip the hook with `--no-verify`. CI also runs `editorconfig-checker`, which

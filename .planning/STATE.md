@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-18T13:29:33.957Z"
-last_activity: 2026-12-18
+last_updated: "2026-12-19T00:54:31.305Z"
+last_activity: 2026-12-19
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 7d26354c6de34e9421cc7753aec966d0fe3a7737
+state_head: 1ffeb1307ddd8dfcf51b907c1e736f2272be21eb
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-18 - Completed quick task 261218-k0p: Answer the 2026-12-17 reviews of #5392, #5387 and #4995, take the protected hook as the direction of #5387 and reply in forum topic 6865
+Last activity: 2026-12-19 - Completed quick task 261219-a3b: Give the rule copies found by quick batch 6 one owner each (ADR-0029)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -165,6 +165,7 @@ Recent decisions affecting current work:
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
 - [2026-12-17] [backend] Keep axoniq-testcontainer off the runtime classpath — [todo file](.planning/todos/pending/2026-12-17-keep-axoniq-testcontainer-off-the-runtime-classpath.md)
 - [2026-12-17] [ci] Keep the TestKit dependency cache from growing — [todo file](.planning/todos/pending/2026-12-17-keep-the-testkit-dependency-cache-from-growing.md)
+- [2026-12-19] [planning] Close the milestone with archive-quick — [todo file](.planning/todos/pending/2026-12-19-close-the-milestone-with-archive-quick.md)
 
 ### Blockers/Concerns
 
@@ -470,6 +471,9 @@ Recent decisions affecting current work:
 | 261218-ts8 | Make the remaining Key Decisions rows of .planning/PROJECT.md cite their owners (todo .planning/todos/pending/2026-12-18-make-the-remaining-key-decisions-rows-cite-their-owners.md) | 2026-12-18 | 8ca0f213 | .planning/quick/261218-ts8-make-the-remaining-key-decisions-rows-of-planning-project-md |
 | 261218-ts9 | Check the ADR-0044 glosses in the upstream-contribution skill and docs/tooling.md and keep only those that name the rule (todo .planning/todos/pending/2026-12-18-check-the-adr-0044-glosses-in-upstream-contribution-and-the.md) | 2026-12-18 | 14fbd997 | .planning/quick/261218-ts9-check-the-adr-0044-glosses-in-the-upstream-contribution-skil |
 | 261218-ts1 | Name CI jobs in one style: state the job-naming rule in its owner ADR and rename the imperative job names, after checking that nothing refers to a job by its display name (todo .planning/todos/pending/2026-12-17-name-ci-jobs-in-one-style.md) | 2026-12-18 | 5f180629 | .planning/quick/261218-ts1-name-ci-jobs-in-one-style-state-the-job-naming-rule-in-its-o |
+| 291 | Add the working rule on operating a tool to .claude/CLAUDE.md and drop the auto-memory it replaces | 2026-12-19 | 7e6df541 | — |
+| 261219-a3b | Give the rule copies found by quick batch 6 one owner each (ADR-0029) | 2026-12-19 | 6ee84ddf | [261219-a3b-give-the-rule-copies-found-by-quick-batc](./quick/261219-a3b-give-the-rule-copies-found-by-quick-batc/) |
+| 293 | Give the coupling and cohesion working rule its trigger | 2026-12-19 | 1ffeb130 | — |
 
 ## Deferred Items
 
