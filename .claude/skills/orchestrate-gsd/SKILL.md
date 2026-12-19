@@ -108,6 +108,10 @@ Reason: Phase 3, wave 9, on 2026-11-29.
 - Before treating a failure as an infrastructure flake, re-run the failed job on the same SHA. Success confirms the
   flake. A failure with the same signature (for example the HTTP 429 text of a rate limit) is that cause again. A
   failure without it refutes the diagnosis, so handle it as a defect.
+- After a failed run of the Gradle wrapper validation workflow on `main`, re-run it (`gh run rerun <id>`), then start
+  the Scorecard workflow (`gh workflow run scorecard.yml`), whose wait job finds the successful re-run. The headers of
+  `.github/workflows/gradle-wrapper-validation.yml` and `.github/workflows/scorecard.yml` give the design. Reason: quick
+  task 261211-k1a.
 - Reason: plan 02-30.
 
 ## Code review dispositions

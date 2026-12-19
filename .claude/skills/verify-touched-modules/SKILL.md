@@ -77,6 +77,11 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
   tool table of the tooling page). For a changed shell script, also run its test script `scripts/test-<name>.sh` or
   `scripts/<dir>/test-<name>.sh`. Before a push, run `mise x -- scripts/lint.sh` (ADR-0036), because the hook screens
   only the staged files.
+- A change to `renovate.json5`: run the `renovate` step of `scripts/lint.sh` and read its exit status as the verdict,
+  because the validator can print a warning that RE2 is not usable and still exit 0. Then prove the managers, the
+  proposed updates and the grouping with extract and lookup dry runs of Renovate with `--platform=local`. Such a run
+  reads only the files that `git ls-files` lists and ignores an untracked configuration without a message, so stage the
+  change first. Pass a token only as a process environment variable.
 
 A check counts for a commit only if it ran on exactly the content being committed.
 

@@ -691,8 +691,9 @@ and the reconcile-knowledge skill holds the procedure and the routing of each me
 - To check an install, run `scripts/doctor.sh` and read the `gsd-capabilities` step, or run
   `loop render-hooks ship:pre --raw` through `gsd-tools` and look for the contribution of this capability.
 
-**The procedure.** The reconcile-knowledge skill owns it, with the routing of each memory and the log of each run, and
-Claude Code loads it by its description.
+**How it starts.** It runs by itself at `ship:pre` of `/gsd-ship`. To run it at another time, ask Claude Code to
+reconcile knowledge. The reconcile-knowledge skill holds the steps, and you approve one table of memories and their
+targets before anything changes.
 [ADR-0032](adr/0032-knowledge-reconciliation-before-a-phase-ships.md) says what the capability leaves alone.
 
 ## Claude Code skills
@@ -993,11 +994,9 @@ to the base commit passed.
   which caps every push including automatic rebases, is the next step if CI still queues.
 - Trying a Renovate change locally. `renovate-config-validator --strict` (the `renovate` step of Lint) can print a
   warning that RE2 is not usable, with a stack trace, and still exit 0, so the exit status is the verdict. Without RE2
-  the JavaScript engine checks the regular expressions, and it can accept a pattern that the hosted app rejects. A dry
-  run with `--platform=local` reads only the files that `git ls-files` lists, so an untracked configuration is ignored
-  without a message: add it to git first. Pass a token only as a process environment variable. Extract and lookup dry
-  runs prove the managers, the proposed updates and the grouping. Labels, the cooldown status check and automerge after
-  the required checks show only on the first hosted run.
+  the JavaScript engine checks the regular expressions, and it can accept a pattern that the hosted app rejects. Claude
+  Code proves a Renovate change with local dry runs, as the verify-touched-modules skill says. Labels, the cooldown
+  status check and automerge after the required checks show only on the first hosted run.
 - GitHub Actions updates. With `helpers:pinGitHubActionDigestsToSemver`, an action that is pinned by commit SHA with a
   version comment ([ADR-0040](adr/0040-workflow-hardening-rules.md)) is updated as a minor or patch
   update, not as a digest update. The automerge rule for Actions digests (D-12) therefore fires only for an action that
@@ -1007,8 +1006,8 @@ to the base commit passed.
   and on manual dispatch. `setup-gradle` in `ci.yml` validates the wrapper in every Gradle job and stays the merge gate
   through `ci-success`; the separate workflow serves OpenSSF Scorecard. The headers of that workflow and of
   `.github/workflows/scorecard.yml` give the design and its reasons, and `scripts/ci/test-wait-for-wrapper-validation.sh`
-  guards it, among other things by failing when a second workflow uses the validation action. After a failed validation
-  run on `main`, re-run it and then dispatch the Scorecard workflow, whose wait job finds the successful re-run.
+  guards it, among other things by failing when a second workflow uses the validation action. Claude Code handles a
+  failed validation run on `main` as the orchestrate-gsd skill says.
 - Security policy. The policy is `.github/SECURITY.md`. GitHub reads `.github/` before the root and `docs/`, and
   Scorecard's Security-Policy check accepts all three and reads only the first match, so it stays the only policy file.
   Under `.github/` it is in Vale's scope and governed, so a pull request cannot change where reports go without the
