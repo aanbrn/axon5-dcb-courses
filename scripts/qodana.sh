@@ -21,10 +21,15 @@
 # vendored copy config/json-schemas/claude-code-settings.json, pinned in claude-code-settings.properties. Before Docker
 # starts, the launcher refuses a copy whose SHA-256 differs from the pin, a pin whose source is not a SchemaStore URL at
 # a full commit, a pin or copy that is not a regular file, and any other `$schema`. scripts/test-qodana.sh proves it.
+# Before the analysis the launcher pulls the pinned image unless the engine already holds it. Each attempt is bounded by
+# QODANA_PULL_TIMEOUT_SECONDS (default 300), the launcher tries once more after a failed or timed-out attempt, and the
+# analysis then runs with `--pull never`. The bound needs `timeout` on the PATH. ADR-0018, section Bounded image pull,
+# gives the reasons.
 # QODANA_WORK_DIR defaults to ${XDG_CACHE_HOME:-$HOME/.cache}/axon5-dcb-courses/qodana and holds
 # `cache/analysis/<key>`, `cache/gradle`, `plugins/`, `results/` and `project/`. On colima it must be under $HOME,
 # the only directory the VM shares. The exit status is Qodana's own: 0 when clean, 255 when the problems
-# exceed `failThreshold`.
+# exceed `failThreshold`. The launcher itself exits 1 for a refusal or when no image could be pulled in two attempts,
+# and 2 for a usage error or a malformed QODANA_PULL_TIMEOUT_SECONDS.
 set -euo pipefail
 
 # The one accepted form of the `linter:` value in qodana.yaml; it comes from pull request content.
@@ -64,11 +69,50 @@ sha256_of() {
   fi
 }
 
+# Makes the engine hold the image given as the first argument, which the caller has checked against LINTER_PATTERN. An
+# image that is already there is not pulled. Otherwise `docker pull` runs under `timeout` for at most the number of
+# seconds given as the second argument, and one more time at once when that attempt fails or runs out of time. Two
+# failed attempts end the script with exit 1.
+ensure_image() {
+  local image="$1" seconds="$2" attempt started status
+  if docker image inspect "${image}" >/dev/null 2>&1; then
+    return 0
+  fi
+  echo "qodana: pulling ${image} (time limit per attempt: ${seconds} s)" >&2
+  for attempt in 1 2; do
+    started="${SECONDS}"
+    status=0
+    timeout --foreground "${seconds}" docker pull "${image}" || status=$?
+    if [[ "${status}" -eq 0 ]]; then
+      echo "qodana: pulled ${image} in $((SECONDS - started)) seconds" >&2
+      return 0
+    fi
+    if [[ "${status}" -eq 124 ]]; then
+      echo "qodana: pull attempt ${attempt} of 2 hit the time limit of ${seconds} s" >&2
+    else
+      echo "qodana: pull attempt ${attempt} of 2 failed with status ${status}" >&2
+    fi
+    if [[ "${attempt}" -eq 1 ]]; then
+      echo "qodana: trying once more" >&2
+    fi
+  done
+  echo "qodana: could not pull ${image} in two attempts; the registry may be unavailable." >&2
+  echo "qodana: rerun later, or on a slow connection raise QODANA_PULL_TIMEOUT_SECONDS, the seconds one attempt may take" >&2
+  exit 1
+}
+
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 work_dir="${QODANA_WORK_DIR:-${XDG_CACHE_HOME:-${HOME}/.cache}/axon5-dcb-courses/qodana}"
 
 if [[ $# -gt 1 ]]; then
   echo "qodana: usage: scripts/qodana.sh [project-dir]" >&2
+  exit 2
+fi
+
+# The time one attempt to pull the image may take. It comes from the caller's environment, so it is validated first.
+pull_timeout="${QODANA_PULL_TIMEOUT_SECONDS-300}"
+if ! [[ "${pull_timeout}" =~ ^[1-9][0-9]*$ ]]; then
+  echo "qodana: QODANA_PULL_TIMEOUT_SECONDS must be a positive whole number of seconds without leading zeros" >&2
   exit 2
 fi
 
@@ -152,6 +196,10 @@ if ! command -v docker >/dev/null; then
   echo "qodana: docker is not on PATH; install a Docker-compatible engine (see docs/tooling.md)" >&2
   exit 1
 fi
+if ! command -v timeout >/dev/null; then
+  echo "qodana: timeout is not on PATH" >&2
+  exit 1
+fi
 
 # The Axon Framework plugin: read the pin from the analysed tree, download exactly that version, verify the zip
 # against the pinned SHA-256 before anything is unpacked, and mount the unpacked plugin read-only. The endpoint and the
@@ -210,6 +258,8 @@ if [[ "$(find "${plugin_dir}" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')" != 1
   exit 1
 fi
 
+ensure_image "${linter}" "${pull_timeout}"
+
 analysis_cache="${work_dir}/cache/analysis/${cache_key}"
 gradle_cache="${work_dir}/cache/gradle"
 
@@ -222,7 +272,7 @@ mkdir -p "${work_dir}/results" "${analysis_cache}" "${analysis_cache}/gradle" "$
 
 # No -e variables and no token are passed: there is no Qodana Cloud and nothing is uploaded. The profile
 # comes from qodana.yaml only; a command-line profile would override it.
-exec docker run --rm \
+exec docker run --rm --pull never \
   --user "$(id -u):$(id -g)" \
   --volume "${project_dir}:/data/project" \
   --volume "${analysis_cache}:/data/cache" \
