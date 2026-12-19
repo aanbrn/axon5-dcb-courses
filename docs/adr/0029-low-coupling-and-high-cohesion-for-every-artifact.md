@@ -1,15 +1,19 @@
 ---
 status: "accepted"
-date: "2026-12-14"
-decision-makers: ["repository author (quick task 261214-ssv, 2026-12-14)"]
+date: "2026-12-19"
+decision-makers:
+  [
+    "repository author (quick task 261214-ssv, 2026-12-14)",
+    "repository author (direction of 2026-12-19, quick task 261219-bp9)",
+  ]
 ---
 
 # ADR-0029: Low coupling and high cohesion for every repository artifact
 
 ## Context and Problem Statement
 
-A reader who asks where a rule is written wants one answer. For the backend code the repository already gives one:
-[ADR-0026](0026-one-narrow-decision-model-per-slice.md) keeps every command slice to one decision model, and
+A reader who asks where a rule is written wants one answer. For code, only the slices of the command service had such a
+rule: [ADR-0026](0026-one-narrow-decision-model-per-slice.md) keeps every command slice to one decision model, and
 `SliceArchitectureTest` fails the build when a slice imports another slice. Low coupling and high cohesion are checked
 there.
 
@@ -25,8 +29,14 @@ artifacts formed one cycle: the hand-written part of `.claude/CLAUDE.md`, `docs/
 the Vale README, `.planning/PROJECT.md` and `.planning/codebase/STACK.md`. Each of them pointed to the others, so none
 could change without the others being checked.
 
-The question is how every artifact keeps one purpose and one-way dependencies, and how a violation is caught when the
-artifact is created and not by a later clean-up.
+On 2026-12-19 the author directed that the rules apply to every agent in every kind of work, and to program code as well.
+Three gaps stood in the way. The link check reads Markdown only. The review question was asked in four reviews, so an
+agent that planned, executed or reviewed code never asked it. And no check looked for rings between packages outside the
+slices.
+
+The question is how every artifact, program code included, keeps one purpose and one-way dependencies, how every agent
+meets the rules in whatever it does, and how a violation is caught when the artifact is created and not by a later
+clean-up.
 
 ## Decision Drivers
 
@@ -58,12 +68,16 @@ Chosen option: "alternative C", a check of the whole tracked scope with a fixed 
 It is the only option that catches a cycle when it is written, keeps no list of exceptions beyond the record class
 below, and leaves what a check cannot judge (one purpose, one owner, copies) to a question that has one written text.
 
-The decision has six parts: the scope and the owner, four rules, how to choose the direction of a link, what the check
-reads, the policy for violations that already exist, and the review question in Confirmation.
+The decision has seven parts: the scope and the owner, four rules, how to choose the direction of a link, what the link
+check reads, what checks program code, the policy for violations that already exist, and the review question in
+Confirmation.
 
 ### Scope and owner
 
-The rule covers every artifact written and maintained in the repository. Three limits:
+The rule covers every artifact written and maintained in the repository, program code included: every module (the
+backend services, contracts, serialization, test support, build logic and tooling), their tests, the shell scripts, the
+workflows and the configuration. In program code the owner of a piece of knowledge is the one declaration that holds it,
+and other code uses it instead of copying it. ADR-0026 keeps the stricter rules of the command slices. Three limits:
 
 - Agent auto-memory never owns a project rule. A rule found there is routed to its owner in the repository.
 - The generated sections of `.claude/CLAUDE.md` are owned by their sources
@@ -79,7 +93,7 @@ why Renovate looks Axon Server up on Docker Hub. A rule that applies beyond that
 ### The four rules
 
 1. One purpose and one reason to change per artifact, which can be stated in one sentence: a skill's description, an
-   ADR's title, a document's purpose.
+   ADR's title, a document's purpose, the KDoc of a module's main type, of a package, of a class or of a function.
 2. One owner per rule. A rule is written once and never copied, and other artifacts depend on its owner.
 3. Dependencies point one way, from the artifact that uses a rule to its owner, never back, and form no cycle.
 4. Reason citations justify a rule and are not dependencies: a record ID, a decision ID, a date, and every link out of
@@ -96,7 +110,7 @@ When both links are uses, a rule sits in the wrong artifact. Move it to its owne
 it. When the link to drop sits in a file that a GSD workflow regenerates, such as `.planning/codebase/*.md`, a cut
 there would not last: drop the link on the other side and point to the record that owns the fact.
 
-### What the check reads
+### What the link check reads
 
 An artifact is a tracked Markdown file, except that a skill directory (`.claude/skills/<name>/` with a tracked
 `SKILL.md`) is one artifact. A link is one of three forms:
@@ -144,36 +158,99 @@ this record class, no other include or exclude list and no baseline, and prints 
 every link in it. Installed GSD files are untracked, so it never reads them. The check is lexical, so a dependency
 written in plain text escapes it, and the review question covers that.
 
+### What checks program code
+
+A tool decides one part of the rules for code, which is a ring in the dependencies. Three checks cover it, one for each
+level where a ring can form, and the review questions of Confirmation cover what no tool decides:
+
+- Modules: Gradle. A build whose project dependencies form a ring fails with "Circular dependency between the following
+  tasks". It was measured on 2026-12-19 with two throwaway projects that depended on each other, and the run ended with
+  `BUILD FAILED` naming `:a:compileJava`, `:b:compileJava` and `:a:compileJava` again. The repository adds no rule of its
+  own for modules.
+- Packages: `PackageCycleArchitectureTest` in the `architectureTest` suite of `:code-rules`, which `check` runs. It
+  fails on a ring of packages inside one Kotlin source set. The definition is below.
+- Slices of the command service: ADR-0026 with `SliceArchitectureTest`, unchanged.
+
+The package rule reads every Kotlin source below a `src` directory of the backend, tooling and build-logic modules, the
+same scope as the other repository-wide rules, and holds no exclusion, allowlist or baseline. It asserts that its graph
+is not empty. The definition:
+
+- A node is one package of one source set of one module, for example `io.github.aanbrn.courses.command.capture` in
+  `main` of `:command-service`.
+- An edge is an import whose name, or its longest dotted prefix, is the full name of a top-level declaration of the
+  repository. It points to the node of every file that declares that name. An import of a library is no edge, an import
+  that lands on its own node is no edge, and an import alias counts by the full name.
+- A ring is a set of two or more nodes that each reach the others through edges.
+
+Two choices of the definition need a reason:
+
+- A node belongs to one source set, because Gradle compiles each source set as a unit and the units form no ring, so a
+  real ring lies inside one unit. Merging the source sets of a module reports rings that do not exist. The measurement of
+  2026-12-19 found three: in `backend/architecture-rules`, where the architecture tests of package
+  `io.github.aanbrn.courses.architecture` import the `catalogue` package of `main`, which imports
+  `io.github.aanbrn.courses.architecture` back; in `backend/command-service`, where tests import fixtures that import
+  production packages; and in `backend/contracts/kernel`, for the same reason.
+- Imports are enough. A reference inside one package needs no import, but it connects a source set only to itself or
+  to one it depends on, and those dependencies form no ring, so such a reference cannot close one. detekt's
+  `WildcardImport` rule is active, so every import names its declaration. No Kotlin code names a package of the
+  repository by its full name outside an import. The full name appears only in KDoc, in string constants such as the
+  package names of `BackendScopes`, and in the build scripts that the TestKit tests of build-logic hold in string
+  literals.
+
+Two tools were looked at and left as they are. detekt has no dependency or cycle rule: its default configuration of the
+release in `gradle/libs.versions.toml` (2.0.0-alpha.8) was read, and `config/detekt/detekt.yml` adds none. The Qodana
+profile `.qodana/profiles/courses.xml` names no cycle inspection, and both gate configurations stay as they are. ArchUnit
+has a slice cycle assertion, but it is on the classpath of `:architecture-rules` only, and that suite reads only the
+compiled `main` classes of the backend modules (`IdentifierArchitectureTest`, ADR-0025). Tooling, build-logic and every
+test source set would stay unchecked, and a second check for the backend subset would be a second owner of the same
+rule, so Konsist is the one check.
+
 ### Found violations
 
 Artifacts that already break the rules are audited once, when this decision is made. Each violating artifact gets one
 todo that groups all its violations. The todos are fixed after this ADR merges, each with its own review. The todo for
 `writing-for-readers` is the first.
 
+For program code the measurement of 2026-12-19 found no ring in any source set, so no code needed a fix and no todo was
+opened. The questions that need judgment, one responsibility and one owner per piece of knowledge, apply whenever an
+agent creates, changes or reviews code, with no separate audit of the existing code.
+
 ### Consequences
 
 - Good, because a rule changes in one place, and the artifacts that use it do not carry a copy that can drift.
 - Good, because a cycle fails the Lint job when it is written, with the file and line of every link in it.
+- Good, because a ring of packages fails the build when it is written, in every source set of the repository, with the
+  path and line of every import in it.
 - Good, because the owner definition gives the routing of learnings (to a skill, a document or `.claude/CLAUDE.md`) its
   targets.
 - Bad, because links that only mention another artifact go away, so a reader sometimes finds a related artifact through
   its directory or description and not through a link.
 - Bad, because the check is lexical: a dependency written in plain text escapes it, and the review question covers it.
+- Bad, because the code check reads imports, so a full name written in code instead of an import escapes it. detekt
+  rejects wildcard imports, and the review questions cover the rest.
 - Bad, because existing violations remain until their todos close.
 
 ### Confirmation
 
-Two checks:
+Three checks and one review question:
 
 - The `link-cycles` step, run in the CI Lint job and locally with `mise x -- scripts/lint.sh`. Its fixture cases in
   `scripts/test-lint.sh` cover each link form, the record class entry by entry and the generated sections.
-- The review question, written only here. The reviews that ask it are the author's review of a new or changed project
-  skill, the review of a new ADR, documentation page or template, and the fresh-agent and Codex reviews of a decision
-  document. Three yes-or-no questions:
-  1. Can the artifact's purpose be stated in one sentence, with one reason to change?
-  2. Is every rule it states written only here, copied from no owner and copied by no other artifact?
+- `PackageCycleArchitectureTest`, run by `check` through the `architectureTest` suite of `:code-rules`. Its planted
+  cases prove that it finds a ring and keeps source sets apart, and it asserts that its graph holds the sources of the
+  backend, tooling and build-logic modules.
+- Gradle itself, for the project dependencies of the modules.
+- The review question, written only here. Every agent asks it, in every kind of work, about every artifact it creates,
+  changes or reviews: when it plans, before each commit when it executes, and in every review, the code review and the
+  reviews by Codex included. A review with a separate cold reader pass has the fact pass ask it. Three yes-or-no
+  questions, each with its form for program code where the wording differs:
+  1. Can the artifact's purpose be stated in one sentence, with one reason to change? For code: one responsibility for
+     each module, package, class and function.
+  2. Is every rule it states written only here, copied from no owner and copied by no other artifact? For code: one
+     owner for each piece of knowledge, which other code uses and does not copy.
   3. Does every link point to the owner of something the artifact uses, with none pointing back to a user or only
-     mentioning another artifact?
+     mentioning another artifact? For code: dependencies point one way, from the user to the owner, with no ring between
+     modules or packages.
 
 A "no" is a finding. It is never a verdict on whether a text is clear, which the author alone decides.
 
@@ -250,5 +327,20 @@ A "no" is a finding. It is never a verdict on whether a text is clear, which the
   reading for every audited artifact.
 - Two pending todos build on this decision: routing the learnings of phases 1 to 3 to their owners, and the
   architecture track of the agent skills survey.
+- Measurement of 2026-12-19 for program code, on the commit of quick task 261219-bp9 that added the package rule: 228
+  Kotlin files, which are every `.kt` file below a `src` directory (backend 144, tooling 13, build-logic 71), in 24
+  source sets and 47 packages. They hold 685 edges, of which 666 start in the backend, 19 in build-logic and none in
+  tooling, whose modules keep each source set in one package. The graph has no ring. With the source sets of a module
+  merged it had three false rings, described under "What checks program code". Gradle refused the ring of two
+  throwaway projects. detekt 2.0.0-alpha.8 has no dependency or cycle rule and keeps `WildcardImport` active, and the
+  Qodana profile names no cycle inspection.
+- Updated on 2026-12-19 (recorded by quick task 261219-bp9, on the direction of the author): the scope now names program
+  code in every module, the code form of the three review questions and the agents that ask them, in every kind of work
+  and not in four reviews, replace the list of four reviews, and the package ring check and the ring rule of Gradle are
+  named as the checks of program code. The trigger reaches an agent through the hand-written part of `.claude/CLAUDE.md`
+  for Claude and through `AGENTS.md` for Codex, which never reads `.claude/CLAUDE.md`. No decision of the link check
+  changed.
 - Revisit when an artifact kind appears that the three link forms cannot see, or when a record class entry stops being
-  a citation-only file.
+  a citation-only file. Revisit the code check when Kotlin code names a declaration of another package by its full name
+  instead of an import, when Konsist gains a cycle assertion of its own, or when a second JVM language joins the
+  repository.

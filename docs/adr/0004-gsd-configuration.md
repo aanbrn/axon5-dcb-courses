@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-18"
+date: "2026-12-19"
 decision-makers: ["repository author (decision D-14 and the planner web-search setting)"]
 ---
 
@@ -454,12 +454,15 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   variable. The author approved the value on 2026-12-10. The file is a governed path, so the edit and merge hooks of
   [ADR-0015](0015-governance-hooks-for-worktrees-and-merges.md) and the `governance-approved` label cover it, and
   `checkClaudeAskRules` covers its ask rules.
-- The root `AGENTS.md` holds two rules. Codex merges personal instructions from `~/.codex/AGENTS.md` into every run, and
-  probe runs of GSD-shaped review prompts on 2026-12-10 did not reliably come back in English without a repository file.
-  The first rule therefore says that the final message of `codex exec` is a repository file and is written in English; a
-  project `AGENTS.md` with only that rule made four of four probe runs English, and a marker probe showed that
-  `codex exec` loads a project `AGENTS.md` without project trust. The second rule tells Codex never to open, read,
-  print or quote `.env` or any other git-ignored file that can hold secrets.
+- The root `AGENTS.md` holds two rules and a pointer. Codex merges personal instructions from `~/.codex/AGENTS.md` into
+  every run, and probe runs of GSD-shaped review prompts on 2026-12-10 did not reliably come back in English without a
+  repository file. The first rule therefore says that the final message of `codex exec` is a repository file and is
+  written in English; a project `AGENTS.md` with only that rule made four of four probe runs English, and a marker probe
+  showed that `codex exec` loads a project `AGENTS.md` without project trust. The second rule tells Codex never to open,
+  read, print or quote `.env` or any other git-ignored file that can hold secrets. The pointer sends Codex, in every
+  review in this repository, to the review questions of
+  [ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md). It is in `AGENTS.md` because Codex reads that
+  file in every run and never reads `.claude/CLAUDE.md`, where Claude agents meet the same trigger.
 - What goes to OpenAI: the review prompt, which holds the planning files listed above, and every file that Codex reads
   while it checks claims. The author approved this on 2026-12-10. GSD's destination consent check (`egress_host_changed`)
   runs only for HTTP lanes and installed third-party reviewer capabilities, so it does not cover this first-party lane,
@@ -520,6 +523,9 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   mapper loads the project's `codebase-map-citations` skill through `agent_skills`, so a regenerated document keeps its
   citations and the lines routed by hand, and options 34 to 36 record what the author weighed. No other decision
   changed.
+- Updated on 2026-12-19 (recorded by quick task 261219-bp9): the root `AGENTS.md` gained a pointer to the review
+  questions of ADR-0029, so that Codex meets them in every review, because Codex never reads `.claude/CLAUDE.md`. No
+  decision of this ADR changed.
 
 ### Recording later keys
 

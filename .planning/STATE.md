@@ -474,6 +474,8 @@ Recent decisions affecting current work:
 | 291 | Add the working rule on operating a tool to .claude/CLAUDE.md and drop the auto-memory it replaces | 2026-12-19 | 7e6df541 | — |
 | 261219-a3b | Give the rule copies found by quick batch 6 one owner each (ADR-0029) | 2026-12-19 | 6ee84ddf | [261219-a3b-give-the-rule-copies-found-by-quick-batc](./quick/261219-a3b-give-the-rule-copies-found-by-quick-batc/) |
 | 293 | Give the coupling and cohesion working rule its trigger | 2026-12-19 | 1ffeb130 | — |
+| 261219-bp9 | Make low coupling and high cohesion apply to every agent in every kind of work and to program code (ADR-0029, package ring rule) | 2026-12-19 | 2962c848 | .planning/quick/261219-bp9-make-low-coupling-and-high-cohesion-apply-to-every-agent-in |
+| 261219-bpa | Bound and retry the pull of the Qodana image (ADR-0018) | 2026-12-19 | d48d119d | .planning/quick/261219-bpa-make-the-qodana-ci-job-robust-against-a-stalled-image-downlo |
 
 ## Deferred Items
 
