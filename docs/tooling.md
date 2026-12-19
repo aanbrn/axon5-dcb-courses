@@ -19,11 +19,14 @@ check does. The decisions behind the tools are in the records that the page cite
    the whole repository (see [Lint](#lint)).
 6. Run `scripts/doctor.sh` whenever something fails for no obvious reason. It checks the environment and
    prints the command that fixes each problem (see [Environment check](#environment-check-doctor)).
-7. If you use Claude Code, install the project's plugins once per clone. The repository enables them but does not install
-   them (see [How skills are installed](#how-skills-are-installed)).
+7. Install Claude Code (the reason is in
+   [ADR-0048](adr/0048-documentation-for-people-and-skills-for-agents.md)), then install the project's plugins once per
+   clone. The repository enables them but does not install them (see
+   [How skills are installed](#how-skills-are-installed)).
 8. If you run GSD plan reviews, install the Codex CLI and sign in to it once (see [Reviews](#reviews)).
-9. If you use GSD, install the project capability once per clone and once per worktree with the install command of
-   [Knowledge reconciliation](#knowledge-reconciliation).
+9. Install the GSD release that `governance/gsd-version` pins, with the command that the `gsd` step of
+   `scripts/doctor.sh` prints. Then install the project capability once per clone and once per worktree with the
+   install command of [Knowledge reconciliation](#knowledge-reconciliation).
 
 Versions are never written in this document. Each row of the tables below points to the single
 place where its version is declared, so there is exactly one thing to update when a tool moves.
