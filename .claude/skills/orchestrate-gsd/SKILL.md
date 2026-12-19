@@ -65,6 +65,18 @@ user story, stop and ask the author. Going past the guard is a deviation. The fi
   grep or any other command is `other`. Reason: the phase 3 UAT, where the kinds `command`, `component` and
   `integration, command` sent tests 4 to 16 to a human pass despite passing evidence.
 
+## Executor worktrees
+
+- Dispatch every `gsd-executor` with `isolation: "worktree"`, which the GSD agent isolation guard requires.
+- For a quick task, commit its PLAN first, and pass the plan commit and its parent as the allowed bases in the embedded
+  worktree branch check.
+- Merge the executor's branch back with `gsd-tools query worktree.cleanup-wave --manifest <file>`. Pass the manifest and
+  the refs as literal values, so the merge hook of ADR-0015 can resolve them.
+- When the merge brings governed files, read the governed diff of the branch (`git diff HEAD...<branch>`) before the
+  author confirms the merge prompt.
+- Reason: the agent git workflow of 2026-11-22 (pull request #15), and the governance hooks of ADR-0015 (phase 2, pull
+  request #21).
+
 ## Checkpoint returns
 
 After an executor returns at a checkpoint, run `git worktree list`.
@@ -197,8 +209,8 @@ Reason: ADR-0004, author decision of 2026-12-17.
 - At `ship:pre`, the `reconcile-knowledge` capability injects the reconciliation. When the doctor step
   `gsd-capabilities` warns for this checkout, install the capability first (`docs/tooling.md`, "Knowledge
   reconciliation"), or run the skill by hand before the push.
-- After the merge, follow step 9 of the `reconcile-knowledge` skill ("After the merge") and the cleanup of
-  `.claude/CLAUDE.md`, "Agent Git Workflow".
+- After the merge, follow step 9 of the `reconcile-knowledge` skill ("After the merge"), then "Leaving a worktree"
+  below.
 
 ## Shipping a quick-task or docs branch
 
@@ -211,7 +223,7 @@ This is the procedure behind the shipping rule of `.claude/CLAUDE.md`, "Working 
    verify again before the merge when it reports `stale`.
 4. Run `gh pr merge --squash --auto`. The rules at the end of this section hold until it merges.
 5. Add no ship-note commit to `STATE.md`. The quick workflow's docs commit records the task.
-6. Do the cleanup of `.claude/CLAUDE.md`, "Agent Git Workflow", after the merge.
+6. After the merge, leave the worktree as "Leaving a worktree" below says.
 
 The author's merge approval covers only the pull requests that it names. "Merge without waiting" means no further
 confirmation: auto-merge once `ci-success` and `governance-success` are green, and never bypass the `main` ruleset.
@@ -247,3 +259,21 @@ Until the pull request merges, two rules hold.
     no pull request, and its commits never reach `main`.
   - Reason: pull request #168 merged on 2026-12-14 before two further pushes to its branch, whose commits reached `main`
     only through pull request #169.
+
+## Leaving a worktree
+
+While the session sits in a worktree, git in the main checkout is refused (`.claude/CLAUDE.md`, "Working Rules"), so
+take these steps yourself once the pull request has merged.
+
+1. Leave the worktree with `ExitWorktree` (`action: remove`). Pass `discard_changes: true` only when its branch is
+   already squash-merged.
+2. In the main checkout, check `git status --short`.
+3. Run `git pull --ff-only`.
+4. Delete the local branch.
+5. Run `git fetch --prune`.
+6. When `mise.toml` or `mise.lock` changed, run `mise install`.
+
+When the human deleted the session's worktree, run `ExitWorktree` (`action: keep`) before `EnterWorktree` creates a new
+one.
+
+Reason: the agent git workflow of 2026-11-22 (pull request #15).

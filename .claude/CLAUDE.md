@@ -493,38 +493,6 @@ Rules of the build that every plan and change must follow from the start; each h
   never with an inherited environment or an `env` that only unsets names, because a runner exports `GITHUB_*` variables
   that a workstation lacks. The `shell-tests` step of `scripts/lint.sh` fails otherwise, in the Lint job and locally.
 
-## Agent Git Workflow
-
-How a Claude Code session takes a change from branch to `main` in this repository. `main` is protected by the
-`main` ruleset (GH-06), so every change, however small, goes through a pull request.
-
-- **Branch names.** A pull request from a branch of this repository must come from `gsd/phase-<N>-<slug>`
-  (`renovate/*` and `release-please--*` are for bots); `governance-success` fails on any other name. A worktree
-  created by `EnterWorktree` starts on `worktree-<name>`, so rename it before the first push.
-- **No force-push.** Never rewrite a pushed branch. After a rebase, push the result under a new branch name and
-  delete the old remote branch.
-- **Finish the job yourself.** While the session sits in a worktree, the sandbox refuses git commands aimed at the
-  main checkout (`git -C <main>`, `cd <main> && git ...`), and the human's `!` commands too. Do not hand the human
-  terminal steps. After the merge, leave the worktree with `ExitWorktree` (`action: remove`; pass
-  `discard_changes: true` only when its branch is already squash-merged), then, from the main checkout, check
-  `git status --short`, run `git pull --ff-only`, delete the local branch, run `git fetch --prune` and, when
-  `mise.toml` or `mise.lock` changed, `mise install`. If the human deleted the session's worktree, run
-  `ExitWorktree` (`action: keep`) before `EnterWorktree` creates a new one.
-- **Plain git commands in a worktree.** The sandbox refuses compound commands that mix git with loops, `&&` chains,
-  redirects or `cd`; run each git command on its own.
-- **No `git stash`.** Every worktree of the clone shares one stash stack, so a pop can take another session's changes.
-  Set work aside with a temporary commit on the own branch instead.
-- **GSD executors run isolated.** The GSD agent isolation guard requires `isolation: "worktree"` on `gsd-executor`
-  dispatches. Commit the quick task's PLAN first, pass the plan commit and its parent as the allowed bases in the
-  embedded worktree branch check, and merge the executor's branch back with
-  `gsd-tools query worktree.cleanup-wave --manifest <file>`.
-- **Governed paths ask in the main checkout and at merge.** Two hooks in `.claude/settings.json` (ADR-0015) ask the
-  author before a file-tool edit of a governed path anywhere but in an agent worktree (`.claude/worktrees/agent-<id>`),
-  and once before the `git merge` or `worktree.cleanup-wave` that brings governed files out of one. Change governed
-  files with the file tools, not with shell writes, pass the manifest and refs as literal values so the merge hook can
-  resolve them, and when the author declines a prompt, stop and report instead of working around it. The orchestrator
-  reads the governed diff of the branch (`git diff HEAD...<branch>`) before the author confirms the merge prompt.
-
 ## Working Rules
 
 Short rules that nearly every session needs. The routing of the knowledge reconciliation decides which rules belong
@@ -532,6 +500,18 @@ here ([ADR-0032](../docs/adr/0032-knowledge-reconciliation-before-a-phase-ships.
 
 - **Shipping.** `/gsd-ship` ships a verified phase only. A quick-task or docs branch ships through a pull request with
   squash auto-merge.
+- **Branches.** Every change reaches `main` through a pull request from a `gsd/phase-<N>-<slug>` branch (GH-06, GH-07),
+  or `governance-success` fails. Rename an `EnterWorktree` branch (`worktree-<name>`) before the first push.
+- **No force-push.** Never rewrite a pushed branch. After a rebase, push the result under a new branch name and delete
+  the old remote branch.
+- **No `git stash`.** Every worktree of the clone shares one stash stack, so a pop can take another session's changes.
+  Set work aside with a temporary commit on the own branch instead.
+- **Git in a worktree.** Run each git command on its own, and never hand the human a terminal step: the sandbox
+  refuses git mixed with loops, `&&` chains, redirects or `cd`, and git aimed at the main checkout, `!` commands too.
+- **Governed paths.** Edit a path that `governance/governed-paths.txt` lists with the file tools, never with a shell
+  write, so the hooks of ADR-0015 can ask. When the author declines a prompt, stop and report, never work around it.
+- **Worktree procedures.** The dispatch of isolated executors, their merge back and leaving a worktree after a merge
+  are steps of the Orchestrate GSD skill.
 - **No half measures.** When a gate fails or a check is flawed, fix the root cause (the check itself when it is wrong)
   and finish. Never offer to ship with a known open item or to defer the fix. The one exception is a wait on someone
   outside the repository, such as forum moderation or a maintainer: it is allowed only as a todo that names the
