@@ -454,8 +454,11 @@ Confirmation: eight cases of `scripts/test-qodana.sh` run the launcher under `en
 `timeout`. They prove that a present image is not pulled, that a first pull succeeds, that a stalled and a failed first
 pull are followed by exactly one more, that two failed and two stalled pulls end with status 1 before any analysis, with
 the stall cases far below the 30 seconds that the fake sleeps, and that a malformed and a zero variable end with status
-2 before the fake is called. Every case that reaches the analysis checks `--pull never` and the reference. The runs on
-the real engine of quick task 261219-bpa follow.
+2 before the fake is called. Every case that reaches the analysis checks `--pull never` and the reference. On the real
+engine (Docker 29.10 on colima), with the local image removed, a run with a limit of 1 s ended after two attempts that
+the limit cut, with status 1, the final message and no analysis, and the image was still absent. A run with the default
+then pulled the image in 173 s of its 300 s limit, found it with `--pull never`, and the gate exited 0 with 0 problems
+on the committed HEAD `1b7b2173`.
 
 Revisit:
 
