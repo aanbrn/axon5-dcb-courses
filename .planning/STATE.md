@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-19 - Completed quick task 261219-kdq: Widen the untrusted-data rule of ADR-0048 to every pull request from outside
+Last activity: 2026-12-19 - Completed quick batch 261219-p70: Move the remaining agent procedures into skills (ADR-0048)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -166,7 +166,6 @@ Recent decisions affecting current work:
 - [2026-12-17] [backend] Keep axoniq-testcontainer off the runtime classpath — [todo file](.planning/todos/pending/2026-12-17-keep-axoniq-testcontainer-off-the-runtime-classpath.md)
 - [2026-12-17] [ci] Keep the TestKit dependency cache from growing — [todo file](.planning/todos/pending/2026-12-17-keep-the-testkit-dependency-cache-from-growing.md)
 - [2026-12-19] [planning] Close the milestone with archive-quick — [todo file](.planning/todos/pending/2026-12-19-close-the-milestone-with-archive-quick.md)
-- [2026-12-19] [docs] Move the remaining agent procedures into skills — [todo file](.planning/todos/pending/2026-12-19-move-the-remaining-agent-procedures-into-skills.md)
 - [2026-12-19] [docs] Review the reference appendices of ADR-0035, ADR-0033 and ADR-0018 — [todo file](.planning/todos/pending/2026-12-19-review-the-reference-appendices-of-adr-0035-0033-and-0018.md)
 
 ### Blockers/Concerns
@@ -487,6 +486,9 @@ Recent decisions affecting current work:
 | 261219-gtn | Move the publication steps of ADR-0030 into skills | 2026-12-19 | 23a02f31 | .planning/quick/261219-gtn-move-the-step-by-step-procedures-out-of-docs-adr-0030-upstre |
 | 261219-kdq | Widen the untrusted-data rule of ADR-0048 to every pull request from outside | 2026-12-19 | e6f91e75 | [261219-kdq-widen-the-untrusted-data-rule-of-adr-004](./quick/261219-kdq-widen-the-untrusted-data-rule-of-adr-004/) |
 | 304 | Name the outside pull request rule in ADR-0043 and the contributing guide | 2026-12-19 | 707c54c1 | — |
+| 261219-p71 | Move the agent procedures of the Renovate pull request notes into the update-dependencies skill | 2026-12-19 | f138d165 | .planning/quick/261219-p71-move-the-agent-procedures-of-the-renovate-pull-request-notes |
+| 261219-p72 | Move the update procedures of the vendored copies into the update-dependencies skill | 2026-12-19 | 34f3cfc2 | .planning/quick/261219-p72-move-the-update-procedures-of-the-vendored-copies-into-the-u |
+| 261219-p73 | Move the last agent procedures into skills and close the ADR-0048 follow-up todo | 2026-12-19 | 06d8b464 | .planning/quick/261219-p73-move-the-last-agent-procedures-into-skills-and-close-the-tod |
 
 ## Deferred Items
 
