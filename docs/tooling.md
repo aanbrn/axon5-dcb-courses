@@ -298,6 +298,9 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   and kept), `cache/analysis/<key>` (Qodana's own cache, named by the git blob of the entry-point list and
   emptied before every run, because a warm one made Qodana skip the Gradle sync), `plugins/` (the
   checksum-verified plugin zip) and `results/`. On colima the work directory must be under `$HOME`.
+  The launcher pulls the image itself before the analysis, with a time limit for each attempt and one retry
+  ([Bounded image pull](adr/0018-qodana-profile-and-axon-framework-plugin.md#bounded-image-pull)). When a first pull on
+  a slow connection needs longer, set `QODANA_PULL_TIMEOUT_SECONDS` to the seconds one attempt may take.
 
 ## Lint
 
