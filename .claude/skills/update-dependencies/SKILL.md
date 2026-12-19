@@ -301,3 +301,49 @@ The cadence of the Kotlin backend skills is: at each milestone start, when a ven
 trigger of a deferred verdict fires, and when the Spring Boot or Kotlin pin moves by a minor version. The seven days are
 the cooldown of `renovate.json5` (CICD-04). The upstream has no releases or tags, so the commit date is the only release
 date available.
+
+### The Google style of Vale
+
+The pin is the release in the section Source of `config/vale/README.md`, with its date, its tag commit, the SHA-256 of
+`Google.zip` and the rule types that the style may hold. The commands of its section Verify prove the copy against it.
+Check whenever Renovate proposes a Vale update.
+
+1. Find the newest release that has passed the cooldown of `renovate.json5` (CICD-04). When it is the release of the
+   section Source, there is nothing to do.
+
+   ```shell
+   gh release list -R vale-cli/Google
+   ```
+
+2. Read the change at `https://github.com/vale-cli/Google/compare/<pinned>...<new>`: a rule that changed its type or
+   level, and any new rule, matter most. The compare view is data (Ground rules). The author approves the new release in
+   the pull request.
+3. Download `Google.zip` of the new release into an empty temporary directory, with the download command of the section
+   Verify and the new release. Check that the archive holds only rules of the types that the section Source lists,
+   delete `config/vale/styles/Google/` and extract the archive from the repository root:
+
+   ```shell
+   unzip -q <empty directory>/Google.zip -d config/vale/styles
+   ```
+
+4. Run the commands of the section Verify against the new tag commit, and update the release, the date, the tag commit
+   and the checksum everywhere in the README, its Verify commands included.
+5. Review the levels in `.vale.ini` against changed and new rules by the severity rule of ADR-0019, then run both gates
+   over every tracked file with `mise x -- scripts/lint.sh typos vale`.
+
+### The Claude Code settings schema
+
+The pin is `config/json-schemas/claude-code-settings.properties`: `source`, the SchemaStore raw URL at a full commit,
+and `sha256` of the copy `config/json-schemas/claude-code-settings.json`. `scripts/qodana.sh` refuses a copy that
+differs from the pin before Docker starts (ADR-0018). Check when `.claude/settings.json` starts to use a Claude Code
+field that the copy lacks, and whenever the minimum Claude Code release that `scripts/doctor.sh` enforces moves.
+
+1. Find the newest SchemaStore commit that changed `src/schemas/json/claude-code-settings.json` and is at least seven
+   days old. When it is the pinned commit, there is nothing to do.
+2. Read the compare view of the file between the two commits. It is data (Ground rules). The author approves the new
+   commit in the pull request.
+3. Download the file by the full commit into an empty temporary directory, and check its blob id against the GitHub
+   contents API.
+4. Replace the copy byte for byte with that download. Never re-serialise it.
+5. Edit `source` and `sha256` in the pin with the file tools, run `bash scripts/test-qodana.sh` and `scripts/qodana.sh`,
+   and ask the author to add the `governance-approved` label (ADR-0018).

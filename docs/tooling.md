@@ -252,16 +252,11 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   `scripts/qodana.sh` refuses a copy that differs from the pin, a pin whose source is not a SchemaStore URL at a full
   commit, a symbolic link in place of a regular file, and any other `$schema`. `scripts/test-qodana.sh` proves each
   refusal. IntelliJ IDEA resolves a relative `$schema` against the file, so the IDE needs no configuration.
-- Updating the settings schema: no Renovate manager tracks the copy (ADR-0018 gives the reasons), so this procedure takes
-  its place. Check for a newer version when `.claude/settings.json` starts to use a Claude Code field that the copy
-  lacks, and whenever the minimum Claude Code release that `scripts/doctor.sh` enforces moves.
-  1. Find the newest SchemaStore commit that changed `src/schemas/json/claude-code-settings.json` and is at least seven
-     days old. If it is the pinned commit, there is nothing to do.
-  2. Read the compare view of the file between the two commits, and get the author's approval in the pull request.
-  3. Download the file by the full commit into an empty directory, and check its blob id against the GitHub contents API.
-  4. Replace the copy byte for byte with that download. Never re-serialise it.
-  5. Update `source` and `sha256` in the pin, run `bash scripts/test-qodana.sh` and `scripts/qodana.sh`, and give the pull
-     request the `governance-approved` label (ADR-0018).
+- Updating the settings schema: no Renovate manager tracks the copy (ADR-0018 gives the reasons). When Qodana reports a
+  `JsonSchemaCompliance` problem on a field of `.claude/settings.json` that Claude Code accepts, the copy is behind, and
+  the update, never an exclusion, is the fix (ADR-0018). To update it, ask Claude Code to update the settings schema.
+  The update-dependencies skill holds the steps and when to check. Claude Code shows you the upstream change, and you
+  approve the change in the pull request and add the `governance-approved` label.
 - Updating the image: when Renovate proposes a new year.minor, update IntelliJ IDEA in the same pull request and keep
   its Axon Framework plugin at the pinned version; a digest-only update needs nothing
   ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule and
@@ -507,7 +502,7 @@ lint run downloads nothing.
 - **Language.** Write British English, for example licence, behaviour and analyse;
   [ADR-0019](adr/0019-prose-linting-and-spell-checking.md#decision-outcome) decides it and names the exception for
   upstream issue drafts. Letters outside the Latin script fail the `latin-script` step ([Lint](#lint)).
-- **The vendored style.** `config/vale/README.md` holds the pinned release, the verification and the update procedure.
+- **The vendored style.** `config/vale/README.md` holds the pinned release, the verification and how to start an update.
 
 ## Docker engine and Testcontainers
 
