@@ -77,9 +77,9 @@ last_mapped_at: 2026-12-06
   Spring Boot to its consumers at runtime only, so a module that compiles against `@Component` or
   `@ConfigurationProperties` declares `spring-context` and `spring-boot` itself
   (`backend/command-service/build.gradle.kts`).
-- Jackson 3.3.0 (`tools.jackson`) - payload conversion; `jackson-databind`, `jackson-module-kotlin`,
-  `jackson-dataformat-yaml` (kernel tests only); annotations stay `com.fasterxml.jackson.core:jackson-annotations`.
-  Aligned explicitly via `jackson-bom` in `platform/build.gradle.kts`, free to move ahead of the Boot-managed version.
+- Jackson 3.3.0 (`tools.jackson`), aligned through `jackson-bom` in `platform/build.gradle.kts` (INFRA-11, ADR-0045) -
+  payload conversion; `jackson-databind`, `jackson-module-kotlin`, `jackson-dataformat-yaml` (kernel tests only);
+  annotations stay `com.fasterxml.jackson.core:jackson-annotations`.
 
 **Testing:**
 - JUnit 6.1.3 (`junit-bom`) - test platform for every suite, `useJUnitJupiter(libs.versions.junit)`.
