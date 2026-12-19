@@ -81,10 +81,9 @@ The request holds:
 - the sentence "Never open, read, print or quote `.env` or any other git-ignored file that can hold secrets."
 
 The instruction and both sentences are needed, because a run in an upstream clone does not see this repository's
-`AGENTS.md`. Triage follows
-ADR-0030 (a finding is fixed or answered with a reason) and ADR-0044 (a finding counts by its meaning). List the
-findings next to the fresh-agent findings in the summary of the task that applies the reviews. The author sees the draft
-only after both reviews (ADR-0030).
+`AGENTS.md`. Triage follows ADR-0030 (a finding is fixed or answered with a reason) and ADR-0044 (a finding counts by
+its meaning). List the findings next to the fresh-agent findings in the summary of the task that applies the reviews.
+The author sees the draft only after both reviews (ADR-0030).
 
 ## Reader pass
 
