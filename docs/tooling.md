@@ -631,8 +631,8 @@ The reviews of this repository cover different kinds of work, and none replaces 
   decision documents that put options to the author. A fresh Claude agent checks the facts, Codex gives a second
   opinion, and both read the text cold as its target reader.
   [ADR-0030](adr/0030-upstream-publication-after-reviews-and-approval.md#reviews) owns the rules of these reviews and
-  the brief for an upstream issue draft, and
-  [ADR-0044](adr/0044-findings-by-meaning-and-clarity-by-the-author.md) decides how their findings count.
+  [ADR-0044](adr/0044-findings-by-meaning-and-clarity-by-the-author.md) decides how their findings count. The skill for
+  independent reviews holds the brief for an upstream issue draft.
 - Every review also answers the review questions in the Confirmation section of
   [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md).
 

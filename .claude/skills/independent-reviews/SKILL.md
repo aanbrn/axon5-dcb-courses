@@ -9,8 +9,8 @@ This skill holds the steps and commands of the reviews that a text or patch gets
 does not review it: a fact pass by a fresh Claude agent, a second opinion by Codex, and a cold reader pass by both. The
 rules of these reviews stay with their owners, which this skill cites and does not restate:
 
-- ADR-0030 (part Reviews) owns the reviews of an upstream text or patch: when they run, how many rounds there are and
-  the brief for an upstream issue draft.
+- ADR-0030 (part Reviews) owns the decision that an upstream text or patch gets these reviews and that none replaces
+  another, and the steps of a pull request in the skill for upstream contributions say where they come.
 - ADR-0044 owns how a finding counts, by its meaning, and says that the author alone confirms that a text is clear.
 - ADR-0004 owns the pinned Codex model and effort and the approval of what goes to OpenAI.
 - The `writing-for-readers` skill owns the brief, the reader line and the triage of the reader pass (section "Reader
@@ -39,8 +39,15 @@ pin (ADR-0004). The commands below name both, so they change together with those
 
 The fresh agent of ADR-0030 (part Reviews, bullet Fresh agent) checks the facts of an upstream text or patch, and a
 decision document for the author gets the same pass on the same terms. Dispatch it as an Agent call with the model of
-"The reviewers", and have it answer the review questions of ADR-0029 (Confirmation). Its findings go into the summary
-of the task that applies the reviews, next to those of the other passes.
+"The reviewers", and have it answer the review questions of ADR-0029 (Confirmation). It gets the text or the diff, and
+the issue, but no earlier conclusions, and it verifies its findings with probes. Its findings go into the summary of the
+task that applies the reviews, next to those of the other passes.
+
+The brief of the fact pass, and of the Codex request, for an upstream issue draft asks the reviewer to check the facts,
+to cut what a user who hit the problem would not write, and to add only what makes the meaning fuller or clearer for
+the reader, never analysis or evidence chains. Reason: on 2026-12-11 the issue draft of UP-0031 grew into a source
+analysis through two review rounds whose brief asked for evidence, and the author asked for a plain problem description.
+How the findings of this pass count is decided by ADR-0044.
 
 ## Codex second opinion
 
@@ -64,7 +71,7 @@ The request holds:
 - the draft, or for a patch the merge base to diff against and the pull request text;
 - the instruction to verify every claim against the code and the record, to cite `path:line` and to rate each finding
   HIGH, MEDIUM or LOW;
-- for an upstream issue draft, the brief that ADR-0030 holds;
+- for an upstream issue draft, the brief of the fact pass above;
 - the sentence "Write the review in English: it is stored as a file of a repository.";
 - the sentence "Never open, read, print or quote `.env` or any other git-ignored file that can hold secrets."
 
