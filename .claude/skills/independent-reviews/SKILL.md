@@ -1,0 +1,101 @@
+---
+name: independent-reviews
+description: How the author's agent runs the independent reviews of a text or patch that GSD does not review, the fact pass of a fresh Claude agent, the Codex second opinion and the cold reader pass of both. Use it when an upstream issue, comment, forum post or pull request draft, an upstream patch or a decision document that puts options to the author is reviewed before the author sees it, when choosing the model of the fresh review agent, and when listing the findings of these reviews.
+---
+
+# Independent reviews
+
+This skill holds the steps and commands of the reviews that a text or patch gets before the author sees it, when GSD
+does not review it: a fact pass by a fresh Claude agent, a second opinion by Codex, and a cold reader pass by both. The
+rules of these reviews stay with their owners, which this skill cites and does not restate:
+
+- ADR-0030 (part Reviews) owns the reviews of an upstream text or patch: when they run, how many rounds there are and
+  the brief for an upstream issue draft.
+- ADR-0044 owns how a finding counts, by its meaning, and says that the author alone confirms that a text is clear.
+- ADR-0004 owns the pinned Codex model and effort and the approval of what goes to OpenAI.
+- The `writing-for-readers` skill owns the brief, the reader line and the triage of the reader pass (section "Reader
+  pass in the reviews").
+- `docs/tooling.md`, section "Reviews", owns the setup of the Codex CLI.
+
+When the Codex CLI is missing or not signed in, stop and ask the author to set it up as that section says.
+
+## The reviewers
+
+The fresh agent runs on Claude Opus by default: its fact passes are Agent calls with `model: "opus"`, and its reader
+passes run `claude -p` with `--model opus` (the commands are under "Reader pass"). It runs on Claude Fable (`fable`)
+only when the author asks for it.
+
+The default comes from the review stage of UP-0035 (quick task 261214-ad2, 2026-12-14), where the fresh-agent passes ran
+on Fable: each fact pass took about 130,000 to 180,000 tokens, there were three rounds, and together they hit the usage
+limits too hard. The independence of the reviews does not suffer, because the second view comes from Codex, a model of
+another family (ADR-0004). On those reviews Fable found the design-level problems and Codex found the task-level cases
+that Fable missed, so Opus and Codex stay the independent pair at a lower cost.
+
+This skill is the one place that names the model of the fresh agent, so a change of the model is made here. Codex runs
+with the model and the reasoning effort that `review.models.codex` and `review.effort.codex` of `.planning/config.json`
+pin (ADR-0004). The commands below name both, so they change together with those keys.
+
+## Fact pass
+
+The fresh agent gets the text or the diff and what it rests on, but no earlier conclusions. It works read-only and
+verifies each of its findings with a probe, as ADR-0030 (part Reviews, bullet Fresh agent) decides for an upstream text
+or patch. A decision document for the author gets the same pass. The agent also answers the review questions of
+ADR-0029 (Confirmation). Its findings go into the summary of the task that applies the reviews, next to those of the
+other passes.
+
+## Codex second opinion
+
+Run it from any directory. The command is verified against `codex exec --help` of codex-cli 0.175.0 (2026-12-10):
+
+```bash
+REVIEW_DIR=$(mktemp -d)
+# write the request to "$REVIEW_DIR/prompt.md"
+codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c model_reasoning_effort=high --cd <directory> \
+  --output-last-message "$REVIEW_DIR/review.md" - <"$REVIEW_DIR/prompt.md"
+```
+
+`--sandbox read-only` confines the commands that Codex runs, `--ephemeral` keeps no session files on disk, `--cd` sets
+the working directory (this repository's root for a draft, the upstream clone for a patch), `--output-last-message`
+writes the review to a file, and `-` reads the request from standard input. `--model` and `-c model_reasoning_effort`
+match the GSD lane (`review.models.codex`, `review.effort.codex`); change them together with those keys. Pass no option
+that widens or bypasses the sandbox, the approvals or the project trust.
+
+The request holds:
+
+- the draft, or for a patch the merge base to diff against and the pull request text;
+- the instruction to verify every claim against the code and the record, to cite `path:line` and to rate each finding
+  HIGH, MEDIUM or LOW;
+- for an upstream issue draft, the brief that ADR-0030 holds;
+- the sentence "Write the review in English: it is stored as a file of a repository.";
+- the sentence "Never open, read, print or quote `.env` or any other git-ignored file that can hold secrets."
+
+Both sentences are needed, because a run in an upstream clone does not see this repository's `AGENTS.md`. Triage follows
+ADR-0030 (a finding is fixed or answered with a reason) and ADR-0044 (a finding counts by its meaning). List the
+findings next to the fresh-agent findings in the summary of the task that applies the reviews. The author sees the draft
+only after both reviews (ADR-0030).
+
+## Reader pass
+
+Besides the fact check, every text that these reviews cover gets a separate run of the fresh agent and of Codex that
+reads it cold as its target reader, with the text and one reader line and nothing else. The `writing-for-readers` skill,
+section "Reader pass in the reviews", holds the request (the brief and the reader line) and the triage rule. These are
+the commands:
+
+```bash
+REVIEW_DIR=$(mktemp -d); EMPTY=$(mktemp -d)
+git -C "$EMPTY" init -q
+# write the request to "$REVIEW_DIR/reader-prompt.md", and the Codex request (the same text plus the two sentences that
+# every Codex request carries) to "$REVIEW_DIR/reader-prompt-codex.md"
+(cd "$EMPTY" && claude -p --safe-mode --tools "" --no-session-persistence --model opus \
+  "$(cat "$REVIEW_DIR/reader-prompt.md")" </dev/null) >"$REVIEW_DIR/reader-claude.md"
+codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c model_reasoning_effort=high --cd "$EMPTY" \
+  --output-last-message "$REVIEW_DIR/reader-codex.md" - <"$REVIEW_DIR/reader-prompt-codex.md"
+```
+
+The fresh agent runs in print mode, with no tools, in safe mode (so no `CLAUDE.md`, skills, plugins, hooks or MCP
+servers), without session persistence and in an empty working directory. Codex gets an empty directory that `git init`
+makes a repository, so the repository under review is out of its reach and no option that bypasses a check is needed.
+Both commands were run with Claude Code 2.1.346 and codex-cli 0.177.1 on 2026-12-12, and the Claude command again with
+`--model opus` on Claude Code 2.1.346 on 2026-12-14. Judge the findings of both passes by their meaning (ADR-0044) and
+list the reader-pass findings next to the fact-pass findings. The author alone confirms the clarity of a text
+(ADR-0044).
