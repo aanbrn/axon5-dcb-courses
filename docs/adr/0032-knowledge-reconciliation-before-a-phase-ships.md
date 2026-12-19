@@ -119,6 +119,6 @@ The decision rests on a run in a scratch project with a temporary `GSD_HOME`, wi
 
 ### When to revisit
 
-Revisit when a GSD release changes the capability or loop contract (check this during the GSD update review in
-`docs/tooling.md`, section "GSD updates"), when the orchestrator skips a reconciliation despite the contribution (that
+Revisit when a GSD release changes the capability or loop contract (check this during the GSD update review of the
+`update-dependencies` skill), when the orchestrator skips a reconciliation despite the contribution (that
 would argue for the blocking gate), and when a second maintainer arrives.

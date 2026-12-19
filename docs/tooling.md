@@ -601,27 +601,13 @@ empty or absent.
   Like every npm update, the pin waits the repository's seven-day minimum release age, which a package rule restores
   because `config:best-practices` lowers npm packages to three days. The pull request comes from a
   `renovate/opengsd-gsd-core-*` branch, carries `deps` and `deps:npm`, is never automerged, changes only the pin, and
-  its body repeats the steps below.
+  its body says how to start the review.
 - The pull request needs the `governance-approved` label from a human: the pin is on `NEVER_EXEMPT_PATHS`, which
   [ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome) decides in its
   third rule.
-- Before merging:
-  1. Read the release notes, in the pull request body or in the changelog that `/gsd-update` shows.
-  2. Review the hook diff with
-     `npm diff --ignore-scripts --diff=@opengsd/gsd-core@<old> --diff=@opengsd/gsd-core@<new> hooks`, which runs no
-     package scripts.
-  3. Check out the pull request branch (`gh pr checkout <number>`) and install the release with
-     `npx -y @opengsd/gsd-core@<new> --claude --local`, or with `/gsd-update` only when the release it offers is exactly
-     `<new>`.
-  4. Run `scripts/doctor.sh` until `gsd` and `gsd-capabilities` report ok.
-  5. Regenerate `.claude/CLAUDE.md` with the new release, `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`,
-     read the diff and commit it to the branch. The `claude-md` lint step compares the file with the output of the
-     pinned release and fails until they match (see [Lint](#lint)).
-  6. When the release leaves the `engines.gsd` range of a project capability, check its contribution with
-     `loop render-hooks ship:pre --raw` and raise the range in the same pull request, then run
-     `capability update <id> --scope project --yes` (doctor prints it): an install is refused by the same range. See
-     [Knowledge reconciliation](#knowledge-reconciliation).
-  7. Add `governance-approved` and merge by hand.
+- To adopt a GSD update, ask Claude Code to adopt the update of that pull request. The update-dependencies skill holds
+  the steps: Claude Code shows you the release notes and the hook diff, installs the release on the branch,
+  regenerates `.claude/CLAUDE.md` there and merges after you add `governance-approved`.
 - After merging, every other checkout's doctor fails with "installed GSD <old> differs from `governance/gsd-version`
   <new>" and prints the reinstall command for `<pin>` as its fix. Run it and re-run doctor. An installation ahead of the
   pin fails the same way, so a new release reaches a checkout only through the pin.
@@ -705,8 +691,9 @@ and the reconcile-knowledge skill holds the procedure and the routing of each me
 - To check an install, run `scripts/doctor.sh` and read the `gsd-capabilities` step, or run
   `loop render-hooks ship:pre --raw` through `gsd-tools` and look for the contribution of this capability.
 
-**The procedure.** The reconcile-knowledge skill owns it, with the routing of each memory and the log of each run, and
-Claude Code loads it by its description.
+**How it starts.** It runs by itself at `ship:pre` of `/gsd-ship`. To run it at another time, ask Claude Code to
+reconcile knowledge. The reconcile-knowledge skill holds the steps, and you approve one table of memories and their
+targets before anything changes.
 [ADR-0032](adr/0032-knowledge-reconciliation-before-a-phase-ships.md) says what the capability leaves alone.
 
 ## Claude Code skills
@@ -776,33 +763,9 @@ scope and the plugin rules.
   descriptions in the project-skill manifest and read a body when its description fits the task; `agent_skills` forces
   the full read only of the skills it maps to an agent, and the two vendored Kotlin backend skills are mapped to none
   ([ADR-0004](adr/0004-gsd-configuration.md)). There is nothing to install.
-- Updates: No Renovate manager tracks a vendored skill, and ADR-0014 gives the reasons in its two vendored sections.
-  The DCB skill follows the steps and the cadence of the Update section of
-  `.claude/skills/dynamic-consistency-boundaries/README.md`. The Kotlin backend skills are updated by hand:
-  1. For each vendored skill, find the newest upstream commit that changed `.agents/skills/<name>/SKILL.md` and is at
-     least seven days old, with
-
-     ```bash
-     gh api --jq '.[0] | [.sha, .commit.committer.date] | @tsv' \
-       'repos/Kotlin/kotlin-backend-agent-skills/commits?sha=main&path=.agents/skills/<name>/SKILL.md&until=<date seven days ago>&per_page=1'
-     ```
-
-     If every result is the pinned commit or older, stop. Otherwise the newest result across all vendored skills is the
-     candidate and becomes the new `commit`, and a skill unchanged at it keeps its blob id.
-
-  2. Review the compare view between the pin and the candidate against the review criteria and the ADRs, and recheck
-     each project note and the deferred and rejected verdicts.
-  3. Fetch each `SKILL.md` at the candidate by its full SHA into an empty temporary directory, check its blob id
-     against the git tree of the candidate, copy it byte for byte and re-insert the note unchanged. Never re-serialise
-     or format it.
-  4. Update `commit`, `committed` and the `blob.` lines of the pin file, run the strip-and-hash check, `reuse lint`,
-     `bash scripts/test-doctor.sh` and typos, and record the author's approval in the pull request.
-
-  The cadence is: at each milestone start, when a vendored skill is mapped to a further agent, when the trigger of a
-  deferred verdict fires, and when the Spring Boot or Kotlin pin moves by a minor version. The seven days are the
-  cooldown of `renovate.json5` (CICD-04). The upstream has no releases or tags, so the commit date is the only release
-  date available.
-
+- Updates: No Renovate manager tracks a vendored skill, and ADR-0014 gives the reasons in its two vendored sections. To
+  update the vendored skills, ask Claude Code to do it: the update-dependencies skill holds the steps and the cadence of
+  both sources, and you approve the new commit in the pull request.
 - Precedence and exit: ADR-0014 decides where a vendored skill yields to the project's own guidance and when a
   marketplace plugin replaces a copy. Each Kotlin backend skill states the precedence inside the file.
 
@@ -853,7 +816,7 @@ The `Kotlin/kotlin-backend-agent-skills` repository is a catalogue of 25 skills 
 the backend batch, and all nine were read in full. The author approved the source and every verdict below in the pull
 request that vendors the two adopted skills. The pin file `config/agent-skills/kotlin-backend-agent-skills.properties`
 holds the pinned commit and the blob ids, and [Vendored skills](#vendored-skills) describes the project note, the
-tracking and the update procedure.
+tracking and how an update starts.
 
 | Skill                                     | Verdict                     | Reason                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Mapping, trigger or phase                                                                                                                                                                                                    |
 | ----------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1009,34 +972,31 @@ to the base commit passed.
   manager proposes it, and a person merges that pull request.
 - The cooldown of lock file maintenance lives in mise, not in Renovate ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md)).
   `minimum_release_age = "7d"` under `[settings]` in `mise.toml` holds back the versions that `mise lock --bump` takes,
-  so Renovate shows no stability check on the weekly mise pull request. Before merging it, confirm that `mise.lock` still
-  lists `node` and `java` and that no version it adds is younger than seven days: a refresh that ran in mise safe mode
-  uses mise's 24-hour default and drops both. Gradle lock file maintenance is switched off until Gradle lockfiles
-  exist, and ADR-0046 names the todo that re-enables it.
+  so Renovate shows no stability check on the weekly mise pull request. Claude Code checks `mise.lock` before it merges
+  that pull request, as the update-dependencies skill says. Gradle lock file maintenance is switched off until Gradle
+  lockfiles exist, and ADR-0046 names the todo that re-enables it.
 - Renovate posts no stability check on Docker digest and pin-digest pull requests, and the seven-day cooldown still
   holds for them ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) gives the reason,
   [UP-0030](upstream/0030-renovate-digest-stability-check-pending.md) the upstream issue and the steps to remove the
   rule). A pending status that Renovate set before the rule existed stays on its commit until Renovate pushes a new
-  one. Ticking the rebase/retry checkbox before a manual merge, as the next bullet asks, replaces it.
+  one.
 - Renovate rebases a pull request that it does not automerge only when the pull request conflicts with `main`. The
   setting is `rebaseWhen: "conflicted"`, set by the last package rule of `renovate.json5` and in
   `vulnerabilityAlerts`. Renovate's default, `auto`, rebased every open pull request whenever `main` moved, because the
   `main` ruleset requires up-to-date branches. Each rebase reran every CI job, including the build-logic TestKit suite
   of about 14 minutes, and on 2026-12-01 Renovate runs queued ahead of project pull requests. Pull requests that
   automerge (D-12) still rebase whenever they fall behind, because platform automerge merges only an up-to-date
-  branch. To merge a manual Renovate pull request, tick its rebase/retry checkbox, wait for CI, then merge. GitHub's
-  Update branch button adds a commit by another author, and Renovate then stops updating the branch. A group pull
-  request that mixes an automerge update with a manual one is never automerged and rebases like its first update.
+  branch. To merge a manual Renovate pull request, name it and ask Claude Code to merge it: the update-dependencies skill
+  holds the steps, which let Renovate rebase the branch first. A group pull request that mixes an automerge update with
+  a manual one is never automerged and rebases like its first update.
   `prHourlyLimit` and `prConcurrentLimit` stay at Renovate's defaults. The first limits only how fast pull requests
   are created, not rebases. The second limits only how many are open, by holding updates back. `commitHourlyLimit`,
   which caps every push including automatic rebases, is the next step if CI still queues.
 - Trying a Renovate change locally. `renovate-config-validator --strict` (the `renovate` step of Lint) can print a
   warning that RE2 is not usable, with a stack trace, and still exit 0, so the exit status is the verdict. Without RE2
-  the JavaScript engine checks the regular expressions, and it can accept a pattern that the hosted app rejects. A dry
-  run with `--platform=local` reads only the files that `git ls-files` lists, so an untracked configuration is ignored
-  without a message: add it to git first. Pass a token only as a process environment variable. Extract and lookup dry
-  runs prove the managers, the proposed updates and the grouping. Labels, the cooldown status check and automerge after
-  the required checks show only on the first hosted run.
+  the JavaScript engine checks the regular expressions, and it can accept a pattern that the hosted app rejects. Claude
+  Code proves a Renovate change with local dry runs, as the verify-touched-modules skill says. Labels, the cooldown
+  status check and automerge after the required checks show only on the first hosted run.
 - GitHub Actions updates. With `helpers:pinGitHubActionDigestsToSemver`, an action that is pinned by commit SHA with a
   version comment ([ADR-0040](adr/0040-workflow-hardening-rules.md)) is updated as a minor or patch
   update, not as a digest update. The automerge rule for Actions digests (D-12) therefore fires only for an action that
@@ -1046,8 +1006,8 @@ to the base commit passed.
   and on manual dispatch. `setup-gradle` in `ci.yml` validates the wrapper in every Gradle job and stays the merge gate
   through `ci-success`; the separate workflow serves OpenSSF Scorecard. The headers of that workflow and of
   `.github/workflows/scorecard.yml` give the design and its reasons, and `scripts/ci/test-wait-for-wrapper-validation.sh`
-  guards it, among other things by failing when a second workflow uses the validation action. After a failed validation
-  run on `main`, re-run it and then dispatch the Scorecard workflow, whose wait job finds the successful re-run.
+  guards it, among other things by failing when a second workflow uses the validation action. Claude Code handles a
+  failed validation run on `main` as the orchestrate-gsd skill says.
 - Security policy. The policy is `.github/SECURITY.md`. GitHub reads `.github/` before the root and `docs/`, and
   Scorecard's Security-Policy check accepts all three and reads only the first match, so it stays the only policy file.
   Under `.github/` it is in Vale's scope and governed, so a pull request cannot change where reports go without the
