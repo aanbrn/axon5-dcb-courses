@@ -1,6 +1,6 @@
 ---
 name: orchestrate-gsd
-description: How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when the GSD configuration in .planning/config.json changes, when a CI check or the post-merge gate fails, when recording the dispositions of a code review, when running /gsd-review or /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step.
+description: How the orchestrating session runs GSD workflows where this project refines them. Use it when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when .planning/config.json changes, when a CI check or the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, when shipping a phase, quick task or docs branch, or when a workflow suggests the next step.
 ---
 
 # Orchestrate GSD
@@ -36,6 +36,17 @@ user story, stop and ask the author. Going past the guard is a deviation. The fi
   minutes, and the project settings let a Bash call run 30 minutes (`BASH_MAX_TIMEOUT_MS`, ADR-0004).
 - When the lane refuses a prompt as too large, the limits are in `docs/tooling.md`, section "Reviews".
 - Reason: quick task 261210-fuf, which made Codex the default reviewer on 2026-12-10.
+
+## Briefs of checking agents
+
+- The brief that you write for every GSD agent that checks or reviews work, such as `gsd-plan-checker`, `gsd-verifier`
+  and `gsd-code-reviewer`, cites the Confirmation section of
+  `docs/adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md`. It asks the agent to answer the review
+  questions of that section about each whole artifact that the checked plan or change creates or changes.
+- The brief names the section and copies none of the questions, so it never carries an outdated set.
+- The Codex lane of `/gsd-review` needs nothing here, because Codex reads `AGENTS.md` in this repository.
+- Reason: quick task 261219-syb on 2026-12-19, where the plan checker did not apply the questions and the verifier
+  applied them only because its brief was extended by hand; author decision of 2026-12-19.
 
 ## Executor dispatch context
 
