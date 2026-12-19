@@ -1,6 +1,6 @@
 ---
 name: orchestrate-gsd
-description: How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when a CI check or the post-merge gate fails, when recording the dispositions of a code review, when running /gsd-review or /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step.
+description: How the orchestrating session of this repository runs GSD workflows where the project refines them. Use it when dispatching gsd-executor agents in /gsd-execute-phase or /gsd-quick, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when the GSD configuration in .planning/config.json changes, when a CI check or the post-merge gate fails, when recording the dispositions of a code review, when running /gsd-review or /gsd-verify-work, when shipping a phase or a quick-task or docs branch, or when a workflow suggests the next step.
 ---
 
 # Orchestrate GSD
@@ -92,6 +92,29 @@ After an executor returns at a checkpoint, run `git worktree list`.
   piped from their generator, and you never print or store them.
 - Then verify read-only and record each item as done, or as External waits says when it waits on an outside event.
 - Reason: plan 01-14; author decision of 2026-12-14.
+
+## Changing the GSD configuration
+
+These steps carry out the policy decision of ADR-0004 for every change of `.planning/config.json`, whether
+`/gsd-settings`, `/gsd-config`, a `config-set` call or the Edit tool makes it.
+
+1. Change `.planning/config.json` and make the same change to `governance/gsd-config-policy.json`.
+   `checkGsdConfigPolicy` passes only when the two agree. The author confirms the change when the ask rules of AIDEV-08
+   or the hooks of ADR-0015 ask: at the edit, at the `config-set` call, or at the merge out of an agent worktree.
+2. For a key whose reason is not obvious, record the decision in ADR-0004 in the same pull request: a `### Decision:`
+   section under Decision Outcome with the decision and its reason, a revisit trigger under When to revisit, and the
+   update note and date that `docs/templates/adr.md` asks for.
+3. Before each commit, read `git diff -- .planning/config.json` and reset to its committed value every key that a GSD
+   run wrote at runtime, for example `workflow._auto_chain_active` set to `true` by a run with `--auto`, as ADR-0004
+   decides for such keys.
+4. Ship the change in the pull request of its phase or quick task. Both files are governed paths, so that pull request
+   needs the author's `governance-approved` label (ADR-0001).
+5. When the change touches `effort`, run `node .claude/gsd-core/bin/gsd-tools.cjs effort sync --apply` in the main
+   checkout once the change is there, and check the `effort:` line of the changed agent's file under `.claude/agents/`.
+   The codebase mapper decision of ADR-0004 says why.
+
+Reason: decision D-14 and ADR-0004. The steps moved here from ADR-0004 on 2026-12-19 (quick task 261219-gtm), because an
+ADR holds the decision and a skill the procedure (ADR-0048).
 
 ## Post-merge gate
 
