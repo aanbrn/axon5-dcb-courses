@@ -73,7 +73,7 @@
       "quick_id": "261219-gtm",
       "client_id": null,
       "description": "Move the step-by-step procedures out of docs/adr/0004-gsd-configuration.md (for example \"Changing the configuration deliberately\" and \"Recording later keys\") into the orchestrate-gsd skill, as ADR-0048 decides (an ADR holds the decision, a skill the procedure that carries it out; background in .planning/notes/documentation-boundary-between-people-and-agents.md). First sort every section of ADR-0004 by kind of text (decision, explanation, reference, agent procedure) and keep the decisions and their reasons in the ADR with a dated amendment note as ADR practice requires (checkAdrs). Update every reference to the moved text across the repository; records under docs/upstream/ and planning history stay untouched. No link cycle (the link-cycles lint step), ADR-0029 review questions for every touched artifact. Verification: checkAdrs, spotlessCheck, both architecture suites, the full scripts/lint.sh.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "docs/adr/0004-gsd-configuration.md",
@@ -87,7 +87,7 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 2,
-      "commit": null,
+      "commit": "38245cc4",
       "failure_reason": null
     },
     {

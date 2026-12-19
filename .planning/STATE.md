@@ -481,6 +481,7 @@ Recent decisions affecting current work:
 | 261219-f42 | Record the documentation boundary between people and agents (ADR-0048, CONTRIBUTING) | 2026-12-19 | c30a3694 | [261219-f42-record-the-documentation-boundary-betwee](./quick/261219-f42-record-the-documentation-boundary-betwee/) |
 | 261219-gtk | Move the review procedures of the tooling page into skills (independent-reviews) | 2026-12-19 | 83c03a72 | .planning/quick/261219-gtk-move-the-agent-procedures-of-docs-tooling-md-sections-review |
 | 261219-gtl | Move the update procedures of the tooling page into skills (update-dependencies) | 2026-12-19 | f05a5cdc | .planning/quick/261219-gtl-move-the-agent-procedures-of-docs-tooling-md-sections-gsd-up |
+| 261219-gtm | Move the GSD configuration-change steps from ADR-0004 into orchestrate-gsd | 2026-12-19 | 38245cc4 | .planning/quick/261219-gtm-move-the-step-by-step-procedures-out-of-docs-adr-0004-gsd-co |
 
 ## Deferred Items
 
