@@ -166,6 +166,9 @@ Recent decisions affecting current work:
 - [2026-12-17] [backend] Keep axoniq-testcontainer off the runtime classpath — [todo file](.planning/todos/pending/2026-12-17-keep-axoniq-testcontainer-off-the-runtime-classpath.md)
 - [2026-12-17] [ci] Keep the TestKit dependency cache from growing — [todo file](.planning/todos/pending/2026-12-17-keep-the-testkit-dependency-cache-from-growing.md)
 - [2026-12-19] [planning] Close the milestone with archive-quick — [todo file](.planning/todos/pending/2026-12-19-close-the-milestone-with-archive-quick.md)
+- [2026-12-19] [docs] Move agent procedures from the docs into skills — [todo file](.planning/todos/pending/2026-12-19-move-agent-procedures-from-the-docs-into-skills.md)
+- [2026-12-19] [docs] Record the documentation boundary between people and agents — [todo file](.planning/todos/pending/2026-12-19-record-the-documentation-boundary-between-people-and-agents.md)
+- [2026-12-19] [docs] Review the reference appendices of ADR-0035, ADR-0033 and ADR-0018 — [todo file](.planning/todos/pending/2026-12-19-review-the-reference-appendices-of-adr-0035-0033-and-0018.md)
 
 ### Blockers/Concerns
 
