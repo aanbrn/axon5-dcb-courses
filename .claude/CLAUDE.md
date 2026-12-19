@@ -560,3 +560,5 @@ here ([ADR-0032](../docs/adr/0032-knowledge-reconciliation-before-a-phase-ships.
 - **Coupling and cohesion.** Every agent, in every kind of work, applies the review questions of
   [ADR-0029](../docs/adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md) to every artifact it
   creates, changes or reviews, program code included. A plan names the owner of each rule it touches.
+- **Where a text belongs.** Before you write or move a procedure, a how-to, a rule or a page for people, place it where
+  [ADR-0048](../docs/adr/0048-documentation-for-people-and-skills-for-agents.md) says.

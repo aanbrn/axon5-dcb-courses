@@ -6,6 +6,10 @@ questions, documentation fixes and code are welcome. One maintainer works on the
 are best effort. This guide explains how to report a problem, how to propose a change and what a change needs before it
 is merged.
 
+Changes to this repository are prepared through Claude Code with the project's skills, and every pull request meets the
+same checks in CI, however it was made. The reasons are in
+[ADR-0048](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0048-documentation-for-people-and-skills-for-agents.md).
+
 ## Report a bug or request an enhancement
 
 Use the issue tracker at <https://github.com/aanbrn/axon5-dcb-courses/issues>. Search the open and closed issues first,
