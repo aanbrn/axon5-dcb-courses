@@ -486,13 +486,8 @@ lint run downloads nothing.
 - **Scope of typos.** Every tracked file except the exclusions of `_typos.toml`, each with its reason in the file.
 - **Severity.** `.vale.ini` sets the level of every Google rule, and a comment gives the reason for each rule that is a
   warning or off.
-- **A finding.** Resolve it in this order: fix the text if it is a real mistake, and reword a coined word form
-  (`unsubscriptions`, `tokened`, `unguessability`) or a Google style finding (future tense, first person, the Latin
-  abbreviations) instead of adding it to the vocabulary; put a command, path, flag, key or
-  identifier in a code span; add a product, tool or person name to `accept.txt` as an exact entry, spelled as the
-  product's own documentation spells it; add a generic technical word as a `(?i)` entry; add a form that is always
-  wrong to `reject.txt`; for typos, add the narrowest `extend-ignore-re` pattern that silences exactly one finding, with
-  a comment. Never switch off a file or a block.
+- **A finding.** When the hook or the lint script reports a Vale or typos finding, ask Claude Code to resolve it. The
+  verify-touched-modules skill holds the order of the fixes, and never a switched-off file or block.
 - **Line width.** Prettier keeps the line breaks of Markdown prose (`proseWrap: preserve`), so no gate holds prose to 120
   columns. Wrap new prose by hand like the text around it, or reflow a whole file once with the Prettier option
   `--prose-wrap always`, whose result Spotless keeps.

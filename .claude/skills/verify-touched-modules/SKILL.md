@@ -3,9 +3,10 @@ name: verify-touched-modules
 description: >
   Verification that every code-changing agent of this repository runs before it commits. Use after editing Kotlin
   sources, Gradle scripts, build-logic or the documents the architecture rules read, before every commit, before
-  marking a review finding fixed and before marking a task or plan done. It maps the touched files to the Gradle check
-  of each touched module, the architecture suite, the coverage rules and the Qodana gate, forbids suppressions and
-  baselines, says how to wait for a gate without hanging and says what to report.
+  marking a finding fixed or a task done, and when the hook or scripts/lint.sh reports a Vale or typos finding. It maps
+  the touched files to the Gradle check of each module, the architecture suite, the coverage rules and the Qodana
+  gate, forbids suppressions and baselines, says how to wait for a gate and what to report, and orders the fixes of a
+  prose finding.
 ---
 
 # Verify touched modules
@@ -136,6 +137,23 @@ A check counts for a commit only if it ran on exactly the content being committe
 - A finding in a module you touched blocks your commit even when your change did not introduce it. If fixing it needs
   a decision outside your task, stop and report it as a blocker.
 - After a fix, run the failing command again together with the other commands of section 2.
+
+### A Vale or typos finding
+
+When the pre-commit hook or `scripts/lint.sh` reports a Vale or typos finding, resolve it in this order and take the
+first step that fits:
+
+1. Fix the text when the finding is a real mistake.
+2. Reword a coined word form (`unsubscriptions`, `tokened`, `unguessability`) or a Google style finding (future tense,
+   first person, the Latin abbreviations) instead of adding it to the vocabulary.
+3. Put a command, path, flag, key or identifier in a code span.
+4. Add a product, tool or person name to `accept.txt` as an exact entry, spelled as the product's own documentation
+   spells it. Add a generic technical word as a `(?i)` entry. Add a form that is always wrong to `reject.txt`. ADR-0019
+   (the Vocabulary paragraph of its Decision Outcome) decides which terms go into each file and in which form, and its
+   Governance paragraph says which of these files need the `governance-approved` label.
+5. For typos only, add the narrowest `extend-ignore-re` pattern that silences exactly one finding, with a comment.
+
+Never switch off a file or a block.
 
 ## 6. Evidence and status
 
