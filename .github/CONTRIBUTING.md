@@ -81,8 +81,11 @@ runtime, and `./gradlew test` is the fast loop while you develop.
 8. The branch must be up to date with `main` before it can be merged, and the Update branch button of the pull request
    does that. The maintainer reviews the change, may ask for changes and squash-merges it.
 
-A pull request prepared without Claude Code is welcome too. It is taken as a proposal that the maintainer's agent
-completes before it is merged, and the checks of step 6 apply to it as to any other pull request. See
+A pull request prepared without Claude Code is welcome too, and the maintainer takes it as a proposal. The maintainer
+reads it and asks Claude Code to complete it, which follows a project skill for pull requests made by hand. The agent
+brings the change up to the requirements below in a pull request of its own. That pull request meets the checks of
+step 6, credits you as a co-author and links yours. Once it is merged, your pull request is closed with a link to the
+merged one. See
 [ADR-0048](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0048-documentation-for-people-and-skills-for-agents.md)
 for the reasons.
 

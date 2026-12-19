@@ -27,7 +27,7 @@ The question is where they live until the plugin arrives, and on what terms.
 - Tracking each project skill in `.claude/skills/` until the plugin of AIDEV-02 exists (chosen on 2026-11-30 for
   `verify-touched-modules`, and on the same terms on 2026-12-10 for `upstream-contribution`, `orchestrate-gsd` and
   `reconcile-knowledge`, on 2026-12-12 for `writing-for-readers`, on 2026-12-17 for `codebase-map-citations` and on
-  2026-12-19 for `independent-reviews` and `update-dependencies`).
+  2026-12-19 for `independent-reviews`, `update-dependencies` and `complete-hand-made-pull-request`).
 - Building the plugin now, ahead of Phase 8 (weighed on 2026-11-30).
 - A directory outside `.claude/` that only GSD's `agent_skills` reads (weighed on 2026-11-30).
 - Keeping the content of the three skills of 2026-12-10 in Claude Code memory on one machine (weighed on 2026-12-10).
@@ -47,7 +47,7 @@ Each project skill is a project-owned `SKILL.md` under `.claude/skills/<name>/`,
 the tracked `.claude/` files of ADR-0014 until the plugin of AIDEV-02 exists. A further project skill before the plugin
 is admitted on the same terms by a decision of the author that this ADR records.
 
-The amendment: AIDEV-02 names the eight skills below as an interim exception, and AIDEV-03 covers the project skills as a
+The amendment: AIDEV-02 names the nine skills below as an interim exception, and AIDEV-03 covers the project skills as a
 group. `.planning/REQUIREMENTS.md` says so.
 
 ### The admitted skills
@@ -90,6 +90,12 @@ group. `.planning/REQUIREMENTS.md` says so.
   covered these updates: `orchestrate-gsd` holds refinements of GSD workflows, so Renovate behaviour would give it a
   second reason to change (ADR-0029, rule 1). On 2026-12-18 an agent missed the Renovate rebase procedure that lived
   only on that page. The author decided this on 2026-12-19 through item 261219-gtl of quick batch 261219-gtj.
+- **`complete-hand-made-pull-request` (2026-12-19).** A single `SKILL.md`: how the maintainer's session completes a pull
+  request that a person made by hand. ADR-0048 decides that such a pull request is a proposal that the maintainer's
+  agent completes and that an agent procedure lives in a skill, and Claude Code loads this one by its description when
+  the maintainer asks to complete one. No GSD agent loads it through `agent_skills`, because the orchestrating session
+  runs it and hands the planner and the executors the proposal as marked data. The author decided this on 2026-12-19
+  through quick batch 261219-gtj.
 
 ### Controls
 
@@ -158,6 +164,8 @@ plugin reference and the exception goes.
   on the terms above. The rule, the controls and the exit did not change.
 - Updated on 2026-12-19 (recorded by quick task 261219-gtl): the author admitted `update-dependencies` on 2026-12-19
   on the terms above. The rule, the controls and the exit did not change.
+- Updated on 2026-12-19 (recorded by quick task 261219-gtp): the author admitted `complete-hand-made-pull-request` on
+  2026-12-19 on the terms above. The rule, the controls and the exit did not change.
 - Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17 and 2026-12-19. Requirements:
   AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.
