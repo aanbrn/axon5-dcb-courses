@@ -175,21 +175,18 @@ class PackageCycleArchitectureTest {
                 .trimIndent()
         file.writeText(source)
 
-        val read =
+        val (_, node, declarations, imports) =
             Konsist.scopeFromExternalDirectory(directory.toString()).files.single().let { sourceFile(it, it.path) }
 
-        read.node.packageName shouldBe "a.x"
-        read.declarations shouldBe setOf("X", "Registry", "helper", "CONSTANT", "Names")
-        read.imports shouldBe
+        fun lineOfImport(prefix: String): Int = source.lines().indexOfFirst { it.startsWith(prefix) } + 1
+        node.packageName shouldBe "a.x"
+        declarations shouldBe setOf("X", "Registry", "helper", "CONSTANT", "Names")
+        imports shouldBe
             listOf(
-                SourceImport("a.y.Y", lineStartingWith(source, "import a.y.Y")),
-                SourceImport("a.y.Outer.Inner", lineStartingWith(source, "import a.y.Outer.Inner")),
+                SourceImport("a.y.Y", lineOfImport("import a.y.Y")),
+                SourceImport("a.y.Outer.Inner", lineOfImport("import a.y.Outer.Inner")),
             )
     }
-
-    /** The 1-based number of the first line of [source] that starts with [prefix]. */
-    private fun lineStartingWith(source: String, prefix: String): Int =
-        source.lines().indexOfFirst { it.startsWith(prefix) } + 1
 
     /** One package of one source set of one module: the node of the import graph. */
     private data class PackageNode(val module: String, val sourceSet: String, val packageName: String)
@@ -231,7 +228,9 @@ class PackageCycleArchitectureTest {
         fun report(): String =
             (listOf(
                     "these packages form a ring: " +
-                        nodes.joinToString { "${it.module}/${it.sourceSet} ${it.packageName}" },
+                        nodes.joinToString { (val module, val sourceSet, val packageName) ->
+                            "$module/$sourceSet $packageName"
+                        },
                 ) + edges.map { "  ${it.report()}" })
                 .joinToString(separator = "\n")
     }
@@ -246,11 +245,14 @@ class PackageCycleArchitectureTest {
             path = path,
             node = PackageNode(file.moduleName, file.sourceSetName, file.packagee?.name.orEmpty()),
             declarations =
-                (file.classesAndInterfacesAndObjects(includeNested = false, includeLocal = false).map { it.name } +
-                        file.functions(includeNested = false, includeLocal = false).map { it.name } +
-                        file.properties(includeNested = false).map { it.name } +
-                        file.typeAliases.map { it.name })
-                    .toSet(),
+                buildSet {
+                    file.classesAndInterfacesAndObjects(includeNested = false, includeLocal = false).mapTo(this) {
+                        it.name
+                    }
+                    file.functions(includeNested = false, includeLocal = false).mapTo(this) { it.name }
+                    file.properties(includeNested = false).mapTo(this) { it.name }
+                    file.typeAliases.mapTo(this) { it.name }
+                },
             imports = file.imports.map { SourceImport(it.name, lineOf(it)) },
         )
 
@@ -289,13 +291,13 @@ class PackageCycleArchitectureTest {
     private fun importEdges(files: List<SourceFile>): List<ImportEdge> {
         val owners =
             files
-                .flatMap { file -> file.declarations.map { qualifiedName(file.node.packageName, it) to file.node } }
+                .flatMap { (val node, val declarations) ->
+                    declarations.map { qualifiedName(node.packageName, it) to node }
+                }
                 .groupBy({ it.first }, { it.second })
-        return files.flatMap { file ->
-            file.imports.flatMap { import ->
-                ownersOf(import.name, owners)
-                    .filter { it != file.node }
-                    .map { ImportEdge(file.node, it, file.path, import.line, import.name) }
+        return files.flatMap { (val path, val node, val imports) ->
+            imports.flatMap { (val name, val line) ->
+                ownersOf(name, owners).filter { it != node }.map { ImportEdge(node, it, path, line, name) }
             }
         }
     }
@@ -319,6 +321,7 @@ class PackageCycleArchitectureTest {
         val successors = edges.groupBy({ it.from }, { it.to }).mapValues { it.value.toSet() }
         val reachable = successors.keys.associateWith { reachableFrom(it, successors) }
         return reachable.keys
+            .asSequence()
             .map { node -> setOf(node) + reachable.getValue(node).filter { node in reachable[it].orEmpty() } }
             .filter { it.size > 1 }
             .toSet()
@@ -327,7 +330,7 @@ class PackageCycleArchitectureTest {
                     nodes = component.sortedWith(NODE_ORDER),
                     edges =
                         edges
-                            .filter { it.from in component && it.to in component }
+                            .filter { (val from, val to) -> from in component && to in component }
                             .sortedWith(compareBy({ it.path }, { it.line }, { it.importName })),
                 )
             }
