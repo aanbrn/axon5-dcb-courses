@@ -175,13 +175,14 @@ class PackageCycleArchitectureTest {
                 .trimIndent()
         file.writeText(source)
 
-        val read =
+        val (path, node, declarations, imports) =
             Konsist.scopeFromExternalDirectory(directory.toString()).files.single().let { sourceFile(it, it.path) }
 
         fun lineOfImport(prefix: String): Int = source.lines().indexOfFirst { it.startsWith(prefix) } + 1
-        read.node.packageName shouldBe "a.x"
-        read.declarations shouldBe setOf("X", "Registry", "helper", "CONSTANT", "Names")
-        read.imports shouldBe
+        path shouldContain "a/x/X.kt"
+        node.packageName shouldBe "a.x"
+        declarations shouldBe setOf("X", "Registry", "helper", "CONSTANT", "Names")
+        imports shouldBe
             listOf(
                 SourceImport("a.y.Y", lineOfImport("import a.y.Y")),
                 SourceImport("a.y.Outer.Inner", lineOfImport("import a.y.Outer.Inner")),
