@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "batch_id": "261219-bp8",
+  "created_at": "2026-12-19T01:25:29.200Z",
+  "options": {},
+  "base_revision": "adb2ab3ebf7d23b579c4acbb8e98a4d9931b4ebe",
+  "head_revision": null,
+  "items": [
+    {
+      "quick_id": "261219-bp9",
+      "client_id": null,
+      "description": "Make low coupling and high cohesion apply to every agent in every kind of work and to program code (author's direction of 2026-12-19). Today ADR-0029 (docs/adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md) covers every artifact in its title, but its Context leaves code to ADR-0026 and SliceArchitectureTest (which cover only the command-service slices), its link check reads Markdown only, and its Confirmation asks the three review questions only in four reviews (a project skill, a new ADR/doc page/template, a decision document); planning, execution and code review do not ask them, and no planner skill mentions ADR-0029. (1) Amend ADR-0029 (update note and new date): the rules cover every artifact including program code in every module (backend, contracts, serialization, test-support, build-logic, tooling, tests, shell scripts, workflows, configuration), and give the three questions in their code form where the wording differs (one responsibility per module, package, class and function; one owner per piece of knowledge, used and not copied; dependencies one way with no cycles between modules or packages); every agent asks them in every kind of work: when planning, when executing before each commit, and in every review including code review. The questions stay written only in ADR-0029. (2) Rewrite the hand-written \"Coupling and cohesion\" Working Rule of .claude/CLAUDE.md (outside the GSD markers) to a short trigger that cites ADR-0029: every agent in every kind of work applies the review questions of ADR-0029 to every artifact it creates or changes, code included, and a plan names the owner of each rule it touches; never restate the questions there. (3) Check whether the review commands and briefs of docs/tooling.md section \"Reviews\" (Codex does not read CLAUDE.md) and the code-review path need a pointer to ADR-0029, and add only a citation. (4) Measure which code dependency rules are already enforced automatically (Gradle module dependencies, Konsist suites in backend/architecture-rules and tooling/code-rules, detekt): in particular whether package or module cycles are caught in all Kotlin code and not only in the slices. Where a cycle check is missing and the tool can express it, add it as an architecture test in the matching suite with no exclusions or baselines; if existing code violates it, fix the code (stop and report if the fix is a design choice). Verification per verify-touched-modules, checkAdrs, both architecture suites, Qodana when Kotlin changes, and the full scripts/lint.sh.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        "tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/PackageCycleArchitectureTest.kt",
+        "docs/adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md",
+        "docs/adr/0004-gsd-configuration.md",
+        "AGENTS.md",
+        ".claude/CLAUDE.md",
+        "docs/tooling.md",
+        ".planning/codebase/ARCHITECTURE.md",
+        ".planning/quick/261219-bp9-make-low-coupling-and-high-cohesion-apply-to-every-agent-in/261219-bp9-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": null,
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261219-bpa",
+      "client_id": null,
+      "description": "Make the Qodana CI job robust against a stalled image download. On 2026-12-19 the Qodana job of PR 209 (run 50421535917) spent 16 minutes in docker pull of the digest-pinned image jetbrains/qodana-jvm-community (two layers stalled on Docker Hub; the same digest pulled in 19 seconds on main 50 minutes earlier), and nothing bounds a pull short of the 60-minute job timeout. Add a separate pull of the exact image that qodana.yaml pins, with a bounded time per attempt and one retry, before the analysis, so a stall becomes a retry within minutes and a lasting registry outage fails with a clear message. Decide where it lives (scripts/qodana.sh, which local runs share, or a step of the qodana job in .github/workflows/ci.yml) by ADR-0018 and ADR-0016 and the comment above the qodana job; read the image reference from qodana.yaml, never repeat it. scripts/qodana.sh, qodana.yaml and .github/workflows/ci.yml are governed paths: edit them with the Edit tool only. Any policy logic in CI goes into a tested script (shell test with env -i per the Build Rules), not an inline run body. Record the reason in the owning ADR (amendment or update note) and keep docs/tooling.md citing it, not restating it. Verification: shell tests, actionlint, zizmor, shellcheck, a local scripts/qodana.sh run to show the gate still passes, and the full scripts/lint.sh.",
+      "status": "pending",
+      "depends_on": [],
+      "planned_files": [
+        "scripts/qodana.sh",
+        "scripts/test-qodana.sh",
+        "docs/adr/0018-qodana-profile-and-axon-framework-plugin.md",
+        "docs/tooling.md",
+        ".planning/quick/261219-bpa-make-the-qodana-ci-job-robust-against-a-stalled-image-downlo/261219-bpa-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 1,
+      "commit": null,
+      "failure_reason": null
+    }
+  ]
+}
