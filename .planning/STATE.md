@@ -165,6 +165,7 @@ Recent decisions affecting current work:
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
 - [2026-12-17] [backend] Keep axoniq-testcontainer off the runtime classpath — [todo file](.planning/todos/pending/2026-12-17-keep-axoniq-testcontainer-off-the-runtime-classpath.md)
 - [2026-12-17] [ci] Keep the TestKit dependency cache from growing — [todo file](.planning/todos/pending/2026-12-17-keep-the-testkit-dependency-cache-from-growing.md)
+- [2026-12-19] [planning] Close the milestone with archive-quick — [todo file](.planning/todos/pending/2026-12-19-close-the-milestone-with-archive-quick.md)
 
 ### Blockers/Concerns
 
