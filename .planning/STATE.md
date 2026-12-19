@@ -479,6 +479,7 @@ Recent decisions affecting current work:
 | 261219-bp9 | Make low coupling and high cohesion apply to every agent in every kind of work and to program code (ADR-0029, package ring rule) | 2026-12-19 | 2962c848 | .planning/quick/261219-bp9-make-low-coupling-and-high-cohesion-apply-to-every-agent-in |
 | 261219-bpa | Bound and retry the pull of the Qodana image (ADR-0018) | 2026-12-19 | d48d119d | .planning/quick/261219-bpa-make-the-qodana-ci-job-robust-against-a-stalled-image-downlo |
 | 261219-f42 | Record the documentation boundary between people and agents (ADR-0048, CONTRIBUTING) | 2026-12-19 | c30a3694 | [261219-f42-record-the-documentation-boundary-betwee](./quick/261219-f42-record-the-documentation-boundary-betwee/) |
+| 261219-gtk | Move the review procedures of the tooling page into skills (independent-reviews) | 2026-12-19 | 83c03a72 | .planning/quick/261219-gtk-move-the-agent-procedures-of-docs-tooling-md-sections-review |
 
 ## Deferred Items
 

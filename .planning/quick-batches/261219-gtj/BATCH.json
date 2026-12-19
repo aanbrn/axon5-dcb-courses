@@ -10,7 +10,7 @@
       "quick_id": "261219-gtk",
       "client_id": null,
       "description": "Move the agent procedures of docs/tooling.md sections \"Reviews\" and \"Upstream pull request review\" into project skills, as ADR-0048 decides (the owner of the boundary; the note .planning/notes/documentation-boundary-between-people-and-agents.md gives the background). First sort every paragraph of the two sections by kind of text (reference, how-to for a person, agent procedure, explanation, decision) and name its owner. Move the agent procedures (the review commands, the briefs, the steps) into the matching existing skill (writing-for-readers, upstream-contribution, orchestrate-gsd) or, only when no skill covers them, into one new project skill whose description says when to use it. Keep on the page what a person needs: what each review is, how to start it and what to expect. Update every reference to the moved text across the repository (skills, ADRs, .github/CONTRIBUTING.md, AGENTS.md, .claude/CLAUDE.md hand-written part); records under docs/upstream/ and planning history stay untouched. No link cycle (the link-cycles lint step), ADR-0029 review questions for every touched artifact. Verification: checkAdrs, spotlessCheck, both architecture suites, the full scripts/lint.sh.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         ".claude/skills/independent-reviews/SKILL.md",
@@ -32,7 +32,7 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "83c03a72",
       "failure_reason": null
     },
     {
