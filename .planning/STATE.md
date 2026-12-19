@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-19T00:20:36.862Z"
+last_updated: "2026-12-19T00:48:04.094Z"
 last_activity: 2026-12-18
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 7e6df54131c501bcc943ee307ee5d3ec530b80cf
+state_head: 6ee84ddf87655c7cc2e1aac9c569b93fea6c2d8c
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-18 - Completed quick task 261218-k0p: Answer the 2026-12-17 reviews of #5392, #5387 and #4995, take the protected hook as the direction of #5387 and reply in forum topic 6865
+Last activity: 2026-12-19 - Completed quick task 261219-a3b: Give the rule copies found by quick batch 6 one owner each (ADR-0029)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -472,6 +472,7 @@ Recent decisions affecting current work:
 | 261218-ts9 | Check the ADR-0044 glosses in the upstream-contribution skill and docs/tooling.md and keep only those that name the rule (todo .planning/todos/pending/2026-12-18-check-the-adr-0044-glosses-in-upstream-contribution-and-the.md) | 2026-12-18 | 14fbd997 | .planning/quick/261218-ts9-check-the-adr-0044-glosses-in-the-upstream-contribution-skil |
 | 261218-ts1 | Name CI jobs in one style: state the job-naming rule in its owner ADR and rename the imperative job names, after checking that nothing refers to a job by its display name (todo .planning/todos/pending/2026-12-17-name-ci-jobs-in-one-style.md) | 2026-12-18 | 5f180629 | .planning/quick/261218-ts1-name-ci-jobs-in-one-style-state-the-job-naming-rule-in-its-o |
 | 291 | Add the working rule on operating a tool to .claude/CLAUDE.md and drop the auto-memory it replaces | 2026-12-19 | 7e6df541 | — |
+| 261219-a3b | Give the rule copies found by quick batch 6 one owner each (ADR-0029) | 2026-12-19 | 6ee84ddf | [261219-a3b-give-the-rule-copies-found-by-quick-batc](./quick/261219-a3b-give-the-rule-copies-found-by-quick-batc/) |
 
 ## Deferred Items
 
