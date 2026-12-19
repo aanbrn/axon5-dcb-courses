@@ -25,9 +25,18 @@ record or the issue that prompted it.
 
 ## Before drafting
 
-- The search of ADR-0030 (part Search first) often takes a series of GitHub searches. The GitHub search API allows 30
-  requests a minute for issues and pull requests and 10 requests a minute for code, so pace a series of searches below
-  that and lose no result. Reason: plan 02-16, where the limit ran out once.
+- Search the upstream project for an existing report of the same problem before any issue, discussion, forum post,
+  comment or pull request is drafted, as ADR-0030 decides (part Search first). Search its issues, its pull requests in
+  every state (open, draft, merged and closed), its discussions and its forum. Before a pull request, also search the
+  open and draft pull requests that touch the same code.
+- Repeat the search right before each text goes to the author for approval, for every issue, comment and pull request,
+  competing open and draft pull requests included, even when an earlier search for the same record exists.
+- Record each search in the section Prior reports of the record, as ADR-0013 says (Lifecycle).
+- When a report exists, join it. The record links it, and the author adds a comment on the issue, or a comment that
+  joins the existing draft pull request, instead of opening a duplicate issue or a competing pull request.
+- A series of GitHub searches is paced below the limits of the GitHub search API, which allows 30 requests a minute for
+  issues and pull requests and 10 requests a minute for code, so that no result is lost. Reason: plan 02-16, where the
+  limit ran out once.
 - When a defect might be intentional and nothing proves either way, the issue goes first, framed as a question with the
   verified inconsistencies. The fix pull request waits for the maintainers' answer, and the record's pull request plan
   opens with that gate. Reason: UP-0018 on 2026-11-29.
@@ -37,12 +46,17 @@ record or the issue that prompted it.
 
 ## Writing the text
 
-- An issue text follows ADR-0030, part Texts for maintainers, bullet Plain issue texts.
+- An issue text is a plain user report, as ADR-0030 decides (part Texts for maintainers, bullet Plain issue texts).
+  Verify its scenario end to end through the public API in the default configuration, and check in the code the entry
+  point that a user takes, instead of assuming it. Reason: on AxonIQ/AxonFramework#5379 (UP-0026) the end-to-end check
+  showed the scenario to be narrower than the first text said, and on open-gsd/gsd-core#7040 (UP-0025) no GSD workflow
+  passes `--auto` to `generate-claude-md`, because the only workflow call omits it, so only a direct call with `--auto`
+  reaches the code that the issue describes.
 - A forum topic says why the answer is needed, gives the problem underneath in one paragraph, groups the cases by
   meaning with the mechanism first and then the effect, and ends with one clear question. Reason: forum topic 6865 of
   UP-0032 on 2026-12-11, a text the author holds as good.
-- The fact pass and the reader pass of the fresh agent and Codex follow ADR-0030 (part Reviews), which also says what
-  the brief of the fact pass on an upstream issue draft asks, and ADR-0044, which says how their findings are judged
+- The fact pass and the reader pass of the fresh agent and Codex follow the `independent-reviews` skill, which also
+  holds the brief of the fact pass on an upstream issue draft, and ADR-0044, which says how their findings are judged
   and who confirms that a text is clear.
 - Self-containment, verification and the AI-assistance disclosure are parts of the approval gate of ADR-0030. The
   disclosure is the footer `_Prepared with an AI coding agent; I reviewed and approved the text before posting._`, the
@@ -119,16 +133,17 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
 - An experiment on the author's shared tooling (a colima VM, for example) runs on a throwaway resource. Register its
   deletion in a `trap` first, pass the throwaway name to every command, start it from no template, and confirm at the
   end that only the author's own resources remain. Reason: plan 02-26.
-- Every finding on an upstream fix, from any review, is triaged against the contract as ADR-0030 says (part The
-  contract of a fix, bullet Triage against the contract).
+- Triage every finding on an upstream fix, from any review, against the contract first, as ADR-0030 decides (part The
+  contract of a fix, bullet Triage against the contract). Keep the findings in a table with the column
+  `Inside contract?`. Before calling a finding outside the contract, check what the code does with that input.
 - Set the stopping rule of an endgame before the review rounds start: the number of rounds or the exit criterion, and
   that later minor findings become caveats in the text, with no new measurement rounds. Reason: the UP-0004 endgame of
   2026-12-04.
 
 ## Local CodeRabbit review
 
-ADR-0030 (part Reviews) decides when the review runs, that the CLI version is checked before each run and how every
-finding is handled. The maintainer installs the CLI and signs in as `docs/tooling.md`, section "Upstream pull request
+ADR-0030 (part Reviews) decides when the review runs, that the CLI version is checked before each run and that every
+finding is treated as public. The maintainer installs the CLI and signs in as `docs/tooling.md`, section "Upstream pull request
 review", says. When the CLI is missing or not signed in, stop and ask the author.
 
 Resolve the pinned binary in this repository, then run it in the upstream clone, because the CLI has no option for the
@@ -161,15 +176,18 @@ MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
   `docs/templates/upstream-record.md`. Read the mode line that the CLI prints and record it; never assume OSS. Reason:
   UP-0024 on 2026-12-06, where a clone whose `origin` was the fork made the CLI name the fork and use the free
   allowance.
-- Local CodeRabbit findings are handled as ADR-0030 says (part Reviews, bullet Local CodeRabbit findings).
+- Dispose of every finding as ADR-0030 decides (part Reviews, bullet Local CodeRabbit findings). A fix is folded into
+  the commit that introduced the code, with a test for a defect. Code that stays gets its answer in the pull request
+  body or in a prepared reply. A triage entry such as "answered" or "by design" is never a disposition by itself.
 
 ## Approval and publication
 
 - The approval message carries the final diff and text, the findings of the independent reviews, fact pass and reader
   pass (fresh agent and Codex, the `independent-reviews` skill), every local CodeRabbit finding that is not fixed in code
   with its trade-off and the decision asked (or the sentence that all local findings are fixed), every item that widens
-  the contract, listed on its own as ADR-0030 says (part The contract of a fix, bullet Widening the contract), and the
-  publication plan: push, pull request, body edit, reply and the re-requested review.
+  the contract, and the publication plan: push, pull request, body edit, reply and the re-requested review. List an
+  item that widens the contract on its own, marked `widens the contract`, and never in a recommended bundle, because
+  ADR-0030 makes it a separate author decision (part The contract of a fix, bullet Widening the contract).
 - The publication plan of a response to a CHANGES_REQUESTED review lists the re-request of that review after the push,
   the body edit and the reply, because the re-request is a separate action from the reply. Reason: on
   open-gsd/gsd-core#7075 (UP-0024) the reply to the CHANGES_REQUESTED review of 2026-12-07 was posted at 05:50Z and the
@@ -190,4 +208,7 @@ MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
   review drafts and fork CI does not run, and AxonIQ/AxonFramework#5338 sat in draft for a day.
 - Watch only short expected events: the own pull request's CI and merge, or a bot review right after a push. Stop
   watching a pull request that only awaits maintainers, and check it when the author mentions it or asks for a status.
-- Maintainer responses, an approach suggestion among them, are answered as ADR-0030 says (part Texts for maintainers).
+- Answer a maintainer response as ADR-0030 decides (part Texts for maintainers, bullets Answers to maintainer
+  responses and Answer to an approach suggestion). The answer says what was tried or decided and answers every
+  question, request or pending decision in the response. The record logs the response and each answer with their dates
+  and links, as UP-0003 does.
