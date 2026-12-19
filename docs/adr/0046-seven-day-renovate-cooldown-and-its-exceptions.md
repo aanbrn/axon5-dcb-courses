@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-17"
+date: "2026-12-19"
 decision-makers:
   [
     "repository author (CICD-04 and D-11 of phase 01, the exceptions approved on 2026-11-22 and 2026-12-01, the decisions of 2026-12-07 and 2026-12-09, moved here by quick task 261217-kf1)",
@@ -75,8 +75,9 @@ that the author approves.
     versions are not filtered, so `mise install` and CI replay the lock unchanged. The `upstream` environment inherits
     the setting. Renovate's own cooldown still governs every version it proposes in `mise.toml`.
   - A package rule removes Renovate's own check from lock file maintenance of the mise manager only. The hold moved and
-    was not waived, so this is not an exception. The pull request is never automerged, and its body asks the reviewer
-    to confirm that `mise.lock` still lists `node` and `java` and that no added version is younger than seven days.
+    was not waived, so this is not an exception. The pull request is never automerged, and before the merge Claude Code
+    confirms, as the update-dependencies skill says, that `mise.lock` still lists `node` and `java` and that no added
+    version is younger than seven days.
 - **Lock file maintenance of Gradle.** Renovate creates a lock file maintenance update for every Gradle build file, even
   without a `gradle.lockfile`, and all of them share one branch, so the Gradle update kept the status of the shared pull
   request pending. Gradle has no release-age cooldown of its own, and the update changes no file today, so a package
@@ -133,3 +134,5 @@ that the author approves.
   of the record go together, and the record gets an update note then.
 - Revisit the lock file part when Gradle lockfiles land (Phase 6), which closes the open todo, and when the hosted
   Renovate changes its mise safe mode.
+- Update of 2026-12-19 (quick task 261219-p71): no decision changed. The note of the lock file maintenance pull request
+  tells a person to ask Claude Code (ADR-0048).

@@ -240,11 +240,11 @@
       addLabels: ["deps:jdk"],
     },
     {
-      description: "Label Node.js updates, with the mise.lock reminder",
+      description: "Label Node.js updates, with the mise.lock refresh in the update-dependencies skill",
       matchManagers: ["nvm"],
       addLabels: ["deps:node"],
       prBodyNotes: [
-        "mise reads Node.js from `.nvmrc` and pins it in `mise.lock` (`locked = true`). Run `mise lock node --platform linux-x64,linux-arm64,macos-arm64,macos-x64` on this branch and commit `mise.lock`, or a local `mise install` refuses the new version.",
+        "mise reads Node.js from `.nvmrc` and pins it in `mise.lock` (`locked = true`), so this branch needs a refreshed `mise.lock`. Ask Claude Code to merge it: its update-dependencies skill refreshes the lock first.",
       ],
     },
     {
@@ -354,14 +354,15 @@
 
     // Later rules win: this one must stay after every automerge rule above. Every Playwright MCP
     // release is a 0.0.N patch bump, so the patch automerge rule for mise tools would otherwise
-    // merge an agent-facing server (and its alpha Playwright dependency) unreviewed.
+    // merge an agent-facing server (and its alpha Playwright dependency) unreviewed. The update-dependencies skill
+    // holds the review steps.
     {
-      description: "Agent tooling (MCP servers): never automerge",
+      description: "Agent tooling (MCP servers): never automerge, with the review steps in the update-dependencies skill",
       matchManagers: ["mise"],
       matchPackageNames: ["@upstash/context7-mcp", "@playwright/mcp"],
       automerge: false,
       prBodyNotes: [
-        "MCP server update: read the changelog, then re-run `claude mcp list` and confirm both project servers still connect before merging by hand.",
+        "ADR-0014 keeps an MCP server update out of automerge, because the server runs in the Claude Code session of everyone who approves it. Ask Claude Code to merge it: its update-dependencies skill reviews the changelog and checks that both project servers still connect.",
       ],
     },
 
@@ -380,7 +381,7 @@
 
     // JDK: LTS majors only, written as a bare major in .java-version.
     {
-      description: "JDK updates: LTS majors only, with the daemon JVM reminder",
+      description: "JDK updates: LTS majors only, with the daemon JVM and mise.lock refresh in the update-dependencies skill",
       matchDepNames: ["java"],
       allowedVersions: "/^(21|25|29|33)$/",
       // The java-version datasource reports no release timestamps, so under the default
@@ -388,7 +389,7 @@
       // majors pass the filter above and the PR needs a manual merge, so waive the age check here.
       minimumReleaseAgeBehaviour: "timestamp-optional",
       prBodyNotes: [
-        "Run `./gradlew updateDaemonJvm` on this branch and commit the regenerated `gradle/gradle-daemon-jvm.properties`: `checkDaemonJvm` fails until then. If the JDK major changed, also refresh `mise.lock` with `mise lock`.",
+        "A new JDK major also needs a regenerated `gradle/gradle-daemon-jvm.properties`, which has to follow `.java-version`, and a new Java entry in `mise.lock`. Ask Claude Code to merge it: its update-dependencies skill refreshes both on this branch first.",
       ],
     },
 
@@ -402,7 +403,7 @@
       matchFileNames: ["gradle/libs.versions.toml", "compose/versions.env"],
       automerge: false,
       prBodyNotes: [
-        "The tag and digest change in `gradle/libs.versions.toml` and `compose/versions.env` together. `./gradlew checkComposeVersions checkImageReferences` must stay green; if it fails, run `./gradlew generateComposeVersions` on this branch and commit the result.",
+        "The tag and digest change in `gradle/libs.versions.toml` and `compose/versions.env` together, and the two files must agree. Ask Claude Code to merge it: its update-dependencies skill checks that first.",
       ],
     },
     {
@@ -422,37 +423,38 @@
     },
 
     // The Axon Framework plugin runs third-party code inside the required Qodana gate, so a release is reviewed by hand
-    // like the GSD pin: never automerged, never exempt from the governance label (scripts/governance/check-pr.sh).
+    // like the GSD pin: never automerged, never exempt from the governance label (scripts/governance/check-pr.sh). The
+    // update-dependencies skill holds the checksum steps.
     {
-      description: "Axon Framework IntelliJ plugin: never automerge, with the checksum steps",
+      description: "Axon Framework IntelliJ plugin: never automerge, with the checksum steps in the update-dependencies skill",
       matchDepNames: ["io.axoniq.ide.intellij"],
       automerge: false,
       prBodyNotes: [
-        "This pull request changes only the `version` in `.qodana/axon-plugin.properties`. Before merging, download `https://plugins.jetbrains.com/plugin/download?pluginId=io.axoniq.ide.intellij&version={{{newVersion}}}`, compute `shasum -a 256` of the zip, and update `sha256` in the same file by hand: `scripts/qodana.sh` refuses a zip that does not match the pin. Read the release notes, run `scripts/qodana.sh` on this branch (the plugin must load and Axon handlers must stay unreported), and update the IDE plugin to the same version. The pin never takes the governance exemption, so add the `governance-approved` label and merge by hand.",
+        "This pull request changes only the `version` in `.qodana/axon-plugin.properties`, and the Qodana gate refuses the new zip until `sha256` in the same file matches it. Ask Claude Code to adopt this plugin update: its update-dependencies skill holds the checksum and Qodana steps. Then update the Axon Framework plugin of your IntelliJ IDEA to the same version (ADR-0018). The pin never takes the governance exemption, so add the `governance-approved` label.",
       ],
     },
 
     // Qodana: the image tag follows the IntelliJ IDEA release used for development (the IDE parity rule of ADR-0018).
     {
-      description: "Qodana linter image: year.minor tags only, with the IntelliJ IDEA parity reminder",
+      description: "Qodana linter image: year.minor tags only, with the IntelliJ IDEA parity reminder and the Qodana run in the update-dependencies skill",
       matchDepNames: ["jetbrains/qodana-jvm-community"],
       allowedVersions: "/^\\d{4}\\.\\d+$/",
       prBodyNotes: [
-        "The Qodana tag must equal the IntelliJ IDEA year.minor used for development (ADR-0018). If this PR changes the year.minor, update IntelliJ IDEA to the same release, run `scripts/qodana.sh`, and fix or justify every new finding in this PR before merging. A digest-only update needs no IDE change.",
+        "The Qodana tag must equal the IntelliJ IDEA year.minor used for development (ADR-0018). If this pull request changes the year.minor, update IntelliJ IDEA to the same release; a digest-only update needs no IDE change. Ask Claude Code to merge it: its update-dependencies skill runs Qodana on this branch for a new year.minor.",
       ],
     },
 
     // The CodeRabbit CLI runs on the maintainer's machine against upstream patches, so a release is reviewed by hand and
-    // its lockfile and signature steps are done on the branch. The cooldown is the seven days of the npm rule at the top,
-    // and no rule below sets `minimumReleaseAge` again.
+    // its lockfile and signature steps are done on the branch, as the update-dependencies skill says. The cooldown is the
+    // seven days of the npm rule at the top, and no rule below sets `minimumReleaseAge` again.
     {
-      description: "CodeRabbit CLI (opt-in upstream mise environment): never automerge, with the lockfile and signature steps",
+      description: "CodeRabbit CLI (opt-in upstream mise environment): never automerge, with the lockfile and signature steps in the update-dependencies skill",
       matchManagers: ["custom.regex"],
       matchFileNames: ["mise.upstream.toml"],
       automerge: false,
       addLabels: ["deps:mise"],
       prBodyNotes: [
-        "This pull request changes only the version in `mise.upstream.toml`. Before merging, on this branch: run `MISE_ENV=upstream mise lock http:coderabbit --platform linux-arm64,linux-x64,macos-arm64,macos-x64`, verify `SHA256SUMS` of `https://cli.coderabbit.ai/releases/{{{newVersion}}}/` against its `SHA256SUMS.sig` with the release key of the vendor installer, compare the four checksums in `mise.upstream.lock` with it, commit `mise.upstream.lock`, run `MISE_ENV=upstream mise install` and `coderabbit --version`, and follow docs/tooling.md (Upstream pull request review).",
+        "This pull request changes only the version in `mise.upstream.toml`. The checksums in `mise.upstream.lock` are refreshed on this branch and checked against the signed list of the vendor. Ask Claude Code to merge it: its update-dependencies skill does both first.",
       ],
     },
 

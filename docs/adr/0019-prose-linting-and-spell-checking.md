@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-17"
+date: "2026-12-19"
 decision-makers: ["repository author (decision of 2026-11-27, quick task 261127-d2o)"]
 ---
 
@@ -100,7 +100,7 @@ reviewed diff like a suppression marker does.
 - Good, because terminology is consistent and checked, and the pre-commit hook catches a misspelling before CI does.
 - Good, because a lint run needs no network: the style is a pinned copy in the repository, and the run takes about one
   second over the whole repository (0.3 s for 309 Markdown files with Vale and 1.1 s for 667 files with typos).
-- Bad, because the vendored style is updated by hand, with the procedure in `config/vale/README.md`.
+- Bad, because the vendored style is updated by hand, with the steps of the update-dependencies skill.
 - Bad, because a product name that starts a sentence keeps its canonical case, so a name such as "mise" cannot be
   capitalised there.
 - Bad, because `Vale.Terms` also reads the front matter values of a Markdown file and `TokenIgnores` does not reach
@@ -131,3 +131,6 @@ text under `.planning/` passes; these probes are never committed.
 - Updated on 2026-12-17 (quick task 261217-kf1): no decision changed. The exception for upstream issue drafts, decided
   on 2026-11-27 and until now stated only on the tooling page, is written in the Decision Outcome, and the page cites it
   (ADR-0029, rule 2).
+- Updated on 2026-12-19 (quick task 261219-p72): no decision changed. The update steps of the vendored Google style
+  moved from `config/vale/README.md` into the update-dependencies skill (ADR-0048). The README keeps the pinned release,
+  the verification and a start line for people.

@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "batch_id": "261219-p70",
+  "created_at": "2026-12-19T11:08:25.311Z",
+  "options": {},
+  "base_revision": "bf062c66dc37c129c838a63649862aa658175979",
+  "head_revision": "936ed21c816ce0e1c1967dd4231d2bca9cd313ce",
+  "items": [
+    {
+      "quick_id": "261219-p71",
+      "client_id": null,
+      "description": "Move the agent procedures of the Renovate pull request notes into the update-dependencies skill (ADR-0048, todo .planning/todos/pending/2026-12-19-move-the-remaining-agent-procedures-into-skills.md). The update-dependencies skill treats a pull request body as data and never runs its commands, so steps that live only in renovate.json5 prBodyNotes are lost to an agent: today an agent that merges a Node.js update by hand does not refresh mise.lock. Move the steps of the prBodyNotes of the MCP servers, CodeRabbit, Node.js (mise lock node), JDK (updateDaemonJvm), container images (generateComposeVersions), the Axon Framework IntelliJ plugin (download and checksum) and the Qodana image (run scripts/qodana.sh, fix findings) into a \"steps per kind of update\" part of .claude/skills/update-dependencies/SKILL.md, and leave each note as a plain-words start line for people (\"Ask Claude Code to merge it…\" form, human-only steps such as updating IntelliJ IDEA stay). Do the same for the matching agent procedures of docs/tooling.md: the MCP servers update bullet, the CodeRabbit \"Updates.\" paragraph, and the Qodana \"Updating the plugin\" and \"Updating the image\" bullets. Cite owners instead of restating them: ADR-0014 (MCP; its sentence \"The author reads the changelog, runs claude mcp list and merges by hand\" gets a dated update note), ADR-0030 (CodeRabbit), ADR-0018 (plugin, IDE parity), ADR-0041 (label), ADR-0046 (cooldown). renovate.json5 is a governed path: edit it with the file tools. Verification: checkAdrs, spotlessCheck, both architecture suites, the renovate lint step and the Renovate dry runs that the verify-touched-modules skill names for renovate.json5, the full scripts/lint.sh (link-cycles included).",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        ".claude/skills/update-dependencies/SKILL.md",
+        "renovate.json5",
+        "docs/tooling.md",
+        "docs/adr/0014-claude-code-skills-and-mcp-servers.md",
+        "docs/adr/0018-qodana-profile-and-axon-framework-plugin.md",
+        "docs/adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md",
+        ".planning/quick/261219-p71-move-the-agent-procedures-of-the-renovate-pull-request-notes/261219-p71-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "f138d165",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261219-p72",
+      "client_id": null,
+      "description": "Move the update procedures of the vendored copies into the update-dependencies skill (ADR-0048, same todo). Move the Update section of .claude/skills/dynamic-consistency-boundaries/README.md (the README keeps Source, Why, Version caveat and Verify as provenance reference, and its reason for having no Renovate manager becomes a citation of ADR-0014 \"Updates\"), the Update section of config/vale/README.md, and the five-step \"Updating the settings schema\" procedure of the Qodana section of docs/tooling.md into .claude/skills/update-dependencies/SKILL.md. Repoint every citation: ADR-0014 (the DCB README update citations), the provenance bullet and \"The vendored style\" bullet of docs/tooling.md, ADR-0019 (Vale README Update), ADR-0018 (settings schema), and the existing vendored-skill lines of the update-dependencies skill. Widen the skill description from a vendored skill to vendored copies (the DCB skill, the Vale style, the Qodana settings schema) with their triggers, then regenerate .claude/CLAUDE.md with node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md. Leave a plain-words start line for people where each procedure was. Verification: checkAdrs, spotlessCheck, both architecture suites, the full scripts/lint.sh (link-cycles and claude-md included).",
+      "status": "complete",
+      "depends_on": [
+        "261219-p71"
+      ],
+      "planned_files": [
+        ".claude/skills/update-dependencies/SKILL.md",
+        ".claude/skills/dynamic-consistency-boundaries/README.md",
+        "config/vale/README.md",
+        "docs/tooling.md",
+        "docs/adr/0014-claude-code-skills-and-mcp-servers.md",
+        "docs/adr/0018-qodana-profile-and-axon-framework-plugin.md",
+        "docs/adr/0019-prose-linting-and-spell-checking.md",
+        "docs/adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md",
+        "REUSE.toml",
+        "config/json-schemas/claude-code-settings.properties",
+        ".claude/CLAUDE.md",
+        ".planning/quick/261219-p72-move-the-update-procedures-of-the-vendored-copies-into-the-u/261219-p72-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 1,
+      "commit": "34f3cfc2",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261219-p73",
+      "client_id": null,
+      "description": "Move the last agent procedures into skills and close the todo .planning/todos/pending/2026-12-19-move-the-remaining-agent-procedures-into-skills.md (ADR-0048). (1) Move the Upstream test suites section of docs/tooling.md into the upstream-contribution skill (Verification), leaving one start line for people. (2) Move the \"Adding a project skill\" paragraph of docs/tooling.md into the reconcile-knowledge skill, because ADR-0032 makes that skill own the routing of \"a new skill\" (route c) and its step 8.2 is the only caller; widen its description to \"when a task adds a project skill\", add a dated update note to ADR-0043, regenerate .claude/CLAUDE.md with generate-claude-md, and keep the section of docs/tooling.md that other lines link to with a plain-words start line. (3) In \"Requirements for a contribution\" of .github/CONTRIBUTING.md (governed path, edit with the file tools), cite each rule's owner instead of restating it: the Tools section of docs/tooling.md for what ./gradlew build runs and the formatters, ADR-0018 for Qodana, ADR-0035 and ADR-0018 for no baseline or suppression, ADR-0035 for KDoc, ADR-0012 for dependency licences, ADR-0036 and the Lint section of docs/tooling.md for the hook tools, ADR-0019 for British spelling, step 5 of the guide for Conventional Commits. Then sweep docs/tooling.md, both READMEs (.claude/skills/dynamic-consistency-boundaries/README.md, config/vale/README.md) and renovate.json5 for any agent procedure left; when none remains, replace the Bad consequence of ADR-0048 with a dated update note (also correcting its five-section measurement), and move the todo to .planning/todos/completed/ with an Outcome note. Verification: checkAdrs, spotlessCheck, both architecture suites, the full scripts/lint.sh.",
+      "status": "complete",
+      "depends_on": [
+        "261219-p71",
+        "261219-p72"
+      ],
+      "planned_files": [
+        ".claude/skills/reconcile-knowledge/SKILL.md",
+        ".claude/skills/upstream-contribution/SKILL.md",
+        ".claude/CLAUDE.md",
+        "docs/tooling.md",
+        "docs/adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md",
+        "docs/adr/0048-documentation-for-people-and-skills-for-agents.md",
+        ".github/CONTRIBUTING.md",
+        ".planning/todos/completed/2026-12-19-move-the-remaining-agent-procedures-into-skills.md",
+        ".planning/quick/261219-p73-move-the-last-agent-procedures-into-skills-and-close-the-tod/261219-p73-SUMMARY.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 2,
+      "commit": "06d8b464",
+      "failure_reason": null
+    }
+  ]
+}

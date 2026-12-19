@@ -46,28 +46,10 @@ gh api 'repos/vale-cli/Google/git/trees/a52f66760a243816c8004d3b57399d62100ebf18
 
 ## Update
 
-1. Find the newest release that has passed the cooldown of `renovate.json5` (CICD-04). If it is `v0.7.2`, there is
-   nothing to do.
-
-   ```shell
-   gh release list -R vale-cli/Google
-   ```
-
-2. Read the change at `https://github.com/vale-cli/Google/compare/v0.7.2...<new>`: a rule that changed its type or
-   level, and any new rule, matter most. Get the author's approval of the new release in the pull request.
-3. Download `Google.zip` of the new release into an empty directory, check that the archive holds only rules of the
-   types above, delete `styles/Google/` and extract the archive from the repository root:
-
-   ```shell
-   unzip -q <empty directory>/Google.zip -d config/vale/styles
-   ```
-
-4. Run the verification above against the new tag commit, and update the release, date, tag commit and checksum in this
-   file.
-5. Review the levels in `.vale.ini` against changed and new rules by the severity rule of ADR-0019, then run both gates
-   over every tracked file with `mise x -- scripts/lint.sh typos vale`.
-
-Check whenever Renovate proposes a Vale update. No Renovate manager tracks the style.
+No Renovate manager tracks the style. To update it, ask Claude Code to check the Google style for a new release. Claude
+Code follows the steps of the update-dependencies skill, which also says when to check, and shows you the upstream
+change. You approve the new release in the pull request and add the `governance-approved` label, because the style is a
+governed path (ADR-0019).
 
 ## Vocabulary
 

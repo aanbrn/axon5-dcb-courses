@@ -239,11 +239,12 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   the committed `.qodana/entry-points.xml` as `.idea/misc.xml` of the analysed copy before Qodana starts (the Community
   image has no Spring plugin). The Axon Framework IntelliJ plugin, pinned in `.qodana/axon-plugin.properties` with its
   SHA-256, covers Axon.
-- Updating the plugin: Renovate proposes a new version (7-day cooldown, no automerge). Download the zip
-  from `https://plugins.jetbrains.com/plugin/download?pluginId=io.axoniq.ide.intellij&version=<version>`,
-  compute `shasum -a 256`, set `version` and `sha256` in the pin, run `scripts/qodana.sh`, and update the
-  IDE plugin to the same version. The pull request needs the `governance-approved` label
-  ([ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome)).
+- Updating the plugin: Renovate proposes a new version (7-day cooldown, no automerge). To adopt it, ask Claude Code to
+  adopt the plugin update of that pull request. The update-dependencies skill holds the download, checksum and Qodana
+  steps: Claude Code shows you the release notes and merges after you add the `governance-approved` label
+  ([ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome)). You update the
+  Axon Framework plugin of your IntelliJ IDEA to the same version
+  ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule).
 - The settings schema: `JsonSchemaCompliance` validates `.claude/settings.json` against the schema that its `$schema`
   names, and that is the relative path `../config/json-schemas/claude-code-settings.json`, a byte for byte copy of the
   SchemaStore file ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#pinned-claude-code-settings-schema)).
@@ -251,20 +252,16 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   `scripts/qodana.sh` refuses a copy that differs from the pin, a pin whose source is not a SchemaStore URL at a full
   commit, a symbolic link in place of a regular file, and any other `$schema`. `scripts/test-qodana.sh` proves each
   refusal. IntelliJ IDEA resolves a relative `$schema` against the file, so the IDE needs no configuration.
-- Updating the settings schema: no Renovate manager tracks the copy (ADR-0018 gives the reasons), so this procedure takes
-  its place. Check for a newer version when `.claude/settings.json` starts to use a Claude Code field that the copy
-  lacks, and whenever the minimum Claude Code release that `scripts/doctor.sh` enforces moves.
-  1. Find the newest SchemaStore commit that changed `src/schemas/json/claude-code-settings.json` and is at least seven
-     days old. If it is the pinned commit, there is nothing to do.
-  2. Read the compare view of the file between the two commits, and get the author's approval in the pull request.
-  3. Download the file by the full commit into an empty directory, and check its blob id against the GitHub contents API.
-  4. Replace the copy byte for byte with that download. Never re-serialise it.
-  5. Update `source` and `sha256` in the pin, run `bash scripts/test-qodana.sh` and `scripts/qodana.sh`, and give the pull
-     request the `governance-approved` label (ADR-0018).
+- Updating the settings schema: no Renovate manager tracks the copy (ADR-0018 gives the reasons). When Qodana reports a
+  `JsonSchemaCompliance` problem on a field of `.claude/settings.json` that Claude Code accepts, the copy is behind, and
+  the update, never an exclusion, is the fix (ADR-0018). To update it, ask Claude Code to update the settings schema.
+  The update-dependencies skill holds the steps and when to check. Claude Code shows you the upstream change, and you
+  approve the change in the pull request and add the `governance-approved` label.
 - Updating the image: when Renovate proposes a new year.minor, update IntelliJ IDEA in the same pull request and keep
   its Axon Framework plugin at the pinned version; a digest-only update needs nothing
   ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule and
-  its reason).
+  its reason). Then ask Claude Code to merge the pull request. The update-dependencies skill runs Qodana on the branch,
+  fixes the new findings and brings you any it would not fix.
 - To use the profile in IntelliJ IDEA without committing `.idea/`: Settings | Editor | Inspections, the
   gear next to Profile, Import Profile..., choose `.qodana/profiles/courses.xml`. The import always stores
   `courses` in the IDE, so select it, then the gear, Copy to Project, select the copy under Stored in
@@ -489,13 +486,8 @@ lint run downloads nothing.
 - **Scope of typos.** Every tracked file except the exclusions of `_typos.toml`, each with its reason in the file.
 - **Severity.** `.vale.ini` sets the level of every Google rule, and a comment gives the reason for each rule that is a
   warning or off.
-- **A finding.** Resolve it in this order: fix the text if it is a real mistake, and reword a coined word form
-  (`unsubscriptions`, `tokened`, `unguessability`) or a Google style finding (future tense, first person, the Latin
-  abbreviations) instead of adding it to the vocabulary; put a command, path, flag, key or
-  identifier in a code span; add a product, tool or person name to `accept.txt` as an exact entry, spelled as the
-  product's own documentation spells it; add a generic technical word as a `(?i)` entry; add a form that is always
-  wrong to `reject.txt`; for typos, add the narrowest `extend-ignore-re` pattern that silences exactly one finding, with
-  a comment. Never switch off a file or a block.
+- **A finding.** When the hook or the lint script reports a Vale or typos finding, ask Claude Code to resolve it. The
+  verify-touched-modules skill holds the order of the fixes, and never a switched-off file or block.
 - **Line width.** Prettier keeps the line breaks of Markdown prose (`proseWrap: preserve`), so no gate holds prose to 120
   columns. Wrap new prose by hand like the text around it, or reflow a whole file once with the Prettier option
   `--prose-wrap always`, whose result Spotless keeps.
@@ -505,7 +497,7 @@ lint run downloads nothing.
 - **Language.** Write British English, for example licence, behaviour and analyse;
   [ADR-0019](adr/0019-prose-linting-and-spell-checking.md#decision-outcome) decides it and names the exception for
   upstream issue drafts. Letters outside the Latin script fail the `latin-script` step ([Lint](#lint)).
-- **The vendored style.** `config/vale/README.md` holds the pinned release, the verification and the update procedure.
+- **The vendored style.** `config/vale/README.md` holds the pinned release, the verification and how to start an update.
 
 ## Docker engine and Testcontainers
 
@@ -589,8 +581,9 @@ empty or absent.
   `browser_install` tool or the Playwright install command for the bundled version.
 - Personal servers stay out of the repository (ADR-0014). Add the IntelliJ MCP server and, if you want it, the GitHub
   MCP server in local scope: `claude mcp add --scope local <name> ...`.
-- Updates arrive as Renovate pull requests, and ADR-0014 keeps them out of automerge: read the changelog, run
-  `claude mcp list`, and merge by hand.
+- Updates arrive as Renovate pull requests, and ADR-0014 keeps them out of automerge. To take one in, name the pull
+  request and ask Claude Code to merge it. The update-dependencies skill holds the steps: Claude Code shows you the
+  changelog and whether both servers still connect, and merges after your approval.
 
 ## GSD updates
 
@@ -743,7 +736,7 @@ scope and the plugin rules.
   byte for byte from a full 40-character commit SHA into `.claude/skills/<upstream name>/` and are never edited, except
   for the marked project note of the Kotlin backend skills.
 - Provenance: for the DCB skill, a project-owned `README.md` beside the copied files records the source, the pinned
-  commit, the licence, the approval and the verify and update steps; it is the only place where that commit is written.
+  commit, the licence, the approval and the verify steps; it is the only place where that commit is written.
   For the Kotlin backend skills it is the pin file `config/agent-skills/kotlin-backend-agent-skills.properties`, the
   only place of that commit and of the blob id of every skill.
 - Project note: each Kotlin backend `SKILL.md` carries one block between the marker comments
@@ -870,17 +863,10 @@ Only these files under `.claude/` are tracked:
 [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#tracked-files-d-39-amending-aidev-03) owns the rule that only
 these files are tracked. The GSD installation and `settings.local.json` stay ignored.
 
-**Adding a project skill.** Name it without the `gsd-` prefix, because the GSD installer prunes entries with that prefix.
-Then change these places together: the exception in `.gitignore`, the allow-list of the `claude-tracking` step in
-`scripts/doctor.sh` with a test case in `scripts/test-doctor.sh`, ADR-0043 and the AIDEV-02 and AIDEV-03
-lines of `.planning/REQUIREMENTS.md`. Write the description as a plain single line, because the GSD generator mangles a
-folded one ([UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). Then regenerate the whole
-`.claude/CLAUDE.md` with a plain `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` run and commit it. The
-`claude-md` lint step ([Lint](#lint)) fails on any difference between the file and the generator's output, so the Project
-Skills table and the other generated sections must come from one run. The embed summaries of the generator are lossy
-([UP-0023](upstream/0023-gsd-claude-md-embed-mode-drops-content.md)).
-Answer the review question of [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md) for the new
-skill before it is committed.
+**Adding a project skill.** The author admits each project skill
+([ADR-0043](adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md)). To add one, ask Claude Code. The
+reconcile-knowledge skill holds the steps, among them the places that change together and the regeneration of
+`.claude/CLAUDE.md`, and you approve the new skill in the pull request.
 
 ## Upstream pull request review
 
@@ -926,23 +912,18 @@ record section `Local CodeRabbit review`. The author confirms that the section i
 and text (ADR-0030).
 
 **Updates.** The pin moves only through a pull request: Renovate proposes a new CLI version from the npm package
-`coderabbit` (never automerged, after the seven-day cooldown) and the pull request body lists the steps.
+`coderabbit` (never automerged, after the seven-day cooldown of ADR-0046). To take it in, name the pull request and ask
+Claude Code to merge it. The update-dependencies skill refreshes `mise.upstream.lock` on the branch and checks it
+against the signed checksums of the vendor, and Claude Code merges after your approval.
 
 The review covers upstream pull requests only. Issue drafts stay with the fresh-agent review and the Codex second opinion
 of [Reviews](#reviews), and CodeRabbit on this repository's own pull requests is a separate decision.
 
 ## Upstream test suites
 
-Before an upstream project's full test suite runs in its clone, align the refs that the suite treats as the base with
-the upstream default branch that the pull request targets, or pin the base the way upstream CI pins it. Otherwise a
-base-relative test fails for a reason that has nothing to do with the change. For gsd-core, set `GSD_EMITTED_BASE` to the
-base commit, as its `test.yml` does with the base of the pull request. The emitted-attribution gate
-(`differential attribution over the real tree`) measures the commits between that base and `HEAD`. Without the variable
-it falls back to the refs `upstream/next`, `origin/next` and `next` of the clone (`baseRefCandidates`, read at the
-upstream `next` on 2026-12-08), and when those lag behind upstream it counts commits that are not part of the branch. The
-case is [UP-0025](upstream/0025-gsd-claude-md-auto-false-manual-edit.md): the first container run failed that test
-because the `next` and `origin/next` of the clone pointed at an older commit, and the rerun with `GSD_EMITTED_BASE` set
-to the base commit passed.
+When Claude Code verifies an upstream fix, it runs the full test suite of the upstream project in the clone. The
+upstream-contribution skill says how it first aligns the base that base-relative tests measure from, so that no test
+fails for a reason outside the change.
 
 ## Notes
 

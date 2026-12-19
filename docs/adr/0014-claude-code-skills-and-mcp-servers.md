@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-19"
 decision-makers: ["repository author"]
 ---
 
@@ -89,15 +89,16 @@ was an option.
 - **Amendment.** AIDEV-01 says that third-party skills are installed as marketplace plugins with nothing copied into
   `.claude/`, and AIDEV-03 limits the tracked `.claude/` files. Both now allow this one vendored skill.
 - **Controls.** The copy is never edited and sits outside the formatters. Its README is the one place of the pin and holds
-  the verify and update steps. The `.gitignore` exception and the `claude-tracking` allow-list of `scripts/doctor.sh` name
-  exactly this directory. `REUSE.toml` resolves the copies to Apache-2.0 with the Axoniq copyright, and `NOTICE` names
-  them. The `agent_skills` mapping is pinned by the whole-file policy of ADR-0004.
+  the verify steps, and the update-dependencies skill holds the update steps. The `.gitignore` exception and the
+  `claude-tracking` allow-list of `scripts/doctor.sh` name exactly this directory. `REUSE.toml` resolves the copies to
+  Apache-2.0 with the Axoniq copyright, and `NOTICE` names them. The `agent_skills` mapping is pinned by the whole-file
+  policy of ADR-0004.
 - **Updates.** No Renovate manager tracks the vendored skill. A custom manager could change only the commit in the
   README, because copying the new files needs post-upgrade commands, which Renovate runs only where its operator allows
   them, so its pull request would leave the pin and the content disagreeing. A tracker of the framework's main branch
   would also propose nearly every framework commit, although the skill has changed in one commit so far. The marketplace
-  plugin pins are updated by hand for the same reason of review. The update is by hand, with the steps and the cadence of the
-  Update section of `.claude/skills/dynamic-consistency-boundaries/README.md`.
+  plugin pins are updated by hand for the same reason of review. The update is by hand, with the steps and the cadence
+  of the update-dependencies skill.
 - **Caveat.** The skill targets the framework's main branch (5.5.0-SNAPSHOT at the pinned commit), while the project
   pins a 5.4 release (the `axon` key of `gradle/libs.versions.toml`). The spike findings skill and the ADRs win where
   they disagree.
@@ -148,7 +149,8 @@ was an option.
   paths.
 - **No automerge for agent tooling.** A Renovate rule keeps the two servers out of every automerge rule. It sits after all of
   them, because later rules win and every Playwright MCP release is a `0.0.N` patch bump that the patch automerge rule for mise
-  tools would otherwise merge unreviewed. The author reads the changelog, runs `claude mcp list` and merges by hand.
+  tools would otherwise merge unreviewed. Claude Code reviews such a pull request through the update-dependencies skill,
+  which reads the changelog and runs `claude mcp list`, and merges it only with the author's approval by name.
 - **Personal servers stay local.** The IntelliJ MCP server and, optionally, the GitHub MCP server are added in local scope and
   documented, never committed.
 
@@ -248,3 +250,8 @@ was an option.
   tracked-files rule and its Confirmation cite the `claude-tracking` allow-list of `scripts/doctor.sh` instead of listing
   the skills, the update of the vendored DCB skill cites the Update section of its README, and the survey cites the
   review criteria of `docs/tooling.md`, their one owner. No decision changed.
+- Update of 2026-12-19 (quick task 261219-p71): the decision that a person approves every MCP server update did not
+  change. Who carries out the review steps follows ADR-0048: Claude Code does, through the update-dependencies skill.
+- Update of 2026-12-19 (quick task 261219-p72): no decision changed. The update steps and the cadence of the vendored
+  DCB skill moved from its README into the update-dependencies skill (ADR-0048). The README keeps the pin, the verify
+  steps and a start line for people, and cites the bullet Updates of the section Vendored skill for the reasons.
