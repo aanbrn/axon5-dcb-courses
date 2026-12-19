@@ -94,7 +94,7 @@
       "quick_id": "261219-gtn",
       "client_id": null,
       "description": "Move the step-by-step procedures out of docs/adr/0030-upstream-publication-after-reviews-and-approval.md (for example \"Search first\", \"Reviews\" and \"Pull request steps\") into the upstream-contribution skill, as ADR-0048 decides (an ADR holds the decision, a skill the procedure; background in .planning/notes/documentation-boundary-between-people-and-agents.md). First sort every section of ADR-0030 by kind of text and keep the decisions and their reasons in the ADR with a dated amendment note (checkAdrs). Remove the duplication between ADR-0030 and the skill so each rule has one owner. Update every reference to the moved text across the repository; records under docs/upstream/ and planning history stay untouched. No link cycle (the link-cycles lint step), ADR-0029 review questions for every touched artifact. Verification: checkAdrs, spotlessCheck, both architecture suites, the full scripts/lint.sh.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [
         "261219-gtk"
       ],
@@ -110,7 +110,7 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 5,
-      "commit": null,
+      "commit": "23a02f31",
       "failure_reason": null
     },
     {
