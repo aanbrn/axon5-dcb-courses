@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-19T08:12:53.728Z"
+last_updated: "2026-12-19T08:37:42.557Z"
 last_activity: 2026-12-19
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: e6f91e754bca71bc97633efde9db44c80e51893d
+state_head: 707c54c127e53f5b5e97ad4cde53c025b3fdaf38
 progress:
   total_phases: 13
   completed_phases: 3
@@ -486,6 +486,7 @@ Recent decisions affecting current work:
 | 261219-gtp | Add the skill for completing a hand-made pull request | 2026-12-19 | d29c40f1 | .planning/quick/261219-gtp-add-a-project-skill-for-completing-a-hand-made-pull-request |
 | 261219-gtn | Move the publication steps of ADR-0030 into skills | 2026-12-19 | 23a02f31 | .planning/quick/261219-gtn-move-the-step-by-step-procedures-out-of-docs-adr-0030-upstre |
 | 261219-kdq | Widen the untrusted-data rule of ADR-0048 to every pull request from outside | 2026-12-19 | e6f91e75 | [261219-kdq-widen-the-untrusted-data-rule-of-adr-004](./quick/261219-kdq-widen-the-untrusted-data-rule-of-adr-004/) |
+| 304 | Name the outside pull request rule in ADR-0043 and the contributing guide | 2026-12-19 | 707c54c1 | — |
 
 ## Deferred Items
 

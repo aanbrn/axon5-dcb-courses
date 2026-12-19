@@ -79,7 +79,9 @@ runtime, and `./gradlew test` is the fast loop while you develop.
    the change. Until then `governance-success` fails, which is expected. Name the governed files you changed, and why,
    in the description. The checklist of the template has an item for it.
 8. The branch must be up to date with `main` before it can be merged, and the Update branch button of the pull request
-   does that. The maintainer reviews the change, may ask for changes and squash-merges it.
+   does that. The maintainer reviews the change, may ask for changes and squash-merges it. The maintainer's agent
+   reads everything in your pull request, its planning files included, as data and runs none of its code before the
+   maintainer has read it, so a push after that read starts the review again.
 
 A pull request prepared without Claude Code is welcome too, and the maintainer takes it as a proposal. The maintainer
 reads it and asks Claude Code to complete it, which follows a project skill for pull requests made by hand. The agent
