@@ -12,8 +12,9 @@ same checks in CI, however it was made. The reasons are in
 
 ## Report a bug or request an enhancement
 
-Use the issue tracker at <https://github.com/aanbrn/axon5-dcb-courses/issues>. Search the open and closed issues first,
-and add to an existing issue rather than opening a duplicate. Questions are welcome there too.
+Issues are open to everyone, and reporting needs no agent. Use the issue tracker at
+<https://github.com/aanbrn/axon5-dcb-courses/issues>. Search the open and closed issues first, and add to an existing
+issue rather than opening a duplicate. Questions and the discussion of a report belong there too.
 
 A bug report names:
 
@@ -35,11 +36,10 @@ private vulnerability reporting. The policy also says what a report should conta
 
 ## Set up your environment
 
-Follow the
-[Quick start of the README](https://github.com/aanbrn/axon5-dcb-courses/blob/main/README.md#quick-start): install mise,
-run `mise install`, run `lefthook install` once per clone and run `./gradlew build`. The
-[tooling page](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/tooling.md) lists every tool and the place
-where its version is declared.
+Follow
+[Getting started on the tooling page](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/tooling.md#getting-started).
+It also installs Claude Code, its plugins and GSD. The tooling page lists every tool and the place where its version is
+declared.
 
 The integration tests and the Qodana gate run in containers, so they need a Docker-compatible engine such as colima or
 Docker Desktop (see
@@ -56,7 +56,11 @@ runtime, and `./gradlew test` is the fast loop while you develop.
    For anything larger, open an issue first and agree on the approach before you write the code. A new dependency or
    tool, and any change to the build, the CI workflows or the checks, always starts with an issue.
 2. Fork the repository and create a branch from `main` in your fork.
-3. Make the change so that it meets the requirements below, and run `./gradlew build` before you push.
+3. Start Claude Code in the clone of your fork and give it the change through the GSD entry point that fits: `/gsd-quick`
+   with a description of a small change, or `/gsd-debug` with a description of a bug. The agent plans the change, makes
+   it so that it meets the requirements below, runs the project's checks and commits it together with its planning
+   files under `.planning/`. It stops to ask when a step needs your decision. Read the result, and run
+   `./gradlew build` before you push.
 4. Open a pull request against `main`. Fill in every section of the
    [pull request template](https://github.com/aanbrn/axon5-dcb-courses/blob/main/.github/PULL_REQUEST_TEMPLATE.md);
    where a section does not apply, write `n/a`, as its comments say. Link the issue.
@@ -76,6 +80,11 @@ runtime, and `./gradlew test` is the fast loop while you develop.
    in the description. The checklist of the template has an item for it.
 8. The branch must be up to date with `main` before it can be merged, and the Update branch button of the pull request
    does that. The maintainer reviews the change, may ask for changes and squash-merges it.
+
+A pull request prepared without Claude Code is welcome too. It is taken as a proposal that the maintainer's agent
+completes before it is merged, and the checks of step 6 apply to it as to any other pull request. See
+[ADR-0048](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0048-documentation-for-people-and-skills-for-agents.md)
+for the reasons.
 
 ## Requirements for a contribution
 
