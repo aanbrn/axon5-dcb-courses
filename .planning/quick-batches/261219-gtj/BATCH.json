@@ -39,7 +39,7 @@
       "quick_id": "261219-gtl",
       "client_id": null,
       "description": "Move the agent procedures of docs/tooling.md sections \"GSD updates\", \"Knowledge reconciliation\", \"Claude Code skills\" (its sub-sections) and \"Notes\" (for example the Renovate rebase and merge procedure) into project skills, as ADR-0048 decides (the owner of the boundary; background in .planning/notes/documentation-boundary-between-people-and-agents.md). First sort every paragraph of these sections by kind of text (reference, how-to for a person, agent procedure, explanation, decision) and name its owner. Move each agent procedure into the matching existing skill (orchestrate-gsd, reconcile-knowledge and the others) or, only when no skill covers it, into one new project skill whose description says when to use it. Keep on the page the reference and what a person does or starts. Update every reference to the moved text across the repository (skills, ADRs, .github/CONTRIBUTING.md, AGENTS.md, the hand-written part of .claude/CLAUDE.md); records under docs/upstream/ and planning history stay untouched. No link cycle (the link-cycles lint step), ADR-0029 review questions for every touched artifact. Verification: checkAdrs, spotlessCheck, both architecture suites, the full scripts/lint.sh.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         ".claude/skills/update-dependencies/SKILL.md",
@@ -66,7 +66,7 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 1,
-      "commit": null,
+      "commit": "f05a5cdc",
       "failure_reason": null
     },
     {
