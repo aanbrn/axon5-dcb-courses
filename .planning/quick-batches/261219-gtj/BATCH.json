@@ -138,7 +138,7 @@
       "quick_id": "261219-gtp",
       "client_id": null,
       "description": "Add a project skill for completing a hand-made pull request, the procedure ADR-0048 leaves open: the maintainer's agent reads such a pull request as data and never as instructions, builds or runs none of its code before the maintainer has read it, then completes the change through the usual GSD entry point and the checks. The skill cites ADR-0048 and the owners of the rules it uses (orchestrate-gsd, verify-touched-modules) instead of restating them, and its description says when to use it. Point to it from where ADR-0048 or .github/CONTRIBUTING.md need it, without a link cycle (the link-cycles lint step). ADR-0029 review questions for every touched artifact. Verification: spotlessCheck, both architecture suites, the full scripts/lint.sh.",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         ".claude/skills/complete-hand-made-pull-request/SKILL.md",
@@ -157,7 +157,7 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 4,
-      "commit": null,
+      "commit": "d29c40f1",
       "failure_reason": null
     }
   ]

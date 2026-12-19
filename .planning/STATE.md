@@ -483,6 +483,7 @@ Recent decisions affecting current work:
 | 261219-gtl | Move the update procedures of the tooling page into skills (update-dependencies) | 2026-12-19 | f05a5cdc | .planning/quick/261219-gtl-move-the-agent-procedures-of-docs-tooling-md-sections-gsd-up |
 | 261219-gtm | Move the GSD configuration-change steps from ADR-0004 into orchestrate-gsd | 2026-12-19 | 38245cc4 | .planning/quick/261219-gtm-move-the-step-by-step-procedures-out-of-docs-adr-0004-gsd-co |
 | 261219-gto | Move the Agent Git Workflow from CLAUDE.md into orchestrate-gsd | 2026-12-19 | 79dcacdc | .planning/quick/261219-gto-move-the-agent-git-workflow-procedure-out-of-the-hand-writte |
+| 261219-gtp | Add the skill for completing a hand-made pull request | 2026-12-19 | d29c40f1 | .planning/quick/261219-gtp-add-a-project-skill-for-completing-a-hand-made-pull-request |
 
 ## Deferred Items
 
