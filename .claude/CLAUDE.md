@@ -557,5 +557,7 @@ here ([ADR-0032](../docs/adr/0032-knowledge-reconciliation-before-a-phase-ships.
   `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md` regenerates the file. A skill gets no routing line, and
   Developer Profile stays GSD's placeholder. The `claude-md` lint step and an edit hook enforce this
   ([ADR-0028](../docs/adr/0028-generated-claude-md-sections.md)).
-- **Coupling and cohesion.** [ADR-0029](../docs/adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md) owns low
-  coupling and high cohesion for every repository artifact, and the review question that checks them.
+- **Coupling and cohesion.** Before you write a rule, a fact or a procedure into any repository artifact, find its
+  owner by [ADR-0029](../docs/adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md) and cite it instead of
+  restating it. A plan that changes repository artifacts names the owner of each rule it touches. ADR-0029 owns the
+  rules of low coupling and high cohesion and the review question that checks them.
