@@ -67,7 +67,8 @@ Seven options, from the least checked to the chosen one and its variants. The nu
 
 Chosen option: "alternative C", a check of the whole tracked scope with a fixed record class, plus one review question.
 It is the only option that catches a cycle when it is written, keeps no list of exceptions beyond the record class
-below, and leaves what a check cannot judge (one purpose, one owner, copies) to a question that has one written text.
+below, and leaves what a check cannot judge (one purpose, a name that states it, one owner, copies) to a question that
+has one written text.
 
 The decision has seven parts: the scope and the owner, four rules, how to choose the direction of a link, what the link
 check reads, what checks program code, the policy for violations that already exist, and the review question in
