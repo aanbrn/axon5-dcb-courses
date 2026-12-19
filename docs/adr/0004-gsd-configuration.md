@@ -381,9 +381,9 @@ What the values mean:
 - `false` is GSD's documented default. GSD passes Claude Code the tier aliases (`opus`, `sonnet`, `haiku`) that
   `model_profile` selects per agent, and Claude Code maps them to its current models.
 - `claude` is the runtime this repository installs GSD for (`--claude --local`, `docs/tooling.md`). Its runtime
-  descriptor declares `dispatch.isolation: harness-worktree`, which the isolated executor dispatches of
-  `.claude/CLAUDE.md` ("Agent Git Workflow") rely on. The project key comes before the per-install marker wherever GSD
-  resolves the runtime.
+  descriptor declares `dispatch.isolation: harness-worktree`, which the isolated executor dispatches of the
+  `orchestrate-gsd` skill ("Executor worktrees") rely on. The project key comes before the per-install marker wherever
+  GSD resolves the runtime.
 
 No behaviour change today: with a clean `~/.gsd/defaults.json` GSD already resolved both values, and `resolve-model`
 returns `opus` for `gsd-planner`, `sonnet` for `gsd-executor` and `haiku` for `gsd-plan-checker` before and after.
