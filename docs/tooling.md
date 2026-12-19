@@ -1017,16 +1017,16 @@ to the base commit passed.
   holds for them ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) gives the reason,
   [UP-0030](upstream/0030-renovate-digest-stability-check-pending.md) the upstream issue and the steps to remove the
   rule). A pending status that Renovate set before the rule existed stays on its commit until Renovate pushes a new
-  one. Ticking the rebase/retry checkbox before a manual merge, as the next bullet asks, replaces it.
+  one.
 - Renovate rebases a pull request that it does not automerge only when the pull request conflicts with `main`. The
   setting is `rebaseWhen: "conflicted"`, set by the last package rule of `renovate.json5` and in
   `vulnerabilityAlerts`. Renovate's default, `auto`, rebased every open pull request whenever `main` moved, because the
   `main` ruleset requires up-to-date branches. Each rebase reran every CI job, including the build-logic TestKit suite
   of about 14 minutes, and on 2026-12-01 Renovate runs queued ahead of project pull requests. Pull requests that
   automerge (D-12) still rebase whenever they fall behind, because platform automerge merges only an up-to-date
-  branch. To merge a manual Renovate pull request, tick its rebase/retry checkbox, wait for CI, then merge. GitHub's
-  Update branch button adds a commit by another author, and Renovate then stops updating the branch. A group pull
-  request that mixes an automerge update with a manual one is never automerged and rebases like its first update.
+  branch. To merge a manual Renovate pull request, name it and ask Claude Code to merge it: the update-dependencies skill
+  holds the steps, which let Renovate rebase the branch first. A group pull request that mixes an automerge update with
+  a manual one is never automerged and rebases like its first update.
   `prHourlyLimit` and `prConcurrentLimit` stay at Renovate's defaults. The first limits only how fast pull requests
   are created, not rebases. The second limits only how many are open, by holding updates back. `commitHourlyLimit`,
   which caps every push including automatic rebases, is the next step if CI still queues.
