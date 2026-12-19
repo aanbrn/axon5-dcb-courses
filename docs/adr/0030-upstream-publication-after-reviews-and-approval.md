@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-19"
 decision-makers:
   [
     "repository author (decisions of 2026-11-25 to 2026-12-12 in the section Publication (UPS-03) of ADR-0013 and its amendments, moved by quick task 261216-ano, 2026-12-16)",
@@ -51,7 +51,11 @@ closes a failure that a maintainer or a public reviewer met, and each rule below
 it.
 
 The decision has six parts: the approval gate, the search that comes first, the texts that maintainers read, the
-reviews, the steps of a pull request and the contract of a fix.
+reviews, pull requests and the contract of a fix.
+
+The steps that carry these decisions out are a procedure of Claude Code, kept in the upstream-contribution skill. The
+author starts the work with a GSD quick task, for example one that drafts the issue of an upstream record or prepares
+its fix, and approves every text and patch before it leaves.
 
 ### The approval gate
 
@@ -126,14 +130,10 @@ texts went to the author.
   invited a pull request; the record was updated on 2026-11-24, but the issue stayed unanswered until 2026-11-28, when
   the experiment the reply waited for was done.
 - **Answer to an approach suggestion.** When a maintainer suggests how to build a fix, the answer is the prepared pull
-  request, opened through the steps below, and not a comment that accepts, promises or designs ahead of it. For this
+  request, and not a comment that accepts, promises or designs ahead of it. For this
   case it replaces the short acknowledgment. Why: on AxonIQ/AxonFramework#5328 (UP-0004) a comment proposed a narrower
   design in prose and promised a new pull request if the maintainer agreed; the maintainer's reply of 2026-12-07 first
   said that the author could try it and then, after a closer look, leaned towards a different design.
-- **Re-requested review.** The publication plan of a response to a CHANGES_REQUESTED review lists the re-request of that
-  review after the push, the body edit and the reply, because the re-request is a separate action from the reply. Why:
-  on open-gsd/gsd-core#7075 (UP-0024) the reply to the CHANGES_REQUESTED review of 2026-12-07 was posted at 05:50Z and
-  the review was requested again separately at 06:02Z.
 
 ### Reviews
 
@@ -142,16 +142,13 @@ texts went to the author.
 - **Codex second opinion.** Every upstream text and every upstream patch also gets a second opinion from Codex, a model
   of another family. It runs as `codex exec` in a read-only sandbox, with a request that says to verify every claim and
   to write in English. It comes in addition to the fresh-agent review and never instead of it, and for a pull request
-  also in addition to the local CodeRabbit review. It runs once the fresh-agent rounds have closed and before the text
-  goes to the author; for a pull request it runs together with the local CodeRabbit review, before the final review of
-  step 6, which then also covers the fixes. Every finding is fixed or answered with a reason. The author approved on
+  also in addition to the local CodeRabbit review. It runs before the text goes to the author. Every finding is fixed or answered with a reason. The author approved on
   2026-12-10 that drafts and patches go to OpenAI through the Codex CLI. Why: the cross-AI review of GSD covers phase
   plans only, and the texts that leave this repository deserve the same check by a model of another family.
 - **Local CodeRabbit review.** Before a pull request goes to an upstream repository that runs CodeRabbit (its recent
   pull requests carry CodeRabbit reviews, or it has a CodeRabbit configuration file), a local CodeRabbit CLI review of
   the patch runs inside the upstream clone, so that the upstream `.coderabbit.yaml` applies, against the merge base with
-  the upstream default branch. It comes in addition to the fresh-agent review and never instead of it. It runs once
-  the review rounds of step 5 have closed and the branch is synced, before the final review of step 6, and it runs
+  the upstream default branch. It comes in addition to the fresh-agent review and never instead of it, and it runs
   again after the fixes until no finding is left unresolved. Each run is recorded in the record section
   `Local CodeRabbit review`, and the author confirms that the section is present when approving the final diff and
   text. Issue drafts stay with the fresh-agent review, and CodeRabbit on this repository's own pull requests is a
@@ -181,38 +178,19 @@ texts went to the author.
   ADR-0044. Why: on 2026-12-11 the issue draft of UP-0031 grew into a source analysis through two review rounds whose
   brief asked for evidence, and the author asked for a plain problem description.
 
-### Pull request steps
+### Pull requests
 
-A pull request to an upstream project passes the same approval gate as an issue and follows these steps. Why: the first
-upstream code contribution, the fix for AxonIQ/AxonFramework#5328 (2026-11-27), showed them to be necessary.
+A pull request to an upstream project passes the same approval gate as an issue. It is prepared in a fork cloned outside
+this repository. It is judged against the upstream project's own code style and against the inspection profile that the
+upstream project commits for IntelliJ IDEA. It goes through independent review rounds and, once the base and the sync
+are final, a last review. It is published only after the author has approved the final diff and text, and the text ends
+with the AI-assistance disclosure.
 
-1. **Fork.** The work happens in a fork cloned outside this repository, on a branch freshly based on the upstream default
-   branch, and the branch is kept in sync with that branch before every verification run and before publication.
-2. **Search first.** Before any code is written, the search of the part Search first runs, with open and draft pull
-   requests that touch the same code included. The shared code that the output of the fix passes through is read first
-   (part The contract of a fix).
-3. **Code style.** The IntelliJ command-line formatter runs with the upstream scheme (`axon_code_style.xml` for Axon
-   Framework) in dry-run mode, with a separate IDE configuration directory so that a running IDE does not interfere.
-   Only the lines the change adds are judged, and untouched legacy formatting is not reformatted.
-4. **Inspection.** Qodana JVM Community runs in diff mode (`--diff-start=<merge base>`) with the inspection profile that
-   the upstream project commits for IntelliJ IDEA (for Axon Framework `.idea/inspectionProfiles/Project_Default.xml`,
-   passed with `--profile-path`), on a separate `git worktree` of the fork, because diff mode checks out the base
-   commit, and the git directory of the repository is mounted into the container so that the worktree resolves. A
-   planted probe (an unused private function in a test class) must be reported before the result counts. Test fixtures
-   that only reflection reads are accepted only by the author's decision. Why: the `qodana.recommended` profile
-   disables its inspections for test sources, so a gate on it says nothing about test code. A planted unused function
-   in a test was not reported during the work on AxonIQ/AxonFramework#5328 on 2026-12-08, and the author chose parity
-   with the IDE (author decisions of 2026-12-08 and 2026-12-09).
-5. **Review rounds.** Each round is the independent fresh-agent review of the part Reviews, on the diff and the issue.
-   Rounds repeat until none finds a major defect, and a control review of the whole branch closes them. While the branch
-   is unpublished, each fix is folded into the commit that introduced the code, with a test that fails without the fix.
-   When the rounds keep finding new layers of the same root problem, they stop and the maintainers are asked about
-   scope (part The contract of a fix).
-6. **Final review.** Once the base and the sync are final, a last review checks the code for regressions after the
-   rebase and checks the pull request text against the code: every claim, table and behaviour list.
-7. **Publication.** The push, the pull request and the comments follow only after the author has approved the final diff
-   and text, and the text ends with the AI-assistance disclosure. A response to a CHANGES_REQUESTED review also
-   re-requests that review (part Texts for maintainers).
+Why: the first upstream code contribution, the fix for AxonIQ/AxonFramework#5328 (2026-11-27), showed each of these
+to be necessary. The inspection profile of the upstream project is the one that counts because the `qodana.recommended`
+profile disables its inspections for test sources, so a gate on it says nothing about test code. A planted unused
+function in a test was not reported during the work on AxonIQ/AxonFramework#5328 on 2026-12-08, and the author chose
+parity with the IDE (author decisions of 2026-12-08 and 2026-12-09).
 
 ### The contract of a fix
 
@@ -233,10 +211,6 @@ upstream code contribution, the fix for AxonIQ/AxonFramework#5328 (2026-11-27), 
   extension, and no broad change of a class hierarchy in core. Why: on AxonIQ/AxonFramework#5328 (UP-0004) the
   maintainer judged on 2026-12-07 that the draft AxonIQ/AxonFramework#5374 brought too many breaking behaviour changes
   for users of `AnnotationBasedTagResolver`, and leaned towards a Kotlin-specific `TagResolver` in the Kotlin module.
-- **Shared code first.** Before a fix is designed, the shared code that its output passes through is read and probed, so
-  that a defect there shows before the design and not in a review round. Why: the shared Markdown write changed the
-  fenced blocks that the fix for UP-0023 keeps whole, and review round 1 found it only after the design; it is reported
-  separately as UP-0028 (open-gsd/gsd-core#7119).
 - **Stop and ask about scope.** When independent review rounds of a fix keep finding new layers of the same root
   problem, the rounds stop, and the maintainers are asked in the issue which scope they want before the pull request is
   opened. Why: on open-gsd/gsd-core#7038 (UP-0023) three review rounds of the prepared fix each found a new input on
@@ -310,3 +284,9 @@ near it is `checkUpstreamRecords`, which requires the section Prior reports once
   (ADR-0029, rule 1). ADR-0044 supersedes that part of this record. This record keeps the brief of a fact pass on an
   upstream issue draft and the author's reading before the approval, and cites ADR-0044 for both rules. No decision
   changed.
+- Update of 2026-12-19 (quick task 261219-gtn): no decision changed. ADR-0048 decides that an ADR holds the decision and
+  a skill holds the procedure that carries it out, so the seven steps of a pull request (fork, search, code style,
+  inspection, review rounds, final review and publication) with every command option, the bullet Re-requested review and
+  the bullet Shared code first moved to the upstream-contribution skill, and the sentences that ordered the Codex
+  second opinion and the local CodeRabbit review against those steps moved with them. The pull request part is now
+  called Pull requests and keeps the decision with its reasons.

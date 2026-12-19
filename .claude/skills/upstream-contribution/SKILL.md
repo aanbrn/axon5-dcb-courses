@@ -13,10 +13,11 @@ record or the issue that prompted it.
 
 - Draft and check every text with the `writing-for-readers` skill first: the pattern of a text for people, the check
   before a draft is shown and the reader pass of the reviews. This skill adds the upstream rules on top of it.
-- ADR-0030 (`docs/adr/0030-upstream-publication-after-reviews-and-approval.md`) is the rule: the approval gate, the
-  search that comes first, the texts that maintainers read, the reviews, the pull request steps 1 to 7 and the contract
-  of a fix. ADR-0044 holds the rules for every text people read: findings judged by their meaning, and clarity confirmed
-  by the author alone. ADR-0013 holds the upstream records and their workaround markers.
+- ADR-0030 (`docs/adr/0030-upstream-publication-after-reviews-and-approval.md`) holds the decisions and their reasons:
+  the approval gate, the search that comes first, the texts that maintainers read, the reviews, pull requests and the
+  contract of a fix. This skill holds the steps that carry them out and restates none of the decisions. ADR-0044 holds
+  the rules for every text people read: findings judged by their meaning, and clarity confirmed by the author alone.
+  ADR-0013 holds the upstream records and their workaround markers.
 - The `independent-reviews` skill holds the steps of the fresh-agent and Codex reviews, and the section Local CodeRabbit
   review of this skill holds the CodeRabbit run. The shapes are `docs/templates/upstream-record.md` and
   `docs/templates/upstream-issue.md`.
@@ -75,9 +76,42 @@ explains or verifies promised behaviour.
 Reason: the UP-0004 resolver grew to about 1900 lines, 47 tests and a body of 1100 words by 2026-12-08, mostly through
 scope added along the way.
 
+## Pull request steps
+
+A pull request passes the approval gate of ADR-0030 (part Pull requests) and goes through these steps in order.
+
+1. **Fork.** Work in a fork cloned outside this repository, on a branch freshly based on the upstream default branch.
+   Sync the branch with that branch before every verification run and before publication.
+2. **Search first.** Before any code is written, run the search of "Before drafting", with the open and draft pull
+   requests that touch the same code included. Then read and probe the shared code that the output of the fix passes
+   through, before the fix is designed, so that a defect there shows before the design and not in a review round.
+   Reason: the shared Markdown write changed the fenced blocks that the fix for UP-0023 keeps whole, and review round 1
+   found it only after the design; it is reported separately as UP-0028 (open-gsd/gsd-core#7119).
+3. **Code style.** Run the IntelliJ command-line formatter with the upstream scheme (`axon_code_style.xml` for Axon
+   Framework) in dry-run mode, with a separate IDE configuration directory so that a running IDE does not interfere.
+   Judge only the lines the change adds, and never reformat untouched legacy formatting.
+4. **Inspection.** Run Qodana JVM Community in diff mode (`--diff-start=<merge base>`) with the inspection profile that
+   the upstream project commits for IntelliJ IDEA (for Axon Framework `.idea/inspectionProfiles/Project_Default.xml`,
+   passed with `--profile-path`). Run it on a separate `git worktree` of the fork, because diff mode checks out the base
+   commit, and mount the git directory of the repository into the container so that the worktree resolves. Plant a
+   probe, an unused private function in a test class, and count the result only when the run reports it. Test fixtures
+   that only reflection reads are accepted only by the author's decision. Reason: ADR-0030 (part Pull requests).
+5. **Review rounds.** Each round is the fresh-agent review of the `independent-reviews` skill, on the diff and the
+   issue. Repeat the rounds until none finds a major defect, and close them with a control review of the whole branch.
+   While the branch is unpublished, fold each fix into the commit that introduced the code, with a test that fails
+   without the fix. When the rounds keep finding new layers of the same root problem, stop and ask the maintainers about
+   scope, as ADR-0030 says (part The contract of a fix, bullet Stop and ask about scope). Once the rounds have closed
+   and the branch is synced, run the local CodeRabbit review (section "Local CodeRabbit review") and the Codex second
+   opinion (the `independent-reviews` skill) together, and run CodeRabbit again after the fixes.
+6. **Final review.** Once the base and the sync are final, run a last review that checks the code for regressions after
+   the rebase and checks the pull request text against the code: every claim, table and behaviour list. It also covers
+   the fixes of the Codex and CodeRabbit reviews.
+7. **Publication.** Push, open the pull request and comment only after the author approved the final diff and text, and
+   end the text with the disclosure footer. The publication plan of "Approval and publication" lists the re-request of a
+   review.
+
 ## Verification
 
-- Qodana runs as ADR-0030 says in step 4 of its pull request steps.
 - When a record claims a root cause that can be isolated from the framework, prove the mechanism with a plain
   reproduction outside it and keep it in the record. Reason: UP-0002, whose plain JDK 25 reproduction shows that a stage
   after a composed failure sees a `CompletionException` caused by the original exception, while a direct failed future
@@ -136,6 +170,10 @@ MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
   with its trade-off and the decision asked (or the sentence that all local findings are fixed), every item that widens
   the contract, listed on its own as ADR-0030 says (part The contract of a fix, bullet Widening the contract), and the
   publication plan: push, pull request, body edit, reply and the re-requested review.
+- The publication plan of a response to a CHANGES_REQUESTED review lists the re-request of that review after the push,
+  the body edit and the reply, because the re-request is a separate action from the reply. Reason: on
+  open-gsd/gsd-core#7075 (UP-0024) the reply to the CHANGES_REQUESTED review of 2026-12-07 was posted at 05:50Z and the
+  review was requested again separately at 06:02Z.
 - Before `gh issue create`, `gh issue comment` or `gh pr create`, join every hand-wrapped paragraph and list item into
   one line. Leave code blocks untouched and check that the words are unchanged. Reason: GitHub renders a single newline
   as a line break, and AxonIQ/AxonFramework#5372 had to be edited on 2026-12-04.
