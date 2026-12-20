@@ -170,6 +170,7 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Cite ADR-0041 in governance/governed-paths.txt and drop its consumer list — [todo file](.planning/todos/pending/2026-12-20-cite-adr-0041-in-governance-governed-paths-txt-and-drop-its.md)
 - [2026-12-20] [tooling] Declare one repositoryRoot extension for the convention plugins — [todo file](.planning/todos/pending/2026-12-20-declare-one-repositoryroot-extension-for-the-convention-plug.md)
 - [2026-12-20] [ci] Derive the Qodana module directories from the settings project list — [todo file](.planning/todos/pending/2026-12-20-derive-the-qodana-module-directories-from-the-settings-proje.md)
+- [2026-12-20] [docs] Document the CI secrets and how to rotate them — [todo file](.planning/todos/pending/2026-12-20-document-the-ci-secrets-and-how-to-rotate-them.md)
 - [2026-12-20] [tooling] Drop the back-mention and stale CLI stamps from independent-reviews — [todo file](.planning/todos/pending/2026-12-20-drop-the-back-mention-and-stale-cli-stamps-from-independent.md)
 - [2026-12-20] [tooling] Drop the copied spike sources from the spike-findings skill — [todo file](.planning/todos/pending/2026-12-20-drop-the-copied-spike-sources-from-the-spike-findings-skill.md)
 - [2026-12-20] [docs] Drop the link back to the README from .github/SECURITY.md — [todo file](.planning/todos/pending/2026-12-20-drop-the-link-back-to-the-readme-from-github-security-md.md) — Needs Keep the words, drop the link.
