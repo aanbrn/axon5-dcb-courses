@@ -255,3 +255,7 @@ was an option.
 - Update of 2026-12-19 (quick task 261219-p72): no decision changed. The update steps and the cadence of the vendored
   DCB skill moved from its README into the update-dependencies skill (ADR-0048). The README keeps the pin, the verify
   steps and a start line for people, and cites the bullet Updates of the section Vendored skill for the reasons.
+- Update of 2026-12-20 (quick task 261220-rqq): no decision changed. The Review criteria of `docs/tooling.md` gained the
+  selection criteria of the todo of 2026-12-10 and the findings of the agent skills survey. The verdicts of that survey,
+  with its architecture track and its A/B trials, are on the page
+  [agent-skills-survey.md](../agent-skills-survey.md).
