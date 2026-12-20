@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-20T06:04:23.316Z"
+last_updated: "2026-12-20T12:17:31.254Z"
 last_activity: 2026-12-20
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 81b9691632c6d856981af75fb9d2f25375088b71
+state_head: e28d2bea7080e60e7a0fc502aeac360acd60f3ff
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-20 - Completed quick task 261220-b9r: Fix the twenty defects found by the ADR-0029 audit
+Last activity: 2026-12-20 - Completed quick task 261220-ovo: Make validation, the cheaper plan checker and the Renovate note rule permanent
 
 Progress: [██░░░░░░░░] 23%
 
@@ -596,6 +596,7 @@ Recent decisions affecting current work:
 | 261220-b9r | Fix the twenty defects found by the ADR-0029 audit | 2026-12-20 | 4f96272b | [261220-b9r-fix-the-twenty-defects-found-by-the-adr-](./quick/261220-b9r-fix-the-twenty-defects-found-by-the-adr-/) |
 | 311 | ADR-0029: file a copied piece of knowledge as one todo at its owner | 2026-12-20 | 9937d605 | — |
 | 312 | Skip Spring Boot 4.2.0 in Renovate and wait for 4.2.1 | 2026-12-20 | 81b96916 | — |
+| 261220-ovo | Make validation, the cheaper plan checker and the Renovate note rule permanent | 2026-12-20 | e28d2bea | [261220-ovo-make-validation-the-cheaper-plan-checker](./quick/261220-ovo-make-validation-the-cheaper-plan-checker/) |
 
 ## Deferred Items
 
