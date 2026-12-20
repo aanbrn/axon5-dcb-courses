@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-19"
+date: "2026-12-20"
 decision-makers: ["repository author (decision D-14 and the planner web-search setting)"]
 ---
 
@@ -101,6 +101,11 @@ The chosen options are the decisions under Decision Outcome. The rejected altern
     generation instead of preventing the copies, and it depends on the session remembering the step.
 36. Accepting the codebase map as a generated summary that names its owners. The copies stay and drift whenever an owner
     changes.
+37. Leaving the plan checker to the `adaptive` profile, which resolves it to `haiku` at effort `low`. Its findings
+    there were often wrong ([UP-0031](../upstream/0031-gsd-plan-checker-tracer-task-type.md) records one that recurs),
+    and every quick task and every batch item now pays for its checks.
+38. `opus`, the tier of the planner, for the plan checker. It compares a plan with its sources up to twice per quick
+    task, so `opus` would multiply the cost of every quick task without a measured need.
 
 ## Decision Outcome
 
@@ -385,8 +390,9 @@ What the values mean:
   `orchestrate-gsd` skill ("Executor worktrees") rely on. The project key comes before the per-install marker wherever
   GSD resolves the runtime.
 
-No behaviour change today: with a clean `~/.gsd/defaults.json` GSD already resolved both values, and `resolve-model`
-returns `opus` for `gsd-planner`, `sonnet` for `gsd-executor` and `haiku` for `gsd-plan-checker` before and after.
+This reports the measurement of 2026-11-30. With a clean `~/.gsd/defaults.json` GSD already resolved both values, and
+`resolve-model` returned `opus` for `gsd-planner`, `sonnet` for `gsd-executor` and `haiku` for `gsd-plan-checker` before
+and after. [The plan checker decision](#decision-the-plan-checker-runs-on-sonnet) changed the last value later.
 
 The residual: the other keys of the merge list that this file leaves unset, for example `context_window` and
 `response_language`, can still come from a machine's defaults. Since 2026-12-05 the file sets `model_overrides` and
@@ -419,6 +425,28 @@ The reasons: the readers named under Why take the map as their picture of the co
 not know yet (Phase 4 adds services), and hand edits of the map between remaps produced copies of rules that other
 artifacts own. A regenerated document keeps its citations and the lines routed by hand through the
 codebase map citations skill of the `agent_skills` table above.
+
+### Decision: the plan checker runs on sonnet
+
+One key names the agent `gsd-plan-checker`: `model_overrides` sets it to `"sonnet"`. Claude Code proposed it on
+2026-12-19, when the author made `--validate` the rule for every quick task and batch, and the author approved it the
+same day.
+
+Why: the plan checker compares a plan with its sources before anything runs. It used to check phase plans only. Since
+the `--validate` rule it also checks every quick task and every batch item, up to twice per task, when a revision
+follows its findings. Under the `adaptive` profile it ran on `haiku` at effort `low`, and its findings there were often
+wrong: each wrong finding cost a revision round or a Force proceed. `sonnet` is the tier that the `adaptive` profile
+already gives the executor and the verifier. Options 37 and 38 record the alternatives.
+
+How it reaches the agent: `model_overrides` is read per spawn, as
+[the codebase mapper decision](#decision-the-codebase-mapper-runs-on-opus-at-high-effort) says, so the override covers
+every spawn of the checker, the plans of a phase included. Its effort stays as GSD ships it in the agent file, so no
+`effort` key is set and no sync is needed.
+
+The measurement of 2026-12-20: `resolve-model` for `gsd-plan-checker` returned `haiku` before the change and `sonnet`
+after it, and the mapper still resolved to `opus`.
+
+Cost: a check costs more than on `haiku`. The author accepted this with the `--validate` rule.
 
 ### Decision: Codex is the default cross-AI reviewer
 
@@ -494,6 +522,7 @@ Why: an independent model family should review the plans in `/gsd-review --phase
 - A codebase map costs several times more than with the shipped defaults, it is regenerated at the start of every phase,
   so the cost recurs once per phase, and a GSD update review must check that the mapper's effort override survives.
   Every mapper spawn loads the codebase map citations skill.
+- Plan checks cost more per run, in every phase plan and every quick task, because the checker runs on `sonnet`.
 - `runtime` and `resolve_model_ids` no longer depend on the machine that runs GSD. The other keys GSD merges from
   `~/.gsd/defaults.json` still do, and only doctor's warning shows them.
 - Every `/gsd-review` and convergence run sends planning artifacts to OpenAI and needs the Codex CLI on `PATH` with a
@@ -532,6 +561,12 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   files in the codebase mapper decision. The decisions those texts held now stand in the policy decision: the reason
   for every non-obvious key is recorded here, a key that GSD writes at runtime is never committed or copied into the
   policy, and both files are governed paths. No decision changed.
+- Updated on 2026-12-20 (recorded by quick task 261220-ovo): Claude Code proposed on 2026-12-19, and the author approved
+  the same day, that the plan checker runs on `sonnet` through `model_overrides`, which the new decision "the plan
+  checker runs on sonnet" records with options 37 and 38, the consequence about the cost of the checks and the revisit
+  trigger "The plan checker". On 2026-12-20 `resolve-model` for `gsd-plan-checker` returned `haiku` before the change and
+  `sonnet` after it, and the decision about the runtime and the model-ID mode now says that its own `resolve-model`
+  results are those of 2026-11-30. No other decision changed.
 
 ### When to revisit
 
@@ -559,6 +594,8 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   stops reaching the agent file, when a map at `high` still infers instead of reading, when the cost of a full map per
   phase becomes a problem, when a remap still brings back copies of owned rules although the mappers load the skill, or
   when GSD offers its own way to instruct the mappers or to regenerate a document from its committed version.
+- The plan checker: revisit when a GSD release changes the checker's default model or effort under `adaptive`, when its
+  findings on `sonnet` are still mostly wrong (then weigh option 38), or when the cost of the checks becomes a problem.
 - The default reviewer: revisit when a newer Codex model is available (change `models.codex` and read its
   `context_window` again), when Codex adds a dedicated effort option or drops `-c`, when a GSD release changes the
   Codex lane (default effort, window, timeout or arguments; check this during the GSD update review of the
