@@ -694,8 +694,9 @@ targets before anything changes.
 ## Claude Code skills
 
 Each third-party skill is vetted and approved before it is enabled, and the Survey below records the verdict for every
-candidate of the stack areas. [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#skills-d-40-aidev-01) owns the vetting, the survey
-scope and the plugin rules.
+candidate of each technology area.
+[ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#skills-d-40-aidev-01) owns the vetting, the survey scope and
+the plugin rules.
 
 ### How skills are installed
 
@@ -785,7 +786,7 @@ A candidate that passes those six points is then selected by these criteria:
 11. Propose replacing an installed skill when a better one exists.
 12. Re-select the skill set at the start of every phase.
 
-The agent skills survey added four more criteria:
+Four more criteria cover cases that the points above leave open:
 
 13. Reject a skill that needs a project note overriding most of it. The `transaction-consistency-designer` verdict
     under [Kotlin backend skills](#kotlin-backend-skills) is the precedent.
