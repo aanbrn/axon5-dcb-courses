@@ -122,9 +122,8 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
             )
         }
         // The decorator above resolves the recorder only when the storage engine is first built, which can be long
-        // after
-        // the application started. This guard resolves it at start, so that a missing recorder stops the application at
-        // once instead of at the first command.
+        // after the application started. This guard resolves it at start, so that a missing recorder stops the
+        // application at once instead of at the first command.
         registry.registerComponent(
             ComponentDefinition.ofType(RecorderGuard::class.java)
                 .withBuilder { RecorderGuard() }

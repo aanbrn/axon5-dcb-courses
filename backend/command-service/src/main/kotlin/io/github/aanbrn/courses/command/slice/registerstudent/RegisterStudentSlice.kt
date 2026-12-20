@@ -25,10 +25,10 @@ import org.springframework.stereotype.Component
  *
  * The consistency boundary of the decision is the events tagged `student=<id>` of type [StudentRegistered], and nothing
  * else (see [criteria]). The model is created by a forced creator without a payload, so it is always initialised, even
- * when no event exists yet. A plain `@EntityCreator` without a payload does not do that in Axon Framework 5.4.2:
- * without an event it yields no entity, and the handler fails with an `EntityNotFoundException`. Forced creation
- * matters for a first registration: the store still hands the decision a consistency marker, and the append carries a
- * condition that rejects a concurrent registration of the same ID.
+ * when no event exists yet. A plain `@EntityCreator` without a payload does not do that (UP-0014): without an event it
+ * yields no entity, and the handler fails with an `EntityNotFoundException`. Forced creation matters for a first
+ * registration: the store still hands the decision a consistency marker, and the append carries a condition that
+ * rejects a concurrent registration of the same ID.
  */
 // UPSTREAM: UP-0005 The id type is `UUID`, not `StudentId`, because `@TargetEntityId` on a value-class property
 // resolves the unboxed UUID. Kotlin code in the entity still sees `StudentId`.

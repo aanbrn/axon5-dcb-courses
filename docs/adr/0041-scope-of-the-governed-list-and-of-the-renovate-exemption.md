@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-20"
 decision-makers:
   [
     "repository author (decisions of 2026-11-24 in quick tasks 261124-eum, 261124-gju and 261124-hbh, recorded in ADR-0003, moved by quick task 261216-k90, 2026-12-16)",
@@ -44,7 +44,7 @@ exemption leaves out.
 ## Decision Outcome
 
 Chosen option: "the list covers the required jobs' configuration and launchers and `courses.kotlin-library`, and the
-exemption never covers the pins named in `NEVER_EXEMPT_PATHS`", because then no unlabelled edit relaxes a required gate
+exemption never covers the pins that `never_exempt_reason` names", because then no unlabelled edit relaxes a required gate
 while CI stays green, no release that runs in the maintainer's Claude Code session is adopted unreviewed, and Renovate's
 other version bumps still pass without the label.
 
@@ -60,11 +60,12 @@ Three rules follow, one for each option:
   unlabelled edit to it could switch a required build-job gate off while CI stays green. The other module convention
   plugins and every module's own build script stay outside, because under isolated projects they cannot reach the root
   project's governance tasks.
-- **A pin in `NEVER_EXEMPT_PATHS` never takes the exemption.** The list sits in `scripts/governance/check-pr.sh`, and a
-  path on it needs the label whatever its diff, so its bump waits for a human merge. `governance/gsd-version` is on it
-  because the pin selects the GSD release whose hooks and agents run in the maintainer's Claude Code session, so the
-  bump is adopted only after a human has reviewed the release. `.qodana/axon-plugin.properties` is on it under the rule
-  that [ADR-0018](0018-qodana-profile-and-axon-framework-plugin.md#the-axon-framework-plugin) owns. Every other governed
+- **A pin that `never_exempt_reason` names never takes the exemption.** The function sits in
+  `scripts/governance/check-pr.sh` and prints the reason of each pin it names, and a path it names needs the label
+  whatever its diff, so its bump waits for a human merge. `governance/gsd-version` is one of them because the pin
+  selects the GSD release whose hooks and agents run in the maintainer's Claude Code session, so the bump is adopted
+  only after a human has reviewed the release. `.qodana/axon-plugin.properties` is the other, under the rule that
+  [ADR-0018](0018-qodana-profile-and-axon-framework-plugin.md#the-axon-framework-plugin) owns. Every other governed
   path takes the exemption on a diff that `check-pr.sh` counts as version-only.
 
 ### Consequences
@@ -92,3 +93,7 @@ is told that the pin is never exempt. The `governance-success` job runs `check-p
   jobs' configuration and launchers in quick task 261124-gju, and `courses.kotlin-library` in quick task 261124-hbh.
   ADR-0003 recorded them as Consequences until quick task 261216-k90 moved them here on 2026-12-16, so that each ADR has
   one reason to change (ADR-0029). This ADR supersedes that part of ADR-0003.
+- Updated on 2026-12-20 (quick task 261220-b9r): no decision changed. The list of never-exempt pins, the array
+  `NEVER_EXEMPT_PATHS`, became the function `never_exempt_reason` of `check-pr.sh`, so that the failure message prints
+  the reason of the pin it names: the GSD hooks for `governance/gsd-version`, the Qodana gate for the Axon Framework
+  plugin pin.

@@ -437,6 +437,22 @@ assert_body "push protection off, --apply" "PATCH $R" \
   '.security_and_analysis.secret_scanning_push_protection.status == "enabled"
     and (.security_and_analysis | has("secret_scanning") | not)'
 
+# A security key that the script has no endpoint for fails the run before any write, drift in another key included, so a
+# declared setting is never ignored without a word. The script runs from a copy whose settings file declares the key.
+fresh
+make_state "$FX" '.security_and_analysis.secret_scanning_push_protection.status = "disabled"'
+mkdir -p "$TMP/unknown/scripts" "$TMP/unknown/.github/rulesets"
+cp "$APPLY" "$TMP/unknown/scripts/apply-github-settings.sh"
+cp "$RULESET" "$TMP/unknown/.github/rulesets/main.json"
+jq '.security.code_scanning_default_setup = "configured"' "$SETTINGS" >"$TMP/unknown/.github/repository-settings.json"
+REAL_APPLY=$APPLY
+APPLY="$TMP/unknown/scripts/apply-github-settings.sh"
+run_apply "$FX" --apply --repo owner/repo
+APPLY=$REAL_APPLY
+assert_code "an unknown security key, --apply" 1
+assert_out "an unknown security key, --apply" "security\.code_scanning_default_setup"
+assert_writes "an unknown security key, --apply" ""
+
 fresh
 make_state "$FX" . . error
 run_apply "$FX" --check --repo owner/repo

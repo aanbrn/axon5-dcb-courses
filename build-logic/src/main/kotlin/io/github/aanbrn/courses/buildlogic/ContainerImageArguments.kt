@@ -15,7 +15,9 @@ import org.gradle.process.CommandLineArgumentProvider
  * in the catalog, or another external address, re-runs the tests instead of reusing a cached result. A plain
  * `systemProperty(name, provider)` would hide that dependency from the task's cache key.
  *
- * The property names are the contract with `:test-support`, which reads them back in `ContainerImages`.
+ * The property names are the contract with `:test-support`, whose `ContainerImages` reads `axonserver` and `postgres`.
+ * `ryuk` is passed only so that a change of its image is an input of the test task: Testcontainers takes the Ryuk image
+ * from the `TESTCONTAINERS_RYUK_CONTAINER_IMAGE` environment variable that `courses.test-suites` sets.
  */
 abstract class ContainerImageArguments : CommandLineArgumentProvider {
 

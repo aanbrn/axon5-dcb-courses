@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package io.github.aanbrn.courses.contracts.kernel.fixtures
+package io.github.aanbrn.courses.contracts.kernel
 
 import com.fasterxml.uuid.Generators
 import com.fasterxml.uuid.UUIDClock

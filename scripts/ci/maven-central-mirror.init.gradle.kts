@@ -3,10 +3,7 @@
 // Spotless takes every comment above the first statement for the licence header and rewrites it, so this explanation
 // sits below that statement's annotation.
 //
-// CI only. The workflow installs this script into the runner's Gradle user home, `init.d/`, after setup-gradle in
-// every Gradle job. Besides that, GradleFixture passes it with `--init-script` to the TestKit fixture builds of the
-// `functional-test` job when COURSES_TESTKIT_MAVEN_MIRROR is set, which only that job's `Functional tests` step does.
-// Nothing else applies it, so local builds, local fixture builds and Renovate read exactly the repositories the
+// CI only. Local builds, local fixture builds and Renovate never apply it, so they read exactly the repositories the
 // settings files declare. See docs/adr/0016-ci-dependency-downloads.md.
 //
 // It puts Google's Maven Central mirror first in the plugin repositories and the dependency repositories of every build

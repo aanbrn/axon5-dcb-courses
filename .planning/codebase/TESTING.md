@@ -409,7 +409,7 @@ ConflictRetryingCommandBus(bus, conflictRetryPolicy(properties, SplittableRandom
 (`backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/CollectingDecisionRecorder.kt`,
 `backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetryTest.kt`)
 - Replace collaborators with small fakes. Put fakes that several modules or suites share in `testFixtures`
-  (`CollectingDecisionRecorder`, `AppendBarrier`, `ArrivalBarrier`, `ClockedUuidV7Generator`). Keep a fake that one
+  (`CollectingDecisionRecorder`, `AppendBarrier`, `ArrivalBarrier`). Keep a fake that one
   test needs as a private nested class of that test (`ScriptedBus`).
 - Make randomness, clocks and executors injectable through constructor or function parameters with production
   defaults, and pass a seeded or test-owned one in tests (`conflictRetryPolicy(properties, SplittableRandom(SEED))`,
@@ -439,7 +439,7 @@ val course = CourseId.random()
 // Fixed readable IDs where a value is compared between runs (golden files, failure messages)
 private val course = TestIds.courseId(1)
 
-// Property-based generators from the kernel fixtures
+// Property-based generators of the kernel test source set (`IdArbs.kt`)
 runBlocking<Unit> { checkAll(Arb.courseId()) { id -> CourseId.parse(id.toString()) shouldBe id } }
 
 // Real contention with every thread released at once
@@ -453,8 +453,7 @@ val ids = inParallel(THREADS) { List(ROUNDS / THREADS) { CourseId.random() } }.f
   `java-test-fixtures` in that module's `plugins` block. Every suite of the module sees them automatically. Other
   modules consume them with `testImplementation(testFixtures(project(":contracts-kernel")))`, declared per suite
   (`backend/command-service/build.gradle.kts`).
-  - Kernel: `TestIds`, `Arb.courseId()` (`IdArbs.kt`), `inParallel` (`InParallel.kt`), `ClockedUuidV7Generator`,
-    `shouldBeUuidV7` (`UuidV7Assertions.kt`) in
+  - Kernel: `TestIds`, `inParallel` (`InParallel.kt`), `shouldBeUuidV7` (`UuidV7Assertions.kt`) in
     `backend/contracts/kernel/src/testFixtures/kotlin/io/github/aanbrn/courses/contracts/kernel/fixtures/`.
   - Command service: `CommandServiceFixture` (`create`, `keyed`), `shouldHaveAppended`, `CommandServiceTestApplication`
     (`onAxonServer`, `inMemory`, `send`, `submitDecision`), `SliceRegistrations.kt` (`registerCommandSlices`),

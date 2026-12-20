@@ -23,7 +23,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
   - UP-0015: the conflicting event is read again with back-off.
   - UP-0018 and UP-0021: the project's own `ConflictRetryingCommandBus` and a `CommandOverloadedException` that extends the base class of `CommandExecutionException`.
 - Files:
-  - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:92,115,144-147`
+  - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:92,115,143-146`
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt:49`
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt:65,195,229`
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt:35,92,165`
@@ -58,18 +58,13 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Impact: Every Kotlin-module task runs for a module with no code. That covers detekt, Dokka, `checkTestFixtures` and `checkStaleSuppressions*`. `checkTestFixtures` fails the module if it gains `testFixtures` before `main` (ADR-0010).
 - Fix approach: Put the first query contract into it in Phase 4. That code goes in `src/main`.
 
-**Comment lines broken mid-sentence:**
-- Issue: Three `//` comment blocks were wrapped badly, which leaves one word alone on a line:
-  - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:124-127` (`after`)
-  - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/IdempotencyInterceptor.kt:79-81` (`This`)
-  - `build-logic/src/main/kotlin/courses.governance.gradle.kts:106-108` (`its`)
-
-  Other formatter artefacts in showcase code:
+**Formatter artefacts in showcase code:**
+- Issue: ktfmt leaves these shapes in code that is meant as a reference:
   - `DecisionCaptureEngine.kt:345-347`: `@Suppress(` is split over three lines with the reason trailing.
   - `IdempotencyInterceptor.kt:73-78`: `runCatching { ... }.getOrElse` is split.
   - `ConditionalAppendIntegrationTest.kt:87-89`: `.map {\n it.await()\n}`.
-- Impact: The impact is cosmetic, but this is reference-quality code. ktfmt does not reflow `//` comments, so nothing catches the broken wraps.
-- Fix approach: Re-wrap the comments by hand to 120 columns. Where ktfmt splits a statement because a trailing comment is too long, move the comment onto its own line above the statement.
+- Impact: The impact is cosmetic, but this is reference-quality code.
+- Fix approach: Where ktfmt splits a statement because a trailing comment is too long, move the comment onto its own line above the statement.
 
 **Infrastructure code outweighs domain code:**
 - Issue: The code splits up as follows:
@@ -184,7 +179,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Test coverage: No test compares the two mappers. `CommandServiceComponentTest` does not reference `coursesJsonMapper`.
 
 **Retry executor shutdown:**
-- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:174-217`
+- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:173-216`
 - Why fragile: After `shutdown`, the executor rejects new retries, and the caller gets a `RejectedExecutionException` (`ConflictRetry.kt:152-157`). After `SHUTDOWN_WAIT_SECONDS = 10`, or on interrupt, `shutdownNow` drops pending retries, and their callers never complete, as the KDoc states. The pool size is fixed at `THREADS = 4` and cannot be configured through `ConflictRetryProperties`.
 - Safe modification: Keep the executor's shutdown at `Phase.EXTERNAL_CONNECTIONS`. When `shutdownNow` drops tasks, complete their futures exceptionally rather than leaving them pending. That requires keeping the `retried` futures reachable from the scheduled tasks. Expose the pool size through `ConflictRetryProperties` before anyone needs to change it.
 - Test coverage: `ConflictRetryTest.kt:173,184` covers retries rejected by a stopped executor. `ConflictRetryExecutorTest` covers `close`. No test covers tasks dropped after the timeout.
@@ -196,7 +191,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Test coverage: `DecisionRecordPublisherTest` covers a full queue and failed appends. `DecisionRecordPublisherEdgesTest:63` covers records offered after close. Neither has a case for records still queued when the worker is interrupted.
 
 **Restoring idempotent outcomes by reflection:**
-- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/CommandOutcomes.kt:23-29,66-101`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/IdempotencyInterceptor.kt:105-132`
+- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/CommandOutcomes.kt:23-29,66-101`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/IdempotencyInterceptor.kt:104-131`
 - Why fragile: Replayed results are built with kotlin-reflect from the sealed result type. That type must have exactly one `object` success and one case whose only parameter is a `RejectionCode`. If a result's success carried a payload, such as a created ID, the first resend would fail at runtime rather than at compile time. `STATE_CHANGING_COMMANDS` is a hand-maintained list.
 - Safe modification: Add every new command to `STATE_CHANGING_COMMANDS` and keep its result shape. `CommandOutcomesTest` fails when a contracts command is missing from the list or has the wrong shape.
 
@@ -303,7 +298,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 **Retries dropped after the shutdown timeout:**
 - What's not tested: Futures left pending when `ConflictRetryExecutor.close()` reaches `shutdownNow`.
-- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:192-207`, `backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/ConflictRetryExecutorTest.kt`
+- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:191-206`, `backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/ConflictRetryExecutorTest.kt`
 - Risk: Callers hang while the application stops.
 - Priority: Low
 

@@ -94,15 +94,11 @@ kotlin.target.compilations.configureEach {
     tasks.named("check") { dependsOn(typeResolvedDetekt) }
 
     // The detekt plugin hands detekt a Kotlin language and API version only when the compile task sets one, and the
-    // modules set none, so detekt's own compiler analysed the code at its own version: detekt 2.0.0-alpha.7 runs on
-    // Kotlin 2.4.10, while the module compiler runs at the default of the Kotlin Gradle plugin. Code written for the
-    // newer language (name-based destructuring, the Uuid factories that need no opt-in at API 2.5) then came back as
-    // compiler errors in detekt's analysis. So detekt gets the versions the compile task uses: the explicit ones, or
-    // the plugin default, and an API version that follows the language version as the compiler defaults it.
-    // `-Xname-based-destructuring=only-syntax` is a bridge for detekt alone, the compiler stays free of experimental
-    // flags (#121): Kotlin 2.5 made that mode stable and its default, but Kotlin 2.4.10 still marks it experimental.
-    // Remove the flag in the pull request that moves detekt to a release whose analysis runs on Kotlin 2.5 or later
-    // (2.0.0-alpha.8 is the first); Kotlin 2.5 accepts it silently, so nothing else forces its removal.
+    // modules set none, so detekt's own compiler analyses the code at its own version, which can be older than the
+    // module compiler's. Code written for the newer language (name-based destructuring, the Uuid factories that need no
+    // opt-in at API 2.5) then comes back as compiler errors in detekt's analysis. So detekt gets the versions the
+    // compile task uses: the explicit ones, or the plugin default, and an API version that follows the language
+    // version as the compiler defaults it.
     val compileOptions = compilation.compileTaskProvider.map { it.compilerOptions }
     val effectiveLanguageVersion: Provider<KotlinVersion> =
         compileOptions.flatMap { it.languageVersion }.orElse(KotlinVersion.DEFAULT)
@@ -117,12 +113,6 @@ kotlin.target.compilations.configureEach {
         languageVersion.convention(effectiveLanguageVersion.map { it.version })
         apiVersion.convention(
             compileOptions.flatMap { it.apiVersion }.orElse(effectiveLanguageVersion).map { it.version },
-        )
-        // `freeCompilerArgs` is @Incubating in detekt, and Qodana's UnstableApiUsage gate allows no suppression, so the
-        // property is set by name.
-        setProperty(
-            "freeCompilerArgs",
-            compileOptions.flatMap { it.freeCompilerArgs }.map { it + "-Xname-based-destructuring=only-syntax" },
         )
     }
 

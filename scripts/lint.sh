@@ -221,7 +221,7 @@ latin_rg() {
 
 step_latin_script() {
   (
-    work=$(mktemp -d) || exit 1
+    work=$(mktemp -d "${TMPDIR:-/tmp}/latin-script.XXXXXX") || exit 1
     trap 'rm -rf "$work"' EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
@@ -1042,7 +1042,7 @@ step_eol() {
   fi
   # The subshell owns the temporary index, so an interrupt (Ctrl-C, a runner cancellation) removes it as well.
   (
-    temp_index=$(mktemp) || exit 1
+    temp_index=$(mktemp "${TMPDIR:-/tmp}/eol-index.XXXXXX") || exit 1
     trap 'rm -f "$temp_index"' EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
@@ -1086,7 +1086,7 @@ step_compose() {
 # Lint section). GH_TOKEN and GITHUB_TOKEN are never decoyed: no test sees a token.
 step_shell_tests() {
   (
-    work=$(mktemp -d) || exit 1
+    work=$(mktemp -d "${TMPDIR:-/tmp}/shell-tests.XXXXXX") || exit 1
     trap 'rm -rf "$work"' EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM

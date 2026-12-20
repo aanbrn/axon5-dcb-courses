@@ -1,12 +1,6 @@
 ---
 name: verify-touched-modules
-description: >
-  Verification that every code-changing agent of this repository runs before it commits. Use after editing Kotlin
-  sources, Gradle scripts, build-logic or the documents the architecture rules read, before every commit, before
-  marking a finding fixed or a task done, and when the hook or scripts/lint.sh reports a Vale or typos finding. It maps
-  the touched files to the Gradle check of each module, the architecture suite, the coverage rules and the Qodana
-  gate, forbids suppressions and baselines, says how to wait for a gate and what to report, and orders the fixes of a
-  prose finding.
+description: Verification that every code-changing agent of this repository runs before it commits. Use after editing Kotlin sources, Gradle scripts, build-logic or the documents the architecture rules read, before every commit, before marking a finding fixed or a task done, and when the hook or scripts/lint.sh reports a Vale or typos finding. It maps the touched files to the Gradle check of each module, the architecture suite, the coverage rules and the Qodana gate, forbids suppressions and baselines, says how to wait for a gate and what to report, and orders the fixes of a prose finding.
 ---
 
 # Verify touched modules

@@ -127,7 +127,7 @@ the checks that enforce a rule are named where they exist. Before committing, ru
 - Compile with `allWarningsAsErrors`, `-Xjsr305=strict` and `-Xjspecify-annotations=strict`, on the JDK that
   `.java-version` names (`build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts`). build-logic also compiles
   with `allWarningsAsErrors` (`build-logic/build.gradle.kts`).
-- detekt 2.0.0-alpha.6 runs with the rule set of ADR-0035 in `config/detekt/detekt.yml`, type-resolved on every
+- detekt (catalog key `detekt`) runs with the rule set of ADR-0035 in `config/detekt/detekt.yml`, type-resolved on every
   compilation (`detektMain`, `detektTest`, `detektTestFixtures`, `detektComponentTest`, `detektIntegrationTest`,
   `detektArchitectureTest`, `detektFunctionalTest`).
 - Dokka runs as part of `check` and fails on warnings (`dokka { dokkaPublications.html { failOnWarning.set(true) } }`),

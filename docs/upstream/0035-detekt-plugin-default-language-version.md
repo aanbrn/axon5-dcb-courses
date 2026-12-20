@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/detekt/detekt/issues/9992", "https://github.com/detekt/detekt/pull/9993"]
 reported: "2026-12-14"
-updated: "2026-12-15"
+updated: "2026-12-20"
 ---
 
 # UP-0035: detekt's Gradle plugin analyses at detekt's own Kotlin version when the build sets none
@@ -31,8 +31,8 @@ by the fix of this record. Name-based destructuring (`(val prefix, val uuid) = .
 reported as `the feature "name based destructuring" is experimental and should be enabled explicitly`, because Kotlin
 2.5 made it stable and Kotlin 2.4.10, which detekt 2.0.0-alpha.7 bundles, still marks it experimental. It made up 178 of
 the 181 errors counted in that run, and no language version clears it: detekt's compiler 2.4.10 reports the feature as
-experimental whatever version it is given (the control run below shows it), so it needs the bridge flag described under
-Workaround until detekt itself runs on Kotlin 2.5. The other 3 errors are the `Uuid.generateV4` and `Uuid.generateV7`
+experimental whatever version it is given (the control run below shows it), so it needed the bridge flag described under
+Workaround until detekt itself ran on Kotlin 2.5. The other 3 errors are the `Uuid.generateV4` and `Uuid.generateV7`
 factories, reported as `this declaration needs opt-in` because they need no opt-in at API version 2.5. They disappear
 when detekt is given language and API version 2.5, which is the fix this record prepares, and that is why the
 reproduction below uses the `Uuid` factories.
@@ -207,9 +207,9 @@ the tasks without type resolution; it concerns other tasks and another source of
 ## Workaround
 
 `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts` hands each type-resolved detekt task the versions the
-compile task uses. Lines 107-108 define `effectiveLanguageVersion` as the compile task's `languageVersion` with the
-fallback `orElse(KotlinVersion.DEFAULT)`, line 116 holds the marker `UPSTREAM: UP-0035` on its own line, line 117 sets
-the task's `languageVersion` convention from it, and lines 118-120 set the `apiVersion` convention to the compile task's
+compile task uses. Lines 103-104 define `effectiveLanguageVersion` as the compile task's `languageVersion` with the
+fallback `orElse(KotlinVersion.DEFAULT)`, line 112 holds the marker `UPSTREAM: UP-0035` on its own line, line 113 sets
+the task's `languageVersion` convention from it, and lines 114-116 set the `apiVersion` convention to the compile task's
 API version, falling back to the effective language version, which is what the compiler does when it sets none.
 
 Observed in this repository on 2026-12-14 (HEAD `c6b2c844`, detekt 2.0.0-alpha.7, Kotlin Gradle plugin 2.5.0, no module
@@ -223,9 +223,9 @@ Gradle plugin (2.5) lies inside what detekt 2.0.0-alpha.7 accepts, so the task r
 `DetektCompilerErrorGate` (docs/tooling.md) fails the type-resolved tasks of this repository when the header comes back,
 so the symptom cannot return unnoticed.
 
-The bridge flag in the same block is a separate matter: it covers the destructuring errors that the version fix cannot
-clear on detekt 2.0.0-alpha.7, and its own removal trigger is stated in the code comment (a detekt release whose analysis
-runs on Kotlin 2.5 or later, 2.0.0-alpha.8 being the first). It is not part of this record and stays as it is.
+The bridge flag that the same block passed on the observed command line was a separate matter: it covered the
+destructuring errors that the version fix cannot clear on detekt 2.0.0-alpha.7. It was not part of this record, and it
+left on 2026-12-20 (quick task 261220-b9r), when detekt 2.0.0-alpha.8 analysed the modules without it.
 
 - `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts`: the `languageVersion` and `apiVersion` conventions of
   the type-resolved detekt task (one `UPSTREAM: UP-0035` marker).
@@ -235,7 +235,7 @@ runs on Kotlin 2.5 or later, 2.0.0-alpha.8 being the first). It is not part of t
 A detekt release whose plugin, when the compile task sets no language version, hands the type-resolved task the language
 version that the compiler uses by default (as far as the CLI accepts it), and an API version that follows it, observed as
 in How to verify removal. This record's own pull request or another change may bring it. Then delete the two
-conventions, `effectiveLanguageVersion` and the marker, and keep `compileOptions`, which the bridge flag still uses.
+conventions, `effectiveLanguageVersion`, `compileOptions` and the marker.
 
 ## How to verify removal
 
