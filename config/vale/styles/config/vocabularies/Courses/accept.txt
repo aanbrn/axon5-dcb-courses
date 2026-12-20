@@ -16,10 +16,13 @@ cspell
 (?i)decompil(?:e|es|ed|ing)
 detekt
 Develocity
+Diataxis
 (?i)diffable
+Dilger
 Docker Compose
 Dokka
 (?i)dotfiles?
+Dymitruk
 Dynamic Consistency Boundar(?:y|ies)
 Edsger
 Gathier
@@ -45,6 +48,8 @@ Liberica
 Liskov
 logback
 mise
+Nygard
+Ousterhout
 Paketo
 Pellegrini
 (?i)pipx
