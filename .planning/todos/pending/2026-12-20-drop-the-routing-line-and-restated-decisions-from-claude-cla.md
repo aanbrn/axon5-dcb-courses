@@ -1,0 +1,39 @@
+---
+created: 2026-12-20T12:00:00.000Z
+title: Drop the routing line and restated decisions from .claude/CLAUDE.md
+area: tooling
+severity: minor
+files:
+  - .claude/CLAUDE.md:476-481
+  - .claude/CLAUDE.md:487-488
+  - .claude/CLAUDE.md:511-512
+  - .claude/CLAUDE.md:537
+  - .claude/skills/orchestrate-gsd/SKILL.md:14
+  - .planning/PROJECT.md:131
+  - .planning/codebase/ARCHITECTURE.md:261
+---
+
+## Problem
+
+The hand-written part of `.claude/CLAUDE.md` (outside the GSD markers) breaks questions 2 and 3 of ADR-0029:
+
+- `:511-512` "**Worktree procedures.** ... are steps of the Orchestrate GSD skill" is a routing line to a skill, which
+  the file's own rule at `:537` "A skill gets no routing line" forbids; `orchestrate-gsd` uses CLAUDE.md rules
+  (`SKILL.md:14`, `:218`, `:228`, `:276`), so the pair is a plain-text two-way link.
+- Decision Precedence (`:476-481`) restates Key Decisions that `.planning/PROJECT.md` and the ADRs own (for example
+  `:478` "Container images come from Cloud Native Buildpacks (CICD-02, ADR-0008)", owner `.planning/PROJECT.md:131`).
+- The Build Rules fixture bullet (`:487-488`) and the generated line from `.planning/codebase/ARCHITECTURE.md:261`
+  "**Test fixtures hold only test helpers (ADR-0010).**" state the same rule twice.
+
+ADR-0029 audit T-12.
+
+## Solution
+
+Delete the Worktree procedures bullet. Reduce Decision Precedence to the precedence rule and the decision IDs. Keep the
+fixture rule in Build Rules (its declared home) and reduce the ARCHITECTURE.md line to a citation, then run `node
+.claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`. The Working Rule texts on linting and waiting are handled by
+"Make the pre-commit verification skill the one owner of its rules" and "Make .claude/CLAUDE.md the one owner of the
+waiting rule".
+
+Depends on "Split shipping, CI triage and outside changes out of orchestrate-gsd" (the skill then cites CLAUDE.md one
+way). Verification: `mise x -- scripts/lint.sh` (claude-md and link-cycles steps). Size S.
