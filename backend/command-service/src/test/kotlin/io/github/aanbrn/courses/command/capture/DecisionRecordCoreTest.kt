@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test
  * The core of the decision record: the position a decision's knowledge ends at, also when it appended nothing, and the
  * rejection code that reaches the record through the processing context.
  *
- * The decisions run over an in-memory event store, with no container. The record core is persisted by the publisher of
- * a later plan, so these tests pin exactly the values it will store.
+ * The decisions run over an in-memory event store, with no container. The publisher persists the record core, so these
+ * tests pin exactly the values it stores.
  */
 class DecisionRecordCoreTest {
     private val recorder = CollectingDecisionRecorder()

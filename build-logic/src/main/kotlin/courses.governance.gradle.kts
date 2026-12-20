@@ -105,8 +105,7 @@ val checkToolingInventory =
 
 // The expected text is the rendering of every compose image of the catalog through `ComposeVersions.images`, the same
 // function `generateComposeVersions` (courses.root) uses. The catalog is read at configuration time as a plain value:
-// its
-// contents are settings-level constants and a changed catalog already invalidates the configuration cache.
+// its contents are settings-level constants and a changed catalog already invalidates the configuration cache.
 val composeImages = ComposeVersions.images(the<VersionCatalogsExtension>().named("libs"))
 val checkComposeVersions =
     tasks.register<GeneratedFileCheck>("checkComposeVersions") {

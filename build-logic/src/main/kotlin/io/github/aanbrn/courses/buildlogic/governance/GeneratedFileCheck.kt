@@ -19,8 +19,7 @@ import org.gradle.api.tasks.TaskAction
  * Fails the build when a committed, generated file differs from the text its generator would write now.
  *
  * The check is generic on purpose: it knows the [expected] text, the committed [actual] file and the [fixCommand] that
- * regenerates it, and nothing about what the file is. `checkComposeVersions` uses it for `compose/versions.env`
- * (INFRA-09), and the `.env.example` check (INFRA-17) is a second instance.
+ * regenerates it, and nothing about what the file is.
  *
  * The comparison is byte for byte, so a committed file that a formatter reflowed is stale as well. A missing [actual]
  * file fails Gradle's own input validation, which names the file.
