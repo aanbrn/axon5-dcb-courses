@@ -280,6 +280,14 @@
       groupName: "spring-boot",
     },
     {
+      // The author decided on 2026-12-20 to wait for the first patch release of the 4.2 line, because Axon
+      // Framework and Testcontainers sit on top of Spring Boot and a .0 release usually gets fixes in its .1.
+      // Remove this rule in the pull request that takes 4.2.1.
+      description: "Spring Boot: skip 4.2.0 and wait for 4.2.1",
+      matchPackageNames: ["org.springframework.boot:*", "org.springframework.boot.*"],
+      allowedVersions: "!/^4\\.2\\.0$/",
+    },
+    {
       // The Jackson BOM is aligned explicitly in :platform and may move ahead of the version
       // Spring Boot manages, so fixes and security releases need not wait for a Spring Boot release.
       description: "Jackson (aligned independently of Spring Boot)",
