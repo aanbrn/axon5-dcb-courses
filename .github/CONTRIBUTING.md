@@ -56,11 +56,11 @@ runtime, and `./gradlew test` is the fast loop while you develop.
    For anything larger, open an issue first and agree on the approach before you write the code. A new dependency or
    tool, and any change to the build, the CI workflows or the checks, always starts with an issue.
 2. Fork the repository and create a branch from `main` in your fork.
-3. Start Claude Code in the clone of your fork and give it the change through the GSD entry point that fits: `/gsd-quick`
-   with a description of a small change, or `/gsd-debug` with a description of a bug. The agent plans the change, makes
-   it so that it meets the requirements below, runs the project's checks and commits it together with its planning
-   files under `.planning/`. It stops to ask when a step needs your decision. Read the result, and run
-   `./gradlew build` before you push.
+3. Start Claude Code in the clone of your fork and give it the change through the GSD entry point that fits:
+   `/gsd-quick --validate` with a description of what is true when the small change is done, or `/gsd-debug` with a
+   description of a bug. The agent plans the change, makes it so that it meets the requirements below, runs the
+   project's checks and commits it together with its planning files under `.planning/`. It stops to ask when a step
+   needs your decision. Read the result, and run `./gradlew build` before you push.
 4. Open a pull request against `main`. Fill in every section of the
    [pull request template](https://github.com/aanbrn/axon5-dcb-courses/blob/main/.github/PULL_REQUEST_TEMPLATE.md);
    where a section does not apply, write `n/a`, as its comments say. Link the issue.

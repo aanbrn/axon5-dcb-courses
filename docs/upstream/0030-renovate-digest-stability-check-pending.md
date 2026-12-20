@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/renovatebot/renovate/issues/45236", "https://github.com/renovatebot/renovate/pull/46645"]
 reported: "2026-08-12"
-updated: "2026-12-17"
+updated: "2026-12-20"
 ---
 
 # UP-0030: Renovate's branch-stage release-age check stays pending for good on Docker digest and pin-digest updates
@@ -91,7 +91,9 @@ A package rule in `renovate.json5` sets `statusCheckWhen` to `{ minimumReleaseAg
 data source and the update types `digest` and `pinDigest`. Renovate then posts no `renovate/stability-days` status for
 those updates. Nothing else changes: the lookup-stage hold does not read the option, `stabilityStatus` itself is not
 touched, and this repository keeps `prCreation` at its default and automerges no Docker update, so the other readers of
-`stabilityStatus` do not matter here. The pull request body says why the status is absent.
+`stabilityStatus` do not matter here. The reason for the missing status is written in
+[ADR-0046](../adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) and in the Notes of `docs/tooling.md`, and the
+pull request carries no note about it.
 
 - Not `minimumReleaseAgeBehaviour` set to `timestamp-optional`, the workaround that the upstream issue suggests. The
   lookup stage reads the same setting, so it would also let a digest without a push time pass: the GHCR images, and any

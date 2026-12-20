@@ -205,9 +205,6 @@
       matchDatasources: ["docker"],
       matchUpdateTypes: ["digest", "pinDigest"],
       statusCheckWhen: { minimumReleaseAge: "never" },
-      prBodyNotes: [
-        "Renovate posts no `renovate/stability-days` check for a Docker digest or pin-digest update, because its branch-stage check cannot see the age of a digest. The seven-day cooldown still applies, as Renovate proposes such an update only after the registry has reported its tag pushed at least seven days earlier (ADR-0046).",
-      ],
     },
 
     // Generated sidecar lockfiles of the mise npm and pipx tools: their versions are managed through
