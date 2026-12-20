@@ -132,7 +132,8 @@
   "runtime": "claude",
   "resolve_model_ids": false,
   "model_overrides": {
-    "gsd-codebase-mapper": "opus"
+    "gsd-codebase-mapper": "opus",
+    "gsd-plan-checker": "sonnet"
   },
   "effort": {
     "agent_overrides": {

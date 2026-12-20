@@ -1,6 +1,6 @@
 ---
 name: orchestrate-gsd
-description: How the orchestrating session runs GSD workflows where this project refines them. Use it when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when .planning/config.json changes, when a CI check or the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, when shipping a phase, quick task or docs branch, or when a workflow suggests the next step.
+description: How the orchestrating session runs GSD workflows where this project refines them. Use it when starting or proposing a quick task or batch, when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when .planning/config.json changes, when a CI check or the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, when shipping a phase, quick task or docs branch, or when a workflow suggests the next step.
 ---
 
 # Orchestrate GSD
@@ -18,6 +18,26 @@ When the verifier's MVP mode guard refuses a phase, because its `**Mode:** mvp` 
 user story, stop and ask the author. Going past the guard is a deviation. The fix is that Mode line, changed through
 `/gsd-phase` and never by hand. Reason: the verifications of phases 1 and 2 went past that guard; author decision of
 2026-12-14.
+
+## Starting a quick task or batch
+
+This is the procedure behind the rule "Starting quick tasks" of `.claude/CLAUDE.md`, "Working Rules".
+
+1. Add `--validate` to every `/gsd-quick` and `/gsd-quick-batch` that you start or propose, also when the Next Up block
+   of a workflow, a todo or a plan names the command without it. `/gsd-quick --full` includes the flag, and
+   `/gsd-quick-batch` rejects `--full`.
+2. When the author starts one of these commands without the flag, say so before the workflow goes on and ask whether to
+   start it again with `--validate`. The workflow reads its flags only from the command line, and turning the mode on
+   inside a run would be a deviation.
+3. Write the description, and each item of a batch, as the end state: what is true when the work is done, the owner of
+   each rule it touches (the Working Rule "Coupling and cohesion"), and the commands that prove it. Name places to edit
+   only as examples. The planner derives the `must_haves` from this text, and the plan checker and the verifier check
+   against them, so a list of places lets work outside the list pass unseen.
+
+Reason: neither command reads a default from `.planning/config.json` (`workflow.plan_check` and `workflow.verifier`
+apply to phases), so only the flag turns the checks on. Batch 261219-gtj named the sections to move instead of its end
+state, and its executors found agent procedures that no item covered, which took batch 261219-p70 to finish; author
+decision of 2026-12-19.
 
 ## Plan checker
 

@@ -317,11 +317,13 @@ mise x -- scripts/lint.sh
   `latin-script` (letters outside the Latin script in every tracked file, see **Latin script** below), `claude-md` (the
   generated sections of `.claude/CLAUDE.md` against their sources, see **Generated CLAUDE.md sections** below),
   `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below), `eol` (line endings and
-  attributes, checked on a copy of the index), `renovate`, `compose` (validates the compose files) and `shell-tests`
-  (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the environment of a runner, see **Shell
-  tests** below). Each step but `latin-script`, `claude-md` and `link-cycles` holds the command that the job ran as a
-  separate workflow step before 2026-12-10. Name steps to run only those, for example
-  `mise x -- scripts/lint.sh typos vale`; they still run in the order above. `--skip <step>` runs every step except the
+  attributes, checked on a copy of the index), `renovate` (validates the configuration, then checks each of its
+  pull request notes against the note rule of the update-dependencies skill), `compose` (validates the compose files)
+  and `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the environment of a
+  runner, see **Shell tests** below). Each step but `latin-script`, `claude-md` and `link-cycles` holds the command
+  that the job ran as a separate workflow step before 2026-12-10, and `renovate` also runs its note check after that
+  command. Name steps to run only those, for example `mise x -- scripts/lint.sh typos vale`; they still run in the order
+  above. `--skip <step>` runs every step except the
   named one (repeatable, and not combined with step names); the output and the summary name each excluded step.
   `--list` prints the step ids and `--print-tools` prints the mise tools the job installs.
 - **Local fallbacks.** Three checks cannot always run on a developer machine, and each one prints a notice and appears in
