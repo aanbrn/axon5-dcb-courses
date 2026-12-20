@@ -23,15 +23,13 @@ user story, stop and ask the author. Going past the guard is a deviation. The fi
 
 This is the procedure behind the rule "Starting quick tasks" of `.claude/CLAUDE.md`, "Working Rules".
 
-1. Add `--validate` to every `/gsd-quick` and `/gsd-quick-batch` that you start or propose, also when the Next Up block
-   of a workflow, a todo or a plan names the command without it. `/gsd-quick --full` includes the flag, and
-   `/gsd-quick-batch` rejects `--full`.
+1. The rule holds also when the Next Up block of a workflow, a todo or a plan names the command without the flag.
+   `/gsd-quick-batch` rejects `--full`, so a batch always takes `--validate`.
 2. When the author starts one of these commands without the flag, say so before the workflow goes on and ask whether to
    start it again with `--validate`. The workflow reads its flags only from the command line, and turning the mode on
    inside a run would be a deviation.
-3. Write the description, and each item of a batch, as the end state: what is true when the work is done, the owner of
-   each rule it touches (the Working Rule "Coupling and cohesion"), and the commands that prove it. Name places to edit
-   only as examples. The planner derives the `must_haves` from this text, and the plan checker and the verifier check
+3. The description, and each item of a batch, also names the owner of each rule it touches (the Working Rule "Coupling
+   and cohesion"). The planner derives the `must_haves` from this text, and the plan checker and the verifier check
    against them, so a list of places lets work outside the list pass unseen.
 
 Reason: neither command reads a default from `.planning/config.json` (`workflow.plan_check` and `workflow.verifier`

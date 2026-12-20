@@ -323,9 +323,9 @@ mise x -- scripts/lint.sh
   runner, see **Shell tests** below). Each step but `latin-script`, `claude-md` and `link-cycles` holds the command
   that the job ran as a separate workflow step before 2026-12-10, and `renovate` also runs its note check after that
   command. Name steps to run only those, for example `mise x -- scripts/lint.sh typos vale`; they still run in the order
-  above. `--skip <step>` runs every step except the
-  named one (repeatable, and not combined with step names); the output and the summary name each excluded step.
-  `--list` prints the step ids and `--print-tools` prints the mise tools the job installs.
+  above. `--skip <step>` runs every step except the named one (repeatable, and not combined with step names); the
+  output and the summary name each excluded step. `--list` prints the step ids and `--print-tools` prints the mise
+  tools the job installs.
 - **Local fallbacks.** Three checks cannot always run on a developer machine, and each one prints a notice and appears in
   the summary. Without a GitHub token (`GH_TOKEN`, `GITHUB_TOKEN` or `gh auth token`), `zizmor` runs with `--offline`
   and skips its online audits. Without docker or its compose plugin, `compose` is skipped. While tracked files differ
