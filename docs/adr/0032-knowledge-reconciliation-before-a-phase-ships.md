@@ -43,10 +43,10 @@ Before a phase ships, the orchestrator runs the project skill `reconcile-knowled
 GSD and each checkout installs, delivers the call. Its source is
 `governance/gsd-capabilities/reconcile-knowledge/capability.json`: one contribution for the `orchestrator` role at
 `ship:pre` (in `/gsd-ship`, before the phase branch is pushed), an inline fragment that names the skill, no `when`, no
-configuration key and no gate. Its `engines.gsd` range is `>=1.24.0 <1.25.0`. The range is capped on purpose: a GSD
-minor update then turns the hook into a deliberate review item of the pin pull request, because the loop and
-contribution contract can change between releases. The skill owns the procedure, the author's approval of every change
-included.
+configuration key and no gate. Its `engines.gsd` range, held only in that source, accepts the pinned GSD minor release
+and stops below the next one. The range is capped on purpose: a GSD minor update then turns the hook into a deliberate
+review item of the pin pull request, because the loop and contribution contract can change between releases. The skill
+owns the procedure, the author's approval of every change included.
 
 `.planning/config.json` is untouched, so `checkGsdConfigPolicy` is unaffected. `features.global_learnings` stays unset
 and therefore off, and `features.graduation` is unchanged. Graduation promotes recurring clusters across phases with its

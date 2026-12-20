@@ -7,7 +7,7 @@
   "requires": [],
   "version": "1.0.0",
   "engines": {
-    "gsd": ">=1.24.0 <1.25.0"
+    "gsd": ">=1.25.0 <1.26.0"
   },
   "runtimeCompat": {
     "supported": ["*"],
