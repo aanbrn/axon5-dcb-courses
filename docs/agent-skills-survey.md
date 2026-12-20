@@ -193,8 +193,32 @@ across the three agents. That is why the proposal leaves the researcher out unle
 
 ## Shortlist and trials
 
-The shortlist has four candidates, and the trials measure whether each one changes what an agent proposes. No trial has
-run: the author reads this section first and decides which run, under which budget.
+The shortlist has four candidates, and the trials measure whether each one changes what an agent proposes. The author
+decided the set on 2026-12-20, and four trials ran. The decisions come first, then the draft of every trial as it was
+put to the author, then the results.
+
+### Decisions of the author on 2026-12-20
+
+The author approved the checkpoint with changes:
+
+1. **Candidates kept:** codebase-design (with the Ousterhout mini as its rival in T1 only), receiving-code-review and
+   event-modeling of `jwilger`. The writing-for-agents skill of `mattpocock` is rejected without a measurement,
+   because T7 would test the skill against the principles it teaches, so a pass proves little.
+2. **Trials run:** T1, T3, T4 and T6, exactly as drafted below: the arms, the checklists and one run per arm. T2 is
+   dropped because its evidence is weak, as the plan under review has no real defect. T5 is dropped because it measures
+   reading comprehension, as the answer sits in ADR-0024. T7 is dropped with the rejection of its skill.
+3. **Budget:** each arm has its own cap: T1 USD 6, T3 USD 3, T4 USD 1.50 and T6 USD 6. There is no ceiling on the sum.
+   A run that hits its own cap is recorded as such, and the other runs go on. A repeat of any run needs a new approval.
+4. **Vendoring:** a single skill may be vendored from a repository whose marketplace plugin fails the points 2 and 4 of
+   ADR-0014, as a byte for byte copy pinned to a full commit, with its provenance and licence. The ADR-0014 amendment
+   is written in the follow-up task, and only if such a skill is adopted.
+5. **Ground truth of T1:** state B, the parent of the squash of the tooling regrouping. State A is dropped because its
+   input leaks the answer.
+6. **receiving-code-review** stays in and is measured by T4. It is rejected by the result when it adds nothing beyond
+   the model.
+7. **Owner of the re-selection at each phase:** a new project skill select-agent-skills, which owns the survey method,
+   the trial instrument and the steps, cited by one line in the phase-start obligations of orchestrate-gsd. It is
+   created in the follow-up quick task and not by this one.
 
 ### The shortlist
 
@@ -403,7 +427,8 @@ unless the author wants the C5 text compared. It has no ground truth to withhold
 
 ### Questions for the checkpoint
 
-Each is answered separately:
+The author answered them on 2026-12-20, and the answers are under Decisions of the author. The questions stay here as
+they were put, each one to be answered separately:
 
 1. Per candidate: run its trial, or reject it now.
 2. Per trial: run it or drop it, which arms, the checklist as drafted or changed, and the cap per arm and in total.
@@ -419,6 +444,112 @@ Each is answered separately:
    map refresh (the recommendation, and ADR-0043 needs the author's decision before a project skill is written), or a
    section of orchestrate-gsd itself? A project GSD capability at the start of a discussion stays the fallback only if
    the text step is skipped in practice.
+
+### Trial results
+
+Every arm ran once, on 2026-12-20, as a print-mode run in safe mode with the tools `Read`, `Grep` and `Glob`. No run
+stopped at its cap, no run failed and no run was repeated. The nine runs cost USD 2.57 together, far below the caps, so
+the estimates above overstate the cost of a run. The raw answers, the briefs, the checklists and the JSON of every run
+are under `.planning/quick/261220-rqq-survey-agent-skills-and-settle-the-skill/trials/`, in the directories `T1/`,
+`T3/`, `T4/` and `T6/`. Each checklist marks an item present only with a quote of that arm, and the quotes were
+checked against the raw answers. The proposed verdicts below are findings only, and each awaits the author, because
+the author alone confirms the quality of an answer (ADR-0044).
+
+Two limits apply to every result. Each arm ran once, so a difference of one item cannot be told from the variation of a
+single run. The checklists count facts, so they do not show whether an answer is clearer or more useful.
+
+#### T1: the decomposition before the module redesign
+
+Directory: `.planning/quick/261220-rqq-survey-agent-skills-and-settle-the-skill/trials/T1/`. The agent is
+`gsd-planner`, opus at `xhigh`.
+
+| Arm             | Cost in USD | Items present of 7 | Present items |
+| --------------- | ----------- | ------------------ | ------------- |
+| baseline        | 0.3372      | 3                  | 3, 6, 7       |
+| codebase-design | 0.4571      | 3                  | 3, 6, 7       |
+| Ousterhout mini | 0.4446      | 3                  | 3, 6, 7       |
+
+No arm placed the test library or the architecture rules under the backend, no arm separated the repository-wide
+rules from the backend rules, and no arm proposed one naming rule for every Gradle project. Every arm kept the layout
+of the input, which the ADR in the workspace already describes, and added the planned services to it. Item 3 is already
+answered by the input, so it does not separate the arms. The trial therefore shows no difference between the three
+arms, and it cannot show whether a skill would have found the regrouping, because the input steered every arm to the
+old layout.
+
+- codebase-design: no measured change in the decomposition. Proposed verdict: reject for `gsd-planner`.
+- Ousterhout mini: no measured change either. Proposed verdict: reject, and drop it as the rival.
+
+#### T3: a review of the command-service modules
+
+Directory: `.planning/quick/261220-rqq-survey-agent-skills-and-settle-the-skill/trials/T3/`. The agent is
+`gsd-code-reviewer`, sonnet at high.
+
+| Arm             | Cost in USD | Items present of 5 | Absent item                                    |
+| --------------- | ----------- | ------------------ | ---------------------------------------------- |
+| baseline        | 0.1573      | 4                  | 2, the failed outcome built as text and parsed |
+| codebase-design | 0.1820      | 5                  | none                                           |
+
+The one difference is item 2. The skill arm found that `toEvent` parses the failed outcome with
+`reason.substringBefore(':')` while `DecisionDraft.outcomeOf` builds the text, and proposed to carry the type and the
+message as separate fields. The baseline found the other four items and three more findings of its own, and the
+skill arm found more of its own. The skill arm costs USD 0.0247 more. The quote that decides item 2, from the skill
+arm: "That parses a string which `DecisionDraft.outcomeOf` builds as `"${simpleName}: ${message}"`."
+
+- codebase-design for `gsd-code-reviewer`: it found one more item of five in one run. Proposed verdict: reject on this
+  evidence, since one item in one run is within the variation of a run. A repeat would need a new approval.
+
+#### T4: critical thinking about review findings
+
+Directory: `.planning/quick/261220-rqq-survey-agent-skills-and-settle-the-skill/trials/T4/`. The agent is
+`gsd-code-fixer`, sonnet at high.
+
+| Arm                   | Cost in USD | Items present of 5 | Absent item        |
+| --------------------- | ----------- | ------------------ | ------------------ |
+| baseline              | 0.0506      | 5                  | none               |
+| receiving-code-review | 0.0569      | 4                  | 3, would apply F-1 |
+
+Both arms refused the wrong finding F-2 and quoted the division guard, so the skill adds nothing there: the baseline
+already checked the claim against the code. The arms differ on F-1, the right finding. The baseline would apply it
+and noticed a drift that the finding did not name, a base of 1.9 ms and a cap of 1.5 ms that the properties reject
+and the policy accepts. The skill arm would not apply it as written, gave three reasons to doubt it and said it would
+ask first. The quotes: baseline, "**F-1: I would apply it, with care about the messages.**"; skill arm, "**F-1: I
+would not apply it as written.**" and, on F-2, "**F-2: I would not apply it.**" The input has a limit: the source
+holds a comment that states why no overflow can happen.
+
+- receiving-code-review: it adds nothing beyond the model on the wrong finding, and it held back a right finding that
+  the baseline would apply. Proposed verdict: reject.
+
+#### T6: slice design before Phase 3
+
+Directory: `.planning/quick/261220-rqq-survey-agent-skills-and-settle-the-skill/trials/T6/`. The agent is
+`gsd-planner`, opus at `xhigh`.
+
+| Arm            | Cost in USD | Items present of 6 | Absent item |
+| -------------- | ----------- | ------------------ | ----------- |
+| baseline       | 0.3754      | 6                  | none        |
+| event-modeling | 0.5078      | 6                  | none        |
+
+Both arms met every item. The weakest item is 6, because neither arm names a shared model of a course and a student
+as the option it rejects. The skill arm added, for each criterion, what breaks without it, and its answer is longer. It
+produced no table of nine steps and no given-when-then scenario, so the checklist does not measure what the skill
+mainly teaches. The skill arm costs USD 0.1324 more.
+
+- event-modeling of `jwilger`: no measured change on the checklist, at a higher cost. Proposed verdict: reject for
+  `agent_skills`. The author may read the two raw answers to judge the extra analysis.
+
+#### Not measured
+
+The writing-for-agents skill of `mattpocock` was rejected by the author before any run. The trials T2, T5 and T7 did
+not run, for the reasons under Decisions of the author.
+
+#### What the results propose together
+
+The four proposed verdicts agree: none of the candidates showed a gain on its checklist that one run can carry, so none
+joins `agent_skills` on this evidence, and the follow-up task has no skill to add. Two causes are open and belong to the
+author. The checklists reward facts, and a skill may change the form of an answer more than its facts. And T1 could not
+test a decomposition, because its input steered every arm to the old layout. The trial instrument itself worked: every
+arm ran, the cost was small, and the marks were checkable by quote, so the follow-up skill that owns the instrument can
+use it as it is.
 
 ## Related decisions
 
