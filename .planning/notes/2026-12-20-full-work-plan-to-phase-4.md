@@ -1,0 +1,597 @@
+---
+title: Full work plan from 2026-12-20 to the start of Phase 4
+date: 2026-12-20
+context: approved by the author on 2026-12-20; built from every pending todo and the audit decisions
+---
+
+# Full work plan from 2026-12-20 to the start of Phase 4
+
+## Changes the author approved with the plan
+
+- Stages run one after another, not as parallel lanes.
+- Unit G0 (Spring Boot 4.2.0, Renovate PR 27) is dropped: the author held Spring Boot until 4.2.1 (`renovate.json5`), so it is a wait whose trigger is the release of 4.2.1 past the cooldown. Stage G starts with G1.
+- H2 (the UP-0015 reproduction) has a budget of about 1M tokens; a reproduction not found within it is recorded as the result.
+- G1 may need an ADR-0024 amendment, which the author decides during the unit.
+- The licence question to the maintainers of feature-sliced/skills joins stage A as a draft with the reviews of `independent-reviews`, beside A2.
+- Unit A0 (Renovate PR 229) is done; PR 232 (renovate 45.32.1) was merged as well.
+
+Read-only plan, built from the 132 pending todos in `.planning/todos/pending/`, the 19 decisions of
+`.planning/notes/2026-12-20-adr-0029-audit-decisions.md`, `.planning/ROADMAP.md`, `.planning/STATE.md`, the Working Rules
+of `.claude/CLAUDE.md`, `.claude/skills/orchestrate-gsd/SKILL.md` and `.claude/commands/gsd-quick-batch.md`.
+
+Conventions of this plan:
+
+- **Quick** = `/gsd-quick --validate` (one M/L todo, or two to four S todos that edit the same files, justified per
+  unit). **Batch** = `/gsd-quick-batch --validate` of 4-8 items whose files are disjoint. Every unit is shipped as
+  `orchestrate-gsd` "Shipping a quick-task or docs branch" says (PR, squash auto-merge, main CI checked after merge).
+- **Hot files** that no two items of one batch may share: `docs/tooling.md`, `.claude/CLAUDE.md` and
+  `.planning/codebase/*.md` (an item that edits a map document regenerates CLAUDE.md, marked **[map]**),
+  `governance/governed-paths.txt`, `scripts/lint.sh`, `scripts/doctor.sh`, `.planning/config.json`, `renovate.json5`,
+  `.github/workflows/ci.yml`, `CommandServiceConfigurationEnhancer.kt`, `RuleTagArchitectureTest.kt`, any ADR file, and
+  new ADR numbers (an ADR-creating todo is always its own quick task, so two never race for the next number).
+- **Label** = the PR touches a governed path and needs the author's `governance-approved` label.
+  **Qodana** = Kotlin changes, `scripts/qodana.sh` before the push. **Regen** = `generate-claude-md` and the claude-md
+  lint step.
+- **Token estimates are rough**: ~0.6M per validated quick task (Opus planner, Sonnet executor and verifier), ~0.7-0.9M
+  for one with several todos or an L todo, ~0.3M per batch plus ~0.25M per batch item. They do not include the extra
+  cost of the growing `STATE.md` (see Risks).
+
+## Summary
+
+- Todos: 132 pending. **116 scheduled** in units, **8 waits on outside people**, **8 phase-triggered** (their trigger
+  comes after the start of Phase 4; listed under "Todos not placed").
+- Agreed items without a todo, scheduled: PR 229 (done, merged), the `--validate` rule bundle, the GSD upstream feature
+  request draft, Renovate PR 27, the per-phase skill re-selection, the codebase-map refresh before Phase 4.
+- **Units: 63** (A0-A2, B1, C1-C9, D1-D6, E1-E13, F1-F11, G0-G12, H1-H3, I1-I4): 49 quick tasks (B1 included), 6
+  batches, 8 other runs (PR 229 check, upstream draft, Renovate PR 27, UP-0015 debug session, `/gsd-phase`, skill
+  re-selection, map refresh, Phase 4 planning).
+- **Total estimate: ~53M tokens** (rough).
+
+| Stage | Units | Todos | Estimate |
+| --- | --- | --- | --- |
+| A. Process rules for every later quick task | A1-A2 | 0 (agreed items 3, 4) | 1.1M |
+| B. Agent skills survey | B1 | 1 | 2.5M |
+| C. Skill set and agent rule owners | C1-C9 | 19 | 7.2M |
+| D. Lint, hook and repository scripts | D1-D6 | 14 | 5.3M |
+| E. Build logic | E1-E13 | 29 | 11.2M |
+| F. ADRs and pages for people | F1-F11 | 23 | 9.5M |
+| G. Spring Boot update and command-service code | G0-G12 | 23 | 10.0M |
+| H. CI cache, investigations | H1-H3 | 4 | 2.1M |
+| I. Before Phase 4 | I1-I4 | 3 | 4.0M |
+| **Total** | **63** | **116** | **~53M** |
+
+Order rationale in one paragraph: first the process rules that every later quick task runs under (A1); then the skills
+survey before any todo that renames, splits or creates a project skill, because a community skill may replace or
+reshape ours (B1 before C); then the rule owners that later todos cite (the one skill list, the skill names, the
+verification and waiting rules: C); then the shell scripts, starting with the CLAUDE.md section map that the lint and
+hook splits need (D); then build-logic, starting with the flaky TestKit tests and the package split that the other
+build-logic todos name (E); then the ADR splits and pages, after the code whose citations they move (F); then the
+command-service code, starting with the Spring Boot update and the UP-0018/0021/0026 workaround removal that may change
+the retry types (G); then CI and open investigations (H); and last the obligations before Phase 4 planning (I), with
+the codebase map refreshed after all refactors so Phase 4 reads the final names.
+
+Stages D, E and G touch disjoint areas apart from map documents and CLAUDE.md; they can run as parallel lanes if the
+author wants speed over a single queue (the "Parallel work" memory), as long as two lanes never regenerate CLAUDE.md at
+the same time.
+
+## Stages and units
+
+### Stage A. Process rules for every later quick task
+
+**A0. Merge Renovate PR 229 (renovate 45.31.0)** — done: `gh pr view 229` reports `MERGED`. Remaining step: check the
+main CI run after that merge is green (memory "Check main CI after merge"). ~0.02M.
+
+**A1. Quick: `--validate` as the rule, plan checker on Sonnet, Renovate notes say "Ask Claude Code"** (agreed item 3)
+
+- Todos: none (agreed item). Three parts: (a) a Working Rule in `.claude/CLAUDE.md` (outside the GSD markers) and a step
+  in `orchestrate-gsd` that every quick task and batch runs with `--validate` and that its description names the end
+  state; (b) `model_overrides` for `gsd-plan-checker` = `sonnet` in `.planning/config.json` and
+  `governance/gsd-config-policy.json`, a `### Decision:` in ADR-0004, reset of runtime keys, as orchestrate-gsd
+  "Changing the GSD configuration" says; (c) a permanent check in the renovate step of `scripts/lint.sh` (with a case
+  in `scripts/test-lint.sh`) that every `prBodyNote` of `renovate.json5` says "Ask Claude Code" and names no command,
+  plus fixing any note that fails it.
+- Files: `.claude/CLAUDE.md`, `.claude/skills/orchestrate-gsd/SKILL.md`, `.planning/config.json`,
+  `governance/gsd-config-policy.json`, `docs/adr/0004-gsd-configuration.md`, `scripts/lint.sh`, `scripts/test-lint.sh`,
+  `renovate.json5` (only if a note fails).
+- Depends on: A0. Size M. Label (config, policy, lint.sh, renovate.json5). `effort sync` not needed (model, not effort).
+- Why before the survey: the orchestrate-gsd step refines a GSD workflow, which no community skill replaces (GSD is the
+  workflow, ADR-0004), and the C8 split keeps GSD refinements in orchestrate-gsd, so the step survives any survey
+  outcome; the survey's own quick task then runs under the new rule and the cheaper checker.
+- ~0.7M.
+
+**A2. Draft the GSD upstream feature request for a `quick --validate` config default** (agreed item 4)
+
+- Steps: search open-gsd/gsd-core first, draft through `upstream-contribution` and `writing-for-readers`, fact pass,
+  Codex second opinion and cold reader through `independent-reviews` (Opus), author approval before publishing. After
+  publication it becomes a wait (see Waits).
+- Files: a UP record under `docs/upstream/` if the skill asks for one; nothing else. Runs in parallel with everything,
+  blocks nothing. ~0.4M.
+
+### Stage B. Agent skills survey
+
+**B1. Quick (with author checkpoint): Survey agent skills with an architecture track and A/B trials**
+
+- Todo: "Survey agent skills with an architecture track and A/B trials".
+- Scope additions from this plan: compare every project skill that stage C renames, splits or creates
+  (`verify-touched-modules`, `orchestrate-gsd` and its three planned splits, `reconcile-knowledge` /
+  `add-project-skill`, `complete-hand-made-pull-request`, `codebase-map-citations`, `writing-for-readers`,
+  `independent-reviews`) with community alternatives, and record per skill keep / replace / reshape. Build the
+  per-phase re-selection into planning (its owner decided here; I3 then runs it once for Phase 4).
+- Files: `docs/tooling.md` (review criteria), `.planning/config.json` + `governance/gsd-config-policy.json`
+  (`agent_skills`), `.claude/skills/` (adoptions), ADR-0014 records.
+- Depends on: A1. Size L. Label (config). Checkpoints: shortlist to the author before the A/B trials (todo rule).
+- Gate after B1: re-read stage C against the survey verdicts; a replaced skill drops or reshapes its C unit.
+- ~2.5M (the A/B trials dominate).
+
+### Stage C. Skill set and agent rule owners
+
+**C1. Quick: Make .gitignore the one list of tracked project skills**
+
+- Files: `.gitignore`, `scripts/doctor.sh`, `scripts/test-doctor.sh`, a new check (a lint step in `scripts/lint.sh` with
+  `scripts/test-lint.sh`, or a build-logic governance task). Depends on B1. Size M. Label (doctor.sh, lint.sh or
+  build-logic governance). Qodana if build-logic. ~0.6M.
+- Why before C2: the rename's own todo depends on it ("it shrinks the ripple"); renaming first would edit the doctor
+  regex that C1 then deletes.
+
+**C2. Quick: Rename the verify-touched-modules skill to verify-before-commit** (agreed item 2)
+
+- Files: `.claude/skills/verify-touched-modules/` → `verify-before-commit/`, `.gitignore`, ADR-0043,
+  `.planning/REQUIREMENTS.md` (AIDEV-02/03), `.planning/config.json` + policy (`agent_skills`), every citing skill and
+  plan template, `.planning/codebase/*.md` **[map]**, regen. Depends on C1, B1. Size M. Label (config). ~0.6M.
+
+**C3. Batch (6 items, 7 todos): skill texts and back links**
+
+- Items:
+  1. "Stop restating the scope of each admitted skill in ADR-0043" — `docs/adr/0043-...md` (before C5, C7, C8 add
+     entries, so new entries follow the reduced form).
+  2. "Limit the triage sentence of writing-for-readers to the reader pass" — `.claude/skills/writing-for-readers/SKILL.md`.
+  3. "Drop the copied spike sources from the spike-findings skill" — `.claude/skills/spike-findings-axon5-dcb-courses/`
+     (`sources/`, `SKILL.md`), `.gitignore` if it lists `sources/`; stop and report if spike-wrap-up regenerates it.
+  4. "Drop the back-mention and stale CLI stamps from independent-reviews" + "Make .planning/config.json the one owner
+     of the Codex model settings" (one item, the todo says do them together) — `.claude/skills/independent-reviews/SKILL.md`,
+     `docs/adr/0004-gsd-configuration.md:425,441-449`, `docs/tooling.md:31,649-653`.
+  5. "Leave the merge-time check list of ADR-0046 to update-dependencies" — `docs/adr/0046-...md:78-80`.
+  6. "Drop the link back to the README from .github/SECURITY.md" — `.github/SECURITY.md`.
+- Depends on C2 (B1 for items 2-4: the survey may replace those skills). Size 6×S. Label (`.github/`). ~1.8M.
+
+**C4. Quick (3 todos, same four files): verification, waiting and suppression rule owners**
+
+- Todos: "Make the pre-commit verification skill the one owner of its rules", "Make .claude/CLAUDE.md the one owner of
+  the waiting rule", "Make ADR-0035 the cited owner of the suppression rule".
+- Files: `.claude/CLAUDE.md` Working Rules (outside markers), `.claude/skills/verify-before-commit/SKILL.md` (sections
+  4, evidence rule), `.claude/skills/update-dependencies/SKILL.md:32`, `.planning/codebase/TESTING.md`,
+  `CONVENTIONS.md`, `ARCHITECTURE.md:263` **[map]**, regen.
+- Why one quick: all three rewrite the same CLAUDE.md rules, the same skill and the same map lines.
+- Depends on C2. Size 3×S. No label. ~0.7M.
+
+**C5. Quick: Move the steps of adding a project skill into add-project-skill**
+
+- Files: `.claude/skills/reconcile-knowledge/SKILL.md`, new `.claude/skills/add-project-skill/`, `.gitignore`,
+  ADR-0043, `.planning/config.json` + policy, regen. Depends on C1, C3. Size M. Label. ~0.6M.
+
+**C6. Quick: Check that every project skill is assigned to agents or kept for the main session**
+
+- Files: a new check (build-logic governance task or lint step) with its test, the main-session-only list with reasons,
+  `.claude/skills/add-project-skill/SKILL.md` (assignment step, both files of ADR-0004), `.planning/config.json` +
+  policy (review of current assignments), `docs/tooling.md` (skill-adding note), ADR-0014/0043 citations.
+- Depends on C5, B1. Before C7/C8, so every renamed or new skill is checked. Size M. Label. Qodana if build-logic. ~0.6M.
+
+**C7. Quick (2 todos, same procedure and files): two skill renames**
+
+- Todos: "Rename the complete-hand-made-pull-request skill to handle-outside-pull-request", "Rename the
+  codebase-map-citations skill to write-codebase-map".
+- Files: both skill directories, `.gitignore`, ADR-0043, `.planning/config.json` + policy (`gsd-codebase-mapper`),
+  every citing skill and map document **[map]**, regen. Depends on C5, C6. Size 2×M. Label. ~0.7M.
+
+**C8. Quick: Split shipping, CI triage and outside changes out of orchestrate-gsd**
+
+- Files: `orchestrate-gsd/SKILL.md`, three new skills, `handle-outside-pull-request/SKILL.md`,
+  `update-dependencies/SKILL.md:17-19`, `.gitignore`, ADR-0043, `.planning/config.json` + policy, regen.
+- Depends on C5, C6, C7, A1 (A1's step stays in orchestrate-gsd). Size L. Label. ~0.9M.
+
+**C9. Quick (2 todos, both rewrite map documents and regenerate CLAUDE.md)**
+
+- Todos: "Drop the routing line and restated decisions from .claude/CLAUDE.md", "Name catalog keys and pin files
+  instead of versions in map documents".
+- Files: `.claude/CLAUDE.md` (Decision Precedence, Worktree procedures bullet), `.planning/codebase/ARCHITECTURE.md`,
+  `STACK.md`, `INTEGRATIONS.md`, `TESTING.md` **[map]**, `.claude/skills/write-codebase-map/SKILL.md`, regen.
+- Depends on C8 (routing line), C7 (skill name). Size S+M. No label. ~0.7M.
+
+### Stage D. Lint, hook and repository scripts
+
+**D1. Quick: Write the CLAUDE.md section map and marker grammar in one sourced file**
+
+- Files: new `scripts/lib/claude-md-sections.sh`, `scripts/lint.sh`, `scripts/governance/deny-claude-md-managed-edit.sh`,
+  their tests. Depends on C9 (last CLAUDE.md layout change of stage C). Size M. Label. ~0.6M.
+
+**D2. Quick: Reduce scripts/lint.sh to a launcher of separate check scripts**
+
+- Files: `scripts/lint.sh`, new `scripts/lint/latin-script.sh`, `claude-md.sh`, `link-cycles.sh` with tests,
+  `scripts/test-lint.sh`, `.github/workflows/ci.yml:457-458` (Lint job reads `--print-tools`). Depends on D1. Size L.
+  Label. CI Lint job must be green on the branch. ~0.9M.
+
+**D3. Quick (3 todos, all lint steps plus the lint part of docs/tooling.md)**
+
+- Todos: "Give the latin-script lint step one owner for its allowlist rules", "Give the shell-test isolation rule one
+  owner and a named step", "Check Markdown anchor links".
+- Files: `scripts/lint/latin-script.sh`, `governance/latin-script-allowlist.txt`, an ADR-0019 or ADR-0036 amendment,
+  `.claude/CLAUDE.md` Build Rules (outside markers), the shell-tests step of `scripts/lint.sh`,
+  `scripts/lint/link-cycles.sh` (anchor resolution with a planted broken anchor), `scripts/test-lint.sh`,
+  `docs/tooling.md:346-394`.
+- Why one quick: all three edit the same lint layout and the same section of `docs/tooling.md`.
+- Depends on D2. Size 3×S. Label. ~0.7M.
+
+**D4. Batch (6 items): independent script cohesion fixes**
+
+- Items:
+  1. "Share GSD installation facts and the main-checkout root in one helper" — new `scripts/lib/gsd.sh`, `scripts/lint.sh`
+     launcher and `scripts/lint/claude-md.sh`, `scripts/doctor.sh`, `scripts/governance/ask-governed-edit.sh:185-189`.
+  2. "Share one poll helper between the two CI wait scripts" — `scripts/ci/wait-for-*.sh`, new `github-api-poll.sh`.
+  3. "Rename scripts/adr/shape-check.sh to check-coming-from-aggregates.sh" — `scripts/adr/`, `docs/templates/adr.md`,
+     ADR-0044 citation.
+  4. "Rename apply-github-settings.sh to github-settings.sh with one usage and section list" — the script and test,
+     `.github/workflows/settings-drift.yml`, `.claude/settings.json`, `governance/governed-paths.txt`,
+     `docs/tooling.md`, ADR-0037.
+  5. "Move the branch-name rule out of check-pr.sh into its own script" (M) — `scripts/governance/check-pr.sh`, new
+     `check-branch-name.sh` with test, `.github/workflows/governance.yml`.
+  6. "Write the formatting-tools package list of renovate.json5 once" — `renovate.json5`.
+- Disjointness: only item 4 edits `docs/tooling.md` and `governed-paths.txt`; only item 1 edits lint and doctor.
+- Depends on D3. Label (scripts/governance, `.github/`, `.claude/settings.json`, renovate.json5, doctor.sh). ~1.8M.
+
+**D5. Quick: Split hook-common.sh into a hook protocol and the governed-path part**
+
+- Files: `scripts/governance/hook-common.sh` → `hook-protocol.sh` + governed part, `deny-claude-md-managed-edit.sh`,
+  `ask-governed-merge.sh`, `ask-governed-edit.sh`, hook tests. Depends on D1, D4. Size M. Label. ~0.6M.
+
+**D6. Quick (2 todos, both governed hooks on the new protocol)**
+
+- Todos: "Move the shell lexer out of ask-governed-merge.sh", "Wrap the worktree discovery of ask-governed-edit.sh in a
+  function".
+- Files: `scripts/governance/ask-governed-merge.sh`, new `shell-lexer.sh` with tests, `ask-governed-edit.sh`, hook tests.
+- Depends on D5. Size M+S. Label. ~0.7M.
+
+### Stage E. Build logic
+
+**E1. Quick: Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests**
+
+- Files: `build-logic/src/functionalTest/.../GeneratedFileCheckFunctionalTest.kt`, `AskRulesCheckHooksFunctionalTest.kt`,
+  possibly fixtures. First, because every later build-logic unit runs `functionalTest` and a flaky gate hides failures.
+- Depends on D6 (stage order only). Size M (investigation). Qodana. ~0.7M.
+
+**E2. Quick: Split the build-logic packages by concern**
+
+- Files: `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/**` (new `detekt`, `qodana`, `licences`,
+  `documents`, `compose`, `formatting`), the convention plugins' imports, functional tests. Depends on E1. Size M.
+  Label (buildlogic/governance, coverage, plugins). Qodana. ~0.6M.
+
+**E3. Quick (2 todos, probe first): Kotlin compiler front end and the stale-suppression manifest**
+
+- Todos: "Replace the hand-written Kotlin lexers with the Kotlin compiler front end", "Share one manifest type between
+  the stale-suppression tasks" (its todo says coordinate; both change the variants task).
+- Task 1 is the probe of the audit decision (isolated worker with configuration cache and isolated projects,
+  `compileOnly` beside `kotlin-dsl`, start-up cost per module), with a checkpoint: on failure the plan switches to the
+  shared included build on `KotlinLexer`.
+- Files: `tooling/code-rules/.../KotlinCodeView.kt`, `SuppressAnnotation.kt`, `build-logic/.../detekt/`
+  (`DetektSuppressionSites.kt`, `StaleSuppressionVariants.kt`, `StaleSuppressionCheck.kt`, new
+  `DetektRuleCatalogue.kt`, manifest type), the four suppression architecture tests, `gradle/libs.versions.toml`,
+  `build-logic/build.gradle.kts`.
+- Depends on E2. Size L+S, major. Label. Qodana. ~1.2M.
+
+**E4. Batch (7 items): small build-logic owners**
+
+- Items: "Move parseSecurely into a shared secure-XML helper" (`QodanaXml.kt` → `SecureXml.kt`, imports in
+  `StaleSuppressionCheck.kt`, `CoverageTiers.kt`); "Make PrTemplateCheck read headings through MarkdownOutline";
+  "Make LicencePolicy the one reader of the licence policy" (`LicencePolicy.kt`, `NoticeCheck.kt`,
+  `DependencyLicenceCheck.kt`); "Share one major-version rule and one binary-version probe in build-logic"
+  (`JavaVersionFile.kt`, `DaemonJvmConsistencyCheck.kt`, `VerifyNodeVersion.kt`, `VerifyFormatterBinary.kt`); "Make
+  DiagramVariant own its file-name form in its own file"; "Guard the container-image property contract between
+  build-logic and test-support" (`ContainerImageArguments.kt`, `ContainerImages.kt`, `libs.versions.toml` comment);
+  "Write the test source globs of config/detekt/detekt.yml once" (probe of YAML anchors first).
+- Depends on E3 (StaleSuppressionCheck, catalog). Label. Qodana. ~2.05M.
+
+**E5. Batch (4 items)**
+
+- Items: "Reduce CoverageTiers.kt to the coverage policy" (`coverage/`, `courses.coverage.gradle.kts`); "Share one
+  numbered-record rule set between ADR and upstream checks" (M; `AdrCheck.kt`, `UpstreamRecordCheck.kt`,
+  `courses.governance.gradle.kts:183`); "Rename checkClaudeAskRules and cut hook behaviour from GovernanceHooks KDoc"
+  (`AskRulesCheck.kt`, `GovernanceHooks.kt`, verify-before-commit skill, map documents **[map]**); "Declare one
+  repositoryRoot extension for the convention plugins" (`courses.licences`, `courses.kotlin-library`,
+  `courses.architecture-tests`, `backend/architecture-rules/build.gradle.kts`).
+- Depends on E4 (parseSecurely), E1 (AskRulesCheckHooks test). Label. Qodana. ~1.3M.
+
+**E6. Quick: Derive the Qodana module directories from the settings project list**
+
+- Files: `qodana.yaml`, `courses.governance.gradle.kts:186-237`, `QodanaProfileCheck.kt` → `QodanaConfigurationCheck`,
+  its functional test, callers of the task name. Depends on E5 (same plugin file). Before G12, so the module split edits
+  one list. Size M. Label. Qodana. ~0.6M.
+
+**E7. Quick: Make checkUpstreamRecords the one owner of the upstream marker rule**
+
+- Files: `UpstreamRecordCheck.kt` (report), `scripts/doctor.sh:963-998`, `scripts/upstream/changed-dependencies.sh` and
+  tests. Depends on E5 (numbered-record rules). Size M. Label. Qodana. ~0.6M.
+
+**E8. Quick (2 todos, same plugin lines): Split courses.root and give the excluded-directory list one owner**
+
+- Todos: "Split courses.root into one convention plugin per concern", "Give the excluded-directory list of the build one
+  owner".
+- Files: `courses.root.gradle.kts` → `courses.formatting`, `courses.diagrams`, `courses.compose-versions`,
+  `courses.governance.gradle.kts:42,106-107`, `build.gradle.kts`, a shared constant. Depends on E2, E6. Size M+S. Label.
+  Qodana. ~0.7M.
+
+**E9. Quick (2 todos): Rename courses.kotlin-library to courses.kotlin-jvm and guard the detekt wiring copy**
+
+- Todos: "Rename courses.kotlin-library to courses.kotlin-jvm and move its gates out", "Guard the detekt wiring that
+  build-logic/build.gradle.kts copies".
+- Files: the plugin and new `courses.detekt`, `courses.test-suites` (gains `checkTestFixtures`), every module
+  `plugins {}` block (`tooling/doctor/build.gradle.kts` included), `build-logic/build.gradle.kts`,
+  `QualityGatesFunctionalTest`, `governance/governed-paths.txt:215`, ADR-0041, map documents **[map]**, regen.
+- Depends on E3, E5, E8. Size M+S. Label. Qodana. ~0.7M.
+
+**E10. Quick (3 todos, all `governance/governed-paths.txt`): one grammar, one boundary citation, one mise list**
+
+- Todos: "Make the shell governed-paths grammar the only implementation", "Cite ADR-0041 in governance/governed-paths.txt
+  and drop its consumer list", "Give the list of mise config locations one owner".
+- Files: `scripts/governance/governed-paths.sh`, `governance/governed-paths.txt`, the renamed ask-rules task class (runs
+  the shell grammar through `ExecutableOnPath`), `GovernedPaths.kt` and twin tests (deleted),
+  `scripts/ci/functional-test-inputs.sh` and its test.
+- Depends on E5 (task rename), E9 (plugin entry), D4 (github-settings entry). Size M+2×S. Label. Qodana. ~0.7M.
+
+**E11. Quick (2 todos, formatting configuration owners)**
+
+- Todos: "Make maxLineWidth the one owner of the line width", "Give the typos and Vale invocations and the format glob
+  one owner".
+- Files: `courses.formatting.gradle.kts` (from E8), `.editorconfig`, `.prettierrc.yaml`, `.taplo.toml`, `lefthook.yml`,
+  `_typos.toml`, `.vale.ini`, `scripts/format-staged.sh`. Why one quick: both derive formatter settings from the
+  Spotless plugin that E8 creates. Depends on E8, D2. Size 2×S. Label. Qodana. ~0.6M.
+
+**E12. Quick: Share one helper file for build-logic task reports and file reads**
+
+- Files: new `TaskReports.kt` and about 15 task classes across all build-logic packages; last among build-logic code
+  because it touches every check. Depends on E4-E11. Size S (wide). Label. Qodana. ~0.6M.
+
+**E13. Quick (2 todos, same scripts): Reduce scripts/doctor.sh and remove the shellcheck disables**
+
+- Todos: "Reduce scripts/doctor.sh to environment checks without internal copies", "Remove the shellcheck disable
+  comments from the repository scripts".
+- Files: `scripts/doctor.sh`, `scripts/test-doctor.sh`, `scripts/test-lint.sh`, `scripts/qodana.sh:61-70` (shared
+  `sha256_of`), `scripts/lib/gsd.sh`. Ask the author about a lint check that rejects new `shellcheck disable`.
+- Depends on C1 (skill tracking), E7 (upstream reminder), D4 (GSD helper). Size M+S. Label. ~0.7M.
+
+### Stage F. ADRs and pages for people
+
+**F1. Quick: Split ADR-0018 by decision, the settings schema into its own record** — new ADR(s), `RejectionCode`
+decision next to ADR-0022/0038, citations in `scripts/qodana.sh`, `update-dependencies`,
+`config/json-schemas/claude-code-settings.properties`. Depends on E13 (qodana.sh). Size L. Label (qodana.sh,
+config/json-schemas). ~0.9M.
+
+**F2. Quick (2 todos, same pin): settings-schema pin check and its pointer**
+
+- Todos: "Move the settings-schema pin check out of scripts/qodana.sh", "Drop the skill pointer from the Claude Code
+  settings schema pin".
+- Files: `scripts/qodana.sh` (named functions), a new lint step or build-logic task, `config/json-schemas/claude-code-settings.properties`.
+  Depends on F1. Size M+S. Label. Qodana if build-logic. ~0.7M.
+
+**F3. Quick: Split ADR-0004 into agent wiring, gates and review tooling** — ADR-0004 and new records, every `ADR-0004`
+citation (orchestrate-gsd, the C8 skills, config policy notes), update-review steps into `update-dependencies`.
+Depends on C3 (Codex owner), C8, A1. Size L. ~0.9M.
+
+**F4. Quick: Split the tag and entity workarounds out of ADR-0007** — new ADR tied to UP-0004/UP-0005. Depends on F3
+(ADR numbers). Size M. ~0.6M.
+
+**F5. Quick: Split the pull request review out of ADR-0045 or rename its file** — new ADR, citations in `ci.yml`,
+`scripts/ci/wait-for-dependency-snapshots.sh` header, map documents **[map]**. Depends on D4 (poll helper), F4. Size M.
+Label (ci.yml, scripts/ci). ~0.6M.
+
+**F6. Quick (2 todos, both write ADR-0033): ADR-0010 amendments and ADR-0033 scope**
+
+- Todos: "Retitle or split ADR-0033 to the scope it decides", "Move the two amendments of ADR-0010 to their owners".
+- Files: ADR-0033 (retitle, file rename, gains the `--rerun` amendment), ADR-0010, a new ADR for the test-fixtures
+  content rule, `.claude/CLAUDE.md` Build Rules citation, the KDoc of `TestFixturesCheck`, citations of ADR-0033.
+- Depends on E9 (where `checkTestFixtures` now lives), F5. Size 2×M. Label (buildlogic/governance). Qodana. ~0.8M.
+
+**F7. Quick (4 todos, all edit README or the same docs/tooling.md sections)**
+
+- Todos: "Make ADR-0029 Confirmation the only text of the review trigger", "Make docs/tooling.md the one owner of the
+  install-and-build steps", "Rename docs/quick-start.md to docs/local-runtime.md", "Make an ADR-0046 amendment the owner
+  of the Renovate rebase rule".
+- Files: `README.md`, `docs/tooling.md`, `docs/templates/doc-page.md`, `docs/quick-start.md` → `docs/local-runtime.md`,
+  ADR-0046 (amendment), `.planning/PROJECT.md:149`, `renovate.json5:468-469`.
+- Depends on C3 (ADR-0046 merge-time edit), D3. Size 4×S. Label (renovate.json5). ~0.7M.
+
+**F8. Batch (8 items): small owners and renames**
+
+- Items: "Rename the file of ADR-0011 to its title" (no live link outside `.planning`, checked); "Make ADR-0046 the one
+  owner of the seven-day cooldown" (`mise.toml`, `renovate.json5:16,159`, `update-dependencies/SKILL.md`, a new
+  agreement check with a planted-mismatch test); "Rename docs/performance.md to docs/build-performance.md"
+  (+ `performance.scenarios`); "Make .github/CONTRIBUTING.md cite owners instead of restating them" (M); "Drop the
+  pointer to docs/tooling.md from the Qodana profile" (`.qodana/profiles/courses.xml`); "Drop the page and skill
+  pointers from the Kotlin backend skills pin" (`config/agent-skills/`); "Make update-dependencies the one owner of the
+  Axon plugin checksum steps" (`.qodana/axon-plugin.properties`); "Rename Doctor.kt to TestcontainersProbe.kt"
+  (`tooling/doctor/`, map line **[map]**).
+- Disjointness: only the cooldown item edits renovate.json5 and the skill; only the Doctor item touches maps. Planner
+  must confirm the performance rename touches no map line (CONCERNS.md cites it) or move it after the Doctor item.
+- Depends on F7 (renovate.json5, ADR-0046), E9 (`tooling/doctor/build.gradle.kts`). Label. Qodana. ~2.3M.
+
+**F9. Quick: Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR** — `.planning/PROJECT.md`, regen.
+Depends on F7. Size M. ~0.6M.
+
+**F10. Quick: Trim docs/tooling.md to tool reference and person how-tos** — `docs/tooling.md`, ADR-0014 (review
+criteria back, survey records), skills that receive procedures, `.github/CONTRIBUTING.md:40`. Depends on the six todos
+it names (C3, D3, F7) plus B1 and C6 (their tooling edits) and F8. Size L. Label (.github). ~0.9M.
+
+**F11. Quick: Review the reference appendices of ADR-0035, ADR-0033 and ADR-0018** — the three ADRs and any reference
+page they cite. Depends on F1, F6 (the split records), F10. Size M. ~0.5M.
+
+### Stage G. Spring Boot update and command-service code
+
+**G0. Renovate PR 27 (Spring Boot 4.2.0)** through `update-dependencies`: checks green, author approval, merge, main CI.
+Placed here so the backend refactors and Phase 4 run on the final stack. ~0.4M.
+
+**G1. Quick: Remove the workarounds of UP-0018, UP-0021 and UP-0026** — `retry/`, `CommandServiceConfigurationEnhancer.kt`,
+the three UP records, ADR-0024 amendment (author approval checkpoint if Axon's retry chain returns). Depends on G0.
+Size L. Qodana. ~0.9M.
+
+**G2. Quick (3 todos, retry package):** "Move ConflictRetryExecutor into the command.retry package", "Rename
+retry/ConflictRetry.kt after its main declaration", "Make FullJitterRetryPolicy the one owner of the back-off validity
+rule". Files: `retry/`, enhancer, tests, ADR-0024 links, map citations **[map]**. Depends on G1. Size 3×S. Qodana.
+~0.7M.
+
+**G3. Quick (3 todos, capture package):** "Move AttemptCounter out of DecisionCaptureEngine.kt and type the failed
+outcome", "Give the DCB conflict test of a failure one owner", "Specify in one test class that a rejection code reaches
+the record". Files: `capture/DecisionCaptureEngine.kt`, new `AttemptCounter.kt`, `DecisionRecord`,
+`DecisionRecordPublisher.kt`, the retry sites of the conflict test, capture tests, enhancer import. Depends on G2.
+Size 3×S. Qodana. ~0.7M.
+
+**G4. Batch (4 items):** "Share the capture decoration order with AppendBarrier as a constant" (enhancer, fixture);
+"Register the decision recorder through one function" (`CommandServiceConfiguration.kt`, test application fixture);
+"Move STATE_CHANGING_COMMANDS into its own file" (`idempotency/`, `ARCHITECTURE.md:260` **[map]**); "Move the
+backticked-production-function rule to :code-rules" (`RuleTagArchitectureTest.kt`, `TestNamingArchitectureTest.kt`).
+Depends on G3. Qodana. ~1.3M.
+
+**G5. Quick: Split the idempotency tag out of KotlinTagResolver** — `KotlinTagResolver.kt`, a decorator in
+`command.idempotency`, enhancer registration, idempotency integration tests. Depends on G4. Size M. Qodana. ~0.6M.
+
+**G6. Quick (2 todos, CourseName):** "Test or bound the NFKC course name length on Axon Server" (integration test
+first; on failure an author decision amends ADR-0039), "Share one validity rule between CourseName and StudentName".
+Files: kernel `CourseName.kt`, `StudentName.kt`, a command-service integration test, maybe ADR-0039. Depends on G5.
+Size M+S, major. Qodana. ~0.7M.
+
+**G7. Quick: Keep axoniq-testcontainer off the runtime classpath** — `backend/command-service/build.gradle.kts`
+(exclusion with `UPSTREAM:` marker), a classpath/context test, new UP record, ADR-0045 (split in F5) note, upstream
+issue draft for the author's approval (then a wait). Depends on G0, F5. Size M, major. Label if build scripts outside
+module are touched. Qodana. ~0.7M.
+
+**G8. Quick (2 todos):** "Rename the subscribe and unsubscribe results after their commands", "Rename the subscribe and
+unsubscribe slice packages after their commands" (stop if a stored or wire name changes). Files: contracts-commands,
+`slice/subscribe` → `slice/subscribestudent`, `slice/unsubscribe` → `slice/unsubscribestudent`, tests, ADR-0026,
+event-model pages, catalogues, map documents **[map]**. Depends on G4. Size M+S. Qodana. ~0.7M.
+
+**G9. Quick (2 todos, resolvers):** "Rename SubscriptionId to SubscriptionKey", "Move each entity ID resolver test into
+its slice". Files: the three slice files and their test classes, `EntityIdResolversTest.kt` (deleted),
+`RuleTagArchitectureTest.kt` KDoc/rule, ADR-0026, CONVENTIONS line **[map]**, catalogue. Depends on G8. Size 2×S.
+Qodana. ~0.6M.
+
+**G10. Quick: Link the generated catalogues from the Event Model pages** — `docs/templates/event-model-slice.md`, the
+four `docs/event-model/*.md` pages, `EventModelPageArchitectureTest.kt`. Depends on G9 (final names), before G12 (the
+test moves). Size M. Qodana. ~0.6M.
+
+**G11. Quick (2 todos):** "Make ArchitectureScopes the owner of the backend suites and relative paths", "Give each
+shared piece of the catalogue package one owner". Files: `ArchitectureScopes.kt`, `BackendScopes`, catalogue files,
+`RuleTagArchitectureTest.kt`, `EventModelPageArchitectureTest.kt`. Depends on G10, E3 (mask API). Size S+M. Qodana.
+~0.7M.
+
+**G12. Quick: Split :architecture-rules into :backend-rules and :catalogues** — `settings.gradle.kts`, module build
+scripts, `qodana.yaml`, coverage rules, CI commands, ADRs, map documents **[map]**, skills. Depends on G4, G11, E5
+(repositoryRoot), E6 (Qodana list). Size L. Label (settings.gradle.kts, qodana.yaml, ci.yml). Qodana. ~0.9M.
+
+### Stage H. CI cache and investigations
+
+**H1. Quick (2 todos, ci.yml cache setup):** "Move the mise and Gradle cache setup of ci.yml into composite actions",
+"Keep the TestKit dependency cache from growing" (measure first). Files: `.github/workflows/ci.yml`, new
+`.github/actions/setup-mise`, `setup-gradle-ci`, ADR-0033 (renamed in F6) note. Depends on D2, F5, F6. Size 2×M.
+Label. A green CI run on the branch is part of verification. ~0.7M.
+
+**H2. `/gsd-debug` session: Find a minimal reproduction for UP-0015** — scratch reproduction outside the project, hints
+of the debug session; on success the issue draft goes through ADR-0030 and becomes a wait. Open-ended: see Risks.
+~1.0M.
+
+**H3. Quick (report only, throwaway branch): Try the GSD knowledge graph against git grep** — after the ADR-0029 todos
+(C-G); compares `graphify` with the citation tables of quick tasks 261216-k8y and 261216-l5e; the author decides.
+~0.4M.
+
+### Stage I. Before Phase 4
+
+**I1. `/gsd-phase`: Decide the Mode line of phases 4-13 before planning phase 4** — per phase with the author; removes
+the 02-LEARNINGS item. Todo "Decide the Mode line of phases 4-13 before planning phase 4". ~0.3M.
+
+**I2. Skill re-selection for Phase 4** — the per-phase step that B1 builds into planning, run once for Phase 4 (no
+todo; obligation created by B1). Includes the `update-dependencies` check "before a phase that designs DCB decisions"
+if discuss shows Phase 4 designs any (read side, probably not). ~0.2M.
+
+**I3. `/gsd-map-codebase` (Refresh) on the Phase 4 branch, then regen CLAUDE.md and review the map diff** —
+obligation of orchestrate-gsd "Next-step suggestions" and ADR-0004 (map at the start of every phase, before
+discuss-phase), with `write-codebase-map`. After every refactor above, so the planner reads final names. ~0.5M.
+
+**I4. Plan Phase 4 and review its plans with Codex** — todos "Plan Phase 4 and review its plans with Codex" and "Choose
+the documentation-site tool and record it in an ADR" (decided in the Phase 4 discuss step, per its todo). Steps: author
+decides `context_window`; `/gsd-discuss-phase 4` (docs-site tool, and the JSON key form if a read model introduces an
+ID-keyed map); `/gsd-plan-phase 4`; `/gsd-review --phase 4`; `/gsd-plan-phase 4 --reviews`. ~3.0M.
+
+## Waits on outside people
+
+| Todo or item | Condition that brings it back |
+| --- | --- |
+| Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones | The Axon Framework team answers in forum topic 6865 |
+| Offer detekt a fix for the hidden CLI argument error | The maintainer answers the reply on detekt PR 9993 |
+| Implement the GSD section fingerprint after PR 7103 merges | open-gsd/gsd-core PR 7103 merged into `next` |
+| Resume the GSD embed-mode fix PR after 7103 and 7127 merge | PRs 7103 and 7127 merged into `next` |
+| Send the GSD fix PR for 7119 fenced-block blank lines | The fingerprint PR (7206) is published (own chain after 7103) |
+| Send the GSD fix PR for 7129 special output targets | The PR for 7119 is published |
+| Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh | 7103 merged and the PR for 7129 published |
+| Adopt the Feature-Sliced Design skill and the frontend agent skills | feature-sliced/skills gains a licence (and the frontend phase starts) |
+| A2 GSD feature request for a `quick --validate` default | After publication: the maintainers' answer |
+| G7 axoniq-testcontainer upstream issue | After publication: the Axoniq answer |
+| H2 UP-0015 issue | Only if a reproduction is found and the issue is published |
+
+The four GSD pull requests form one chain behind PR 7103; when it merges, run them in the order fingerprint, 7119,
+7129, 7107, each through `upstream-contribution` and the author's approval.
+
+## Todos not placed
+
+None is unplaced without a reason. These eight have a trigger that comes after the start of Phase 4, so they are not
+scheduled before it; each stays pending with its trigger:
+
+| Todo | Trigger |
+| --- | --- |
+| Choose frontend state management by weighing all alternatives | discuss-phase of the frontend phase (Phase 5) |
+| Check the CICD-02 image build on the containerd image store | CICD-02 planning (Phase 6) |
+| Re-enable Gradle lock file maintenance with a seven-day cooldown when Gradle lockfiles land | Gradle locking lands (Phase 6) |
+| Check the spike-wrap-up output path when adopting the skills plugin | AIDEV-02 (Phase 8) |
+| Link slice pages to the aggregate comparison in DOC-07 | DOC-07 (Phase 13) |
+| Decide the JSON key form of ID-keyed maps | The first ID-keyed map in a contract (checked in I4's discuss step) |
+| Rename the interim milestone audit to v1.0 at the v1 audit | `/gsd-audit-milestone` for v1 |
+| Close the milestone with archive-quick | Closing the current milestone |
+
+## Checked for completeness
+
+| Checked | Where it sits |
+| --- | --- |
+| All 132 files of `.planning/todos/pending/` read; titles matched one by one to units | 116 in units, 8 waits, 8 phase-triggered |
+| The 19 audit decisions and the "Order" section of the audit note (gitignore before skill renames, section map before lint and hook splits, package split before build-logic, workaround removal before retry todos) | C1→C2/C7/C8, D1→D2/D5, E2→E3-E12, G1→G2/G3 |
+| Agreed item 1, PR 229 | A0, merged; main CI check remains |
+| Agreed item 2, rename verify-touched-modules | C2, moved after B1 and C1 (reasons in C1, B1) |
+| Agreed item 3, `--validate` rule, plan checker on Sonnet, prBodyNote check | A1, before the survey (reason in A1) |
+| Agreed item 4, GSD feature request draft | A2, parallel; then a wait |
+| Agent skills survey, before every skill rename, split or creation | B1, before all of stage C; gate re-reads C after it |
+| Per-phase skill re-selection (survey todo asks to build it into planning) | Built in B1, run in I2 |
+| Renovate PR 27 (Spring Boot 4.2.0) | G0 |
+| Phase 4 planning todo, its `context_window` decision and Codex review | I4 |
+| Mode line todo (stated "before planning phase 4") | I1 |
+| Documentation-site tool (stated "Phase 4 discuss step") | I4 |
+| Codebase-map refresh at the start of every phase (orchestrate-gsd "Next-step suggestions", ADR-0004) | I3, after all refactors |
+| Phase 3 learnings extraction (named by the Phase 4 todo) | Done: `03-LEARNINGS.md` exists; nothing to schedule |
+| Knowledge reconciliation (`reconcile-knowledge`) | Runs at `ship:pre` of a phase; not due before Phase 4 planning; C5 moves part of it |
+| Vendored DCB skill refresh "before a phase that designs DCB decisions" (update-dependencies) | Checked in I2; Phase 4 is the read side, probably not due |
+| Main CI after every merge, lint and Qodana before every push (Working Rules) | Part of every unit's shipping |
+| Governed paths needing the label | Marked "Label" per unit |
+| Upstream follow-ups created by this plan (A2, G7, H2) | Listed under Waits after publication |
+
+## Risks and open questions for the author
+
+1. **Order changes against the brief's head.** The rename of `verify-touched-modules` moves from step 2 to C2, after the
+   survey and after "Make .gitignore the one list of tracked project skills", which its own todo names as a
+   dependency; A1 stays before the survey. Confirm.
+2. **The survey can change stage C.** If a community skill replaces or reshapes one of ours, its C unit is dropped or
+   rewritten. Proposed: a short re-plan of stage C right after B1, with the author.
+3. **UP-0015 reproduction (H2) is open-ended** ("Solution: TBD"; 2,000 losing appends produced no miss). Under "No half
+   measures" it cannot be deferred as own work; it needs a bound the author sets: a time or token budget, and what
+   counts as done if no reproduction appears (for example, recording the negative result in UP-0015).
+4. **ADR-0024 amendment in G1.** If removing the UP-0021/UP-0026 workarounds brings back Axon's retry chain, the retry
+   design changes; G1 stops for the author's approval of the amendment.
+5. **Cost.** ~53M tokens over ~63 units. Every GSD agent reads `STATE.md` (87 KB on 2026-12-19, ~22k tokens), which
+   grows by one row per quick task; the archive mechanism runs only at milestone close, so the estimate understates
+   the real cost. If budget matters, the author may prefer to run stages D, E and G as parallel lanes or to accept
+   fewer, larger units.
+6. **FSD licence question.** That todo's first step (ask the feature-sliced/skills maintainers about a licence "early")
+   is own work; the plan lists the todo as a wait, which holds only if the question was already posted. If it was
+   not, it needs a small unit (draft, reviews, approval) before the frontend phase.
