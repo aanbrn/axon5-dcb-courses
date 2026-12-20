@@ -212,7 +212,7 @@ build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts
 # The configuration of the other jobs that ci-success requires, under every file name and directory level the tool reads
 # (author decision of 2026-11-24). No Renovate manager reads a version from any of these files
 # (`tooling/doctor/build.gradle.kts` is a gradle package file without versioned dependencies), so the renovate[bot]
-# version-only exemption never applies to them and NEVER_EXEMPT_PATHS is unchanged.
+# version-only exemption never applies to them and the paths that `never_exempt_reason` names are unchanged.
 #
 # The lint job's linters:
 #   - editorconfig-checker reads `.editorconfig-checker.json` at the root and every `.editorconfig` from a file's
