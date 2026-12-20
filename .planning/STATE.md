@@ -210,6 +210,7 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
 - [2026-12-20] [backend] Move AttemptCounter out of DecisionCaptureEngine.kt and type the failed outcome — [todo file](.planning/todos/pending/2026-12-20-move-attemptcounter-out-of-decisioncaptureengine-kt-and-type.md)
 - [2026-12-20] [backend] Move ConflictRetryExecutor into the command.retry package — [todo file](.planning/todos/pending/2026-12-20-move-conflictretryexecutor-into-the-command-retry-package.md)
+- [2026-12-20] [backend] Move each entity ID resolver test into its slice — [todo file](.planning/todos/pending/2026-12-20-move-each-entity-id-resolver-test-into-its-slice.md)
 - [2026-12-20] [tooling] Move parseSecurely into a shared secure-XML helper — [todo file](.planning/todos/pending/2026-12-20-move-parsesecurely-into-a-shared-secure-xml-helper.md)
 - [2026-12-20] [backend] Move STATE_CHANGING_COMMANDS into its own file — [todo file](.planning/todos/pending/2026-12-20-move-state-changing-commands-into-its-own-file.md)
 - [2026-12-20] [testing] Move the backticked-production-function rule to :code-rules — [todo file](.planning/todos/pending/2026-12-20-move-the-backticked-production-function-rule-to-code-rules.md)
