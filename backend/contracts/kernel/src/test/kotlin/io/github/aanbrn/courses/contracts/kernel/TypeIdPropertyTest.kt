@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.contracts.kernel
 
-import io.github.aanbrn.courses.contracts.kernel.fixtures.ClockedUuidV7Generator
 import io.github.aanbrn.courses.contracts.kernel.fixtures.TestIds
-import io.github.aanbrn.courses.contracts.kernel.fixtures.courseId
 import io.github.aanbrn.courses.contracts.kernel.fixtures.inParallel
 import io.github.aanbrn.courses.contracts.kernel.fixtures.shouldBeUuidV7
 import io.kotest.assertions.throwables.shouldThrow

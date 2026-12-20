@@ -261,27 +261,36 @@ check_repository() {
       | "repository.\(.key): \($cur[.key]) -> \(.value)"' <<<"$visible")"
 }
 
+# Compares every key that .github/repository-settings.json declares under `security`, in file order. The kind of a key
+# says where it is read and written; a key without a kind stops the run, so a declared setting is never ignored. This
+# runs in compute_deltas, before apply_changes, so the stop happens before any write.
 check_security() {
-  local key want have
-  for key in secret_scanning secret_scanning_push_protection; do
-    want=$(jq -r --arg k "$key" '.security[$k]' "$SETTINGS_FILE")
-    have=$(jq -r --arg k "$key" '.security_and_analysis[$k].status // "unknown"' <<<"$REPO_JSON")
-    if [[ $have != "$want" ]]; then
-      emit "security.$key: $have -> $want"
-      SA_PATCH=$(jq -c --arg k "$key" --arg w "$want" '. + {($k): {status: $w}}' <<<"$SA_PATCH")
-    fi
-  done
-  for key in vulnerability_alerts private_vulnerability_reporting automated_security_fixes; do
-    want=$(jq -r --arg k "$key" '.security[$k]' "$SETTINGS_FILE")
+  local keys key kind want have
+  # The keys are read on their own, so a failed read never looks like an empty list.
+  keys=$(jq -r '.security | keys_unsorted[]' "$SETTINGS_FILE") ||
+    die "cannot read the keys of .security in $SETTINGS_FILE"
+  while IFS= read -r key; do
+    [[ -n $key ]] || continue
     case $key in
-    vulnerability_alerts) have=$(probe_status "${key//_/-}") ;;
+    secret_scanning | secret_scanning_push_protection) kind=secret ;;
+    vulnerability_alerts) kind=status ;;
+    private_vulnerability_reporting | automated_security_fixes) kind=toggle ;;
+    *) die "security.$key is declared in the settings file, but this script has no endpoint for it" ;;
+    esac
+    want=$(jq -r --arg k "$key" '.security[$k]' "$SETTINGS_FILE")
+    case $kind in
+    secret) have=$(jq -r --arg k "$key" '.security_and_analysis[$k].status // "unknown"' <<<"$REPO_JSON") ;;
+    status) have=$(probe_status "${key//_/-}") ;;
     *) have=$(probe_enabled "${key//_/-}") ;;
     esac
-    if [[ $have != "$want" ]]; then
-      emit "security.$key: $have -> $want"
+    [[ $have != "$want" ]] || continue
+    emit "security.$key: $have -> $want"
+    if [[ $kind == secret ]]; then
+      SA_PATCH=$(jq -c --arg k "$key" --arg w "$want" '. + {($k): {status: $w}}' <<<"$SA_PATCH")
+    else
       TOGGLES="$TOGGLES $key=$want"
     fi
-  done
+  done <<<"$keys"
 }
 
 compute_deltas() {

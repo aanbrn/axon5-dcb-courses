@@ -19,6 +19,9 @@ pre-commit:
         - ".nvmrc"
         - ".java-version"
         - ".vale.ini"
+        - ".env.example"
+        - "NOTICE"
+        - "governance/gsd-version"
       run: mise x -- scripts/format-staged.sh {staged_files}
       stage_fixed: true
 

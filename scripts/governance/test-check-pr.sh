@@ -371,7 +371,7 @@ run_case "renovate bumping the GSD pin fails without the label and names the fil
   PR_FILES_JSON="$gsd_bump_files" PR_LABELS_JSON="$LABEL_NONE" \
   PR_AUTHOR="$BOT" PR_HEAD_REF="$GSD_BRANCH"
 run_case "renovate bumping the GSD pin is told the pin is never exempt" 1 \
-  "never exempt: governance/gsd-version" \
+  "never exempt: governance/gsd-version \(a GSD release replaces the hooks" \
   PR_FILES_JSON="$gsd_bump_files" PR_LABELS_JSON="$LABEL_NONE" \
   PR_AUTHOR="$BOT" PR_HEAD_REF="$GSD_BRANCH"
 run_case "renovate bumping the GSD pin passes with the label" 0 "carries 'governance-approved'" \
@@ -399,7 +399,7 @@ run_case "renovate bumping the Axon plugin pin fails without the label and names
   PR_FILES_JSON="$axon_bump_files" PR_LABELS_JSON="$LABEL_NONE" \
   PR_AUTHOR="$BOT" PR_HEAD_REF="$AXON_BRANCH"
 run_case "renovate bumping the Axon plugin pin is told the pin is never exempt" 1 \
-  "never exempt: \.qodana/axon-plugin\.properties" \
+  "never exempt: \.qodana/axon-plugin\.properties \(.*Qodana gate\)" \
   PR_FILES_JSON="$axon_bump_files" PR_LABELS_JSON="$LABEL_NONE" \
   PR_AUTHOR="$BOT" PR_HEAD_REF="$AXON_BRANCH"
 run_case "renovate bumping the Axon plugin pin passes with the label" 0 "carries 'governance-approved'" \

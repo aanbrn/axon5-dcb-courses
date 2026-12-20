@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
-package io.github.aanbrn.courses.contracts.kernel.fixtures
+package io.github.aanbrn.courses.contracts.kernel
 
-import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.uuid

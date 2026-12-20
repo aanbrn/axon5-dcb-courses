@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-19T15:17:52.435Z"
+last_updated: "2026-12-20T02:28:42.710Z"
 last_activity: 2026-12-19
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 493dd13ba48ae26ccbc76dcacff692a58cadb41e
+state_head: 4f96272b98cae99bdefdaca79b1b4ee4ed872134
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-19 - Completed quick task 261219-u5s: Let every reviewing agent answer the ADR-0029 questions about whole artifacts
+Last activity: 2026-12-20 - Completed quick task 261220-b9r: Fix the twenty defects found by the ADR-0029 audit
 
 Progress: [██░░░░░░░░] 23%
 
@@ -491,6 +491,7 @@ Recent decisions affecting current work:
 | 261219-p73 | Move the last agent procedures into skills and close the ADR-0048 follow-up todo | 2026-12-19 | 06d8b464 | .planning/quick/261219-p73-move-the-last-agent-procedures-into-skills-and-close-the-tod |
 | 261219-syb | Amend ADR-0029 with a naming question, whole-artifact review and a second audit | 2026-12-19 | 78df99a6 | [261219-syb-amend-adr-0029-with-a-naming-question-an](./quick/261219-syb-amend-adr-0029-with-a-naming-question-an/) |
 | 261219-u5s | Let every reviewing agent answer the ADR-0029 questions about whole artifacts | 2026-12-19 | 493dd13b | [261219-u5s-let-every-reviewing-agent-answer-the-adr](./quick/261219-u5s-let-every-reviewing-agent-answer-the-adr/) |
+| 261220-b9r | Fix the twenty defects found by the ADR-0029 audit | 2026-12-20 | 4f96272b | [261220-b9r-fix-the-twenty-defects-found-by-the-adr-](./quick/261220-b9r-fix-the-twenty-defects-found-by-the-adr-/) |
 
 ## Deferred Items
 

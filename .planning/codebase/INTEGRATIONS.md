@@ -9,8 +9,8 @@ last_mapped_at: 2026-12-06
 ## APIs & External Services
 
 **Event store and message routing:**
-- Axon Server 2026.1.8 (`docker.axoniq.io/axoniq/axonserver:2026.1.8-nonroot@sha256:90a4...`, catalog entry
-  `image-axonserver` in `gradle/libs.versions.toml`) - the DCB event store of the system. The command service sources
+- Axon Server (`docker.axoniq.io/axoniq/axonserver`, tag and digest in the catalog entry `image-axonserver` in
+  `gradle/libs.versions.toml`) - the DCB event store of the system. The command service sources
   and conditionally appends events through it.
   - SDK/Client: `io.axoniq.framework:axon-server-connector` 5.4.3 (gRPC, pulls `io.axoniq:axonserver-connector-java`),
     wired by `io.axoniq.framework:axoniq-spring-boot-starter`, at the version of the `axon` catalog key.
@@ -119,10 +119,10 @@ last_mapped_at: 2026-12-06
 - Not applicable; local runtime only via `docker compose up -d --wait` (`compose.yaml` includes `compose/infra.yaml`
   with `env_file: compose/versions.env`).
 
-**CI Pipeline:** GitHub Actions, every action pinned by commit SHA with a version comment (ADR-0040; `actions/checkout`
-v7.0.1, `actions/setup-java` v6.3.0, `actions/setup-node` v7.1.0, `gradle/actions/setup-gradle` v6.4.1,
-`jdx/mise-action` v5.3.0, `actions/cache` v6.1.0, `actions/upload-artifact` v7.0.2, `github/codeql-action` v4.39.5,
-`ossf/scorecard-action` v2.6.0, `crazy-max/ghaction-github-labeler` v7.0.0).
+**CI Pipeline:** GitHub Actions, every action pinned by commit SHA with a version comment (ADR-0040; `actions/checkout`,
+`actions/setup-java`, `actions/setup-node`, `gradle/actions/setup-gradle`, `jdx/mise-action`, `actions/cache`,
+`actions/upload-artifact`, `github/codeql-action`, `ossf/scorecard-action`, `crazy-max/ghaction-github-labeler`; the
+version comment on each `uses:` line names its version).
 - `.github/workflows/ci.yml` - jobs `build`, `integration-test` (all suites plus aggregated Kover coverage),
   `functional-test` (build-logic TestKit lanes), `compose-smoke` (real stack, host and in-network scenarios), `lint`
   (actionlint, zizmor, shellcheck, editorconfig-checker, reuse, typos, Vale, renormalisation, Renovate config
@@ -183,11 +183,12 @@ v7.0.1, `actions/setup-java` v6.3.0, `actions/setup-node` v7.1.0, `gradle/action
 
 ## Developer Tooling Integrations
 
-- MCP servers for Claude Code in `.mcp.json`, started through `mise x --`: Context7 (`npm:@upstash/context7-mcp`
-  4.9.1) and Playwright (`npm:@playwright/mcp` 0.0.86, `--isolated`, output in `.playwright-mcp/`). ADR-0014.
+- MCP servers for Claude Code in `.mcp.json`, started through `mise x --`: Context7 (`npm:@upstash/context7-mcp`)
+  and Playwright (`npm:@playwright/mcp`, `--isolated`, output in `.playwright-mcp/`), both pinned in `mise.toml`.
+  ADR-0014.
 - Claude Code plugins enabled in `.claude/settings.json`: `axoniq-app-development@axoniq`, `gradle-skills@gradle-skills`;
   skills in `.claude/skills/` as ADR-0014 and ADR-0043 admit them.
-- GSD version pinned in `governance/gsd-version` (1.23.0), config policy in `governance/gsd-config-policy.json`
+- GSD version pinned in `governance/gsd-version`, config policy in `governance/gsd-config-policy.json`
   (ADR-0004); governance hooks for worktrees and merges per ADR-0015.
 
 ---

@@ -77,9 +77,8 @@ class IdempotencyInterceptor(
                 return MessageStream.failed<Message>(it)
             }
         // The transaction keeps the context it was first asked for and tags every event of the unit of work with it.
-        // This
-        // check asks first, before the handler adds the command to the context, so it adds the command itself: without
-        // it `KotlinTagResolver` finds no command and no event would carry the tag of the key.
+        // This check asks first, before the handler adds the command to the context, so it adds the command itself:
+        // without it `KotlinTagResolver` finds no command and no event would carry the tag of the key.
         val firstUse =
             eventStore
                 .transaction(Message.addToContext(context, message))
