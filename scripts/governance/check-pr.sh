@@ -7,9 +7,8 @@
 #      carries the tool version counts as modified, not renamed, when its old and new paths differ
 #      only in that version. A list at the files API limit (3000 entries) may hide a governed
 #      file, so it needs the label and is never exempt. A list that cannot be read completely fails,
-#      with or without the label. The paths in NEVER_EXEMPT_PATHS (the GSD version pin and the Axon Framework plugin
-#      pin) never take the exemption, because a new GSD release changes hooks that execute in the maintainer's
-#      session and a new plugin release is third-party code that runs inside the required Qodana gate.
+#      with or without the label. The paths that never_exempt_reason names never take the exemption, each for the
+#      reason it prints.
 #   2. A PR from a branch of this repository must come from a GSD phase branch or a bot branch.
 # All inputs arrive through environment variables, never arguments:
 #   PR_FILES_JSON        path to the JSON array returned by the pull request files API
@@ -31,11 +30,6 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/governed-paths.sh"
 
 readonly APPROVAL_LABEL="governance-approved"
 readonly BOT_AUTHOR="renovate[bot]"
-# Governed paths that never take the renovate[bot] exemption, compared byte for byte as whole paths. The GSD pin
-# selects the release whose hooks and agents run in the maintainer's Claude Code session, so its bump is reviewed like
-# code (the update-dependencies skill; ADR-0041). The Axon Framework plugin pin selects third-party code that runs inside
-# the required Qodana gate, so a new plugin release is reviewed like the GSD pin (ADR-0018).
-readonly NEVER_EXEMPT_PATHS=(governance/gsd-version .qodana/axon-plugin.properties)
 readonly PHASE_BRANCH_PATTERN='^gsd/phase-[0-9]+(\.[0-9]+)?-[a-z0-9][a-z0-9-]*$'
 readonly RENOVATE_BRANCH_PATTERN='^renovate/.+$'
 readonly RELEASE_BRANCH_PATTERN='^release-please--.+$'
@@ -88,14 +82,26 @@ has_label() {
   printf '%s' "$PR_LABELS_JSON" | jq -e --arg label "$1" 'index($label) != null' >/dev/null
 }
 
-# Succeeds when the path equals an entry of NEVER_EXEMPT_PATHS exactly (no glob matching); fails for an empty path.
+# Governed paths that never take the renovate[bot] exemption, compared byte for byte as whole paths: the patterns hold
+# no glob characters. Prints the reason of the path and succeeds; fails for any other path, an empty one included. The
+# GSD pin selects the release whose hooks and agents run in the maintainer's Claude Code session, so its bump is
+# reviewed like code (the update-dependencies skill; ADR-0041). The Axon Framework plugin pin selects third-party code
+# that runs inside the required Qodana gate, so a new plugin release is reviewed like the GSD pin (ADR-0018).
+never_exempt_reason() {
+  case ${1:-} in
+  governance/gsd-version)
+    echo "a GSD release replaces the hooks that run in the maintainer's Claude Code session"
+    ;;
+  .qodana/axon-plugin.properties)
+    echo "a plugin release is third-party code that runs inside the required Qodana gate"
+    ;;
+  *) return 1 ;;
+  esac
+}
+
+# Succeeds when never_exempt_reason names the path.
 is_never_exempt() {
-  local entry
-  [[ -n ${1:-} ]] || return 1
-  for entry in "${NEVER_EXEMPT_PATHS[@]}"; do
-    [[ $1 == "$entry" ]] && return 0
-  done
-  return 1
+  never_exempt_reason "${1:-}" >/dev/null
 }
 
 # Reads a diff on standard input and writes each line as a version-independent token stream: commit
@@ -299,8 +305,7 @@ check_governed_files() {
     if [[ ${#never_exempt[@]} -gt 0 ]]; then
       local path
       for path in "${never_exempt[@]}"; do
-        echo "governance: never exempt: $path" \
-          "(a GSD release replaces the hooks that run in the maintainer's Claude Code session)"
+        echo "governance: never exempt: $path ($(never_exempt_reason "$path"))"
       done
     fi
     echo "governance: ask a maintainer to add the '$APPROVAL_LABEL' label, then this check re-runs."
