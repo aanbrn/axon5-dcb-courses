@@ -143,6 +143,28 @@ class CoverageTiersFunctionalTest {
     }
 
     @Test
+    fun `a report that declares a DOCTYPE is rejected`() {
+        // Every class meets every bound, so only the DOCTYPE can fail the check.
+        fixture.file(
+            REPORT,
+            """
+            <!DOCTYPE report [<!ENTITY secret SYSTEM "file:///etc/hosts">]>
+
+            """
+                .trimIndent() +
+                report(
+                    Clazz(SLICE, lines = 98 to 2, branches = 95 to 5),
+                    Clazz(OTHER, lines = 85 to 15, branches = 75 to 25),
+                ),
+        )
+
+        val result = fixture.runAndFail(TIERS)
+
+        result.task(":$TIERS")?.outcome shouldBe TaskOutcome.FAILED
+        result.output shouldContain "declares a DOCTYPE"
+    }
+
+    @Test
     fun `a class that matches a tier pattern and an exclusion counts toward neither scope`() {
         // The fixture class is in a slice package, so a tier pattern matches it, and in a fixtures package, so an
         // exclusion matches it. Counted, its 100 missed lines would pull the high tier far below its bound.
