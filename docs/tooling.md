@@ -131,8 +131,8 @@ is `config/detekt/detekt.yml`, with no baseline.
 detekt analyses each module compilation at the Kotlin language and API version that its compiler uses:
 `courses.kotlin-library` hands those versions to the type-resolved task, because the detekt Gradle plugin hands detekt
 none when the compile task sets none ([UP-0035](upstream/0035-detekt-plugin-default-language-version.md)).
-[ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#the-kotlin-version-of-the-analysis) decides it, says
-why a Kotlin minor upgrade waits for a detekt release and when the one bridge flag, which goes to detekt only, leaves.
+[ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#the-kotlin-version-of-the-analysis) decides it and
+says why a Kotlin minor upgrade waits for a detekt release.
 
 A detekt task whose analysis reports compiler errors fails the build. When detekt's compiler cannot resolve the code it
 analyses, the rules that need type information can miss findings, and detekt only prints the line `There were N compiler
@@ -595,7 +595,7 @@ empty or absent.
   because `config:best-practices` lowers npm packages to three days. The pull request comes from a
   `renovate/opengsd-gsd-core-*` branch, carries `deps` and `deps:npm`, is never automerged, changes only the pin, and
   its body says how to start the review.
-- The pull request needs the `governance-approved` label from a human: the pin is on `NEVER_EXEMPT_PATHS`, which
+- The pull request needs the `governance-approved` label from a human: the pin is one that `never_exempt_reason` names, which
   [ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome) decides in its
   third rule.
 - To adopt a GSD update, ask Claude Code to adopt the update of that pull request. The update-dependencies skill holds

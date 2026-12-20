@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-17"
+date: "2026-12-20"
 decision-makers: ["repository author (amendments of ADR-0018 of 2026-11-28 and 2026-12-07)"]
 ---
 
@@ -82,14 +82,15 @@ Chosen, one option for each of the five parts:
 - Stale suppressions: a mutation check per detekt id, plus an architecture test that keeps detekt ids out of
   build-logic.
 - The Kotlin version of the analysis: detekt takes the language and API version of each compile task, with no version
-  literal in the build, and one bridge flag for detekt alone until detekt analyses on Kotlin 2.5 or later.
+  literal in the build, and one bridge flag for detekt alone until detekt analyses on Kotlin 2.5 or later (the flag left
+  on 2026-12-20, see More Information).
 
 ### Active rules
 
-detekt 2.0.0-alpha.7 (the catalog key `detekt`) runs 142 active rules: 129 of detekt's defaults, the six `comments`
-rules that the config activates and the seven rules of CD-3. Every type-resolved detekt task passes in every module and
-in build-logic. Four decisions of the author, taken on 2026-12-07 when the project moved to alpha.7, say how the rule
-set is kept.
+The release of the catalog key `detekt` runs the rule set of `config/detekt/detekt.yml`. Measured on detekt
+2.0.0-alpha.7 on 2026-12-07, it had 142 active rules: 129 of detekt's defaults, the six `comments` rules that the config
+activates and the seven rules of CD-3. Every type-resolved detekt task passes in every module and in build-logic. Four
+decisions of the author, taken on 2026-12-07 when the project moved to alpha.7, say how the rule set is kept.
 
 - **CD-1: `StringShouldBeRawString` stays active with its defaults** (`maxEscapedCharacterCount: 2`, empty
   `ignoredCharacters`). alpha.7 activates the rule by default, and on 2026-12-07 it reported 203 findings, 20 in `main`
@@ -298,7 +299,8 @@ as compiler errors in 12 of the 27 type-resolved detekt tasks that have sources.
   still marks name-based destructuring experimental, while Kotlin 2.5 made this mode stable and its default, and pull
   request #121 keeps the compiler free of experimental flags. The flag leaves in the pull request that moves detekt to a
   release whose analysis runs on Kotlin 2.5 or later (2.0.0-alpha.8 is the first), because Kotlin 2.5 accepts it
-  silently and nothing else forces its removal. UP-0035 holds the removal criteria of the version conventions.
+  silently and nothing else forces its removal. UP-0035 holds the removal criteria of the version conventions. The flag
+  left on 2026-12-20 (see More Information).
 
 ### Consequences
 
@@ -381,13 +383,16 @@ as compiler errors in 12 of the 27 type-resolved detekt tasks that have sources.
   Once build-logic fails on the first three constructs, those rules qualify for removal, while `UnusedUnaryOperator`
   stays as long as the continuation form compiles silently.
 - Revisit `MissingStackTraceRecoverable` with the coroutine-based BFF.
-- Revisit the Kotlin version of the analysis when the project moves to detekt 2.0.0-alpha.8 or later: remove the bridge
-  flag in that pull request, and check whether the plugin now hands detekt the default language version itself, which is
-  the removal criterion of UP-0035.
+- Revisit the Kotlin version of the analysis when the project moves to a newer detekt release: check whether the plugin
+  now hands detekt the default language version itself, which is the removal criterion of UP-0035.
 - Updated on 2026-12-17 (quick task 261217-kf1): no decision changed. The reason why a suppression of a Kotlin compiler
   diagnostic is forbidden (section Stale suppressions) and the Kotlin version of detekt's analysis (section The Kotlin
   version of the analysis), decided on 2026-12-13 by quick task 261213-wqa and until now stated only on the tooling page
   and in a build comment, are written here, and the page cites them (ADR-0029, rule 2).
+- Updated on 2026-12-20 (quick task 261220-b9r): no decision changed. The revisit for detekt 2.0.0-alpha.8 ran. Every
+  type-resolved detekt task passes the compiler-error gate without the bridge flag, so the flag left
+  `courses.kotlin-library`. The plugin still hands detekt no default language version, so the version conventions of
+  UP-0035 stay. The count of 142 active rules in section Active rules is dated to the release it was measured on.
 
 ### Duplicates: the same defect in both tools (51 rules)
 

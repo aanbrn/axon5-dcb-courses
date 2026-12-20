@@ -102,8 +102,7 @@ for the reasons.
   [Qodana](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/tooling.md#qodana)). It needs the Docker engine
   and takes a while on a first run.
 - **Findings are fixed, not hidden.** Fix each finding at its cause. A baseline, an excluded file, a lowered coverage
-  bound or a disabled test is not accepted. A suppression needs the maintainer's agreement in the review and its reason
-  next to it. The rules are in
+  bound, a disabled test or a suppression is not accepted. The rules are in
   [ADR-0035](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0035-detekt-rule-set-and-stale-suppression-gate.md)
   and
   [ADR-0018](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0018-qodana-profile-and-axon-framework-plugin.md).

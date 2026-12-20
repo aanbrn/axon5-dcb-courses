@@ -27,8 +27,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 ## Technology Stack
 
 ## Languages
-
-- Kotlin 2.4.21 - every backend module (`backend/**/src/**/*.kt`), the tooling modules (`tooling/code-rules`,
+- Kotlin (catalog key `kotlin`) - every backend module (`backend/**/src/**/*.kt`), the tooling modules
 - Kotlin DSL (Gradle `*.gradle.kts`) - all build scripts: `settings.gradle.kts`, `build.gradle.kts`,
 - Bash - repository scripts under `scripts/` (`scripts/doctor.sh`, `scripts/qodana.sh`, `scripts/format-staged.sh`,
 - YAML - Spring config (`backend/command-service/src/main/resources/application.yml`), Compose (`compose.yaml`,
@@ -41,8 +40,8 @@ A reference implementation of the classic "students subscribe to courses" domain
 - JDK 25 - single source of truth `.java-version` (contents `25`). `courses.kotlin-library` reads it into
 - Node.js 26 - single source `.nvmrc` (contents `26`). Used only to run Prettier inside Spotless; checked by the
 - Test JVMs run with `--enable-native-access=ALL-UNNAMED` (grpc-netty-shaded and JNA load native code), set in
-- Gradle 9.9.3 via wrapper (`gradle/wrapper/gradle-wrapper.properties`, `distributionSha256Sum` pinned,
-- mise (`mise.toml`, `min_version = "2026.11.14"`) installs every CLI tool with `locked = true`; per-platform checksums
+- Gradle via wrapper (`gradle/wrapper/gradle-wrapper.properties`, `distributionSha256Sum` pinned,
+- mise (`mise.toml`, its `min_version`) installs every CLI tool with `locked = true`; per-platform checksums
 - Lockfile: `mise.lock` present. Gradle dependency locking and `gradle/verification-metadata.xml`: not present.
 - pnpm: Not detected (no `package.json`; `docs/tooling.md` lists it as "not yet pinned (Phase 5)").
 
@@ -64,18 +63,17 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Gradle TestKit - functional tests of `build-logic` (`build-logic/src/functionalTest/**`), run in four balanced
 - Test levels are Gradle JVM Test Suites: `test`, `componentTest`, `integrationTest` (`courses.test-suites`) and
 - Gradle convention plugins in included build `build-logic/`: `courses.settings`, `courses.root`, `courses.governance`,
-- Spotless 8.12.0 - ktfmt 0.65 (`kotlinlangStyle`) for `*.kt`/`*.kts`, Prettier 3.10.1 for Markdown/YAML/JSON, taplo
-- detekt 2.0.0-alpha.6 (`dev.detekt`) - type-resolved analysis on every compilation, config
-- Dokka 2.3.0 - KDoc HTML with `failOnWarning`, wired into `check`.
+- Spotless (catalog keys `spotless`, `ktfmt`, `prettier`) - ktfmt in `kotlinlangStyle` for `*.kt`/`*.kts`, Prettier for
+- detekt (catalog key `detekt`, plugin `dev.detekt`) - type-resolved analysis on every compilation, config
+- Dokka (catalog key `dokka`) - KDoc HTML with `failOnWarning`, wired into `check`.
 - Kover 0.9.11 - per-module coverage of every suite; root aggregation in `build.gradle.kts` and tier thresholds in
 - CycloneDX Gradle plugin 3.6.1 - per-module SBOM of runtime classpaths feeding `checkDependencyLicences`
 - Foojay resolver 1.0.0 - JDK toolchain download.
 - Qodana JVM Community 2026.3 (`jetbrains/qodana-jvm-community:2026.3@sha256:...`, pinned only in `qodana.yaml`) with
 - Mermaid CLI 12.0.1 container (`image-mermaid-cli` in the catalog) - `renderDiagrams` / `checkDiagrams` root tasks
 - gradle-profiler 0.26.0 - manual benchmark scenarios in `performance.scenarios`, results in `docs/performance.md`.
-- lefthook 2.2.4 pre-commit hook (`lefthook.yml`): `scripts/format-staged.sh`, gitleaks, reuse, typos, vale,
-- CLI lint tools via mise (`mise.toml`): gitleaks 8.30.1, actionlint 1.7.12, shellcheck 0.11.0, zizmor 1.33.1,
-
+- lefthook (`mise.toml`) pre-commit hook (`lefthook.yml`): `scripts/format-staged.sh`, gitleaks, reuse, typos, vale,
+- CLI lint tools via mise (versions in the `[tools]` table of `mise.toml`): gitleaks, actionlint, shellcheck, zizmor,
 ## Key Dependencies
 
 - `io.axoniq.framework:axoniq-spring-boot-starter` - Axon auto-configuration on Spring Boot and the `@EventSourced`
@@ -161,7 +159,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Fix formatting with `mise x -- ./gradlew spotlessApply --console=plain`. `spotlessCheck` gates every change. The
 - Use trailing commas in multi-line argument and parameter lists. ktfmt keeps them, and the sources use them throughout.
 - Compile with `allWarningsAsErrors`, `-Xjsr305=strict` and `-Xjspecify-annotations=strict`, on the JDK that
-- detekt 2.0.0-alpha.6 runs with the rule set of ADR-0035 in `config/detekt/detekt.yml`, type-resolved on every
+- detekt (catalog key `detekt`) runs with the rule set of ADR-0035 in `config/detekt/detekt.yml`, type-resolved on every
 - Dokka runs as part of `check` and fails on warnings (`dokka { dokkaPublications.html { failOnWarning.set(true) } }`),
 - Qodana must report zero problems (`qodana.yaml`, `scripts/qodana.sh`, ADR-0018). It analyses the committed HEAD.
 - Never add a suppression annotation, a baseline, an exclude entry, a disabled test, a skipped task or a relaxed
@@ -385,8 +383,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Also `codeql.yml`, `scorecard.yml`, `gradle-wrapper-validation.yml`, `labels.yml`, `settings-drift.yml`.
 
 ## Architectural Constraints
-
-- **Threading:** Axon units of work are asynchronous (`CompletableFuture`/`MessageStream`). Conflict retries run on `ConflictRetryExecutor` (4 daemon threads, closed last at `Phase.EXTERNAL_CONNECTIONS`, waits up to 10 s for scheduled retries; `CommandServiceConfigurationEnhancer.kt:174`). Decision records are published by one daemon worker.
+- **Threading:** Axon units of work are asynchronous (`CompletableFuture`/`MessageStream`). Conflict retries run on `ConflictRetryExecutor` (4 daemon threads, closed last at `Phase.EXTERNAL_CONNECTIONS`, waits up to 10 s for scheduled retries; `CommandServiceConfigurationEnhancer.kt:173`). Decision records are published by one daemon worker.
 - **Retry composes futures only (ADR-0024):** `ConflictRetryingCommandBus` builds no message stream (UP-0021) and replaces Axon's retry chain until UP-0026 is fixed (`retry/ConflictRetry.kt`).
 - **Global state:** `UuidGenerator.instance` (lazy `ServiceLoader` singleton in `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/UuidGenerator.kt`) and `AxonServerEnvironment`/`PostgresEnvironment` objects in `backend/test-support`. Other shared components are registered in the Axon `ComponentRegistry`.
 - **Circular imports:** None. `PackageCycleArchitectureTest` of `:code-rules` fails the build on a ring of packages in any Kotlin source set (ADR-0029). The capture/publisher cycle (recorder → engine → event store) is broken by lazy lookups in `DecisionRecordPublisher.forConfiguration`.
@@ -442,7 +439,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 | spring-context-di-reasoning | Diagnose Spring application context startup failures, bean graph problems, missing or duplicate beans, circular dependencies, conditional auto-configuration mismatches, and profile-related wiring issues in Kotlin + Spring projects. Use when the app does not start, a bean is not created or is created unexpectedly, auto-configuration behaves strangely, or a minimal DI fix is needed instead of a broad rewrite. | `.claude/skills/spring-context-di-reasoning/SKILL.md` |
 | update-dependencies | How an agent takes in a dependency update that is not merged automatically, the vendored copies included: the DCB and Kotlin backend skills, the Google style of Vale and the Claude Code settings schema. Use it when a Renovate pull request waits for a manual merge, when Renovate proposes a GSD release in governance/gsd-version or an Axon Framework or Vale update, when the mise lock file pull request is open, when .claude/settings.json needs a field the schema copy lacks, before a phase that designs DCB decisions, and at a milestone start or when a vendored copy is due. | `.claude/skills/update-dependencies/SKILL.md` |
 | upstream-contribution | Working details for every text or patch that leaves this repository for an upstream project, on top of ADR-0030. Use it when drafting, reviewing or publishing an upstream issue, comment, forum post or pull request, when answering a maintainer, when planning, sizing or verifying an upstream fix, when triaging local CodeRabbit findings, or when reporting upstream status. | `.claude/skills/upstream-contribution/SKILL.md` |
-| verify-touched-modules | > Verification that every code-changing agent of this repository runs before it commits. Use after editing Kotlin sources, Gradle scripts, build-logic or the documents the architecture rules read, before every commit, before marking a finding fixed or a task done, and when the hook or scripts/lint.sh reports a Vale or typos finding. It maps the touched files to the Gradle check of each module, the architecture suite, the coverage rules and the Qodana gate, forbids suppressions and baselines, says how to wait for a gate and what to report, and orders the fixes of a prose finding. | `.claude/skills/verify-touched-modules/SKILL.md` |
+| verify-touched-modules | Verification that every code-changing agent of this repository runs before it commits. Use after editing Kotlin sources, Gradle scripts, build-logic or the documents the architecture rules read, before every commit, before marking a finding fixed or a task done, and when the hook or scripts/lint.sh reports a Vale or typos finding. It maps the touched files to the Gradle check of each module, the architecture suite, the coverage rules and the Qodana gate, forbids suppressions and baselines, says how to wait for a gate and what to report, and orders the fixes of a prose finding. | `.claude/skills/verify-touched-modules/SKILL.md` |
 | writing-for-readers | Writing discipline for every text a person reads, told as a story from what the reader knows to what is new instead of a wall of correct terms and analysis. Use it before drafting, rewriting or reviewing an upstream issue, comment, forum post, pull request body or maintainer reply, a README or documentation page, an ADR section for readers or a decision document for the author, and when writing or applying the reader role of a review brief. | `.claude/skills/writing-for-readers/SKILL.md` |
 <!-- GSD:skills-end -->
 

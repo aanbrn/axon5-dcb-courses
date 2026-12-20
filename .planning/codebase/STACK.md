@@ -9,10 +9,10 @@ last_mapped_at: 2026-12-06
 ## Languages
 
 **Primary:**
-- Kotlin 2.4.21 - every backend module (`backend/**/src/**/*.kt`), the tooling modules (`tooling/code-rules`,
-  `tooling/doctor`) and the convention plugins and governance checks of `build-logic/`
-  (`build-logic/src/main/kotlin/**`). Version pinned as `kotlin` in `gradle/libs.versions.toml`. `build-logic` itself
-  compiles with the `kotlin-dsl` plugin's own language/API level 2.2 (ADR-0035).
+- Kotlin (catalog key `kotlin`) - every backend module (`backend/**/src/**/*.kt`), the tooling modules
+  (`tooling/code-rules`, `tooling/doctor`) and the convention plugins and governance checks of `build-logic/`
+  (`build-logic/src/main/kotlin/**`). `build-logic` itself compiles with the `kotlin-dsl` plugin's own
+  language/API level 2.2 (ADR-0035).
 - Kotlin DSL (Gradle `*.gradle.kts`) - all build scripts: `settings.gradle.kts`, `build.gradle.kts`,
   `platform/build.gradle.kts`, per-module `backend/**/build.gradle.kts` and `tooling/*/build.gradle.kts`, precompiled
   script plugins `build-logic/src/main/kotlin/courses.*.gradle.kts`.
@@ -48,11 +48,11 @@ last_mapped_at: 2026-12-06
   `build-logic/src/main/kotlin/courses.test-suites.gradle.kts`.
 
 **Package Manager:**
-- Gradle 9.9.3 via wrapper (`gradle/wrapper/gradle-wrapper.properties`, `distributionSha256Sum` pinned,
+- Gradle via wrapper (`gradle/wrapper/gradle-wrapper.properties`, `distributionSha256Sum` pinned,
   `validateDistributionUrl=true`).
-- mise (`mise.toml`, `min_version = "2026.11.14"`) installs every CLI tool with `locked = true`; per-platform checksums
-  live in `mise.lock`; pipx tools (`reuse`) install from committed locks in `.mise/locks/` through pinned `uv` 0.13.10
-  and Python 3.15.2. mise also resolves JDK and Node from `.java-version` / `.nvmrc`
+- mise (`mise.toml`, its `min_version`) installs every CLI tool with `locked = true`; per-platform checksums
+  live in `mise.lock`; pipx tools (`reuse`) install from committed locks in `.mise/locks/` through the pinned `uv` and
+  Python of `mise.toml`. mise also resolves JDK and Node from `.java-version` / `.nvmrc`
   (`idiomatic_version_file_enable_tools`).
 - Lockfile: `mise.lock` present. Gradle dependency locking and `gradle/verification-metadata.xml`: not present.
 - pnpm: Not detected (no `package.json`; `docs/tooling.md` lists it as "not yet pinned (Phase 5)").
@@ -104,12 +104,12 @@ last_mapped_at: 2026-12-06
   `courses.licences` (`build-logic/src/main/kotlin/`). Supporting Kotlin classes live under
   `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/` (`ComposeVersions.kt`,
   `ContainerImageArguments.kt`, `coverage/`, `diagrams/`, `governance/`).
-- Spotless 8.12.0 - ktfmt 0.65 (`kotlinlangStyle`) for `*.kt`/`*.kts`, Prettier 3.10.1 for Markdown/YAML/JSON, taplo
-  for TOML, shfmt for shell, licence headers from `config/spotless/license-header*.txt`
+- Spotless (catalog keys `spotless`, `ktfmt`, `prettier`) - ktfmt in `kotlinlangStyle` for `*.kt`/`*.kts`, Prettier for
+  Markdown/YAML/JSON, taplo for TOML, shfmt for shell, licence headers from `config/spotless/license-header*.txt`
   (`build-logic/src/main/kotlin/courses.root.gradle.kts`).
-- detekt 2.0.0-alpha.6 (`dev.detekt`) - type-resolved analysis on every compilation, config
+- detekt (catalog key `detekt`, plugin `dev.detekt`) - type-resolved analysis on every compilation, config
   `config/detekt/detekt.yml`, no baseline; stale-suppression check.
-- Dokka 2.3.0 - KDoc HTML with `failOnWarning`, wired into `check`.
+- Dokka (catalog key `dokka`) - KDoc HTML with `failOnWarning`, wired into `check`.
 - Kover 0.9.11 - per-module coverage of every suite; root aggregation in `build.gradle.kts` and tier thresholds in
   `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt` (whole backend 80 %
   lines / 70 % branches, high tier 95 % / 90 %).
@@ -123,11 +123,10 @@ last_mapped_at: 2026-12-06
 - Mermaid CLI 12.0.1 container (`image-mermaid-cli` in the catalog) - `renderDiagrams` / `checkDiagrams` root tasks
   (ADR-0017).
 - gradle-profiler 0.26.0 - manual benchmark scenarios in `performance.scenarios`, results in `docs/performance.md`.
-- lefthook 2.2.4 pre-commit hook (`lefthook.yml`): `scripts/format-staged.sh`, gitleaks, reuse, typos, vale,
+- lefthook (`mise.toml`) pre-commit hook (`lefthook.yml`): `scripts/format-staged.sh`, gitleaks, reuse, typos, vale,
   actionlint, zizmor, shellcheck - all through `mise x --`.
-- CLI lint tools via mise (`mise.toml`): gitleaks 8.30.1, actionlint 1.7.12, shellcheck 0.11.0, zizmor 1.33.1,
-  editorconfig-checker 4.0.2, typos 1.52.2, vale 3.29.0, reuse 6.3.0, shfmt 3.14.1, taplo 0.10.0, renovate 45.3.2
-  (config validator), jq 1.8.2, gh 2.106.0.
+- CLI lint tools via mise (versions in the `[tools]` table of `mise.toml`): gitleaks, actionlint, shellcheck, zizmor,
+  editorconfig-checker, typos, vale, reuse, shfmt, taplo, renovate (config validator), jq, gh.
 
 ## Key Dependencies
 

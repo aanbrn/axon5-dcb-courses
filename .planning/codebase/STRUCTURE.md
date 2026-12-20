@@ -62,7 +62,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 - Purpose: The vocabulary shared by every message and service.
 - Contains: Value-class IDs, TypeID codec, tag registry, metadata keys, namespaces, rejection base types, validated value objects, UUIDv7 generator.
 - Key files: `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Ids.kt`, `TypedId.kt`, `TypeId.kt`, `Tags.kt`, `MessageNamespace.kt`, `MetadataKeys.kt`, `Rejection.kt`, `StateChangingCommand.kt`, `CourseName.kt`, `UuidGenerator.kt`
-- Test fixtures: `backend/contracts/kernel/src/testFixtures/kotlin/io/github/aanbrn/courses/contracts/kernel/fixtures/` (`IdArbs.kt`, `TestIds.kt`, `InParallel.kt`, `UuidV7Assertions.kt`, `ClockedUuidV7Generator.kt`)
+- Test fixtures: `backend/contracts/kernel/src/testFixtures/kotlin/io/github/aanbrn/courses/contracts/kernel/fixtures/` (`TestIds.kt`, `InParallel.kt`, `UuidV7Assertions.kt`)
 - Test resources: `backend/contracts/kernel/src/test/resources/typeid/{valid,invalid}.yml` (TypeID spec vectors)
 
 **`backend/contracts/commands`:**

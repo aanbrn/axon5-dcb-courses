@@ -108,7 +108,7 @@ Why: the catalog is the source of the image references, and `compose/versions.en
 ### The Axon Framework IntelliJ plugin
 
 Recognise it by a pull request that changes only `version` in `.qodana/axon-plugin.properties`. Renovate never automerges
-it, and the pin is on `NEVER_EXEMPT_PATHS`, so it always waits for the `governance-approved` label of the author
+it, and the pin is one that `never_exempt_reason` names, so it always waits for the `governance-approved` label of the author
 (ADR-0041). ADR-0018 decides the plugin and its pin.
 
 Why: the Qodana launcher downloads exactly the pinned version and refuses a zip whose SHA-256 differs from `sha256` in
@@ -198,7 +198,7 @@ and ADR-0046 names the todo that turns it on again.
 ## The GSD pin
 
 The pull request of a new GSD release changes only `governance/gsd-version`, and the pin never takes the governance
-exemption (`NEVER_EXEMPT_PATHS` in `scripts/governance/check-pr.sh`, ADR-0041). The GSD installation is not committed, so
+exemption (`never_exempt_reason` in `scripts/governance/check-pr.sh`, ADR-0041). The GSD installation is not committed, so
 the release runs in the maintainer's Claude Code session once installed, and the steps below review it before that.
 
 Order rule. Step 5 is a commit of your own, so the rule for a commit of your own in the section "A Renovate pull request
