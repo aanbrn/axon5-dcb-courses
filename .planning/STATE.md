@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-20T04:47:26.683Z"
+last_updated: "2026-12-20T06:04:23.316Z"
 last_activity: 2026-12-20
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 9937d605dccb6c36d29dc96a8bb3d95c61b121fa
+state_head: 81b9691632c6d856981af75fb9d2f25375088b71
 progress:
   total_phases: 13
   completed_phases: 3
@@ -595,6 +595,7 @@ Recent decisions affecting current work:
 | 261219-u5s | Let every reviewing agent answer the ADR-0029 questions about whole artifacts | 2026-12-19 | 493dd13b | [261219-u5s-let-every-reviewing-agent-answer-the-adr](./quick/261219-u5s-let-every-reviewing-agent-answer-the-adr/) |
 | 261220-b9r | Fix the twenty defects found by the ADR-0029 audit | 2026-12-20 | 4f96272b | [261220-b9r-fix-the-twenty-defects-found-by-the-adr-](./quick/261220-b9r-fix-the-twenty-defects-found-by-the-adr-/) |
 | 311 | ADR-0029: file a copied piece of knowledge as one todo at its owner | 2026-12-20 | 9937d605 | — |
+| 312 | Skip Spring Boot 4.2.0 in Renovate and wait for 4.2.1 | 2026-12-20 | 81b96916 | — |
 
 ## Deferred Items
 
