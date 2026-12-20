@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.coverage
 
+import io.github.aanbrn.courses.buildlogic.governance.parseSecurely
 import java.io.File
-import javax.xml.XMLConstants
-import javax.xml.parsers.DocumentBuilderFactory
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.RegularFileProperty
@@ -113,14 +112,7 @@ object CoverageTiers {
      * `LINE` and `BRANCH` counters).
      */
     fun readClasses(report: File): List<ClassCoverage> {
-        val factory =
-            DocumentBuilderFactory.newInstance().apply {
-                setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
-                setFeature("http://xml.org/sax/features/external-general-entities", false)
-                setFeature("http://xml.org/sax/features/external-parameter-entities", false)
-                setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
-            }
-        val classes = factory.newDocumentBuilder().parse(report).getElementsByTagName("class")
+        val classes = parseSecurely(report, report.path).getElementsByTagName("class")
         return (0 until classes.length).map { index ->
             val element = classes.item(index) as Element
             ClassCoverage(
