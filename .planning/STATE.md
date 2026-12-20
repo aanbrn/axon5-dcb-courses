@@ -225,6 +225,7 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Reduce scripts/doctor.sh to environment checks without internal copies — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-doctor-sh-to-environment-checks-without-inter.md)
 - [2026-12-20] [ci] Reduce scripts/lint.sh to a launcher of separate check scripts — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-lint-sh-to-a-launcher-of-separate-check-scrip.md)
 - [2026-12-20] [planning] Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR — [todo file](.planning/todos/pending/2026-12-20-reduce-the-key-decision-rows-of-planning-project-md-to-decis.md)
+- [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Register the decision recorder through one function — [todo file](.planning/todos/pending/2026-12-20-register-the-decision-recorder-through-one-function.md)
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
 - [2026-12-20] [ci] Rename apply-github-settings.sh to github-settings.sh with one usage and section list — [todo file](.planning/todos/pending/2026-12-20-rename-apply-github-settings-sh-to-github-settings-sh-with-o.md)
