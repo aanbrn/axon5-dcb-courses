@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-20T02:28:42.710Z"
-last_activity: 2026-12-19
+last_updated: "2026-12-20T04:47:26.683Z"
+last_activity: 2026-12-20
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 4f96272b98cae99bdefdaca79b1b4ee4ed872134
+state_head: 9937d605dccb6c36d29dc96a8bb3d95c61b121fa
 progress:
   total_phases: 13
   completed_phases: 3
@@ -167,7 +167,107 @@ Recent decisions affecting current work:
 - [2026-12-17] [ci] Keep the TestKit dependency cache from growing — [todo file](.planning/todos/pending/2026-12-17-keep-the-testkit-dependency-cache-from-growing.md)
 - [2026-12-19] [planning] Close the milestone with archive-quick — [todo file](.planning/todos/pending/2026-12-19-close-the-milestone-with-archive-quick.md)
 - [2026-12-19] [docs] Review the reference appendices of ADR-0035, ADR-0033 and ADR-0018 — [todo file](.planning/todos/pending/2026-12-19-review-the-reference-appendices-of-adr-0035-0033-and-0018.md)
+- [2026-12-20] [ci] Cite ADR-0041 in governance/governed-paths.txt and drop its consumer list — [todo file](.planning/todos/pending/2026-12-20-cite-adr-0041-in-governance-governed-paths-txt-and-drop-its.md)
+- [2026-12-20] [tooling] Declare one repositoryRoot extension for the convention plugins — [todo file](.planning/todos/pending/2026-12-20-declare-one-repositoryroot-extension-for-the-convention-plug.md)
+- [2026-12-20] [ci] Derive the Qodana module directories from the settings project list — [todo file](.planning/todos/pending/2026-12-20-derive-the-qodana-module-directories-from-the-settings-proje.md)
+- [2026-12-20] [tooling] Drop the back-mention and stale CLI stamps from independent-reviews — [todo file](.planning/todos/pending/2026-12-20-drop-the-back-mention-and-stale-cli-stamps-from-independent.md)
+- [2026-12-20] [tooling] Drop the copied spike sources from the spike-findings skill — [todo file](.planning/todos/pending/2026-12-20-drop-the-copied-spike-sources-from-the-spike-findings-skill.md)
+- [2026-12-20] [docs] Drop the link back to the README from .github/SECURITY.md — [todo file](.planning/todos/pending/2026-12-20-drop-the-link-back-to-the-readme-from-github-security-md.md) — Needs Keep the words, drop the link.
+- [2026-12-20] [ci] Drop the page and skill pointers from the Kotlin backend skills pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-page-and-skill-pointers-from-the-kotlin-backend-ski.md)
+- [2026-12-20] [ci] Drop the pointer to docs/tooling.md from the Qodana profile — [todo file](.planning/todos/pending/2026-12-20-drop-the-pointer-to-docs-tooling-md-from-the-qodana-profile.md) — Needs Drop the sentence.
+- [2026-12-20] [tooling] Drop the routing line and restated decisions from .claude/CLAUDE.md — [todo file](.planning/todos/pending/2026-12-20-drop-the-routing-line-and-restated-decisions-from-claude-cla.md)
+- [2026-12-20] [ci] Drop the skill pointer from the Claude Code settings schema pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-skill-pointer-from-the-claude-code-settings-schema.md) — Needs Drop the sentence.
+- [2026-12-20] [testing] Give each shared piece of the catalogue package one owner — [todo file](.planning/todos/pending/2026-12-20-give-each-shared-piece-of-the-catalogue-package-one-owner.md)
+- [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
+- [2026-12-20] [tooling] Give the excluded-directory list of the build one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-excluded-directory-list-of-the-build-one-owner.md)
+- [2026-12-20] [ci] Give the latin-script lint step one owner for its allowlist rules — [todo file](.planning/todos/pending/2026-12-20-give-the-latin-script-lint-step-one-owner-for-its-allowlist.md)
+- [2026-12-20] [ci] Give the list of mise config locations one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-list-of-mise-config-locations-one-owner.md)
+- [2026-12-20] [ci] Give the shell-test isolation rule one owner and a named step — [todo file](.planning/todos/pending/2026-12-20-give-the-shell-test-isolation-rule-one-owner-and-a-named-ste.md)
+- [2026-12-20] [ci] Give the typos and Vale invocations and the format glob one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-typos-and-vale-invocations-and-the-format-glob-one.md)
+- [2026-12-20] [tooling] Guard the container-image property contract between build-logic and test-support — [todo file](.planning/todos/pending/2026-12-20-guard-the-container-image-property-contract-between-build-lo.md)
+- [2026-12-20] [tooling] Guard the detekt wiring that build-logic/build.gradle.kts copies — [todo file](.planning/todos/pending/2026-12-20-guard-the-detekt-wiring-that-build-logic-build-gradle-kts-co.md)
+- [2026-12-20] [docs] Leave the merge-time check list of ADR-0046 to update-dependencies — [todo file](.planning/todos/pending/2026-12-20-leave-the-merge-time-check-list-of-adr-0046-to-update-depend.md)
+- [2026-12-20] [tooling] Limit the triage sentence of writing-for-readers to the reader pass — [todo file](.planning/todos/pending/2026-12-20-limit-the-triage-sentence-of-writing-for-readers-to-the-read.md)
+- [2026-12-20] [docs] Link the generated catalogues from the Event Model pages — [todo file](.planning/todos/pending/2026-12-20-link-the-generated-catalogues-from-the-event-model-pages.md)
+- [2026-12-20] [docs] Make ADR-0029 Confirmation the only text of the review trigger — [todo file](.planning/todos/pending/2026-12-20-make-adr-0029-confirmation-the-only-text-of-the-review-trigg.md)
+- [2026-12-20] [planning] Make ADR-0035 the cited owner of the suppression rule — [todo file](.planning/todos/pending/2026-12-20-make-adr-0035-the-cited-owner-of-the-suppression-rule.md)
+- [2026-12-20] [ci] Make ADR-0046 the one owner of the seven-day cooldown — [todo file](.planning/todos/pending/2026-12-20-make-adr-0046-the-one-owner-of-the-seven-day-cooldown.md)
+- [2026-12-20] [docs] Make an ADR-0046 amendment the owner of the Renovate rebase rule — [todo file](.planning/todos/pending/2026-12-20-make-an-adr-0046-amendment-the-owner-of-the-renovate-rebase.md)
+- [2026-12-20] [testing] Make ArchitectureScopes the owner of the backend suites and relative paths — [todo file](.planning/todos/pending/2026-12-20-make-architecturescopes-the-owner-of-the-backend-suites-and.md)
+- [2026-12-20] [tooling] Make checkUpstreamRecords the one owner of the upstream marker rule — [todo file](.planning/todos/pending/2026-12-20-make-checkupstreamrecords-the-one-owner-of-the-upstream-mark.md)
+- [2026-12-20] [tooling] Make .claude/CLAUDE.md the one owner of the waiting rule — [todo file](.planning/todos/pending/2026-12-20-make-claude-claude-md-the-one-owner-of-the-waiting-rule.md)
+- [2026-12-20] [tooling] Make DiagramVariant own its file-name form in its own file — [todo file](.planning/todos/pending/2026-12-20-make-diagramvariant-own-its-file-name-form-in-its-own-file.md)
+- [2026-12-20] [docs] Make docs/tooling.md the one owner of the install-and-build steps — [todo file](.planning/todos/pending/2026-12-20-make-docs-tooling-md-the-one-owner-of-the-install-and-build.md)
+- [2026-12-20] [backend] Make FullJitterRetryPolicy the one owner of the back-off validity rule — [todo file](.planning/todos/pending/2026-12-20-make-fulljitterretrypolicy-the-one-owner-of-the-back-off-val.md)
+- [2026-12-20] [docs] Make .github/CONTRIBUTING.md cite owners instead of restating them — [todo file](.planning/todos/pending/2026-12-20-make-github-contributing-md-cite-owners-instead-of-restating.md)
+- [2026-12-20] [tooling] Make .gitignore the one list of tracked project skills — [todo file](.planning/todos/pending/2026-12-20-make-gitignore-the-one-list-of-tracked-project-skills.md)
+- [2026-12-20] [tooling] Make LicencePolicy the one reader of the licence policy — [todo file](.planning/todos/pending/2026-12-20-make-licencepolicy-the-one-reader-of-the-licence-policy.md)
+- [2026-12-20] [ci] Make maxLineWidth the one owner of the line width — [todo file](.planning/todos/pending/2026-12-20-make-maxlinewidth-the-one-owner-of-the-line-width.md)
+- [2026-12-20] [tooling] Make .planning/config.json the one owner of the Codex model settings — [todo file](.planning/todos/pending/2026-12-20-make-planning-config-json-the-one-owner-of-the-codex-model-s.md)
+- [2026-12-20] [tooling] Make PrTemplateCheck read headings through MarkdownOutline — [todo file](.planning/todos/pending/2026-12-20-make-prtemplatecheck-read-headings-through-markdownoutline.md)
+- [2026-12-20] [tooling] Make the pre-commit verification skill the one owner of its rules — [todo file](.planning/todos/pending/2026-12-20-make-the-pre-commit-verification-skill-the-one-owner-of-its.md)
+- [2026-12-20] [ci] Make the shell governed-paths grammar the only implementation — [todo file](.planning/todos/pending/2026-12-20-make-the-shell-governed-paths-grammar-the-only-implementatio.md)
+- [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
+- [2026-12-20] [backend] Move AttemptCounter out of DecisionCaptureEngine.kt and type the failed outcome — [todo file](.planning/todos/pending/2026-12-20-move-attemptcounter-out-of-decisioncaptureengine-kt-and-type.md)
+- [2026-12-20] [backend] Move ConflictRetryExecutor into the command.retry package — [todo file](.planning/todos/pending/2026-12-20-move-conflictretryexecutor-into-the-command-retry-package.md)
+- [2026-12-20] [tooling] Move parseSecurely into a shared secure-XML helper — [todo file](.planning/todos/pending/2026-12-20-move-parsesecurely-into-a-shared-secure-xml-helper.md)
+- [2026-12-20] [backend] Move STATE_CHANGING_COMMANDS into its own file — [todo file](.planning/todos/pending/2026-12-20-move-state-changing-commands-into-its-own-file.md)
+- [2026-12-20] [testing] Move the backticked-production-function rule to :code-rules — [todo file](.planning/todos/pending/2026-12-20-move-the-backticked-production-function-rule-to-code-rules.md)
+- [2026-12-20] [ci] Move the branch-name rule out of check-pr.sh into its own script — [todo file](.planning/todos/pending/2026-12-20-move-the-branch-name-rule-out-of-check-pr-sh-into-its-own-sc.md)
+- [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
+- [2026-12-20] [ci] Move the settings-schema pin check out of scripts/qodana.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-settings-schema-pin-check-out-of-scripts-qodana-sh.md)
+- [2026-12-20] [ci] Move the shell lexer out of ask-governed-merge.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-shell-lexer-out-of-ask-governed-merge-sh.md)
+- [2026-12-20] [tooling] Move the steps of adding a project skill into add-project-skill — [todo file](.planning/todos/pending/2026-12-20-move-the-steps-of-adding-a-project-skill-into-add-project-sk.md)
+- [2026-12-20] [docs] Move the two amendments of ADR-0010 to their owners — [todo file](.planning/todos/pending/2026-12-20-move-the-two-amendments-of-adr-0010-to-their-owners.md)
+- [2026-12-20] [planning] Name catalog keys and pin files instead of versions in map documents — [todo file](.planning/todos/pending/2026-12-20-name-catalog-keys-and-pin-files-instead-of-versions-in-map-d.md)
+- [2026-12-20] [tooling] Reduce CoverageTiers.kt to the coverage policy — [todo file](.planning/todos/pending/2026-12-20-reduce-coveragetiers-kt-to-the-coverage-policy.md)
+- [2026-12-20] [tooling] Reduce scripts/doctor.sh to environment checks without internal copies — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-doctor-sh-to-environment-checks-without-inter.md)
+- [2026-12-20] [ci] Reduce scripts/lint.sh to a launcher of separate check scripts — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-lint-sh-to-a-launcher-of-separate-check-scrip.md)
+- [2026-12-20] [planning] Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR — [todo file](.planning/todos/pending/2026-12-20-reduce-the-key-decision-rows-of-planning-project-md-to-decis.md)
+- [2026-12-20] [backend] Register the decision recorder through one function — [todo file](.planning/todos/pending/2026-12-20-register-the-decision-recorder-through-one-function.md)
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
+- [2026-12-20] [ci] Rename apply-github-settings.sh to github-settings.sh with one usage and section list — [todo file](.planning/todos/pending/2026-12-20-rename-apply-github-settings-sh-to-github-settings-sh-with-o.md)
+- [2026-12-20] [tooling] Rename checkClaudeAskRules and cut hook behaviour from GovernanceHooks KDoc — [todo file](.planning/todos/pending/2026-12-20-rename-checkclaudeaskrules-and-cut-hook-behaviour-from-gover.md)
+- [2026-12-20] [tooling] Rename courses.kotlin-library to courses.kotlin-jvm and move its gates out — [todo file](.planning/todos/pending/2026-12-20-rename-courses-kotlin-library-to-courses-kotlin-jvm-and-move.md)
+- [2026-12-20] [docs] Rename docs/performance.md to docs/build-performance.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-performance-md-to-docs-build-performance-md.md)
+- [2026-12-20] [docs] Rename docs/quick-start.md to docs/local-runtime.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-quick-start-md-to-docs-local-runtime-md.md)
+- [2026-12-20] [tooling] Rename Doctor.kt to TestcontainersProbe.kt — [todo file](.planning/todos/pending/2026-12-20-rename-doctor-kt-to-testcontainersprobe-kt.md)
+- [2026-12-20] [backend] Rename retry/ConflictRetry.kt after its main declaration — [todo file](.planning/todos/pending/2026-12-20-rename-retry-conflictretry-kt-after-its-main-declaration.md)
+- [2026-12-20] [ci] Rename scripts/adr/shape-check.sh to check-coming-from-aggregates.sh — [todo file](.planning/todos/pending/2026-12-20-rename-scripts-adr-shape-check-sh-to-check-coming-from-aggre.md)
+- [2026-12-20] [backend] Rename SubscriptionId to SubscriptionKey — [todo file](.planning/todos/pending/2026-12-20-rename-subscriptionid-to-subscriptionkey.md)
+- [2026-12-20] [tooling] Rename the codebase-map-citations skill to write-codebase-map — [todo file](.planning/todos/pending/2026-12-20-rename-the-codebase-map-citations-skill-to-write-codebase-ma.md)
+- [2026-12-20] [tooling] Rename the complete-hand-made-pull-request skill to handle-outside-pull-request — [todo file](.planning/todos/pending/2026-12-20-rename-the-complete-hand-made-pull-request-skill-to-handle-o.md)
+- [2026-12-20] [docs] Rename the file of ADR-0011 to its title — [todo file](.planning/todos/pending/2026-12-20-rename-the-file-of-adr-0011-to-its-title.md)
+- [2026-12-20] [backend] Rename the subscribe and unsubscribe results after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-results-after-their-com.md)
+- [2026-12-20] [backend] Rename the subscribe and unsubscribe slice packages after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-slice-packages-after-th.md)
+- [2026-12-20] [tooling] Rename the verify-touched-modules skill to verify-before-commit — [todo file](.planning/todos/pending/2026-12-20-rename-the-verify-touched-modules-skill-to-verify-before-com.md)
+- [2026-12-20] [tooling] Replace the hand-written Kotlin lexers with the Kotlin compiler front end — [todo file](.planning/todos/pending/2026-12-20-replace-the-hand-written-kotlin-lexers-with-the-kotlin-compi.md)
+- [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
+- [2026-12-20] [tooling] Share GSD installation facts and the main-checkout root in one helper — [todo file](.planning/todos/pending/2026-12-20-share-gsd-installation-facts-and-the-main-checkout-root-in-o.md)
+- [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
+- [2026-12-20] [tooling] Share one major-version rule and one binary-version probe in build-logic — [todo file](.planning/todos/pending/2026-12-20-share-one-major-version-rule-and-one-binary-version-probe-in.md)
+- [2026-12-20] [tooling] Share one manifest type between the stale-suppression tasks — [todo file](.planning/todos/pending/2026-12-20-share-one-manifest-type-between-the-stale-suppression-tasks.md)
+- [2026-12-20] [tooling] Share one numbered-record rule set between ADR and upstream checks — [todo file](.planning/todos/pending/2026-12-20-share-one-numbered-record-rule-set-between-adr-and-upstream.md)
+- [2026-12-20] [ci] Share one poll helper between the two CI wait scripts — [todo file](.planning/todos/pending/2026-12-20-share-one-poll-helper-between-the-two-ci-wait-scripts.md)
+- [2026-12-20] [backend] Share one validity rule between CourseName and StudentName — [todo file](.planning/todos/pending/2026-12-20-share-one-validity-rule-between-coursename-and-studentname.md)
+- [2026-12-20] [backend] Share the capture decoration order with AppendBarrier as a constant — [todo file](.planning/todos/pending/2026-12-20-share-the-capture-decoration-order-with-appendbarrier-as-a-c.md)
+- [2026-12-20] [backend] Specify in one test class that a rejection code reaches the record — [todo file](.planning/todos/pending/2026-12-20-specify-in-one-test-class-that-a-rejection-code-reaches-the.md)
+- [2026-12-20] [docs] Split ADR-0004 into agent wiring, gates and review tooling — [todo file](.planning/todos/pending/2026-12-20-split-adr-0004-into-agent-wiring-gates-and-review-tooling.md)
+- [2026-12-20] [docs] Split ADR-0018 by decision, the settings schema into its own record — [todo file](.planning/todos/pending/2026-12-20-split-adr-0018-by-decision-the-settings-schema-into-its-own.md)
+- [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
+- [2026-12-20] [tooling] Split courses.root into one convention plugin per concern — [todo file](.planning/todos/pending/2026-12-20-split-courses-root-into-one-convention-plugin-per-concern.md)
+- [2026-12-20] [ci] Split hook-common.sh into a hook protocol and the governed-path part — [todo file](.planning/todos/pending/2026-12-20-split-hook-common-sh-into-a-hook-protocol-and-the-governed-p.md)
+- [2026-12-20] [tooling] Split shipping, CI triage and outside changes out of orchestrate-gsd — [todo file](.planning/todos/pending/2026-12-20-split-shipping-ci-triage-and-outside-changes-out-of-orchestr.md)
+- [2026-12-20] [tooling] Split the build-logic packages by concern — [todo file](.planning/todos/pending/2026-12-20-split-the-build-logic-packages-by-concern.md)
+- [2026-12-20] [backend] Split the idempotency tag out of KotlinTagResolver — [todo file](.planning/todos/pending/2026-12-20-split-the-idempotency-tag-out-of-kotlintagresolver.md)
+- [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
+- [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
+- [2026-12-20] [docs] Stop restating the scope of each admitted skill in ADR-0043 — [todo file](.planning/todos/pending/2026-12-20-stop-restating-the-scope-of-each-admitted-skill-in-adr-0043.md)
+- [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
+- [2026-12-20] [ci] Wrap the worktree discovery of ask-governed-edit.sh in a function — [todo file](.planning/todos/pending/2026-12-20-wrap-the-worktree-discovery-of-ask-governed-edit-sh-in-a-fun.md)
+- [2026-12-20] [ci] Write the CLAUDE.md section map and marker grammar in one sourced file — [todo file](.planning/todos/pending/2026-12-20-write-the-claude-md-section-map-and-marker-grammar-in-one-so.md)
+- [2026-12-20] [ci] Write the formatting-tools package list of renovate.json5 once — [todo file](.planning/todos/pending/2026-12-20-write-the-formatting-tools-package-list-of-renovate-json5-on.md)
+- [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
 
 ### Blockers/Concerns
 
@@ -493,6 +593,7 @@ Recent decisions affecting current work:
 | 261219-syb | Amend ADR-0029 with a naming question, whole-artifact review and a second audit | 2026-12-19 | 78df99a6 | [261219-syb-amend-adr-0029-with-a-naming-question-an](./quick/261219-syb-amend-adr-0029-with-a-naming-question-an/) |
 | 261219-u5s | Let every reviewing agent answer the ADR-0029 questions about whole artifacts | 2026-12-19 | 493dd13b | [261219-u5s-let-every-reviewing-agent-answer-the-adr](./quick/261219-u5s-let-every-reviewing-agent-answer-the-adr/) |
 | 261220-b9r | Fix the twenty defects found by the ADR-0029 audit | 2026-12-20 | 4f96272b | [261220-b9r-fix-the-twenty-defects-found-by-the-adr-](./quick/261220-b9r-fix-the-twenty-defects-found-by-the-adr-/) |
+| 311 | ADR-0029: file a copied piece of knowledge as one todo at its owner | 2026-12-20 | 9937d605 | — |
 
 ## Deferred Items
 

@@ -1,11 +1,12 @@
 ---
 status: "accepted"
-date: "2026-12-19"
+date: "2026-12-20"
 decision-makers:
   [
     "repository author (quick task 261214-ssv, 2026-12-14)",
     "repository author (direction of 2026-12-19, quick task 261219-bp9)",
     "repository author (decision of 2026-12-19 on the naming question and a second audit, recorded by quick task 261219-syb)",
+    "repository author (decision of 2026-12-20 on the grouping of the second audit)",
   ]
 ---
 
@@ -224,6 +225,11 @@ all four questions of Confirmation. For that audit this paragraph replaces the s
 gets no separate audit. Each violating artifact gets one todo that groups all its violations, as the first paragraph
 says. The update of quick task 261219-syb under More Information gives the reason.
 
+The author amended the grouping of that audit on 2026-12-20: a piece of knowledge copied into several artifacts, such
+as a rule, a value, a list or a helper, becomes one todo filed at the artifact that should own it, and that todo lists
+every copy. Every other violation stays one todo per artifact. The update of 2026-12-20 under More Information gives
+the reason.
+
 ### Consequences
 
 - Good, because a rule changes in one place, and the artifacts that use it do not carry a copy that can drift.
@@ -361,6 +367,10 @@ A "no" is a finding. It is never a verdict on whether a text is clear, which the
   before it is committed. The skill passed questions 1 to 3, which ask about purpose, owners and links and not about a
   name, and an agent that changed an artifact asked the questions about its diff only, so a name that no diff touched
   was never questioned. No decision of the link check or of the code checks changed.
+- Updated on 2026-12-20 (on the decision of the author in the triage of the second audit): Found violations files a
+  copied piece of knowledge as one todo at its owner that lists every copy. The reason: one fix at the owner removes
+  every copy at once, while one todo per artifact would leave each of them to decide the owner again, and two of them
+  could decide differently. No decision of the link check or of the code checks changed.
 - Revisit when an artifact kind appears that the three link forms cannot see, or when a record class entry stops being
   a citation-only file. Revisit the code check when Kotlin code names a declaration of another package by its full name
   instead of an import, when Konsist gains a cycle assertion of its own, or when a second JVM language joins the
