@@ -1,6 +1,8 @@
 /.idea/
 
-# Claude Code: track only project-owned files; GSD install and local settings stay untracked
+# Claude Code: track only project-owned files; GSD install and local settings stay untracked. These exceptions are the
+# one list of the tracked .claude/ files (ADR-0014, ADR-0043), and the claude-tracking step of scripts/lint.sh checks
+# the tree against them.
 /.claude/*
 !/.claude/settings.json
 !/.claude/CLAUDE.md
@@ -10,7 +12,7 @@
 !/.claude/skills/spike-findings-*/
 # ADR-0014: the vendored dynamic-consistency-boundaries skill of AxonIQ/AxonFramework is a second narrow exception
 !/.claude/skills/dynamic-consistency-boundaries/
-# ADR-0043: the project's verify-touched-modules skill is a third narrow exception until the AIDEV-02 plugin
+# ADR-0043: one project skill is a third narrow exception, tracked as a whole directory until the AIDEV-02 plugin
 !/.claude/skills/verify-touched-modules/
 # ADR-0014: agent skills of Kotlin/kotlin-backend-agent-skills are vendored with a project note; each directory
 # admits only its SKILL.md
@@ -20,9 +22,7 @@
 !/.claude/skills/spring-context-di-reasoning/
 /.claude/skills/spring-context-di-reasoning/*
 !/.claude/skills/spring-context-di-reasoning/SKILL.md
-# ADR-0043: the project skills upstream-contribution, orchestrate-gsd, reconcile-knowledge, writing-for-readers,
-# codebase-map-citations, independent-reviews, update-dependencies, complete-hand-made-pull-request and
-# select-agent-skills; each directory admits only its SKILL.md
+# ADR-0043: the other project skills that it admits until the AIDEV-02 plugin; each directory admits only its SKILL.md
 !/.claude/skills/upstream-contribution/
 /.claude/skills/upstream-contribution/*
 !/.claude/skills/upstream-contribution/SKILL.md
