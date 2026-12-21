@@ -9,8 +9,9 @@
 
 1. **TypeID codec** (spec v0.3.0, own implementation as ADR-0007 decides): prefix regex
    `^([a-z]([a-z_]{0,61}[a-z])?)?$`, suffix 26 chars lowercase Crockford `0123456789abcdefghjkmnpqrstvwxyz`,
-   2 zero bits + 128 bits, first char ≤ `7`. ~60 lines in `sources/002-…/src/main/kotlin/spike/typeid/TypeId.kt`.
-   Test with the official `spec/valid.yml` (9) and `spec/invalid.yml` (21) from jetify-com/typeid commit
+   2 zero bits + 128 bits, first char ≤ `7`. About 60 lines in
+   `.planning/spikes/002-kotlin-tags-jackson-typeid/src/main/kotlin/spike/typeid/TypeId.kt`. Test with the official
+   `spec/valid.yml` (9) and `spec/invalid.yml` (21) from jetify-com/typeid commit
    `26a84e85491203834ed0d1c3423ba5f679a67114`, plus 100 000 random round trips. UUIDv7 comes from the library and the
    one generator that ADR-0007 and ADR-0025 decide.
 2. **ID value class** (ADR-0007):
@@ -94,4 +95,4 @@
 ## Origin
 
 Synthesized from spikes: 002
-Source files available in: sources/002-kotlin-tags-jackson-typeid/
+Source files available in: .planning/spikes/002-kotlin-tags-jackson-typeid/

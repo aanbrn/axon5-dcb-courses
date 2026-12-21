@@ -31,7 +31,7 @@
    `-Xmx302955K` (vs `-Xmx122731K` with the 240M default code cache).
 2. **Frontend**: ADR-0008 (section Frontend image) owns how the image is built and on which run image.
 3. **Custom `nginx.conf`**: ADR-0008 (section Frontend image) owns what it contains, and the buildpack renders it at
-   launch. The full verified file is `sources/005-…/web-custom/nginx.conf`.
+   launch. The full verified file is `.planning/spikes/005-paketo-web-and-boot-images/web-custom/nginx.conf`.
 4. **Compose health checks** (RES-07) work as ADR-0008 (section Boot images) says, with `THC_PATH` set to
    `/actuator/health/readiness` for services and `/healthz` for the UI.
 5. **Env defaults** (INFRA-17) are documented as ADR-0008 (section Boot images) says, through the Image Labels
@@ -62,4 +62,4 @@
 ## Origin
 
 Synthesized from spikes: 005
-Source files available in: sources/005-paketo-web-and-boot-images/
+Source files available in: .planning/spikes/005-paketo-web-and-boot-images/
