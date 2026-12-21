@@ -177,7 +177,7 @@ author added the DCB skill for the planner, the executor, the phase researcher a
 author added the project's `verify-before-commit` skill for the executor and the code fixer. On 2026-12-10 the
 author removed `gradle-best-practices` from the planner. On 2026-12-12 the author added the project's
 `writing-for-readers` skill for the executor and the doc writer. On 2026-12-17 the author added the project's
-`codebase-map-citations` skill for the codebase mapper. On 2026-12-21 the author added the project's
+`write-codebase-map` skill for the codebase mapper. On 2026-12-21 the author added the project's
 `verify-before-commit` skill for the debugger, after the mapping review of quick task 261221-tz3. A project skill is
 referenced by its directory path. A plugin skill is referenced as `global:<plugin>:<skill>`, and GSD emits it on the
 Claude runtime only.
@@ -193,7 +193,7 @@ Claude runtime only.
 | `gsd-debugger`         | verify before commit                                                                                      | It commits the fix of the bug it diagnosed, like the code fixer, and its own fix check runs the signals of that bug, so the skill supplies the module `check`, the architecture suite and Qodana before the commit.                                                        |
 | `gsd-verifier`         | spike findings, DCB                                                                                       | It checks the result against verified requirements and constraints, and checks DCB semantics, for example that a consistency boundary is as narrow as the invariant allows.                                                                                                |
 | `gsd-doc-writer`       | writing for readers                                                                                       | It writes and updates the documentation pages that people read.                                                                                                                                                                                                            |
-| `gsd-codebase-mapper`  | codebase map citations                                                                                    | It regenerates the codebase map at the start of every phase, and a regeneration without the skill brought back copies of rules that other artifacts own and dropped the lines that were routed by hand.                                                                    |
+| `gsd-codebase-mapper`  | write codebase map                                                                                        | It regenerates the codebase map at the start of every phase, and a regeneration without the skill brought back copies of rules that other artifacts own and dropped the lines that were routed by hand.                                                                    |
 
 The spike findings skill is the project's own `spike-findings-axon5-dcb-courses`. The two plugin skills come from
 the plugins approved in plan 02-05: `axoniq-app-dev` from `AxonIQ/agent-skills` at commit `59e7beb` and
@@ -433,7 +433,7 @@ previous phase merges and before `/gsd-discuss-phase`, so this cost recurs once 
 The reasons: the readers named under Why take the map as their picture of the code, a phase adds code that the map does
 not know yet (Phase 4 adds services), and hand edits of the map between remaps produced copies of rules that other
 artifacts own. A regenerated document keeps its citations and the lines routed by hand through the
-codebase map citations skill of the `agent_skills` table above.
+`write-codebase-map` skill of the `agent_skills` table above.
 
 ### Decision: the plan checker runs on sonnet
 
@@ -535,7 +535,7 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   agents. The gate now also covers CI's `functional-test` job.
 - A codebase map costs several times more than with the shipped defaults, it is regenerated at the start of every phase,
   so the cost recurs once per phase, and a GSD update review must check that the mapper's effort override survives.
-  Every mapper spawn loads the codebase map citations skill.
+  Every mapper spawn loads the `write-codebase-map` skill.
 - Plan checks cost more per run, in every phase plan and every quick task, because the checker runs on `sonnet`.
 - `runtime` and `resolve_model_ids` no longer depend on the machine that runs GSD. The other keys GSD merges from
   `~/.gsd/defaults.json` still do, and only doctor's warning shows them.
@@ -594,6 +594,9 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   `scripts/lint.sh` checks it. The author's mapping review of the same day added the `gsd-debugger` row, and the reason
   why the two vendored Kotlin backend skills are mapped to no agent moved into the list (ADR-0029, rule 2). No other
   decision changed.
+- Updated on 2026-12-21 (recorded by quick task 261221-vds): the skill of the codebase mapper is named
+  `write-codebase-map`, after the author renamed it from `codebase-map-citations` on 2026-12-20 (ADR-0043).
+  `.planning/config.json` and `governance/gsd-config-policy.json` name its new directory. No decision changed.
 
 ### When to revisit
 

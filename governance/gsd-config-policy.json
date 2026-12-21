@@ -118,7 +118,7 @@
       ".claude/skills/dynamic-consistency-boundaries"
     ],
     "gsd-doc-writer": [".claude/skills/writing-for-readers"],
-    "gsd-codebase-mapper": [".claude/skills/codebase-map-citations"]
+    "gsd-codebase-mapper": [".claude/skills/write-codebase-map"]
   },
   "claude_md_path": "./.claude/CLAUDE.md",
   "plan_review": {

@@ -1,9 +1,9 @@
 ---
-name: codebase-map-citations
+name: write-codebase-map
 description: How a document of the codebase map is written in this repository, by starting from the committed document, keeping the lines that others rely on and citing the owner of a rule instead of restating it. Use it when a gsd-codebase-mapper writes or updates a map document in /gsd-map-codebase, when a map document is edited by hand, and when the diff of a regenerated map is checked.
 ---
 
-# Codebase map citations
+# Write the codebase map
 
 Follow this skill for every document of the codebase map, the `.planning/codebase/` directory that
 `/gsd-map-codebase` writes. It tells a mapper, and anyone who edits the map by hand, how to write a document so that it

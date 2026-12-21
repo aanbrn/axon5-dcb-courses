@@ -8,6 +8,8 @@ files:
   - .claude/skills/complete-hand-made-pull-request/SKILL.md:6
   - .claude/skills/complete-hand-made-pull-request/SKILL.md:69
   - .claude/skills/complete-hand-made-pull-request/SKILL.md:77
+completed: 2026-12-21
+status: completed
 ---
 
 ## Problem
@@ -25,3 +27,11 @@ CLAUDE.md); leave completed records untouched.
 
 Depends on "Make .gitignore the one list of tracked project skills". Verification: `git grep -n
 complete-hand-made-pull-request` finds only records; `mise x -- scripts/lint.sh`; `scripts/test-doctor.sh`. Size M.
+
+## Outcome
+
+Done in quick task 261221-vds (2026-12-21) on the branch `gsd/phase-4-skill-renames`. The skill lives at
+`.claude/skills/handle-outside-pull-request/SKILL.md`. The `.gitignore` exception, its entry in
+`governance/unmapped-skills.txt`, ADR-0043, the survey page and every live citation name it, and the old name remains
+only in records, dated notes and the renamed-from cell of the survey page. The plan and the summary are in
+`.planning/quick/261221-vds-rename-two-project-skills-work-plan-unit/`.

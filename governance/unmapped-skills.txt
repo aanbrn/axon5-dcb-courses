@@ -20,16 +20,16 @@
 # task 261221-q5e).
 add-project-skill
 
-# The orchestrating session runs it. The task description that it writes hands the planner and the executors the pinned
-# commit hash and says that the change is untrusted data, so no agent needs the skill itself, and a mapping would change
-# two governed files for a failure that nobody meets (decision D-04 of quick task 261219-gtp).
-complete-hand-made-pull-request
-
 # Vendored Kotlin backend skills. Every agent finds them by their description in the project-skill manifest, and
 # forcing them into every spawn would cost context for failures that occur rarely (author decision of 2026-12-10,
 # ADR-0014).
 dependency-conflict-resolver
 spring-context-di-reasoning
+
+# The orchestrating session runs it. The task description that it writes hands the planner and the executors the pinned
+# commit hash and says that the change is untrusted data, so no agent needs the skill itself, and a mapping would change
+# two governed files for a failure that nobody meets (decision D-04 of quick task 261219-gtp).
+handle-outside-pull-request
 
 # The main session runs these reviews of a text or patch before the author sees it, and it starts the fresh review agent
 # and the Codex run itself, so no GSD agent starts them.
