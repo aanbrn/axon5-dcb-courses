@@ -16,7 +16,7 @@ files:
   - .planning/codebase/TESTING.md:12
   - .planning/codebase/TESTING.md:18
   - .planning/codebase/TESTING.md:22
-  - .claude/skills/codebase-map-citations/SKILL.md
+  - .claude/skills/write-codebase-map/SKILL.md
 ---
 
 ## Problem
@@ -37,8 +37,8 @@ update. This breaks question 2 of ADR-0029. ADR-0029 audit T-35. Remaining copie
 ## Solution
 
 Name the catalog key or pin file instead of each number, and cite the tooling page instead of copying its list. Record
-"no version numbers in map documents" in the codebase-map skill (`codebase-map-citations`, renamed `write-codebase-map`
-by its todo) so a regeneration keeps it. Then run `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`.
+"no version numbers in map documents" in the `write-codebase-map` skill so a regeneration keeps it. Then run
+`node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`.
 
 Verification: a grep for `[0-9]+\.[0-9]+\.[0-9]+` over `.planning/codebase/*.md` finds only ports, line numbers and
 dated records; `mise x -- scripts/lint.sh` (claude-md step). Size M.

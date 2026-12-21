@@ -127,7 +127,7 @@
       ".claude/skills/writing-for-readers"
     ],
     "gsd-codebase-mapper": [
-      ".claude/skills/codebase-map-citations"
+      ".claude/skills/write-codebase-map"
     ]
   },
   "claude_md_path": "./.claude/CLAUDE.md",

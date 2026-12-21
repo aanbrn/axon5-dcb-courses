@@ -26,7 +26,7 @@ The question is where they live until the plugin arrives, and on what terms.
 
 - Tracking each project skill in `.claude/skills/` until the plugin of AIDEV-02 exists (chosen on 2026-11-30 for
   `verify-before-commit`, and on the same terms on 2026-12-10 for `upstream-contribution`, `orchestrate-gsd` and
-  `reconcile-knowledge`, on 2026-12-12 for `writing-for-readers`, on 2026-12-17 for `codebase-map-citations`, on
+  `reconcile-knowledge`, on 2026-12-12 for `writing-for-readers`, on 2026-12-17 for `write-codebase-map`, on
   2026-12-19 for `independent-reviews`, `update-dependencies` and `complete-hand-made-pull-request` and on 2026-12-20
   for `select-agent-skills` and `add-project-skill`).
 - Building the plugin now, ahead of Phase 8 (weighed on 2026-11-30).
@@ -66,7 +66,7 @@ owns what the skill covers, so no entry restates it, and a change of that scope 
   that asked for evidence made them longer (UP-0026 and UP-0031). No community skill covered the pattern: the closest
   covered about two of its five points and were single-author or carried no licence file, so the project wrote its own
   and credited the ideas it adapted, with no text copied. The author admitted it on 2026-12-12.
-- **`codebase-map-citations` (2026-12-17).** The `gsd-codebase-mapper` agents write each document of the codebase map
+- **`write-codebase-map` (2026-12-17).** The `gsd-codebase-mapper` agents write each document of the codebase map
   fresh and read neither the committed map nor the owners of the rules, the map is regenerated at the start of every
   phase, and `agent_skills` (ADR-0004) is the only project-controlled input of a mapper, so an instruction for the
   mappers has to be a skill. The author decided this on 2026-12-17.
@@ -193,6 +193,10 @@ plugin reference and the exception goes.
   question 3), and `.planning/REQUIREMENTS.md` keeps the citation. The rule, the controls and the exit did not change.
 - Updated on 2026-12-21 (recorded by quick task 261221-tz3): the controls cite ADR-0004 for the skills that no agent
   loads and for their list. The rule, the controls and the exit did not change.
+- Updated on 2026-12-21 (recorded by quick task 261221-vds): the author renamed `codebase-map-citations` to
+  `write-codebase-map` on 2026-12-20, because writing a document of the codebase map is the skill's purpose and citing
+  the owner of a rule is one of its three rules (ADR-0029, question 4 of Confirmation). The rule, the controls and the
+  exit did not change.
 - Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19 and 2026-12-20. Requirements:
   AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.

@@ -35,9 +35,9 @@
 !/.claude/skills/writing-for-readers/
 /.claude/skills/writing-for-readers/*
 !/.claude/skills/writing-for-readers/SKILL.md
-!/.claude/skills/codebase-map-citations/
-/.claude/skills/codebase-map-citations/*
-!/.claude/skills/codebase-map-citations/SKILL.md
+!/.claude/skills/write-codebase-map/
+/.claude/skills/write-codebase-map/*
+!/.claude/skills/write-codebase-map/SKILL.md
 !/.claude/skills/independent-reviews/
 /.claude/skills/independent-reviews/*
 !/.claude/skills/independent-reviews/SKILL.md
