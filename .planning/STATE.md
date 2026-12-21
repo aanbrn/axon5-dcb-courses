@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-20T14:04:01.076Z"
+last_updated: "2026-12-21T00:11:03.560Z"
 last_activity: 2026-12-20
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: a025340e9729ce3c4d4460d89aa1a8b50480aab4
+state_head: ba5515bc3822aea63cf5a3a34c76ec6f599b5ed3
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-20 - Completed quick task 261220-ovo: Make validation, the cheaper plan checker and the Renovate note rule permanent
+Last activity: 2026-12-21 - Completed quick task 261220-rqq: Survey agent skills, part 1 (all four candidates rejected)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -600,6 +600,7 @@ Recent decisions affecting current work:
 | 312 | Skip Spring Boot 4.2.0 in Renovate and wait for 4.2.1 | 2026-12-20 | 81b96916 | — |
 | 261220-ovo | Make validation, the cheaper plan checker and the Renovate note rule permanent | 2026-12-20 | e28d2bea | [261220-ovo-make-validation-the-cheaper-plan-checker](./quick/261220-ovo-make-validation-the-cheaper-plan-checker/) |
 | 314 | Record UP-0036, the upstream request for a default --validate in quick tasks (open-gsd/gsd-core#7297) | 2026-12-20 | a025340e | — |
+| 261220-rqq | Survey agent skills, part 1: selection criteria, survey record with the architecture track, shortlist and the approved A/B trials (all four candidates rejected) | 2026-12-21 | ba5515bc | [261220-rqq-survey-agent-skills-and-settle-the-skill](./quick/261220-rqq-survey-agent-skills-and-settle-the-skill/) |
 
 ## Deferred Items
 
