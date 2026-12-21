@@ -1,6 +1,6 @@
 ---
 title: "Agent skills survey"
-description: "Why each agent skill of this repository is kept, reshaped or rejected, which community skills could raise the design thinking of the GSD agents, and how the A/B trials that measure them are set up."
+description: "Why each agent skill of this repository is kept, reshaped or rejected, which community skills could raise the design thinking of the GSD agents, and what the A/B trials that measured them found."
 ---
 
 # Agent skills survey
@@ -48,14 +48,14 @@ replace.
 
 ### Process, verification and shipping
 
-| Skill                                                                       | Verdict                                                               | Candidates compared                                                                                                                 | Evidence                                                                                                                                                                                                                                                                                          |
-| --------------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| verify-touched-modules, renamed verify-before-commit by C2                  | Reshape (rename and rule owners only)                                 | superpowers verification-before-completion                                                                                          | The community skill is the generic rule "evidence before claims". The project skill maps touched files to the Gradle checks, the architecture suites, the coverage rules and Qodana, and already holds the evidence rule. The superpowers plugin ships hooks, which fail the Markdown-only point. |
-| orchestrate-gsd                                                             | Reshape (C8 splits out three skills)                                  | superpowers subagent-driven-development, executing-plans and finishing-a-development-branch; compound-engineering `lfg` and ce-work | Each owns a development workflow that competes with GSD, which ADR-0004 makes the workflow. They were read by name only. The README of the `mattpocock` skills positions that collection against GSD.                                                                                             |
-| The shipping skill split out of orchestrate-gsd by C8                       | Reshape (new owner of an existing section)                            | Claude Code `/ship` and `/steward`; superpowers finishing-a-development-branch                                                      | `/ship` and `/steward` are typed by the user and never merge. This project merges by squash auto-merge with a label and a check of the main CI run.                                                                                                                                               |
-| The CI triage skill split out of orchestrate-gsd by C8                      | Reshape (new owner of an existing section)                            | `openai` gh-fix-ci                                                                                                                  | gh-fix-ci ships a `scripts/` directory, which fails the Markdown-only point, and it knows nothing of the wrapper validation and Scorecard re-runs of this repository.                                                                                                                             |
-| The outside-services skill split out of orchestrate-gsd by C8               | Reshape (new owner of an existing section)                            | The workflow skills of the orchestrate-gsd row                                                                                      | None covers an author's approval before a change to GitHub or a third-party service. The rule is project policy.                                                                                                                                                                                  |
-| select-agent-skills (proposed), the owner of the re-selection at each phase | New skill, decided by the author on 2026-12-20 (decision 7, ADR-0043) | `skill-creator` of the official plugins                                                                                             | `skill-creator` benchmarks one skill with variance analysis. It does not re-select a set per phase. Its contents were not read.                                                                                                                                                                   |
+| Skill                                                            | Verdict                                                                                                                  | Candidates compared                                                                                                                 | Evidence                                                                                                                                                                                                                                                                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| verify-touched-modules, renamed verify-before-commit by C2       | Reshape (rename and rule owners only)                                                                                    | superpowers verification-before-completion                                                                                          | The community skill is the generic rule "evidence before claims". The project skill maps touched files to the Gradle checks, the architecture suites, the coverage rules and Qodana, and already holds the evidence rule. The superpowers plugin ships hooks, which fail the Markdown-only point. |
+| orchestrate-gsd                                                  | Reshape (C8 splits out three skills)                                                                                     | superpowers subagent-driven-development, executing-plans and finishing-a-development-branch; compound-engineering `lfg` and ce-work | Each owns a development workflow that competes with GSD, which ADR-0004 makes the workflow. They were read by name only. The README of the `mattpocock` skills positions that collection against GSD.                                                                                             |
+| The shipping skill split out of orchestrate-gsd by C8            | Reshape (new owner of an existing section)                                                                               | Claude Code `/ship` and `/steward`; superpowers finishing-a-development-branch                                                      | `/ship` and `/steward` are typed by the user and never merge. This project merges by squash auto-merge with a label and a check of the main CI run.                                                                                                                                               |
+| The CI triage skill split out of orchestrate-gsd by C8           | Reshape (new owner of an existing section)                                                                               | `openai` gh-fix-ci                                                                                                                  | gh-fix-ci ships a `scripts/` directory, which fails the Markdown-only point, and it knows nothing of the wrapper validation and Scorecard re-runs of this repository.                                                                                                                             |
+| The outside-services skill split out of orchestrate-gsd by C8    | Reshape (new owner of an existing section)                                                                               | The workflow skills of the orchestrate-gsd row                                                                                      | None covers an author's approval before a change to GitHub or a third-party service. The rule is project policy.                                                                                                                                                                                  |
+| select-agent-skills, the owner of the re-selection at each phase | New skill, decided by the author on 2026-12-20 (decision 7, ADR-0043) and created by quick task 261221-9zi on 2026-12-21 | `skill-creator` of the official plugins                                                                                             | `skill-creator` benchmarks one skill with variance analysis. It does not re-select a set per phase. Its contents were not read.                                                                                                                                                                   |
 
 ### Pull requests, upstream work, dependencies and reviews
 
@@ -264,25 +264,9 @@ The author approved the checkpoint with changes (items 1 to 7) and confirmed the
 
 ### How a trial runs
 
-Seven points apply to every trial:
-
-1. The agents run as print-mode Claude Code processes, because the executor has no tool to spawn an agent. Each arm is
-   one run with read-only tools (`Read`, `Grep`, `Glob`) in safe mode, with no session persistence and in a scratch
-   workspace outside the checkout. The arm has no `Agent` tool, so a lever of a skill that spawns sub-agents cannot run.
-2. The workspace is made with `git archive` of a named commit and a curated list of tracked files, so no untracked file
-   and no ground truth can enter. A leak check greps the workspace for the distinctive terms of the ground truth, and a
-   file that hits is removed and the removal is recorded.
-3. The brief is the `<role>` block of the agent file, the task, and an answer limit of about 600 words. A skill arm adds
-   the full `SKILL.md` of the candidate at its pinned commit and says that its other files are under `skill/`, which
-   mirrors how `agent_skills` forces `SKILL.md` and leaves the reference files to be read on demand.
-4. Every arm runs once with `--max-budget-usd` set to the approved cap. An arm that errors or stops at its cap gets one
-   rerun inside the same cap, and a second failure stops all trials.
-5. The score is a checklist. Each item is a fact that an answer states or omits. An item counts as present only with a
-   verbatim quote from that arm's answer.
-6. No arm is graded and no winner is declared. The page proposes a verdict per candidate and the author confirms it,
-   because a model gives findings only and the author alone confirms quality (ADR-0044).
-7. The raw answers, the briefs, the checklists and the cost of every arm are kept under
-   `.planning/quick/261220-rqq-survey-agent-skills-and-settle-the-skill/trials/`, one directory per trial.
+The trials of this page ran with the trial instrument that the select-agent-skills skill now holds for every later
+re-selection, and the briefs in the trial directories show how each arm was set up. To re-select the agent skills, ask
+Claude Code, which follows that skill, and the author confirms every verdict.
 
 ### The trials
 
@@ -587,8 +571,8 @@ The four verdicts agree: none of the candidates showed a gain on its checklist t
 re-selection. The checklists reward facts, and a skill may change the form of an answer more than its facts. T1 could not
 test a decomposition, because its input steered every arm to the old layout. And the arms could not spawn sub-agents,
 which is the condition of the project's planner and code reviewer too. The trial instrument itself worked: every arm
-ran, the cost was small, and the marks were checkable by quote, so the follow-up skill that owns the instrument can use
-it as it is.
+ran, the cost was small, and the marks were checkable by quote, so the select-agent-skills skill, which now holds the
+instrument, uses it as it is.
 
 ## Related decisions
 
