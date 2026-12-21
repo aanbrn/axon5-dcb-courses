@@ -1,9 +1,9 @@
 # Security policy
 
-This repository is a learning and showcase reference implementation of Dynamic Consistency Boundaries on Axon Framework
-5 (see the [README](https://github.com/aanbrn/axon5-dcb-courses/blob/main/README.md)). It is engineered to production
-standards, but it is a teaching reference and not a product: it has no releases, no published images or packages and no
-deployment that anyone else runs. The first version deliberately has no authentication or authorisation.
+This repository is a learning and showcase reference implementation of Dynamic Consistency Boundaries on Axon
+Framework 5. It is engineered to production standards, but it is a teaching reference and not a product: it has no
+releases, no published images or packages and no deployment that anyone else runs. The first version deliberately has no
+authentication or authorisation.
 
 ## Supported versions
 
