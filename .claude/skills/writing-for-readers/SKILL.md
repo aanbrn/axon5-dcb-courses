@@ -108,7 +108,7 @@ The text: <text>
 
 Never add a remark about the size of the text or a target size to the request.
 
-The author's agent judges every finding of the fact pass and of the reader pass by the meaning rule of ADR-0044:
+The author's agent judges every finding of the reader pass by the meaning rule of ADR-0044:
 
 - Accept an addition when the finding names an open question of the reader that the text leaves unanswered, such as the
   scope of a problem (forum topic 6865 of UP-0032).
@@ -124,6 +124,7 @@ The author's agent judges every finding of the fact pass and of the reader pass 
   words, sentences, paragraphs or the length of a text.
 - It is not a style or AI-tell checker.
 - It holds how to write only, not facts, publication steps or form rules.
+- It does not triage the findings of the fact pass: ADR-0030 and ADR-0044 own that triage.
 
 ## Sources
 

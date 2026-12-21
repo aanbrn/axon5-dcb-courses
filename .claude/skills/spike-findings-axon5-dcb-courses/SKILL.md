@@ -38,8 +38,9 @@ Spike sessions wrapped: 2026-11-22
 
 ## Source Files
 
-Original spike source files are preserved in `sources/` for complete reference (`sources/settings.gradle.kts` and
-`sources/build.gradle.kts` are the standalone spike build).
+The source files of every processed spike stay in `.planning/spikes/`, one directory per spike (`settings.gradle.kts`
+and `build.gradle.kts` there are the standalone spike build). A wrap-up copies none of them into this skill, so each
+file keeps one home (ADR-0029, question 2).
 </findings_index>
 
 <metadata>

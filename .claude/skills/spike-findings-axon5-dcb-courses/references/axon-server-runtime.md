@@ -70,4 +70,5 @@
 ## Origin
 
 Synthesized from spikes: 003, 004
-Source files available in: sources/003-axon-server-compose-dcb-hostname/, sources/004-axon-server-licence-restart-token/
+Source files available in: .planning/spikes/003-axon-server-compose-dcb-hostname/,
+.planning/spikes/004-axon-server-licence-restart-token/

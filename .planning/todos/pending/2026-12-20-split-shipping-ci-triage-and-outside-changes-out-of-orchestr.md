@@ -44,3 +44,7 @@ Depends on "Make .gitignore the one list of tracked project skills" and "Move th
 add-project-skill". Verification: `mise x -- scripts/lint.sh` (claude-md and link-cycles steps),
 `scripts/test-doctor.sh`, `agent_skills` in `.planning/config.json` updated for the agents that used the moved sections,
 regenerated CLAUDE.md. Size L.
+
+Note of 2026-12-21 (quick task 261221-hto, ADR-0029 review): section "Cross-AI plan review" of `orchestrate-gsd` states
+the 20-minute lane run and the 30-minute Bash cap that ADR-0004 decides. When this task reworks the skill, keep the
+timeout instruction and cite ADR-0004 for both figures instead of restating them.

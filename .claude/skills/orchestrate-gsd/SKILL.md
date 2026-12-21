@@ -52,7 +52,8 @@ decision of 2026-12-19.
 
 - Run the review lane of `/gsd-review` in one Bash call whose timeout parameter is 1800000 ms. The lane runs up to 20
   minutes, and the project settings let a Bash call run 30 minutes (`BASH_MAX_TIMEOUT_MS`, ADR-0004).
-- When the lane refuses a prompt as too large, the limits are in `docs/tooling.md`, section "Reviews".
+- When the lane refuses a prompt as too large, the limits are in ADR-0004, decision "Codex is the default cross-AI
+  reviewer".
 - Reason: quick task 261210-fuf, which made Codex the default reviewer on 2026-12-10.
 
 ## Briefs of checking agents

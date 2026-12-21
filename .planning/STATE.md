@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-21 - Completed quick task 261221-f3l: Rename the verify-touched-modules skill to verify-before-commit
+Last activity: 2026-12-21 - Completed quick batch 261221-htk: skill texts and back links (6 items)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -170,9 +170,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Declare one repositoryRoot extension for the convention plugins — [todo file](.planning/todos/pending/2026-12-20-declare-one-repositoryroot-extension-for-the-convention-plug.md)
 - [2026-12-20] [ci] Derive the Qodana module directories from the settings project list — [todo file](.planning/todos/pending/2026-12-20-derive-the-qodana-module-directories-from-the-settings-proje.md)
 - [2026-12-20] [docs] Document the CI secrets and how to rotate them — [todo file](.planning/todos/pending/2026-12-20-document-the-ci-secrets-and-how-to-rotate-them.md)
-- [2026-12-20] [tooling] Drop the back-mention and stale CLI stamps from independent-reviews — [todo file](.planning/todos/pending/2026-12-20-drop-the-back-mention-and-stale-cli-stamps-from-independent.md)
-- [2026-12-20] [tooling] Drop the copied spike sources from the spike-findings skill — [todo file](.planning/todos/pending/2026-12-20-drop-the-copied-spike-sources-from-the-spike-findings-skill.md)
-- [2026-12-20] [docs] Drop the link back to the README from .github/SECURITY.md — [todo file](.planning/todos/pending/2026-12-20-drop-the-link-back-to-the-readme-from-github-security-md.md) — Needs Keep the words, drop the link.
 - [2026-12-20] [ci] Drop the page and skill pointers from the Kotlin backend skills pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-page-and-skill-pointers-from-the-kotlin-backend-ski.md)
 - [2026-12-20] [ci] Drop the pointer to docs/tooling.md from the Qodana profile — [todo file](.planning/todos/pending/2026-12-20-drop-the-pointer-to-docs-tooling-md-from-the-qodana-profile.md) — Needs Drop the sentence.
 - [2026-12-20] [tooling] Drop the routing line and restated decisions from .claude/CLAUDE.md — [todo file](.planning/todos/pending/2026-12-20-drop-the-routing-line-and-restated-decisions-from-claude-cla.md)
@@ -186,8 +183,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Give the typos and Vale invocations and the format glob one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-typos-and-vale-invocations-and-the-format-glob-one.md)
 - [2026-12-20] [tooling] Guard the container-image property contract between build-logic and test-support — [todo file](.planning/todos/pending/2026-12-20-guard-the-container-image-property-contract-between-build-lo.md)
 - [2026-12-20] [tooling] Guard the detekt wiring that build-logic/build.gradle.kts copies — [todo file](.planning/todos/pending/2026-12-20-guard-the-detekt-wiring-that-build-logic-build-gradle-kts-co.md)
-- [2026-12-20] [docs] Leave the merge-time check list of ADR-0046 to update-dependencies — [todo file](.planning/todos/pending/2026-12-20-leave-the-merge-time-check-list-of-adr-0046-to-update-depend.md)
-- [2026-12-20] [tooling] Limit the triage sentence of writing-for-readers to the reader pass — [todo file](.planning/todos/pending/2026-12-20-limit-the-triage-sentence-of-writing-for-readers-to-the-read.md)
 - [2026-12-20] [docs] Link the generated catalogues from the Event Model pages — [todo file](.planning/todos/pending/2026-12-20-link-the-generated-catalogues-from-the-event-model-pages.md)
 - [2026-12-20] [docs] Make ADR-0029 Confirmation the only text of the review trigger — [todo file](.planning/todos/pending/2026-12-20-make-adr-0029-confirmation-the-only-text-of-the-review-trigg.md)
 - [2026-12-20] [planning] Make ADR-0035 the cited owner of the suppression rule — [todo file](.planning/todos/pending/2026-12-20-make-adr-0035-the-cited-owner-of-the-suppression-rule.md)
@@ -202,7 +197,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Make .github/CONTRIBUTING.md cite owners instead of restating them — [todo file](.planning/todos/pending/2026-12-20-make-github-contributing-md-cite-owners-instead-of-restating.md)
 - [2026-12-20] [tooling] Make LicencePolicy the one reader of the licence policy — [todo file](.planning/todos/pending/2026-12-20-make-licencepolicy-the-one-reader-of-the-licence-policy.md)
 - [2026-12-20] [ci] Make maxLineWidth the one owner of the line width — [todo file](.planning/todos/pending/2026-12-20-make-maxlinewidth-the-one-owner-of-the-line-width.md)
-- [2026-12-20] [tooling] Make .planning/config.json the one owner of the Codex model settings — [todo file](.planning/todos/pending/2026-12-20-make-planning-config-json-the-one-owner-of-the-codex-model-s.md)
 - [2026-12-20] [tooling] Make PrTemplateCheck read headings through MarkdownOutline — [todo file](.planning/todos/pending/2026-12-20-make-prtemplatecheck-read-headings-through-markdownoutline.md)
 - [2026-12-20] [tooling] Make the pre-commit verification skill the one owner of its rules — [todo file](.planning/todos/pending/2026-12-20-make-the-pre-commit-verification-skill-the-one-owner-of-its.md)
 - [2026-12-20] [ci] Make the shell governed-paths grammar the only implementation — [todo file](.planning/todos/pending/2026-12-20-make-the-shell-governed-paths-grammar-the-only-implementatio.md)
@@ -262,7 +256,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [backend] Split the idempotency tag out of KotlinTagResolver — [todo file](.planning/todos/pending/2026-12-20-split-the-idempotency-tag-out-of-kotlintagresolver.md)
 - [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
 - [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
-- [2026-12-20] [docs] Stop restating the scope of each admitted skill in ADR-0043 — [todo file](.planning/todos/pending/2026-12-20-stop-restating-the-scope-of-each-admitted-skill-in-adr-0043.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
 - [2026-12-20] [ci] Wrap the worktree discovery of ask-governed-edit.sh in a function — [todo file](.planning/todos/pending/2026-12-20-wrap-the-worktree-discovery-of-ask-governed-edit-sh-in-a-fun.md)
 - [2026-12-20] [ci] Write the CLAUDE.md section map and marker grammar in one sourced file — [todo file](.planning/todos/pending/2026-12-20-write-the-claude-md-section-map-and-marker-grammar-in-one-so.md)
@@ -601,6 +594,12 @@ Recent decisions affecting current work:
 | 261221-9zi | Survey agent skills, part 2: the select-agent-skills skill owns the per-phase re-selection; survey todo closed | 2026-12-21 | 96ac7df5 | [261221-9zi-settle-who-re-selects-the-agent-skill-se](./quick/261221-9zi-settle-who-re-selects-the-agent-skill-se/) |
 | 261221-ccr | Make .gitignore the one list of tracked project skills (claude-tracking lint step replaces the doctor check) | 2026-12-21 | 87ee2c94 | [261221-ccr-make-gitignore-the-one-list-of-tracked-p](./quick/261221-ccr-make-gitignore-the-one-list-of-tracked-p/) |
 | 261221-f3l | Rename the verify-touched-modules skill to verify-before-commit | 2026-12-21 | 4efd3ff4 | [261221-f3l-rename-the-verify-touched-modules-skill-](./quick/261221-f3l-rename-the-verify-touched-modules-skill-/) |
+| 261221-htl | Stop restating the scope of each admitted skill in ADR-0043 | 2026-12-21 | 738b9380 | [261221-htl-stop-restating-the-scope-of-each-admitted-skill-in-adr-0043](./quick/261221-htl-stop-restating-the-scope-of-each-admitted-skill-in-adr-0043/) |
+| 261221-htm | Limit the triage sentence of writing-for-readers to the reader pass | 2026-12-21 | 15763080 | [261221-htm-limit-the-triage-sentence-of-writing-for-readers-to-the-read](./quick/261221-htm-limit-the-triage-sentence-of-writing-for-readers-to-the-read/) |
+| 261221-htn | Drop the copied spike sources from the spike-findings skill | 2026-12-21 | c4b6a2a8 | [261221-htn-drop-the-copied-spike-sources-from-the-spike-findings-skill](./quick/261221-htn-drop-the-copied-spike-sources-from-the-spike-findings-skill/) |
+| 261221-hto | Drop the back-mention and CLI stamps from independent-reviews; .planning/config.json owns the Codex model settings | 2026-12-21 | 8c8e156e | [261221-hto-drop-the-back-mention-and-stale-cli-stamps-from-independent](./quick/261221-hto-drop-the-back-mention-and-stale-cli-stamps-from-independent/) |
+| 261221-htp | Leave the merge-time check list of ADR-0046 to update-dependencies | 2026-12-21 | e5511779 | [261221-htp-leave-the-merge-time-check-list-of-adr-0046-to-update-depend](./quick/261221-htp-leave-the-merge-time-check-list-of-adr-0046-to-update-depend/) |
+| 261221-htq | Drop the link back to the README from .github/SECURITY.md | 2026-12-21 | 7ab22747 | [261221-htq-drop-the-link-back-to-the-readme-from-github-security-md-tod](./quick/261221-htq-drop-the-link-back-to-the-readme-from-github-security-md-tod/) |
 
 ## Deferred Items
 

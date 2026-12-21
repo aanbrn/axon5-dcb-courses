@@ -30,3 +30,8 @@ same miss had happened before.
 - The procedure step names both files: an assignment changes `agent_skills` in `.planning/config.json` and the same
   key in `governance/gsd-config-policy.json` (ADR-0004, "Changing the configuration deliberately"). Batch 261212-hgf
   changed only the configuration on 2026-12-12, and `checkGsdConfigPolicy` failed until the policy was updated.
+
+Note of 2026-12-21 (quick task 261221-htl): ADR-0043 no longer says which agents load each admitted skill. The reason
+why no GSD agent loads `complete-hand-made-pull-request` is decision D-04 of quick task 261219-gtp
+(`.planning/quick/261219-gtp-add-a-project-skill-for-completing-a-hand-made-pull-request/261219-gtp-PLAN.md`); the
+main-session-only list of this todo carries that reason.
