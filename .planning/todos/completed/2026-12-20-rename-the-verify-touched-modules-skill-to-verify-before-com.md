@@ -7,6 +7,8 @@ files:
   - .claude/skills/verify-touched-modules/SKILL.md:3
   - .claude/skills/verify-touched-modules/SKILL.md:69
   - .claude/skills/verify-touched-modules/SKILL.md:137
+completed: 2026-12-21
+status: completed
 ---
 
 ## Problem
@@ -30,3 +32,10 @@ verify-touched-modules` and leave only completed records (quick-task and phase h
 Depends on "Make .gitignore the one list of tracked project skills" (it shrinks the ripple). Verification: `git grep`
 shows the old name only in records; `mise x -- scripts/lint.sh` (claude-md and link-cycles steps);
 `scripts/test-doctor.sh`; the root `check` for the governance tasks that read the skill paths. Size M.
+
+## Outcome
+
+Done in quick task 261221-f3l (2026-12-21) on the branch `gsd/phase-4-verify-before-commit-skill`. The skill lives at
+`.claude/skills/verify-before-commit/SKILL.md`. The `.gitignore` exception, `agent_skills` (with its policy), ADR-0043,
+ADR-0004, AIDEV-02 and every live citation name it, and the old name remains only in completed records. The plan and the
+summary are in `.planning/quick/261221-f3l-rename-the-verify-touched-modules-skill-/`.

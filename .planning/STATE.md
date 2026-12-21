@@ -241,7 +241,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Rename the file of ADR-0011 to its title — [todo file](.planning/todos/pending/2026-12-20-rename-the-file-of-adr-0011-to-its-title.md)
 - [2026-12-20] [backend] Rename the subscribe and unsubscribe results after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-results-after-their-com.md)
 - [2026-12-20] [backend] Rename the subscribe and unsubscribe slice packages after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-slice-packages-after-th.md)
-- [2026-12-20] [tooling] Rename the verify-touched-modules skill to verify-before-commit — [todo file](.planning/todos/pending/2026-12-20-rename-the-verify-touched-modules-skill-to-verify-before-com.md)
 - [2026-12-20] [tooling] Replace the hand-written Kotlin lexers with the Kotlin compiler front end — [todo file](.planning/todos/pending/2026-12-20-replace-the-hand-written-kotlin-lexers-with-the-kotlin-compi.md)
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
 - [2026-12-20] [tooling] Share GSD installation facts and the main-checkout root in one helper — [todo file](.planning/todos/pending/2026-12-20-share-gsd-installation-facts-and-the-main-checkout-root-in-o.md)
