@@ -24,8 +24,7 @@ import org.junit.jupiter.api.Test
  * of the repository (the backend, tooling and build-logic modules, every test suite and the functional tests), and
  * every Kotlin script (the root and module build scripts, the settings scripts, the precompiled script plugins of
  * build-logic and the CI init scripts), which Konsist does not collect and `ArchitectureScopes.kotlinScripts` finds by
- * a walk. The vendored spike sources and the agent worktrees are below hidden directories, which both scopes skip, and
- * they are not project code.
+ * a walk.
  *
  * Which ids count follows the K2 frontend of Kotlin 2.5.0, which reads only string-literal arguments of
  * `kotlin.Suppress`, keeps the catch-all keys `warnings`, `infos` and `errors` as written and upper-cases every other

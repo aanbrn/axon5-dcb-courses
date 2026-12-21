@@ -52,10 +52,9 @@ object ArchitectureScopes {
      * Every Kotlin source file below a `src` directory of the repository: the backend, tooling and build-logic modules,
      * with every test suite and the functional tests.
      *
-     * Konsist skips every directory whose name starts with a dot, so the vendored spike sources under `.claude/skills`
-     * and `.planning/spikes`, which are not project code, and the agent worktrees under `.claude/worktrees` are not
-     * scanned. It also skips `node_modules` and build output. It collects only files that end with `.kt`, so Kotlin
-     * scripts are not in it.
+     * Konsist skips every directory whose name starts with a dot, so the spike sources under `.planning/spikes`, which
+     * are not project code, and the agent worktrees under `.claude/worktrees` are not scanned. It also skips
+     * `node_modules` and build output. It collects only files that end with `.kt`, so Kotlin scripts are not in it.
      */
     fun kotlinSources(): KoScope = Konsist.scopeFromProject()
 
@@ -64,10 +63,10 @@ object ArchitectureScopes {
      * the precompiled script plugins of build-logic and the init scripts under `scripts/ci`.
      *
      * Konsist collects only files that end with `.kt`, so no Konsist scope holds a script and the scripts need a walk
-     * of their own. The walk never enters a directory below the repository root whose name starts with a dot (the
-     * vendored spike sources and the agent worktrees), or is `build` (build output, including the generated Kotlin DSL
-     * accessors), or is `node_modules`. `courses.architecture-tests` declares the same files as inputs of the
-     * `architectureTest` task, so an edit of a script runs the rules again.
+     * of their own. The walk never enters a directory below the repository root whose name starts with a dot (the spike
+     * sources and the agent worktrees), or is `build` (build output, including the generated Kotlin DSL accessors), or
+     * is `node_modules`. `courses.architecture-tests` declares the same files as inputs of the `architectureTest` task,
+     * so an edit of a script runs the rules again.
      */
     fun kotlinScripts(): List<Path> =
         repositoryRoot

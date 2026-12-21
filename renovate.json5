@@ -26,7 +26,7 @@
   // The same manager-scope replacement keeps the docker-compose manager out of the spike compose files: they pin
   // throwaway images of finished experiments and would only open noise pull requests. The preset's directories hold no
   // compose file here; the only compose file Renovate reads is the root compose.yaml.
-  "docker-compose": { ignorePaths: [".planning/spikes/**", ".claude/skills/spike-findings-*/sources/**"] },
+  "docker-compose": { ignorePaths: [".planning/spikes/**"] },
 
   // PR conventions: titles read `build(deps): ...`, every PR carries `deps` plus an ecosystem label
   // from .github/labels.yml, and nothing merges itself unless a rule below opts in (D-12).
