@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-21T13:07:18.262Z"
+last_updated: "2026-12-21T15:10:01.089Z"
 last_activity: 2026-12-21
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 68f3f112020dfe38e3370ff843f4859dfc461255
+state_head: 431ec2a43ece2783678b8fe960a5faf9da81876d
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-21 - Completed quick task 261221-q5e: Move the steps of adding a project skill into a new add-project-skill skill
+Last activity: 2026-12-21 - Completed quick task 261221-tz3: Check that every project skill is assigned to agents or listed with its reason (skill-mapping lint step)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -149,7 +149,6 @@ Recent decisions affecting current work:
 - [2026-12-09] [tooling] Adopt the Feature-Sliced Design skill and the frontend agent skills — [todo file](.planning/todos/pending/2026-12-09-adopt-the-feature-sliced-design-skill-and-frontend-skills.md)
 - [2026-12-10] [planning] Plan Phase 4 and review its plans with Codex — [todo file](.planning/todos/pending/2026-12-10-plan-phase-4-and-review-its-plans-with-codex.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
-- [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
 - [2026-12-15] [planning] Decide the Mode line of phases 4-13 before planning phase 4 — [todo file](.planning/todos/pending/2026-12-15-decide-the-mode-line-of-phases-4-13-before-planning-phase-4.md)
 - [2026-12-15] [testing] Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests — [todo file](.planning/todos/pending/2026-12-15-fix-the-flaky-generatedfilecheck-and-askrulescheckhooks-func.md)
 - [2026-12-15] [upstream] Offer detekt a fix for the hidden CLI argument error — [todo file](.planning/todos/pending/2026-12-15-offer-detekt-a-fix-for-the-hidden-cli-argument-error.md)
@@ -599,6 +598,7 @@ Recent decisions affecting current work:
 | 261221-k4z | Give the verification, waiting and suppression rules one owner each | 2026-12-21 | 25e7a300 | [261221-k4z-give-the-verification-waiting-and-suppre](./quick/261221-k4z-give-the-verification-waiting-and-suppre/) |
 | 261221-nx7 | A skill never cites a rule of .claude/CLAUDE.md, and a lint step enforces it | 2026-12-21 | be2f22c2 | [261221-nx7-a-skill-never-cites-a-rule-of-claude-cla](./quick/261221-nx7-a-skill-never-cites-a-rule-of-claude-cla/) |
 | 261221-q5e | Move the steps of adding a project skill into a new add-project-skill skill | 2026-12-21 | 68f3f112 | [261221-q5e-move-the-steps-of-adding-a-project-skill](./quick/261221-q5e-move-the-steps-of-adding-a-project-skill/) |
+| 261221-tz3 | Check that every project skill is assigned to agents or listed with its reason (skill-mapping lint step) | 2026-12-21 | 431ec2a4 | [261221-tz3-check-that-every-project-skill-is-assign](./quick/261221-tz3-check-that-every-project-skill-is-assign/) |
 
 ## Deferred Items
 

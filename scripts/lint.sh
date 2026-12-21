@@ -15,8 +15,8 @@
 #   --print-tools  print the mise tool ids the Lint job installs (a test keeps them equal to its `install_args`)
 #   --help         print this text
 #   step...        run only these steps, always in the order below (default: all of them)
-# Steps, in CI order: actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking claude-md
-# claude-md-citations link-cycles eol renovate compose shell-tests.
+# Steps, in CI order: actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking
+# skill-mapping claude-md claude-md-citations link-cycles eol renovate compose shell-tests.
 # The latin-script step fails on every letter that is not in the Latin script, in the content of every tracked text file
 # and in every tracked path (see step_latin_script). governance/latin-script-allowlist.txt lists the exceptions, per file and per code point.
 # The claude-tracking step fails on a file under .claude/skills/ that git does not track (GSD's own skills aside), on a
@@ -24,6 +24,10 @@
 # ignores it. The exceptions of .gitignore are the one list of tracked .claude/ files (ADR-0014, ADR-0043). The step reads
 # only the .gitignore files of the repository, so a pattern of .git/info/exclude or of a core.excludesFile changes
 # nothing, and it needs no tool from mise (see step_claude_tracking).
+# The skill-mapping step fails on a skill that git tracks under .claude/skills/ and that no list of `agent_skills` in
+# .planning/config.json names and governance/unmapped-skills.txt does not list, on an entry of that list that names no
+# tracked skill or a mapped one, on an entry without a reason, and on an input that it cannot read. The `agent_skills`
+# decision of ADR-0004 owns the rule. The step needs jq and git (see step_skill_mapping).
 # The claude-md step fails when a section of .claude/CLAUDE.md between GSD markers differs from what the pinned GSD
 # writes from its current sources (see step_claude_md). It needs node and the GSD installation of the checkout, or of its
 # main checkout in a linked worktree; the Lint job fetches the pinned release in a workflow step of its own.
@@ -57,8 +61,8 @@ readonly ROOT
 
 # The steps in CI order, and the binaries each one needs from mise. The docker and gh binaries are optional and handled
 # in their steps.
-readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking claude-md
-  claude-md-citations link-cycles eol renovate compose shell-tests)
+readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking skill-mapping
+  claude-md claude-md-citations link-cycles eol renovate compose shell-tests)
 # The mise tool ids of the Lint job's `install_args`, in its order (scripts/test-lint.sh compares them).
 readonly MISE_TOOLS=(aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale
   aqua:BurntSushi/ripgrep jq)
@@ -84,6 +88,10 @@ readonly CLAUDE_MD_SKILL_DIRS=(.claude/skills .agents/skills .cursor/skills .git
 readonly GSD_SKILL_PREFIX=gsd-
 # The directory of the project skills, with the trailing slash that the claude-tracking step strips from listed paths.
 readonly CLAUDE_SKILLS_DIR=.claude/skills/
+# The two inputs of the skill-mapping step besides the index: the configuration whose `agent_skills` maps GSD agents to
+# skills (ADR-0004), and the governed list of the tracked skills that it maps to no agent, each with its reason.
+readonly SKILL_MAPPING_CONFIG=.planning/config.json
+readonly SKILL_MAPPING_LIST=governance/unmapped-skills.txt
 
 CI_MODE=false
 SELECTED=()
@@ -125,6 +133,7 @@ binary_of() {
   typos) echo typos ;;
   vale) echo vale ;;
   latin-script) echo rg jq ;;
+  skill-mapping) echo jq ;;
   claude-md) echo node jq ;;
   renovate) echo renovate-config-validator ;;
   *) echo '' ;;
@@ -157,9 +166,9 @@ is_selected() {
 
 # Every step below that existed on 2026-12-10 holds the command that the Lint job ran as a separate workflow step then,
 # adapted only where the script needs it (the local fallbacks, the token handling and the cleanup of the eol step). The
-# steps latin-script, claude-tracking, claude-md, claude-md-citations and link-cycles did not exist then. A function that
-# an `if` condition calls runs without errexit, so each multi-command step chains with && or returns its status
-# explicitly.
+# steps latin-script, claude-tracking, skill-mapping, claude-md, claude-md-citations and link-cycles did not exist then.
+# A function that an `if` condition calls runs without errexit, so each multi-command step chains with && or returns its
+# status explicitly.
 
 step_actionlint() {
   actionlint
@@ -460,6 +469,132 @@ step_claude_tracking() {
     trap 'exit 130' INT
     trap 'exit 143' TERM
     claude_tracking_check "$work"
+  )
+}
+
+# The skill-mapping step. A skill reaches a GSD agent only through `agent_skills` of .planning/config.json, so every
+# skill that git tracks under .claude/skills/ is either mapped there or listed in governance/unmapped-skills.txt with the
+# reason that no agent loads it; the `agent_skills` decision of ADR-0004 owns the rule. A tracked skill is a directory
+# directly under .claude/skills/ whose SKILL.md git tracks. A skill is mapped when a list of `agent_skills` holds
+# `.claude/skills/<name>`, with or without a trailing slash, and every other string, such as a `global:` plugin skill,
+# names no tracked skill and is ignored. The step reports, each with the fix:
+# (a) a tracked skill that is neither mapped nor listed, sorted by name;
+# (b) a list entry that names no tracked skill, or a mapped one, because its reason would be false;
+# (c) a list entry without a reason: the reason is the comment lines directly above the entry, or above the run of
+#     entries it belongs to, and a blank line ends it.
+# A missing or unreadable input fails the step, so a check that reads nothing cannot pass. Every listing goes to a file
+# first, so that a failing git or jq is a failure and not an empty list, and a control character in a printed name
+# becomes a question mark, so a name cannot forge a line. Paths come NUL-separated, and bash 3.2 and the restricted PATH
+# of the tests allow no comm or uniq.
+
+# skill_mapping_jq_program: prints every string of every list of `agent_skills`, one per line; a missing `agent_skills`
+# key means that nothing is mapped, and any other shape than an object of string arrays is an error.
+skill_mapping_jq_program() {
+  cat <<'JQ'
+(.agent_skills // {})
+| if type != "object" then error("agent_skills is not an object") else . end
+| to_entries[]
+| .key as $agent
+| .value
+| if type == "array" and all(.[]; type == "string") then .[] else error("agent_skills of " + $agent + " is not an array of strings") end
+JQ
+}
+
+# skill_mapping_list_awk_program: prints `<reason>\t<line>\t<name>` for every entry of the list, where the reason is 1
+# when a comment line stands directly above the entry or above the run of entries it belongs to, and 0 after a blank line
+# or at the top of the file. It writes the bare names to the file named by the variable `names`.
+skill_mapping_list_awk_program() {
+  cat <<'AWK'
+/^[ \t]*$/ { reason = 0; next }
+/^[ \t]*#/ { reason = 1; next }
+{
+  name = $0
+  sub(/^[ \t]+/, "", name)
+  sub(/[ \t]+$/, "", name)
+  printf "%d\t%d\t%s\n", reason, NR, name
+  print name > names
+}
+AWK
+}
+
+# skill_mapping_check <work directory>: prints the findings, returns 1 when there is one or an input cannot be read.
+skill_mapping_check() {
+  local work=$1 findings=0 tab path rel name reason line shown
+  tab=$(printf '\t')
+  if [[ ! -f $SKILL_MAPPING_CONFIG ]]; then
+    echo "skill-mapping: $SKILL_MAPPING_CONFIG is missing"
+    return 1
+  fi
+  if [[ ! -f $SKILL_MAPPING_LIST ]]; then
+    echo "skill-mapping: $SKILL_MAPPING_LIST is missing"
+    return 1
+  fi
+
+  git ls-files -z --cached -- ":(glob)${CLAUDE_SKILLS_DIR}*/SKILL.md" >"$work/tracked" || return 1
+  : >"$work/skills" || return 1
+  while IFS= read -r -d '' path; do
+    if [[ $path == *$'\n'* ]]; then
+      echo "skill-mapping: a tracked path under $CLAUDE_SKILLS_DIR holds a newline, which the step cannot report; rename the file"
+      return 1
+    fi
+    rel=${path#"$CLAUDE_SKILLS_DIR"}
+    printf '%s\n' "${rel%/SKILL.md}" >>"$work/skills" || return 1
+  done <"$work/tracked"
+  LC_ALL=C sort -u -o "$work/skills" "$work/skills" || return 1
+
+  skill_mapping_jq_program >"$work/mapped.jq" || return 1
+  # HOME is the work directory, so that no ~/.jq of the machine is read.
+  if ! HOME=$work jq -r -f "$work/mapped.jq" "$SKILL_MAPPING_CONFIG" >"$work/mapped" 2>"$work/jq.err"; then
+    echo "skill-mapping: cannot read agent_skills of $SKILL_MAPPING_CONFIG"
+    LC_ALL=C tr '\000-\010\013-\037\177' '?' <"$work/jq.err" | sed 's/^/  /'
+    return 1
+  fi
+  awk -v dir="$CLAUDE_SKILLS_DIR" '
+    index($0, dir) == 1 {
+      n = substr($0, length(dir) + 1)
+      sub(/\/$/, "", n)
+      if (n != "" && index(n, "/") == 0) print n
+    }' "$work/mapped" | LC_ALL=C sort -u >"$work/mapped-names" || return 1
+
+  : >"$work/listed" || return 1
+  skill_mapping_list_awk_program >"$work/list.awk" || return 1
+  awk -v names="$work/listed" -f "$work/list.awk" "$SKILL_MAPPING_LIST" >"$work/entries" || return 1
+
+  while IFS= read -r name; do
+    if grep -Fxq -- "$name" "$work/mapped-names" || grep -Fxq -- "$name" "$work/listed"; then continue; fi
+    echo "skill-mapping: $(claude_tracking_safe "$CLAUDE_SKILLS_DIR$name") is mapped to no agent and not listed in $SKILL_MAPPING_LIST"
+    echo "  map it in agent_skills of $SKILL_MAPPING_CONFIG and of governance/gsd-config-policy.json, or list it in $SKILL_MAPPING_LIST under the reason that no agent loads it (ADR-0004)"
+    findings=$((findings + 1))
+  done <"$work/skills"
+
+  while IFS=$tab read -r reason line name; do
+    shown=$(claude_tracking_safe "$name")
+    if ! grep -Fxq -- "$name" "$work/skills"; then
+      echo "skill-mapping: $SKILL_MAPPING_LIST:$line: $shown is not a tracked skill"
+      echo "  remove the entry"
+      findings=$((findings + 1))
+    elif grep -Fxq -- "$name" "$work/mapped-names"; then
+      echo "skill-mapping: $SKILL_MAPPING_LIST:$line: $shown is mapped in agent_skills of $SKILL_MAPPING_CONFIG"
+      echo "  remove the entry, or the mapping from both configuration files"
+      findings=$((findings + 1))
+    fi
+    if [[ $reason -eq 0 ]]; then
+      echo "skill-mapping: $SKILL_MAPPING_LIST:$line: $shown has no reason"
+      echo "  write the reason in comment lines directly above the entry"
+      findings=$((findings + 1))
+    fi
+  done <"$work/entries"
+
+  [[ $findings -eq 0 ]]
+}
+
+step_skill_mapping() {
+  (
+    work=$(mktemp -d "${TMPDIR:-/tmp}/skill-mapping.XXXXXX") || exit 1
+    trap 'rm -rf "$work"' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    skill_mapping_check "$work"
   )
 }
 

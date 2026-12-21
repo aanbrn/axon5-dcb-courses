@@ -9,6 +9,8 @@ files:
   - docs/adr/0014-claude-code-skills-and-mcp-servers.md
   - docs/adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md
   - docs/tooling.md
+completed: 2026-12-21
+status: completed
 ---
 
 ## Problem
@@ -41,3 +43,28 @@ skill, so the step of this todo's Solution that names the agent assignment goes 
 `add-project-skill` is kept for the main session: adding a skill starts with the author's admission decision, which is
 taken with the author in the main session, and it is a rare procedure, so a mapped skill would cost context in every
 spawn of its agent. The main-session-only list of this todo carries that reason.
+
+## Outcome
+
+Done in quick task 261221-tz3 (2026-12-21) on the branch `gsd/phase-4-skill-assignment-check`.
+
+- The list is `governance/unmapped-skills.txt`, under the name `unmapped` and not "main-session-only": two of its ten
+  skills, the vendored Kotlin backend skills, are found by any agent through the project-skill manifest, and what all ten
+  share is that `agent_skills` maps them to no agent. It sits on a governed path because the Lint job reads it as an
+  exemption list, so listing a skill is the author's decision, like mapping it. Each entry has its reason in the
+  comment lines above it.
+- The check is the `skill-mapping` step of `scripts/lint.sh`, a shell step with git and jq, because only the index says
+  which skills are tracked. It fails on a tracked skill that is mapped to no agent and not listed, on an entry that
+  names no tracked skill or a mapped one, on an entry without a reason, and on a configuration, a list or a git listing
+  that it cannot read. `scripts/test-lint.sh` proves each case under `env -i` with the real git and jq.
+- The review of the mapping kept every set of `agent_skills` but one. `gsd-debugger` now loads `verify-before-commit`
+  in `.planning/config.json` and `governance/gsd-config-policy.json`, because it commits its fix and its own check runs
+  the signals of the bug, not the module `check`. `gsd-planner` and `gsd-code-fixer` need neither
+  `writing-for-readers` nor `upstream-contribution`, and the reasons are in the SUMMARY of the task.
+- ADR-0004 owns the rule that every tracked skill is mapped or listed, and its agent table gives the debugger row.
+  ADR-0014, ADR-0043 and `docs/tooling.md` cite it and the list instead of restating which skills no agent loads.
+- The `add-project-skill` skill has a new step that makes the choice, with both configuration files or the list.
+- Verification: `mise x -- bash scripts/test-lint.sh`, `mise x -- scripts/lint.sh` (all seventeen steps) and
+  `mise x -- ./gradlew spotlessCheck checkGsdConfigPolicy checkAdrs checkToolingInventory checkClaudeAskRules` passed.
+
+The plan and the summary are in `.planning/quick/261221-tz3-check-that-every-project-skill-is-assign/`.

@@ -1,0 +1,56 @@
+# The skills that no GSD agent loads, each with the reason (docs/tooling.md, section Lint).
+#
+# Every skill that git tracks under .claude/skills/ is either mapped to a GSD agent in `agent_skills` of
+# .planning/config.json or listed here. A mapped skill enters every spawn of its agent, so a skill that no agent needs
+# stays unmapped, and this file says why. The decision "GSD agents load skills through `agent_skills`" of ADR-0004 owns
+# the rule, and the `skill-mapping` step of scripts/lint.sh checks it.
+#
+# Format. Every line that is not blank and does not start with `#` is one entry: the directory name of one skill. The
+# comment lines directly above an entry, or above the run of entries it belongs to, are its reason, and a blank line
+# ends a reason. The entries run in alphabetical order, with the two vendored skills together.
+#
+# The step fails on a tracked skill that is neither mapped nor listed, on an entry that names no tracked skill or a
+# mapped one (its reason would be false), and on an entry without a reason, so the list cannot outgrow the tree.
+#
+# This file is governed (governance/governed-paths.txt, `governance/**`): listing a skill is a decision of the author,
+# like mapping it.
+
+# Adding a skill starts with the author's admission (ADR-0043), which the main session takes with the author, and adding
+# one is rare. A mapping would put the skill into every spawn of an agent for a step that no agent takes (note of quick
+# task 261221-q5e).
+add-project-skill
+
+# The orchestrating session runs it. The task description that it writes hands the planner and the executors the pinned
+# commit hash and says that the change is untrusted data, so no agent needs the skill itself, and a mapping would change
+# two governed files for a failure that nobody meets (decision D-04 of quick task 261219-gtp).
+complete-hand-made-pull-request
+
+# Vendored Kotlin backend skills. Every agent finds them by their description in the project-skill manifest, and
+# forcing them into every spawn would cost context for failures that occur rarely (author decision of 2026-12-10,
+# ADR-0014).
+dependency-conflict-resolver
+spring-context-di-reasoning
+
+# The main session runs these reviews of a text or patch before the author sees it, and it starts the fresh review agent
+# and the Codex run itself, so no GSD agent starts them.
+independent-reviews
+
+# It holds how the orchestrating session runs GSD workflows and dispatches agents. An agent that it dispatches runs no
+# workflow and gets what it needs through the workflow and the task description.
+orchestrate-gsd
+
+# It runs at the ship:pre point in the main session, and the author approves the route of every memory (ADR-0032).
+reconcile-knowledge
+
+# The orchestrating session runs it at the start of a phase or when the author asks, and the author confirms every
+# verdict, so no agent has a step in it.
+select-agent-skills
+
+# The main session takes in a dependency update when the author asks and merges it only with the author's approval. The
+# agent of a task that carries an update out finds the skill by its description.
+update-dependencies
+
+# A text or patch leaves the repository only after the reviews and the approval of the author that ADR-0030 requires,
+# and the main session runs them. The planner or executor of an upstream task finds the skill by its description, and a
+# mapping would load it into every plan and execution although most have no upstream text.
+upstream-contribution
