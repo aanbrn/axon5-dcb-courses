@@ -393,8 +393,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - **New state-changing commands must be added to `STATE_CHANGING_COMMANDS`** (`idempotency/CommandOutcomes.kt:23`). `CommandOutcomesTest` fails when one is missing.
 - **Test fixtures hold only test helpers (ADR-0010).** `checkTestFixtures` (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/TestFixturesCheck.kt`) fails the build otherwise.
 - **Architecture rules fail the build:** Konsist suites in `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/` (`SliceArchitectureTest`, `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`, `EventsPackageArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`, `CatalogueArchitectureTest`, `EventModelPageArchitectureTest`, `BackendScopeSanityArchitectureTest`) and repository rules in `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/` (no compiler or detekt suppressions, `@Suppress` reasons, no container image literals, test naming, scope sanity, `PackageCycleArchitectureTest` for package rings).
-- **No suppressions or baselines:** see `.claude/skills/verify-touched-modules/SKILL.md`.
-
+- **No suppressions or baselines:** see `.claude/skills/verify-before-commit/SKILL.md`.
 ## Anti-Patterns
 
 ### Cross-cutting code inside a slice
@@ -524,7 +523,7 @@ here ([ADR-0032](../docs/adr/0032-knowledge-reconciliation-before-a-phase-ships.
 - **Acceptance criteria.** Acceptance criteria test behaviour where a test can. A grep gate also counts comments and
   KDoc, so a name it forbids stays out of them too. A gate that demands a literal shapes the code to the gate (one
   demanded a thread-pool size literal and forced a magic number), so it is the last resort.
-- **Verify after every fix round.** After a code fixer, an executor or your own edit, run the `verify-touched-modules`
+- **Verify after every fix round.** After a code fixer, an executor or your own edit, run the `verify-before-commit`
   checks before the next gate, in the main session too.
 - **Lint before every push.** Run `mise x -- scripts/lint.sh` after committing (ADR-0036), and `scripts/qodana.sh`
   when Kotlin changed, because the hook sees only staged files.

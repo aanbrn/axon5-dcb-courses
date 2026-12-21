@@ -35,5 +35,5 @@ the workaround with the framework's own behaviour and remove the marker, keeping
 (conflict retry, `CommandOverloadedException` without a cause per UP-0003, no hang when a dispatcher throws). For
 UP-0021 and UP-0026 the replacement may bring back Axon's retry chain, which is an ADR-0024 decision: amend it with the
 author's approval before changing the retry path. Close each record as ADR-0013 says (`workaround: false`, resolution
-note). Verification: `verify-touched-modules` for `:command-service`, both architecture suites, `checkUpstreamRecords`,
+note). Verification: `verify-before-commit` for `:command-service`, both architecture suites, `checkUpstreamRecords`,
 `scripts/qodana.sh`, and `scripts/doctor.sh` without the `upstream-removal` warnings.
