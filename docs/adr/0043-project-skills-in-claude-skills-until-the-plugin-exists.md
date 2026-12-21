@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-19"
+date: "2026-12-21"
 decision-makers: ["repository author"]
 ---
 
@@ -109,8 +109,8 @@ group. `.planning/REQUIREMENTS.md` says so.
 ### Controls
 
 - The skills are Markdown only and project-owned, so the aggregate MIT annotation of `REUSE.toml` covers them.
-- `.gitignore` admits each skill by name, and the `claude-tracking` allow-list of `scripts/doctor.sh` names the same
-  paths.
+- `.gitignore` admits each skill by name, the one list of the tracked skills, and the `claude-tracking` step of
+  `scripts/lint.sh` fails on a skill directory that git does not track in full.
 - Which GSD agents load a project skill is the `agent_skills` mapping of ADR-0004, pinned by its whole-file policy. Every
   session and every agent also finds a project skill by its description.
 - No project skill is a governed path, because a skill cannot make a CI gate pass. `verify-touched-modules` only tells
@@ -131,8 +131,9 @@ plugin reference and the exception goes.
 
 ### Confirmation
 
-- The `claude-tracking` step of `scripts/doctor.sh` fails on a tracked `.claude/` file outside its allow-list, locally
-  and in the CI `doctor` job (`scripts/doctor.sh --ci`).
+- The `claude-tracking` step of `scripts/lint.sh` fails on a file under `.claude/skills/` that git does not track, on a
+  tracked skill directory without its `SKILL.md` and on a `.claude/` file tracked against `.gitignore`, locally and in
+  the CI Lint job.
 - The author reviews a new or changed project skill with the review question of ADR-0029.
 
 ## Pros and Cons of the Options
@@ -186,6 +187,8 @@ plugin reference and the exception goes.
   261219-p73 of quick batch 261219-p70. The rule, the controls and the exit did not change.
 - Updated on 2026-12-21 (recorded by quick task 261221-9zi): the author admitted `select-agent-skills` on 2026-12-20
   on the terms above. The rule, the controls and the exit did not change.
+- Updated on 2026-12-21 (recorded by quick task 261221-ccr): `.gitignore` became the one list of the admitted skills and
+  the check moved to the lint step. The rule, the admission by the author and the exit did not change.
 - Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19 and 2026-12-20. Requirements:
   AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.

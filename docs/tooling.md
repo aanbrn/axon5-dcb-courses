@@ -313,19 +313,21 @@ staged files, so it does not replace the script. Commit first and then run:
 mise x -- scripts/lint.sh
 ```
 
-- **Steps.** Fourteen, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
-  `latin-script` (letters outside the Latin script in every tracked file, see **Latin script** below), `claude-md` (the
-  generated sections of `.claude/CLAUDE.md` against their sources, see **Generated CLAUDE.md sections** below),
-  `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below), `eol` (line endings and
-  attributes, checked on a copy of the index), `renovate` (validates the configuration, then checks each of its
-  pull request notes against the note rule of the update-dependencies skill), `compose` (validates the compose files)
-  and `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the environment of a
-  runner, see **Shell tests** below). Each step but `latin-script`, `claude-md` and `link-cycles` holds the command
-  that the job ran as a separate workflow step before 2026-12-10, and `renovate` also runs its note check after that
-  command. Name steps to run only those, for example `mise x -- scripts/lint.sh typos vale`; they still run in the order
-  above. `--skip <step>` runs every step except the named one (repeatable, and not combined with step names); the
-  output and the summary name each excluded step. `--list` prints the step ids and `--print-tools` prints the mise
-  tools the job installs.
+- **Steps.** Fifteen, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
+  `latin-script` (letters outside the Latin script in every tracked file, see **Latin script** below),
+  `claude-tracking` (every file under `.claude/skills/` is tracked and every tracked skill directory has its
+  `SKILL.md`, and no file under `.claude/` is tracked against `.gitignore`, see **Tracked Claude Code files** below),
+  `claude-md` (the generated sections of `.claude/CLAUDE.md` against their sources, see **Generated CLAUDE.md
+  sections** below), `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below),
+  `eol` (line endings and attributes, checked on a copy of the index), `renovate` (validates the configuration, then
+  checks each of its pull request notes against the note rule of the update-dependencies skill), `compose` (validates
+  the compose files) and `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the
+  environment of a runner, see **Shell tests** below). Each step but `latin-script`, `claude-tracking`, `claude-md` and
+  `link-cycles` holds the command that the job ran as a separate workflow step before 2026-12-10, and `renovate` also
+  runs its note check after that command. Name steps to run only those, for example
+  `mise x -- scripts/lint.sh typos vale`; they still run in the order above. `--skip <step>` runs every step except the
+  named one (repeatable, and not combined with step names); the output and the summary name each excluded step. `--list`
+  prints the step ids and `--print-tools` prints the mise tools the job installs.
 - **Local fallbacks.** Three checks cannot always run on a developer machine, and each one prints a notice and appears in
   the summary. Without a GitHub token (`GH_TOKEN`, `GITHUB_TOKEN` or `gh auth token`), `zizmor` runs with `--offline`
   and skips its online audits. Without docker or its compose plugin, `compose` is skipped. While tracked files differ
@@ -544,8 +546,8 @@ empty or absent.
   `loop render-hooks` lists its hook), the
   MCP servers, the Platform token, colima, the Claude Code release, the project's Claude Code
   plugins (every plugin enabled in `.claude/settings.json` has an install for this clone), the Codex CLI while
-  `review.default_reviewers` in `.planning/config.json` names it, the git release the governance hooks need, the tracked
-  `.claude/` files and the upstream-removal reminder: every `docs/upstream` record
+  `review.default_reviewers` in `.planning/config.json` names it, the git release the governance hooks need, and the
+  upstream-removal reminder: every `docs/upstream` record
   whose status is `fixed-upstream` while its workaround markers remain in a tracked file is listed with its removal
   criteria, whatever its product (a warning, never a failure).
 - `./gradlew doctor` runs the rest (D-48 in ADR-0034): the Node.js major
@@ -556,7 +558,7 @@ empty or absent.
 - `scripts/doctor.sh --ci` is what the `Doctor` CI job runs (ADR-0034). It skips the checks that only make sense on a
   developer machine: GSD, the global GSD defaults, the project GSD capabilities, the MCP servers, the Platform token,
   colima, the Claude Code release, the Claude Code plugins, the Codex CLI and the git release the governance hooks need.
-  The tracked-file checks (`.claude/` and upstream-removal) read only repository files, so they run in `--ci` too.
+  The upstream-removal reminder reads only repository files, so it runs in `--ci` too.
 - The `gsd-defaults` step warns while `~/.gsd/defaults.json` sets any key. Since GSD 1.23.0, GSD fills several keys that
   `.planning/config.json` leaves unset from that machine-wide file, and installing GSD for another runtime writes keys
   such as `runtime` and `resolve_model_ids` into it. The project sets those two keys explicitly
@@ -746,12 +748,13 @@ the plugin rules.
   `<!-- project-note:begin -->` and `<!-- project-note:end -->`, directly after the front matter. It says only where the
   skill yields to an ADR and where it does not apply to this project. Deleting the block restores the upstream bytes,
   which the strip-and-hash command in the pin file proves by comparing the git blob id. The DCB skill has no note.
-- Tracking and licence: a narrow `.gitignore` exception tracks the directory, and the `claude-tracking` check of
-  `scripts/doctor.sh` mirrors it. `REUSE.toml` annotates the copied files with their upstream licence and `NOTICE`
-  names them. `.claude/` is outside Spotless and editorconfig-checker, so no formatter rewrites the upstream text. For
-  the Kotlin backend skills only `SKILL.md` is tracked. The `agents/openai.yaml` beside each upstream skill is not
-  vendored, and a re-pin must not bring it back. `scripts/test-doctor.sh` proves that a tracked `agents/openai.yaml` and
-  a lookalike directory fail the check. The reasons for the tracking and licence choices are in
+- Tracking and licence: a narrow `.gitignore` exception tracks the directory, and the `claude-tracking` step of
+  `scripts/lint.sh` fails on any file there that git does not track. `REUSE.toml` annotates the copied files with their
+  upstream licence and `NOTICE` names them. `.claude/` is outside Spotless and editorconfig-checker, so no formatter
+  rewrites the upstream text. For the Kotlin backend skills only `SKILL.md` is tracked. The `agents/openai.yaml` beside
+  each upstream skill is not vendored, and a re-pin must not bring it back. `scripts/test-lint.sh` proves that an
+  untracked `agents/openai.yaml` beside a `SKILL.md`-only skill and a lookalike directory fail the step. The reasons for
+  the tracking and licence choices are in
   [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#vendored-skill-author-decision-of-2026-11-25-amending-aidev-01-and-aidev-03)
   and
   [its Kotlin backend section](adr/0014-claude-code-skills-and-mcp-servers.md#vendored-kotlin-backend-skills-author-decision-of-2026-12-10-amending-aidev-01-and-aidev-03).
@@ -885,7 +888,8 @@ Only these files under `.claude/` are tracked:
   exception and its exit.
 
 [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#tracked-files-d-39-amending-aidev-03) owns the rule that only
-these files are tracked. The GSD installation and `settings.local.json` stay ignored.
+these files are tracked. The GSD installation and `settings.local.json` stay ignored. The exceptions of `.gitignore` are
+the one list of these files, and the `claude-tracking` step of [Lint](#lint) checks the tree against it.
 
 **Adding a project skill.** The author admits each project skill
 ([ADR-0043](adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md)). To add one, ask Claude Code. The
