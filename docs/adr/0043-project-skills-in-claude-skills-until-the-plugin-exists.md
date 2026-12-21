@@ -28,7 +28,7 @@ The question is where they live until the plugin arrives, and on what terms.
   `verify-before-commit`, and on the same terms on 2026-12-10 for `upstream-contribution`, `orchestrate-gsd` and
   `reconcile-knowledge`, on 2026-12-12 for `writing-for-readers`, on 2026-12-17 for `codebase-map-citations`, on
   2026-12-19 for `independent-reviews`, `update-dependencies` and `complete-hand-made-pull-request` and on 2026-12-20
-  for `select-agent-skills`).
+  for `select-agent-skills` and `add-project-skill`).
 - Building the plugin now, ahead of Phase 8 (weighed on 2026-11-30).
 - A directory outside `.claude/` that only GSD's `agent_skills` reads (weighed on 2026-11-30).
 - Keeping the content of the three skills of 2026-12-10 in Claude Code memory on one machine (weighed on 2026-12-10).
@@ -47,9 +47,6 @@ plugin arrives only in Phase 8.
 Each project skill is a project-owned `SKILL.md` under `.claude/skills/<name>/`, tracked by name as a narrow exception of
 the tracked `.claude/` files of ADR-0014 until the plugin of AIDEV-02 exists. A further project skill before the plugin
 is admitted on the same terms by a decision of the author that this ADR records.
-
-The amendment: AIDEV-02 cites this ADR for the interim exception, and AIDEV-03 covers the project skills as a group.
-`.planning/REQUIREMENTS.md` says so.
 
 ### The admitted skills
 
@@ -92,6 +89,10 @@ owns what the skill covers, so no entry restates it, and a change of that scope 
   and a survey method with a trial instrument would have given it a second reason to change (ADR-0029, rule 1). The
   trial instrument sat on a page for people, where an agent finds it only when it knows to open it (ADR-0048). The
   author chose a skill over a section of `orchestrate-gsd` on 2026-12-20 (decision 7 of the agent skills survey).
+- **`add-project-skill` (2026-12-20).** The steps of adding a project skill sat in the `reconcile-knowledge` skill and
+  gave it a second purpose, so an agent that added a skill outside a knowledge reconciliation did not meet them by the
+  name of a skill (ADR-0029, questions 1 and 4). A procedure belongs in a skill (ADR-0048). The author decided this on
+  2026-12-20 in the triage of the second ADR-0029 audit.
 
 ### Controls
 
@@ -185,6 +186,10 @@ plugin reference and the exception goes.
   a change of that scope needs no note here (ADR-0029, question 2 of Confirmation; audit finding T-14). The sentences
   on which GSD agents load a skill went as well, because the `agent_skills` mapping of ADR-0004 owns them. The rule,
   the controls and the exit did not change.
+- Updated on 2026-12-21 (recorded by quick task 261221-q5e): the author admitted `add-project-skill` on 2026-12-20 on
+  the terms above. The steps of adding a project skill moved there from the `reconcile-knowledge` skill, which keeps the
+  reconciliation alone. The paragraph of The rule that only named the requirements citing this ADR went (ADR-0029,
+  question 3), and `.planning/REQUIREMENTS.md` keeps the citation. The rule, the controls and the exit did not change.
 - Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19 and 2026-12-20. Requirements:
   AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.
