@@ -48,8 +48,8 @@ Each project skill is a project-owned `SKILL.md` under `.claude/skills/<name>/`,
 the tracked `.claude/` files of ADR-0014 until the plugin of AIDEV-02 exists. A further project skill before the plugin
 is admitted on the same terms by a decision of the author that this ADR records.
 
-The amendment: AIDEV-02 names the ten skills below as an interim exception, and AIDEV-03 covers the project skills as a
-group. `.planning/REQUIREMENTS.md` says so.
+The amendment: AIDEV-02 cites this ADR for the interim exception, and AIDEV-03 covers the project skills as a group.
+`.planning/REQUIREMENTS.md` says so.
 
 ### The admitted skills
 
