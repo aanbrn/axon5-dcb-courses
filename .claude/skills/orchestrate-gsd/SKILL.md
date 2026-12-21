@@ -231,6 +231,9 @@ next phase, before `/gsd-discuss-phase`, even when a workflow's Next Up block na
 on that branch, any line that lost a citation or a line routed by hand, or that restates a rule another artifact owns.
 Reason: ADR-0004, author decision of 2026-12-17.
 
+At the same phase start, re-select the agent skills with the `select-agent-skills` skill. Reason: author decision of
+2026-12-20 (quick tasks 261220-rqq and 261221-9zi).
+
 ## Shipping a phase
 
 - `/gsd-ship` is for phases only (`.claude/CLAUDE.md`, "Working Rules").
