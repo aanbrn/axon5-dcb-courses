@@ -13,7 +13,7 @@
 # ADR-0014: the vendored dynamic-consistency-boundaries skill of AxonIQ/AxonFramework is a second narrow exception
 !/.claude/skills/dynamic-consistency-boundaries/
 # ADR-0043: one project skill is a third narrow exception, tracked as a whole directory until the AIDEV-02 plugin
-!/.claude/skills/verify-touched-modules/
+!/.claude/skills/verify-before-commit/
 # ADR-0014: agent skills of Kotlin/kotlin-backend-agent-skills are vendored with a project note; each directory
 # admits only its SKILL.md
 !/.claude/skills/dependency-conflict-resolver/

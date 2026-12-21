@@ -6,7 +6,7 @@ description: Diagnose and resolve Gradle and Spring classpath conflicts, version
 > **Project note** (added by this repository, not part of the upstream skill; ADR-0014 in `docs/adr/`). The ADRs in
 > `docs/adr/`, the `spike-findings-axon5-dcb-courses` skill and the Key Decisions of `.planning/PROJECT.md` win over
 > this skill; those Key Decisions say which layer owns a version and when a library may move ahead of a BOM. Run
-> Gradle and confirm a fix as the `verify-touched-modules` skill says. When a GSD agent uses this skill, its own output
+> Gradle and confirm a fix as the `verify-before-commit` skill says. When a GSD agent uses this skill, its own output
 > format replaces the Output Contract below.
 <!-- project-note:end -->
 

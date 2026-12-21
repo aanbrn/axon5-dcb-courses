@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-20"
+date: "2026-12-21"
 decision-makers: ["repository author (decision D-14 and the planner web-search setting)"]
 ---
 
@@ -174,23 +174,23 @@ Mitigations:
 `agent_skills` maps a GSD agent to the skills GSD injects into that agent's context at every spawn. The author
 approved the mapping below on 2026-11-23, after the skills survey of plan 02-05 (decision D-41). On 2026-11-25 the
 author added the DCB skill for the planner, the executor, the phase researcher and the verifier. On 2026-11-30 the
-author added the project's `verify-touched-modules` skill for the executor and the code fixer. On 2026-12-10 the
+author added the project's `verify-before-commit` skill for the executor and the code fixer. On 2026-12-10 the
 author removed `gradle-best-practices` from the planner. On 2026-12-12 the author added the project's
 `writing-for-readers` skill for the executor and the doc writer. On 2026-12-17 the author added the project's
 `codebase-map-citations` skill for the codebase mapper. A project skill is referenced by its directory path. A plugin
 skill is referenced as `global:<plugin>:<skill>`, and GSD emits it on the Claude runtime only.
 
-| Agent                  | Skills                                                                                                      | Reason                                                                                                                                                                                                                                                                     |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gsd-planner`          | spike findings, DCB, `axoniq-app-dev` (Axon)                                                                | Plans must reflect the proven Axon, DCB and build facts and conventions, and follow the DCB concepts and the Axon 5 and Axon Server DCB API map.                                                                                                                           |
-| `gsd-executor`         | spike findings, DCB, verify touched modules, writing for readers, `axoniq-app-dev`, `gradle-best-practices` | It writes the Kotlin and Axon code and the Gradle changes, and follows the DCB concepts and the Axon 5 and Axon Server DCB API map. It verifies every module it touched before each commit. It also writes the ADRs, documentation pages and other texts that people read. |
-| `gsd-phase-researcher` | spike findings, DCB, `axoniq-app-dev`                                                                       | Research starts from verified facts, DCB theory and Axon 5 guidance.                                                                                                                                                                                                       |
-| `gsd-pattern-mapper`   | spike findings                                                                                              | It maps new work to the patterns the spikes proved.                                                                                                                                                                                                                        |
-| `gsd-code-reviewer`    | spike findings, `gradle-best-practices`                                                                     | It reviews code and build files against the proven constraints and build practices.                                                                                                                                                                                        |
-| `gsd-code-fixer`       | verify touched modules                                                                                      | It fixes review findings in Kotlin and Gradle files, and its own syntax check has no Kotlin row, so the skill supplies its evidence: the module `check`, the architecture suite and Qodana.                                                                                |
-| `gsd-verifier`         | spike findings, DCB                                                                                         | It checks the result against verified requirements and constraints, and checks DCB semantics, for example that a consistency boundary is as narrow as the invariant allows.                                                                                                |
-| `gsd-doc-writer`       | writing for readers                                                                                         | It writes and updates the documentation pages that people read.                                                                                                                                                                                                            |
-| `gsd-codebase-mapper`  | codebase map citations                                                                                      | It regenerates the codebase map at the start of every phase, and a regeneration without the skill brought back copies of rules that other artifacts own and dropped the lines that were routed by hand.                                                                    |
+| Agent                  | Skills                                                                                                    | Reason                                                                                                                                                                                                                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gsd-planner`          | spike findings, DCB, `axoniq-app-dev` (Axon)                                                              | Plans must reflect the proven Axon, DCB and build facts and conventions, and follow the DCB concepts and the Axon 5 and Axon Server DCB API map.                                                                                                                           |
+| `gsd-executor`         | spike findings, DCB, verify before commit, writing for readers, `axoniq-app-dev`, `gradle-best-practices` | It writes the Kotlin and Axon code and the Gradle changes, and follows the DCB concepts and the Axon 5 and Axon Server DCB API map. It verifies every module it touched before each commit. It also writes the ADRs, documentation pages and other texts that people read. |
+| `gsd-phase-researcher` | spike findings, DCB, `axoniq-app-dev`                                                                     | Research starts from verified facts, DCB theory and Axon 5 guidance.                                                                                                                                                                                                       |
+| `gsd-pattern-mapper`   | spike findings                                                                                            | It maps new work to the patterns the spikes proved.                                                                                                                                                                                                                        |
+| `gsd-code-reviewer`    | spike findings, `gradle-best-practices`                                                                   | It reviews code and build files against the proven constraints and build practices.                                                                                                                                                                                        |
+| `gsd-code-fixer`       | verify before commit                                                                                      | It fixes review findings in Kotlin and Gradle files, and its own syntax check has no Kotlin row, so the skill supplies its evidence: the module `check`, the architecture suite and Qodana.                                                                                |
+| `gsd-verifier`         | spike findings, DCB                                                                                       | It checks the result against verified requirements and constraints, and checks DCB semantics, for example that a consistency boundary is as narrow as the invariant allows.                                                                                                |
+| `gsd-doc-writer`       | writing for readers                                                                                       | It writes and updates the documentation pages that people read.                                                                                                                                                                                                            |
+| `gsd-codebase-mapper`  | codebase map citations                                                                                    | It regenerates the codebase map at the start of every phase, and a regeneration without the skill brought back copies of rules that other artifacts own and dropped the lines that were routed by hand.                                                                    |
 
 The spike findings skill is the project's own `spike-findings-axon5-dcb-courses`. The two plugin skills come from
 the plugins approved in plan 02-05: `axoniq-app-dev` from `AxonIQ/agent-skills` at commit `59e7beb` and
@@ -204,7 +204,7 @@ and the code reviewer do not get it: they work from the patterns and constraints
 spike findings skill carries, while the DCB skill explains and designs consistency boundaries (its own scope
 statement).
 
-The verification skill is the project's own `verify-touched-modules` in `.claude/skills/`. On 2026-11-30 the phase 03
+The verification skill is the project's own `verify-before-commit` in `.claude/skills/`. On 2026-11-30 the phase 03
 regression gate failed twice on a test fixture of `:contracts-kernel`, first in detekt on the `testFixtures` source
 set and then in Qodana, because the code fixers had verified only targeted tests and Spotless. GSD has no
 configuration key for the code fixer's verification command, so the skill gives the executor and the code fixer the
@@ -567,6 +567,9 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   trigger "The plan checker". On 2026-12-20 `resolve-model` for `gsd-plan-checker` returned `haiku` before the change and
   `sonnet` after it, and the decision about the runtime and the model-ID mode now says that its own `resolve-model`
   results are those of 2026-11-30. No other decision changed.
+- Updated on 2026-12-21 (recorded by quick task 261221-f3l): the verification skill of the executor and the code fixer
+  is named `verify-before-commit`, after the author renamed it from `verify-touched-modules` on 2026-12-20 (ADR-0043).
+  `.planning/config.json` and `governance/gsd-config-policy.json` name its new directory. No decision changed.
 
 ### When to revisit
 

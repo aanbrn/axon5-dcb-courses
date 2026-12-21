@@ -5,16 +5,16 @@ area: tooling
 severity: minor
 files:
   - .claude/CLAUDE.md:525-526
-  - .claude/skills/verify-touched-modules/SKILL.md:73
-  - .claude/skills/verify-touched-modules/SKILL.md:86
-  - .claude/skills/verify-touched-modules/SKILL.md:156-157
+  - .claude/skills/verify-before-commit/SKILL.md:73
+  - .claude/skills/verify-before-commit/SKILL.md:86
+  - .claude/skills/verify-before-commit/SKILL.md:156-157
   - .planning/codebase/TESTING.md:56-57
   - .planning/codebase/CONVENTIONS.md:10-12
 ---
 
 ## Problem
 
-Three rules of the `verify-touched-modules` skill are written again elsewhere, against question 2 of ADR-0029 (one owner
+Three rules of the `verify-before-commit` skill are written again elsewhere, against question 2 of ADR-0029 (one owner
 per rule), and one place only points to the skill, against question 3 (a link that only mentions another artifact).
 ADR-0029 audit T-02.
 
@@ -23,7 +23,7 @@ ADR-0029 audit T-02.
 - The evidence rule: `.planning/codebase/TESTING.md:56-57` "A targeted `--tests` run, a compile task or `spotlessCheck`
   alone is never enough evidence for a commit"; the owner is `SKILL.md:156-157`.
 - A routing line: `.planning/codebase/CONVENTIONS.md:10-12` "Before committing, run the checks that
-  `.claude/skills/verify-touched-modules/SKILL.md` names".
+  `.claude/skills/verify-before-commit/SKILL.md` names".
 
 ## Solution
 

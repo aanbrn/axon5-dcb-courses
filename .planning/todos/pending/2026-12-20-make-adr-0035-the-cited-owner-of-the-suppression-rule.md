@@ -14,7 +14,7 @@ files:
 The suppression rule is owned by ADR-0035 (D-27); section 5 of the pre-commit verification skill is its agent procedure
 and cites it. It is restated in `.planning/codebase/CONVENTIONS.md:136-138`, which reaches the generated
 `.claude/CLAUDE.md`, and `.planning/codebase/ARCHITECTURE.md:263` "**No suppressions or baselines:** see
-`.claude/skills/verify-touched-modules/SKILL.md`" is a routing line. This breaks questions 2 and 3 of ADR-0029. The
+`.claude/skills/verify-before-commit/SKILL.md`" is a routing line. This breaks questions 2 and 3 of ADR-0029. The
 contradiction in `.github/CONTRIBUTING.md` was fixed by quick task 261220-b9r; its remaining restatement is handled by
 "Make .github/CONTRIBUTING.md cite owners instead of restating them". ADR-0029 audit T-36.
 

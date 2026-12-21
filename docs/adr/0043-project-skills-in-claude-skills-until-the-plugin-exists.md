@@ -25,7 +25,7 @@ The question is where they live until the plugin arrives, and on what terms.
 ## Considered Options
 
 - Tracking each project skill in `.claude/skills/` until the plugin of AIDEV-02 exists (chosen on 2026-11-30 for
-  `verify-touched-modules`, and on the same terms on 2026-12-10 for `upstream-contribution`, `orchestrate-gsd` and
+  `verify-before-commit`, and on the same terms on 2026-12-10 for `upstream-contribution`, `orchestrate-gsd` and
   `reconcile-knowledge`, on 2026-12-12 for `writing-for-readers`, on 2026-12-17 for `codebase-map-citations`, on
   2026-12-19 for `independent-reviews`, `update-dependencies` and `complete-hand-made-pull-request` and on 2026-12-20
   for `select-agent-skills`).
@@ -53,7 +53,7 @@ group. `.planning/REQUIREMENTS.md` says so.
 
 ### The admitted skills
 
-- **`verify-touched-modules` (2026-11-30).** A single `SKILL.md`: the checks that an agent runs before it commits (the
+- **`verify-before-commit` (2026-11-30).** A single `SKILL.md`: the checks that an agent runs before it commits (the
   Gradle checks, the architecture suite, the coverage rules and Qodana), and the rule that nothing is marked fixed or
   done on narrower evidence. On 2026-11-30 the phase 03 regression gate failed twice on a test fixture of `:contracts-kernel`, in detekt
   on the `testFixtures` source set and then in Qodana, because the code fixers had verified only targeted tests and
@@ -113,7 +113,7 @@ group. `.planning/REQUIREMENTS.md` says so.
   `scripts/lint.sh` fails on a skill directory that git does not track in full.
 - Which GSD agents load a project skill is the `agent_skills` mapping of ADR-0004, pinned by its whole-file policy. Every
   session and every agent also finds a project skill by its description.
-- No project skill is a governed path, because a skill cannot make a CI gate pass. `verify-touched-modules` only tells
+- No project skill is a governed path, because a skill cannot make a CI gate pass. `verify-before-commit` only tells
   agents to run the gates that CI runs anyway.
 
 ### Exit
@@ -189,6 +189,9 @@ plugin reference and the exception goes.
   on the terms above. The rule, the controls and the exit did not change.
 - Updated on 2026-12-21 (recorded by quick task 261221-ccr): `.gitignore` became the one list of the admitted skills and
   the check moved to the lint step. The rule, the admission by the author and the exit did not change.
+- Updated on 2026-12-21 (recorded by quick task 261221-f3l): the author renamed `verify-touched-modules` to
+  `verify-before-commit` on 2026-12-20, because the skill verifies any change before it is committed and not only the
+  touched modules (ADR-0029, question 4 of Confirmation). The rule, the controls and the exit did not change.
 - Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19 and 2026-12-20. Requirements:
   AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.
