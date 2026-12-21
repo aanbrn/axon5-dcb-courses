@@ -491,7 +491,7 @@ lint run downloads nothing.
 - **Severity.** `.vale.ini` sets the level of every Google rule, and a comment gives the reason for each rule that is a
   warning or off.
 - **A finding.** When the hook or the lint script reports a Vale or typos finding, ask Claude Code to resolve it. The
-  verify-touched-modules skill holds the order of the fixes, and never a switched-off file or block.
+  verify-before-commit skill holds the order of the fixes, and never a switched-off file or block.
 - **Line width.** Prettier keeps the line breaks of Markdown prose (`proseWrap: preserve`), so no gate holds prose to 120
   columns. Wrap new prose by hand like the text around it, or reflow a whole file once with the Prettier option
   `--prose-wrap always`, whose result Spotless keeps.
@@ -1004,7 +1004,7 @@ fails for a reason outside the change.
 - Trying a Renovate change locally. `renovate-config-validator --strict` (the `renovate` step of Lint) can print a
   warning that RE2 is not usable, with a stack trace, and still exit 0, so the exit status is the verdict. Without RE2
   the JavaScript engine checks the regular expressions, and it can accept a pattern that the hosted app rejects. Claude
-  Code proves a Renovate change with local dry runs, as the verify-touched-modules skill says. Labels, the cooldown
+  Code proves a Renovate change with local dry runs, as the verify-before-commit skill says. Labels, the cooldown
   status check and automerge after the required checks show only on the first hosted run.
 - GitHub Actions updates. With `helpers:pinGitHubActionDigestsToSemver`, an action that is pinned by commit SHA with a
   version comment ([ADR-0040](adr/0040-workflow-hardening-rules.md)) is updated as a minor or patch

@@ -30,7 +30,7 @@ an older base. Let Renovate rebase it before the merge:
    Read the body with `gh pr view <N> --json body --jq .body` into a file, change `[ ]` to `[x]` on that line only, and
    write it back with `gh pr edit <N> --body-file <file>`.
 3. Wait until the head commit differs from the one of step 1, with a loop that has an upper bound
-   (`verify-touched-modules`, section 4). Renovate acts on its next run. Never merge on the checks of the head from
+   (`verify-before-commit`, section 4). Renovate acts on its next run. Never merge on the checks of the head from
    before its rebase, because they ran on the old base.
 4. Wait for the required checks of the new head with `gh pr checks <N> --required --watch`.
 5. Merge with `gh pr merge <N> --squash` once the author has approved the pull request by name.
@@ -47,7 +47,7 @@ A commit of your own on the branch, which several kinds below and the GSD pin ne
   regenerate its commit and drop yours (docs.renovatebot.com, "Updating and rebasing branches", the sections "No
   rebasing if you have made edits" and "Manual rebasing"). So every rebase or retry comes before your first commit,
   which means steps 1 to 3 come first.
-- Check the branch out with `gh pr checkout <N>`, run the checks that `verify-touched-modules` names for the files you
+- Check the branch out with `gh pr checkout <N>`, run the checks that `verify-before-commit` names for the files you
   changed, then commit and push.
 - When `main` moves after your commit, update the branch with `gh pr update-branch <N>`: the linear-history rule of the
   `main` ruleset binds `main` only, and the squash merge keeps `main` linear. Then repeat the steps of the kind and wait
@@ -135,7 +135,7 @@ Why: the tag must equal the IntelliJ IDEA release used for development (ADR-0018
 can bring new inspections. A digest-only update needs no step beyond the merge and no change of the IDE.
 
 1. Run `scripts/qodana.sh` on the branch and fix every new finding in commits of your own. A finding that you would not
-   fix goes to the author with its reason first, because `verify-touched-modules` forbids suppressions and baselines, and
+   fix goes to the author with its reason first, because `verify-before-commit` forbids suppressions and baselines, and
    a change of the profile is a decision of ADR-0018.
 2. List the ADR passages that a new year.minor triggers with `git grep -n 'year.minor' -- docs/adr` (ADR-0018 and
    ADR-0035 hold them today). Read each hit with its neighbours, carry out the check it names and report the results to
