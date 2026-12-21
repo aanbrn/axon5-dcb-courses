@@ -4,7 +4,7 @@ spotless = "8.12.0"
 # renovate: datasource=maven depName=com.facebook:ktfmt
 ktfmt = "0.65"
 # renovate: datasource=npm depName=prettier
-prettier = "3.10.2"
+prettier = "3.10.3"
 detekt = "2.0.0-alpha.8"
 dokka = "2.3.1"
 kover = "0.9.11"
