@@ -10,9 +10,9 @@ does not review it: a fact pass by a fresh Claude agent, a second opinion by Cod
 rules of these reviews stay with their owners, which this skill cites and does not restate:
 
 - ADR-0030 (part Reviews) owns the decision that an upstream text or patch gets these reviews and that none replaces
-  another, and the steps of a pull request in the skill for upstream contributions say where they come.
+  another.
 - ADR-0044 owns how a finding counts, by its meaning, and says that the author alone confirms that a text is clear.
-- ADR-0004 owns the pinned Codex model and effort and the approval of what goes to OpenAI.
+- ADR-0004 owns the decision to pin the Codex model and effort, and the approval of what goes to OpenAI.
 - The `writing-for-readers` skill owns the brief, the reader line and the triage of the reader pass (section "Reader
   pass in the reviews").
 - `docs/tooling.md`, section "Reviews", owns the setup of the Codex CLI.
@@ -33,7 +33,7 @@ that Fable missed, so Opus and Codex stay the independent pair at a lower cost.
 
 This skill is the one place that names the model of the fresh agent, so a change of the model is made here. Codex runs
 with the model and the reasoning effort that `review.models.codex` and `review.effort.codex` of `.planning/config.json`
-pin (ADR-0004). The commands below name both, so they change together with those keys.
+pin (ADR-0004). The commands below read both from there, so a change of those keys needs no edit here.
 
 ## Fact pass
 
@@ -52,20 +52,25 @@ How the findings of this pass count is decided by ADR-0044.
 
 ## Codex second opinion
 
-Run it from any directory. The command is verified against `codex exec --help` of codex-cli 0.175.0 (2026-12-10):
+Run it in this repository's checkout, a linked worktree included, because it reads the model and the effort from
+`.planning/config.json` with `gsd_run`. When `gsd_run` is not on `PATH`, define it with the resolver in
+`.claude/gsd-core/references/gsd-run-resolver.md`.
 
 ```bash
 REVIEW_DIR=$(mktemp -d)
+CODEX_MODEL=$(gsd_run query config-get review.models.codex --raw)
+CODEX_EFFORT=$(gsd_run query config-get review.effort.codex --raw)
 # write the request to "$REVIEW_DIR/prompt.md"
-codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c model_reasoning_effort=high --cd <directory> \
-  --output-last-message "$REVIEW_DIR/review.md" - <"$REVIEW_DIR/prompt.md"
+codex exec --sandbox read-only --ephemeral --model "${CODEX_MODEL:?}" -c "model_reasoning_effort=${CODEX_EFFORT:?}" \
+  --cd <directory> --output-last-message "$REVIEW_DIR/review.md" - <"$REVIEW_DIR/prompt.md"
 ```
 
 `--sandbox read-only` confines the commands that Codex runs, `--ephemeral` keeps no session files on disk, `--cd` sets
 the working directory (this repository's root for a draft, the upstream clone for a patch), `--output-last-message`
 writes the review to a file, and `-` reads the request from standard input. `--model` and `-c model_reasoning_effort`
-match the GSD lane (`review.models.codex`, `review.effort.codex`); change them together with those keys. Pass no option
-that widens or bypasses the sandbox, the approvals or the project trust.
+get the values of the GSD lane from `review.models.codex` and `review.effort.codex`, and `:?` stops the command when a
+value comes back empty, as `config-get` returns it outside a GSD project. Pass no option that widens or bypasses the
+sandbox, the approvals or the project trust.
 
 The request holds:
 
@@ -93,19 +98,20 @@ request (the brief and the reader line) and the triage rule. These are the comma
 
 ```bash
 REVIEW_DIR=$(mktemp -d); EMPTY=$(mktemp -d)
+CODEX_MODEL=$(gsd_run query config-get review.models.codex --raw)
+CODEX_EFFORT=$(gsd_run query config-get review.effort.codex --raw)
 git -C "$EMPTY" init -q
 # write the request to "$REVIEW_DIR/reader-prompt.md", and the Codex request (the same text plus the two sentences that
 # every Codex request carries) to "$REVIEW_DIR/reader-prompt-codex.md"
 (cd "$EMPTY" && claude -p --safe-mode --tools "" --no-session-persistence --model opus \
   "$(cat "$REVIEW_DIR/reader-prompt.md")" </dev/null) >"$REVIEW_DIR/reader-claude.md"
-codex exec --sandbox read-only --ephemeral --model gpt-6.2-sol -c model_reasoning_effort=high --cd "$EMPTY" \
-  --output-last-message "$REVIEW_DIR/reader-codex.md" - <"$REVIEW_DIR/reader-prompt-codex.md"
+codex exec --sandbox read-only --ephemeral --model "${CODEX_MODEL:?}" -c "model_reasoning_effort=${CODEX_EFFORT:?}" \
+  --cd "$EMPTY" --output-last-message "$REVIEW_DIR/reader-codex.md" - <"$REVIEW_DIR/reader-prompt-codex.md"
 ```
 
-The fresh agent runs in print mode, with no tools, in safe mode (so no `CLAUDE.md`, skills, plugins, hooks or MCP
-servers), without session persistence and in an empty working directory. Codex gets an empty directory that `git init`
-makes a repository, so the repository under review is out of its reach and no option that bypasses a check is needed.
-Both commands were run with Claude Code 2.1.346 and codex-cli 0.177.1 on 2026-12-12, and the Claude command again with
-`--model opus` on Claude Code 2.1.346 on 2026-12-14. Judge the findings of both passes by their meaning (ADR-0044) and
-list the reader-pass findings next to the fact-pass findings. The author alone confirms the clarity of a text
-(ADR-0044).
+Run them in this repository's checkout, as the command above. The fresh agent runs in print mode, with no tools, in
+safe mode (so no `CLAUDE.md`, skills, plugins, hooks or MCP servers), without session persistence and in an empty
+working directory. Codex gets an empty directory that `git init` makes a repository, so the repository under review is
+out of its reach and no option that bypasses a check is needed. Judge the findings of both passes by their meaning
+(ADR-0044) and list the reader-pass findings next to the fact-pass findings. The author alone confirms the clarity of a
+text (ADR-0044).
