@@ -53,58 +53,45 @@ The amendment: AIDEV-02 cites this ADR for the interim exception, and AIDEV-03 c
 
 ### The admitted skills
 
-- **`verify-before-commit` (2026-11-30).** A single `SKILL.md`: the checks that an agent runs before it commits (the
-  Gradle checks, the architecture suite, the coverage rules and Qodana), and the rule that nothing is marked fixed or
-  done on narrower evidence. On 2026-11-30 the phase 03 regression gate failed twice on a test fixture of `:contracts-kernel`, in detekt
-  on the `testFixtures` source set and then in Qodana, because the code fixers had verified only targeted tests and
-  Spotless. GSD has no configuration key for the code fixer's verification command, and its syntax check has no Kotlin
-  row. The author named the path in the task of 2026-11-30.
-- **`upstream-contribution`, `orchestrate-gsd` and `reconcile-knowledge` (2026-12-10).** Three skills, each a single
-  `SKILL.md`, that serve the orchestrating session. `upstream-contribution` holds the working details of every text or
-  patch that goes upstream, on top of ADR-0030. `orchestrate-gsd` holds how the orchestrating session runs GSD workflows
-  where the project refines them. `reconcile-knowledge` holds the knowledge reconciliation of ADR-0032 and, because its
-  routing decides when knowledge becomes a new skill, also the steps of adding a project skill. An audit of the Claude
-  Code memory of this project found procedures that lived on one machine only, and the frequency rule, which the
-  routing of the `reconcile-knowledge` skill owns (ADR-0032), sent each of them to a skill. The skills are reviewed
-  repository files, so every contributor and every worktree gets them.
-- **`writing-for-readers` (2026-12-12).** A single `SKILL.md`: the writing discipline for every text a person reads, the
-  check before a draft is shown and the reader pass of the fresh-agent and Codex reviews. Texts for people came out as
-  walls of correct terms and analysis, and reviews that asked for evidence made them longer (UP-0026 and UP-0031). No
-  community skill covers the pattern: the closest cover about two of its five points and are single-author or carry no
-  licence file, so the project writes its own and credits the ideas it adapts, with no text copied.
-- **`codebase-map-citations` (2026-12-17).** A single `SKILL.md`: how a document of the codebase map is written, by
-  starting from the committed document, keeping the lines that others rely on and citing the owner of a rule instead of
-  restating it. Every `gsd-codebase-mapper` spawn loads it through `agent_skills` (ADR-0004). The mappers write each
-  document fresh and read neither the committed map nor the owners of the rules, the map is regenerated at the start of
-  every phase, and `agent_skills` is the only project-controlled input of a mapper, so the instruction has to be a
-  skill. The author decided this on 2026-12-17.
-- **`independent-reviews` (2026-12-19).** A single `SKILL.md`: the steps and commands of the fresh-agent and Codex
-  reviews of texts and patches that GSD does not review, with the model of the fresh agent. The commands sat on a page
-  for people, where an agent finds them only when it knows to open it (ADR-0048). No admitted skill covers them.
-  `upstream-contribution` covers upstream texts and patches only, while decision documents for the author get the same
-  reviews (ADR-0044). `writing-for-readers` holds how to write only and is self-contained, so commands of two command
-  line tools would give it a second reason to change. `orchestrate-gsd` covers GSD workflows, and these reviews are not
-  one. The author allowed one new project skill for a procedure that no admitted skill covers when approving quick batch
-  261219-gtj on 2026-12-19.
-- **`update-dependencies` (2026-12-19).** A single `SKILL.md`: the steps for the dependency updates that wait for a
-  merge by hand (a Renovate pull request, a new GSD release, the weekly lock file maintenance of mise) and for the
-  vendored copies that no manager tracks (the skills, the Google style of Vale and the Claude Code settings schema).
-  ADR-0048 moves agent procedures out of `docs/tooling.md`, and no admitted skill covered these updates:
-  `orchestrate-gsd` holds refinements of GSD workflows, so Renovate behaviour would give it a second reason to change
-  (ADR-0029, rule 1). On 2026-12-18 an agent missed the Renovate rebase procedure that lived only on that page. The
-  author decided this on 2026-12-19 through item 261219-gtl of quick batch 261219-gtj.
-- **`complete-hand-made-pull-request` (2026-12-19).** A single `SKILL.md`: how the maintainer's session handles a pull
-  request from outside the repository as data, completing one that a person made by hand and merging one prepared
-  through Claude Code at the commit the maintainer read. ADR-0048 decides both and that an agent procedure lives in a
-  skill, and Claude Code loads this one by its description when the maintainer asks to review, merge or complete one. No GSD agent loads it through `agent_skills`, because the orchestrating session
-  runs it and hands the planner and the executors the proposal as marked data. The author decided this on 2026-12-19
+Each entry names a project skill, the decision of the author that admitted it, and why the knowledge became a skill of
+its own, as things stood on the day of the admission. The `description` in the front matter of the skill's `SKILL.md`
+owns what the skill covers, so no entry restates it, and a change of that scope leaves this section as it is.
+
+- **`verify-before-commit` (2026-11-30).** On 2026-11-30 the phase 03 regression gate failed twice on a test fixture of
+  `:contracts-kernel`, in detekt on the `testFixtures` source set and then in Qodana, because the code fixers had
+  verified only targeted tests and Spotless. GSD has no configuration key for the code fixer's verification command,
+  and its syntax check has no Kotlin row. The author named the path in the task of 2026-11-30.
+- **`upstream-contribution`, `orchestrate-gsd` and `reconcile-knowledge` (2026-12-10).** An audit of the Claude Code
+  memory of this project found procedures that lived on one machine only, and the frequency rule, which the routing of
+  the `reconcile-knowledge` skill owns (ADR-0032), sent each of them to a skill. The author admitted the three skills on
+  2026-12-10.
+- **`writing-for-readers` (2026-12-12).** Texts for people came out as walls of correct terms and analysis, and reviews
+  that asked for evidence made them longer (UP-0026 and UP-0031). No community skill covered the pattern: the closest
+  covered about two of its five points and were single-author or carried no licence file, so the project wrote its own
+  and credited the ideas it adapted, with no text copied. The author admitted it on 2026-12-12.
+- **`codebase-map-citations` (2026-12-17).** The `gsd-codebase-mapper` agents write each document of the codebase map
+  fresh and read neither the committed map nor the owners of the rules, the map is regenerated at the start of every
+  phase, and `agent_skills` (ADR-0004) is the only project-controlled input of a mapper, so an instruction for the
+  mappers has to be a skill. The author decided this on 2026-12-17.
+- **`independent-reviews` (2026-12-19).** The commands of the fresh-agent and Codex reviews sat on a page for people,
+  where an agent finds them only when it knows to open it (ADR-0048). No admitted skill covered them:
+  `upstream-contribution` covered upstream texts and patches only, while decision documents for the author get the
+  same reviews (ADR-0044); `writing-for-readers` held how to write only and was self-contained, so commands of two
+  command line tools would have given it a second reason to change; and `orchestrate-gsd` covered GSD workflows, which
+  these reviews are not. The author allowed one new project skill for a procedure that no admitted skill covers when
+  approving quick batch 261219-gtj on 2026-12-19.
+- **`update-dependencies` (2026-12-19).** ADR-0048 moved the agent procedures out of `docs/tooling.md`, and no admitted
+  skill covered the dependency updates: `orchestrate-gsd` held refinements of GSD workflows, so Renovate behaviour
+  would have given it a second reason to change (ADR-0029, rule 1). On 2026-12-18 an agent missed the Renovate rebase
+  procedure that lived only on that page. The author decided this on 2026-12-19 through item 261219-gtl of quick batch
+  261219-gtj.
+- **`complete-hand-made-pull-request` (2026-12-19).** ADR-0048 decides how the maintainer's agent handles a pull request
+  from outside the repository, and that an agent procedure lives in a skill. The author decided this on 2026-12-19
   through quick batch 261219-gtj.
-- **`select-agent-skills` (2026-12-20).** A single `SKILL.md`: how the orchestrating session re-selects the agent skill
-  set at every phase, with the trial instrument. No admitted skill fits: `orchestrate-gsd` holds refinements of GSD
-  workflows, and a survey method with a trial instrument would give it a second reason to change (ADR-0029, rule 1).
-  The instrument sat on a page for people, where an agent finds it only when it knows to open it (ADR-0048). The author
-  chose a skill over a section of `orchestrate-gsd` on 2026-12-20 (decision 7 of the agent skills survey). The
-  description of the skill owns its scope, so this bullet restates none of its steps.
+- **`select-agent-skills` (2026-12-20).** No admitted skill fitted: `orchestrate-gsd` held refinements of GSD workflows,
+  and a survey method with a trial instrument would have given it a second reason to change (ADR-0029, rule 1). The
+  trial instrument sat on a page for people, where an agent finds it only when it knows to open it (ADR-0048). The
+  author chose a skill over a section of `orchestrate-gsd` on 2026-12-20 (decision 7 of the agent skills survey).
 
 ### Controls
 
@@ -192,6 +179,12 @@ plugin reference and the exception goes.
 - Updated on 2026-12-21 (recorded by quick task 261221-f3l): the author renamed `verify-touched-modules` to
   `verify-before-commit` on 2026-12-20, because the skill verifies any change before it is committed and not only the
   touched modules (ADR-0029, question 4 of Confirmation). The rule, the controls and the exit did not change.
+- Updated on 2026-12-21 (recorded by quick task 261221-htl): each entry of The admitted skills names the skill, the
+  decision of the author that admitted it and why the knowledge became a skill of its own, as things stood on the day
+  of the admission. The `description` in the skill's `SKILL.md` owns what the skill covers, so no entry restates it and
+  a change of that scope needs no note here (ADR-0029, question 2 of Confirmation; audit finding T-14). The sentences
+  on which GSD agents load a skill went as well, because the `agent_skills` mapping of ADR-0004 owns them. The rule,
+  the controls and the exit did not change.
 - Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19 and 2026-12-20. Requirements:
   AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.
