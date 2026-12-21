@@ -1,12 +1,13 @@
 ---
 status: "accepted"
-date: "2026-12-20"
+date: "2026-12-21"
 decision-makers:
   [
     "repository author (quick task 261214-ssv, 2026-12-14)",
     "repository author (direction of 2026-12-19, quick task 261219-bp9)",
     "repository author (decision of 2026-12-19 on the naming question and a second audit, recorded by quick task 261219-syb)",
     "repository author (decision of 2026-12-20 on the grouping of the second audit)",
+    "repository author (decision of 2026-12-21 that a skill never cites .claude/CLAUDE.md, recorded by quick task 261221-nx7)",
   ]
 ---
 
@@ -71,9 +72,9 @@ It is the only option that catches a cycle when it is written, keeps no list of 
 below, and leaves what a check cannot judge (one purpose, a name that states it, one owner, copies) to a question that
 has one written text.
 
-The decision has seven parts: the scope and the owner, four rules, how to choose the direction of a link, what the link
-check reads, what checks program code, the policy for violations that already exist, and the review question in
-Confirmation.
+The decision has eight parts: the scope and the owner, four rules, how to choose the direction of a link, what the link
+check reads, what the citation check reads, what checks program code, the policy for violations that already exist, and
+the review question in Confirmation.
 
 ### Scope and owner
 
@@ -110,6 +111,14 @@ When two artifacts link to each other, keep the link that uses a rule, command, 
 owns, and drop the link that only mentions the other. Examples of a mention are an inventory entry, a list of tracked
 files, a routing line to a skill, and an owner's pointer to where its rule is described or applied. Claude Code loads a
 skill by its description, so no artifact needs a routing line to one.
+
+The author amended this on 2026-12-21. Every session loads `.claude/CLAUDE.md`, so its rules are in context before any
+skill is read. A skill therefore never cites or points back to the file, to one of its rules or to one of its sections.
+It states its own procedure, or cites the ADR that owns the rule. A rule of `.claude/CLAUDE.md` may point to the skill
+that holds its procedure, so between the file and a skill a link runs only from the file to the skill. A skill may still
+name the file as something it works on, for example when it regenerates the file, edits it as
+[ADR-0028](0028-generated-claude-md-sections.md) allows, routes a rule into it, or writes the map documents that feed
+its generated sections.
 
 When both links are uses, a rule sits in the wrong artifact. Move it to its owner and let the other artifact point to
 it. When the link to drop sits in a file that a GSD workflow regenerates, such as `.planning/codebase/*.md`, a cut
@@ -162,6 +171,28 @@ The check is the `link-cycles` step of `scripts/lint.sh`. It reads the whole tra
 this record class, no other include or exclude list and no baseline, and prints each cycle with the file and line of
 every link in it. Installed GSD files are untracked, so it never reads them. The check is lexical, so a dependency
 written in plain text escapes it, and the review question covers that.
+
+### What the citation check reads
+
+The `claude-md-citations` step of `scripts/lint.sh` enforces the amendment above. It reads two things and applies one
+rule:
+
+- The names of the sections and rules of `.claude/CLAUDE.md`. They come from the file itself, so the step keeps no list.
+  A name is the text of a heading, or the bold text that opens a line, directly or after `- ` and with one final `.` or
+  `:` removed. Only the lines outside the GSD markers count, split as the `claude-md` step splits the file. The names of
+  the generated sections are left out, because their sources own them ([ADR-0028](0028-generated-claude-md-sections.md))
+  and a quote of one cites its source.
+- The text of every tracked file under `.claude/skills/`, read paragraph by paragraph: a run of lines that are neither
+  empty nor blank, joined with single spaces. A name that wraps onto the next line is found.
+- The rule: a citation is a name in straight double quotes, the form in which the repository cites a section or a rule.
+  The step prints the file, the line where the quote opens and the name, and nothing else of the file.
+
+Naming the file passes, and so does a heading written as a code span, such as the `## Working Rules` heading that a
+skill routes a rule into. The step fails when the file is missing, cannot be split at its markers or yields no name,
+because it would then check nothing. A tracked path with a newline fails it too, so that every printed line starts with
+the prefix of the step. It has no exclusion: the vendored skills are read like the others, because upstream text cannot
+cite the rules of this repository, and a chance match is decided in the update that brings it. The check is lexical: a
+citation that paraphrases a rule without quoting its name escapes it, and question 3 of the review covers that.
 
 ### What checks program code
 
@@ -247,10 +278,13 @@ the reason.
 
 ### Confirmation
 
-Three checks and one review question:
+Four checks and one review question:
 
 - The `link-cycles` step, run in the CI Lint job and locally with `mise x -- scripts/lint.sh`. Its fixture cases in
   `scripts/test-lint.sh` cover each link form, the record class entry by entry and the generated sections.
+- The `claude-md-citations` step, run in the CI Lint job and locally with `mise x -- scripts/lint.sh`. Its fixture cases
+  in `scripts/test-lint.sh` cover a planted citation, a wrapped name, the bold names, a generated name and the allowed
+  mentions of the file.
 - `PackageCycleArchitectureTest`, run by `check` through the `architectureTest` suite of `:code-rules`. Its planted
   cases prove that it finds a ring and keeps source sets apart, and it asserts that its graph holds the sources of the
   backend, tooling and build-logic modules.
@@ -371,7 +405,14 @@ A "no" is a finding. It is never a verdict on whether a text is clear, which the
   copied piece of knowledge as one todo at its owner that lists every copy. The reason: one fix at the owner removes
   every copy at once, while one todo per artifact would leave each of them to decide the owner again, and two of them
   could decide differently. No decision of the link check or of the code checks changed.
+- Updated on 2026-12-21 (recorded by quick task 261221-nx7, on the decision of the author): the amendment of "Choosing
+  the direction of a link" and the section "What the citation check reads" say that a skill never cites
+  `.claude/CLAUDE.md` or one of its rules or sections, and the `claude-md-citations` step checks it. The reason: two
+  skills cited rules of a file that every session already reads, which adds nothing and makes the one-way relation
+  between the file and a skill two-way, and a planned change was about to add one more. No decision of the link check or
+  of the code checks changed.
 - Revisit when an artifact kind appears that the three link forms cannot see, or when a record class entry stops being
   a citation-only file. Revisit the code check when Kotlin code names a declaration of another package by its full name
   instead of an import, when Konsist gains a cycle assertion of its own, or when a second JVM language joins the
-  repository.
+  repository. Revisit the citation check when a skill cites a rule of `.claude/CLAUDE.md` without its quoted name, or when
+  a vendored update brings a quote that matches a name by chance.
