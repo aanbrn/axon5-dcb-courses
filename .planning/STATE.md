@@ -261,6 +261,7 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Write the CLAUDE.md section map and marker grammar in one sourced file — [todo file](.planning/todos/pending/2026-12-20-write-the-claude-md-section-map-and-marker-grammar-in-one-so.md)
 - [2026-12-20] [ci] Write the formatting-tools package list of renovate.json5 once — [todo file](.planning/todos/pending/2026-12-20-write-the-formatting-tools-package-list-of-renovate-json5-on.md)
 - [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
+- [2026-12-21] [tooling] A skill never cites a rule of .claude/CLAUDE.md — [todo file](.planning/todos/pending/2026-12-21-a-skill-never-cites-a-rule-of-claude-claude-md.md) — Needs The author decided on 2026-12-21:.
 
 ### Blockers/Concerns
 
