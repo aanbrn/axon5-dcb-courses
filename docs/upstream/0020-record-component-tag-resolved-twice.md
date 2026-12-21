@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372", "https://github.com/AxonIQ/AxonFramework/pull/5392"]
 reported: "2026-12-04"
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 # UP-0020: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice
@@ -256,6 +256,9 @@ for open pull requests on `TagResolver` returned only #5387 and the unrelated #4
 `EventTag` returned #5372, #5328 and the older #4177 and #4735, and `gh search prs` for "5.5.0 release notes" returned
 only #5392. No 5.5 section exists in the release notes of `upstream/main` (`594fc32c58`), and `upstream/main` changed no
 file of the pull request since its merge base, so nothing competes and no merge is needed.
+
+No search for an existing report was recorded before the reply of 2026-12-21. It answers the question of the maintainer
+in the thread of the pull request itself, which the review of 2026-12-21 opened.
 
 ## Contract
 
@@ -1031,3 +1034,40 @@ tag. All three repeat the findings answered on 2026-12-10 and follow from the be
 the 5.5 release notes name. With the author's approval the agent answered without a code change
 ([7839328108](https://github.com/AxonIQ/AxonFramework/pull/5392#issuecomment-7839328108)). Next step unchanged: the
 review of MateuszNaKodach and the maintainers' decision on the merge order with #5387.
+
+### Approval of AxonIQ/AxonFramework#5392 (2026-12-21)
+
+MateuszNaKodach approved the pull request at 15:31:25Z on 2026-12-21 at `724ebe0656`
+([review 6443234311](https://github.com/AxonIQ/AxonFramework/pull/5392#pullrequestreview-6443234311)). He found nothing
+broken when he tried it on his sample application, wrote that the other points of
+[post 4](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865/4) of topic 6865 can be added on
+top after the merge, and asked: "Do you want to add anything here, or can we merge it right away?" The question needs an
+answer (ADR-0030, Answers to maintainer responses).
+
+The check `Test and Build on JDK 25` failed on that head, because the OpenRewrite tests of `axon-migration` could not
+download POMs from Maven Central (HTTP 429). The previous head `c4dd063f8b` passed the same check.
+
+The author drafted the reply, and it went through the reviews and received the approval on 2026-12-21, together with the
+forum reply of the same day. [UP-0032](0032-tag-resolver-contract.md) records the reviews and the approval once. The
+reviews moved the commitment to switch #5387 to the hook out of this reply and into the forum reply;
+[UP-0004](0004-tag-resolver-value-classes.md) owns the hook. The reply was posted at 15:52:40Z as
+[comment 7917939269](https://github.com/AxonIQ/AxonFramework/pull/5392#issuecomment-7917939269) and read back equal to
+this text:
+
+<!-- prettier-ignore -->
+````markdown
+@MateuszNaKodach Thanks for the review, and for trying it on your sample app! I have nothing to add here, so I'm happy for it to be merged as it is.
+
+The red `Test and Build on JDK 25` check is not about this change: the OpenRewrite tests of `axon-migration` couldn't download POMs from Maven Central (HTTP 429). The previous commit passed the same check, so a re-run should turn it green.
+
+After the merge I'll pick up the [points from the forum](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865/4).
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+State, read at 17:16Z on 2026-12-21: open and not a draft, approved, not merged, at head `724ebe0656`, mergeable state
+unstable because of the red check.
+
+Next: the merge by the maintainers. After it come the pull request with docs and tests and the five issues that post 5
+promised ([UP-0032](0032-tag-resolver-contract.md)), and the switch of #5387 to the hook
+([UP-0004](0004-tag-resolver-value-classes.md)).

@@ -88,3 +88,9 @@ cases. #5387 does not wait for the topic: it goes to the `protected` hook in cor
 reflection behaviour in one place, core (author decision of 2026-12-18; UP-0004 Next steps). This todo comes back when
 the team answers in topic 6865: then follow the agreed contract in the documentation and tests of both resolvers
 (UP-0032).
+
+## Answered (2026-12-21)
+
+The team answered in topic 6865 on 2026-12-21. `docs/upstream/0032-tag-resolver-contract.md` (UP-0032) records the
+answer and the reply. The remaining work is unit U1 of `.planning/notes/2026-12-20-full-work-plan-to-phase-4.md`, which
+owns its trigger.

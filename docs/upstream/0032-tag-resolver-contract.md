@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865"]
 reported: "2026-12-11"
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 # UP-0032: `AnnotationBasedTagResolver` has no written contract for the members and values it tags
@@ -311,6 +311,9 @@ The static-members question was asked on 2026-12-11 in
 search no maintainer had answered it. This record refers to it and does not ask it again. The search runs again right
 before the post goes to the author.
 
+No search for an existing report was recorded before post 5 of 2026-12-21. It answers the plan of a maintainer in the
+topic itself, which post 4 opened.
+
 ## Upstream issue draft
 
 Target: a discussion topic on the Axoniq forum `discuss.axoniq.io`, written as a plain human post (author decision of
@@ -477,3 +480,67 @@ themselves. Read back from `/raw/6865/3`, it equals the draft above.
 
 Next step: when the team answers, the documentation and tests of both resolvers follow the contract the answer gives
 (UP-0004 for #5387).
+
+### Answer of MateuszNowak in topic 6865 (2026-12-21)
+
+At 15:01:30Z, [post 4](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865/4) came from
+MateuszNowak, Axoniq staff and forum moderator. It is the forum account of MateuszNaKodach, whose comment on #5387
+links it as his answer ([UP-0004](0004-tag-resolver-value-classes.md)). His plan per case, in brief:
+
+- Every case of the topic reproduces on `main` and on #5392. He agrees with `davidjones` that several cases come from how
+  reflection sees the class, but he would not reject ambiguous payloads at startup, because applications that start
+  today would stop starting. So the plan is to fix what is clearly a bug, and to keep and document the rest.
+- Kept and documented: static and companion members, a field that a subclass declares again (two fields, two tags), inner classes, a field
+  and a getter of the same property, a blank key, an empty string, the need for a stable `toString()`, and default
+  interface methods.
+- Fixed by #5392 ([UP-0020](0020-record-component-tag-resolved-twice.md)): a method that is declared more than once.
+- Five fixes: a tagged enum constant gives no tag, arrays are expanded like an `Iterable`, an `Optional` is unwrapped and
+  gives no tag when it is empty, a `toString()` that returns `null` gives no tag as the Javadoc of `@EventTag` says, and a
+  getter whose name starts with an acronym gets the JavaBeans key (`URL`). On the last he asks `Steven_van_Beelen` for
+  his view, because it changes keys that are stored.
+- Kotlin: core keeps reading what the JVM shows, and the Kotlin meaning belongs to the opt-in resolver of #5387 through
+  the hook ([UP-0004](0004-tag-resolver-value-classes.md)).
+- Next steps he asks for: once #5392 merges, one pull request with docs and tests for the behaviour that stays, and one
+  issue per fix, each with a release note line, because a fix changes the tags of new events only.
+
+The post asks the author to do this work, so it is answered in the next section.
+
+### Reply to post 4 and its reviews (2026-12-21)
+
+Reviews of the two replies of 2026-12-21, this one and the comment on #5392
+([UP-0020](0020-record-component-tag-resolved-twice.md) records that comment): a fact pass of a fresh agent on Opus, a
+fact pass of Codex, and a reader pass of Claude Opus and of Codex for each text. No search for an existing report was
+recorded before either reply (see Prior reports).
+
+| Text          | Finding                                                                                                                      | Raised by                          | Disposition                                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| #5392 comment | Medium: the first draft named two test classes, but the job had 7 failures in three classes, all HTTP 429 from Maven Central | Opus, Codex                        | fixed: the sentence names the 429 cause and says that a re-run should turn the check green                          |
+| #5392 comment | Low: nobody could tell what the hook is                                                                                      | Opus, Codex, both reader passes    | cut here; the commitment lives once, in the forum reply, and "points from the forum" links post 4                   |
+| #5392 comment | Low: the red check does not block the merge                                                                                  | Opus                               | kept as one sentence                                                                                                |
+| Forum reply   | Low to Medium: the draft held the acronym issue back for Steven, while post 4 asks for all five issues                       | Opus, Codex                        | fixed: all five issues are opened and the acronym one says that it waits for Steven's view, named without a mention |
+| Forum reply   | Low: whose release note line                                                                                                 | Opus, Codex, reader pass of Claude | reworded: each issue names the release note line its fix needs                                                      |
+| Forum reply   | Low: "keeping core compatible" adds nothing                                                                                  | Codex                              | cut                                                                                                                 |
+| Forum reply   | Low: what the hook is and when it comes                                                                                      | Codex, both reader passes          | reworded: core keeps deciding which members are tagged, and "Then" orders the hook after the issues                 |
+| Forum reply   | Low: nothing needs saying about `davidjones`                                                                                 | Opus                               | nothing added                                                                                                       |
+| Forum reply   | Note: the #5387 comment expects enum entries and `@JvmExposeBoxed` getters tagged as core tags them, post 4 one tag `id`     | Opus                               | recorded as the open point of the hook in UP-0004                                                                   |
+| Both texts    | The AI footer and the thanks could go                                                                                        | reader passes                      | kept: the footer is required on every upstream text, and the thanks is courtesy                                     |
+
+The author approved both final texts on 2026-12-21.
+
+The reply was posted at 15:54:08Z as
+[post 5](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865/5) in reply to post 4, and read
+back from `/raw/6865/5` equal to this text:
+
+> @MateuszNowak Thank you for running every case and for the clear plan. It works for me.
+>
+> Once [#5392](https://github.com/AxonIQ/AxonFramework/pull/5392) is merged, I'll open:
+>
+> - one pull request with docs and tests for the behaviour that stays as it is,
+> - one issue for each fix: the enum constant, arrays, `Optional`, `toString()` returning `null`, and the acronym getter key. Each issue will name the release note line its fix needs, telling users to check criteria that match on the changed tags. The one for the acronym key will also say that it waits for Steven's view, since it changes keys that are already stored.
+>
+> Then I'll move [#5387](https://github.com/AxonIQ/AxonFramework/pull/5387) to the hook: core keeps deciding which members are tagged, and the Kotlin resolver only decides how a member's value is read and what its default key is. That way the fixes above reach the Kotlin resolver through core.
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Next step: after #5392 merges, the pull request with docs and tests and the five issues, as post 5 promised. Then #5387
+moves to the hook ([UP-0004](0004-tag-resolver-value-classes.md) owns that step).

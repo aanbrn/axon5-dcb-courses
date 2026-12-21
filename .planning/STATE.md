@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-21T16:29:30.341Z"
+last_updated: "2026-12-21T23:45:48.049Z"
 last_activity: 2026-12-21
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: bdf4d51cfcd5e39e5602c21007e017530fe70efd
+state_head: 22ceaefc25cae85da2d589b79bc9fe6a7519c08d
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-21 - Completed quick task 261221-vds: Rename complete-hand-made-pull-request to handle-outside-pull-request and codebase-map-citations to write-codebase-map
+Last activity: 2026-12-22 - Completed quick task 261221-x4s: Record the upstream events of 2026-12-21 and add G7a and U1-U3 to the work plan
 
 Progress: [██░░░░░░░░] 23%
 
@@ -598,6 +598,7 @@ Recent decisions affecting current work:
 | 261221-q5e | Move the steps of adding a project skill into a new add-project-skill skill | 2026-12-21 | 68f3f112 | [261221-q5e-move-the-steps-of-adding-a-project-skill](./quick/261221-q5e-move-the-steps-of-adding-a-project-skill/) |
 | 261221-tz3 | Check that every project skill is assigned to agents or listed with its reason (skill-mapping lint step) | 2026-12-21 | 431ec2a4 | [261221-tz3-check-that-every-project-skill-is-assign](./quick/261221-tz3-check-that-every-project-skill-is-assign/) |
 | 261221-vds | Rename complete-hand-made-pull-request to handle-outside-pull-request and codebase-map-citations to write-codebase-map | 2026-12-21 | bdf4d51c | [261221-vds-rename-two-project-skills-work-plan-unit](./quick/261221-vds-rename-two-project-skills-work-plan-unit/) |
+| 261221-x4s | Record the upstream events of 2026-12-21 in UP-0004, UP-0020 and UP-0032 and add G7a and U1-U3 to the work plan | 2026-12-22 | 22ceaefc | [261221-x4s-record-the-upstream-events-of-2026-12-21](./quick/261221-x4s-record-the-upstream-events-of-2026-12-21/) |
 
 ## Deferred Items
 
