@@ -6,7 +6,7 @@ description: Diagnose Spring application context startup failures, bean graph pr
 > **Project note** (added by this repository, not part of the upstream skill; ADR-0014 in `docs/adr/`). The ADRs in
 > `docs/adr/` and the `spike-findings-axon5-dcb-courses` skill win over this skill, and so does the rule on
 > `proxyBeanMethods` and the Kotlin Spring plugin in `.planning/codebase/CONVENTIONS.md`, which every fix of a wiring
-> failure keeps. `project-context-ingestion` is not installed: read `.claude/CLAUDE.md` and the ADRs instead. Run
+> failure keeps. `project-context-ingestion` is not installed: read the ADRs instead. Run
 > Gradle and confirm a fix as the `verify-before-commit` skill says. When a GSD agent uses this skill, its own output
 > format replaces the Output Contract below.
 <!-- project-note:end -->

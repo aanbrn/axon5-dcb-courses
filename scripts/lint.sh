@@ -16,7 +16,7 @@
 #   --help         print this text
 #   step...        run only these steps, always in the order below (default: all of them)
 # Steps, in CI order: actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking claude-md
-# link-cycles eol renovate compose shell-tests.
+# claude-md-citations link-cycles eol renovate compose shell-tests.
 # The latin-script step fails on every letter that is not in the Latin script, in the content of every tracked text file
 # and in every tracked path (see step_latin_script). governance/latin-script-allowlist.txt lists the exceptions, per file and per code point.
 # The claude-tracking step fails on a file under .claude/skills/ that git does not track (GSD's own skills aside), on a
@@ -27,6 +27,9 @@
 # The claude-md step fails when a section of .claude/CLAUDE.md between GSD markers differs from what the pinned GSD
 # writes from its current sources (see step_claude_md). It needs node and the GSD installation of the checkout, or of its
 # main checkout in a linked worktree; the Lint job fetches the pinned release in a workflow step of its own.
+# The claude-md-citations step fails when a tracked file under .claude/skills/ quotes the name of a section or rule of the
+# hand-written part of .claude/CLAUDE.md, and prints the file, line and name of each quote (see
+# step_claude_md_citations). It needs no tool from mise. ADR-0029 decides the rule and what counts as a citation.
 # The link-cycles step fails when the links between the Markdown artifacts of the repository form a cycle, and prints
 # each cycle with the file and line of every link in it (see step_link_cycles). It needs no tool from mise: it lists the
 # tracked files with git and reads them with mktemp, awk, sort and sed (POSIX awk, so BSD and GNU alike). ADR-0029
@@ -55,7 +58,7 @@ readonly ROOT
 # The steps in CI order, and the binaries each one needs from mise. The docker and gh binaries are optional and handled
 # in their steps.
 readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking claude-md
-  link-cycles eol renovate compose shell-tests)
+  claude-md-citations link-cycles eol renovate compose shell-tests)
 # The mise tool ids of the Lint job's `install_args`, in its order (scripts/test-lint.sh compares them).
 readonly MISE_TOOLS=(aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale
   aqua:BurntSushi/ripgrep jq)
@@ -152,8 +155,9 @@ is_selected() {
   return 1
 }
 
-# Every step below holds the command that the Lint job ran as a separate workflow step before 2026-12-10, adapted only
-# where the script needs it (the local fallbacks, the token handling and the cleanup of the eol step). A function that
+# Every step below that existed on 2026-12-10 holds the command that the Lint job ran as a separate workflow step then,
+# adapted only where the script needs it (the local fallbacks, the token handling and the cleanup of the eol step). The
+# steps latin-script, claude-tracking, claude-md, claude-md-citations and link-cycles did not exist then. A function that
 # an `if` condition calls runs without errexit, so each multi-command step chains with && or returns its status
 # explicitly.
 
@@ -508,9 +512,10 @@ claude_md_node() {
 
 # claude_md_awk_program: a POSIX awk program (no three-argument match) that splits a file at its GSD markers and writes
 # every section, from its start marker line to its end marker line, to the file dir/<name>. A marker is a whole line, so a
-# marker mentioned inside a sentence is none. It fails, naming the label of the file and the line, on a start marker
-# inside a section, a second section of the same name, an end marker without a start marker or of another section, and a
-# section without an end.
+# marker mentioned inside a sentence is none. When the variable outside names a file, it also writes every line outside
+# the sections to that file, the marker lines never. It fails, naming the label of the file and the line, on a start
+# marker inside a section, a second section of the same name, an end marker without a start marker or of another section,
+# and a section without an end.
 claude_md_awk_program() {
   cat <<'AWK'
 function name_of(text) {
@@ -551,6 +556,7 @@ function fail(line, message) {
   next
 }
 current != "" { print > (dir "/" current) }
+current == "" && outside != "" { print > outside }
 END {
   if (!failed && current != "") {
     fail(opened, "section " current " has no end marker")
@@ -559,11 +565,12 @@ END {
 AWK
 }
 
-# claude_md_sections <file> <directory> <label>: splits a file into its sections, one file per section in the directory.
-# The program is written next to the directory, inside the step's temporary directory.
+# claude_md_sections <file> <directory> <label> [<outside file>]: splits a file into its sections, one file per section in
+# the directory. The program is written next to the directory, inside the step's temporary directory. The optional
+# fourth argument is a file that receives the lines outside the sections; without it nothing is written there.
 claude_md_sections() {
   claude_md_awk_program >"$2.awk" || return 1
-  awk -v dir="$2" -v label="$3" -f "$2.awk" "$1"
+  awk -v dir="$2" -v label="$3" -v outside="${4-}" -f "$2.awk" "$1"
 }
 
 # claude_md_check <work directory>: the whole step; prints what is wrong and returns 1, or prints one line and returns 0.
@@ -714,6 +721,139 @@ step_claude_md() {
     trap 'exit 130' INT
     trap 'exit 143' TERM
     claude_md_check "$work"
+  )
+}
+
+# The claude-md-citations step. .claude/CLAUDE.md is loaded into every session, so a project skill never cites one of its
+# rules or sections. ADR-0029 owns that rule and the contract of the check: what a name is, what counts as a citation and
+# when the step fails. The code below reads the names from the lines of .claude/CLAUDE.md outside the GSD markers, as the
+# claude-md splitter delimits them, so it keeps no list, and looks for each name in straight double quotes in every
+# tracked file under .claude/skills/, paragraph by paragraph. The report prints paths, line numbers and names only, never
+# file contents, and every line of it starts with the prefix of the step.
+
+# claude_md_citations_names_awk_program: prints the heading texts and bold openings of a Markdown text, one per line.
+claude_md_citations_names_awk_program() {
+  cat <<'AWK'
+function emit(text) {
+  sub(/^[ \t]+/, "", text)
+  sub(/[ \t]+$/, "", text)
+  if (text != "") print text
+}
+{
+  line = $0
+  level = 0
+  while (substr(line, level + 1, 1) == "#") level++
+  if (level >= 1 && level <= 6 && substr(line, level + 1, 1) ~ /^[ \t]$/) {
+    text = substr(line, level + 2)
+    sub(/[ \t]+$/, "", text)
+    k = length(text)
+    while (k > 0 && substr(text, k, 1) == "#") k--
+    if (k < length(text) && (k == 0 || substr(text, k, 1) ~ /^[ \t]$/)) text = substr(text, 1, k)
+    emit(text)
+    next
+  }
+  if (substr(line, 1, 2) == "- ") line = substr(line, 3)
+  if (substr(line, 1, 2) != "**") next
+  rest = substr(line, 3)
+  stop = index(rest, "**")
+  if (stop == 0) next
+  text = substr(rest, 1, stop - 1)
+  if (text ~ /[.:]$/) text = substr(text, 1, length(text) - 1)
+  emit(text)
+}
+AWK
+}
+
+# claude_md_citations_awk_program: reads the names file, then one skill file, and prints `<line>\t<name>` for every
+# occurrence of a name enclosed in straight double quotes. The line is the one on which the opening quote stands.
+claude_md_citations_awk_program() {
+  cat <<'AWK'
+function locate(pos,   k) {
+  for (k = lines; k >= 1; k--) if (starts[k] <= pos) return numbers[k]
+  return numbers[1]
+}
+function flush(   i, quoted, from, hit) {
+  if (lines == 0) return
+  for (i = 1; i <= count; i++) {
+    quoted = "\"" names[i] "\""
+    from = 1
+    while ((hit = index(substr(text, from), quoted)) > 0) {
+      hit += from - 1
+      printf "%d\t%s\n", locate(hit), names[i]
+      from = hit + length(quoted)
+    }
+  }
+  text = ""
+  lines = 0
+}
+FNR == NR { if ($0 != "") names[++count] = $0; next }
+/^[ \t]*$/ { flush(); next }
+{
+  line = $0
+  sub(/^[ \t]+/, "", line)
+  lines++
+  starts[lines] = (lines > 1) ? length(text) + 2 : 1
+  numbers[lines] = FNR
+  text = (lines > 1) ? text " " line : line
+}
+END { flush() }
+AWK
+}
+
+# claude_md_citations_check <work directory>: the whole step; prints what is wrong and returns 1, or prints one line and
+# returns 0.
+claude_md_citations_check() {
+  local work=$1 path tab line name count found=0 files=0
+  tab=$(printf '\t')
+  if [[ ! -f $CLAUDE_MD ]]; then
+    echo "claude-md-citations: $CLAUDE_MD is missing, so the step has no names to look for"
+    return 1
+  fi
+  mkdir "$work/sections" || return 1
+  : >"$work/hand.md" || return 1
+  if ! claude_md_sections "$CLAUDE_MD" "$work/sections" "$CLAUDE_MD" "$work/hand.md"; then
+    echo "claude-md-citations: cannot split $CLAUDE_MD at its GSD markers"
+    return 1
+  fi
+  claude_md_citations_names_awk_program >"$work/names.awk" || return 1
+  awk -f "$work/names.awk" "$work/hand.md" | sort -u >"$work/names" || return 1
+  count=$(wc -l <"$work/names" | tr -d ' ') || return 1
+  if [[ $count -eq 0 ]]; then
+    echo "claude-md-citations: no section or rule name outside the GSD markers of $CLAUDE_MD, so the step would check nothing"
+    return 1
+  fi
+
+  # The list is written to a file first, so that a failing git fails the step instead of giving an empty list.
+  git ls-files -z -- "$CLAUDE_SKILLS_DIR" >"$work/paths" || return 1
+  claude_md_citations_awk_program >"$work/citations.awk" || return 1
+  while IFS= read -r -d '' path; do
+    if [[ $path == *$'\n'* ]]; then
+      echo "claude-md-citations: a tracked path under $CLAUDE_SKILLS_DIR holds a newline, which the step cannot report; rename the file"
+      return 1
+    fi
+    if [[ ! -f $path || -L $path ]]; then continue; fi
+    files=$((files + 1))
+    awk -f "$work/citations.awk" "$work/names" "$path" | sort -t "$tab" -k1,1n -k2,2 >"$work/found" || return 1
+    while IFS=$tab read -r line name; do
+      echo "claude-md-citations: $path:$line: \"$name\" names a section or rule of $CLAUDE_MD"
+      found=$((found + 1))
+    done <"$work/found"
+  done <"$work/paths"
+  if [[ $found -gt 0 ]]; then
+    echo "claude-md-citations: citations: $found; every session loads $CLAUDE_MD, so a skill states its own step or cites the ADR that owns the rule (ADR-0029)"
+    return 1
+  fi
+  echo "claude-md-citations: no citation of $CLAUDE_MD in $CLAUDE_SKILLS_DIR (names: $count, files: $files)"
+}
+
+step_claude_md_citations() {
+  (
+    work=$(mktemp -d "${TMPDIR:-/tmp}/claude-md-citations.XXXXXX") || exit 1
+    trap 'rm -rf "$work"' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    export LC_ALL=C
+    claude_md_citations_check "$work"
   )
 }
 
