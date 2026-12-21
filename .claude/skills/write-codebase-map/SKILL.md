@@ -1,9 +1,9 @@
 ---
-name: codebase-map-citations
+name: write-codebase-map
 description: How a document of the codebase map is written in this repository, by starting from the committed document, keeping the lines that others rely on and citing the owner of a rule instead of restating it. Use it when a gsd-codebase-mapper writes or updates a map document in /gsd-map-codebase, when a map document is edited by hand, and when the diff of a regenerated map is checked.
 ---
 
-# Codebase map citations
+# Write the codebase map
 
 Follow this skill for every document of the codebase map, the `.planning/codebase/` directory that
 `/gsd-map-codebase` writes. It tells a mapper, and anyone who edits the map by hand, how to write a document so that it
@@ -29,7 +29,7 @@ Carry over every line that the code still bears out:
 - the lines that cite an owner;
 - the rules that the map owns, because no other artifact states them;
 - the lines that another artifact points to. A `git grep` for the `.planning/codebase/` path outside `.planning/` finds
-  them. ADR-0035 and the spike-findings skill point to rules of the conventions document.
+  them.
 
 Change a line where the code changed, add what is new, and drop only what the code no longer bears out.
 
