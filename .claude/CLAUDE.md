@@ -529,7 +529,9 @@ here ([ADR-0032](../docs/adr/0032-knowledge-reconciliation-before-a-phase-ships.
 - **Operating a tool.** Before you drive a tool or an outside system (a bot's pull request, a CI run, a GitHub
   setting), find how the repository documents operating it and do what that says instead of improvising. Before you
   wait for something, check what will make it happen and that it is under way. Wait with the tool's own blocking
-  command (`gh pr checks --watch`, `gh run watch --exit-status`), never with a sleep loop.
+  command (`gh pr checks --watch`, `gh run watch --exit-status`) or, for a command that the shell tool runs in the
+  background, with the tool's report of its end. Where neither exists, such as for a Renovate rebase, wait with a loop
+  that has an upper bound.
 - **Captured output.** In zsh `echo` corrupts JSON escapes: pass data with `printf '%s'`, a here-string or a file, and
   check the plumbing before blaming a tool. `status` is read-only in zsh, so a command keeps an exit status under
   another name (for example `rc`).

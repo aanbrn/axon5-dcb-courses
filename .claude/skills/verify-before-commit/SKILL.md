@@ -105,14 +105,14 @@ A check counts for a commit only if it ran on exactly the content being committe
 - Send the output of a long gate to a log in a directory of your own (`mktemp -d`), never to a fixed shared name,
   because parallel agents share the machine. Print only the log path and its last lines, and read the full log only
   after a failure.
-- Run a gate in the background only when it can outlast the longest timeout that the shell tool allows. When the tool
-  itself runs the command in the background and reports its end (the Claude Code Bash tool with `run_in_background`
-  does), that report is the wait: start no wait loop next to it.
+- Run a gate in the background only when it can outlast the longest timeout that the shell tool allows, and launch it
+  so that its exit status survives. When the shell tool runs the command in the background, its report of the end
+  carries the exit status (the Claude Code Bash tool with `run_in_background` does).
 - Otherwise launch the command so that its log ends with its exit status, for example
-  `scripts/qodana.sh >"$log" 2>&1; echo "exit $?" >>"$log"`, and wait for that last line. Or wait on the process id
-  captured at launch (`$!`) with `kill -0`, because `wait` works only in the shell that started the process. Section 3
-  decides on the exit status, so a wait that loses it is not enough. Give every wait loop an upper bound. When a loop
-  reaches its bound, the status is `blocked` (section 6).
+  `scripts/qodana.sh >"$log" 2>&1; echo "exit $?" >>"$log"`, and read that last line. Or keep the process id from `$!`
+  and check it with `kill -0`, because `wait` works only in the shell that started the process. Section 3 decides on
+  the exit status, so a wait that loses it is not enough, and a wait that ends without it leaves the status `blocked`
+  (section 6).
 - A pattern over process command lines is the last resort, and it must not match itself:
   `pgrep -f '[s]cripts/qodana.sh'`. The bracket class matches the text `scripts/qodana.sh` but not the text
   `[s]cripts/qodana.sh` in the loop's own command line. It still matches any other process whose command line names
@@ -127,7 +127,7 @@ A check counts for a commit only if it ran on exactly the content being committe
 
 - Fix each finding at its cause before committing.
 - Never add a suppression annotation of any kind, a detekt or Qodana baseline, an inspection-disabling comment, an
-  exclude entry, a `-x` that skips a failing task, a disabled test or a relaxed threshold.
+  exclude entry, a `-x` that skips a failing task, a disabled test or a relaxed threshold (ADR-0035).
 - Never edit the gate configuration (`config/detekt/**`, `qodana.yaml`, `.qodana/**`, all governed) to make a finding
   go away.
 - A finding in a module you touched blocks your commit even when your change did not introduce it. If fixing it needs
