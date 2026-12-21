@@ -48,3 +48,8 @@ regenerated CLAUDE.md. Size L.
 Note of 2026-12-21 (quick task 261221-hto, ADR-0029 review): section "Cross-AI plan review" of `orchestrate-gsd` states
 the 20-minute lane run and the 30-minute Bash cap that ADR-0004 decides. When this task reworks the skill, keep the
 timeout instruction and cite ADR-0004 for both figures instead of restating them.
+
+Note of 2026-12-21 (quick task 261221-nx7): a skill never cites `.claude/CLAUDE.md` or one of its rules (ADR-0029,
+amendment of 2026-12-21, checked by the `claude-md-citations` step of `scripts/lint.sh`). The External waits section
+already states its own step without the citation of the exception, so the clause of the Solution that has it cite the
+rule no longer applies, and the split-out skills cite no rule of the file either.
