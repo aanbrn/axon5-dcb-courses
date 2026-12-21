@@ -200,7 +200,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Make docs/tooling.md the one owner of the install-and-build steps — [todo file](.planning/todos/pending/2026-12-20-make-docs-tooling-md-the-one-owner-of-the-install-and-build.md)
 - [2026-12-20] [backend] Make FullJitterRetryPolicy the one owner of the back-off validity rule — [todo file](.planning/todos/pending/2026-12-20-make-fulljitterretrypolicy-the-one-owner-of-the-back-off-val.md)
 - [2026-12-20] [docs] Make .github/CONTRIBUTING.md cite owners instead of restating them — [todo file](.planning/todos/pending/2026-12-20-make-github-contributing-md-cite-owners-instead-of-restating.md)
-- [2026-12-20] [tooling] Make .gitignore the one list of tracked project skills — [todo file](.planning/todos/pending/2026-12-20-make-gitignore-the-one-list-of-tracked-project-skills.md)
 - [2026-12-20] [tooling] Make LicencePolicy the one reader of the licence policy — [todo file](.planning/todos/pending/2026-12-20-make-licencepolicy-the-one-reader-of-the-licence-policy.md)
 - [2026-12-20] [ci] Make maxLineWidth the one owner of the line width — [todo file](.planning/todos/pending/2026-12-20-make-maxlinewidth-the-one-owner-of-the-line-width.md)
 - [2026-12-20] [tooling] Make .planning/config.json the one owner of the Codex model settings — [todo file](.planning/todos/pending/2026-12-20-make-planning-config-json-the-one-owner-of-the-codex-model-s.md)
