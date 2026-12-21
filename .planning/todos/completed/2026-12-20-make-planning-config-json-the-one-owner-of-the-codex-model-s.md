@@ -13,6 +13,8 @@ files:
   - docs/adr/0004-gsd-configuration.md:441-449
   - docs/tooling.md:31
   - docs/tooling.md:649-653
+completed: 2026-12-21
+status: completed
 ---
 
 ## Problem
@@ -37,3 +39,14 @@ the values; the tooling page drops the limits paragraph, because ADR-0004 owns i
 
 Verification: run the skill's Codex command once with the values read from the config; `./gradlew checkGsdConfigPolicy`;
 `mise x -- scripts/lint.sh`; `git grep -n gpt-6.2-sol` finds only `.planning/config.json` and records. Size S.
+
+## Outcome
+
+Done in quick task 261221-hto (2026-12-21). Both Codex commands of the skill read the model and the effort with
+`gsd_run query config-get`, chosen over the `jq` of the Solution because the project runs every step that a GSD verb
+covers through that verb. ADR-0004 names the `review` keys without their values and carries an update note. The limits
+paragraph of the tooling page is gone: its CLI input limit moved into the window bullet of ADR-0004, and the page and
+the orchestrate-gsd skill cite the ADR-0004 decision for the limits. Outside the records, the model value stays only in
+`.planning/config.json` and in its policy copy `governance/gsd-config-policy.json`, which `checkGsdConfigPolicy`
+compares with it, so the `git grep` of the Verification finds that copy by design. The plan and the summary are in
+`.planning/quick/261221-hto-drop-the-back-mention-and-stale-cli-stamps-from-independent/`.

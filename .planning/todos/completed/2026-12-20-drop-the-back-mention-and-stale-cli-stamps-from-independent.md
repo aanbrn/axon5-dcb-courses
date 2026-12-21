@@ -8,6 +8,8 @@ files:
   - .claude/skills/independent-reviews/SKILL.md:55
   - .claude/skills/independent-reviews/SKILL.md:108
   - .claude/skills/upstream-contribution/SKILL.md:21
+completed: 2026-12-21
+status: completed
 ---
 
 ## Problem
@@ -28,3 +30,11 @@ same command blocks.
 
 Verification: run each Codex command of the skill once and record the result; `mise x -- scripts/lint.sh` (link-cycles,
 Vale, typos). Size S.
+
+## Outcome
+
+Done in quick task 261221-hto (2026-12-21), together with the todo on the Codex model settings, which changed the same
+command blocks. The skill no longer says which skill uses it, so the link runs one way (ADR-0029, rule 3). It carries
+no CLI version stamp, because each Codex command ran once on that day with the installed CLI, and the summary records
+the version and the header of both runs. The plan and the summary are in
+`.planning/quick/261221-hto-drop-the-back-mention-and-stale-cli-stamps-from-independent/`.
