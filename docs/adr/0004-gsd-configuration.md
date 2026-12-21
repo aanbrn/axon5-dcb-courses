@@ -177,8 +177,10 @@ author added the DCB skill for the planner, the executor, the phase researcher a
 author added the project's `verify-before-commit` skill for the executor and the code fixer. On 2026-12-10 the
 author removed `gradle-best-practices` from the planner. On 2026-12-12 the author added the project's
 `writing-for-readers` skill for the executor and the doc writer. On 2026-12-17 the author added the project's
-`codebase-map-citations` skill for the codebase mapper. A project skill is referenced by its directory path. A plugin
-skill is referenced as `global:<plugin>:<skill>`, and GSD emits it on the Claude runtime only.
+`codebase-map-citations` skill for the codebase mapper. On 2026-12-21 the author added the project's
+`verify-before-commit` skill for the debugger, after the mapping review of quick task 261221-tz3. A project skill is
+referenced by its directory path. A plugin skill is referenced as `global:<plugin>:<skill>`, and GSD emits it on the
+Claude runtime only.
 
 | Agent                  | Skills                                                                                                    | Reason                                                                                                                                                                                                                                                                     |
 | ---------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -188,6 +190,7 @@ skill is referenced as `global:<plugin>:<skill>`, and GSD emits it on the Claude
 | `gsd-pattern-mapper`   | spike findings                                                                                            | It maps new work to the patterns the spikes proved.                                                                                                                                                                                                                        |
 | `gsd-code-reviewer`    | spike findings, `gradle-best-practices`                                                                   | It reviews code and build files against the proven constraints and build practices.                                                                                                                                                                                        |
 | `gsd-code-fixer`       | verify before commit                                                                                      | It fixes review findings in Kotlin and Gradle files, and its own syntax check has no Kotlin row, so the skill supplies its evidence: the module `check`, the architecture suite and Qodana.                                                                                |
+| `gsd-debugger`         | verify before commit                                                                                      | It commits the fix of the bug it diagnosed, like the code fixer, and its own fix check runs the signals of that bug, so the skill supplies the module `check`, the architecture suite and Qodana before the commit.                                                        |
 | `gsd-verifier`         | spike findings, DCB                                                                                       | It checks the result against verified requirements and constraints, and checks DCB semantics, for example that a consistency boundary is as narrow as the invariant allows.                                                                                                |
 | `gsd-doc-writer`       | writing for readers                                                                                       | It writes and updates the documentation pages that people read.                                                                                                                                                                                                            |
 | `gsd-codebase-mapper`  | codebase map citations                                                                                    | It regenerates the codebase map at the start of every phase, and a regeneration without the skill brought back copies of rules that other artifacts own and dropped the lines that were routed by hand.                                                                    |
@@ -214,11 +217,17 @@ tracked as a narrow exception until the repository-local plugin of AIDEV-02 exis
 
 The Kotlin backend skills of `Kotlin/kotlin-backend-agent-skills` are vendored at `fd0ed52` with project notes
 ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md); the full SHA lives in the pin file). The two vendored skills,
-`spring-context-di-reasoning` and `dependency-conflict-resolver`, are mapped to no agent: every agent finds them
-through the project-skill manifest, and forcing them into every spawn would cost context for failures that rarely
-occur. `gradle-best-practices` left the planner because it is an audit workflow that a planner does not run, while the
-executor and the code reviewer keep it. The planner takes the build conventions it needs from the spike findings skill
-and `.claude/CLAUDE.md`.
+`spring-context-di-reasoning` and `dependency-conflict-resolver`, are mapped to no agent, and
+`governance/unmapped-skills.txt` gives the reason. `gradle-best-practices` left the planner because it is an audit
+workflow that a planner does not run, while the executor and the code reviewer keep it. The planner takes the build
+conventions it needs from the spike findings skill and `.claude/CLAUDE.md`.
+
+Every skill that git tracks under `.claude/skills/` is mapped in this table or listed in
+`governance/unmapped-skills.txt`, which gives the reason that no agent loads each skill it lists. The `skill-mapping`
+step of `scripts/lint.sh` fails when a tracked skill is neither, and when a list entry names no tracked skill, names a
+mapped one or has no reason, so adding a skill forces the choice. Before 2026-12-21 nothing asked the question, and
+`writing-for-readers` reached no agent until the author asked (the todo of 2026-12-12). The `global:` plugin skills
+are outside the list.
 
 Caveats:
 
@@ -509,6 +518,8 @@ Why: an independent model family should review the plans in `/gsd-review --phase
 ### Consequences
 
 - Every configuration change is a reviewed two-file pull request that carries the `governance-approved` label.
+- Adding a tracked skill always changes a governed file, the mapping or `governance/unmapped-skills.txt`, so its pull
+  request needs the `governance-approved` label.
 - A GSD update that adds keys fails `check` until the policy is updated deliberately.
 - Planning runs cost more.
 - Plans may cite web sources, and the executors' runs remain the proof.
@@ -578,6 +589,11 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   text restates them (ADR-0029, rule 2). The limit that the Codex CLI sets on the input of a turn moved here from
   `docs/tooling.md`, section "Reviews", which now cites this decision for the limits of the lane. No decision
   changed.
+- Updated on 2026-12-21 (recorded by quick task 261221-tz3): the `agent_skills` decision now owns the rule that every
+  tracked skill is mapped in its table or listed in `governance/unmapped-skills.txt`, and the `skill-mapping` step of
+  `scripts/lint.sh` checks it. The author's mapping review of the same day added the `gsd-debugger` row, and the reason
+  why the two vendored Kotlin backend skills are mapped to no agent moved into the list (ADR-0029, rule 2). No other
+  decision changed.
 
 ### When to revisit
 

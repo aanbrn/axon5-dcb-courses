@@ -123,8 +123,8 @@ was an option.
 - **Controls.** The `.gitignore` exception admits only `SKILL.md` in the two directories, and the `claude-tracking`
   step of `scripts/lint.sh` fails on any other file there. The Codex file `agents/openai.yaml` is not vendored.
   `REUSE.toml` resolves the
-  files to MIT with the upstream and the project copyright, and `NOTICE` names them. No agent maps them in
-  `agent_skills` (ADR-0004), so agents find them through the project-skill manifest only.
+  files to MIT with the upstream and the project copyright, and `NOTICE` names them. `governance/unmapped-skills.txt`
+  lists them as mapped to no agent, with the reason (ADR-0004).
 - **Updates.** No Renovate manager tracks the pin, for three reasons: the `git-refs` data source of Renovate has no
   release timestamps, so the seven-day cooldown cannot apply; it would follow the head of a repository of 25 skills
   although two are vendored; and it could change only the pin file, not the copies. The update is by hand, with a
@@ -265,3 +265,6 @@ was an option.
 - Update of 2026-12-21 (quick task 261221-ccr): no decision changed. The check of the tracked files moved from
   `scripts/doctor.sh` to the `claude-tracking` step of `scripts/lint.sh`, because it judges repository content and not
   the environment (ADR-0034), and `.gitignore` became the one list of the tracked paths (ADR-0029, rule 2).
+- Update of 2026-12-21 (quick task 261221-tz3): no decision changed. The reason why the two vendored Kotlin backend
+  skills are mapped to no agent now has one place, `governance/unmapped-skills.txt`, which ADR-0004 owns and which the
+  `skill-mapping` step of `scripts/lint.sh` checks (ADR-0029, rule 2).

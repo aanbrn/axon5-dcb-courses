@@ -99,8 +99,9 @@ owns what the skill covers, so no entry restates it, and a change of that scope 
 - The skills are Markdown only and project-owned, so the aggregate MIT annotation of `REUSE.toml` covers them.
 - `.gitignore` admits each skill by name, the one list of the tracked skills, and the `claude-tracking` step of
   `scripts/lint.sh` fails on a skill directory that git does not track in full.
-- Which GSD agents load a project skill is the `agent_skills` mapping of ADR-0004, pinned by its whole-file policy. Every
-  session and every agent also finds a project skill by its description.
+- Which GSD agents load a project skill is the `agent_skills` mapping of ADR-0004, pinned by its whole-file policy. The
+  skills that no agent loads are listed in `governance/unmapped-skills.txt`, and ADR-0004 owns the rule that every
+  tracked skill is mapped or listed. Every session and every agent also finds a project skill by its description.
 - No project skill is a governed path, because a skill cannot make a CI gate pass. `verify-before-commit` only tells
   agents to run the gates that CI runs anyway.
 
@@ -190,6 +191,8 @@ plugin reference and the exception goes.
   the terms above. The steps of adding a project skill moved there from the `reconcile-knowledge` skill, which keeps the
   reconciliation alone. The paragraph of The rule that only named the requirements citing this ADR went (ADR-0029,
   question 3), and `.planning/REQUIREMENTS.md` keeps the citation. The rule, the controls and the exit did not change.
+- Updated on 2026-12-21 (recorded by quick task 261221-tz3): the controls cite ADR-0004 for the skills that no agent
+  loads and for their list. The rule, the controls and the exit did not change.
 - Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19 and 2026-12-20. Requirements:
   AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.

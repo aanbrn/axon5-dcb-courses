@@ -112,6 +112,7 @@
       "global:gradle-skills:gradle-best-practices"
     ],
     "gsd-code-fixer": [".claude/skills/verify-before-commit"],
+    "gsd-debugger": [".claude/skills/verify-before-commit"],
     "gsd-verifier": [
       ".claude/skills/spike-findings-axon5-dcb-courses",
       ".claude/skills/dynamic-consistency-boundaries"
