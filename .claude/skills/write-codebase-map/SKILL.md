@@ -29,7 +29,7 @@ Carry over every line that the code still bears out:
 - the lines that cite an owner;
 - the rules that the map owns, because no other artifact states them;
 - the lines that another artifact points to. A `git grep` for the `.planning/codebase/` path outside `.planning/` finds
-  them. ADR-0035 and the spike-findings skill point to rules of the conventions document.
+  them.
 
 Change a line where the code changed, add what is new, and drop only what the code no longer bears out.
 
