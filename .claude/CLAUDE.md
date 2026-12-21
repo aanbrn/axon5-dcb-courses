@@ -525,8 +525,7 @@ here ([ADR-0032](../docs/adr/0032-knowledge-reconciliation-before-a-phase-ships.
   demanded a thread-pool size literal and forced a magic number), so it is the last resort.
 - **Verify after every fix round.** After a code fixer, an executor or your own edit, run the `verify-before-commit`
   checks before the next gate, in the main session too.
-- **Lint before every push.** Run `mise x -- scripts/lint.sh` after committing (ADR-0036), and `scripts/qodana.sh`
-  when Kotlin changed, because the hook sees only staged files.
+- **Lint before every push.** Lint, and run Qodana where it applies, as `verify-before-commit` says.
 - **Operating a tool.** Before you drive a tool or an outside system (a bot's pull request, a CI run, a GitHub
   setting), find how the repository documents operating it and do what that says instead of improvising. Before you
   wait for something, check what will make it happen and that it is under way. Wait with the tool's own blocking

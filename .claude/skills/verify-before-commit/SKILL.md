@@ -70,8 +70,7 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
   that reads it, wired into `check` in `build-logic/src/main/kotlin/courses.governance.gradle.kts` (for example
   `checkAdrs` for `docs/adr/`, `checkGsdConfigPolicy` for `.planning/config.json` and `checkToolingInventory` for the
   tool table of the tooling page). For a changed shell script, also run its test script `scripts/test-<name>.sh` or
-  `scripts/<dir>/test-<name>.sh`. Before a push, run `mise x -- scripts/lint.sh` (ADR-0036), because the hook screens
-  only the staged files.
+  `scripts/<dir>/test-<name>.sh`.
 - A change to `renovate.json5`: run the `renovate` step of `scripts/lint.sh` and read its exit status as the verdict,
   because the validator can print a warning that RE2 is not usable and still exit 0. Then prove the managers, the
   proposed updates and the grouping with extract and lookup dry runs of Renovate with `--platform=local`. Such a run
@@ -80,7 +79,7 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
 
 A check counts for a commit only if it ran on exactly the content being committed.
 
-## 3. Run Qodana once per unit of work
+## 3. Run Qodana once per unit of work and lint before every push
 
 - When the unit of work (a plan, a quick task or a code-review fix run) changed any Kotlin or Gradle file, run
   `scripts/qodana.sh` with no argument once, in the foreground, or as section 4 says when it can outlast the shell
@@ -94,6 +93,9 @@ A check counts for a commit only if it ran on exactly the content being committe
 - The launcher empties `$QODANA_WORK_DIR/project` on every run. When another agent may run Qodana at the same time
   (parallel plans of a wave), set `QODANA_WORK_DIR` to a directory of your own under `$HOME`, because colima shares
   only `$HOME`.
+- Before every push, run `mise x -- scripts/lint.sh` after the last commit (ADR-0036), because the hook screens only
+  the staged files. When a Kotlin or Gradle file changed since the last Qodana run that passed, run Qodana first, as
+  this section says.
 
 ## 4. Wait for a gate without hanging
 
