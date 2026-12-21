@@ -13,7 +13,7 @@
 #     checkout), the MCP servers, the Platform token, colima, the Claude Code version, the project's Claude Code plugins (each
 #     one enabled in `.claude/settings.json` has an install for this clone), the Codex CLI while
 #     `review.default_reviewers` names it, the git version the governance
-#     hooks need, the tracked `.claude` files, and the upstream-removal reminder (every docs/upstream record that
+#     hooks need, and the upstream-removal reminder (every docs/upstream record that
 #     is fixed upstream while its workaround markers remain, with its removal criteria).
 #   - Everything else runs as `./gradlew doctor`: the Node major (verifyNodeVersion), the formatter
 #     binaries (verifyShfmt, verifyTaplo), the daemon JVM criteria (checkDaemonJvm) and Testcontainers
@@ -930,32 +930,6 @@ check_git() {
   fi
 }
 
-# claude-tracking (AIDEV-03, also in --ci): the only tracked content under .claude/ is the project-owned settings.json
-# and CLAUDE.md, the spike-findings skills (D-39), the vendored dynamic-consistency-boundaries skill and the project's
-# verify-touched-modules skill, the SKILL.md of the project skills upstream-contribution, orchestrate-gsd,
-# reconcile-knowledge, writing-for-readers, codebase-map-citations, independent-reviews, update-dependencies,
-# complete-hand-made-pull-request and select-agent-skills, and the SKILL.md of the skills vendored from
-# Kotlin/kotlin-backend-agent-skills (ADR-0014, ADR-0043). The GSD installation and local settings stay untracked.
-check_claude_tracking() {
-  if ! has git || ! git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    report skip claude-tracking "the repository is not a git work tree"
-    return
-  fi
-  local tracked unexpected path count
-  tracked=$(git -C "$ROOT" ls-files -- .claude)
-  unexpected=$(printf '%s\n' "$tracked" |
-    grep -vE '^$|^\.claude/(settings\.json|CLAUDE\.md|skills/spike-findings-[^/]+/.*|skills/dynamic-consistency-boundaries/.*|skills/verify-touched-modules/.*|skills/(dependency-conflict-resolver|spring-context-di-reasoning|upstream-contribution|orchestrate-gsd|reconcile-knowledge|writing-for-readers|codebase-map-citations|independent-reviews|update-dependencies|complete-hand-made-pull-request|select-agent-skills)/SKILL\.md)$' || true)
-  if [[ -z $unexpected ]]; then
-    count=$(printf '%s\n' "$tracked" | grep -c . || true)
-    report ok claude-tracking "only project-owned files are tracked under .claude ($count files)"
-    return
-  fi
-  while IFS= read -r path; do
-    report fail claude-tracking "$path is tracked, but only settings.json, CLAUDE.md, skills/spike-findings-*, skills/dynamic-consistency-boundaries, skills/verify-touched-modules, the SKILL.md of the project skills upstream-contribution, orchestrate-gsd, reconcile-knowledge, writing-for-readers, codebase-map-citations, independent-reviews, update-dependencies, complete-hand-made-pull-request and select-agent-skills and the SKILL.md of the vendored Kotlin backend skills may be (AIDEV-03)" \
-      "git rm --cached $path"
-  done <<<"$unexpected"
-}
-
 # The word that opens a workaround marker. It is kept in a variable because written out after a comment opener it would
 # itself be a marker, and `checkUpstreamRecords` would demand a record for it.
 readonly MARKER_WORD=UPSTREAM
@@ -1092,7 +1066,6 @@ main() {
   check_claude_plugins
   check_codex
   check_git
-  check_claude_tracking
   check_upstream_removal
   check_gradle
   printf 'summary: %d ok, %d warn, %d fail, %d skip\n' "$COUNT_OK" "$COUNT_WARN" "$COUNT_FAIL" "$COUNT_SKIP"

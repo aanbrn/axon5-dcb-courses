@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-19"
+date: "2026-12-21"
 decision-makers: ["repository author"]
 ---
 
@@ -51,8 +51,8 @@ every version in one reviewed place and every admission a human decision.
 
 `.gitignore` ignores everything under `.claude/` except `settings.json`, `CLAUDE.md` and narrow exceptions under
 `.claude/skills/`: the spike-findings skill (`.claude/skills/spike-findings-*/`), the vendored skills below and the
-project skills that ADR-0043 admits until the repository-local plugin of AIDEV-02 exists. The `claude-tracking`
-allow-list of `scripts/doctor.sh` names every admitted path.
+project skills that ADR-0043 admits until the repository-local plugin of AIDEV-02 exists. These exceptions are the one
+list of the tracked `.claude/` files, and the `claude-tracking` step of `scripts/lint.sh` checks the tree against them.
 The spike-findings skill is one of the narrow exceptions, because it is a GSD-generated artifact at the path the GSD wrap-up
 expects and appends to. The GSD installation and `settings.local.json` stay ignored. Claude Code documents only
 `.claude/skills/` for project skills, and the GSD wrap-up path is hard-coded, so neither moving the findings nor `.agents/skills`
@@ -89,8 +89,9 @@ was an option.
 - **Amendment.** AIDEV-01 says that third-party skills are installed as marketplace plugins with nothing copied into
   `.claude/`, and AIDEV-03 limits the tracked `.claude/` files. Both now allow this one vendored skill.
 - **Controls.** The copy is never edited and sits outside the formatters. Its README is the one place of the pin and holds
-  the verify steps, and the update-dependencies skill holds the update steps. The `.gitignore` exception and the
-  `claude-tracking` allow-list of `scripts/doctor.sh` name exactly this directory. `REUSE.toml` resolves the copies to
+  the verify steps, and the update-dependencies skill holds the update steps. The `.gitignore` exception names exactly
+  this directory, and the `claude-tracking` step of `scripts/lint.sh` fails on any file there that git does not track.
+  `REUSE.toml` resolves the copies to
   Apache-2.0 with the Axoniq copyright, and `NOTICE` names them. The `agent_skills` mapping is pinned by the whole-file
   policy of ADR-0004.
 - **Updates.** No Renovate manager tracks the vendored skill. A custom manager could change only the commit in the
@@ -119,8 +120,9 @@ was an option.
   `SKILL.md`, and a byte-identical copy would leave the generic advice unqualified where the project decides otherwise,
   for example the Kotlin Spring plugin and versions set outside the `:platform` module. The strip-and-hash command of
   the pin file proves that the rest of each file equals the pinned upstream blob.
-- **Controls.** The `.gitignore` exception and the `claude-tracking` allow-list of `scripts/doctor.sh` admit only
-  `SKILL.md` in the two directories, and the Codex file `agents/openai.yaml` is not vendored. `REUSE.toml` resolves the
+- **Controls.** The `.gitignore` exception admits only `SKILL.md` in the two directories, and the `claude-tracking`
+  step of `scripts/lint.sh` fails on any other file there. The Codex file `agents/openai.yaml` is not vendored.
+  `REUSE.toml` resolves the
   files to MIT with the upstream and the project copyright, and `NOTICE` names them. No agent maps them in
   `agent_skills` (ADR-0004), so agents find them through the project-skill manifest only.
 - **Updates.** No Renovate manager tracks the pin, for three reasons: the `git-refs` data source of Renovate has no
@@ -177,8 +179,9 @@ was an option.
 
 - `checkToolingInventory` keeps `docs/tooling.md` in step with `mise.toml`, and `checkClaudeAskRules` keeps the ask rules for the
   governed files.
-- `scripts/doctor.sh` checks the MCP servers, the tracked `.claude/` files against the allow-list of its `claude-tracking`
-  step and the Claude Code release against the minimum, and `reuse lint` checks the licence of the vendored files. The
+- `scripts/doctor.sh` checks the MCP servers and the Claude Code release against the minimum. The `claude-tracking` step
+  of `scripts/lint.sh` checks the files under `.claude/` against the `.gitignore` exceptions in every run and in the CI
+  Lint job, and `reuse lint` checks the licence of the vendored files. The
   strip-and-hash command of the pin file `config/agent-skills/kotlin-backend-agent-skills.properties` proves that each
   Kotlin backend copy equals its pinned upstream blob apart from the note.
 - Renovate's configuration check (`renovate-config-validator`) runs in CI, and the agent-tooling rule is the last of the
@@ -259,3 +262,6 @@ was an option.
   selection criteria of the todo of 2026-12-10 and the findings of the agent skills survey. The verdicts of that survey,
   with its architecture track and its A/B trials, are on the page
   [agent-skills-survey.md](../agent-skills-survey.md).
+- Update of 2026-12-21 (quick task 261221-ccr): no decision changed. The check of the tracked files moved from
+  `scripts/doctor.sh` to the `claude-tracking` step of `scripts/lint.sh`, because it judges repository content and not
+  the environment (ADR-0034), and `.gitignore` became the one list of the tracked paths (ADR-0029, rule 2).

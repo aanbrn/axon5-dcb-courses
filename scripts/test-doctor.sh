@@ -144,7 +144,7 @@ FAKE
 # make_local_state <dir>: everything the local-only checks read, in a healthy state: a GSD installation that matches
 # its manifest, the pinned version, `.mcp.json`, a `.env` with a token, a colima configuration, Testcontainers
 # settings, install records for the two plugins that `.claude/settings.json` enables, a `.planning/config.json` whose
-# `review.default_reviewers` names codex, and a git repository that tracks only the allowed `.claude` files.
+# `review.default_reviewers` names codex, and a git repository that tracks `.claude/settings.json`.
 make_local_state() {
   local dir=$1 repo=$1/repo
   mkdir -p "$repo/governance" "$repo/.claude/hooks" "$repo/.claude/gsd-core" "$repo/.claude/agents" \
@@ -170,8 +170,7 @@ make_local_state() {
   printf '{"enabledPlugins": {"axoniq-app-development@axoniq": true, "gradle-skills@gradle-skills": true}}\n' \
     >"$repo/.claude/settings.json"
   write_install_records "$dir/home/.claude" project "$repo" axoniq-app-development@axoniq gradle-skills@gradle-skills
-  echo '# project' >"$repo/.claude/CLAUDE.md"
-  git -C "$repo" add .claude/settings.json .claude/CLAUDE.md
+  git -C "$repo" add .claude/settings.json
   mkdir -p "$repo/.planning"
   printf '{"review": {"default_reviewers": ["codex"]}}\n' >"$repo/.planning/config.json"
 }
@@ -462,8 +461,7 @@ assert_out "healthy local state" "^ok  claude-code: 2\\.1\\.330"
 assert_out "healthy local state" "^ok  git: 2\\.47\\.1 meets the minimum 2\\.36\\.0"
 assert_out "healthy local state" "^ok  claude-plugins: 2 enabled plugins are installed for this clone \\(axoniq-app-development@axoniq, gradle-skills@gradle-skills\\)"
 assert_out "healthy local state" "^ok  codex: 0\\.175\\.0 "
-assert_out "healthy local state" "^ok  claude-tracking: "
-assert_no_out "healthy local state" "^(warn|fail)  (image-store|colima|gsd|gsd-defaults|gsd-capabilities|mcp|platform-token|claude-code|claude-plugins|codex|git|claude-tracking):"
+assert_no_out "healthy local state" "^(warn|fail)  (image-store|colima|gsd|gsd-defaults|gsd-capabilities|mcp|platform-token|claude-code|claude-plugins|codex|git):"
 
 # --- project GSD capabilities ------------------------------------------------------------------------
 
@@ -1268,150 +1266,8 @@ assert_code "git shim fails" 1
 assert_out "git shim fails" "^fail  git: cannot read the version from 'git --version'"
 assert_out "git shim fails" "^      fix: brew install git"
 assert_out "git shim fails" "^      fix: xcode-select --install"
-assert_out "git shim fails" "^skip  claude-tracking: "
+assert_out "git shim fails" "^skip  upstream-removal: "
 assert_out "git shim fails" "^summary: "
-
-# --- tracked .claude files (AIDEV-03) --------------------------------------------------------------
-
-fresh
-mkdir -p "$ENV/repo/.claude/agents"
-echo "x" >"$ENV/repo/.claude/agents/x.md"
-git -C "$ENV/repo" add -f .claude/agents/x.md
-run_doctor "$ENV"
-assert_code "tracked agent file" 1
-assert_out "tracked agent file" "^fail  claude-tracking: .claude/agents/x\\.md is tracked"
-assert_out "tracked agent file" "^      fix: git rm --cached .claude/agents/x\\.md"
-
-fresh
-mkdir -p "$ENV/repo/.claude/skills/spike-findings-x"
-echo "skill" >"$ENV/repo/.claude/skills/spike-findings-x/SKILL.md"
-git -C "$ENV/repo" add -f .claude/skills/spike-findings-x/SKILL.md
-run_doctor "$ENV"
-assert_code "tracked spike skill" 0
-assert_out "tracked spike skill" "^ok  claude-tracking: "
-
-fresh
-mkdir -p "$ENV/repo/.claude/skills/dynamic-consistency-boundaries/references"
-echo "skill" >"$ENV/repo/.claude/skills/dynamic-consistency-boundaries/SKILL.md"
-echo "concepts" >"$ENV/repo/.claude/skills/dynamic-consistency-boundaries/references/concepts.md"
-echo "readme" >"$ENV/repo/.claude/skills/dynamic-consistency-boundaries/README.md"
-git -C "$ENV/repo" add -f .claude/skills/dynamic-consistency-boundaries/SKILL.md
-git -C "$ENV/repo" add -f .claude/skills/dynamic-consistency-boundaries/references/concepts.md
-git -C "$ENV/repo" add -f .claude/skills/dynamic-consistency-boundaries/README.md
-run_doctor "$ENV"
-assert_code "tracked vendored skill" 0
-assert_out "tracked vendored skill" "^ok  claude-tracking: "
-
-fresh
-mkdir -p "$ENV/repo/.claude/skills/dynamic-consistency-boundaries-x"
-echo "skill" >"$ENV/repo/.claude/skills/dynamic-consistency-boundaries-x/SKILL.md"
-git -C "$ENV/repo" add -f .claude/skills/dynamic-consistency-boundaries-x/SKILL.md
-run_doctor "$ENV"
-assert_code "tracked lookalike skill" 1
-assert_out "tracked lookalike skill" "^fail  claude-tracking: .claude/skills/dynamic-consistency-boundaries-x/SKILL\\.md is tracked"
-assert_out "tracked lookalike skill" "^      fix: git rm --cached .claude/skills/dynamic-consistency-boundaries-x/SKILL\\.md"
-
-fresh
-mkdir -p "$ENV/repo/.claude/skills/verify-touched-modules"
-echo "skill" >"$ENV/repo/.claude/skills/verify-touched-modules/SKILL.md"
-git -C "$ENV/repo" add -f .claude/skills/verify-touched-modules/SKILL.md
-run_doctor "$ENV"
-assert_code "tracked verification skill" 0
-assert_out "tracked verification skill" "^ok  claude-tracking: "
-
-fresh
-mkdir -p "$ENV/repo/.claude/skills/verify-touched-modules-x"
-echo "skill" >"$ENV/repo/.claude/skills/verify-touched-modules-x/SKILL.md"
-git -C "$ENV/repo" add -f .claude/skills/verify-touched-modules-x/SKILL.md
-run_doctor "$ENV"
-assert_code "tracked lookalike verification skill" 1
-assert_out "tracked lookalike verification skill" "^fail  claude-tracking: .claude/skills/verify-touched-modules-x/SKILL\\.md is tracked"
-assert_out "tracked lookalike verification skill" "^      fix: git rm --cached .claude/skills/verify-touched-modules-x/SKILL\\.md"
-
-fresh
-mkdir -p "$ENV/repo/.claude/skills/spring-context-di-reasoning"
-echo "skill" >"$ENV/repo/.claude/skills/spring-context-di-reasoning/SKILL.md"
-git -C "$ENV/repo" add -f .claude/skills/spring-context-di-reasoning/SKILL.md
-run_doctor "$ENV"
-assert_code "tracked context skill" 0
-assert_out "tracked context skill" "^ok  claude-tracking: "
-
-fresh
-mkdir -p "$ENV/repo/.claude/skills/spring-context-di-reasoning/agents"
-echo "skill" >"$ENV/repo/.claude/skills/spring-context-di-reasoning/SKILL.md"
-echo "interface:" >"$ENV/repo/.claude/skills/spring-context-di-reasoning/agents/openai.yaml"
-git -C "$ENV/repo" add -f .claude/skills/spring-context-di-reasoning/SKILL.md
-git -C "$ENV/repo" add -f .claude/skills/spring-context-di-reasoning/agents/openai.yaml
-run_doctor "$ENV"
-assert_code "tracked Codex metadata" 1
-assert_out "tracked Codex metadata" "^fail  claude-tracking: .claude/skills/spring-context-di-reasoning/agents/openai\\.yaml is tracked"
-assert_out "tracked Codex metadata" "^      fix: git rm --cached .claude/skills/spring-context-di-reasoning/agents/openai\\.yaml"
-
-fresh
-mkdir -p "$ENV/repo/.claude/skills/spring-context-di-reasoning-x"
-echo "skill" >"$ENV/repo/.claude/skills/spring-context-di-reasoning-x/SKILL.md"
-git -C "$ENV/repo" add -f .claude/skills/spring-context-di-reasoning-x/SKILL.md
-run_doctor "$ENV"
-assert_code "tracked lookalike context skill" 1
-assert_out "tracked lookalike context skill" "^fail  claude-tracking: .claude/skills/spring-context-di-reasoning-x/SKILL\\.md is tracked"
-assert_out "tracked lookalike context skill" "^      fix: git rm --cached .claude/skills/spring-context-di-reasoning-x/SKILL\\.md"
-
-fresh
-for skill in spring-context-di-reasoning dependency-conflict-resolver; do
-  mkdir -p "$ENV/repo/.claude/skills/$skill"
-  echo "skill" >"$ENV/repo/.claude/skills/$skill/SKILL.md"
-  git -C "$ENV/repo" add -f ".claude/skills/$skill/SKILL.md"
-done
-run_doctor "$ENV"
-assert_code "tracked Kotlin backend skills" 0
-assert_out "tracked Kotlin backend skills" "^ok  claude-tracking: "
-
-fresh
-mkdir -p "$ENV/repo/.claude/skills/dependency-conflict-resolver-x"
-echo "skill" >"$ENV/repo/.claude/skills/dependency-conflict-resolver-x/SKILL.md"
-git -C "$ENV/repo" add -f .claude/skills/dependency-conflict-resolver-x/SKILL.md
-run_doctor "$ENV"
-assert_code "tracked lookalike dependency skill" 1
-assert_out "tracked lookalike dependency skill" "^fail  claude-tracking: .claude/skills/dependency-conflict-resolver-x/SKILL\\.md is tracked"
-assert_out "tracked lookalike dependency skill" "^      fix: git rm --cached .claude/skills/dependency-conflict-resolver-x/SKILL\\.md"
-
-fresh
-for skill in upstream-contribution orchestrate-gsd reconcile-knowledge writing-for-readers codebase-map-citations independent-reviews update-dependencies complete-hand-made-pull-request select-agent-skills; do
-  mkdir -p "$ENV/repo/.claude/skills/$skill"
-  echo "skill" >"$ENV/repo/.claude/skills/$skill/SKILL.md"
-  git -C "$ENV/repo" add -f ".claude/skills/$skill/SKILL.md"
-done
-run_doctor "$ENV"
-assert_code "tracked project skills" 0
-assert_out "tracked project skills" "^ok  claude-tracking: "
-
-fresh
-mkdir -p "$ENV/repo/.claude/skills/orchestrate-gsd-x"
-echo "skill" >"$ENV/repo/.claude/skills/orchestrate-gsd-x/SKILL.md"
-git -C "$ENV/repo" add -f .claude/skills/orchestrate-gsd-x/SKILL.md
-run_doctor "$ENV"
-assert_code "tracked lookalike project skill" 1
-assert_out "tracked lookalike project skill" "^fail  claude-tracking: .claude/skills/orchestrate-gsd-x/SKILL\\.md is tracked"
-assert_out "tracked lookalike project skill" "^      fix: git rm --cached .claude/skills/orchestrate-gsd-x/SKILL\\.md"
-
-fresh
-mkdir -p "$ENV/repo/.claude/skills/writing-for-readers-x"
-echo "skill" >"$ENV/repo/.claude/skills/writing-for-readers-x/SKILL.md"
-git -C "$ENV/repo" add -f .claude/skills/writing-for-readers-x/SKILL.md
-run_doctor "$ENV"
-assert_code "tracked lookalike writing skill" 1
-assert_out "tracked lookalike writing skill" "^fail  claude-tracking: .claude/skills/writing-for-readers-x/SKILL\\.md is tracked"
-assert_out "tracked lookalike writing skill" "^      fix: git rm --cached .claude/skills/writing-for-readers-x/SKILL\\.md"
-
-fresh
-mkdir -p "$ENV/repo/.claude/skills/reconcile-knowledge"
-echo "skill" >"$ENV/repo/.claude/skills/reconcile-knowledge/SKILL.md"
-echo "notes" >"$ENV/repo/.claude/skills/reconcile-knowledge/notes.md"
-git -C "$ENV/repo" add -f .claude/skills/reconcile-knowledge/SKILL.md .claude/skills/reconcile-knowledge/notes.md
-run_doctor "$ENV"
-assert_code "tracked project skill extra file" 1
-assert_out "tracked project skill extra file" "^fail  claude-tracking: .claude/skills/reconcile-knowledge/notes\\.md is tracked"
-assert_out "tracked project skill extra file" "^      fix: git rm --cached .claude/skills/reconcile-knowledge/notes\\.md"
 
 # --- upstream-removal ----------------------------------------------------------------------------
 
@@ -1501,16 +1357,8 @@ assert_code "--ci" 0
 for check in gsd gsd-defaults gsd-capabilities mcp platform-token colima claude-code claude-plugins codex git; do
   assert_out "--ci skips $check" "^skip  $check: "
 done
-assert_out "--ci still checks the tracked files" "^ok  claude-tracking: "
 assert_out "--ci still checks docker" "^ok  docker: "
-assert_no_out "--ci" "^(warn|fail)  (mise|tools|java|docker|image-store|testcontainers-config|claude-tracking):"
-
-fresh
-echo "x" >"$ENV/repo/.claude/agents/x.md"
-git -C "$ENV/repo" add -f .claude/agents/x.md
-run_doctor "$ENV" --ci
-assert_code "--ci tracked agent file" 1
-assert_out "--ci tracked agent file" "^fail  claude-tracking: "
+assert_no_out "--ci" "^(warn|fail)  (mise|tools|java|docker|image-store|testcontainers-config):"
 
 # --- nothing is changed, and a second run says the same ----------------------------------------------
 

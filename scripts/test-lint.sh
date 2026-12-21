@@ -5,7 +5,8 @@
 # few real tools the script needs. The fakes stand in for every tool but ripgrep and jq, which the latin-script cases run
 # for real because the verdict of that step is theirs, and the link-cycles cases run the real awk and sort on fixture
 # repositories, because the verdict of that step is theirs too. The renovate cases run the real awk of the note check on
-# fixture `renovate.json5` files, while the config validator of that step stays a fake. The fake `node` plays the GSD
+# fixture `renovate.json5` files, while the config validator of that step stays a fake. The claude-tracking cases run the
+# real git, because the verdict of that step is git's view of the tree. The fake `node` plays the GSD
 # generator of the claude-md step: it answers `runtime-identity` and `generate-claude-md` from case files. The PATH of a
 # case holds no perl. Each fake logs its name, its arguments and whether GH_TOKEN is set, and fails when a marker file
 # says so. So the tests prove which command every step runs, that GH_TOKEN and GITHUB_TOKEN reach zizmor
@@ -43,8 +44,8 @@ if [[ ! -e $SYSBIN/rg || ! -e $SYSBIN/jq ]]; then
 fi
 
 # The ids of the steps in CI order, and the tools that fake_tools installs under their own names.
-STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-md link-cycles eol renovate'
-STEPS+=' compose shell-tests'
+STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking claude-md link-cycles eol'
+STEPS+=' renovate compose shell-tests'
 FAKE_NAMES='actionlint zizmor shellcheck editorconfig-checker reuse typos vale renovate-config-validator docker gh mise node'
 
 passed=0
@@ -413,7 +414,7 @@ assert_calls "$D" \
 assert_calls "$D" "all pass: docker" '^docker compose config --quiet \[token=\]$'
 assert_eq "all pass: both tracked shell tests ran, the untracked one did not" \
   "$(sort "$D/shell-tests.log" | tr '\n' ' ')" "nested ok "
-assert_out "all pass: summary" '14 steps, 14 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "all pass: summary" '15 steps, 15 passed, 0 failed, 0 skipped, 0 partial'
 assert_out "all pass: latin-script" '^ok +latin-script'
 assert_out "all pass: link-cycles" '^ok +link-cycles'
 assert_no_out "all pass: the token never appears" 'job-token'
@@ -460,7 +461,7 @@ assert_eq "--skip zizmor: every tool but zizmor, in CI order" "$(called_tools "$
   "actionlint shellcheck editorconfig-checker reuse typos vale node node renovate-config-validator docker"
 assert_out "--skip zizmor: a notice names the excluded step" '^notice: excluded by --skip: zizmor'
 assert_out "--skip zizmor: the summary names the excluded step" '^  excluded by --skip: zizmor$'
-assert_out "--skip zizmor: the summary counts thirteen steps" '13 steps, 13 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "--skip zizmor: the summary counts fourteen steps" '14 steps, 14 passed, 0 failed, 0 skipped, 0 partial'
 run_lint "$D" --ci --skip zizmor --skip typos
 assert_code "--ci --skip zizmor --skip typos" 0
 assert_eq "--skip twice: both are left out" "$(called_tools "$D")" \
@@ -480,7 +481,8 @@ run_lint "$D" --skip zizmor typos
 assert_code "--skip with a step argument" 2
 assert_out "--skip with a step argument: says why" 'cannot be combined'
 run_lint "$D" --skip actionlint --skip zizmor --skip shellcheck --skip editorconfig --skip reuse --skip typos --skip vale \
-  --skip latin-script --skip claude-md --skip link-cycles --skip eol --skip renovate --skip compose --skip shell-tests
+  --skip latin-script --skip claude-tracking --skip claude-md --skip link-cycles --skip eol --skip renovate \
+  --skip compose --skip shell-tests
 assert_code "--skip of every step" 2
 assert_eq "usage errors call no tool" "$(called_tools "$D")" ""
 
@@ -496,7 +498,7 @@ assert_eq "typos fails: every later step still runs" "$(called_tools "$D")" \
   "actionlint zizmor shellcheck editorconfig-checker reuse typos vale node node renovate-config-validator docker"
 assert_out "typos fails: the step result names typos" '^fail +typos'
 assert_out "typos fails: the summary names typos" 'failed steps: typos'
-assert_out "typos fails: summary counts" '14 steps, 13 passed, 1 failed'
+assert_out "typos fails: summary counts" '15 steps, 14 passed, 1 failed'
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Arguments
@@ -1207,6 +1209,150 @@ assert_out "claude-md: an untracked skill of .agents/skills is named" \
 assert_no_out "claude-md: a tracked skill is not named" 'skills/fixture/SKILL'
 assert_no_out "claude-md: a gsd-* skill is not named" 'gsd-installed'
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Claude tracking: the exceptions of .gitignore are the one list of tracked .claude/ files, and the step judges the index
+# against them with the real git. The fixture .gitignore has the shape of the real one: a skill admitted as a whole
+# directory (whole), and a skill that admits only its SKILL.md (only).
+
+# claude_tracking_commit <repo> <message> [<path>...]: stages the paths, if any, and commits what is staged.
+claude_tracking_commit() {
+  local repo=$1 message=$2
+  shift 2
+  if [[ $# -gt 0 ]]; then git -C "$repo" add -- "$@"; fi
+  git -C "$repo" -c user.name=lint-test -c user.email=lint-test@example.invalid -c commit.gpgsign=false \
+    commit -q -m "$message"
+}
+
+# claude_tracking_env <name>: a fresh case directory in D whose repository tracks the fixture .gitignore and the skills
+# whole (SKILL.md and references/a.md) and only (SKILL.md).
+claude_tracking_env() {
+  D=$TMP/$1
+  make_env "$D"
+  mkdir -p "$D/repo/.claude/skills/whole/references" "$D/repo/.claude/skills/only"
+  cat >"$D/repo/.gitignore" <<'IGNORE'
+/.claude/*
+!/.claude/CLAUDE.md
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/whole/
+!/.claude/skills/only/
+/.claude/skills/only/*
+!/.claude/skills/only/SKILL.md
+IGNORE
+  printf -- '---\nname: whole\n---\n' >"$D/repo/.claude/skills/whole/SKILL.md"
+  printf 'reference\n' >"$D/repo/.claude/skills/whole/references/a.md"
+  printf -- '---\nname: only\n---\n' >"$D/repo/.claude/skills/only/SKILL.md"
+  claude_tracking_commit "$D/repo" "the fixture skills" .gitignore .claude/skills
+}
+
+claude_tracking_env claude-tracking-clean
+mkdir -p "$D/repo/.claude/skills/gsd-installed"
+printf -- '---\nname: gsd-installed\n---\n' >"$D/repo/.claude/skills/gsd-installed/SKILL.md"
+run_lint "$D" claude-tracking
+assert_code "claude-tracking: the clean fixture, an untracked gsd-* skill and the untracked GSD installation" 0
+assert_out "claude-tracking: the clean fixture passes" '^ok +claude-tracking'
+assert_no_out "claude-tracking: the clean fixture has no finding" '^claude-tracking:'
+assert_eq "claude-tracking: no tool is called" "$(called_tools "$D")" ""
+
+claude_tracking_env claude-tracking-new
+mkdir -p "$D/repo/.claude/skills/new-skill"
+printf -- '---\nname: new-skill\n---\n' >"$D/repo/.claude/skills/new-skill/SKILL.md"
+run_lint "$D" claude-tracking
+assert_code "claude-tracking: a skill that no exception admits" 1
+assert_out "claude-tracking: the unadmitted skill directory is named" \
+  '^claude-tracking: \.claude/skills/new-skill holds files that git does not track: SKILL\.md$'
+assert_out "claude-tracking: the fix names .gitignore" '^  commit them, .* exception to \.gitignore '
+assert_out "claude-tracking: the step is reported as failed" '^fail +claude-tracking'
+run_lint "$D" --ci claude-tracking
+assert_code "claude-tracking: the same finding under --ci" 1
+
+claude_tracking_env claude-tracking-only
+mkdir -p "$D/repo/.claude/skills/only/agents"
+printf 'interface: {}\n' >"$D/repo/.claude/skills/only/agents/openai.yaml"
+run_lint "$D" claude-tracking
+assert_code "claude-tracking: an ignored file beside the SKILL.md of a SKILL.md-only skill" 1
+assert_out "claude-tracking: the skill and the file are named" \
+  '^claude-tracking: \.claude/skills/only holds files that git does not track: agents/openai\.yaml$'
+
+claude_tracking_env claude-tracking-whole
+printf 'notes\n' >"$D/repo/.claude/skills/whole/notes.md"
+run_lint "$D" claude-tracking
+assert_code "claude-tracking: an unadded file in a skill that is admitted as a whole" 1
+assert_out "claude-tracking: the directory and the file are named" \
+  '^claude-tracking: \.claude/skills/whole holds files that git does not track: notes\.md$'
+
+claude_tracking_env claude-tracking-lookalike
+mkdir -p "$D/repo/.claude/skills/whole-copy"
+printf -- '---\nname: whole-copy\n---\n' >"$D/repo/.claude/skills/whole-copy/SKILL.md"
+run_lint "$D" claude-tracking
+assert_code "claude-tracking: a directory that only looks like an admitted one" 1
+assert_out "claude-tracking: the lookalike is named" '^claude-tracking: \.claude/skills/whole-copy holds files'
+assert_no_out "claude-tracking: the admitted directory is not named" 'skills/whole holds'
+
+claude_tracking_env claude-tracking-no-skill-md
+mkdir -p "$D/repo/.claude/skills/half"
+printf '!/.claude/skills/half/\n' >>"$D/repo/.gitignore"
+printf 'notes\n' >"$D/repo/.claude/skills/half/notes.md"
+claude_tracking_commit "$D/repo" "a skill directory without SKILL.md" .gitignore .claude/skills/half
+run_lint "$D" claude-tracking
+assert_code "claude-tracking: an admitted directory committed with no SKILL.md" 1
+assert_out "claude-tracking: the directory and SKILL.md are named" \
+  '^claude-tracking: \.claude/skills/half has tracked files but no tracked SKILL\.md$'
+
+claude_tracking_env claude-tracking-forced-agent
+mkdir -p "$D/repo/.claude/agents"
+printf 'agent\n' >"$D/repo/.claude/agents/x.md"
+git -C "$D/repo" add -f -- .claude/agents/x.md
+claude_tracking_commit "$D/repo" "a forced agent"
+run_lint "$D" claude-tracking
+assert_code "claude-tracking: a .claude file added with git add -f" 1
+assert_out "claude-tracking: the forced file is named" \
+  '^claude-tracking: \.claude/agents/x\.md is tracked, but \.gitignore ignores it'
+assert_out "claude-tracking: the fix names git rm --cached" 'git rm --cached -- \.claude/agents/x\.md'
+
+claude_tracking_env claude-tracking-forced-skill
+mkdir -p "$D/repo/.claude/skills/forced"
+printf -- '---\nname: forced\n---\n' >"$D/repo/.claude/skills/forced/SKILL.md"
+git -C "$D/repo" add -f -- .claude/skills/forced/SKILL.md
+claude_tracking_commit "$D/repo" "a forced skill"
+run_lint "$D" claude-tracking
+assert_code "claude-tracking: a skill added with git add -f and no exception" 1
+assert_out "claude-tracking: the forced skill file is named" \
+  '^claude-tracking: \.claude/skills/forced/SKILL\.md is tracked, but \.gitignore ignores it'
+
+# The verdict depends on the index and the .gitignore files of the repository, not on the machine's ignore settings.
+claude_tracking_env claude-tracking-machine
+mkdir -p "$D/repo/.claude/skills/new-skill"
+printf -- '---\nname: new-skill\n---\n' >"$D/repo/.claude/skills/new-skill/SKILL.md"
+printf '/.claude/skills/new-skill/\n/.claude/CLAUDE.md\n' >"$D/repo/.git/info/exclude"
+printf '/.claude/skills/new-skill/\n/.claude/CLAUDE.md\n' >"$D/machine-ignore"
+git -C "$D/repo" config core.excludesFile "$D/machine-ignore"
+run_lint "$D" claude-tracking
+assert_code "claude-tracking: an untracked skill that .git/info/exclude and core.excludesFile list" 1
+assert_out "claude-tracking: the skill is still named" '^claude-tracking: \.claude/skills/new-skill holds files'
+assert_no_out "claude-tracking: a tracked file that those lists ignore is no finding" 'CLAUDE\.md'
+
+claude_tracking_env claude-tracking-hostile
+mkdir -p "$D/repo/.claude/skills/new-skill"
+printf 'x\n' >"$D/repo/.claude/skills/new-skill/$(printf 'a\nclaude-tracking: forged line')"
+run_lint "$D" claude-tracking
+assert_code "claude-tracking: a file name with a newline" 1
+assert_no_out "claude-tracking: the name cannot start a line of its own" '^claude-tracking: forged line'
+
+claude_tracking_env claude-tracking-all
+mkdir -p "$D/repo/.claude/skills/new-skill" "$D/repo/.claude/skills/only/agents" "$D/repo/.claude/agents"
+printf -- '---\nname: new-skill\n---\n' >"$D/repo/.claude/skills/new-skill/SKILL.md"
+printf 'interface: {}\n' >"$D/repo/.claude/skills/only/agents/openai.yaml"
+printf 'agent\n' >"$D/repo/.claude/agents/x.md"
+git -C "$D/repo" add -f -- .claude/agents/x.md
+claude_tracking_commit "$D/repo" "a forced agent"
+run_lint "$D" claude-tracking
+assert_code "claude-tracking: three kinds of finding in one fixture" 1
+assert_out "claude-tracking: the unadmitted skill is named" '^claude-tracking: \.claude/skills/new-skill holds files'
+assert_out "claude-tracking: the ignored file of a SKILL.md-only skill is named" \
+  '^claude-tracking: \.claude/skills/only holds files .*agents/openai\.yaml'
+assert_out "claude-tracking: the forced file is named too" '^claude-tracking: \.claude/agents/x\.md is tracked'
+
 # Isolation: node runs with PATH, HOME and a GSD_HOME of its own, so no user-level GSD state changes the text.
 D=$TMP/claude-isolation
 make_env "$D"
@@ -1749,11 +1895,11 @@ make_env "$D"
 touch "$D/fail-typos"
 EXTRA_ENV="GITHUB_ACTIONS=true GITHUB_STEP_SUMMARY=$D/summary.md GH_TOKEN=job-token" run_lint "$D" --ci
 assert_code "GitHub Actions" 1
-assert_eq "GitHub Actions: one group per step" "$(grep -c '^::group::' <<<"$OUT")" "14"
-assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<"$OUT")" "14"
+assert_eq "GitHub Actions: one group per step" "$(grep -c '^::group::' <<<"$OUT")" "15"
+assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<"$OUT")" "15"
 assert_out "GitHub Actions: a failed step prints an error" '^::error title=lint::typos failed'
 assert_eq "GitHub Actions: only the failed step prints an error" "$(grep -c '^::error' <<<"$OUT")" "1"
-assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "14"
+assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "15"
 assert_eq "GitHub Actions: the summary row of the failed step" \
   "$(grep -c '^| typos | failed | [0-9]* |$' "$D/summary.md")" "1"
 

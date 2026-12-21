@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-17"
+date: "2026-12-21"
 decision-makers: ["repository author"]
 ---
 
@@ -32,7 +32,7 @@ missing, which is exactly when a contributor needs a diagnosis.
 - **Entry point.** `scripts/doctor.sh` runs the checks that must work before Gradle can start or that Gradle does not
   own: mise and its tools, a Java runtime for the wrapper, the Docker engine and its image store, the Testcontainers
   settings, the pinned GSD installation against the hashes of its manifest, the global GSD defaults, the MCP servers, the
-  Platform token, colima, the Claude Code release and the tracked `.claude/` files. It then runs `./gradlew doctor`, which
+  Platform token, colima and the Claude Code release. It then runs `./gradlew doctor`, which
   holds the JVM-side checks: the Node major, the formatter binaries, the daemon JVM criteria and Testcontainers
   connectivity through the Testcontainers library itself (`:doctor`).
 - **One implementation per check (D-48).** The shell delegates the checks Gradle already owns instead of repeating them. When
@@ -90,6 +90,9 @@ missing, which is exactly when a contributor needs a diagnosis.
 - Updated on 2026-12-17 (quick task 261217-kf1): no decision changed. The part of D-28 that only the tooling page and the
   header of `scripts/doctor.sh` stated, that one run reports every check, is now written in the Diagnose only bullet,
   and both cite this record instead of restating it (ADR-0029, rule 2).
+- Updated on 2026-12-21 (quick task 261221-ccr): no decision changed. The check of the tracked `.claude/` files left
+  doctor for the `claude-tracking` step of `scripts/lint.sh`, because it judges repository content, not the environment
+  this record gives doctor.
 - Upstream records: [UP-0011](../upstream/0011-colima-aaaa-dns.md) and
   [UP-0012](../upstream/0012-docker-containerd-platform-export.md) (the colima and image-store checks of `doctor`,
   ADR-0008).

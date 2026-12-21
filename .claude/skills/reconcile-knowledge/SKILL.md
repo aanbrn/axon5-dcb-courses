@@ -134,9 +134,9 @@ out these steps in one change.
    before you write the skill. In a reconciliation, the approved table of step 7 carries it.
 2. Name the skill without the `gsd-` prefix, because the GSD installer prunes entries with that prefix.
 3. Write the description as one plain line, because the GSD generator mangles a folded one (UP-0024).
-4. Change these places together: the exception in `.gitignore`, the allow-list of the `claude-tracking` step in
-   `scripts/doctor.sh` with a test case in `scripts/test-doctor.sh`, ADR-0043 (its admitted skills and a dated note
-   under More Information) and the AIDEV-02 and AIDEV-03 lines of `.planning/REQUIREMENTS.md`.
+4. Change these places together: the exception in `.gitignore`, the one list of the tracked skills that the
+   `claude-tracking` step of `scripts/lint.sh` checks, ADR-0043 (its admitted skills and a dated note under More
+   Information) and the AIDEV-02 line of `.planning/REQUIREMENTS.md`.
 5. Answer the review question of ADR-0029 for the new skill before it is committed.
 6. Regenerate the whole `.claude/CLAUDE.md` with a plain `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`
    run and commit it. The `claude-md` step of `scripts/lint.sh` fails on any difference between the file and the
