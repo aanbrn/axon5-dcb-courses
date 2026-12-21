@@ -50,6 +50,9 @@
 !/.claude/skills/select-agent-skills/
 /.claude/skills/select-agent-skills/*
 !/.claude/skills/select-agent-skills/SKILL.md
+!/.claude/skills/add-project-skill/
+/.claude/skills/add-project-skill/*
+!/.claude/skills/add-project-skill/SKILL.md
 
 # Installed GSD capabilities (the bundle of a `--scope project` install lives under .gsd; only the source under
 # governance/gsd-capabilities is committed) and the ledger that such an install writes
