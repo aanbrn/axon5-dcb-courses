@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-21T08:14:10.565Z"
+last_updated: "2026-12-21T11:03:53.015Z"
 last_activity: 2026-12-21
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 25e7a3001aec106c37db4d13a24089ed97e7967f
+state_head: be2f22c27eb6c976edc3307a365b5c8d2949a249
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-21 - Completed quick task 261221-k4z: Give the verification, waiting and suppression rules one owner each
+Last activity: 2026-12-21 - Completed quick task 261221-nx7: A skill never cites a rule of .claude/CLAUDE.md, and a lint step enforces it
 
 Progress: [██░░░░░░░░] 23%
 
@@ -258,7 +258,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Write the CLAUDE.md section map and marker grammar in one sourced file — [todo file](.planning/todos/pending/2026-12-20-write-the-claude-md-section-map-and-marker-grammar-in-one-so.md)
 - [2026-12-20] [ci] Write the formatting-tools package list of renovate.json5 once — [todo file](.planning/todos/pending/2026-12-20-write-the-formatting-tools-package-list-of-renovate-json5-on.md)
 - [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
-- [2026-12-21] [tooling] A skill never cites a rule of .claude/CLAUDE.md — [todo file](.planning/todos/pending/2026-12-21-a-skill-never-cites-a-rule-of-claude-claude-md.md) — Needs The author decided on 2026-12-21:.
 
 ### Blockers/Concerns
 
@@ -599,6 +598,7 @@ Recent decisions affecting current work:
 | 261221-htp | Leave the merge-time check list of ADR-0046 to update-dependencies | 2026-12-21 | e5511779 | [261221-htp-leave-the-merge-time-check-list-of-adr-0046-to-update-depend](./quick/261221-htp-leave-the-merge-time-check-list-of-adr-0046-to-update-depend/) |
 | 261221-htq | Drop the link back to the README from .github/SECURITY.md | 2026-12-21 | 7ab22747 | [261221-htq-drop-the-link-back-to-the-readme-from-github-security-md-tod](./quick/261221-htq-drop-the-link-back-to-the-readme-from-github-security-md-tod/) |
 | 261221-k4z | Give the verification, waiting and suppression rules one owner each | 2026-12-21 | 25e7a300 | [261221-k4z-give-the-verification-waiting-and-suppre](./quick/261221-k4z-give-the-verification-waiting-and-suppre/) |
+| 261221-nx7 | A skill never cites a rule of .claude/CLAUDE.md, and a lint step enforces it | 2026-12-21 | be2f22c2 | [261221-nx7-a-skill-never-cites-a-rule-of-claude-cla](./quick/261221-nx7-a-skill-never-cites-a-rule-of-claude-cla/) |
 
 ## Deferred Items
 
