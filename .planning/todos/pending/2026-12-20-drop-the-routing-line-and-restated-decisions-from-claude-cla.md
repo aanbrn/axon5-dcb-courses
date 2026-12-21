@@ -7,7 +7,7 @@ files:
   - .claude/CLAUDE.md:476-481
   - .claude/CLAUDE.md:487-488
   - .claude/CLAUDE.md:511-512
-  - .claude/CLAUDE.md:537
+  - .claude/CLAUDE.md:538
   - .claude/skills/orchestrate-gsd/SKILL.md:14
   - .planning/PROJECT.md:131
   - .planning/codebase/ARCHITECTURE.md:261
@@ -18,7 +18,7 @@ files:
 The hand-written part of `.claude/CLAUDE.md` (outside the GSD markers) breaks questions 2 and 3 of ADR-0029:
 
 - `:511-512` "**Worktree procedures.** ... are steps of the Orchestrate GSD skill" is a routing line to a skill, which
-  the file's own rule at `:537` "A skill gets no routing line" forbids; `orchestrate-gsd` uses CLAUDE.md rules
+  the file's own rule at `:538` "A skill gets no routing line" forbids; `orchestrate-gsd` uses CLAUDE.md rules
   (`SKILL.md:14`, `:218`, `:228`, `:276`), so the pair is a plain-text two-way link.
 - Decision Precedence (`:476-481`) restates Key Decisions that `.planning/PROJECT.md` and the ADRs own (for example
   `:478` "Container images come from Cloud Native Buildpacks (CICD-02, ADR-0008)", owner `.planning/PROJECT.md:131`).

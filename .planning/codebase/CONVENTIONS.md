@@ -131,9 +131,7 @@ the checks that enforce a rule are named where they exist.
 - Dokka runs as part of `check` and fails on warnings (`dokka { dokkaPublications.html { failOnWarning.set(true) } }`),
   so broken KDoc links fail the build (`courses.kotlin-library.gradle.kts`).
 - Qodana must report zero problems (`qodana.yaml`, `scripts/qodana.sh`, ADR-0018). It analyses the committed HEAD.
-- Never add a suppression annotation, a baseline, an exclude entry, a disabled test, a skipped task or a relaxed
-  threshold, and never edit `config/detekt/**`, `qodana.yaml` or `.qodana/**` to silence a finding
-  (`.claude/skills/verify-before-commit/SKILL.md` section 5).
+- Fix a finding instead of silencing it: the suppression rule of ADR-0035.
 - An existing `@Suppress` carries a `//` reason on the same line or the line directly above
   (`tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/SuppressReasonArchitectureTest.kt`):
   ```kotlin

@@ -162,7 +162,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - detekt (catalog key `detekt`) runs with the rule set of ADR-0035 in `config/detekt/detekt.yml`, type-resolved on every
 - Dokka runs as part of `check` and fails on warnings (`dokka { dokkaPublications.html { failOnWarning.set(true) } }`),
 - Qodana must report zero problems (`qodana.yaml`, `scripts/qodana.sh`, ADR-0018). It analyses the committed HEAD.
-- Never add a suppression annotation, a baseline, an exclude entry, a disabled test, a skipped task or a relaxed
+- Fix a finding instead of silencing it: the suppression rule of ADR-0035.
 - An existing `@Suppress` carries a `//` reason on the same line or the line directly above
 - No source or script suppresses a Kotlin compiler diagnostic (`CompilerSuppressionArchitectureTest.kt`), and no
 - A detekt suppression that no longer silences a finding fails `checkStaleSuppressions`
@@ -393,7 +393,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - **New state-changing commands must be added to `STATE_CHANGING_COMMANDS`** (`idempotency/CommandOutcomes.kt:23`). `CommandOutcomesTest` fails when one is missing.
 - **Test fixtures hold only test helpers (ADR-0010).** `checkTestFixtures` (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/TestFixturesCheck.kt`) fails the build otherwise.
 - **Architecture rules fail the build:** Konsist suites in `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/` (`SliceArchitectureTest`, `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`, `EventsPackageArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`, `CatalogueArchitectureTest`, `EventModelPageArchitectureTest`, `BackendScopeSanityArchitectureTest`) and repository rules in `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/` (no compiler or detekt suppressions, `@Suppress` reasons, no container image literals, test naming, scope sanity, `PackageCycleArchitectureTest` for package rings).
-- **No suppressions or baselines:** see `.claude/skills/verify-before-commit/SKILL.md`.
+
 ## Anti-Patterns
 
 ### Cross-cutting code inside a slice
