@@ -9,7 +9,7 @@ last_mapped_at: 2026-12-06
 Most conventions below are enforced by a check (Kotlin compiler, Spotless, detekt, Dokka, Konsist, a governance task or
 Qodana) or fixed by an ADR, and a few are rules of practice that no check reads. The evidence follows each bullet, and
 the checks that enforce a rule are named where they exist. Before committing, run the checks that
-`.claude/skills/verify-touched-modules/SKILL.md` names for the touched modules.
+`.claude/skills/verify-before-commit/SKILL.md` names for the touched modules.
 
 ## Naming Patterns
 
@@ -135,7 +135,7 @@ the checks that enforce a rule are named where they exist. Before committing, ru
 - Qodana must report zero problems (`qodana.yaml`, `scripts/qodana.sh`, ADR-0018). It analyses the committed HEAD.
 - Never add a suppression annotation, a baseline, an exclude entry, a disabled test, a skipped task or a relaxed
   threshold, and never edit `config/detekt/**`, `qodana.yaml` or `.qodana/**` to silence a finding
-  (`.claude/skills/verify-touched-modules/SKILL.md` section 5).
+  (`.claude/skills/verify-before-commit/SKILL.md` section 5).
 - An existing `@Suppress` carries a `//` reason on the same line or the line directly above
   (`tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/SuppressReasonArchitectureTest.kt`):
   ```kotlin

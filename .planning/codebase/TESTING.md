@@ -55,7 +55,7 @@ scripts/qodana.sh                                              # Zero-problem ga
 ```
 `check` runs every suite of a module. There is no `quickCheck` or `fullCheck` (ADR-0010). A targeted `--tests` run, a
 compile task or `spotlessCheck` alone is never enough evidence for a commit
-(`.claude/skills/verify-touched-modules/SKILL.md` section 6). Run `:architecture-rules:generateCatalogues` on its own
+(`.claude/skills/verify-before-commit/SKILL.md` section 6). Run `:architecture-rules:generateCatalogues` on its own
 before the architecture suite: in one invocation with `architectureTest` the catalogue drift test can fail.
 
 ## Test File Organization

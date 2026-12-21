@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-21T02:52:06.831Z"
+last_updated: "2026-12-21T05:14:45.683Z"
 last_activity: 2026-12-21
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 87ee2c94ee6e4be30c63a4a8cc8726f6a2b5997e
+state_head: 4efd3ff4500201be9c88598649a0149377bb45d2
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-21 - Completed quick task 261221-ccr: Make .gitignore the one list of tracked project skills
+Last activity: 2026-12-21 - Completed quick task 261221-f3l: Rename the verify-touched-modules skill to verify-before-commit
 
 Progress: [██░░░░░░░░] 23%
 
@@ -241,7 +241,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Rename the file of ADR-0011 to its title — [todo file](.planning/todos/pending/2026-12-20-rename-the-file-of-adr-0011-to-its-title.md)
 - [2026-12-20] [backend] Rename the subscribe and unsubscribe results after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-results-after-their-com.md)
 - [2026-12-20] [backend] Rename the subscribe and unsubscribe slice packages after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-slice-packages-after-th.md)
-- [2026-12-20] [tooling] Rename the verify-touched-modules skill to verify-before-commit — [todo file](.planning/todos/pending/2026-12-20-rename-the-verify-touched-modules-skill-to-verify-before-com.md)
 - [2026-12-20] [tooling] Replace the hand-written Kotlin lexers with the Kotlin compiler front end — [todo file](.planning/todos/pending/2026-12-20-replace-the-hand-written-kotlin-lexers-with-the-kotlin-compi.md)
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
 - [2026-12-20] [tooling] Share GSD installation facts and the main-checkout root in one helper — [todo file](.planning/todos/pending/2026-12-20-share-gsd-installation-facts-and-the-main-checkout-root-in-o.md)
@@ -601,6 +600,7 @@ Recent decisions affecting current work:
 | 261220-rqq | Survey agent skills, part 1: selection criteria, survey record with the architecture track, shortlist and the approved A/B trials (all four candidates rejected) | 2026-12-21 | ba5515bc | [261220-rqq-survey-agent-skills-and-settle-the-skill](./quick/261220-rqq-survey-agent-skills-and-settle-the-skill/) |
 | 261221-9zi | Survey agent skills, part 2: the select-agent-skills skill owns the per-phase re-selection; survey todo closed | 2026-12-21 | 96ac7df5 | [261221-9zi-settle-who-re-selects-the-agent-skill-se](./quick/261221-9zi-settle-who-re-selects-the-agent-skill-se/) |
 | 261221-ccr | Make .gitignore the one list of tracked project skills (claude-tracking lint step replaces the doctor check) | 2026-12-21 | 87ee2c94 | [261221-ccr-make-gitignore-the-one-list-of-tracked-p](./quick/261221-ccr-make-gitignore-the-one-list-of-tracked-p/) |
+| 261221-f3l | Rename the verify-touched-modules skill to verify-before-commit | 2026-12-21 | 4efd3ff4 | [261221-f3l-rename-the-verify-touched-modules-skill-](./quick/261221-f3l-rename-the-verify-touched-modules-skill-/) |
 
 ## Deferred Items
 
