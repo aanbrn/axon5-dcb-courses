@@ -42,10 +42,10 @@ Conventions of this plan:
   comes after the start of Phase 4; listed under "Todos not placed").
 - Agreed items without a todo, scheduled: PR 229 (done, merged), the `--validate` rule bundle, the GSD upstream feature
   request draft, Renovate PR 27, the per-phase skill re-selection, the codebase-map refresh before Phase 4.
-- **Units: 63** (A0-A2, B1, C1-C9, D1-D6, E1-E13, F1-F11, G0-G12, H1-H3, I1-I4): 49 quick tasks (B1 included), 6
+- **Units: 67** (A0-A2, B1, C1-C9, D1-D6, E1-E13, F1-F11, G0-G12, G7a, H1-H3, I1-I4, U1-U3): 53 quick tasks (B1 included), 6
   batches, 8 other runs (PR 229 check, upstream draft, Renovate PR 27, UP-0015 debug session, `/gsd-phase`, skill
   re-selection, map refresh, Phase 4 planning).
-- **Total estimate: ~53M tokens** (rough).
+- **Total estimate: ~57M tokens** (rough).
 
 | Stage | Units | Todos | Estimate |
 | --- | --- | --- | --- |
@@ -55,10 +55,11 @@ Conventions of this plan:
 | D. Lint, hook and repository scripts | D1-D6 | 14 | 5.3M |
 | E. Build logic | E1-E13 | 29 | 11.2M |
 | F. ADRs and pages for people | F1-F11 | 23 | 9.5M |
-| G. Spring Boot update and command-service code | G0-G12 | 23 | 10.0M |
+| G. Spring Boot update and command-service code | G0-G12, G7a | 23 | 10.5M |
 | H. CI cache, investigations | H1-H3 | 4 | 2.1M |
 | I. Before Phase 4 | I1-I4 | 3 | 4.0M |
-| **Total** | **63** | **116** | **~53M** |
+| U. Upstream units for Axon Framework | U1-U3 | 0 | 3.1M |
+| **Total** | **67** | **116** | **~57M** |
 
 Order rationale in one paragraph: first the process rules that every later quick task runs under (A1); then the skills
 survey before any todo that renames, splits or creates a project skill, because a community skill may replace or
@@ -641,7 +642,7 @@ scheduled before it; each stays pending with its trigger:
    counts as done if no reproduction appears (for example, recording the negative result in UP-0015).
 4. **ADR-0024 amendment in G1.** If removing the UP-0021/UP-0026 workarounds brings back Axon's retry chain, the retry
    design changes; G1 stops for the author's approval of the amendment.
-5. **Cost.** ~53M tokens over ~63 units. Every GSD agent reads `STATE.md` (87 KB on 2026-12-19, ~22k tokens), which
+5. **Cost.** ~57M tokens over ~67 units. Every GSD agent reads `STATE.md` (87 KB on 2026-12-19, ~22k tokens), which
    grows by one row per quick task; the archive mechanism runs only at milestone close, so the estimate understates
    the real cost. If budget matters, the author may prefer to run stages D, E and G as parallel lanes or to accept
    fewer, larger units.
