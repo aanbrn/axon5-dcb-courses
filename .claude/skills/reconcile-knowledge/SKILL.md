@@ -96,7 +96,7 @@ the `LEARNINGS.md` items. The author approves it as a whole and names the except
 
 1. Edit the targets with the file tools. A governed path follows ADR-0003 and ADR-0015.
 2. A new project skill follows the section Adding a project skill below in full.
-3. Before the push, verify and lint as the section "Working Rules" of `.claude/CLAUDE.md` asks.
+3. Before the push, verify and lint as the `verify-before-commit` skill says.
 4. Append a log section (step 10).
 5. Commit `LEARNINGS.md`, the routed changes and the log as `docs(phase-N): reconcile knowledge before ship`.
 

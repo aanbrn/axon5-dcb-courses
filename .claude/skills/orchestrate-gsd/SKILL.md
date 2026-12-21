@@ -11,8 +11,8 @@ record that prompted it.
 
 ## Ground rule
 
-The "No deviation from GSD" rule of `.claude/CLAUDE.md` holds. The refinements below are the approved exceptions. For
-anything else that does not fit a workflow, stop and ask the author.
+The refinements below are the approved exceptions to running a GSD workflow as written. For anything else that does not
+fit a workflow, stop and ask the author.
 
 When the verifier's MVP mode guard refuses a phase, because its `**Mode:** mvp` line stands over a goal that is not a
 user story, stop and ask the author. Going past the guard is a deviation. The fix is that Mode line, changed through
@@ -21,16 +21,14 @@ user story, stop and ask the author. Going past the guard is a deviation. The fi
 
 ## Starting a quick task or batch
 
-This is the procedure behind the rule "Starting quick tasks" of `.claude/CLAUDE.md`, "Working Rules".
-
-1. The rule holds also when the Next Up block of a workflow, a todo or a plan names the command without the flag.
-   `/gsd-quick-batch` rejects `--full`, so a batch always takes `--validate`.
+1. Start `/gsd-quick` and `/gsd-quick-batch` with `--validate`, also when the Next Up block of a workflow, a todo or a
+   plan names the command without the flag. `/gsd-quick-batch` rejects `--full`, so a batch always takes `--validate`.
 2. When the author starts one of these commands without the flag, say so before the workflow goes on and ask whether to
    start it again with `--validate`. The workflow reads its flags only from the command line, and turning the mode on
    inside a run would be a deviation.
-3. The description, and each item of a batch, also names the owner of each rule it touches (the Working Rule "Coupling
-   and cohesion"). The planner derives the `must_haves` from this text, and the plan checker and the verifier check
-   against them, so a list of places lets work outside the list pass unseen.
+3. The description, and each item of a batch, names the owner of each rule it touches. The planner derives the
+   `must_haves` from this text, and the plan checker and the verifier check against them, so a list of places lets work
+   outside the list pass unseen.
 
 Reason: neither command reads a default from `.planning/config.json` (`workflow.plan_check` and `workflow.verifier`
 apply to phases), so only the flag turns the checks on. Batch 261219-gtj named the sections to move instead of its end
@@ -120,8 +118,7 @@ After an executor returns at a checkpoint, run `git worktree list`.
 
 - A plan that waits on someone outside the repository (forum moderation, a maintainer) halts at a checkpoint and does
   not hold the phase.
-- File a todo that names the condition that brings it back. This is the one exception of "No half measures" in
-  `.claude/CLAUDE.md`, which holds its wording.
+- File a todo that names the condition that brings it back.
 - When the condition holds, resume the plan from the halted task with a continuation agent, as Checkpoint returns says.
   The resumed run replaces the halted SUMMARY.
 - A UAT gap that waits on such an event is recorded the same way.
@@ -237,7 +234,7 @@ At the same phase start, re-select the agent skills with the `select-agent-skill
 
 ## Shipping a phase
 
-- `/gsd-ship` is for phases only (`.claude/CLAUDE.md`, "Working Rules").
+- `/gsd-ship` is for phases only.
 - The merge waits for the check of "Verification before the merge" above.
 - At `ship:pre`, the `reconcile-knowledge` capability injects the reconciliation. When the doctor step
   `gsd-capabilities` warns for this checkout, install the capability first (`docs/tooling.md`, "Knowledge
@@ -246,8 +243,6 @@ At the same phase start, re-select the agent skills with the `select-agent-skill
   below.
 
 ## Shipping a quick-task or docs branch
-
-This is the procedure behind the shipping rule of `.claude/CLAUDE.md`, "Working Rules".
 
 1. Push the `gsd/phase-<N>-<slug>` branch.
 2. Run `gh pr create` with a Summary section, a Verification section and the Claude Code footer. Keep `owner/repo#N`
@@ -295,8 +290,8 @@ Until the pull request merges, two rules hold.
 
 ## Leaving a worktree
 
-While the session sits in a worktree, git in the main checkout is refused (`.claude/CLAUDE.md`, "Working Rules"), so
-take these steps yourself once the pull request has merged.
+While the session sits in a worktree, the sandbox refuses git aimed at the main checkout, so take these steps yourself
+once the pull request has merged.
 
 1. Leave the worktree with `ExitWorktree` (`action: remove`). Pass `discard_changes: true` only when its branch is
    already squash-merged.

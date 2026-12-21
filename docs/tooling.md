@@ -313,18 +313,21 @@ staged files, so it does not replace the script. Commit first and then run:
 mise x -- scripts/lint.sh
 ```
 
-- **Steps.** Fifteen, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
+- **Steps.** Sixteen, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
   `latin-script` (letters outside the Latin script in every tracked file, see **Latin script** below),
   `claude-tracking` (every file under `.claude/skills/` is tracked and every tracked skill directory has its
   `SKILL.md`, and no file under `.claude/` is tracked against `.gitignore`, see **Tracked Claude Code files** below),
   `claude-md` (the generated sections of `.claude/CLAUDE.md` against their sources, see **Generated CLAUDE.md
-  sections** below), `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below),
-  `eol` (line endings and attributes, checked on a copy of the index), `renovate` (validates the configuration, then
+  sections** below), `claude-md-citations` (a project skill that quotes the name of a section or rule of the
+  hand-written part of `.claude/CLAUDE.md`, see
+  [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md#what-the-citation-check-reads)),
+  `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below), `eol` (line endings
+  and attributes, checked on a copy of the index), `renovate` (validates the configuration, then
   checks each of its pull request notes against the note rule of the update-dependencies skill), `compose` (validates
   the compose files) and `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the
-  environment of a runner, see **Shell tests** below). Each step but `latin-script`, `claude-tracking`, `claude-md` and
-  `link-cycles` holds the command that the job ran as a separate workflow step before 2026-12-10, and `renovate` also
-  runs its note check after that command. Name steps to run only those, for example
+  environment of a runner, see **Shell tests** below). Each step but `latin-script`, `claude-tracking`, `claude-md`,
+  `claude-md-citations` and `link-cycles` holds the command that the job ran as a separate workflow step before
+  2026-12-10, and `renovate` also runs its note check after that command. Name steps to run only those, for example
   `mise x -- scripts/lint.sh typos vale`; they still run in the order above. `--skip <step>` runs every step except the
   named one (repeatable, and not combined with step names); the output and the summary name each excluded step. `--list`
   prints the step ids and `--print-tools` prints the mise tools the job installs.
@@ -466,8 +469,9 @@ mise x -- scripts/lint.sh
   tool list differs from the `install_args` of the Lint job, when the job's two `scripts/lint.sh --ci` invocations stop
   covering every step once, when the token reaches a step other than `zizmor`, or when the workflow step that fetches
   the pinned GSD changes (it checks that step against the real workflow). It checks every step with fake tools, except
-  that the `latin-script` cases run the real `rg` and `jq` on fixture repositories, the `link-cycles` cases run the real
-  `awk` and `sort` on them, and the `claude-md` cases use a fake `node` as the generator. The allowlist of that step
+  that the `latin-script` cases run the real `rg` and `jq` on fixture repositories, the `link-cycles` and
+  `claude-md-citations` cases run the real `awk` and `sort` on them, and the `claude-md` cases use a fake `node` as the
+  generator. The allowlist of that step
   lives under the governed `governance/` directory.
 - **Not part of it.** Qodana runs separately, through `scripts/qodana.sh` (see [Qodana](#qodana)).
 

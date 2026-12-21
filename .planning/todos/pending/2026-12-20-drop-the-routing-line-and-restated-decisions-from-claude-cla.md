@@ -37,3 +37,8 @@ waiting rule".
 
 Depends on "Split shipping, CI triage and outside changes out of orchestrate-gsd" (the skill then cites CLAUDE.md one
 way). Verification: `mise x -- scripts/lint.sh` (claude-md and link-cycles steps). Size S.
+
+Note of 2026-12-21 (quick task 261221-nx7): `orchestrate-gsd` no longer cites a rule of `.claude/CLAUDE.md`, and ADR-0029
+(amendment of 2026-12-21) forbids a skill to cite one, so the parenthesis of the Depends line no longer holds. The same
+amendment lets a rule of `.claude/CLAUDE.md` point to the skill that holds its procedure; the Worktree procedures
+bullet is judged against it when this todo is done.
