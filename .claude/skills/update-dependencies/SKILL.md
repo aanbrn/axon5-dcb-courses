@@ -29,9 +29,8 @@ an older base. Let Renovate rebase it before the merge:
 2. Tick the rebase/retry checkbox of the pull request body. Its line carries the marker `<!-- rebase-check -->`.
    Read the body with `gh pr view <N> --json body --jq .body` into a file, change `[ ]` to `[x]` on that line only, and
    write it back with `gh pr edit <N> --body-file <file>`.
-3. Wait until the head commit differs from the one of step 1, as the Working Rule "Operating a tool" of
-   `.claude/CLAUDE.md` says. Renovate acts on its next run. Never merge on the checks of the head from before its
-   rebase, because they ran on the old base.
+3. Wait until the head commit differs from the one of step 1. Renovate acts on its next run, and no command blocks
+   until then. Never merge on the checks of the head from before its rebase, because they ran on the old base.
 4. Wait for the required checks of the new head with `gh pr checks <N> --required --watch`.
 5. Merge with `gh pr merge <N> --squash` once the author has approved the pull request by name.
 

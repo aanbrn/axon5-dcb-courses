@@ -41,3 +41,7 @@ command, and with a loop that has an upper bound where neither exists, such as f
 `verify-before-commit` keeps the gate mechanics and does not cite the rule, because `.claude/CLAUDE.md` links to the
 skill and a link back would close a cycle. `update-dependencies` cites the Working Rule. The plan is in
 `.planning/quick/261221-k4z-give-the-verification-waiting-and-suppre/`.
+
+Change of 2026-12-21: `update-dependencies` does not cite the Working Rule after all. The author decided that a skill
+never cites a rule of `.claude/CLAUDE.md`, which every session loads; step 3 says what to wait for and leaves how to wait
+to the Working Rule. Todo "A skill never cites a rule of .claude/CLAUDE.md" covers the remaining citations.
