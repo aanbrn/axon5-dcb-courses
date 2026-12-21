@@ -18,7 +18,7 @@ axon = "5.4.3"
 testcontainers = "2.0.5"
 # Aligned explicitly through :platform and free to move ahead of the version Spring Boot manages
 # (fixes and security releases need not wait for a Spring Boot release); CI checks compatibility.
-jackson = "3.3.0"
+jackson = "3.3.1"
 # Not in any imported BOM, so :platform constrains it explicitly. Generates the UUIDv7 values behind entity IDs.
 java-uuid-generator = "5.2.0"
 # Not in any imported BOM, so :platform constrains it explicitly. Runs the architecture rules of :architecture-rules and :code-rules.
