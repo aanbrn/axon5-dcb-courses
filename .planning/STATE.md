@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-20T12:17:31.254Z"
-last_activity: 2026-12-20
+last_updated: "2026-12-21T00:55:50.402Z"
+last_activity: 2026-12-21
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: e28d2bea7080e60e7a0fc502aeac360acd60f3ff
+state_head: 96ac7df5fbb702091e82dd1990448a7e430f2b6f
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-20 - Completed quick task 261220-ovo: Make validation, the cheaper plan checker and the Renovate note rule permanent
+Last activity: 2026-12-21 - Completed quick task 261221-9zi: Survey agent skills, part 2 (select-agent-skills)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -148,7 +148,6 @@ Recent decisions affecting current work:
 - [2026-12-07] [tooling] Re-enable Gradle lock file maintenance with a seven-day cooldown when Gradle lockfiles land — [todo file](.planning/todos/pending/2026-12-07-re-enable-gradle-lock-file-maintenance-with-a-seven-day-cool.md)
 - [2026-12-09] [tooling] Adopt the Feature-Sliced Design skill and the frontend agent skills — [todo file](.planning/todos/pending/2026-12-09-adopt-the-feature-sliced-design-skill-and-frontend-skills.md)
 - [2026-12-10] [planning] Plan Phase 4 and review its plans with Codex — [todo file](.planning/todos/pending/2026-12-10-plan-phase-4-and-review-its-plans-with-codex.md)
-- [2026-12-10] [tooling] Survey agent skills with an architecture track and A/B trials — [todo file](.planning/todos/pending/2026-12-10-survey-agent-skills-with-an-architecture-track-and-a-b-trial.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-12] [tooling] Check that every project skill is assigned to agents or kept for the main session — [todo file](.planning/todos/pending/2026-12-12-check-that-every-project-skill-is-assigned-to-agents-or-kept.md)
 - [2026-12-15] [planning] Decide the Mode line of phases 4-13 before planning phase 4 — [todo file](.planning/todos/pending/2026-12-15-decide-the-mode-line-of-phases-4-13-before-planning-phase-4.md)
@@ -170,6 +169,7 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Cite ADR-0041 in governance/governed-paths.txt and drop its consumer list — [todo file](.planning/todos/pending/2026-12-20-cite-adr-0041-in-governance-governed-paths-txt-and-drop-its.md)
 - [2026-12-20] [tooling] Declare one repositoryRoot extension for the convention plugins — [todo file](.planning/todos/pending/2026-12-20-declare-one-repositoryroot-extension-for-the-convention-plug.md)
 - [2026-12-20] [ci] Derive the Qodana module directories from the settings project list — [todo file](.planning/todos/pending/2026-12-20-derive-the-qodana-module-directories-from-the-settings-proje.md)
+- [2026-12-20] [docs] Document the CI secrets and how to rotate them — [todo file](.planning/todos/pending/2026-12-20-document-the-ci-secrets-and-how-to-rotate-them.md)
 - [2026-12-20] [tooling] Drop the back-mention and stale CLI stamps from independent-reviews — [todo file](.planning/todos/pending/2026-12-20-drop-the-back-mention-and-stale-cli-stamps-from-independent.md)
 - [2026-12-20] [tooling] Drop the copied spike sources from the spike-findings skill — [todo file](.planning/todos/pending/2026-12-20-drop-the-copied-spike-sources-from-the-spike-findings-skill.md)
 - [2026-12-20] [docs] Drop the link back to the README from .github/SECURITY.md — [todo file](.planning/todos/pending/2026-12-20-drop-the-link-back-to-the-readme-from-github-security-md.md) — Needs Keep the words, drop the link.
@@ -225,6 +225,7 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Reduce scripts/doctor.sh to environment checks without internal copies — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-doctor-sh-to-environment-checks-without-inter.md)
 - [2026-12-20] [ci] Reduce scripts/lint.sh to a launcher of separate check scripts — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-lint-sh-to-a-launcher-of-separate-check-scrip.md)
 - [2026-12-20] [planning] Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR — [todo file](.planning/todos/pending/2026-12-20-reduce-the-key-decision-rows-of-planning-project-md-to-decis.md)
+- [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Register the decision recorder through one function — [todo file](.planning/todos/pending/2026-12-20-register-the-decision-recorder-through-one-function.md)
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
 - [2026-12-20] [ci] Rename apply-github-settings.sh to github-settings.sh with one usage and section list — [todo file](.planning/todos/pending/2026-12-20-rename-apply-github-settings-sh-to-github-settings-sh-with-o.md)
@@ -597,6 +598,9 @@ Recent decisions affecting current work:
 | 311 | ADR-0029: file a copied piece of knowledge as one todo at its owner | 2026-12-20 | 9937d605 | — |
 | 312 | Skip Spring Boot 4.2.0 in Renovate and wait for 4.2.1 | 2026-12-20 | 81b96916 | — |
 | 261220-ovo | Make validation, the cheaper plan checker and the Renovate note rule permanent | 2026-12-20 | e28d2bea | [261220-ovo-make-validation-the-cheaper-plan-checker](./quick/261220-ovo-make-validation-the-cheaper-plan-checker/) |
+| 314 | Record UP-0036, the upstream request for a default --validate in quick tasks (open-gsd/gsd-core#7297) | 2026-12-20 | a025340e | — |
+| 261220-rqq | Survey agent skills, part 1: selection criteria, survey record with the architecture track, shortlist and the approved A/B trials (all four candidates rejected) | 2026-12-21 | ba5515bc | [261220-rqq-survey-agent-skills-and-settle-the-skill](./quick/261220-rqq-survey-agent-skills-and-settle-the-skill/) |
+| 261221-9zi | Survey agent skills, part 2: the select-agent-skills skill owns the per-phase re-selection; survey todo closed | 2026-12-21 | 96ac7df5 | [261221-9zi-settle-who-re-selects-the-agent-skill-se](./quick/261221-9zi-settle-who-re-selects-the-agent-skill-se/) |
 
 ## Deferred Items
 

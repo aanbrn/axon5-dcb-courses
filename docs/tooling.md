@@ -694,8 +694,9 @@ targets before anything changes.
 ## Claude Code skills
 
 Each third-party skill is vetted and approved before it is enabled, and the Survey below records the verdict for every
-candidate. [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#skills-d-40-aidev-01) owns the vetting, the survey
-scope and the plugin rules.
+candidate of each technology area.
+[ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#skills-d-40-aidev-01) owns the vetting, the survey scope and
+the plugin rules.
 
 ### How skills are installed
 
@@ -774,6 +775,27 @@ Every candidate is judged on the same points:
 4. No auto-update.
 5. What it can read or run, once enabled.
 6. Explicit author approval, recorded in the pull request.
+
+A candidate that passes those six points is then selected by these criteria:
+
+7. Search catalogues, official vendor repositories, GitHub and marketplaces thoroughly, and read a candidate at its
+   source, not from a listing.
+8. State for each candidate what it adds beyond the model's own knowledge.
+9. Default to reject.
+10. Prefer one strong skill over several that overlap.
+11. Propose replacing an installed skill when a better one exists.
+12. Re-select the skill set at the start of every phase.
+
+Four more criteria cover cases that the points above leave open:
+
+13. Reject a skill that needs a project note overriding most of it. The `transaction-consistency-designer` verdict
+    under [Kotlin backend skills](#kotlin-backend-skills) is the precedent.
+14. Count every skill that a plugin loads, because a plugin cannot be enabled for one skill alone.
+15. A candidate that forbids a term the project uses, such as "boundary" in the DCB consistency boundary, needs a
+    project note or is rejected.
+16. Judge a candidate by whether it changes what the agent proposes. An A/B trial measures that against a checklist,
+    and the author confirms the result
+    ([ADR-0044](adr/0044-findings-by-meaning-and-clarity-by-the-author.md)).
 
 For a conflict between third-party guidance and the project's own, see the Caveat of
 [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#vendored-skill-author-decision-of-2026-11-25-amending-aidev-01-and-aidev-03).

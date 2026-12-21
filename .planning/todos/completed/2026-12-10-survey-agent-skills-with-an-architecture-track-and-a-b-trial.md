@@ -7,6 +7,8 @@ files:
   - docs/tooling.md
   - .planning/config.json
   - .claude/skills/
+completed: 2026-12-21
+status: completed
 ---
 
 ## Problem
@@ -44,3 +46,13 @@ needed, and the author supplied it. The installed skill set is also never re-sel
   existing modules.
 - Run the A/B trials only after the author has seen the shortlist.
 - Order: after the learnings extraction, before Phase 4 planning.
+
+## Outcome
+
+Done in two quick tasks on the branch `gsd/phase-4-skills-survey`. Quick task 261220-rqq (2026-12-20) added Review
+criteria 7 to 16 to `docs/tooling.md`, wrote the survey page `docs/agent-skills-survey.md` with its architecture track,
+and ran trials T1, T3, T4 and T6. The author rejected all four candidates (decision 8), so nothing was adopted. Quick
+task 261221-9zi (2026-12-21) created the select-agent-skills skill, which owns the re-selection at every phase and the
+trial instrument, and orchestrate-gsd cites it. The two quick tasks are recorded in
+`.planning/quick/261220-rqq-survey-agent-skills-and-settle-the-skill/` and
+`.planning/quick/261221-9zi-settle-who-re-selects-the-agent-skill-se/`.

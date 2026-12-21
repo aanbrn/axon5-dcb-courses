@@ -26,8 +26,9 @@ The question is where they live until the plugin arrives, and on what terms.
 
 - Tracking each project skill in `.claude/skills/` until the plugin of AIDEV-02 exists (chosen on 2026-11-30 for
   `verify-touched-modules`, and on the same terms on 2026-12-10 for `upstream-contribution`, `orchestrate-gsd` and
-  `reconcile-knowledge`, on 2026-12-12 for `writing-for-readers`, on 2026-12-17 for `codebase-map-citations` and on
-  2026-12-19 for `independent-reviews`, `update-dependencies` and `complete-hand-made-pull-request`).
+  `reconcile-knowledge`, on 2026-12-12 for `writing-for-readers`, on 2026-12-17 for `codebase-map-citations`, on
+  2026-12-19 for `independent-reviews`, `update-dependencies` and `complete-hand-made-pull-request` and on 2026-12-20
+  for `select-agent-skills`).
 - Building the plugin now, ahead of Phase 8 (weighed on 2026-11-30).
 - A directory outside `.claude/` that only GSD's `agent_skills` reads (weighed on 2026-11-30).
 - Keeping the content of the three skills of 2026-12-10 in Claude Code memory on one machine (weighed on 2026-12-10).
@@ -47,7 +48,7 @@ Each project skill is a project-owned `SKILL.md` under `.claude/skills/<name>/`,
 the tracked `.claude/` files of ADR-0014 until the plugin of AIDEV-02 exists. A further project skill before the plugin
 is admitted on the same terms by a decision of the author that this ADR records.
 
-The amendment: AIDEV-02 names the nine skills below as an interim exception, and AIDEV-03 covers the project skills as a
+The amendment: AIDEV-02 names the ten skills below as an interim exception, and AIDEV-03 covers the project skills as a
 group. `.planning/REQUIREMENTS.md` says so.
 
 ### The admitted skills
@@ -98,6 +99,12 @@ group. `.planning/REQUIREMENTS.md` says so.
   skill, and Claude Code loads this one by its description when the maintainer asks to review, merge or complete one. No GSD agent loads it through `agent_skills`, because the orchestrating session
   runs it and hands the planner and the executors the proposal as marked data. The author decided this on 2026-12-19
   through quick batch 261219-gtj.
+- **`select-agent-skills` (2026-12-20).** A single `SKILL.md`: how the orchestrating session re-selects the agent skill
+  set at every phase, with the trial instrument. No admitted skill fits: `orchestrate-gsd` holds refinements of GSD
+  workflows, and a survey method with a trial instrument would give it a second reason to change (ADR-0029, rule 1).
+  The instrument sat on a page for people, where an agent finds it only when it knows to open it (ADR-0048). The author
+  chose a skill over a section of `orchestrate-gsd` on 2026-12-20 (decision 7 of the agent skills survey). The
+  description of the skill owns its scope, so this bullet restates none of its steps.
 
 ### Controls
 
@@ -177,6 +184,8 @@ plugin reference and the exception goes.
 - Updated on 2026-12-19 (recorded by quick task 261219-p73): the scope of `reconcile-knowledge` widened to the steps of
   adding a project skill, which moved there from `docs/tooling.md` (ADR-0048), as the author decided through item
   261219-p73 of quick batch 261219-p70. The rule, the controls and the exit did not change.
-- Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17 and 2026-12-19. Requirements:
+- Updated on 2026-12-21 (recorded by quick task 261221-9zi): the author admitted `select-agent-skills` on 2026-12-20
+  on the terms above. The rule, the controls and the exit did not change.
+- Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19 and 2026-12-20. Requirements:
   AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.
