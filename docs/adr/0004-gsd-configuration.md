@@ -450,8 +450,8 @@ Cost: a check costs more than on `haiku`. The author accepted this with the `--v
 
 ### Decision: Codex is the default cross-AI reviewer
 
-Four keys under `review` are set: `default_reviewers` is `["codex"]`, `models.codex` is `"gpt-6.2-sol"`,
-`effort.codex` is `"high"` and `context_window_tokens.codex` is `500000`. `review.parallel_lanes` and
+Four keys under `review` are set: `default_reviewers`, `models.codex`, `effort.codex` and
+`context_window_tokens.codex`, and `.planning/config.json` holds their values. `review.parallel_lanes` and
 `review.timeouts.codex` stay unset. The author decided on 2026-12-10 that Codex is the default reviewer and approved
 sending planning artifacts and drafts to OpenAI through it.
 
@@ -461,17 +461,20 @@ Why: an independent model family should review the plans in `/gsd-review --phase
 "Reviews", lists every review mechanism of the project.
 
 - The model and the effort are pinned (author decision, 2026-12-10), so a review does not depend on the configuration
-  of the machine that runs it, and the window below belongs to the model this file names. GSD passes
-  `--model gpt-6.2-sol` and `-c model_reasoning_effort=high`. `codex exec --help` of codex-cli 0.175.0 marks `-c` as
-  deprecated but has no dedicated effort option, so the lane uses it until Codex offers one. REVIEWS.md records the
-  model with a `(reasoning=high)` suffix. A new model is a manual change of `models.codex` and the window together;
-  Renovate does not track model names.
+  of the machine that runs it, and the window below belongs to the model that `models.codex` names. GSD passes the
+  model as `--model` and the effort as `-c model_reasoning_effort`. `codex exec --help` of codex-cli 0.175.0 marks
+  `-c` as deprecated but has no dedicated effort option, so the lane uses it until Codex offers one. REVIEWS.md
+  records the model with the effort as a `(reasoning=<effort>)` suffix. A new model is a manual change of
+  `models.codex` and the window together; Renovate does not track model names.
 - The window. The lane assumes 272,000 tokens and refuses a prompt above 65% of it, never trimming it. The prompt holds
   the first 80 lines of PROJECT.md, the roadmap section of the phase and every PLAN, CONTEXT and RESEARCH file of the
   phase, plus REQUIREMENTS.md. Phase 3 measured 884,383 characters, about 221,000 tokens by GSD's estimate (characters
   divided by 4), which the default cap of 176,800 tokens would refuse. The model cache of the CLI
-  (`~/.codex/models_cache.json`, fetched on 2026-12-10) gives gpt-6.2-sol a `context_window` of 500000, so the cap
-  becomes 325,000 tokens.
+  (`~/.codex/models_cache.json`, fetched on 2026-12-10) gives the pinned model a `context_window` of 500000, so the
+  cap becomes 325,000 tokens. The CLI sets a lower limit: it refuses a turn whose input exceeds 1,048,576 characters
+  (`input_too_large`, quick task 261215-fy2), 262,144 tokens by the same estimate. A prompt between the two limits
+  passes GSD and fails in the CLI, so 262,144 tokens is the effective limit of the lane, and a phase of Phase 3's
+  size fits.
 - Parallel lanes and the timeout stay unset. One lane has nothing to run in parallel, and the lane floor of 20 minutes
   matches the workflow's own guidance.
 - `.claude/settings.json` sets `env.BASH_MAX_TIMEOUT_MS` to `"1800000"` (30 minutes). Claude Code caps a foreground Bash
@@ -570,6 +573,11 @@ Why: an independent model family should review the plans in `/gsd-review --phase
 - Updated on 2026-12-21 (recorded by quick task 261221-f3l): the verification skill of the executor and the code fixer
   is named `verify-before-commit`, after the author renamed it from `verify-touched-modules` on 2026-12-20 (ADR-0043).
   `.planning/config.json` and `governance/gsd-config-policy.json` name its new directory. No decision changed.
+- Updated on 2026-12-21 (recorded by quick task 261221-hto): the Codex decision names the keys under `review` but no
+  longer their values, which `.planning/config.json` holds and `governance/gsd-config-policy.json` pins, so no other
+  text restates them (ADR-0029, rule 2). The limit that the Codex CLI sets on the input of a turn moved here from
+  `docs/tooling.md`, section "Reviews", which now cites this decision for the limits of the lane. No decision
+  changed.
 
 ### When to revisit
 
