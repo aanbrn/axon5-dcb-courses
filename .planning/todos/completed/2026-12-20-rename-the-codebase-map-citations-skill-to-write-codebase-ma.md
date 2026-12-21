@@ -6,6 +6,8 @@ severity: minor
 files:
   - .claude/skills/codebase-map-citations/SKILL.md:3
   - .claude/skills/codebase-map-citations/SKILL.md:22
+completed: 2026-12-21
+status: completed
 ---
 
 ## Problem
@@ -22,3 +24,11 @@ CLAUDE.md).
 
 Depends on "Make .gitignore the one list of tracked project skills". Verification: `git grep -n codebase-map-citations`
 finds only records; `mise x -- scripts/lint.sh`; `scripts/test-doctor.sh`. Size M.
+
+## Outcome
+
+Done in quick task 261221-vds (2026-12-21) on the branch `gsd/phase-4-skill-renames`. The skill lives at
+`.claude/skills/write-codebase-map/SKILL.md`. The `.gitignore` exception, `agent_skills` of `gsd-codebase-mapper` (with
+its policy), ADR-0043, ADR-0004, the survey page and every live citation name it, and the old name remains only in
+records, dated notes and the renamed-from cell of the survey page. The plan and the summary are in
+`.planning/quick/261221-vds-rename-two-project-skills-work-plan-unit/`.
