@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-21T15:10:01.089Z"
+last_updated: "2026-12-21T16:29:30.341Z"
 last_activity: 2026-12-21
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 431ec2a43ece2783678b8fe960a5faf9da81876d
+state_head: bdf4d51cfcd5e39e5602c21007e017530fe70efd
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-21 - Completed quick task 261221-tz3: Check that every project skill is assigned to agents or listed with its reason (skill-mapping lint step)
+Last activity: 2026-12-21 - Completed quick task 261221-vds: Rename complete-hand-made-pull-request to handle-outside-pull-request and codebase-map-citations to write-codebase-map
 
 Progress: [██░░░░░░░░] 23%
 
@@ -225,8 +225,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [backend] Rename retry/ConflictRetry.kt after its main declaration — [todo file](.planning/todos/pending/2026-12-20-rename-retry-conflictretry-kt-after-its-main-declaration.md)
 - [2026-12-20] [ci] Rename scripts/adr/shape-check.sh to check-coming-from-aggregates.sh — [todo file](.planning/todos/pending/2026-12-20-rename-scripts-adr-shape-check-sh-to-check-coming-from-aggre.md)
 - [2026-12-20] [backend] Rename SubscriptionId to SubscriptionKey — [todo file](.planning/todos/pending/2026-12-20-rename-subscriptionid-to-subscriptionkey.md)
-- [2026-12-20] [tooling] Rename the codebase-map-citations skill to write-codebase-map — [todo file](.planning/todos/pending/2026-12-20-rename-the-codebase-map-citations-skill-to-write-codebase-ma.md)
-- [2026-12-20] [tooling] Rename the complete-hand-made-pull-request skill to handle-outside-pull-request — [todo file](.planning/todos/pending/2026-12-20-rename-the-complete-hand-made-pull-request-skill-to-handle-o.md)
 - [2026-12-20] [docs] Rename the file of ADR-0011 to its title — [todo file](.planning/todos/pending/2026-12-20-rename-the-file-of-adr-0011-to-its-title.md)
 - [2026-12-20] [backend] Rename the subscribe and unsubscribe results after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-results-after-their-com.md)
 - [2026-12-20] [backend] Rename the subscribe and unsubscribe slice packages after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-slice-packages-after-th.md)
@@ -599,6 +597,7 @@ Recent decisions affecting current work:
 | 261221-nx7 | A skill never cites a rule of .claude/CLAUDE.md, and a lint step enforces it | 2026-12-21 | be2f22c2 | [261221-nx7-a-skill-never-cites-a-rule-of-claude-cla](./quick/261221-nx7-a-skill-never-cites-a-rule-of-claude-cla/) |
 | 261221-q5e | Move the steps of adding a project skill into a new add-project-skill skill | 2026-12-21 | 68f3f112 | [261221-q5e-move-the-steps-of-adding-a-project-skill](./quick/261221-q5e-move-the-steps-of-adding-a-project-skill/) |
 | 261221-tz3 | Check that every project skill is assigned to agents or listed with its reason (skill-mapping lint step) | 2026-12-21 | 431ec2a4 | [261221-tz3-check-that-every-project-skill-is-assign](./quick/261221-tz3-check-that-every-project-skill-is-assign/) |
+| 261221-vds | Rename complete-hand-made-pull-request to handle-outside-pull-request and codebase-map-citations to write-codebase-map | 2026-12-21 | bdf4d51c | [261221-vds-rename-two-project-skills-work-plan-unit](./quick/261221-vds-rename-two-project-skills-work-plan-unit/) |
 
 ## Deferred Items
 
