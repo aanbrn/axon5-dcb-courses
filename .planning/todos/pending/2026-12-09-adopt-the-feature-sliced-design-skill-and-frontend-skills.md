@@ -19,17 +19,21 @@ TanStack Query or Redux placement, references and evals). The frontend batch of 
 with it: `react-best-practices`, `vite`, `vitest`, `pnpm` and `playwright`, each taken from its licensed upstream
 repository rather than from the unlicensed catalog snapshot.
 
-Blocker: feature-sliced/skills has no license file at all (repository root and skill directory, checked 2026-12-09),
-so its files cannot be vendored into this MIT/REUSE repository.
+Blocker: the README of feature-sliced/skills has said MIT since 2026-03-07, but the repository has no `LICENSE` file
+(repository root and skill directory, never present; pull request #1 promised one, checked 2026-12-21), so no
+copyright holder exists to record in `REUSE.toml` and `NOTICE`, and MIT requires the copyright notice with every copy.
+The files cannot be vendored into this MIT/REUSE repository until the maintainers add the file. Asked on 2026-12-21 in
+https://github.com/feature-sliced/skills/issues/22 (root `LICENSE`, and a copy inside `feature-sliced-design/`,
+because installing the skill copies only that directory). Comes back when the issue is answered or the file lands.
 
 Related: the open frontend state-management choice (todo of 2026-11-27); the skill's TanStack Query and Redux guidance
 must not decide it by default.
 
 ## Solution
 
-- Ask the maintainers of feature-sliced/skills about a license early, through the ADR-0030 upstream steps (search for
-  an existing question first, a short question issue, the author's approval before posting), so the answer is there
-  when the frontend phase starts. Until then, at most a local, uncommitted `npx skills add feature-sliced/skills`.
+- Done 2026-12-21: the licence question is feature-sliced/skills#22. Follow it up when the maintainers answer; take
+  the copyright line of their `LICENSE` into `REUSE.toml` and `NOTICE`. Until then, at most a local, uncommitted
+  `npx skills add feature-sliced/skills`.
 - Before adoption, read each skill in full and check it against the project decisions: the Steiger configuration, the
   FSD layout, the frontend stack choices and the still-open state-management decision; record a caveat or reject the
   skill where it conflicts.
