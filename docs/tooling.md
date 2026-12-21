@@ -892,9 +892,8 @@ these files are tracked. The GSD installation and `settings.local.json` stay ign
 the one list of these files, and the `claude-tracking` step of [Lint](#lint) checks the tree against it.
 
 **Adding a project skill.** The author admits each project skill
-([ADR-0043](adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md)). To add one, ask Claude Code. The
-reconcile-knowledge skill holds the steps, among them the places that change together and the regeneration of
-`.claude/CLAUDE.md`, and you approve the new skill in the pull request.
+([ADR-0043](adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md)). To add one, ask Claude Code, which
+follows the add-project-skill skill, and approve the new skill in the pull request.
 
 ## Upstream pull request review
 

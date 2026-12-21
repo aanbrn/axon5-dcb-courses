@@ -35,3 +35,9 @@ Note of 2026-12-21 (quick task 261221-htl): ADR-0043 no longer says which agents
 why no GSD agent loads `complete-hand-made-pull-request` is decision D-04 of quick task 261219-gtp
 (`.planning/quick/261219-gtp-add-a-project-skill-for-completing-a-hand-made-pull-request/261219-gtp-PLAN.md`); the
 main-session-only list of this todo carries that reason.
+
+Note of 2026-12-21 (quick task 261221-q5e): the steps of adding a project skill now live in the `add-project-skill`
+skill, so the step of this todo's Solution that names the agent assignment goes there, with both files of ADR-0004.
+`add-project-skill` is kept for the main session: adding a skill starts with the author's admission decision, which is
+taken with the author in the main session, and it is a rare procedure, so a mapped skill would cost context in every
+spawn of its agent. The main-session-only list of this todo carries that reason.

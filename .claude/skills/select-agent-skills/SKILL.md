@@ -15,7 +15,7 @@ Each rule has one owner, and this skill cites the owner and never restates the r
   applies, and the re-selection at the start of every phase (criterion 12).
 - ADR-0014: the admission, pinning and vendoring of a third-party skill, and the revisit of a deferred verdict when its
   phase starts.
-- ADR-0043 and the `reconcile-knowledge` skill, section "Adding a project skill": the admission of a project skill.
+- ADR-0043: the admission of a project skill, which the `add-project-skill` skill carries out.
 - ADR-0004: which GSD agent loads which skill.
 - ADR-0044: a model gives findings only, and the author alone confirms a verdict.
 - `docs/agent-skills-survey.md`: the record of every re-selection so far.
@@ -112,7 +112,7 @@ Propose a verdict for every installed skill and every candidate, with its eviden
 (ADR-0044), and nothing is added, replaced, dropped or wired before that. After the confirmation:
 
 - A third-party skill is admitted as ADR-0014 decides.
-- A project skill is admitted as ADR-0043 decides, through the steps of the `reconcile-knowledge` skill.
+- A project skill is admitted as ADR-0043 decides, through the `add-project-skill` skill.
 - A change of `agent_skills` is a change of the GSD configuration (ADR-0004).
 - A dropped skill leaves every place that admitted it.
 
