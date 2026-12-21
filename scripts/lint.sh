@@ -725,14 +725,11 @@ step_claude_md() {
 }
 
 # The claude-md-citations step. .claude/CLAUDE.md is loaded into every session, so a project skill never cites one of its
-# rules or sections (ADR-0029 owns the rule and the contract below, with the reasons). The names are read from the file
-# itself, so no list is kept here: the text of every heading and the bold text that opens a line (directly or after
-# `- `, one final . or : removed) in the lines outside the GSD markers, split by the claude-md splitter. A citation is a
-# name enclosed in straight double quotes in a tracked file under .claude/skills/, read paragraph by paragraph (a run of
-# lines that are neither empty nor blank, joined with single spaces), so a name that wraps onto the next line is found.
-# The report names the file, the line where the quote opens and the name, never other file content. The step fails when
-# the file is missing, cannot be split, or yields no name, because it would check nothing; it reads every tracked file
-# with no exclusion list, and a tracked path with a newline fails it, because every printed line starts with the prefix.
+# rules or sections. ADR-0029 owns that rule and the contract of the check: what a name is, what counts as a citation and
+# when the step fails. The code below reads the names from the lines of .claude/CLAUDE.md outside the GSD markers, as the
+# claude-md splitter delimits them, so it keeps no list, and looks for each name in straight double quotes in every
+# tracked file under .claude/skills/, paragraph by paragraph. The report prints paths, line numbers and names only, never
+# file contents, and every line of it starts with the prefix of the step.
 
 # claude_md_citations_names_awk_program: prints the heading texts and bold openings of a Markdown text, one per line.
 claude_md_citations_names_awk_program() {
