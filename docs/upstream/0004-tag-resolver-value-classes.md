@@ -12,7 +12,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/pull/4995",
   ]
 reported: "2026-11-23"
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -252,19 +252,18 @@ The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `8619
   the author confirmed it on 2026-12-11 as a deliberate widening. The reason is consistency inside the contract, not
   parity: without it, a payload with a companion member is tagged while it has no value class property (it goes to
   core) and fails once one is added (this resolver then resolves it itself).
-- Open question to the maintainers: whether tags on static members are intended, asked in
-  [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810) on 2026-12-11. The
-  answer decides whether the support of companion object members stays. MateuszNaKodach answered on 2026-12-17 to keep what core
-  does, which this pull request already does, and asked `smcvb`; the support stays unless `smcvb` decides otherwise.
-- Waiting for `smcvb` (review of 2026-12-17): the direction is the `protected` hook in core that the description of
-  this pull request offered under "Alternatives in core", that the author asked about in comment 7605449155 and that
-  MateuszNaKodach built and prefers. The author decided on 2026-12-18 to go that way: the reflection behaviour of
-  `AnnotationBasedTagResolver` whose intent is open stays in core with the hook, while a copy of the member handling
-  would carry it into a second resolver. `smcvb` had leaned in #5328 towards a Kotlin-specific resolver because the
-  draft #5374 changed the behaviour of core, so the comment asks for his OK first. With the hook, an enum entry is
-  tagged as core tags it and a `@JvmExposeBoxed` getter gives the same tag as the property; until then both rejections
-  above stay. Forum topic 6865 (UP-0032) is a separate question about core, and the comment invites both reviewers
-  there.
+- Question to the maintainers on static members, asked in
+  [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810) on 2026-12-11:
+  answered. MateuszNaKodach answered on 2026-12-17 to keep what core does, and on 2026-12-21 post 4 of topic 6865
+  ([UP-0032](0032-tag-resolver-contract.md)) says that static and companion members are supported and stay. So the
+  support of companion object members stays.
+- Direction of the member handling: the `protected` hook in core that the description of this pull request offered
+  under "Alternatives in core", that the author asked about in comment 7605449155 and that MateuszNaKodach built and
+  prefers. The author decided on 2026-12-18 to go that way: the reflection behaviour of `AnnotationBasedTagResolver`
+  whose intent is open stays in core with the hook, while a copy of the member handling would carry it into a second
+  resolver. MateuszNaKodach chose the hook on 2026-12-21 (section Replies of MateuszNaKodach). The contract changes when
+  #5387 moves to the hook: an enum entry is then tagged as core tags it, and a `@JvmExposeBoxed` getter follows the open
+  point of that section. Until then both rejections above stay.
 
 ## Local CodeRabbit review
 
@@ -3096,3 +3095,57 @@ so `241723f188` is not reviewed yet; the pause stays until that pass, which star
    tagged through core, and update the guide section and the body. If he declines, keep the member handling and accept
    both as core does.
 3. When the team answers in topic 6865: follow the answer in the guide and the tests.
+
+### Merge of AxonIQ/AxonFramework#4995 (2026-12-21)
+
+`smcvb` approved [#4995](https://github.com/AxonIQ/AxonFramework/pull/4995) at 10:40:28Z on 2026-12-21 (review
+6438649839). CodeRabbit finding 4970600634 on `dd4b4d961f` said that a `@JvmStatic` getter of a nullable value class
+property in an `object` threw when it was read with an instance receiver. MateuszNaKodach confirmed it at 12:04:17Z
+(reply 5000851049) and fixed it in `976274051d`, with a test that fails without the fix. He merged the pull request at
+12:22:03Z at head `976274051d` (merge commit `652735362f`, milestone Release 5.5.0). So the two null fixes of #5328,
+`2a317e18c0` and `efc24427c8`, are in `main` with their tests.
+
+The CodeRabbit review of `976274051d` (6439877099, 12:11:32Z) raised two Minor findings on the single getter call that
+`dd4b4d961f` added. That is his own commit, not one of the two co-authored ones, and the pull request merged without a
+change for them. Nothing in the merge asks the author anything, so nothing is answered (ADR-0030). The Workaround and
+Removal criteria of this record do not change: they depend on the resolver of #5387.
+
+### Replies of MateuszNaKodach on AxonIQ/AxonFramework#5387 (2026-12-18 and 2026-12-21)
+
+2026-12-18, 14:35:42Z: inline reply 4978804602 in the thread of 4966347274, to the question "Shall I open that issue?"
+of the reply 4976404063 of the author. He wrote: "Yes please, open it, as an opt-in. `RawBothSidesProbe5387Test` can be
+its starting point." This is a request. It was missing from this record until now and no issue is open as of
+2026-12-21. Its answer is the opened issue, with a reply in that thread that links it (ADR-0030, Answers to maintainer
+responses).
+
+2026-12-18, 14:35:44Z: comment 7843568358 said that he would focus on the forum topic next and get back there. It needs
+no answer.
+
+2026-12-21, 15:18:16Z:
+[comment 7916946431](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7916946431), in full:
+
+> I answered on [the forum](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865/4). For this PR it means the Kotlin resolver should tag what core tags, enum entries and `@JvmExposeBoxed` getters included, so I'd go with the hook. The fixes from the forum then reach this resolver through core.
+
+The reviewer chose the hook. `smcvb`, whose OK the comment of 2026-12-18 asked for, has no comment or review on #5387,
+and #5387 moves to the hook. The answer is post 5 of topic 6865, which the comment links
+([UP-0032](0032-tag-resolver-contract.md) records it), and then the switched pull request itself (ADR-0030, Answer to an
+approach suggestion). No separate comment goes to #5387.
+
+Open point, found by the reviews of 2026-12-21 that UP-0032 records: this comment expects enum entries and
+`@JvmExposeBoxed` getters to be tagged as core tags them, while post 4 expects a `@JvmExposeBoxed` property to give one
+tag, `id`, with the `toString()` of the value class, where core gives such a property one tag per getter today. It is
+settled when #5387 moves to the hook.
+
+State, read at 17:18Z on 2026-12-21: open and not a draft, head `241723f188`, mergeable state `blocked`, reviews
+requested from `schananas`, `hatzlj` and MateuszNaKodach.
+
+### Next steps (2026-12-21)
+
+1. After #5392 merges ([UP-0020](0020-record-component-tag-resolved-twice.md)): the pull request with docs and tests and
+   the five issues that post 5 of topic 6865 promised ([UP-0032](0032-tag-resolver-contract.md)).
+2. Then switch #5387 to the hook. Core keeps deciding which members are tagged, and the Kotlin resolver only decides how
+   the value of a member is read and what its default key is, through the two `protected` methods of the comment of
+   2026-12-18. This settles the open point above. Update the guide section and the body, and triage the CodeRabbit
+   findings in one pass, as decided on 2026-12-18.
+3. Open the opt-in issue that MateuszNaKodach asked for on 2026-12-18, with a reply in its thread. The author decides
+   when.
