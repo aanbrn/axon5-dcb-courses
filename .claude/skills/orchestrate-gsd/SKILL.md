@@ -26,7 +26,7 @@ user story, stop and ask the author. Going past the guard is a deviation. The fi
 2. When the author starts one of these commands without the flag, say so before the workflow goes on and ask whether to
    start it again with `--validate`. The workflow reads its flags only from the command line, and turning the mode on
    inside a run would be a deviation.
-3. The description, and each item of a batch, also names the owner of each rule it touches. The planner derives the
+3. The description, and each item of a batch, names the owner of each rule it touches. The planner derives the
    `must_haves` from this text, and the plan checker and the verifier check against them, so a list of places lets work
    outside the list pass unseen.
 

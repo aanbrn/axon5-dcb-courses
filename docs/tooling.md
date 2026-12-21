@@ -321,7 +321,8 @@ mise x -- scripts/lint.sh
   sections** below), `claude-md-citations` (a project skill that quotes the name of a section or rule of the
   hand-written part of `.claude/CLAUDE.md`, see
   [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md#what-the-citation-check-reads)),
-  `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below), `eol` (line endings and attributes, checked on a copy of the index), `renovate` (validates the configuration, then
+  `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below), `eol` (line endings
+  and attributes, checked on a copy of the index), `renovate` (validates the configuration, then
   checks each of its pull request notes against the note rule of the update-dependencies skill), `compose` (validates
   the compose files) and `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the
   environment of a runner, see **Shell tests** below). Each step but `latin-script`, `claude-tracking`, `claude-md`,

@@ -7,7 +7,7 @@ decision-makers:
     "repository author (direction of 2026-12-19, quick task 261219-bp9)",
     "repository author (decision of 2026-12-19 on the naming question and a second audit, recorded by quick task 261219-syb)",
     "repository author (decision of 2026-12-20 on the grouping of the second audit)",
-    "repository author (decision of 2026-12-21 that a skill never cites .claude/CLAUDE.md, recorded by quick task 261221-nx7)",
+    "repository author (decision of 2026-12-21 on skills citing .claude/CLAUDE.md, quick task 261221-nx7)",
   ]
 ---
 
@@ -414,5 +414,5 @@ A "no" is a finding. It is never a verdict on whether a text is clear, which the
 - Revisit when an artifact kind appears that the three link forms cannot see, or when a record class entry stops being
   a citation-only file. Revisit the code check when Kotlin code names a declaration of another package by its full name
   instead of an import, when Konsist gains a cycle assertion of its own, or when a second JVM language joins the
-  repository. Revisit the citation check when a skill cites a rule of `.claude/CLAUDE.md` without its quoted name, or when
-  a vendored update brings a quote that matches a name by chance.
+  repository. Revisit the citation check when a skill cites a rule of `.claude/CLAUDE.md` without its quoted name, or
+  when a vendored update brings a quote that matches a name by chance.
