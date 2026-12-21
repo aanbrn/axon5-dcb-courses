@@ -7,7 +7,8 @@
 # repositories, because the verdict of that step is theirs too. The claude-md-citations cases run the real git, awk and
 # sort on fixture repositories for the same reason. The renovate cases run the real awk of the note check on
 # fixture `renovate.json5` files, while the config validator of that step stays a fake. The claude-tracking cases run the
-# real git, because the verdict of that step is git's view of the tree. The fake `node` plays the GSD
+# real git, because the verdict of that step is git's view of the tree, and the skill-mapping cases run the real git and
+# jq on fixture repositories for the same reason. The fake `node` plays the GSD
 # generator of the claude-md step: it answers `runtime-identity` and `generate-claude-md` from case files. The PATH of a
 # case holds no perl. Each fake logs its name, its arguments and whether GH_TOKEN is set, and fails when a marker file
 # says so. So the tests prove which command every step runs, that GH_TOKEN and GITHUB_TOKEN reach zizmor
@@ -45,8 +46,8 @@ if [[ ! -e $SYSBIN/rg || ! -e $SYSBIN/jq ]]; then
 fi
 
 # The ids of the steps in CI order, and the tools that fake_tools installs under their own names.
-STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking claude-md'
-STEPS+=' claude-md-citations link-cycles eol renovate compose shell-tests'
+STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking skill-mapping'
+STEPS+=' claude-md claude-md-citations link-cycles eol renovate compose shell-tests'
 FAKE_NAMES='actionlint zizmor shellcheck editorconfig-checker reuse typos vale renovate-config-validator docker gh mise node'
 
 passed=0
@@ -189,7 +190,7 @@ CLAUDE
 # never run, and the untracked GSD installation that the claude-md step runs (an empty file, the fake `node` answers).
 make_repo() {
   local repo=$1
-  mkdir -p "$repo/docs" "$repo/scripts/sub" "$repo/.github/workflows" "$repo/governance" "$repo/.claude"
+  mkdir -p "$repo/docs" "$repo/scripts/sub" "$repo/.github/workflows" "$repo/governance" "$repo/.claude" "$repo/.planning"
   git -C "$repo" init -q -b main
   printf '* text=auto eol=lf\n' >"$repo/.gitattributes"
   printf '# Readme\n' >"$repo/README.md"
@@ -197,6 +198,9 @@ make_repo() {
   printf '{}\n' >"$repo/renovate.json5"
   printf 'name: ci\n' >"$repo/.github/workflows/ci.yml"
   printf '1.0.0\n' >"$repo/governance/gsd-version"
+  # The inputs of the skill-mapping step: nothing is mapped and nothing is listed.
+  printf '{"agent_skills": {}}\n' >"$repo/.planning/config.json"
+  printf '# The skills that no agent loads, each under its reason.\n' >"$repo/governance/unmapped-skills.txt"
   write_claude_md "$repo/.claude/CLAUDE.md"
   cat >"$repo/scripts/test-ok.sh" <<'TEST'
 #!/usr/bin/env bash
@@ -415,7 +419,7 @@ assert_calls "$D" \
 assert_calls "$D" "all pass: docker" '^docker compose config --quiet \[token=\]$'
 assert_eq "all pass: both tracked shell tests ran, the untracked one did not" \
   "$(sort "$D/shell-tests.log" | tr '\n' ' ')" "nested ok "
-assert_out "all pass: summary" '16 steps, 16 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "all pass: summary" '17 steps, 17 passed, 0 failed, 0 skipped, 0 partial'
 assert_out "all pass: latin-script" '^ok +latin-script'
 assert_out "all pass: claude-md-citations" '^ok +claude-md-citations'
 assert_out "all pass: link-cycles" '^ok +link-cycles'
@@ -464,7 +468,7 @@ assert_eq "--skip zizmor: every tool but zizmor, in CI order" "$(called_tools "$
   "actionlint shellcheck editorconfig-checker reuse typos vale node node renovate-config-validator docker"
 assert_out "--skip zizmor: a notice names the excluded step" '^notice: excluded by --skip: zizmor'
 assert_out "--skip zizmor: the summary names the excluded step" '^  excluded by --skip: zizmor$'
-assert_out "--skip zizmor: the summary counts fifteen steps" '15 steps, 15 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "--skip zizmor: the summary counts sixteen steps" '16 steps, 16 passed, 0 failed, 0 skipped, 0 partial'
 run_lint "$D" --ci --skip zizmor --skip typos
 assert_code "--ci --skip zizmor --skip typos" 0
 assert_eq "--skip twice: both are left out" "$(called_tools "$D")" \
@@ -484,8 +488,8 @@ run_lint "$D" --skip zizmor typos
 assert_code "--skip with a step argument" 2
 assert_out "--skip with a step argument: says why" 'cannot be combined'
 run_lint "$D" --skip actionlint --skip zizmor --skip shellcheck --skip editorconfig --skip reuse --skip typos --skip vale \
-  --skip latin-script --skip claude-tracking --skip claude-md --skip claude-md-citations --skip link-cycles --skip eol \
-  --skip renovate --skip compose --skip shell-tests
+  --skip latin-script --skip claude-tracking --skip skill-mapping --skip claude-md --skip claude-md-citations \
+  --skip link-cycles --skip eol --skip renovate --skip compose --skip shell-tests
 assert_code "--skip of every step" 2
 assert_eq "usage errors call no tool" "$(called_tools "$D")" ""
 
@@ -501,7 +505,7 @@ assert_eq "typos fails: every later step still runs" "$(called_tools "$D")" \
   "actionlint zizmor shellcheck editorconfig-checker reuse typos vale node node renovate-config-validator docker"
 assert_out "typos fails: the step result names typos" '^fail +typos'
 assert_out "typos fails: the summary names typos" 'failed steps: typos'
-assert_out "typos fails: summary counts" '16 steps, 15 passed, 1 failed'
+assert_out "typos fails: summary counts" '17 steps, 16 passed, 1 failed'
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Arguments
@@ -1356,6 +1360,121 @@ assert_out "claude-tracking: the ignored file of a SKILL.md-only skill is named"
   '^claude-tracking: \.claude/skills/only holds files .*agents/openai\.yaml'
 assert_out "claude-tracking: the forced file is named too" '^claude-tracking: \.claude/agents/x\.md is tracked'
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Skill mapping: every tracked skill is mapped in agent_skills or listed with a reason, judged with the real git and jq on
+# the fixture repositories of the claude-tracking cases. The fixture tracks the skills whole and only.
+
+# skill_mapping_env <name>: a fresh case directory in D. The configuration maps whole for one agent (with a trailing
+# slash) and holds one global: entry, and the list names only under a reason, so the clean fixture passes.
+skill_mapping_env() {
+  claude_tracking_env "$1"
+  printf '{"agent_skills": {"gsd-executor": [".claude/skills/whole/", "global:plugin:skill"]}}\n' \
+    >"$D/repo/.planning/config.json"
+  printf '# The list.\n\n# Only the main session uses it.\nonly\n' >"$D/repo/governance/unmapped-skills.txt"
+  claude_tracking_commit "$D/repo" "the skill mapping inputs" .planning/config.json governance/unmapped-skills.txt
+}
+
+skill_mapping_env skill-mapping-clean
+mkdir -p "$D/repo/.claude/skills/untracked"
+printf -- '---\nname: untracked\n---\n' >"$D/repo/.claude/skills/untracked/SKILL.md"
+run_lint "$D" skill-mapping
+assert_code "skill-mapping: the clean fixture, a mapped skill, a listed skill and an untracked skill directory" 0
+assert_out "skill-mapping: the clean fixture passes" '^ok +skill-mapping'
+assert_no_out "skill-mapping: the clean fixture has no finding" '^skill-mapping:'
+assert_eq "skill-mapping: the step calls no fake tool" "$(called_tools "$D")" ""
+
+skill_mapping_env skill-mapping-added
+mkdir -p "$D/repo/.claude/skills/added"
+printf -- '---\nname: added\n---\n' >"$D/repo/.claude/skills/added/SKILL.md"
+git -C "$D/repo" add -f -- .claude/skills/added/SKILL.md
+run_lint "$D" skill-mapping
+assert_code "skill-mapping: a staged skill that is neither mapped nor listed" 1
+assert_out "skill-mapping: the skill is named" \
+  '^skill-mapping: \.claude/skills/added is mapped to no agent and not listed in governance/unmapped-skills\.txt$'
+assert_out "skill-mapping: the fix names both files and the list" \
+  '^  map it in agent_skills of \.planning/config\.json and of governance/gsd-config-policy\.json, or list it in governance/unmapped-skills\.txt '
+assert_no_out "skill-mapping: the mapped and the listed skill are not named" 'skills/(whole|only) '
+assert_out "skill-mapping: the step is reported as failed" '^fail +skill-mapping'
+run_lint "$D" --ci skill-mapping
+assert_code "skill-mapping: the same finding under --ci" 1
+assert_out "skill-mapping: the skill is named under --ci" '^skill-mapping: \.claude/skills/added is mapped to no agent'
+
+skill_mapping_env skill-mapping-gone
+printf '\n# A skill that was removed.\ngone\n' >>"$D/repo/governance/unmapped-skills.txt"
+run_lint "$D" skill-mapping
+assert_code "skill-mapping: an entry that names no tracked skill" 1
+assert_out "skill-mapping: the entry is named with its file and line" \
+  '^skill-mapping: governance/unmapped-skills\.txt:7: gone is not a tracked skill$'
+assert_out "skill-mapping: the fix is to remove the entry" '^  remove the entry$'
+
+skill_mapping_env skill-mapping-mapped
+printf '\n# A skill that agent_skills maps.\nwhole\n' >>"$D/repo/governance/unmapped-skills.txt"
+run_lint "$D" skill-mapping
+assert_code "skill-mapping: an entry that names a mapped skill" 1
+assert_out "skill-mapping: the mapped entry is named with its file and line" \
+  '^skill-mapping: governance/unmapped-skills\.txt:7: whole is mapped in agent_skills of \.planning/config\.json$'
+assert_out "skill-mapping: the fix names both configuration files" \
+  '^  remove the entry, or the mapping from both configuration files$'
+
+skill_mapping_env skill-mapping-no-reason
+printf '# The list.\n\n# Only the main session uses it.\nonly\n\nwhole-copy\n' >"$D/repo/governance/unmapped-skills.txt"
+mkdir -p "$D/repo/.claude/skills/whole-copy"
+printf -- '---\nname: whole-copy\n---\n' >"$D/repo/.claude/skills/whole-copy/SKILL.md"
+git -C "$D/repo" add -f -- .claude/skills/whole-copy/SKILL.md
+run_lint "$D" skill-mapping
+assert_code "skill-mapping: an entry after a blank line with no comment above it" 1
+assert_out "skill-mapping: the entry without a reason is named with its line" \
+  '^skill-mapping: governance/unmapped-skills\.txt:6: whole-copy has no reason$'
+assert_out "skill-mapping: the fix says where the reason goes" '^  write the reason in comment lines directly above the entry$'
+assert_no_out "skill-mapping: an entry without a reason is not reported as unmapped" 'is mapped to no agent'
+assert_no_out "skill-mapping: the entry with a reason is not named" 'unmapped-skills\.txt:4:'
+
+skill_mapping_env skill-mapping-run
+printf '# The list.\n\n# One reason for the run.\nonly\nwhole-copy\n' >"$D/repo/governance/unmapped-skills.txt"
+mkdir -p "$D/repo/.claude/skills/whole-copy"
+printf -- '---\nname: whole-copy\n---\n' >"$D/repo/.claude/skills/whole-copy/SKILL.md"
+git -C "$D/repo" add -f -- .claude/skills/whole-copy/SKILL.md
+run_lint "$D" skill-mapping
+assert_code "skill-mapping: two entries that share one reason" 0
+assert_no_out "skill-mapping: a run of entries under one comment has no finding" '^skill-mapping:'
+
+skill_mapping_env skill-mapping-no-key
+printf '{}\n' >"$D/repo/.planning/config.json"
+run_lint "$D" skill-mapping
+assert_code "skill-mapping: a configuration without agent_skills maps nothing" 1
+assert_out "skill-mapping: the skill that the configuration mapped is now named" \
+  '^skill-mapping: \.claude/skills/whole is mapped to no agent'
+
+skill_mapping_env skill-mapping-not-json
+printf 'not json at all\n' >"$D/repo/.planning/config.json"
+run_lint "$D" skill-mapping
+assert_code "skill-mapping: a configuration that is not JSON" 1
+assert_out "skill-mapping: the unreadable configuration is named" \
+  '^skill-mapping: cannot read agent_skills of \.planning/config\.json$'
+assert_no_out "skill-mapping: an unreadable configuration is no pass" '^ok +skill-mapping'
+
+skill_mapping_env skill-mapping-wrong-shape
+printf '{"agent_skills": {"gsd-executor": ".claude/skills/whole"}}\n' >"$D/repo/.planning/config.json"
+run_lint "$D" skill-mapping
+assert_code "skill-mapping: an agent whose skills are no array" 1
+assert_out "skill-mapping: the wrong shape is reported as unreadable" '^skill-mapping: cannot read agent_skills'
+
+skill_mapping_env skill-mapping-no-list
+rm "$D/repo/governance/unmapped-skills.txt"
+run_lint "$D" skill-mapping
+assert_code "skill-mapping: a missing list" 1
+assert_out "skill-mapping: the missing list is named" '^skill-mapping: governance/unmapped-skills\.txt is missing$'
+
+skill_mapping_env skill-mapping-hostile
+hostile_dir=$(printf 'a\nskill-mapping: forged line')
+mkdir -p "$D/repo/.claude/skills/$hostile_dir"
+printf -- '---\nname: hostile\n---\n' >"$D/repo/.claude/skills/$hostile_dir/SKILL.md"
+git -C "$D/repo" add -f -- ".claude/skills/$hostile_dir/SKILL.md"
+run_lint "$D" skill-mapping
+assert_code "skill-mapping: a tracked skill whose directory name holds a newline" 1
+assert_out "skill-mapping: one fixed message names the problem" '^skill-mapping: a tracked path under \.claude/skills/ holds a newline'
+assert_no_out "skill-mapping: the name cannot start a line of its own" '^skill-mapping: forged line'
+
 # Isolation: node runs with PATH, HOME and a GSD_HOME of its own, so no user-level GSD state changes the text.
 D=$TMP/claude-isolation
 make_env "$D"
@@ -1976,11 +2095,11 @@ make_env "$D"
 touch "$D/fail-typos"
 EXTRA_ENV="GITHUB_ACTIONS=true GITHUB_STEP_SUMMARY=$D/summary.md GH_TOKEN=job-token" run_lint "$D" --ci
 assert_code "GitHub Actions" 1
-assert_eq "GitHub Actions: one group per step" "$(grep -c '^::group::' <<<"$OUT")" "16"
-assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<"$OUT")" "16"
+assert_eq "GitHub Actions: one group per step" "$(grep -c '^::group::' <<<"$OUT")" "17"
+assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<"$OUT")" "17"
 assert_out "GitHub Actions: a failed step prints an error" '^::error title=lint::typos failed'
 assert_eq "GitHub Actions: only the failed step prints an error" "$(grep -c '^::error' <<<"$OUT")" "1"
-assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "16"
+assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "17"
 assert_eq "GitHub Actions: the summary row of the failed step" \
   "$(grep -c '^| typos | failed | [0-9]* |$' "$D/summary.md")" "1"
 
