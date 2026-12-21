@@ -12,10 +12,10 @@ files:
   - .claude/skills/orchestrate-gsd/SKILL.md:239
   - .claude/skills/orchestrate-gsd/SKILL.md:252-253
   - .claude/skills/orchestrate-gsd/SKILL.md:274
-  - .claude/skills/complete-hand-made-pull-request/SKILL.md:48
-  - .claude/skills/complete-hand-made-pull-request/SKILL.md:62
-  - .claude/skills/complete-hand-made-pull-request/SKILL.md:68
-  - .claude/skills/complete-hand-made-pull-request/SKILL.md:72-73
+  - .claude/skills/handle-outside-pull-request/SKILL.md:48
+  - .claude/skills/handle-outside-pull-request/SKILL.md:62
+  - .claude/skills/handle-outside-pull-request/SKILL.md:68
+  - .claude/skills/handle-outside-pull-request/SKILL.md:72-73
   - .claude/skills/update-dependencies/SKILL.md:17-19
   - .claude/CLAUDE.md:513
 ---
@@ -25,7 +25,7 @@ files:
 `orchestrate-gsd` states only GSD in its name, but besides the GSD refinements it owns general repository procedures:
 "## Changes to GitHub or a third-party service" (`SKILL.md:111`), "## CI failures" (`:149`), "## Shipping a quick-task
 or docs branch" (`:226`, with the approval and label rules at `:239` and `:252-253`) and "## Leaving a worktree"
-(`:274`). Other skills depend on exactly these sections (`complete-hand-made-pull-request/SKILL.md:48`, `:62`, `:68`,
+(`:274`). Other skills depend on exactly these sections (`handle-outside-pull-request/SKILL.md:48`, `:62`, `:68`,
 `:72-73`), which shows separate purposes. `update-dependencies/SKILL.md:17-19` restates the merge-approval and label
 rules. `SKILL.md:104` repeats the wording of the "No half measures" exception that `.claude/CLAUDE.md:513` holds. This
 breaks questions 1, 2, 3 and 4 of ADR-0029. ADR-0029 audit T-04.
@@ -35,10 +35,10 @@ breaks questions 1, 2, 3 and 4 of ADR-0029. ADR-0029 audit T-04.
 The author decided on 2026-12-20: split out three skills, one for shipping a pull request (quick-task and docs branches,
 label and auto-merge rules, leaving a worktree after the merge), one for CI failure triage, and one for changes to
 GitHub and outside services; `orchestrate-gsd` keeps only the GSD refinements. Each new skill goes through the steps of
-adding a project skill. The dependants (`complete-hand-made-pull-request`, renamed `handle-outside-pull-request` by its
-todo, and `update-dependencies`) cite the new owners; `update-dependencies` keeps only the citation of the approval and
-label rules; the "External waits" section cites the CLAUDE.md rule without its words. The worktree hook hint copied into
-`docs/tooling.md:14-16` is handled by "Trim docs/tooling.md to tool reference and person how-tos".
+adding a project skill. The dependants (`handle-outside-pull-request` and `update-dependencies`) cite the new owners;
+`update-dependencies` keeps only the citation of the approval and label rules; the "External waits" section cites the
+CLAUDE.md rule without its words. The worktree hook hint copied into `docs/tooling.md:14-16` is handled by "Trim
+docs/tooling.md to tool reference and person how-tos".
 
 Depends on "Make .gitignore the one list of tracked project skills" and "Move the steps of adding a project skill into
 add-project-skill". Verification: `mise x -- scripts/lint.sh` (claude-md and link-cycles steps),

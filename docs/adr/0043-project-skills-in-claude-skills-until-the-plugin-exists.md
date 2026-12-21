@@ -27,7 +27,7 @@ The question is where they live until the plugin arrives, and on what terms.
 - Tracking each project skill in `.claude/skills/` until the plugin of AIDEV-02 exists (chosen on 2026-11-30 for
   `verify-before-commit`, and on the same terms on 2026-12-10 for `upstream-contribution`, `orchestrate-gsd` and
   `reconcile-knowledge`, on 2026-12-12 for `writing-for-readers`, on 2026-12-17 for `write-codebase-map`, on
-  2026-12-19 for `independent-reviews`, `update-dependencies` and `complete-hand-made-pull-request` and on 2026-12-20
+  2026-12-19 for `independent-reviews`, `update-dependencies` and `handle-outside-pull-request` and on 2026-12-20
   for `select-agent-skills` and `add-project-skill`).
 - Building the plugin now, ahead of Phase 8 (weighed on 2026-11-30).
 - A directory outside `.claude/` that only GSD's `agent_skills` reads (weighed on 2026-11-30).
@@ -82,7 +82,7 @@ owns what the skill covers, so no entry restates it, and a change of that scope 
   would have given it a second reason to change (ADR-0029, rule 1). On 2026-12-18 an agent missed the Renovate rebase
   procedure that lived only on that page. The author decided this on 2026-12-19 through item 261219-gtl of quick batch
   261219-gtj.
-- **`complete-hand-made-pull-request` (2026-12-19).** ADR-0048 decides how the maintainer's agent handles a pull request
+- **`handle-outside-pull-request` (2026-12-19).** ADR-0048 decides how the maintainer's agent handles a pull request
   from outside the repository, and that an agent procedure lives in a skill. The author decided this on 2026-12-19
   through quick batch 261219-gtj.
 - **`select-agent-skills` (2026-12-20).** No admitted skill fitted: `orchestrate-gsd` held refinements of GSD workflows,
@@ -197,6 +197,10 @@ plugin reference and the exception goes.
   `write-codebase-map` on 2026-12-20, because writing a document of the codebase map is the skill's purpose and citing
   the owner of a rule is one of its three rules (ADR-0029, question 4 of Confirmation). The rule, the controls and the
   exit did not change.
+- Updated on 2026-12-21 (recorded by quick task 261221-vds): the author renamed `complete-hand-made-pull-request` to
+  `handle-outside-pull-request` on 2026-12-20, because the skill handles every pull request from outside the repository,
+  as its title says, and merges one prepared through Claude Code without completing it (ADR-0029, question 4 of
+  Confirmation). The rule, the controls and the exit did not change.
 - Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19 and 2026-12-20. Requirements:
   AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.
