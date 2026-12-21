@@ -6,13 +6,13 @@ severity: minor
 files:
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/unsubscribe/
-  - .planning/codebase/CONVENTIONS.md:21-23
+  - .planning/codebase/CONVENTIONS.md:20-22
   - docs/adr/0026-one-narrow-decision-model-per-slice.md:99-100
 ---
 
 ## Problem
 
-The convention puts a slice under `command/slice/<lowercasecommand>/` (`.planning/codebase/CONVENTIONS.md:21-23`), as
+The convention puts a slice under `command/slice/<lowercasecommand>/` (`.planning/codebase/CONVENTIONS.md:20-22`), as
 `createcourse` and `registerstudent` do, but the subscribe and unsubscribe slices live in `slice/subscribe` and
 `slice/unsubscribe` (also in the table of ADR-0026, `:99-100`). This breaks question 4 of ADR-0029. ADR-0029 audit T-93.
 

@@ -10,6 +10,8 @@ files:
   - .claude/skills/verify-before-commit/SKILL.md:156-157
   - .planning/codebase/TESTING.md:56-57
   - .planning/codebase/CONVENTIONS.md:10-12
+completed: 2026-12-21
+status: completed
 ---
 
 ## Problem
@@ -36,3 +38,10 @@ line, citing the skill only where a map line needs its rule (the way of the `cod
 Depends on "Rename the verify-touched-modules skill to verify-before-commit" (the name the citations use). Verification:
 `mise x -- scripts/lint.sh` (claude-md and link-cycles steps); `git grep -n 'never enough evidence'` finds only the
 skill. Size S.
+
+## Outcome
+
+Done in quick task 261221-k4z (2026-12-21) on the branch `gsd/phase-4-rule-owners`. The Working Rule "Lint before every
+push" is one line that cites `verify-before-commit`. Section 3 of the skill holds the lint and Qodana steps before a push,
+and section 6 holds the evidence rule. The map documents restate neither and carry no routing line. The plan and the
+summary are in `.planning/quick/261221-k4z-give-the-verification-waiting-and-suppre/`.

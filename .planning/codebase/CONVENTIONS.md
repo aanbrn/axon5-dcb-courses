@@ -8,8 +8,7 @@ last_mapped_at: 2026-12-06
 
 Most conventions below are enforced by a check (Kotlin compiler, Spotless, detekt, Dokka, Konsist, a governance task or
 Qodana) or fixed by an ADR, and a few are rules of practice that no check reads. The evidence follows each bullet, and
-the checks that enforce a rule are named where they exist. Before committing, run the checks that
-`.claude/skills/verify-before-commit/SKILL.md` names for the touched modules.
+the checks that enforce a rule are named where they exist.
 
 ## Naming Patterns
 
@@ -118,9 +117,8 @@ the checks that enforce a rule are named where they exist. Before committing, ru
   (120) in `build-logic/src/main/kotlin/courses.root.gradle.kts`. detekt `MaxLineLength` (140,
   `config/detekt/detekt.yml`) is only a backstop.
 - Fix formatting with `mise x -- ./gradlew spotlessApply --console=plain`. `spotlessCheck` gates every change. The
-  `lefthook.yml` pre-commit hook formats staged files (`scripts/format-staged.sh`) and runs gitleaks, reuse, typos, vale,
-  actionlint, zizmor and shellcheck. Never skip the hook with `--no-verify`. CI also runs `editorconfig-checker`, which
-  the hook does not: run `mise x -- editorconfig-checker` locally before pushing.
+  `lefthook.yml` pre-commit hook formats staged files (`scripts/format-staged.sh`) and runs the other checks that it
+  lists on them. Never skip the hook with `--no-verify`.
 - Use trailing commas in multi-line argument and parameter lists. ktfmt keeps them, and the sources use them throughout.
 
 **Linting and compiler:**
@@ -133,9 +131,7 @@ the checks that enforce a rule are named where they exist. Before committing, ru
 - Dokka runs as part of `check` and fails on warnings (`dokka { dokkaPublications.html { failOnWarning.set(true) } }`),
   so broken KDoc links fail the build (`courses.kotlin-library.gradle.kts`).
 - Qodana must report zero problems (`qodana.yaml`, `scripts/qodana.sh`, ADR-0018). It analyses the committed HEAD.
-- Never add a suppression annotation, a baseline, an exclude entry, a disabled test, a skipped task or a relaxed
-  threshold, and never edit `config/detekt/**`, `qodana.yaml` or `.qodana/**` to silence a finding
-  (`.claude/skills/verify-before-commit/SKILL.md` section 5).
+- Fix a finding instead of silencing it: the suppression rule of ADR-0035.
 - An existing `@Suppress` carries a `//` reason on the same line or the line directly above
   (`tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/SuppressReasonArchitectureTest.kt`):
   ```kotlin
