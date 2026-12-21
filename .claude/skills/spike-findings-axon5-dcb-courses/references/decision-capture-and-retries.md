@@ -7,7 +7,7 @@
 ## How to Build It
 
 1. **Capture decorator** on `EventStorageEngine`, the seam that ADR-0006 chose (Kotlin delegation keeps it small; full
-   code in `sources/001-decision-record-capture/src/main/kotlin/spike/capture/`):
+   code in `.planning/spikes/001-decision-record-capture/src/main/kotlin/spike/capture/`):
    - `source(condition, ctx)`: record `condition.criteria()` and each sourced event (skip entries that carry
      `ConsistencyMarker.RESOURCE_KEY`, they are marker-only).
    - `appendEvents(condition, ctx, events)`: record `condition.criteria()`, `condition.consistencyMarker()` and the
@@ -71,4 +71,4 @@
 ## Origin
 
 Synthesized from spikes: 001
-Source files available in: sources/001-decision-record-capture/
+Source files available in: .planning/spikes/001-decision-record-capture/
