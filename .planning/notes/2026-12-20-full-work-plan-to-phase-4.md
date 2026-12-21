@@ -463,10 +463,22 @@ first; on failure an author decision amends ADR-0039), "Share one validity rule 
 Files: kernel `CourseName.kt`, `StudentName.kt`, a command-service integration test, maybe ADR-0039. Depends on G5.
 Size M+S, major. Qodana. ~0.7M.
 
+**G7a. Quick: Publish the upstream issue on the compile-scoped axoniq-testcontainer dependency** (added 2026-12-21 by
+the author's decision: runs right after quick task 261221-x4s, ahead of stage order, as soon as possible)
+
+- Todo: "Keep axoniq-testcontainer off the runtime classpath", its step 3.
+- Steps: read the POM of `io.axoniq.framework:axoniq-spring-boot-autoconfigure` at 5.4.3, the catalog version, and
+  confirm that it declares `io.axoniq.framework:axoniq-testcontainer` with scope `compile` and without `optional`;
+  search the Axon Framework and Axoniq Framework trackers and the forum first (ADR-0030); write the new UP record with
+  the next free number, with `workaround: false` until G7 lands the exclusion, because ADR-0013 lets a record with a
+  workaround exist only with its marker; draft the issue through `upstream-contribution` and `writing-for-readers`; run
+  the reviews of `independent-reviews`; publish only after the author's approval, then wait.
+- Files: the new record under `docs/upstream/`. Depends on: nothing. Size M. No label. ~0.6M.
+
 **G7. Quick: Keep axoniq-testcontainer off the runtime classpath** — `backend/command-service/build.gradle.kts`
-(exclusion with `UPSTREAM:` marker), a classpath/context test, new UP record, ADR-0045 (split in F5) note, upstream
-issue draft for the author's approval (then a wait). Depends on G0, F5. Size M, major. Label if build scripts outside
-module are touched. Qodana. ~0.7M.
+(exclusion with `UPSTREAM:` marker), a classpath/context test, ADR-0045 (split in F5) note. The new UP record and the
+issue draft are G7a's, and G7 sets `workaround: true` in that record when it adds the marker. Depends on G7a, F5. Size
+M, major. Label if build scripts outside module are touched. Qodana. ~0.6M.
 
 **G8. Quick (2 todos):** "Rename the subscribe and unsubscribe results after their commands", "Rename the subscribe and
 unsubscribe slice packages after their commands" (stop if a stored or wire name changes). Files: contracts-commands,
@@ -524,11 +536,45 @@ the documentation-site tool and record it in an ADR" (decided in the Phase 4 dis
 decides `context_window`; `/gsd-discuss-phase 4` (docs-site tool, and the JSON key form if a read model introduces an
 ID-keyed map); `/gsd-plan-phase 4`; `/gsd-review --phase 4`; `/gsd-plan-phase 4 --reviews`. ~3.0M.
 
+### Upstream units for Axon Framework
+
+These units answer the Axon Framework maintainers and run beside the stages, as A2 does, once their dependency is met.
+
+**U1. Quick: Docs and tests for the @EventTag behaviour that stays, and one issue per fix**
+
+- Todo: "Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones", its remaining
+  work.
+- Scope: what post 5 of topic 6865 promised, as `docs/upstream/0032-tag-resolver-contract.md` records it: one upstream
+  pull request with docs and tests for the behaviour that stays, and five issues, one per fix, each naming the release
+  note line its fix needs. Search first, drafts through `upstream-contribution` and `writing-for-readers`, the reviews of
+  `independent-reviews`, a local CodeRabbit review of the pull request, and the author's approval before each
+  publication.
+- Files: a fork of AxonIQ/AxonFramework outside the repository, UP-0032 and any record that `upstream-contribution` asks
+  for. Depends on: #5392 merged (Waits). Size L. No label. ~1.5M.
+
+**U2. Quick: Move #5387 to the protected hook in core**
+
+- Scope: step 2 of the Next steps of 2026-12-21 in `docs/upstream/0004-tag-resolver-value-classes.md`, starting with the
+  open point recorded there (enum entries and `@JvmExposeBoxed` getters tagged as core tags them, against one tag `id`
+  for a `@JvmExposeBoxed` property).
+- Files: the fork, UP-0004. Depends on: U1, because post 5 promised the issues first and the hook then. Size L. No
+  label. ~1.0M.
+
+**U3. Quick: Open the opt-in issue for tagging a value class with its underlying value**
+
+- Scope: the issue that MateuszNaKodach asked for on 2026-12-18, with a reply in that review thread that links it, as
+  `docs/upstream/0004-tag-resolver-value-classes.md` records it.
+- Files: UP-0004 and any record that `upstream-contribution` asks for. Depends on: nothing. The request is open since
+  2026-12-18, so when it runs is the author's decision, and ADR-0030 asks for a short acknowledgment soon when the answer
+  takes time. Size M. No label. ~0.6M.
+
 ## Waits on outside people
 
 | Todo or item | Condition that brings it back |
 | --- | --- |
-| Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones | The Axon Framework team answers in forum topic 6865 |
+| U1 Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones | AxonIQ/AxonFramework pull request 5392 merged; after publication, the maintainers' reviews |
+| U2 Move #5387 to the protected hook in core | The issues and pull request of U1 published, then after the push the maintainers' review of #5387 |
+| U3 Opt-in issue for tagging a value class with its underlying value | After publication, the maintainers' answer |
 | Offer detekt a fix for the hidden CLI argument error | The maintainer answers the reply on detekt PR 9993 |
 | Implement the GSD section fingerprint after PR 7103 merges | open-gsd/gsd-core PR 7103 merged into `next` |
 | Resume the GSD embed-mode fix PR after 7103 and 7127 merge | PRs 7103 and 7127 merged into `next` |
@@ -537,7 +583,7 @@ ID-keyed map); `/gsd-plan-phase 4`; `/gsd-review --phase 4`; `/gsd-plan-phase 4 
 | Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh | 7103 merged and the PR for 7129 published |
 | Adopt the Feature-Sliced Design skill and the frontend agent skills | feature-sliced/skills gains a licence (and the frontend phase starts) |
 | A2 GSD feature request for a `quick --validate` default | After publication: the maintainers' answer |
-| G7 axoniq-testcontainer upstream issue | After publication: the Axoniq answer |
+| G7a axoniq-testcontainer upstream issue | After publication: the Axoniq answer |
 | H2 UP-0015 issue | Only if a reproduction is found and the issue is published |
 
 The four GSD pull requests form one chain behind PR 7103; when it merges, run them in the order fingerprint, 7119,
@@ -581,7 +627,7 @@ scheduled before it; each stays pending with its trigger:
 | Vendored DCB skill refresh "before a phase that designs DCB decisions" (update-dependencies) | Checked in I2; Phase 4 is the read side, probably not due |
 | Main CI after every merge, lint and Qodana before every push (Working Rules) | Part of every unit's shipping |
 | Governed paths needing the label | Marked "Label" per unit |
-| Upstream follow-ups created by this plan (A2, G7, H2) | Listed under Waits after publication |
+| Upstream follow-ups created by this plan (A2, G7a, H2, U1-U3) | Listed under Waits after publication |
 
 ## Risks and open questions for the author
 
