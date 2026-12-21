@@ -26,3 +26,7 @@ drops the second purpose.
 
 Depends on "Make .gitignore the one list of tracked project skills". Verification: `mise x -- scripts/lint.sh`,
 `scripts/test-doctor.sh`, regenerated CLAUDE.md lists both skills with one purpose each. Size M.
+
+Note of 2026-12-21 (quick task 261221-htl, ADR-0029 review): the paragraph of ADR-0043, section The rule, that starts
+"The amendment: AIDEV-02 cites this ADR" only names the texts that cite the ADR (ADR-0029, question 3). Drop it when
+this task rewrites the admission terms of ADR-0043.
