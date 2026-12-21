@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-21T11:03:53.015Z"
+last_updated: "2026-12-21T13:07:18.262Z"
 last_activity: 2026-12-21
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: be2f22c27eb6c976edc3307a365b5c8d2949a249
+state_head: 68f3f112020dfe38e3370ff843f4859dfc461255
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-21 - Completed quick task 261221-nx7: A skill never cites a rule of .claude/CLAUDE.md, and a lint step enforces it
+Last activity: 2026-12-21 - Completed quick task 261221-q5e: Move the steps of adding a project skill into a new add-project-skill skill
 
 Progress: [██░░░░░░░░] 23%
 
@@ -208,7 +208,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
 - [2026-12-20] [ci] Move the settings-schema pin check out of scripts/qodana.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-settings-schema-pin-check-out-of-scripts-qodana-sh.md)
 - [2026-12-20] [ci] Move the shell lexer out of ask-governed-merge.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-shell-lexer-out-of-ask-governed-merge-sh.md)
-- [2026-12-20] [tooling] Move the steps of adding a project skill into add-project-skill — [todo file](.planning/todos/pending/2026-12-20-move-the-steps-of-adding-a-project-skill-into-add-project-sk.md)
 - [2026-12-20] [docs] Move the two amendments of ADR-0010 to their owners — [todo file](.planning/todos/pending/2026-12-20-move-the-two-amendments-of-adr-0010-to-their-owners.md)
 - [2026-12-20] [planning] Name catalog keys and pin files instead of versions in map documents — [todo file](.planning/todos/pending/2026-12-20-name-catalog-keys-and-pin-files-instead-of-versions-in-map-d.md)
 - [2026-12-20] [tooling] Reduce CoverageTiers.kt to the coverage policy — [todo file](.planning/todos/pending/2026-12-20-reduce-coveragetiers-kt-to-the-coverage-policy.md)
@@ -599,6 +598,7 @@ Recent decisions affecting current work:
 | 261221-htq | Drop the link back to the README from .github/SECURITY.md | 2026-12-21 | 7ab22747 | [261221-htq-drop-the-link-back-to-the-readme-from-github-security-md-tod](./quick/261221-htq-drop-the-link-back-to-the-readme-from-github-security-md-tod/) |
 | 261221-k4z | Give the verification, waiting and suppression rules one owner each | 2026-12-21 | 25e7a300 | [261221-k4z-give-the-verification-waiting-and-suppre](./quick/261221-k4z-give-the-verification-waiting-and-suppre/) |
 | 261221-nx7 | A skill never cites a rule of .claude/CLAUDE.md, and a lint step enforces it | 2026-12-21 | be2f22c2 | [261221-nx7-a-skill-never-cites-a-rule-of-claude-cla](./quick/261221-nx7-a-skill-never-cites-a-rule-of-claude-cla/) |
+| 261221-q5e | Move the steps of adding a project skill into a new add-project-skill skill | 2026-12-21 | 68f3f112 | [261221-q5e-move-the-steps-of-adding-a-project-skill](./quick/261221-q5e-move-the-steps-of-adding-a-project-skill/) |
 
 ## Deferred Items
 
