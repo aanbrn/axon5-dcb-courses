@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-19"
+date: "2026-12-21"
 decision-makers:
   [
     "repository author (CICD-04 and D-11 of phase 01, the exceptions approved on 2026-11-22 and 2026-12-01, the decisions of 2026-12-07 and 2026-12-09, moved here by quick task 261217-kf1)",
@@ -75,9 +75,8 @@ that the author approves.
     versions are not filtered, so `mise install` and CI replay the lock unchanged. The `upstream` environment inherits
     the setting. Renovate's own cooldown still governs every version it proposes in `mise.toml`.
   - A package rule removes Renovate's own check from lock file maintenance of the mise manager only. The hold moved and
-    was not waived, so this is not an exception. The pull request is never automerged, and before the merge Claude Code
-    confirms, as the update-dependencies skill says, that `mise.lock` still lists `node` and `java` and that no added
-    version is younger than seven days.
+    was not waived, so this is not an exception. The pull request is never automerged, and Claude Code merges it only
+    after the check of `mise.lock` that the update-dependencies skill holds.
 - **Lock file maintenance of Gradle.** Renovate creates a lock file maintenance update for every Gradle build file, even
   without a `gradle.lockfile`, and all of them share one branch, so the Gradle update kept the status of the shared pull
   request pending. Gradle has no release-age cooldown of its own, and the update changes no file today, so a package
@@ -103,7 +102,7 @@ that the author approves.
   configuration only, and Renovate's mise documentation defaults to mise safe mode, which ignores them. The hosted
   Renovate runs `mise trust` and `mise lock` for this repository, and its refreshes keep `node` and `java`, which a
   safe-mode refresh drops. If that ever changes, the refresh falls back to mise's 24-hour default and drops both, which
-  is why the pull request is never automerged and its note asks for both checks.
+  is why the pull request is never automerged and waits for the check of `mise.lock` before the merge.
 - Bad, because a branch takes the status setting of its first update after sorting. A local lookup found no branch that
   mixes a Docker digest or pin-digest update with another kind of update, so the setting applies to whole branches
   today. A mixed branch would appear if `pin` updates of another manager joined the shared "Pin Dependencies" branch (for
@@ -136,3 +135,9 @@ that the author approves.
   Renovate changes its mise safe mode.
 - Update of 2026-12-19 (quick task 261219-p71): no decision changed. The note of the lock file maintenance pull request
   tells a person to ask Claude Code (ADR-0048).
+- Update of 2026-12-21 (quick task 261221-htp): no decision changed. The lock file maintenance part of mise keeps the
+  decision that the pull request is never automerged and waits for a check of `mise.lock` before the merge. What the
+  check confirms is left to the update-dependencies skill, because a record holds the decision and a skill the
+  procedure (ADR-0048; ADR-0029, question 2 of Confirmation; audit finding T-22). The Bad consequence on mise safe mode
+  no longer says that the note of the pull request asks for the checks, which the note has not done since the update
+  of 2026-12-19.
