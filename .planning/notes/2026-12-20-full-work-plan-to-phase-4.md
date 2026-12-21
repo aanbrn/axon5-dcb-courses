@@ -164,6 +164,13 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 - Why one quick: all three rewrite the same CLAUDE.md rules, the same skill and the same map lines.
 - Depends on C2. Size 3×S. No label. ~0.7M.
 
+**C4a. Quick: a skill never cites a rule of .claude/CLAUDE.md** (added 2026-12-21 by the author's decision)
+
+- Todo: "A skill never cites a rule of .claude/CLAUDE.md". The rule in its owner ADR, the rule citations in
+  `orchestrate-gsd` and `reconcile-knowledge` reworded, and a lint step that fails on a new one.
+- Depends on C4 (261221-k4z drops its own planned citation in `update-dependencies`). Before C5 and C8, which then
+  start from skills without back references. Size M. No label unless `scripts/lint.sh` is governed.
+
 **C5. Quick: Move the steps of adding a project skill into add-project-skill**
 
 - Files: `.claude/skills/reconcile-knowledge/SKILL.md`, new `.claude/skills/add-project-skill/`, `.gitignore`,
