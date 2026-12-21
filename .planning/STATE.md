@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-21T05:14:45.683Z"
+last_updated: "2026-12-21T08:14:10.565Z"
 last_activity: 2026-12-21
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 4efd3ff4500201be9c88598649a0149377bb45d2
+state_head: 25e7a3001aec106c37db4d13a24089ed97e7967f
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-21 - Completed quick batch 261221-htk: skill texts and back links (6 items)
+Last activity: 2026-12-21 - Completed quick task 261221-k4z: Give the verification, waiting and suppression rules one owner each
 
 Progress: [██░░░░░░░░] 23%
 
@@ -185,12 +185,10 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Guard the detekt wiring that build-logic/build.gradle.kts copies — [todo file](.planning/todos/pending/2026-12-20-guard-the-detekt-wiring-that-build-logic-build-gradle-kts-co.md)
 - [2026-12-20] [docs] Link the generated catalogues from the Event Model pages — [todo file](.planning/todos/pending/2026-12-20-link-the-generated-catalogues-from-the-event-model-pages.md)
 - [2026-12-20] [docs] Make ADR-0029 Confirmation the only text of the review trigger — [todo file](.planning/todos/pending/2026-12-20-make-adr-0029-confirmation-the-only-text-of-the-review-trigg.md)
-- [2026-12-20] [planning] Make ADR-0035 the cited owner of the suppression rule — [todo file](.planning/todos/pending/2026-12-20-make-adr-0035-the-cited-owner-of-the-suppression-rule.md)
 - [2026-12-20] [ci] Make ADR-0046 the one owner of the seven-day cooldown — [todo file](.planning/todos/pending/2026-12-20-make-adr-0046-the-one-owner-of-the-seven-day-cooldown.md)
 - [2026-12-20] [docs] Make an ADR-0046 amendment the owner of the Renovate rebase rule — [todo file](.planning/todos/pending/2026-12-20-make-an-adr-0046-amendment-the-owner-of-the-renovate-rebase.md)
 - [2026-12-20] [testing] Make ArchitectureScopes the owner of the backend suites and relative paths — [todo file](.planning/todos/pending/2026-12-20-make-architecturescopes-the-owner-of-the-backend-suites-and.md)
 - [2026-12-20] [tooling] Make checkUpstreamRecords the one owner of the upstream marker rule — [todo file](.planning/todos/pending/2026-12-20-make-checkupstreamrecords-the-one-owner-of-the-upstream-mark.md)
-- [2026-12-20] [tooling] Make .claude/CLAUDE.md the one owner of the waiting rule — [todo file](.planning/todos/pending/2026-12-20-make-claude-claude-md-the-one-owner-of-the-waiting-rule.md)
 - [2026-12-20] [tooling] Make DiagramVariant own its file-name form in its own file — [todo file](.planning/todos/pending/2026-12-20-make-diagramvariant-own-its-file-name-form-in-its-own-file.md)
 - [2026-12-20] [docs] Make docs/tooling.md the one owner of the install-and-build steps — [todo file](.planning/todos/pending/2026-12-20-make-docs-tooling-md-the-one-owner-of-the-install-and-build.md)
 - [2026-12-20] [backend] Make FullJitterRetryPolicy the one owner of the back-off validity rule — [todo file](.planning/todos/pending/2026-12-20-make-fulljitterretrypolicy-the-one-owner-of-the-back-off-val.md)
@@ -198,7 +196,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Make LicencePolicy the one reader of the licence policy — [todo file](.planning/todos/pending/2026-12-20-make-licencepolicy-the-one-reader-of-the-licence-policy.md)
 - [2026-12-20] [ci] Make maxLineWidth the one owner of the line width — [todo file](.planning/todos/pending/2026-12-20-make-maxlinewidth-the-one-owner-of-the-line-width.md)
 - [2026-12-20] [tooling] Make PrTemplateCheck read headings through MarkdownOutline — [todo file](.planning/todos/pending/2026-12-20-make-prtemplatecheck-read-headings-through-markdownoutline.md)
-- [2026-12-20] [tooling] Make the pre-commit verification skill the one owner of its rules — [todo file](.planning/todos/pending/2026-12-20-make-the-pre-commit-verification-skill-the-one-owner-of-its.md)
 - [2026-12-20] [ci] Make the shell governed-paths grammar the only implementation — [todo file](.planning/todos/pending/2026-12-20-make-the-shell-governed-paths-grammar-the-only-implementatio.md)
 - [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
 - [2026-12-20] [backend] Move AttemptCounter out of DecisionCaptureEngine.kt and type the failed outcome — [todo file](.planning/todos/pending/2026-12-20-move-attemptcounter-out-of-decisioncaptureengine-kt-and-type.md)
@@ -261,6 +258,7 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Write the CLAUDE.md section map and marker grammar in one sourced file — [todo file](.planning/todos/pending/2026-12-20-write-the-claude-md-section-map-and-marker-grammar-in-one-so.md)
 - [2026-12-20] [ci] Write the formatting-tools package list of renovate.json5 once — [todo file](.planning/todos/pending/2026-12-20-write-the-formatting-tools-package-list-of-renovate-json5-on.md)
 - [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
+- [2026-12-21] [tooling] A skill never cites a rule of .claude/CLAUDE.md — [todo file](.planning/todos/pending/2026-12-21-a-skill-never-cites-a-rule-of-claude-claude-md.md) — Needs The author decided on 2026-12-21:.
 
 ### Blockers/Concerns
 
@@ -600,6 +598,7 @@ Recent decisions affecting current work:
 | 261221-hto | Drop the back-mention and CLI stamps from independent-reviews; .planning/config.json owns the Codex model settings | 2026-12-21 | 8c8e156e | [261221-hto-drop-the-back-mention-and-stale-cli-stamps-from-independent](./quick/261221-hto-drop-the-back-mention-and-stale-cli-stamps-from-independent/) |
 | 261221-htp | Leave the merge-time check list of ADR-0046 to update-dependencies | 2026-12-21 | e5511779 | [261221-htp-leave-the-merge-time-check-list-of-adr-0046-to-update-depend](./quick/261221-htp-leave-the-merge-time-check-list-of-adr-0046-to-update-depend/) |
 | 261221-htq | Drop the link back to the README from .github/SECURITY.md | 2026-12-21 | 7ab22747 | [261221-htq-drop-the-link-back-to-the-readme-from-github-security-md-tod](./quick/261221-htq-drop-the-link-back-to-the-readme-from-github-security-md-tod/) |
+| 261221-k4z | Give the verification, waiting and suppression rules one owner each | 2026-12-21 | 25e7a300 | [261221-k4z-give-the-verification-waiting-and-suppre](./quick/261221-k4z-give-the-verification-waiting-and-suppre/) |
 
 ## Deferred Items
 

@@ -7,6 +7,8 @@ files:
   - .planning/codebase/CONVENTIONS.md:136-138
   - .planning/codebase/ARCHITECTURE.md:263
   - .github/CONTRIBUTING.md:104-106
+completed: 2026-12-21
+status: completed
 ---
 
 ## Problem
@@ -24,3 +26,10 @@ In the map documents, cite ADR-0035 without restating the rule and drop the rout
 `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`.
 
 Verification: `mise x -- scripts/lint.sh` (claude-md and link-cycles steps). Size S.
+
+## Outcome
+
+Done in quick task 261221-k4z (2026-12-21) on the branch `gsd/phase-4-rule-owners`. `CONVENTIONS.md` cites ADR-0035 in one
+line instead of restating the rule, and `ARCHITECTURE.md` drops the routing line. Section 5 of `verify-before-commit`
+and the Qodana image step of `update-dependencies` cite ADR-0035, and `.claude/CLAUDE.md` is regenerated. The plan is in
+`.planning/quick/261221-k4z-give-the-verification-waiting-and-suppre/`.

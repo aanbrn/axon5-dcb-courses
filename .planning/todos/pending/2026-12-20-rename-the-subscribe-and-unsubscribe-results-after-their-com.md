@@ -9,12 +9,12 @@ files:
   - backend/contracts/commands/src/main/kotlin/io/github/aanbrn/courses/contracts/commands/SubscribeStudent.kt:49
   - backend/contracts/commands/src/main/kotlin/io/github/aanbrn/courses/contracts/commands/UnsubscribeStudent.kt:32
   - backend/contracts/commands/src/main/kotlin/io/github/aanbrn/courses/contracts/commands/UnsubscribeStudent.kt:45
-  - .planning/codebase/CONVENTIONS.md:77
+  - .planning/codebase/CONVENTIONS.md:76
 ---
 
 ## Problem
 
-The convention (`.planning/codebase/CONVENTIONS.md:77`) names a command's result `<Name>Result`, after the command, as
+The convention (`.planning/codebase/CONVENTIONS.md:76`) names a command's result `<Name>Result`, after the command, as
 `CreateCourse` and `RegisterStudent` do. `SubscribeStudent` returns `SubscribeResult` with `SubscribeRejection`
 (`SubscribeStudent.kt:23`, `:31`, `:49`), and `UnsubscribeStudent` returns `UnsubscribeResult` with
 `UnsubscribeRejection` (`UnsubscribeStudent.kt:32`, `:45`), so the names do not state the command they belong to

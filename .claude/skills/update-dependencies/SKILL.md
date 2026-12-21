@@ -29,9 +29,8 @@ an older base. Let Renovate rebase it before the merge:
 2. Tick the rebase/retry checkbox of the pull request body. Its line carries the marker `<!-- rebase-check -->`.
    Read the body with `gh pr view <N> --json body --jq .body` into a file, change `[ ]` to `[x]` on that line only, and
    write it back with `gh pr edit <N> --body-file <file>`.
-3. Wait until the head commit differs from the one of step 1, with a loop that has an upper bound
-   (`verify-before-commit`, section 4). Renovate acts on its next run. Never merge on the checks of the head from
-   before its rebase, because they ran on the old base.
+3. Wait until the head commit differs from the one of step 1. Renovate acts on its next run, and no command blocks
+   until then. Never merge on the checks of the head from before its rebase, because they ran on the old base.
 4. Wait for the required checks of the new head with `gh pr checks <N> --required --watch`.
 5. Merge with `gh pr merge <N> --squash` once the author has approved the pull request by name.
 
@@ -135,8 +134,8 @@ Why: the tag must equal the IntelliJ IDEA release used for development (ADR-0018
 can bring new inspections. A digest-only update needs no step beyond the merge and no change of the IDE.
 
 1. Run `scripts/qodana.sh` on the branch and fix every new finding in commits of your own. A finding that you would not
-   fix goes to the author with its reason first, because `verify-before-commit` forbids suppressions and baselines, and
-   a change of the profile is a decision of ADR-0018.
+   fix goes to the author with its reason first, because ADR-0035 forbids suppressions and baselines, and a change of
+   the profile is a decision of ADR-0018.
 2. List the ADR passages that a new year.minor triggers with `git grep -n 'year.minor' -- docs/adr` (ADR-0018 and
    ADR-0035 hold them today). Read each hit with its neighbours, carry out the check it names and report the results to
    the author.
