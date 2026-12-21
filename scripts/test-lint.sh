@@ -4,7 +4,8 @@
 # `actionlint`, `zizmor`, `typos` and the other lint tools first on a PATH that holds nothing else but symlinks to the
 # few real tools the script needs. The fakes stand in for every tool but ripgrep and jq, which the latin-script cases run
 # for real because the verdict of that step is theirs, and the link-cycles cases run the real awk and sort on fixture
-# repositories, because the verdict of that step is theirs too. The renovate cases run the real awk of the note check on
+# repositories, because the verdict of that step is theirs too. The claude-md-citations cases run the real git, awk and
+# sort on fixture repositories for the same reason. The renovate cases run the real awk of the note check on
 # fixture `renovate.json5` files, while the config validator of that step stays a fake. The claude-tracking cases run the
 # real git, because the verdict of that step is git's view of the tree. The fake `node` plays the GSD
 # generator of the claude-md step: it answers `runtime-identity` and `generate-claude-md` from case files. The PATH of a
@@ -44,8 +45,8 @@ if [[ ! -e $SYSBIN/rg || ! -e $SYSBIN/jq ]]; then
 fi
 
 # The ids of the steps in CI order, and the tools that fake_tools installs under their own names.
-STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking claude-md link-cycles eol'
-STEPS+=' renovate compose shell-tests'
+STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking claude-md'
+STEPS+=' claude-md-citations link-cycles eol renovate compose shell-tests'
 FAKE_NAMES='actionlint zizmor shellcheck editorconfig-checker reuse typos vale renovate-config-validator docker gh mise node'
 
 passed=0
@@ -414,8 +415,9 @@ assert_calls "$D" \
 assert_calls "$D" "all pass: docker" '^docker compose config --quiet \[token=\]$'
 assert_eq "all pass: both tracked shell tests ran, the untracked one did not" \
   "$(sort "$D/shell-tests.log" | tr '\n' ' ')" "nested ok "
-assert_out "all pass: summary" '15 steps, 15 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "all pass: summary" '16 steps, 16 passed, 0 failed, 0 skipped, 0 partial'
 assert_out "all pass: latin-script" '^ok +latin-script'
+assert_out "all pass: claude-md-citations" '^ok +claude-md-citations'
 assert_out "all pass: link-cycles" '^ok +link-cycles'
 assert_no_out "all pass: the token never appears" 'job-token'
 ALL_TOOLS=$(called_tools "$D")
@@ -439,6 +441,7 @@ while IFS= read -r ci_line; do
     assert_out "CI invocation '$ci_line': the excluded step is named" 'excluded by --skip: zizmor'
     assert_no_out "CI invocation '$ci_line': the run is not announced as partial" 'PARTIAL'
     assert_out "CI invocation '$ci_line': latin-script ran" '^ok +latin-script'
+    assert_out "CI invocation '$ci_line': claude-md-citations ran" '^ok +claude-md-citations'
     assert_out "CI invocation '$ci_line': link-cycles ran" '^ok +link-cycles'
   else
     EXTRA_ENV='GH_TOKEN=job-token' run_lint "$D" "${ci_args[@]}"
@@ -461,7 +464,7 @@ assert_eq "--skip zizmor: every tool but zizmor, in CI order" "$(called_tools "$
   "actionlint shellcheck editorconfig-checker reuse typos vale node node renovate-config-validator docker"
 assert_out "--skip zizmor: a notice names the excluded step" '^notice: excluded by --skip: zizmor'
 assert_out "--skip zizmor: the summary names the excluded step" '^  excluded by --skip: zizmor$'
-assert_out "--skip zizmor: the summary counts fourteen steps" '14 steps, 14 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "--skip zizmor: the summary counts fifteen steps" '15 steps, 15 passed, 0 failed, 0 skipped, 0 partial'
 run_lint "$D" --ci --skip zizmor --skip typos
 assert_code "--ci --skip zizmor --skip typos" 0
 assert_eq "--skip twice: both are left out" "$(called_tools "$D")" \
@@ -481,8 +484,8 @@ run_lint "$D" --skip zizmor typos
 assert_code "--skip with a step argument" 2
 assert_out "--skip with a step argument: says why" 'cannot be combined'
 run_lint "$D" --skip actionlint --skip zizmor --skip shellcheck --skip editorconfig --skip reuse --skip typos --skip vale \
-  --skip latin-script --skip claude-tracking --skip claude-md --skip link-cycles --skip eol --skip renovate \
-  --skip compose --skip shell-tests
+  --skip latin-script --skip claude-tracking --skip claude-md --skip claude-md-citations --skip link-cycles --skip eol \
+  --skip renovate --skip compose --skip shell-tests
 assert_code "--skip of every step" 2
 assert_eq "usage errors call no tool" "$(called_tools "$D")" ""
 
@@ -498,7 +501,7 @@ assert_eq "typos fails: every later step still runs" "$(called_tools "$D")" \
   "actionlint zizmor shellcheck editorconfig-checker reuse typos vale node node renovate-config-validator docker"
 assert_out "typos fails: the step result names typos" '^fail +typos'
 assert_out "typos fails: the summary names typos" 'failed steps: typos'
-assert_out "typos fails: summary counts" '15 steps, 14 passed, 1 failed'
+assert_out "typos fails: summary counts" '16 steps, 15 passed, 1 failed'
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Arguments
@@ -1737,6 +1740,84 @@ assert_out "link-cycles: the file and line of the open marker are named" \
   "^link-cycles: \\.claude/CLAUDE\\.md:$OPEN_LINE opens a GSD marker that no end marker closes"
 
 # ---------------------------------------------------------------------------------------------------------------------
+# claude-md-citations: a project skill never quotes the name of a section or rule of the hand-written part of
+# .claude/CLAUDE.md (ADR-0029). The fixture file has the hand names "Fixture instructions" and "Hand section"; the
+# headings "Project", "Project Skills" and "Developer Profile" sit between GSD markers and are no names. The cases run the
+# real git, awk and sort and use write_md of the link-cycles cases (its text starts on line 3).
+# citations_closing <count>: the pattern of the line that ends a failing step.
+citations_closing() {
+  echo "^claude-md-citations: citations: $1; every session loads \\.claude/CLAUDE\\.md, so a skill states its own step or" \
+    "cites the ADR that owns the rule \\(ADR-0029\\)\$"
+}
+
+D=$TMP/cmc-allowed
+make_env "$D"
+write_md "$D/repo" .claude/skills/alpha/SKILL.md \
+  "Regenerate ${BT}.claude/CLAUDE.md${BT} after the map refresh." \
+  "Route a rule into the ${BT}## Hand section${BT} heading." \
+  'The generated heading "Project Skills" is quoted, and so is "Project".' \
+  'The words "Hand" and "section" stand apart.'
+commit_all "$D/repo" "a skill that names the file, a code-span heading and apart words"
+run_lint "$D" claude-md-citations
+assert_code "claude-md-citations: a skill that only names the file or a heading in a code span" 0
+assert_out "claude-md-citations: the step passes" '^ok +claude-md-citations'
+assert_out "claude-md-citations: the passing line counts the names and the files read" \
+  '^claude-md-citations: no citation of \.claude/CLAUDE\.md in \.claude/skills/ \(names: 2, files: 1\)$'
+
+D=$TMP/cmc-planted
+make_env "$D"
+write_md "$D/repo" .claude/skills/alpha/SKILL.md 'Follow the rule "Hand section" of the file.'
+commit_all "$D/repo" "a skill that quotes a section of .claude/CLAUDE.md"
+run_lint "$D" claude-md-citations
+assert_code "claude-md-citations: a skill that quotes a section name" 1
+assert_out "claude-md-citations: the step fails" '^fail +claude-md-citations'
+assert_out "claude-md-citations: the file, the line and the name are printed" \
+  '^claude-md-citations: \.claude/skills/alpha/SKILL\.md:3: "Hand section" names a section or rule of \.claude/CLAUDE\.md$'
+assert_out "claude-md-citations: the closing line counts the citations and names the owner" \
+  "$(citations_closing 1)"
+
+D=$TMP/cmc-wrapped
+make_env "$D"
+write_md "$D/repo" .claude/skills/alpha/SKILL.md 'The rule "Hand' '  section" wraps onto the next line.'
+write_md "$D/repo" .claude/skills/alpha/references/guide.md 'Intro.' '' 'It cites "Fixture instructions" here.'
+commit_all "$D/repo" "a wrapped name and a name after a blank line"
+run_lint "$D" claude-md-citations
+assert_code "claude-md-citations: a name that wraps onto the next line" 1
+assert_out "claude-md-citations: a wrapped name is reported on the line where its quote opens" \
+  '^claude-md-citations: \.claude/skills/alpha/SKILL\.md:3: "Hand section" names a section or rule of \.claude/CLAUDE\.md$'
+assert_out "claude-md-citations: a file below the skill directory is read, and the blank line does not move the line" \
+  '^claude-md-citations: \.claude/skills/alpha/references/guide\.md:5: "Fixture instructions" names a section'
+assert_out "claude-md-citations: two citations are counted" "$(citations_closing 2)"
+
+D=$TMP/cmc-bold
+make_env "$D"
+printf '\n- **Fixture rule.** A hand rule.\n\n**Bold paragraph:** A hand paragraph.\n' >>"$D/repo/.claude/CLAUDE.md"
+awk '{ print } $0 == "Fixture project text." { print ""; print "- **Generated rule.** A generated rule." }' \
+  "$D/repo/.claude/CLAUDE.md" >"$D/claude-md.new"
+cat "$D/claude-md.new" >"$D/repo/.claude/CLAUDE.md"
+write_md "$D/repo" .claude/skills/alpha/SKILL.md 'Quote "Fixture rule" here.' 'Quote "Bold paragraph" here.' \
+  'Quote "Generated rule" here.'
+commit_all "$D/repo" "bold names of the hand-written part and a bold line of a generated section"
+run_lint "$D" claude-md-citations
+assert_code "claude-md-citations: the bold names of the hand-written part" 1
+assert_out "claude-md-citations: a bold line that opens a list item is a name" \
+  '^claude-md-citations: \.claude/skills/alpha/SKILL\.md:3: "Fixture rule" names a section'
+assert_out "claude-md-citations: a bold paragraph opening loses its colon" \
+  '^claude-md-citations: \.claude/skills/alpha/SKILL\.md:4: "Bold paragraph" names a section'
+assert_no_out "claude-md-citations: a bold line between GSD markers is no name" '"Generated rule"'
+assert_out "claude-md-citations: exactly two citations" "$(citations_closing 2)"
+
+D=$TMP/cmc-no-claude-md
+make_env "$D"
+write_md "$D/repo" .claude/skills/alpha/SKILL.md 'Nothing quoted here.'
+commit_all "$D/repo" "a skill and a missing .claude/CLAUDE.md"
+rm "$D/repo/.claude/CLAUDE.md"
+run_lint "$D" claude-md-citations
+assert_code "claude-md-citations: .claude/CLAUDE.md is missing" 1
+assert_out "claude-md-citations: the missing file is named" \
+  '^claude-md-citations: \.claude/CLAUDE\.md is missing, so the step has no names to look for$'
+
+# ---------------------------------------------------------------------------------------------------------------------
 # The renovate step: the validator (a fake) and the note check (the real awk) over a fixture renovate.json5
 
 # write_renovate_notes <repo> <line>...: a renovate.json5 with one rule whose prBodyNotes array holds the given lines.
@@ -1895,11 +1976,11 @@ make_env "$D"
 touch "$D/fail-typos"
 EXTRA_ENV="GITHUB_ACTIONS=true GITHUB_STEP_SUMMARY=$D/summary.md GH_TOKEN=job-token" run_lint "$D" --ci
 assert_code "GitHub Actions" 1
-assert_eq "GitHub Actions: one group per step" "$(grep -c '^::group::' <<<"$OUT")" "15"
-assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<"$OUT")" "15"
+assert_eq "GitHub Actions: one group per step" "$(grep -c '^::group::' <<<"$OUT")" "16"
+assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<"$OUT")" "16"
 assert_out "GitHub Actions: a failed step prints an error" '^::error title=lint::typos failed'
 assert_eq "GitHub Actions: only the failed step prints an error" "$(grep -c '^::error' <<<"$OUT")" "1"
-assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "15"
+assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "16"
 assert_eq "GitHub Actions: the summary row of the failed step" \
   "$(grep -c '^| typos | failed | [0-9]* |$' "$D/summary.md")" "1"
 
