@@ -138,7 +138,6 @@ Recent decisions affecting current work:
 ### Pending Todos
 
 - [2026-11-27] [planning] Choose frontend state management by weighing all alternatives — [todo file](.planning/todos/pending/2026-11-27-choose-frontend-state-management-by-weighing-all-alternative.md)
-- [2026-11-28] [docs] Find a minimal reproduction for UP-0015 — [todo file](.planning/todos/pending/2026-11-28-find-a-minimal-reproduction-for-up-0015.md)
 - [2026-11-30] [tooling] Check the CICD-02 image build on the containerd image store — [todo file](.planning/todos/pending/2026-11-30-check-cicd-02-image-build-on-containerd-store.md)
 - [2026-11-30] [tooling] Check the spike-wrap-up output path when adopting the skills plugin — [todo file](.planning/todos/pending/2026-11-30-check-spike-wrap-up-output-path-when-adopting-the-skills-plugin.md)
 - [2026-11-30] [planning] Choose the documentation-site tool and record it in an ADR — [todo file](.planning/todos/pending/2026-11-30-choose-documentation-site-tool.md)
@@ -250,6 +249,7 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Wrap the worktree discovery of ask-governed-edit.sh in a function — [todo file](.planning/todos/pending/2026-12-20-wrap-the-worktree-discovery-of-ask-governed-edit-sh-in-a-fun.md)
 - [2026-12-20] [ci] Write the formatting-tools package list of renovate.json5 once — [todo file](.planning/todos/pending/2026-12-20-write-the-formatting-tools-package-list-of-renovate-json5-on.md)
 - [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
+- [2026-12-22] [docs] Correct what UP-0006 and UP-0013 say about an Axon Server tracker — [todo file](.planning/todos/pending/2026-12-22-correct-what-up-0006-and-up-0013-say-about-an-axon-server-tr.md)
 
 ### Blockers/Concerns
 
