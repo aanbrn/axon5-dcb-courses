@@ -59,14 +59,17 @@ per round, and its last line counts the rejected appends that missed.
 
 ### Run it
 
-Start Axon Server 2026.1.9 with a DCB `default` context, and wait until `http://localhost:8024/v1/public/context` lists
-that context. The digest of the image is pinned by the catalog entry `image-axonserver` of `gradle/libs.versions.toml`.
+Start Axon Server 2026.1.9 with a DCB `default` context. The digest of the image is pinned by the catalog entry
+`image-axonserver` of `gradle/libs.versions.toml`.
 
 ```sh
 docker run -d --rm -p 8024:8024 -p 8124:8124 \
   -e AXONIQ_AXONSERVER_STANDALONE_DCB=true -e AXONIQ_AXONSERVER_DEVMODE_ENABLED=true \
   docker.axoniq.io/axoniq/axonserver:2026.1.9-nonroot
 ```
+
+The context is ready a few seconds after `http://localhost:8024/v1/public/context` first lists it. Until then the program
+stops at its first read with `Unknown Context default`, before it appends anything; run it again.
 
 In an otherwise empty directory, put this `build.gradle.kts` next to an empty `settings.gradle.kts` and run
 `gradle printClasspath` (Gradle 9.9.4 here), which writes the runtime classpath of the connector to `classpath.txt`:
