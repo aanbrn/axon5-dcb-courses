@@ -523,8 +523,10 @@ here ([ADR-0032](../docs/adr/0032-knowledge-reconciliation-before-a-phase-ships.
   outside the repository, such as forum moderation or a maintainer: it is allowed only as a todo that names the
   condition that brings it back, and unfinished own work never is.
 - **Simplest first.** Before showing a change, a plan or a text, compare it with the smallest one that fully meets the
-  goal. Every piece beyond it needs a failure a user would actually meet; otherwise cut it. Never cut what the goal
-  needs: a case a user meets, a test of promised behaviour, or a check that guards a real failure.
+  goal and every other rule of the repository, the coupling and cohesion rule of ADR-0029 included. Every piece beyond
+  it needs a failure a user would actually meet; otherwise cut it. Never cut what the goal or a rule needs: a case a
+  user meets, a test of promised behaviour, a check that guards a real failure, or a split that gives each artifact one
+  purpose.
 - **Acceptance criteria.** Acceptance criteria test behaviour where a test can. A grep gate also counts comments and
   KDoc, so a name it forbids stays out of them too. A gate that demands a literal shapes the code to the gate (one
   demanded a thread-pool size literal and forced a magic number), so it is the last resort.
