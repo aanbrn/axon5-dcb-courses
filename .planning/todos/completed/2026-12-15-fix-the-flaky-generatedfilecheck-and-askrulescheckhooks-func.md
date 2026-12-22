@@ -36,7 +36,8 @@ reproduced: three runs of the four lanes with a probe that changes an input betw
 verdict in 120 watched rebuilds, and in as many control rebuilds without watching. On the author's decision,
 `GradleFixture` now runs every fixture build with `--no-watch-fs` as an unproven mitigation, and
 `GradleFixtureFileWatchingFunctionalTest` fails when a fixture build watches the file system. The six runs after the fix
-show no regression only, not that a cause was removed. Neither Known Bugs entry explains the failures. No upstream
+show no regression only, not that a cause was removed; the first of them failed outside the study with an
+out-of-memory error of a fixture daemon, now in the Known Bugs entry on lane 2. Neither Known Bugs entry explains the failures. No upstream
 record was written, because no Gradle defect was shown. The raw times of the four lanes rose over a busier machine,
 while the longest lane, run with and without the flag in turns, was not slower with it. The ledger and the probe are in
 `.planning/quick/261222-nt3-generatedfilecheckfunctionaltest-and-ask/`.

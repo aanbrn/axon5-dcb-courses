@@ -115,9 +115,9 @@ the guard test in all six post runs, and the probe never saw a stale verdict.
 `java.lang.OutOfMemoryError: Metaspace` in TestKit fixture daemon pid 11159 (`-XX:MaxMetaspaceSize=384m -Xmx512m`,
 started during post-1, about 70 finished builds), in `TestSuitesFunctionalTest > a test in every suite can call a
 testFixtures class and check passes()` of lane 2, a class outside the study. No cause is established and no link to
-`--no-watch-fs` is shown. The heap dump (264 MB) is
-`/Users/afanasyev/Development/axon5-dcb-courses/.claude/worktrees/agent-a3b00d50495546173/build-logic/build/tmp/nt3-evidence/java_pid11159.hprof`;
-it is git-ignored and is lost when the worktree is removed. post-6 was added so that five counted runs (post-2 to
+`--no-watch-fs` is shown. The heap dump (264 MB) was
+written to the executor worktree; before that worktree was removed, the orchestrator moved the evidence directory to
+the git-ignored `build-logic/build/tmp/nt3-evidence/` of the main checkout (`java_pid11159.hprof`). post-6 was added so that five counted runs (post-2 to
 post-6) exist even without post-1. The Known Bugs entry on the lane-2 out-of-memory error now records this.
 
 ## Timing before and after
@@ -247,3 +247,12 @@ None.
 
 The created files exist, the five commits are on HEAD, and the Task 3 verify block exited 0 after this SUMMARY was
 written (`:build-logic:check`, `build`, the full lint with 17 of 17 steps and the branch path allowlist).
+
+## Orchestrator changes after execution
+
+- Before the executor worktree was removed, the orchestrator moved `build-logic/build/tmp/nt3-evidence/` (the heap
+  dump and the run logs) to the git-ignored same path of the main checkout, and the SUMMARY and the Known Bugs entry now
+  name that place.
+- From the verifier's notes: the Known Bugs entry is titled "Rare out-of-memory errors" and dates its first case, since
+  it now records two; its Workaround says that the 2026-12-22 dump came from a fixture daemon that ran out of Metaspace,
+  not heap; the Outcome of the completed todo mentions the out-of-memory failure of `post-1`.
