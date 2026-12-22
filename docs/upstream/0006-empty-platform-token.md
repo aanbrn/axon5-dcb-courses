@@ -9,7 +9,7 @@ upstream:
     "https://discuss.axoniq.io/t/axon-server-2026-1-8-empty-axoniq-platform-authentication-is-treated-as-configured-and-crashes-the-startup-runner/6851",
   ]
 reported: "2026-11-25"
-updated: "2026-12-18"
+updated: "2026-12-23"
 ---
 
 # UP-0006: An empty Axoniq Platform token leaves Axon Server running with dead HTTP and gRPC endpoints
@@ -97,16 +97,20 @@ consecutive runs with `AXONIQ_AXONSERVER_STANDALONE_DCB=true`.
 
 ## Prior reports
 
-Axon Server has no public issue tracker, so the search ran on the Axoniq forum (`https://discuss.axoniq.io`). On
-2026-11-23 a search of the forum found no report of this behavior. The one topic about the Platform variable concerns a
-Raft pre-vote loop with a valid token on a fresh volume, which is a different defect. The queries are not recorded. The
+The search ran on the Axoniq forum (`https://discuss.axoniq.io`), where users report Axon Server problems. A public
+GitHub repository for Axon Server issues exists,
+[AxonIQ/axonserver-issues](https://github.com/AxonIQ/axonserver-issues), but it held no reports from users when it was
+checked on 2026-12-22, as the Prior reports of [UP-0015](0015-conflict-read-before-visibility.md#prior-reports) record.
+On 2026-11-23 a search of the forum found no report of this behavior. The one topic about the Platform variable concerns
+a Raft pre-vote loop with a valid token on a fresh volume, which is a different defect. The queries are not recorded. The
 author then posted a new topic on 2026-11-25, which became public after forum staff released the account from
 moderation: [topic 6851](https://discuss.axoniq.io/t/axon-server-2026-1-8-empty-axoniq-platform-authentication-is-treated-as-configured-and-crashes-the-startup-runner/6851).
 The record shows no further search of the forum before the posting.
 
 ## Upstream issue draft
 
-Axon Server is not open source and has no public issue tracker, so the target is the Axoniq forum
+Axon Server is not open source, and users report its problems on the Axoniq forum rather than in the public
+`AxonIQ/axonserver-issues` repository (see Prior reports), so the target is the Axoniq forum
 (`https://discuss.axoniq.io`, category for Axon Server) or Axoniq support. A search of the forum on 2026-11-23 found no
 report of this behavior; the one topic about the Platform variable concerns a Raft pre-vote loop with a valid token on
 a fresh volume, which is a different defect.
