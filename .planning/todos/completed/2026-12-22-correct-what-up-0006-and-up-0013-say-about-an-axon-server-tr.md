@@ -34,8 +34,10 @@ Done in quick task 261222-x3o (2026-12-23).
   no reports from users when checked on 2026-12-22 and that users report Axon Server problems on the Axoniq forum. Each
   cites the Prior reports of UP-0015 by one link instead of restating that check.
 - The intro of each Upstream issue draft gives the forum reason and points to the record's own Prior reports.
-- The dated facts of the earlier forum searches, the published forum texts and the maintainer logs are unchanged.
-  `updated:` carries the date of the edit, and UP-0015 is not touched.
+- The dated facts of the earlier forum searches and the published forum texts are unchanged, and so are the maintainer
+  logs, except one sentence of UP-0013: it said that the workaround stays, and now says that there is no workaround
+  to remove, as the record's `workaround: false` and its Workaround section say. `updated:` carries the date of the
+  edit, and UP-0015 is not touched.
 - `checkUpstreamRecords`, `spotlessCheck` and the lint steps vale, typos, editorconfig, latin-script and link-cycles
   pass.
 
