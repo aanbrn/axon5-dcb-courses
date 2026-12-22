@@ -88,7 +88,8 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 **One-off out-of-memory error in `:build-logic:functionalTestLane2`:**
 - Symptoms: Once, a local `:build-logic:check` failed in `TestSuitesFunctionalTest > a failing integration test fails check`, with a `StreamCorruptedException` on a TestKit daemon connection. A 331 MB `build-logic/java_pid31748.hprof` appeared. The rerun passed (`.planning/quick/261205-k9d-reject-testfixtures-consumed-from-produc/261205-k9d-SUMMARY.md:106`).
 - Files: `build-logic/build.gradle.kts:239-260` (lane tasks), `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/GradleFixture.kt`, `gradle.properties`
-- Evidence: No lane task sets `maxHeapSize`, and the fixture builds write no `org.gradle.jvmargs`. The TestKit fixture daemons therefore run with the default `-Xmx512m`. Lane 2 runs heavy fixtures that compile Kotlin and run detekt and Dokka (`TestSuitesFunctionalTest`, `QualityGatesFunctionalTest`). The cause is unconfirmed, and it happened only once.
+- Evidence: No lane task sets `maxHeapSize`, and the fixture builds write no `org.gradle.jvmargs`. The TestKit fixture daemons therefore run with the default `-Xmx512m`. Lane 2 runs heavy fixtures that compile Kotlin and run detekt and Dokka (`TestSuitesFunctionalTest`, `QualityGatesFunctionalTest`). The cause is unconfirmed.
+- Evidence: Checked on 2026-12-22 in quick task 261222-nt3 as a common cause of the stale verdicts of the two classes below: not their cause, because this error breaks the daemon connection and those builds each returned a full result. In nine runs of the four lanes an out-of-memory error came once, `OutOfMemoryError: Metaspace` in a TestKit fixture daemon (`-XX:MaxMetaspaceSize=384m`), in `TestSuitesFunctionalTest > a test in every suite can call a testFixtures class and check passes`.
 - Trigger: It cannot be reproduced on demand. It happened locally with four lanes running in parallel.
 - Workaround: Rerun. Keep the next `.hprof` and identify its JVM with `scripts/ci/dump-java-processes.sh`. If it is a fixture daemon, give `GradleFixture` an explicit heap. If it is the lane JVM, set `maxHeapSize` on the lane tasks.
 - Side issue: `.gitignore` has no `*.hprof` entry. A dump under `build-logic/` therefore shows up as an untracked file of hundreds of MB, which a broad `git add` would commit.
@@ -96,14 +97,16 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 **Unexplained TestKit hang on CI:**
 - Symptoms: CI run 282 (PR #60) spent more than 29 minutes in `:build-logic:functionalTest`, logged no failure, and was cancelled by `timeout-minutes: 30`. The cause is unknown (`.planning/debug/testkit-warm-cache-no-gain.md`, side finding b).
 - Files: `.github/workflows/ci.yml:206-360` (`functional-test` job; the lane step has `timeout-minutes: 22` at line 291)
+- Evidence: Checked on 2026-12-22 in quick task 261222-nt3 as a common cause of the stale verdicts of the two classes below: not their cause, because this hang never ends on the Linux runner, while those builds ended with a wrong verdict on macOS. None of the nine runs of the four lanes hung.
 - Workaround: On failure or cancellation, the job uploads the lanes' binary in-progress results, the daemon logs and process dumps. Use them to diagnose the next occurrence.
 
 **Two TestKit classes failed once each and passed on rerun:**
 - Symptoms: In first full builds of phase 3 plans, `GeneratedFileCheckFunctionalTest` failed once with `UnexpectedBuildSuccess` (plan 03-01), and `AskRulesCheckHooksFunctionalTest` failed once in each of two tests, one with `UnexpectedBuildSuccess` (plan 03-22) and one on a task outcome (`Collection should contain UP_TO_DATE`, plan 03-15). Every one passed on a rerun of its class alone and in the later full builds.
 - Files: `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/governance/GeneratedFileCheckFunctionalTest.kt`, `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/governance/AskRulesCheckHooksFunctionalTest.kt`
 - Evidence: The plans changed nothing under `build-logic`. Their authors suspected timing under the parallel lanes and the state of the shared build cache. The cause is unconfirmed.
+- Evidence: Quick task 261222-nt3 (2026-12-22) did not reproduce them: in three runs of the four lanes, a probe that changes an input between two builds of a fixture saw no stale verdict in 120 watched rebuilds. Fixture builds now run with `--no-watch-fs` as an unproven mitigation (the `GradleFixture` KDoc says why). The runs after it show no regression only, not that a cause was removed.
 - Trigger: A first full `./gradlew build` of a plan. It cannot be reproduced on demand.
-- Workaround: Rerun the failing class. Tracked by `.planning/todos/pending/2026-12-15-fix-the-flaky-generatedfilecheck-and-askrulescheckhooks-func.md`, which also lists the two entries above as possible common causes.
+- Workaround: Rerun the failing class. The mitigation closed `.planning/todos/completed/2026-12-15-fix-the-flaky-generatedfilecheck-and-askrulescheckhooks-func.md`.
 
 ## Security Considerations
 
