@@ -10,9 +10,10 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/pull/5374",
     "https://github.com/AxonIQ/AxonFramework/pull/5387",
     "https://github.com/AxonIQ/AxonFramework/pull/4995",
+    "https://github.com/AxonIQ/AxonFramework/issues/5421",
   ]
 reported: "2026-11-23"
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -221,6 +222,15 @@ state or head, no maintainer commented or reviewed, the only new reviews are the
 in thread 4881477590, which this answer addresses, and no competing pull request appeared, so nothing changed the texts.
 The orchestrating session had run the same search of #5387, #5392 and #5328 and the same `gh search` queries once
 before, at 06:18Z, before the confirming fresh round of the subsection on the fourth review, with the same result.
+
+On 2026-12-22, before the opt-in issue #5421 was published, the Opus fact pass searched the issues and pull requests of
+AxonIQ/AxonFramework with GET requests only, for `value class` tag, `value class underlying value tag`,
+`unwrap value class entity id`, `value class toString tag`, `value class criteria`, `kotlin value class`,
+`inline class`, `value class id` and `RawBothSidesProbe5387Test`. It found only #5387, #5374 (closed), #5328, #4995 and
+[#3761](https://github.com/AxonIQ/AxonFramework/issues/3761), an open issue since 2025-10-08 that asks for
+`@TargetEntityId` to work with a Kotlin value class. That is a related but different request: #5421 asks for an opt-in
+that tags such a value class by its underlying value and loads entities by it. The reply on #5387 answers in the existing
+review thread, so no search ran for it.
 
 ## Contract
 
@@ -3147,5 +3157,89 @@ requested from `schananas`, `hatzlj` and MateuszNaKodach.
    the value of a member is read and what its default key is, through the two `protected` methods of the comment of
    2026-12-18. This settles the open point above. Update the guide section and the body, and triage the CodeRabbit
    findings in one pass, as decided on 2026-12-18.
-3. Open the opt-in issue that MateuszNaKodach asked for on 2026-12-18, with a reply in its thread. The author decides
-   when.
+3. Done on 2026-12-22 after the author's approval: the opt-in issue that MateuszNaKodach asked for on 2026-12-18,
+   [AxonIQ/AxonFramework#5421](https://github.com/AxonIQ/AxonFramework/issues/5421), and the
+   [reply](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5010200101) that links it in the thread of his
+   review comment. Both texts, their reviews and the next step are in the section below.
+
+### Opt-in issue AxonIQ/AxonFramework#5421 and the reply on #5387 (2026-12-22)
+
+The issue and the reply answer the request of MateuszNaKodach of 2026-12-18 (inline reply 4978804602, section "Replies
+of MateuszNaKodach on AxonIQ/AxonFramework#5387" above). It came from his review comment 4966347274 and named
+`RawBothSidesProbe5387Test` as the starting point.
+
+Before publication the issue draft went through a fact pass of a fresh Claude agent on Opus, a fact pass of Codex and a
+cold reader pass of a fresh Claude agent and of Codex, and the reply went through the same four passes.
+
+| Text  | Finding                                                                                                                                                                                                                                                  | Raised by                               | Disposition                                                                                                                                                                 |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Issue | The draft put the opt-in into a setting of `AnnotationBasedKotlinTagResolver`, but an entity loads its events through `AnnotationBasedEventCriteriaResolver` of core, which such a setting does not reach                                                | Opus fact                               | Fixed: the opt-in is stated by its two effects, without a place, and the probe sentence says that the test tries the loading side in `AnnotationBasedEventCriteriaResolver` |
+| Issue | An entity id reaches loading in two ways: read through `@InjectEntity(idProperty = ...)` with the value class as id type it is `DwellingId(raw=xyz)` and matches the default tag, read through `@TargetEntityId` it is the underlying `xyz` and does not | Opus fact                               | Fixed: Current Behaviour names both, and Wanted Behaviour asks for the same text whichever way the id is read                                                               |
+| Issue | It could not reach GitHub from its sandbox, so it checked no upstream fact and gave editorial findings                                                                                                                                                   | Codex fact                              | Recorded: the Opus fact pass checked the facts                                                                                                                              |
+| Issue | The promise that tags already stored keep matching was more than the draft shows (HIGH)                                                                                                                                                                  | Codex fact                              | Fixed: the text says that switching the opt-in on changes the tags of new events, as registering the resolver of #5387 does                                                 |
+| Issue | Name the opt-in by its effect, not by a resolver setting (MEDIUM), and both readers lost the thread at the resolver setting, missing how a setting of the tag resolver reaches entity loading                                                            | Codex fact, Claude reader, Codex reader | Fixed with the first row                                                                                                                                                    |
+| Issue | Cut the sentence that the key already names the type, so the value repeats it (MEDIUM)                                                                                                                                                                   | Codex fact, Codex reader                | Declined: it is the maintainer's own reason, from comment 4966347274                                                                                                        |
+| Issue | Keep one pointer to the discussion and cut the probe branch and the test unless the maintainer asked for them (LOW)                                                                                                                                      | Codex fact                              | Kept: the maintainer named the test as the starting point in reply 4978804602                                                                                               |
+| Issue | Check the headings and the disclosure against the upstream feature template (LOW)                                                                                                                                                                        | Codex fact                              | Checked: the four headings are those of the feature request template of AxonIQ/AxonFramework, and the disclosure is required (ADR-0030, Disclosure)                         |
+| Issue | The probe sentence gave no reason to care, what the test shows                                                                                                                                                                                           | Claude reader                           | Fixed: it says that the test tries the loading side                                                                                                                         |
+| Issue | The second paragraph restated the first and Wanted Behaviour, and the clause on how the guide of #5387 arranges matching repeated Possible Workarounds                                                                                                   | Claude reader                           | Fixed: both cut                                                                                                                                                             |
+| Issue | The AI disclosure carries nothing about the issue                                                                                                                                                                                                        | Claude reader                           | Declined: the disclosure is required (ADR-0030, Disclosure)                                                                                                                 |
+| Issue | Terms that had to be guessed: the criteria, the probe test and its branch, the guide in #5387, a value class without its own `toString()`                                                                                                                | Claude reader, Codex reader             | Not changed: they are the terms of the review thread of #5387 that the issue answers                                                                                        |
+| Reply | It did not say that #5421 is the opt-in issue that was asked for, and whether #5421 is an issue or a pull request had to be guessed                                                                                                                      | Claude reader, Codex reader             | Fixed: the reply says that it opened the opt-in issue as #5421                                                                                                              |
+| Reply | The apology for the few days could go                                                                                                                                                                                                                    | Claude reader, Codex reader             | Fixed: cut                                                                                                                                                                  |
+| Reply | The disclosure says nothing about #5421                                                                                                                                                                                                                  | Claude reader, Codex reader             | Declined: the disclosure is required (ADR-0030, Disclosure)                                                                                                                 |
+| Reply | No factual error: the number, the starting point and the timing match. Codex left the disclosure to the author (MEDIUM) and noted the disclosure and the mention under the questions of ADR-0029 (LOW)                                                   | Codex fact, Opus fact                   | No change: the disclosure is required, and the author confirmed it with the approval                                                                                        |
+
+The author approved both texts on 2026-12-22.
+
+The issue was published at 01:01:27Z as [AxonIQ/AxonFramework#5421](https://github.com/AxonIQ/AxonFramework/issues/5421)
+under the four headings of the feature request template, and read back equal to the text below.
+
+Title: Kotlin: opt-in to tag a value class by its underlying value and load entities by it
+
+<!-- prettier-ignore -->
+````markdown
+### Feature Description
+
+A Kotlin application that identifies its entities by a value class, such as `@JvmInline value class DwellingId(val raw: String)`, would like its events tagged `dwellingId=xyz`, and an entity with that id to find them, without writing its own `toString()` or criteria.
+
+This is the opt-in that came up in the [review of #5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4966347274). `RawBothSidesProbe5387Test` on the [probe/5387-review-probes](https://github.com/AxonIQ/AxonFramework/tree/probe/5387-review-probes) branch tries the loading side in `AnnotationBasedEventCriteriaResolver` and is a starting point.
+
+### Current Behaviour
+
+With the `AnnotationBasedKotlinTagResolver` of #5387, a value class without its own `toString()` is tagged with its default `toString()`, `dwellingId=DwellingId(raw=xyz)`. The key already names the type, so the value repeats it.
+
+An entity loads its events by the `toString()` of its id. Read through `@InjectEntity(idProperty = ...)` with the value class as id type, that is `DwellingId(raw=xyz)` and matches. Read through `@TargetEntityId`, it is the underlying `xyz` and does not.
+
+### Wanted Behaviour
+
+An opt-in under which:
+
+- `AnnotationBasedKotlinTagResolver` tags a value class without its own `toString()` with its underlying value, `dwellingId=xyz`;
+- an entity whose id is such a value class loads its events by the same text, `xyz`, whichever way its id is read.
+
+Without the opt-in nothing changes. Switching it on changes the tags of new events, as registering the resolver of #5387 does.
+
+### Possible Workarounds
+
+Override `toString()` of the value class to return the underlying value, as the guide in #5387 describes, or build the criteria of the entity with `@EventCriteriaBuilder`.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+The reply was posted at 01:04:08Z as
+[review comment 5010200101](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5010200101) in the thread of
+4966347274, and read back equal to the text below.
+
+<!-- prettier-ignore -->
+````markdown
+@MateuszNaKodach Opened the opt-in issue as #5421, with `RawBothSidesProbe5387Test` as its starting point.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+The request of 2026-12-18 is answered (ADR-0030, Answers to maintainer responses), so step 3 of the Next steps of
+2026-12-21 is done, and when to open the issue is no longer an open question.
+
+State, read at 01:48Z on 2026-12-22: #5421 is open, with no label and no comment. The next step is the maintainers'
+answer on #5421, which is answered as ADR-0030 says.
