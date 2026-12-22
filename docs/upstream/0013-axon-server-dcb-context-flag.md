@@ -9,7 +9,7 @@ upstream:
     "https://discuss.axoniq.io/t/axon-server-2026-1-8-get-v1-public-context-reports-dcbcontext-false-for-a-dcb-default-context/6853",
   ]
 reported: "2026-11-25"
-updated: "2026-12-06"
+updated: "2026-12-23"
 ---
 
 # UP-0013: GET /v1/public/context reports `dcbContext` false for the DCB default context
@@ -67,18 +67,21 @@ functional proof.
 
 ## Prior reports
 
-Axon Server has no public issue tracker, so the search ran on the Axoniq forum (`https://discuss.axoniq.io`). On
-2026-11-25 a search of the forum for `dcbContext` found one earlier mention of the same symptom: a reply to the
+The search ran on the Axoniq forum (`https://discuss.axoniq.io`), where users report Axon Server problems. A public
+GitHub repository for Axon Server issues exists,
+[AxonIQ/axonserver-issues](https://github.com/AxonIQ/axonserver-issues), but it held no reports from users when it was
+checked on 2026-12-22, as the Prior reports of [UP-0015](0015-conflict-read-before-visibility.md#prior-reports) record.
+On 2026-11-25 a search of the forum for `dcbContext` found one earlier mention of the same symptom: a reply to the
 2025.2.0-EAP1 release announcement ([topic 6177](https://discuss.axoniq.io/t/axon-server-2025-2-0-eap1/6177/2),
 2025-10-21, unanswered). The author posted a new topic the same day, which links the earlier mention: [topic 6853](https://discuss.axoniq.io/t/axon-server-2026-1-8-get-v1-public-context-reports-dcbcontext-false-for-a-dcb-default-context/6853).
 The record names no other query, and no search of GitHub.
 
 ## Upstream issue draft
 
-Target: the Axoniq forum, category Axon Server, or Axoniq support, because Axon Server has no public issue tracker. A
-search of the forum on 2026-11-25 (`dcbContext`) found one earlier mention of the same symptom: a reply to the
-2025.2.0-EAP1 release announcement ([topic 6177](https://discuss.axoniq.io/t/axon-server-2025-2-0-eap1/6177/2), 2025-10-21,
-unanswered).
+Target: the Axoniq forum, category Axon Server, or Axoniq support, because users report Axon Server problems on the
+forum rather than in the public `AxonIQ/axonserver-issues` repository (see Prior reports). A search of the forum on
+2026-11-25 (`dcbContext`) found one earlier mention of the same symptom: a reply to the 2025.2.0-EAP1 release
+announcement ([topic 6177](https://discuss.axoniq.io/t/axon-server-2025-2-0-eap1/6177/2), 2025-10-21, unanswered).
 
 Publication status (2026-11-25): the forum refused a second topic while the UP-0006 post was pending, and the account
 was on hold until staff reviewed it. After the account was released, the author approved the text below and posted it
