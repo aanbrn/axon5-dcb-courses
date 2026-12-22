@@ -515,9 +515,8 @@ Label. A green CI run on the branch is part of verification. ~0.7M.
 
 **H2. `/gsd-debug` session: Find a minimal reproduction for UP-0015** — done on 2026-12-22: the debug session
 `.planning/debug/resolved/up0015-standalone-repro.md` found it, and quick task 261222-qan recorded it in UP-0015
-(`docs/upstream/0015-conflict-read-before-visibility.md`) with the reviewed issue draft; scratch reproduction outside
-the project, hints of the debug session; on success the issue draft goes through ADR-0030 and becomes a wait.
-Open-ended: see Risks. ~1.0M.
+(`docs/upstream/0015-conflict-read-before-visibility.md`) with the reviewed issue draft for the Axoniq forum, which
+waits for the author's approval (Waits).
 
 **H3. Quick (report only, throwaway branch): Try the GSD knowledge graph against git grep** — after the ADR-0029 todos
 (C-G); compares `graphify` with the citation tables of quick tasks 261216-k8y and 261216-l5e; the author decides.

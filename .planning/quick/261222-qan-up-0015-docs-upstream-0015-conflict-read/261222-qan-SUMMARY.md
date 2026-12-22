@@ -205,3 +205,15 @@ No auth gates. No stubs.
 Qodana does not apply: no Kotlin or Gradle file of the repository changed.
 
 The duration is wall-clock from the plan start at 13:05 UTC, the wait for the Opus pass included.
+
+## Orchestrator changes after execution
+
+- On 2026-12-22 the author chose the Axoniq forum, category Axon Server, as the publication target, because every
+  issue of `AxonIQ/axonserver-issues` is a dependency vulnerability entry and users report Axon Server problems on the
+  forum. The Target paragraph of the draft in UP-0015 now says so and that the author enters the text in the browser
+  (ADR-0030, The Discourse forum). Item 1 of "Open for the author" is settled by this; item 2 stays open.
+- From the verifier's notes: the environment line of the draft names the build tool (Gradle 9.9.4), as the template
+  asks; the Symptom says the read returns the event after a few milliseconds and up to more than 100 ms for a large
+  winning transaction, as Root cause shows; the H2 entry of the work plan ends with the draft waiting for the author's
+  approval instead of the old task text.
+- The follow-up on UP-0006 and UP-0013 is captured as a pending todo.

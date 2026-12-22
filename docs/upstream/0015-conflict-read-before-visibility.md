@@ -15,7 +15,8 @@ updated: "2026-12-22"
 
 When two decisions append against the same consistency marker and Axon Server rejects one of them, a client that
 reads beyond that marker right after the rejection can get no event back, although the event of the winning append is
-what caused the rejection. A few milliseconds later the same read returns that event. Axon's
+what caused the rejection. Shortly afterwards, after a few milliseconds and up to more than 100 ms for a large winning
+transaction (see Root cause), the same read returns that event. Axon's
 `ConflictDiagnosingEventStorageEngine` makes exactly this single read, so it can miss the conflicting event the same way
 once UP-0002 is fixed.
 
@@ -487,10 +488,11 @@ results for a repository of another organisation. The tracker still holds 27 iss
 
 ## Upstream issue draft
 
-Target: an open question that the author decides when approving the text. Proposed: a new issue in
-[AxonIQ/axonserver-issues](https://github.com/AxonIQ/axonserver-issues), the public issue repository of Axon Server,
-checked on 2026-12-22 (see Prior reports). The other choice is the Axoniq forum, category Axon Server, because the
-repository holds no report from a user yet. The text below fits both.
+Target: a new topic on the Axoniq forum, category Axon Server, as the author decided on 2026-12-22.
+[AxonIQ/axonserver-issues](https://github.com/AxonIQ/axonserver-issues) is public, but every issue in it is a
+vulnerability entry of a dependency and none is a report from a user (see Prior reports), while users report Axon
+Server problems on the forum. The author enters the approved text in the browser, as ADR-0030 says for the Discourse
+forum.
 
 Status: not published. Drafted and reviewed on 2026-12-22 (the Codex fact pass, the Claude and Codex reader passes and
 the Opus fact pass); it waits for the author's approval (ADR-0030).
@@ -508,7 +510,7 @@ A client of the Java connector or of the DCB gRPC API that sends a Source reques
 - Product and version: Axon Server 2026.1.9, image `docker.axoniq.io/axoniq/axonserver:2026.1.9-nonroot` (digest `sha256:efe34067df5d9c0b205cf58fe43f2645b7142e0d9498a7247bc76bbaca3b355b`), DCB `default` context, development mode
 - Also seen on: Axon Server 2026.1.8, through Axon Framework 5.4.2; the program below was not run there
 - Related products and versions: `axonserver-connector-java` 2026.1.2
-- JDK and operating system: Temurin 25, macOS with colima
+- JDK, operating system and build tool: Temurin 25, macOS with colima, Gradle 9.9.4
 
 ## Steps to reproduce
 
