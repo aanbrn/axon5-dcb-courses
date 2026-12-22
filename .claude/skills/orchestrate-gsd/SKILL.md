@@ -139,8 +139,8 @@ These steps carry out the policy decision of ADR-0004 for every change of `.plan
 3. Before each commit, read `git diff -- .planning/config.json` and reset to its committed value every key that a GSD
    run wrote at runtime, for example `workflow._auto_chain_active` set to `true` by a run with `--auto`, as ADR-0004
    decides for such keys.
-4. Ship the change in the pull request of its phase or quick task. Both files are governed paths, so that pull request
-   needs the author's `governance-approved` label (ADR-0001).
+4. Ship the change in the pull request of its phase or quick task. Both files are governed paths (ADR-0001), so the
+   label rule of `ship-pull-request` applies to that pull request.
 5. When the change touches `effort`, run `node .claude/gsd-core/bin/gsd-tools.cjs effort sync --apply` in the main
    checkout once the change is there, and check the `effort:` line of the changed agent's file under `.claude/agents/`.
    The codebase mapper decision of ADR-0004 says why.
@@ -190,7 +190,8 @@ and get the author's yes first.
 - Before the pull request merges, this command must not report `stale` for the quick or phase directory:
   `node .claude/gsd-core/bin/gsd-tools.cjs query verification.status <dir>`. For a quick task its `next_command` names
   `/gsd-execute-phase`, which does not apply. A quick task ships as `ship-pull-request` says, and this check runs before
-  its step that turns auto-merge on.
+  its step that turns auto-merge on. Its branch gets no ship-note commit to `STATE.md`, because the quick workflow's docs
+  commit records the task.
 - The check holds until the task's own pull request merges. A later task that changes a covered file makes the merged
   report stale again, and that report stays as it is: 261211-k1a reports `stale` again since pull request #144.
 - Reason: quick task 261211-k1a, where the wait-test fix `f088a0eb` landed after the verification and the report went

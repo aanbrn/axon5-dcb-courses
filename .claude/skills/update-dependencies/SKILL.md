@@ -30,8 +30,8 @@ an older base. Let Renovate rebase it before the merge:
    write it back with `gh pr edit <N> --body-file <file>`.
 3. Wait until the head commit differs from the one of step 1. Renovate acts on its next run, and no command blocks
    until then. Never merge on the checks of the head from before its rebase, because they ran on the old base.
-4. Wait for the required checks of the new head with `gh pr checks <N> --required --watch`.
-5. Merge with `gh pr merge <N> --squash` once the author has approved the pull request by name.
+4. Wait for the required checks of the new head as `ship-pull-request` says ("Until the pull request merges").
+5. Merge with `gh pr merge <N> --squash` once the author has approved it, under the approval rule of that section.
 
 When the section "Steps per kind of update" lists the kind of the pull request, carry out its steps between steps 3 and
 4.
@@ -153,8 +153,7 @@ Why: both servers run in the Claude Code session of everyone who approves them.
 2. On the branch, run `mise install`, then `claude mcp list`. Both project servers of `.mcp.json`, `context7` and
    `playwright`, must show as connected. A server shown as pending has not been approved in this checkout yet, which
    only the author does in Claude Code.
-3. Show the author the summary and the result, then merge as steps 4 and 5 of the section above say once the author has
-   approved by name.
+3. Show the author the summary and the result, then merge as steps 4 and 5 of the section above say.
 
 ### The CodeRabbit CLI
 
@@ -179,8 +178,7 @@ that mise installs:
 4. Run `MISE_ENV=upstream mise install` and `MISE_ENV=upstream mise x -- coderabbit --version`, which must print the new
    version, and check the installation as the Install paragraph of `docs/tooling.md`, section "Upstream pull request
    review", says.
-5. Commit `mise.upstream.lock`, then merge as steps 4 and 5 of the section above say once the author has approved by
-   name.
+5. Commit `mise.upstream.lock`, then merge as steps 4 and 5 of the section above say.
 
 ## Lock file maintenance of mise
 

@@ -15,8 +15,7 @@ pull request that `/gsd-ship` opened included.
 2. Run `gh pr create` with a Summary section, a Verification section and the Claude Code footer. Keep `owner/repo#N`
    references and upstream URLs out of the body, because GitHub would cross-reference the upstream thread.
 3. Run `gh pr merge --squash --auto`. The rules of "Until the pull request merges" hold until it merges.
-4. Add no ship-note commit to `STATE.md`. The quick workflow's docs commit records the task.
-5. After the merge, take the steps of "After the merge".
+4. After the merge, take the steps of "After the merge".
 
 ## Until the pull request merges
 

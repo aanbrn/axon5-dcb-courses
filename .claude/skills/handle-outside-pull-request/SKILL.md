@@ -68,9 +68,8 @@ untrusted, and their steps part only after step 2.
    maintainer approves the text, as `change-outside-services` says.
 6. **Merge a pull request prepared through Claude Code.** It merges as steps 6 to 8 of "Propose a change" in
    `.github/CONTRIBUTING.md` say (the held workflow runs of a first contribution, the label for a governed path, an
-   up-to-date branch), and only at the pinned hash. Wait for the required checks with
-   `gh pr checks <N> --required --watch`; the label rule of `ship-pull-request` ("Until the pull request merges") holds
-   until it merges. After the maintainer approves the merge as `change-outside-services` says, run
+   up-to-date branch), and only at the pinned hash. Until it merges, wait for its checks and keep its label as
+   `ship-pull-request` says ("Until the pull request merges"). After the maintainer approves the merge as `change-outside-services` says, run
    `gh pr merge <N> --squash --match-head-commit <hash>`. GitHub refuses that merge when the head is no longer the
    pinned hash. The `main` ruleset requires an up-to-date branch, so an update of the branch moves the head too, and a
    moved head goes back to step 1. The merge uses no auto-merge flag, because the pin must hold at the moment of the
