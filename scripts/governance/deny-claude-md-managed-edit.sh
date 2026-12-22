@@ -24,8 +24,8 @@
 # It does not source hook-common.sh, whose answers speak of governed paths. It has its own small protocol of the same
 # shape: a decided flag, a fixed JSON ask for when jq is missing, and an EXIT trap that turns an undecided exit into an
 # ask. It does source scripts/lib/claude-md-sections.sh, only for a file named CLAUDE.md, which holds the section table,
-# the grammar of the markers and the splitter that scripts/lint.sh uses too. Everything runs under bash 3.2, the bash
-# macOS ships, and jq 1.7, the jq that macOS ships.
+# the grammar of the markers and the splitter that the checks under scripts/lint/ use too. Everything runs under bash
+# 3.2, the bash macOS ships, and jq 1.7, the jq that macOS ships.
 set -uo pipefail
 export LC_ALL=C
 unset CDPATH
@@ -196,8 +196,8 @@ WRITTEN_NAME=$(fold "${FILE_PATH##*/}") || ask "the hook could not fold the file
 TARGET_NAME=$(fold "${TARGET##*/}") || ask "the hook could not fold the file name of $TARGET to lower case."
 [[ $WRITTEN_NAME == claude.md || $TARGET_NAME == claude.md ]] || no_decision
 
-# The section table and the splitter are shared with scripts/lint.sh. They are loaded only here, so every other edit
-# leaves above after reading the file name.
+# The section table and the splitter are shared with the checks under scripts/lint/. They are loaded only here, so every
+# other edit leaves above after reading the file name.
 readonly LIBRARY=scripts/lib/claude-md-sections.sh
 SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || SCRIPT_DIR=''
 # shellcheck source=/dev/null

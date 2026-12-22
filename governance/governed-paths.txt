@@ -89,8 +89,8 @@
 #   - .idea/: it is git-ignored, and scripts/qodana.sh refuses a project directory that contains it,
 #     so an inspection profile committed under `.idea/` fails the gate; the gate's own profile lives
 #     under the governed `.qodana/`, and the launcher installs only the committed entry-point list there;
-#   - the shell tests outside scripts/governance (scripts/test-doctor.sh) and the architecture tests
-#     under backend/architecture-rules and tooling/code-rules: test code, like the functional tests;
+#   - the shell tests outside scripts/governance and scripts/lint (scripts/test-doctor.sh, scripts/test-lint.sh) and the
+#     architecture tests under backend/architecture-rules and tooling/code-rules: test code, like the functional tests;
 #   - scripts/upstream/**: the upstream-records job is advisory and never fails on a match (UPS-04).
 #
 # Accepted residual. Build code can always subvert in-build checks by other means, for example
@@ -280,13 +280,18 @@ scripts/qodana.sh
 scripts/doctor.sh
 tooling/doctor/**
 
-# The lint launcher. The required `lint` job runs `scripts/lint.sh --ci`, which holds every lint check of the job: an edit
-# to it alone can drop a check while CI stays green.
+# The lint launcher. The required `lint` job runs `scripts/lint.sh --ci`, which runs every lint check of the job, its tool
+# steps and the checks under `scripts/lint/`: an edit to it alone can drop a check while CI stays green.
 scripts/lint.sh
 
-# The shared shell libraries, which scripts/lint.sh and the hooks under scripts/governance/ source: an edit to one alone
-# changes what those checks evaluate. scripts/lib/claude-md-sections.sh holds the section table and the marker grammar of
-# the claude-md, claude-md-citations and link-cycles steps and of the CLAUDE.md hook (ADR-0028).
+# The repository checks that the lint launcher runs, one script per check, with their tests and the test harness: an edit
+# to one alone can make its check pass while CI stays green.
+scripts/lint/**
+
+# The shared shell libraries, which the checks under scripts/lint/ and the hooks under scripts/governance/ source: an
+# edit to one alone changes what those checks evaluate. scripts/lib/claude-md-sections.sh holds the section table and the
+# marker grammar of the claude-md, claude-md-citations and link-cycles steps and of the CLAUDE.md hook (ADR-0028), and
+# scripts/lib/claude-files.sh the facts about .claude/ that several of the checks read (ADR-0029).
 scripts/lib/**
 
 # The CI launchers of the required jobs. scripts/ci/retry-on-rate-limit.sh decides the exit status of every Gradle step of
