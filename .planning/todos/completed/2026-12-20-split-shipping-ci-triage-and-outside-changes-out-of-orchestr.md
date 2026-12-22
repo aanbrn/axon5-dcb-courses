@@ -18,6 +18,8 @@ files:
   - .claude/skills/handle-outside-pull-request/SKILL.md:72-73
   - .claude/skills/update-dependencies/SKILL.md:17-19
   - .claude/CLAUDE.md:513
+completed: 2026-12-22
+status: completed
 ---
 
 ## Problem
@@ -53,3 +55,17 @@ Note of 2026-12-21 (quick task 261221-nx7): a skill never cites `.claude/CLAUDE.
 amendment of 2026-12-21, checked by the `claude-md-citations` step of `scripts/lint.sh`). The External waits section
 already states its own step without the citation of the exception, so the clause of the Solution that has it cite the
 rule no longer applies, and the split-out skills cite no rule of the file either.
+
+## Outcome
+
+Done in quick task 261222-d53 (2026-12-22) on the branch `gsd/phase-4-split-orchestrate-gsd`. Three skills now own what
+`orchestrate-gsd` held next to its refinements of GSD workflows: `ship-pull-request` owns shipping a pull request, from
+the push of a quick-task or docs branch through the approval, label and auto-merge rules and the wait for the checks to
+the main CI run and the cleanup of the worktree after the merge; `triage-ci-failures` owns the triage of a failed CI
+run; `change-outside-services` owns the approval procedure for a change to GitHub or a third-party service.
+`orchestrate-gsd` keeps the GSD refinements, "Shipping a phase" and the quick-task start step, and its cross-AI review
+cites ADR-0004 for the lane run time and the Bash cap. `handle-outside-pull-request` and `update-dependencies` cite the
+new owners, and the Worktree procedures bullet of `.claude/CLAUDE.md` names the shipping skill for leaving a worktree.
+`triage-ci-failures` is mapped to `gsd-debugger`, and the other two skills are listed in
+`governance/unmapped-skills.txt` with their reasons. The plan and the summary are in
+`.planning/quick/261222-d53-orchestrate-gsd-holds-only-the-places-wh/`.

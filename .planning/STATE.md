@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-22T02:04:59.160Z"
+last_updated: "2026-12-22T03:34:34.291Z"
 last_activity: 2026-12-22
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 3c31c8cfbd25b118ae3b95602053a0753ca86fba
+state_head: 4cb718166b39d23186f119d475c16c42faf9e3a0
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-22 - Completed quick task 261222-b7p: Record the axoniq-testcontainer issue as UP-0037 and the opt-in issue in UP-0004
+Last activity: 2026-12-22 - Completed quick task 261222-d53: Split four skills out of orchestrate-gsd and rename handle-outside-pull-request
 
 Progress: [██░░░░░░░░] 23%
 
@@ -244,7 +244,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
 - [2026-12-20] [tooling] Split courses.root into one convention plugin per concern — [todo file](.planning/todos/pending/2026-12-20-split-courses-root-into-one-convention-plugin-per-concern.md)
 - [2026-12-20] [ci] Split hook-common.sh into a hook protocol and the governed-path part — [todo file](.planning/todos/pending/2026-12-20-split-hook-common-sh-into-a-hook-protocol-and-the-governed-p.md)
-- [2026-12-20] [tooling] Split shipping, CI triage and outside changes out of orchestrate-gsd — [todo file](.planning/todos/pending/2026-12-20-split-shipping-ci-triage-and-outside-changes-out-of-orchestr.md)
 - [2026-12-20] [tooling] Split the build-logic packages by concern — [todo file](.planning/todos/pending/2026-12-20-split-the-build-logic-packages-by-concern.md)
 - [2026-12-20] [backend] Split the idempotency tag out of KotlinTagResolver — [todo file](.planning/todos/pending/2026-12-20-split-the-idempotency-tag-out-of-kotlintagresolver.md)
 - [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
@@ -600,6 +599,7 @@ Recent decisions affecting current work:
 | 261221-vds | Rename complete-hand-made-pull-request to handle-outside-pull-request and codebase-map-citations to write-codebase-map | 2026-12-21 | bdf4d51c | [261221-vds-rename-two-project-skills-work-plan-unit](./quick/261221-vds-rename-two-project-skills-work-plan-unit/) |
 | 261221-x4s | Record the upstream events of 2026-12-21 in UP-0004, UP-0020 and UP-0032 and add G7a and U1-U3 to the work plan | 2026-12-22 | 22ceaefc | [261221-x4s-record-the-upstream-events-of-2026-12-21](./quick/261221-x4s-record-the-upstream-events-of-2026-12-21/) |
 | 261222-b7p | Record the axoniq-testcontainer issue as UP-0037 and the opt-in issue and reply in UP-0004; mark G7a and U3 done | 2026-12-22 | 3c31c8cf | [261222-b7p-record-the-two-upstream-issues-published](./quick/261222-b7p-record-the-two-upstream-issues-published/) |
+| 261222-d53 | Split ship-pull-request, merge-pull-request, triage-ci-failures and change-outside-services out of orchestrate-gsd; rename handle-outside-pull-request to handle-incoming-pull-request | 2026-12-22 | 4cb71816 | [261222-d53-orchestrate-gsd-holds-only-the-places-wh](./quick/261222-d53-orchestrate-gsd-holds-only-the-places-wh/) |
 
 ## Deferred Items
 

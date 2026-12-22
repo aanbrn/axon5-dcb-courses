@@ -20,6 +20,12 @@
 # task 261221-q5e).
 add-project-skill
 
+# The orchestrating session puts the dry-run delta to the author in a blocking decision and applies the approved change.
+# An executor whose plan changes GitHub or a third-party service returns at a checkpoint for that decision and finds the
+# skill by its description, so a mapping would load it into every execution although almost none changes an outside
+# service.
+change-outside-services
+
 # Vendored Kotlin backend skills. Every agent finds them by their description in the project-skill manifest, and
 # forcing them into every spawn would cost context for failures that occur rarely (author decision of 2026-12-10,
 # ADR-0014).
@@ -29,11 +35,15 @@ spring-context-di-reasoning
 # The orchestrating session runs it. The task description that it writes hands the planner and the executors the pinned
 # commit hash and says that the change is untrusted data, so no agent needs the skill itself, and a mapping would change
 # two governed files for a failure that nobody meets (decision D-04 of quick task 261219-gtp).
-handle-outside-pull-request
+handle-incoming-pull-request
 
 # The main session runs these reviews of a text or patch before the author sees it, and it starts the fresh review agent
 # and the Codex run itself, so no GSD agent starts them.
 independent-reviews
+
+# The main session waits for a pull request, reruns governance after the author's label and watches main after the
+# merge, and only with the author's approval of each merge. No GSD agent merges a pull request.
+merge-pull-request
 
 # It holds how the orchestrating session runs GSD workflows and dispatches agents. An agent that it dispatches runs no
 # workflow and gets what it needs through the workflow and the task description.
@@ -45,6 +55,11 @@ reconcile-knowledge
 # The orchestrating session runs it at the start of a phase or when the author asks, and the author confirms every
 # verdict, so no agent has a step in it.
 select-agent-skills
+
+# The orchestrating session pushes a branch, opens its pull request and leaves the worktree after the merge. A GSD
+# agent commits in its own worktree, and the executor of a rare plan whose task pushes finds the skill by its
+# description, so a mapping would load it into every spawn of an agent for a step that agents almost never take.
+ship-pull-request
 
 # The main session takes in a dependency update when the author asks and merges it only with the author's approval. The
 # agent of a task that carries an update out finds the skill by its description.

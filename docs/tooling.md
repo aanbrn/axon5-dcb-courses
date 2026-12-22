@@ -1018,7 +1018,7 @@ fails for a reason outside the change.
   through `ci-success`; the separate workflow serves OpenSSF Scorecard. The headers of that workflow and of
   `.github/workflows/scorecard.yml` give the design and its reasons, and `scripts/ci/test-wait-for-wrapper-validation.sh`
   guards it, among other things by failing when a second workflow uses the validation action. Claude Code handles a
-  failed validation run on `main` as the orchestrate-gsd skill says.
+  failed validation run on `main` as the triage-ci-failures skill says.
 - Security policy. The policy is `.github/SECURITY.md`. GitHub reads `.github/` before the root and `docs/`, and
   Scorecard's Security-Policy check accepts all three and reads only the first match, so it stays the only policy file.
   Under `.github/` it is in Vale's scope and governed, so a pull request cannot change where reports go without the
