@@ -27,3 +27,10 @@ Spring Boot marks the equivalent dependencies of its own auto-configuration as o
 3. Write the UP record, search the Axon Framework and Axoniq trackers for an existing report, and prepare the upstream
    issue under ADR-0030 for the author's approval.
 4. Update ADR-0045's note on Testcontainers and JUnit alerts once the exclusion lands.
+
+## Recorded (2026-12-22)
+
+Step 3 is done: UP-0037 (`docs/upstream/0037-axoniq-testcontainer-compile-scope.md`) records the defect and the issue
+AxonIQ/axoniq-framework#889, and owns their facts. One correction to the Problem above: `gson` stays on the runtime
+classpath without `axoniq-testcontainer`, because `grpc-core` of `axon-server-connector` brings it too (UP-0037, Root
+cause). Steps 1, 2 and 4 are unit G7 of `.planning/notes/2026-12-20-full-work-plan-to-phase-4.md`.
