@@ -38,9 +38,8 @@
 # each cycle with the file and line of every link in it (see step_link_cycles). It needs no tool from mise: it lists the
 # tracked files with git and reads them with mktemp, awk, sort and sed (POSIX awk, so BSD and GNU alike). ADR-0029
 # defines what a link is, which artifacts there are and which files are records.
-# The renovate step runs renovate-config-validator and then checks every prBodyNotes entry of renovate.json5: a note
-# must say "Ask Claude Code" and must name no command in a code span (see step_renovate). It needs no tool beyond the
-# validator.
+# The renovate step runs renovate-config-validator and then scripts/lint/renovate-notes.sh, and fails when either fails.
+# Each repository check is a script under scripts/lint/ named after its step, whose header says what it checks.
 # The shell-tests step runs every tracked shell test with the variables of a GitHub Actions runner set to decoys. It fails
 # when a test fails, and also when a test passes but starts a script of the repository with an inherited environment: it
 # prints one `inherited environment: <test> started <script>` line for each such start (see step_shell_tests).
@@ -128,6 +127,29 @@ die_usage() {
 # notice <text>: a line the reader should not miss, outside the tools' own output.
 notice() {
   printf 'notice: %s\n' "$1"
+}
+
+# with_work_dir <name> <command> [argument]...: runs the command in a subshell with a new temporary directory as its
+# last argument. The subshell owns the directory, so it is removed on exit and on an interrupt (Ctrl-C, a runner
+# cancellation). This is the one place of the script that makes a temporary path.
+with_work_dir() {
+  local name=$1
+  shift
+  (
+    # The template names TMPDIR, which a mktemp without a template ignores on macOS.
+    work=$(mktemp -d "${TMPDIR:-/tmp}/$name.XXXXXX") || exit 1
+    trap 'rm -rf "$work"' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    "$@" "$work"
+  )
+}
+
+# run_check <name>: runs scripts/lint/<name>.sh with a work directory. The bash that runs this script runs the check
+# from the directory of this script, never from LINT_ROOT, so neither a linted tree nor a fixture repository can supply
+# a check, and a copy that lost its executable bit still runs.
+run_check() {
+  with_work_dir "$1" "$BASH" "$SCRIPT_DIR/lint/$1.sh"
 }
 
 # binary_of <step>: the mise-provided binaries a step calls, or nothing when it needs none.
@@ -1351,7 +1373,15 @@ step_link_cycles() {
   )
 }
 
-# Renormalise a copy of the index, never the real one, and fail when that would change anything.
+# eol_renormalise <work directory>: renormalises a copy of the index, never the real one, and fails when that would
+# change anything. It runs in the subshell of with_work_dir, so GIT_INDEX_FILE leaks nowhere.
+eol_renormalise() {
+  local temp_index=$1/index
+  cp "$(git rev-parse --git-path index)" "$temp_index" || return 1
+  export GIT_INDEX_FILE=$temp_index
+  git add --renormalize . && git diff --cached --exit-code --stat
+}
+
 step_eol() {
   if ! $CI_MODE && ! git diff --quiet HEAD --; then
     notice "eol: tracked files differ from HEAD, and the check re-adds the working tree; commit first, then run it"
@@ -1359,193 +1389,17 @@ step_eol() {
     STEP_REASON="tracked files differ from HEAD; commit first"
     return 0
   fi
-  # The subshell owns the temporary index, so an interrupt (Ctrl-C, a runner cancellation) removes it as well.
-  (
-    temp_index=$(mktemp "${TMPDIR:-/tmp}/eol-index.XXXXXX") || exit 1
-    trap 'rm -f "$temp_index"' EXIT
-    trap 'exit 130' INT
-    trap 'exit 143' TERM
-    cp "$(git rev-parse --git-path index)" "$temp_index" || exit 1
-    export GIT_INDEX_FILE=$temp_index
-    git add --renormalize . && git diff --cached --exit-code --stat
-  )
+  with_work_dir eol eol_renormalise
 }
 
-# The renovate step runs the config validator and then checks every pull request note of renovate.json5. A note is an
-# entry of a prBodyNotes array, and Renovate copies it into the body of every pull request that its rule matches. That
-# body is data that an agent reads while it takes in an update, so a note names the kind of update, tells a person to
-# ask Claude Code and holds no step of its own: the update-dependencies skill, section "Steps per kind of update", owns
-# that rule, and the check enforces it. Each note must contain the text "Ask Claude Code" and must name no command in a
-# code span: a span names a command when it holds a blank and is not a setting of the form `word = word`, starts with
-# ./, ../ or a slash (a slash command), or ends in .sh. The check is awk and not node because the Lint job and the shell
-# tests run it without node, and because it never evaluates the data file: it reads the lines of renovate.json5 and
-# fails closed on every form it cannot read, which is any prBodyNotes that does not start a line as `prBodyNotes: [`, a
-# string that is not double-quoted or does not end on its line, a comment after a value, an array that never closes,
-# and a note whose backticks do not pair up. Limit: a command written in plain words, outside a code span, is not
-# detected; this repository writes every command in a code span. The awk is POSIX (no gawk extension), because macOS
-# and the Lint job run different awks.
-
-# renovate_notes_awk_program: the awk program of the note check. It is given the variables label (the file name for the
-# messages), findings (the file that receives one line per finding) and stats (the file that receives the count of notes
-# and the count of findings).
-renovate_notes_awk_program() {
-  cat <<'AWK'
-function finding(line, message) {
-  printf "%s:%d: %s\n", label, line, message >> findings
-  failures++
-}
-function is_command(span) {
-  if (span ~ /[ \t]/ && span !~ /^[A-Za-z0-9_]+ = [A-Za-z0-9_]+$/) { return 1 }
-  if (span ~ /^(\.\/|\.\.\/|\/)/) { return 1 }
-  if (span ~ /\.sh$/) { return 1 }
-  return 0
-}
-function check_note(line, note,   parts, n, k) {
-  notes++
-  if (index(note, "Ask Claude Code") == 0) {
-    finding(line, "the pull request note does not say \"Ask Claude Code\"")
-  }
-  n = split(note, parts, "`")
-  if (n % 2 == 0) {
-    finding(line, "cannot read the pull request note: its backticks do not pair up")
-    return
-  }
-  for (k = 2; k <= n; k += 2) {
-    if (is_command(parts[k])) {
-      finding(line, "the pull request note names the command `" parts[k] "`")
-    }
-  }
-}
-function unreadable(line, why) {
-  finding(line, "cannot read prBodyNotes: " why)
-  in_array = 0
-}
-function scan_array(s, line,   i, n, c, note, closed, tail) {
-  n = length(s)
-  i = 1
-  while (i <= n) {
-    c = substr(s, i, 1)
-    if (c == " " || c == "\t") {
-      i++
-      continue
-    }
-    if (c == "\"") {
-      if (need_separator) {
-        unreadable(line, "a comma is missing before this string")
-        return
-      }
-      note = ""
-      closed = 0
-      i++
-      while (i <= n) {
-        c = substr(s, i, 1)
-        if (c == "\\") {
-          if (i == n) { break }
-          c = substr(s, i + 1, 1)
-          note = note ((c == "\"" || c == "\\") ? c : "\\" c)
-          i += 2
-          continue
-        }
-        if (c == "\"") {
-          closed = 1
-          i++
-          break
-        }
-        note = note c
-        i++
-      }
-      if (!closed) {
-        unreadable(line, "a string does not end on its line")
-        return
-      }
-      check_note(line, note)
-      need_separator = 1
-      continue
-    }
-    if (c == ",") {
-      if (!need_separator) {
-        unreadable(line, "a comma stands where a string is expected")
-        return
-      }
-      need_separator = 0
-      i++
-      continue
-    }
-    if (c == "]") {
-      in_array = 0
-      tail = substr(s, i + 1)
-      sub(/^[ \t]*,?[ \t]*/, "", tail)
-      if (tail != "") { unreadable(line, "text follows the closing bracket") }
-      return
-    }
-    unreadable(line, "only double-quoted strings and commas are read, not '" c "'")
-    return
-  }
-}
-/^[ \t]*\/\// { next }
-in_array { scan_array($0, NR); next }
-index($0, "prBodyNotes") > 0 {
-  if ($0 ~ /^[ \t]*prBodyNotes:[ \t]*\[/) {
-    rest = $0
-    sub(/^[ \t]*prBodyNotes:[ \t]*\[/, "", rest)
-    in_array = 1
-    need_separator = 0
-    opened = NR
-    scan_array(rest, NR)
-  } else {
-    finding(NR, "cannot read prBodyNotes here: only a line that starts with `prBodyNotes: [` is read")
-  }
-}
-END {
-  if (in_array) { finding(opened, "cannot read prBodyNotes: the array is not closed before the end of the file") }
-  printf "%d %d\n", notes + 0, failures + 0 >> stats
-}
-AWK
-}
-
-# renovate_notes_check: the whole check over renovate.json5 in the current directory; prints what is wrong and returns
-# 1, or prints one line and returns 0. A missing file and a failed awk are failures, never zero notes.
-renovate_notes_check() {
-  (
-    # The template names TMPDIR, which a mktemp without a template ignores on macOS.
-    work=$(mktemp -d "${TMPDIR:-/tmp}/renovate-notes.XXXXXX") || exit 1
-    trap 'rm -rf "$work"' EXIT
-    trap 'exit 130' INT
-    trap 'exit 143' TERM
-    if [[ ! -r renovate.json5 ]]; then
-      echo "renovate: renovate.json5 is missing or unreadable, so its pull request notes cannot be checked"
-      exit 1
-    fi
-    : >"$work/findings" || exit 1
-    : >"$work/stats" || exit 1
-    renovate_notes_awk_program >"$work/notes.awk" || exit 1
-    if ! LC_ALL=C awk -v label=renovate.json5 -v findings="$work/findings" -v stats="$work/stats" \
-      -f "$work/notes.awk" renovate.json5; then
-      echo "renovate: the pull request note check failed to read renovate.json5"
-      exit 1
-    fi
-    if ! read -r notes failures <"$work/stats" || [[ ! $notes =~ ^[0-9]+$ || ! $failures =~ ^[0-9]+$ ]]; then
-      echo "renovate: the pull request note check printed no result"
-      exit 1
-    fi
-    if [[ $failures -gt 0 ]]; then
-      cat "$work/findings"
-      echo "renovate: $failures finding(s) in the pull request notes; the note rule is the one of the" \
-        "update-dependencies skill, section \"Steps per kind of update\" (ADR-0048)"
-      exit 1
-    fi
-    noun=notes
-    if [[ $notes -eq 1 ]]; then noun=note; fi
-    echo "renovate: $notes pull request $noun checked; each says \"Ask Claude Code\" and names no command"
-  )
-}
+# The note check of the renovate step is scripts/lint/renovate-notes.sh.
 
 # Both checks run on every call, and each exit status is kept, because run_step calls the step with errexit off and a
 # later success must not hide an earlier failure.
 step_renovate() {
   local validator_status=0 notes_status=0
   renovate-config-validator --strict renovate.json5 || validator_status=$?
-  renovate_notes_check || notes_status=$?
+  run_check renovate-notes || notes_status=$?
   if [[ $validator_status -ne 0 || $notes_status -ne 0 ]]; then return 1; fi
   return 0
 }
