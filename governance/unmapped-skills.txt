@@ -41,6 +41,10 @@ handle-outside-pull-request
 # and the Codex run itself, so no GSD agent starts them.
 independent-reviews
 
+# The main session waits for a pull request, reruns governance after the author's label and watches main after the
+# merge, and only with the author's approval of each merge. No GSD agent merges a pull request.
+merge-pull-request
+
 # It holds how the orchestrating session runs GSD workflows and dispatches agents. An agent that it dispatches runs no
 # workflow and gets what it needs through the workflow and the task description.
 orchestrate-gsd
@@ -52,8 +56,8 @@ reconcile-knowledge
 # verdict, so no agent has a step in it.
 select-agent-skills
 
-# The orchestrating session pushes a branch, opens and watches its pull request and leaves the worktree after the merge.
-# A GSD agent commits in its own worktree, and the executor of a rare plan whose task pushes finds the skill by its
+# The orchestrating session pushes a branch, opens its pull request and leaves the worktree after the merge. A GSD
+# agent commits in its own worktree, and the executor of a rare plan whose task pushes finds the skill by its
 # description, so a mapping would load it into every spawn of an agent for a step that agents almost never take.
 ship-pull-request
 

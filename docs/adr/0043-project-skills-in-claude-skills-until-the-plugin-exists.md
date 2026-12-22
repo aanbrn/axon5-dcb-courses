@@ -29,7 +29,7 @@ The question is where they live until the plugin arrives, and on what terms.
   `reconcile-knowledge`, on 2026-12-12 for `writing-for-readers`, on 2026-12-17 for `write-codebase-map`, on
   2026-12-19 for `independent-reviews`, `update-dependencies` and `handle-outside-pull-request` and on 2026-12-20
   for `select-agent-skills`, `add-project-skill`, `ship-pull-request`, `triage-ci-failures` and
-  `change-outside-services`).
+  `change-outside-services`, and on 2026-12-22 for `merge-pull-request`).
 - Building the plugin now, ahead of Phase 8 (weighed on 2026-11-30).
 - A directory outside `.claude/` that only GSD's `agent_skills` reads (weighed on 2026-11-30).
 - Keeping the content of the three skills of 2026-12-10 in Claude Code memory on one machine (weighed on 2026-12-10).
@@ -99,6 +99,10 @@ owns what the skill covers, so no entry restates it, and a change of that scope 
   request, the triage of a failed CI run and a change to GitHub or a third-party service. Other skills depended on
   exactly those sections, which showed three separate purposes, while the skill's name stated only GSD (ADR-0029,
   questions 1 to 4, audit finding T-04). The author decided the split on 2026-12-20.
+- **`merge-pull-request` (2026-12-22).** The first version of `ship-pull-request` held two purposes: shipping the
+  session's own branch, and the rules that every pull request of the repository follows until it merges and right
+  after. Skills that merge a pull request they did not open cited the whole shipping skill for the second purpose
+  (ADR-0029, questions 1, 3 and 4). The author decided on 2026-12-22 to split the second purpose into its own skill.
 
 ### Controls
 
@@ -210,6 +214,8 @@ plugin reference and the exception goes.
 - Updated on 2026-12-22 (recorded by quick task 261222-d53): the author admitted `ship-pull-request`,
   `triage-ci-failures` and `change-outside-services` on 2026-12-20 on the terms above, and `orchestrate-gsd` keeps the
   refinements of GSD workflows. The rule, the controls and the exit did not change.
-- Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19 and 2026-12-20. Requirements:
-  AIDEV-02 and AIDEV-03.
+- Updated on 2026-12-22 (recorded by quick task 261222-d53): the author admitted `merge-pull-request` on 2026-12-22 on
+  the terms above. The rule, the controls and the exit did not change.
+- Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19, 2026-12-20 and
+  2026-12-22. Requirements: AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.

@@ -62,6 +62,9 @@
 !/.claude/skills/change-outside-services/
 /.claude/skills/change-outside-services/*
 !/.claude/skills/change-outside-services/SKILL.md
+!/.claude/skills/merge-pull-request/
+/.claude/skills/merge-pull-request/*
+!/.claude/skills/merge-pull-request/SKILL.md
 
 # Installed GSD capabilities (the bundle of a `--scope project` install lives under .gsd; only the source under
 # governance/gsd-capabilities is committed) and the ledger that such an install writes
