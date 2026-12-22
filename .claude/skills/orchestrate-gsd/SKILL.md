@@ -85,13 +85,17 @@ its six items in six waves one after another, and its items regenerated the skil
 - Dispatch a lane's executor as "Executor worktrees" says, with the lane's plan commit as `EXPECTED_BASE` in the
   embedded `worktree_branch_check` block, and merge its branch back with `gsd-tools query worktree.cleanup-wave` run
   from the lane's worktree.
-- The harness forks an executor's worktree from the commit that the session's working directory is on. So before the
-  orchestrator dispatches a lane's executor, it changes its working directory to that lane's worktree, which is on the
-  lane's plan commit. The `worktree_branch_check` block stays the guard: on a base mismatch it halts the executor with
-  exit 42 before any commit. An executor without `isolation="worktree"` is no way around it, because the isolation
-  guard of GSD refuses that dispatch. Reason: on 2026-12-22 the executor of quick task 261222-njy, dispatched from the
-  main checkout, started at the commit the main checkout was on, and the executor of quick task 261222-nt3, dispatched
-  after the session moved into that lane's worktree, started at that lane's plan commit.
+- With the Claude Code setting `worktree.baseRef` set to `"head"`, the harness forks an executor's worktree from the
+  commit that the session's working directory is on; with its default, `"fresh"`, it forks from `origin/<default>`. So
+  before the orchestrator dispatches a lane's executor, it checks that setting and changes its working directory to that
+  lane's worktree, the main checkout for the first lane, which is on the lane's plan commit. On a base mismatch the
+  `worktree_branch_check` block halts the executor with exit 42 before any commit, and the orchestrator recovers.
+  Reason: on 2026-12-22, with `"head"` set, an executor dispatched after the session moved into its lane's worktree
+  started at that lane's plan commit (`git reflog` of its branch: created from the plan commit).
+- A change of the session's working directory also moves every running agent that has no worktree of its own, such as
+  a planner, plan checker or verifier of the other lane. Give each such agent the absolute path of its lane's worktree
+  and tell it to run every command with that path, never in its current directory. Reason: on 2026-12-22 a verifier of
+  one lane found its working directory in the other lane after the orchestrator moved.
 - A lane starts its next task only when that task's files share no hot file with the task running in the other lane. A
   task that regenerates `.claude/CLAUDE.md` waits until the other lane's pull request that regenerates it has merged,
   and the two lanes never refresh the codebase map at once. Reason: the work plan of 2026-12-20.
