@@ -32,46 +32,43 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Bash - repository scripts under `scripts/` (`scripts/doctor.sh`, `scripts/qodana.sh`, `scripts/format-staged.sh`,
 - YAML - Spring config (`backend/command-service/src/main/resources/application.yml`), Compose (`compose.yaml`,
 - JSON - golden event files (`backend/serialization-jackson/src/test/resources/golden/events/*-v1.json`), governance
-- Markdown + Mermaid - docs (`docs/**`), ADRs (`docs/adr/0001..0027-*.md`), upstream records (`docs/upstream/*.md`),
+- Markdown + Mermaid - docs (`docs/**`), ADRs (`docs/adr/*.md`), upstream records (`docs/upstream/*.md`),
 - TypeScript / React - Not detected. No `frontend/` directory and no `package.json` exist; `settings.gradle.kts`
 
 ## Runtime
-
-- JDK 25 - single source of truth `.java-version` (contents `25`). `courses.kotlin-library` reads it into
-- Node.js 26 - single source `.nvmrc` (contents `26`). Used only to run Prettier inside Spotless; checked by the
+- JDK - single source of truth `.java-version`. `courses.kotlin-library` reads it into
+- Node.js - single source `.nvmrc`. Used only to run Prettier inside Spotless; checked by the
 - Test JVMs run with `--enable-native-access=ALL-UNNAMED` (grpc-netty-shaded and JNA load native code), set in
 - Gradle via wrapper (`gradle/wrapper/gradle-wrapper.properties`, `distributionSha256Sum` pinned,
 - mise (`mise.toml`, its `min_version`) installs every CLI tool with `locked = true`; per-platform checksums
 - Lockfile: `mise.lock` present. Gradle dependency locking and `gradle/verification-metadata.xml`: not present.
-- pnpm: Not detected (no `package.json`; `docs/tooling.md` lists it as "not yet pinned (Phase 5)").
-
+- pnpm: Not detected (no `package.json`).
 ## Frameworks
-
-- Spring Boot 4.1.3 - application framework of `:command-service`
+- Spring Boot (catalog key `spring-boot`) - application framework of `:command-service`
 - Spring WebFlux (`spring-boot-starter-webflux`) - serves only the actuator endpoints of `:command-service`, no servlet
 - Spring Boot Actuator (`spring-boot-starter-actuator`) - `health` endpoint with liveness/readiness probes only
-- Axon Framework 5.4.3 (OSS, `org.axonframework:axon-framework-bom`) - `axon-messaging`, `axon-eventsourcing`,
-- Axoniq Framework 5.4.3 (`io.axoniq.framework:axoniq-framework-bom`, shares the `axon` version key) -
-- Jackson 3.3.0 (`tools.jackson`), aligned through `jackson-bom` in `platform/build.gradle.kts` (INFRA-11, ADR-0045) -
-- JUnit 6.1.3 (`junit-bom`) - test platform for every suite, `useJUnitJupiter(libs.versions.junit)`.
-- Kotest 6.2.7 - `kotest-assertions-core` and `kotest-property` only (no Kotest runner).
+- Axon Framework (OSS, `org.axonframework:axon-framework-bom`, catalog key `axon`) - `axon-messaging`,
+- Axoniq Framework (`io.axoniq.framework:axoniq-framework-bom`, shares the `axon` version key) -
+- Jackson (`tools.jackson`, catalog key `jackson`), aligned through `jackson-bom` in `platform/build.gradle.kts`
+- JUnit (`junit-bom`, catalog key `junit`) - test platform for every suite, `useJUnitJupiter(libs.versions.junit)`.
+- Kotest (catalog key `kotest`) - `kotest-assertions-core` and `kotest-property` only (no Kotest runner).
 - Axon `axon-test` (`AxonTestFixture`) and `axon-kotlin-test` - given/when/then for decisions
-- Testcontainers 2.0.5 (`testcontainers`, `testcontainers-postgresql`) + `axoniq-testcontainer` - container singletons
+- Testcontainers (catalog key `testcontainers`) + `axoniq-testcontainer` - container singletons in
 - Awaitility (Boot-managed) - eventual-consistency polling, added to every suite by `courses.test-suites`.
 - Spring Boot test starter - `componentTest` and `integrationTest` suites of `:command-service`.
-- Konsist 1.0.0-beta.1 - architecture rules in the `architectureTest` suites of `:architecture-rules`
+- Konsist (catalog key `konsist`) - architecture rules in the `architectureTest` suites of `:architecture-rules`
 - Gradle TestKit - functional tests of `build-logic` (`build-logic/src/functionalTest/**`), run in four balanced
 - Test levels are Gradle JVM Test Suites: `test`, `componentTest`, `integrationTest` (`courses.test-suites`) and
 - Gradle convention plugins in included build `build-logic/`: `courses.settings`, `courses.root`, `courses.governance`,
 - Spotless (catalog keys `spotless`, `ktfmt`, `prettier`) - ktfmt in `kotlinlangStyle` for `*.kt`/`*.kts`, Prettier for
 - detekt (catalog key `detekt`, plugin `dev.detekt`) - type-resolved analysis on every compilation, config
 - Dokka (catalog key `dokka`) - KDoc HTML with `failOnWarning`, wired into `check`.
-- Kover 0.9.11 - per-module coverage of every suite; root aggregation in `build.gradle.kts` and tier thresholds in
-- CycloneDX Gradle plugin 3.6.1 - per-module SBOM of runtime classpaths feeding `checkDependencyLicences`
-- Foojay resolver 1.0.0 - JDK toolchain download.
-- Qodana JVM Community 2026.3 (`jetbrains/qodana-jvm-community:2026.3@sha256:...`, pinned only in `qodana.yaml`) with
-- Mermaid CLI 12.0.1 container (`image-mermaid-cli` in the catalog) - `renderDiagrams` / `checkDiagrams` root tasks
-- gradle-profiler 0.26.0 - manual benchmark scenarios in `performance.scenarios`, results in `docs/performance.md`.
+- Kover (catalog key `kover`) - per-module coverage of every suite; root aggregation in `build.gradle.kts` and the
+- CycloneDX Gradle plugin (catalog key `cyclonedx`) - per-module SBOM of runtime classpaths feeding
+- Foojay resolver (catalog key `foojay`) - JDK toolchain download.
+- Qodana JVM Community (image `jetbrains/qodana-jvm-community`, tag and digest pinned only in `qodana.yaml`) with
+- Mermaid CLI container (catalog key `image-mermaid-cli`) - `renderDiagrams` / `checkDiagrams` root tasks
+- gradle-profiler (`github:gradle/gradle-profiler` in `mise.toml`) - manual benchmark scenarios in
 - lefthook (`mise.toml`) pre-commit hook (`lefthook.yml`): `scripts/format-staged.sh`, gitleaks, reuse, typos, vale,
 - CLI lint tools via mise (versions in the `[tools]` table of `mise.toml`): gitleaks, actionlint, shellcheck, zizmor,
 ## Key Dependencies
@@ -80,7 +77,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - `io.axoniq.framework:axon-server-connector` (pulls `io.axoniq:axonserver-connector-java`, gRPC) - client to the DCB
 - `org.axonframework:axon-eventsourcing` / `axon-messaging` / `axon-modelling` - `EventStore`, `EventStorageEngine`,
 - `org.axonframework.extensions.kotlin:axon-kotlin` - Kotlin nullability and value-class support for handlers.
-- `com.fasterxml.uuid:java-uuid-generator` 5.2.0 - UUIDv7 generation behind TypeID entity IDs
+- `com.fasterxml.uuid:java-uuid-generator` (catalog key `java-uuid-generator`) - UUIDv7 generation behind TypeID
 - `tools.jackson.module:jackson-module-kotlin` - Kotlin serialization in `CoursesJsonModule`
 - `kotlin-reflect` - used by `KotlinTagResolver`
 - `org.postgresql:postgresql` - JDBC driver, used only by the component test of `PostgresEnvironment`
@@ -103,11 +100,9 @@ A reference implementation of the classic "students subscribe to courses" domain
 - `settings.gradle.kts`: flat project names (`:contracts-kernel`, `:command-service`, ...) mapped to nested directories
 - Formatting configs: `.editorconfig`, `.editorconfig-checker.json`, `.prettierrc.yaml`, `.taplo.toml`,
 - Prose/spelling configs: `.vale.ini` with vendored `config/vale/styles/`, `_typos.toml` (ADR-0019).
-- Licensing: `LICENSE` (MIT), `REUSE.toml`, `LICENSES/`, `NOTICE`, `governance/dependency-licences.json` (allowed:
-
+- Licensing: `LICENSE` (MIT), `REUSE.toml`, `LICENSES/`, `NOTICE`, and `governance/dependency-licences.json`, which
 ## Platform Requirements
-
-- mise (`mise install` installs every pinned tool), JDK 25, Node 26, a Docker-compatible engine (colima, OrbStack or
+- mise (`mise install` installs every pinned tool), the JDK of `.java-version`, the Node.js of `.nvmrc`, a
 - `docker compose up -d --wait` starts Axon Server and PostgreSQL (`compose.yaml` -> `compose/infra.yaml`).
 - `./gradlew build` runs every check and every test suite; `./gradlew test` is the fast unit loop. Use
 - Not applicable. No deployable image or deployment target exists in the repository; ADR-0008
@@ -150,8 +145,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Give an infrastructure component its own type instead of registering a JDK type, so no component lookup finds it by
 
 ## Code Style
-
-- Format Kotlin and `*.kts` with ktfmt 0.65 in kotlinlang style through Spotless: 4-space indent, 120-column limit.
+- Format Kotlin and `*.kts` with ktfmt (catalog key `ktfmt`) in kotlinlang style through Spotless: 4-space indent,
 - Start every Kotlin file with `// SPDX-License-Identifier: MIT`. Spotless adds it from
 - REUSE reads any SPDX tag text as a tag. SPDX text in a string literal, or in prose outside the paths that `REUSE.toml`
 - Spotless also formats JSON, JSON5, YAML and Markdown with Prettier (`.prettierrc.yaml`: `printWidth: 120`,
@@ -334,8 +328,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 ### Test Wiring Path (no Spring)
 
 - All domain state is events in Axon Server. Decision models are sourced per command and never cached.
-- In-memory state is limited to components owned by the Axon configuration: `AttemptCounter` (bounded map of attempt numbers), the `ConflictRetryExecutor` thread pool (4 daemon threads `conflict-retry-N`) and the publisher queue plus its worker thread `decision-record-publisher`.
-
+- In-memory state is limited to components owned by the Axon configuration: `AttemptCounter` (bounded map of attempt numbers), the `ConflictRetryExecutor` thread pool (daemon threads `conflict-retry-N`, as many as `THREADS` in `CommandServiceConfigurationEnhancer.kt`) and the publisher queue plus its worker thread `decision-record-publisher`.
 ## Key Abstractions
 
 - Purpose: The minimal state one invariant needs.
@@ -370,7 +363,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Responsibilities: Spring discovers `@Component` handlers and `@EventSourced` models. `CommandServiceConfiguration` installs the enhancer and the recorder.
 - Location: `compose.yaml` (includes `compose/infra.yaml` with `compose/versions.env`)
 - Triggers: `docker compose up -d --wait`
-- Responsibilities: Axon Server (`AXONIQ_AXONSERVER_STANDALONE_DCB=true`, ports 8024/8124 on 127.0.0.1), PostgreSQL 18 with per-service databases from `compose/postgres/init/01-service-databases.sh`, and the optional `probe` profile.
+- Responsibilities: Axon Server (`AXONIQ_AXONSERVER_STANDALONE_DCB=true`, ports 8024/8124 on 127.0.0.1), PostgreSQL (catalog entry `image-postgres`) with per-service databases from `compose/postgres/init/01-service-databases.sh`, and the optional `probe` profile.
 - `./gradlew build`: every module's `check`, including all test suites, coverage rules and governance checks.
 - `./gradlew :architecture-rules:generateCatalogues`: regenerates `docs/catalogues/*.md` (`backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt`).
 - `./gradlew generateComposeVersions`: writes `compose/versions.env` from `gradle/libs.versions.toml` (`checkComposeVersions` guards drift).
@@ -383,7 +376,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Also `codeql.yml`, `scorecard.yml`, `gradle-wrapper-validation.yml`, `labels.yml`, `settings-drift.yml`.
 
 ## Architectural Constraints
-- **Threading:** Axon units of work are asynchronous (`CompletableFuture`/`MessageStream`). Conflict retries run on `ConflictRetryExecutor` (4 daemon threads, closed last at `Phase.EXTERNAL_CONNECTIONS`, waits up to 10 s for scheduled retries; `CommandServiceConfigurationEnhancer.kt:173`). Decision records are published by one daemon worker.
+- **Threading:** Axon units of work are asynchronous (`CompletableFuture`/`MessageStream`). Conflict retries run on `ConflictRetryExecutor` (daemon threads, as many as `THREADS`, closed last at `Phase.EXTERNAL_CONNECTIONS`, waits `SHUTDOWN_WAIT_SECONDS` for scheduled retries; both constants in `CommandServiceConfigurationEnhancer.kt`). Decision records are published by one daemon worker.
 - **Retry composes futures only (ADR-0024):** `ConflictRetryingCommandBus` builds no message stream (UP-0021) and replaces Axon's retry chain until UP-0026 is fixed (`retry/ConflictRetry.kt`).
 - **Global state:** `UuidGenerator.instance` (lazy `ServiceLoader` singleton in `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/UuidGenerator.kt`) and `AxonServerEnvironment`/`PostgresEnvironment` objects in `backend/test-support`. Other shared components are registered in the Axon `ComponentRegistry`.
 - **Circular imports:** None. `PackageCycleArchitectureTest` of `:code-rules` fails the build on a ring of packages in any Kotlin source set (ADR-0029). The capture/publisher cycle (recorder → engine → event store) is broken by lazy lookups in `DecisionRecordPublisher.forConfiguration`.
@@ -391,7 +384,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - **No `RetryScheduler` component (ADR-0024):** The enhancer registers none (`retry/ConflictRetry.kt:32`).
 - **A `DecisionRecorder` is mandatory:** `RecorderGuard` resolves it at `Phase.EXTERNAL_CONNECTIONS`, so a missing recorder stops startup.
 - **New state-changing commands must be added to `STATE_CHANGING_COMMANDS`** (`idempotency/CommandOutcomes.kt:23`). `CommandOutcomesTest` fails when one is missing.
-- **Test fixtures hold only test helpers (ADR-0010).** `checkTestFixtures` (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/TestFixturesCheck.kt`) fails the build otherwise.
+- **Test fixtures:** the test fixtures rule of Build Rules in `.claude/CLAUDE.md` (ADR-0010), checked by `checkTestFixtures` (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/TestFixturesCheck.kt`).
 - **Architecture rules fail the build:** Konsist suites in `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/` (`SliceArchitectureTest`, `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`, `EventsPackageArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`, `CatalogueArchitectureTest`, `EventModelPageArchitectureTest`, `BackendScopeSanityArchitectureTest`) and repository rules in `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/` (no compiler or detekt suppressions, `@Suppress` reasons, no container image literals, test naming, scope sanity, `PackageCycleArchitectureTest` for package rings).
 
 ## Anti-Patterns
@@ -434,7 +427,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 | handle-incoming-pull-request | How the maintainer's agent handles an incoming pull request, one that a contributor opens against this repository, made by hand or through Claude Code, as untrusted data, completing one made by hand and merging one prepared through Claude Code at the commit the maintainer read. Use it when the maintainer asks to review, merge, complete or take over a pull request from a fork or by another author, and when its contributor pushes to it again. | `.claude/skills/handle-incoming-pull-request/SKILL.md` |
 | independent-reviews | How the author's agent runs the independent reviews of a text or patch that GSD does not review, the fact pass of a fresh Claude agent, the Codex second opinion and the cold reader pass of both. Use it when an upstream issue, comment, forum post or pull request draft, an upstream patch or a decision document that puts options to the author is reviewed before the author sees it, when choosing the model of the fresh review agent, and when listing the findings of these reviews. | `.claude/skills/independent-reviews/SKILL.md` |
 | merge-pull-request | How a pull request of this repository reaches its merge and what follows it, with the maintainer's approval of each pull request, the wait for the required checks, the governance-approved label and the governance rerun after it, and the main CI run of the merge commit. Use it while any pull request of the repository waits to merge, whoever opened it, the session's own branch, a phase, Renovate or a contributor, and right after one merges. | `.claude/skills/merge-pull-request/SKILL.md` |
-| orchestrate-gsd | How the orchestrating session runs GSD workflows where this project refines them. Use it when starting or proposing a quick task or batch, when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when .planning/config.json changes, when the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, before the pull request of a phase or quick task merges, when shipping a phase, or when a workflow suggests the next step. | `.claude/skills/orchestrate-gsd/SKILL.md` |
+| orchestrate-gsd | How the orchestrating session runs GSD workflows where this project refines them. Use it when starting or proposing a quick task or batch, when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when merging the branch of an executor's worktree back, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when .planning/config.json changes, when the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, before the pull request of a phase or quick task merges, when shipping a phase, or when a workflow suggests the next step. | `.claude/skills/orchestrate-gsd/SKILL.md` |
 | reconcile-knowledge | Knowledge reconciliation before a phase ships. Use it at ship:pre of /gsd-ship (a project GSD capability injects the call), when shipping a phase, or when the author asks to reconcile memory. It extracts the phase learnings, reviews the auto-memories created or changed since the last reconciliation, routes each one with the author's approval and records the run. | `.claude/skills/reconcile-knowledge/SKILL.md` |
 | select-agent-skills | How the orchestrating session re-selects the agent skill set, by surveying the installed skills and the community candidates against the Review criteria, running A/B trials of a shortlisted skill and recording the verdicts that the author confirms. Use it at the start of every phase, right after the codebase map refresh and before /gsd-discuss-phase, whenever the author asks to survey, add, replace or drop an agent skill, and when a trial of a skill is designed, run or scored. | `.claude/skills/select-agent-skills/SKILL.md` |
 | ship-pull-request | How the session ships its own branch of this repository through a pull request, with the push, the pull request body, squash auto-merge, a further push while auto-merge is on, and leaving the worktree after the merge. Use it when a quick-task or docs branch is ready to ship, before a further push to a pull request whose auto-merge is on, and when the pull request of a branch that the session worked on in a worktree has merged. | `.claude/skills/ship-pull-request/SKILL.md` |
@@ -478,12 +471,9 @@ refuses, even when the way past it looks clear, is a deviation.
 
 ## Decision Precedence
 
-The sections between the GSD markers above are generated by `generate-claude-md` from `.planning/` and the project skills. Where one of them conflicts with the Key Decisions in `.planning/PROJECT.md` or with `.planning/REQUIREMENTS.md`, the decisions and requirements win. Key Decisions and requirements that the generated sections do not state:
-
-- Container images come from Cloud Native Buildpacks (CICD-02, ADR-0008).
-- Every version has one source per ecosystem (INFRA-09), and the JVM dependencies align through `:platform` (INFRA-11).
-- No mapping generators (TEST-18) and no kapt (INFRA-10).
-- release-please owns tags and releases (GH-05), and GSD works on one branch per phase with squash merges (GH-07).
+Where a section between the GSD markers above conflicts with the Key Decisions in `.planning/PROJECT.md` or with
+`.planning/REQUIREMENTS.md`, the decisions and requirements win. The Key Decisions and requirements that the generated
+sections do not state are CICD-02, GH-05, GH-07, INFRA-09, INFRA-10, INFRA-11 and TEST-18.
 
 ## Build Rules
 
@@ -516,8 +506,6 @@ here ([ADR-0032](../docs/adr/0032-knowledge-reconciliation-before-a-phase-ships.
   refuses git mixed with loops, `&&` chains, redirects or `cd`, and git aimed at the main checkout, `!` commands too.
 - **Governed paths.** Edit a path that `governance/governed-paths.txt` lists with the file tools, never with a shell
   write, so the hooks of ADR-0015 can ask. When the author declines a prompt, stop and report, never work around it.
-- **Worktree procedures.** The dispatch of isolated executors and their merge back are steps of the Orchestrate GSD
-  skill. Leaving a worktree after a merge is a step of the Ship Pull Request skill.
 - **No half measures.** When a gate fails or a check is flawed, fix the root cause (the check itself when it is wrong)
   and finish. Never offer to ship with a known open item or to defer the fix. The one exception is a wait on someone
   outside the repository, such as forum moderation or a maintainer: it is allowed only as a todo that names the

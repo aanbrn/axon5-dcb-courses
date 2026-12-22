@@ -12,7 +12,7 @@ last_mapped_at: 2026-12-06
 - Axon Server (`docker.axoniq.io/axoniq/axonserver`, tag and digest in the catalog entry `image-axonserver` in
   `gradle/libs.versions.toml`) - the DCB event store of the system. The command service sources
   and conditionally appends events through it.
-  - SDK/Client: `io.axoniq.framework:axon-server-connector` 5.4.3 (gRPC, pulls `io.axoniq:axonserver-connector-java`),
+  - SDK/Client: `io.axoniq.framework:axon-server-connector` (gRPC, pulls `io.axoniq:axonserver-connector-java`),
     wired by `io.axoniq.framework:axoniq-spring-boot-starter`, at the version of the `axon` catalog key.
   - Address: `axon.axonserver.servers: localhost:8124` in
     `backend/command-service/src/main/resources/application.yml`. In Compose the gRPC port is `8124` and the HTTP
@@ -38,8 +38,9 @@ last_mapped_at: 2026-12-06
   unconditioned, drops counted and logged; ADR-0020).
 - `retry/ConflictRetry.kt` (`ConflictRetryingCommandBus`) decorates the `CommandBus` to retry DCB append conflicts on
   the handling side with capped full-jitter backoff (`retry/FullJitterRetryPolicy.kt`, `courses.command.retry.*`),
-  scheduling retries on the `ConflictRetryExecutor` (4 daemon threads, owned by the Axon configuration) and throwing
-  `CommandOverloadedException` when exhausted (UP-0003, UP-0021, UP-0026, ADR-0024). No Axon `RetryScheduler` is registered.
+  scheduling retries on the `ConflictRetryExecutor` (daemon threads, as many as `THREADS` in
+  `CommandServiceConfigurationEnhancer.kt`, owned by the Axon configuration) and throwing `CommandOverloadedException`
+  when exhausted (UP-0003, UP-0021, UP-0026, ADR-0024). No Axon `RetryScheduler` is registered.
 - Wire these through `CommandServiceConfigurationEnhancer.kt` (a `ConfigurationEnhancer` registering components and
   decorators; exposed as a bean by `CommandServiceConfiguration.kt`). Add new Axon infrastructure hooks there, not as
   ad-hoc Spring beans, and never via a `META-INF/services` enhancer entry.
@@ -56,7 +57,7 @@ last_mapped_at: 2026-12-06
 
 **Databases:**
 - Axon Server event store (see above) - the only store the existing code writes to.
-- PostgreSQL 18.7 (`postgres:18.7@sha256:eb63...`, catalog entry `image-postgres`; Renovate restricted to `18.x`) -
+- PostgreSQL (tag and digest in the catalog entry `image-postgres`; a rule of `renovate.json5` keeps its major) -
   provisioned in `compose/infra.yaml` with one login role and database per future service (`query_service`,
   `automation_service`) created by `compose/postgres/init/01-service-databases.sh` (passwords bound as psql variables,
   never spliced into SQL).
@@ -65,8 +66,8 @@ last_mapped_at: 2026-12-06
   - Client: none in production code. No service module connects to PostgreSQL; no JDBC/JPA/Flyway dependency exists
     outside the test-only `org.postgresql:postgresql` of `backend/test-support` (component test of
     `PostgresEnvironment`).
-- Volumes: `as-data`, `as-events`, `as-log` (Axon Server), `pg-data` mounted at `/var/lib/postgresql` (PostgreSQL 18
-  layout). `docker compose down -v` resets them and re-arms the init script.
+- Volumes: `as-data`, `as-events`, `as-log` (Axon Server), `pg-data` mounted at `/var/lib/postgresql` (the comment in
+  `compose/infra.yaml` gives the reason). `docker compose down -v` resets them and re-arms the init script.
 
 **Test containers:**
 - `backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/AxonServerEnvironment.kt` - lazy singleton
@@ -77,7 +78,7 @@ last_mapped_at: 2026-12-06
 - `backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/ContainerImages.kt` - reads image
   references from system properties set by Gradle (`ContainerImageArguments`); fails when a test runs outside Gradle.
   Never hard-code an image literal in a test.
-- Ryuk reaper `testcontainers/ryuk:0.14.0@sha256:...` (`image-ryuk`) pinned through
+- Ryuk reaper `testcontainers/ryuk` (tag and digest in the catalog entry `image-ryuk`) pinned through
   `TESTCONTAINERS_RYUK_CONTAINER_IMAGE`, also for the `testcontainersProbe` task of `tooling/doctor/build.gradle.kts`.
 
 **File Storage:**

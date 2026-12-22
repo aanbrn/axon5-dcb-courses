@@ -11,6 +11,8 @@ files:
   - .claude/skills/orchestrate-gsd/SKILL.md:14
   - .planning/PROJECT.md:131
   - .planning/codebase/ARCHITECTURE.md:261
+completed: 2026-12-22
+status: completed
 ---
 
 ## Problem
@@ -46,3 +48,13 @@ bullet is judged against it when this todo is done.
 Note of 2026-12-22 (quick task 261222-d53): the `ship-pull-request` skill now holds leaving a worktree after a merge,
 so the Worktree procedures bullet names that skill for the step in a sentence of its own; it is judged against the
 amendment when this todo is done.
+
+## Outcome
+
+Done in quick task 261222-gpi (2026-12-22) on the branch `gsd/phase-4-claude-md-and-map-owners`. The Worktree
+procedures bullet is gone: it stated no rule of its own and only routed to two skills, judged against the ADR-0029
+amendment of 2026-12-21. The description of `orchestrate-gsd` now names merging an executor's worktree branch back,
+and the description of `ship-pull-request` already named leaving a worktree. Decision Precedence keeps the precedence
+rule and names CICD-02, GH-05, GH-07, INFRA-09, INFRA-10, INFRA-11 and TEST-18 by ID. The test fixtures rule is stated
+once, in Build Rules, and `ARCHITECTURE.md`, `CONVENTIONS.md` and `TESTING.md` of the codebase map cite it. The plan
+and the summary are in `.planning/quick/261222-gpi-the-hand-written-part-of-claude-claude-m/`.
