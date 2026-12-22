@@ -12,6 +12,8 @@ files:
   - scripts/lint.sh:846
   - scripts/governance/deny-claude-md-managed-edit.sh:43-55
   - scripts/governance/deny-claude-md-managed-edit.sh:132-134
+completed: 2026-12-22
+status: completed
 ---
 
 ## Problem
@@ -32,3 +34,14 @@ cases.
 
 Verification: `scripts/test-lint.sh`, the hook's shell test, `mise x -- scripts/lint.sh` (claude-md, link-cycles,
 shell-tests, shellcheck). The hook is a governed path, so the pull request needs the label. Size M.
+
+## Outcome
+
+Done in quick task 261222-jvr (2026-12-22) on the branch `gsd/phase-4-claude-md-sections`.
+`scripts/lib/claude-md-sections.sh` holds the one table of the generated sections, with the place where the text of each
+belongs derived from its source, and the one grammar of the GSD markers with the splitter built on it. The `claude-md`,
+`claude-md-citations` and `link-cycles` steps of `scripts/lint.sh` and the hook
+`scripts/governance/deny-claude-md-managed-edit.sh` source it. The hook keeps no jq parser, so no agreement test of two
+parsers is needed; it loads the file only for a file named `CLAUDE.md` and asks when it cannot load or use it. The entry
+`scripts/lib/**` of `governance/governed-paths.txt` governs the file. The plan and the summary are in
+`.planning/quick/261222-jvr-the-map-from-each-generated-claude-claud/`.
