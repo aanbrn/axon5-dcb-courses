@@ -2,16 +2,16 @@
 # SPDX-License-Identifier: MIT
 # The shell-tests step. Every tracked shell test runs, so a new scripts/**/test-*.sh joins the job without editing the
 # workflow. Each test runs in the environment of a GitHub Actions runner: the variables a runner exports to every step
-# are set to decoys, so a test that inherits one behaves the same on a workstation as in CI. The step also proves that no
-# test inherits its environment into a script of the repository. It starts every test with BASH_ENV pointing at a hook file. bash sources
-# that file in every process that inherits it, and `env -i` drops it, so only a script started with a cleared environment
-# never loads it. The hook installs a one-shot DEBUG trap: at the first command of the started script the trap removes
-# itself and, when the base name of `$0` ends in `.sh` and does not start with `test-`, appends the test and the script to
-# a log. A trap that fires at the first command sees the script path on macOS bash 3.2 as well, which has not set `$0` to
-# the script yet while it reads BASH_ENV. The step fails when a test fails or the log has a line, and prints one
-# `inherited environment: <test> started <script>` line per pair. Limits: the hook sees the scripts that a test starts
-# with bash, not scripts started by a script under test, and a test that removes BASH_ENV escapes it (docs/tooling.md,
-# Lint section). GH_TOKEN and GITHUB_TOKEN are never decoyed: no test sees a token.
+# are set to decoys, so a test that inherits one behaves the same on a workstation as in CI. The step also proves that
+# no test inherits its environment into a script of the repository. It starts every test with BASH_ENV pointing at a
+# hook file. bash sources that file in every process that inherits it, and `env -i` drops it, so only a script started
+# with a cleared environment never loads it. The hook installs a one-shot DEBUG trap: at the first command of the
+# started script the trap removes itself and, when the base name of `$0` ends in `.sh` and does not start with `test-`,
+# appends the test and the script to a log. A trap that fires at the first command sees the script path on macOS bash
+# 3.2 as well, which has not set `$0` to the script yet while it reads BASH_ENV. The step fails when a test fails or the
+# log has a line, and prints one `inherited environment: <test> started <script>` line per pair. Limits: the hook sees
+# the scripts that a test starts with bash, not scripts started by a script under test, and a test that removes BASH_ENV
+# escapes it (docs/tooling.md, Lint section). GH_TOKEN and GITHUB_TOKEN are never decoyed: no test sees a token.
 #
 # Usage: shell-tests.sh <work-dir>, in the repository root; lint.sh runs it with a temporary work directory.
 # Exit codes: 0 every test passes and none inherits its environment, 1 otherwise, 2 usage error.
