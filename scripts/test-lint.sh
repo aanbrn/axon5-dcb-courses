@@ -1120,6 +1120,18 @@ LINT=$real_lint
 assert_code "claude-md: a splitter program that is empty fails the step" 1
 assert_out "claude-md: a splitter program that is empty names the shared file" 'cannot build the splitter program'
 
+# A copy of lint.sh without the shared library stops before any step and names the library.
+mkdir -p "$TMP/no-library/scripts"
+cp "$LINT" "$TMP/no-library/scripts/lint.sh"
+D=$TMP/claude-no-library
+make_env "$D"
+real_lint=$LINT
+LINT=$TMP/no-library/scripts/lint.sh
+run_lint "$D" claude-md
+LINT=$real_lint
+assert_code "lint: a missing shared library fails the run" 1
+assert_out "lint: a missing shared library is named" '^lint: cannot load scripts/lib/claude-md-sections\.sh$'
+
 D=$TMP/claude-fallback
 make_env "$D"
 printf '{"action":"updated","sections_generated":["project"],"sections_fallback":["stack","conventions"],"sections_skipped":[]}\n' \

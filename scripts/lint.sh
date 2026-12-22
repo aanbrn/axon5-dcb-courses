@@ -60,9 +60,11 @@ ROOT=${LINT_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}
 readonly ROOT
 
 # The generated sections of CLAUDE.md, shared with the CLAUDE.md hook. Loaded from the directory of this script, never
-# from LINT_ROOT, so a linted tree cannot supply it.
+# from LINT_ROOT, so a linted tree cannot supply it. The file is tested first, because bash 3.2 under set -e ends the
+# script inside `source` when it cannot open the file, before the message below.
 # shellcheck source=/dev/null
-if ! source "$SCRIPT_DIR/lib/claude-md-sections.sh"; then
+if [[ ! -f $SCRIPT_DIR/lib/claude-md-sections.sh || ! -r $SCRIPT_DIR/lib/claude-md-sections.sh ]] ||
+  ! source "$SCRIPT_DIR/lib/claude-md-sections.sh"; then
   echo "lint: cannot load scripts/lib/claude-md-sections.sh" >&2
   exit 1
 fi
