@@ -2,7 +2,7 @@
 # shellcheck shell=bash
 # The generated sections of a CLAUDE.md (ADR-0028), written once for every reader: their names, the source that
 # generate-claude-md reads for each, the place where its text belongs, the grammar of the GSD markers and the splitter
-# built on it. The readers are the claude-md, claude-md-citations and link-cycles steps of scripts/lint.sh and the hook
+# built on it. The readers are the claude-md, claude-md-citations and link-cycles checks under scripts/lint/ and the hook
 # scripts/governance/deny-claude-md-managed-edit.sh. Source this file; it defines functions only and keeps no state. The
 # functions run under bash 3.2, the bash macOS ships, and its awk. A caller captures each result before it uses it, so a
 # failed call never looks like an empty text.

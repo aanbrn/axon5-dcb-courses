@@ -2,8 +2,8 @@
 # shellcheck shell=bash
 # The facts about .claude/ that several checks read, written once (ADR-0029): the CLAUDE.md file, the directory of the
 # project skills, the prefix of GSD's own skill directories and the safe printer of a path in a message. The readers are
-# scripts/lint/claude-tracking.sh, scripts/lint/skill-mapping.sh and the claude-md and claude-md-citations steps of
-# scripts/lint.sh. Source this file.
+# scripts/lint/claude-tracking.sh, scripts/lint/skill-mapping.sh, scripts/lint/claude-md.sh and
+# scripts/lint/claude-md-citations.sh. Source this file.
 # The constants are exported although no child process needs them: shellcheck checks this file alone and reports a
 # variable that only the sourcing scripts read as unused, and `declare -rx` is the one form that it accepts. The values
 # are public repository paths.

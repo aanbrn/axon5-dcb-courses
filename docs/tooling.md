@@ -304,7 +304,7 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
 
 ## Lint
 
-`scripts/lint.sh` holds every check of the CI Lint job, and the job and your local run share it
+`scripts/lint.sh` runs every check of the CI Lint job, and the job and your local run share it
 ([ADR-0036](adr/0036-one-lint-script-for-local-and-ci-runs.md#decision-outcome)). The job runs it with `--ci`, and you
 run it before a push. It lints every tracked file, whatever your change touched. The pre-commit hook screens only the
 staged files, so it does not replace the script. Commit first and then run:
@@ -328,12 +328,15 @@ mise x -- scripts/lint.sh
   and attributes, checked on a copy of the index), `renovate` (validates the configuration, then
   checks each of its pull request notes against the note rule of the update-dependencies skill), `compose` (validates
   the compose files) and `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the
-  environment of a runner, see **Shell tests** below). Each step but `latin-script`, `claude-tracking`, `skill-mapping`,
-  `claude-md`, `claude-md-citations` and `link-cycles` holds the command that the job ran as a separate workflow step
-  before 2026-12-10, and `renovate` also runs its note check after that command. Name steps to run only those, for example
-  `mise x -- scripts/lint.sh typos vale`; they still run in the order above. `--skip <step>` runs every step except the
-  named one (repeatable, and not combined with step names); the output and the summary name each excluded step. `--list`
-  prints the step ids and `--print-tools` prints the mise tools the job installs.
+  environment of a runner, see **Shell tests** below). The steps `latin-script`, `claude-tracking`, `skill-mapping`,
+  `claude-md`, `claude-md-citations`, `link-cycles` and `shell-tests` are checks of the repository's own: each is a
+  script under `scripts/lint/` named after its step, with its test `scripts/lint/test-{name}.sh`, and so is the note
+  check of `renovate`, `scripts/lint/renovate-notes.sh`. Each step that calls a tool holds the command that the job ran
+  as a separate workflow step before 2026-12-10, and `renovate` also runs its note check after that command. Name steps
+  to run only those, for example `mise x -- scripts/lint.sh typos vale`; they still run in the order above.
+  `--skip <step>` runs every step except the named one (repeatable, and not combined with step names); the output and
+  the summary name each excluded step. `--list` prints the step ids and `--print-tools` prints the mise tools the job
+  installs.
 - **Local fallbacks.** Three checks cannot always run on a developer machine, and each one prints a notice and appears in
   the summary. Without a GitHub token (`GH_TOKEN`, `GITHUB_TOKEN` or `gh auth token`), `zizmor` runs with `--offline`
   and skips its online audits. Without docker or its compose plugin, `compose` is skipped. While tracked files differ
@@ -373,8 +376,8 @@ mise x -- scripts/lint.sh
   - _The tools._ ripgrep decides, with the Unicode tables that are built into the pinned binary, so a local run and the
     Lint job give the same verdict. A Renovate update of ripgrep can change the verdict only on its own pull request,
     where the step runs over the whole tree. jq turns the JSON of ripgrep into the report and consults no Unicode
-    property. Both are in the tool list of the script and in the `install_args` of the job, so run the script through
-    `mise x --`. A personal ripgrep configuration and a personal `~/.jq` change nothing.
+    property. Both are in the tool list of the script, and the job installs the tools that the script prints, so run the
+    script through `mise x --`. A personal ripgrep configuration and a personal `~/.jq` change nothing.
 - **Shell tests.** The Build Rules of `.claude/CLAUDE.md` own the rule for shell tests: a test starts every script of
   the repository that it runs (any bash script whose name ends in `.sh` and does not start with `test-`, and any copy of
   one) with `env -i` followed by an explicit allowlist. A valid allowlist holds `PATH` with the fakes first and then a
@@ -397,10 +400,10 @@ mise x -- scripts/lint.sh
   starts with bash, not `bash -c` commands, executables without a `.sh` name or the scripts that a script under test
   starts in turn (a grandchild), and a test that removes `BASH_ENV` escapes it, which a review has to catch. To run one
   test alone, use `mise x -- bash scripts/<dir>/test-<name>.sh`: it has neither the decoys nor the hook, so export
-  runner variables yourself to reproduce a CI failure, or run the whole step. `scripts/test-lint.sh` proves the step
-  with fixture repositories: a test that starts its script through `env -i` passes, and a test that starts it plainly,
-  through an assignment prefix and its shebang, through an `env` that only removes some variables, or as a copy in a
-  temporary directory fails the step with one report line each. A case aimed at one check asserts that check's own
+  runner variables yourself to reproduce a CI failure, or run the whole step. `scripts/lint/test-shell-tests.sh` proves
+  the step with fixture repositories: a test that starts its script through `env -i` passes, and a test that starts it
+  plainly, through an assignment prefix and its shebang, through an `env` that only removes some variables, or as a copy
+  in a temporary directory fails the step with one report line each. A case aimed at one check asserts that check's own
   message, because a skip or failure notice of another step can match a looser pattern.
 - **Generated CLAUDE.md sections.** GSD writes seven blocks of `.claude/CLAUDE.md` between
   `<!-- GSD:<name>-start ... -->` and `<!-- GSD:<name>-end -->` markers: Project, Technology Stack, Conventions,
@@ -448,11 +451,10 @@ mise x -- scripts/lint.sh
   does. That step has no token. A GSD pin bump and a new or changed project skill therefore regenerate the whole file in
   the same change (see [GSD updates](#gsd-updates) and [Tracked Claude Code files](#tracked-claude-code-files)).
 
-- **Link cycles.** The `link-cycles` step lists the tracked files with `git`, reads every Markdown file with POSIX
-  `awk`, `sort`, `sed` and `mktemp`, so it needs no tool from mise, and fails when the links between the artifacts form
-  a cycle.
-  What counts as a link, which files are artifacts and which are records
-  at the bottom of the graph are defined in
+- **Link cycles.** The `link-cycles` step, `scripts/lint/link-cycles.sh`, lists the tracked files with `git` and reads
+  every Markdown file with POSIX `awk`, `sort` and `sed`, so it needs no tool from mise, and fails when the links
+  between the artifacts form a cycle. What counts as a link, which files are artifacts and which are records at the
+  bottom of the graph are defined in
   [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md), and the step restates none of it. A
   failure prints each cycle with one line per link in it, `<from> -> <to>:` and the file and line of every link, and
   never prints file contents. To resolve one, follow the section
@@ -466,16 +468,16 @@ mise x -- scripts/lint.sh
   the run before any step starts, with `mise install` as the fix: run the script as `mise x -- scripts/lint.sh`. The
   `claude-md` step needs `node` and the GSD installation of the checkout, or of its main checkout in a linked worktree;
   it installs neither.
-- **Governance.** `scripts/lint.sh` is a governed path
-  ([ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome)), so a change needs
-  the `governance-approved` label. `scripts/test-lint.sh` guards it: it fails when the
-  tool list differs from the `install_args` of the Lint job, when the job's two `scripts/lint.sh --ci` invocations stop
-  covering every step once, when the token reaches a step other than `zizmor`, or when the workflow step that fetches
-  the pinned GSD changes (it checks that step against the real workflow). It checks every step with fake tools, except
-  that the `latin-script` cases run the real `rg` and `jq` on fixture repositories, the `skill-mapping` cases the real
-  `git` and `jq`, the `link-cycles` and `claude-md-citations` cases run the real `awk` and `sort` on them, and the
-  `claude-md` cases use a fake `node` as the generator. The allowlist of that step lives under the governed
-  `governance/` directory.
+- **Governance.** `scripts/lint.sh` and everything under `scripts/lint/` are governed paths
+  ([ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome)), so a change to
+  one needs the `governance-approved` label. `scripts/test-lint.sh` guards the script: it fails when the Lint job does
+  not install exactly what `scripts/lint.sh --print-tools` prints, when the job's two `scripts/lint.sh --ci` invocations
+  stop covering every step once, when the token reaches a step other than `zizmor`, or when the workflow step that
+  fetches the pinned GSD changes (it checks that step against the real workflow). It and the test of each check under
+  `scripts/lint/` prove the steps with fake tools, except that the `latin-script` cases run the real `rg` and `jq` on
+  fixture repositories, the `skill-mapping` cases the real `git` and `jq`, the `link-cycles` and `claude-md-citations`
+  cases run the real `awk` and `sort` on them, and the `claude-md` cases use a fake `node` as the generator. The
+  allowlist of the `latin-script` step lives under the governed `governance/` directory.
 - **Not part of it.** Qodana runs separately, through `scripts/qodana.sh` (see [Qodana](#qodana)).
 
 ## Prose and spelling
@@ -754,9 +756,9 @@ the plugin rules.
   `scripts/lint.sh` fails on any file there that git does not track. `REUSE.toml` annotates the copied files with their
   upstream licence and `NOTICE` names them. `.claude/` is outside Spotless and editorconfig-checker, so no formatter
   rewrites the upstream text. For the Kotlin backend skills only `SKILL.md` is tracked. The `agents/openai.yaml` beside
-  each upstream skill is not vendored, and a re-pin must not bring it back. `scripts/test-lint.sh` proves that an
-  untracked `agents/openai.yaml` beside a `SKILL.md`-only skill and a lookalike directory fail the step. The reasons for
-  the tracking and licence choices are in
+  each upstream skill is not vendored, and a re-pin must not bring it back. `scripts/lint/test-claude-tracking.sh`
+  proves that an untracked `agents/openai.yaml` beside a `SKILL.md`-only skill and a lookalike directory fail the step.
+  The reasons for the tracking and licence choices are in
   [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#vendored-skill-author-decision-of-2026-11-25-amending-aidev-01-and-aidev-03)
   and
   [its Kotlin backend section](adr/0014-claude-code-skills-and-mcp-servers.md#vendored-kotlin-backend-skills-author-decision-of-2026-12-10-amending-aidev-01-and-aidev-03).

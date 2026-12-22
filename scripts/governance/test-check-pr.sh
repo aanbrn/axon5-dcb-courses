@@ -886,7 +886,7 @@ boundary_case build-logic/src/main/kotlin/courses.governance.gradle.kts governed
 boundary_case \
   build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ConfigPolicyCheck.kt governed
 boundary_case scripts/apply-github-settings.sh governed
-# The shared shell libraries that lint.sh and the hooks source are governed.
+# The shared shell libraries that the lint checks and the hooks source are governed.
 boundary_case scripts/lib/claude-md-sections.sh governed
 # The repository checks that lint.sh runs from scripts/lint/ are governed like the launcher.
 boundary_case scripts/lint/renovate-notes.sh governed

@@ -288,9 +288,10 @@ scripts/lint.sh
 # to one alone can make its check pass while CI stays green.
 scripts/lint/**
 
-# The shared shell libraries, which scripts/lint.sh and the hooks under scripts/governance/ source: an edit to one alone
-# changes what those checks evaluate. scripts/lib/claude-md-sections.sh holds the section table and the marker grammar of
-# the claude-md, claude-md-citations and link-cycles steps and of the CLAUDE.md hook (ADR-0028).
+# The shared shell libraries, which the checks under scripts/lint/ and the hooks under scripts/governance/ source: an
+# edit to one alone changes what those checks evaluate. scripts/lib/claude-md-sections.sh holds the section table and the
+# marker grammar of the claude-md, claude-md-citations and link-cycles steps and of the CLAUDE.md hook (ADR-0028), and
+# scripts/lib/claude-files.sh the facts about .claude/ that several of the checks read (ADR-0029).
 scripts/lib/**
 
 # The CI launchers of the required jobs. scripts/ci/retry-on-rate-limit.sh decides the exit status of every Gradle step of
