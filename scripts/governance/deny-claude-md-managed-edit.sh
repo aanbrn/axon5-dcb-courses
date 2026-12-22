@@ -10,7 +10,8 @@
 #     where the text belongs, so the agent learns the right place instead of retrying;
 #   - asks the author when it cannot tell what the call does: the current file has malformed markers, an `old_string` is
 #     empty, missing, not found or found more than once without `replace_all` on a file that holds a marker line, the
-#     tool input has a missing or mistyped field, or anything else goes wrong (an undecided exit asks as well);
+#     tool input has a missing or mistyped field, the current or the resulting text holds a NUL byte, the shared file
+#     below cannot be loaded or used, or anything else goes wrong (an undecided exit asks as well);
 #   - says nothing for any other call, so an edit outside the markers, an edit of a file that is not named CLAUDE.md and
 #     an edit of a CLAUDE.md without markers go through the normal permission flow.
 # It never answers allow, and it exits 0 in every case; the registration in .claude/settings.json sets onFailure to
@@ -22,9 +23,9 @@
 #
 # It does not source hook-common.sh, whose answers speak of governed paths. It has its own small protocol of the same
 # shape: a decided flag, a fixed JSON ask for when jq is missing, and an EXIT trap that turns an undecided exit into an
-# ask. It does source scripts/lib/claude-md-sections.sh, which holds the section table that scripts/lint.sh reads too,
-# only for a file named CLAUDE.md, and asks when it cannot load or use that file. Everything runs under bash 3.2, the
-# bash macOS ships, and jq 1.7, the jq that macOS ships.
+# ask. It does source scripts/lib/claude-md-sections.sh, only for a file named CLAUDE.md, which holds the section table,
+# the grammar of the markers and the splitter that scripts/lint.sh uses too. Everything runs under bash 3.2, the bash
+# macOS ships, and jq 1.7, the jq that macOS ships.
 set -uo pipefail
 export LC_ALL=C
 unset CDPATH
@@ -68,9 +69,13 @@ no_decision() {
   exit 0
 }
 
+# The temporary directory of the split texts, removed by the EXIT trap.
+WORK=''
+
 # Every exit that did not go through answer or no_decision, such as an unset variable or a failing command, becomes an
 # ask. The handler is a trap string, because shellcheck reads a trap function that a script's final exit follows as unused.
 trap 'EXIT_STATUS=$?
+  [[ -z $WORK ]] || rm -rf "$WORK"
   if [[ $DECIDED -eq 0 ]]; then
     ask "the hook stopped before it decided (exit status $EXIT_STATUS), so it asks. Confirm that this call does not change \
 the text between the GSD markers of a CLAUDE.md."
@@ -110,56 +115,13 @@ fold() {
   printf '%s' "$1" | tr '[:upper:]' '[:lower:]'
 }
 
-# jq_program: the jq program that computes the verdict. Its input is the hook input; $cur is the current text of the
-# file and $exists tells whether the file exists. The result is one of
-#   {result: "none"}                          nothing to say
-#   {result: "ask", kind, detail?}            kind malformed (the current markers are), unknown (the result is not
-#                                             computable) or input (a missing or mistyped field)
-#   {result: "deny", kind: "broken", detail}  the result has malformed markers
-#   {result: "deny", kind: "changed", changed: [section names]}
-# The sections follow the grammar of the claude-md step of scripts/lint.sh: a marker is a whole line, a section runs from
-# its start line through its end line, and the same five faults are malformed.
+# jq_program: the jq program that reads the current text once and computes the text the call would leave. Its input is
+# the hook input; $cur is the current text of the file and $exists tells whether the file exists. The result is
+#   {current, after, fault, current_nul, after_nul}
+# where after is null when the text is not computable, fault names a missing or mistyped field of the tool input, and the
+# last two tell whether a text holds a NUL byte.
 jq_program() {
   cat <<'JQ'
-def parse:
-  split("\n") as $lines
-  | reduce ($lines | to_entries[]) as $entry (
-      {current: null, opened: 0, seen: {}, parts: {}, error: null, marks: 0};
-      if .error != null then .
-      else
-        ($entry.key + 1) as $line
-        | $entry.value as $text
-        | if ($text | test("^<!-- GSD:[a-z]+-start( .*)? -->$")) then
-            ($text | capture("^<!-- GSD:(?<name>[a-z]+)-start").name) as $name
-            | .marks += 1
-            | if .current != null then
-                .error = "line \($line): section \($name) starts inside section \(.current), which started on line \(.opened) and has no end marker"
-              elif (.seen | has($name)) then
-                .error = "line \($line): section \($name) appears twice, first on line \(.seen[$name])"
-              else
-                .current = $name | .opened = $line | .seen[$name] = $line | .parts[$name] = [$text]
-              end
-          elif ($text | test("^<!-- GSD:[a-z]+-end -->$")) then
-            ($text | capture("^<!-- GSD:(?<name>[a-z]+)-end").name) as $name
-            | .marks += 1
-            | if .current == null then
-                .error = "line \($line): end marker of section \($name) has no start marker"
-              elif .current != $name then
-                .error = "line \($line): end marker of section \($name) inside section \(.current)"
-              else
-                .parts[$name] += [$text] | .current = null
-              end
-          elif .current != null then
-            .parts[.current] += [$text]
-          else .
-          end
-      end)
-  | if .error == null and .current != null then
-      .error = "line \(.opened): section \(.current) has no end marker"
-    else .
-    end
-  | {error, marks, sections: (.parts | map_values(join("\n")))};
-
 def edits_of($tool; $input):
   if $tool == "Edit" then [$input]
   elif $tool == "MultiEdit" then ($input.edits | if type == "array" then . else error("edits") end)
@@ -193,32 +155,22 @@ def after_text($tool; $input; $cur; $exists):
   else reduce edits_of($tool; $input)[] as $e ($cur; apply_edit($e; $exists))
   end;
 
+def has_nul: . != null and (explode | any(. == 0));
+
 . as $in
 | $in.tool_name as $tool
 | $in.tool_input as $input
-| try (
-    ($cur | parse) as $before
-    | if $before.error != null then
-        {result: "ask", kind: "malformed", detail: $before.error}
-      else
-        after_text($tool; $input; $cur; $exists) as $after
-        | if $after == null then
-            (if $before.marks > 0 then {result: "ask", kind: "unknown"} else {result: "none"} end)
-          else
-            ($after | parse) as $next
-            | if $next.error != null then
-                {result: "deny", kind: "broken", detail: $next.error}
-              else
-                ([($before.sections | keys[]), ($next.sections | keys[])] | unique) as $names
-                | [$names[] | select($before.sections[.] != $next.sections[.])] as $changed
-                | if ($changed | length) == 0 then {result: "none"}
-                  else {result: "deny", kind: "changed", changed: $changed}
-                  end
-              end
-          end
-      end
-  ) catch {result: "ask", kind: "input", detail: tostring}
+| (try {after: after_text($tool; $input; $cur; $exists), fault: null} catch {after: null, fault: tostring})
+| . + {current: $cur, current_nul: ($cur | has_nul), after_nul: (.after | has_nul)}
 JQ
+}
+
+# split_text <text file> <directory>: splits a text into its sections with the shared splitter. It stores 1 in SPLIT and
+# the line and problem in DETAIL when the markers are malformed, and asks when the text cannot be split.
+split_text() {
+  SPLIT=0
+  DETAIL=$(claude_md_split "$1" "$2" 'line ') || SPLIT=$?
+  [[ $SPLIT -le 1 ]] || ask "the hook could not split the text of $FILE_PATH with $LIBRARY, so it asks."
 }
 
 command -v jq >/dev/null 2>&1 || ask "jq is not on PATH, so the hook cannot read the call."
@@ -244,8 +196,8 @@ WRITTEN_NAME=$(fold "${FILE_PATH##*/}") || ask "the hook could not fold the file
 TARGET_NAME=$(fold "${TARGET##*/}") || ask "the hook could not fold the file name of $TARGET to lower case."
 [[ $WRITTEN_NAME == claude.md || $TARGET_NAME == claude.md ]] || no_decision
 
-# The section table is shared with scripts/lint.sh. It is loaded only here, so every other edit leaves above after
-# reading the file name.
+# The section table and the splitter are shared with scripts/lint.sh. They are loaded only here, so every other edit
+# leaves above after reading the file name.
 readonly LIBRARY=scripts/lib/claude-md-sections.sh
 SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || SCRIPT_DIR=''
 # shellcheck source=/dev/null
@@ -263,58 +215,67 @@ else
   EXISTS=false
 fi
 
+# One read of the file gives both texts, so they are decoded alike and come from the same content.
 RESULT=$(jq -c --rawfile cur "$READ_PATH" --argjson exists "$EXISTS" "$(jq_program)" <<<"$HOOK_INPUT") ||
   ask "the hook could not compute the text this $TOOL would produce in $FILE_PATH."
-VERDICT=$(jq -r '.result' <<<"$RESULT") || ask "the hook could not read its own verdict."
-KIND=$(jq -r '.kind // ""' <<<"$RESULT") || ask "the hook could not read its own verdict."
-DETAIL=$(jq -r '.detail // ""' <<<"$RESULT") || ask "the hook could not read its own verdict."
+readonly UNREADABLE="the hook could not read its own result."
+NUL=$(jq -r '.current_nul or .after_nul' <<<"$RESULT") || ask "$UNREADABLE"
+[[ $NUL == false ]] || ask "the current or the resulting text of $FILE_PATH holds a NUL byte, and the hook cannot split \
+a text that holds one, so it asks."
 
-case $VERDICT in
-none) no_decision ;;
-ask)
-  case $KIND in
-  malformed)
-    ask "the GSD markers of $FILE_PATH are malformed ($DETAIL), so the hook cannot tell what this $TOOL changes. \
-\`mise x -- scripts/lint.sh claude-md\` shows the problem."
-    ;;
-  unknown)
-    ask "the hook cannot compute the text this $TOOL would produce (an old_string that is empty, missing, not found or \
-found more than once without replace_all), and $FILE_PATH holds GSD markers, so it asks."
-    ;;
-  input)
-    ask "the tool input of this $TOOL has a missing or mistyped field ($DETAIL), so the hook cannot tell what it \
-changes in $FILE_PATH."
-    ;;
-  *) ask "the hook reached an unexpected verdict ($VERDICT $KIND), so it asks." ;;
-  esac
-  ;;
-deny)
-  case $KIND in
-  broken)
-    deny "this $TOOL would break the markers of $FILE_PATH ($DETAIL). The text between the GSD markers is written \
-only by generate-claude-md, and the claude-md lint step fails on a file whose markers are broken. Keep every marker \
-line as it is. A project skill needs no routing line: the Project Skills table lists it from the description of its \
-SKILL.md."
-    ;;
-  changed)
-    SECTIONS=$(jq -r '.changed | join(", ")' <<<"$RESULT") || ask "the hook could not read its own verdict."
-    COUNT=$(jq -r '.changed | length' <<<"$RESULT") || ask "the hook could not read its own verdict."
-    NOUN=section
-    [[ $COUNT -eq 1 ]] || NOUN=sections
-    WHERE=''
-    while IFS= read -r NAME; do
-      PLACE=$(claude_md_where "$NAME") || ask "the hook could not use $LIBRARY, so it asks. This $TOOL changes the text \
-between the GSD markers of $NOUN $SECTIONS in $FILE_PATH."
-      WHERE+="${WHERE:+; }$NAME: $PLACE"
-    done <<<"$(jq -r '.changed[]' <<<"$RESULT")"
-    deny "this $TOOL would change the text between the GSD markers of $NOUN $SECTIONS in $FILE_PATH. That text is \
-written only by generate-claude-md, and the claude-md lint step fails on any other text there. Where the text of each \
-section belongs: $WHERE. To add a rule, put it outside the markers (for example in Working Rules) or change the \
-source of the section, then run node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md. A project skill needs no \
-routing line: the Project Skills table lists it from the description of its SKILL.md."
-    ;;
-  *) ask "the hook reached an unexpected verdict ($VERDICT $KIND), so it asks." ;;
-  esac
-  ;;
-*) ask "the hook reached an unexpected verdict ($VERDICT), so it asks." ;;
-esac
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/claude-md-guard.XXXXXX") || ask "the hook could not create a temporary directory."
+mkdir "$WORK/before" "$WORK/after" || ask "the hook could not create a temporary directory."
+jq -j '.current' <<<"$RESULT" >"$WORK/current" || ask "$UNREADABLE"
+
+split_text "$WORK/current" "$WORK/before"
+[[ $SPLIT -eq 0 ]] || ask "the GSD markers of $FILE_PATH are malformed ($DETAIL), so the hook cannot tell what this \
+$TOOL changes. \`mise x -- scripts/lint.sh claude-md\` shows the problem."
+
+FAULT=$(jq -r '.fault // ""' <<<"$RESULT") || ask "$UNREADABLE"
+[[ -z $FAULT ]] || ask "the tool input of this $TOOL has a missing or mistyped field ($FAULT), so the hook cannot tell \
+what it changes in $FILE_PATH."
+
+COMPUTABLE=$(jq -r '.after != null' <<<"$RESULT") || ask "$UNREADABLE"
+if [[ $COMPUTABLE != true ]]; then
+  BEFORE=("$WORK/before"/*)
+  [[ ! -e ${BEFORE[0]} ]] || ask "the hook cannot compute the text this $TOOL would produce (an old_string that is \
+empty, missing, not found or found more than once without replace_all), and $FILE_PATH holds GSD markers, so it asks."
+  no_decision
+fi
+
+jq -j '.after' <<<"$RESULT" >"$WORK/next" || ask "$UNREADABLE"
+split_text "$WORK/next" "$WORK/after"
+[[ $SPLIT -eq 0 ]] || deny "this $TOOL would break the markers of $FILE_PATH ($DETAIL). The text between the GSD markers \
+is written only by generate-claude-md, and the claude-md lint step fails on a file whose markers are broken. Keep every \
+marker line as it is. A project skill needs no routing line: the Project Skills table lists it from the description of \
+its SKILL.md."
+
+# Every section of either text, once and in order. A section name holds letters only, so the list splits into words.
+NAMES=$(for FILE in "$WORK/before"/* "$WORK/after"/*; do
+  if [[ -e $FILE ]]; then printf '%s\n' "${FILE##*/}"; fi
+done | sort -u) || ask "the hook could not list the sections of $FILE_PATH."
+CHANGED=''
+COUNT=0
+WHERE=''
+for NAME in $NAMES; do
+  # A section on one side only is changed.
+  if [[ -e $WORK/before/$NAME && -e $WORK/after/$NAME ]]; then
+    DIFFERS=0
+    cmp -s "$WORK/before/$NAME" "$WORK/after/$NAME" || DIFFERS=$?
+    [[ $DIFFERS -le 1 ]] || ask "the hook could not compare the sections of $FILE_PATH."
+    [[ $DIFFERS -eq 1 ]] || continue
+  fi
+  PLACE=$(claude_md_where "$NAME") || ask "the hook could not use $LIBRARY, so it asks. This $TOOL changes the text \
+between the GSD markers of $FILE_PATH."
+  CHANGED+="${CHANGED:+, }$NAME"
+  WHERE+="${WHERE:+; }$NAME: $PLACE"
+  COUNT=$((COUNT + 1))
+done
+[[ $COUNT -gt 0 ]] || no_decision
+NOUN=section
+[[ $COUNT -eq 1 ]] || NOUN=sections
+deny "this $TOOL would change the text between the GSD markers of $NOUN $CHANGED in $FILE_PATH. That text is written \
+only by generate-claude-md, and the claude-md lint step fails on any other text there. Where the text of each section \
+belongs: $WHERE. To add a rule, put it outside the markers (for example in Working Rules) or change the source of the \
+section, then run node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md. A project skill needs no routing line: \
+the Project Skills table lists it from the description of its SKILL.md."

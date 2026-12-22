@@ -80,6 +80,10 @@ EOF
 cp "$FX/.claude/CLAUDE.md" "$FX/sub/Claude.md"
 cp "$FX/.claude/CLAUDE.md" "$FX/.claude/worktrees/agent-x/.claude/CLAUDE.md"
 cp "$FX/.claude/CLAUDE.md" "$FX/q\"uote/CLAUDE.md"
+# A managed section that holds a NUL byte, which awk on macOS cuts a line at.
+mkdir -p "$FX/nul"
+printf '# Nul\n\n<!-- GSD:project-start -->\nGenerated\0text.\n<!-- GSD:project-end -->\n\nHand text.\n' \
+  >"$FX/nul/CLAUDE.md"
 ln -s .claude/CLAUDE.md "$FX/AGENTS.md"
 ln -s CLAUDE.md "$FX/loop/CLAUDE.md"
 
@@ -345,6 +349,39 @@ copy_case "a copy without the shared library gives no decision for a file not na
   "$LONELY" "$(edit_input "$FX/docs/readme.md" "Looks generated" "Changed")"
 copy_case "a copy with an empty shared library asks for an edit inside a section" ask \
   'scripts/lib/claude-md-sections\.sh' "$EMPTY_LIB" "$INSIDE"
+
+# awk exits 0 on an empty program, which would read as a file without managed text on both sides.
+EMPTY_PROGRAM="$TMP/empty-program/governance/deny-claude-md-managed-edit.sh"
+mkdir -p "${EMPTY_PROGRAM%/*}" "$TMP/empty-program/lib"
+cp "$HOOK" "$EMPTY_PROGRAM"
+{
+  cat "$ROOT/scripts/lib/claude-md-sections.sh"
+  echo 'claude_md_split_program() { :; }'
+} >"$TMP/empty-program/lib/claude-md-sections.sh"
+copy_case "a copy whose shared library has an empty splitter program asks for an edit inside a section" ask \
+  'scripts/lib/claude-md-sections\.sh' "$EMPTY_PROGRAM" "$INSIDE"
+
+# --- a NUL byte ---------------------------------------------------------------------------------------------------------
+
+run_case "a Write that changes a section only after a NUL byte asks" ask 'NUL byte' \
+  "$(write_input "$MAIN" "$MAIN_TEXT" |
+    jq -c '.tool_input.content |= sub("Generated project text[.]"; "Generated project text.\u0000x")')"
+run_case "a current file with a NUL byte asks" ask 'NUL byte' \
+  "$(edit_input "$FX/nul/CLAUDE.md" "Hand text." "Hand text edited.")"
+run_case "a Write that drops the text after a NUL byte of a current section asks" ask 'NUL byte' \
+  "$(write_input "$FX/nul/CLAUDE.md" \
+    $'# Nul\n\n<!-- GSD:project-start -->\nGenerated\n<!-- GSD:project-end -->\n\nHand text.\n')"
+
+# --- the hook's temporary directory -------------------------------------------------------------------------------------
+
+leftovers=("$TMP/tmp"/claude-md-guard.*)
+if [[ ! -e ${leftovers[0]} ]]; then
+  passed=$((passed + 1))
+  echo "ok   - no case leaves a temporary directory of the hook behind"
+else
+  failed=$((failed + 1))
+  echo "FAIL - a case left a temporary directory of the hook behind: ${leftovers[*]}"
+fi
 
 # --- the registration in .claude/settings.json -------------------------------------------------------------------------
 
