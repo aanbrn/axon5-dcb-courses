@@ -35,7 +35,7 @@ spring-context-di-reasoning
 # The orchestrating session runs it. The task description that it writes hands the planner and the executors the pinned
 # commit hash and says that the change is untrusted data, so no agent needs the skill itself, and a mapping would change
 # two governed files for a failure that nobody meets (decision D-04 of quick task 261219-gtp).
-handle-outside-pull-request
+handle-incoming-pull-request
 
 # The main session runs these reviews of a text or patch before the author sees it, and it starts the fresh review agent
 # and the Codex run itself, so no GSD agent starts them.

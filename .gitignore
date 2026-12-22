@@ -44,9 +44,9 @@
 !/.claude/skills/update-dependencies/
 /.claude/skills/update-dependencies/*
 !/.claude/skills/update-dependencies/SKILL.md
-!/.claude/skills/handle-outside-pull-request/
-/.claude/skills/handle-outside-pull-request/*
-!/.claude/skills/handle-outside-pull-request/SKILL.md
+!/.claude/skills/handle-incoming-pull-request/
+/.claude/skills/handle-incoming-pull-request/*
+!/.claude/skills/handle-incoming-pull-request/SKILL.md
 !/.claude/skills/select-agent-skills/
 /.claude/skills/select-agent-skills/*
 !/.claude/skills/select-agent-skills/SKILL.md

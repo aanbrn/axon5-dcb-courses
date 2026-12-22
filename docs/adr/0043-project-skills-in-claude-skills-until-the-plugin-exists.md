@@ -27,7 +27,7 @@ The question is where they live until the plugin arrives, and on what terms.
 - Tracking each project skill in `.claude/skills/` until the plugin of AIDEV-02 exists (chosen on 2026-11-30 for
   `verify-before-commit`, and on the same terms on 2026-12-10 for `upstream-contribution`, `orchestrate-gsd` and
   `reconcile-knowledge`, on 2026-12-12 for `writing-for-readers`, on 2026-12-17 for `write-codebase-map`, on
-  2026-12-19 for `independent-reviews`, `update-dependencies` and `handle-outside-pull-request` and on 2026-12-20
+  2026-12-19 for `independent-reviews`, `update-dependencies` and `handle-incoming-pull-request` and on 2026-12-20
   for `select-agent-skills`, `add-project-skill`, `ship-pull-request`, `triage-ci-failures` and
   `change-outside-services`, and on 2026-12-22 for `merge-pull-request`).
 - Building the plugin now, ahead of Phase 8 (weighed on 2026-11-30).
@@ -83,7 +83,7 @@ owns what the skill covers, so no entry restates it, and a change of that scope 
   would have given it a second reason to change (ADR-0029, rule 1). On 2026-12-18 an agent missed the Renovate rebase
   procedure that lived only on that page. The author decided this on 2026-12-19 through item 261219-gtl of quick batch
   261219-gtj.
-- **`handle-outside-pull-request` (2026-12-19).** ADR-0048 decides how the maintainer's agent handles a pull request
+- **`handle-incoming-pull-request` (2026-12-19).** ADR-0048 decides how the maintainer's agent handles a pull request
   from outside the repository, and that an agent procedure lives in a skill. The author decided this on 2026-12-19
   through quick batch 261219-gtj.
 - **`select-agent-skills` (2026-12-20).** No admitted skill fitted: `orchestrate-gsd` held refinements of GSD workflows,
@@ -216,6 +216,10 @@ plugin reference and the exception goes.
   refinements of GSD workflows. The rule, the controls and the exit did not change.
 - Updated on 2026-12-22 (recorded by quick task 261222-d53): the author admitted `merge-pull-request` on 2026-12-22 on
   the terms above. The rule, the controls and the exit did not change.
+- Updated on 2026-12-22 (recorded by quick task 261222-d53): the author renamed `handle-outside-pull-request` to
+  `handle-incoming-pull-request` on 2026-12-22, because "outside" also reads as a pull request of ours to an upstream
+  project, while the skill handles only one that a contributor opens against this repository (ADR-0029, question 4 of
+  Confirmation). The rule, the controls and the exit did not change.
 - Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19, 2026-12-20 and
   2026-12-22. Requirements: AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.
