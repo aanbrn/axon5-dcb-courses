@@ -249,6 +249,7 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Wrap the worktree discovery of ask-governed-edit.sh in a function — [todo file](.planning/todos/pending/2026-12-20-wrap-the-worktree-discovery-of-ask-governed-edit-sh-in-a-fun.md)
 - [2026-12-20] [ci] Write the formatting-tools package list of renovate.json5 once — [todo file](.planning/todos/pending/2026-12-20-write-the-formatting-tools-package-list-of-renovate-json5-on.md)
 - [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
+- [2026-12-22] [tooling] Make the shell tests pass under Homebrew bash — [todo file](.planning/todos/pending/2026-12-22-make-the-shell-tests-pass-under-homebrew-bash.md)
 
 ### Blockers/Concerns
 
@@ -599,6 +600,7 @@ Recent decisions affecting current work:
 | 261222-f6g | Bound the Simplest first working rule by every other rule of the repository | 2026-12-22 | 9a863b9e | [261222-f6g-the-simplest-first-working-rule-of-claud](./quick/261222-f6g-the-simplest-first-working-rule-of-claud/) |
 | 261222-gpi | Drop the routing line and restated decisions from CLAUDE.md and name the owner of every version and value in the codebase map | 2026-12-22 | 621131d0 | [261222-gpi-the-hand-written-part-of-claude-claude-m](./quick/261222-gpi-the-hand-written-part-of-claude-claude-m/) |
 | 261222-jvr | Write the CLAUDE.md section map and marker grammar once, in one sourced file that lint.sh and the CLAUDE.md hook read | 2026-12-22 | 3715b93d | [261222-jvr-the-map-from-each-generated-claude-claud](./quick/261222-jvr-the-map-from-each-generated-claude-claud/) |
+| 261222-njy | The orchestrate-gsd skill has a Parallel work section for quick batches, parallel lanes, the STATE.md conflict route and a second session | 2026-12-22 | 08b34c58 | [261222-njy-the-orchestrate-gsd-skill-has-a-parallel](./quick/261222-njy-the-orchestrate-gsd-skill-has-a-parallel/) |
 | 261222-n01 | scripts/lint.sh is the launcher of the lint steps, and every repository check is its own script under scripts/lint/ with its own test | 2026-12-22 | 05afcf13 | [261222-n01-scripts-lint-sh-is-the-launcher-of-the-l](./quick/261222-n01-scripts-lint-sh-is-the-launcher-of-the-l/) |
 
 ## Deferred Items
