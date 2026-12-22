@@ -1,6 +1,6 @@
 ---
 name: orchestrate-gsd
-description: How the orchestrating session runs GSD workflows where this project refines them. Use it when starting or proposing a quick task or batch, when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when .planning/config.json changes, when a CI check or the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, when shipping a phase, quick task or docs branch, or when a workflow suggests the next step.
+description: How the orchestrating session runs GSD workflows where this project refines them. Use it when starting or proposing a quick task or batch, when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when .planning/config.json changes, when the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, before the pull request of a phase or quick task merges, when shipping a phase, or when a workflow suggests the next step.
 ---
 
 # Orchestrate GSD
@@ -48,8 +48,9 @@ decision of 2026-12-19.
 
 ## Cross-AI plan review
 
-- Run the review lane of `/gsd-review` in one Bash call whose timeout parameter is 1800000 ms. The lane runs up to 20
-  minutes, and the project settings let a Bash call run 30 minutes (`BASH_MAX_TIMEOUT_MS`, ADR-0004).
+- Run the review lane of `/gsd-review` in one Bash call whose timeout parameter is 1800000 ms. ADR-0004, decision
+  "Codex is the default cross-AI reviewer", says how long the lane runs and which cap the project settings set for a
+  Bash call.
 - When the lane refuses a prompt as too large, the limits are in ADR-0004, decision "Codex is the default cross-AI
   reviewer".
 - Reason: quick task 261210-fuf, which made Codex the default reviewer on 2026-12-10.
@@ -124,14 +125,6 @@ After an executor returns at a checkpoint, run `git worktree list`.
 - A UAT gap that waits on such an event is recorded the same way.
 - Reason: plans 02-28 and 02-29 and the phase 2 UAT; author decision of 2026-12-14.
 
-## Changes to GitHub or a third-party service
-
-- Present the exact read-only dry-run delta of the change in a blocking decision.
-- After the author approves, apply the approved change yourself. The author types only secret values, at a prompt or
-  piped from their generator, and you never print or store them.
-- Then verify read-only and record each item as done, or as External waits says when it waits on an outside event.
-- Reason: plan 01-14; author decision of 2026-12-14.
-
 ## Changing the GSD configuration
 
 These steps carry out the policy decision of ADR-0004 for every change of `.planning/config.json`, whether
@@ -161,20 +154,6 @@ When the findings have an obvious in-place fix (no design choice and no conflict
 "Fix now" path directly: fix it, commit it as `fix: resolve post-merge conflicts from wave {N}` and re-run the gate.
 Ask the author only for a suppression, a change of a plan's must-have, a governed path, or conflicting plan intents.
 Reason: Phase 3, wave 9, on 2026-11-29.
-
-## CI failures
-
-- Read the conclusion of a step from the step list of the jobs API
-  (`gh api repos/{owner}/{repo}/actions/jobs/<job id>`), because a raw log shows the command of a step, not its name.
-  Read a raw log through `gh api` with `--allow-escape-sequences`.
-- Before treating a failure as an infrastructure flake, re-run the failed job on the same SHA. Success confirms the
-  flake. A failure with the same signature (for example the HTTP 429 text of a rate limit) is that cause again. A
-  failure without it refutes the diagnosis, so handle it as a defect.
-- After a failed run of the Gradle wrapper validation workflow on `main`, re-run it (`gh run rerun <id>`), then start
-  the Scorecard workflow (`gh workflow run scorecard.yml`), whose wait job finds the successful re-run. The headers of
-  `.github/workflows/gradle-wrapper-validation.yml` and `.github/workflows/scorecard.yml` give the design. Reason: quick
-  task 261211-k1a.
-- Reason: plan 02-30.
 
 ## Code review dispositions
 
@@ -210,7 +189,8 @@ and get the author's yes first.
   report, so that auto-merge cannot merge the fix alone.
 - Before the pull request merges, this command must not report `stale` for the quick or phase directory:
   `node .claude/gsd-core/bin/gsd-tools.cjs query verification.status <dir>`. For a quick task its `next_command` names
-  `/gsd-execute-phase`, which does not apply.
+  `/gsd-execute-phase`, which does not apply. A quick task ships as `ship-pull-request` says, and this check runs before
+  its step that turns auto-merge on.
 - The check holds until the task's own pull request merges. A later task that changes a covered file makes the merged
   report stale again, and that report stays as it is: 261211-k1a reports `stale` again since pull request #144.
 - Reason: quick task 261211-k1a, where the wait-test fix `f088a0eb` landed after the verification and the report went
@@ -239,69 +219,5 @@ At the same phase start, re-select the agent skills with the `select-agent-skill
 - At `ship:pre`, the `reconcile-knowledge` capability injects the reconciliation. When the doctor step
   `gsd-capabilities` warns for this checkout, install the capability first (`docs/tooling.md`, "Knowledge
   reconciliation"), or run the skill by hand before the push.
-- After the merge, follow step 9 of the `reconcile-knowledge` skill ("After the merge"), then "Leaving a worktree"
-  below.
-
-## Shipping a quick-task or docs branch
-
-1. Push the `gsd/phase-<N>-<slug>` branch.
-2. Run `gh pr create` with a Summary section, a Verification section and the Claude Code footer. Keep `owner/repo#N`
-   references and upstream URLs out of the body, because GitHub would cross-reference the upstream thread.
-3. When the task has a `VERIFICATION.md`, check `verification.status` as "Verification before the merge" says, and
-   verify again before the merge when it reports `stale`.
-4. Run `gh pr merge --squash --auto`. The rules at the end of this section hold until it merges.
-5. Add no ship-note commit to `STATE.md`. The quick workflow's docs commit records the task.
-6. After the merge, leave the worktree as "Leaving a worktree" below says.
-
-The author's merge approval covers only the pull requests that it names. "Merge without waiting" means no further
-confirmation: auto-merge once `ci-success` and `governance-success` are green, and never bypass the `main` ruleset.
-
-Until the pull request merges, two rules hold.
-
-- The author adds the `governance-approved` label after `governance-success` already failed for the missing label.
-  Before waiting on auto-merge, confirm that a governance run started after the label passed.
-  - Run `gh pr checks <N> --required`. It must show `governance-success` passing.
-  - When it does not, list the runs with
-    `gh run list --workflow governance.yml --branch <head branch> --json databaseId,createdAt,status,conclusion`
-    and take the newest one created after the label. The label time is the `labeled` event of
-    `gh api 'repos/{owner}/{repo}/issues/<N>/timeline'`. Rerun that run with `gh run rerun <id>` when it failed or was
-    cancelled.
-  - When no run started after the label, ask the author. Never rerun a run created before the label, and never add
-    the label yourself, because the label is the author's approval.
-  - Why: the label starts a new run of `.github/workflows/governance.yml`, whose `pull_request` types include
-    `labeled`. `scripts/governance/check-pr.sh` reads the labels from the event payload
-    (`github.event.pull_request.labels`, passed as `PR_LABELS_JSON`), and a rerun replays the payload of its original
-    event, so a rerun of the failed run fails again. A later event of the same pull request cancels a governance run
-    still in progress (`cancel-in-progress`), so the run that counts is the newest one created after the label.
-  - Reason: pull request #168 on 2026-12-14. The run of its opening failed without the label, the author added the
-    label three minutes later, and the run of the `labeled` event turned `governance-success` green.
-- A further commit is to be pushed to a pull request whose auto-merge is enabled (step 4). Turn auto-merge off first.
-  - Run `gh pr merge <N> --disable-auto`, then `gh pr view <N> --json state,autoMergeRequest`. It must show the state
-    `OPEN` and no auto-merge request (`autoMergeRequest` is null).
-  - Push, then enable auto-merge again with step 4 once the branch holds everything that should merge. A fix after the
-    verification also follows "Verification before the merge".
-  - When the state is `MERGED`, the commits go to `main` in a new pull request from a new `gsd/phase-<N>-<slug>` branch,
-    as pull request #169 did.
-  - Why: with auto-merge on, GitHub squash-merges as soon as `ci-success` and `governance-success` pass and then
-    deletes the head branch (`delete_branch_on_merge`). A push after that still succeeds: it recreates the branch with
-    no pull request, and its commits never reach `main`.
-  - Reason: pull request #168 merged on 2026-12-14 before two further pushes to its branch, whose commits reached `main`
-    only through pull request #169.
-
-## Leaving a worktree
-
-While the session sits in a worktree, the sandbox refuses git aimed at the main checkout, so take these steps yourself
-once the pull request has merged.
-
-1. Leave the worktree with `ExitWorktree` (`action: remove`). Pass `discard_changes: true` only when its branch is
-   already squash-merged.
-2. In the main checkout, check `git status --short`.
-3. Run `git pull --ff-only`.
-4. Delete the local branch.
-5. Run `git fetch --prune`.
-6. When `mise.toml` or `mise.lock` changed, run `mise install`.
-
-When the human deleted the session's worktree, run `ExitWorktree` (`action: keep`) before `EnterWorktree` creates a new
-one.
-
-Reason: the agent git workflow of 2026-11-22 (pull request #15).
+- After the merge, follow step 9 of the `reconcile-knowledge` skill ("After the merge"), then the section "After the
+  merge" of `ship-pull-request`.
