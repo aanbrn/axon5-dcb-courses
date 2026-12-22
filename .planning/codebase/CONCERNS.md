@@ -72,7 +72,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
   - The part of that in `backend/command-service/src/main`: about 2.7k lines.
   - `build-logic/`: about 13.3k lines of Kotlin.
   - Shell in `scripts/` (11.7k) and `.github/workflows/` (1.0k).
-  - 27 ADRs.
+  - The ADRs of `docs/adr/`.
 
   The largest scripts are `scripts/governance/ask-governed-merge.sh` (1394 lines), `scripts/test-doctor.sh` (1147), `scripts/governance/test-check-pr.sh` (1056), `scripts/doctor.sh` (956) and `.github/workflows/ci.yml` (667).
 - Impact: Every phase pays a large maintenance cost before it reaches the domain. Large Bash scripts are hard to change safely, even with their `test-*.sh` suites.

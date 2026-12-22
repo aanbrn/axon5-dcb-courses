@@ -195,7 +195,7 @@ The tools that are planned but not yet pinned are listed in `docs/tooling.md` (P
 **Application:**
 - `backend/command-service/src/main/resources/application.yml`: `spring.application.name=command-service`,
   `axon.converter.general=jackson`, `axon.axonserver.servers=localhost:8124`, actuator exposure `health` with probes,
-  `courses.command.retry.{base=5ms, cap=250ms, max-retries=25}` bound to `ConflictRetryProperties`
+  the `courses.command.retry.*` settings bound to `ConflictRetryProperties`
   (`backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetryProperties.kt`,
   `@ConfigurationProperties("courses.command.retry")`).
 - Environment: `.env` file present (untracked, git-ignored) - contains local Compose overrides. `.env.example`
@@ -203,7 +203,7 @@ The tools that are planned but not yet pinned are listed in `docs/tooling.md` (P
 
 **Gradle build:**
 - `gradle.properties`: configuration cache (problems = fail), build cache, parallel, isolated projects, file-system
-  watching, `-Xmx1g -XX:+UseParallelGC`, Kotlin daemon `-Xmx1g`, `group=io.github.aanbrn.courses`.
+  watching, the daemon JVM arguments (`org.gradle.jvmargs`, `kotlin.daemon.jvmargs`), `group=io.github.aanbrn.courses`.
 - `settings.gradle.kts`: flat project names (`:contracts-kernel`, `:command-service`, ...) mapped to nested directories
   via `projectDir`. `courses.settings` sets `RepositoriesMode.FAIL_ON_PROJECT_REPOS` with `mavenCentral()` only;
   `build-logic/settings.gradle.kts` uses the Gradle Plugin Portal and Maven Central.
