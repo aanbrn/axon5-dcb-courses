@@ -20,6 +20,12 @@
 # task 261221-q5e).
 add-project-skill
 
+# The orchestrating session puts the dry-run delta to the author in a blocking decision and applies the approved change.
+# An executor whose plan changes GitHub or a third-party service returns at a checkpoint for that decision and finds the
+# skill by its description, so a mapping would load it into every execution although almost none changes an outside
+# service.
+change-outside-services
+
 # Vendored Kotlin backend skills. Every agent finds them by their description in the project-skill manifest, and
 # forcing them into every spawn would cost context for failures that occur rarely (author decision of 2026-12-10,
 # ADR-0014).

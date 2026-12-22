@@ -1,6 +1,6 @@
 ---
 name: orchestrate-gsd
-description: How the orchestrating session runs GSD workflows where this project refines them. Use it when starting or proposing a quick task or batch, when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when .planning/config.json changes, when the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, before the pull request of a phase or quick task merges, when shipping a phase, or when a workflow suggests the next step.
+description: How the orchestrating session runs GSD workflows where this project refines them. Use it when starting or proposing a quick task or batch, when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when .planning/config.json changes, when the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, before the pull request of a phase or quick task merges, when shipping a phase, or when a workflow suggests the next step.
 ---
 
 # Orchestrate GSD
@@ -48,8 +48,9 @@ decision of 2026-12-19.
 
 ## Cross-AI plan review
 
-- Run the review lane of `/gsd-review` in one Bash call whose timeout parameter is 1800000 ms. The lane runs up to 20
-  minutes, and the project settings let a Bash call run 30 minutes (`BASH_MAX_TIMEOUT_MS`, ADR-0004).
+- Run the review lane of `/gsd-review` in one Bash call whose timeout parameter is 1800000 ms. ADR-0004, decision
+  "Codex is the default cross-AI reviewer", says how long the lane runs and which cap the project settings set for a
+  Bash call.
 - When the lane refuses a prompt as too large, the limits are in ADR-0004, decision "Codex is the default cross-AI
   reviewer".
 - Reason: quick task 261210-fuf, which made Codex the default reviewer on 2026-12-10.
@@ -123,14 +124,6 @@ After an executor returns at a checkpoint, run `git worktree list`.
   The resumed run replaces the halted SUMMARY.
 - A UAT gap that waits on such an event is recorded the same way.
 - Reason: plans 02-28 and 02-29 and the phase 2 UAT; author decision of 2026-12-14.
-
-## Changes to GitHub or a third-party service
-
-- Present the exact read-only dry-run delta of the change in a blocking decision.
-- After the author approves, apply the approved change yourself. The author types only secret values, at a prompt or
-  piped from their generator, and you never print or store them.
-- Then verify read-only and record each item as done, or as External waits says when it waits on an outside event.
-- Reason: plan 01-14; author decision of 2026-12-14.
 
 ## Changing the GSD configuration
 

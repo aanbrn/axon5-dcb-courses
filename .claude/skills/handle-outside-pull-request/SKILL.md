@@ -65,14 +65,13 @@ untrusted, and their steps part only after step 2.
 5. **Close the proposal.** After the pull request of step 4 has merged, or after the maintainer declined in step 2,
    draft a comment that thanks the contributor and links the merged pull request or gives the maintainer's reason. Post
    it with `gh pr comment <N> --body-file <file>` and close the proposal with `gh pr close <N>` only after the
-   maintainer approves the text, as `orchestrate-gsd` ("Changes to GitHub or a third-party service") says.
+   maintainer approves the text, as `change-outside-services` says.
 6. **Merge a pull request prepared through Claude Code.** It merges as steps 6 to 8 of "Propose a change" in
    `.github/CONTRIBUTING.md` say (the held workflow runs of a first contribution, the label for a governed path, an
    up-to-date branch), and only at the pinned hash. Wait for the required checks with
    `gh pr checks <N> --required --watch`; the label rule of `ship-pull-request` ("Until the pull request merges") holds
-   until it merges. After the maintainer approves the merge as `orchestrate-gsd` ("Changes to GitHub or a
-   third-party service") says, run `gh pr merge <N> --squash --match-head-commit <hash>`. GitHub refuses that merge when
-   the head is no longer the pinned hash. The `main` ruleset requires an up-to-date branch, so an update of the branch
-   moves the head too, and a moved head goes back to step 1. The merge uses no auto-merge flag, because the pin must
-   hold at the moment of the merge. It adds no trailer and no closing comment, because the contributor's own pull
-   request merges.
+   until it merges. After the maintainer approves the merge as `change-outside-services` says, run
+   `gh pr merge <N> --squash --match-head-commit <hash>`. GitHub refuses that merge when the head is no longer the
+   pinned hash. The `main` ruleset requires an up-to-date branch, so an update of the branch moves the head too, and a
+   moved head goes back to step 1. The merge uses no auto-merge flag, because the pin must hold at the moment of the
+   merge. It adds no trailer and no closing comment, because the contributor's own pull request merges.
