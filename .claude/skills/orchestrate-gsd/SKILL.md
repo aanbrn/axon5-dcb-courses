@@ -87,15 +87,16 @@ its six items in six waves one after another, and its items regenerated the skil
   from the lane's worktree.
 - With the Claude Code setting `worktree.baseRef` set to `"head"`, the harness forks an executor's worktree from the
   commit that the session's working directory is on; with its default, `"fresh"`, it forks from `origin/<default>`. So
-  before the orchestrator dispatches a lane's executor, it checks that setting and changes its working directory to that
-  lane's worktree, the main checkout for the first lane, which is on the lane's plan commit. On a base mismatch the
-  `worktree_branch_check` block halts the executor with exit 42 before any commit, and the orchestrator recovers.
-  Reason: on 2026-12-22, with `"head"` set, an executor dispatched after the session moved into its lane's worktree
-  started at that lane's plan commit (`git reflog` of its branch: created from the plan commit).
-- A change of the session's working directory also moves every running agent that has no worktree of its own, such as
-  a planner, plan checker or verifier of the other lane. Give each such agent the absolute path of its lane's worktree
-  and tell it to run every command with that path, never in its current directory. Reason: on 2026-12-22 a verifier of
-  one lane found its working directory in the other lane after the orchestrator moved.
+  before the orchestrator dispatches a lane's executor, it checks that setting, and stops and asks the author when it is
+  not `"head"`. It then changes its working directory to that lane's worktree, the main checkout for the first lane,
+  which is on the lane's plan commit. On a base mismatch the `worktree_branch_check` block halts the executor with exit
+  42 before any commit, and the orchestrator recovers. Reason: quick task 261222-njy, where on 2026-12-22, with `"head"`
+  set, an executor dispatched after the session moved into its lane's worktree started at that lane's plan commit (`git
+  reflog` of its branch: created from the plan commit).
+- A change of the session's working directory also moves every running agent that has no worktree of its own, such as a
+  planner, plan checker or verifier of the other lane. Give each such agent the absolute path of its lane's worktree and
+  tell it to run every command with that path, never in its current directory. Reason: quick task 261222-njy, where on
+  2026-12-22 a verifier of one lane found its working directory in the other lane after the orchestrator moved.
 - A lane starts its next task only when that task's files share no hot file with the task running in the other lane. A
   task that regenerates `.claude/CLAUDE.md` waits until the other lane's pull request that regenerates it has merged,
   and the two lanes never refresh the codebase map at once. Reason: the work plan of 2026-12-20.
