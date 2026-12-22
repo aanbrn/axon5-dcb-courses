@@ -89,6 +89,7 @@
       "Edit(/scripts/qodana.sh)",
       "Edit(/scripts/doctor.sh)",
       "Edit(/scripts/lint.sh)",
+      "Edit(/scripts/lint/**)",
       "Edit(/scripts/lib/**)",
       "Edit(/tooling/doctor/**)",
       "Edit(/scripts/ci/**)",

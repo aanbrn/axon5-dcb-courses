@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-22T13:12:35.442Z"
+last_updated: "2026-12-22T13:56:09.935Z"
 last_activity: 2026-12-22
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 08b34c58675effa788b312373024e773e976f243
+state_head: 05afcf13242d0ed67d21f46479cd68c0ce1124c5
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-22 - Completed quick task 261222-njy: The orchestrate-gsd skill has a Parallel work section for quick batches, parallel lanes, the STATE.md conflict route and a second session
+Last activity: 2026-12-22 - Completed quick task 261222-n01: scripts/lint.sh is the launcher of the lint steps, and every repository check is its own script under scripts/lint/ with its own test
 
 Progress: [██░░░░░░░░] 23%
 
@@ -209,7 +209,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Move the two amendments of ADR-0010 to their owners — [todo file](.planning/todos/pending/2026-12-20-move-the-two-amendments-of-adr-0010-to-their-owners.md)
 - [2026-12-20] [tooling] Reduce CoverageTiers.kt to the coverage policy — [todo file](.planning/todos/pending/2026-12-20-reduce-coveragetiers-kt-to-the-coverage-policy.md)
 - [2026-12-20] [tooling] Reduce scripts/doctor.sh to environment checks without internal copies — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-doctor-sh-to-environment-checks-without-inter.md)
-- [2026-12-20] [ci] Reduce scripts/lint.sh to a launcher of separate check scripts — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-lint-sh-to-a-launcher-of-separate-check-scrip.md)
 - [2026-12-20] [planning] Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR — [todo file](.planning/todos/pending/2026-12-20-reduce-the-key-decision-rows-of-planning-project-md-to-decis.md)
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Register the decision recorder through one function — [todo file](.planning/todos/pending/2026-12-20-register-the-decision-recorder-through-one-function.md)
@@ -602,6 +601,7 @@ Recent decisions affecting current work:
 | 261222-gpi | Drop the routing line and restated decisions from CLAUDE.md and name the owner of every version and value in the codebase map | 2026-12-22 | 621131d0 | [261222-gpi-the-hand-written-part-of-claude-claude-m](./quick/261222-gpi-the-hand-written-part-of-claude-claude-m/) |
 | 261222-jvr | Write the CLAUDE.md section map and marker grammar once, in one sourced file that lint.sh and the CLAUDE.md hook read | 2026-12-22 | 3715b93d | [261222-jvr-the-map-from-each-generated-claude-claud](./quick/261222-jvr-the-map-from-each-generated-claude-claud/) |
 | 261222-njy | The orchestrate-gsd skill has a Parallel work section for quick batches, parallel lanes, the STATE.md conflict route and a second session | 2026-12-22 | 08b34c58 | [261222-njy-the-orchestrate-gsd-skill-has-a-parallel](./quick/261222-njy-the-orchestrate-gsd-skill-has-a-parallel/) |
+| 261222-n01 | scripts/lint.sh is the launcher of the lint steps, and every repository check is its own script under scripts/lint/ with its own test | 2026-12-22 | 05afcf13 | [261222-n01-scripts-lint-sh-is-the-launcher-of-the-l](./quick/261222-n01-scripts-lint-sh-is-the-launcher-of-the-l/) |
 
 ## Deferred Items
 

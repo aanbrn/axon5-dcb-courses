@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-18"
+date: "2026-12-22"
 decision-makers:
   ["repository author (decision of 2026-12-10, recorded by quick task 261210-jq8, moved by quick task 261216-doa)"]
 ---
@@ -39,7 +39,8 @@ Chosen option: "the shared script in two workflow steps", because it is the only
 runs, leaves a new check in the job without a workflow edit and keeps the token out of the process environment of every
 other tool.
 
-`scripts/lint.sh` holds every check of the CI `lint` job:
+`scripts/lint.sh` runs every check of the CI `lint` job, and a check of the repository's own is a script under
+`scripts/lint/` that it runs:
 
 - The job runs it in its CI mode, in which no check is skipped, and a developer runs the same script before a push.
 - A local run may skip a check that needs something a workstation can lack. It says so, and it is then not equivalent
@@ -60,21 +61,22 @@ conditions, and the commands of both runs.
 ### Consequences
 
 - Good, because the local run and the job run the same checks.
-- Good, because adding a lint check means a step in the script and its tool in the script's tool list and in the job's
-  tool installation, and no other workflow edit.
+- Good, because adding a lint check means a step in the script, a check script under `scripts/lint/` when the check is
+  the repository's own, and its tool in the script's tool list, which the job installs, with no workflow edit.
 - Bad, because two workflow steps replace eleven, so the time of each check is read from the log groups and the step
   summary and not from a step of its own.
 - Bad, because a local run that fell back is not equivalent to the job.
-- Bad, because an edit of the script alone could drop a check while the job stays green. The script is therefore a
-  governed path ([ADR-0015](0015-governance-hooks-for-worktrees-and-merges.md)).
+- Bad, because an edit of the script or of a check alone could drop a check while the job stays green. The script and
+  the checks under `scripts/lint/` are therefore governed paths
+  ([ADR-0015](0015-governance-hooks-for-worktrees-and-merges.md)).
 
 ### Confirmation
 
-`scripts/test-lint.sh`, which the job runs among the shell tests, fails when the job's tool installation or its two
-invocations drift from the script. It also fails when the job token appears anywhere in the Lint job but the environment
-of the zizmor step, when a token reaches a tool other than zizmor or a shell test, when a token is read while zizmor is
-not selected, and when a token is printed. What it checks in detail is in the section Lint of the tooling page. No other
-check enforces the decision.
+`scripts/test-lint.sh`, which the job runs among the shell tests, fails when the job installs anything but the tools
+that the script prints, or when its two invocations drift from the script. It also fails when the job token appears
+anywhere in the Lint job but the environment of the zizmor step, when a token reaches a tool other than zizmor or a
+shell test, when a token is read while zizmor is not selected, and when a token is printed. What it checks in detail is
+in the section Lint of the tooling page. No other check enforces the decision.
 
 ## Pros and Cons of the Options
 
@@ -113,3 +115,7 @@ check enforces the decision.
   keeps the token from every other tool, which the section Lint of the tooling page and the header of `scripts/lint.sh`
   stated without an owner. They now point here, and the comment of the Lint job in `ci.yml` already did (ADR-0029,
   Rule 2).
+- Updated on 2026-12-22 (quick task 261222-n01): no decision changed. Each check of the repository's own moved from
+  `scripts/lint.sh` into a script of its own under `scripts/lint/`, with its cases beside it, and the Lint job installs
+  the tools that `scripts/lint.sh --print-tools` prints instead of holding its own copy of the list. The Decision
+  Outcome, the Consequences and the Confirmation say so.
