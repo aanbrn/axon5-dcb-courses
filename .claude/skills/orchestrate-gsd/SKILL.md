@@ -59,8 +59,8 @@ its six items in six waves one after another, and its items regenerated the skil
   waves one after another, and an empty `planned_files` hides every overlap from that partition. Reason: batch
   261216-ann recorded an empty list for each of its five items (#181).
 - Make one `gsd/phase-<N>-<slug>` branch (GH-07) from `origin/main` before the batch starts, because the batch workflow
-  has no branching step. The whole batch ships as one pull request from that branch, as `ship-pull-request` says. Reason:
-  each of the thirteen batches from 261212-hgf (#157) to 261221-htk (#244) shipped that way.
+  has no branching step. The whole batch ships as one pull request from that branch, as `ship-pull-request` says.
+  Reason: each of the thirteen batches from 261212-hgf (#157) to 261221-htk (#244) shipped that way.
 - An item that touches a governed path makes its merge back ask the author. Read the governed diff as "Executor
   worktrees" says before the author confirms. The one pull request of the batch then needs the label, handled as
   `merge-pull-request` says. Reason: items of 261219-gtj changed `scripts/doctor.sh`, and #212 carried the label.
@@ -71,6 +71,75 @@ its six items in six waves one after another, and its items regenerated the skil
   the items of 261216-ann left such places and listed them (#181). 261216-gi1 and 261216-l5e repointed those of the next
   two batches inside their pull requests (#184, #185), while the copies that batch 261218-ts0 left (#206) needed a later
   pull request (#209).
+
+### Parallel lanes
+
+- One orchestrating session runs two queues of quick tasks, the lanes, side by side. Each task of a lane runs after the
+  previous one, and the files of the two lanes stay apart. Reason: the work plan of 2026-12-20 offers lanes for stages
+  that touch separate areas, when the author wants speed over one queue.
+- Give each lane its own `gsd/phase-<N>-<slug>` branch from `origin/main` and its own executor worktrees. The second
+  lane also needs a git worktree of its own for the orchestrator's records, because the main checkout holds the first
+  lane's branch. That worktree has no GSD installation, only the tracked files of `.claude/`, so run `gsd-tools` from
+  the installation of the main checkout. The agents of the second lane read and write only under the path of that
+  worktree, except its executor, which works in its own. Reason: quick task 261222-njy, the first second lane.
+- Dispatch a lane's executor as "Executor worktrees" says, with the lane's plan commit as `EXPECTED_BASE` in the
+  embedded `worktree_branch_check` block, and merge its branch back with `gsd-tools query worktree.cleanup-wave` run
+  from the lane's worktree.
+- Which commit the harness forks that executor's worktree from is an open point, because GSD only infers it. The
+  `worktree_branch_check` block is the guard: on a base mismatch it halts the executor with exit 42 before any commit,
+  and the orchestrator recovers. Reason: in quick task 261222-njy the executor's worktree started at the parent of the
+  plan commit, the commit that the main checkout and `origin/main` were on, and not at the lane's plan commit.
+- A lane starts its next task only when that task's files share no hot file with the task running in the other lane. A
+  task that regenerates `.claude/CLAUDE.md` waits until the other lane's pull request that regenerates it has merged,
+  and the two lanes never refresh the codebase map at once. Reason: the work plan of 2026-12-20.
+- Each lane's pull request gets its own approval and label, and its own main CI check after the merge, as "Until the
+  pull request merges" and "After the merge" of `merge-pull-request` say.
+
+Two branches that each record a quick task or a batch both write `.planning/STATE.md`, so the pull request that merges
+second conflicts with `main` on that file. Resolve the conflict and record nothing again. This route holds for a
+quick-task branch and a batch branch, never for a phase branch.
+
+1. Before the merge, read `git diff --merge-base origin/main -- .planning/STATE.md`. It may hold only record items:
+   added Quick Tasks rows, the Last activity line with its front matter keys (`last_updated`, `state_head`,
+   `last_activity`, `last_activity_desc`) and Pending Todos lines. With anything else, stop and ask the author.
+2. Save each added Quick Tasks row of that diff, as the line stands in `git show HEAD:.planning/STATE.md`.
+3. Merge `origin/main` into the branch.
+4. Keep the side of `main` for `.planning/STATE.md`, then add every saved row after the last row that `main` has under
+   Quick Tasks Completed, byte for byte.
+5. Take the Last activity line and its front matter keys from the side with the newer `last_updated`.
+6. Replace the body of Pending Todos with the `pending_todos_markdown` that `gsd-tools query init.todos` prints on the
+   merged tree, as the `update_state` step of the add-todo workflow does. Leave the body alone when `pending_read_ok` is
+   not `true`.
+7. Check each saved row with `grep -Fx` on the merged file, then commit the merge.
+8. Lint as `verify-before-commit` says, run the check of "Verification before the merge" (`verification.status`) again
+   for the task, or for every item directory of the batch, and push as "A further push while auto-merge is on" of
+   `ship-pull-request` says.
+
+No row is authored here, so the rule of Step 7 of `.claude/gsd-core/workflows/quick.md` holds: a row is written only
+through `quick-tasks-append`, and each saved row is the one that this command or `quick-batch complete` wrote. Running
+the record step again instead would put the merge commit and the date of that day into the row, and the rows of a batch
+come from `quick-batch complete`, not from that step.
+
+Reason: in pull request #262 the record step changed only those parts of the file, and Step 7 of the quick workflow
+takes the commit and the date itself. Quick task 261222-njy checked both.
+
+### A second session for upstream work
+
+- Run long upstream work next to a phase, such as a reproduction or an upstream pull request with its reviews, in a
+  second Claude Code session. The upstream code lives in a fork, as `upstream-contribution` says.
+- Start that session in the main checkout, and before any change give it a git worktree of its own on a new
+  `gsd/phase-<N>-<slug>` branch from `origin/main`, set up as for a second lane. Keep every change of the session under
+  that path, so the phase session keeps the main checkout and its branch to itself and the two never share a branch.
+  Reason: a session started inside a worktree runs without the GSD hooks (`.planning/ROADMAP.md`, the follow-up of
+  test 3 of the phase 1 UAT).
+- It keeps apart from the phase as the lanes do, and resolves its `.planning/STATE.md` conflict with the route of
+  Parallel lanes.
+
+### GSD workstreams
+
+Do not use `/gsd-workstreams` while the project has one milestone. It is for concurrent milestone work, each workstream
+with its own milestone, so lanes and a second session cover the parallel work inside one milestone. Use it when a second
+milestone is to run at the same time as the current one.
 
 ## Plan checker
 
