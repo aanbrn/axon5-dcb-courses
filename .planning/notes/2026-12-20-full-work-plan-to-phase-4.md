@@ -514,9 +514,10 @@ scripts, `qodana.yaml`, coverage rules, CI commands, ADRs, map documents **[map]
 `.github/actions/setup-mise`, `setup-gradle-ci`, ADR-0033 (renamed in F6) note. Depends on D2, F5, F6. Size 2×M.
 Label. A green CI run on the branch is part of verification. ~0.7M.
 
-**H2. `/gsd-debug` session: Find a minimal reproduction for UP-0015** — scratch reproduction outside the project, hints
-of the debug session; on success the issue draft goes through ADR-0030 and becomes a wait. Open-ended: see Risks.
-~1.0M.
+**H2. `/gsd-debug` session: Find a minimal reproduction for UP-0015** — done on 2026-12-22: the debug session
+`.planning/debug/resolved/up0015-standalone-repro.md` found it, and quick task 261222-qan recorded it in UP-0015
+(`docs/upstream/0015-conflict-read-before-visibility.md`) with the reviewed forum post, published on 2026-12-22 as topic 6872 in the Axon Server category of the Axoniq forum;
+it waits for Axoniq's answer (Waits).
 
 **H3. Quick (report only, throwaway branch): Try the GSD knowledge graph against git grep** — after the ADR-0029 todos
 (C-G); compares `graphify` with the citation tables of quick tasks 261216-k8y and 261216-l5e; the author decides.
@@ -591,7 +592,7 @@ UP-0004 (`docs/upstream/0004-tag-resolver-value-classes.md`)
 | Adopt the Feature-Sliced Design skill and the frontend agent skills | feature-sliced/skills gains a licence (and the frontend phase starts) |
 | A2 GSD feature request for a `quick --validate` default | After publication: the maintainers' answer |
 | G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22: Axoniq's answer on #889 |
-| H2 UP-0015 issue | Only if a reproduction is found and the issue is published |
+| H2 UP-0015 forum topic | Published as Axoniq forum topic 6872 on 2026-12-22: Axoniq's answer on topic 6872 |
 
 The four GSD pull requests form one chain behind PR 7103; when it merges, run them in the order fingerprint, 7119,
 7129, 7107, each through `upstream-contribution` and the author's approval.
