@@ -8,7 +8,8 @@ context: approved by the author on 2026-12-20; built from every pending todo and
 
 ## Changes the author approved with the plan
 
-- Stages run one after another, not as parallel lanes.
+- Stages ran one after another until 2026-12-22. From then on, the author asked to run them as parallel lanes while
+  the usage limits are doubled (until 2027-01-03), following the Parallel work section of the orchestrate-gsd skill.
 - Unit G0 (Spring Boot 4.2.0, Renovate PR 27) is dropped: the author held Spring Boot until 4.2.1 (`renovate.json5`), so it is a wait whose trigger is the release of 4.2.1 past the cooldown. Stage G starts with G1.
 - H2 (the UP-0015 reproduction) has a budget of about 1M tokens; a reproduction not found within it is recorded as the result.
 - G1 may need an ADR-0024 amendment, which the author decides during the unit.

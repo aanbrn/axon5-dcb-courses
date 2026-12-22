@@ -18,6 +18,8 @@ files:
   - scripts/lint.sh:1025-1029
   - scripts/lint.sh:1088-1092
   - .github/workflows/ci.yml:457-458
+completed: 2026-12-22
+status: completed
 ---
 
 ## Problem
@@ -41,3 +43,13 @@ back pointer; split `claude_md_check` into named functions; one `with_work_dir` 
 Depends on "Write the CLAUDE.md section map and marker grammar in one sourced file". Verification:
 `scripts/test-lint.sh` and the new tests, run with `env -i` as the Build Rule requires; `mise x -- scripts/lint.sh`; the
 CI Lint job green. Size L.
+
+## Outcome
+
+Done in quick task 261222-n01 (2026-12-22) on the branch `gsd/phase-4-lint-launcher`. The eight repository checks are
+scripts under the governed `scripts/lint/`, each with its test and one shared harness, claude-md as six named functions
+on `scripts/lib/claude-md-sections.sh`, and the facts several checks read in `scripts/lib/claude-files.sh`.
+`scripts/lint.sh` selects, resolves, runs and reports, makes every work directory in `with_work_dir`, and lists its
+steps once. The Lint job installs what `scripts/lint.sh --print-tools` prints, and the header names its fallbacks
+itself. Every base case still passes but the replaced comparison, and a mutation of each check fails its test. The plan
+and the summary are in `.planning/quick/261222-n01-scripts-lint-sh-is-the-launcher-of-the-l/`.
