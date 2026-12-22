@@ -483,6 +483,8 @@ Title: Axon Server 2026.1.9: a read right after a DCB append rejection can miss 
 
 <!-- prettier-ignore -->
 ````markdown
+## Where a user hits this
+
 A client that reads beyond its consistency marker right after Axon Server rejected its DCB append, for example to see which event it conflicted with, can get no event back. The same read a moment later returns the events. The empty result carries the old marker, so no wrong append gets through; what is wrong is what the client can read.
 
 This concerns clients of the Java connector or of the DCB gRPC API that read right after a rejection.
