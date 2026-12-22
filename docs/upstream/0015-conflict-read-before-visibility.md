@@ -530,10 +530,9 @@ and one unrelated issue; none is about reading the conflicting events after a re
 Target: a new topic on the Axoniq forum, category Axon Server, as the author decided on 2026-12-22.
 [AxonIQ/axonserver-issues](https://github.com/AxonIQ/axonserver-issues) is public, but every issue in it is a
 vulnerability entry of a dependency and none is a report from a user (see Prior reports), while users report Axon
-Server problems on the forum. The author enters the approved text in the browser, as ADR-0030 says for the Discourse
-forum.
+Server problems on the forum.
 
-Status: not published. The first draft, in the form of an issue with the program inline, was reviewed on 2026-12-22
+Status: published (see below). The first draft, in the form of an issue with the program inline, was reviewed on 2026-12-22
 and rejected by the author as too long to be read. This short forum post replaced it on the same day, after a search
 for answers to its questions (see Root cause) and a run on 2026.2.0. It was reviewed the same day (the Opus and Codex
 fact passes and the Claude and Codex reader passes) and approved by the author.
