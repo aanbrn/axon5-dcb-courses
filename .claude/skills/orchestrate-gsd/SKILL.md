@@ -1,6 +1,6 @@
 ---
 name: orchestrate-gsd
-description: How the orchestrating session runs GSD workflows where this project refines them. Use it when starting or proposing a quick task or batch, when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when .planning/config.json changes, when the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, when shipping a phase, quick task or docs branch, or when a workflow suggests the next step.
+description: How the orchestrating session runs GSD workflows where this project refines them. Use it when starting or proposing a quick task or batch, when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when .planning/config.json changes, when the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, before the pull request of a phase or quick task merges, when shipping a phase, or when a workflow suggests the next step.
 ---
 
 # Orchestrate GSD
@@ -196,7 +196,8 @@ and get the author's yes first.
   report, so that auto-merge cannot merge the fix alone.
 - Before the pull request merges, this command must not report `stale` for the quick or phase directory:
   `node .claude/gsd-core/bin/gsd-tools.cjs query verification.status <dir>`. For a quick task its `next_command` names
-  `/gsd-execute-phase`, which does not apply.
+  `/gsd-execute-phase`, which does not apply. A quick task ships as `ship-pull-request` says, and this check runs before
+  its step that turns auto-merge on.
 - The check holds until the task's own pull request merges. A later task that changes a covered file makes the merged
   report stale again, and that report stays as it is: 261211-k1a reports `stale` again since pull request #144.
 - Reason: quick task 261211-k1a, where the wait-test fix `f088a0eb` landed after the verification and the report went
@@ -225,69 +226,5 @@ At the same phase start, re-select the agent skills with the `select-agent-skill
 - At `ship:pre`, the `reconcile-knowledge` capability injects the reconciliation. When the doctor step
   `gsd-capabilities` warns for this checkout, install the capability first (`docs/tooling.md`, "Knowledge
   reconciliation"), or run the skill by hand before the push.
-- After the merge, follow step 9 of the `reconcile-knowledge` skill ("After the merge"), then "Leaving a worktree"
-  below.
-
-## Shipping a quick-task or docs branch
-
-1. Push the `gsd/phase-<N>-<slug>` branch.
-2. Run `gh pr create` with a Summary section, a Verification section and the Claude Code footer. Keep `owner/repo#N`
-   references and upstream URLs out of the body, because GitHub would cross-reference the upstream thread.
-3. When the task has a `VERIFICATION.md`, check `verification.status` as "Verification before the merge" says, and
-   verify again before the merge when it reports `stale`.
-4. Run `gh pr merge --squash --auto`. The rules at the end of this section hold until it merges.
-5. Add no ship-note commit to `STATE.md`. The quick workflow's docs commit records the task.
-6. After the merge, leave the worktree as "Leaving a worktree" below says.
-
-The author's merge approval covers only the pull requests that it names. "Merge without waiting" means no further
-confirmation: auto-merge once `ci-success` and `governance-success` are green, and never bypass the `main` ruleset.
-
-Until the pull request merges, two rules hold.
-
-- The author adds the `governance-approved` label after `governance-success` already failed for the missing label.
-  Before waiting on auto-merge, confirm that a governance run started after the label passed.
-  - Run `gh pr checks <N> --required`. It must show `governance-success` passing.
-  - When it does not, list the runs with
-    `gh run list --workflow governance.yml --branch <head branch> --json databaseId,createdAt,status,conclusion`
-    and take the newest one created after the label. The label time is the `labeled` event of
-    `gh api 'repos/{owner}/{repo}/issues/<N>/timeline'`. Rerun that run with `gh run rerun <id>` when it failed or was
-    cancelled.
-  - When no run started after the label, ask the author. Never rerun a run created before the label, and never add
-    the label yourself, because the label is the author's approval.
-  - Why: the label starts a new run of `.github/workflows/governance.yml`, whose `pull_request` types include
-    `labeled`. `scripts/governance/check-pr.sh` reads the labels from the event payload
-    (`github.event.pull_request.labels`, passed as `PR_LABELS_JSON`), and a rerun replays the payload of its original
-    event, so a rerun of the failed run fails again. A later event of the same pull request cancels a governance run
-    still in progress (`cancel-in-progress`), so the run that counts is the newest one created after the label.
-  - Reason: pull request #168 on 2026-12-14. The run of its opening failed without the label, the author added the
-    label three minutes later, and the run of the `labeled` event turned `governance-success` green.
-- A further commit is to be pushed to a pull request whose auto-merge is enabled (step 4). Turn auto-merge off first.
-  - Run `gh pr merge <N> --disable-auto`, then `gh pr view <N> --json state,autoMergeRequest`. It must show the state
-    `OPEN` and no auto-merge request (`autoMergeRequest` is null).
-  - Push, then enable auto-merge again with step 4 once the branch holds everything that should merge. A fix after the
-    verification also follows "Verification before the merge".
-  - When the state is `MERGED`, the commits go to `main` in a new pull request from a new `gsd/phase-<N>-<slug>` branch,
-    as pull request #169 did.
-  - Why: with auto-merge on, GitHub squash-merges as soon as `ci-success` and `governance-success` pass and then
-    deletes the head branch (`delete_branch_on_merge`). A push after that still succeeds: it recreates the branch with
-    no pull request, and its commits never reach `main`.
-  - Reason: pull request #168 merged on 2026-12-14 before two further pushes to its branch, whose commits reached `main`
-    only through pull request #169.
-
-## Leaving a worktree
-
-While the session sits in a worktree, the sandbox refuses git aimed at the main checkout, so take these steps yourself
-once the pull request has merged.
-
-1. Leave the worktree with `ExitWorktree` (`action: remove`). Pass `discard_changes: true` only when its branch is
-   already squash-merged.
-2. In the main checkout, check `git status --short`.
-3. Run `git pull --ff-only`.
-4. Delete the local branch.
-5. Run `git fetch --prune`.
-6. When `mise.toml` or `mise.lock` changed, run `mise install`.
-
-When the human deleted the session's worktree, run `ExitWorktree` (`action: keep`) before `EnterWorktree` creates a new
-one.
-
-Reason: the agent git workflow of 2026-11-22 (pull request #15).
+- After the merge, follow step 9 of the `reconcile-knowledge` skill ("After the merge"), then the section "After the
+  merge" of `ship-pull-request`.

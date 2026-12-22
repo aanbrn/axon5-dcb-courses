@@ -46,6 +46,11 @@ reconcile-knowledge
 # verdict, so no agent has a step in it.
 select-agent-skills
 
+# The orchestrating session pushes a branch, opens and watches its pull request and leaves the worktree after the merge.
+# A GSD agent commits in its own worktree, and the executor of a rare plan whose task pushes finds the skill by its
+# description, so a mapping would load it into every spawn of an agent for a step that agents almost never take.
+ship-pull-request
+
 # The main session takes in a dependency update when the author asks and merges it only with the author's approval. The
 # agent of a task that carries an update out finds the skill by its description.
 update-dependencies

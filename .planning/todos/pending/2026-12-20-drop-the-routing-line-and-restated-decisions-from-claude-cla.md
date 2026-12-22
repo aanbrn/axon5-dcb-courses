@@ -42,3 +42,7 @@ Note of 2026-12-21 (quick task 261221-nx7): `orchestrate-gsd` no longer cites a 
 (amendment of 2026-12-21) forbids a skill to cite one, so the parenthesis of the Depends line no longer holds. The same
 amendment lets a rule of `.claude/CLAUDE.md` point to the skill that holds its procedure; the Worktree procedures
 bullet is judged against it when this todo is done.
+
+Note of 2026-12-22 (quick task 261222-d53): the `ship-pull-request` skill now holds leaving a worktree after a merge,
+so the Worktree procedures bullet names that skill for the step in a sentence of its own; it is judged against the
+amendment when this todo is done.
