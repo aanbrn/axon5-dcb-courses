@@ -226,8 +226,6 @@ step_eol() {
   with_work_dir eol eol_renormalise
 }
 
-# The note check of the renovate step is scripts/lint/renovate-notes.sh.
-
 # Both checks run on every call, and each exit status is kept, because run_step calls the step with errexit off and a
 # later success must not hide an earlier failure.
 step_renovate() {

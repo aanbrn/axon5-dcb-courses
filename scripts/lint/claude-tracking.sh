@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# The claude-tracking step fails on a file under .claude/skills/ that git does not track (GSD's own skills aside), on a
-# tracked skill directory without its tracked SKILL.md, and on a file under .claude/ that is tracked although .gitignore
-# ignores it. The exceptions of .gitignore are the one list of tracked .claude/ files (ADR-0014, ADR-0043). The step reads
-# only the .gitignore files of the repository, so a pattern of .git/info/exclude or of a core.excludesFile changes
-# nothing, and it needs no tool from mise.
+# The claude-tracking step. The exceptions of .gitignore are the one list of tracked .claude/ files (ADR-0014,
+# ADR-0043), and the step needs no tool from mise.
 #
 # The step judges the index against the exceptions of .gitignore and nothing else. It makes three checks and reports
 # every finding of all three in one run:

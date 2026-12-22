@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# The shell-tests step runs every tracked shell test with the variables of a GitHub Actions runner set to decoys. It fails
-# when a test fails, and also when a test passes but starts a script of the repository with an inherited environment: it
-# prints one `inherited environment: <test> started <script>` line for each such start.
-#
-# Every tracked shell test runs, so a new scripts/**/test-*.sh joins the job without editing the workflow. Each test runs
+# The shell-tests step. Every tracked shell test runs, so a new scripts/**/test-*.sh joins the job without editing the workflow. Each test runs
 # in the environment of a GitHub Actions runner: the variables a runner exports to every step are set to decoys, so a
 # test that inherits one behaves the same on a workstation as in CI. The step also proves that no test inherits its
 # environment into a script of the repository. It starts every test with BASH_ENV pointing at a hook file. bash sources

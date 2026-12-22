@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# The skill-mapping step fails on a skill that git tracks under .claude/skills/ and that no list of `agent_skills` in
-# .planning/config.json names and governance/unmapped-skills.txt does not list, on an entry of that list that names no
-# tracked skill or a mapped one, on an entry without a reason, and on an input that it cannot read. The `agent_skills`
-# decision of ADR-0004 owns the rule. The step needs jq and git.
+# The skill-mapping step. The `agent_skills` decision of ADR-0004 owns the rule, and the step needs jq and git.
 #
 # A skill reaches a GSD agent only through `agent_skills` of .planning/config.json, so every skill that git tracks under
 # .claude/skills/ is either mapped there or listed in governance/unmapped-skills.txt with the reason that no agent loads
