@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-22T06:13:10.387Z"
+last_updated: "2026-12-22T09:05:29.124Z"
 last_activity: 2026-12-22
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 621131d0f5153fecaa77c0d297581c0a811eb9d9
+state_head: 3715b93db4296bdfc2c02060ea2e7d338ada8ecb
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-22 - Completed quick task 261222-gpi: Drop the routing line and restated decisions from CLAUDE.md and name the owner of every version and value in the codebase map
+Last activity: 2026-12-22 - Completed quick task 261222-jvr: Write the CLAUDE.md section map and marker grammar once, in one sourced file that lint.sh and the CLAUDE.md hook read
 
 Progress: [██░░░░░░░░] 23%
 
@@ -248,7 +248,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
 - [2026-12-20] [ci] Wrap the worktree discovery of ask-governed-edit.sh in a function — [todo file](.planning/todos/pending/2026-12-20-wrap-the-worktree-discovery-of-ask-governed-edit-sh-in-a-fun.md)
-- [2026-12-20] [ci] Write the CLAUDE.md section map and marker grammar in one sourced file — [todo file](.planning/todos/pending/2026-12-20-write-the-claude-md-section-map-and-marker-grammar-in-one-so.md)
 - [2026-12-20] [ci] Write the formatting-tools package list of renovate.json5 once — [todo file](.planning/todos/pending/2026-12-20-write-the-formatting-tools-package-list-of-renovate-json5-on.md)
 - [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
 
@@ -600,6 +599,7 @@ Recent decisions affecting current work:
 | 261222-d53 | Split ship-pull-request, merge-pull-request, triage-ci-failures and change-outside-services out of orchestrate-gsd; rename handle-outside-pull-request to handle-incoming-pull-request | 2026-12-22 | 4cb71816 | [261222-d53-orchestrate-gsd-holds-only-the-places-wh](./quick/261222-d53-orchestrate-gsd-holds-only-the-places-wh/) |
 | 261222-f6g | Bound the Simplest first working rule by every other rule of the repository | 2026-12-22 | 9a863b9e | [261222-f6g-the-simplest-first-working-rule-of-claud](./quick/261222-f6g-the-simplest-first-working-rule-of-claud/) |
 | 261222-gpi | Drop the routing line and restated decisions from CLAUDE.md and name the owner of every version and value in the codebase map | 2026-12-22 | 621131d0 | [261222-gpi-the-hand-written-part-of-claude-claude-m](./quick/261222-gpi-the-hand-written-part-of-claude-claude-m/) |
+| 261222-jvr | Write the CLAUDE.md section map and marker grammar once, in one sourced file that lint.sh and the CLAUDE.md hook read | 2026-12-22 | 3715b93d | [261222-jvr-the-map-from-each-generated-claude-claud](./quick/261222-jvr-the-map-from-each-generated-claude-claud/) |
 
 ## Deferred Items
 
