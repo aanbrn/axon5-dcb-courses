@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-22T13:56:09.935Z"
+last_updated: "2026-12-22T14:42:27.765Z"
 last_activity: 2026-12-22
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 05afcf13242d0ed67d21f46479cd68c0ce1124c5
+state_head: 8bc4db3221feb7d7297d0dd7ed084ee4f6dd2d37
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-22 - Completed quick task 261222-n01: scripts/lint.sh is the launcher of the lint steps, and every repository check is its own script under scripts/lint/ with its own test
+Last activity: 2026-12-22 - Completed quick task 261222-nt3: GeneratedFileCheckFunctionalTest and AskRulesCheckHooksFunctionalTest pass reliably: TestKit fixture builds run without file-system watching, guarded by a test
 
 Progress: [██░░░░░░░░] 23%
 
@@ -150,7 +150,6 @@ Recent decisions affecting current work:
 - [2026-12-10] [planning] Plan Phase 4 and review its plans with Codex — [todo file](.planning/todos/pending/2026-12-10-plan-phase-4-and-review-its-plans-with-codex.md)
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-15] [planning] Decide the Mode line of phases 4-13 before planning phase 4 — [todo file](.planning/todos/pending/2026-12-15-decide-the-mode-line-of-phases-4-13-before-planning-phase-4.md)
-- [2026-12-15] [testing] Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests — [todo file](.planning/todos/pending/2026-12-15-fix-the-flaky-generatedfilecheck-and-askrulescheckhooks-func.md)
 - [2026-12-15] [upstream] Offer detekt a fix for the hidden CLI argument error — [todo file](.planning/todos/pending/2026-12-15-offer-detekt-a-fix-for-the-hidden-cli-argument-error.md)
 - [2026-12-15] [tooling] Remove the shellcheck disable comments from the repository scripts — [todo file](.planning/todos/pending/2026-12-15-remove-the-shellcheck-disable-comments-from-the-repository-s.md)
 - [2026-12-15] [testing] Test or bound the NFKC course name length on Axon Server — [todo file](.planning/todos/pending/2026-12-15-test-or-bound-the-nfkc-course-name-length-on-axon-server.md)
@@ -602,6 +601,7 @@ Recent decisions affecting current work:
 | 261222-jvr | Write the CLAUDE.md section map and marker grammar once, in one sourced file that lint.sh and the CLAUDE.md hook read | 2026-12-22 | 3715b93d | [261222-jvr-the-map-from-each-generated-claude-claud](./quick/261222-jvr-the-map-from-each-generated-claude-claud/) |
 | 261222-njy | The orchestrate-gsd skill has a Parallel work section for quick batches, parallel lanes, the STATE.md conflict route and a second session | 2026-12-22 | 08b34c58 | [261222-njy-the-orchestrate-gsd-skill-has-a-parallel](./quick/261222-njy-the-orchestrate-gsd-skill-has-a-parallel/) |
 | 261222-n01 | scripts/lint.sh is the launcher of the lint steps, and every repository check is its own script under scripts/lint/ with its own test | 2026-12-22 | 05afcf13 | [261222-n01-scripts-lint-sh-is-the-launcher-of-the-l](./quick/261222-n01-scripts-lint-sh-is-the-launcher-of-the-l/) |
+| 261222-nt3 | GeneratedFileCheckFunctionalTest and AskRulesCheckHooksFunctionalTest pass reliably: TestKit fixture builds run without file-system watching, guarded by a test | 2026-12-22 | 8bc4db32 | [261222-nt3-generatedfilecheckfunctionaltest-and-ask](./quick/261222-nt3-generatedfilecheckfunctionaltest-and-ask/) |
 
 ## Deferred Items
 

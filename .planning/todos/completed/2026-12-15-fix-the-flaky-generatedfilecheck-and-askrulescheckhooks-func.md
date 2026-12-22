@@ -9,6 +9,8 @@ files:
   - .planning/phases/03-command-walking-skeleton/03-01-SUMMARY.md
   - .planning/phases/03-command-walking-skeleton/03-15-SUMMARY.md
   - .planning/phases/03-command-walking-skeleton/03-22-SUMMARY.md
+completed: 2026-12-22
+status: completed
 ---
 
 ## Problem
@@ -26,3 +28,16 @@ Reproduce each class by running it many times under the four-lane load of `funct
 output of every failing run, and find and fix the cause in the test or in the fixture. Do not add a retry, a disabled
 test or a relaxed assertion. The two Known Bugs entries of the codebase concerns page on the lane-2 out-of-memory error
 and the unexplained CI TestKit hang are possible common causes, so check them first.
+
+## Outcome
+
+Done in quick task 261222-nt3 (2026-12-22) on the branch `gsd/phase-4-flaky-functional-tests`. The failures were not
+reproduced: three runs of the four lanes with a probe that changes an input between two builds of a fixture saw no stale
+verdict in 120 watched rebuilds, and in as many control rebuilds without watching. On the author's decision,
+`GradleFixture` now runs every fixture build with `--no-watch-fs` as an unproven mitigation, and
+`GradleFixtureFileWatchingFunctionalTest` fails when a fixture build watches the file system. The six runs after the fix
+show no regression only, not that a cause was removed; the first of them failed outside the study with an
+out-of-memory error of a fixture daemon, now in the Known Bugs entry on lane 2. Neither Known Bugs entry explains the failures. No upstream
+record was written, because no Gradle defect was shown. The raw times of the four lanes rose over a busier machine,
+while the longest lane, run with and without the flag in turns, was not slower with it. The ledger and the probe are in
+`.planning/quick/261222-nt3-generatedfilecheckfunctionaltest-and-ask/`.
