@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-22T04:27:16.026Z"
+last_updated: "2026-12-22T06:13:10.387Z"
 last_activity: 2026-12-22
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 9a863b9e30c31dee1117acc5176c0f18b3559336
+state_head: 621131d0f5153fecaa77c0d297581c0a811eb9d9
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-22 - Completed quick task 261222-f6g: Bound the Simplest first working rule by every other rule of the repository
+Last activity: 2026-12-22 - Completed quick task 261222-gpi: Drop the routing line and restated decisions from CLAUDE.md and name the owner of every version and value in the codebase map
 
 Progress: [██░░░░░░░░] 23%
 
@@ -171,7 +171,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Document the CI secrets and how to rotate them — [todo file](.planning/todos/pending/2026-12-20-document-the-ci-secrets-and-how-to-rotate-them.md)
 - [2026-12-20] [ci] Drop the page and skill pointers from the Kotlin backend skills pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-page-and-skill-pointers-from-the-kotlin-backend-ski.md)
 - [2026-12-20] [ci] Drop the pointer to docs/tooling.md from the Qodana profile — [todo file](.planning/todos/pending/2026-12-20-drop-the-pointer-to-docs-tooling-md-from-the-qodana-profile.md) — Needs Drop the sentence.
-- [2026-12-20] [tooling] Drop the routing line and restated decisions from .claude/CLAUDE.md — [todo file](.planning/todos/pending/2026-12-20-drop-the-routing-line-and-restated-decisions-from-claude-cla.md)
 - [2026-12-20] [ci] Drop the skill pointer from the Claude Code settings schema pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-skill-pointer-from-the-claude-code-settings-schema.md) — Needs Drop the sentence.
 - [2026-12-20] [testing] Give each shared piece of the catalogue package one owner — [todo file](.planning/todos/pending/2026-12-20-give-each-shared-piece-of-the-catalogue-package-one-owner.md)
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
@@ -208,7 +207,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Move the settings-schema pin check out of scripts/qodana.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-settings-schema-pin-check-out-of-scripts-qodana-sh.md)
 - [2026-12-20] [ci] Move the shell lexer out of ask-governed-merge.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-shell-lexer-out-of-ask-governed-merge-sh.md)
 - [2026-12-20] [docs] Move the two amendments of ADR-0010 to their owners — [todo file](.planning/todos/pending/2026-12-20-move-the-two-amendments-of-adr-0010-to-their-owners.md)
-- [2026-12-20] [planning] Name catalog keys and pin files instead of versions in map documents — [todo file](.planning/todos/pending/2026-12-20-name-catalog-keys-and-pin-files-instead-of-versions-in-map-d.md)
 - [2026-12-20] [tooling] Reduce CoverageTiers.kt to the coverage policy — [todo file](.planning/todos/pending/2026-12-20-reduce-coveragetiers-kt-to-the-coverage-policy.md)
 - [2026-12-20] [tooling] Reduce scripts/doctor.sh to environment checks without internal copies — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-doctor-sh-to-environment-checks-without-inter.md)
 - [2026-12-20] [ci] Reduce scripts/lint.sh to a launcher of separate check scripts — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-lint-sh-to-a-launcher-of-separate-check-scrip.md)
@@ -601,6 +599,7 @@ Recent decisions affecting current work:
 | 261222-b7p | Record the axoniq-testcontainer issue as UP-0037 and the opt-in issue and reply in UP-0004; mark G7a and U3 done | 2026-12-22 | 3c31c8cf | [261222-b7p-record-the-two-upstream-issues-published](./quick/261222-b7p-record-the-two-upstream-issues-published/) |
 | 261222-d53 | Split ship-pull-request, merge-pull-request, triage-ci-failures and change-outside-services out of orchestrate-gsd; rename handle-outside-pull-request to handle-incoming-pull-request | 2026-12-22 | 4cb71816 | [261222-d53-orchestrate-gsd-holds-only-the-places-wh](./quick/261222-d53-orchestrate-gsd-holds-only-the-places-wh/) |
 | 261222-f6g | Bound the Simplest first working rule by every other rule of the repository | 2026-12-22 | 9a863b9e | [261222-f6g-the-simplest-first-working-rule-of-claud](./quick/261222-f6g-the-simplest-first-working-rule-of-claud/) |
+| 261222-gpi | Drop the routing line and restated decisions from CLAUDE.md and name the owner of every version and value in the codebase map | 2026-12-22 | 621131d0 | [261222-gpi-the-hand-written-part-of-claude-claude-m](./quick/261222-gpi-the-hand-written-part-of-claude-claude-m/) |
 
 ## Deferred Items
 
