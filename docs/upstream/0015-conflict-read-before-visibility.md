@@ -51,7 +51,7 @@ repository. One round of it:
 2. appends transaction A with 5,000 events and, 15 ms later, transaction B with one event, both with that marker and
    that criterion;
 3. when A wins and Axon Server rejects B, reads beyond the marker with the same criterion, from B's rejection callback;
-4. reads the same again 10 ms later.
+4. reads the same again 10 ms after that read is done and A is acknowledged.
 
 A miss is a first read that returns no event and the marker it started from, although the events of A are what caused
 the rejection. In the runs below the second read of every miss returned all 5,000 events. The program prints one line
@@ -258,6 +258,9 @@ The Testcontainers-style container was started as the `AxonServerContainer` of `
 (short Raft timeouts and a cluster set-up call) and had served earlier runs. The compose-style container was new and
 used the default timeouts. The runs were on macOS with colima and Temurin 25.
 
+The empty result does not let a stale append through: in a probe of the same day, a third append with the old marker,
+sent right after an empty read and before A was acknowledged, was rejected too.
+
 ### What opens the window
 
 A second harness, on raw `dcb.proto` gRPC stubs with nanosecond timing, varied the knobs further. It is not kept here.
@@ -399,7 +402,7 @@ one makes any single diagnostic read miss now and then.
 ## Workaround
 
 `DecisionCaptureEngine` reads beyond the marker again while the store shows no event, after each of the waits in
-`conflictReadDelays`: 10 ms, doubling up to 640 ms, about 1.3 s in all. The waits hold no thread. The original failure
+`conflictReadDelays`, whose default is `CONFLICT_READ_DELAYS`. The waits hold no thread. The original failure
 is always re-raised, and when no event is readable by the last read, or a read fails, the record names none and a
 warning is logged. In the probe every miss was covered by the first re-read.
 
@@ -485,9 +488,7 @@ Title: Axon Server 2026.1.9: a read right after a DCB append rejection can miss 
 ````markdown
 ## Where a user hits this
 
-A client that reads beyond its consistency marker right after Axon Server rejected its DCB append, for example to see which event it conflicted with, can get no event back. The same read a moment later returns the events. The empty result carries the old marker, so no wrong append gets through; what is wrong is what the client can read.
-
-This concerns clients of the Java connector or of the DCB gRPC API that read right after a rejection.
+A client of the Java connector or of the DCB gRPC API that sends a Source request from its consistency marker right after Axon Server rejected its append, for example to see which event it conflicted with, can get no event back. The same request a little later returns the events. The empty result carries the old marker, and an append with that marker is still rejected, so consistency holds; what lags is what the client can read.
 
 ## Environment and versions
 
@@ -505,10 +506,25 @@ This concerns clients of the Java connector or of the DCB gRPC API that read rig
      docker.axoniq.io/axoniq/axonserver:2026.1.9-nonroot
    ```
 
-2. Put `io.axoniq:axonserver-connector-java:2026.1.2` and its runtime dependencies on a classpath, for example through a small Gradle or Maven project.
-3. Save the program below as `MinimalRepro.java` and run `java -cp <classpath> MinimalRepro.java localhost:8124`. If it stops with `Unknown Context default`, the context is not ready yet: run it again.
+2. In an empty directory, put this `build.gradle.kts` next to an empty `settings.gradle.kts` and run `gradle printClasspath`, which writes the classpath of the connector to `classpath.txt`:
 
-Each round appends 5,000 events (A) and, 15 ms later, one event (B) with the same consistency marker and criterion. When B is rejected, the program reads beyond the marker from the rejection callback, and once more 10 ms later.
+   ```kotlin
+   plugins { java }
+
+   repositories { mavenCentral() }
+
+   dependencies { implementation("io.axoniq:axonserver-connector-java:2026.1.2") }
+
+   tasks.register("printClasspath") {
+       val runtime = configurations.runtimeClasspath
+       val output = layout.projectDirectory.file("classpath.txt")
+       doLast { output.asFile.writeText(runtime.get().files.joinToString(File.pathSeparator)) }
+   }
+   ```
+
+3. Save the program below there as `MinimalRepro.java` and run `java -cp "$(cat classpath.txt)" MinimalRepro.java localhost:8124`. If it stops with `Unknown Context default`, the context is not ready yet: wait a few seconds and run it again.
+
+Each round makes a conflict on purpose. It reads a new tag to get a consistency marker, then appends A, 5,000 events, and 15 ms later B, one event, both with that marker and criterion. A is meant to win and B to be rejected because of it; when B wins instead, the round has nothing to check. When B is rejected, the program reads from the marker in the rejection callback, and reads once more 10 ms after that read is done and A is acknowledged.
 
 ```java
 import com.google.protobuf.ByteString;
@@ -658,11 +674,11 @@ public class MinimalRepro {
 
 ## Expected behavior
 
-The read after the rejection of B returns the events that caused it, the 5,000 events of A. Is a source request that follows a rejection meant to see them? I found no statement in the documentation either way.
+A client that wants to know what it conflicted with needs the read that follows a rejection to return the events that caused it, here the 5,000 events of A. Is that read meant to see them? I found no statement in the documentation either way.
 
 ## Actual behavior
 
-The first read returns no event and the old marker. The output of one run, without the rounds in which B won:
+In the run below B was rejected in 3 of the 10 rounds (in the other 7, B won and A was rejected), and all 3 first reads returned no event and the old marker:
 
 ```text
 round 2: B rejected; read beyond marker 1 right after the rejection: 0 events (marker 1); 10 ms later: 5000 events (marker 5001)
@@ -671,11 +687,13 @@ round 8: B rejected; read beyond marker 10005 right after the rejection: 0 event
 3 of 3 rejected appends could not read the events that caused the rejection
 ```
 
-How often B is the one rejected varies: five earlier runs of 10 rounds each had 7 to 9 such empty reads. The large append only makes this easy to hit. With single-event appends I also got empty reads, mostly on the first append to a new store.
+How often B is rejected varies from run to run. In five earlier runs of the program, 39 of 44 rejected B appends read nothing.
+
+The large append only makes this easy to hit. With one event per append I also got empty reads, mostly on the first append to a freshly started server, the slowest one to commit: 12 of 14 fresh servers showed one there.
 
 ## Likely place
 
-The server's TRACE log suggests that the rejection is sent as soon as the winning append has passed its condition check (`ReserveHandler`), while its events become readable only after `CommitHandler`.
+The server's TRACE log suggests that the rejection is sent as soon as the winning append has passed its condition check (the `ReserveHandler` stage), while its events become readable only after the `CommitHandler` stage.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
