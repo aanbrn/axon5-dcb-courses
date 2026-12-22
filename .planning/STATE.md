@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-21T23:45:48.049Z"
-last_activity: 2026-12-21
+last_updated: "2026-12-22T02:04:59.160Z"
+last_activity: 2026-12-22
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 22ceaefc25cae85da2d589b79bc9fe6a7519c08d
+state_head: 3c31c8cfbd25b118ae3b95602053a0753ca86fba
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-22 - Completed quick task 261221-x4s: Record the upstream events of 2026-12-21 and add G7a and U1-U3 to the work plan
+Last activity: 2026-12-22 - Completed quick task 261222-b7p: Record the axoniq-testcontainer issue as UP-0037 and the opt-in issue in UP-0004
 
 Progress: [██░░░░░░░░] 23%
 
@@ -599,6 +599,7 @@ Recent decisions affecting current work:
 | 261221-tz3 | Check that every project skill is assigned to agents or listed with its reason (skill-mapping lint step) | 2026-12-21 | 431ec2a4 | [261221-tz3-check-that-every-project-skill-is-assign](./quick/261221-tz3-check-that-every-project-skill-is-assign/) |
 | 261221-vds | Rename complete-hand-made-pull-request to handle-outside-pull-request and codebase-map-citations to write-codebase-map | 2026-12-21 | bdf4d51c | [261221-vds-rename-two-project-skills-work-plan-unit](./quick/261221-vds-rename-two-project-skills-work-plan-unit/) |
 | 261221-x4s | Record the upstream events of 2026-12-21 in UP-0004, UP-0020 and UP-0032 and add G7a and U1-U3 to the work plan | 2026-12-22 | 22ceaefc | [261221-x4s-record-the-upstream-events-of-2026-12-21](./quick/261221-x4s-record-the-upstream-events-of-2026-12-21/) |
+| 261222-b7p | Record the axoniq-testcontainer issue as UP-0037 and the opt-in issue and reply in UP-0004; mark G7a and U3 done | 2026-12-22 | 3c31c8cf | [261222-b7p-record-the-two-upstream-issues-published](./quick/261222-b7p-record-the-two-upstream-issues-published/) |
 
 ## Deferred Items
 
