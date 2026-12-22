@@ -85,10 +85,13 @@ its six items in six waves one after another, and its items regenerated the skil
 - Dispatch a lane's executor as "Executor worktrees" says, with the lane's plan commit as `EXPECTED_BASE` in the
   embedded `worktree_branch_check` block, and merge its branch back with `gsd-tools query worktree.cleanup-wave` run
   from the lane's worktree.
-- Which commit the harness forks that executor's worktree from is an open point, because GSD only infers it. The
-  `worktree_branch_check` block is the guard: on a base mismatch it halts the executor with exit 42 before any commit,
-  and the orchestrator recovers. Reason: in quick task 261222-njy the executor's worktree started at the parent of the
-  plan commit, the commit that the main checkout and `origin/main` were on, and not at the lane's plan commit.
+- The harness forks an executor's worktree from the commit that the session's working directory is on. So before the
+  orchestrator dispatches a lane's executor, it changes its working directory to that lane's worktree, which is on the
+  lane's plan commit. The `worktree_branch_check` block stays the guard: on a base mismatch it halts the executor with
+  exit 42 before any commit. An executor without `isolation="worktree"` is no way around it, because the isolation
+  guard of GSD refuses that dispatch. Reason: on 2026-12-22 the executor of quick task 261222-njy, dispatched from the
+  main checkout, started at the commit the main checkout was on, and the executor of quick task 261222-nt3, dispatched
+  after the session moved into that lane's worktree, started at that lane's plan commit.
 - A lane starts its next task only when that task's files share no hot file with the task running in the other lane. A
   task that regenerates `.claude/CLAUDE.md` waits until the other lane's pull request that regenerates it has merged,
   and the two lanes never refresh the codebase map at once. Reason: the work plan of 2026-12-20.
