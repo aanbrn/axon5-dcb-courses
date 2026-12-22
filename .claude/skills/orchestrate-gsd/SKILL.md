@@ -1,6 +1,6 @@
 ---
 name: orchestrate-gsd
-description: How the orchestrating session runs GSD workflows where this project refines them. Use it when starting or proposing a quick task or batch, when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when .planning/config.json changes, when a CI check or the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, when shipping a phase, quick task or docs branch, or when a workflow suggests the next step.
+description: How the orchestrating session runs GSD workflows where this project refines them. Use it when starting or proposing a quick task or batch, when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when a change to GitHub or a third-party service needs the author's approval, when .planning/config.json changes, when the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, when shipping a phase, quick task or docs branch, or when a workflow suggests the next step.
 ---
 
 # Orchestrate GSD
@@ -161,20 +161,6 @@ When the findings have an obvious in-place fix (no design choice and no conflict
 "Fix now" path directly: fix it, commit it as `fix: resolve post-merge conflicts from wave {N}` and re-run the gate.
 Ask the author only for a suppression, a change of a plan's must-have, a governed path, or conflicting plan intents.
 Reason: Phase 3, wave 9, on 2026-11-29.
-
-## CI failures
-
-- Read the conclusion of a step from the step list of the jobs API
-  (`gh api repos/{owner}/{repo}/actions/jobs/<job id>`), because a raw log shows the command of a step, not its name.
-  Read a raw log through `gh api` with `--allow-escape-sequences`.
-- Before treating a failure as an infrastructure flake, re-run the failed job on the same SHA. Success confirms the
-  flake. A failure with the same signature (for example the HTTP 429 text of a rate limit) is that cause again. A
-  failure without it refutes the diagnosis, so handle it as a defect.
-- After a failed run of the Gradle wrapper validation workflow on `main`, re-run it (`gh run rerun <id>`), then start
-  the Scorecard workflow (`gh workflow run scorecard.yml`), whose wait job finds the successful re-run. The headers of
-  `.github/workflows/gradle-wrapper-validation.yml` and `.github/workflows/scorecard.yml` give the design. Reason: quick
-  task 261211-k1a.
-- Reason: plan 02-30.
 
 ## Code review dispositions
 

@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-21"
+date: "2026-12-22"
 decision-makers: ["repository author"]
 ---
 
@@ -28,7 +28,8 @@ The question is where they live until the plugin arrives, and on what terms.
   `verify-before-commit`, and on the same terms on 2026-12-10 for `upstream-contribution`, `orchestrate-gsd` and
   `reconcile-knowledge`, on 2026-12-12 for `writing-for-readers`, on 2026-12-17 for `write-codebase-map`, on
   2026-12-19 for `independent-reviews`, `update-dependencies` and `handle-outside-pull-request` and on 2026-12-20
-  for `select-agent-skills` and `add-project-skill`).
+  for `select-agent-skills`, `add-project-skill`, `ship-pull-request`, `triage-ci-failures` and
+  `change-outside-services`).
 - Building the plugin now, ahead of Phase 8 (weighed on 2026-11-30).
 - A directory outside `.claude/` that only GSD's `agent_skills` reads (weighed on 2026-11-30).
 - Keeping the content of the three skills of 2026-12-10 in Claude Code memory on one machine (weighed on 2026-12-10).
@@ -93,6 +94,11 @@ owns what the skill covers, so no entry restates it, and a change of that scope 
   gave it a second purpose, so an agent that added a skill outside a knowledge reconciliation did not meet them by the
   name of a skill (ADR-0029, questions 1 and 4). A procedure belongs in a skill (ADR-0048). The author decided this on
   2026-12-20 in the triage of the second ADR-0029 audit.
+- **`ship-pull-request`, `triage-ci-failures` and `change-outside-services` (2026-12-20).** Next to its refinements of
+  GSD workflows, `orchestrate-gsd` held three procedures that run outside any GSD workflow: the shipping of a pull
+  request, the triage of a failed CI run and a change to GitHub or a third-party service. Other skills depended on
+  exactly those sections, which showed three separate purposes, while the skill's name stated only GSD (ADR-0029,
+  questions 1 to 4, audit finding T-04). The author decided the split on 2026-12-20.
 
 ### Controls
 
@@ -201,6 +207,9 @@ plugin reference and the exception goes.
   `handle-outside-pull-request` on 2026-12-20, because the skill handles every pull request from outside the repository,
   as its title says, and merges one prepared through Claude Code without completing it (ADR-0029, question 4 of
   Confirmation). The rule, the controls and the exit did not change.
+- Updated on 2026-12-22 (recorded by quick task 261222-d53): the author admitted `ship-pull-request`,
+  `triage-ci-failures` and `change-outside-services` on 2026-12-20 on the terms above, and `orchestrate-gsd` keeps the
+  refinements of GSD workflows. The rule, the controls and the exit did not change.
 - Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19 and 2026-12-20. Requirements:
   AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.

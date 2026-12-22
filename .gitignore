@@ -53,6 +53,9 @@
 !/.claude/skills/add-project-skill/
 /.claude/skills/add-project-skill/*
 !/.claude/skills/add-project-skill/SKILL.md
+!/.claude/skills/triage-ci-failures/
+/.claude/skills/triage-ci-failures/*
+!/.claude/skills/triage-ci-failures/SKILL.md
 
 # Installed GSD capabilities (the bundle of a `--scope project` install lives under .gsd; only the source under
 # governance/gsd-capabilities is committed) and the ledger that such an install writes

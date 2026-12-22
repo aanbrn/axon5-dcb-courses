@@ -117,7 +117,8 @@
       ".claude/skills/verify-before-commit"
     ],
     "gsd-debugger": [
-      ".claude/skills/verify-before-commit"
+      ".claude/skills/verify-before-commit",
+      ".claude/skills/triage-ci-failures"
     ],
     "gsd-verifier": [
       ".claude/skills/spike-findings-axon5-dcb-courses",
