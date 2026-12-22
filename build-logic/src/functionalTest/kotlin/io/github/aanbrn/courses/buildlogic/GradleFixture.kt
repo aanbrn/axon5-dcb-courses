@@ -34,6 +34,15 @@ import org.gradle.testkit.runner.UnexpectedBuildResultException
  * `build-logic/build/tmp/functionalTest/work` that the lanes and `functionalTest` share. Without it, in a run outside
  * Gradle, TestKit keeps its own default home.
  *
+ * No fixture build watches the file system (`--no-watch-fs`), so every build reads the files of its project anew. A
+ * test writes or deletes a file and builds again within milliseconds, while a watching daemon keeps its snapshot of a
+ * project between builds until the operating system reports the change, which macOS does asynchronously. Three
+ * functional-test failures had the shape of a late report, an earlier verdict right after a change. The race was not
+ * reproduced (quick task 261222-nt3), so the flag closes a possible race as a precaution. The flag stays even if Gradle
+ * closes the race: a test builds its fixture only a handful of times, so retained snapshots would save little and only
+ * add a dependency on when the operating system reports a change. The repository's own builds keep watching
+ * (`gradle.properties`).
+ *
  * On CI the functional-test job turns the Maven Central mirror switch on, so every fixture build puts the mirror in
  * front of the declared repositories, as every other Gradle build of the job does (ADR-0016). Locally and in an IDE the
  * switch is off and the fixtures resolve from exactly the repositories their settings declare. A test whose subject is
@@ -59,10 +68,10 @@ class GradleFixture(
 ) {
     private val buildLogic = requiredProperty("buildLogic")
     private val repoRoot = Path.of(requiredProperty("repoRoot"))
-    // The flags of every run: the configuration cache and isolated projects, plus the mirror script when the switch
-    // is on.
+    // The flags of every run: the configuration cache, isolated projects and no file-system watching (the class
+    // description says why), plus the mirror script when the switch is on.
     private val fixedArguments =
-        listOf("--configuration-cache", "--isolated-projects", "--stacktrace", "--console=plain") +
+        listOf("--configuration-cache", "--isolated-projects", "--no-watch-fs", "--stacktrace", "--console=plain") +
             if (mavenCentralMirror) {
                 listOf("--init-script", repoRoot.resolve(MAVEN_CENTRAL_MIRROR_SCRIPT).toString())
             } else {
