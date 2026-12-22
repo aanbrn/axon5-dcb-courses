@@ -1,5 +1,5 @@
 ---
-status: diagnosed
+status: resolved
 trigger: "Find a minimal reproduction of UP-0015 outside this project (work plan unit H2, budget about 1M tokens; a reproduction not found within it is recorded as the result). Goal: a scratch reproduction outside the repository (its own directory under the scratchpad, catalog-pinned Axon Server image, plain Axon Server connector or raw gRPC dcb.proto client) that shows the miss in a bounded number of runs, with the knobs that make it appear (for example many tags or a large event on the winning append, a fresh context, raw gRPC source request instead of the framework, several readers), or, if none appears within the budget, the negative result with what was tried."
 created: 2026-12-22
 updated: 2026-12-22
@@ -44,7 +44,7 @@ goal: find_root_cause_only
 - hypothesis (confirmed): Axon Server rejects a conflicting append as soon as the winner's ReserveHandler stage has
   reserved its sequences, but Source only sees the winner after its CommitHandler stage; a read beyond the marker that
   the server answers in between returns no event.
-- next_action: none in this session; hand the reproduction to the later quick task that drafts the upstream issue
+- next_action: none; the hand-over is done, UP-0015 records the reproduction and its issue draft (quick task 261222-qan)
   under ADR-0030.
 
 reasoning_checkpoint:
@@ -300,6 +300,7 @@ open_questions:
 fix: none (goal find_root_cause_only)
 verification: not applicable
 files_changed: []
+recorded: docs/upstream/0015-conflict-read-before-visibility.md, quick task 261222-qan
 left_running: nothing (containers removed, no daemon started)
 
 minimal_program: up0015-h2/minimal/MinimalRepro.java, kept here because the scratchpad can be cleared.

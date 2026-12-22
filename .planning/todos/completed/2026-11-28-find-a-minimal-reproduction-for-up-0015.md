@@ -6,6 +6,8 @@ severity: minor
 files:
   - docs/upstream/0015-conflict-read-before-visibility.md
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt
+completed: 2026-12-22
+status: completed
 ---
 
 ## Problem
@@ -25,3 +27,9 @@ TBD. Hints from the debug session: reproducing it needs a slower winning write (
 faster read; the in-project race (DecisionCaptureIntegrationTest, 11 conflicting creations of one course name behind a
 barrier) reproduced ~4/5 before the fix. Scratch code and logs: ~/.cache/axon5-dcb-courses/decision-capture-fix/up0015/.
 Once reproducible, publish the draft per ADR-0030 (author approval, AI-assistance disclosure, self-contained text).
+
+## Outcome
+
+Done on 2026-12-22 by the debug session `.planning/debug/resolved/up0015-standalone-repro.md` and quick task 261222-qan
+on the branch `gsd/phase-4-up0015-reproduction`: the program on the official Java connector alone and the order the
+server showed are recorded in UP-0015 with the reviewed issue draft, which waits for the author's approval.

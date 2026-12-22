@@ -40,7 +40,7 @@ four runs of that test:
 
 Impact on this repository: without the workaround, a conflict record can lack its conflicting event, which ADR-0006
 requires for the event explorer and the concurrency demo. The `image-axonserver` product key matches the
-dependency-update advisory, so a bump of the Axon Server image lists this record.
+dependency-update advisory, so a bump of the Axon Server image lists this record (ADR-0031).
 
 ## Minimal reproduction
 
@@ -55,7 +55,8 @@ repository. One round of it:
 
 A miss is a first read that returns no event and the marker it started from, although the events of A are what caused
 the rejection. In the runs below the second read of every miss returned all 5,000 events. The program prints one line
-per round, and its last line counts the rejected appends that missed.
+per round, and its last line counts the rejected appends that missed. The [issue draft](#upstream-issue-draft) repeats
+the build file and the program byte for byte, because a published text has to stand on its own: change both together.
 
 ### Run it
 
@@ -68,8 +69,10 @@ docker run -d --rm -p 8024:8024 -p 8124:8124 \
   docker.axoniq.io/axoniq/axonserver:2026.1.9-nonroot
 ```
 
-The context is ready a few seconds after `http://localhost:8024/v1/public/context` first lists it. Until then the program
-stops at its first read with `Unknown Context default`, before it appends anything; run it again.
+The server takes about half a minute to start, and the context is ready a few seconds after
+`http://localhost:8024/v1/public/context` first lists it. A run before that fails at its first read, before it appends
+anything, and is simply run again. While the gRPC port is down it reports `UNAVAILABLE` and does not exit, so stop it
+with Ctrl+C. After that it can still stop with `Unknown Context default`.
 
 In an otherwise empty directory, put this `build.gradle.kts` next to an empty `settings.gradle.kts` and run
 `gradle printClasspath` (Gradle 9.9.4 here), which writes the runtime classpath of the connector to `classpath.txt`:
@@ -258,8 +261,8 @@ The Testcontainers-style container was started as the `AxonServerContainer` of `
 (short Raft timeouts and a cluster set-up call) and had served earlier runs. The compose-style container was new and
 used the default timeouts. The runs were on macOS with colima and Temurin 25.
 
-The empty result does not let a stale append through: in a probe of the same day, a third append with the old marker,
-sent right after an empty read and before A was acknowledged, was rejected too.
+The empty result does not let a stale append through: in one round of a probe of the same day, a third append with the
+old marker, sent right after an empty read and before A was acknowledged, was rejected too.
 
 ### What opens the window
 
@@ -280,8 +283,8 @@ Places the read in the window:
   events a delay of 15 ms works on a fresh and on a warm server. With 5 ms B won every round on a cold server, and
   with 30 ms part of the window was already over (3 of 8 missed).
 - The read has to follow the rejection at once. A second read 10 ms later covered the windows of single-event and
-  2,000-event transactions. With 5,000 events it returned all events in the program runs above, and no event in 3 of 3
-  rounds of another run.
+  2,000-event transactions. With 5,000 events the program, whose second read waits for the acknowledgement of A, got all
+  events back, and a harness run, whose second read did not wait for it, got none in 3 of 3 rounds.
 
 No effect:
 
@@ -348,7 +351,8 @@ mise x -- ./gradlew :command-service:integrationTest --tests '*DecisionCaptureIn
   --rerun --no-build-cache --console=plain
 ```
 
-Before the workaround three or four of five runs failed at the `checkNotNull` of `conflictingEvent`. The unit test
+Before the workaround the test failed at the `checkNotNull` of `conflictingEvent` in 4 of 5 runs, and in 3 of 5 with
+the workaround reverted. The unit test
 `DecisionCaptureEngineTest` shows the client side deterministically: an engine double hides the events from the first
 read, as Axon Server does in the race.
 
@@ -390,8 +394,10 @@ because there is no source to read.
 The client cannot learn the conflicting event any other way. `AxonServerEventStorageEngine` builds the
 `AppendEventsTransactionRejectedException` from the failure message and the tags of the condition only
 ([lines 389-407][engine]), so `conflictingEvent()` is empty on this path. `ConflictDiagnosingEventStorageEngine` sources
-beyond the marker once, without a retry ([lines 101-118][diagnosing]). A web search on 2026-11-28 found no statement in
-the Axon Server documentation on whether a read after a rejection is guaranteed to see the conflicting event.
+beyond the marker once, without a retry ([lines 101-118][diagnosing]). Neither a web search on 2026-11-28 nor a keyword
+search of the 64 pages of the Axon Server reference 2026.1, its release notes up to 2026.1.9 included, on 2026-12-22
+found a statement on whether a read after a rejection is guaranteed to see the conflicting event. The rejection itself
+carries neither that event nor its position: it is a `CANCELLED` status with a message and an error code.
 
 This record is independent of UP-0002. That defect stops the Axon class from diagnosing on Axon Server at all, and this
 one makes any single diagnostic read miss now and then.
@@ -419,7 +425,7 @@ One of these, shown by the Axon Server release notes or its reference:
   `AppendEventsTransactionRejectedException.conflictingEvent()`. `DecisionDraft` already prefers that event, so no read
   would be needed.
 
-If Axoniq states that the ordering is by design, the record becomes `wont-fix` and the marker stays.
+If Axoniq states that the ordering is by design, the record becomes `wont-fix` (ADR-0013).
 
 ## How to verify removal
 
@@ -430,14 +436,14 @@ overlapped A, so change the delay of B (the fourth argument) and run again. The 
 only on a fresh store, so alone it could pass on a server that still lags.
 
 Then change the default of `conflictReadDelays` to an empty list, which makes one read as before the workaround, bump
-`image-axonserver` in `gradle/libs.versions.toml` and run the command of Minimal reproduction, In this repository, ten
-times. Every run must pass; before the workaround three or four of five failed. Then delete the re-read, the parameter,
-the three late-visibility tests of `DecisionCaptureEngineTest` and the marker.
+`image-axonserver` in `gradle/libs.versions.toml` and run the command under [In this repository](#in-this-repository)
+ten times. Every run must pass. Then delete the re-read, the parameter, the three late-visibility tests of
+`DecisionCaptureEngineTest` and the marker.
 
 ## Prior reports
 
-One search so far, before the draft was written, on 2026-12-22 from 13:09 to 13:15 UTC, GET requests only. It found no
-report of this problem.
+Two searches on 2026-12-22, GET requests only, found no report of this problem: one before the draft was written
+(13:09 to 13:15 UTC) and one before the handover to the author (13:47 to 13:51 UTC). The first:
 
 GitHub issues and pull requests of the `AxonIQ` organisation (`gh search issues` and `gh search prs` with
 `--owner AxonIQ`), with the number of issues and of pull requests found:
@@ -474,13 +480,20 @@ issues switched on. Its README says that known issues and vulnerabilities of
 dependencies of Axon Server are reported there. All its 27 issues, open and closed, come from one contributor and
 concern dependency vulnerabilities; none concerns this problem.
 
+The second search, on 2026-12-22 at 13:47 UTC, repeated the queries of the first over issues, pull requests,
+discussions and the forum, and the tracker check. It returned the same issues and pull requests in the same states and
+the same counts of forum topics. Every discussions query returned 0 again, while the same anonymous search returned
+results for a repository of another organisation. The tracker still holds 27 issues from one contributor.
+
 ## Upstream issue draft
 
-Target: a new issue in [AxonIQ/axonserver-issues](https://github.com/AxonIQ/axonserver-issues), the public issue
-repository of Axon Server, checked on 2026-12-22 (see Prior reports). It holds no report from a user yet, so the Axoniq
-forum, category Axon Server, is the other choice, and the text below fits both.
+Target: an open question that the author decides when approving the text. Proposed: a new issue in
+[AxonIQ/axonserver-issues](https://github.com/AxonIQ/axonserver-issues), the public issue repository of Axon Server,
+checked on 2026-12-22 (see Prior reports). The other choice is the Axoniq forum, category Axon Server, because the
+repository holds no report from a user yet. The text below fits both.
 
-Status: not published. Drafted on 2026-12-22; it waits for the reviews and then for the author's approval (ADR-0030).
+Status: not published. Drafted and reviewed on 2026-12-22 (the Codex fact pass, the Claude and Codex reader passes and
+the Opus fact pass); it waits for the author's approval (ADR-0030).
 
 Title: Axon Server 2026.1.9: a read right after a DCB append rejection can miss the events that caused it
 
@@ -492,7 +505,8 @@ A client of the Java connector or of the DCB gRPC API that sends a Source reques
 
 ## Environment and versions
 
-- Product and version: Axon Server 2026.1.9, image `docker.axoniq.io/axoniq/axonserver:2026.1.9-nonroot`, DCB `default` context, development mode
+- Product and version: Axon Server 2026.1.9, image `docker.axoniq.io/axoniq/axonserver:2026.1.9-nonroot` (digest `sha256:efe34067df5d9c0b205cf58fe43f2645b7142e0d9498a7247bc76bbaca3b355b`), DCB `default` context, development mode
+- Also seen on: Axon Server 2026.1.8, through Axon Framework 5.4.2; the program below was not run there
 - Related products and versions: `axonserver-connector-java` 2026.1.2
 - JDK and operating system: Temurin 25, macOS with colima
 
@@ -522,7 +536,7 @@ A client of the Java connector or of the DCB gRPC API that sends a Source reques
    }
    ```
 
-3. Save the program below there as `MinimalRepro.java` and run `java -cp "$(cat classpath.txt)" MinimalRepro.java localhost:8124`. If it stops with `Unknown Context default`, the context is not ready yet: wait a few seconds and run it again.
+3. Wait about half a minute for the server to start. Save the program below there as `MinimalRepro.java` and run `java -cp "$(cat classpath.txt)" MinimalRepro.java localhost:8124`. If it reports `UNAVAILABLE` or `Unknown Context default`, the server is not ready yet: stop the program with Ctrl+C if it has not exited, wait a few seconds and run it again.
 
 Each round makes a conflict on purpose. It reads a new tag to get a consistency marker, then appends A, 5,000 events, and 15 ms later B, one event, both with that marker and criterion. A is meant to win and B to be rejected because of it; when B wins instead, the round has nothing to check. When B is rejected, the program reads from the marker in the rejection callback, and reads once more 10 ms after that read is done and A is acknowledged.
 
@@ -674,7 +688,7 @@ public class MinimalRepro {
 
 ## Expected behavior
 
-A client that wants to know what it conflicted with needs the read that follows a rejection to return the events that caused it, here the 5,000 events of A. Is that read meant to see them? I found no statement in the documentation either way.
+The rejection names neither the conflicting event nor its position, so a client that wants to know what it conflicted with has to read, and needs that read to return the events that caused the rejection, here the 5,000 events of A. Is that read meant to see them? I found no statement in the documentation either way.
 
 ## Actual behavior
 
@@ -687,9 +701,9 @@ round 8: B rejected; read beyond marker 10005 right after the rejection: 0 event
 3 of 3 rejected appends could not read the events that caused the rejection
 ```
 
-How often B is rejected varies from run to run. In five earlier runs of the program, 39 of 44 rejected B appends read nothing.
+How often B is rejected varies from run to run. In five earlier runs of the program, on servers started as in step 1 or the way `axoniq-testcontainer` starts them, 39 of 44 rejected B appends read nothing.
 
-The large append only makes this easy to hit. With one event per append I also got empty reads, mostly on the first append to a freshly started server, the slowest one to commit: 12 of 14 fresh servers showed one there.
+The large append only makes this easy to hit. With one event per append I also got empty reads, from a second client of the gRPC API that sends 2 or 12 conflicting appends at once: on 12 of 14 freshly started servers, whose first commit is the slowest, the first round showed an empty read.
 
 ## Likely place
 
