@@ -59,6 +59,14 @@ readonly SCRIPT_DIR
 ROOT=${LINT_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}
 readonly ROOT
 
+# The generated sections of CLAUDE.md, shared with the CLAUDE.md hook. Loaded from the directory of this script, never
+# from LINT_ROOT, so a linted tree cannot supply it.
+# shellcheck source=/dev/null
+if ! source "$SCRIPT_DIR/lib/claude-md-sections.sh"; then
+  echo "lint: cannot load scripts/lib/claude-md-sections.sh" >&2
+  exit 1
+fi
+
 # The steps in CI order, and the binaries each one needs from mise. The docker and gh binaries are optional and handled
 # in their steps.
 readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking skill-mapping
@@ -79,8 +87,6 @@ readonly CLAUDE_MD=.claude/CLAUDE.md
 readonly GSD_PIN_FILE=governance/gsd-version
 readonly GSD_TOOLS=.claude/gsd-core/bin/gsd-tools.cjs
 readonly GSD_PACKAGE=@opengsd/gsd-core
-# The sections that generate-claude-md writes, and the profile section that it adds when a file has none.
-readonly CLAUDE_MD_SECTIONS=(project stack conventions architecture skills workflow profile)
 # The directories in which generate-claude-md looks for project skills.
 readonly CLAUDE_MD_SKILL_DIRS=(.claude/skills .agents/skills .cursor/skills .github/skills .codex/skills)
 # GSD writes and prunes the skill directories whose names start with this prefix, so they are never project content: the
@@ -614,104 +620,15 @@ step_skill_mapping() {
 # placeholder text), the generator fails, is missing or is of another version, the markers are malformed, a section is on
 # one side only, or an untracked skill would change the Project Skills table here and not in CI (docs/tooling.md#lint).
 
-# claude_md_where <section>: where the text of a section belongs.
-claude_md_where() {
-  case $1 in
-  project) echo ".planning/PROJECT.md (its title and the sections What This Is, Core Value and Constraints)" ;;
-  stack) echo ".planning/codebase/STACK.md" ;;
-  conventions) echo ".planning/codebase/CONVENTIONS.md" ;;
-  architecture) echo ".planning/codebase/ARCHITECTURE.md" ;;
-  skills) echo "the description in the front matter of each skill's SKILL.md" ;;
-  workflow) echo "GSD's built-in text, which this repository cannot edit" ;;
-  profile) echo "GSD's placeholder, because a generated profile describes a person and stays out of the repository" ;;
-  *) echo "not a section of generate-claude-md" ;;
-  esac
-}
-
-# claude_md_source <section>: the file that generate-claude-md reads for a section.
-claude_md_source() {
-  case $1 in
-  project) echo .planning/PROJECT.md ;;
-  stack) echo .planning/codebase/STACK.md ;;
-  conventions) echo .planning/codebase/CONVENTIONS.md ;;
-  architecture) echo .planning/codebase/ARCHITECTURE.md ;;
-  skills) echo "a SKILL.md in one of the skill directories" ;;
-  *) echo "none" ;;
-  esac
-}
-
 # claude_md_node <GSD_HOME> <node arguments>...: node, in an environment of PATH, HOME and the given GSD_HOME only.
 claude_md_node() {
   env -i PATH="$PATH" HOME="${HOME-}" GSD_HOME="$1" node "${@:2}"
 }
 
-# claude_md_awk_program: a POSIX awk program (no three-argument match) that splits a file at its GSD markers and writes
-# every section, from its start marker line to its end marker line, to the file dir/<name>. A marker is a whole line, so a
-# marker mentioned inside a sentence is none. When the variable outside names a file, it also writes every line outside
-# the sections to that file, the marker lines never. It fails, naming the label of the file and the line, on a start
-# marker inside a section, a second section of the same name, an end marker without a start marker or of another section,
-# and a section without an end.
-claude_md_awk_program() {
-  cat <<'AWK'
-function name_of(text) {
-  sub(/^<!-- GSD:/, "", text)
-  sub(/-(start|end).*$/, "", text)
-  return text
-}
-function fail(line, message) {
-  printf "claude-md: %s:%d: %s\n", label, line, message
-  failed = 1
-  exit 1
-}
-/^<!-- GSD:[a-z]+-start( .*)? -->$/ {
-  name = name_of($0)
-  if (current != "") {
-    fail(NR, "section " name " starts inside section " current ", which started on line " opened " and has no end marker")
-  }
-  if (name in seen) {
-    fail(NR, "section " name " appears twice, first on line " seen[name])
-  }
-  current = name
-  opened = NR
-  seen[name] = NR
-  print > (dir "/" name)
-  next
-}
-/^<!-- GSD:[a-z]+-end -->$/ {
-  name = name_of($0)
-  if (current == "") {
-    fail(NR, "end marker of section " name " has no start marker")
-  }
-  if (name != current) {
-    fail(NR, "end marker of section " name " inside section " current)
-  }
-  print > (dir "/" name)
-  close(dir "/" name)
-  current = ""
-  next
-}
-current != "" { print > (dir "/" current) }
-current == "" && outside != "" { print > outside }
-END {
-  if (!failed && current != "") {
-    fail(opened, "section " current " has no end marker")
-  }
-}
-AWK
-}
-
-# claude_md_sections <file> <directory> <label> [<outside file>]: splits a file into its sections, one file per section in
-# the directory. The program is written next to the directory, inside the step's temporary directory. The optional
-# fourth argument is a file that receives the lines outside the sections; without it nothing is written there.
-claude_md_sections() {
-  claude_md_awk_program >"$2.awk" || return 1
-  awk -v dir="$2" -v label="$3" -v outside="${4-}" -f "$2.awk" "$1"
-}
-
 # claude_md_check <work directory>: the whole step; prints what is wrong and returns 1, or prints one line and returns 0.
 claude_md_check() {
-  local work=$1 pin tools common main_root identity package version skill dir path name names known k status action
-  local fallback left right message diff_text count=0 failures=0
+  local work=$1 pin tools common main_root identity package version skill dir path name names sections known status
+  local action fallback origin place opens closes left right message diff_text count=0 failures=0
 
   if [[ ! -f $CLAUDE_MD ]]; then
     echo "claude-md: $CLAUDE_MD is missing"
@@ -776,9 +693,11 @@ claude_md_check() {
   done
   if [[ $failures -gt 0 ]]; then return 1; fi
 
-  claude_md_sections "$CLAUDE_MD" "$work/committed" "$CLAUDE_MD" || return 1
+  claude_md_split "$CLAUDE_MD" "$work/committed" "claude-md: $CLAUDE_MD:" || return 1
   # The copy has no profile section, so the generator supplies the placeholder that the committed section must equal.
-  awk '/^<!-- GSD:profile-start( .*)? -->$/ { skip = 1 } !skip { print } /^<!-- GSD:profile-end -->$/ { skip = 0 }' \
+  opens=$(claude_md_marker_pattern start profile) || return 1
+  closes=$(claude_md_marker_pattern end profile) || return 1
+  awk -v opens="$opens" -v closes="$closes" '$0 ~ opens { skip = 1 } !skip { print } $0 ~ closes { skip = 0 }' \
     "$CLAUDE_MD" >"$work/copy.md" || return 1
   status=0
   claude_md_node "$work/gsd-home" "$tools" generate-claude-md --output "$work/copy.md" \
@@ -800,16 +719,18 @@ claude_md_check() {
   fi
   if [[ -n $fallback ]]; then
     while IFS= read -r name; do
-      echo "claude-md: section $name fell back to GSD's placeholder text because its source is missing: $(claude_md_source "$name")"
+      origin=$(claude_md_source "$name") || return 1
+      echo "claude-md: section $name fell back to GSD's placeholder text because its source is missing: $origin"
     done <<<"$fallback"
     return 1
   fi
-  claude_md_sections "$work/copy.md" "$work/generated" "generate-claude-md output" || return 1
+  claude_md_split "$work/copy.md" "$work/generated" "claude-md: generate-claude-md output:" || return 1
 
   # Every section of the known set and every section that either file holds, once and in alphabetical order.
+  sections=$(claude_md_section_names) || return 1
   names=$(
     {
-      printf '%s\n' "${CLAUDE_MD_SECTIONS[@]}"
+      printf '%s\n' "$sections"
       for path in "$work/committed"/* "$work/generated"/*; do
         if [[ -e $path ]]; then echo "${path##*/}"; fi
       done
@@ -817,9 +738,7 @@ claude_md_check() {
   )
   while IFS= read -r name; do
     known=false
-    for k in "${CLAUDE_MD_SECTIONS[@]}"; do
-      if [[ $k == "$name" ]]; then known=true; fi
-    done
+    case $'\n'$sections$'\n' in *$'\n'"$name"$'\n'*) known=true ;; esac
     left=$work/committed/$name
     right=$work/generated/$name
     if [[ ! -e $left && ! -e $right ]]; then continue; fi
@@ -838,7 +757,8 @@ claude_md_check() {
     fi
     echo "claude-md: section $name $message"
     printf '%s\n' "$diff_text"
-    echo "where it belongs: $(claude_md_where "$name")"
+    place=$(claude_md_where "$name") || return 1
+    echo "where it belongs: $place"
     failures=$((failures + 1))
   done <<<"$names"
   if [[ $failures -gt 0 ]]; then
@@ -946,7 +866,7 @@ claude_md_citations_check() {
   fi
   mkdir "$work/sections" || return 1
   : >"$work/hand.md" || return 1
-  if ! claude_md_sections "$CLAUDE_MD" "$work/sections" "$CLAUDE_MD" "$work/hand.md"; then
+  if ! claude_md_split "$CLAUDE_MD" "$work/sections" "claude-md: $CLAUDE_MD:" "$work/hand.md"; then
     echo "claude-md-citations: cannot split $CLAUDE_MD at its GSD markers"
     return 1
   fi
@@ -1029,7 +949,8 @@ link_cycles_is_record() {
 }
 
 # link_cycles_extract_awk_program: reads the lists named by the variables md (tracked Markdown files), skills (skill
-# names) and sources (the files to read), and prints one line per link: from, to, file and line, separated by tabs.
+# names) and sources (the files to read), and prints one line per link: from, to, file and line, separated by tabs. The
+# variables marker_start and marker_end hold the patterns of the GSD markers, whose sections it leaves out.
 link_cycles_extract_awk_program() {
   cat <<'AWK'
 function norm(p,   n, i, seg, m, out) {
@@ -1233,10 +1154,10 @@ function scan(f,   line, hidden, opened, guard, fence, fence_len, ch) {
     cur_line++
     if (guard) {
       if (hidden) {
-        if (line ~ /^<!-- GSD:[a-z]+-end -->$/) hidden = 0
+        if (line ~ marker_end) hidden = 0
         continue
       }
-      if (line ~ /^<!-- GSD:[a-z]+-start( .*)? -->$/) {
+      if (line ~ marker_start) {
         hidden = 1
         opened = cur_line
         continue
@@ -1375,7 +1296,7 @@ link_cycles_count() {
 
 # link_cycles_check <work directory>: the whole step; prints what is wrong and returns 1, or prints one line and returns 0.
 link_cycles_check() {
-  local work=$1 path links edges artifacts cycles tab
+  local work=$1 path links edges artifacts cycles tab marker_start marker_end
   tab=$(printf '\t')
   git ls-files -z >"$work/paths" || return 1
   : >"$work/md" || return 1
@@ -1394,7 +1315,10 @@ link_cycles_check() {
   link_cycles_extract_awk_program >"$work/extract.awk" || return 1
   link_cycles_components_awk_program >"$work/components.awk" || return 1
   link_cycles_report_awk_program >"$work/report.awk" || return 1
+  marker_start=$(claude_md_marker_pattern start) || return 1
+  marker_end=$(claude_md_marker_pattern end) || return 1
   awk -v md="$work/md" -v skills="$work/skills" -v sources="$work/sources" -v problems="$work/problems" \
+    -v marker_start="$marker_start" -v marker_end="$marker_end" \
     -f "$work/extract.awk" </dev/null >"$work/links.tsv" || return 1
   if [[ -s $work/problems ]]; then
     cat "$work/problems"

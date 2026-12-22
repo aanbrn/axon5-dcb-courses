@@ -102,8 +102,8 @@ Three sub-decisions shaped this:
 
 - Good, because every session reads sections that equal their sources, and a drift fails the lint run and the Lint job.
 - Good, because an agent that reaches for a managed section is told where the text belongs before it writes.
-- Good, because the same map of "where the text belongs" feeds the lint failure and the hook reason, and the hook's shell
-  test compares the two copies.
+- Good, because one map of "where the text belongs", in `scripts/lib/claude-md-sections.sh`, feeds the lint failure and
+  the hook reason.
 - Bad, because a GSD workflow that changes `.planning/PROJECT.md` or the codebase map, a changed skill description and
   every GSD pin bump need a regeneration of the file in the same change.
 - Bad, because the embed summary of the generator is lossy ([UP-0023](../upstream/0023-gsd-claude-md-embed-mode-drops-content.md)).
@@ -139,8 +139,8 @@ Three sub-decisions shaped this:
 
 - Good, because the agent is stopped at the edit and told where the text belongs, and the lint step still covers the
   writes the hook cannot see.
-- Bad, because there is one more hook to keep in step with the lint step, which one shared map and one comparing test
-  contain.
+- Bad, because there is one more hook to keep in step with the lint step; both read the section map and the marker
+  grammar from one sourced file, which keeps them in step.
 
 ### An allowlist of the differences the project accepts
 
@@ -160,5 +160,12 @@ Three sub-decisions shaped this:
 - [ADR-0015](0015-governance-hooks-for-worktrees-and-merges.md) governs how the author confirms governed changes. This
   decision is separate: it decides who writes the managed text, and its hook denies where that one asks.
 - The lint step and the hook are described in [docs/tooling.md](../tooling.md#lint).
+- Updated on 2026-12-22 (quick task 261222-jvr): no decision changed. The list of sections, the place where the text of
+  each belongs, derived from its source, and the grammar of the markers live in one sourced file,
+  `scripts/lib/claude-md-sections.sh`, which the `claude-md`, `claude-md-citations` and `link-cycles` steps of
+  `scripts/lint.sh` and the hook read
+  ([ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md), rule 2). The hook splits a file with the `awk`
+  splitter of that file instead of a `jq` copy, loads it only for a file named `CLAUDE.md`, and asks when it cannot load
+  or use it or when a text holds a NUL byte. The entry `scripts/lib/**` of `governance/governed-paths.txt` governs it.
 - Revisit when GSD ships a way to keep hand text inside a managed section or the fingerprint of UP-0034, or when the
   sections move to link mode once UP-0022 is fixed. The rule still covers the generated import lines then.
