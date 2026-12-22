@@ -417,7 +417,10 @@ reference of Axon Framework 5.4.2 and the Javadoc of `ConflictDiagnosingEventSto
 DCB specification at dcb.events, and the forum and the issues and discussions of the `AxonIQ` repositories. `dcb.proto`
 says that an append is rejected "if there are events with a sequence greater or equal than the consistency marker" that
 match the criteria, and that a Source stream "is capped by the HEAD of the event store"; it does not say when the events
-of the winning append fall below HEAD. The Javadoc of `AxonServerEventStorageEngine` (axoniq-5.4.2) calls its
+of the winning append fall below HEAD. The Javadoc of `ConflictDiagnosingEventStorageEngine` (axon-5.4.2), an
+`@Internal` class of the framework, describes exactly this read from the violated marker and says that "the lookup
+always identifies a genuine conflicting event": it vouches for what the read finds, not that it finds anything, and it
+is no guarantee of Axon Server. The Javadoc of `AxonServerEventStorageEngine` (axoniq-5.4.2) calls its
 recognition of a rejection by a class name a weak contract, worth replacing once Axon Server reports the outcome in a
 dedicated field or error code. On 2026-11-23 a maintainer called the diagnosing engine not typically for production use
 (AxonIQ/AxonFramework#5327). The rejection itself
@@ -508,6 +511,11 @@ discussions and the forum, and the tracker check. It returned the same issues an
 the same counts of forum topics. Every discussions query returned 0 again, while the same anonymous search returned
 results for a repository of another organisation. The tracker still holds 27 issues from one contributor.
 
+A third search, later on 2026-12-22, looked for answers to the questions of the forum post rather than for reports of
+this problem; Root cause lists its sources and what they say. Its forum queries (search.json) and its GitHub searches
+of the issues and discussions of `AxonIQ/AxonFramework`, `AxonIQ/axonserver-connector-java`, `AxonIQ/axonserver-issues`,
+`AxonIQ/axoniq-framework` and `AxonIQ/axon-server-api` found no report of this problem and no answer.
+
 ## Upstream issue draft
 
 Target: a new topic on the Axoniq forum, category Axon Server, as the author decided on 2026-12-22.
@@ -518,8 +526,8 @@ forum.
 
 Status: not published. The first draft, in the form of an issue with the program inline, was reviewed on 2026-12-22
 and rejected by the author as too long to be read. This short forum post replaced it on the same day, after a search
-for answers to its questions (see Root cause) and a run on 2026.2.0; it waits for the reviews and the author's approval
-(ADR-0030).
+for answers to its questions (see Root cause) and a run on 2026.2.0. It was reviewed the same day (the Opus and Codex
+fact passes and the Claude and Codex reader passes) and waits for the author's approval (ADR-0030).
 
 Title: DCB: a read right after an append rejection sometimes returns no events
 

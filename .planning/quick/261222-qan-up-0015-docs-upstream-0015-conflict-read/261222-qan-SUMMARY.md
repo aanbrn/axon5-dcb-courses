@@ -251,3 +251,7 @@ Findings of the four passes on the second draft:
 | Opus fact, Codex fact | MEDIUM | Record: "Unlike on 2026.1.9, the misses were not limited to the early rounds" contradicts the 2026.1.9 runs | Fixed: removed |
 | Opus fact | LOW | Record: the stale-append probe does not name its version; `AxonServerEventStorageEngine` belongs to Axoniq Framework | Fixed |
 | Opus fact, Codex fact | LOW | Record: Workaround restates the capture behaviour that ADR-0006 and the code own | Fixed: it cites ADR-0006 and the code |
+
+From the verifier's warnings on the second draft: the Status paragraph says the reviews ran; Root cause states what
+the Javadoc of `ConflictDiagnosingEventStorageEngine` says about this read and why it answers neither question; Prior
+reports records the third search, for answers to the post's questions.
