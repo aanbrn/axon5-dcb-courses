@@ -252,6 +252,7 @@ Runs with the default arguments, as missed rejected appends of all rejected appe
 - Testcontainers-style container, warm: 9 of 10 and 8 of 8.
 - Compose-style container (`AXONIQ_AXONSERVER_STANDALONE_DCB=true`), started for these runs: 8 of 10, 7 of 8 and
   7 of 8.
+- The run whose lines the issue draft quotes, on a new compose-style container: 3 of 3. B won the other seven rounds.
 
 The Testcontainers-style container was started as the `AxonServerContainer` of `axoniq-testcontainer` starts the server
 (short Raft timeouts and a cluster set-up call) and had served earlier runs. The compose-style container was new and
@@ -430,65 +431,249 @@ Then change the default of `conflictReadDelays` to an empty list, which makes on
 times. Every run must pass; before the workaround three or four of five failed. Then delete the re-read, the parameter,
 the three late-visibility tests of `DecisionCaptureEngineTest` and the marker.
 
+## Prior reports
+
+One search so far, before the draft was written, on 2026-12-22 from 13:09 to 13:15 UTC, GET requests only. It found no
+report of this problem.
+
+GitHub issues and pull requests of the `AxonIQ` organisation (`gh search issues` and `gh search prs` with
+`--owner AxonIQ`), with the number of issues and of pull requests found:
+
+- `ConsistencyConditionException` (3, 2), `"consistency marker"` (22, 43) and `DCB append rejected` (0, 0);
+- `conflicting event` (5, 6), `AppendEventsTransactionRejectedException` (11, 13) and `GetHead` (0, 0).
+
+The related reports are about what a client does with a rejection, not about what the server lets it read:
+
+- [AxonIQ/axoniq-framework#299](https://github.com/AxonIQ/axoniq-framework/issues/299) (closed): the DCB connector
+  reported every commit failure as a consistency rejection.
+- [AxonIQ/axoniq-framework#811](https://github.com/AxonIQ/axoniq-framework/issues/811) (open): a dispatch-side retry
+  cannot recognise a DCB conflict that arrives from Axon Server.
+- [AxonIQ/AxonFramework#5327](https://github.com/AxonIQ/AxonFramework/issues/5327) (open): the diagnosing engine never
+  diagnoses a wrapped rejection, which is UP-0002 of this repository.
+
+GitHub discussions: of the 57 repositories of the organisation only `AxonIQ/AxonFramework` has them switched on, and the
+control query `repo:AxonIQ/AxonFramework` returned none. Each of the six queries above with `org:AxonIQ` returned 0,
+while the same anonymous search returned results for a repository of another organisation.
+
+Axoniq forum (`search.json`), with the number of topics found:
+
+- `ConsistencyConditionException` (0), `consistency marker` (5), `DCB append rejected` (2) and `conflicting event` (50,
+  the most that one answer holds);
+- `AppendEventsTransactionRejectedException` (3), `GetHead` (4), `DCB read after rejection` (0) and
+  `consistency condition not met` (5).
+
+The hits that touch DCB are release announcements and usage questions, and none reports this. The announcement of
+[Axon Server 2026.1.8](https://discuss.axoniq.io/t/6848) names faster large appends and a leak fix in the consistency
+check, nothing about reads after a rejection.
+
+Tracker check: [AxonIQ/axonserver-issues](https://github.com/AxonIQ/axonserver-issues) is a public repository with
+issues switched on. Its README says that known issues and vulnerabilities of
+dependencies of Axon Server are reported there. All its 27 issues, open and closed, come from one contributor and
+concern dependency vulnerabilities; none concerns this problem.
+
 ## Upstream issue draft
 
-Target: the Axoniq forum, category Axon Server, because Axon Server has no public issue tracker, or Axoniq support. A
-forum post follows the posting rule of ADR-0013 ("Publication (UPS-03)").
+Target: a new issue in [AxonIQ/axonserver-issues](https://github.com/AxonIQ/axonserver-issues), the public issue
+repository of Axon Server, checked on 2026-12-22 (see Prior reports). It holds no report from a user yet, so the Axoniq
+forum, category Axon Server, is the other choice, and the text below fits both.
 
-Status: not published and withheld. The author's condition (2026-11-28) is a minimal reproduction outside this
-repository, because the server-side cause is inferred from timing, and the first attempt did not reproduce the miss
-(see Minimal reproduction). The steps below describe the setup in which the misses were observed. Once a reproduction
-exists, it replaces the placeholder, the steps are checked against it, and the text then waits for the author's
-approval (UPS-03).
+Status: not published. Drafted on 2026-12-22; it waits for the reviews and then for the author's approval (ADR-0030).
 
-### Axon Server 2026.1.8: a read right after a DCB append rejection can miss the event that caused it
+Title: Axon Server 2026.1.9: a read right after a DCB append rejection can miss the events that caused it
 
-#### Environment and versions
+<!-- prettier-ignore -->
+````markdown
+A client that reads beyond its consistency marker right after Axon Server rejected its DCB append, for example to see which event it conflicted with, can get no event back. The same read a moment later returns the events. The empty result carries the old marker, so no wrong append gets through; what is wrong is what the client can read.
 
-- Product and version: Axon Server 2026.1.8, image `docker.axoniq.io/axoniq/axonserver:2026.1.8-nonroot`, DCB `default`
-  context, development mode
-- Related products and versions: Axon Framework 5.4.2, Axon Server connector of Axoniq Framework 5.4.2
-- JDK, operating system and build tool: Temurin 25, macOS with colima, Gradle 9.9.2
+This concerns clients of the Java connector or of the DCB gRPC API that read right after a rejection.
 
-#### Steps to reproduce
+## Environment and versions
 
-1. Let twelve units of work source the same tag criteria on a fresh DCB context, so that each gets the same consistency
-   marker, and then append one event each with those tags and that marker.
-2. In the commit-failure callback of each rejected append, source the criteria of its append condition from its
-   consistency marker, as `ConflictDiagnosingEventStorageEngine` does.
-3. Check whether each read returns the event of the append that won.
+- Product and version: Axon Server 2026.1.9, image `docker.axoniq.io/axoniq/axonserver:2026.1.9-nonroot`, DCB `default` context, development mode
+- Related products and versions: `axonserver-connector-java` 2026.1.2
+- JDK and operating system: Temurin 25, macOS with colima
 
-#### Expected behavior
+## Steps to reproduce
 
-The read returns the event that caused the rejection, or the documentation says that it may not and how a client can
-find that event.
+1. Start the server:
 
-#### Actual behavior
+   ```sh
+   docker run -d --rm -p 8024:8024 -p 8124:8124 \
+     -e AXONIQ_AXONSERVER_STANDALONE_DCB=true -e AXONIQ_AXONSERVER_DEVMODE_ENABLED=true \
+     docker.axoniq.io/axoniq/axonserver:2026.1.9-nonroot
+   ```
 
-In 18 of 88 such reads the result was empty: the stream held only the terminal entry, with a consistency marker equal
-to the position the read started from. Each of these reads started within 2.3 ms after the rejection reached the
-client and ended before the winning append was acknowledged. The same read 10 ms later returned the event every time,
-and every read that ended after the acknowledgement returned it.
+2. Put `io.axoniq:axonserver-connector-java:2026.1.2` and its runtime dependencies on a classpath, for example through a small Gradle or Maven project.
+3. Save the program below as `MinimalRepro.java` and run `java -cp <classpath> MinimalRepro.java localhost:8124`. If it stops with `Unknown Context default`, the context is not ready yet: run it again.
 
-#### Minimal reproduction
+Each round appends 5,000 events (A) and, 15 ms later, one event (B) with the same consistency marker and criterion. When B is rejected, the program reads beyond the marker from the rejection callback, and once more 10 ms later.
 
-_Placeholder: a reproduction without any project code, to be added before publication._
+```java
+import com.google.protobuf.ByteString;
+import io.axoniq.axonserver.connector.AxonServerConnectionFactory;
+import io.axoniq.axonserver.connector.ResultStream;
+import io.axoniq.axonserver.connector.event.DcbEventChannel;
+import io.axoniq.axonserver.connector.impl.ServerAddress;
+import io.axoniq.axonserver.grpc.event.dcb.AppendEventsResponse;
+import io.axoniq.axonserver.grpc.event.dcb.ConsistencyCondition;
+import io.axoniq.axonserver.grpc.event.dcb.Criterion;
+import io.axoniq.axonserver.grpc.event.dcb.Event;
+import io.axoniq.axonserver.grpc.event.dcb.SourceEventsRequest;
+import io.axoniq.axonserver.grpc.event.dcb.SourceEventsResponse;
+import io.axoniq.axonserver.grpc.event.dcb.Tag;
+import io.axoniq.axonserver.grpc.event.dcb.TaggedEvent;
+import io.axoniq.axonserver.grpc.event.dcb.TagsAndNamesCriterion;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
-#### Analysis
+/**
+ * Axon Server DCB: a Source right after an append was rejected can miss the events that caused the rejection.
+ *
+ * Each round: read the criterion to get a consistency marker; append transaction A (many events) and, 15
+ * milliseconds later, transaction B (one event), both with that marker and criterion. When A wins, B is rejected. In
+ * B's rejection callback, read beyond the marker with the same criterion: the events of A are expected, because they
+ * are what B conflicted with. Ten milliseconds later, read again.
+ *
+ * Usage: java -cp <axonserver-connector-java and its dependencies> MinimalRepro.java [host:port] [eventsInA] [rounds] [delayOfBMillis]
+ */
+public class MinimalRepro {
 
-No source is available. The timing suggests that the condition check of an append sees a concurrent transaction before
-that transaction's events are readable, and that the rejection is sent at once. The rejection carries no event or
-position
-([source](https://github.com/AxonIQ/axoniq-framework/blob/axoniq-5.4.2/connector/axon-server-connector/src/main/java/io/axoniq/framework/axonserver/connector/event/AxonServerEventStorageEngine.java#L389-L407)),
-so a read is the only way to find the conflicting event, and `ConflictDiagnosingEventStorageEngine` reads once
-([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/ConflictDiagnosingEventStorageEngine.java#L101-L118)).
-The consistency marker of the empty result does not cover the winning event, so consistency holds; only visibility
-lags.
+    public static void main(String[] args) throws Exception {
+        String[] address = (args.length > 0 ? args[0] : "localhost:8124").split(":");
+        int eventsInA = args.length > 1 ? Integer.parseInt(args[1]) : 5000;
+        int rounds = args.length > 2 ? Integer.parseInt(args[2]) : 10;
+        int delayOfBMillis = args.length > 3 ? Integer.parseInt(args[3]) : 15;
 
-#### Proposed fix
+        AxonServerConnectionFactory factory =
+                AxonServerConnectionFactory.forClient("minimal-repro")
+                                           .routingServers(new ServerAddress(address[0], Integer.parseInt(address[1])))
+                                           .build();
+        DcbEventChannel store = factory.connect("default").dcbEventChannel();
+        int rejectedWhileAPending = 0;
+        int missed = 0;
+        for (int round = 1; round <= rounds; round++) {
+            Tag tag = Tag.newBuilder().setKey(utf8("course-name")).setValue(utf8(UUID.randomUUID().toString())).build();
+            Criterion criterion = Criterion.newBuilder()
+                                           .setTagsAndNames(TagsAndNamesCriterion.newBuilder()
+                                                                                 .addName("CourseCreated")
+                                                                                 .addTag(tag))
+                                           .build();
+            long marker = read(store.source(request(0, criterion)))[1];
+            ConsistencyCondition condition =
+                    ConsistencyCondition.newBuilder().setConsistencyMarker(marker).addCriterion(criterion).build();
 
-Make the events that caused a rejection readable before the rejection is sent, or include the conflicting position in
-the rejection, or document that a read after a rejection may lag and for how long. For the time being we re-read with a
-growing delay.
+            DcbEventChannel.AppendEventsTransaction a = store.startTransaction(condition);
+            for (int i = 0; i < eventsInA; i++) {
+                a.append(event(tag));
+            }
+            CompletableFuture<AppendEventsResponse> aCommitted = a.commit();
+            Thread.sleep(delayOfBMillis);
+            CompletableFuture<AppendEventsResponse> bCommitted = store.startTransaction(condition)
+                                                                      .append(event(tag))
+                                                                      .commit();
+            // The read is sent from B's rejection callback, as soon as the rejection arrives.
+            CompletableFuture<ResultStream<SourceEventsResponse>> readAfterRejection =
+                    bCommitted.handle((ok, failure) -> isRejection(failure) ? store.source(request(marker, criterion))
+                            : null);
 
-_This report was prepared with an AI coding agent; I reviewed and approved the findings and the text before posting._
+            Throwable aFailure = aCommitted.handle((ok, failure) -> failure).get(30, TimeUnit.SECONDS);
+            Throwable bFailure = bCommitted.handle((ok, failure) -> failure).get(30, TimeUnit.SECONDS);
+            ResultStream<SourceEventsResponse> firstRead = readAfterRejection.get(30, TimeUnit.SECONDS);
+            if (aFailure != null || firstRead == null) {
+                System.out.printf("round %d: A %s, B %s; nothing to check%n", round, outcome(aFailure),
+                                  outcome(bFailure));
+                continue;
+            }
+            rejectedWhileAPending++;
+            long[] first = read(firstRead);
+            Thread.sleep(10);
+            long[] second = read(store.source(request(marker, criterion)));
+            if (first[0] == 0) {
+                missed++;
+            }
+            System.out.printf("round %d: B rejected; read beyond marker %d right after the rejection: %d events "
+                                      + "(marker %d); 10 ms later: %d events (marker %d)%n",
+                              round, marker, first[0], first[1], second[0], second[1]);
+        }
+        System.out.printf("%d of %d rejected appends could not read the events that caused the rejection%n", missed,
+                          rejectedWhileAPending);
+        factory.shutdown();
+    }
+
+    /** Axon Server rejects an append whose condition is not met by closing the call with ConsistencyConditionException. */
+    private static boolean isRejection(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (String.valueOf(cause.getMessage()).contains("ConsistencyConditionException")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String outcome(Throwable failure) {
+        return failure == null ? "appended" : isRejection(failure) ? "rejected" : "failed (" + failure + ")";
+    }
+
+    private static SourceEventsRequest request(long from, Criterion criterion) {
+        return SourceEventsRequest.newBuilder().setFromSequence(from).addCriterion(criterion).build();
+    }
+
+    private static TaggedEvent event(Tag tag) {
+        Event event = Event.newBuilder()
+                           .setIdentifier(UUID.randomUUID().toString())
+                           .setTimestamp(System.currentTimeMillis())
+                           .setName("CourseCreated")
+                           .setVersion("1")
+                           .setPayload(utf8("{\"name\":\"Event Modeling\"}"))
+                           .build();
+        return TaggedEvent.newBuilder().setEvent(event).addTag(tag).build();
+    }
+
+    /** Reads a source stream to its end and returns the number of events and the consistency marker. */
+    private static long[] read(ResultStream<SourceEventsResponse> stream) throws InterruptedException {
+        long events = 0;
+        while (true) {
+            SourceEventsResponse response = stream.nextIfAvailable(30, TimeUnit.SECONDS);
+            if (response == null) {
+                throw new IllegalStateException("The source stream ended without a consistency marker",
+                                                stream.getError().orElse(null));
+            }
+            if (response.hasEvent()) {
+                events++;
+            } else if (response.getResultCase() == SourceEventsResponse.ResultCase.CONSISTENCY_MARKER) {
+                stream.close();
+                return new long[]{events, response.getConsistencyMarker()};
+            }
+        }
+    }
+
+    private static ByteString utf8(String text) {
+        return ByteString.copyFromUtf8(text);
+    }
+}
+```
+
+## Expected behavior
+
+The read after the rejection of B returns the events that caused it, the 5,000 events of A. Is a source request that follows a rejection meant to see them? I found no statement in the documentation either way.
+
+## Actual behavior
+
+The first read returns no event and the old marker. The output of one run, without the rounds in which B won:
+
+```text
+round 2: B rejected; read beyond marker 1 right after the rejection: 0 events (marker 1); 10 ms later: 5000 events (marker 5001)
+round 6: B rejected; read beyond marker 5004 right after the rejection: 0 events (marker 5004); 10 ms later: 5000 events (marker 10004)
+round 8: B rejected; read beyond marker 10005 right after the rejection: 0 events (marker 10005); 10 ms later: 5000 events (marker 15005)
+3 of 3 rejected appends could not read the events that caused the rejection
+```
+
+How often B is the one rejected varies: five earlier runs of 10 rounds each had 7 to 9 such empty reads. The large append only makes this easy to hit. With single-event appends I also got empty reads, mostly on the first append to a new store.
+
+## Likely place
+
+The server's TRACE log suggests that the rejection is sent as soon as the winning append has passed its condition check (`ReserveHandler`), while its events become readable only after `CommitHandler`.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
