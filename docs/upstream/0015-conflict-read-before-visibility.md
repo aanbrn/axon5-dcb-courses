@@ -267,13 +267,14 @@ used the default timeouts. The runs were on macOS with colima and Temurin 25.
 Axon Server 2026.2.0 was released on 2026-12-22. The same program, unchanged, ran on three new compose-style containers
 of `docker.axoniq.io/axoniq/axonserver:2026.2.0-nonroot`
 (`sha256:4b368f14d311d11c482fc6476acc7710c8687454361ce345cfd0cdb4843a8772`) on the same day: 6 of 6, 5 of 5 and 7 of 7,
-so 18 of 18 rejected appends missed. Unlike on 2026.1.9, the misses were not limited to the early rounds: they came up
-to the tenth round. The second read of every miss returned all 5,000 events. The one-event case of
+so 18 of 18 rejected appends missed, up to the tenth round. The second read of every miss, after A was acknowledged,
+returned all 5,000 events. The one-event case of
 [What opens the window](#what-opens-the-window) was not repeated on 2026.2.0.
 
 ### Stale appends stay rejected
 
-The empty result does not let a stale append through: in one round of a probe of the same day, a third append with the
+The empty result does not let a stale append through: on 2026.1.9, in one round of a probe of the same day as the
+run of record, a third append with the
 old marker, sent right after an empty read and before A was acknowledged, was rejected too.
 
 ### What opens the window
@@ -370,7 +371,7 @@ read, as Axon Server does in the race.
 
 ### Open questions
 
-- Whether the same happens through the `AxonServerEventStorageEngine` of Axon Framework 5.4.3 outside this repository.
+- Whether the same happens through the `AxonServerEventStorageEngine` of Axoniq Framework 5.4.3 outside this repository.
   It is expected, because the engine maps commit and source one to one onto these calls, but it was not run.
 - How often a single-event window on a warm store is missed with a native Linux Docker round trip, well below the
   2.5 ms here.
@@ -430,10 +431,9 @@ one makes any single diagnostic read miss now and then.
 
 ## Workaround
 
-`DecisionCaptureEngine` reads beyond the marker again while the store shows no event, after each of the waits in
-`conflictReadDelays`, whose default is `CONFLICT_READ_DELAYS`. The waits hold no thread. The original failure
-is always re-raised, and when no event is readable by the last read, or a read fails, the record names none and a
-warning is logged. In the probe every miss was covered by the first re-read.
+`DecisionCaptureEngine` reads beyond the marker again, after short waits, while the store shows no event; ADR-0006
+owns how decision capture treats the original failure and a record without a conflicting event, and the code holds the
+waits. In the probe every miss was covered by the first re-read.
 
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt`: the
   `firstEventOf` function.
@@ -525,13 +525,13 @@ Title: DCB: a read right after an append rejection sometimes returns no events
 
 <!-- prettier-ignore -->
 ````markdown
-I use the DCB API of Axon Server 2026.2.0 (also seen on 2026.1.9 and 2026.1.8) through `axonserver-connector-java` 2026.1.2.
+When Axon Server rejects my DCB append, the events that caused the rejection are sometimes not readable yet: a Source request sent right after the rejection returns no events, and the same request returns them once the winning append is acknowledged. I see this on Axon Server 2026.2.0 and 2026.1.9 with `axonserver-connector-java` 2026.1.2, and first saw it on 2026.1.8 through Axon Framework 5.4.
 
-To show which event caused a conflict, I read from the consistency marker right after my append is rejected, since the rejection itself does not include the conflicting events. Axon Framework 5's `ConflictDiagnosingEventStorageEngine` is built on the same single read to name the conflicting event. Sometimes that read returns no events at all, and the same read a little later returns them. Consistency is not affected: an append with the old marker is still rejected. Only the read lags behind.
+The rejection itself does not include the conflicting events, so to show which event caused a conflict I send a Source request with the same criteria, starting from the consistency marker of the rejected append. Axon Framework 5's `ConflictDiagnosingEventStorageEngine` is built on the same single read to name the conflicting event. Consistency is not affected: an append with the old marker sent during that gap was still rejected (I checked this once, on 2026.1.9).
 
-It is easiest to hit when the winning append is large. In my test, one client appends 5,000 events and another appends one event 15 ms later with the same condition; whenever the second one was rejected, the read in its rejection callback came back empty (18 of 18 on three fresh 2026.2.0 servers), and 10 ms later it returned all 5,000 events. I have a small standalone Java program (connector only) that reproduces it and can share it.
+In my test I append 5,000 events and, 15 ms later, one event, both with the same consistency marker and criteria. On three fresh 2026.2.0 servers the second append was rejected in 18 rounds, and in all 18 the read in its rejection callback returned no events and the old marker. After the 5,000-event append was acknowledged, the same read returned all 5,000 events. I have a small standalone Java program (connector only) that reproduces it and can share it.
 
-`dcb.proto` says that an append is rejected "if there are events with a sequence greater or equal than the consistency marker … matching the given criteria", and that a Source stream "is capped by the HEAD of the event store". So I expected the events that caused a rejection to be readable once the rejection arrives. Is that meant to hold? If not, what is the recommended way for a client to learn what it conflicted with? Could the rejection carry the sequence of the first conflicting event?
+`dcb.proto` says: "If there are events with a sequence greater or equal than the consistency marker and those are matching the given criteria, the condition is not met and the transaction is rejected", and that a Source stream "is capped by the HEAD of the event store". So I expected the events that caused a rejection to be readable once the rejection arrives. Is that meant to hold? If not, how should a client learn what it conflicted with? Could the rejection carry the sequence of the first conflicting event?
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````

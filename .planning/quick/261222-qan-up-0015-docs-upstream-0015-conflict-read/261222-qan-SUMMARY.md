@@ -217,3 +217,37 @@ The duration is wall-clock from the plan start at 13:05 UTC, the wait for the Op
   winning transaction, as Root cause shows; the H2 entry of the work plan ends with the draft waiting for the author's
   approval instead of the old task text.
 - The follow-up on UP-0006 and UP-0013 is captured as a pending todo.
+
+## Second draft: the short forum post (2026-12-22)
+
+The author rejected the first draft, an issue-shaped text with the 143-line program and its output inline, as too long
+to be read. The orchestrator replaced it with a short forum post, reviewed with the author sentence by sentence before
+the reviews: why the client reads after a rejection (the author asked for it), that `ConflictDiagnosingEventStorageEngine`
+is built on the same read (worded so that it does not claim the engine runs on Axon Server today, because of UP-0002),
+and without the one-event case, which the program does not reproduce. Before the questions were kept, a read-only
+search (an Opus agent) looked for answers in `dcb.proto` and its history, the Axon Framework and Axoniq Framework
+sources and documentation, the Axon Server reference and release notes, the DCB specification and the forum and
+GitHub of `AxonIQ`; it found none, so the questions rest on the two `dcb.proto` sentences. Axon Server 2026.2.0 was
+released the same day, so the program ran on three fresh 2026.2.0 containers: 18 of 18 rejected appends missed.
+
+Findings of the four passes on the second draft:
+
+| Pass | Severity | Finding | Disposition |
+|---|---|---|---|
+| Opus fact, Codex fact | HIGH | "10 ms later it returned all 5,000 events" hides that the second read waits for A's acknowledgement | Fixed: "After the 5,000-event append was acknowledged, the same read returned all 5,000 events" |
+| Opus fact, Codex fact | LOW, MEDIUM | "one client … another" but the program has one client and two transactions | Fixed |
+| Opus fact, Codex fact | MEDIUM | "Consistency is not affected" rests on one probe round on 2026.1.9 | Narrowed: the sentence says it was checked once, on 2026.1.9 |
+| Codex fact | MEDIUM | The first `dcb.proto` quotation is not verbatim | Fixed: the whole sentence is quoted |
+| Opus fact, Codex fact | LOW | 2026.1.8 was seen through Axon Framework 5.4, not through the connector 2026.1.2 | Fixed in the first paragraph |
+| Codex fact | MEDIUM | Cut the `ConflictDiagnosingEventStorageEngine` sentence as a second issue | Answered: the author asked for the reason of the read, and the sentence claims only how the engine is built |
+| Codex fact | MEDIUM | Cut both `dcb.proto` quotations | Answered: the question rests on them; the Claude reader would miss them |
+| Codex fact | MEDIUM | Drop "easiest to hit" | Fixed: the sentence is gone with the one-event case |
+| Opus fact | LOW | Quote the Javadoc "always identifies a genuine conflicting event" | Answered: it adds evidence, not meaning, for the reader |
+| Claude reader, Codex reader | finding | The first paragraph gave only versions, so the reader could not tell what the problem was or how much it matters | Fixed: the first paragraph states the symptom and that the events show up later |
+| Claude reader, Codex reader | finding | Unclear whether the read uses the same criteria | Fixed: "with the same criteria, starting from the consistency marker of the rejected append" |
+| Claude reader, Codex reader | finding | "Only the read lags behind" repeats the sentences before it | Fixed: cut |
+| Claude reader | finding | "15 ms later" counted from where; "18 of 18" counts what | Fixed: the test sentence counts rounds in which the second append was rejected |
+| Codex reader | finding | The AI footer could go | Answered: ADR-0030 requires it |
+| Opus fact, Codex fact | MEDIUM | Record: "Unlike on 2026.1.9, the misses were not limited to the early rounds" contradicts the 2026.1.9 runs | Fixed: removed |
+| Opus fact | LOW | Record: the stale-append probe does not name its version; `AxonServerEventStorageEngine` belongs to Axoniq Framework | Fixed |
+| Opus fact, Codex fact | LOW | Record: Workaround restates the capture behaviour that ADR-0006 and the code own | Fixed: it cites ADR-0006 and the code |
