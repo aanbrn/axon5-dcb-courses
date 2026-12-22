@@ -461,8 +461,8 @@ val ids = inParallel(THREADS) { List(ROUNDS / THREADS) { CourseId.random() } }.f
 - Declare another module's types that the public signatures of a fixture use with `testFixturesApi`, otherwise the
   consuming suites do not compile (`backend/command-service/build.gradle.kts` exposes `axon-eventsourcing`,
   `:contracts-events` and `axon-test` this way).
-- Test fixtures hold only test helpers (ADR-0010, `checkTestFixtures`). Document fixtures with full KDoc: detekt does
-  not exempt `testFixtures`.
+- What test fixtures may hold: the test fixtures rule of Build Rules in `.claude/CLAUDE.md` (ADR-0010,
+  `checkTestFixtures`). Document fixtures with full KDoc: detekt does not exempt `testFixtures`.
 - Shared container environments live in `main` of `:test-support`, one lazy container per JVM:
   `AxonServerEnvironment.address` (DCB context, dev mode, reuse opt-in locally) and `PostgresEnvironment`
   (`backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/AxonServerEnvironment.kt`,

@@ -385,7 +385,7 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
 (`FullJitterRetryPolicy.kt`, `IgnorableCodePoints.kt`, `ConflictRetryExecutor`), and keep everything else `private`.
 `:contracts-queries` exists in `settings.gradle.kts` but holds no sources yet.
 
-**Test fixtures:** Java Test Fixtures hold only test helpers (ADR-0010, `checkTestFixtures` in
+**Test fixtures:** the test fixtures rule of Build Rules in `.claude/CLAUDE.md` (ADR-0010, `checkTestFixtures` in
 `courses.kotlin-library.gradle.kts`). Shared container environments therefore live in `main` of `:test-support`
 (`backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/`).
 
