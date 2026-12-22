@@ -17,17 +17,6 @@
 #   step...        run only these steps, always in the order below (default: all of them)
 # Steps, in CI order: actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking
 # skill-mapping claude-md claude-md-citations link-cycles eol renovate compose shell-tests.
-# The latin-script step fails on every letter that is not in the Latin script, in the content of every tracked text file
-# and in every tracked path (see step_latin_script). governance/latin-script-allowlist.txt lists the exceptions, per file and per code point.
-# The claude-tracking step fails on a file under .claude/skills/ that git does not track (GSD's own skills aside), on a
-# tracked skill directory without its tracked SKILL.md, and on a file under .claude/ that is tracked although .gitignore
-# ignores it. The exceptions of .gitignore are the one list of tracked .claude/ files (ADR-0014, ADR-0043). The step reads
-# only the .gitignore files of the repository, so a pattern of .git/info/exclude or of a core.excludesFile changes
-# nothing, and it needs no tool from mise (see step_claude_tracking).
-# The skill-mapping step fails on a skill that git tracks under .claude/skills/ and that no list of `agent_skills` in
-# .planning/config.json names and governance/unmapped-skills.txt does not list, on an entry of that list that names no
-# tracked skill or a mapped one, on an entry without a reason, and on an input that it cannot read. The `agent_skills`
-# decision of ADR-0004 owns the rule. The step needs jq and git (see step_skill_mapping).
 # The claude-md step fails when a section of .claude/CLAUDE.md between GSD markers differs from what the pinned GSD
 # writes from its current sources (see step_claude_md). It needs node and the GSD installation of the checkout, or of its
 # main checkout in a linked worktree; the Lint job fetches the pinned release in a workflow step of its own.
@@ -40,9 +29,6 @@
 # defines what a link is, which artifacts there are and which files are records.
 # The renovate step runs renovate-config-validator and then scripts/lint/renovate-notes.sh, and fails when either fails.
 # Each repository check is a script under scripts/lint/ named after its step, whose header says what it checks.
-# The shell-tests step runs every tracked shell test with the variables of a GitHub Actions runner set to decoys. It fails
-# when a test fails, and also when a test passes but starts a script of the repository with an inherited environment: it
-# prints one `inherited environment: <test> started <script>` line for each such start (see step_shell_tests).
 # Local fallbacks: on a developer machine some steps fall back instead of failing, and the summary names each one; the
 # Local fallbacks bullet of docs/tooling.md lists them and their conditions.
 # The token: zizmor alone receives a GitHub token, locally and in CI. ADR-0036 decides how no other tool gets one.
@@ -68,6 +54,14 @@ if [[ ! -f $SCRIPT_DIR/lib/claude-md-sections.sh || ! -r $SCRIPT_DIR/lib/claude-
   exit 1
 fi
 
+# The facts about .claude/ that several checks read, loaded the same way.
+# shellcheck source=/dev/null
+if [[ ! -f $SCRIPT_DIR/lib/claude-files.sh || ! -r $SCRIPT_DIR/lib/claude-files.sh ]] ||
+  ! source "$SCRIPT_DIR/lib/claude-files.sh"; then
+  echo "lint: cannot load scripts/lib/claude-files.sh" >&2
+  exit 1
+fi
+
 # The steps in CI order, and the binaries each one needs from mise. The docker and gh binaries are optional and handled
 # in their steps.
 readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking skill-mapping
@@ -75,30 +69,13 @@ readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale la
 # The mise tool ids of the Lint job's `install_args`, in its order (scripts/test-lint.sh compares them).
 readonly MISE_TOOLS=(aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale
   aqua:BurntSushi/ripgrep jq)
-# The allowlist of the latin-script step: per repository path, the code points that the file may hold.
-readonly LATIN_ALLOWLIST=governance/latin-script-allowlist.txt
-# A letter (Unicode category L) whose Script is none of Latin, Common and Inherited, as a ripgrep class intersection.
-readonly LATIN_LETTER='[\p{L}&&[^\p{sc=Latin}\p{sc=Common}\p{sc=Inherited}]]'
-# A well-formed UTF-8 line over raw bytes (RFC 3629, Unicode Table 3-7): no overlong form, no surrogate, nothing above U+10FFFF.
-readonly LATIN_UTF8_LINE='(?-u)^(?:[\x00-\x7F]|[\xC2-\xDF][\x80-\xBF]|\xE0[\xA0-\xBF][\x80-\xBF]|[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}|\xED[\x80-\x9F][\x80-\xBF]|\xF0[\x90-\xBF][\x80-\xBF]{2}|[\xF1-\xF3][\x80-\xBF]{3}|\xF4[\x80-\x8F][\x80-\xBF]{2})*$'
-
-# The claude-md step: the file it checks, the pin of the GSD that writes it, the generator inside the GSD installation,
-# and the package name that the installation must report.
-readonly CLAUDE_MD=.claude/CLAUDE.md
+# The claude-md step: the pin of the GSD that writes the file it checks, the generator inside the GSD installation, and
+# the package name that the installation must report.
 readonly GSD_PIN_FILE=governance/gsd-version
 readonly GSD_TOOLS=.claude/gsd-core/bin/gsd-tools.cjs
 readonly GSD_PACKAGE=@opengsd/gsd-core
 # The directories in which generate-claude-md looks for project skills.
 readonly CLAUDE_MD_SKILL_DIRS=(.claude/skills .agents/skills .cursor/skills .github/skills .codex/skills)
-# GSD writes and prunes the skill directories whose names start with this prefix, so they are never project content: the
-# claude-md and claude-tracking steps both leave them out.
-readonly GSD_SKILL_PREFIX=gsd-
-# The directory of the project skills, with the trailing slash that the claude-tracking step strips from listed paths.
-readonly CLAUDE_SKILLS_DIR=.claude/skills/
-# The two inputs of the skill-mapping step besides the index: the configuration whose `agent_skills` maps GSD agents to
-# skills (ADR-0004), and the governed list of the tracked skills that it maps to no agent, each with its reason.
-readonly SKILL_MAPPING_CONFIG=.planning/config.json
-readonly SKILL_MAPPING_LIST=governance/unmapped-skills.txt
 
 CI_MODE=false
 SELECTED=()
@@ -243,389 +220,16 @@ step_vale() {
   git ls-files -z -- '*.md' | xargs -0 -r vale --no-global --config .vale.ini
 }
 
-# The latin-script step enforces the rule that every artifact is in English (.claude/CLAUDE.md, Constraints). It flags a
-# letter, in Unicode category L, whose Script is none of Latin, Common and Inherited: Latin letters with diacritics pass,
-# and so do the Common letters (the micro sign U+00B5), punctuation, symbols and combining marks. The scope is every
-# tracked file, the planning artifacts and the agent files included, unlike typos and Vale: the text of chat sessions
-# lands there, so a phrase in another language is likeliest there, and the step has no noise to exclude. A tracked file
-# that holds a NUL byte is binary and skipped; that is ripgrep's own test, applied here by a first pass because ripgrep
-# searches a file named on its command line even when it looks binary. ripgrep decides with the Unicode tables that are
-# built into the pinned binary, so a local run and the Lint job give the same verdict, and jq only turns its JSON into
-# the report; no base-system interpreter takes part. Every ripgrep call ignores the personal configuration (--no-config)
-# and reads raw bytes (-E none), and every path comes after `--`, so a path that starts with a dash stays a path. xargs
-# folds every status from 1 to 125 into 123, so the wrapper below lets a ripgrep status of 1 (no match) through and keeps
-# 2 (an error) a failure of the step. jq runs with HOME in the step's temporary directory, so a personal ~/.jq adds
-# nothing. A finding is `<path>:<line>:<column>: U+XXXX`, the column counted in characters.
-# Strict UTF-8: ripgrep's regex engine never matches an ill-formed byte, so a text file with one would pass the letter pass
-# unread. A second pass, inverted, finds the first line that is not well-formed UTF-8 (LATIN_UTF8_LINE); the file is then
-# one finding, its letters are not reported, and its allowlist entry is neither used nor called stale, because the file
-# must be fixed first. File names: the path list of git ls-files, binaries and symlinks included, goes through the same
-# two patterns with the paths as NUL-terminated lines, and a path has no allowlist (rename the file). Every printed path
-# is escaped, so the output is ASCII only: a character outside U+0020 to U+007E is written as <U+XXXX>, and a newline in
-# a hostile name cannot forge a report line.
-# The allowlist (LATIN_ALLOWLIST, an absent file means no exceptions): `#` lines are comments, blank lines are ignored, and
-# every other line is a repository path, exactly as git ls-files prints it, then code points `U+XXXX` (four to six
-# uppercase hex digits) separated by blanks. Code points, not letters, so a reader sees which letter is allowed and the
-# file stays free of the letters it excuses. A listed code point passes in that file only. The step fails on a malformed
-# line (a code point above U+10FFFF or a surrogate included), a path listed twice, a code point that the step would not
-# flag (ripgrep decides that too: the characters are written to a probe file and the letter pattern runs on it), a path
-# that is not a tracked text file and a code point that the file no longer holds, so the list cannot outgrow the tree. The
-# jq program parses the allowlist with ASCII bracket classes only, so ripgrep's tables are the only Unicode tables.
-latin_rg() {
-  xargs -0 -r "$BASH" -c 'rg "$@"; test "$?" -le 1' rg --no-config -a -E none "$@"
-}
-
 step_latin_script() {
-  (
-    work=$(mktemp -d "${TMPDIR:-/tmp}/latin-script.XXXXXX") || exit 1
-    trap 'rm -rf "$work"' EXIT
-    trap 'exit 130' INT
-    trap 'exit 143' TERM
-    # Regular files only: ripgrep follows a symlink and descends into a directory named on its command line, and a gitlink
-    # or a tracked file missing from the working tree is not a file to read.
-    git ls-files -z >"$work/paths" || exit 1
-    : >"$work/files" || exit 1
-    while IFS= read -r -d '' path; do
-      if [[ -f $path && ! -L $path ]]; then printf '%s\0' "$path" >>"$work/files"; fi
-    done <"$work/paths"
-    latin_rg --files-without-match --null -e '(?-u)\x00' -- <"$work/files" >"$work/text" || exit 1
-    latin_rg --json -e "$LATIN_LETTER" -- <"$work/text" >"$work/letters.json" || exit 1
-    latin_rg --json -v -e "$LATIN_UTF8_LINE" -- <"$work/text" >"$work/illformed.json" || exit 1
-    # The paths are NUL-terminated lines on standard input; a status of 1 means no match.
-    rg --no-config -E none --json --null-data -e "$LATIN_LETTER" <"$work/paths" >"$work/path-letters.json" ||
-      [[ $? -le 1 ]] || exit 1
-    rg --no-config -E none --json --null-data -v -e "$LATIN_UTF8_LINE" <"$work/paths" >"$work/path-illformed.json" ||
-      [[ $? -le 1 ]] || exit 1
-    allow_file=/dev/null
-    if [[ -f $LATIN_ALLOWLIST ]]; then allow_file=$LATIN_ALLOWLIST; fi
-    : >"$work/probe.json" || exit 1
-    # The quoted heredoc keeps the jq program free of shell expansion. One program serves both runs, so both parse the
-    # allowlist with the same definitions.
-    cat >"$work/report.jq" <<'JQ'
-def ulen: if . < 128 then 1 elif . < 2048 then 2 elif . < 65536 then 3 else 4 end;
-def hexdigits: if . == 0 then "" else ((. / 16 | floor) | hexdigits) + "0123456789ABCDEF"[(. % 16):(. % 16) + 1] end;
-def codepoint: hexdigits as $h | "U+" + (if ($h | length) < 4 then ("0" * (4 - ($h | length))) + $h else $h end);
-def hex2n: reduce explode[] as $c (0; . * 16 + (if $c <= 57 then $c - 48 else $c - 55 end));
-def esc: explode | map(if . >= 32 and . <= 126 then [.] else ("<" + codepoint + ">" | explode) end) | add // [] | implode;
-def pathof: .text // (.bytes | @base64d);
-def first_cp: .match.text | explode | .[0];
-def allowlist:
-  [
-    $allowtext | split("\n") | to_entries[] | {n: (.key + 1), text: .value}
-    | select((.text | test("^[ \t]*$") or test("^[ \t]*#")) | not)
-    | . as $l
-    | ([.text | capture("^(?<path>.*?)[ \t]+(?<cps>U\\+[0-9A-F]{4,6}([ \t]+U\\+[0-9A-F]{4,6})*)[ \t]*$")] | .[0]) as $m
-    | if $m == null or $m.path == "" then {n: $l.n, malformed: true}
-      else
-        ([$m.cps | scan("U\\+([0-9A-F]+)") | .[0] | hex2n]) as $cps
-        | if ($cps | any(. > 1114111 or (. >= 55296 and . <= 57343))) then {n: $l.n, malformed: true}
-          else {n: $l.n, path: $m.path, cps: $cps}
-          end
-      end
-  ];
-def probe: allowlist | map(select(.malformed | not) | .cps[]) | unique | .[] | [.] | implode;
-def report:
-  allowlist as $entries
-  | ($entries | map(select(.malformed | not))) as $valid
-  | (reduce $valid[] as $e ({}; if has($e.path) then . else .[$e.path] = $e end)) as $first
-  | ([$text | split("\u0000")[] | {key: ., value: true}] | from_entries) as $texts
-  | ([$illformed[] | select(.type == "match") | {path: (.data.path | pathof), line: .data.line_number}]
-      | group_by(.path) | map({key: .[0].path, value: (map(.line) | min)}) | from_entries) as $ill
-  | ([$probe[] | select(.type == "match") | .data.submatches[] | first_cp]) as $flagged
-  | ([
-      $letters[] | select(.type == "match") | .data as $d | ($d.path | pathof) as $p
-      | select($ill | has($p) | not)
-      | ([foreach ($d.lines.text | explode)[] as $c (0; . + ($c | ulen); . - ($c | ulen))]) as $offsets
-      | $d.submatches[] | .start as $start
-      | {path: $p, line: $d.line_number, column: (([$offsets[] | select(. < $start)] | length) + 1), cp: first_cp}
-    ]) as $hits
-  | ($hits | group_by(.path) | map({key: .[0].path, value: (map(.cp) | unique)}) | from_entries) as $holds
-  | ([
-      ($hits[] | . as $h | select(($first[$h.path].cps // []) | any(.[]; . == $h.cp) | not)
-        | {path, line, column, text: "\(.path | esc):\(.line):\(.column): \(.cp | codepoint)"}),
-      ($ill | to_entries[]
-        | {
-            path: .key,
-            line: .value,
-            column: 0,
-            text: "\(.key | esc):\(.value): not valid UTF-8, so its letters cannot be read"
-          }),
-      ($pathletters[] | select(.type == "match") | .data as $d | ($d.lines | pathof | rtrimstr("\u0000")) as $p
-        | [$d.submatches[] | first_cp] | unique[]
-        | {path: $p, line: 0, column: 0, text: "\($p | esc): the path holds \(. | codepoint)"}),
-      ($pathill[] | select(.type == "match") | .data.lines | pathof | rtrimstr("\u0000") | . as $p
-        | {path: $p, line: 0, column: 0, text: "\($p | esc): the path is not valid UTF-8"})
-    ] | sort_by([.path, .line, .column, .text]) | map(.text)) as $findings
-  | ([
-      $entries[] | . as $e
-      | (
-          if $e.malformed then "malformed line"
-          else
-            (
-              if $first[$e.path].n != $e.n
-              then "\($e.path | esc) is listed twice (first on line \($first[$e.path].n))"
-              else empty end
-            ),
-            (if $texts | has($e.path) | not then "stale entry: \($e.path | esc) is not a tracked text file" else empty end),
-            ($e.cps[] as $cp
-              | if $flagged | any(.[]; . == $cp) | not then "\($cp | codepoint) is not a letter the step flags"
-                elif ($texts | has($e.path)) and ($ill | has($e.path) | not) and (($holds[$e.path] // []) | any(.[]; . == $cp) | not)
-                then "stale entry: \($e.path | esc) no longer holds \($cp | codepoint)"
-                else empty end)
-          end
-        ) as $message
-      | "\($allow):\($e.n): \($message)"
-    ]) as $problems
-  | $findings + $problems
-  | ., (if length > 0 then
-      "hint: every tracked text file is in English (.claude/CLAUDE.md, Constraints); translate the text, or list the code points of test data, a proper name or quoted upstream text under the path of the file in " + $allow + " with the reason (docs/tooling.md#lint)" else empty end)
-  | if type == "array" then .[] else . end;
-if $mode == "probe" then probe else report end
-JQ
-    run_jq() {
-      HOME=$work jq -n -r --arg mode "$1" --arg allow "$LATIN_ALLOWLIST" --rawfile allowtext "$allow_file" \
-        --rawfile text "$work/text" --slurpfile letters "$work/letters.json" \
-        --slurpfile illformed "$work/illformed.json" --slurpfile pathletters "$work/path-letters.json" \
-        --slurpfile pathill "$work/path-illformed.json" --slurpfile probe "$work/probe.json" -f "$work/report.jq"
-    }
-    run_jq probe >"$work/probe.txt" || exit 1
-    rg --no-config -a -E none --json -e "$LATIN_LETTER" -- "$work/probe.txt" >"$work/probe.json" || [[ $? -le 1 ]] || exit 1
-    run_jq report >"$work/report" || exit 1
-    if [[ -s $work/report ]]; then
-      cat "$work/report"
-      exit 1
-    fi
-  )
-}
-
-# The claude-tracking step. The exceptions of .gitignore are the one list of the tracked .claude/ files, the project
-# skills included (ADR-0014, ADR-0043), so the step judges the index against them and nothing else. It makes three
-# checks and reports every finding of all three in one run:
-# (a) a file under .claude/ that is tracked although .gitignore ignores it, which is a file added with `git add -f`;
-# (b) a file under .claude/skills/ that git does not track, ignored or not, grouped by its top-level directory, with the
-#     directories of GSD's own skills (GSD_SKILL_PREFIX) left out;
-# (c) a top-level directory of .claude/skills/ with a tracked file but no tracked SKILL.md.
-# Only the .gitignore files of the repository decide: the step passes --exclude-per-directory=.gitignore and never
-# --exclude-standard, so .git/info/exclude and a core.excludesFile of the machine change nothing. Git lists the paths
-# sorted, so the paths of one directory follow each other and no associative array is needed (bash 3.2). Paths come
-# NUL-separated, and a control character in a printed path becomes a question mark, so a file name cannot forge a line.
-
-# claude_tracking_safe <path>: the path for a message, with every control character replaced by a question mark.
-claude_tracking_safe() {
-  printf '%s' "$1" | tr '[:cntrl:]' '?'
-}
-
-# claude_tracking_untracked <directory> <files>: the finding of check (b); the files are relative to the directory.
-claude_tracking_untracked() {
-  echo "claude-tracking: $(claude_tracking_safe "$CLAUDE_SKILLS_DIR$1") holds files that git does not track: $(claude_tracking_safe "$2")"
-  echo "  commit them, and for a new skill first add its exception to .gitignore once the author has admitted it (ADR-0043); or delete them"
-}
-
-# claude_tracking_no_skill_md <directory>: the finding of check (c).
-claude_tracking_no_skill_md() {
-  local shown
-  shown=$(claude_tracking_safe "$CLAUDE_SKILLS_DIR$1")
-  echo "claude-tracking: $shown has tracked files but no tracked SKILL.md"
-  echo "  commit its SKILL.md, or untrack the directory with git rm -r --cached -- $shown and drop its exception from .gitignore"
-}
-
-# claude_tracking_check <work directory>: prints the findings, returns 1 when there is one or a git listing failed.
-claude_tracking_check() {
-  local work=$1 findings=0 path rel dir file group files has_skill_md shown
-  # Each listing goes to a file first, so that a failing git is a failure and not an empty list.
-  git ls-files -z --cached --ignored --exclude-per-directory=.gitignore -- .claude/ >"$work/forced" || return 1
-  git ls-files -z --others -- "$CLAUDE_SKILLS_DIR" >"$work/untracked" || return 1
-  git ls-files -z --cached -- "$CLAUDE_SKILLS_DIR" >"$work/tracked" || return 1
-
-  while IFS= read -r -d '' path; do
-    shown=$(claude_tracking_safe "$path")
-    echo "claude-tracking: $shown is tracked, but .gitignore ignores it"
-    echo "  untrack it with git rm --cached -- $shown, or, when ADR-0014 or ADR-0043 records its admission, add its exception to .gitignore"
-    findings=$((findings + 1))
-  done <"$work/forced"
-
-  group=''
-  files=''
-  while IFS= read -r -d '' path; do
-    rel=${path#"$CLAUDE_SKILLS_DIR"}
-    dir=${rel%%/*}
-    case $dir in "$GSD_SKILL_PREFIX"*) continue ;; esac
-    file=${rel#*/}
-    if [[ $dir == "$group" ]]; then
-      files="$files, $file"
-      continue
-    fi
-    if [[ -n $group ]]; then
-      claude_tracking_untracked "$group" "$files"
-      findings=$((findings + 1))
-    fi
-    group=$dir
-    files=$file
-  done <"$work/untracked"
-  if [[ -n $group ]]; then
-    claude_tracking_untracked "$group" "$files"
-    findings=$((findings + 1))
-  fi
-
-  group=''
-  has_skill_md=false
-  while IFS= read -r -d '' path; do
-    rel=${path#"$CLAUDE_SKILLS_DIR"}
-    # A tracked file directly under .claude/skills/ is no skill directory.
-    if [[ $rel != */* ]]; then continue; fi
-    dir=${rel%%/*}
-    if [[ $dir != "$group" ]]; then
-      if [[ -n $group && $has_skill_md == false ]]; then
-        claude_tracking_no_skill_md "$group"
-        findings=$((findings + 1))
-      fi
-      group=$dir
-      has_skill_md=false
-    fi
-    if [[ $rel == "$dir/SKILL.md" ]]; then has_skill_md=true; fi
-  done <"$work/tracked"
-  if [[ -n $group && $has_skill_md == false ]]; then
-    claude_tracking_no_skill_md "$group"
-    findings=$((findings + 1))
-  fi
-
-  [[ $findings -eq 0 ]]
+  run_check latin-script
 }
 
 step_claude_tracking() {
-  (
-    work=$(mktemp -d "${TMPDIR:-/tmp}/claude-tracking.XXXXXX") || exit 1
-    trap 'rm -rf "$work"' EXIT
-    trap 'exit 130' INT
-    trap 'exit 143' TERM
-    claude_tracking_check "$work"
-  )
-}
-
-# The skill-mapping step. A skill reaches a GSD agent only through `agent_skills` of .planning/config.json, so every
-# skill that git tracks under .claude/skills/ is either mapped there or listed in governance/unmapped-skills.txt with the
-# reason that no agent loads it; the `agent_skills` decision of ADR-0004 owns the rule. A tracked skill is a directory
-# directly under .claude/skills/ whose SKILL.md git tracks. A skill is mapped when a list of `agent_skills` holds
-# `.claude/skills/<name>`, with or without a trailing slash, and every other string, such as a `global:` plugin skill,
-# names no tracked skill and is ignored. The step reports, each with the fix:
-# (a) a tracked skill that is neither mapped nor listed, sorted by name;
-# (b) a list entry that names no tracked skill, or a mapped one, because its reason would be false;
-# (c) a list entry without a reason: the reason is the comment lines directly above the entry, or above the run of
-#     entries it belongs to, and a blank line ends it.
-# A missing or unreadable input fails the step, so a check that reads nothing cannot pass. Every listing goes to a file
-# first, so that a failing git or jq is a failure and not an empty list, and a control character in a printed name
-# becomes a question mark, so a name cannot forge a line. Paths come NUL-separated, and bash 3.2 and the restricted PATH
-# of the tests allow no comm or uniq.
-
-# skill_mapping_jq_program: prints every string of every list of `agent_skills`, one per line; a missing `agent_skills`
-# key means that nothing is mapped, and any other shape than an object of string arrays is an error.
-skill_mapping_jq_program() {
-  cat <<'JQ'
-(.agent_skills // {})
-| if type != "object" then error("agent_skills is not an object") else . end
-| to_entries[]
-| .key as $agent
-| .value
-| if type == "array" and all(.[]; type == "string") then .[] else error("agent_skills of " + $agent + " is not an array of strings") end
-JQ
-}
-
-# skill_mapping_list_awk_program: prints `<reason>\t<line>\t<name>` for every entry of the list, where the reason is 1
-# when a comment line stands directly above the entry or above the run of entries it belongs to, and 0 after a blank line
-# or at the top of the file. It writes the bare names to the file named by the variable `names`.
-skill_mapping_list_awk_program() {
-  cat <<'AWK'
-/^[ \t]*$/ { reason = 0; next }
-/^[ \t]*#/ { reason = 1; next }
-{
-  name = $0
-  sub(/^[ \t]+/, "", name)
-  sub(/[ \t]+$/, "", name)
-  printf "%d\t%d\t%s\n", reason, NR, name
-  print name > names
-}
-AWK
-}
-
-# skill_mapping_check <work directory>: prints the findings, returns 1 when there is one or an input cannot be read.
-skill_mapping_check() {
-  local work=$1 findings=0 tab path rel name reason line shown
-  tab=$(printf '\t')
-  if [[ ! -f $SKILL_MAPPING_CONFIG ]]; then
-    echo "skill-mapping: $SKILL_MAPPING_CONFIG is missing"
-    return 1
-  fi
-  if [[ ! -f $SKILL_MAPPING_LIST ]]; then
-    echo "skill-mapping: $SKILL_MAPPING_LIST is missing"
-    return 1
-  fi
-
-  git ls-files -z --cached -- ":(glob)${CLAUDE_SKILLS_DIR}*/SKILL.md" >"$work/tracked" || return 1
-  : >"$work/skills" || return 1
-  while IFS= read -r -d '' path; do
-    if [[ $path == *$'\n'* ]]; then
-      echo "skill-mapping: a tracked path under $CLAUDE_SKILLS_DIR holds a newline, which the step cannot report; rename the file"
-      return 1
-    fi
-    rel=${path#"$CLAUDE_SKILLS_DIR"}
-    printf '%s\n' "${rel%/SKILL.md}" >>"$work/skills" || return 1
-  done <"$work/tracked"
-  LC_ALL=C sort -u -o "$work/skills" "$work/skills" || return 1
-
-  skill_mapping_jq_program >"$work/mapped.jq" || return 1
-  # HOME is the work directory, so that no ~/.jq of the machine is read.
-  if ! HOME=$work jq -r -f "$work/mapped.jq" "$SKILL_MAPPING_CONFIG" >"$work/mapped" 2>"$work/jq.err"; then
-    echo "skill-mapping: cannot read agent_skills of $SKILL_MAPPING_CONFIG"
-    LC_ALL=C tr '\000-\010\013-\037\177' '?' <"$work/jq.err" | sed 's/^/  /'
-    return 1
-  fi
-  awk -v dir="$CLAUDE_SKILLS_DIR" '
-    index($0, dir) == 1 {
-      n = substr($0, length(dir) + 1)
-      sub(/\/$/, "", n)
-      if (n != "" && index(n, "/") == 0) print n
-    }' "$work/mapped" | LC_ALL=C sort -u >"$work/mapped-names" || return 1
-
-  : >"$work/listed" || return 1
-  skill_mapping_list_awk_program >"$work/list.awk" || return 1
-  awk -v names="$work/listed" -f "$work/list.awk" "$SKILL_MAPPING_LIST" >"$work/entries" || return 1
-
-  while IFS= read -r name; do
-    if grep -Fxq -- "$name" "$work/mapped-names" || grep -Fxq -- "$name" "$work/listed"; then continue; fi
-    echo "skill-mapping: $(claude_tracking_safe "$CLAUDE_SKILLS_DIR$name") is mapped to no agent and not listed in $SKILL_MAPPING_LIST"
-    echo "  map it in agent_skills of $SKILL_MAPPING_CONFIG and of governance/gsd-config-policy.json, or list it in $SKILL_MAPPING_LIST under the reason that no agent loads it (ADR-0004)"
-    findings=$((findings + 1))
-  done <"$work/skills"
-
-  while IFS=$tab read -r reason line name; do
-    shown=$(claude_tracking_safe "$name")
-    if ! grep -Fxq -- "$name" "$work/skills"; then
-      echo "skill-mapping: $SKILL_MAPPING_LIST:$line: $shown is not a tracked skill"
-      echo "  remove the entry"
-      findings=$((findings + 1))
-    elif grep -Fxq -- "$name" "$work/mapped-names"; then
-      echo "skill-mapping: $SKILL_MAPPING_LIST:$line: $shown is mapped in agent_skills of $SKILL_MAPPING_CONFIG"
-      echo "  remove the entry, or the mapping from both configuration files"
-      findings=$((findings + 1))
-    fi
-    if [[ $reason -eq 0 ]]; then
-      echo "skill-mapping: $SKILL_MAPPING_LIST:$line: $shown has no reason"
-      echo "  write the reason in comment lines directly above the entry"
-      findings=$((findings + 1))
-    fi
-  done <"$work/entries"
-
-  [[ $findings -eq 0 ]]
+  run_check claude-tracking
 }
 
 step_skill_mapping() {
-  (
-    work=$(mktemp -d "${TMPDIR:-/tmp}/skill-mapping.XXXXXX") || exit 1
-    trap 'rm -rf "$work"' EXIT
-    trap 'exit 130' INT
-    trap 'exit 143' TERM
-    skill_mapping_check "$work"
-  )
+  run_check skill-mapping
 }
 
 # The claude-md step. The sections of .claude/CLAUDE.md between GSD markers are written by `generate-claude-md` from
@@ -1420,62 +1024,8 @@ step_compose() {
   docker compose config --quiet
 }
 
-# Every tracked shell test runs, so a new scripts/**/test-*.sh joins the job without editing the workflow. Each test runs
-# in the environment of a GitHub Actions runner: the variables a runner exports to every step are set to decoys, so a
-# test that inherits one behaves the same on a workstation as in CI. The step also proves that no test inherits its
-# environment into a script of the repository. It starts every test with BASH_ENV pointing at a hook file. bash sources
-# that file in every process that inherits it, and `env -i` drops it, so only a script started with a cleared environment
-# never loads it. The hook installs a one-shot DEBUG trap: at the first command of the started script the trap removes
-# itself and, when the base name of `$0` ends in `.sh` and does not start with `test-`, appends the test and the script to
-# a log. A trap that fires at the first command sees the script path on macOS bash 3.2 as well, which has not set `$0` to
-# the script yet while it reads BASH_ENV. The step fails when a test fails or the log has a line, and prints one
-# `inherited environment: <test> started <script>` line per pair. Limits: the hook sees the scripts that a test starts
-# with bash, not scripts started by a script under test, and a test that removes BASH_ENV escapes it (docs/tooling.md,
-# Lint section). GH_TOKEN and GITHUB_TOKEN are never decoyed: no test sees a token.
 step_shell_tests() {
-  (
-    work=$(mktemp -d "${TMPDIR:-/tmp}/shell-tests.XXXXXX") || exit 1
-    trap 'rm -rf "$work"' EXIT
-    trap 'exit 130' INT
-    trap 'exit 143' TERM
-    hook=$work/bash-env-hook
-    log=$work/inherited-environment.log
-    tests=$work/tests.list
-    failed=0
-    # The hook is written from a quoted heredoc, because the trap text holds the `$0` that bash expands at run time. With
-    # extdebug a non-zero status of a DEBUG trap would skip the command, so the trap ends with `:`.
-    cat >"$hook" <<'HOOK'
-trap 'trap - DEBUG; case ${0##*/} in test-*) ;; *.sh) { printf "%s %s\n" "${LINT_HOOK_TEST-}" "$0" >>"${LINT_HOOK_LOG-/dev/null}"; } 2>/dev/null ;; esac; :' DEBUG
-HOOK
-    : >"$log" || exit 1
-    mkdir "$work/runner-temp" || exit 1
-    for name in output step-summary env path state; do
-      : >"$work/github-$name" || exit 1
-    done
-    git ls-files -z -- 'scripts/test-*.sh' 'scripts/*/test-*.sh' >"$tests" || exit 1
-    # The list comes in on descriptor 3 and a test reads an empty standard input, so no test can consume the list.
-    while IFS= read -r -d '' -u 3 test; do
-      env GITHUB_ACTIONS=true CI=true GITHUB_REPOSITORY=decoy/inherited \
-        GITHUB_SHA=fedcba9876543210fedcba9876543210fedcba98 GITHUB_BASE_REF=decoy-base GITHUB_HEAD_REF=decoy-head \
-        GITHUB_EVENT_NAME=decoy-event GITHUB_OUTPUT="$work/github-output" GITHUB_STEP_SUMMARY="$work/github-step-summary" \
-        GITHUB_ENV="$work/github-env" GITHUB_PATH="$work/github-path" GITHUB_STATE="$work/github-state" \
-        RUNNER_TEMP="$work/runner-temp" JAVA_HOME="$work/no-java" \
-        BASH_ENV="$hook" LINT_HOOK_LOG="$log" LINT_HOOK_TEST="$test" bash "$test" </dev/null || failed=1
-    done 3<"$tests"
-    if [[ -s $log ]]; then
-      failed=1
-      echo "shell-tests: a shell test started a script of the repository with an inherited environment."
-      echo "A test starts every script it runs with env -i and an explicit allowlist (docs/tooling.md#lint):"
-      while IFS= read -r line; do
-        script=${line#* }
-        case $script in
-        "$ROOT"/*) script=${script#"$ROOT"/} ;;
-        esac
-        printf 'inherited environment: %s started %s\n' "${line%% *}" "$script"
-      done <"$log" | sort -u
-    fi
-    exit "$failed"
-  )
+  run_check shell-tests
 }
 
 # resolve_token: GH_TOKEN, then GITHUB_TOKEN, then `gh auth token`, into TOKEN. Only the zizmor step passes it on.

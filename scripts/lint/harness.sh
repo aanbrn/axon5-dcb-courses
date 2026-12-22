@@ -305,6 +305,37 @@ called_tools() {
   awk '$0 !~ /^(docker compose version|gh auth token)/ {print $1}' "$1/calls.log" | tr '\n' ' ' | sed 's/ $//'
 }
 
+# claude_tracking_commit <repo> <message> [<path>...]: stages the paths, if any, and commits what is staged.
+claude_tracking_commit() {
+  local repo=$1 message=$2
+  shift 2
+  if [[ $# -gt 0 ]]; then git -C "$repo" add -- "$@"; fi
+  git -C "$repo" -c user.name=lint-test -c user.email=lint-test@example.invalid -c commit.gpgsign=false \
+    commit -q -m "$message"
+}
+
+# claude_tracking_env <name>: a fresh case directory in D whose repository tracks the fixture .gitignore and the skills
+# whole (SKILL.md and references/a.md) and only (SKILL.md).
+claude_tracking_env() {
+  D=$TMP/$1
+  make_env "$D"
+  mkdir -p "$D/repo/.claude/skills/whole/references" "$D/repo/.claude/skills/only"
+  cat >"$D/repo/.gitignore" <<'IGNORE'
+/.claude/*
+!/.claude/CLAUDE.md
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/whole/
+!/.claude/skills/only/
+/.claude/skills/only/*
+!/.claude/skills/only/SKILL.md
+IGNORE
+  printf -- '---\nname: whole\n---\n' >"$D/repo/.claude/skills/whole/SKILL.md"
+  printf 'reference\n' >"$D/repo/.claude/skills/whole/references/a.md"
+  printf -- '---\nname: only\n---\n' >"$D/repo/.claude/skills/only/SKILL.md"
+  claude_tracking_commit "$D/repo" "the fixture skills" .gitignore .claude/skills
+}
+
 # finish: the totals, and exit 1 when a case failed. It ends every lint test.
 finish() {
   echo
