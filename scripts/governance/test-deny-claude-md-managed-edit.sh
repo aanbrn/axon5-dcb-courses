@@ -2,15 +2,14 @@
 # SPDX-License-Identifier: MIT
 # Self-contained tests for deny-claude-md-managed-edit.sh (ADR-0028). Every case runs the real hook through env -i with an
 # explicit allowlist against throwaway CLAUDE.md files, and asserts that the hook denies an edit of the text between the
-# GSD markers with a reason that says where the text belongs, asks when it cannot tell, or stays silent. Two further
-# checks prove that the hook's map of where text belongs is the one of scripts/lint.sh and that .claude/settings.json
-# registers the hook exactly once.
+# GSD markers with a reason that says where the text belongs, asks when it cannot tell, or stays silent. Copies of the
+# hook run beside a missing or broken scripts/lib/claude-md-sections.sh. A further check proves that
+# .claude/settings.json registers the hook exactly once.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ROOT=$(cd "$SCRIPT_DIR/../.." && pwd)
 HOOK="$SCRIPT_DIR/deny-claude-md-managed-edit.sh"
-LINT="$ROOT/scripts/lint.sh"
 SETTINGS="$ROOT/.claude/settings.json"
 BASH_BIN=$(command -v bash)
 
@@ -321,21 +320,31 @@ undecided_output=$(env -i PATH="$PATH" HOME="$TMP/home" TMPDIR="$TMP/tmp" "$BASH
   <<<"$(edit_input "$MAIN" "Hand text first." "x")" 2>/dev/null) && undecided_code=0 || undecided_code=$?
 check "a copy that exits early asks and names the status" ask 'exit status 3' "$undecided_code" "$undecided_output"
 
-# --- the map of where text belongs is the one of lint.sh ---------------------------------------------------------------
+# --- the shared library -------------------------------------------------------------------------------------------------
 
-# extract_where <file>: the function claude_md_where, from its first line to the next line that is only a closing brace.
-extract_where() {
-  awk '/^claude_md_where\(\) \{$/ { inside = 1 } inside { print } inside && /^\}$/ { exit }' "$1" 2>/dev/null || true
+# copy_case <name> <deny|ask|none> <reason regex> <copy of the hook> <input JSON>: run_case for a copy of the hook, which
+# finds its library beside its own directory.
+copy_case() {
+  local name=$1 expectation=$2 reason=$3 copy=$4 input=$5 output code=0
+  output=$(env -i PATH="$PATH" HOME="$TMP/home" TMPDIR="$TMP/tmp" "$BASH_BIN" "$copy" <<<"$input" 2>/dev/null) ||
+    code=$?
+  check "$name" "$expectation" "$reason" "$code" "$output"
 }
-hook_where=$(extract_where "$HOOK")
-lint_where=$(extract_where "$LINT")
-if [[ -n $hook_where && $hook_where == "$lint_where" ]]; then
-  passed=$((passed + 1))
-  echo "ok   - claude_md_where is byte for byte the function of scripts/lint.sh"
-else
-  failed=$((failed + 1))
-  echo "FAIL - claude_md_where differs from the function of scripts/lint.sh, or one of them is missing"
-fi
+
+LONELY="$TMP/lonely/governance/deny-claude-md-managed-edit.sh"
+EMPTY_LIB="$TMP/empty-lib/governance/deny-claude-md-managed-edit.sh"
+mkdir -p "${LONELY%/*}" "${EMPTY_LIB%/*}" "$TMP/empty-lib/lib"
+cp "$HOOK" "$LONELY"
+cp "$HOOK" "$EMPTY_LIB"
+: >"$TMP/empty-lib/lib/claude-md-sections.sh"
+INSIDE=$(edit_input "$MAIN" "Generated project text." "Changed.")
+
+copy_case "a copy without the shared library asks for an edit inside a section" ask \
+  'scripts/lib/claude-md-sections\.sh' "$LONELY" "$INSIDE"
+copy_case "a copy without the shared library gives no decision for a file not named CLAUDE.md" none '' \
+  "$LONELY" "$(edit_input "$FX/docs/readme.md" "Looks generated" "Changed")"
+copy_case "a copy with an empty shared library asks for an edit inside a section" ask \
+  'scripts/lib/claude-md-sections\.sh' "$EMPTY_LIB" "$INSIDE"
 
 # --- the registration in .claude/settings.json -------------------------------------------------------------------------
 

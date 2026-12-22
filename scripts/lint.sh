@@ -59,6 +59,14 @@ readonly SCRIPT_DIR
 ROOT=${LINT_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}
 readonly ROOT
 
+# The generated sections of CLAUDE.md, shared with the CLAUDE.md hook. Loaded from the directory of this script, never
+# from LINT_ROOT, so a linted tree cannot supply it.
+# shellcheck source=/dev/null
+if ! source "$SCRIPT_DIR/lib/claude-md-sections.sh"; then
+  echo "lint: cannot load scripts/lib/claude-md-sections.sh" >&2
+  exit 1
+fi
+
 # The steps in CI order, and the binaries each one needs from mise. The docker and gh binaries are optional and handled
 # in their steps.
 readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking skill-mapping
@@ -79,8 +87,6 @@ readonly CLAUDE_MD=.claude/CLAUDE.md
 readonly GSD_PIN_FILE=governance/gsd-version
 readonly GSD_TOOLS=.claude/gsd-core/bin/gsd-tools.cjs
 readonly GSD_PACKAGE=@opengsd/gsd-core
-# The sections that generate-claude-md writes, and the profile section that it adds when a file has none.
-readonly CLAUDE_MD_SECTIONS=(project stack conventions architecture skills workflow profile)
 # The directories in which generate-claude-md looks for project skills.
 readonly CLAUDE_MD_SKILL_DIRS=(.claude/skills .agents/skills .cursor/skills .github/skills .codex/skills)
 # GSD writes and prunes the skill directories whose names start with this prefix, so they are never project content: the
@@ -614,32 +620,6 @@ step_skill_mapping() {
 # placeholder text), the generator fails, is missing or is of another version, the markers are malformed, a section is on
 # one side only, or an untracked skill would change the Project Skills table here and not in CI (docs/tooling.md#lint).
 
-# claude_md_where <section>: where the text of a section belongs.
-claude_md_where() {
-  case $1 in
-  project) echo ".planning/PROJECT.md (its title and the sections What This Is, Core Value and Constraints)" ;;
-  stack) echo ".planning/codebase/STACK.md" ;;
-  conventions) echo ".planning/codebase/CONVENTIONS.md" ;;
-  architecture) echo ".planning/codebase/ARCHITECTURE.md" ;;
-  skills) echo "the description in the front matter of each skill's SKILL.md" ;;
-  workflow) echo "GSD's built-in text, which this repository cannot edit" ;;
-  profile) echo "GSD's placeholder, because a generated profile describes a person and stays out of the repository" ;;
-  *) echo "not a section of generate-claude-md" ;;
-  esac
-}
-
-# claude_md_source <section>: the file that generate-claude-md reads for a section.
-claude_md_source() {
-  case $1 in
-  project) echo .planning/PROJECT.md ;;
-  stack) echo .planning/codebase/STACK.md ;;
-  conventions) echo .planning/codebase/CONVENTIONS.md ;;
-  architecture) echo .planning/codebase/ARCHITECTURE.md ;;
-  skills) echo "a SKILL.md in one of the skill directories" ;;
-  *) echo "none" ;;
-  esac
-}
-
 # claude_md_node <GSD_HOME> <node arguments>...: node, in an environment of PATH, HOME and the given GSD_HOME only.
 claude_md_node() {
   env -i PATH="$PATH" HOME="${HOME-}" GSD_HOME="$1" node "${@:2}"
@@ -710,8 +690,8 @@ claude_md_sections() {
 
 # claude_md_check <work directory>: the whole step; prints what is wrong and returns 1, or prints one line and returns 0.
 claude_md_check() {
-  local work=$1 pin tools common main_root identity package version skill dir path name names known k status action
-  local fallback left right message diff_text count=0 failures=0
+  local work=$1 pin tools common main_root identity package version skill dir path name names sections known status
+  local action fallback origin place left right message diff_text count=0 failures=0
 
   if [[ ! -f $CLAUDE_MD ]]; then
     echo "claude-md: $CLAUDE_MD is missing"
@@ -800,16 +780,18 @@ claude_md_check() {
   fi
   if [[ -n $fallback ]]; then
     while IFS= read -r name; do
-      echo "claude-md: section $name fell back to GSD's placeholder text because its source is missing: $(claude_md_source "$name")"
+      origin=$(claude_md_source "$name") || return 1
+      echo "claude-md: section $name fell back to GSD's placeholder text because its source is missing: $origin"
     done <<<"$fallback"
     return 1
   fi
   claude_md_sections "$work/copy.md" "$work/generated" "generate-claude-md output" || return 1
 
   # Every section of the known set and every section that either file holds, once and in alphabetical order.
+  sections=$(claude_md_section_names) || return 1
   names=$(
     {
-      printf '%s\n' "${CLAUDE_MD_SECTIONS[@]}"
+      printf '%s\n' "$sections"
       for path in "$work/committed"/* "$work/generated"/*; do
         if [[ -e $path ]]; then echo "${path##*/}"; fi
       done
@@ -817,9 +799,7 @@ claude_md_check() {
   )
   while IFS= read -r name; do
     known=false
-    for k in "${CLAUDE_MD_SECTIONS[@]}"; do
-      if [[ $k == "$name" ]]; then known=true; fi
-    done
+    case $'\n'$sections$'\n' in *$'\n'"$name"$'\n'*) known=true ;; esac
     left=$work/committed/$name
     right=$work/generated/$name
     if [[ ! -e $left && ! -e $right ]]; then continue; fi
@@ -838,7 +818,8 @@ claude_md_check() {
     fi
     echo "claude-md: section $name $message"
     printf '%s\n' "$diff_text"
-    echo "where it belongs: $(claude_md_where "$name")"
+    place=$(claude_md_where "$name") || return 1
+    echo "where it belongs: $place"
     failures=$((failures + 1))
   done <<<"$names"
   if [[ $failures -gt 0 ]]; then

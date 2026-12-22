@@ -22,7 +22,9 @@
 #
 # It does not source hook-common.sh, whose answers speak of governed paths. It has its own small protocol of the same
 # shape: a decided flag, a fixed JSON ask for when jq is missing, and an EXIT trap that turns an undecided exit into an
-# ask. Everything runs under bash 3.2, the bash macOS ships, and jq 1.7, the jq that macOS ships.
+# ask. It does source scripts/lib/claude-md-sections.sh, which holds the section table that scripts/lint.sh reads too,
+# only for a file named CLAUDE.md, and asks when it cannot load or use that file. Everything runs under bash 3.2, the
+# bash macOS ships, and jq 1.7, the jq that macOS ships.
 set -uo pipefail
 export LC_ALL=C
 unset CDPATH
@@ -38,20 +40,6 @@ readonly STATIC_ASK
 readonly REASON_PREFIX='CLAUDE.md guard (ADR-0028): '
 # The most symbolic links followed for one path before the hook gives up and asks.
 readonly MAX_LINK_HOPS=40
-
-# claude_md_where <section>: where the text of a section belongs.
-claude_md_where() {
-  case $1 in
-  project) echo ".planning/PROJECT.md (its title and the sections What This Is, Core Value and Constraints)" ;;
-  stack) echo ".planning/codebase/STACK.md" ;;
-  conventions) echo ".planning/codebase/CONVENTIONS.md" ;;
-  architecture) echo ".planning/codebase/ARCHITECTURE.md" ;;
-  skills) echo "the description in the front matter of each skill's SKILL.md" ;;
-  workflow) echo "GSD's built-in text, which this repository cannot edit" ;;
-  profile) echo "GSD's placeholder, because a generated profile describes a person and stays out of the repository" ;;
-  *) echo "not a section of generate-claude-md" ;;
-  esac
-}
 
 # answer <ask|deny> <reason>: prints one JSON object with the decision and the reason, and exits 0.
 answer() {
@@ -256,6 +244,16 @@ WRITTEN_NAME=$(fold "${FILE_PATH##*/}") || ask "the hook could not fold the file
 TARGET_NAME=$(fold "${TARGET##*/}") || ask "the hook could not fold the file name of $TARGET to lower case."
 [[ $WRITTEN_NAME == claude.md || $TARGET_NAME == claude.md ]] || no_decision
 
+# The section table is shared with scripts/lint.sh. It is loaded only here, so every other edit leaves above after
+# reading the file name.
+readonly LIBRARY=scripts/lib/claude-md-sections.sh
+SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || SCRIPT_DIR=''
+# shellcheck source=/dev/null
+if [[ -z $SCRIPT_DIR ]] || ! source "$SCRIPT_DIR/../lib/claude-md-sections.sh"; then
+  ask "the hook could not load $LIBRARY, so it asks. Confirm that this $TOOL does not change the text between the GSD \
+markers of $FILE_PATH."
+fi
+
 if [[ -e $TARGET ]]; then
   [[ -f $TARGET && -r $TARGET ]] || ask "$TARGET is not a regular readable file, so the hook cannot read its text."
   READ_PATH=$TARGET
@@ -305,7 +303,9 @@ SKILL.md."
     [[ $COUNT -eq 1 ]] || NOUN=sections
     WHERE=''
     while IFS= read -r NAME; do
-      WHERE+="${WHERE:+; }$NAME: $(claude_md_where "$NAME")"
+      PLACE=$(claude_md_where "$NAME") || ask "the hook could not use $LIBRARY, so it asks. This $TOOL changes the text \
+between the GSD markers of $NOUN $SECTIONS in $FILE_PATH."
+      WHERE+="${WHERE:+; }$NAME: $PLACE"
     done <<<"$(jq -r '.changed[]' <<<"$RESULT")"
     deny "this $TOOL would change the text between the GSD markers of $NOUN $SECTIONS in $FILE_PATH. That text is \
 written only by generate-claude-md, and the claude-md lint step fails on any other text there. Where the text of each \
