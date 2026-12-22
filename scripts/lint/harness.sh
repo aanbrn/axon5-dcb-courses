@@ -336,6 +336,18 @@ IGNORE
   claude_tracking_commit "$D/repo" "the fixture skills" .gitignore .claude/skills
 }
 
+# `write_md <repo> <path> <text>...` writes one file with one line per argument after the heading line and a blank line,
+# so the first text line is line 3.
+write_md() {
+  local file=$1/$2
+  shift 2
+  mkdir -p "$(dirname "$file")"
+  {
+    printf '# Fixture\n\n'
+    printf '%s\n' "$@"
+  } >"$file"
+}
+
 # finish: the totals, and exit 1 when a case failed. It ends every lint test.
 finish() {
   echo
