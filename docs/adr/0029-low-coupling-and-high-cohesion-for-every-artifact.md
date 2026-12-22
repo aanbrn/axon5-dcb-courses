@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-21"
+date: "2026-12-22"
 decision-makers:
   [
     "repository author (quick task 261214-ssv, 2026-12-14)",
@@ -281,10 +281,10 @@ the reason.
 Four checks and one review question:
 
 - The `link-cycles` step, run in the CI Lint job and locally with `mise x -- scripts/lint.sh`. Its fixture cases in
-  `scripts/test-lint.sh` cover each link form, the record class entry by entry and the generated sections.
+  `scripts/lint/test-link-cycles.sh` cover each link form, the record class entry by entry and the generated sections.
 - The `claude-md-citations` step, run in the CI Lint job and locally with `mise x -- scripts/lint.sh`. Its fixture cases
-  in `scripts/test-lint.sh` cover a planted citation, a wrapped name, the bold names, a generated name and the allowed
-  mentions of the file.
+  in `scripts/lint/test-claude-md-citations.sh` cover a planted citation, a wrapped name, the bold names, a generated
+  name and the allowed mentions of the file.
 - `PackageCycleArchitectureTest`, run by `check` through the `architectureTest` suite of `:code-rules`. Its planted
   cases prove that it finds a ring and keeps source sets apart, and it asserts that its graph holds the sources of the
   backend, tooling and build-logic modules.
@@ -411,6 +411,10 @@ A "no" is a finding. It is never a verdict on whether a text is clear, which the
   skills cited rules of a file that every session already reads, which adds nothing and makes the one-way relation
   between the file and a skill two-way, and a planned change was about to add one more. No decision of the link check or
   of the code checks changed.
+- Updated on 2026-12-22 (quick task 261222-n01): no decision changed. The `link-cycles` and `claude-md-citations` checks
+  moved from `scripts/lint.sh` into `scripts/lint/link-cycles.sh` and `scripts/lint/claude-md-citations.sh`, which the
+  steps of the same names run, and their fixture cases into `scripts/lint/test-link-cycles.sh` and
+  `scripts/lint/test-claude-md-citations.sh`.
 - Revisit when an artifact kind appears that the three link forms cannot see, or when a record class entry stops being
   a citation-only file. Revisit the code check when Kotlin code names a declaration of another package by its full name
   instead of an import, when Konsist gains a cycle assertion of its own, or when a second JVM language joins the

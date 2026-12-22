@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-13"
+date: "2026-12-22"
 decision-makers: ["repository author (quick tasks 261213-sp9 and 261213-v8a, 2026-12-13)"]
 ---
 
@@ -117,7 +117,7 @@ Three sub-decisions shaped this:
 ### Confirmation
 
 - The `claude-md` step of `scripts/lint.sh`, run before every push and in the Lint job, with its cases in
-  `scripts/test-lint.sh` and the check of the fetch step.
+  `scripts/lint/test-claude-md.sh`, and the check of the fetch step in `scripts/test-lint.sh`.
 - `scripts/governance/test-deny-claude-md-managed-edit.sh` for the hook and its registration, run by the `shell-tests`
   step of `scripts/lint.sh`.
 - The bullet "Generated sections." in Working Rules of `.claude/CLAUDE.md`.
@@ -167,5 +167,9 @@ Three sub-decisions shaped this:
   ([ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md), rule 2). The hook splits a file with the `awk`
   splitter of that file instead of a `jq` copy, loads it only for a file named `CLAUDE.md`, and asks when it cannot load
   or use it or when a text holds a NUL byte. The entry `scripts/lib/**` of `governance/governed-paths.txt` governs it.
+- Updated on 2026-12-22 (quick task 261222-n01): no decision changed. The `claude-md` check moved from
+  `scripts/lint.sh` into `scripts/lint/claude-md.sh`, which the `claude-md` step runs, and its cases into
+  `scripts/lint/test-claude-md.sh`. The sourced file of the sections is now read by the `claude-md`,
+  `claude-md-citations` and `link-cycles` checks under `scripts/lint/` and by the hook.
 - Revisit when GSD ships a way to keep hand text inside a managed section or the fingerprint of UP-0034, or when the
   sections move to link mode once UP-0022 is fixed. The rule still covers the generated import lines then.
