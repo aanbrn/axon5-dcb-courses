@@ -9,23 +9,25 @@ last_mapped_at: 2026-12-06
 ## Test Framework
 
 **Runner:**
-- JUnit 6.1.3 (Jupiter on the JUnit Platform), version `junit` in `gradle/libs.versions.toml`. The convention plugin
+- JUnit (Jupiter on the JUnit Platform), version `junit` in `gradle/libs.versions.toml`. The convention plugin
   sets it with `useJUnitJupiter(libs.versions.junit)` on every suite
   (`build-logic/src/main/kotlin/courses.test-suites.gradle.kts`).
-- Axon `AxonTestFixture` (`org.axonframework:axon-test`, at the catalog's `axon` version, 5.4.3)
+- Axon `AxonTestFixture` (`org.axonframework:axon-test`, at the catalog's `axon` version)
   with the Kotlin `whenever()` helper (`org.axonframework.extension.kotlin.test.whenever`, from `axon-kotlin-test`) for
   given-when-then decision tests.
-- Konsist 1.0.0-beta.1 for architecture tests (`backend/architecture-rules`, `tooling/code-rules`).
+- Konsist (catalog key `konsist`) for architecture tests (`backend/architecture-rules`, `tooling/code-rules`).
 - Gradle TestKit for build-logic functional tests
   (`build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/GradleFixture.kt`).
 - Spring Boot test (`@SpringBootTest`, `ApplicationContextRunner`) for the service context.
-- Testcontainers 2.0.5 with `axoniq-testcontainer` behind the shared environments of `:test-support`.
+- Testcontainers (catalog key `testcontainers`) with `axoniq-testcontainer` behind the shared environments of
+  `:test-support`.
 - Plain Bash self-tests for shell scripts (`scripts/**/test-*.sh`).
 - The Kotest runner is not used. Kotest provides assertions and property testing only.
 
 **Assertion Library:**
-- Kotest assertions 6.2.7 (`io.kotest.matchers.*`): `shouldBe`, `shouldHaveSize`, `shouldContain`, `shouldBeEmpty`,
-  `shouldBeInstanceOf<T>()`, `shouldNotBeNull()`, `shouldBeIn`, `shouldBeTrue()`, `withClue`, `shouldThrow<T>`.
+- Kotest assertions (catalog key `kotest`, `io.kotest.matchers.*`): `shouldBe`, `shouldHaveSize`, `shouldContain`,
+  `shouldBeEmpty`, `shouldBeInstanceOf<T>()`, `shouldNotBeNull()`, `shouldBeIn`, `shouldBeTrue()`, `withClue`,
+  `shouldThrow<T>`.
 - Kotest property testing (`io.kotest.property.checkAll`, `Arb`).
 - Awaitility for results that arrive eventually.
 - Every suite gets `kotest-assertions-core`, `kotest-property` and `awaitility` from `courses.test-suites`, so no module
@@ -461,8 +463,8 @@ val ids = inParallel(THREADS) { List(ROUNDS / THREADS) { CourseId.random() } }.f
 - Declare another module's types that the public signatures of a fixture use with `testFixturesApi`, otherwise the
   consuming suites do not compile (`backend/command-service/build.gradle.kts` exposes `axon-eventsourcing`,
   `:contracts-events` and `axon-test` this way).
-- Test fixtures hold only test helpers (ADR-0010, `checkTestFixtures`). Document fixtures with full KDoc: detekt does
-  not exempt `testFixtures`.
+- What test fixtures may hold: the test fixtures rule of Build Rules in `.claude/CLAUDE.md` (ADR-0010,
+  `checkTestFixtures`). Document fixtures with full KDoc: detekt does not exempt `testFixtures`.
 - Shared container environments live in `main` of `:test-support`, one lazy container per JVM:
   `AxonServerEnvironment.address` (DCB context, dev mode, reuse opt-in locally) and `PostgresEnvironment`
   (`backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/AxonServerEnvironment.kt`,
@@ -480,12 +482,12 @@ val ids = inParallel(THREADS) { List(ROUNDS / THREADS) { CourseId.random() } }.f
 
 ## Coverage
 
-**Requirements:** Kover 0.9.11 instruments every test task of a module (`courses.test-suites.gradle.kts`). The root
-project merges the reports of `:contracts-kernel`, `:contracts-events`, `:contracts-commands`, `:contracts-queries`,
-`:serialization-jackson` and `:command-service` (`build.gradle.kts`) and enforces:
-- whole backend: at least 80 % of lines and 70 % of branches (`koverVerify`);
-- high tier (`command.slice.*`, `command.capture.*`, `command.retry.*`, `command.idempotency.*`, `KotlinTagResolver`,
-  and the kernel value types and IDs): at least 95 % of lines and 90 % of branches (`checkCoverageTiers`).
+**Requirements:** Kover (catalog key `kover`) instruments every test task of a module
+(`courses.test-suites.gradle.kts`). The root project merges the reports of `:contracts-kernel`, `:contracts-events`,
+`:contracts-commands`, `:contracts-queries`, `:serialization-jackson` and `:command-service` (`build.gradle.kts`) and
+enforces:
+- whole backend: the line and branch bounds `ALL_LINE` and `ALL_BRANCH` (`koverVerify`);
+- high tier, the classes of `HIGH_TIER_CLASSES`: the bounds `HIGH_LINE` and `HIGH_BRANCH` (`checkCoverageTiers`).
 
 Bounds and exclusions live only in
 `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt` (`HIGH_LINE`, `HIGH_BRANCH`,

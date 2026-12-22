@@ -17,6 +17,8 @@ files:
   - .planning/codebase/TESTING.md:18
   - .planning/codebase/TESTING.md:22
   - .claude/skills/write-codebase-map/SKILL.md
+completed: 2026-12-22
+status: completed
 ---
 
 ## Problem
@@ -42,3 +44,16 @@ Name the catalog key or pin file instead of each number, and cite the tooling pa
 
 Verification: a grep for `[0-9]+\.[0-9]+\.[0-9]+` over `.planning/codebase/*.md` finds only ports, line numbers and
 dated records; `mise x -- scripts/lint.sh` (claude-md step). Size M.
+
+## Outcome
+
+Done in quick task 261222-gpi (2026-12-22) on the branch `gsd/phase-4-claude-md-and-map-owners`. `STACK.md`,
+`INTEGRATIONS.md`, `TESTING.md`, `CONVENTIONS.md`, `CONCERNS.md` and `ARCHITECTURE.md` of the codebase map name the
+catalog key or the pin file instead of each version, and `STACK.md` cites the Planned tools section of
+`docs/tooling.md` instead of copying its list. The map also names the owners of the other copied values instead of
+the values: `docs/adr/` and `docs/upstream/` instead of record ranges (`STACK.md`, `STRUCTURE.md`), the bound
+constants of `CoverageTiers.kt` instead of the coverage percentages (`STACK.md`, `TESTING.md`), and
+`governance/dependency-licences.json` instead of its licence lists (`STACK.md`). Section 5 of the `write-codebase-map`
+skill records the rule, so the next map refresh keeps it. A grep for three-part versions over the map finds only the
+addresses of port bindings and the quoted upstream markers of `CONVENTIONS.md`. The plan and the summary are in
+`.planning/quick/261222-gpi-the-hand-written-part-of-claude-claude-m/`.
