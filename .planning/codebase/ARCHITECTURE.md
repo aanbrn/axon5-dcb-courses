@@ -232,7 +232,7 @@ class CourseCreationDecision @ForcedEntityCreator constructor(@InjectEntityId pr
 **Local infrastructure:**
 - Location: `compose.yaml` (includes `compose/infra.yaml` with `compose/versions.env`)
 - Triggers: `docker compose up -d --wait`
-- Responsibilities: Axon Server (`AXONIQ_AXONSERVER_STANDALONE_DCB=true`, ports 8024/8124 on 127.0.0.1), PostgreSQL 18 with per-service databases from `compose/postgres/init/01-service-databases.sh`, and the optional `probe` profile.
+- Responsibilities: Axon Server (`AXONIQ_AXONSERVER_STANDALONE_DCB=true`, ports 8024/8124 on 127.0.0.1), PostgreSQL (catalog entry `image-postgres`) with per-service databases from `compose/postgres/init/01-service-databases.sh`, and the optional `probe` profile.
 
 **Build tools:**
 - `./gradlew build`: every module's `check`, including all test suites, coverage rules and governance checks.

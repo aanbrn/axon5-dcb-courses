@@ -29,10 +29,10 @@ axon5-dcb-courses/
 ├── compose.yaml                     # local runtime entry point (includes compose/infra.yaml)
 ├── compose/                         # infra.yaml, versions.env (generated), postgres/init scripts
 ├── docs/
-│   ├── adr/                         # ADR-0001..0027 (MADR)
+│   ├── adr/                         # ADRs (MADR)
 │   ├── catalogues/                  # generated business-rules.md, rejection-codes.md
 │   ├── event-model/                 # one page + .mmd + light/dark SVG per command, overview board
-│   ├── upstream/                    # UP-0001..0021 upstream records (ADR-0013)
+│   ├── upstream/                    # upstream records (ADR-0013)
 │   ├── templates/                   # adr, doc-page, event-model-slice, upstream-issue, upstream-record
 │   └── quick-start.md, tooling.md, performance.md
 ├── config/                          # detekt (detekt.yml, stale-suppression-variants.yml), spotless headers, vale styles
@@ -43,7 +43,7 @@ axon5-dcb-courses/
 ├── .qodana/                         # Qodana profile, entry points, Axon plugin properties
 ├── .planning/                       # GSD planning artifacts (phases, quick, research, spikes, codebase)
 ├── .claude/                         # tracked: settings.json, CLAUDE.md, skills (ADR-0014, ADR-0043)
-├── LICENSES/, REUSE.toml, NOTICE    # REUSE licensing (MIT code, Apache-2.0 vendored)
+├── LICENSES/, REUSE.toml, NOTICE    # REUSE licensing
 ├── settings.gradle.kts              # project list + projectDir mapping
 ├── build.gradle.kts                 # root: courses.root, courses.governance, courses.coverage, kover aggregation
 ├── mise.toml, mise.lock, .mise/locks# pinned CLI tools

@@ -41,7 +41,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
   The CI job `upstream-records` (`.github/workflows/ci.yml:565`) flags workarounds that a dependency bump may have made removable.
 
 **Axon's retry chain still hangs on a retry whose dispatch throws (UP-0026):**
-- Issue: `AsyncRetryScheduler` never completes the result when the dispatcher *throws* instead of returning a failed stream. UP-0026 records it, and its fix #5380 is merged into `main` for 5.5.0 only: its milestone is "Release 5.5.0", and 5.4.3 does not contain it. The project's decorator treats a thrown failure like a returned one through `FutureUtils.runFailing` (`ConflictRetry.kt`). Axon's chain does not.
+- Issue: `AsyncRetryScheduler` never completes the result when the dispatcher *throws* instead of returning a failed stream. UP-0026 records it and the release that brings its fix #5380. The project's decorator treats a thrown failure like a returned one through `FutureUtils.runFailing` (`ConflictRetry.kt`). Axon's chain does not.
 - Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`, `docs/upstream/0026-retry-dispatcher-throw-never-completes.md`, `docs/upstream/0021-stacked-message-stream-lost-callback.md` (step 3 of "How to verify removal")
 - Impact: If `RetryingCommandBus` with `AsyncRetryScheduler` is restored before a release that contains #5380, callers can wait forever.
 - Fix approach: Do not restore Axon's chain before a release that meets the Removal criteria of UP-0026. The case "a conflict that the bus throws instead of returning is retried like a returned one" (`backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetryTest.kt`) stays as the gate.
@@ -108,7 +108,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 ## Security Considerations
 
 **No static security analysis of Kotlin:**
-- Risk: CodeQL analyses only `actions`, because its Kotlin extractor finds no sources in this Kotlin 2.4.21 build (UP-0010). No taint or injection analysis runs on Kotlin. Qodana and detekt cover quality, not security dataflow.
+- Risk: CodeQL analyses only `actions`, because its Kotlin extractor finds no sources in this Kotlin build (UP-0010). No taint or injection analysis runs on Kotlin. Qodana and detekt cover quality, not security dataflow.
 - Files: `.github/workflows/codeql.yml:30-45`, `docs/upstream/0010-codeql-kotlin-extractor.md`, `.planning/seeds/SEED-261128-30k-kotlin-sast-and-snyk-decision.md`
 - Current mitigation: The services take no external input yet. The BFF in Phase 5 will be the first.
 - Recommendations: Close the gap before the BFF exposes REST endpoints, either in Phase 6 (CICD-05) or earlier.
@@ -218,7 +218,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 **The container image rule scans text and misses an image held in a variable:**
 - Files: `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/ContainerImageArchitectureTest.kt`
-- Why fragile: INFRA-09 forbids a container image named in a source. The rule masks comments and string contents, then matches the text of `DockerImageName.parse(` or a `*Container(` constructor with a string literal as its first argument. An image name assigned to a variable first and passed on later is not caught. Konsist 1.0.0-beta.1 has no call-expression model that would see the argument.
+- Why fragile: INFRA-09 forbids a container image named in a source. The rule masks comments and string contents, then matches the text of `DockerImageName.parse(` or a `*Container(` constructor with a string literal as its first argument. An image name assigned to a variable first and passed on later is not caught. Konsist (catalog key `konsist`) has no call-expression model that would see the argument.
 - Safe modification: Replace the text scan with a check over compiled classes that follows the calls and their arguments, as `IdentifierArchitectureTest` does for the identifier rules (`backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt`).
 - Test coverage: The four tests of the rule cover the literal forms and the masking of comments, strings and globs. None covers an image held in a variable.
 
@@ -242,7 +242,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 ## Dependencies at Risk
 
 **Pre-release static analysis tools:**
-- Risk: detekt `2.0.0-alpha.6` and Konsist `1.0.0-beta.1` (`gradle/libs.versions.toml:8,26`) are pre-releases. detekt also has open gaps. It does not apply compiler plugins to Gradle `Action` lambdas (UP-0016, ten markers in `build-logic/src/main/kotlin/**`), and it does not resolve precompiled script plugins (UP-0017).
+- Risk: the catalog keys `detekt` and `konsist` (`gradle/libs.versions.toml`) pin pre-releases. detekt also has open gaps. It does not apply compiler plugins to Gradle `Action` lambdas (UP-0016, ten markers in `build-logic/src/main/kotlin/**`), and it does not resolve precompiled script plugins (UP-0017).
 - Impact: A breaking alpha or beta change can block the build, because every Kotlin compilation runs detekt with type resolution.
 - Migration plan: Keep the pin and let Renovate bump it after its cooldown. The fallback is `allWarningsAsErrors` plus ktfmt plus Konsist rules.
 
@@ -251,10 +251,10 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Impact: The licence model limits use beyond development, CI and demos. A change in the terms could break the quick start.
 - Migration plan: Revisit ADR-0005 when Axoniq changes the unregistered window or the licence model.
 
-**Axon Framework 5.4.x paired with Spring Boot 4.1.3:**
-- Risk: Axon builds against Boot 3.5 and only tests against Boot 4. Boot 4.1.0 is known to break Axon handler registration.
+**Axon Framework paired with Spring Boot (catalog keys `axon` and `spring-boot`):**
+- Risk: Axon builds against an older Spring Boot line than the catalog's and covers the newer lines only in its compatibility matrix, and one Boot release broke Axon handler registration (`.planning/research/STACK.md`).
 - Impact: A Boot bump can break Axon wiring at runtime.
-- Migration plan: Bump Boot and Axon only together with the full integration suite. Move to Boot 4.2.x only after 4.2.1 and an Axon compatibility check.
+- Migration plan: Bump Boot and Axon only together, with the full integration suite and an Axon compatibility check. The Spring Boot rules of `renovate.json5` hold back a release that the author decided to skip.
 
 ## Missing Critical Features
 

@@ -52,3 +52,12 @@ the hand-written part of `.claude/CLAUDE.md`. When an ADR says that a rule moved
 A list of the repository's project skills is a mention, so cite ADR-0043, which owns which skills the repository holds,
 and list none (ADR-0029, choosing the direction of a link). A line that uses a rule a skill owns cites that skill like
 any other owner.
+
+## 5. Name the owner of a version or a value
+
+Name the owner of a version instead of the number: its catalog key in `gradle/libs.versions.toml`, or the file that
+pins it (INFRA-09), such as `.java-version`, `gradle/wrapper/gradle-wrapper.properties`, `governance/gsd-version`,
+`qodana.yaml` or the action pin of a workflow. Name the file and the setting that own any other value instead of
+copying it, such as a coverage bound, the allowed licences or the ADRs that exist. A copied value goes stale with the
+next change of its owner (ADR-0029, rule 2). A release that an upstream record or an ADR is about, such as the release
+that fixed a defect, is cited by the record's ID. A quoted code comment stays word for word, its numbers included.

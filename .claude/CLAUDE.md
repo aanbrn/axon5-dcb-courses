@@ -32,46 +32,43 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Bash - repository scripts under `scripts/` (`scripts/doctor.sh`, `scripts/qodana.sh`, `scripts/format-staged.sh`,
 - YAML - Spring config (`backend/command-service/src/main/resources/application.yml`), Compose (`compose.yaml`,
 - JSON - golden event files (`backend/serialization-jackson/src/test/resources/golden/events/*-v1.json`), governance
-- Markdown + Mermaid - docs (`docs/**`), ADRs (`docs/adr/0001..0027-*.md`), upstream records (`docs/upstream/*.md`),
+- Markdown + Mermaid - docs (`docs/**`), ADRs (`docs/adr/*.md`), upstream records (`docs/upstream/*.md`),
 - TypeScript / React - Not detected. No `frontend/` directory and no `package.json` exist; `settings.gradle.kts`
 
 ## Runtime
-
-- JDK 25 - single source of truth `.java-version` (contents `25`). `courses.kotlin-library` reads it into
-- Node.js 26 - single source `.nvmrc` (contents `26`). Used only to run Prettier inside Spotless; checked by the
+- JDK - single source of truth `.java-version`. `courses.kotlin-library` reads it into
+- Node.js - single source `.nvmrc`. Used only to run Prettier inside Spotless; checked by the
 - Test JVMs run with `--enable-native-access=ALL-UNNAMED` (grpc-netty-shaded and JNA load native code), set in
 - Gradle via wrapper (`gradle/wrapper/gradle-wrapper.properties`, `distributionSha256Sum` pinned,
 - mise (`mise.toml`, its `min_version`) installs every CLI tool with `locked = true`; per-platform checksums
 - Lockfile: `mise.lock` present. Gradle dependency locking and `gradle/verification-metadata.xml`: not present.
-- pnpm: Not detected (no `package.json`; `docs/tooling.md` lists it as "not yet pinned (Phase 5)").
-
+- pnpm: Not detected (no `package.json`).
 ## Frameworks
-
-- Spring Boot 4.1.3 - application framework of `:command-service`
+- Spring Boot (catalog key `spring-boot`) - application framework of `:command-service`
 - Spring WebFlux (`spring-boot-starter-webflux`) - serves only the actuator endpoints of `:command-service`, no servlet
 - Spring Boot Actuator (`spring-boot-starter-actuator`) - `health` endpoint with liveness/readiness probes only
-- Axon Framework 5.4.3 (OSS, `org.axonframework:axon-framework-bom`) - `axon-messaging`, `axon-eventsourcing`,
-- Axoniq Framework 5.4.3 (`io.axoniq.framework:axoniq-framework-bom`, shares the `axon` version key) -
-- Jackson 3.3.0 (`tools.jackson`), aligned through `jackson-bom` in `platform/build.gradle.kts` (INFRA-11, ADR-0045) -
-- JUnit 6.1.3 (`junit-bom`) - test platform for every suite, `useJUnitJupiter(libs.versions.junit)`.
-- Kotest 6.2.7 - `kotest-assertions-core` and `kotest-property` only (no Kotest runner).
+- Axon Framework (OSS, `org.axonframework:axon-framework-bom`, catalog key `axon`) - `axon-messaging`,
+- Axoniq Framework (`io.axoniq.framework:axoniq-framework-bom`, shares the `axon` version key) -
+- Jackson (`tools.jackson`, catalog key `jackson`), aligned through `jackson-bom` in `platform/build.gradle.kts`
+- JUnit (`junit-bom`, catalog key `junit`) - test platform for every suite, `useJUnitJupiter(libs.versions.junit)`.
+- Kotest (catalog key `kotest`) - `kotest-assertions-core` and `kotest-property` only (no Kotest runner).
 - Axon `axon-test` (`AxonTestFixture`) and `axon-kotlin-test` - given/when/then for decisions
-- Testcontainers 2.0.5 (`testcontainers`, `testcontainers-postgresql`) + `axoniq-testcontainer` - container singletons
+- Testcontainers (catalog key `testcontainers`) + `axoniq-testcontainer` - container singletons in
 - Awaitility (Boot-managed) - eventual-consistency polling, added to every suite by `courses.test-suites`.
 - Spring Boot test starter - `componentTest` and `integrationTest` suites of `:command-service`.
-- Konsist 1.0.0-beta.1 - architecture rules in the `architectureTest` suites of `:architecture-rules`
+- Konsist (catalog key `konsist`) - architecture rules in the `architectureTest` suites of `:architecture-rules`
 - Gradle TestKit - functional tests of `build-logic` (`build-logic/src/functionalTest/**`), run in four balanced
 - Test levels are Gradle JVM Test Suites: `test`, `componentTest`, `integrationTest` (`courses.test-suites`) and
 - Gradle convention plugins in included build `build-logic/`: `courses.settings`, `courses.root`, `courses.governance`,
 - Spotless (catalog keys `spotless`, `ktfmt`, `prettier`) - ktfmt in `kotlinlangStyle` for `*.kt`/`*.kts`, Prettier for
 - detekt (catalog key `detekt`, plugin `dev.detekt`) - type-resolved analysis on every compilation, config
 - Dokka (catalog key `dokka`) - KDoc HTML with `failOnWarning`, wired into `check`.
-- Kover 0.9.11 - per-module coverage of every suite; root aggregation in `build.gradle.kts` and tier thresholds in
-- CycloneDX Gradle plugin 3.6.1 - per-module SBOM of runtime classpaths feeding `checkDependencyLicences`
-- Foojay resolver 1.0.0 - JDK toolchain download.
-- Qodana JVM Community 2026.3 (`jetbrains/qodana-jvm-community:2026.3@sha256:...`, pinned only in `qodana.yaml`) with
-- Mermaid CLI 12.0.1 container (`image-mermaid-cli` in the catalog) - `renderDiagrams` / `checkDiagrams` root tasks
-- gradle-profiler 0.26.0 - manual benchmark scenarios in `performance.scenarios`, results in `docs/performance.md`.
+- Kover (catalog key `kover`) - per-module coverage of every suite; root aggregation in `build.gradle.kts` and the
+- CycloneDX Gradle plugin (catalog key `cyclonedx`) - per-module SBOM of runtime classpaths feeding
+- Foojay resolver (catalog key `foojay`) - JDK toolchain download.
+- Qodana JVM Community (image `jetbrains/qodana-jvm-community`, tag and digest pinned only in `qodana.yaml`) with
+- Mermaid CLI container (catalog key `image-mermaid-cli`) - `renderDiagrams` / `checkDiagrams` root tasks
+- gradle-profiler (`github:gradle/gradle-profiler` in `mise.toml`) - manual benchmark scenarios in
 - lefthook (`mise.toml`) pre-commit hook (`lefthook.yml`): `scripts/format-staged.sh`, gitleaks, reuse, typos, vale,
 - CLI lint tools via mise (versions in the `[tools]` table of `mise.toml`): gitleaks, actionlint, shellcheck, zizmor,
 ## Key Dependencies
@@ -80,7 +77,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - `io.axoniq.framework:axon-server-connector` (pulls `io.axoniq:axonserver-connector-java`, gRPC) - client to the DCB
 - `org.axonframework:axon-eventsourcing` / `axon-messaging` / `axon-modelling` - `EventStore`, `EventStorageEngine`,
 - `org.axonframework.extensions.kotlin:axon-kotlin` - Kotlin nullability and value-class support for handlers.
-- `com.fasterxml.uuid:java-uuid-generator` 5.2.0 - UUIDv7 generation behind TypeID entity IDs
+- `com.fasterxml.uuid:java-uuid-generator` (catalog key `java-uuid-generator`) - UUIDv7 generation behind TypeID
 - `tools.jackson.module:jackson-module-kotlin` - Kotlin serialization in `CoursesJsonModule`
 - `kotlin-reflect` - used by `KotlinTagResolver`
 - `org.postgresql:postgresql` - JDBC driver, used only by the component test of `PostgresEnvironment`
@@ -103,11 +100,9 @@ A reference implementation of the classic "students subscribe to courses" domain
 - `settings.gradle.kts`: flat project names (`:contracts-kernel`, `:command-service`, ...) mapped to nested directories
 - Formatting configs: `.editorconfig`, `.editorconfig-checker.json`, `.prettierrc.yaml`, `.taplo.toml`,
 - Prose/spelling configs: `.vale.ini` with vendored `config/vale/styles/`, `_typos.toml` (ADR-0019).
-- Licensing: `LICENSE` (MIT), `REUSE.toml`, `LICENSES/`, `NOTICE`, `governance/dependency-licences.json` (allowed:
-
+- Licensing: `LICENSE` (MIT), `REUSE.toml`, `LICENSES/`, `NOTICE`, and `governance/dependency-licences.json`, which
 ## Platform Requirements
-
-- mise (`mise install` installs every pinned tool), JDK 25, Node 26, a Docker-compatible engine (colima, OrbStack or
+- mise (`mise install` installs every pinned tool), the JDK of `.java-version`, the Node.js of `.nvmrc`, a
 - `docker compose up -d --wait` starts Axon Server and PostgreSQL (`compose.yaml` -> `compose/infra.yaml`).
 - `./gradlew build` runs every check and every test suite; `./gradlew test` is the fast unit loop. Use
 - Not applicable. No deployable image or deployment target exists in the repository; ADR-0008
@@ -150,8 +145,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Give an infrastructure component its own type instead of registering a JDK type, so no component lookup finds it by
 
 ## Code Style
-
-- Format Kotlin and `*.kts` with ktfmt 0.65 in kotlinlang style through Spotless: 4-space indent, 120-column limit.
+- Format Kotlin and `*.kts` with ktfmt (catalog key `ktfmt`) in kotlinlang style through Spotless: 4-space indent,
 - Start every Kotlin file with `// SPDX-License-Identifier: MIT`. Spotless adds it from
 - REUSE reads any SPDX tag text as a tag. SPDX text in a string literal, or in prose outside the paths that `REUSE.toml`
 - Spotless also formats JSON, JSON5, YAML and Markdown with Prettier (`.prettierrc.yaml`: `printWidth: 120`,
@@ -370,7 +364,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Responsibilities: Spring discovers `@Component` handlers and `@EventSourced` models. `CommandServiceConfiguration` installs the enhancer and the recorder.
 - Location: `compose.yaml` (includes `compose/infra.yaml` with `compose/versions.env`)
 - Triggers: `docker compose up -d --wait`
-- Responsibilities: Axon Server (`AXONIQ_AXONSERVER_STANDALONE_DCB=true`, ports 8024/8124 on 127.0.0.1), PostgreSQL 18 with per-service databases from `compose/postgres/init/01-service-databases.sh`, and the optional `probe` profile.
+- Responsibilities: Axon Server (`AXONIQ_AXONSERVER_STANDALONE_DCB=true`, ports 8024/8124 on 127.0.0.1), PostgreSQL (catalog entry `image-postgres`) with per-service databases from `compose/postgres/init/01-service-databases.sh`, and the optional `probe` profile.
 - `./gradlew build`: every module's `check`, including all test suites, coverage rules and governance checks.
 - `./gradlew :architecture-rules:generateCatalogues`: regenerates `docs/catalogues/*.md` (`backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt`).
 - `./gradlew generateComposeVersions`: writes `compose/versions.env` from `gradle/libs.versions.toml` (`checkComposeVersions` guards drift).

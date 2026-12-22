@@ -101,8 +101,8 @@ the checks that enforce a rule are named where they exist.
 ## Code Style
 
 **Formatting:**
-- Format Kotlin and `*.kts` with ktfmt 0.65 in kotlinlang style through Spotless: 4-space indent, 120-column limit.
-  ktlint is not used (`build-logic/src/main/kotlin/courses.root.gradle.kts`, `.editorconfig`).
+- Format Kotlin and `*.kts` with ktfmt (catalog key `ktfmt`) in kotlinlang style through Spotless: 4-space indent,
+  120-column limit. ktlint is not used (`build-logic/src/main/kotlin/courses.root.gradle.kts`, `.editorconfig`).
 - Start every Kotlin file with `// SPDX-License-Identifier: MIT`. Spotless adds it from
   `config/spotless/license-header.txt`. Shell scripts carry `# SPDX-License-Identifier: MIT` on line 2, under the
   shebang (`config/spotless/license-header-shell.txt`).
@@ -177,8 +177,7 @@ the checks that enforce a rule are named where they exist.
   aligns every `implementation` configuration. The JDK version lives only in `.java-version`, Node.js in `.nvmrc`
   (`courses.kotlin-library.gradle.kts`, `build-logic/src/main/kotlin/courses.root.gradle.kts`).
 - A version held back for an upstream defect carries an `UPSTREAM:` comment in the catalog and a Renovate rule that
-  skips the broken version. ADR-0027 was the past case: the `axon` key stayed on 5.4.1 until 5.4.3, and the pin was
-  lifted and the ADR deprecated on 2026-12-17.
+  skips the broken version. ADR-0027 records a past case.
 
 ## Domain and Messaging Patterns
 
