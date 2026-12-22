@@ -1,307 +1,24 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Self-contained tests for lint.sh. Every case runs the script against a temporary git repository, with fake
-# `actionlint`, `zizmor`, `typos` and the other lint tools first on a PATH that holds nothing else but symlinks to the
-# few real tools the script needs. The fakes stand in for every tool but ripgrep and jq, which the latin-script cases run
-# for real because the verdict of that step is theirs, and the link-cycles cases run the real awk and sort on fixture
-# repositories, because the verdict of that step is theirs too. The claude-md-citations cases run the real git, awk and
-# sort on fixture repositories for the same reason. The renovate cases run the real awk of the note check on
-# fixture `renovate.json5` files, while the config validator of that step stays a fake. The claude-tracking cases run the
-# real git, because the verdict of that step is git's view of the tree, and the skill-mapping cases run the real git and
-# jq on fixture repositories for the same reason. The fake `node` plays the GSD
-# generator of the claude-md step: it answers `runtime-identity` and `generate-claude-md` from case files. The PATH of a
-# case holds no perl. Each fake logs its name, its arguments and whether GH_TOKEN is set, and fails when a marker file
-# says so. So the tests prove which command every step runs, that GH_TOKEN and GITHUB_TOKEN reach zizmor
-# only (and no tool at all when zizmor is not selected), how the script reports a missing tool, what it skips locally
-# and never skips under `--ci`, and that the tool list and the workflow wiring match the real
-# `.github/workflows/ci.yml`: the Lint job's two invocations together cover every step once, and only the zizmor
-# invocation has the job token. They never run a step on the real repository, so the `shell-tests` step of the Lint job
-# (which runs this file) cannot recurse into itself.
+# Self-contained tests for the launcher lint.sh, its tool list and the workflow wiring. scripts/lint/harness.sh holds the fakes and the fixtures that they share with the
+# tests of the checks under scripts/lint/. The link-cycles cases run the real awk and sort on fixture repositories,
+# because the verdict of that step is theirs, and the claude-md-citations cases run the real git, awk and sort for the
+# same reason. The cases prove which command every step runs, that GH_TOKEN and GITHUB_TOKEN reach zizmor only (and no
+# tool at all when zizmor is not selected), how the script reports a missing tool, what it skips locally and never skips
+# under `--ci`, and that the tool list and the workflow wiring match the real `.github/workflows/ci.yml`: the Lint job's
+# two invocations together cover every step once, and only the zizmor invocation has the job token. They never run a
+# step on the real repository, so the `shell-tests` step of the Lint job (which runs this file) cannot recurse into
+# itself.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/lint/harness.sh"
 REAL_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
-LINT="$SCRIPT_DIR/lint.sh"
-BASH_BIN=$(command -v bash)
 
-# No user or system git configuration may change how the fixture repositories behave.
-export GIT_CONFIG_GLOBAL=/dev/null
-export GIT_CONFIG_NOSYSTEM=1
-
-TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"' EXIT
-
-# The real tools lint.sh may call. They are linked into one directory so that PATH can be restricted to it: a `docker`
-# or `typos` that the machine has must never leak into a case that expects it to be absent.
-SYSBIN="$TMP/sysbin"
-mkdir -p "$SYSBIN"
-for tool in bash env git xargs mktemp cp rm cat sed awk grep sort tr head tail wc dirname basename touch find printf \
-  cksum mkdir ls rg jq diff; do
-  if command -v "$tool" >/dev/null 2>&1; then ln -s "$(command -v "$tool")" "$SYSBIN/$tool"; fi
-done
-# The loop skips a missing tool silently, and the latin-script cases need the real rg and jq.
-if [[ ! -e $SYSBIN/rg || ! -e $SYSBIN/jq ]]; then
-  echo "test-lint.sh: rg and jq must be on PATH; run it as mise x -- bash scripts/test-lint.sh" >&2
-  exit 1
-fi
-
-# The ids of the steps in CI order, and the tools that fake_tools installs under their own names.
+# The ids of the steps in CI order.
 STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking skill-mapping'
 STEPS+=' claude-md claude-md-citations link-cycles eol renovate compose shell-tests'
-FAKE_NAMES='actionlint zizmor shellcheck editorconfig-checker reuse typos vale renovate-config-validator docker gh mise node'
-
-passed=0
-failed=0
-OUT=''
-CODE=0
-
-# write_fake_tool <file>: the one script behind every fake tool. It logs `<name> <arguments> [token=yes|]` to calls.log in
-# the case directory; `yes` is printed once per token variable the tool sees (GH_TOKEN, GITHUB_TOKEN). `fail-<name>` makes the tool exit 1, `docker-compose-fails` makes `docker compose version` exit 1,
-# and `gh auth token` prints the file `gh-token` (and exits 1 when the file is absent).
-# The fake `node` stands in for the GSD generator. The claude-md step starts it under `env -i`, so FAKE_DIR is not in its
-# environment and the fake finds the case directory from its own path. `node <tools> runtime-identity` prints the identity
-# JSON (the files `node-package` and `node-version` replace the package name and the version, `fail-identity` makes it
-# exit 1). `node <tools> generate-claude-md --output <file>` exits 1 with a line on standard error when `fail-node`
-# exists; otherwise it replaces the file with `generated-claude-md` when that exists, appends the profile placeholder of
-# the case (`profile-placeholder`) when the file has no profile section, as GSD does, and prints `generate-json` (by
-# default: action updated, no fallback section). Every run of the fake `node` also writes the variables that GSD reads to
-# node-env.log.
-write_fake_tool() {
-  cat >"$1" <<'FAKE'
-#!/usr/bin/env bash
-name=${0##*/}
-FAKE_DIR=${FAKE_DIR:-$(cd "${0%/*}/.." && pwd)}
-printf "%s %s [token=%s]\n" "$name" "$*" "${GH_TOKEN:+yes}${GITHUB_TOKEN:+yes}" >>"$FAKE_DIR/calls.log"
-case $name in
-node)
-  printf 'GSD_RUNTIME=%s GSD_WORKSTREAM=%s GSD_HOME=%s HOME=%s LINT_ROOT=%s\n' "${GSD_RUNTIME:-unset}" \
-    "${GSD_WORKSTREAM:-unset}" "${GSD_HOME:-unset}" "${HOME:-unset}" "${LINT_ROOT:-unset}" >>"$FAKE_DIR/node-env.log"
-  case ${2:-} in
-  runtime-identity)
-    [[ -e $FAKE_DIR/fail-identity ]] && { echo "fake node: identity failed" >&2; exit 1; }
-    package=@opengsd/gsd-core
-    [[ -f $FAKE_DIR/node-package ]] && package=$(cat "$FAKE_DIR/node-package")
-    version=1.0.0
-    [[ -f $FAKE_DIR/node-version ]] && version=$(cat "$FAKE_DIR/node-version")
-    printf '{"packageName":"%s","version":"%s"}\n' "$package" "$version"
-    exit 0
-    ;;
-  generate-claude-md)
-    output=''
-    previous=''
-    for argument in "$@"; do
-      [[ $previous == --output ]] && output=$argument
-      previous=$argument
-    done
-    [[ -e $FAKE_DIR/fail-node ]] && { echo "fake node: cannot read .planning/codebase/STACK.md" >&2; exit 1; }
-    [[ -f $FAKE_DIR/generated-claude-md ]] && cat "$FAKE_DIR/generated-claude-md" >"$output"
-    if ! grep -q '^<!-- GSD:profile-start' "$output"; then
-      printf '\n' >>"$output"
-      cat "$FAKE_DIR/profile-placeholder" >>"$output"
-    fi
-    if [[ -f $FAKE_DIR/generate-json ]]; then
-      cat "$FAKE_DIR/generate-json"
-    else
-      printf '{"action":"updated","sections_generated":["project","skills"],"sections_fallback":[],"sections_skipped":[]}\n'
-    fi
-    exit 0
-    ;;
-  esac
-  ;;
-docker)
-  if [[ ${1:-} == compose && ${2:-} == version ]]; then
-    [[ -e $FAKE_DIR/docker-compose-fails ]] && exit 1
-    exit 0
-  fi
-  ;;
-gh)
-  if [[ ${1:-} == auth && ${2:-} == token ]]; then
-    cat "$FAKE_DIR/gh-token" 2>/dev/null || exit 1
-    exit 0
-  fi
-  ;;
-esac
-[[ -e $FAKE_DIR/fail-$name ]] && exit 1
-exit 0
-FAKE
-  chmod +x "$1"
-}
-
-# commit_all <repo> <message>: stages everything and commits with a fixed identity.
-commit_all() {
-  git -C "$1" add -A
-  git -C "$1" -c user.name=lint-test -c user.email=lint-test@example.invalid -c commit.gpgsign=false commit -q -m "$2"
-}
-
-# profile_section: the Developer Profile section that `generate-claude-md` appends when a file has none. The fixture's
-# .claude/CLAUDE.md holds it, and the fake `node` appends it from the case's profile-placeholder file.
-profile_section() {
-  cat <<'PROFILE'
-<!-- GSD:profile-start -->
-
-## Developer Profile
-
-> Profile not yet configured. Run `/gsd-profile-user` to generate your developer profile.
-> This section is managed by `generate-claude-profile` -- do not edit manually.
-<!-- GSD:profile-end -->
-PROFILE
-}
-
-# write_claude_md <file>: the fixture's .claude/CLAUDE.md. Hand text sits outside the markers, a hand line mentions a
-# marker inside a sentence (it is no marker), and the generated sections are project, skills and the profile.
-write_claude_md() {
-  cat >"$1" <<'CLAUDE'
-# Fixture instructions
-
-Hand text before the sections.
-
-<!-- GSD:project-start source:PROJECT.md -->
-
-## Project
-
-Fixture project text.
-<!-- GSD:project-end -->
-
-A hand line that mentions <!-- GSD:project-start --> and <!-- GSD:project-end --> inside a sentence.
-
-<!-- GSD:skills-start source:skills/ -->
-
-## Project Skills
-
-| Skill   | Description      | Path                              |
-| ------- | ---------------- | --------------------------------- |
-| fixture | A fixture skill. | `.claude/skills/fixture/SKILL.md` |
-<!-- GSD:skills-end -->
-
-Hand text between the sections.
-
-CLAUDE
-  profile_section >>"$1"
-  cat >>"$1" <<'CLAUDE'
-
-## Hand section
-
-Hand text after the sections.
-CLAUDE
-}
-
-# make_repo <repo>: a clean repository with LF line endings, a .gitattributes file, Markdown files, shell scripts
-# (two of them tests), the GSD pin and a .claude/CLAUDE.md with generated sections, one untracked test script that must
-# never run, and the untracked GSD installation that the claude-md step runs (an empty file, the fake `node` answers).
-make_repo() {
-  local repo=$1
-  mkdir -p "$repo/docs" "$repo/scripts/sub" "$repo/.github/workflows" "$repo/governance" "$repo/.claude" "$repo/.planning"
-  git -C "$repo" init -q -b main
-  printf '* text=auto eol=lf\n' >"$repo/.gitattributes"
-  printf '# Readme\n' >"$repo/README.md"
-  printf '# Page\n' >"$repo/docs/a.md"
-  printf '{}\n' >"$repo/renovate.json5"
-  printf 'name: ci\n' >"$repo/.github/workflows/ci.yml"
-  printf '1.0.0\n' >"$repo/governance/gsd-version"
-  # The inputs of the skill-mapping step: nothing is mapped and nothing is listed.
-  printf '{"agent_skills": {}}\n' >"$repo/.planning/config.json"
-  printf '# The skills that no agent loads, each under its reason.\n' >"$repo/governance/unmapped-skills.txt"
-  write_claude_md "$repo/.claude/CLAUDE.md"
-  cat >"$repo/scripts/test-ok.sh" <<'TEST'
-#!/usr/bin/env bash
-echo ok >>"$FAKE_DIR/shell-tests.log"
-echo "token=${GH_TOKEN:+yes}${GITHUB_TOKEN:+yes}" >>"$FAKE_DIR/shell-tests-token.log"
-[[ ! -e $FAKE_DIR/fail-shell-test ]]
-TEST
-  cat >"$repo/scripts/sub/test-nested.sh" <<'TEST'
-#!/usr/bin/env bash
-echo nested >>"$FAKE_DIR/shell-tests.log"
-TEST
-  commit_all "$repo" fixture
-  cat >"$repo/scripts/test-untracked.sh" <<'TEST'
-#!/usr/bin/env bash
-echo untracked >>"$FAKE_DIR/shell-tests.log"
-TEST
-  mkdir -p "$repo/.claude/gsd-core/bin"
-  : >"$repo/.claude/gsd-core/bin/gsd-tools.cjs"
-}
-
-# make_env <dir>: a case directory with the repository `repo`, an empty fake HOME and one fake of every lint tool.
-make_env() {
-  local dir=$1 name
-  mkdir -p "$dir/home" "$dir/bin" "$dir/tmp"
-  : >"$dir/calls.log"
-  : >"$dir/node-env.log"
-  profile_section >"$dir/profile-placeholder"
-  for name in $FAKE_NAMES; do
-    write_fake_tool "$dir/bin/$name"
-  done
-  make_repo "$dir/repo"
-}
-
-# run_lint <dir> args...: runs lint.sh against dir/repo; sets OUT and CODE. The environment is empty but for what the
-# script is told, so nothing of the machine's setup (a GH_TOKEN, a GITHUB_ACTIONS flag) leaks in. Set EXTRA_ENV to a
-# space-separated list of NAME=value pairs to add to it, and ROOT_OVERRIDE to run against another root than dir/repo.
-run_lint() {
-  local dir=$1
-  shift
-  CODE=0
-  : >"$dir/calls.log"
-  : >"$dir/node-env.log"
-  # shellcheck disable=SC2086 # EXTRA_ENV is a word list of NAME=value pairs on purpose
-  OUT=$(env -i HOME="$dir/home" PATH="$dir/bin:$SYSBIN" TMPDIR="$dir/tmp" FAKE_DIR="$dir" \
-    LINT_ROOT="${ROOT_OVERRIDE:-$dir/repo}" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 ${EXTRA_ENV:-} \
-    "$BASH_BIN" "$LINT" "$@" 2>&1) || CODE=$?
-}
-
-pass() {
-  passed=$((passed + 1))
-  echo "ok   - $1"
-}
-
-fail() {
-  failed=$((failed + 1))
-  echo "FAIL - $1"
-  if [[ -n ${2:-} ]]; then echo "       $2"; fi
-  local line
-  while IFS= read -r line; do
-    echo "       | $line"
-  done <<<"$OUT"
-}
-
-# assert_code <name> <expected exit code>
-assert_code() {
-  if [[ $CODE -eq $2 ]]; then pass "$1: exit $2"; else fail "$1: exit $CODE, expected $2"; fi
-}
-
-# assert_out <name> <regex that the output must match>
-assert_out() {
-  if grep -Eq -- "$2" <<<"$OUT"; then pass "$1: output matches $2"; else fail "$1: output lacks $2"; fi
-}
-
-# assert_no_out <name> <regex that the output must not match>
-assert_no_out() {
-  if grep -Eq -- "$2" <<<"$OUT"; then fail "$1: output unexpectedly matches $2"; else pass "$1: output lacks $2"; fi
-}
-
-# assert_eq <name> <actual> <expected>
-assert_eq() {
-  if [[ $2 == "$3" ]]; then pass "$1"; else fail "$1" "got: $2 / expected: $3"; fi
-}
-
-# assert_calls <dir> <name> <regex that one line of calls.log must match>
-assert_calls() {
-  if grep -Eq -- "$3" "$1/calls.log"; then pass "$2: a call matches $3"; else
-    fail "$2: no call matches $3" "calls: $(tr '\n' '|' <"$1/calls.log")"
-  fi
-}
-
-# assert_no_calls <dir> <name> <regex that no line of calls.log may match>
-assert_no_calls() {
-  if grep -Eq -- "$3" "$1/calls.log"; then
-    fail "$2: a call unexpectedly matches $3" "calls: $(tr '\n' '|' <"$1/calls.log")"
-  else pass "$2: no call matches $3"; fi
-}
-
-# called_tools <dir>: the tool names of calls.log in order, one line, without the probes docker and gh answer.
-called_tools() {
-  awk '$0 !~ /^(docker compose version|gh auth token)/ {print $1}' "$1/calls.log" | tr '\n' ' ' | sed 's/ $//'
-}
 
 # lint_job: the lint job of the real workflow.
 lint_job() {
@@ -316,10 +33,12 @@ workflow_step() {
     found { print }'
 }
 
-# install_args: the `install_args` value of the lint job's mise-action, folded onto one line.
+# install_args: the `install_args` value of the lint job's mise-action, on one line, whether the workflow writes it on
+# one line or folds it.
 install_args() {
   lint_job | awk '
     /install_args: >-/ { match($0, /^ */); base = RLENGTH; collecting = 1; next }
+    /install_args: / { sub(/^ *install_args: /, ""); line = $0; next }
     collecting {
       match($0, /^ */)
       if (RLENGTH <= base) { exit }
@@ -339,9 +58,40 @@ if [[ -x $LINT ]]; then pass "lint.sh is executable"; else fail "lint.sh is exec
 
 run_lint "$D" --print-tools
 assert_code "print-tools" 0
-assert_eq "print-tools equals the install_args of the Lint job, word for word and in order" "$OUT" "$(install_args)"
-assert_eq "the Lint job has an install_args value" "$([[ -n $(install_args) ]] && echo yes)" "yes"
 assert_out "print-tools ends with ripgrep and jq" ' aqua:BurntSushi/ripgrep jq$'
+print_tools=$OUT
+
+# The Lint job installs what --print-tools prints: a step reads the list into its output, and the mise action takes it.
+tools_step=$(workflow_step 'Read the lint tools')
+tools_line=$(lint_job | grep -n -- '- name: Read the lint tools' | cut -d: -f1)
+action_line=$(lint_job | grep -n -- 'uses: jdx/mise-action' | cut -d: -f1)
+assert_eq "the Lint job has an install_args value" "$([[ -n $(install_args) ]] && echo yes)" "yes"
+assert_eq "the lint tools step comes before the mise action" \
+  "$([[ -n $tools_line && $tools_line -lt $action_line ]] && echo yes)" "yes"
+assert_eq "the mise action installs exactly the output of the lint tools step" "$(install_args)" \
+  "\${{ steps.lint-tools.outputs.tools }}"
+
+# run_tools_step <case directory> <root>: the `run:` body of the lint tools step from that root, as GitHub runs a step
+# without `shell:`. It sets CODE to the exit status and leaves the step output in <case directory>/github-output.
+run_tools_step() {
+  mkdir -p "$1/home" "$1/tmp"
+  : >"$1/github-output"
+  awk '/^        run: \|$/ { body = 1; next } body && sub(/^          /, "") { print }' <<<"$tools_step" >"$1/body.sh"
+  CODE=0
+  (cd "$2" && env -i PATH="$SYSBIN" HOME="$1/home" TMPDIR="$1/tmp" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 \
+    GITHUB_OUTPUT="$1/github-output" bash -e "$1/body.sh") >/dev/null 2>&1 || CODE=$?
+}
+
+run_tools_step "$TMP/lint-tools" "$REAL_ROOT"
+assert_eq "the lint tools step writes the print-tools output to its step output" \
+  "$CODE $(cat "$TMP/lint-tools/github-output")" "0 tools=$print_tools"
+
+mkdir -p "$TMP/no-tools/root/scripts"
+printf '#!/usr/bin/env bash\necho\n' >"$TMP/no-tools/root/scripts/lint.sh"
+chmod +x "$TMP/no-tools/root/scripts/lint.sh"
+run_tools_step "$TMP/no-tools" "$TMP/no-tools/root"
+assert_eq "an empty tool list fails the lint tools step" \
+  "$([[ $CODE -ne 0 && ! -s $TMP/no-tools/github-output ]] && echo yes)" "yes"
 
 assert_eq "the Lint job runs scripts/lint.sh in two run steps" \
   "$(lint_job | grep -c '^        run: scripts/lint\.sh --ci')" "2"
@@ -668,302 +418,6 @@ run_lint "$D" eol
 assert_eq "eol: no temporary file is left after a second run" "$(find "$D/tmp" -type f | wc -l | tr -d ' ')" "0"
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Shell tests
-
-D=$TMP/shell
-make_env "$D"
-run_lint "$D" shell-tests
-assert_code "shell tests pass" 0
-assert_eq "shell tests: tracked tests ran, the untracked one did not" \
-  "$(sort "$D/shell-tests.log" | tr '\n' ' ')" "nested ok "
-touch "$D/fail-shell-test"
-run_lint "$D" shell-tests
-assert_code "a failing shell test" 1
-assert_out "a failing shell test: the step fails" '^fail +shell-tests'
-
-# ---------------------------------------------------------------------------------------------------------------------
-# Shell tests: the environment of every repository script a test starts. The step runs each test with the variables of
-# a GitHub Actions runner set to decoys and with a bash startup hook that reports every `*.sh` script (not a `test-*`
-# one) that a test starts with its inherited environment.
-
-# write_target_fixture <repo>: scripts/target.sh, the script that the fixture tests start. It prints one fixed line and
-# exits 7, so a fixture test can prove that the hook changes neither its output nor its exit status.
-write_target_fixture() {
-  cat >"$1/scripts/target.sh" <<'TARGET'
-#!/usr/bin/env bash
-echo target-ran
-exit 7
-TARGET
-  chmod +x "$1/scripts/target.sh"
-}
-
-# write_fixture_test <repo> <name>, with the start commands on standard input: a fixture test that runs them (they set
-# `out` and `status` from the start of target.sh), checks the line and the exit status of target.sh, and prints
-# `fixture-pass <name>` (it exits 1 and prints `fixture-fail <name>` otherwise).
-write_fixture_test() {
-  local start
-  start=$(cat)
-  mkdir -p "$(dirname "$1/$2")"
-  cat >"$1/$2" <<TEST
-#!/usr/bin/env bash
-$start
-if [[ \$out == target-ran && \$status -eq 7 ]]; then
-  echo "fixture-pass $2"
-else
-  echo "fixture-fail $2: out=\$out status=\$status"
-  exit 1
-fi
-TEST
-}
-
-# The positive fixture: the test starts its script through `env -i` and runs a `bash -c` command and an executable
-# without a `.sh` name with its inherited environment, which the hook must not report. It records the decoys it sees.
-D=$TMP/hostile-ok
-make_env "$D"
-rm "$D/repo/scripts/test-untracked.sh"
-write_target_fixture "$D/repo"
-cat >"$D/repo/scripts/test-isolated.sh" <<'TEST'
-#!/usr/bin/env bash
-out=$(env -i PATH="$PATH" bash scripts/target.sh) && status=0 || status=$?
-if [[ $out == target-ran && $status -eq 7 ]]; then
-  echo "fixture-pass scripts/test-isolated.sh"
-else
-  echo "fixture-fail scripts/test-isolated.sh: out=$out status=$status"
-  exit 1
-fi
-bash -c 'echo inline-command >/dev/null'
-cp scripts/target.sh "$FAKE_DIR/tool"
-"$FAKE_DIR/tool" >/dev/null || true
-{
-  for name in GITHUB_ACTIONS CI GITHUB_REPOSITORY GITHUB_SHA GITHUB_BASE_REF GITHUB_HEAD_REF GITHUB_EVENT_NAME; do
-    echo "$name=${!name:-unset}"
-  done
-  for name in GITHUB_OUTPUT GITHUB_STEP_SUMMARY GITHUB_ENV GITHUB_PATH GITHUB_STATE; do
-    if [[ -f ${!name:-} && ! -s ${!name:-} ]]; then echo "$name=empty file"; else echo "$name=wrong"; fi
-  done
-  if [[ -d ${RUNNER_TEMP:-} ]]; then echo "RUNNER_TEMP=directory"; else echo "RUNNER_TEMP=wrong"; fi
-  if [[ -n ${JAVA_HOME:-} && ! -e ${JAVA_HOME:-} ]]; then echo "JAVA_HOME=missing path"; else echo "JAVA_HOME=wrong"; fi
-  echo "GH_TOKEN=${GH_TOKEN:-unset}"
-  echo "GITHUB_TOKEN=${GITHUB_TOKEN:-unset}"
-} >"$FAKE_DIR/decoys.log"
-echo "token=${GH_TOKEN:+yes}${GITHUB_TOKEN:+yes}" >>"$FAKE_DIR/shell-tests-token.log"
-TEST
-chmod +x "$D/repo/scripts/test-isolated.sh"
-commit_all "$D/repo" "positive fixture"
-EXTRA_ENV='GH_TOKEN=secret-one GITHUB_TOKEN=secret-two' run_lint "$D" shell-tests
-assert_code "isolated shell test" 0
-assert_out "isolated shell test: the step passes" '^ok +shell-tests'
-assert_no_out "isolated shell test: nothing is reported" '^inherited environment: '
-assert_out "isolated shell test: the fixture test passed on its own" '^fixture-pass scripts/test-isolated\.sh$'
-assert_eq "isolated shell test: the test saw the decoys of a runner, and no token" "$(cat "$D/decoys.log")" \
-  "GITHUB_ACTIONS=true
-CI=true
-GITHUB_REPOSITORY=decoy/inherited
-GITHUB_SHA=fedcba9876543210fedcba9876543210fedcba98
-GITHUB_BASE_REF=decoy-base
-GITHUB_HEAD_REF=decoy-head
-GITHUB_EVENT_NAME=decoy-event
-GITHUB_OUTPUT=empty file
-GITHUB_STEP_SUMMARY=empty file
-GITHUB_ENV=empty file
-GITHUB_PATH=empty file
-GITHUB_STATE=empty file
-RUNNER_TEMP=directory
-JAVA_HOME=missing path
-GH_TOKEN=unset
-GITHUB_TOKEN=unset"
-assert_no_out "isolated shell test: lint.sh itself never saw GITHUB_ACTIONS" '^::group::'
-assert_eq "isolated shell test: no shell test sees a token" "$(sort -u "$D/shell-tests-token.log")" "token="
-assert_no_out "isolated shell test: the tokens are never printed" 'secret-'
-
-# The negative fixtures: four ways to start a script with the inherited environment. Each fixture test passes on its own.
-D=$TMP/hostile-bad
-make_env "$D"
-rm "$D/repo/scripts/test-untracked.sh"
-write_target_fixture "$D/repo"
-write_fixture_test "$D/repo" scripts/test-isolated.sh <<'START'
-out=$(env -i PATH="$PATH" bash scripts/target.sh) && status=0 || status=$?
-START
-write_fixture_test "$D/repo" scripts/test-inherits.sh <<'START'
-out=$(bash scripts/target.sh) && status=0 || status=$?
-START
-write_fixture_test "$D/repo" scripts/test-denylist.sh <<'START'
-out=$(env -u GITHUB_ACTIONS -u GITHUB_REPOSITORY bash scripts/target.sh) && status=0 || status=$?
-START
-write_fixture_test "$D/repo" scripts/sub/test-prefix.sh <<'START'
-root=$(cd "$(dirname "$0")/../.." && pwd)
-out=$(FIXTURE_VARIABLE=1 "$root/scripts/target.sh") && status=0 || status=$?
-START
-write_fixture_test "$D/repo" scripts/test-copy.sh <<'START'
-copy=$(mktemp -d)
-cp scripts/target.sh "$copy/target.sh"
-out=$(bash "$copy/target.sh") && status=0 || status=$?
-rm -rf "$copy"
-START
-commit_all "$D/repo" "negative fixtures"
-run_lint "$D" shell-tests
-assert_code "inherited environment" 1
-assert_out "inherited environment: the step fails" '^fail +shell-tests'
-assert_out "inherited environment: the summary names the step" 'failed steps: shell-tests'
-assert_eq "inherited environment: one report line per negative fixture" \
-  "$(grep -c '^inherited environment: ' <<<"$OUT")" "4"
-assert_out "inherited environment: a plain start is reported" \
-  '^inherited environment: scripts/test-inherits\.sh started scripts/target\.sh$'
-assert_out "inherited environment: an env that only unsets names is reported" \
-  '^inherited environment: scripts/test-denylist\.sh started scripts/target\.sh$'
-assert_out "inherited environment: an assignment prefix and the shebang are reported" \
-  '^inherited environment: scripts/sub/test-prefix\.sh started scripts/target\.sh$'
-assert_out "inherited environment: a copy in a temporary directory is reported" \
-  '^inherited environment: scripts/test-copy\.sh started .*/target\.sh$'
-assert_no_out "inherited environment: the isolated fixture is not reported" \
-  '^inherited environment: scripts/test-isolated\.sh'
-assert_eq "inherited environment: every fixture test passed on its own" "$(grep -c '^fixture-pass ' <<<"$OUT")" "5"
-assert_no_out "inherited environment: no fixture test failed on its own" '^fixture-fail '
-
-# ---------------------------------------------------------------------------------------------------------------------
-# Latin script: the step runs the real rg and jq. Every letter outside ASCII is written as a printf octal escape, so this
-# file holds none and needs no allowlist entry: U+0416 is \320\226, U+03C3 is \317\203, U+65E5 is \346\227\245, U+00E9 is
-# \303\251, U+00DF is \303\237, U+00B5 is \302\265, U+2139 is \342\204\271, U+2014 is \342\200\224 and the combining
-# acute U+0301 is \314\201.
-
-D=$TMP/latin
-make_env "$D"
-printf '# Mixed\nName: \320\226a\na \317\203 \346\227\245\n' >"$D/repo/docs/mixed.md"
-commit_all "$D/repo" "mixed script fixture"
-run_lint "$D" latin-script
-assert_code "latin-script: letters outside the Latin script" 1
-assert_out "latin-script: the step fails" '^fail +latin-script'
-assert_out "latin-script: a Cyrillic letter, column in characters" '^docs/mixed\.md:2:7: U\+0416$'
-assert_out "latin-script: a Greek letter" '^docs/mixed\.md:3:3: U\+03C3$'
-assert_out "latin-script: a Han character after a Greek letter, column 5 and not the byte offset" \
-  '^docs/mixed\.md:3:5: U\+65E5$'
-assert_eq "latin-script: three findings and no other line of the file" "$(grep -c '^docs/' <<<"$OUT")" "3"
-assert_out "latin-script: the hint names the allowlist" 'governance/latin-script-allowlist\.txt'
-assert_eq "latin-script: the output is ASCII only" "$(LC_ALL=C grep -c '[^[:print:][:space:]]' <<<"$OUT")" "0"
-run_lint "$D" --ci latin-script
-assert_code "latin-script under --ci" 1
-assert_eq "latin-script under --ci: the same three findings" \
-  "$(grep -c '^docs/mixed\.md:[0-9]*:[0-9]*: U+' <<<"$OUT")" "3"
-printf -- '--max-count=1\n' >"$D/rgrc"
-EXTRA_ENV="RIPGREP_CONFIG_PATH=$D/rgrc" run_lint "$D" latin-script
-assert_code "latin-script with a ripgrep config of the developer" 1
-assert_eq "latin-script: a personal ripgrep config changes nothing" \
-  "$(grep -c '^docs/mixed\.md:[0-9]*:[0-9]*: U+' <<<"$OUT")" "3"
-
-# write_allowlist: the allowlist of the case in $D, one line per argument.
-write_allowlist() {
-  mkdir -p "$D/repo/governance"
-  printf '%s\n' "$@" >"$D/repo/governance/latin-script-allowlist.txt"
-}
-
-write_allowlist "# U+0416 and U+03C3 are test data of the fixture" "" "docs/mixed.md U+0416 U+03C3"
-run_lint "$D" latin-script
-assert_code "latin-script allowlist: two of three code points listed" 1
-assert_out "latin-script allowlist: the unlisted letter is reported" '^docs/mixed\.md:3:5: U\+65E5$'
-assert_no_out "latin-script allowlist: the listed letters are not reported" 'U\+(0416|03C3)$'
-printf '\320\226\n' >"$D/repo/docs/other.md"
-commit_all "$D/repo" "a second file with the same letter"
-run_lint "$D" latin-script
-assert_out "latin-script allowlist: an entry covers its own file only" '^docs/other\.md:1:1: U\+0416$'
-git -C "$D/repo" rm -q docs/other.md
-commit_all "$D/repo" "remove the second file"
-write_allowlist "docs/mixed.md"$'\t'"U+0416  U+03C3   U+65E5"
-run_lint "$D" latin-script
-assert_code "latin-script allowlist: every code point listed, tabs and repeated spaces between them" 0
-assert_out "latin-script allowlist: the step passes" '^ok +latin-script'
-
-write_allowlist "docs/mixed.md U+0416 U+03C3 U+65E5" "docs/gone.md U+0416"
-run_lint "$D" latin-script
-assert_code "latin-script allowlist: an entry for a file that is not tracked" 1
-assert_out "latin-script allowlist: stale entry, the file is gone" \
-  '^governance/latin-script-allowlist\.txt:2: .*stale entry: docs/gone\.md is not a tracked text file'
-write_allowlist "docs/mixed.md U+0416 U+03C3 U+65E5 U+0436"
-run_lint "$D" latin-script
-assert_code "latin-script allowlist: a code point the file does not hold" 1
-assert_out "latin-script allowlist: stale entry, the code point is absent" \
-  '^governance/latin-script-allowlist\.txt:1: .*stale entry: docs/mixed\.md no longer holds U\+0436'
-write_allowlist "docs/mixed.md U+0416 U+03C3 U+65E5 U+0041"
-run_lint "$D" latin-script
-assert_code "latin-script allowlist: a Latin letter listed" 1
-assert_out "latin-script allowlist: U+0041 is not flagged by the step" \
-  '^governance/latin-script-allowlist\.txt:1: .*U\+0041 is not a letter the step flags'
-write_allowlist "docs/mixed.md U+0416 U+03C3 U+65E5 U+00B5"
-run_lint "$D" latin-script
-assert_code "latin-script allowlist: a Common letter listed" 1
-assert_out "latin-script allowlist: U+00B5 is not flagged by the step" \
-  '^governance/latin-script-allowlist\.txt:1: .*U\+00B5 is not a letter the step flags'
-for malformed in "docs/mixed.md U+41G" "docs/mixed.md" "docs/mixed.md U+D800"; do
-  write_allowlist "$malformed"
-  run_lint "$D" latin-script
-  assert_code "latin-script allowlist: malformed line '$malformed'" 1
-  assert_out "latin-script allowlist: malformed line '$malformed' is named" \
-    '^governance/latin-script-allowlist\.txt:1: .*malformed line'
-done
-write_allowlist "docs/mixed.md U+0416 U+03C3 U+65E5" "docs/mixed.md U+0416"
-run_lint "$D" latin-script
-assert_code "latin-script allowlist: a path listed twice" 1
-assert_out "latin-script allowlist: the second line names the first" \
-  '^governance/latin-script-allowlist\.txt:2: .*docs/mixed\.md is listed twice \(first on line 1\)'
-
-D=$TMP/latin-ok
-make_env "$D"
-mkdir -p "$D/repo/assets"
-printf '\303\251 \303\237 \302\265 \342\204\271 \342\200\224 e\314\201\n' >"$D/repo/docs/latin.md"
-printf '\000\320\226\n' >"$D/repo/assets/blob.bin"
-commit_all "$D/repo" "passing fixtures"
-printf '\320\226\n' >"$D/repo/docs/untracked.md"
-run_lint "$D" latin-script
-assert_code "latin-script: Latin letters, Common letters, a binary and an untracked file" 0
-assert_out "latin-script: the step passes" '^ok +latin-script'
-write_allowlist "assets/blob.bin U+0416"
-run_lint "$D" latin-script
-assert_code "latin-script allowlist: an entry for a binary file" 1
-assert_out "latin-script allowlist: a binary file is not a text file" \
-  '^governance/latin-script-allowlist\.txt:1: .*stale entry: assets/blob\.bin is not a tracked text file'
-
-D=$TMP/latin-space
-make_env "$D"
-printf '\320\226\n' >"$D/repo/docs/with space.md"
-commit_all "$D/repo" "a name with a space"
-run_lint "$D" latin-script
-assert_code "latin-script: a file name with a space" 1
-assert_out "latin-script: the path survives the space" '^docs/with space\.md:1:1: U\+0416$'
-
-D=$TMP/latin-utf8
-make_env "$D"
-printf 'ok \377\n\320\226\n' >"$D/repo/docs/bad.txt"
-commit_all "$D/repo" "a file that is not valid UTF-8"
-run_lint "$D" latin-script
-assert_code "latin-script: a file that is not valid UTF-8" 1
-assert_out "latin-script: the first ill-formed line is named" \
-  '^docs/bad\.txt:1: not valid UTF-8, so its letters cannot be read$'
-assert_no_out "latin-script: the letters of that file are not read" '^docs/bad\.txt:2:'
-
-D=$TMP/latin-path
-make_env "$D"
-printf 'ascii\n' >"$D/repo/docs/"$'\320\226'".md"
-commit_all "$D/repo" "a file name in another script"
-run_lint "$D" latin-script
-assert_code "latin-script: a file name in another script" 1
-assert_out "latin-script: the path is escaped and its letter named" '^docs/<U\+0416>\.md: the path holds U\+0416$'
-assert_eq "latin-script: the output is ASCII only" "$(LC_ALL=C grep -c '[^[:print:][:space:]]' <<<"$OUT")" "0"
-
-D=$TMP/latin-tools
-make_env "$D"
-mkdir "$D/sysbin-without-rg-and-jq"
-for tool_path in "$SYSBIN"/*; do
-  case ${tool_path##*/} in
-  rg | jq) ;;
-  *) ln -s "$(readlink "$tool_path")" "$D/sysbin-without-rg-and-jq/${tool_path##*/}" ;;
-  esac
-done
-EXTRA_ENV="PATH=$D/bin:$D/sysbin-without-rg-and-jq" run_lint "$D" latin-script
-assert_code "latin-script without rg and jq" 1
-assert_out "latin-script without rg and jq: names both tools" 'missing tool\(s\) for the selected steps: rg jq'
-assert_out "latin-script without rg and jq: names the fix" 'mise install'
-assert_no_out "latin-script without rg and jq: no step ran" '==> latin-script'
-
-# ---------------------------------------------------------------------------------------------------------------------
 # claude-md: the sections between the GSD markers of .claude/CLAUDE.md must equal what generate-claude-md writes. The fake
 # `node` plays the generator: by default it leaves the copy of the file as it is (and appends the profile placeholder), so
 # the committed file passes; a case file `generated-claude-md` is the text that the generator writes instead.
@@ -1111,6 +565,7 @@ cp "$LINT" "$TMP/empty-program/scripts/lint.sh"
   cat "$SCRIPT_DIR/lib/claude-md-sections.sh"
   echo 'claude_md_split_program() { :; }'
 } >"$TMP/empty-program/scripts/lib/claude-md-sections.sh"
+cp "$SCRIPT_DIR/lib/claude-files.sh" "$TMP/empty-program/scripts/lib/claude-files.sh"
 D=$TMP/claude-empty-program
 make_env "$D"
 real_lint=$LINT
@@ -1245,265 +700,6 @@ assert_out "claude-md: an untracked skill of .agents/skills is named" \
 assert_no_out "claude-md: a tracked skill is not named" 'skills/fixture/SKILL'
 assert_no_out "claude-md: a gsd-* skill is not named" 'gsd-installed'
 
-# ---------------------------------------------------------------------------------------------------------------------
-# Claude tracking: the exceptions of .gitignore are the one list of tracked .claude/ files, and the step judges the index
-# against them with the real git. The fixture .gitignore has the shape of the real one: a skill admitted as a whole
-# directory (whole), and a skill that admits only its SKILL.md (only).
-
-# claude_tracking_commit <repo> <message> [<path>...]: stages the paths, if any, and commits what is staged.
-claude_tracking_commit() {
-  local repo=$1 message=$2
-  shift 2
-  if [[ $# -gt 0 ]]; then git -C "$repo" add -- "$@"; fi
-  git -C "$repo" -c user.name=lint-test -c user.email=lint-test@example.invalid -c commit.gpgsign=false \
-    commit -q -m "$message"
-}
-
-# claude_tracking_env <name>: a fresh case directory in D whose repository tracks the fixture .gitignore and the skills
-# whole (SKILL.md and references/a.md) and only (SKILL.md).
-claude_tracking_env() {
-  D=$TMP/$1
-  make_env "$D"
-  mkdir -p "$D/repo/.claude/skills/whole/references" "$D/repo/.claude/skills/only"
-  cat >"$D/repo/.gitignore" <<'IGNORE'
-/.claude/*
-!/.claude/CLAUDE.md
-!/.claude/skills/
-/.claude/skills/*
-!/.claude/skills/whole/
-!/.claude/skills/only/
-/.claude/skills/only/*
-!/.claude/skills/only/SKILL.md
-IGNORE
-  printf -- '---\nname: whole\n---\n' >"$D/repo/.claude/skills/whole/SKILL.md"
-  printf 'reference\n' >"$D/repo/.claude/skills/whole/references/a.md"
-  printf -- '---\nname: only\n---\n' >"$D/repo/.claude/skills/only/SKILL.md"
-  claude_tracking_commit "$D/repo" "the fixture skills" .gitignore .claude/skills
-}
-
-claude_tracking_env claude-tracking-clean
-mkdir -p "$D/repo/.claude/skills/gsd-installed"
-printf -- '---\nname: gsd-installed\n---\n' >"$D/repo/.claude/skills/gsd-installed/SKILL.md"
-run_lint "$D" claude-tracking
-assert_code "claude-tracking: the clean fixture, an untracked gsd-* skill and the untracked GSD installation" 0
-assert_out "claude-tracking: the clean fixture passes" '^ok +claude-tracking'
-assert_no_out "claude-tracking: the clean fixture has no finding" '^claude-tracking:'
-assert_eq "claude-tracking: no tool is called" "$(called_tools "$D")" ""
-
-claude_tracking_env claude-tracking-new
-mkdir -p "$D/repo/.claude/skills/new-skill"
-printf -- '---\nname: new-skill\n---\n' >"$D/repo/.claude/skills/new-skill/SKILL.md"
-run_lint "$D" claude-tracking
-assert_code "claude-tracking: a skill that no exception admits" 1
-assert_out "claude-tracking: the unadmitted skill directory is named" \
-  '^claude-tracking: \.claude/skills/new-skill holds files that git does not track: SKILL\.md$'
-assert_out "claude-tracking: the fix names .gitignore" '^  commit them, .* exception to \.gitignore '
-assert_out "claude-tracking: the step is reported as failed" '^fail +claude-tracking'
-run_lint "$D" --ci claude-tracking
-assert_code "claude-tracking: the same finding under --ci" 1
-
-claude_tracking_env claude-tracking-only
-mkdir -p "$D/repo/.claude/skills/only/agents"
-printf 'interface: {}\n' >"$D/repo/.claude/skills/only/agents/openai.yaml"
-run_lint "$D" claude-tracking
-assert_code "claude-tracking: an ignored file beside the SKILL.md of a SKILL.md-only skill" 1
-assert_out "claude-tracking: the skill and the file are named" \
-  '^claude-tracking: \.claude/skills/only holds files that git does not track: agents/openai\.yaml$'
-
-claude_tracking_env claude-tracking-whole
-printf 'notes\n' >"$D/repo/.claude/skills/whole/notes.md"
-run_lint "$D" claude-tracking
-assert_code "claude-tracking: an unadded file in a skill that is admitted as a whole" 1
-assert_out "claude-tracking: the directory and the file are named" \
-  '^claude-tracking: \.claude/skills/whole holds files that git does not track: notes\.md$'
-
-claude_tracking_env claude-tracking-lookalike
-mkdir -p "$D/repo/.claude/skills/whole-copy"
-printf -- '---\nname: whole-copy\n---\n' >"$D/repo/.claude/skills/whole-copy/SKILL.md"
-run_lint "$D" claude-tracking
-assert_code "claude-tracking: a directory that only looks like an admitted one" 1
-assert_out "claude-tracking: the lookalike is named" '^claude-tracking: \.claude/skills/whole-copy holds files'
-assert_no_out "claude-tracking: the admitted directory is not named" 'skills/whole holds'
-
-claude_tracking_env claude-tracking-no-skill-md
-mkdir -p "$D/repo/.claude/skills/half"
-printf '!/.claude/skills/half/\n' >>"$D/repo/.gitignore"
-printf 'notes\n' >"$D/repo/.claude/skills/half/notes.md"
-claude_tracking_commit "$D/repo" "a skill directory without SKILL.md" .gitignore .claude/skills/half
-run_lint "$D" claude-tracking
-assert_code "claude-tracking: an admitted directory committed with no SKILL.md" 1
-assert_out "claude-tracking: the directory and SKILL.md are named" \
-  '^claude-tracking: \.claude/skills/half has tracked files but no tracked SKILL\.md$'
-
-claude_tracking_env claude-tracking-forced-agent
-mkdir -p "$D/repo/.claude/agents"
-printf 'agent\n' >"$D/repo/.claude/agents/x.md"
-git -C "$D/repo" add -f -- .claude/agents/x.md
-claude_tracking_commit "$D/repo" "a forced agent"
-run_lint "$D" claude-tracking
-assert_code "claude-tracking: a .claude file added with git add -f" 1
-assert_out "claude-tracking: the forced file is named" \
-  '^claude-tracking: \.claude/agents/x\.md is tracked, but \.gitignore ignores it'
-assert_out "claude-tracking: the fix names git rm --cached" 'git rm --cached -- \.claude/agents/x\.md'
-
-claude_tracking_env claude-tracking-forced-skill
-mkdir -p "$D/repo/.claude/skills/forced"
-printf -- '---\nname: forced\n---\n' >"$D/repo/.claude/skills/forced/SKILL.md"
-git -C "$D/repo" add -f -- .claude/skills/forced/SKILL.md
-claude_tracking_commit "$D/repo" "a forced skill"
-run_lint "$D" claude-tracking
-assert_code "claude-tracking: a skill added with git add -f and no exception" 1
-assert_out "claude-tracking: the forced skill file is named" \
-  '^claude-tracking: \.claude/skills/forced/SKILL\.md is tracked, but \.gitignore ignores it'
-
-# The verdict depends on the index and the .gitignore files of the repository, not on the machine's ignore settings.
-claude_tracking_env claude-tracking-machine
-mkdir -p "$D/repo/.claude/skills/new-skill"
-printf -- '---\nname: new-skill\n---\n' >"$D/repo/.claude/skills/new-skill/SKILL.md"
-printf '/.claude/skills/new-skill/\n/.claude/CLAUDE.md\n' >"$D/repo/.git/info/exclude"
-printf '/.claude/skills/new-skill/\n/.claude/CLAUDE.md\n' >"$D/machine-ignore"
-git -C "$D/repo" config core.excludesFile "$D/machine-ignore"
-run_lint "$D" claude-tracking
-assert_code "claude-tracking: an untracked skill that .git/info/exclude and core.excludesFile list" 1
-assert_out "claude-tracking: the skill is still named" '^claude-tracking: \.claude/skills/new-skill holds files'
-assert_no_out "claude-tracking: a tracked file that those lists ignore is no finding" 'CLAUDE\.md'
-
-claude_tracking_env claude-tracking-hostile
-mkdir -p "$D/repo/.claude/skills/new-skill"
-printf 'x\n' >"$D/repo/.claude/skills/new-skill/$(printf 'a\nclaude-tracking: forged line')"
-run_lint "$D" claude-tracking
-assert_code "claude-tracking: a file name with a newline" 1
-assert_no_out "claude-tracking: the name cannot start a line of its own" '^claude-tracking: forged line'
-
-claude_tracking_env claude-tracking-all
-mkdir -p "$D/repo/.claude/skills/new-skill" "$D/repo/.claude/skills/only/agents" "$D/repo/.claude/agents"
-printf -- '---\nname: new-skill\n---\n' >"$D/repo/.claude/skills/new-skill/SKILL.md"
-printf 'interface: {}\n' >"$D/repo/.claude/skills/only/agents/openai.yaml"
-printf 'agent\n' >"$D/repo/.claude/agents/x.md"
-git -C "$D/repo" add -f -- .claude/agents/x.md
-claude_tracking_commit "$D/repo" "a forced agent"
-run_lint "$D" claude-tracking
-assert_code "claude-tracking: three kinds of finding in one fixture" 1
-assert_out "claude-tracking: the unadmitted skill is named" '^claude-tracking: \.claude/skills/new-skill holds files'
-assert_out "claude-tracking: the ignored file of a SKILL.md-only skill is named" \
-  '^claude-tracking: \.claude/skills/only holds files .*agents/openai\.yaml'
-assert_out "claude-tracking: the forced file is named too" '^claude-tracking: \.claude/agents/x\.md is tracked'
-
-# ---------------------------------------------------------------------------------------------------------------------
-# Skill mapping: every tracked skill is mapped in agent_skills or listed with a reason, judged with the real git and jq on
-# the fixture repositories of the claude-tracking cases. The fixture tracks the skills whole and only.
-
-# skill_mapping_env <name>: a fresh case directory in D. The configuration maps whole for one agent (with a trailing
-# slash) and holds one global: entry, and the list names only under a reason, so the clean fixture passes.
-skill_mapping_env() {
-  claude_tracking_env "$1"
-  printf '{"agent_skills": {"gsd-executor": [".claude/skills/whole/", "global:plugin:skill"]}}\n' \
-    >"$D/repo/.planning/config.json"
-  printf '# The list.\n\n# Only the main session uses it.\nonly\n' >"$D/repo/governance/unmapped-skills.txt"
-  claude_tracking_commit "$D/repo" "the skill mapping inputs" .planning/config.json governance/unmapped-skills.txt
-}
-
-skill_mapping_env skill-mapping-clean
-mkdir -p "$D/repo/.claude/skills/untracked"
-printf -- '---\nname: untracked\n---\n' >"$D/repo/.claude/skills/untracked/SKILL.md"
-run_lint "$D" skill-mapping
-assert_code "skill-mapping: the clean fixture, a mapped skill, a listed skill and an untracked skill directory" 0
-assert_out "skill-mapping: the clean fixture passes" '^ok +skill-mapping'
-assert_no_out "skill-mapping: the clean fixture has no finding" '^skill-mapping:'
-assert_eq "skill-mapping: the step calls no fake tool" "$(called_tools "$D")" ""
-
-skill_mapping_env skill-mapping-added
-mkdir -p "$D/repo/.claude/skills/added"
-printf -- '---\nname: added\n---\n' >"$D/repo/.claude/skills/added/SKILL.md"
-git -C "$D/repo" add -f -- .claude/skills/added/SKILL.md
-run_lint "$D" skill-mapping
-assert_code "skill-mapping: a staged skill that is neither mapped nor listed" 1
-assert_out "skill-mapping: the skill is named" \
-  '^skill-mapping: \.claude/skills/added is mapped to no agent and not listed in governance/unmapped-skills\.txt$'
-assert_out "skill-mapping: the fix names both files and the list" \
-  '^  map it in agent_skills of \.planning/config\.json and of governance/gsd-config-policy\.json, or list it in governance/unmapped-skills\.txt '
-assert_no_out "skill-mapping: the mapped and the listed skill are not named" 'skills/(whole|only) '
-assert_out "skill-mapping: the step is reported as failed" '^fail +skill-mapping'
-run_lint "$D" --ci skill-mapping
-assert_code "skill-mapping: the same finding under --ci" 1
-assert_out "skill-mapping: the skill is named under --ci" '^skill-mapping: \.claude/skills/added is mapped to no agent'
-
-skill_mapping_env skill-mapping-gone
-printf '\n# A skill that was removed.\ngone\n' >>"$D/repo/governance/unmapped-skills.txt"
-run_lint "$D" skill-mapping
-assert_code "skill-mapping: an entry that names no tracked skill" 1
-assert_out "skill-mapping: the entry is named with its file and line" \
-  '^skill-mapping: governance/unmapped-skills\.txt:7: gone is not a tracked skill$'
-assert_out "skill-mapping: the fix is to remove the entry" '^  remove the entry$'
-
-skill_mapping_env skill-mapping-mapped
-printf '\n# A skill that agent_skills maps.\nwhole\n' >>"$D/repo/governance/unmapped-skills.txt"
-run_lint "$D" skill-mapping
-assert_code "skill-mapping: an entry that names a mapped skill" 1
-assert_out "skill-mapping: the mapped entry is named with its file and line" \
-  '^skill-mapping: governance/unmapped-skills\.txt:7: whole is mapped in agent_skills of \.planning/config\.json$'
-assert_out "skill-mapping: the fix names both configuration files" \
-  '^  remove the entry, or the mapping from both configuration files$'
-
-skill_mapping_env skill-mapping-no-reason
-printf '# The list.\n\n# Only the main session uses it.\nonly\n\nwhole-copy\n' >"$D/repo/governance/unmapped-skills.txt"
-mkdir -p "$D/repo/.claude/skills/whole-copy"
-printf -- '---\nname: whole-copy\n---\n' >"$D/repo/.claude/skills/whole-copy/SKILL.md"
-git -C "$D/repo" add -f -- .claude/skills/whole-copy/SKILL.md
-run_lint "$D" skill-mapping
-assert_code "skill-mapping: an entry after a blank line with no comment above it" 1
-assert_out "skill-mapping: the entry without a reason is named with its line" \
-  '^skill-mapping: governance/unmapped-skills\.txt:6: whole-copy has no reason$'
-assert_out "skill-mapping: the fix says where the reason goes" '^  write the reason in comment lines directly above the entry$'
-assert_no_out "skill-mapping: an entry without a reason is not reported as unmapped" 'is mapped to no agent'
-assert_no_out "skill-mapping: the entry with a reason is not named" 'unmapped-skills\.txt:4:'
-
-skill_mapping_env skill-mapping-run
-printf '# The list.\n\n# One reason for the run.\nonly\nwhole-copy\n' >"$D/repo/governance/unmapped-skills.txt"
-mkdir -p "$D/repo/.claude/skills/whole-copy"
-printf -- '---\nname: whole-copy\n---\n' >"$D/repo/.claude/skills/whole-copy/SKILL.md"
-git -C "$D/repo" add -f -- .claude/skills/whole-copy/SKILL.md
-run_lint "$D" skill-mapping
-assert_code "skill-mapping: two entries that share one reason" 0
-assert_no_out "skill-mapping: a run of entries under one comment has no finding" '^skill-mapping:'
-
-skill_mapping_env skill-mapping-no-key
-printf '{}\n' >"$D/repo/.planning/config.json"
-run_lint "$D" skill-mapping
-assert_code "skill-mapping: a configuration without agent_skills maps nothing" 1
-assert_out "skill-mapping: the skill that the configuration mapped is now named" \
-  '^skill-mapping: \.claude/skills/whole is mapped to no agent'
-
-skill_mapping_env skill-mapping-not-json
-printf 'not json at all\n' >"$D/repo/.planning/config.json"
-run_lint "$D" skill-mapping
-assert_code "skill-mapping: a configuration that is not JSON" 1
-assert_out "skill-mapping: the unreadable configuration is named" \
-  '^skill-mapping: cannot read agent_skills of \.planning/config\.json$'
-assert_no_out "skill-mapping: an unreadable configuration is no pass" '^ok +skill-mapping'
-
-skill_mapping_env skill-mapping-wrong-shape
-printf '{"agent_skills": {"gsd-executor": ".claude/skills/whole"}}\n' >"$D/repo/.planning/config.json"
-run_lint "$D" skill-mapping
-assert_code "skill-mapping: an agent whose skills are no array" 1
-assert_out "skill-mapping: the wrong shape is reported as unreadable" '^skill-mapping: cannot read agent_skills'
-
-skill_mapping_env skill-mapping-no-list
-rm "$D/repo/governance/unmapped-skills.txt"
-run_lint "$D" skill-mapping
-assert_code "skill-mapping: a missing list" 1
-assert_out "skill-mapping: the missing list is named" '^skill-mapping: governance/unmapped-skills\.txt is missing$'
-
-skill_mapping_env skill-mapping-hostile
-hostile_dir=$(printf 'a\nskill-mapping: forged line')
-mkdir -p "$D/repo/.claude/skills/$hostile_dir"
-printf -- '---\nname: hostile\n---\n' >"$D/repo/.claude/skills/$hostile_dir/SKILL.md"
-git -C "$D/repo" add -f -- ".claude/skills/$hostile_dir/SKILL.md"
-run_lint "$D" skill-mapping
-assert_code "skill-mapping: a tracked skill whose directory name holds a newline" 1
-assert_out "skill-mapping: one fixed message names the problem" '^skill-mapping: a tracked path under \.claude/skills/ holds a newline'
-assert_no_out "skill-mapping: the name cannot start a line of its own" '^skill-mapping: forged line'
-
 # Isolation: node runs with PATH, HOME and a GSD_HOME of its own, so no user-level GSD state changes the text.
 D=$TMP/claude-isolation
 make_env "$D"
@@ -1546,8 +742,6 @@ assert_no_out "claude-md without node: no step ran" '==> claude-md'
 # run the real awk and sort, and run lint.sh only through run_lint, which starts it under `env -i`.
 # `write_md <repo> <path> <text>...` writes one file with one line per argument after the heading line and a blank line,
 # so the first text line is line 3.
-# BT is a backtick, so that the fixture texts below stay free of backticks inside single quotes.
-BT=$(printf '\140')
 write_md() {
   local file=$1/$2
   shift 2
@@ -1966,157 +1160,6 @@ assert_out "claude-md-citations: the missing file is named" \
   '^claude-md-citations: \.claude/CLAUDE\.md is missing, so the step has no names to look for$'
 
 # ---------------------------------------------------------------------------------------------------------------------
-# The renovate step: the validator (a fake) and the note check (the real awk) over a fixture renovate.json5
-
-# write_renovate_notes <repo> <line>...: a renovate.json5 with one rule whose prBodyNotes array holds the given lines.
-write_renovate_notes() {
-  local repo=$1
-  shift
-  {
-    printf '{\n  packageRules: [\n    {\n      description: "fixture",\n      prBodyNotes: [\n'
-    printf '        %s\n' "$@"
-    printf '      ],\n    },\n  ],\n}\n'
-  } >"$repo/renovate.json5"
-}
-
-# line_of <file> <text>: the number of the first line that holds the text.
-line_of() {
-  grep -n -F -m 1 -- "$2" "$1" | sed 's/:.*//'
-}
-
-D=$TMP/rn-empty
-make_env "$D"
-run_lint "$D" renovate
-assert_code "renovate: a file without notes" 0
-assert_out "renovate: a file without notes counts none" '^renovate: 0 pull request notes checked'
-assert_calls "$D" "renovate: the validator runs" '^renovate-config-validator --strict renovate\.json5 \[token=\]$'
-
-D=$TMP/rn-pass
-make_env "$D"
-cat >"$D/repo/renovate.json5" <<'JSON5'
-{
-  // A comment that mentions prBodyNotes is no note.
-  packageRules: [
-    {
-      description: "block form",
-      prBodyNotes: [
-        "The pin is `mise.lock` with `locked = true`. Ask Claude Code to merge it.",
-        "A note with an escaped \"quote\" and a \\ backslash. Ask Claude Code to merge it.",
-      ],
-    },
-    {
-      description: "inline form",
-      prBodyNotes: ["Ask Claude Code to merge it."],
-    },
-  ],
-}
-JSON5
-run_lint "$D" renovate
-assert_code "renovate: good notes in both forms" 0
-assert_out "renovate: good notes in both forms are counted" '^renovate: 3 pull request notes checked; '
-assert_calls "$D" "renovate: the validator runs before good notes" \
-  '^renovate-config-validator --strict renovate\.json5 \[token=\]$'
-
-D=$TMP/rn-phrase
-make_env "$D"
-write_renovate_notes "$D/repo" '"Ask Claude Code to merge it.",' '"Merge it yourself.",'
-NOTE_LINE=$(line_of "$D/repo/renovate.json5" 'Merge it yourself')
-run_lint "$D" renovate
-assert_code "renovate: a note without the phrase" 1
-assert_out "renovate: the file and line of the note are named" \
-  "^renovate\\.json5:$NOTE_LINE: the pull request note does not say \"Ask Claude Code\""
-assert_eq "renovate: only the note without the phrase is named" "$(grep -c '^renovate\.json5:' <<<"$OUT")" "1"
-assert_out "renovate: the failed step is listed" '^lint: failed steps: renovate$'
-assert_calls "$D" "renovate: the validator ran although the notes fail" \
-  '^renovate-config-validator --strict renovate\.json5 \[token=\]$'
-
-D=$TMP/rn-command
-make_env "$D"
-write_renovate_notes "$D/repo" \
-  "\"Ask Claude Code to run ${BT}./gradlew build${BT} first.\"," \
-  "\"Ask Claude Code to run ${BT}mise lock${BT} first.\"," \
-  "\"Ask Claude Code to run ${BT}scripts/qodana.sh${BT} first.\"," \
-  "\"Ask Claude Code to run ${BT}/gsd-quick${BT} first.\","
-run_lint "$D" renovate
-assert_code "renovate: notes that name commands" 1
-assert_eq "renovate: every command note is a finding" \
-  "$(grep -c '^renovate\.json5:[0-9]*: the pull request note names the command' <<<"$OUT")" "4"
-assert_out "renovate: a gradle command is named" "names the command ${BT}\\./gradlew build${BT}"
-assert_out "renovate: a command with a blank is named" "names the command ${BT}mise lock${BT}"
-assert_out "renovate: a script is named" "names the command ${BT}scripts/qodana\\.sh${BT}"
-assert_out "renovate: a slash command is named" "names the command ${BT}/gsd-quick${BT}"
-
-D=$TMP/rn-single-quote
-make_env "$D"
-write_renovate_notes "$D/repo" "'Ask Claude Code to merge it.',"
-NOTE_LINE=$(line_of "$D/repo/renovate.json5" "'Ask Claude Code")
-run_lint "$D" renovate
-assert_code "renovate: a single-quoted note is not read" 1
-assert_out "renovate: the line of the single-quoted note is named" "^renovate\\.json5:$NOTE_LINE: cannot read prBodyNotes"
-
-D=$TMP/rn-quoted-key
-make_env "$D"
-cat >"$D/repo/renovate.json5" <<'JSON5'
-{
-  packageRules: [
-    {
-      "prBodyNotes": ["Ask Claude Code to merge it."],
-    },
-  ],
-}
-JSON5
-NOTE_LINE=$(line_of "$D/repo/renovate.json5" '"prBodyNotes"')
-run_lint "$D" renovate
-assert_code "renovate: the key in quotes is not read" 1
-assert_out "renovate: the line of the quoted key is named" "^renovate\\.json5:$NOTE_LINE: cannot read prBodyNotes"
-
-D=$TMP/rn-unclosed
-make_env "$D"
-cat >"$D/repo/renovate.json5" <<'JSON5'
-{
-  packageRules: [
-    {
-      prBodyNotes: [
-        "Ask Claude Code to merge it.",
-JSON5
-NOTE_LINE=$(line_of "$D/repo/renovate.json5" 'prBodyNotes')
-run_lint "$D" renovate
-assert_code "renovate: an array that is never closed" 1
-assert_out "renovate: the line where the array opens is named" "^renovate\\.json5:$NOTE_LINE: cannot read prBodyNotes"
-
-D=$TMP/rn-backtick
-make_env "$D"
-write_renovate_notes "$D/repo" "\"Ask Claude Code about the ${BT}mise.lock file.\","
-NOTE_LINE=$(line_of "$D/repo/renovate.json5" 'Ask Claude Code about')
-run_lint "$D" renovate
-assert_code "renovate: a note with an odd number of backticks" 1
-assert_out "renovate: the line of the unbalanced note is named" "^renovate\\.json5:$NOTE_LINE: cannot read the pull request note"
-
-D=$TMP/rn-comment
-make_env "$D"
-write_renovate_notes "$D/repo" '"Ask Claude Code to merge it.", // a reason'
-NOTE_LINE=$(line_of "$D/repo/renovate.json5" 'a reason')
-run_lint "$D" renovate
-assert_code "renovate: a comment after a note is not read" 1
-assert_out "renovate: the line of the commented note is named" "^renovate\\.json5:$NOTE_LINE: cannot read prBodyNotes"
-
-D=$TMP/rn-validator
-make_env "$D"
-write_renovate_notes "$D/repo" '"Ask Claude Code to merge it.",'
-touch "$D/fail-renovate-config-validator"
-run_lint "$D" renovate
-assert_code "renovate: a failing validator" 1
-assert_out "renovate: the notes are still checked when the validator fails" '^renovate: 1 pull request note checked'
-assert_out "renovate: the failed step is listed after a failing validator" '^lint: failed steps: renovate$'
-
-D=$TMP/rn-missing
-make_env "$D"
-rm "$D/repo/renovate.json5"
-run_lint "$D" renovate
-assert_code "renovate: a missing renovate.json5" 1
-assert_out "renovate: the missing file is named" '^renovate: renovate\.json5 is missing or unreadable'
-
-# ---------------------------------------------------------------------------------------------------------------------
 # GitHub Actions: log groups, annotations and the step summary
 
 D=$TMP/gha
@@ -2137,6 +1180,4 @@ make_env "$D"
 EXTRA_ENV='GH_TOKEN=job-token' run_lint "$D" --ci
 assert_no_out "outside GitHub Actions: no log groups" '^::group::'
 
-echo
-echo "$passed passed, $failed failed"
-if [[ $failed -ne 0 ]]; then exit 1; fi
+finish
