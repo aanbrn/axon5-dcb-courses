@@ -1,6 +1,6 @@
 ---
 name: orchestrate-gsd
-description: How the orchestrating session runs GSD workflows where this project refines them. Use it when starting or proposing a quick task or batch, when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when merging the branch of an executor's worktree back, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when .planning/config.json changes, when the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, before the pull request of a phase or quick task merges, when shipping a phase, or when a workflow suggests the next step.
+description: How the orchestrating session runs GSD workflows where this project refines them. Use it when starting or proposing a quick task or batch, when running work in parallel, in a batch or in parallel lanes, when dispatching an executor or an agent that checks or reviews work, such as the plan checker, verifier or code reviewer, when merging the branch of an executor's worktree back, when an executor returns at a checkpoint, when a plan waits on someone outside the repository, when .planning/config.json changes, when the post-merge gate fails, when recording code review dispositions, when running /gsd-review or /gsd-verify-work, before the pull request of a phase or quick task merges, when shipping a phase, or when a workflow suggests the next step.
 ---
 
 # Orchestrate GSD
@@ -34,6 +34,43 @@ Reason: neither command reads a default from `.planning/config.json` (`workflow.
 apply to phases), so only the flag turns the checks on. Batch 261219-gtj named the sections to move instead of its end
 state, and its executors found agent procedures that no item covered, which took batch 261219-p70 to finish; author
 decision of 2026-12-19.
+
+## Parallel work
+
+This section covers the ways GSD work runs side by side in this repository: the items of a quick batch, the lanes of one
+orchestrating session, a second session for upstream work, and GSD workstreams, which the project does not use.
+
+Some files are hot, so no two items of one batch, and no two lanes at once, edit them. They are `docs/tooling.md`,
+`.claude/CLAUDE.md`, the map documents (`.planning/codebase/*.md`), `governance/governed-paths.txt`, `scripts/lint.sh`,
+`scripts/doctor.sh`, `.planning/config.json`, `renovate.json5`, `.github/workflows/ci.yml`,
+`CommandServiceConfigurationEnhancer.kt`, `RuleTagArchitectureTest.kt` and any ADR file. A new ADR number is hot too,
+so an item that creates an ADR runs as its own quick task. A task that changes a map document or the `description` of a
+project skill regenerates `.claude/CLAUDE.md` (ADR-0028), so it counts as one that edits that file.
+
+Reason: the work plan of 2026-12-20 (`.planning/notes/2026-12-20-full-work-plan-to-phase-4.md`). Batch 261219-gtj ran
+its six items in six waves one after another, and its items regenerated the skills table in turn, while the six items of
+261221-htk shared no file and ran in one wave.
+
+### Quick batches
+
+- Run independent quick tasks as one `/gsd-quick-batch`, started as "Starting a quick task or batch" says.
+- Choose items whose files are disjoint and that share no hot file. After the planning wave, read the `planned_files`
+  and the `wave` of each item in `.planning/quick-batches/<batch id>/BATCH.json`. Items that share a file run in later
+  waves one after another, and an empty `planned_files` hides every overlap from that partition. Reason: batch
+  261216-ann recorded an empty list for each of its five items (#181).
+- Make one `gsd/phase-<N>-<slug>` branch (GH-07) from `origin/main` before the batch starts, because the batch workflow
+  has no branching step. The whole batch ships as one pull request from that branch, as `ship-pull-request` says. Reason:
+  each of the thirteen batches from 261212-hgf (#157) to 261221-htk (#244) shipped that way.
+- An item that touches a governed path makes its merge back ask the author. Read the governed diff as "Executor
+  worktrees" says before the author confirms. The one pull request of the batch then needs the label, handled as
+  `merge-pull-request` says. Reason: items of 261219-gtj changed `scripts/doctor.sh`, and #212 carried the label.
+- Before the pull request merges, run the check of "Verification before the merge" for every item directory of the
+  batch. Reason: under `--validate` each item gets its own verifier report, six in 261221-htk (#244).
+- When items move or split rules, have each item list in its SUMMARY the places outside its files that still copy or
+  cite a moved rule. Run one follow-up quick task for them on the batch's branch before its pull request merges. Reason:
+  the items of 261216-ann left such places and listed them (#181). 261216-gi1 and 261216-l5e repointed those of the next
+  two batches inside their pull requests (#184, #185), while the copies that batch 261218-ts0 left (#206) needed a later
+  pull request (#209).
 
 ## Plan checker
 
