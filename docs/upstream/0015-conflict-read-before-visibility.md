@@ -1,12 +1,12 @@
 ---
 id: "UP-0015"
 product: "image-axonserver"
-product-version: "2026.1.8"
+product-version: "2026.1.9"
 status: "open"
 workaround: true
 upstream: []
 reported: null
-updated: "2026-11-28"
+updated: "2026-12-22"
 ---
 
 # UP-0015: Axon Server rejects a DCB append before the competing events are readable, so a single read beyond the marker can miss the conflicting event
@@ -44,36 +44,341 @@ dependency-update advisory, so a bump of the Axon Server image lists this record
 
 ## Minimal reproduction
 
-There is no reproduction outside this repository yet, and the issue draft below waits for one.
+The program below shows the miss with the official Java connector alone, without Axon Framework or code of this
+repository. One round of it:
 
-In this repository, change the default of `conflictReadDelays` in `DecisionCaptureEngine` to an empty list, which
-makes one read as before the workaround, and run the test five times:
+1. reads the criterion of a new tag to get a consistency marker;
+2. appends transaction A with 5,000 events and, 15 ms later, transaction B with one event, both with that marker and
+   that criterion;
+3. when A wins and Axon Server rejects B, reads beyond the marker with the same criterion, from B's rejection callback;
+4. reads the same again 10 ms later.
+
+A miss is a first read that returns no event and the marker it started from, although the events of A are what caused
+the rejection. In the runs below the second read of every miss returned all 5,000 events. The program prints one line
+per round, and its last line counts the rejected appends that missed.
+
+### Run it
+
+Start Axon Server 2026.1.9 with a DCB `default` context, and wait until `http://localhost:8024/v1/public/context` lists
+that context. The digest of the image is pinned by the catalog entry `image-axonserver` of `gradle/libs.versions.toml`.
+
+```sh
+docker run -d --rm -p 8024:8024 -p 8124:8124 \
+  -e AXONIQ_AXONSERVER_STANDALONE_DCB=true -e AXONIQ_AXONSERVER_DEVMODE_ENABLED=true \
+  docker.axoniq.io/axoniq/axonserver:2026.1.9-nonroot
+```
+
+In an otherwise empty directory, put this `build.gradle.kts` next to an empty `settings.gradle.kts` and run
+`gradle printClasspath` (Gradle 9.9.4 here), which writes the runtime classpath of the connector to `classpath.txt`:
+
+```kotlin
+plugins { java }
+
+repositories { mavenCentral() }
+
+dependencies { implementation("io.axoniq:axonserver-connector-java:2026.1.2") }
+
+tasks.register("printClasspath") {
+    val runtime = configurations.runtimeClasspath
+    val output = layout.projectDirectory.file("classpath.txt")
+    doLast { output.asFile.writeText(runtime.get().files.joinToString(File.pathSeparator)) }
+}
+```
+
+Save the program there as `MinimalRepro.java` and run it on JDK 25:
+
+```sh
+java -cp "$(cat classpath.txt)" MinimalRepro.java localhost:8124
+```
+
+### The program
+
+It takes the server address, the number of events of A, the number of rounds and the delay of B in milliseconds. When
+B wins a round instead of A, the round has nothing to check and the program says so.
+
+```java
+import com.google.protobuf.ByteString;
+import io.axoniq.axonserver.connector.AxonServerConnectionFactory;
+import io.axoniq.axonserver.connector.ResultStream;
+import io.axoniq.axonserver.connector.event.DcbEventChannel;
+import io.axoniq.axonserver.connector.impl.ServerAddress;
+import io.axoniq.axonserver.grpc.event.dcb.AppendEventsResponse;
+import io.axoniq.axonserver.grpc.event.dcb.ConsistencyCondition;
+import io.axoniq.axonserver.grpc.event.dcb.Criterion;
+import io.axoniq.axonserver.grpc.event.dcb.Event;
+import io.axoniq.axonserver.grpc.event.dcb.SourceEventsRequest;
+import io.axoniq.axonserver.grpc.event.dcb.SourceEventsResponse;
+import io.axoniq.axonserver.grpc.event.dcb.Tag;
+import io.axoniq.axonserver.grpc.event.dcb.TaggedEvent;
+import io.axoniq.axonserver.grpc.event.dcb.TagsAndNamesCriterion;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Axon Server DCB: a Source right after an append was rejected can miss the events that caused the rejection.
+ *
+ * Each round: read the criterion to get a consistency marker; append transaction A (many events) and, 15
+ * milliseconds later, transaction B (one event), both with that marker and criterion. When A wins, B is rejected. In
+ * B's rejection callback, read beyond the marker with the same criterion: the events of A are expected, because they
+ * are what B conflicted with. Ten milliseconds later, read again.
+ *
+ * Usage: java -cp <axonserver-connector-java and its dependencies> MinimalRepro.java [host:port] [eventsInA] [rounds] [delayOfBMillis]
+ */
+public class MinimalRepro {
+
+    public static void main(String[] args) throws Exception {
+        String[] address = (args.length > 0 ? args[0] : "localhost:8124").split(":");
+        int eventsInA = args.length > 1 ? Integer.parseInt(args[1]) : 5000;
+        int rounds = args.length > 2 ? Integer.parseInt(args[2]) : 10;
+        int delayOfBMillis = args.length > 3 ? Integer.parseInt(args[3]) : 15;
+
+        AxonServerConnectionFactory factory =
+                AxonServerConnectionFactory.forClient("minimal-repro")
+                                           .routingServers(new ServerAddress(address[0], Integer.parseInt(address[1])))
+                                           .build();
+        DcbEventChannel store = factory.connect("default").dcbEventChannel();
+        int rejectedWhileAPending = 0;
+        int missed = 0;
+        for (int round = 1; round <= rounds; round++) {
+            Tag tag = Tag.newBuilder().setKey(utf8("course-name")).setValue(utf8(UUID.randomUUID().toString())).build();
+            Criterion criterion = Criterion.newBuilder()
+                                           .setTagsAndNames(TagsAndNamesCriterion.newBuilder()
+                                                                                 .addName("CourseCreated")
+                                                                                 .addTag(tag))
+                                           .build();
+            long marker = read(store.source(request(0, criterion)))[1];
+            ConsistencyCondition condition =
+                    ConsistencyCondition.newBuilder().setConsistencyMarker(marker).addCriterion(criterion).build();
+
+            DcbEventChannel.AppendEventsTransaction a = store.startTransaction(condition);
+            for (int i = 0; i < eventsInA; i++) {
+                a.append(event(tag));
+            }
+            CompletableFuture<AppendEventsResponse> aCommitted = a.commit();
+            Thread.sleep(delayOfBMillis);
+            CompletableFuture<AppendEventsResponse> bCommitted = store.startTransaction(condition)
+                                                                      .append(event(tag))
+                                                                      .commit();
+            // The read is sent from B's rejection callback, as soon as the rejection arrives.
+            CompletableFuture<ResultStream<SourceEventsResponse>> readAfterRejection =
+                    bCommitted.handle((ok, failure) -> isRejection(failure) ? store.source(request(marker, criterion))
+                            : null);
+
+            Throwable aFailure = aCommitted.handle((ok, failure) -> failure).get(30, TimeUnit.SECONDS);
+            Throwable bFailure = bCommitted.handle((ok, failure) -> failure).get(30, TimeUnit.SECONDS);
+            ResultStream<SourceEventsResponse> firstRead = readAfterRejection.get(30, TimeUnit.SECONDS);
+            if (aFailure != null || firstRead == null) {
+                System.out.printf("round %d: A %s, B %s; nothing to check%n", round, outcome(aFailure),
+                                  outcome(bFailure));
+                continue;
+            }
+            rejectedWhileAPending++;
+            long[] first = read(firstRead);
+            Thread.sleep(10);
+            long[] second = read(store.source(request(marker, criterion)));
+            if (first[0] == 0) {
+                missed++;
+            }
+            System.out.printf("round %d: B rejected; read beyond marker %d right after the rejection: %d events "
+                                      + "(marker %d); 10 ms later: %d events (marker %d)%n",
+                              round, marker, first[0], first[1], second[0], second[1]);
+        }
+        System.out.printf("%d of %d rejected appends could not read the events that caused the rejection%n", missed,
+                          rejectedWhileAPending);
+        factory.shutdown();
+    }
+
+    /** Axon Server rejects an append whose condition is not met by closing the call with ConsistencyConditionException. */
+    private static boolean isRejection(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (String.valueOf(cause.getMessage()).contains("ConsistencyConditionException")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String outcome(Throwable failure) {
+        return failure == null ? "appended" : isRejection(failure) ? "rejected" : "failed (" + failure + ")";
+    }
+
+    private static SourceEventsRequest request(long from, Criterion criterion) {
+        return SourceEventsRequest.newBuilder().setFromSequence(from).addCriterion(criterion).build();
+    }
+
+    private static TaggedEvent event(Tag tag) {
+        Event event = Event.newBuilder()
+                           .setIdentifier(UUID.randomUUID().toString())
+                           .setTimestamp(System.currentTimeMillis())
+                           .setName("CourseCreated")
+                           .setVersion("1")
+                           .setPayload(utf8("{\"name\":\"Event Modeling\"}"))
+                           .build();
+        return TaggedEvent.newBuilder().setEvent(event).addTag(tag).build();
+    }
+
+    /** Reads a source stream to its end and returns the number of events and the consistency marker. */
+    private static long[] read(ResultStream<SourceEventsResponse> stream) throws InterruptedException {
+        long events = 0;
+        while (true) {
+            SourceEventsResponse response = stream.nextIfAvailable(30, TimeUnit.SECONDS);
+            if (response == null) {
+                throw new IllegalStateException("The source stream ended without a consistency marker",
+                                                stream.getError().orElse(null));
+            }
+            if (response.hasEvent()) {
+                events++;
+            } else if (response.getResultCase() == SourceEventsResponse.ResultCase.CONSISTENCY_MARKER) {
+                stream.close();
+                return new long[]{events, response.getConsistencyMarker()};
+            }
+        }
+    }
+
+    private static ByteString utf8(String text) {
+        return ByteString.copyFromUtf8(text);
+    }
+}
+```
+
+### Results on 2026.1.9
+
+Runs with the default arguments, as missed rejected appends of all rejected appends:
+
+- Testcontainers-style container, warm: 9 of 10 and 8 of 8.
+- Compose-style container (`AXONIQ_AXONSERVER_STANDALONE_DCB=true`), started for these runs: 8 of 10, 7 of 8 and
+  7 of 8.
+
+The Testcontainers-style container was started as the `AxonServerContainer` of `axoniq-testcontainer` starts the server
+(short Raft timeouts and a cluster set-up call) and had served earlier runs. The compose-style container was new and
+used the default timeouts. The runs were on macOS with colima and Temurin 25.
+
+### What opens the window
+
+A second harness, on raw `dcb.proto` gRPC stubs with nanosecond timing, varied the knobs further. It is not kept here.
+
+Opens the window:
+
+- The first append of a fresh store, even with one event per transaction: 12 of 14 fresh containers showed a miss in
+  their first round, with 2 or 12 contenders.
+- A winning transaction of thousands of events, on a warm store too. With two contenders and 2,000 events, the harness
+  missed in all 21 rounds in which the large transaction won, over three runs. With 5,000 events the program missed in
+  9 of 9 (B 5 ms after A), 8 of 8 and 9 of 10 rounds on a warm store.
+- A winning transaction of 100 to 500 events only now and then: 0 of 10 rounds with 100 events, 2 of 10 with 500.
+
+Places the read in the window:
+
+- B's append has to reach the server after A has passed its condition check and before A is committed. With 5,000
+  events a delay of 15 ms works on a fresh and on a warm server. With 5 ms B won every round on a cold server, and
+  with 30 ms part of the window was already over (3 of 8 missed).
+- The read has to follow the rejection at once. A second read 10 ms later covered the windows of single-event and
+  2,000-event transactions. With 5,000 events it returned all events in the program runs above, and no event in 3 of 3
+  rounds of another run.
+
+No effect:
+
+- the number of contenders, the shape of the criteria and the number of tags per event;
+- releasing the appends from one thread or from several, and reading on the callback thread or on a pool;
+- one channel or a separate one for the read, and the condition in its own message or together with the event;
+- the Testcontainers-style or the compose-style start of the server.
+
+A 1 MB payload and 200 extra tags on the winning event did not open a window either (0 misses of 88 rejections each).
+
+### What the server logs
+
+TRACE logging was switched on with two environment variables of the container, for package names taken from the class
+list of the server jar (names only, nothing decompiled):
+
+```sh
+-e LOGGING_LEVEL_IO_AXONIQ_AXONSERVER_ENTERPRISE_EVENT=TRACE
+-e LOGGING_LEVEL_IO_AXONIQ_AXONSERVER_EVENTSTORE_DISRUPTOR=TRACE
+```
+
+The first append of a fresh store, with two contenders. The lines are cut to time, thread, logger and message, without
+the Disruptor sequence number.
+The first two requests are the appends of A and B, the first source request after the failure is B's read, and the
+last one is the repeated read, which found the event:
+
+```text
+10:33:34.889 [grpc-executor-1] LoggingEventStoreService : Request to append events for context "default".
+10:33:34.943 [grpc-executor-4] LoggingEventStoreService : Request to append events for context "default".
+10:33:34.979 [ppend-default-0] ReserveHandler : Reserved: RegularSequence[value=0]
+10:33:34.980 [ppend-default-4] LoggingHandlerDecorator : default - invoking the EventStorageEngineHandler handler.
+10:33:34.981 [ult-raftState-0] LoggingEventStoreService : Request to append events for context "default" failed.
+10:33:34.987 [grpc-executor-2] LoggingEventStoreService : Request to source events for context "default".
+10:33:34.993 [ppend-default-4] LoggingHandlerDecorator : default - invoked the EventStorageEngineHandler handler.
+10:33:34.993 [ppend-default-5] LoggingHandlerDecorator : default - invoking the CommitHandler handler.
+10:33:34.995 [ppend-default-5] LoggingHandlerDecorator : default - invoked the CommitHandler handler.
+10:33:35.009 [grpc-executor-4] LoggingEventStoreService : Request to source events for context "default".
+```
+
+A warm store, with 5,000 events in A. Both source requests, B's read and the repeated one, returned nothing:
+
+```text
+10:34:17.722 [ppend-default-0] ReserveHandler : Reserved: RegularSequence[value=4]
+10:34:17.722 [ppend-default-4] LoggingHandlerDecorator : default - invoking the EventStorageEngineHandler handler.
+10:34:17.722 [ult-raftState-0] LoggingEventStoreService : Request to append events for context "default" failed.
+10:34:17.750 [grpc-executor-3] LoggingEventStoreService : Request to retrieve the event store head for context "default".
+10:34:17.751 [grpc-executor-3] LoggingEventStoreService : Request to source events for context "default".
+10:34:17.795 [ppend-default-4] LoggingHandlerDecorator : default - invoked the EventStorageEngineHandler handler.
+10:34:17.803 [grpc-executor-3] LoggingEventStoreService : Request to source events for context "default".
+10:34:17.833 [ppend-default-5] LoggingHandlerDecorator : default - invoking the CommitHandler handler.
+10:34:17.838 [ppend-default-5] LoggingHandlerDecorator : default - invoked the CommitHandler handler.
+```
+
+`GetHead`, sent from the rejection callback in the harness runs that called it, returned the old HEAD, equal to the
+marker, in 14 of 14 rounds. [Root cause](#root-cause) holds the order that these logs and `GetHead` show and what sets
+the length of the window.
+
+### In this repository
+
+Change the default of `conflictReadDelays` in `DecisionCaptureEngine` to an empty list, which makes one read as before
+the workaround, and run the test five times:
 
 ```sh
 mise x -- ./gradlew :command-service:integrationTest --tests '*DecisionCaptureIntegrationTest*' \
   --rerun --no-build-cache --console=plain
 ```
 
-Before the workaround three or four of five runs failed at the `checkNotNull` of `conflictingEvent`. The first round of
-twelve concurrent creations runs against a fresh store, where the misses cluster. The unit test
+Before the workaround three or four of five runs failed at the `checkNotNull` of `conflictingEvent`. The unit test
 `DecisionCaptureEngineTest` shows the client side deterministically: an engine double hides the events from the first
 read, as Axon Server does in the race.
 
-A first attempt at a reproduction without the project did not show a miss. It used a plain `EventSourcingConfigurer`
-with the Axon Server engine and no decorators. In each round two or twelve writers sourced one tag criterion, waited at
-a barrier and appended one event each with the marker of their read, and every loser read beyond the marker in its
-commit-failure callback. Seven fresh containers produced more than 2,000 losers and no miss. In one run with timing, 211
-of 330 rejections reached the client before the winning append was acknowledged (all eleven in the first round, 7.7 to
-14.5 ms early), so the server answered the losers first there too. But none of those reads ended before the
-acknowledgement. A reproduction therefore needs a slower winning write or a faster read than that setup gives.
+### Open questions
+
+- Whether the same happens through the `AxonServerEventStorageEngine` of Axon Framework 5.4.3 outside this repository.
+  It is expected, because the engine maps commit and source one to one onto these calls, but it was not run.
+- How often a single-event window on a warm store is missed with a native Linux Docker round trip, well below the
+  2.5 ms here.
+- Why a first attempt outside the project saw no miss on 2026.1.8. It used `EventSourcingConfigurer` with the Axon
+  Server engine and read in the commit-failure callback, and in more than 2,000 rejected appends none of the reads
+  ended before the winning append was acknowledged.
+- Whether the `CommitHandler` stage is what advances the readable HEAD, as [Root cause](#root-cause) infers.
 
 ## Root cause
 
-Axon Server is not open source, so the cause is inferred from timing and from the markers the server returns. Axon
-Server rejects the losing append, closing the call with `ConsistencyConditionException`, as soon as its condition check
-sees the competing transaction. The events of that transaction become readable to a source request only at about the
-time that transaction is acknowledged. A source request that the server answers in between finds no event beyond the
-marker.
+Axon Server is not open source. The order below is what its TRACE log and `GetHead` showed on 2026.1.9
+(examples under [Minimal reproduction](#minimal-reproduction)):
+
+1. The winning append passes its condition check, and the `ReserveHandler` stage reserves its sequences.
+2. The check of the losing append sees the reservation, and Axon Server rejects it at once, closing the call with
+   `ConsistencyConditionException`.
+3. A source request of the loser is served and returns no event, because a source stream is capped by the HEAD of the
+   event store, as the comment in `dcb.proto` says.
+4. HEAD covers the winner only after its storage stages (`EventStorageEngineHandler`, `LabelStoreHandler` and the label
+   indexes) and then its `CommitHandler` stage have run.
+
+So a source or `GetHead` request that is served between the rejection and the commit sees the old HEAD.
+
+The window lasts from the reservation to the commit, and the slowest storage stage of the winner sets it: about 14 ms
+for the first append of a fresh store, tens to over 100 ms for a winning transaction of thousands of events, about 1 ms
+for a single event on a warm store. A miss needs a window longer than the round trip from the rejection to the read,
+about 2.5 ms on the colima setup here. That fits what was observed in this repository, where the misses fell almost all
+in the first round on a fresh store.
+
+The claim that the `CommitHandler` stage advances the readable HEAD rests on the stage names, the timing and `GetHead`,
+because there is no source to read.
 
 The client cannot learn the conflicting event any other way. `AxonServerEventStorageEngine` builds the
 `AppendEventsTransactionRejectedException` from the failure message and the tags of the condition only
@@ -111,10 +416,16 @@ If Axoniq states that the ordering is by design, the record becomes `wont-fix` a
 
 ## How to verify removal
 
-On the new image, change the default of `conflictReadDelays` to an empty list, which makes one read as before the
-workaround, bump `image-axonserver` in `gradle/libs.versions.toml` and run the command of the reproduction ten times.
-Every run must pass; before the workaround three or four of five failed. Then delete the re-read, the parameter, the
-three late-visibility tests of `DecisionCaptureEngineTest` and the marker.
+First run the program `MinimalRepro` of Minimal reproduction against the new image, on a fresh container and on a warm
+one. A run counts only when its last line, `N of M rejected appends could not read the events that caused the
+rejection`, has M above 0, and then N must be 0: every rejected round reads the events of A at once. When M is 0, B never
+overlapped A, so change the delay of B (the fourth argument) and run again. The test of this repository misses almost
+only on a fresh store, so alone it could pass on a server that still lags.
+
+Then change the default of `conflictReadDelays` to an empty list, which makes one read as before the workaround, bump
+`image-axonserver` in `gradle/libs.versions.toml` and run the command of Minimal reproduction, In this repository, ten
+times. Every run must pass; before the workaround three or four of five failed. Then delete the re-read, the parameter,
+the three late-visibility tests of `DecisionCaptureEngineTest` and the marker.
 
 ## Upstream issue draft
 
