@@ -255,3 +255,12 @@ Findings of the four passes on the second draft:
 From the verifier's warnings on the second draft: the Status paragraph says the reviews ran; Root cause states what
 the Javadoc of `ConflictDiagnosingEventStorageEngine` says about this read and why it answers neither question; Prior
 reports records the third search, for answers to the post's questions.
+
+## Publication (2026-12-22)
+
+The author approved the post and asked the agent to publish it. The author signed in to the Axoniq forum in the
+Playwright browser; the agent typed the title and body key by key (ADR-0030), checked the composer against the approved
+text byte for byte, and posted after the author's confirmation: topic 6872 in the Axon Server category at 16:00:45Z,
+read back from `/raw/6872/1` identical to the record. UP-0015 moved to `reported` with the topic link, the draft
+section records the posting, Prior reports records a search with explicit queries run right after posting, and the work
+plan lists the wait for Axoniq's answer.

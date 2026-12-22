@@ -2,10 +2,10 @@
 id: "UP-0015"
 product: "image-axonserver"
 product-version: "2026.1.9"
-status: "open"
+status: "reported"
 workaround: true
-upstream: []
-reported: null
+upstream: ["https://discuss.axoniq.io/t/dcb-a-read-right-after-an-append-rejection-sometimes-returns-no-events/6872"]
+reported: "2026-12-22"
 updated: "2026-12-22"
 ---
 
@@ -516,6 +516,15 @@ this problem; Root cause lists its sources and what they say. Its forum queries 
 of the issues and discussions of `AxonIQ/AxonFramework`, `AxonIQ/axonserver-connector-java`, `AxonIQ/axonserver-issues`,
 `AxonIQ/axoniq-framework` and `AxonIQ/axon-server-api` found no report of this problem and no answer.
 
+A last check on 2026-12-22 right after posting, GET requests only, ran the forum queries "consistency marker rejected
+read", "ConsistencyConditionException", "DCB append rejected conflicting event", "ConflictDiagnosingEventStorageEngine"
+and "source after append rejection" through `search.json`, and the GitHub queries "ConsistencyConditionException",
+"consistency marker rejected source", "conflicting event read after rejection" and
+"ConflictDiagnosingEventStorageEngine" over the issues and pull requests of the `AxonIQ` organisation. Besides topic
+6872 itself the forum returned release announcements and unrelated topics. GitHub returned only known reports about
+recognising or observing a rejection (AxonFramework #4964, #5326, #5327, #5338 and axoniq-framework #299, #300, #811)
+and one unrelated issue; none is about reading the conflicting events after a rejection.
+
 ## Upstream issue draft
 
 Target: a new topic on the Axoniq forum, category Axon Server, as the author decided on 2026-12-22.
@@ -527,7 +536,15 @@ forum.
 Status: not published. The first draft, in the form of an issue with the program inline, was reviewed on 2026-12-22
 and rejected by the author as too long to be read. This short forum post replaced it on the same day, after a search
 for answers to its questions (see Root cause) and a run on 2026.2.0. It was reviewed the same day (the Opus and Codex
-fact passes and the Claude and Codex reader passes) and waits for the author's approval (ADR-0030).
+fact passes and the Claude and Codex reader passes) and approved by the author.
+
+Posted on 2026-12-22 as
+[topic 6872](https://discuss.axoniq.io/t/dcb-a-read-right-after-an-append-rejection-sometimes-returns-no-events/6872)
+in the category Axon Server at 16:00:45Z. At the author's request the agent posted it from the author's own logged-in
+session in a Playwright browser, typing the title and the body into the composer key by key as the Discourse paragraph
+of ADR-0030 requires; the author signed in themselves, and the agent never saw the credentials. The composer matched
+the approved text byte for byte before the author confirmed the post. The composer suggested three older topics, none
+about DCB. The title line and the block below match the posted title and body, read back from `/raw/6872/1`.
 
 Title: DCB: a read right after an append rejection sometimes returns no events
 
