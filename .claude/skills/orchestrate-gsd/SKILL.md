@@ -190,8 +190,8 @@ and get the author's yes first.
 - Before the pull request merges, this command must not report `stale` for the quick or phase directory:
   `node .claude/gsd-core/bin/gsd-tools.cjs query verification.status <dir>`. For a quick task its `next_command` names
   `/gsd-execute-phase`, which does not apply. A quick task ships as `ship-pull-request` says, and this check runs before
-  its step that turns auto-merge on. Its branch gets no ship-note commit to `STATE.md`, because the quick workflow's docs
-  commit records the task.
+  its step that turns auto-merge on. Its branch gets no ship-note commit to `STATE.md`, because the quick workflow's
+  docs commit records the task.
 - The check holds until the task's own pull request merges. A later task that changes a covered file makes the merged
   report stale again, and that report stays as it is: 261211-k1a reports `stale` again since pull request #144.
 - Reason: quick task 261211-k1a, where the wait-test fix `f088a0eb` landed after the verification and the report went
