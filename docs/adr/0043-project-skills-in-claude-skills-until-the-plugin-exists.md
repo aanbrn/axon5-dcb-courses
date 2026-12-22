@@ -217,9 +217,9 @@ plugin reference and the exception goes.
 - Updated on 2026-12-22 (recorded by quick task 261222-d53): the author admitted `merge-pull-request` on 2026-12-22 on
   the terms above. The rule, the controls and the exit did not change.
 - Updated on 2026-12-22 (recorded by quick task 261222-d53): the author renamed `handle-outside-pull-request` to
-  `handle-incoming-pull-request` on 2026-12-22, because "outside" also reads as a pull request of ours to an upstream
-  project, while the skill handles only one that a contributor opens against this repository (ADR-0029, question 4 of
-  Confirmation). The rule, the controls and the exit did not change.
+  `handle-incoming-pull-request` on 2026-12-22, because "outside" also reads as a pull request from this repository to
+  an upstream project, while the skill handles only one that a contributor opens against this repository (ADR-0029,
+  question 4 of Confirmation). The rule, the controls and the exit did not change.
 - Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19, 2026-12-20 and
   2026-12-22. Requirements: AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.
