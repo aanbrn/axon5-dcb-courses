@@ -2,15 +2,14 @@
 # SPDX-License-Identifier: MIT
 # Self-contained tests for deny-claude-md-managed-edit.sh (ADR-0028). Every case runs the real hook through env -i with an
 # explicit allowlist against throwaway CLAUDE.md files, and asserts that the hook denies an edit of the text between the
-# GSD markers with a reason that says where the text belongs, asks when it cannot tell, or stays silent. Two further
-# checks prove that the hook's map of where text belongs is the one of scripts/lint.sh and that .claude/settings.json
-# registers the hook exactly once.
+# GSD markers with a reason that says where the text belongs, asks when it cannot tell, or stays silent. Copies of the
+# hook run beside a missing or broken scripts/lib/claude-md-sections.sh. A further check proves that
+# .claude/settings.json registers the hook exactly once.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ROOT=$(cd "$SCRIPT_DIR/../.." && pwd)
 HOOK="$SCRIPT_DIR/deny-claude-md-managed-edit.sh"
-LINT="$ROOT/scripts/lint.sh"
 SETTINGS="$ROOT/.claude/settings.json"
 BASH_BIN=$(command -v bash)
 
@@ -81,6 +80,10 @@ EOF
 cp "$FX/.claude/CLAUDE.md" "$FX/sub/Claude.md"
 cp "$FX/.claude/CLAUDE.md" "$FX/.claude/worktrees/agent-x/.claude/CLAUDE.md"
 cp "$FX/.claude/CLAUDE.md" "$FX/q\"uote/CLAUDE.md"
+# A managed section that holds a NUL byte, which awk on macOS cuts a line at.
+mkdir -p "$FX/nul"
+printf '# Nul\n\n<!-- GSD:project-start -->\nGenerated\0text.\n<!-- GSD:project-end -->\n\nHand text.\n' \
+  >"$FX/nul/CLAUDE.md"
 ln -s .claude/CLAUDE.md "$FX/AGENTS.md"
 ln -s CLAUDE.md "$FX/loop/CLAUDE.md"
 
@@ -321,20 +324,63 @@ undecided_output=$(env -i PATH="$PATH" HOME="$TMP/home" TMPDIR="$TMP/tmp" "$BASH
   <<<"$(edit_input "$MAIN" "Hand text first." "x")" 2>/dev/null) && undecided_code=0 || undecided_code=$?
 check "a copy that exits early asks and names the status" ask 'exit status 3' "$undecided_code" "$undecided_output"
 
-# --- the map of where text belongs is the one of lint.sh ---------------------------------------------------------------
+# --- the shared library -------------------------------------------------------------------------------------------------
 
-# extract_where <file>: the function claude_md_where, from its first line to the next line that is only a closing brace.
-extract_where() {
-  awk '/^claude_md_where\(\) \{$/ { inside = 1 } inside { print } inside && /^\}$/ { exit }' "$1" 2>/dev/null || true
+# copy_case <name> <deny|ask|none> <reason regex> <copy of the hook> <input JSON>: run_case for a copy of the hook, which
+# finds its library beside its own directory.
+copy_case() {
+  local name=$1 expectation=$2 reason=$3 copy=$4 input=$5 output code=0
+  output=$(env -i PATH="$PATH" HOME="$TMP/home" TMPDIR="$TMP/tmp" "$BASH_BIN" "$copy" <<<"$input" 2>/dev/null) ||
+    code=$?
+  check "$name" "$expectation" "$reason" "$code" "$output"
 }
-hook_where=$(extract_where "$HOOK")
-lint_where=$(extract_where "$LINT")
-if [[ -n $hook_where && $hook_where == "$lint_where" ]]; then
+
+LONELY="$TMP/lonely/governance/deny-claude-md-managed-edit.sh"
+EMPTY_LIB="$TMP/empty-lib/governance/deny-claude-md-managed-edit.sh"
+mkdir -p "${LONELY%/*}" "${EMPTY_LIB%/*}" "$TMP/empty-lib/lib"
+cp "$HOOK" "$LONELY"
+cp "$HOOK" "$EMPTY_LIB"
+: >"$TMP/empty-lib/lib/claude-md-sections.sh"
+INSIDE=$(edit_input "$MAIN" "Generated project text." "Changed.")
+
+copy_case "a copy without the shared library asks for an edit inside a section" ask \
+  'scripts/lib/claude-md-sections\.sh' "$LONELY" "$INSIDE"
+copy_case "a copy without the shared library gives no decision for a file not named CLAUDE.md" none '' \
+  "$LONELY" "$(edit_input "$FX/docs/readme.md" "Looks generated" "Changed")"
+copy_case "a copy with an empty shared library asks for an edit inside a section" ask \
+  'scripts/lib/claude-md-sections\.sh' "$EMPTY_LIB" "$INSIDE"
+
+# awk exits 0 on an empty program, which would read as a file without managed text on both sides.
+EMPTY_PROGRAM="$TMP/empty-program/governance/deny-claude-md-managed-edit.sh"
+mkdir -p "${EMPTY_PROGRAM%/*}" "$TMP/empty-program/lib"
+cp "$HOOK" "$EMPTY_PROGRAM"
+{
+  cat "$ROOT/scripts/lib/claude-md-sections.sh"
+  echo 'claude_md_split_program() { :; }'
+} >"$TMP/empty-program/lib/claude-md-sections.sh"
+copy_case "a copy whose shared library has an empty splitter program asks for an edit inside a section" ask \
+  'scripts/lib/claude-md-sections\.sh' "$EMPTY_PROGRAM" "$INSIDE"
+
+# --- a NUL byte ---------------------------------------------------------------------------------------------------------
+
+run_case "a Write that changes a section only after a NUL byte asks" ask 'NUL byte' \
+  "$(write_input "$MAIN" "$MAIN_TEXT" |
+    jq -c '.tool_input.content |= sub("Generated project text[.]"; "Generated project text.\u0000x")')"
+run_case "a current file with a NUL byte asks" ask 'NUL byte' \
+  "$(edit_input "$FX/nul/CLAUDE.md" "Hand text." "Hand text edited.")"
+run_case "a Write that drops the text after a NUL byte of a current section asks" ask 'NUL byte' \
+  "$(write_input "$FX/nul/CLAUDE.md" \
+    $'# Nul\n\n<!-- GSD:project-start -->\nGenerated\n<!-- GSD:project-end -->\n\nHand text.\n')"
+
+# --- the hook's temporary directory -------------------------------------------------------------------------------------
+
+leftovers=("$TMP/tmp"/claude-md-guard.*)
+if [[ ! -e ${leftovers[0]} ]]; then
   passed=$((passed + 1))
-  echo "ok   - claude_md_where is byte for byte the function of scripts/lint.sh"
+  echo "ok   - no case leaves a temporary directory of the hook behind"
 else
   failed=$((failed + 1))
-  echo "FAIL - claude_md_where differs from the function of scripts/lint.sh, or one of them is missing"
+  echo "FAIL - a case left a temporary directory of the hook behind: ${leftovers[*]}"
 fi
 
 # --- the registration in .claude/settings.json -------------------------------------------------------------------------

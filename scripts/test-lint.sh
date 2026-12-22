@@ -1103,6 +1103,35 @@ claude_md_bad "stray-end" '^claude-md: \.claude/CLAUDE\.md:[0-9]+: end marker of
 claude_md_bad "wrong-end" '^claude-md: \.claude/CLAUDE\.md:[0-9]+: end marker of section skills inside section project$' \
   's/^<!-- GSD:project-end -->$/<!-- GSD:skills-end -->/'
 
+# A shared library whose splitter program is empty fails the step instead of finding no section on either side. The case
+# runs a copy of lint.sh, which loads the library beside its own directory.
+mkdir -p "$TMP/empty-program/scripts/lib"
+cp "$LINT" "$TMP/empty-program/scripts/lint.sh"
+{
+  cat "$SCRIPT_DIR/lib/claude-md-sections.sh"
+  echo 'claude_md_split_program() { :; }'
+} >"$TMP/empty-program/scripts/lib/claude-md-sections.sh"
+D=$TMP/claude-empty-program
+make_env "$D"
+real_lint=$LINT
+LINT=$TMP/empty-program/scripts/lint.sh
+run_lint "$D" claude-md
+LINT=$real_lint
+assert_code "claude-md: a splitter program that is empty fails the step" 1
+assert_out "claude-md: a splitter program that is empty names the shared file" 'cannot build the splitter program'
+
+# A copy of lint.sh without the shared library stops before any step and names the library.
+mkdir -p "$TMP/no-library/scripts"
+cp "$LINT" "$TMP/no-library/scripts/lint.sh"
+D=$TMP/claude-no-library
+make_env "$D"
+real_lint=$LINT
+LINT=$TMP/no-library/scripts/lint.sh
+run_lint "$D" claude-md
+LINT=$real_lint
+assert_code "lint: a missing shared library fails the run" 1
+assert_out "lint: a missing shared library is named" '^lint: cannot load scripts/lib/claude-md-sections\.sh$'
+
 D=$TMP/claude-fallback
 make_env "$D"
 printf '{"action":"updated","sections_generated":["project"],"sections_fallback":["stack","conventions"],"sections_skipped":[]}\n' \

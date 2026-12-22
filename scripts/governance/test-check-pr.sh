@@ -886,6 +886,8 @@ boundary_case build-logic/src/main/kotlin/courses.governance.gradle.kts governed
 boundary_case \
   build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ConfigPolicyCheck.kt governed
 boundary_case scripts/apply-github-settings.sh governed
+# The shared shell libraries that lint.sh and the hooks source are governed.
+boundary_case scripts/lib/claude-md-sections.sh governed
 # The module convention plugin that wires detekt, allWarningsAsErrors and the licence check into
 # every module is governed (author decision of 2026-11-24).
 boundary_case build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts governed

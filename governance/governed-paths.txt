@@ -284,6 +284,11 @@ tooling/doctor/**
 # to it alone can drop a check while CI stays green.
 scripts/lint.sh
 
+# The shared shell libraries, which scripts/lint.sh and the hooks under scripts/governance/ source: an edit to one alone
+# changes what those checks evaluate. scripts/lib/claude-md-sections.sh holds the section table and the marker grammar of
+# the claude-md, claude-md-citations and link-cycles steps and of the CLAUDE.md hook (ADR-0028).
+scripts/lib/**
+
 # The CI launchers of the required jobs. scripts/ci/retry-on-rate-limit.sh decides the exit status of every Gradle step of
 # `build`, `integration-test`, `functional-test`, `compose-smoke` and `doctor`: an edit to it alone can make those jobs
 # pass without running Gradle or fail on a retry that hides a real failure.
