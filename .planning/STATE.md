@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-22T09:05:29.124Z"
+last_updated: "2026-12-22T13:12:35.442Z"
 last_activity: 2026-12-22
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 3715b93db4296bdfc2c02060ea2e7d338ada8ecb
+state_head: 08b34c58675effa788b312373024e773e976f243
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-22 - Completed quick task 261222-jvr: Write the CLAUDE.md section map and marker grammar once, in one sourced file that lint.sh and the CLAUDE.md hook read
+Last activity: 2026-12-22 - Completed quick task 261222-njy: The orchestrate-gsd skill has a Parallel work section for quick batches, parallel lanes, the STATE.md conflict route and a second session
 
 Progress: [██░░░░░░░░] 23%
 
@@ -601,6 +601,7 @@ Recent decisions affecting current work:
 | 261222-f6g | Bound the Simplest first working rule by every other rule of the repository | 2026-12-22 | 9a863b9e | [261222-f6g-the-simplest-first-working-rule-of-claud](./quick/261222-f6g-the-simplest-first-working-rule-of-claud/) |
 | 261222-gpi | Drop the routing line and restated decisions from CLAUDE.md and name the owner of every version and value in the codebase map | 2026-12-22 | 621131d0 | [261222-gpi-the-hand-written-part-of-claude-claude-m](./quick/261222-gpi-the-hand-written-part-of-claude-claude-m/) |
 | 261222-jvr | Write the CLAUDE.md section map and marker grammar once, in one sourced file that lint.sh and the CLAUDE.md hook read | 2026-12-22 | 3715b93d | [261222-jvr-the-map-from-each-generated-claude-claud](./quick/261222-jvr-the-map-from-each-generated-claude-claud/) |
+| 261222-njy | The orchestrate-gsd skill has a Parallel work section for quick batches, parallel lanes, the STATE.md conflict route and a second session | 2026-12-22 | 08b34c58 | [261222-njy-the-orchestrate-gsd-skill-has-a-parallel](./quick/261222-njy-the-orchestrate-gsd-skill-has-a-parallel/) |
 
 ## Deferred Items
 
