@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 # Self-contained tests for the launcher lint.sh, its tool list and the workflow wiring. scripts/lint/harness.sh holds
-# the fakes and the fixtures that they share with the tests of the checks under scripts/lint/. The cases prove which command every step runs, that GH_TOKEN and GITHUB_TOKEN
-# reach zizmor only (and no tool at all when zizmor is not selected), how the script reports a missing tool, what it skips
-# locally and never skips under `--ci`, and that the tool list and the workflow wiring match the real
-# `.github/workflows/ci.yml`: the Lint job's two invocations together cover every step once, and only the zizmor
+# the fakes and the fixtures that they share with the tests of the checks under scripts/lint/. The cases prove which
+# command every step runs, that GH_TOKEN and GITHUB_TOKEN reach zizmor only (and no tool at all when zizmor is not
+# selected), how the script reports a missing tool, what it skips locally and never skips under `--ci`, and that the
+# tool list and the workflow wiring match the real `.github/workflows/ci.yml`: the Lint job's two invocations together cover every step once, and only the zizmor
 # invocation has the job token. They never run a step on the real repository, so the `shell-tests` step of the Lint job
 # (which runs this file) cannot recurse into itself.
 set -euo pipefail

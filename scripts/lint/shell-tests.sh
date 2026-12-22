@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# The shell-tests step. Every tracked shell test runs, so a new scripts/**/test-*.sh joins the job without editing the workflow. Each test runs
-# in the environment of a GitHub Actions runner: the variables a runner exports to every step are set to decoys, so a
-# test that inherits one behaves the same on a workstation as in CI. The step also proves that no test inherits its
-# environment into a script of the repository. It starts every test with BASH_ENV pointing at a hook file. bash sources
+# The shell-tests step. Every tracked shell test runs, so a new scripts/**/test-*.sh joins the job without editing the
+# workflow. Each test runs in the environment of a GitHub Actions runner: the variables a runner exports to every step
+# are set to decoys, so a test that inherits one behaves the same on a workstation as in CI. The step also proves that no
+# test inherits its environment into a script of the repository. It starts every test with BASH_ENV pointing at a hook file. bash sources
 # that file in every process that inherits it, and `env -i` drops it, so only a script started with a cleared environment
 # never loads it. The hook installs a one-shot DEBUG trap: at the first command of the started script the trap removes
 # itself and, when the base name of `$0` ends in `.sh` and does not start with `test-`, appends the test and the script to
