@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Self-contained tests for lint.sh. scripts/lint/harness.sh holds the fakes and the fixtures that they share with the
+# Self-contained tests for the launcher lint.sh, its tool list and the workflow wiring. scripts/lint/harness.sh holds the fakes and the fixtures that they share with the
 # tests of the checks under scripts/lint/. The link-cycles cases run the real awk and sort on fixture repositories,
 # because the verdict of that step is theirs, and the claude-md-citations cases run the real git, awk and sort for the
 # same reason. The cases prove which command every step runs, that GH_TOKEN and GITHUB_TOKEN reach zizmor only (and no
@@ -33,10 +33,12 @@ workflow_step() {
     found { print }'
 }
 
-# install_args: the `install_args` value of the lint job's mise-action, folded onto one line.
+# install_args: the `install_args` value of the lint job's mise-action, on one line, whether the workflow writes it on
+# one line or folds it.
 install_args() {
   lint_job | awk '
     /install_args: >-/ { match($0, /^ */); base = RLENGTH; collecting = 1; next }
+    /install_args: / { sub(/^ *install_args: /, ""); line = $0; next }
     collecting {
       match($0, /^ */)
       if (RLENGTH <= base) { exit }
@@ -56,9 +58,40 @@ if [[ -x $LINT ]]; then pass "lint.sh is executable"; else fail "lint.sh is exec
 
 run_lint "$D" --print-tools
 assert_code "print-tools" 0
-assert_eq "print-tools equals the install_args of the Lint job, word for word and in order" "$OUT" "$(install_args)"
-assert_eq "the Lint job has an install_args value" "$([[ -n $(install_args) ]] && echo yes)" "yes"
 assert_out "print-tools ends with ripgrep and jq" ' aqua:BurntSushi/ripgrep jq$'
+print_tools=$OUT
+
+# The Lint job installs what --print-tools prints: a step reads the list into its output, and the mise action takes it.
+tools_step=$(workflow_step 'Read the lint tools')
+tools_line=$(lint_job | grep -n -- '- name: Read the lint tools' | cut -d: -f1)
+action_line=$(lint_job | grep -n -- 'uses: jdx/mise-action' | cut -d: -f1)
+assert_eq "the Lint job has an install_args value" "$([[ -n $(install_args) ]] && echo yes)" "yes"
+assert_eq "the lint tools step comes before the mise action" \
+  "$([[ -n $tools_line && $tools_line -lt $action_line ]] && echo yes)" "yes"
+assert_eq "the mise action installs exactly the output of the lint tools step" "$(install_args)" \
+  "\${{ steps.lint-tools.outputs.tools }}"
+
+# run_tools_step <case directory> <root>: the `run:` body of the lint tools step from that root, as GitHub runs a step
+# without `shell:`. It sets CODE to the exit status and leaves the step output in <case directory>/github-output.
+run_tools_step() {
+  mkdir -p "$1/home" "$1/tmp"
+  : >"$1/github-output"
+  awk '/^        run: \|$/ { body = 1; next } body && sub(/^          /, "") { print }' <<<"$tools_step" >"$1/body.sh"
+  CODE=0
+  (cd "$2" && env -i PATH="$SYSBIN" HOME="$1/home" TMPDIR="$1/tmp" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 \
+    GITHUB_OUTPUT="$1/github-output" bash -e "$1/body.sh") >/dev/null 2>&1 || CODE=$?
+}
+
+run_tools_step "$TMP/lint-tools" "$REAL_ROOT"
+assert_eq "the lint tools step writes the print-tools output to its step output" \
+  "$CODE $(cat "$TMP/lint-tools/github-output")" "0 tools=$print_tools"
+
+mkdir -p "$TMP/no-tools/root/scripts"
+printf '#!/usr/bin/env bash\necho\n' >"$TMP/no-tools/root/scripts/lint.sh"
+chmod +x "$TMP/no-tools/root/scripts/lint.sh"
+run_tools_step "$TMP/no-tools" "$TMP/no-tools/root"
+assert_eq "an empty tool list fails the lint tools step" \
+  "$([[ $CODE -ne 0 && ! -s $TMP/no-tools/github-output ]] && echo yes)" "yes"
 
 assert_eq "the Lint job runs scripts/lint.sh in two run steps" \
   "$(lint_job | grep -c '^        run: scripts/lint\.sh --ci')" "2"

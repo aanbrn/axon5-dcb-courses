@@ -12,11 +12,9 @@
 #                  step of the Lint job uses it to leave zizmor out (ADR-0036). The excluded step is named in the
 #                  output and in the summary, also under --ci.
 #   --list         print the step ids, one per line, in the order they run
-#   --print-tools  print the mise tool ids the Lint job installs (a test keeps them equal to its `install_args`)
+#   --print-tools  print the mise tool ids; the Lint job installs exactly these tools
 #   --help         print this text
-#   step...        run only these steps, always in the order below (default: all of them)
-# Steps, in CI order: actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking
-# skill-mapping claude-md claude-md-citations link-cycles eol renovate compose shell-tests.
+#   step...        run only these steps (default: all of them); steps run in the order that `--list` prints
 # The claude-md step fails when a section of .claude/CLAUDE.md between GSD markers differs from what the pinned GSD
 # writes from its current sources (see step_claude_md). It needs node and the GSD installation of the checkout, or of its
 # main checkout in a linked worktree; the Lint job fetches the pinned release in a workflow step of its own.
@@ -29,8 +27,9 @@
 # defines what a link is, which artifacts there are and which files are records.
 # The renovate step runs renovate-config-validator and then scripts/lint/renovate-notes.sh, and fails when either fails.
 # Each repository check is a script under scripts/lint/ named after its step, whose header says what it checks.
-# Local fallbacks: on a developer machine some steps fall back instead of failing, and the summary names each one; the
-# Local fallbacks bullet of docs/tooling.md lists them and their conditions.
+# Local fallbacks: on a developer machine three steps fall back instead of failing, and the summary names each one.
+# zizmor runs offline without a GitHub token, compose is skipped without docker, and eol is skipped while tracked files
+# differ from HEAD. `--ci` never falls back.
 # The token: zizmor alone receives a GitHub token, locally and in CI. ADR-0036 decides how no other tool gets one.
 # Output: one result line per step, then the summary. Under GITHUB_ACTIONS every step is a log group, a failed step is an
 # error annotation, and a table of the steps goes to GITHUB_STEP_SUMMARY.
@@ -66,7 +65,7 @@ fi
 # in their steps.
 readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking skill-mapping
   claude-md claude-md-citations link-cycles eol renovate compose shell-tests)
-# The mise tool ids of the Lint job's `install_args`, in its order (scripts/test-lint.sh compares them).
+# The mise tool ids of the tools the Lint job installs, read by its step "Read the lint tools" through `--print-tools`.
 readonly MISE_TOOLS=(aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale
   aqua:BurntSushi/ripgrep jq)
 # The claude-md step: the pin of the GSD that writes the file it checks, the generator inside the GSD installation, and

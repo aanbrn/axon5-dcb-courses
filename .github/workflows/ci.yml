@@ -450,12 +450,20 @@ jobs:
           test -n "${version}"
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
+      # MISE_TOOLS in scripts/lint.sh is the one list of the tools of this job. `--print-tools` runs before mise because it
+      # needs nothing but bash. An empty list fails the step, because mise-action would install every tool of mise.toml
+      # when `install_args` is empty.
+      - name: Read the lint tools
+        id: lint-tools
+        run: |
+          tools="$(scripts/lint.sh --print-tools)"
+          test -n "${tools}"
+          echo "tools=${tools}" >> "${GITHUB_OUTPUT}"
+
       - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         with:
           version: ${{ steps.mise-version.outputs.version }}
-          install_args: >-
-            aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale
-            aqua:BurntSushi/ripgrep jq
+          install_args: ${{ steps.lint-tools.outputs.tools }}
 
       # The claude-md check regenerates .claude/CLAUDE.md with the GSD that governance/gsd-version pins, and the GSD
       # installation is not committed (docs/tooling.md, GSD updates). This step fetches exactly that release and nothing
@@ -476,9 +484,10 @@ jobs:
           tar -xzf "${tarball}" -C .claude --strip-components=1 package/gsd-core
           tar -xzOf "${tarball}" package/package.json | jq -j .version > .claude/gsd-core/VERSION
 
-      # Every check lints all tracked files, whatever the pull request changed. The checks live in scripts/lint.sh, which
-      # developers run too, and `--ci` never skips one. Two steps run them, and a test keeps their union equal to the
-      # script's step list. Only the zizmor step gets the job token, as ADR-0036 decides.
+      # Every check lints all tracked files, whatever the pull request changed. scripts/lint.sh, which developers run too,
+      # runs the checks, each repository check being a script under scripts/lint/, and `--ci` never skips one. Two steps
+      # run them, and a test keeps their union equal to the script's step list. Only the zizmor step gets the job token,
+      # as ADR-0036 decides.
       - name: Run the zizmor check
         env:
           GH_TOKEN: ${{ github.token }}
