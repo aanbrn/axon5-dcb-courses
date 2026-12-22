@@ -61,3 +61,6 @@ pins it (INFRA-09), such as `.java-version`, `gradle/wrapper/gradle-wrapper.prop
 copying it, such as a coverage bound, the allowed licences or the ADRs that exist. A copied value goes stale with the
 next change of its owner (ADR-0029, rule 2). A release that an upstream record or an ADR is about, such as the release
 that fixed a defect, is cited by the record's ID. A quoted code comment stays word for word, its numbers included.
+A concern in `CONCERNS.md` may state the value that it analyses, with the file and setting that own it, because the
+concern is about that value, and each map refresh judges the concern again; a measurement such as a line count or a
+timing stays as measured.

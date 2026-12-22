@@ -160,7 +160,7 @@ PostgreSQL:        runs in `compose/infra.yaml` for the planned query/automation
 
 **State Management:**
 - All domain state is events in Axon Server. Decision models are sourced per command and never cached.
-- In-memory state is limited to components owned by the Axon configuration: `AttemptCounter` (bounded map of attempt numbers), the `ConflictRetryExecutor` thread pool (4 daemon threads `conflict-retry-N`) and the publisher queue plus its worker thread `decision-record-publisher`.
+- In-memory state is limited to components owned by the Axon configuration: `AttemptCounter` (bounded map of attempt numbers), the `ConflictRetryExecutor` thread pool (daemon threads `conflict-retry-N`, as many as `THREADS` in `CommandServiceConfigurationEnhancer.kt`) and the publisher queue plus its worker thread `decision-record-publisher`.
 
 ## Key Abstractions
 
@@ -250,7 +250,7 @@ class CourseCreationDecision @ForcedEntityCreator constructor(@InjectEntityId pr
 
 ## Architectural Constraints
 
-- **Threading:** Axon units of work are asynchronous (`CompletableFuture`/`MessageStream`). Conflict retries run on `ConflictRetryExecutor` (4 daemon threads, closed last at `Phase.EXTERNAL_CONNECTIONS`, waits up to 10 s for scheduled retries; `CommandServiceConfigurationEnhancer.kt:173`). Decision records are published by one daemon worker.
+- **Threading:** Axon units of work are asynchronous (`CompletableFuture`/`MessageStream`). Conflict retries run on `ConflictRetryExecutor` (daemon threads, as many as `THREADS`, closed last at `Phase.EXTERNAL_CONNECTIONS`, waits `SHUTDOWN_WAIT_SECONDS` for scheduled retries; both constants in `CommandServiceConfigurationEnhancer.kt`). Decision records are published by one daemon worker.
 - **Retry composes futures only (ADR-0024):** `ConflictRetryingCommandBus` builds no message stream (UP-0021) and replaces Axon's retry chain until UP-0026 is fixed (`retry/ConflictRetry.kt`).
 - **Global state:** `UuidGenerator.instance` (lazy `ServiceLoader` singleton in `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/UuidGenerator.kt`) and `AxonServerEnvironment`/`PostgresEnvironment` objects in `backend/test-support`. Other shared components are registered in the Axon `ComponentRegistry`.
 - **Circular imports:** None. `PackageCycleArchitectureTest` of `:code-rules` fails the build on a ring of packages in any Kotlin source set (ADR-0029). The capture/publisher cycle (recorder → engine → event store) is broken by lazy lookups in `DecisionRecordPublisher.forConfiguration`.

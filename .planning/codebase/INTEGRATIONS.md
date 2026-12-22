@@ -38,8 +38,9 @@ last_mapped_at: 2026-12-06
   unconditioned, drops counted and logged; ADR-0020).
 - `retry/ConflictRetry.kt` (`ConflictRetryingCommandBus`) decorates the `CommandBus` to retry DCB append conflicts on
   the handling side with capped full-jitter backoff (`retry/FullJitterRetryPolicy.kt`, `courses.command.retry.*`),
-  scheduling retries on the `ConflictRetryExecutor` (4 daemon threads, owned by the Axon configuration) and throwing
-  `CommandOverloadedException` when exhausted (UP-0003, UP-0021, UP-0026, ADR-0024). No Axon `RetryScheduler` is registered.
+  scheduling retries on the `ConflictRetryExecutor` (daemon threads, as many as `THREADS` in
+  `CommandServiceConfigurationEnhancer.kt`, owned by the Axon configuration) and throwing `CommandOverloadedException`
+  when exhausted (UP-0003, UP-0021, UP-0026, ADR-0024). No Axon `RetryScheduler` is registered.
 - Wire these through `CommandServiceConfigurationEnhancer.kt` (a `ConfigurationEnhancer` registering components and
   decorators; exposed as a bean by `CommandServiceConfiguration.kt`). Add new Axon infrastructure hooks there, not as
   ad-hoc Spring beans, and never via a `META-INF/services` enhancer entry.
