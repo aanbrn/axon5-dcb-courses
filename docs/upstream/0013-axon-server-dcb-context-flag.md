@@ -96,7 +96,7 @@ therefore stays as the published text.
 Maintainer response on 2026-11-25 (Marc Gathier, Axoniq,
 [reply](https://discuss.axoniq.io/t/axon-server-2026-1-8-get-v1-public-context-reports-dcbcontext-false-for-a-dcb-default-context/6853/2)):
 "we will fix the output of the /v1/publlic/context endpoint in the next release" (quoted as written). The record stays
-`reported` and the workaround stays until an Axon Server release ships the fix and meets the removal criteria.
+`reported` until an Axon Server release ships the fix and meets the removal criteria; there is no workaround to remove.
 
 <!-- vale Vale.Spelling = NO -->
 <!-- Reason: the heading is the published forum title, verbatim, and names the response field dcbContext as plain text. -->
