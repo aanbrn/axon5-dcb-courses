@@ -106,7 +106,8 @@ assert_eq "the Lint job has no token in its job-level env" \
   "$(lint_job | awk '/^    steps:/ {exit} {print}' | grep -c 'TOKEN\|github\.token\|secrets\.')" "0"
 
 # The claude-md step needs the GSD of governance/gsd-version, which is not committed: the Lint job fetches that release
-# in a workflow step of its own, between the mise action and the lint runs.
+# in a workflow step of its own, between the mise action and the lint runs. The step takes the pin and the package from
+# scripts/lib/gsd.sh.
 FETCH_NAME='Fetch the pinned GSD for the claude-md check'
 fetch_step=$(workflow_step "$FETCH_NAME")
 fetch_line=$(lint_job | grep -n -- "- name: $FETCH_NAME" | cut -d: -f1)
@@ -115,11 +116,13 @@ other_line=$(lint_job | grep -n -- '- name: Run the other lint checks' | cut -d:
 assert_eq "the Lint job has the GSD fetch step" "$([[ -n $fetch_step ]] && echo yes)" "yes"
 assert_eq "the GSD fetch step comes after the mise action and before the lint checks" \
   "$([[ $mise_line -lt $fetch_line && $fetch_line -lt $other_line ]] && echo yes)" "yes"
-assert_eq "the GSD fetch step reads the pin" "$(grep -c 'cat governance/gsd-version' <<<"$fetch_step")" "1"
-assert_eq "the GSD fetch step accepts only a plain version" \
-  "$(grep -c '\^\[0-9\]+\\\.\[0-9\]+\\\.\[0-9\]+\$' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step loads scripts/lib/gsd.sh" \
+  "$(grep -c '^          source scripts/lib/gsd\.sh$' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step reads the pin through gsd_read_pin" "$(grep -c 'gsd_read_pin' <<<"$fetch_step")" "1"
+assert_eq "the GSD fetch step names no pin file, pin pattern or package of its own" \
+  "$(grep -c 'governance/gsd-version\|@opengsd\|opengsd-\|\[0-9\]' <<<"$fetch_step")" "0"
 assert_eq "the GSD fetch step packs the pinned release without lifecycle scripts" \
-  "$(grep -c 'npm pack --ignore-scripts .*@opengsd/gsd-core@' <<<"$fetch_step")" "1"
+  "$(grep -c 'file="[$](npm pack --ignore-scripts .*"[$]{GSD_PACKAGE}@[$]{pin}")"$' <<<"$fetch_step")" "1"
 assert_eq "the GSD fetch step installs nothing and runs no package" \
   "$(grep -c 'npm install\|npm ci\|npx\|pnpm\|yarn' <<<"$fetch_step")" "0"
 assert_eq "the GSD fetch step unpacks gsd-core into .claude" \

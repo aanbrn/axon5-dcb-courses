@@ -49,7 +49,8 @@ readonly LOAD_FAILURE_ASK
 
 SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || SCRIPT_DIR=''
 # shellcheck source=/dev/null
-if [[ -z $SCRIPT_DIR ]] || ! source "$SCRIPT_DIR/hook-common.sh" || ! source "$SCRIPT_DIR/governed-paths.sh"; then
+if [[ -z $SCRIPT_DIR ]] || ! source "$SCRIPT_DIR/hook-common.sh" || ! source "$SCRIPT_DIR/governed-paths.sh" ||
+  ! source "$SCRIPT_DIR/../lib/main-checkout.sh"; then
   printf '%s\n' "$LOAD_FAILURE_ASK"
   exit 0
 fi
@@ -182,12 +183,8 @@ fi
 
 load_governed_globs "$SCRIPT_DIR"
 
-COMMON_DIR=$(git -C "$SESSION_ROOT" rev-parse --path-format=absolute --git-common-dir 2>&1) ||
-  ask_author "git cannot read the repository at $SESSION_ROOT: $COMMON_DIR"
-MAIN_ROOT=''
-if [[ $COMMON_DIR == */.git ]]; then
-  MAIN_ROOT=${COMMON_DIR%/.git}
-fi
+MAIN_ROOT=$(main_checkout_root "$SESSION_ROOT" 2>&1) ||
+  ask_author "git cannot read the repository at $SESSION_ROOT: $MAIN_ROOT"
 # `-z` ends every field with a NUL, which the command substitution would drop, so it becomes \001 first.
 WORKTREE_LIST=$(git -C "$SESSION_ROOT" worktree list --porcelain -z 2>&1 | tr '\0' '\001') ||
   ask_author "git cannot list the worktrees of $SESSION_ROOT: $WORKTREE_LIST"

@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-23"
 decision-makers: ["repository author (decisions of 2026-12-12, recorded by quick tasks 261212-e7v and 261212-vcw)"]
 ---
 
@@ -58,8 +58,8 @@ carries the dated event that prompted it.
   invocation on the good texts and none on the bad ones, so the gate failed all four. Its opening judge, the one
   condition that told a bad text apart, failed only the #5379 body and passed the #7162 draft, which is too little to
   rely on. The same decision removed the ADR reader test of DOC-03 (`scripts/adr/reader-test.sh` and its shell test),
-  whose readers and judges also decided clarity. `scripts/adr/shape-check.sh` stays, because it checks by fixed rules and
-  no model judges anything there.
+  whose readers and judges also decided clarity. `scripts/adr/check-coming-from-aggregates.sh` stays, because it checks
+  by fixed rules and no model judges anything there.
 
 ### Consequences
 
@@ -80,5 +80,8 @@ meaning rule to each finding that a review returns, and the author confirms the 
   ADR-0013 on the same day. Quick batch 261216-nec moved them here because they cover texts that never leave the
   repository (ADR-0029, rule 1). This ADR supersedes that part of ADR-0030. The rules are stated in their current form,
   and no decision changed.
+- Updated on 2026-12-23 (quick task 261223-cbe): no decision changed. The script that checks the
+  `Coming from aggregates` subsection of an ADR is named `scripts/adr/check-coming-from-aggregates.sh`, after the one
+  subsection that it checks.
 - Decisions: the author decisions of 2026-12-12, recorded by quick tasks 261212-e7v (the meaning rule) and 261212-vcw
   (the clarity rule).

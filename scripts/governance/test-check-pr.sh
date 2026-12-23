@@ -14,13 +14,9 @@ trap 'rm -rf "$TMP"' EXIT
 passed=0
 failed=0
 
-# Defaults for a same-repository pull request from a human on a GSD phase branch; a case overrides
-# any of them by naming the variable again.
+# Defaults for a pull request from a human; a case overrides any of them by naming the variable again.
 DEFAULT_ENV=(
   PR_AUTHOR=maintainer
-  PR_HEAD_REF=gsd/phase-01-repository-build-ci-foundation
-  PR_HEAD_REPO=owner/repo
-  PR_BASE_REPO=owner/repo
 )
 
 # run_case <name> <expected exit code> <expected output regex> [VAR=value ...]
@@ -311,49 +307,49 @@ empty_patch_files=$(files_of empty-patch "$(entry mise.toml modified "$empty_pat
 run_case "renovate moving an action SHA and its version comment passes without the label" 0 \
   "version-only.*\.github/workflows/ci\.yml" \
   PR_FILES_JSON="$workflow_bump_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/actions-checkout
+  PR_AUTHOR="$BOT"
 run_case "renovate bumping a tool version in mise.toml passes without the label" 0 \
   "version-only.*mise\.toml" \
   PR_FILES_JSON="$mise_bump_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/mise
+  PR_AUTHOR="$BOT"
 run_case "renovate bumping a tool through a real mise lock diff passes without the label" 0 \
   "version-only.*mise\.lock" \
   PR_FILES_JSON="$real_lock_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/mise
+  PR_AUTHOR="$BOT"
 run_case "renovate adding a new tool line fails without the label" 1 "mise\.toml" \
   PR_FILES_JSON="$new_tool_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/mise
+  PR_AUTHOR="$BOT"
 run_case "renovate changing a non-version token fails without the label" 1 \
   "\.github/workflows/ci\.yml" \
   PR_FILES_JSON="$timeout_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/actions-checkout
+  PR_AUTHOR="$BOT"
 run_case "renovate hiding a removed line that starts with dashes fails" 1 "mise\.toml" \
   PR_FILES_JSON="$dashes_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/mise
+  PR_AUTHOR="$BOT"
 run_case "one non-version governed file spoils the exemption for the whole pull request" 1 \
   "\.github/workflows/ci\.yml" \
   PR_FILES_JSON="$mixed_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/mise
+  PR_AUTHOR="$BOT"
 run_case "a human author with a version-only diff still needs the label" 1 "mise\.toml" \
   PR_FILES_JSON="$mise_bump_files" PR_LABELS_JSON="$LABEL_NONE" PR_AUTHOR=maintainer
 run_case "an author that only looks like renovate is never exempt" 1 "mise\.toml" \
   PR_FILES_JSON="$mise_bump_files" PR_LABELS_JSON="$LABEL_NONE" PR_AUTHOR='renovate-bot'
 run_case "a governed file added by renovate is not exempt" 1 "mise\.toml" \
   PR_FILES_JSON="$added_status_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/mise
+  PR_AUTHOR="$BOT"
 run_case "a governed file without a patch is not exempt" 1 "mise\.toml" \
   PR_FILES_JSON="$no_patch_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/mise
+  PR_AUTHOR="$BOT"
 run_case "a governed file with an empty patch is not exempt" 1 "mise\.toml" \
   PR_FILES_JSON="$empty_patch_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/mise
+  PR_AUTHOR="$BOT"
 run_case "renovate with the label passes even for a non-version change" 0 \
   "carries 'governance-approved'" \
   PR_FILES_JSON="$new_tool_files" PR_LABELS_JSON="$LABEL_APPROVED" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/mise
+  PR_AUTHOR="$BOT"
 
-# The GSD pin selects the hooks that run in the maintainer's Claude Code session, so a Renovate bump of it always
-# needs the label, even when the diff is version-only (versions chosen so the fixture is clearly synthetic).
+# never_exempt_reason names the GSD pin (ADR-0041), so a Renovate bump of it always needs the label, even when the
+# diff is version-only (versions chosen so the fixture is clearly synthetic).
 gsd_bump=$(
   patch_file gsd-bump <<'EOF'
 @@ -1 +1 @@
@@ -364,26 +360,25 @@ EOF
 gsd_bump_files=$(files_of gsd-bump "$(entry governance/gsd-version modified "$gsd_bump")")
 gsd_mixed_files=$(files_of gsd-mixed \
   "$(entry mise.toml modified "$mise_bump")" "$(entry governance/gsd-version modified "$gsd_bump")")
-GSD_BRANCH=renovate/opengsd-gsd-core-1.x
 
 run_case "renovate bumping the GSD pin fails without the label and names the file" 1 \
   "governance/gsd-version" \
   PR_FILES_JSON="$gsd_bump_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF="$GSD_BRANCH"
+  PR_AUTHOR="$BOT"
 run_case "renovate bumping the GSD pin is told the pin is never exempt" 1 \
   "never exempt: governance/gsd-version \(a GSD release replaces the hooks" \
   PR_FILES_JSON="$gsd_bump_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF="$GSD_BRANCH"
+  PR_AUTHOR="$BOT"
 run_case "renovate bumping the GSD pin passes with the label" 0 "carries 'governance-approved'" \
   PR_FILES_JSON="$gsd_bump_files" PR_LABELS_JSON="$LABEL_APPROVED" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF="$GSD_BRANCH"
+  PR_AUTHOR="$BOT"
 run_case "an otherwise exempt mise.toml bump does not carry the GSD pin through without the label" 1 \
   "governance/gsd-version" \
   PR_FILES_JSON="$gsd_mixed_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF="$GSD_BRANCH"
+  PR_AUTHOR="$BOT"
 
-# The Axon Framework plugin pin selects third-party code that runs inside the required Qodana gate, so a Renovate bump
-# of it always needs the label, even when the diff is version-only (versions are synthetic).
+# never_exempt_reason names the Axon Framework plugin pin (ADR-0018), so a Renovate bump of it always needs the label,
+# even when the diff is version-only (versions are synthetic).
 axon_bump=$(
   patch_file axon-bump <<'EOF'
 @@ -12 +12 @@
@@ -392,19 +387,18 @@ axon_bump=$(
 EOF
 )
 axon_bump_files=$(files_of axon-bump "$(entry .qodana/axon-plugin.properties modified "$axon_bump")")
-AXON_BRANCH=renovate/io.axoniq.ide.intellij-0.x
 
 run_case "renovate bumping the Axon plugin pin fails without the label and names the file" 1 \
   "\.qodana/axon-plugin\.properties" \
   PR_FILES_JSON="$axon_bump_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF="$AXON_BRANCH"
+  PR_AUTHOR="$BOT"
 run_case "renovate bumping the Axon plugin pin is told the pin is never exempt" 1 \
   "never exempt: \.qodana/axon-plugin\.properties \(.*Qodana gate\)" \
   PR_FILES_JSON="$axon_bump_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF="$AXON_BRANCH"
+  PR_AUTHOR="$BOT"
 run_case "renovate bumping the Axon plugin pin passes with the label" 0 "carries 'governance-approved'" \
   PR_FILES_JSON="$axon_bump_files" PR_LABELS_JSON="$LABEL_APPROVED" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF="$AXON_BRANCH"
+  PR_AUTHOR="$BOT"
 
 # --- fixtures for mise sidecar lockfiles ---------------------------------------------------------
 
@@ -546,34 +540,34 @@ renamed_governed_files=$(files_of renamed-governed \
 run_case "renovate PR #13 moving the npm sidecar lock to its new version passes without the label" 0 \
   "version-only.*$SIDECAR_NEW/aube-lock\.yaml" \
   PR_FILES_JSON="$pr13_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/dev-tools
+  PR_AUTHOR="$BOT"
 run_case "renovate PR #13 is exempt as a whole, sidecar files and mise.lock alike" 0 \
   "every governed change is a version-only" \
   PR_FILES_JSON="$pr13_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/dev-tools
+  PR_AUTHOR="$BOT"
 run_case "renovate moving a uv sidecar lock to its new version passes without the label" 0 \
   "version-only.*$UV_NEW/uv\.lock" \
   PR_FILES_JSON="$uv_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/dev-tools
+  PR_AUTHOR="$BOT"
 run_case "a sidecar bump that adds a new dependency fails without the label" 1 \
   "$SIDECAR_NEW/aube-lock\.yaml" \
   PR_FILES_JSON="$new_dep_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/dev-tools
+  PR_AUTHOR="$BOT"
 run_case "a sidecar moved to another tool's directory is not exempt" 1 "npm-evil" \
   PR_FILES_JSON="$other_tool_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/dev-tools
+  PR_AUTHOR="$BOT"
 run_case "a sidecar moved to a directory with another hash is not exempt" 1 "bb000000" \
   PR_FILES_JSON="$other_hash_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/dev-tools
+  PR_AUTHOR="$BOT"
 run_case "a sidecar moved out of .mise/locks is not exempt" 1 "$SIDECAR_OLD/package\.json" \
   PR_FILES_JSON="$out_of_locks_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/dev-tools
+  PR_AUTHOR="$BOT"
 run_case "a renamed sidecar without a patch is not exempt" 1 "$SIDECAR_NEW/package\.json" \
   PR_FILES_JSON="$renamed_no_patch_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/dev-tools
+  PR_AUTHOR="$BOT"
 run_case "a rename of a governed file outside .mise/locks is still never exempt" 1 "mise\.toml" \
   PR_FILES_JSON="$renamed_governed_files" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/mise
+  PR_AUTHOR="$BOT"
 run_case "a human author moving a sidecar lock still needs the label" 1 \
   "$SIDECAR_NEW/package\.json" \
   PR_FILES_JSON="$pr13_files" PR_LABELS_JSON="$LABEL_NONE" PR_AUTHOR=maintainer
@@ -609,7 +603,7 @@ run_case "3000 entries with the label pass" 0 "carries 'governance-approved'" \
   GOVERNED_PATHS_FILE="$limit_globs" PR_FILES_JSON="$many_3000" PR_LABELS_JSON="$LABEL_APPROVED"
 run_case "3000 entries from renovate never take the version-only exemption" 1 "files API limit" \
   GOVERNED_PATHS_FILE="$limit_globs" PR_FILES_JSON="$many_3000" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/mise
+  PR_AUTHOR="$BOT"
 
 # --- reading the changed files list (WR-05) -----------------------------------------------------
 # The gate must either evaluate every entry or fail; it never passes a list it did not read.
@@ -662,7 +656,7 @@ run_case "R5 the label never approves an unreadable list" 1 \
 run_case "R6 the renovate exemption is never consulted for an unreadable list" 1 \
   "could not be read: jq exited with status" \
   PR_FILES_JSON="$nul_patch" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/mise
+  PR_AUTHOR="$BOT"
 
 # A jq that misbehaves on demand, so each guard is proven on its own. fake_jq writes a wrapper named
 # jq and prints its directory; a case puts that directory first on PATH. Every call that does not
@@ -1022,41 +1016,7 @@ run_case "a pull request adding renovate.json without the label fails" 1 "renova
 run_case "renovate adding a mise sidecar lockfile needs the label" 1 "\.mise/locks/npm-renovate" \
   PR_FILES_JSON="$(files_of adds-sidecar \
     "$(entry '.mise/locks/npm-renovate/44.240.0~0123abcd/package.json' added)")" \
-  PR_LABELS_JSON="$LABEL_NONE" PR_AUTHOR="$BOT" PR_HEAD_REF=renovate/mise
-
-# --- head branch naming -------------------------------------------------------------------------
-
-run_case "a same-repository branch outside the allowed names fails" 1 "feature/x" \
-  PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE" PR_HEAD_REF=feature/x
-run_case "a GSD phase branch with a long slug passes" 0 "branch name" \
-  PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_HEAD_REF=gsd/phase-01-repository-build-ci-foundation
-run_case "a GSD decimal phase branch passes" 0 "branch name" \
-  PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE" PR_HEAD_REF=gsd/phase-2.1-x
-run_case "gsd/phase without number and slug fails" 1 "gsd/phase" \
-  PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE" PR_HEAD_REF=gsd/phase
-run_case "gsd/phase-x without a number fails" 1 "gsd/phase-x" \
-  PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE" PR_HEAD_REF=gsd/phase-x
-run_case "gsd/quick-x fails" 1 "gsd/quick-x" \
-  PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE" PR_HEAD_REF=gsd/quick-x
-run_case "a renovate branch passes" 0 "branch name" \
-  PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE" PR_HEAD_REF=renovate/gradle
-run_case "a release-please branch passes" 0 "branch name" \
-  PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_HEAD_REF=release-please--branches--main
-run_case "an empty head ref on a same-repository pull request fails closed" 1 "head ref" \
-  PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE" PR_HEAD_REF=
-run_case "a look-alike Unicode branch name never matches" 1 "gsd/phase-01-ünï" \
-  PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE" PR_HEAD_REF='gsd/phase-01-ünï'
-run_case "a fork pull request is not subject to the naming rule" 0 "fork" \
-  PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_HEAD_REF=patch-1 PR_HEAD_REPO=contributor/repo
-run_case "a fork pull request touching a governed file still needs the label" 1 \
-  "\.github/workflows/ci\.yml" \
-  PR_FILES_JSON="$workflow_change" PR_LABELS_JSON="$LABEL_NONE" \
-  PR_HEAD_REF=patch-1 PR_HEAD_REPO=contributor/repo
-run_case "a missing PR_BASE_REPO fails closed" 1 "PR_BASE_REPO" \
-  PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE" PR_BASE_REPO=
+  PR_LABELS_JSON="$LABEL_NONE" PR_AUTHOR="$BOT"
 
 echo "$passed passed, $failed failed"
 [[ $failed -eq 0 ]]

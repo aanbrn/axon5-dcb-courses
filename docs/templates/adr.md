@@ -16,7 +16,8 @@ with `checkUpstreamRecords` (`FrontMatter` in build-logic, ADR-0013) and fails o
 `status`, `date` and `decision-makers` are required; `consulted` and `informed` are optional.
 - status: one of proposed, accepted, rejected, deprecated, or `superseded by ADR-NNNN`, where that ADR exists.
 - date: YYYY-MM-DD, the day the decision was last updated. An update note under More Information and a new date go
-  together. `scripts/adr/shape-check.sh` leaves this line out when it compares the front matter with a base commit.
+  together. `scripts/adr/check-coming-from-aggregates.sh` leaves this line out when it compares the front matter with a
+  base commit.
 - decision-makers: who made the decision, for example the repository author and the decision identifier.
 
 Title: `# ADR-NNNN: <short title>` carries the file's number.
@@ -40,9 +41,10 @@ is avoided or explained in plain words where it appears. It reads on its own: it
 identifier and points to no other section of the ADR. When DCB adds a cost that an aggregate design does not have, show
 that cost the same way: the moment, what aggregates give for free, and what DCB has to add. Aggregates are not a
 Considered Option, because the project excludes them. The ADR tells its scenario in words; diagrams, code and the
-comparison across scenarios belong to the documentation (DOC-07, DOC-08). `scripts/adr/shape-check.sh <ADR file>`, run
-from the repository root, checks the placement, the room and that the subsection reads on its own. The author alone
-confirms that the subsection is clear for its reader by reading it before the ADR is accepted (ADR-0044).
+comparison across scenarios belong to the documentation (DOC-07, DOC-08).
+`scripts/adr/check-coming-from-aggregates.sh <ADR file>`, run from the repository root, checks the placement, the room
+and that the subsection reads on its own. The author alone confirms that the subsection is clear for its reader by
+reading it before the ADR is accepted (ADR-0044).
 
 Confirmation says how compliance with the decision is checked (a test, a Gradle check, a review duty). Put the
 criteria for revisiting the decision there or under More Information. When the evidence is still a spike or a manual run

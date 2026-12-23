@@ -81,15 +81,14 @@ run_list() {
   OUT=$(env -i PATH="$TMP/bin:$PATH" "${assignments[@]}" bash "$LIST" 2>&1) || CODE=$?
 }
 
-# run_gate <files json path> [VAR=value ...]: runs the real gate with the labels and branch of a
+# run_gate <files json path> [VAR=value ...]: runs the real gate with the labels and author of a
 # plain maintainer pull request. Sets OUT and CODE.
 run_gate() {
   local files=$1
   shift
   CODE=0
   OUT=$(env -i PATH="$PATH" GOVERNED_PATHS_FILE="$GOVERNED" PR_FILES_JSON="$files" \
-    PR_LABELS_JSON='[]' PR_AUTHOR=maintainer PR_HEAD_REF=gsd/phase-01-repository-build-ci-foundation \
-    PR_HEAD_REPO=owner/repo PR_BASE_REPO=owner/repo "$@" bash "$CHECK" 2>&1) || CODE=$?
+    PR_LABELS_JSON='[]' PR_AUTHOR=maintainer "$@" bash "$CHECK" 2>&1) || CODE=$?
 }
 
 problem() {

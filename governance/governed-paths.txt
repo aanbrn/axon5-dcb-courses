@@ -299,10 +299,12 @@ scripts/lint.sh
 # to one alone can make its check pass while CI stays green.
 scripts/lint/**
 
-# The shared libraries, which the checks under scripts/lint/ and the hooks under scripts/governance/ load: an edit to
-# one alone changes what those checks evaluate. scripts/lib/claude-md-sections.sh holds the section table and the
-# marker grammar of the claude-md, claude-md-citations and link-cycles steps and of the CLAUDE.md hook (ADR-0028),
-# scripts/lib/claude-files.sh the facts about .claude/ that several of the checks read (ADR-0029), and
+# The shared libraries, which the checks under scripts/lint/, the hooks and the gate under scripts/governance/, doctor
+# and the GSD fetch step of the Lint job load: an edit to one alone changes what those checks evaluate.
+# scripts/lib/claude-md-sections.sh holds the section table and the marker grammar of the claude-md, claude-md-citations
+# and link-cycles steps and of the CLAUDE.md hook (ADR-0028), scripts/lib/claude-files.sh the facts about .claude/ that
+# several of the checks read (ADR-0029), scripts/lib/gsd.sh the facts about the pinned GSD installation,
+# scripts/lib/main-checkout.sh how a script finds the main checkout from a worktree, and
 # scripts/lib/markdown-links.awk the reading of Markdown paths, link destinations and fenced blocks of the link-cycles
 # and link-anchors checks.
 scripts/lib/**

@@ -10,7 +10,7 @@
 #     where the text belongs, so the agent learns the right place instead of retrying;
 #   - asks the author when it cannot tell what the call does: the current file has malformed markers, an `old_string` is
 #     empty, missing, not found or found more than once without `replace_all` on a file that holds a marker line, the
-#     tool input has a missing or mistyped field, the current or the resulting text holds a NUL byte, the shared file
+#     tool input has a missing or mistyped field, the current or the resulting text holds a NUL byte, a shared file
 #     below cannot be loaded or used, or anything else goes wrong (an undecided exit asks as well);
 #   - says nothing for any other call, so an edit outside the markers, an edit of a file that is not named CLAUDE.md and
 #     an edit of a CLAUDE.md without markers go through the normal permission flow.
@@ -23,9 +23,9 @@
 #
 # It does not source hook-common.sh, whose answers speak of governed paths. It has its own small protocol of the same
 # shape: a decided flag, a fixed JSON ask for when jq is missing, and an EXIT trap that turns an undecided exit into an
-# ask. It does source scripts/lib/claude-md-sections.sh, only for a file named CLAUDE.md, which holds the section table,
-# the grammar of the markers and the splitter that the checks under scripts/lint/ use too. Everything runs under bash
-# 3.2, the bash macOS ships, and jq 1.7, the jq that macOS ships.
+# ask. It does source two libraries, only for a file named CLAUDE.md: scripts/lib/claude-md-sections.sh, which holds the
+# section table, the grammar of the markers and the splitter, and scripts/lib/gsd.sh, for the command that a deny reason
+# names. Everything runs under bash 3.2, the bash macOS ships, and jq 1.7, the jq that macOS ships.
 set -uo pipefail
 export LC_ALL=C
 unset CDPATH
@@ -170,7 +170,7 @@ JQ
 split_text() {
   SPLIT=0
   DETAIL=$(claude_md_split "$1" "$2" 'line ') || SPLIT=$?
-  [[ $SPLIT -le 1 ]] || ask "the hook could not split the text of $FILE_PATH with $LIBRARY, so it asks."
+  [[ $SPLIT -le 1 ]] || ask "the hook could not split the text of $FILE_PATH with $SECTIONS_LIBRARY, so it asks."
 }
 
 command -v jq >/dev/null 2>&1 || ask "jq is not on PATH, so the hook cannot read the call."
@@ -196,15 +196,18 @@ WRITTEN_NAME=$(fold "${FILE_PATH##*/}") || ask "the hook could not fold the file
 TARGET_NAME=$(fold "${TARGET##*/}") || ask "the hook could not fold the file name of $TARGET to lower case."
 [[ $WRITTEN_NAME == claude.md || $TARGET_NAME == claude.md ]] || no_decision
 
-# The section table and the splitter are shared with the checks under scripts/lint/. They are loaded only here, so every
-# other edit leaves above after reading the file name.
-readonly LIBRARY=scripts/lib/claude-md-sections.sh
+# The section table and the splitter come from their shared library, and the command that a deny reason names from the
+# library of the GSD installation facts. Both are loaded only here, so every other edit leaves above after reading the
+# file name.
+readonly SECTIONS_LIBRARY=scripts/lib/claude-md-sections.sh
 SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || SCRIPT_DIR=''
-# shellcheck source=/dev/null
-if [[ -z $SCRIPT_DIR ]] || ! source "$SCRIPT_DIR/../lib/claude-md-sections.sh"; then
-  ask "the hook could not load $LIBRARY, so it asks. Confirm that this $TOOL does not change the text between the GSD \
-markers of $FILE_PATH."
-fi
+for library in claude-md-sections.sh gsd.sh; do
+  # shellcheck source=/dev/null
+  if [[ -z $SCRIPT_DIR ]] || ! source "$SCRIPT_DIR/../lib/$library"; then
+    ask "the hook could not load scripts/lib/$library, so it asks. Confirm that this $TOOL does not change the text \
+between the GSD markers of $FILE_PATH."
+  fi
+done
 
 if [[ -e $TARGET ]]; then
   [[ -f $TARGET && -r $TARGET ]] || ask "$TARGET is not a regular readable file, so the hook cannot read its text."
@@ -265,8 +268,8 @@ for NAME in $NAMES; do
     [[ $DIFFERS -le 1 ]] || ask "the hook could not compare the sections of $FILE_PATH."
     [[ $DIFFERS -eq 1 ]] || continue
   fi
-  PLACE=$(claude_md_where "$NAME") || ask "the hook could not use $LIBRARY, so it asks. This $TOOL changes the text \
-between the GSD markers of $FILE_PATH."
+  PLACE=$(claude_md_where "$NAME") || ask "the hook could not use $SECTIONS_LIBRARY, so it asks. This $TOOL changes \
+the text between the GSD markers of $FILE_PATH."
   CHANGED+="${CHANGED:+, }$NAME"
   WHERE+="${WHERE:+; }$NAME: $PLACE"
   COUNT=$((COUNT + 1))
@@ -277,5 +280,5 @@ NOUN=section
 deny "this $TOOL would change the text between the GSD markers of $NOUN $CHANGED in $FILE_PATH. That text is written \
 only by generate-claude-md, and the claude-md lint step fails on any other text there. Where the text of each section \
 belongs: $WHERE. To add a rule, put it outside the markers (for example in Working Rules) or change the source of the \
-section, then run node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md. A project skill needs no routing line: \
-the Project Skills table lists it from the description of its SKILL.md."
+section, then run $(gsd_tools_command generate-claude-md). A project skill needs no routing line: the Project Skills \
+table lists it from the description of its SKILL.md."

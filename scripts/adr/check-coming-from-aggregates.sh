@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # Shape check for an ADR with a `### Coming from aggregates` subsection (DOC-03, docs/templates/adr.md).
 #
-# Usage: shape-check.sh <ADR file> [<base commit>]
+# Usage: check-coming-from-aggregates.sh <ADR file> [<base commit>]
 #   Always: the subsection opens Context and Problem Statement and is the only one there, `### In this project`
 #   follows it, it has two to four paragraphs, it names no decision, upstream, gap or ADR identifier and points to no
 #   other section (a phrase such as "named above", "see below", "the Context above" or "the paragraph before"), and no
@@ -19,7 +19,7 @@
 set -uo pipefail
 
 if [[ $# -lt 1 || $# -gt 2 ]]; then
-  echo "usage: shape-check.sh <ADR file> [<base commit>]" >&2
+  echo "usage: check-coming-from-aggregates.sh <ADR file> [<base commit>]" >&2
   exit 2
 fi
 f=$1 base=${2:-} fails=0

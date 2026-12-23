@@ -290,6 +290,16 @@ lonely_output=$(env -i PATH="$PATH" CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$LON
   <<<"$(edit_input Edit "$REPO/docs/readme.md")" 2>/dev/null) && lonely_code=0 || lonely_code=$?
 check "a hook without its shared scripts asks" ask 'could not load its shared scripts' "$lonely_code" "$lonely_output"
 
+# The hook with the shared scripts of its own directory, without scripts/lib/main-checkout.sh beside that directory.
+NO_ROOT_LIB="$TMP/no-root-lib/governance"
+mkdir -p "$NO_ROOT_LIB"
+cp "$HOOK" "$SCRIPT_DIR/hook-common.sh" "$SCRIPT_DIR/governed-paths.sh" "$NO_ROOT_LIB/"
+no_root_lib_output=$(env -i PATH="$PATH" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+  CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$NO_ROOT_LIB/ask-governed-edit.sh" \
+  <<<"$(edit_input Edit "$REPO/docs/readme.md")" 2>/dev/null) && no_root_lib_code=0 || no_root_lib_code=$?
+check "a hook without scripts/lib/main-checkout.sh asks" ask 'could not load its shared scripts' "$no_root_lib_code" \
+  "$no_root_lib_output"
+
 # --- the fail-closed protocol of hook-common.sh -------------------------------------------------------------------
 
 # fail_closed_case <name> <reason regex> <script>: runs the script after loading hook-common.sh and installing the

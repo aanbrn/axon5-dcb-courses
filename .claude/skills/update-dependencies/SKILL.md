@@ -193,9 +193,9 @@ and ADR-0046 names the todo that turns it on again.
 
 ## The GSD pin
 
-The pull request of a new GSD release changes only `governance/gsd-version`, and the pin never takes the governance
-exemption (`never_exempt_reason` in `scripts/governance/check-pr.sh`, ADR-0041). The GSD installation is not committed, so
-the release runs in the maintainer's Claude Code session once installed, and the steps below review it before that.
+The pull request of a new GSD release changes only `governance/gsd-version`, because the GSD installation is not
+committed. The pin never takes the governance exemption (`never_exempt_reason` in `scripts/governance/check-pr.sh`, for
+the reason that ADR-0041 gives), so the steps below review the release before it is installed.
 
 Order rule. Step 5 is a commit of your own, so the rule for a commit of your own in the section "A Renovate pull request
 merged by hand" applies, with any rebase or retry before step 3. Step 5 runs again after `gh pr update-branch <N>`.

@@ -43,7 +43,7 @@ scenario-first explanatory pages, and the author's reading of every explanatory 
 - `.planning/ROADMAP.md`: the DOC-03 row (the ADR form of the rule, installed by plan 03-31) and the Phase 13
   requirements line (DOC-07, DOC-08)
 - `docs/templates/adr.md`: the ADR template comment and body that state the rule
-- `scripts/adr/shape-check.sh`: the shape check of the ADR subsection
+- `scripts/adr/check-coming-from-aggregates.sh`: the shape check of the ADR subsection
 - `.planning/debug/coming-from-aggregates-sections-too-technical.md`: the diagnosis of G-03-116
 - `.planning/phases/03-command-walking-skeleton/03-30-SUMMARY.md` to `03-32-SUMMARY.md`: the rounds and verdicts of
   the removed reader test, including the ADR-0023 lesson (author decision AD-6: show a consequence inside the story instead of
