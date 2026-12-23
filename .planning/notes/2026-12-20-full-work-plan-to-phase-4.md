@@ -615,7 +615,10 @@ author's approval before anything is published.
 - Files: the clone, UP-0028. Depends on: UG2 published, because both change the shared write and
   `src/profile-output.cts`. Size M. No label. ~0.8M.
 
-**UG4. Quick: Send the fix pull request for open-gsd/gsd-core#7129**
+**UG4. Quick: Send the fix pull request for open-gsd/gsd-core#7129** — done by the maintainer on 2026-12-23: trek-e
+opened [open-gsd/gsd-core#7353](https://github.com/open-gsd/gsd-core/pull/7353) for #7129, so our pull request is not
+needed and its todo is closed; recorded in UP-0029 (`docs/upstream/0029-gsd-claude-md-special-output-target.md`), which
+waits for #7353 to merge and ship
 
 - Todo: "Send the GSD fix PR for 7129 special output targets".
 - Scope: as `docs/upstream/0029-gsd-claude-md-special-output-target.md` records it, proven on macOS and Linux.
