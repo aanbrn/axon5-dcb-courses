@@ -39,14 +39,14 @@ Conventions of this plan:
 
 ## Summary
 
-- Todos: 132 pending. **116 scheduled** in units, **8 waits on outside people**, **8 phase-triggered** (their trigger
+- Todos: 132 pending. **120 scheduled** in units, **4 waits on outside people**, **8 phase-triggered** (their trigger
   comes after the start of Phase 4; listed under "Todos not placed").
 - Agreed items without a todo, scheduled: PR 229 (done, merged), the `--validate` rule bundle, the GSD upstream feature
   request draft, Renovate PR 27, the per-phase skill re-selection, the codebase-map refresh before Phase 4.
-- **Units: 67** (A0-A2, B1, C1-C9, D1-D6, E1-E13, F1-F11, G0-G12, G7a, H1-H3, I1-I4, U1-U3): 53 quick tasks (B1 included), 6
-  batches, 8 other runs (PR 229 check, upstream draft, Renovate PR 27, UP-0015 debug session, `/gsd-phase`, skill
-  re-selection, map refresh, Phase 4 planning).
-- **Total estimate: ~57M tokens** (rough).
+- **Units: 75** (A0-A2, B1, C1-C9, D1-D6, E1-E13, F1-F11, G0-G12, G7a, H1-H3, I1-I4, U1-U3, UG1-UG8): 60 quick tasks
+  (B1 included), 6 batches, 9 other runs (PR 229 check, upstream draft, Renovate PR 27, UP-0015 debug session,
+  `/gsd-phase`, skill re-selection, map refresh, Phase 4 planning, the review re-request of UG1).
+- **Total estimate: ~64M tokens** (rough).
 
 | Stage | Units | Todos | Estimate |
 | --- | --- | --- | --- |
@@ -60,7 +60,8 @@ Conventions of this plan:
 | H. CI cache, investigations | H1-H3 | 4 | 2.1M |
 | I. Before Phase 4 | I1-I4 | 3 | 4.0M |
 | U. Upstream units for Axon Framework | U1-U3 | 0 | 3.1M |
-| **Total** | **67** | **116** | **~57M** |
+| UG. Upstream units for GSD | UG1-UG8 | 4 | 6.8M |
+| **Total** | **75** | **120** | **~64M** |
 
 Order rationale in one paragraph: first the process rules that every later quick task runs under (A1); then the skills
 survey before any todo that renames, splits or creates a project skill, because a community skill may replace or
@@ -585,6 +586,51 @@ is met. Each patch is prepared on `next` in a clone of open-gsd/gsd-core outside
 `upstream-contribution`, `writing-for-readers`, the reviews of `independent-reviews`, a local CodeRabbit review and the
 author's approval before anything is published.
 
+**UG1. Session action: Re-request trek-e's review of open-gsd/gsd-core#7127**
+
+- Scope: the reply of 2026-12-17 answered the CHANGES_REQUESTED review of 2026-12-16 without the re-request that
+  `upstream-contribution` lists, and no maintainer has acted since
+  (`docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md`). The exact change goes to the author through
+  `change-outside-services`: the two statements of the pull request body that the record names as stale are corrected,
+  and a review request to trek-e is made in a browser session that the author signs in to, because the API refuses one
+  from the pull request's author (#7103, 2026-12-13); applied after the approval, read back, recorded in UP-0022.
+- Files: UP-0022. Depends on: nothing. Size S. No label. ~0.1M.
+
+**UG2. Quick: Implement the section fingerprint of open-gsd/gsd-core#7206**
+
+- Todo: "Implement the GSD section fingerprint after PR 7103 merges" (condition met on 2026-12-16).
+- Scope: the pull request that the ruling of 2026-12-15 approved, as
+  `docs/upstream/0034-gsd-claude-md-section-fingerprint.md` records it, built on the fix of #7040 now in `next`.
+- Files: the clone, UP-0034. Depends on: nothing. Size L. No label. ~1.5M.
+
+**UG3. Quick: Send the fix pull request for open-gsd/gsd-core#7119**
+
+- Todo: "Send the GSD fix PR for 7119 fenced-block blank lines".
+- Scope: the Agent Brief behavior as `docs/upstream/0028-gsd-markdown-write-changes-fenced-blocks.md` records it, with
+  its regression tests.
+- Files: the clone, UP-0028. Depends on: UG2 published, because both change the shared write and
+  `src/profile-output.cts`. Size M. No label. ~0.8M.
+
+**UG4. Quick: Send the fix pull request for open-gsd/gsd-core#7129**
+
+- Todo: "Send the GSD fix PR for 7129 special output targets".
+- Scope: as `docs/upstream/0029-gsd-claude-md-special-output-target.md` records it, proven on macOS and Linux.
+- Files: the clone, UP-0029. Depends on: UG3 published, the order of the todos. Size M. No label. ~0.8M.
+
+**UG5. Quick: Send the fix pull request for open-gsd/gsd-core#7107**
+
+- Todo: "Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh".
+- Scope: the ruling of 2026-12-12 as `docs/upstream/0027-gsd-map-codebase-claude-md-not-refreshed.md` records it.
+- Files: the clone, UP-0027. Depends on: UG4 published (and #7103 merged, met on 2026-12-16). Size M. No label. ~0.8M.
+
+**UG6. Quick: Resume the embed-mode fix pull request for open-gsd/gsd-core#7038**
+
+- Todo: "Resume the GSD embed-mode fix PR after 7103 and 7127 merge".
+- Scope: the contract first, then the paused branch, as `docs/upstream/0023-gsd-claude-md-embed-mode-drops-content.md`
+  records it.
+- Files: the clone, UP-0023. Depends on: #7127 merged (Waits), which UG1 asks the maintainer to review. Size L. No
+  label. ~1.2M.
+
 **UG7. Quick: Send the pull request for open-gsd/gsd-core#7297, a boolean default for --validate**
 
 - Scope: the maintainer decision of 2026-12-22 as `docs/upstream/0036-gsd-quick-validate-default.md` records it: one
@@ -594,6 +640,13 @@ author's approval before anything is published.
   #7070, which change `src/init.cts`.
 - Files: the clone, UP-0036. Depends on: nothing. Size M. No label. ~0.9M.
 
+**UG8. Quick: Send the fix pull request for open-gsd/gsd-core#7219**
+
+- Scope: the triage decision and the acceptance criteria of 2026-12-22 as
+  `docs/upstream/0034-gsd-claude-md-section-fingerprint.md` records them; the decision makes it independent of #7206.
+  Before publication, check the overlap with the UG2 branch and with #7127 in the generator's section text.
+- Files: the clone, UP-0034. Depends on: nothing. Size M. No label. ~0.7M.
+
 ## Waits on outside people
 
 | Todo or item | Condition that brings it back |
@@ -602,18 +655,15 @@ author's approval before anything is published.
 | U2 Move #5387 to the protected hook in core | The issues and pull request of U1 published, then after the push the maintainers' review of #5387 |
 | U3 Opt-in issue for tagging a value class with its underlying value | Published as AxonIQ/AxonFramework#5421 on 2026-12-22: the maintainers' answer on #5421 |
 | Offer detekt a fix for the hidden CLI argument error | The maintainer answers the reply on detekt PR 9993 |
-| Implement the GSD section fingerprint after PR 7103 merges | open-gsd/gsd-core PR 7103 merged into `next` |
-| Resume the GSD embed-mode fix PR after 7103 and 7127 merge | PRs 7103 and 7127 merged into `next` |
-| Send the GSD fix PR for 7119 fenced-block blank lines | The fingerprint PR (7206) is published (own chain after 7103) |
-| Send the GSD fix PR for 7129 special output targets | The PR for 7119 is published |
-| Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh | 7103 merged and the PR for 7129 published |
+| UG6 Resume the GSD embed-mode fix PR after 7103 and 7127 merge | open-gsd/gsd-core PR 7127 merged into `next` (PR 7103 merged on 2026-12-16), after the review request of UG1 |
 | Adopt the Feature-Sliced Design skill and the frontend agent skills | feature-sliced/skills gains a licence (and the frontend phase starts) |
 | A2 GSD feature request for a `quick --validate` default | Published as open-gsd/gsd-core#7297 on 2026-12-20 and approved on 2026-12-22 with one boolean key (UP-0036): the pull request is unit UG7, then the maintainers' review of it |
+| The keep-on-mismatch proposal of UP-0034 (without `--auto`, keep a section whose fingerprint does not match) | The maintainers' review of the fingerprint pull request of UG2 |
 | G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22: Axoniq's answer on #889 |
 | H2 UP-0015 forum topic | Published as Axoniq forum topic 6872 on 2026-12-22: Axoniq's answer on topic 6872 |
 
-The four GSD pull requests form one chain behind PR 7103; when it merges, run them in the order fingerprint, 7119,
-7129, 7107, each through `upstream-contribution` and the author's approval.
+The GSD pull requests are the units of the section "Upstream units for GSD", and once one is published its maintainers'
+review becomes a row here.
 
 ## Todos not placed
 
@@ -635,7 +685,7 @@ scheduled before it; each stays pending with its trigger:
 
 | Checked | Where it sits |
 | --- | --- |
-| All 132 files of `.planning/todos/pending/` read; titles matched one by one to units | 116 in units, 8 waits, 8 phase-triggered |
+| All 132 files of `.planning/todos/pending/` read; titles matched one by one to units | 120 in units, 4 waits, 8 phase-triggered |
 | The 19 audit decisions and the "Order" section of the audit note (gitignore before skill renames, section map before lint and hook splits, package split before build-logic, workaround removal before retry todos) | C1→C2/C7/C8, D1→D2/D5, E2→E3-E12, G1→G2/G3 |
 | Agreed item 1, PR 229 | A0, merged; main CI check remains |
 | Agreed item 2, rename verify-touched-modules | C2, moved after B1 and C1 (reasons in C1, B1) |
@@ -653,7 +703,7 @@ scheduled before it; each stays pending with its trigger:
 | Vendored DCB skill refresh "before a phase that designs DCB decisions" (update-dependencies) | Checked in I2; Phase 4 is the read side, probably not due |
 | Main CI after every merge, lint and Qodana before every push (Working Rules) | Part of every unit's shipping |
 | Governed paths needing the label | Marked "Label" per unit |
-| Upstream follow-ups created by this plan (A2, G7a, H2, U1-U3) | Listed under Waits after publication |
+| Upstream follow-ups created by this plan (A2, G7a, H2, U1-U3, UG1-UG8) | Listed under Waits after publication |
 
 ## Risks and open questions for the author
 
@@ -667,7 +717,7 @@ scheduled before it; each stays pending with its trigger:
    counts as done if no reproduction appears (for example, recording the negative result in UP-0015).
 4. **ADR-0024 amendment in G1.** If removing the UP-0021/UP-0026 workarounds brings back Axon's retry chain, the retry
    design changes; G1 stops for the author's approval of the amendment.
-5. **Cost.** ~57M tokens over ~67 units. Every GSD agent reads `STATE.md` (87 KB on 2026-12-19, ~22k tokens), which
+5. **Cost.** ~64M tokens over ~75 units. Every GSD agent reads `STATE.md` (87 KB on 2026-12-19, ~22k tokens), which
    grows by one row per quick task; the archive mechanism runs only at milestone close, so the estimate understates
    the real cost. If budget matters, the author may prefer to run stages D, E and G as parallel lanes or to accept
    fewer, larger units.

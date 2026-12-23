@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7107"]
 reported: "2026-12-07"
-updated: "2026-12-13"
+updated: "2026-12-23"
 ---
 
 # UP-0027: `/gsd-map-codebase` never regenerates the project instruction file, so the Stack, Conventions and Architecture sections keep the fallback text that `/gsd-new-project` wrote
@@ -728,3 +728,11 @@ Happy to send a PR with a regression test for the option you pick.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
+
+### Upstream changes up to 2026-12-23
+
+Our pull request #7103 merged into `next` on 2026-12-16 and #7040 closed
+([UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)); the issue of this record is unchanged. The remark of the
+ruling paragraph that #7103 had an unanswered review is superseded: the fix that the offered `--auto` refresh needs is in
+`next`, not yet in a release. Next step: the pull request for #7107 follows the one for #7129
+([UP-0029](0029-gsd-claude-md-special-output-target.md)), the order of the todos of 2026-12-16.
