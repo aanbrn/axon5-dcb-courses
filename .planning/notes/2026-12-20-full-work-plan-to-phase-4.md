@@ -53,7 +53,7 @@ Conventions of this plan:
 | A. Process rules for every later quick task | A1-A2 | 0 (agreed items 3, 4) | 1.1M |
 | B. Agent skills survey | B1 | 1 | 2.5M |
 | C. Skill set and agent rule owners | C1-C9 | 19 | 7.2M |
-| D. Lint, hook and repository scripts | D1-D6 | 14 | 5.3M |
+| D. Lint, hook and repository scripts | D1-D7 | 15 | 6.0M |
 | E. Build logic | E1-E13 | 29 | 11.2M |
 | F. ADRs and pages for people | F1-F11 | 23 | 9.5M |
 | G. Spring Boot update and command-service code | G0-G12, G7a | 23 | 10.5M |
@@ -261,6 +261,14 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
   function".
 - Files: `scripts/governance/ask-governed-merge.sh`, new `shell-lexer.sh` with tests, `ask-governed-edit.sh`, hook tests.
 - Depends on D5. Size M+S. Label. ~0.7M.
+
+**D7. Quick: Give the pull request title rule one owner and a check** (added 2026-12-23 by the author's decision)
+
+- Todo: "Give the pull request title rule one owner and a check" (seven quick-task pull requests, #271 to #279, merged
+  without a Conventional Commits type).
+- Files: the owning ADR, `.claude/skills/ship-pull-request/SKILL.md`, `scripts/governance/check-pr.sh` or a lint step
+  with its shell test, `.github/workflows/governance.yml` if the check reads the title there.
+- Depends on: nothing. Size M. Label. ~0.7M.
 
 ### Stage E. Build logic
 
