@@ -492,6 +492,17 @@ lonely_output=$(env -i PATH="$PATH" CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$LON
   <<<"$(bash_input 'ls -la')" 2>/dev/null) && lonely_code=0 || lonely_code=$?
 check "a hook without its shared scripts passes an ordinary command" none '' "$lonely_code" "$lonely_output"
 
+# A copy of the hook that exits right after it installs its fail-closed trap: an undecided exit becomes an ask.
+UNDECIDED="$TMP/undecided/ask-governed-merge.sh"
+mkdir -p "$TMP/undecided"
+cp "$SCRIPT_DIR/hook-protocol.sh" "$SCRIPT_DIR/governed-paths.sh" "$SCRIPT_DIR/governed-hook.sh" \
+  "$SCRIPT_DIR/hook-paths.sh" "$TMP/undecided/"
+awk '{ print } /^install_fail_closed$/ { print "exit 3" }' "$HOOK" >"$UNDECIDED" 2>/dev/null || : >"$UNDECIDED"
+undecided_output=$(env -i PATH="$PATH" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+  CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$UNDECIDED" \
+  <<<"$(bash_input 'git merge docs-only')" 2>/dev/null) && undecided_code=0 || undecided_code=$?
+check "a copy that exits early asks and names the status" ask 'exit status 3' "$undecided_code" "$undecided_output"
+
 run_raw "a missing governed list asks" ask 'governed paths file not found' \
   "$(bash_input 'git merge governed')" CLAUDE_PROJECT_DIR="$TMP"
 

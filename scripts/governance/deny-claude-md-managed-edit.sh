@@ -17,98 +17,44 @@
 # It never answers allow, and it exits 0 in every case; the registration in .claude/settings.json sets onFailure to
 # block, so a hook that cannot start stops the edit instead of letting it through.
 #
-# A file counts as a CLAUDE.md when the base name of the path as written, or of the path after its final symbolic links
-# are followed, is claude.md in any ASCII case. The hook acts in every worktree. It does not see a write made from a
-# shell; the `claude-md` lint step catches that one.
+# A file counts as a CLAUDE.md when the base name of the path as written, or of the path that physical_path of
+# hook-paths.sh resolves (symbolic links followed, `.` and `..` applied, trailing slashes dropped), is claude.md in any
+# ASCII case. The hook acts in every worktree. It does not see a write made from a shell; the `claude-md` lint step
+# catches that one.
 #
-# It does not source hook-common.sh, whose answers speak of governed paths. It has its own small protocol of the same
-# shape: a decided flag, a fixed JSON ask for when jq is missing, and an EXIT trap that turns an undecided exit into an
-# ask. It does source two libraries, only for a file named CLAUDE.md: scripts/lib/claude-md-sections.sh, which holds the
-# section table, the grammar of the markers and the splitter, and scripts/lib/gsd.sh, for the command that a deny reason
-# names. Everything runs under bash 3.2, the bash macOS ships, and jq 1.7, the jq that macOS ships.
+# The hook answers through the protocol of hook-protocol.sh (ADR-0015), with its own reason prefix and confirmation
+# sentence, and follows symbolic links with physical_path of hook-paths.sh. It keeps a copy of the fixed answer above the
+# first file it loads, so it asks even when those two cannot be loaded. It sources two more libraries, only for a file
+# named CLAUDE.md: scripts/lib/claude-md-sections.sh, which holds the section table, the grammar of the markers and the
+# splitter, and scripts/lib/gsd.sh, for the command that a deny reason names. Everything runs under bash 3.2, the bash
+# macOS ships, and jq 1.7, the jq that macOS ships.
 set -uo pipefail
 export LC_ALL=C
 unset CDPATH
 
-# Set by answer and no_decision, read by the EXIT trap.
-DECIDED=0
+# The two parameters of the protocol: how every reason of this hook starts and what a fixed reason asks to confirm.
+readonly HOOK_REASON_PREFIX='CLAUDE.md guard (ADR-0028): '
+readonly HOOK_CONFIRMATION='Confirm that this call does not change the text between the GSD markers of a CLAUDE.md.'
 
-# The answer when jq, which writes the JSON, is unavailable or fails. It is a fixed string, so it needs no escaping.
-STATIC_ASK='{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask",'
-STATIC_ASK+='"permissionDecisionReason":"CLAUDE.md guard (ADR-0028): the hook could not finish its check, so it asks. '
-STATIC_ASK+='Confirm that this call does not change the text between the GSD markers of a CLAUDE.md."}}'
-readonly STATIC_ASK
-readonly REASON_PREFIX='CLAUDE.md guard (ADR-0028): '
-# The most symbolic links followed for one path before the hook gives up and asks.
-readonly MAX_LINK_HOPS=40
-
-# answer <ask|deny> <reason>: prints one JSON object with the decision and the reason, and exits 0.
-answer() {
-  DECIDED=1
-  if command -v jq >/dev/null 2>&1 &&
-    jq -cn --arg decision "$1" --arg reason "$REASON_PREFIX$2" \
-      '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: $decision,
-        permissionDecisionReason: $reason}}' 2>/dev/null; then
-    exit 0
-  fi
-  printf '%s\n' "$STATIC_ASK"
+# The copy of hook_fixed_ask of hook-protocol.sh that test-hook-protocol.sh keeps equal.
+hook_fixed_ask() {
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask",'
+  printf '"permissionDecisionReason":"%s%s, so it asks. %s"}}\n' "$HOOK_REASON_PREFIX" "$1" "$HOOK_CONFIRMATION"
   exit 0
 }
 
-ask() {
-  answer ask "$1"
-}
-
-deny() {
-  answer deny "$1"
-}
-
-# no_decision: leaves the call to the normal permission flow and exits 0.
-no_decision() {
-  DECIDED=1
-  exit 0
-}
-
-# The temporary directory of the split texts, removed by the EXIT trap.
-WORK=''
-
-# Every exit that did not go through answer or no_decision, such as an unset variable or a failing command, becomes an
-# ask. The handler is a trap string, because shellcheck reads a trap function that a script's final exit follows as unused.
-trap 'EXIT_STATUS=$?
-  [[ -z $WORK ]] || rm -rf "$WORK"
-  if [[ $DECIDED -eq 0 ]]; then
-    ask "the hook stopped before it decided (exit status $EXIT_STATUS), so it asks. Confirm that this call does not change \
-the text between the GSD markers of a CLAUDE.md."
-  fi' EXIT
-
-# The jq filter behind input_string: an absent or null value reads as the empty string, any other non-string value and
-# a string with a NUL byte fail, and a sentinel protects trailing newlines from the command substitution.
-readonly STRING_FILTER='// "" | if type == "string" and ((explode | any(. == 0)) | not) then . + "x"
-  else error("unusable") end'
-
-# input_string <variable> <jq path>: stores the string at the path of HOOK_INPUT, or the empty string when the path is
-# absent or null. Any other value, and a string that holds a NUL byte, fails.
-input_string() {
-  local __value
-  __value=$(jq -r "($2) $STRING_FILTER" 2>/dev/null <<<"$HOOK_INPUT") || return 1
-  printf -v "$1" '%s' "${__value%x}"
-}
-
-# resolve_links <absolute path>: stores in TARGET the path with its final symbolic links followed, relative targets
-# against the directory of the link. Fails when the links do not settle within MAX_LINK_HOPS.
-resolve_links() {
-  local path=$1 hops=0 target
-  while [[ -L $path ]]; do
-    hops=$((hops + 1))
-    [[ $hops -le $MAX_LINK_HOPS ]] || return 1
-    target=$(readlink -- "$path") || return 1
-    case $target in
-    /*) path=$target ;;
-    *) path=${path%/*}/$target ;;
-    esac
-  done
-  TARGET=$path
-}
+# The directory of the hook, found with builtins only, because the hook must still answer on a PATH without dirname.
+SCRIPT_DIR=${BASH_SOURCE[0]%/*}
+[[ $SCRIPT_DIR != "${BASH_SOURCE[0]}" ]] || SCRIPT_DIR=.
+SCRIPT_DIR=$(cd -P -- "${SCRIPT_DIR:-/}" && pwd -P) || SCRIPT_DIR=''
+# The check of the functions catches a file that loads but defines nothing, which would leave the hook silent.
+# shellcheck source=/dev/null
+if [[ -z $SCRIPT_DIR ]] || ! source "$SCRIPT_DIR/hook-protocol.sh" || ! source "$SCRIPT_DIR/hook-paths.sh" ||
+  ! declare -F install_fail_closed ask_author deny_call no_decision read_hook_input input_string input_file_path \
+    physical_path >/dev/null; then
+  hook_fixed_ask 'the hook could not load its shared scripts'
+fi
+install_fail_closed
 
 # fold <text>: the text in ASCII lower case. Fails when tr does.
 fold() {
@@ -170,47 +116,40 @@ JQ
 split_text() {
   SPLIT=0
   DETAIL=$(claude_md_split "$1" "$2" 'line ') || SPLIT=$?
-  [[ $SPLIT -le 1 ]] || ask "the hook could not split the text of $FILE_PATH with $SECTIONS_LIBRARY, so it asks."
+  [[ $SPLIT -le 1 ]] || ask_author "the hook could not split the text of $FILE_PATH with $SECTIONS_LIBRARY, so it asks."
 }
 
-command -v jq >/dev/null 2>&1 || ask "jq is not on PATH, so the hook cannot read the call."
-HOOK_INPUT=$(cat) || ask "the hook could not read its input."
-jq -e 'type == "object"' >/dev/null 2>&1 <<<"$HOOK_INPUT" || ask "the hook input is not a JSON object."
-input_string TOOL '.tool_name' || ask "the tool name in the hook input is not a usable string."
+command -v jq >/dev/null 2>&1 || ask_author "jq is not on PATH, so the hook cannot read the call."
+read_hook_input
+input_string TOOL '.tool_name' || ask_author "the tool name in the hook input is not a usable string."
 case $TOOL in
 Edit | Write | MultiEdit) ;;
 *) no_decision ;;
 esac
 
-input_string FILE_PATH '.tool_input.file_path' || ask "the file path in the tool input is not a usable string."
-input_string CWD '.cwd' || ask "the cwd in the hook input is not a usable string."
-[[ -n $FILE_PATH ]] || ask "the tool input names no file path."
-if [[ $FILE_PATH != /* ]]; then
-  [[ $CWD == /* ]] || ask "the file path $FILE_PATH is relative and the hook input has no absolute cwd."
-  FILE_PATH=$CWD/$FILE_PATH
-fi
-
-resolve_links "$FILE_PATH" || ask "the symbolic links of $FILE_PATH cannot be resolved (a loop, or more than \
-$MAX_LINK_HOPS links)."
-WRITTEN_NAME=$(fold "${FILE_PATH##*/}") || ask "the hook could not fold the file name of $FILE_PATH to lower case."
-TARGET_NAME=$(fold "${TARGET##*/}") || ask "the hook could not fold the file name of $TARGET to lower case."
+input_file_path FILE_PATH '.tool_input.file_path'
+physical_path TARGET "$FILE_PATH" || ask_author "the path $FILE_PATH cannot be resolved (a loop of symbolic links, \
+more than $MAX_LINK_HOPS links, or a directory that cannot be entered)."
+WRITTEN_NAME=$(fold "${FILE_PATH##*/}") ||
+  ask_author "the hook could not fold the file name of $FILE_PATH to lower case."
+TARGET_NAME=$(fold "${TARGET##*/}") || ask_author "the hook could not fold the file name of $TARGET to lower case."
 [[ $WRITTEN_NAME == claude.md || $TARGET_NAME == claude.md ]] || no_decision
 
 # The section table and the splitter come from their shared library, and the command that a deny reason names from the
 # library of the GSD installation facts. Both are loaded only here, so every other edit leaves above after reading the
 # file name.
 readonly SECTIONS_LIBRARY=scripts/lib/claude-md-sections.sh
-SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || SCRIPT_DIR=''
 for library in claude-md-sections.sh gsd.sh; do
   # shellcheck source=/dev/null
-  if [[ -z $SCRIPT_DIR ]] || ! source "$SCRIPT_DIR/../lib/$library"; then
-    ask "the hook could not load scripts/lib/$library, so it asks. Confirm that this $TOOL does not change the text \
-between the GSD markers of $FILE_PATH."
+  if ! source "$SCRIPT_DIR/../lib/$library"; then
+    ask_author "the hook could not load scripts/lib/$library, so it asks. Confirm that this $TOOL does not change the \
+text between the GSD markers of $FILE_PATH."
   fi
 done
 
 if [[ -e $TARGET ]]; then
-  [[ -f $TARGET && -r $TARGET ]] || ask "$TARGET is not a regular readable file, so the hook cannot read its text."
+  [[ -f $TARGET && -r $TARGET ]] ||
+    ask_author "$TARGET is not a regular readable file, so the hook cannot read its text."
   READ_PATH=$TARGET
   EXISTS=true
 else
@@ -220,56 +159,58 @@ fi
 
 # One read of the file gives both texts, so they are decoded alike and come from the same content.
 RESULT=$(jq -c --rawfile cur "$READ_PATH" --argjson exists "$EXISTS" "$(jq_program)" <<<"$HOOK_INPUT") ||
-  ask "the hook could not compute the text this $TOOL would produce in $FILE_PATH."
+  ask_author "the hook could not compute the text this $TOOL would produce in $FILE_PATH."
 readonly UNREADABLE="the hook could not read its own result."
-NUL=$(jq -r '.current_nul or .after_nul' <<<"$RESULT") || ask "$UNREADABLE"
-[[ $NUL == false ]] || ask "the current or the resulting text of $FILE_PATH holds a NUL byte, and the hook cannot split \
-a text that holds one, so it asks."
+NUL=$(jq -r '.current_nul or .after_nul' <<<"$RESULT") || ask_author "$UNREADABLE"
+[[ $NUL == false ]] || ask_author "the current or the resulting text of $FILE_PATH holds a NUL byte, and the hook cannot \
+split a text that holds one, so it asks."
 
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/claude-md-guard.XXXXXX") || ask "the hook could not create a temporary directory."
-mkdir "$WORK/before" "$WORK/after" || ask "the hook could not create a temporary directory."
-jq -j '.current' <<<"$RESULT" >"$WORK/current" || ask "$UNREADABLE"
+# The split texts go into HOOK_WORK, which the EXIT trap of the protocol removes.
+HOOK_WORK=$(mktemp -d "${TMPDIR:-/tmp}/claude-md-guard.XXXXXX") ||
+  ask_author "the hook could not create a temporary directory."
+mkdir "$HOOK_WORK/before" "$HOOK_WORK/after" || ask_author "the hook could not create a temporary directory."
+jq -j '.current' <<<"$RESULT" >"$HOOK_WORK/current" || ask_author "$UNREADABLE"
 
-split_text "$WORK/current" "$WORK/before"
-[[ $SPLIT -eq 0 ]] || ask "the GSD markers of $FILE_PATH are malformed ($DETAIL), so the hook cannot tell what this \
-$TOOL changes. \`mise x -- scripts/lint.sh claude-md\` shows the problem."
+split_text "$HOOK_WORK/current" "$HOOK_WORK/before"
+[[ $SPLIT -eq 0 ]] || ask_author "the GSD markers of $FILE_PATH are malformed ($DETAIL), so the hook cannot tell what \
+this $TOOL changes. \`mise x -- scripts/lint.sh claude-md\` shows the problem."
 
-FAULT=$(jq -r '.fault // ""' <<<"$RESULT") || ask "$UNREADABLE"
-[[ -z $FAULT ]] || ask "the tool input of this $TOOL has a missing or mistyped field ($FAULT), so the hook cannot tell \
-what it changes in $FILE_PATH."
+FAULT=$(jq -r '.fault // ""' <<<"$RESULT") || ask_author "$UNREADABLE"
+[[ -z $FAULT ]] || ask_author "the tool input of this $TOOL has a missing or mistyped field ($FAULT), so the hook cannot \
+tell what it changes in $FILE_PATH."
 
-COMPUTABLE=$(jq -r '.after != null' <<<"$RESULT") || ask "$UNREADABLE"
+COMPUTABLE=$(jq -r '.after != null' <<<"$RESULT") || ask_author "$UNREADABLE"
 if [[ $COMPUTABLE != true ]]; then
-  BEFORE=("$WORK/before"/*)
-  [[ ! -e ${BEFORE[0]} ]] || ask "the hook cannot compute the text this $TOOL would produce (an old_string that is \
-empty, missing, not found or found more than once without replace_all), and $FILE_PATH holds GSD markers, so it asks."
+  BEFORE=("$HOOK_WORK/before"/*)
+  [[ ! -e ${BEFORE[0]} ]] || ask_author "the hook cannot compute the text this $TOOL would produce (an old_string that \
+is empty, missing, not found or found more than once without replace_all), and $FILE_PATH holds GSD markers, so it asks."
   no_decision
 fi
 
-jq -j '.after' <<<"$RESULT" >"$WORK/next" || ask "$UNREADABLE"
-split_text "$WORK/next" "$WORK/after"
-[[ $SPLIT -eq 0 ]] || deny "this $TOOL would break the markers of $FILE_PATH ($DETAIL). The text between the GSD markers \
-is written only by generate-claude-md, and the claude-md lint step fails on a file whose markers are broken. Keep every \
-marker line as it is. A project skill needs no routing line: the Project Skills table lists it from the description of \
-its SKILL.md."
+jq -j '.after' <<<"$RESULT" >"$HOOK_WORK/next" || ask_author "$UNREADABLE"
+split_text "$HOOK_WORK/next" "$HOOK_WORK/after"
+[[ $SPLIT -eq 0 ]] || deny_call "this $TOOL would break the markers of $FILE_PATH ($DETAIL). The text between the GSD \
+markers is written only by generate-claude-md, and the claude-md lint step fails on a file whose markers are broken. \
+Keep every marker line as it is. A project skill needs no routing line: the Project Skills table lists it from the \
+description of its SKILL.md."
 
 # Every section of either text, once and in order. A section name holds letters only, so the list splits into words.
-NAMES=$(for FILE in "$WORK/before"/* "$WORK/after"/*; do
+NAMES=$(for FILE in "$HOOK_WORK/before"/* "$HOOK_WORK/after"/*; do
   if [[ -e $FILE ]]; then printf '%s\n' "${FILE##*/}"; fi
-done | sort -u) || ask "the hook could not list the sections of $FILE_PATH."
+done | sort -u) || ask_author "the hook could not list the sections of $FILE_PATH."
 CHANGED=''
 COUNT=0
 WHERE=''
 for NAME in $NAMES; do
   # A section on one side only is changed.
-  if [[ -e $WORK/before/$NAME && -e $WORK/after/$NAME ]]; then
+  if [[ -e $HOOK_WORK/before/$NAME && -e $HOOK_WORK/after/$NAME ]]; then
     DIFFERS=0
-    cmp -s "$WORK/before/$NAME" "$WORK/after/$NAME" || DIFFERS=$?
-    [[ $DIFFERS -le 1 ]] || ask "the hook could not compare the sections of $FILE_PATH."
+    cmp -s "$HOOK_WORK/before/$NAME" "$HOOK_WORK/after/$NAME" || DIFFERS=$?
+    [[ $DIFFERS -le 1 ]] || ask_author "the hook could not compare the sections of $FILE_PATH."
     [[ $DIFFERS -eq 1 ]] || continue
   fi
-  PLACE=$(claude_md_where "$NAME") || ask "the hook could not use $SECTIONS_LIBRARY, so it asks. This $TOOL changes \
-the text between the GSD markers of $FILE_PATH."
+  PLACE=$(claude_md_where "$NAME") || ask_author "the hook could not use $SECTIONS_LIBRARY, so it asks. This $TOOL \
+changes the text between the GSD markers of $FILE_PATH."
   CHANGED+="${CHANGED:+, }$NAME"
   WHERE+="${WHERE:+; }$NAME: $PLACE"
   COUNT=$((COUNT + 1))
@@ -277,7 +218,7 @@ done
 [[ $COUNT -gt 0 ]] || no_decision
 NOUN=section
 [[ $COUNT -eq 1 ]] || NOUN=sections
-deny "this $TOOL would change the text between the GSD markers of $NOUN $CHANGED in $FILE_PATH. That text is written \
+deny_call "this $TOOL would change the text between the GSD markers of $NOUN $CHANGED in $FILE_PATH. That text is written \
 only by generate-claude-md, and the claude-md lint step fails on any other text there. Where the text of each section \
 belongs: $WHERE. To add a rule, put it outside the markers (for example in Working Rules) or change the source of the \
 section, then run $(gsd_tools_command generate-claude-md). A project skill needs no routing line: the Project Skills \
