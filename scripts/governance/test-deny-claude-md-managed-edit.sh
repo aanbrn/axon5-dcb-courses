@@ -161,7 +161,7 @@ check() {
 }
 
 # run_case <name> <deny|ask|none> <reason regex> <input JSON> [VAR=value ...]: starts the hook with an explicit allowlist
-# of variables (docs/tooling.md#lint), and the variables of the case after them.
+# of variables (the Build Rules of .claude/CLAUDE.md), and the variables of the case after them.
 run_case() {
   local name=$1 expectation=$2 reason=$3 input=$4
   shift 4

@@ -95,7 +95,7 @@ that the rule is its only check.
 is not governed (author decision of 2026-11-27): adding a term needs no governance label, and a broad entry shows in the
 reviewed diff like a suppression marker does.
 
-Amendment of 2026-12-23 (author decision of 2026-12-12 in quick task 261212-hgh, recorded by quick task 261222-x36): a
+Amendment of 2026-12-23 (decision D2 of quick task 261212-hgh of 2026-12-12, recorded by quick task 261222-x36): a
 third gate, the `latin-script` step of `scripts/lint.sh`, checks by their letters that the artifacts are in English. It
 flags a letter outside the Latin script. Its scope is wider than that of Vale and typos: every tracked file and file
 name, with the planning artifacts under `.planning/` and the agent files under `.claude/` included. Vale and typos leave

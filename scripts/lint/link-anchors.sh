@@ -33,8 +33,9 @@
 #
 # Limits: these are not read as GitHub reads them, so the step can miss a broken anchor or report one that resolves:
 # setext headings, HTML anchors (`<a id>`, `<a name>`), inline HTML, character references and reference-style links in a
-# heading, headings inside a block quote or a list item, a code span that crosses a line break, a fence indented by more
-# than three spaces or inside a block quote, and an indented code block or an HTML comment, whose links are read as text.
+# heading, headings inside a block quote or a list item, a code span that crosses a line break, a link destination on the
+# line after its `](`, a fence indented by more than three spaces or inside a block quote, and an indented code block or
+# an HTML comment, whose links are read as text.
 #
 # Output: every line of the step starts with `link-anchors: `, so no path or anchor starts a log line, and every control
 # character (C0, C1 and DEL) of a printed path or anchor is written as <U+XXXX>, so a hostile file name or anchor cannot
