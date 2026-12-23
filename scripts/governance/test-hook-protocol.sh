@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: MIT
 # Self-contained tests for what the Claude Code hooks share: the protocol of hook-protocol.sh (ADR-0015) and the loading
 # of the shared files by every hook. A protocol case runs a script in a clean environment that loads the library as a
-# hook does, with the parameters of this test. The load matrix runs each hook in a copied tree with one library removed
-# or emptied, and requires an "ask". Every script starts through env -i with an explicit allowlist (the Build Rules of
+# hook does, with the parameters of this test. A copy case keeps the fixed answer that each hook holds above the first
+# file it loads equal to the protocol's. The load matrix runs each hook in a copied tree with one library removed or
+# emptied, and requires an "ask". Every script starts through env -i with an explicit allowlist (the Build Rules of
 # .claude/CLAUDE.md).
 set -euo pipefail
 
@@ -135,6 +136,76 @@ protocol_case "hook_fixed_ask prints the prefix, the text and the confirmation o
 work_case "the EXIT trap removes HOOK_WORK after a decision" none '' 'no_decision'
 work_case "the EXIT trap removes HOOK_WORK after an undecided exit" ask 'exit status 3' 'exit 3'
 
+# --- the copies of the fixed answer ---------------------------------------------------------------------------------
+
+# fixed_answer_of <file>: prints the definition of hook_fixed_ask in the file, from its first line through the next line
+# `}`, and fails unless the file holds exactly one.
+fixed_answer_of() {
+  awk 'index($0, "hook_fixed_ask() {") == 1 { count++; copying = 1 }
+    copying { print }
+    copying && $0 == "}" { copying = 0; closed++ }
+    END { exit !(count == 1 && closed == 1) }' "$1"
+}
+
+# copy_problem <hook>: prints what is wrong with the copy of the fixed answer in the file, and nothing when it stands
+# above the first file that the hook loads and equals the protocol's definition byte for byte.
+copy_problem() {
+  if ! fixed_answer_of "$1" >"$TMP/copy"; then
+    echo "not exactly one definition"
+  elif ! awk 'index($0, "hook_fixed_ask() {") == 1 && !copy { copy = NR }
+      index($0, "source \"$SCRIPT_DIR/") && !load { load = NR }
+      END { exit !(copy && load && copy < load) }' "$1"; then
+    echo "not above the first source"
+  elif ! fixed_answer_of "$SCRIPT_DIR/hook-protocol.sh" >"$TMP/canonical" || ! cmp -s "$TMP/canonical" "$TMP/copy"; then
+    echo "differs from the protocol"
+  fi
+}
+
+# answer_case <name> <hook> <expected problem, empty for none>
+answer_case() {
+  local name=$1 expected=$3 problem
+  problem=$(copy_problem "$2")
+  if [[ $problem == "$expected" ]]; then
+    pass "$name"
+  else
+    fail "$name" "expected '${expected:-no problem}', found '${problem:-no problem}'"
+  fi
+}
+
+HOOKS='ask-governed-edit.sh ask-governed-merge.sh deny-claude-md-managed-edit.sh'
+
+loading=()
+for script in "$SCRIPT_DIR"/*.sh; do
+  case ${script##*/} in
+  test-*) ;;
+  *) ! grep -q -F "source \"\$SCRIPT_DIR/hook-protocol.sh\"" "$script" || loading+=("${script##*/}") ;;
+  esac
+done
+name="the hooks that source the protocol are the three hooks of the repository"
+if [[ ${loading[*]+"${loading[*]}"} == "$HOOKS" ]]; then
+  pass "$name"
+else
+  fail "$name" "found: ${loading[*]+"${loading[*]}"}"
+fi
+
+for hook in $HOOKS; do
+  answer_case "$hook holds the fixed answer of the protocol unchanged above its first source" "$SCRIPT_DIR/$hook" ''
+done
+
+# Three planted copies of the real CLAUDE.md hook, each of which the checks must find: a trailing space that no answer
+# shows, no definition, and the definition moved to the end of the file.
+planted=$SCRIPT_DIR/deny-claude-md-managed-edit.sh
+awk 'index($0, "hook_fixed_ask() {") == 1 { $0 = $0 " " } { print }' "$planted" >"$TMP/changed.sh"
+awk 'index($0, "hook_fixed_ask() {") == 1 { skipping = 1 } !skipping { print } skipping && $0 == "}" { skipping = 0 }' \
+  "$planted" >"$TMP/without.sh"
+{
+  cat "$TMP/without.sh"
+  fixed_answer_of "$planted"
+} >"$TMP/below.sh"
+answer_case "a copy with one changed byte in its fixed answer is found" "$TMP/changed.sh" 'differs from the protocol'
+answer_case "a copy without the fixed answer is found" "$TMP/without.sh" 'not exactly one definition'
+answer_case "a copy below the first source is found" "$TMP/below.sh" 'not above the first source'
+
 # --- the load matrix ------------------------------------------------------------------------------------------------
 
 # fixed_reason <hook>: the regular expression of the whole reason of the fixed answer that the hook gives when it cannot
@@ -209,6 +280,24 @@ load_row() {
 while read -r hook library variant kind; do
   load_row "$hook" "$library" "$variant" "$kind"
 done <<'ROWS'
+ask-governed-edit.sh scripts/governance/hook-protocol.sh missing guarded
+ask-governed-edit.sh scripts/governance/hook-protocol.sh empty guarded
+ask-governed-edit.sh scripts/governance/governed-paths.sh missing guarded
+ask-governed-edit.sh scripts/governance/governed-paths.sh empty guarded
+ask-governed-edit.sh scripts/governance/governed-hook.sh missing guarded
+ask-governed-edit.sh scripts/governance/governed-hook.sh empty guarded
+ask-governed-edit.sh scripts/governance/hook-paths.sh missing guarded
+ask-governed-edit.sh scripts/governance/hook-paths.sh empty guarded
+ask-governed-edit.sh scripts/lib/main-checkout.sh missing guarded
+ask-governed-edit.sh scripts/lib/main-checkout.sh empty guarded
+ask-governed-merge.sh scripts/governance/hook-protocol.sh missing guarded
+ask-governed-merge.sh scripts/governance/hook-protocol.sh empty guarded
+ask-governed-merge.sh scripts/governance/governed-paths.sh missing guarded
+ask-governed-merge.sh scripts/governance/governed-paths.sh empty guarded
+ask-governed-merge.sh scripts/governance/governed-hook.sh missing guarded
+ask-governed-merge.sh scripts/governance/governed-hook.sh empty guarded
+ask-governed-merge.sh scripts/governance/hook-paths.sh missing guarded
+ask-governed-merge.sh scripts/governance/hook-paths.sh empty guarded
 deny-claude-md-managed-edit.sh scripts/governance/hook-protocol.sh missing guarded
 deny-claude-md-managed-edit.sh scripts/governance/hook-protocol.sh empty guarded
 deny-claude-md-managed-edit.sh scripts/governance/hook-paths.sh missing guarded

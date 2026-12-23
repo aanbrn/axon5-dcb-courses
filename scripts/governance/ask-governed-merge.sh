@@ -38,17 +38,22 @@ set -uo pipefail
 export LC_ALL=C
 unset CDPATH
 
-# The answers before the shared scripts are loaded; hook-common.sh defines the same text for later failures.
-EARLY_FAILURE_ASK='{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask",'
-EARLY_FAILURE_ASK+='"permissionDecisionReason":"Governance hook: the hook could not read its input or load its shared '
-EARLY_FAILURE_ASK+='scripts, so it asks. Confirm that this command merges no governed path '
-EARLY_FAILURE_ASK+='(governance/governed-paths.txt)."}}'
-readonly EARLY_FAILURE_ASK
+# The two parameters of the protocol of hook-protocol.sh: how every reason of this hook starts and what a fixed reason
+# asks to confirm.
+readonly HOOK_REASON_PREFIX='Governance hook: '
+readonly HOOK_CONFIRMATION='Confirm that this command merges no governed path (governance/governed-paths.txt).'
 
-INPUT=$(cat) || {
-  printf '%s\n' "$EARLY_FAILURE_ASK"
+# The copy of hook_fixed_ask of hook-protocol.sh that test-hook-protocol.sh keeps equal.
+hook_fixed_ask() {
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask",'
+  printf '"permissionDecisionReason":"%s%s, so it asks. %s"}}\n' "$HOOK_REASON_PREFIX" "$1" "$HOOK_CONFIRMATION"
   exit 0
 }
+
+# What the fixed answer says for a failure before the shared scripts are loaded.
+readonly EARLY_FAILURE='the hook could not read its input or load its shared scripts'
+
+INPUT=$(cat) || hook_fixed_ask "$EARLY_FAILURE"
 # The early probe: a command that cannot mention a merge leaves here, before the shared scripts are loaded. JSON keeps
 # letters unescaped, so the words merge and cleanup-wave appear as written, unless a \u escape hides them (full check) or
 # the shell assembles them, which quotes, backslashes, `$` and line continuations can do (`git mer''ge`, `git m\erge`,
@@ -76,10 +81,13 @@ case $INPUT in
 esac
 
 SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || SCRIPT_DIR=''
+# The check of the functions catches a file that loads but defines nothing, which would leave the hook silent.
 # shellcheck source=/dev/null
-if [[ -z $SCRIPT_DIR ]] || ! source "$SCRIPT_DIR/hook-common.sh" || ! source "$SCRIPT_DIR/governed-paths.sh"; then
-  printf '%s\n' "$EARLY_FAILURE_ASK"
-  exit 0
+if [[ -z $SCRIPT_DIR ]] || ! source "$SCRIPT_DIR/hook-protocol.sh" || ! source "$SCRIPT_DIR/governed-paths.sh" ||
+  ! source "$SCRIPT_DIR/governed-hook.sh" || ! source "$SCRIPT_DIR/hook-paths.sh" ||
+  ! declare -F install_fail_closed ask_author no_decision read_hook_input input_string governed_globs glob_match \
+    load_governed_globs match_governed fold_case join_path >/dev/null; then
+  hook_fixed_ask "$EARLY_FAILURE"
 fi
 install_fail_closed
 
