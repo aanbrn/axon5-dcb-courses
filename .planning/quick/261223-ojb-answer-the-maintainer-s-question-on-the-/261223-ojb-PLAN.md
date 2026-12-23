@@ -26,7 +26,7 @@ must_haves:
   artifacts:
     - path: "docs/upstream/0004-tag-resolver-value-classes.md"
       provides: "The question on #5421, the probe results, the repeat search, the reviewed reply draft and its publication plan"
-      contains: "### Question of smcvb on AxonIQ/AxonFramework#5421 (2026-12-23)"
+      contains: "### Question of `smcvb` on AxonIQ/AxonFramework#5421 (2026-12-23)"
     - path: ".planning/quick/261223-ojb-answer-the-maintainer-s-question-on-the-/261223-ojb-SUMMARY.md"
       provides: "The decisions, the result lines of the run of record, the review findings and the verification list"
       contains: "REPLY|"
@@ -191,7 +191,7 @@ Axon Framework 5 facts this plan relies on, checked on 2026-12-23 in the clone's
    the licence header of the upstream project on the new files, copy it from a neighbouring test file. The surefire XML
    report is read by the gates only and never handed to a reviewer, because it lists the JVM's system properties with
    local paths; reviewers get the `REPLY|` lines in a file of the session's scratchpad.
-4. **D-04 The record.** UP-0004 gets a new last subsection `### Question of smcvb on AxonIQ/AxonFramework#5421 (2026-12-23)`
+4. **D-04 The record.** UP-0004 gets a new last subsection `### Question of `smcvb` on AxonIQ/AxonFramework#5421 (2026-12-23)`
    (the heading is fixed for the gates), written for this repository's readers and wrapped as Prettier formats the
    record.
    - Task 1 writes the question (comment 7986459974 at 09:01:51Z, quoted in full as data, the label
@@ -399,7 +399,7 @@ for c in today-plain-target today-plain-idproperty today-tostring-target today-t
 [ "$(grep -c '@EventCriteriaBuilder' "$WT/$SRC/criteria/Samples.kt")" = 1 ] || fail "one-criteria-builder-for-both-criteria-cases"
 printf '%s\n' "$OUT"; printf 'Run of record: probe commit %s, log %s\n' "$(git -C "$WT" rev-parse --short=10 HEAD)" "$LOG/mvn.log"
 # part 2: the record
-R=docs/upstream/0004-tag-resolver-value-classes.md; H='### Question of smcvb on AxonIQ/AxonFramework#5421 (2026-12-23)'
+R=docs/upstream/0004-tag-resolver-value-classes.md; H='### Question of `smcvb` on AxonIQ/AxonFramework#5421 (2026-12-23)'
 [ "$(grep -cxF "$H" "$R")" = 1 ] || fail "record-heading"
 SEC=$(awk -v h="$H" '$0==h {f=1; print; next} f && !q && /^#{2,3} / {exit} f && /^````/ {q=!q} f' "$R"); [ -n "$SEC" ] || fail "record-section"
 for s in issuecomment-7986459974 'Status: Information Required' local/5421-reply-samples "$(git -C "$WT" rev-parse --short=10 HEAD)" 'dwellingId=DwellingId(raw=xyz)' 'dwellingId=xyz' '@TargetEntityId' idProperty 'Entity id type'; do <<<"$SEC" grep -qF -- "$s" || fail "record-section-names-$s"; done
@@ -503,7 +503,7 @@ Search again, draft the reply, have it reviewed four ways and prepare the decisi
 fail() { printf 'GATE FAILED: %s\n' "$1" >&2; exit 1; }
 CLONE="$HOME/Development/AxonFramework"; WT="$HOME/.cache/af-5421/wt"; H5387=241723f18892b3c84b50951ddb1e94c9f129a798; SRC=extensions/kotlin/kotlin/src/test/kotlin/eventsourcing/reply5421
 XML="$WT/extensions/kotlin/kotlin/target/surefire-reports/TEST-org.axonframework.extension.kotlin.eventsourcing.reply5421.ReplySamples5421ProbeTest.xml"
-R=docs/upstream/0004-tag-resolver-value-classes.md; H='### Question of smcvb on AxonIQ/AxonFramework#5421 (2026-12-23)'; FOOTER='_Prepared with an AI coding agent; I reviewed and approved the text before posting._'
+R=docs/upstream/0004-tag-resolver-value-classes.md; H='### Question of `smcvb` on AxonIQ/AxonFramework#5421 (2026-12-23)'; FOOTER='_Prepared with an AI coding agent; I reviewed and approved the text before posting._'
 MODE="${1:-all}"; SCRATCH="$(cd "$(dirname "$0")" && pwd)" || fail "scratchpad-dir"; SNAP="$SCRATCH/ojb-opus-snapshot"; OWT="$SCRATCH/af-5421-opus-wt"; MVNP='plexus.classworlds|surefirebooter'
 snap_pids() { local p rc; p=$(pgrep -f "$1"); rc=$?; [ "$rc" -le 1 ] || fail "pgrep-$2"; [ -z "$p" ] || sort <<<"$p"; }
 snap_wts() { local w; w=$(git -C "$CLONE" worktree list --porcelain) || fail "clone-worktrees-readable"; grep '^worktree ' <<<"$w" | sort; }

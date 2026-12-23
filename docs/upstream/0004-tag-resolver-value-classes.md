@@ -13,7 +13,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/issues/5421",
   ]
 reported: "2026-11-23"
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -3243,3 +3243,53 @@ The request of 2026-12-18 is answered (ADR-0030, Answers to maintainer responses
 
 State, read at 01:48Z on 2026-12-22: #5421 is open, with no label and no comment. The next step is the maintainers'
 answer on #5421, which is answered as ADR-0030 says.
+
+### Question of `smcvb` on AxonIQ/AxonFramework#5421 (2026-12-23)
+
+At 09:01:51Z `smcvb` asked on #5421 in
+[comment 7986459974](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-7986459974), quoted as data:
+
+> Frankly, I am not sure what you're looking for, @aanbrn. Could you provide a Kotlin code sample of what you need to do
+> today to make this work, and what you'd want it to do?
+
+The issue now carries the label `Status: Information Required` and is assigned to the author.
+
+Why the question arose: #5421 was opened at the request of MateuszNaKodach in the review of #5387, and its text leans on
+context that `smcvb` does not have. It names `AnnotationBasedKotlinTagResolver` "of #5387" as if it existed, while #5387
+is open and unmerged; it gives the review discussion as one link; and its only code is the declaration of the value
+class.
+
+The answer is two Kotlin samples that ran. A local probe in the clone of Axon Framework holds them: the local branch
+`local/5421-reply-samples`, commit `2fc8151f90`, on top of the published head `241723f188` of #5387, never pushed. It
+takes `AnnotationBasedEventCriteriaResolver` from the probe branch of MateuszNaKodach (`50db4a25e3`), whose unboxing of a
+value class id is switched by a system property. Three sample files declare `DwellingId`, the event `DwellingBuilt` with
+`@EventTag`, the command `BuildDwelling` with `@TargetEntityId`, the entity `Dwelling` and one command handler for each
+way of reading the id: as plain value class, with `override fun toString() = raw`, and with one `@EventCriteriaBuilder`
+that takes `Any` and maps both a `DwellingId` and its underlying `String` to the tag text. Ten cases each send the
+command for `xyz` twice on a fresh in-memory store and count the events under both tag texts. The "wanted" cases
+emulate the opt-in without changing any resolver: core's tag resolver stores the underlying value, and the unboxing
+criteria load by it. The "core" cases register no Kotlin resolver.
+
+The `@TargetEntityId` way cannot load an entity registered with `DwellingId` as its id type: the id arrives as the
+underlying `String`, and the command fails with `MissingRepositoryException`. So the cases that read the id through
+`@TargetEntityId` register the entity with `String`, and the `idProperty` cases with `DwellingId`.
+
+Results of the run of record (all ten cases passed; "Second build" is the outcome of the second command for `xyz`):
+
+| Case                        | Id read through   | Entity id type | Stored tag                          | Second build of the same id |
+| --------------------------- | ----------------- | -------------- | ----------------------------------- | --------------------------- |
+| `today-plain-target`        | `@TargetEntityId` | `String`       | `dwellingId=DwellingId(raw=xyz)`, 2 | accepted                    |
+| `today-plain-idproperty`    | `idProperty`      | `DwellingId`   | `dwellingId=DwellingId(raw=xyz)`, 1 | rejected                    |
+| `today-tostring-target`     | `@TargetEntityId` | `String`       | `dwellingId=xyz`, 1                 | rejected                    |
+| `today-tostring-idproperty` | `idProperty`      | `DwellingId`   | `dwellingId=xyz`, 1                 | rejected                    |
+| `today-criteria-target`     | `@TargetEntityId` | `String`       | `dwellingId=DwellingId(raw=xyz)`, 1 | rejected                    |
+| `today-criteria-idproperty` | `idProperty`      | `DwellingId`   | `dwellingId=DwellingId(raw=xyz)`, 1 | rejected                    |
+| `wanted-plain-target`       | `@TargetEntityId` | `String`       | `dwellingId=xyz`, 1                 | rejected                    |
+| `wanted-plain-idproperty`   | `idProperty`      | `DwellingId`   | `dwellingId=xyz`, 1                 | rejected                    |
+| `core-plain-target`         | `@TargetEntityId` | `String`       | `dwellingId=xyz`, 1                 | rejected                    |
+| `core-plain-idproperty`     | `idProperty`      | `DwellingId`   | `dwellingId=xyz`, 2                 | accepted                    |
+
+Every case matched the hypothesis of the plan. The two failures that the samples show today are `today-plain-target`,
+where the entity does not see its own event and a second creation is accepted, and `core-plain-idproperty`, where core's
+resolver stores `xyz` while the entity loads by `DwellingId(raw=xyz)`. The opt-in would make the plain declaration
+behave as `wanted-plain-*` does. Both agree with the Current Behaviour of #5421 as published.
