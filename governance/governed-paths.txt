@@ -46,7 +46,7 @@
 #   - the version catalog (gradle/libs.versions.toml): dependency integrity is CICD-05 in
 #     Phase 6, and the catalog carries the D-12 automerge updates;
 #   - gradlew.bat: CI runs on ubuntu only (D-10);
-#   - scripts/test-apply-github-settings.sh: a test of the settings writer, not the writer;
+#   - scripts/test-github-settings.sh: a test of the settings writer, not the writer;
 #   - module build scripts: they cannot reach the root project under isolated projects. The exception
 #     is tooling/doctor: its build script registers the `doctor` task that the required doctor job
 #     runs, so it is governed below with its probe;
@@ -162,7 +162,7 @@ package.json
 # merge requirements and sends vulnerability reports to the security policy, so an unreviewed edit could misstate the
 # first or redirect the second), and the only writer of the repository settings and ruleset.
 .github/**
-scripts/apply-github-settings.sh
+scripts/github-settings.sh
 
 # The pull request gate.
 scripts/governance/**

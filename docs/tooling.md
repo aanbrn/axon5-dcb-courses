@@ -975,18 +975,18 @@ fails for a reason outside the change.
   Scorecard's Security-Policy check accepts all three and reads only the first match, so it stays the only policy file.
   Under `.github/` it is in Vale's scope and governed, so a pull request cannot change where reports go without the
   `governance-approved` label. Reports go only through private vulnerability reporting, declared as
-  `private_vulnerability_reporting` in `.github/repository-settings.json`, applied by `scripts/apply-github-settings.sh`
+  `private_vulnerability_reporting` in `.github/repository-settings.json`, applied by `scripts/github-settings.sh`
   and compared by the Settings drift workflow. Scorecard scores the file on its links, its free text and its words about
   vulnerabilities and disclosure, so the policy keeps its link to the private reporting form.
 - Branch protection. The `main` ruleset is `.github/rulesets/main.json`, and
   [ADR-0037](adr/0037-main-ruleset-binds-administrators-and-requires-no-approval.md#decision-outcome) owns its settings,
   their reasons and the Scorecard Branch-Protection score. A change to the declared ruleset takes effect only when the
-  author runs `scripts/apply-github-settings.sh --apply --only ruleset` after the merge; until then the Settings drift
+  author runs `scripts/github-settings.sh --apply --only ruleset` after the merge; until then the Settings drift
   run that the merge push starts reports `ruleset main: update`.
-- Settings as code. Live platform configuration is managed the way `scripts/apply-github-settings.sh` manages the GitHub
+- Settings as code. Live platform configuration is managed the way `scripts/github-settings.sh` manages the GitHub
   settings, and the header of the script lists its modes. The desired state is committed JSON, the default mode only
   reads, and only the apply mode writes, then re-reads and fails while a difference remains. The test
-  `scripts/test-apply-github-settings.sh` puts a fake `gh` first on `PATH` that serves fixture JSON per endpoint and
+  `scripts/test-github-settings.sh` puts a fake `gh` first on `PATH` that serves fixture JSON per endpoint and
   logs each call as method and endpoint, and asserts that the read-only modes make no call other than GET. A script for
   another platform follows the same shape.
 - Contributing guide. The guide for outside contributors is `.github/CONTRIBUTING.md`, and the README links it from its
