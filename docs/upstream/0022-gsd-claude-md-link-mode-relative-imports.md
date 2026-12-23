@@ -554,3 +554,41 @@ request's author through the API returned 404 on #7103 on 2026-12-13, so the re-
 did there. Next step: rewrite the part of the body on #7103 and its CRLF limit, with the review of a text that leaves
 the repository (`upstream-contribution`, `independent-reviews`), and re-request trek-e's review, both with the author's
 approval (`change-outside-services`), then wait for the review. The record stays `reported`.
+
+### Review of open-gsd/gsd-core#7127 (2026-12-23)
+
+trek-e reviewed again without a re-request from this side:
+[review 6474752633](https://github.com/open-gsd/gsd-core/pull/7127#pullrequestreview-6474752633), CHANGES_REQUESTED at
+07:02:41Z on 2026-12-23 on `ecadeeb6a`. Every finding, nits included, must be resolved before approval. The conflict of
+2026-12-16 is resolved, and the state line below gives the live mergeable value. At 07:02:54Z the maintainer removed the
+stale label `needs-review: merge-conflict`, as the comment of 2026-12-13 asked, and added `area: core`. The review finds
+the fix at the root cause, checks the acceptance criteria with the CLI of `next` and of this head, and finds no code
+defect.
+
+All six findings are text:
+
+- Minor 1: the parenthesis in `docs/features/configurable-claudemd-path.md:14` and `docs/FEATURES.md:2995` describes a
+  CRLF limit that no longer exists.
+- Minor 2: the `claude_md_path` row of `docs/CONFIGURATION.md:203` names two accepted texts, and the pull request adds a
+  third, the earlier project-root-relative import.
+- Minor 3: in `docs/pt-BR/CONFIGURATION.md` and `docs/zh-CN/CONFIGURATION.md`, line 156 still gives `./CLAUDE.md` as the
+  default while the line this pull request adds below it gives `.claude/CLAUDE.md`.
+- Minor 4: the body still describes the CRLF limit, treats #7103 as unmerged and counts 16 tests where the block has 17.
+- Nit 1: the comment above `classifyAutoSection` lists two references, and the caller now passes three.
+- Nit 2: the changeset body does not use the `**change** — explanation` form of `CONTRIBUTING.md`.
+
+Outside the findings, the code comment says that an import resolves from the directory "as that directory is spelled".
+The review notes that neither it nor the pull request ran Claude Code on a `.claude` that is a symbolic link, that this
+is not a finding, and that a line in the body would settle it if it was checked.
+
+This supersedes the next step of the entry of 2026-12-16 and 2026-12-17: the review came without the re-request, and the
+stale part of the body is now Minor 4.
+
+State at 2026-12-23T09:23Z: open, not a draft, head `ecadeeb6a`, mergeable, merge state `blocked`, labels `area: core`
+and `review: changes requested`, requested reviewers `jeremymcs`, `davesienkowski` and `Solvely-Colin`.
+
+Next step: fix the six findings on the branch `fix/7037-link-imports-from-output-dir`, rewrite the body and answer the
+symbolic link question. The patch and the texts that leave the repository are reviewed (`upstream-contribution`,
+`independent-reviews`), and the author approves them before the push and the reply. The publication plan ends with the
+re-request of trek-e's review after the push, the body edit and the reply, as `upstream-contribution` lists it. The
+record stays `reported`.
