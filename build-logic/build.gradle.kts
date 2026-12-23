@@ -16,6 +16,10 @@ dependencies {
     implementation(libs.dokka.gradle.plugin)
     implementation(libs.kover.gradle.plugin)
     implementation(libs.cyclonedx.gradle.plugin)
+    // The compiler front end is compile-only: a second Kotlin compiler on the plugin classpath can clash with the
+    // embedded one of Gradle and with the Kotlin Gradle plugin. Its runtime is the per-module configuration that
+    // `courses.kotlin-library` puts on the classpath of the isolated worker alone.
+    compileOnly(libs.kotlin.compiler.embeddable)
     // UPSTREAM: UP-0008 Gradle exposes no typed `libs` accessor to precompiled script plugins (gradle/gradle#15383).
     // Required for the typed `libs` accessor inside precompiled script plugins.
     implementation(files(libs.javaClass.superclass.protectionDomain.codeSource.location))

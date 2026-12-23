@@ -2,185 +2,11 @@
 package io.github.aanbrn.courses.buildlogic.detekt
 
 import org.gradle.api.GradleException
-
-/**
- * A view of Kotlin source text in which comments and the contents of literals cannot be mistaken for code.
- *
- * This is a behaviour-identical port of `KotlinCodeView` of `tooling/code-rules`. It is duplicated on purpose:
- * build-logic is a separate included build that cannot depend on `tooling/code-rules`, and tooling must not depend on
- * build-logic. Both copies track the lexical state the way the Kotlin compiler does, because the text of a literal
- * decides what is a comment: a URL string holds two slashes, which start a line comment that hides the rest of its
- * line, and a glob string holds a slash followed by a star, which starts a block comment.
- * - a line comment runs to the end of the line, and a block comment to its matching terminator; block comments nest;
- * - a string ends at the next unescaped quote; a raw string (three quotes) has no escapes and ends at the last three
- *   quotes of a run of quotes;
- * - a string or raw string may carry a run of dollar signs before its opening quote, which sets how many dollar signs
- *   open a template; only a template body is code, and it may contain further strings and comments;
- * - a character literal ends at its closing apostrophe, with backslash escapes, and never spans a line;
- * - a backtick identifier is code and is copied unchanged to its closing backtick on the same line.
- */
-internal object KotlinCodeMask {
-    private const val RAW_DELIMITER_LENGTH = 3
-
-    /**
-     * Masks the comments and literal contents of [source].
-     *
-     * Every character of a comment and of the content of a string, raw string or character literal becomes a space,
-     * except line breaks. The delimiters of a literal, the code of a template and all other code stay verbatim. The
-     * result therefore has the length of [source], and every offset and line number of the result matches the source. A
-     * comment or literal that is not terminated is masked to the end of the text.
-     *
-     * @param source the Kotlin source text
-     * @return the masked copy of [source]
-     */
-    fun of(source: String): String = Scanner(Masked(source)).scan()
-
-    private class Scanner(private val text: Masked) {
-        private val source = text.source
-        private var position by text::position
-
-        fun scan(): String {
-            scanCode(inTemplate = false)
-            return text.toString()
-        }
-
-        /** Scans code; in a template body, returns after the brace that closes the template. */
-        private fun scanCode(inTemplate: Boolean) {
-            var depth = 0
-            while (position < source.length && !(inTemplate && depth < 0)) {
-                when {
-                    source.startsWith("//", position) -> maskLineComment()
-                    source.startsWith("/*", position) -> maskBlockComment()
-                    source[position] == '`' -> skipBacktickIdentifier()
-                    source[position] == '\'' -> maskCharLiteral()
-                    source[position] == '"' || source[position] == '$' -> scanQuoteOrDollar()
-                    source[position] == '{' -> {
-                        depth++
-                        position++
-                    }
-                    source[position] == '}' -> {
-                        depth--
-                        position++
-                    }
-                    else -> position++
-                }
-            }
-        }
-
-        private fun maskLineComment() {
-            while (position < source.length && source[position] != '\n') text.mask(position++)
-        }
-
-        private fun maskBlockComment() {
-            var depth = 0
-            do {
-                when {
-                    source.startsWith("/*", position) -> {
-                        depth++
-                        text.maskRange(position, 2)
-                    }
-                    source.startsWith("*/", position) -> {
-                        depth--
-                        text.maskRange(position, 2)
-                    }
-                    else -> text.maskRange(position, 1)
-                }
-            } while (depth > 0 && position < source.length)
-        }
-
-        private fun skipBacktickIdentifier() {
-            position++
-            while (position < source.length && source[position] != '\n') {
-                if (source[position++] == '`') return
-            }
-        }
-
-        private fun maskCharLiteral() {
-            position++
-            while (position < source.length && source[position] != '\n' && source[position] != '\'') {
-                if (source[position] == '\\') text.maskRange(position, 1)
-                text.maskRange(position, 1)
-            }
-            if (position < source.length && source[position] == '\'') position++
-        }
-
-        /** At a quote or at a run of `$`: a run of `$` that is not followed by a quote is code and is skipped. */
-        private fun scanQuoteOrDollar() {
-            val dollars = text.runLength('$')
-            val quote = position + dollars
-            position = quote
-            if (quote < source.length && source[quote] == '"') scanString(maxOf(dollars, 1))
-        }
-
-        private fun scanString(prefix: Int) {
-            val raw = source.startsWith("\"\"\"", position)
-            position += if (raw) RAW_DELIMITER_LENGTH else 1
-            var closed = false
-            while (position < source.length && !closed) {
-                when {
-                    source[position] == '\\' && !raw -> text.maskRange(position, 2)
-                    source[position] == '"' -> closed = closeQuotes(raw)
-                    source[position] == '$' -> scanDollars(prefix)
-                    else -> text.maskRange(position, 1)
-                }
-            }
-        }
-
-        /** Returns whether the quotes at the position end the literal. */
-        private fun closeQuotes(raw: Boolean): Boolean {
-            if (!raw) {
-                position++
-                return true
-            }
-            val quotes = text.runLength('"')
-            val closes = quotes >= RAW_DELIMITER_LENGTH
-            val content = if (closes) quotes - RAW_DELIMITER_LENGTH else quotes
-            text.maskRange(position, content)
-            position += quotes - content
-            return closes
-        }
-
-        /** At a run of `$` in a literal: a template when [prefix] or more of them precede a brace, else content. */
-        private fun scanDollars(prefix: Int) {
-            val dollars = text.runLength('$')
-            val brace = position + dollars
-            val opensTemplate = dollars >= prefix && brace < source.length && source[brace] == '{'
-            if (opensTemplate) {
-                text.maskRange(position, dollars - prefix)
-                position = brace + 1
-                scanCode(inTemplate = true)
-            } else {
-                text.maskRange(position, dollars)
-            }
-        }
-    }
-
-    /** The source text, a masked copy of it and the position of the scan. */
-    private class Masked(val source: String) {
-        private val view = source.toCharArray()
-        var position = 0
-
-        /** The number of consecutive [char] at the position. */
-        fun runLength(char: Char): Int {
-            var end = position
-            while (end < source.length && source[end] == char) end++
-            return end - position
-        }
-
-        /** Masks up to [count] characters from [start] and moves the position behind them. */
-        fun maskRange(start: Int, count: Int) {
-            val end = minOf(start + count, source.length)
-            for (index in start until end) mask(index)
-            position = maxOf(position, end)
-        }
-
-        fun mask(index: Int) {
-            if (source[index] != '\n' && source[index] != '\r') view[index] = ' '
-        }
-
-        override fun toString(): String = String(view)
-    }
-}
+import org.jetbrains.kotlin.com.intellij.psi.util.PsiTreeUtil
+import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.psi.KtAnnotationEntry
+import org.jetbrains.kotlin.psi.KtStringTemplateEntryWithExpression
+import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 
 /**
  * One string-literal argument of a suppression annotation.
@@ -188,7 +14,7 @@ internal object KotlinCodeMask {
  * @property annotation the annotation name as written, without the `@` and the use-site target: `Suppress`,
  *   `kotlin.Suppress`, `SuppressWarnings` or `java.lang.SuppressWarnings`
  * @property id the content of the literal as written
- * @property line the 1-based line of the annotation
+ * @property line the 1-based line of the `@` that opens the annotation, which is the `@` of the group for an array form
  * @property start the offset of the first character of the literal content in the source text
  * @property end the offset behind the last character of the literal content in the source text
  */
@@ -203,61 +29,62 @@ internal data class SuppressedId(
 /**
  * The search of a Kotlin source text for the string-literal ids of its suppression annotations.
  *
- * It looks in the [KotlinCodeMask] view of the text, so an annotation that only appears in a comment or in a string is
- * not found. It is the offset-carrying twin of `SuppressAnnotation` of `tooling/code-rules`: the stale-suppression
- * generator needs the position of each literal to change exactly that one.
+ * It reads the syntax tree of the compiler front end, so an annotation that only appears in a comment or in a string is
+ * not found, and an annotation is found wherever it stands: on a declaration, a file, an expression, a local
+ * declaration or a type, on its own or in an array form such as `@[...]` and `@file:[...]`. Each id carries the offsets
+ * of its literal, because the stale-suppression generator changes exactly that one.
  */
 internal object SuppressionSites {
-    /**
-     * An annotation name that detekt honours, with an optional lower-case use-site target (`file:`). The longer
-     * `SuppressWarnings` is listed before `Suppress`, and the word boundary keeps a longer name out.
-     */
-    private val NAME =
-        Regex("""@(?:[a-z]+:)?(?<name>kotlin\.Suppress|java\.lang\.SuppressWarnings|SuppressWarnings|Suppress)\b""")
-
-    /**
-     * A literal in the masked view, which keeps only the delimiters of a literal. The raw form is tried first, so an
-     * empty string is not read as the start of a raw one.
-     */
-    private val LITERAL = Regex(""""{3}[^"]*"{3}|"[^"]*"""")
-
-    private const val RAW_DELIMITER_LENGTH = 3
+    private val NAMES = setOf("Suppress", "kotlin.Suppress", "SuppressWarnings", "java.lang.SuppressWarnings")
 
     /**
      * Finds the string-literal ids of every suppression annotation of [source], without templates.
      *
      * @param source the Kotlin source text
+     * @param script whether the text is a `.kts` script
+     * @param parser the parser that reads the text
      * @return the ids in source order
      */
-    fun findIn(source: String): List<SuppressedId> {
-        val masked = KotlinCodeMask.of(source)
-        return NAME.findAll(masked).flatMap { match -> idsOf(source, masked, match) }.toList()
-    }
-
-    private fun idsOf(source: String, masked: String, match: MatchResult): Sequence<SuppressedId> {
-        val open = (match.range.last + 1 until masked.length).firstOrNull { !masked[it].isWhitespace() }
-        if (open == null || masked[open] != '(') return emptySequence()
-        val close = closingParenthesis(masked, open)
-        val line = 1 + source.take(match.range.first).count { it == '\n' }
-        val annotation = checkNotNull(match.groups["name"]).value
-        return LITERAL.findAll(masked.substring(open, close + 1)).mapNotNull { literal ->
-            val delimiter = if (literal.value.startsWith("\"\"\"")) RAW_DELIMITER_LENGTH else 1
-            val start = open + literal.range.first + delimiter
-            val end = open + literal.range.last + 1 - delimiter
-            val id = source.substring(start, end)
-            if ('$' in id) null else SuppressedId(annotation, id, line, start, end)
+    fun findIn(source: String, script: Boolean, parser: KotlinSourceParser.Session): List<SuppressedId> =
+        PsiTreeUtil.findChildrenOfType(parser.parse(source, script), KtAnnotationEntry::class.java).flatMap {
+            idsOf(source, it)
         }
+
+    private fun idsOf(source: String, entry: KtAnnotationEntry): List<SuppressedId> {
+        val annotation = entry.typeReference?.text
+        val arguments = entry.valueArgumentList
+        if (annotation == null || annotation !in NAMES || arguments == null) return emptyList()
+        // The entries of an array form carry no `@` of their own, so it is the one of the group around them.
+        val at = (entry.atSymbol ?: entry.parent).textRange.startOffset
+        val line = 1 + source.take(at).count { it == '\n' }
+        // A literal inside another literal is part of that literal's template, not an argument of the annotation.
+        return PsiTreeUtil.findChildrenOfType(arguments, KtStringTemplateExpression::class.java)
+            .filter {
+                PsiTreeUtil.getParentOfType(
+                    it,
+                    KtStringTemplateExpression::class.java,
+                    true,
+                    KtAnnotationEntry::class.java,
+                ) == null
+            }
+            .mapNotNull { literal -> suppressedId(source, annotation, line, literal) }
     }
 
-    /** The offset of the parenthesis that matches the one at [open], or of the last character if it never closes. */
-    private fun closingParenthesis(masked: String, open: Int): Int {
-        var depth = 0
-        val close =
-            (open until masked.length).firstOrNull { index ->
-                if (masked[index] == '(') depth++ else if (masked[index] == ')') depth--
-                depth == 0
-            }
-        return close ?: (masked.length - 1)
+    /** The id that [literal] holds, or `null` when it has a template or is not closed. */
+    private fun suppressedId(
+        source: String,
+        annotation: String,
+        line: Int,
+        literal: KtStringTemplateExpression,
+    ): SuppressedId? {
+        val open = literal.node.findChildByType(KtTokens.OPEN_QUOTE)
+        val close = literal.node.findChildByType(KtTokens.CLOSING_QUOTE)
+        if (open == null || close == null || literal.entries.any { it is KtStringTemplateEntryWithExpression }) {
+            return null
+        }
+        val start = open.textRange.endOffset
+        val end = close.startOffset
+        return SuppressedId(annotation, source.substring(start, end), line, start, end)
     }
 }
 
