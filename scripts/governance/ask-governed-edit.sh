@@ -41,50 +41,32 @@ set -uo pipefail
 export LC_ALL=C
 unset CDPATH
 
-# The answer when the shared scripts cannot be loaded; hook-common.sh defines the same text for later failures.
-LOAD_FAILURE_ASK='{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask",'
-LOAD_FAILURE_ASK+='"permissionDecisionReason":"Governance hook: the hook could not load its shared scripts, so it '
-LOAD_FAILURE_ASK+='asks. Confirm that this call changes no governed path (governance/governed-paths.txt)."}}'
-readonly LOAD_FAILURE_ASK
+# The two parameters of the protocol of hook-protocol.sh: how every reason of this hook starts and what a fixed reason
+# asks to confirm.
+readonly HOOK_REASON_PREFIX='Governance hook: '
+readonly HOOK_CONFIRMATION='Confirm that this call changes no governed path (governance/governed-paths.txt).'
+
+# The copy of hook_fixed_ask of hook-protocol.sh that test-hook-protocol.sh keeps equal.
+hook_fixed_ask() {
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask",'
+  printf '"permissionDecisionReason":"%s%s, so it asks. %s"}}\n' "$HOOK_REASON_PREFIX" "$1" "$HOOK_CONFIRMATION"
+  exit 0
+}
 
 SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || SCRIPT_DIR=''
+# The check of the functions catches a file that loads but defines nothing, which would leave the hook silent.
 # shellcheck source=/dev/null
-if [[ -z $SCRIPT_DIR ]] || ! source "$SCRIPT_DIR/hook-common.sh" || ! source "$SCRIPT_DIR/governed-paths.sh" ||
-  ! source "$SCRIPT_DIR/../lib/main-checkout.sh"; then
-  printf '%s\n' "$LOAD_FAILURE_ASK"
-  exit 0
+if [[ -z $SCRIPT_DIR ]] || ! source "$SCRIPT_DIR/hook-protocol.sh" || ! source "$SCRIPT_DIR/governed-paths.sh" ||
+  ! source "$SCRIPT_DIR/governed-hook.sh" || ! source "$SCRIPT_DIR/hook-paths.sh" ||
+  ! source "$SCRIPT_DIR/../lib/main-checkout.sh" ||
+  ! declare -F install_fail_closed ask_author no_decision read_hook_input input_file_path governed_globs glob_match \
+    load_governed_globs match_governed fold_case lexical_path physical_path main_checkout_root >/dev/null; then
+  hook_fixed_ask 'the hook could not load its shared scripts'
 fi
 install_fail_closed
 
-# The most symbolic links followed for one path before the hook gives up and asks.
-readonly MAX_LINK_HOPS=40
 # Where Claude Code creates the worktrees of subagents and of `claude --worktree`, below a root.
 readonly CLAUDE_WORKTREES=/.claude/worktrees/
-
-# physical_path <variable> <absolute path>: stores the path with the symbolic links of its final component and of its
-# longest existing directory prefix resolved, as the operating system would follow them, and the rest of the path
-# appended through lexical_path. Fails when the links do not settle or the prefix cannot be entered.
-physical_path() {
-  local __path=$2 __target __directory __tail='' __hops=0
-  while [[ -L $__path ]]; do
-    __hops=$((__hops + 1))
-    [[ $__hops -le $MAX_LINK_HOPS ]] || return 1
-    __target=$(readlink -- "$__path") || return 1
-    if [[ $__target == /* ]]; then
-      __path=$__target
-    else
-      __path=${__path%/*}/$__target
-    fi
-  done
-  __directory=$__path
-  while [[ ! -d $__directory ]]; do
-    __tail=/${__directory##*/}$__tail
-    __directory=${__directory%/*}
-    [[ -n $__directory ]] || __directory=/
-  done
-  __directory=$(cd -P -- "$__directory" 2>/dev/null && pwd -P) || return 1
-  lexical_path "$1" "$__directory$__tail"
-}
 
 # add_root <path>: adds the path to ROOTS as written and resolved; an empty path adds nothing.
 add_root() {
@@ -172,14 +154,7 @@ below_agent_root() {
 
 command -v jq >/dev/null 2>&1 || ask_author "jq is not on PATH, so the hook cannot read the call."
 read_hook_input
-input_string FILE_PATH '.tool_input.file_path // .tool_input.notebook_path' ||
-  ask_author "the file path in the tool input is not a usable string."
-input_string CWD '.cwd' || ask_author "the cwd in the hook input is not a usable string."
-[[ -n $FILE_PATH ]] || ask_author "the tool input names no file path."
-if [[ $FILE_PATH != /* ]]; then
-  [[ $CWD == /* ]] || ask_author "the file path $FILE_PATH is relative and the hook input has no absolute cwd."
-  FILE_PATH=$CWD/$FILE_PATH
-fi
+input_file_path FILE_PATH '.tool_input.file_path // .tool_input.notebook_path'
 
 load_governed_globs "$SCRIPT_DIR"
 

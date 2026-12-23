@@ -3,8 +3,8 @@
 # Self-contained tests for deny-claude-md-managed-edit.sh (ADR-0028). Every case runs the real hook through env -i with an
 # explicit allowlist against throwaway CLAUDE.md files, and asserts that the hook denies an edit of the text between the
 # GSD markers with a reason that says where the text belongs, asks when it cannot tell, or stays silent. Copies of the
-# hook run beside a missing or broken scripts/lib/claude-md-sections.sh, or without scripts/lib/gsd.sh. A further check
-# proves that .claude/settings.json registers the hook exactly once.
+# hook run beside a missing or broken scripts/lib/claude-md-sections.sh, without scripts/lib/gsd.sh or without the hook
+# protocol. A further check proves that .claude/settings.json registers the hook exactly once.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -319,7 +319,8 @@ run_case "without tr the hook asks because it cannot fold the file name" ask 'fi
 # A copy of the hook that exits right after it installs its fail-closed trap: an undecided exit becomes an ask.
 UNDECIDED="$TMP/undecided/deny-claude-md-managed-edit.sh"
 mkdir -p "$TMP/undecided"
-awk '{ print } /^  fi. EXIT$/ { print "exit 3" }' "$HOOK" >"$UNDECIDED" 2>/dev/null || : >"$UNDECIDED"
+cp "$SCRIPT_DIR/hook-protocol.sh" "$SCRIPT_DIR/hook-paths.sh" "$TMP/undecided/"
+awk '{ print } /^install_fail_closed$/ { print "exit 3" }' "$HOOK" >"$UNDECIDED" 2>/dev/null || : >"$UNDECIDED"
 undecided_output=$(env -i PATH="$PATH" HOME="$TMP/home" TMPDIR="$TMP/tmp" "$BASH_BIN" "$UNDECIDED" \
   <<<"$(edit_input "$MAIN" "Hand text first." "x")" 2>/dev/null) && undecided_code=0 || undecided_code=$?
 check "a copy that exits early asks and names the status" ask 'exit status 3' "$undecided_code" "$undecided_output"
@@ -340,6 +341,8 @@ EMPTY_LIB="$TMP/empty-lib/governance/deny-claude-md-managed-edit.sh"
 mkdir -p "${LONELY%/*}" "${EMPTY_LIB%/*}" "$TMP/empty-lib/lib"
 cp "$HOOK" "$LONELY"
 cp "$HOOK" "$EMPTY_LIB"
+cp "$SCRIPT_DIR/hook-protocol.sh" "$SCRIPT_DIR/hook-paths.sh" "${LONELY%/*}/"
+cp "$SCRIPT_DIR/hook-protocol.sh" "$SCRIPT_DIR/hook-paths.sh" "${EMPTY_LIB%/*}/"
 : >"$TMP/empty-lib/lib/claude-md-sections.sh"
 cp "$ROOT/scripts/lib/gsd.sh" "$TMP/empty-lib/lib/"
 INSIDE=$(edit_input "$MAIN" "Generated project text." "Changed.")
@@ -355,6 +358,7 @@ copy_case "a copy with an empty shared library asks for an edit inside a section
 EMPTY_PROGRAM="$TMP/empty-program/governance/deny-claude-md-managed-edit.sh"
 mkdir -p "${EMPTY_PROGRAM%/*}" "$TMP/empty-program/lib"
 cp "$HOOK" "$EMPTY_PROGRAM"
+cp "$SCRIPT_DIR/hook-protocol.sh" "$SCRIPT_DIR/hook-paths.sh" "${EMPTY_PROGRAM%/*}/"
 {
   cat "$ROOT/scripts/lib/claude-md-sections.sh"
   echo 'claude_md_split_program() { :; }'
@@ -366,11 +370,20 @@ copy_case "a copy whose shared library has an empty splitter program asks for an
 NO_GSD="$TMP/no-gsd/governance/deny-claude-md-managed-edit.sh"
 mkdir -p "${NO_GSD%/*}" "$TMP/no-gsd/lib"
 cp "$HOOK" "$NO_GSD"
+cp "$SCRIPT_DIR/hook-protocol.sh" "$SCRIPT_DIR/hook-paths.sh" "${NO_GSD%/*}/"
 cp "$ROOT/scripts/lib/claude-md-sections.sh" "$TMP/no-gsd/lib/"
 copy_case "a copy without scripts/lib/gsd.sh asks for an edit inside a section" ask 'scripts/lib/gsd\.sh' \
   "$NO_GSD" "$INSIDE"
 copy_case "a copy without scripts/lib/gsd.sh gives no decision for a file not named CLAUDE.md" none '' \
   "$NO_GSD" "$(edit_input "$FX/docs/readme.md" "Looks generated" "Changed")"
+
+# The hook alone, without the shared files beside it: the whole fixed answer of its copy.
+NO_PROTOCOL="$TMP/no-protocol/governance/deny-claude-md-managed-edit.sh"
+mkdir -p "${NO_PROTOCOL%/*}"
+cp "$HOOK" "$NO_PROTOCOL"
+FIXED_ASK='^CLAUDE\.md guard \(ADR-0028\): the hook could not load its shared scripts, so it asks\. '
+FIXED_ASK+='Confirm that this call does not change the text between the GSD markers of a CLAUDE\.md\.$'
+copy_case "a copy without the hook protocol asks with the fixed answer" ask "$FIXED_ASK" "$NO_PROTOCOL" "$INSIDE"
 
 # --- a NUL byte ---------------------------------------------------------------------------------------------------------
 
