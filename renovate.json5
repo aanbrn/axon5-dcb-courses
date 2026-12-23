@@ -366,10 +366,9 @@
       ],
     },
 
-    // A GSD release replaces the commands, agents and hooks that run in the maintainer's Claude Code session, so its
-    // pull request is reviewed and merged by hand and never takes the governance exemption
-    // (scripts/governance/check-pr.sh). The review steps are in the update-dependencies skill. Like the rule above, it stays
-    // after every automerge rule because later rules win.
+    // A GSD release is never automerged, and its pin never takes the governance exemption (`never_exempt_reason` in
+    // scripts/governance/check-pr.sh), for the reason that ADR-0041 gives. The review steps are in the
+    // update-dependencies skill. Like the rule above, it stays after every automerge rule because later rules win.
     {
       description: "GSD (agent commands, agents and hooks): never automerge, with the review steps",
       matchDepNames: ["@opengsd/gsd-core"],
@@ -422,8 +421,8 @@
       allowedVersions: "/^18\\./",
     },
 
-    // The Axon Framework plugin runs third-party code inside the required Qodana gate, so a release is reviewed by hand
-    // like the GSD pin: never automerged, never exempt from the governance label (scripts/governance/check-pr.sh). The
+    // The Axon Framework plugin is never automerged, and its pin never takes the governance exemption
+    // (`never_exempt_reason` in scripts/governance/check-pr.sh), for the reason that ADR-0041 gives. The
     // update-dependencies skill holds the checksum steps.
     {
       description: "Axon Framework IntelliJ plugin: never automerge, with the checksum steps in the update-dependencies skill",

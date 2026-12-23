@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-17"
+date: "2026-12-23"
 decision-makers: ["repository author (gap-closure decision on review finding WR-06)"]
 ---
 
@@ -9,9 +9,9 @@ decision-makers: ["repository author (gap-closure decision on review finding WR-
 ## Context and Problem Statement
 
 `governance.yml` triggers on `pull_request`. Its checkout takes the default ref, which for that event is the
-merge of the pull request head into the base (`refs/pull/<number>/merge`). The workflow definition,
-`scripts/governance/list-pr-files.sh`, `scripts/governance/check-pr.sh` and `governance/governed-paths.txt`
-therefore all come from the pull request's own tree.
+merge of the pull request head into the base (`refs/pull/<number>/merge`). The workflow definition, the scripts under
+`scripts/governance/` that it runs and `governance/governed-paths.txt` therefore all come from the pull request's own
+tree.
 
 So a pull request that touches a governed file can, in the same change, do any of the following, and
 `governance-success` turns green without the `governance-approved` label:
@@ -99,6 +99,9 @@ Reasons:
 - Update of 2026-12-17 (quick task 261217-kf5): the Reasons bullet on the ask rules and hooks now cites ADR-0015 for
   which changes they catch and which they miss instead of listing them, and the first Consequences bullet no longer
   names a change they miss, so that each rule has one owner (ADR-0029).
+- Update of 2026-12-23 (quick task 261223-cbf): no decision changed. The branch-name rule moved out of `check-pr.sh`
+  into `scripts/governance/check-branch-name.sh`, so the Context names the scripts under `scripts/governance/` that the
+  workflow runs instead of listing them.
 
 ### When to revisit
 

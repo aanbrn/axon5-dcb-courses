@@ -1,22 +1,16 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Pull request governance gate. Two rules, both decided here so CI and the tests run the same code:
-#   1. A PR that touches a governed file needs the maintainer's `governance-approved` label. The
-#      only exemption is a Renovate bump whose every governed diff changes versions, commit SHAs or
-#      digests and nothing else. A mise sidecar lockfile under `.mise/locks/` whose directory name
-#      carries the tool version counts as modified, not renamed, when its old and new paths differ
-#      only in that version. A list at the files API limit (3000 entries) may hide a governed
-#      file, so it needs the label and is never exempt. A list that cannot be read completely fails,
-#      with or without the label. The paths that never_exempt_reason names never take the exemption, each for the
-#      reason it prints.
-#   2. A PR from a branch of this repository must come from a GSD phase branch or a bot branch.
+# Governed-file rule of the pull request governance gate, decided here so CI and the tests run the same code: a pull
+# request that touches a governed file needs the maintainer's `governance-approved` label. The only exemption is a
+# Renovate bump whose every governed diff changes versions, commit SHAs or digests and nothing else. A mise sidecar
+# lockfile under `.mise/locks/` whose directory name carries the tool version counts as modified, not renamed, when its
+# old and new paths differ only in that version. A list at the files API limit (3000 entries) may hide a governed file,
+# so it needs the label and is never exempt. A list that cannot be read completely fails, with or without the label.
+# The paths that never_exempt_reason names never take the exemption, each for the reason it prints.
 # All inputs arrive through environment variables, never arguments:
 #   PR_FILES_JSON        path to the JSON array returned by the pull request files API
 #   PR_LABELS_JSON       JSON array of label names on the pull request
 #   PR_AUTHOR            login of the pull request author
-#   PR_HEAD_REF          head branch name
-#   PR_HEAD_REPO         full name of the repository the head branch lives in
-#   PR_BASE_REPO         full name of the repository the pull request targets
 #   GOVERNED_PATHS_FILE  list of governed path globs (default: governance/governed-paths.txt)
 # PR data is read with jq only and is never evaluated by the shell. The governed paths grammar and the glob matcher come
 # from governed-paths.sh next to this script, which the Claude Code hooks share.
@@ -30,17 +24,21 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/governed-paths.sh"
 
 readonly APPROVAL_LABEL="governance-approved"
 readonly BOT_AUTHOR="renovate[bot]"
-readonly PHASE_BRANCH_PATTERN='^gsd/phase-[0-9]+(\.[0-9]+)?-[a-z0-9][a-z0-9-]*$'
-readonly RENOVATE_BRANCH_PATTERN='^renovate/.+$'
-readonly RELEASE_BRANCH_PATTERN='^release-please--.+$'
 # The pull request files API returns at most 3000 files and truncates silently. Files come back in
 # path order, so governed paths such as `mise.toml`, `renovate.json5` and `governance/**` fall off
 # first: a list this long may hide a governed file.
 readonly FILES_API_LIMIT=3000
 
 # Temporary file holding the per-file records. It is a script-level global, not a local of
-# `check_governed_files`, so the EXIT trap still sees it after the function has returned.
+# `read_records`, so the EXIT trap still sees it after the function has returned.
 RECORDS_FILE=''
+
+# What `classify_file` found in the list, read by `report_verdict`: the governed paths of its entries, the paths that
+# need the label, the paths that take the renovate[bot] exemption and the never-exempt paths of renovate[bot] entries.
+TOUCHED=()
+BLOCKED=()
+EXEMPT=()
+NEVER_EXEMPT=()
 
 die() {
   echo "governance: $*" >&2
@@ -75,7 +73,6 @@ validate_inputs() {
   [[ -n ${PR_LABELS_JSON:-} ]] || die "PR_LABELS_JSON is not set"
   printf '%s' "$PR_LABELS_JSON" | jq -e 'type == "array" and all(.[]; type == "string")' >/dev/null 2>&1 ||
     die "the label list is malformed: expected a JSON array of strings"
-  [[ -n ${PR_BASE_REPO:-} ]] || die "PR_BASE_REPO is not set"
 }
 
 has_label() {
@@ -83,10 +80,8 @@ has_label() {
 }
 
 # Governed paths that never take the renovate[bot] exemption, compared byte for byte as whole paths: the patterns hold
-# no glob characters. Prints the reason of the path and succeeds; fails for any other path, an empty one included. The
-# GSD pin selects the release whose hooks and agents run in the maintainer's Claude Code session, so its bump is
-# reviewed like code (the update-dependencies skill; ADR-0041). The Axon Framework plugin pin selects third-party code
-# that runs inside the required Qodana gate, so a new plugin release is reviewed like the GSD pin (ADR-0018).
+# no glob characters. Prints the reason of the path and succeeds; fails for any other path, an empty one included.
+# ADR-0041 gives why these pins never take the exemption, and ADR-0018 why the Axon Framework plugin is pinned.
 never_exempt_reason() {
   case ${1:-} in
   governance/gsd-version)
@@ -163,29 +158,6 @@ is_version_only() {
   [[ -n $removed || -n $added ]] && [[ $removed == "$added" ]]
 }
 
-# Rule 2: a pull request from a branch of this repository must use an allowed branch name.
-check_branch_name() {
-  if [[ ${PR_HEAD_REPO:-} != "$PR_BASE_REPO" ]]; then
-    echo "governance: fork pull request, the branch naming rule does not apply"
-    return 0
-  fi
-  local ref=${PR_HEAD_REF:-}
-  if [[ -z $ref ]]; then
-    echo "governance: the head ref of a same-repository pull request is empty" >&2
-    return 1
-  fi
-  if [[ $ref =~ $PHASE_BRANCH_PATTERN || $ref =~ $RENOVATE_BRANCH_PATTERN ||
-    $ref =~ $RELEASE_BRANCH_PATTERN ]]; then
-    echo "governance: head branch name '$ref' is allowed"
-    return 0
-  fi
-  {
-    echo "governance: head branch name '$ref' is not allowed for a pull request from this repository."
-    echo "governance: use gsd/phase-<number>-<slug>, renovate/* or release-please--*."
-  } >&2
-  return 1
-}
-
 # A list at the files API limit may hide a governed file, so it needs the label like any governed
 # change, and the Renovate exemption is never consulted for it.
 check_files_api_limit() {
@@ -203,21 +175,11 @@ check_files_api_limit() {
   return 1
 }
 
-# Rule 1: label gate with the narrow Renovate exemption.
-check_governed_files() {
-  local count
-  # Explicit exit: errexit is suspended inside a function called from an `||` list.
-  count=$(jq 'length' "$PR_FILES_JSON") || return 1
-  if [[ $count -ge $FILES_API_LIMIT ]]; then
-    check_files_api_limit "$count"
-    return
-  fi
-
-  # The records go to a file so that jq's exit status can be read before any entry is evaluated.
-  # The status of a process substitution is lost and `set -e` does not see it, so a jq failure
-  # part-way through the list used to end the loop quietly and drop the remaining entries (WR-05).
-  # Errexit is suspended in this function because `main` calls it from an `||` list, so every
-  # status is handled explicitly.
+# Writes the fields of every entry of the list to RECORDS_FILE, each ended by a NUL byte.
+# The records go to a file so that jq's exit status can be read before any entry is evaluated.
+# The status of a process substitution is lost and `set -e` does not see it, so a jq failure
+# part-way through the list used to end the loop quietly and drop the remaining entries (WR-05).
+read_records() {
   RECORDS_FILE=$(mktemp "${TMPDIR:-/tmp}/check-pr-records.XXXXXX") || return 1
   local jq_status=0
   jq --raw-output0 '.[] | (
@@ -228,54 +190,103 @@ check_governed_files() {
     echo "governance: the changed files list could not be read: jq exited with status $jq_status" >&2
     return 1
   fi
+}
 
-  local -a touched=() blocked=() exempt=() never_exempt=()
-  local filename previous status has_patch patch is_touched is_exempt mode seen=0 hit
+# Adds each of the paths that never_exempt_reason names to NEVER_EXEMPT and succeeds when it added one.
+record_never_exempt() {
+  local path added=1
+  for path in "$@"; do
+    if is_never_exempt "$path"; then
+      NEVER_EXEMPT+=("$path")
+      added=0
+    fi
+  done
+  return "$added"
+}
+
+# Succeeds when an entry changes versions and nothing else: it has a patch, it was modified in place without a previous
+# name or is a renamed sidecar version move, and its patch is version-only.
+is_exempt_change() {
+  local filename=$1 previous=$2 status=$3 has_patch=$4 patch=$5 mode=plain
+  [[ $has_patch == 1 ]] || return 1
+  { [[ $status == modified && -z $previous ]] ||
+    { [[ $status == renamed ]] && is_sidecar_version_move "$previous" "$filename"; }; } || return 1
+  [[ $filename == mise.lock || $filename == .mise/locks/* ]] && mode=lock
+  is_version_only "$patch" "$mode"
+}
+
+# Adds the governed paths of one entry to TOUCHED, and the entry to EXEMPT or to BLOCKED. An entry without a governed
+# path is left out of all three.
+classify_file() {
+  local filename=$1 previous=$2 status=$3 has_patch=$4 patch=$5 touched_before=${#TOUCHED[@]}
+  if is_governed "$filename"; then
+    TOUCHED+=("$filename")
+  fi
+  if [[ -n $previous ]] && is_governed "$previous"; then
+    TOUCHED+=("$previous")
+  fi
+  [[ ${#TOUCHED[@]} -gt $touched_before ]] || return 0
+
+  if [[ ${PR_AUTHOR:-} == "$BOT_AUTHOR" ]] && ! record_never_exempt "$filename" "$previous" &&
+    is_exempt_change "$filename" "$previous" "$status" "$has_patch" "$patch"; then
+    EXEMPT+=("$filename")
+    return 0
+  fi
+  BLOCKED+=("$filename")
+  if [[ -n $previous ]]; then
+    BLOCKED+=("$previous")
+  fi
+}
+
+# Prints the verdict on the classified list and succeeds when the governed-file rule lets the pull request merge.
+report_verdict() {
+  if [[ ${#TOUCHED[@]} -eq 0 ]]; then
+    echo "governance: no governed file is touched"
+    return 0
+  fi
+  if has_label "$APPROVAL_LABEL"; then
+    echo "governance: governed files are touched and the pull request carries '$APPROVAL_LABEL'"
+    return 0
+  fi
+  if [[ ${#BLOCKED[@]} -eq 0 ]]; then
+    printf 'governance: version-only governed file: %s\n' "${EXEMPT[@]}"
+    echo "governance: every governed change is a version-only $BOT_AUTHOR bump, no label needed"
+    return 0
+  fi
+  {
+    echo "governance: this pull request touches governed files:"
+    printf '  %s\n' "${BLOCKED[@]}"
+    if [[ ${#NEVER_EXEMPT[@]} -gt 0 ]]; then
+      local path
+      for path in "${NEVER_EXEMPT[@]}"; do
+        echo "governance: never exempt: $path ($(never_exempt_reason "$path"))"
+      done
+    fi
+    echo "governance: ask a maintainer to add the '$APPROVAL_LABEL' label, then this check re-runs."
+  } >&2
+  return 1
+}
+
+# The label gate with the narrow Renovate exemption. Errexit is suspended in it and in every function it calls, because
+# `main` calls it from an `||` list, so every status is handled explicitly.
+check_governed_files() {
+  local count
+  count=$(jq 'length' "$PR_FILES_JSON") || return 1
+  if [[ $count -ge $FILES_API_LIMIT ]]; then
+    check_files_api_limit "$count"
+    return
+  fi
+
+  read_records || return 1
+
+  local filename previous status has_patch patch seen=0
   while IFS= read -r -d '' filename &&
     IFS= read -r -d '' previous &&
     IFS= read -r -d '' status &&
     IFS= read -r -d '' has_patch &&
     IFS= read -r -d '' patch; do
     seen=$((seen + 1))
-    is_touched=0
-    if is_governed "$filename"; then
-      is_touched=1
-      touched+=("$filename")
-    fi
-    if [[ -n $previous ]] && is_governed "$previous"; then
-      is_touched=1
-      touched+=("$previous")
-    fi
-    [[ $is_touched -eq 1 ]] || continue
-
-    hit=0
-    if [[ ${PR_AUTHOR:-} == "$BOT_AUTHOR" ]]; then
-      if is_never_exempt "$filename"; then
-        never_exempt+=("$filename")
-        hit=1
-      fi
-      if is_never_exempt "$previous"; then
-        never_exempt+=("$previous")
-        hit=1
-      fi
-    fi
-
-    is_exempt=0
-    if [[ $hit -eq 0 && ${PR_AUTHOR:-} == "$BOT_AUTHOR" && $has_patch == 1 ]] &&
-      { [[ $status == modified && -z $previous ]] ||
-        { [[ $status == renamed ]] && is_sidecar_version_move "$previous" "$filename"; }; }; then
-      mode=plain
-      [[ $filename == mise.lock || $filename == .mise/locks/* ]] && mode=lock
-      if is_version_only "$patch" "$mode"; then
-        is_exempt=1
-      fi
-    fi
-    if [[ $is_exempt -eq 1 ]]; then
-      exempt+=("$filename")
-    else
-      blocked+=("$filename")
-      [[ -n $previous ]] && blocked+=("$previous")
-    fi
+    classify_file "$filename" "$previous" "$status" "$has_patch" "$patch"
   done <"$RECORDS_FILE"
 
   # A second guard, independent of jq's status: it catches a producer that exits 0 but writes fewer
@@ -286,31 +297,7 @@ check_governed_files() {
     return 1
   fi
 
-  if [[ ${#touched[@]} -eq 0 ]]; then
-    echo "governance: no governed file is touched"
-    return 0
-  fi
-  if has_label "$APPROVAL_LABEL"; then
-    echo "governance: governed files are touched and the pull request carries '$APPROVAL_LABEL'"
-    return 0
-  fi
-  if [[ ${#blocked[@]} -eq 0 ]]; then
-    printf 'governance: version-only governed file: %s\n' "${exempt[@]}"
-    echo "governance: every governed change is a version-only $BOT_AUTHOR bump, no label needed"
-    return 0
-  fi
-  {
-    echo "governance: this pull request touches governed files:"
-    printf '  %s\n' "${blocked[@]}"
-    if [[ ${#never_exempt[@]} -gt 0 ]]; then
-      local path
-      for path in "${never_exempt[@]}"; do
-        echo "governance: never exempt: $path ($(never_exempt_reason "$path"))"
-      done
-    fi
-    echo "governance: ask a maintainer to add the '$APPROVAL_LABEL' label, then this check re-runs."
-  } >&2
-  return 1
+  report_verdict
 }
 
 main() {
@@ -318,10 +305,7 @@ main() {
   load_globs "${GOVERNED_PATHS_FILE:-governance/governed-paths.txt}"
   validate_inputs
 
-  local status=0
-  check_branch_name || status=1
-  check_governed_files || status=1
-  return "$status"
+  check_governed_files || return 1
 }
 
 main "$@"
