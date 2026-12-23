@@ -43,9 +43,9 @@ Conventions of this plan:
   comes after the start of Phase 4; listed under "Todos not placed").
 - Agreed items without a todo, scheduled: PR 229 (done, merged), the `--validate` rule bundle, the GSD upstream feature
   request draft, Renovate PR 27, the per-phase skill re-selection, the codebase-map refresh before Phase 4.
-- **Units: 75** (A0-A2, B1, C1-C9, D1-D6, E1-E13, F1-F11, G0-G12, G7a, H1-H3, I1-I4, U1-U3, UG1-UG8): 60 quick tasks
-  (B1 included), 6 batches, 9 other runs (PR 229 check, upstream draft, Renovate PR 27, UP-0015 debug session,
-  `/gsd-phase`, skill re-selection, map refresh, Phase 4 planning, the review re-request of UG1).
+- **Units: 75** (A0-A2, B1, C1-C9, D1-D6, E1-E13, F1-F11, G0-G12, G7a, H1-H3, I1-I4, U1-U3, UG1-UG8): 61 quick tasks
+  (B1 included), 6 batches, 8 other runs (PR 229 check, upstream draft, Renovate PR 27, UP-0015 debug session,
+  `/gsd-phase`, skill re-selection, map refresh, Phase 4 planning).
 - **Total estimate: ~64M tokens** (rough).
 
 | Stage | Units | Todos | Estimate |
@@ -53,14 +53,14 @@ Conventions of this plan:
 | A. Process rules for every later quick task | A1-A2 | 0 (agreed items 3, 4) | 1.1M |
 | B. Agent skills survey | B1 | 1 | 2.5M |
 | C. Skill set and agent rule owners | C1-C9 | 19 | 7.2M |
-| D. Lint, hook and repository scripts | D1-D6 | 14 | 5.3M |
+| D. Lint, hook and repository scripts | D1-D7 | 15 | 6.0M |
 | E. Build logic | E1-E13 | 29 | 11.2M |
 | F. ADRs and pages for people | F1-F11 | 23 | 9.5M |
 | G. Spring Boot update and command-service code | G0-G12, G7a | 23 | 10.5M |
 | H. CI cache, investigations | H1-H3 | 4 | 2.1M |
 | I. Before Phase 4 | I1-I4 | 3 | 4.0M |
 | U. Upstream units for Axon Framework | U1-U3 | 0 | 3.1M |
-| UG. Upstream units for GSD | UG1-UG8 | 4 | 6.8M |
+| UG. Upstream units for GSD | UG1-UG8 | 4 | 7.3M |
 | **Total** | **75** | **120** | **~64M** |
 
 Order rationale in one paragraph: first the process rules that every later quick task runs under (A1); then the skills
@@ -261,6 +261,14 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
   function".
 - Files: `scripts/governance/ask-governed-merge.sh`, new `shell-lexer.sh` with tests, `ask-governed-edit.sh`, hook tests.
 - Depends on D5. Size M+S. Label. ~0.7M.
+
+**D7. Quick: Give the pull request title rule one owner and a check** (added 2026-12-23 by the author's decision)
+
+- Todo: "Give the pull request title rule one owner and a check" (seven quick-task pull requests, #271 to #279, merged
+  without a Conventional Commits type).
+- Files: the owning ADR, `.claude/skills/ship-pull-request/SKILL.md`, `scripts/governance/check-pr.sh` or a lint step
+  with its shell test, `.github/workflows/governance.yml` if the check reads the title there.
+- Depends on: nothing. Size M. Label. ~0.7M.
 
 ### Stage E. Build logic
 
@@ -589,16 +597,18 @@ is met. Each patch is prepared on `next` in a clone of open-gsd/gsd-core outside
 `upstream-contribution`, `writing-for-readers`, the reviews of `independent-reviews`, a local CodeRabbit review and the
 author's approval before anything is published.
 
-**UG1. Session action: Re-request trek-e's review of open-gsd/gsd-core#7127**
+**UG1. Quick: Answer the review of 2026-12-23 on open-gsd/gsd-core#7127**
 
-- Scope: the reply of 2026-12-17 answered the CHANGES_REQUESTED review of 2026-12-16 without the re-request that
-  `upstream-contribution` lists, and no maintainer has acted since
-  (`docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md`). The exact change goes to the author through
-  `change-outside-services`: the part of the pull request body on #7103 and its CRLF limit, which the record names as
-  stale, is rewritten after the reviews of `upstream-contribution` and `independent-reviews`, and a review request to
-  trek-e is made in a browser session that the author signs in to, because the API refuses one from the pull request's
-  author (#7103, 2026-12-13); applied after the approval, read back, recorded in UP-0022.
-- Files: UP-0022. Depends on: nothing. Size S. No label. ~0.1M.
+- Scope: trek-e's CHANGES_REQUESTED review of 2026-12-23 (review 6474752633), made without a re-request, as
+  `docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md` records it. Fix its six text findings (Minor 1-4,
+  Nit 1-2) on the branch `fix/7037-link-imports-from-output-dir` of the upstream clone, rewrite the pull request body,
+  and answer the question about a `.claude` directory that is a symbolic link. The patch, the body and the reply go
+  through `upstream-contribution`, `writing-for-readers`, the reviews of `independent-reviews` and the author's approval
+  before any push or reply, the body edit through `change-outside-services`. The publication plan ends with the
+  re-request of trek-e's review after the push, the body edit and the reply, made in a browser session that the author
+  signs in to, because the API refuses one from the pull request's author (#7103, 2026-12-13); read back and recorded in
+  UP-0022.
+- Files: the clone, UP-0022. Depends on: nothing. Size M. No label. ~0.6M.
 
 **UG2. Quick: Implement the section fingerprint of open-gsd/gsd-core#7206**
 
@@ -615,7 +625,10 @@ author's approval before anything is published.
 - Files: the clone, UP-0028. Depends on: UG2 published, because both change the shared write and
   `src/profile-output.cts`. Size M. No label. ~0.8M.
 
-**UG4. Quick: Send the fix pull request for open-gsd/gsd-core#7129**
+**UG4. Quick: Send the fix pull request for open-gsd/gsd-core#7129** — done by the maintainer on 2026-12-23: trek-e
+opened [open-gsd/gsd-core#7353](https://github.com/open-gsd/gsd-core/pull/7353) for #7129, so our pull request is not
+needed and its todo is closed; recorded in UP-0029 (`docs/upstream/0029-gsd-claude-md-special-output-target.md`), which
+waits for #7353 to merge and ship
 
 - Todo: "Send the GSD fix PR for 7129 special output targets".
 - Scope: as `docs/upstream/0029-gsd-claude-md-special-output-target.md` records it, proven on macOS and Linux.
@@ -625,14 +638,15 @@ author's approval before anything is published.
 
 - Todo: "Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh".
 - Scope: the ruling of 2026-12-12 as `docs/upstream/0027-gsd-map-codebase-claude-md-not-refreshed.md` records it.
-- Files: the clone, UP-0027. Depends on: UG4 published (and #7103 merged, met on 2026-12-16). Size M. No label. ~0.8M.
+- Files: the clone, UP-0027. Depends on: UG3 published, the order of the todos, because the maintainer did UG4 with
+  #7353 (and #7103 merged, met on 2026-12-16). Size M. No label. ~0.8M.
 
 **UG6. Quick: Resume the embed-mode fix pull request for open-gsd/gsd-core#7038**
 
 - Todo: "Resume the GSD embed-mode fix PR after 7103 and 7127 merge".
 - Scope: the contract first, then the paused branch, as `docs/upstream/0023-gsd-claude-md-embed-mode-drops-content.md`
   records it.
-- Files: the clone, UP-0023. Depends on: #7127 merged (Waits), which UG1 asks the maintainer to review. Size L. No
+- Files: the clone, UP-0023. Depends on: #7127 merged (Waits), after UG1 answers its review of 2026-12-23. Size L. No
   label. ~1.2M.
 
 **UG7. Quick: Send the pull request for open-gsd/gsd-core#7297, a boolean default for --validate**
@@ -659,11 +673,11 @@ author's approval before anything is published.
 | U2 Move #5387 to the protected hook in core | The issues and pull request of U1 published, then after the push the maintainers' review of #5387 |
 | U3 Opt-in issue for tagging a value class with its underlying value | Published as AxonIQ/AxonFramework#5421 on 2026-12-22: the maintainers' answer on #5421 |
 | Offer detekt a fix for the hidden CLI argument error | The maintainer answers the reply on detekt PR 9993 |
-| UG6 Resume the GSD embed-mode fix PR after 7103 and 7127 merge | open-gsd/gsd-core PR 7127 merged into `next` (PR 7103 merged on 2026-12-16), after the review request of UG1 |
+| UG6 Resume the GSD embed-mode fix PR after 7103 and 7127 merge | open-gsd/gsd-core PR 7127 merged into `next` (PR 7103 merged on 2026-12-16), after the answer to its review of 2026-12-23 (UG1) |
 | Adopt the Feature-Sliced Design skill and the frontend agent skills | feature-sliced/skills gains a licence (and the frontend phase starts) |
 | A2 GSD feature request for a `quick --validate` default | Published as open-gsd/gsd-core#7297 on 2026-12-20 and approved on 2026-12-22 with one boolean key (UP-0036): the pull request is unit UG7, then the maintainers' review of it |
 | The keep-on-mismatch proposal of UP-0034 (without `--auto`, keep a section whose fingerprint does not match) | The maintainers' review of the fingerprint pull request of UG2 |
-| G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22: Axoniq's answer on #889 |
+| G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22 and triaged on 2026-12-23 for Release 5.6.0 with no question to answer (UP-0037): an Axoniq Framework release that contains the fix, by the Removal criteria of UP-0037 |
 | H2 UP-0015 forum topic | Published as Axoniq forum topic 6872 on 2026-12-22: Axoniq's answer on topic 6872 |
 
 The GSD pull requests are the units of the section "Upstream units for GSD", and once one is published its maintainers'

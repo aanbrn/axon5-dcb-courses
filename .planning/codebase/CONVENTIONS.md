@@ -456,7 +456,7 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
   `|| return 1`, or capture the status (`|| status=$?`) and fail with a message that names it. Run an API call as a
   plain command, never inside a pipeline, check its status, reject empty output, then count what the consumer saw, which
   also catches a producer that exits 0 but wrote a short or torn result
-  (`scripts/governance/list-pr-files.sh`, `scripts/governance/check-pr.sh`, `scripts/apply-github-settings.sh`).
+  (`scripts/governance/list-pr-files.sh`, `scripts/governance/check-pr.sh`, `scripts/github-settings.sh`).
 - Keep temporary paths in script-level globals and remove them with an `EXIT` trap that `main` registers before it
   creates the first temporary file, because the trap runs after `main` has returned and no longer sees a `local`. Create
   a result next to its destination and rename it onto the destination, after removing a stale destination

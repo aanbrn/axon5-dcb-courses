@@ -156,7 +156,6 @@ Recent decisions affecting current work:
 - [2026-12-16] [upstream] Resume the GSD embed-mode fix PR after 7103 and 7127 merge — [todo file](.planning/todos/pending/2026-12-16-resume-the-gsd-embed-mode-fix-pr-after-7103-and-7127-merge.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7107-map-codebase-claude-md-refresh.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7119 fenced-block blank lines — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7119-fenced-block-blank-lines.md)
-- [2026-12-16] [upstream] Send the GSD fix PR for 7129 special output targets — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7129-special-output-targets.md)
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
 - [2026-12-17] [backend] Keep axoniq-testcontainer off the runtime classpath — [todo file](.planning/todos/pending/2026-12-17-keep-axoniq-testcontainer-off-the-runtime-classpath.md)
 - [2026-12-17] [ci] Keep the TestKit dependency cache from growing — [todo file](.planning/todos/pending/2026-12-17-keep-the-testkit-dependency-cache-from-growing.md)
@@ -207,7 +206,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Register the decision recorder through one function — [todo file](.planning/todos/pending/2026-12-20-register-the-decision-recorder-through-one-function.md)
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
-- [2026-12-20] [ci] Rename apply-github-settings.sh to github-settings.sh with one usage and section list — [todo file](.planning/todos/pending/2026-12-20-rename-apply-github-settings-sh-to-github-settings-sh-with-o.md)
 - [2026-12-20] [tooling] Rename checkClaudeAskRules and cut hook behaviour from GovernanceHooks KDoc — [todo file](.planning/todos/pending/2026-12-20-rename-checkclaudeaskrules-and-cut-hook-behaviour-from-gover.md)
 - [2026-12-20] [tooling] Rename courses.kotlin-library to courses.kotlin-jvm and move its gates out — [todo file](.planning/todos/pending/2026-12-20-rename-courses-kotlin-library-to-courses-kotlin-jvm-and-move.md)
 - [2026-12-20] [docs] Rename docs/performance.md to docs/build-performance.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-performance-md-to-docs-build-performance-md.md)
@@ -238,6 +236,15 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Wrap the worktree discovery of ask-governed-edit.sh in a function — [todo file](.planning/todos/pending/2026-12-20-wrap-the-worktree-discovery-of-ask-governed-edit-sh-in-a-fun.md)
 - [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
 - [2026-12-22] [tooling] Make the shell tests pass under Homebrew bash — [todo file](.planning/todos/pending/2026-12-22-make-the-shell-tests-pass-under-homebrew-bash.md)
+- [2026-12-23] [docs] Cite the ADR template for the Coming from aggregates rule in the DOC-03 roadmap row — [todo file](.planning/todos/pending/2026-12-23-cite-the-adr-template-for-the-coming-from-aggregates-rule-in.md)
+- [2026-12-23] [tooling] Drop the fixed UP-0024 defect as a reason in add-project-skill — [todo file](.planning/todos/pending/2026-12-23-drop-the-fixed-up-0024-defect-as-a-reason-in-add-project-ski.md)
+- [2026-12-23] [planning] Give quick planners one rule that every verify gate fails its block and names itself — [todo file](.planning/todos/pending/2026-12-23-give-quick-planners-one-rule-that-every-verify-gate-fails-it.md)
+- [2026-12-23] [tooling] Give the pull request title rule one owner and a check — [todo file](.planning/todos/pending/2026-12-23-give-the-pull-request-title-rule-one-owner-and-a-check.md) — Needs End state:.
+- [2026-12-23] [testing] Give the shell tests one isolation harness and reject an inherited PATH — [todo file](.planning/todos/pending/2026-12-23-give-the-shell-tests-one-isolation-harness-and-reject-an-inh.md)
+- [2026-12-23] [docs] Keep the meaning rule of ADR-0044 only in ADR-0044 — [todo file](.planning/todos/pending/2026-12-23-keep-the-meaning-rule-of-adr-0044-only-in-adr-0044.md)
+- [2026-12-23] [ci] Rename check-pr.sh after the governed-file rule it holds — [todo file](.planning/todos/pending/2026-12-23-rename-check-pr-sh-after-the-governed-file-rule-it-holds.md)
+- [2026-12-23] [tooling] Stop the shared shell libraries from naming the scripts that load them — [todo file](.planning/todos/pending/2026-12-23-stop-the-shared-shell-libraries-from-naming-the-scripts-that.md)
+- [2026-12-23] [ci] Validate renovate.json5 as a repository config in the renovate lint step — [todo file](.planning/todos/pending/2026-12-23-validate-renovate-json5-as-a-repository-config-in-the-renova.md)
 
 ### Blockers/Concerns
 
@@ -601,7 +608,9 @@ Recent decisions affecting current work:
 | 261223-cbg | Write the formatting-tools package list of renovate.json5 once | 2026-12-23 | a6580d49 | .planning/quick/261223-cbg-write-the-formatting-tools-package-list-of-renovate-json5-on |
 | 261223-cbf | Move the branch-name rule out of scripts/governance/check-pr.sh into its own script | 2026-12-23 | 296a2705 | .planning/quick/261223-cbf-move-the-branch-name-rule-out-of-scripts-governance-check-pr |
 | 261223-cbc | Share the GSD installation facts and the main checkout root in one library under scripts/lib | 2026-12-23 | 3f551c0a | .planning/quick/261223-cbc-share-gsd-installation-facts-and-the-main-checkout-root-in-o |
+| 261223-ksh | Rename apply-github-settings.sh to github-settings.sh with one usage text and one section list (work plan unit D4 item 4) | 2026-12-23 | 7e4a96f2 | [261223-ksh-rename-apply-github-settings-sh-to-githu](./quick/261223-ksh-rename-apply-github-settings-sh-to-githu/) |
 | 261223-ksx | Split hook-common.sh into a shared hook protocol, one link helper and the governed-path part (work plan unit D5) | 2026-12-23 | 5adcf18e | [261223-ksx-split-hook-common-sh-into-a-hook-protoco](./quick/261223-ksx-split-hook-common-sh-into-a-hook-protoco/) |
+| 261223-lxf | Record the upstream events of 2026-12-23: the review of #7127, the maintainer fix #7353 for #7129 and the triage of #889 | 2026-12-23 | bc8c5813 | [261223-lxf-record-the-gsd-upstream-events-of-2026-1](./quick/261223-lxf-record-the-gsd-upstream-events-of-2026-1/) |
 | 261223-mxv | Close the three findings of the hook protocol verification | 2026-12-23 | eedde93f | [261223-mxv-close-the-three-findings-of-the-261223-k](./quick/261223-mxv-close-the-three-findings-of-the-261223-k/) |
 
 ## Deferred Items

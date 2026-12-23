@@ -879,7 +879,7 @@ boundary_case() {
 boundary_case build-logic/src/main/kotlin/courses.governance.gradle.kts governed
 boundary_case \
   build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ConfigPolicyCheck.kt governed
-boundary_case scripts/apply-github-settings.sh governed
+boundary_case scripts/github-settings.sh governed
 # The shared shell libraries that the lint checks and the hooks source are governed.
 boundary_case scripts/lib/claude-md-sections.sh governed
 # The repository checks that lint.sh runs from scripts/lint/ are governed like the launcher.
@@ -913,7 +913,7 @@ boundary_case \
   ungoverned
 boundary_case gradle/libs.versions.toml ungoverned
 boundary_case gradlew.bat ungoverned
-boundary_case scripts/test-apply-github-settings.sh ungoverned
+boundary_case scripts/test-github-settings.sh ungoverned
 boundary_case backend/contracts/kernel/build.gradle.kts ungoverned
 # The other module convention plugins stay outside the boundary.
 boundary_case build-logic/src/main/kotlin/courses.test-suites.gradle.kts ungoverned

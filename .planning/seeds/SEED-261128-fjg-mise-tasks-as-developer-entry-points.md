@@ -49,7 +49,7 @@ stays `mise x -- scripts/lint.sh`.
 ## Breadcrumbs
 
 - `mise.toml` — `[settings]` and `[tools]` only, no `[tasks]` yet
-- `scripts/` — `doctor.sh`, `qodana.sh`, `apply-github-settings.sh` (each with a test script)
+- `scripts/` — `doctor.sh`, `qodana.sh`, `github-settings.sh` (each with a test script)
 - `docs/tooling.md` — the developer command reference
 - `docs/adr/0004-gsd-configuration.md` — GSD build/test command detection (Makefile, Justfile, never Gradle)
 - `.planning/ROADMAP.md` — Phase 6: Containerised System

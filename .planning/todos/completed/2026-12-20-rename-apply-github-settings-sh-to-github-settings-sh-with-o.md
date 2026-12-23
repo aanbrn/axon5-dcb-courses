@@ -12,6 +12,8 @@ files:
   - scripts/apply-github-settings.sh:129
   - .github/workflows/settings-drift.yml:56-57
   - .github/workflows/settings-drift.yml:66
+completed: 2026-12-23
+status: completed
 ---
 
 ## Problem
@@ -30,3 +32,16 @@ workflow passes `--only` only when its variable is set, so it holds no section l
 
 Verification: the renamed shell test (`env -i`); `mise x -- scripts/lint.sh` (actionlint, zizmor, shellcheck); a dry run
 of the drift workflow's command. Governed path: the pull request needs the label. Size S.
+
+## Outcome
+
+Done in quick task 261223-ksh (2026-12-23) on the branch `gsd/phase-4-github-settings-rename`.
+
+- The script and its shell test are `scripts/github-settings.sh` and `scripts/test-github-settings.sh`.
+- The script prints its header as its usage text, followed by the section names, and keeps the sections in one array.
+  The behaviour of its three modes is unchanged.
+- The Settings drift workflow holds no section list and passes `--only` only when `SETTINGS_DRIFT_SECTIONS` is set.
+- The ask rule, the governed entry, the gate test, `docs/tooling.md`, ADR-0037 (with a dated note), the codebase map,
+  the seed breadcrumb and the pending todos cite the new name.
+
+The plan and the summary are in `.planning/quick/261223-ksh-rename-apply-github-settings-sh-to-githu/`.
