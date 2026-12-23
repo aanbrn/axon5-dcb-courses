@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 import dev.detekt.gradle.Detekt
-import io.github.aanbrn.courses.buildlogic.governance.DetektCompilerErrorGate
-import io.github.aanbrn.courses.buildlogic.governance.StaleSuppressionCheck
-import io.github.aanbrn.courses.buildlogic.governance.StaleSuppressionVariants
-import io.github.aanbrn.courses.buildlogic.governance.TestFixturesCheck
-import io.github.aanbrn.courses.buildlogic.governance.testFixturesConsumers
+import io.github.aanbrn.courses.buildlogic.detekt.DetektCompilerErrorGate
+import io.github.aanbrn.courses.buildlogic.detekt.StaleSuppressionCheck
+import io.github.aanbrn.courses.buildlogic.detekt.StaleSuppressionVariants
 import io.github.aanbrn.courses.buildlogic.readJavaMajorVersion
+import io.github.aanbrn.courses.buildlogic.testfixtures.TestFixturesCheck
+import io.github.aanbrn.courses.buildlogic.testfixtures.testFixturesConsumers
 import org.gradle.language.base.plugins.LifecycleBasePlugin
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 

@@ -8,13 +8,13 @@ files:
   - tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/SuppressAnnotation.kt:30
   - tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/SuppressAnnotation.kt:37
   - tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/SuppressAnnotation.kt:44
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DetektSuppressionSites.kt:22
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DetektSuppressionSites.kt:210
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DetektSuppressionSites.kt:216
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DetektSuppressionSites.kt:222
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DetektSuppressionSites.kt:278
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DetektSuppressionSites.kt:304
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/StaleSuppressionVariants.kt:80
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/DetektSuppressionSites.kt:22
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/DetektSuppressionSites.kt:210
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/DetektSuppressionSites.kt:216
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/DetektSuppressionSites.kt:222
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/DetektSuppressionSites.kt:278
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/DetektSuppressionSites.kt:304
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionVariants.kt:80
   - tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/BuildLogicDetektSuppressionArchitectureTest.kt:281
   - tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/CompilerSuppressionArchitectureTest.kt
   - tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/SuppressReasonArchitectureTest.kt

@@ -102,7 +102,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 **Two TestKit classes failed once each and passed on rerun:**
 - Symptoms: In first full builds of phase 3 plans, `GeneratedFileCheckFunctionalTest` failed once with `UnexpectedBuildSuccess` (plan 03-01), and `AskRulesCheckHooksFunctionalTest` failed once in each of two tests, one with `UnexpectedBuildSuccess` (plan 03-22) and one on a task outcome (`Collection should contain UP_TO_DATE`, plan 03-15). Every one passed on a rerun of its class alone and in the later full builds.
-- Files: `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/governance/GeneratedFileCheckFunctionalTest.kt`, `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/governance/AskRulesCheckHooksFunctionalTest.kt`
+- Files: `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/generatedfiles/GeneratedFileCheckFunctionalTest.kt`, `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/governance/AskRulesCheckHooksFunctionalTest.kt`
 - Evidence: The plans changed nothing under `build-logic`. Their authors suspected timing under the parallel lanes and the state of the shared build cache. The cause is unconfirmed.
 - Evidence: Quick task 261222-nt3 (2026-12-22) did not reproduce them: in three runs of the four lanes, a probe that changes an input between two builds of a fixture saw no stale verdict in 120 watched rebuilds. Fixture builds now run with `--no-watch-fs` as an unproven mitigation (the `GradleFixture` KDoc says why). The runs after it show no regression only, not that a cause was removed.
 - Trigger: A first full `./gradlew build` of a plan. It cannot be reproduced on demand.
@@ -120,7 +120,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Risk: `AXONIQ_AXONSERVER_DEVMODE_ENABLED=true` turns on dev-only operations such as purging the event store. No access control token is configured, and the gRPC port accepts any client.
 - Files: `compose/infra.yaml:10-35` (service `axonserver`)
 - Current mitigation: Ports are bound to loopback only (`127.0.0.1:8024`, `127.0.0.1:8124`), and a header comment explains why. The project is a non-production teaching reference with no authentication in v1 (`.planning/PROJECT.md`, "Out of Scope").
-- Recommendations: Enforce loopback binding rather than relying on convention. For example, add a governance check in `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/` that rejects a `0.0.0.0` or bare-port binding in `compose*.yaml` and `compose/*.yaml`. No such check exists today.
+- Recommendations: Enforce loopback binding rather than relying on convention. For example, add a governance check in a package of its concern under `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/` that rejects a `0.0.0.0` or bare-port binding in `compose*.yaml` and `compose/*.yaml`. No such check exists today.
 
 **Default database passwords in compose:**
 - Risk: `POSTGRES_PASSWORD`, `QUERY_SERVICE_DB_PASSWORD` and `AUTOMATION_SERVICE_DB_PASSWORD` fall back to literal development defaults.

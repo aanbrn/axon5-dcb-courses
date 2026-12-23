@@ -144,7 +144,7 @@ class MavenCentralMirrorSwitch(@get:Input val enabled: Provider<Boolean>) : Comm
 
 // The compiler-error gate that the module conventions attach to the detekt tasks of every module, here for the
 // type-resolved detekt tasks of build-logic itself. The original is `DetektCompilerErrorGate` in
-// `src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DetektCompilerErrorGate.kt`. This build script cannot
+// `src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/DetektCompilerErrorGate.kt`. This build script cannot
 // load classes of the build it configures, so the region below is a verbatim copy. A shared class would need a third
 // build to host it, and `QualityGatesFunctionalTest` fails when the two regions differ, so a change goes into both. The
 // copy needs no imports, because the Gradle Kotlin DSL imports the packages of its types by default.

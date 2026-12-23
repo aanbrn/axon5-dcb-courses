@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import io.github.aanbrn.courses.buildlogic.governance.DependencyLicenceCheck
+import io.github.aanbrn.courses.buildlogic.licences.DependencyLicenceCheck
 
 // Dependency licences (CICD-09, D-30, D-31). Every Kotlin module writes a CycloneDX SBOM of its runtime classpaths and
 // checks each component against `governance/dependency-licences.json` from `check`.
