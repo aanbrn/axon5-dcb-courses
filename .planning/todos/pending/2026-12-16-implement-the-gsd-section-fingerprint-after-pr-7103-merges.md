@@ -23,3 +23,8 @@ anything is published. The design is in UP-0034 (Root cause, Recommendation and 
 marker pair per fingerprint, skipped and untouched sections kept byte for byte, an unrecognized fingerprint or unpaired
 markers fall back to today's comparison. The keep-on-mismatch proposal follows as its own enhancement once the
 fingerprint is settled.
+
+## Condition met (2026-12-16)
+
+#7103 merged into `next` at 15:52:37Z on 2026-12-16 (UP-0025), so the work is due. It is scheduled as unit UG2 of the
+work plan, and the todo stays pending until the pull request is published.

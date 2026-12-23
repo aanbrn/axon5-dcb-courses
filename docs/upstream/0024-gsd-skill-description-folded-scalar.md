@@ -2,11 +2,11 @@
 id: "UP-0024"
 product: "gsd"
 product-version: "1.24.0"
-status: "reported"
+status: "fixed-upstream"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7039", "https://github.com/open-gsd/gsd-core/pull/7075"]
 reported: "2026-12-06"
-updated: "2026-12-13"
+updated: "2026-12-23"
 ---
 
 # UP-0024: The Project Skills table of `generate-claude-md` misreads block scalar and quoted skill descriptions
@@ -605,3 +605,20 @@ Happy to send a fix PR with a regression test once this is confirmed.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
+
+### Fix released in GSD 1.25.0 (2026-12-12)
+
+v1.25.0, published at 15:03:03Z on 2026-12-12, contains merge commit `691826ea` of #7075: the compare
+`691826ea...v1.25.0` reads 18 commits ahead and 0 behind, read on 2026-12-23. This repository pins 1.25.0 in
+`governance/gsd-version` since 2026-12-20. A rerun of the Minimal reproduction on 2026-12-23 with the installed 1.25.0
+gave the four rows that "How to verify removal" expects:
+
+- `| demo | Explain the demo skill on two lines. |`
+- `| literal | First line. Second line. |`
+- `| paragraphs | Para one. Para two. |`
+- `| quoted | Quoted: one line. |`
+
+So by ADR-0013 the record moves to `fixed-upstream`, and with no workaround nothing is left to remove. #7040, the next
+issue of the order of 2026-12-06, closed on 2026-12-16 when #7103 merged
+([UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)). Step 3 of the `add-project-skill` skill still gives this defect
+as the reason for a one-line description, a reason that no longer holds.
