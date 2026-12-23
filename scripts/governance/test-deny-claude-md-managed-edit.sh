@@ -3,8 +3,8 @@
 # Self-contained tests for deny-claude-md-managed-edit.sh (ADR-0028). Every case runs the real hook through env -i with an
 # explicit allowlist against throwaway CLAUDE.md files, and asserts that the hook denies an edit of the text between the
 # GSD markers with a reason that says where the text belongs, asks when it cannot tell, or stays silent. Copies of the
-# hook run beside a missing or broken scripts/lib/claude-md-sections.sh. A further check proves that
-# .claude/settings.json registers the hook exactly once.
+# hook run beside a missing or broken scripts/lib/claude-md-sections.sh, or without scripts/lib/gsd.sh. A further check
+# proves that .claude/settings.json registers the hook exactly once.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -341,6 +341,7 @@ mkdir -p "${LONELY%/*}" "${EMPTY_LIB%/*}" "$TMP/empty-lib/lib"
 cp "$HOOK" "$LONELY"
 cp "$HOOK" "$EMPTY_LIB"
 : >"$TMP/empty-lib/lib/claude-md-sections.sh"
+cp "$ROOT/scripts/lib/gsd.sh" "$TMP/empty-lib/lib/"
 INSIDE=$(edit_input "$MAIN" "Generated project text." "Changed.")
 
 copy_case "a copy without the shared library asks for an edit inside a section" ask \
@@ -358,8 +359,18 @@ cp "$HOOK" "$EMPTY_PROGRAM"
   cat "$ROOT/scripts/lib/claude-md-sections.sh"
   echo 'claude_md_split_program() { :; }'
 } >"$TMP/empty-program/lib/claude-md-sections.sh"
+cp "$ROOT/scripts/lib/gsd.sh" "$TMP/empty-program/lib/"
 copy_case "a copy whose shared library has an empty splitter program asks for an edit inside a section" ask \
   'scripts/lib/claude-md-sections\.sh' "$EMPTY_PROGRAM" "$INSIDE"
+
+NO_GSD="$TMP/no-gsd/governance/deny-claude-md-managed-edit.sh"
+mkdir -p "${NO_GSD%/*}" "$TMP/no-gsd/lib"
+cp "$HOOK" "$NO_GSD"
+cp "$ROOT/scripts/lib/claude-md-sections.sh" "$TMP/no-gsd/lib/"
+copy_case "a copy without scripts/lib/gsd.sh asks for an edit inside a section" ask 'scripts/lib/gsd\.sh' \
+  "$NO_GSD" "$INSIDE"
+copy_case "a copy without scripts/lib/gsd.sh gives no decision for a file not named CLAUDE.md" none '' \
+  "$NO_GSD" "$(edit_input "$FX/docs/readme.md" "Looks generated" "Changed")"
 
 # --- a NUL byte ---------------------------------------------------------------------------------------------------------
 
