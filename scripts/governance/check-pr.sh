@@ -1,22 +1,16 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Pull request governance gate. Two rules, both decided here so CI and the tests run the same code:
-#   1. A PR that touches a governed file needs the maintainer's `governance-approved` label. The
-#      only exemption is a Renovate bump whose every governed diff changes versions, commit SHAs or
-#      digests and nothing else. A mise sidecar lockfile under `.mise/locks/` whose directory name
-#      carries the tool version counts as modified, not renamed, when its old and new paths differ
-#      only in that version. A list at the files API limit (3000 entries) may hide a governed
-#      file, so it needs the label and is never exempt. A list that cannot be read completely fails,
-#      with or without the label. The paths that never_exempt_reason names never take the exemption, each for the
-#      reason it prints.
-#   2. A PR from a branch of this repository must come from a GSD phase branch or a bot branch.
+# Governed-file rule of the pull request governance gate, decided here so CI and the tests run the same code: a pull
+# request that touches a governed file needs the maintainer's `governance-approved` label. The only exemption is a
+# Renovate bump whose every governed diff changes versions, commit SHAs or digests and nothing else. A mise sidecar
+# lockfile under `.mise/locks/` whose directory name carries the tool version counts as modified, not renamed, when its
+# old and new paths differ only in that version. A list at the files API limit (3000 entries) may hide a governed file,
+# so it needs the label and is never exempt. A list that cannot be read completely fails, with or without the label.
+# The paths that never_exempt_reason names never take the exemption, each for the reason it prints.
 # All inputs arrive through environment variables, never arguments:
 #   PR_FILES_JSON        path to the JSON array returned by the pull request files API
 #   PR_LABELS_JSON       JSON array of label names on the pull request
 #   PR_AUTHOR            login of the pull request author
-#   PR_HEAD_REF          head branch name
-#   PR_HEAD_REPO         full name of the repository the head branch lives in
-#   PR_BASE_REPO         full name of the repository the pull request targets
 #   GOVERNED_PATHS_FILE  list of governed path globs (default: governance/governed-paths.txt)
 # PR data is read with jq only and is never evaluated by the shell. The governed paths grammar and the glob matcher come
 # from governed-paths.sh next to this script, which the Claude Code hooks share.
@@ -30,9 +24,6 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/governed-paths.sh"
 
 readonly APPROVAL_LABEL="governance-approved"
 readonly BOT_AUTHOR="renovate[bot]"
-readonly PHASE_BRANCH_PATTERN='^gsd/phase-[0-9]+(\.[0-9]+)?-[a-z0-9][a-z0-9-]*$'
-readonly RENOVATE_BRANCH_PATTERN='^renovate/.+$'
-readonly RELEASE_BRANCH_PATTERN='^release-please--.+$'
 # The pull request files API returns at most 3000 files and truncates silently. Files come back in
 # path order, so governed paths such as `mise.toml`, `renovate.json5` and `governance/**` fall off
 # first: a list this long may hide a governed file.
@@ -75,7 +66,6 @@ validate_inputs() {
   [[ -n ${PR_LABELS_JSON:-} ]] || die "PR_LABELS_JSON is not set"
   printf '%s' "$PR_LABELS_JSON" | jq -e 'type == "array" and all(.[]; type == "string")' >/dev/null 2>&1 ||
     die "the label list is malformed: expected a JSON array of strings"
-  [[ -n ${PR_BASE_REPO:-} ]] || die "PR_BASE_REPO is not set"
 }
 
 has_label() {
@@ -163,29 +153,6 @@ is_version_only() {
   [[ -n $removed || -n $added ]] && [[ $removed == "$added" ]]
 }
 
-# Rule 2: a pull request from a branch of this repository must use an allowed branch name.
-check_branch_name() {
-  if [[ ${PR_HEAD_REPO:-} != "$PR_BASE_REPO" ]]; then
-    echo "governance: fork pull request, the branch naming rule does not apply"
-    return 0
-  fi
-  local ref=${PR_HEAD_REF:-}
-  if [[ -z $ref ]]; then
-    echo "governance: the head ref of a same-repository pull request is empty" >&2
-    return 1
-  fi
-  if [[ $ref =~ $PHASE_BRANCH_PATTERN || $ref =~ $RENOVATE_BRANCH_PATTERN ||
-    $ref =~ $RELEASE_BRANCH_PATTERN ]]; then
-    echo "governance: head branch name '$ref' is allowed"
-    return 0
-  fi
-  {
-    echo "governance: head branch name '$ref' is not allowed for a pull request from this repository."
-    echo "governance: use gsd/phase-<number>-<slug>, renovate/* or release-please--*."
-  } >&2
-  return 1
-}
-
 # A list at the files API limit may hide a governed file, so it needs the label like any governed
 # change, and the Renovate exemption is never consulted for it.
 check_files_api_limit() {
@@ -203,7 +170,7 @@ check_files_api_limit() {
   return 1
 }
 
-# Rule 1: label gate with the narrow Renovate exemption.
+# The label gate with the narrow Renovate exemption.
 check_governed_files() {
   local count
   # Explicit exit: errexit is suspended inside a function called from an `||` list.
@@ -318,10 +285,7 @@ main() {
   load_globs "${GOVERNED_PATHS_FILE:-governance/governed-paths.txt}"
   validate_inputs
 
-  local status=0
-  check_branch_name || status=1
-  check_governed_files || status=1
-  return "$status"
+  check_governed_files || return 1
 }
 
 main "$@"

@@ -1,8 +1,8 @@
 name: Governance
 
 # Pull request policy: governed files need the `governance-approved` label and same-repository
-# branches follow the GSD or bot naming. The check needs the pull request context, so it lives in
-# its own workflow; the single `governance-success` job is the stable context the ruleset requires.
+# branches follow the GSD or bot naming. The checks need the pull request context, so they live in
+# their own workflow; the single `governance-success` job is the stable context the ruleset requires.
 # The file list comes from the list-pr-files.sh script, and an unusable `gh` result fails the step
 # instead of reading as an empty list.
 on:
@@ -41,15 +41,21 @@ jobs:
           PR_FILES_JSON: ${{ runner.temp }}/pr-files.json
         run: scripts/governance/list-pr-files.sh
 
-      - name: Check governance policy
+      - name: Check the governed files
         env:
           PR_FILES_JSON: ${{ runner.temp }}/pr-files.json
           PR_LABELS_JSON: ${{ toJSON(github.event.pull_request.labels.*.name) }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: scripts/governance/check-pr.sh
+
+      # Runs after a failed step too, so one run reports the branch-name rule next to the governed-file rule.
+      - name: Check the branch name
+        if: ${{ !cancelled() }}
+        env:
           PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
           PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           PR_BASE_REPO: ${{ github.repository }}
-        run: scripts/governance/check-pr.sh
+        run: scripts/governance/check-branch-name.sh
 
   governance-success:
     name: governance-success
