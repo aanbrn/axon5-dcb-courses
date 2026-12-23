@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-23T00:31:08.636Z"
-last_activity: 2026-12-22
+last_updated: "2026-12-23T01:27:43.965Z"
+last_activity: 2026-12-23
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: d89cb60dddc73bafdc5825904c17ff44771580e8
+state_head: 8d1044f643dbbb336cba81d2f4f0c859f836b831
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-23 - Completed quick task 261222-x3o: Correct what UP-0006 and UP-0013 say about an Axon Server tracker
+Last activity: 2026-12-23 - Completed quick task 261222-x36: Work plan unit D3: the lint steps own their rules once
 
 Progress: [██░░░░░░░░] 23%
 
@@ -152,7 +152,6 @@ Recent decisions affecting current work:
 - [2026-12-15] [upstream] Offer detekt a fix for the hidden CLI argument error — [todo file](.planning/todos/pending/2026-12-15-offer-detekt-a-fix-for-the-hidden-cli-argument-error.md)
 - [2026-12-15] [tooling] Remove the shellcheck disable comments from the repository scripts — [todo file](.planning/todos/pending/2026-12-15-remove-the-shellcheck-disable-comments-from-the-repository-s.md)
 - [2026-12-15] [testing] Test or bound the NFKC course name length on Axon Server — [todo file](.planning/todos/pending/2026-12-15-test-or-bound-the-nfkc-course-name-length-on-axon-server.md)
-- [2026-12-16] [tooling] Check Markdown anchor links — [todo file](.planning/todos/pending/2026-12-16-check-markdown-anchor-links.md)
 - [2026-12-16] [upstream] Implement the GSD section fingerprint after PR 7103 merges — [todo file](.planning/todos/pending/2026-12-16-implement-the-gsd-section-fingerprint-after-pr-7103-merges.md)
 - [2026-12-16] [upstream] Resume the GSD embed-mode fix PR after 7103 and 7127 merge — [todo file](.planning/todos/pending/2026-12-16-resume-the-gsd-embed-mode-fix-pr-after-7103-and-7127-merge.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7107-map-codebase-claude-md-refresh.md)
@@ -173,9 +172,7 @@ Recent decisions affecting current work:
 - [2026-12-20] [testing] Give each shared piece of the catalogue package one owner — [todo file](.planning/todos/pending/2026-12-20-give-each-shared-piece-of-the-catalogue-package-one-owner.md)
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
 - [2026-12-20] [tooling] Give the excluded-directory list of the build one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-excluded-directory-list-of-the-build-one-owner.md)
-- [2026-12-20] [ci] Give the latin-script lint step one owner for its allowlist rules — [todo file](.planning/todos/pending/2026-12-20-give-the-latin-script-lint-step-one-owner-for-its-allowlist.md)
 - [2026-12-20] [ci] Give the list of mise config locations one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-list-of-mise-config-locations-one-owner.md)
-- [2026-12-20] [ci] Give the shell-test isolation rule one owner and a named step — [todo file](.planning/todos/pending/2026-12-20-give-the-shell-test-isolation-rule-one-owner-and-a-named-ste.md)
 - [2026-12-20] [ci] Give the typos and Vale invocations and the format glob one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-typos-and-vale-invocations-and-the-format-glob-one.md)
 - [2026-12-20] [tooling] Guard the container-image property contract between build-logic and test-support — [todo file](.planning/todos/pending/2026-12-20-guard-the-container-image-property-contract-between-build-lo.md)
 - [2026-12-20] [tooling] Guard the detekt wiring that build-logic/build.gradle.kts copies — [todo file](.planning/todos/pending/2026-12-20-guard-the-detekt-wiring-that-build-logic-build-gradle-kts-co.md)
@@ -603,6 +600,7 @@ Recent decisions affecting current work:
 | 261222-nt3 | GeneratedFileCheckFunctionalTest and AskRulesCheckHooksFunctionalTest pass reliably: TestKit fixture builds run without file-system watching, guarded by a test | 2026-12-22 | 8bc4db32 | [261222-nt3-generatedfilecheckfunctionaltest-and-ask](./quick/261222-nt3-generatedfilecheckfunctionaltest-and-ask/) |
 | 261222-qan | Record the UP-0015 reproduction and publish the reviewed post as Axoniq forum topic 6872 | 2026-12-22 | 76873da6 | [261222-qan-up-0015-docs-upstream-0015-conflict-read](./quick/261222-qan-up-0015-docs-upstream-0015-conflict-read/) |
 | 261222-x3o | Correct what UP-0006 and UP-0013 say about an Axon Server tracker | 2026-12-23 | d89cb60d | [261222-x3o-correct-what-up-0006-and-up-0013-say-abo](./quick/261222-x3o-correct-what-up-0006-and-up-0013-say-abo/) |
+| 261222-x36 | Work plan unit D3: the lint steps own their rules once | 2026-12-23 | 8d1044f6 | [261222-x36-work-plan-unit-d3-the-lint-steps-own-the](./quick/261222-x36-work-plan-unit-d3-the-lint-steps-own-the/) |
 
 ## Deferred Items
 
