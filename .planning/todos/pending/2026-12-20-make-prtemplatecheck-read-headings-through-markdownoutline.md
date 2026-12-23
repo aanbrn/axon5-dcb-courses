@@ -4,11 +4,11 @@ title: Make PrTemplateCheck read headings through MarkdownOutline
 area: tooling
 severity: minor
 files:
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/MarkdownOutline.kt:5
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/MarkdownOutline.kt:9-10
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/PrTemplateCheck.kt:98-113
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/PrTemplateCheck.kt:108
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/PrTemplateCheck.kt:122
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/MarkdownOutline.kt:5
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/MarkdownOutline.kt:9-10
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/PrTemplateCheck.kt:98-113
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/PrTemplateCheck.kt:108
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/PrTemplateCheck.kt:122
 ---
 
 ## Problem

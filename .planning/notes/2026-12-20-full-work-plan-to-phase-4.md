@@ -270,7 +270,10 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
   possibly fixtures. First, because every later build-logic unit runs `functionalTest` and a flaky gate hides failures.
 - Depends on D6 (stage order only). Size M (investigation). Qodana. ~0.7M.
 
-**E2. Quick: Split the build-logic packages by concern**
+**E2. Quick: Split the build-logic packages by concern** — done on 2026-12-23: quick task 261223-axb moved the task
+classes into one package per concern (`buildscripts`, `coverage`, `daemonjvm`, `detekt`, `diagrams`, `documents`,
+`formatting`, `generatedfiles`, `governance`, `images`, `licences`, `qodana`, `testfixtures`), with the shared helpers
+in the root package.
 
 - Files: `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/**` (new `detekt`, `qodana`, `licences`,
   `documents`, `compose`, `formatting`), the convention plugins' imports, functional tests. Depends on E1. Size M.
@@ -336,7 +339,7 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
   build-logic/build.gradle.kts copies".
 - Files: the plugin and new `courses.detekt`, `courses.test-suites` (gains `checkTestFixtures`), every module
   `plugins {}` block (`tooling/doctor/build.gradle.kts` included), `build-logic/build.gradle.kts`,
-  `QualityGatesFunctionalTest`, `governance/governed-paths.txt:215`, ADR-0041, map documents **[map]**, regen.
+  `QualityGatesFunctionalTest`, `governance/governed-paths.txt:221`, ADR-0041, map documents **[map]**, regen.
 - Depends on E3, E5, E8. Size M+S. Label. Qodana. ~0.7M.
 
 **E10. Quick (3 todos, all `governance/governed-paths.txt`): one grammar, one boundary citation, one mise list**
@@ -399,7 +402,7 @@ Label (ci.yml, scripts/ci). ~0.6M.
 - Todos: "Retitle or split ADR-0033 to the scope it decides", "Move the two amendments of ADR-0010 to their owners".
 - Files: ADR-0033 (retitle, file rename, gains the `--rerun` amendment), ADR-0010, a new ADR for the test-fixtures
   content rule, `.claude/CLAUDE.md` Build Rules citation, the KDoc of `TestFixturesCheck`, citations of ADR-0033.
-- Depends on E9 (where `checkTestFixtures` now lives), F5. Size 2×M. Label (buildlogic/governance). Qodana. ~0.8M.
+- Depends on E9 (where `checkTestFixtures` now lives), F5. Size 2×M. Label (buildlogic/testfixtures). Qodana. ~0.8M.
 
 **F7. Quick (4 todos, all edit README or the same docs/tooling.md sections)**
 

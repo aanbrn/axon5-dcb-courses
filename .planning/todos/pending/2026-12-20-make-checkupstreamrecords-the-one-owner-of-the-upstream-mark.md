@@ -4,7 +4,7 @@ title: Make checkUpstreamRecords the one owner of the upstream marker rule
 area: tooling
 severity: minor
 files:
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/UpstreamRecordCheck.kt
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordCheck.kt
   - scripts/doctor.sh:963-964
   - scripts/doctor.sh:997-998
   - scripts/upstream/changed-dependencies.sh:165-216

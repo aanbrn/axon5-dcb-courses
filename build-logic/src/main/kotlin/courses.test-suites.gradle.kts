@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import io.github.aanbrn.courses.buildlogic.ContainerImageArguments
+import io.github.aanbrn.courses.buildlogic.images.ContainerImageArguments
 
 plugins {
     id("courses.kotlin-library")

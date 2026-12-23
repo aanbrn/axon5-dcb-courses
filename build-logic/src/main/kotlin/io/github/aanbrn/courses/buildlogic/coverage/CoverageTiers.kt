@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.coverage
 
-import io.github.aanbrn.courses.buildlogic.governance.parseSecurely
+import io.github.aanbrn.courses.buildlogic.qodana.parseSecurely
 import java.io.File
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException

@@ -144,7 +144,7 @@ the checks that enforce a rule are named where they exist.
   `Project.isolated`), with a comment that explains why (`courses.test-suites.gradle.kts`,
   `backend/architecture-rules/build.gradle.kts`).
 - A detekt suppression that no longer silences a finding fails `checkStaleSuppressions`
-  (`courses.kotlin-library.gradle.kts`, `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/StaleSuppressionCheck.kt`).
+  (`courses.kotlin-library.gradle.kts`, `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionCheck.kt`).
 - Never use `!!`. Use `checkNotNull(x) { "message" }` or `requireNotNull(...)` with a message instead. No production
   source contains `!!`.
 
@@ -292,8 +292,8 @@ the checks that enforce a rule are named where they exist.
   `EntityIdResolver`, `CreateCourseSlice.kt`, `SubscribeStudentSlice.kt`). In Gradle tasks, throw `GradleException`
   with a message that lists every problem and names the offending file and how to fix it (the command to run, the
   policy to update, the label to request), and write the same list to the task's report file first
-  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/NoticeCheck.kt`,
-  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DaemonJvmConsistencyCheck.kt`,
+  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/NoticeCheck.kt`,
+  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/daemonjvm/DaemonJvmConsistencyCheck.kt`,
   `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/JavaVersionFile.kt`, which names `.java-version` when
   the file is empty or not numeric).
 - Catch broad exceptions only where a worker must survive, and say why in the `@Suppress` reason
@@ -332,7 +332,7 @@ the root level (`backend/command-service/src/componentTest/resources/logback-tes
   `SubscribeStudentSlice.kt` and `ConflictRetryProperties.kt` do.
 - Mark every workaround of a third-party defect with an `// UPSTREAM: UP-NNNN <one-line reason>` comment (ADR-0013,
   checked by `checkUpstreamRecords` in
-  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/UpstreamRecordCheck.kt`). Examples:
+  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordCheck.kt`). Examples:
   `// UPSTREAM: UP-0021 5.4.3 fixed the lost retry result; restoring Axon's retry chain waits for the UP-0026 fix.`
   (`ConflictRetry.kt`), `# UPSTREAM: UP-0009 @yarnpkg/libzip@3.2.2 was published without provenance (yarnpkg/berry#7182).`
   (`mise.toml`).
@@ -390,7 +390,12 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
 
 **Gradle code:**
 - Write convention plugins as precompiled script plugins `courses.<name>.gradle.kts` in
-  `build-logic/src/main/kotlin/`, and task logic as Kotlin classes in `io.github.aanbrn.courses.buildlogic`.
+  `build-logic/src/main/kotlin/`, and task logic as Kotlin classes in the sub-package of
+  `io.github.aanbrn.courses.buildlogic` named after their one concern; the root package keeps only helpers that several
+  packages or plugins share (ADR-0029). A new or moved file that holds a governance check, or a helper that such a check
+  relies on, gets its own entry in `governance/governed-paths.txt` and its ask rule in `.claude/settings.json`, unless
+  a package entry already covers it (ADR-0041 owns the scope of the list, `checkClaudeAskRules` pairs entries and
+  rules).
 - A task class is `@CacheableTask abstract class X : DefaultTask()` with abstract `Property` inputs annotated
   `@get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE)`, an `@get:OutputFile` report, and one `@TaskAction`
   (`NoticeCheck.kt`).
@@ -408,35 +413,35 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
   reads the environment (`grep -rl getenv build-logic/src/main` lists only it): as a value source it invalidates the
   configuration cache only when the resolved path changes, unlike a direct read of `PATH`
   (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/ExecutableOnPath.kt`,
-  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyNodeVersion.kt`,
+  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyNodeVersion.kt`,
   `build-logic/src/main/kotlin/courses.root.gradle.kts`).
 - Check an external binary or runtime in its own task (`VerifyNodeVersion`, `VerifyFormatterBinary`), never in a
   `doFirst`, because Spotless fingerprints its step state before any `doFirst` runs and only an upstream task can fail
   first with a useful message. The task runs every build (`outputs.upToDateWhen { false }`), writes its result to a file,
   and every dependent cacheable task takes that file as an input
   (`build-logic/src/main/kotlin/courses.root.gradle.kts`,
-  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyFormatterBinary.kt`).
+  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyFormatterBinary.kt`).
 - Declare an input whose absence is itself a finding as a `ConfigurableFileCollection`, so the task can raise a message
   that names the missing file
-  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DaemonJvmConsistencyCheck.kt`,
+  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/daemonjvm/DaemonJvmConsistencyCheck.kt`,
   `QodanaProfileCheck.kt`).
 - Write the pattern of a line-based source scanner in an escaped form that its own source does not match
   (`\btasks\.(create|getByName)\(`, not the call it forbids), and change a rule only together with its test
-  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/BuildScriptLintCheck.kt`,
+  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/buildscripts/BuildScriptLintCheck.kt`,
   `BuildScriptLintCheckFunctionalTest.kt`).
 - Read the one TOML table or Markdown table a check needs (the `[tools]` table of `mise.toml`, the tool table of the
   tooling page) with a line reader instead of adding a parser to build-logic, and tolerate the column padding that
   Prettier writes
-  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ToolingTableCheck.kt`).
+  (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/ToolingTableCheck.kt`).
 - Keep a file that is derived from one source and committed fresh with a generator task and a cacheable
   `GeneratedFileCheck` in `check` that fails with the fix command. Render the text in one function that both use
   (`ComposeVersions.render`), so the check and the generator compare the same text
   (`build-logic/src/main/kotlin/courses.governance.gradle.kts`,
-  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/ComposeVersions.kt`).
+  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/images/ComposeVersions.kt`).
 - Make a strict check that lands before its data a temporary bridge that empties itself: a task input names the known
   gaps it tolerates, logs them as a warning, and fails as soon as a tolerated entry gets a record or loses its marker
   (`UpstreamRecordCheck.unrecordedMarkers`, empty now,
-  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/UpstreamRecordCheck.kt`).
+  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordCheck.kt`).
 - When a tool cannot express a rule, enforce it with a build-logic task over the tool's report that reads the same
   constants as the tool's own configuration (`CoverageTiers` feeds the Kover rules and `checkCoverageTiers`), so the two
   enforcers cannot drift apart
