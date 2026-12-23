@@ -592,8 +592,9 @@ author's approval before anything is published.
   `upstream-contribution` lists, and no maintainer has acted since
   (`docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md`). The exact change goes to the author through
   `change-outside-services`: the part of the pull request body on #7103 and its CRLF limit, which the record names as
-  stale, is rewritten after the reviews of `upstream-contribution` and `independent-reviews`, and a review request to trek-e is made in a browser session that the author signs in to, because the API refuses one
-  from the pull request's author (#7103, 2026-12-13); applied after the approval, read back, recorded in UP-0022.
+  stale, is rewritten after the reviews of `upstream-contribution` and `independent-reviews`, and a review request to
+  trek-e is made in a browser session that the author signs in to, because the API refuses one from the pull request's
+  author (#7103, 2026-12-13); applied after the approval, read back, recorded in UP-0022.
 - Files: UP-0022. Depends on: nothing. Size S. No label. ~0.1M.
 
 **UG2. Quick: Implement the section fingerprint of open-gsd/gsd-core#7206**
