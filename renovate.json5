@@ -302,6 +302,8 @@
       groupName: "testcontainers",
     },
     {
+      // The automerge rule of these tools below matches this group by its name: a tool added here also gets its patch
+      // updates automerged, and a new group name must be written in that rule too.
       description: "Formatting and analysis tools",
       matchPackageNames: [
         "com.diffplug.spotless:*",
@@ -342,17 +344,10 @@
       automerge: true,
     },
     {
+      // Matches the group by the groupName that the group rule above has already set, because rules apply in order, so
+      // the package list of these tools is written once, in the group rule (ADR-0029).
       description: "Automerge patch updates of the formatting and analysis tools",
-      matchPackageNames: [
-        "com.diffplug.spotless:*",
-        "com.diffplug.spotless.*",
-        "com.facebook:ktfmt",
-        "prettier",
-        "dev.detekt:*",
-        "dev.detekt.*",
-        "org.jetbrains.dokka:*",
-        "org.jetbrains.dokka.*",
-      ],
+      matchJsonata: ["groupName = 'formatting and analysis'"],
       matchUpdateTypes: ["patch"],
       automerge: true,
     },
