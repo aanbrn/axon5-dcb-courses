@@ -108,7 +108,7 @@
       "quick_id": "261223-cbf",
       "client_id": null,
       "description": "Move the branch-name rule out of scripts/governance/check-pr.sh into scripts/governance/check-branch-name.sh with its own test, run by .github/workflows/governance.yml; check-pr.sh keeps only the governed-file rule, keeps its file name, each reason stays once, and check_governed_files is split into named steps with one bot test; scripts/governance/test-check-pr.sh, the new test (env -i) and mise x -- scripts/lint.sh (actionlint, zizmor) pass (todo .planning/todos/pending/2026-12-20-move-the-branch-name-rule-out-of-check-pr-sh-into-its-own-sc.md).",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [
         "261223-cbg"
       ],
@@ -130,7 +130,7 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 1,
-      "commit": null,
+      "commit": "296a2705",
       "failure_reason": null,
       "planned": true,
       "merged": false,

@@ -601,6 +601,7 @@ Recent decisions affecting current work:
 | 261223-cbd | Share one poll helper between the two CI wait scripts | 2026-12-23 | 3b5b6b7b | .planning/quick/261223-cbd-share-one-poll-helper-between-the-two-ci-wait-scripts-script |
 | 261223-cbe | Rename scripts/adr/shape-check.sh to scripts/adr/check-coming-from-aggregates.sh | 2026-12-23 | 35762c21 | .planning/quick/261223-cbe-rename-scripts-adr-shape-check-sh-to-scripts-adr-check-comin |
 | 261223-cbg | Write the formatting-tools package list of renovate.json5 once | 2026-12-23 | a6580d49 | .planning/quick/261223-cbg-write-the-formatting-tools-package-list-of-renovate-json5-on |
+| 261223-cbf | Move the branch-name rule out of scripts/governance/check-pr.sh into its own script | 2026-12-23 | 296a2705 | .planning/quick/261223-cbf-move-the-branch-name-rule-out-of-scripts-governance-check-pr |
 
 ## Deferred Items
 
