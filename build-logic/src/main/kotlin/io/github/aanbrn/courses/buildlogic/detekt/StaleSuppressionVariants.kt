@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.detekt
 
-import groovy.json.JsonOutput
 import java.io.File
 import java.nio.file.Path
 import java.util.zip.ZipFile
@@ -44,9 +43,9 @@ import org.gradle.workers.WorkerExecutor
  * The suppressions are found with the parser of the Kotlin compiler, so the work runs in a class loader of its own that
  * holds [compilerClasspath]; the task itself never touches a class of the compiler.
  *
- * The [manifest] lists, per variant, the repository-relative path, the line, the annotation, the id as written and the
- * rules the id accepts, in path-then-offset order, so that the output is identical on every run. Without a detekt id
- * the variants directory stays empty and the detekt task that reads it has no sources.
+ * The variants are listed in the [manifest] (see [StaleSuppressionManifest]) in path-then-offset order, so that the
+ * output is identical on every run. Without a detekt id the variants directory stays empty and the detekt task that
+ * reads it has no sources.
  */
 @CacheableTask
 abstract class StaleSuppressionVariants @Inject constructor(private val workerExecutor: WorkerExecutor) :
@@ -135,22 +134,18 @@ internal abstract class WriteStaleSuppressionVariants : WorkAction<StaleSuppress
                 .filter { it.extension == "kt" || it.extension == "kts" }
                 .map { SourceFile(it, module.relativize(it.toPath().toAbsolutePath().normalize())) }
                 .sortedBy { it.relative.toString() }
-        val entries = writeVariants(variants, files)
-        parameters.manifest.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(JsonOutput.prettyPrint(JsonOutput.toJson(mapOf("variants" to entries))) + "\n")
-        }
+        StaleSuppressionManifest.write(parameters.manifest.get().asFile, writeVariants(variants, files))
     }
 
     /** Writes a variant for every detekt id of [files] below [variants] and returns their manifest entries. */
-    private fun writeVariants(variants: File, files: List<SourceFile>): List<Map<String, Any>> {
+    private fun writeVariants(variants: File, files: List<SourceFile>): List<StaleSuppressionManifest.Entry> {
         val catalogue = DetektRuleCatalogue.parse(readCatalogue())
         val candidates = files.mapNotNull { file ->
             file.file.readText().takeIf(SuppressionSites::mayHold)?.let { file to it }
         }
         // Setting the compiler up is the costly part, so a compilation without a candidate does not do it.
         if (candidates.isEmpty()) return emptyList()
-        val entries = mutableListOf<Map<String, Any>>()
+        val entries = mutableListOf<StaleSuppressionManifest.Entry>()
         KotlinSourceParser.use { parser ->
             for ((file, text) in candidates) {
                 for (literal in SuppressionSites.findIn(text, file.file.extension == "kts", parser)) {
@@ -165,15 +160,20 @@ internal abstract class WriteStaleSuppressionVariants : WorkAction<StaleSuppress
         return entries
     }
 
-    private fun entry(index: Int, relative: Path, literal: SuppressedId, accepted: Set<String>): Map<String, Any> {
+    private fun entry(
+        index: Int,
+        relative: Path,
+        literal: SuppressedId,
+        accepted: Set<String>,
+    ): StaleSuppressionManifest.Entry {
         val path = listOf(parameters.modulePath.get(), relative.toString().replace(File.separatorChar, '/'))
-        return linkedMapOf(
-            "index" to index,
-            "path" to path.filter { it.isNotEmpty() }.joinToString("/"),
-            "line" to literal.line,
-            "annotation" to literal.annotation,
-            "id" to literal.id,
-            "accepts" to accepted.toList(),
+        return StaleSuppressionManifest.Entry(
+            index = index,
+            path = path.filter { it.isNotEmpty() }.joinToString("/"),
+            line = literal.line,
+            annotation = literal.annotation,
+            id = literal.id,
+            accepts = accepted,
         )
     }
 

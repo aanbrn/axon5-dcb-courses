@@ -4,16 +4,16 @@ title: Guard the detekt wiring that build-logic/build.gradle.kts copies
 area: tooling
 severity: minor
 files:
-  - build-logic/build.gradle.kts:33-40
-  - build-logic/build.gradle.kts:66-86
+  - build-logic/build.gradle.kts:52-59
+  - build-logic/build.gradle.kts:85-105
   - build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:58-62
-  - build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:141-155
+  - build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:156-170
 ---
 
 ## Problem
 
-build-logic cannot apply its own convention plugins, so `build-logic/build.gradle.kts:33-40` and `:66-86` copy the
-detekt wiring of `courses.kotlin-library.gradle.kts:58-62` and `:141-155`, with no check that the copies stay equal.
+build-logic cannot apply its own convention plugins, so `build-logic/build.gradle.kts:52-59` and `:85-105` copy the
+detekt wiring of `courses.kotlin-library.gradle.kts:58-62` and `:156-170`, with no check that the copies stay equal.
 This breaks question 2 of ADR-0029. ADR-0029 audit T-78.
 
 ## Solution
