@@ -4,7 +4,7 @@
   "created_at": "2026-12-23T01:51:59.450Z",
   "options": {},
   "base_revision": "7428d25539c626ef68a1493568d949156850f1dc",
-  "head_revision": null,
+  "head_revision": "b616d9bfcf98793e88ef68a96b393f9f9fca76fb",
   "items": [
     {
       "quick_id": "261223-cbc",
@@ -49,7 +49,7 @@
       "quick_id": "261223-cbd",
       "client_id": null,
       "description": "Share one poll helper between the two CI wait scripts: scripts/ci/github-api-poll.sh holds the shared GitHub API helpers and the poll skeleton, scripts/ci/wait-for-dependency-snapshots.sh and scripts/ci/wait-for-wrapper-validation.sh source it and keep only what differs; their shell tests (env -i) and mise x -- scripts/lint.sh pass (todo .planning/todos/pending/2026-12-20-share-one-poll-helper-between-the-two-ci-wait-scripts.md).",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "scripts/ci/github-api-poll.sh",
@@ -68,7 +68,7 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "3b5b6b7b",
       "failure_reason": null,
       "planned": true,
       "merged": false,
@@ -79,7 +79,7 @@
       "quick_id": "261223-cbe",
       "client_id": null,
       "description": "Rename scripts/adr/shape-check.sh to scripts/adr/check-coming-from-aggregates.sh: the script and its test carry the new name, docs/templates/adr.md, ADR-0044 and every caller cite it, no current file names the old one (history records excepted); the renamed shell test (env -i) and mise x -- scripts/lint.sh pass (todo .planning/todos/pending/2026-12-20-rename-scripts-adr-shape-check-sh-to-check-coming-from-aggre.md).",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "scripts/adr/check-coming-from-aggregates.sh",
@@ -97,7 +97,7 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "35762c21",
       "failure_reason": null,
       "planned": true,
       "merged": false,
@@ -141,7 +141,7 @@
       "quick_id": "261223-cbg",
       "client_id": null,
       "description": "Write the formatting-tools package list of renovate.json5 once: the automerge rule matches the formatting-tools group (for example with matchJsonata as the rule near line 472 does) instead of repeating its package list, the automerge set is unchanged as a Renovate dry run or the config validator shows, and mise x -- scripts/lint.sh (renovate step) passes (todo .planning/todos/pending/2026-12-20-write-the-formatting-tools-package-list-of-renovate-json5-on.md).",
-      "status": "pending",
+      "status": "complete",
       "depends_on": [],
       "planned_files": [
         "renovate.json5",
@@ -154,7 +154,7 @@
       "dispatched_branch": null,
       "dispatched_base": null,
       "wave": 0,
-      "commit": null,
+      "commit": "a6580d49",
       "failure_reason": null,
       "planned": true,
       "merged": false,

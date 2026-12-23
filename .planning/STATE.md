@@ -215,7 +215,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Rename docs/quick-start.md to docs/local-runtime.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-quick-start-md-to-docs-local-runtime-md.md)
 - [2026-12-20] [tooling] Rename Doctor.kt to TestcontainersProbe.kt — [todo file](.planning/todos/pending/2026-12-20-rename-doctor-kt-to-testcontainersprobe-kt.md)
 - [2026-12-20] [backend] Rename retry/ConflictRetry.kt after its main declaration — [todo file](.planning/todos/pending/2026-12-20-rename-retry-conflictretry-kt-after-its-main-declaration.md)
-- [2026-12-20] [ci] Rename scripts/adr/shape-check.sh to check-coming-from-aggregates.sh — [todo file](.planning/todos/pending/2026-12-20-rename-scripts-adr-shape-check-sh-to-check-coming-from-aggre.md)
 - [2026-12-20] [backend] Rename SubscriptionId to SubscriptionKey — [todo file](.planning/todos/pending/2026-12-20-rename-subscriptionid-to-subscriptionkey.md)
 - [2026-12-20] [docs] Rename the file of ADR-0011 to its title — [todo file](.planning/todos/pending/2026-12-20-rename-the-file-of-adr-0011-to-its-title.md)
 - [2026-12-20] [backend] Rename the subscribe and unsubscribe results after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-results-after-their-com.md)
@@ -227,7 +226,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Share one major-version rule and one binary-version probe in build-logic — [todo file](.planning/todos/pending/2026-12-20-share-one-major-version-rule-and-one-binary-version-probe-in.md)
 - [2026-12-20] [tooling] Share one manifest type between the stale-suppression tasks — [todo file](.planning/todos/pending/2026-12-20-share-one-manifest-type-between-the-stale-suppression-tasks.md)
 - [2026-12-20] [tooling] Share one numbered-record rule set between ADR and upstream checks — [todo file](.planning/todos/pending/2026-12-20-share-one-numbered-record-rule-set-between-adr-and-upstream.md)
-- [2026-12-20] [ci] Share one poll helper between the two CI wait scripts — [todo file](.planning/todos/pending/2026-12-20-share-one-poll-helper-between-the-two-ci-wait-scripts.md)
 - [2026-12-20] [backend] Share one validity rule between CourseName and StudentName — [todo file](.planning/todos/pending/2026-12-20-share-one-validity-rule-between-coursename-and-studentname.md)
 - [2026-12-20] [backend] Share the capture decoration order with AppendBarrier as a constant — [todo file](.planning/todos/pending/2026-12-20-share-the-capture-decoration-order-with-appendbarrier-as-a-c.md)
 - [2026-12-20] [backend] Specify in one test class that a rejection code reaches the record — [todo file](.planning/todos/pending/2026-12-20-specify-in-one-test-class-that-a-rejection-code-reaches-the.md)
@@ -242,7 +240,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
 - [2026-12-20] [ci] Wrap the worktree discovery of ask-governed-edit.sh in a function — [todo file](.planning/todos/pending/2026-12-20-wrap-the-worktree-discovery-of-ask-governed-edit-sh-in-a-fun.md)
-- [2026-12-20] [ci] Write the formatting-tools package list of renovate.json5 once — [todo file](.planning/todos/pending/2026-12-20-write-the-formatting-tools-package-list-of-renovate-json5-on.md)
 - [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
 - [2026-12-22] [tooling] Make the shell tests pass under Homebrew bash — [todo file](.planning/todos/pending/2026-12-22-make-the-shell-tests-pass-under-homebrew-bash.md)
 
@@ -601,6 +598,9 @@ Recent decisions affecting current work:
 | 261222-qan | Record the UP-0015 reproduction and publish the reviewed post as Axoniq forum topic 6872 | 2026-12-22 | 76873da6 | [261222-qan-up-0015-docs-upstream-0015-conflict-read](./quick/261222-qan-up-0015-docs-upstream-0015-conflict-read/) |
 | 261222-x3o | Correct what UP-0006 and UP-0013 say about an Axon Server tracker | 2026-12-23 | d89cb60d | [261222-x3o-correct-what-up-0006-and-up-0013-say-abo](./quick/261222-x3o-correct-what-up-0006-and-up-0013-say-abo/) |
 | 261222-x36 | Work plan unit D3: the lint steps own their rules once | 2026-12-23 | 8d1044f6 | [261222-x36-work-plan-unit-d3-the-lint-steps-own-the](./quick/261222-x36-work-plan-unit-d3-the-lint-steps-own-the/) |
+| 261223-cbd | Share one poll helper between the two CI wait scripts | 2026-12-23 | 3b5b6b7b | .planning/quick/261223-cbd-share-one-poll-helper-between-the-two-ci-wait-scripts-script |
+| 261223-cbe | Rename scripts/adr/shape-check.sh to scripts/adr/check-coming-from-aggregates.sh | 2026-12-23 | 35762c21 | .planning/quick/261223-cbe-rename-scripts-adr-shape-check-sh-to-scripts-adr-check-comin |
+| 261223-cbg | Write the formatting-tools package list of renovate.json5 once | 2026-12-23 | a6580d49 | .planning/quick/261223-cbg-write-the-formatting-tools-package-list-of-renovate-json5-on |
 
 ## Deferred Items
 
