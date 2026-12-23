@@ -3404,3 +3404,12 @@ round, minor findings are fixed in place or answered):
 | Show the registration in a code block                                        | Opus fact, Codex fact | Declined: both registrations are named in the prose, and a block would not be an excerpt of the code that ran        |
 | Cut the criteria sample, the review history and the approval line            | Codex fact            | Declined as in the first round                                                                                       |
 | Every fact matches the probe and the code                                    | Opus fact             | No change                                                                                                            |
+
+Publication plan, for the author's decision (`change-outside-services`): one
+`gh issue comment 5421 --repo AxonIQ/AxonFramework --body-file <file>`, whose file holds the text of the fence above byte
+for byte, then a GET read-back of the new comment compared with that file, and nothing else. No label, edit of the issue
+body, reaction or change of #5387.
+
+State, read at 13:23Z on 2026-12-23: #5421 is open with the label `Status: Information Required` and one comment, the
+question of `smcvb`; the only pull request updated since the search of 11:28Z, #5302, changes no tagging. The next step
+is the author's decision on the reply; after publication, the maintainers' answer on #5421.
