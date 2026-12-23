@@ -578,6 +578,22 @@ UP-0004 (`docs/upstream/0004-tag-resolver-value-classes.md`)
   2026-12-18, so when it runs is the author's decision, and ADR-0030 asks for a short acknowledgment soon when the answer
   takes time. Size M. No label. ~0.6M.
 
+### Upstream units for GSD
+
+These units answer the GSD maintainers and run beside the stages, as the Axon Framework units do, once their dependency
+is met. Each patch is prepared on `next` in a clone of open-gsd/gsd-core outside the repository, with Search first,
+`upstream-contribution`, `writing-for-readers`, the reviews of `independent-reviews`, a local CodeRabbit review and the
+author's approval before anything is published.
+
+**UG7. Quick: Send the pull request for open-gsd/gsd-core#7297, a boolean default for --validate**
+
+- Scope: the maintainer decision of 2026-12-22 as `docs/upstream/0036-gsd-quick-validate-default.md` records it: one
+  boolean key (the example name is `workflow.quick_validate`), default off, for `/gsd-quick` and `/gsd-quick-batch`, a
+  per-run flag that removes only the validation the setting adds, explicit mode flags adding to the default, resume and
+  projects without the key unchanged. Before publication, check the overlap with the open pull requests #6653 and
+  #7070, which change `src/init.cts`.
+- Files: the clone, UP-0036. Depends on: nothing. Size M. No label. ~0.9M.
+
 ## Waits on outside people
 
 | Todo or item | Condition that brings it back |
@@ -592,7 +608,7 @@ UP-0004 (`docs/upstream/0004-tag-resolver-value-classes.md`)
 | Send the GSD fix PR for 7129 special output targets | The PR for 7119 is published |
 | Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh | 7103 merged and the PR for 7129 published |
 | Adopt the Feature-Sliced Design skill and the frontend agent skills | feature-sliced/skills gains a licence (and the frontend phase starts) |
-| A2 GSD feature request for a `quick --validate` default | After publication: the maintainers' answer |
+| A2 GSD feature request for a `quick --validate` default | Published as open-gsd/gsd-core#7297 on 2026-12-20 and approved on 2026-12-22 with one boolean key (UP-0036): the pull request is unit UG7, then the maintainers' review of it |
 | G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22: Axoniq's answer on #889 |
 | H2 UP-0015 forum topic | Published as Axoniq forum topic 6872 on 2026-12-22: Axoniq's answer on topic 6872 |
 
