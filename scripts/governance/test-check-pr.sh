@@ -348,8 +348,8 @@ run_case "renovate with the label passes even for a non-version change" 0 \
   PR_FILES_JSON="$new_tool_files" PR_LABELS_JSON="$LABEL_APPROVED" \
   PR_AUTHOR="$BOT"
 
-# The GSD pin selects the hooks that run in the maintainer's Claude Code session, so a Renovate bump of it always
-# needs the label, even when the diff is version-only (versions chosen so the fixture is clearly synthetic).
+# never_exempt_reason names the GSD pin (ADR-0041), so a Renovate bump of it always needs the label, even when the
+# diff is version-only (versions chosen so the fixture is clearly synthetic).
 gsd_bump=$(
   patch_file gsd-bump <<'EOF'
 @@ -1 +1 @@
@@ -377,8 +377,8 @@ run_case "an otherwise exempt mise.toml bump does not carry the GSD pin through 
   PR_FILES_JSON="$gsd_mixed_files" PR_LABELS_JSON="$LABEL_NONE" \
   PR_AUTHOR="$BOT"
 
-# The Axon Framework plugin pin selects third-party code that runs inside the required Qodana gate, so a Renovate bump
-# of it always needs the label, even when the diff is version-only (versions are synthetic).
+# never_exempt_reason names the Axon Framework plugin pin (ADR-0018), so a Renovate bump of it always needs the label,
+# even when the diff is version-only (versions are synthetic).
 axon_bump=$(
   patch_file axon-bump <<'EOF'
 @@ -12 +12 @@

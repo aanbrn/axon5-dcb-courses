@@ -30,8 +30,15 @@ readonly BOT_AUTHOR="renovate[bot]"
 readonly FILES_API_LIMIT=3000
 
 # Temporary file holding the per-file records. It is a script-level global, not a local of
-# `check_governed_files`, so the EXIT trap still sees it after the function has returned.
+# `read_records`, so the EXIT trap still sees it after the function has returned.
 RECORDS_FILE=''
+
+# What `classify_file` found in the list, read by `report_verdict`: the governed paths of its entries, the paths that
+# need the label, the paths that take the renovate[bot] exemption and the never-exempt paths of renovate[bot] entries.
+TOUCHED=()
+BLOCKED=()
+EXEMPT=()
+NEVER_EXEMPT=()
 
 die() {
   echo "governance: $*" >&2
@@ -73,10 +80,8 @@ has_label() {
 }
 
 # Governed paths that never take the renovate[bot] exemption, compared byte for byte as whole paths: the patterns hold
-# no glob characters. Prints the reason of the path and succeeds; fails for any other path, an empty one included. The
-# GSD pin selects the release whose hooks and agents run in the maintainer's Claude Code session, so its bump is
-# reviewed like code (the update-dependencies skill; ADR-0041). The Axon Framework plugin pin selects third-party code
-# that runs inside the required Qodana gate, so a new plugin release is reviewed like the GSD pin (ADR-0018).
+# no glob characters. Prints the reason of the path and succeeds; fails for any other path, an empty one included.
+# ADR-0041 gives why these pins never take the exemption, and ADR-0018 why the Axon Framework plugin is pinned.
 never_exempt_reason() {
   case ${1:-} in
   governance/gsd-version)
@@ -170,21 +175,11 @@ check_files_api_limit() {
   return 1
 }
 
-# The label gate with the narrow Renovate exemption.
-check_governed_files() {
-  local count
-  # Explicit exit: errexit is suspended inside a function called from an `||` list.
-  count=$(jq 'length' "$PR_FILES_JSON") || return 1
-  if [[ $count -ge $FILES_API_LIMIT ]]; then
-    check_files_api_limit "$count"
-    return
-  fi
-
-  # The records go to a file so that jq's exit status can be read before any entry is evaluated.
-  # The status of a process substitution is lost and `set -e` does not see it, so a jq failure
-  # part-way through the list used to end the loop quietly and drop the remaining entries (WR-05).
-  # Errexit is suspended in this function because `main` calls it from an `||` list, so every
-  # status is handled explicitly.
+# Writes the fields of every entry of the list to RECORDS_FILE, each ended by a NUL byte.
+# The records go to a file so that jq's exit status can be read before any entry is evaluated.
+# The status of a process substitution is lost and `set -e` does not see it, so a jq failure
+# part-way through the list used to end the loop quietly and drop the remaining entries (WR-05).
+read_records() {
   RECORDS_FILE=$(mktemp "${TMPDIR:-/tmp}/check-pr-records.XXXXXX") || return 1
   local jq_status=0
   jq --raw-output0 '.[] | (
@@ -195,54 +190,103 @@ check_governed_files() {
     echo "governance: the changed files list could not be read: jq exited with status $jq_status" >&2
     return 1
   fi
+}
 
-  local -a touched=() blocked=() exempt=() never_exempt=()
-  local filename previous status has_patch patch is_touched is_exempt mode seen=0 hit
+# Adds each of the paths that never_exempt_reason names to NEVER_EXEMPT and succeeds when it added one.
+record_never_exempt() {
+  local path added=1
+  for path in "$@"; do
+    if is_never_exempt "$path"; then
+      NEVER_EXEMPT+=("$path")
+      added=0
+    fi
+  done
+  return "$added"
+}
+
+# Succeeds when an entry changes versions and nothing else: it has a patch, it was modified in place without a previous
+# name or is a renamed sidecar version move, and its patch is version-only.
+is_exempt_change() {
+  local filename=$1 previous=$2 status=$3 has_patch=$4 patch=$5 mode=plain
+  [[ $has_patch == 1 ]] || return 1
+  { [[ $status == modified && -z $previous ]] ||
+    { [[ $status == renamed ]] && is_sidecar_version_move "$previous" "$filename"; }; } || return 1
+  [[ $filename == mise.lock || $filename == .mise/locks/* ]] && mode=lock
+  is_version_only "$patch" "$mode"
+}
+
+# Adds the governed paths of one entry to TOUCHED, and the entry to EXEMPT or to BLOCKED. An entry without a governed
+# path is left out of all three.
+classify_file() {
+  local filename=$1 previous=$2 status=$3 has_patch=$4 patch=$5 touched_before=${#TOUCHED[@]}
+  if is_governed "$filename"; then
+    TOUCHED+=("$filename")
+  fi
+  if [[ -n $previous ]] && is_governed "$previous"; then
+    TOUCHED+=("$previous")
+  fi
+  [[ ${#TOUCHED[@]} -gt $touched_before ]] || return 0
+
+  if [[ ${PR_AUTHOR:-} == "$BOT_AUTHOR" ]] && ! record_never_exempt "$filename" "$previous" &&
+    is_exempt_change "$filename" "$previous" "$status" "$has_patch" "$patch"; then
+    EXEMPT+=("$filename")
+    return 0
+  fi
+  BLOCKED+=("$filename")
+  if [[ -n $previous ]]; then
+    BLOCKED+=("$previous")
+  fi
+}
+
+# Prints the verdict on the classified list and succeeds when the governed-file rule lets the pull request merge.
+report_verdict() {
+  if [[ ${#TOUCHED[@]} -eq 0 ]]; then
+    echo "governance: no governed file is touched"
+    return 0
+  fi
+  if has_label "$APPROVAL_LABEL"; then
+    echo "governance: governed files are touched and the pull request carries '$APPROVAL_LABEL'"
+    return 0
+  fi
+  if [[ ${#BLOCKED[@]} -eq 0 ]]; then
+    printf 'governance: version-only governed file: %s\n' "${EXEMPT[@]}"
+    echo "governance: every governed change is a version-only $BOT_AUTHOR bump, no label needed"
+    return 0
+  fi
+  {
+    echo "governance: this pull request touches governed files:"
+    printf '  %s\n' "${BLOCKED[@]}"
+    if [[ ${#NEVER_EXEMPT[@]} -gt 0 ]]; then
+      local path
+      for path in "${NEVER_EXEMPT[@]}"; do
+        echo "governance: never exempt: $path ($(never_exempt_reason "$path"))"
+      done
+    fi
+    echo "governance: ask a maintainer to add the '$APPROVAL_LABEL' label, then this check re-runs."
+  } >&2
+  return 1
+}
+
+# The label gate with the narrow Renovate exemption. Errexit is suspended in it and in every function it calls, because
+# `main` calls it from an `||` list, so every status is handled explicitly.
+check_governed_files() {
+  local count
+  count=$(jq 'length' "$PR_FILES_JSON") || return 1
+  if [[ $count -ge $FILES_API_LIMIT ]]; then
+    check_files_api_limit "$count"
+    return
+  fi
+
+  read_records || return 1
+
+  local filename previous status has_patch patch seen=0
   while IFS= read -r -d '' filename &&
     IFS= read -r -d '' previous &&
     IFS= read -r -d '' status &&
     IFS= read -r -d '' has_patch &&
     IFS= read -r -d '' patch; do
     seen=$((seen + 1))
-    is_touched=0
-    if is_governed "$filename"; then
-      is_touched=1
-      touched+=("$filename")
-    fi
-    if [[ -n $previous ]] && is_governed "$previous"; then
-      is_touched=1
-      touched+=("$previous")
-    fi
-    [[ $is_touched -eq 1 ]] || continue
-
-    hit=0
-    if [[ ${PR_AUTHOR:-} == "$BOT_AUTHOR" ]]; then
-      if is_never_exempt "$filename"; then
-        never_exempt+=("$filename")
-        hit=1
-      fi
-      if is_never_exempt "$previous"; then
-        never_exempt+=("$previous")
-        hit=1
-      fi
-    fi
-
-    is_exempt=0
-    if [[ $hit -eq 0 && ${PR_AUTHOR:-} == "$BOT_AUTHOR" && $has_patch == 1 ]] &&
-      { [[ $status == modified && -z $previous ]] ||
-        { [[ $status == renamed ]] && is_sidecar_version_move "$previous" "$filename"; }; }; then
-      mode=plain
-      [[ $filename == mise.lock || $filename == .mise/locks/* ]] && mode=lock
-      if is_version_only "$patch" "$mode"; then
-        is_exempt=1
-      fi
-    fi
-    if [[ $is_exempt -eq 1 ]]; then
-      exempt+=("$filename")
-    else
-      blocked+=("$filename")
-      [[ -n $previous ]] && blocked+=("$previous")
-    fi
+    classify_file "$filename" "$previous" "$status" "$has_patch" "$patch"
   done <"$RECORDS_FILE"
 
   # A second guard, independent of jq's status: it catches a producer that exits 0 but writes fewer
@@ -253,31 +297,7 @@ check_governed_files() {
     return 1
   fi
 
-  if [[ ${#touched[@]} -eq 0 ]]; then
-    echo "governance: no governed file is touched"
-    return 0
-  fi
-  if has_label "$APPROVAL_LABEL"; then
-    echo "governance: governed files are touched and the pull request carries '$APPROVAL_LABEL'"
-    return 0
-  fi
-  if [[ ${#blocked[@]} -eq 0 ]]; then
-    printf 'governance: version-only governed file: %s\n' "${exempt[@]}"
-    echo "governance: every governed change is a version-only $BOT_AUTHOR bump, no label needed"
-    return 0
-  fi
-  {
-    echo "governance: this pull request touches governed files:"
-    printf '  %s\n' "${blocked[@]}"
-    if [[ ${#never_exempt[@]} -gt 0 ]]; then
-      local path
-      for path in "${never_exempt[@]}"; do
-        echo "governance: never exempt: $path ($(never_exempt_reason "$path"))"
-      done
-    fi
-    echo "governance: ask a maintainer to add the '$APPROVAL_LABEL' label, then this check re-runs."
-  } >&2
-  return 1
+  report_verdict
 }
 
 main() {
