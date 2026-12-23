@@ -542,12 +542,15 @@ repository holds no draft, review or approval of either.
 State at 2026-12-23T02:26Z: open, not a draft, head `ecadeeb6a`, mergeable, merge state `blocked`, labels
 `review: changes requested` and `needs-review: merge-conflict`, requested reviewers `jeremymcs`, `davesienkowski` and
 `Solvely-Colin`. The head is a test-only commit of 03:10:58Z on 2026-12-17, made after the second reply: it builds the
-CRLF fixture with `splitLines`. The self-test report in the body names this head, while the text of the body still says that
-`--auto` skips a CRLF file and that the rows of `docs/CONFIGURATION.md` conflict with #7103.
+CRLF fixture with `splitLines`. The self-test report in the body names this head, while the text of the body still
+describes the state before #7103 merged: that `--auto` skips a CRLF file, that the code and tests of the two pull
+requests merge without a conflict (the reply of 2026-12-17 found a conflict that git did not show), that the rows of
+`docs/CONFIGURATION.md` conflict, and which of the two pull requests should land first.
 
 The review was not re-requested after the reply of 2026-12-17: the timeline holds no `review_requested` event after
 2026-12-09, although `upstream-contribution` lists the re-request in the publication plan of a response to a
 CHANGES_REQUESTED review. No maintainer has acted since 2026-12-16 at 16:20:55Z. A review request from the pull
 request's author through the API returned 404 on #7103 on 2026-12-13, so the re-request goes through the browser as it
-did there. Next step: correct the two stale statements of the body and re-request trek-e's review, both with the author's
+did there. Next step: rewrite the part of the body on #7103 and its CRLF limit, with the review of a text that leaves
+the repository (`upstream-contribution`, `independent-reviews`), and re-request trek-e's review, both with the author's
 approval (`change-outside-services`), then wait for the review. The record stays `reported`.
