@@ -17,9 +17,10 @@
 # It never answers allow, and it exits 0 in every case; the registration in .claude/settings.json sets onFailure to
 # block, so a hook that cannot start stops the edit instead of letting it through.
 #
-# A file counts as a CLAUDE.md when the base name of the path as written, or of the path after its final symbolic links
-# are followed, is claude.md in any ASCII case. The hook acts in every worktree. It does not see a write made from a
-# shell; the `claude-md` lint step catches that one.
+# A file counts as a CLAUDE.md when the base name of the path as written, or of the path that physical_path of
+# hook-paths.sh resolves (symbolic links followed, `.` and `..` applied, trailing slashes dropped), is claude.md in any
+# ASCII case. The hook acts in every worktree. It does not see a write made from a shell; the `claude-md` lint step
+# catches that one.
 #
 # The hook answers through the protocol of hook-protocol.sh (ADR-0015), with its own reason prefix and confirmation
 # sentence, and follows symbolic links with physical_path of hook-paths.sh. It keeps a copy of the fixed answer above the
@@ -127,8 +128,8 @@ Edit | Write | MultiEdit) ;;
 esac
 
 input_file_path FILE_PATH '.tool_input.file_path'
-physical_path TARGET "$FILE_PATH" || ask_author "the symbolic links of $FILE_PATH cannot be resolved (a loop, or more \
-than $MAX_LINK_HOPS links)."
+physical_path TARGET "$FILE_PATH" || ask_author "the path $FILE_PATH cannot be resolved (a loop of symbolic links, \
+more than $MAX_LINK_HOPS links, or a directory that cannot be entered)."
 WRITTEN_NAME=$(fold "${FILE_PATH##*/}") ||
   ask_author "the hook could not fold the file name of $FILE_PATH to lower case."
 TARGET_NAME=$(fold "${TARGET##*/}") || ask_author "the hook could not fold the file name of $TARGET to lower case."
