@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-22"
+date: "2026-12-23"
 decision-makers: ["repository author (quick tasks 261213-sp9 and 261213-v8a, 2026-12-13)"]
 ---
 
@@ -118,8 +118,8 @@ Three sub-decisions shaped this:
 
 - The `claude-md` step of `scripts/lint.sh`, run before every push and in the Lint job, with its cases in
   `scripts/lint/test-claude-md.sh`, and the check of the fetch step in `scripts/test-lint.sh`.
-- `scripts/governance/test-deny-claude-md-managed-edit.sh` for the hook and its registration, run by the `shell-tests`
-  step of `scripts/lint.sh`.
+- `scripts/governance/test-deny-claude-md-managed-edit.sh` for the hook and its registration, run by the
+  `shell-tests-and-isolation` step of `scripts/lint.sh`.
 - The bullet "Generated sections." in Working Rules of `.claude/CLAUDE.md`.
 
 ## Pros and Cons of the Options
@@ -171,5 +171,7 @@ Three sub-decisions shaped this:
   `scripts/lint.sh` into `scripts/lint/claude-md.sh`, which the `claude-md` step runs, and its cases into
   `scripts/lint/test-claude-md.sh`. The sourced file of the sections is now read by the `claude-md`,
   `claude-md-citations` and `link-cycles` checks under `scripts/lint/` and by the hook.
+- Updated on 2026-12-23 (quick task 261222-x36): no decision changed. The step of `scripts/lint.sh` that runs the shell
+  tests is named `shell-tests-and-isolation`, for both of its jobs.
 - Revisit when GSD ships a way to keep hand text inside a managed section or the fingerprint of UP-0034, or when the
   sections move to link mode once UP-0022 is fixed. The rule still covers the generated import lines then.

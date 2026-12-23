@@ -376,7 +376,7 @@ the 120-column wrapping of each file.
      the test of the old check becomes: `scripts/test-lint.sh` proves that an untracked `agents/openai.yaml` beside a
      `SKILL.md`-only skill and a lookalike directory fail the step.
    - Tracked Claude Code files: after the sentence that ADR-0014 owns the rule (line 887), add that the exceptions of
-     `.gitignore` are the one list of these files and that the `claude-tracking` step of [Lint](#lint) checks the tree
+     `.gitignore` are the one list of these files and that the `claude-tracking` step of `[Lint](#lint)` checks the tree
      against it. The paragraph **Adding a project skill** stays.
 2. ADR-0014, in the sections before More Information: line 54-55, the sentence about the doctor's list becomes: these
    exceptions are the one list of tracked `.claude/` files, and the `claude-tracking` step of `scripts/lint.sh` checks

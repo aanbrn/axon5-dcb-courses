@@ -26,8 +26,8 @@ End state:
   `--validate` nor (for `gsd-quick` only) `--full`. The `list`, `status` and `resume` subcommands of `/gsd-quick` pass.
 - A `UserPromptSubmit` hook refuses a typed `/gsd-quick` or `/gsd-quick-batch` without the flag.
 - Each refusal names the rule and says how to restart the run.
-- Both hooks have shell tests that the `shell-tests` step of `scripts/lint.sh` runs, and their place in ADR-0015 beside
-  the other project hooks.
+- Both hooks have shell tests that the `shell-tests-and-isolation` step of `scripts/lint.sh` runs, and their place in
+  ADR-0015 beside the other project hooks.
 - The Working Rule in `.claude/CLAUDE.md` and the orchestrate-gsd section cite the hook as the check instead of
   restating it (ADR-0029).
 

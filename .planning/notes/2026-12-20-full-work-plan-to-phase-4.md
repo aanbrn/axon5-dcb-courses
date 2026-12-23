@@ -219,7 +219,9 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
   `scripts/test-lint.sh`, `.github/workflows/ci.yml:457-458` (Lint job reads `--print-tools`). Depends on D1. Size L.
   Label. CI Lint job must be green on the branch. ~0.9M.
 
-**D3. Quick (3 todos, all lint steps plus the lint part of docs/tooling.md)**
+**D3. Quick (3 todos, all lint steps plus the lint part of docs/tooling.md)** — done on 2026-12-23 in quick task
+261222-x36: the anchor check became its own `link-anchors` step on a Markdown library,
+`scripts/lib/markdown-links.awk`, shared with `link-cycles`, and the shell-test step is now `shell-tests-and-isolation`
 
 - Todos: "Give the latin-script lint step one owner for its allowlist rules", "Give the shell-test isolation rule one
   owner and a named step", "Check Markdown anchor links".

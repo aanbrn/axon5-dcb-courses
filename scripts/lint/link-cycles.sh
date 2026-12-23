@@ -14,9 +14,10 @@
 #   3. a code span that is only the name of a skill, or any occurrence of .claude/skills/<name> in a line.
 # Plain-text citations (ADR-0013, D-16, a date) match no form. Fenced code blocks are not read, because no reader sees
 # a link there: a fence opens with three or more backticks or tildes, indented by up to three spaces, and closes with at
-# least as many of the same character, as in CommonMark. In .claude/CLAUDE.md the lines between GSD markers are
-# skipped, as the claude-md step delimits them: their sources own that text (ADR-0028); a start marker with no end marker
-# fails the step, because it would hide every later line. The step reads the whole tracked
+# least as many of the same character, as in CommonMark. That Markdown reading, the fences, the destinations and the
+# paths, comes from scripts/lib/markdown-links.awk, which link-anchors shares. In .claude/CLAUDE.md the lines between GSD
+# markers are skipped, as the claude-md step delimits them: their sources own that text (ADR-0028); a start marker with
+# no end marker fails the step, because it would hide every later line. The step reads the whole tracked
 # tree. The only path list is the record class below: a record stays an artifact, so a link into it counts as a
 # dependency, and the step reads no link out of it, because a link out of a record is a citation of its reason. ADR-0029
 # owns the class; a change of it amends the ADR and this list together. A path with a newline fails the step, because the
@@ -43,6 +44,13 @@ if [[ ! -f $SCRIPT_DIR/../lib/claude-md-sections.sh || ! -r $SCRIPT_DIR/../lib/c
   exit 1
 fi
 
+# The Markdown reading that link-anchors shares, loaded the same way, as the first program that awk reads.
+readonly MARKDOWN_LIB=$SCRIPT_DIR/../lib/markdown-links.awk
+if [[ ! -f $MARKDOWN_LIB || ! -r $MARKDOWN_LIB ]]; then
+  echo "lint: cannot load scripts/lib/markdown-links.awk" >&2
+  exit 1
+fi
+
 # link_cycles_is_record <path>: whether the file is a record (ADR-0029): the ADRs, the upstream records and the Event
 # Modeling pages, the planning history, the milestone audits (a file directly under .planning/) and the requirements.
 link_cycles_is_record() {
@@ -61,30 +69,6 @@ link_cycles_is_record() {
 # variables marker_start and marker_end hold the patterns of the GSD markers, whose sections it leaves out.
 link_cycles_extract_awk_program() {
   cat <<'AWK'
-function norm(p,   n, i, seg, m, out) {
-  n = split(p, parts, "/")
-  m = 0
-  for (i = 1; i <= n; i++) {
-    seg = parts[i]
-    if (seg == "" || seg == ".") continue
-    if (seg == "..") {
-      if (m == 0) return ""
-      m--
-      continue
-    }
-    m++
-    stk[m] = seg
-  }
-  out = ""
-  for (i = 1; i <= m; i++) out = out (i > 1 ? "/" : "") stk[i]
-  return out
-}
-function dirname_of(p,   k) {
-  k = length(p)
-  while (k > 0 && substr(p, k, 1) != "/") k--
-  if (k > 1) return substr(p, 1, k - 1)
-  return ""
-}
 function art(p,   rest, k, name) {
   if (p == "") return ""
   if (substr(p, 1, 15) == ".claude/skills/") {
@@ -104,84 +88,6 @@ function emit(to) {
 }
 function rel(p) {
   return norm(cur_dir == "" ? p : cur_dir "/" p)
-}
-function unpct(t,   out, k, h) {
-  out = ""
-  while ((k = index(t, "%")) > 0) {
-    h = toupper(substr(t, k + 1, 2))
-    if (h in hexchar) {
-      out = out substr(t, 1, k - 1) hexchar[h]
-      t = substr(t, k + 3)
-    } else {
-      out = out substr(t, 1, k)
-      t = substr(t, k + 1)
-    }
-  }
-  return out t
-}
-function title_end(s, i,   open, closer, c, n) {
-  open = substr(s, i, 1)
-  closer = (open == "(") ? ")" : open
-  n = length(s)
-  for (i++; i <= n; i++) {
-    c = substr(s, i, 1)
-    if (c == "\\") i++
-    else if (c == closer) return i
-  }
-  return 0
-}
-function dest_of(s, inline,   n, i, c, d, depth) {
-  dest_ok = 0
-  dest_end = 0
-  n = length(s)
-  i = 1
-  while (substr(s, i, 1) == " " || substr(s, i, 1) == "\t") i++
-  d = ""
-  if (substr(s, i, 1) == "<") {
-    for (i++; i <= n; i++) {
-      c = substr(s, i, 1)
-      if (c == "\\" && i < n && index(PUNCT, substr(s, i + 1, 1)) > 0) {
-        i++
-        d = d substr(s, i, 1)
-      } else if (c == "<") return ""
-      else if (c == ">") break
-      else d = d c
-    }
-    if (i > n) return ""
-    i++
-  } else {
-    depth = 0
-    for (; i <= n; i++) {
-      c = substr(s, i, 1)
-      if (c == "\\" && i < n && index(PUNCT, substr(s, i + 1, 1)) > 0) {
-        i++
-        d = d substr(s, i, 1)
-        continue
-      }
-      if (c == " " || c == "\t") break
-      if (c == "(") depth++
-      else if (c == ")") {
-        if (depth == 0) break
-        depth--
-      }
-      d = d c
-    }
-    if (depth != 0) return ""
-  }
-  if (inline) {
-    while (substr(s, i, 1) == " " || substr(s, i, 1) == "\t") i++
-    c = substr(s, i, 1)
-    if (c == "\"" || c == "'" || c == "(") {
-      i = title_end(s, i)
-      if (i == 0) return ""
-      i++
-      while (substr(s, i, 1) == " " || substr(s, i, 1) == "\t") i++
-    }
-    if (substr(s, i, 1) != ")") return ""
-    dest_end = i
-  }
-  dest_ok = 1
-  return d
 }
 function mdlink(t,   k, p) {
   k = index(t, "#")
@@ -238,24 +144,13 @@ function linelinks(line,   rest, t, c, name, k) {
     if (name in skill) emit(".claude/skills/" name "/")
   }
 }
-function fence_line(line,   i, n, ch) {
-  i = 0
-  while (i < 3 && substr(line, i + 1, 1) == " ") i++
-  ch = substr(line, i + 1, 1)
-  if (ch != "`" && ch != "~") return ""
-  n = 0
-  while (substr(line, i + n + 1, 1) == ch) n++
-  if (n < 3) return ""
-  fence_n = n
-  fence_rest = substr(line, i + n + 1)
-  return ch
-}
-function scan(f,   line, hidden, opened, guard, fence, fence_len, ch) {
+function scan(f,   line, hidden, opened, guard) {
   cur_file = f
   cur_owner = art(f)
   cur_dir = dirname_of(f)
   cur_line = 0
   hidden = 0
+  # in_fence of the library keeps its state in the global fence, so every file starts outside a block.
   fence = ""
   guard = (f == ".claude/CLAUDE.md")
   while ((getline line < f) > 0) {
@@ -271,16 +166,7 @@ function scan(f,   line, hidden, opened, guard, fence, fence_len, ch) {
         continue
       }
     }
-    ch = fence_line(line)
-    if (fence != "") {
-      if (ch == fence && fence_n >= fence_len && fence_rest ~ /^[ \t]*$/) fence = ""
-      continue
-    }
-    if (ch != "" && !(ch == "`" && index(fence_rest, "`") > 0)) {
-      fence = ch
-      fence_len = fence_n
-      continue
-    }
+    if (in_fence(line)) continue
     linelinks(line)
   }
   close(f)
@@ -288,8 +174,6 @@ function scan(f,   line, hidden, opened, guard, fence, fence_len, ch) {
   if (hidden) print "link-cycles: " f ":" opened " opens a GSD marker that no end marker closes, so the step cannot tell which lines are generated" > problems
 }
 BEGIN {
-  PUNCT = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
-  for (n = 1; n < 256; n++) hexchar[sprintf("%02X", n)] = sprintf("%c", n)
   while ((getline line < md) > 0) mdset[line] = 1
   while ((getline line < skills) > 0) skill[line] = 1
   while ((getline path < sources) > 0) scan(path)
@@ -427,7 +311,7 @@ link_cycles_check() {
   marker_end=$(claude_md_marker_pattern end) || return 1
   awk -v md="$work/md" -v skills="$work/skills" -v sources="$work/sources" -v problems="$work/problems" \
     -v marker_start="$marker_start" -v marker_end="$marker_end" \
-    -f "$work/extract.awk" </dev/null >"$work/links.tsv" || return 1
+    -f "$MARKDOWN_LIB" -f "$work/extract.awk" </dev/null >"$work/links.tsv" || return 1
   if [[ -s $work/problems ]]; then
     cat "$work/problems"
     return 1

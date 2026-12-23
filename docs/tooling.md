@@ -313,7 +313,7 @@ staged files, so it does not replace the script. Commit first and then run:
 mise x -- scripts/lint.sh
 ```
 
-- **Steps.** Seventeen, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
+- **Steps.** Eighteen, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
   `latin-script` (letters outside the Latin script in every tracked file, see **Latin script** below),
   `claude-tracking` (every file under `.claude/skills/` is tracked and every tracked skill directory has its
   `SKILL.md`, and no file under `.claude/` is tracked against `.gitignore`, see **Tracked Claude Code files** below),
@@ -324,13 +324,14 @@ mise x -- scripts/lint.sh
   sections** below), `claude-md-citations` (a project skill that quotes the name of a section or rule of the
   hand-written part of `.claude/CLAUDE.md`, see
   [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md#what-the-citation-check-reads)),
-  `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below), `eol` (line endings
-  and attributes, checked on a copy of the index), `renovate` (validates the configuration, then
-  checks each of its pull request notes against the note rule of the update-dependencies skill), `compose` (validates
-  the compose files) and `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the
-  environment of a runner, see **Shell tests** below). The steps `latin-script`, `claude-tracking`, `skill-mapping`,
-  `claude-md`, `claude-md-citations`, `link-cycles` and `shell-tests` are checks of the repository's own: each is a
-  script under `scripts/lint/` named after its step, with its test `scripts/lint/test-{name}.sh`, and so is the note
+  `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below), `link-anchors` (links
+  to a heading that does not exist, see **Link anchors** below), `eol` (line endings and attributes, checked on a copy
+  of the index), `renovate` (validates the configuration, then checks each of its pull request notes against the note
+  rule of the update-dependencies skill), `compose` (validates the compose files) and `shell-tests-and-isolation` (runs
+  every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh` in the environment of a runner, and checks that no test
+  hands its environment to a script it starts, see **Shell tests** below). The steps `latin-script`, `claude-tracking`,
+  `skill-mapping`, `claude-md`, `claude-md-citations`, `link-cycles`, `link-anchors` and `shell-tests-and-isolation` are
+  checks of the repository's own: each is a script under `scripts/lint/` named after its step, with its test `scripts/lint/test-{name}.sh`, and so is the note
   check of `renovate`, `scripts/lint/renovate-notes.sh`. Each step that calls a tool holds the command that the job ran
   as a separate workflow step before 2026-12-10, and `renovate` also runs its note check after that command. Name steps
   to run only those, for example `mise x -- scripts/lint.sh typos vale`; they still run in the order above.
@@ -348,63 +349,8 @@ mise x -- scripts/lint.sh
   `scripts/test-lint.sh` proves that the two together cover every step once.
 - **The token.** Only `zizmor` receives a GitHub token, in a local run as in the job, and
   [ADR-0036](adr/0036-one-lint-script-for-local-and-ci-runs.md#decision-outcome) decides how no other tool gets one.
-- **Latin script.** Every artifact of the repository is in English (`.planning/PROJECT.md`, section Constraints), and
-  this step is the mechanical check of that rule. It fails on a letter, in Unicode category L, whose Script is none of Latin, Common
-  and Inherited. Latin letters with diacritics pass, and so do the Common letters (the micro sign U+00B5 and U+2139 occur
-  in the planning files), punctuation, symbols and combining marks. A finding is one line per occurrence, in the form
-  `<path>:<line>:<column>: U+XXXX`, with the column counted in characters. It names the code point and not the letter,
-  because the code point identifies it exactly and no pinned tool gives names. Every printed path is escaped, a
-  character outside printable ASCII being written as `<U+XXXX>`, so the output is ASCII only and a file name cannot
-  forge a report line.
-  - _Scope._ Every tracked file, the planning artifacts under `.planning/` and the agent files under `.claude/` included,
-    unlike typos and Vale. Those two exclude them because of generated noise. This rule has no such noise there, and the
-    planning artifacts are where text from chat sessions lands (decisions, quotes, todo titles), so they are the likeliest
-    place for a phrase in a language other than English to slip in. Excluding them would leave the gate blind where it
-    matters most.
-  - _Binaries and encoding._ A tracked file that holds a NUL byte is binary and skipped, which is ripgrep's own test.
-    The step applies it explicitly, because ripgrep searches a file named on its command line even when it looks binary.
-    A text file that is not valid UTF-8 fails the step with its first ill-formed line, because ripgrep never matches an
-    ill-formed byte and the file would pass unread; its letters are not reported until it is fixed. File names go through
-    the same two checks, including the names of binaries and symlinks, and a name has no allowlist: rename the file.
-  - _The allowlist._ `governance/latin-script-allowlist.txt` lists, per repository path, the exact code points that the
-    file may hold, each entry under a comment with its reason. It names code points and not letters, so a reviewer sees
-    which letter is allowed and the file stays free of the letters it excuses. An entry covers its own file only. The
-    step fails on an entry that is malformed, listed twice, names a code point that the step would not flag, names a path
-    that is not a tracked text file or lists a code point that the file no longer holds, so the list cannot outgrow the
-    tree. When the step reports a letter, translate the text; keep a code point in the allowlist only for test data, a
-    proper name or quoted upstream text.
-  - _The tools._ ripgrep decides, with the Unicode tables that are built into the pinned binary, so a local run and the
-    Lint job give the same verdict. A Renovate update of ripgrep can change the verdict only on its own pull request,
-    where the step runs over the whole tree. jq turns the JSON of ripgrep into the report and consults no Unicode
-    property. Both are in the tool list of the script, and the job installs the tools that the script prints, so run the
-    script through `mise x --`. A personal ripgrep configuration and a personal `~/.jq` change nothing.
-- **Shell tests.** The Build Rules of `.claude/CLAUDE.md` own the rule for shell tests: a test starts every script of
-  the repository that it runs (any bash script whose name ends in `.sh` and does not start with `test-`, and any copy of
-  one) with `env -i` followed by an explicit allowlist. A valid allowlist holds `PATH` with the fakes first and then a
-  directory of links to the real tools that the script and the fakes run, `bash` and `env` included, because a fake that
-  starts with `#!/usr/bin/env bash` exits 127 without them, a `HOME` and a `TMPDIR` inside the test's own temporary
-  directory when the script or a tool it runs reads them, the git isolation pair `GIT_CONFIG_NOSYSTEM=1` and
-  `GIT_CONFIG_GLOBAL=/dev/null` when the script runs git (`env -i` drops exported variables), a locale only when a case
-  depends on it, with a comment that names the dependency, and the variables of the case itself. Nothing else. The
-  `shell-tests` step enforces the rule on every run, locally and in the job, and the check does not read the test
-  source. The step runs each test with
-  the variables of a runner set to decoys (`GITHUB_ACTIONS`, `CI`, `GITHUB_REPOSITORY`, `GITHUB_SHA`, `GITHUB_BASE_REF`,
-  `GITHUB_HEAD_REF`, `GITHUB_EVENT_NAME`, `GITHUB_OUTPUT`, `GITHUB_STEP_SUMMARY`, `GITHUB_ENV`, `GITHUB_PATH`,
-  `GITHUB_STATE`, `RUNNER_TEMP` and `JAVA_HOME`, where the files and directories lie in a temporary directory of the
-  step), and with `BASH_ENV` pointing at a hook file. bash sources that file in every process that inherits it, and
-  `env -i` drops it, so only a script that a test started with a cleared environment never loads it. At the first
-  command of a started script the hook records the test and the script when the script's name ends in `.sh` and does
-  not start with `test-`. The step prints one line `inherited environment: <test> started <script>` per recorded pair
-  and fails, even when every test passed. Neither token variable is a decoy, because no test sees a token
-  (see **The token** above). The limits of the check: it reports the scripts that a test
-  starts with bash, not `bash -c` commands, executables without a `.sh` name or the scripts that a script under test
-  starts in turn (a grandchild), and a test that removes `BASH_ENV` escapes it, which a review has to catch. To run one
-  test alone, use `mise x -- bash scripts/<dir>/test-<name>.sh`: it has neither the decoys nor the hook, so export
-  runner variables yourself to reproduce a CI failure, or run the whole step. `scripts/lint/test-shell-tests.sh` proves
-  the step with fixture repositories: a test that starts its script through `env -i` passes, and a test that starts it
-  plainly, through an assignment prefix and its shebang, through an `env` that only removes some variables, or as a copy
-  in a temporary directory fails the step with one report line each. A case aimed at one check asserts that check's own
-  message, because a skip or failure notice of another step can match a looser pattern.
+- **Latin script.** Step `latin-script`; the header of `scripts/lint/latin-script.sh` owns its rule (ADR-0019).
+- **Shell tests.** Step `shell-tests-and-isolation`; the Build Rules of `.claude/CLAUDE.md` own its isolation rule.
 - **Generated CLAUDE.md sections.** GSD writes seven blocks of `.claude/CLAUDE.md` between
   `<!-- GSD:<name>-start ... -->` and `<!-- GSD:<name>-end -->` markers: Project, Technology Stack, Conventions,
   Architecture, Project Skills, GSD Workflow Enforcement and Developer Profile. Each block copies a source (the list
@@ -460,6 +406,9 @@ mise x -- scripts/lint.sh
   never prints file contents. To resolve one, follow the section
   [Choosing the direction of a link](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md#choosing-the-direction-of-a-link)
   of ADR-0029.
+- **Link anchors.** The `link-anchors` step fails when a relative Markdown link names a heading that its target does not
+  have, so that GitHub would open the page at its top. The header of `scripts/lint/link-anchors.sh` says which links and
+  headings count and how GitHub makes an anchor, and the last line of a failure says how to fix it.
 - **Output.** One result line per step, then a summary with the counts, each skip and each partial step with its
   reason, and the failed steps. Every step runs even when an earlier one failed. The exit code is 0 when no step failed,
   1 when a step failed or a tool is missing, and 2 for a usage error. Under GitHub Actions each step is a log group, a
@@ -476,8 +425,8 @@ mise x -- scripts/lint.sh
   fetches the pinned GSD changes (it checks that step against the real workflow). It and the test of each check under
   `scripts/lint/` prove the steps with fake tools, except that the `latin-script` cases run the real `rg` and `jq` on
   fixture repositories, the `skill-mapping` cases the real `git` and `jq`, the `link-cycles` and `claude-md-citations`
-  cases run the real `awk` and `sort` on them, and the `claude-md` cases use a fake `node` as the generator. The
-  allowlist of the `latin-script` step lives under the governed `governance/` directory.
+  cases run the real `awk` and `sort` on them, the `link-anchors` cases the real `awk` and `jq`, and the `claude-md`
+  cases use a fake `node` as the generator.
 - **Not part of it.** Qodana runs separately, through `scripts/qodana.sh` (see [Qodana](#qodana)).
 
 ## Prose and spelling
