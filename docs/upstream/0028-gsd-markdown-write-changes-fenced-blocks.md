@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7119"]
 reported: "2026-12-08"
-updated: "2026-12-13"
+updated: "2026-12-23"
 ---
 
 # UP-0028: GSD's shared Markdown write changes the contents of fenced code blocks
@@ -472,3 +472,11 @@ _Prepared with an AI coding agent; I reviewed and approved the text before posti
 
 - [X] I have reviewed all pasted output for PII (usernames, paths, API keys) and redacted where necessary
 ````
+
+### Upstream changes up to 2026-12-23
+
+Our pull request #7103 merged into `next` on 2026-12-16 and #7040 closed
+([UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)); the issue of this record is unchanged. Next step: the pull
+request for #7119 follows the fingerprint pull request of #7206
+([UP-0034](0034-gsd-claude-md-section-fingerprint.md)), because both change the shared write and
+`src/profile-output.cts`.

@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7129"]
 reported: "2026-12-09"
-updated: "2026-12-13"
+updated: "2026-12-23"
 ---
 
 # UP-0029: GSD generate-claude-md hangs or fails on a FIFO or /dev/stdout output
@@ -504,3 +504,11 @@ _Prepared with an AI coding agent; I reviewed and approved the text before posti
 
 - [X] I have reviewed all pasted output for PII (usernames, paths, API keys) and redacted where necessary
 ````
+
+### Upstream changes up to 2026-12-23
+
+Our pull request #7103 merged into `next` on 2026-12-16 and #7040 closed
+([UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)); the issue of this record is unchanged. Next step: the pull
+request for #7129 follows the one for #7119 ([UP-0028](0028-gsd-markdown-write-changes-fenced-blocks.md)) and is proven
+on macOS and Linux. #7127, cited in this record, is still open
+([UP-0022](0022-gsd-claude-md-link-mode-relative-imports.md)).
