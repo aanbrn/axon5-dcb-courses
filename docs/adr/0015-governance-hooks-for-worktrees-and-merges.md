@@ -145,7 +145,7 @@ only where the file lives.
   confirmation sentence; `governed-hook.sh` the governed-path part of the two hooks of this decision, which reads
   the governed list from the session's tree and matches a path in folded ASCII case; and `hook-paths.sh` the
   reading of a path as written and with its symbolic links followed, by one helper.
-  [ADR-0003](0003-governance-gate-trust-boundary.md) does not require the gate to be self-contained: the library
+  [ADR-0003](0003-governance-gate-trust-boundary.md) does not require the gate to be self-contained: `governed-paths.sh`
   lies under the same governed `scripts/governance/**` and comes from the same tree. `GovernedPaths` in
   build-logic mirrors both the grammar and the matcher.
 - **Protocol.** A hook prints one JSON object with `permissionDecision: "ask"`, or nothing, and exits 0. It never returns

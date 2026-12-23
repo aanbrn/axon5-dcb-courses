@@ -48,16 +48,39 @@ Done in quick task 261223-ksx (2026-12-23) on the branch `gsd/phase-4-hook-proto
   hook (answers, fixed answer, fail-closed EXIT trap, input reading, with the reason prefix and the confirmation
   sentence set by each hook), which all three hooks source; `governed-hook.sh` the governed-path part of the two
   governance hooks; and `hook-paths.sh` the reading of paths. `hook-common.sh` became `governed-hook.sh` by `git mv`.
-- `physical_path` with the only `MAX_LINK_HOPS` serves both file hooks. One answer of the CLAUDE.md hook is stricter: it
-  asks, instead of giving no decision, for a file of any name below a directory that cannot be entered, a call that the
-  tool itself cannot carry out.
+- `physical_path` with the only `MAX_LINK_HOPS` serves both file hooks, and it changed answers of the CLAUDE.md hook.
+  At `b4303b58` a path written with a trailing slash, such as `CLAUDE.md/`, did not count as a CLAUDE.md, and a path
+  through a missing directory or a directory that cannot be entered read as a missing file, so the hook judged the
+  call by its new content alone. Quick task 261223-mxv ran the hooks of `b4303b58` and of this branch over 29 path
+  shapes with thirteen kinds of call each: Edits, MultiEdits and Writes that change, keep, create or remove a managed
+  section, calls whose result the hook cannot compute, and a Write with no content. The edit hook answered as before
+  in every run; the CLAUDE.md hook changed 92 answers, each on a path of one of two kinds:
+  - `physical_path` applies `.`, `..` and trailing slashes, so a path written as `CLAUDE.md/`, `CLAUDE.md//`,
+    `CLAUDE.md/.`, `CLAUDE.md/x/..` or `nope/../CLAUDE.md`, with no directory `nope`, as written or as the target of a
+    symbolic link, now reads the real file, and the hook answers every call on it as the same call on `CLAUDE.md`.
+    Calls that the base let through can now be denied or asked, and calls that it denied by their content can now ask
+    or pass, as they do on `CLAUDE.md`. For example, an Edit that changes a managed section through `CLAUDE.md/` is
+    denied, an Edit with an empty `old_string` on `nope/../CLAUDE.md` asks, and a Write there that keeps the section
+    and changes hand text passes.
+  - `physical_path` fails on a directory that cannot be entered, so the hook asks for every call on a file of any name
+    below one, as its header says it does when it cannot tell what a call changes; the tool cannot carry out such a
+    call either. Calls that the base let through there now ask, and so do calls that it denied by their content, such
+    as a Write that changes a managed section.
+  - No answer allows, no call on these paths passes where the same call on `CLAUDE.md` is denied, and no test case
+    pins these answers.
 - Each hook loads its libraries in one guard that also checks with `declare -F` that the functions it uses are defined,
   so a missing or empty library makes it ask. The load matrix of `test-hook-protocol.sh` proves it in 24 rows.
 - Each hook keeps a copy of the fixed answer above its first `source`, and `test-hook-protocol.sh` keeps every copy equal
-  to the protocol's text. A scratch run with one byte planted in a copy failed on that case only, and a scratch run with
-  the merge hook's function check disabled failed the row of an empty `governed-hook.sh`.
+  to the protocol's text. A scratch run with one byte planted in a copy failed on that case only, and a scratch run
+  with the merge hook's function check disabled failed the row of an empty `governed-hook.sh`.
 - The hook tests pass 63 (edit; its three protocol cases moved verbatim into `test-hook-protocol.sh`), 169 (merge) and
-  67 (CLAUDE.md, one new case), and `test-hook-protocol.sh` passes 43. The CLAUDE.md hook keeps its own `fold`, because a
-  case pins its dependency on `tr`.
+  67 (CLAUDE.md, one new case), and `test-hook-protocol.sh` passes 43. The CLAUDE.md hook keeps its own `fold`, because
+  a case pins its dependency on `tr`.
 - The line numbers of the Problem were re-checked after the units D1, D3 and D4. ADR-0015 records the change. The plan
   and the summary are in `.planning/quick/261223-ksx-split-hook-common-sh-into-a-hook-protoco/`.
+- The verification of 261223-ksx left three findings, which quick task 261223-mxv closed on the same branch: this
+  record of the changed answers, with the header of the CLAUDE.md hook and its reason for a path it cannot resolve
+  brought in line with `physical_path`; an early-exit case in the edit and the merge hook tests like the one of the
+  CLAUDE.md hook test, so removing `install_fail_closed` from either hook fails its test (the two tests now pass 64
+  and 170); and the name `governed-paths.sh` in the "Shared code" bullet of ADR-0015. Its plan and summary are in
+  `.planning/quick/261223-mxv-close-the-three-findings-of-the-261223-k/`.
