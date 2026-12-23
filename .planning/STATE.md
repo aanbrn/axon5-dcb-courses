@@ -206,7 +206,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Register the decision recorder through one function — [todo file](.planning/todos/pending/2026-12-20-register-the-decision-recorder-through-one-function.md)
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
-- [2026-12-20] [ci] Rename apply-github-settings.sh to github-settings.sh with one usage and section list — [todo file](.planning/todos/pending/2026-12-20-rename-apply-github-settings-sh-to-github-settings-sh-with-o.md)
 - [2026-12-20] [tooling] Rename checkClaudeAskRules and cut hook behaviour from GovernanceHooks KDoc — [todo file](.planning/todos/pending/2026-12-20-rename-checkclaudeaskrules-and-cut-hook-behaviour-from-gover.md)
 - [2026-12-20] [tooling] Rename courses.kotlin-library to courses.kotlin-jvm and move its gates out — [todo file](.planning/todos/pending/2026-12-20-rename-courses-kotlin-library-to-courses-kotlin-jvm-and-move.md)
 - [2026-12-20] [docs] Rename docs/performance.md to docs/build-performance.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-performance-md-to-docs-build-performance-md.md)
@@ -609,6 +608,7 @@ Recent decisions affecting current work:
 | 261223-cbg | Write the formatting-tools package list of renovate.json5 once | 2026-12-23 | a6580d49 | .planning/quick/261223-cbg-write-the-formatting-tools-package-list-of-renovate-json5-on |
 | 261223-cbf | Move the branch-name rule out of scripts/governance/check-pr.sh into its own script | 2026-12-23 | 296a2705 | .planning/quick/261223-cbf-move-the-branch-name-rule-out-of-scripts-governance-check-pr |
 | 261223-cbc | Share the GSD installation facts and the main checkout root in one library under scripts/lib | 2026-12-23 | 3f551c0a | .planning/quick/261223-cbc-share-gsd-installation-facts-and-the-main-checkout-root-in-o |
+| 261223-ksh | Rename apply-github-settings.sh to github-settings.sh with one usage text and one section list (work plan unit D4 item 4) | 2026-12-23 | 7e4a96f2 | [261223-ksh-rename-apply-github-settings-sh-to-githu](./quick/261223-ksh-rename-apply-github-settings-sh-to-githu/) |
 | 261223-lxf | Record the upstream events of 2026-12-23: the review of #7127, the maintainer fix #7353 for #7129 and the triage of #889 | 2026-12-23 | bc8c5813 | [261223-lxf-record-the-gsd-upstream-events-of-2026-1](./quick/261223-lxf-record-the-gsd-upstream-events-of-2026-1/) |
 
 ## Deferred Items

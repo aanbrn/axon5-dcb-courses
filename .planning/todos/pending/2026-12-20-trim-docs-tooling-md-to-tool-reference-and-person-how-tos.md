@@ -35,7 +35,7 @@ about other files (`:780-804`, `:806-837`, `:992-998`, `:1010-1018`), and the na
   ADR-0030); `:211-213` a vetting rule that ADR-0014 owns.
 - `:731-778` holds the review criteria of vendored skills, which ADR-0014 names this page as owner of
   (`docs/adr/0014-...md:240`, `:252`); `:999-1009` branch protection notes that ADR-0037 and the header of
-  `scripts/apply-github-settings.sh` own.
+  `scripts/github-settings.sh` own.
 
 And `:992` and `:1010` name `.github/SECURITY.md` and `.github/CONTRIBUTING.md` while both link back
 (`.github/CONTRIBUTING.md:40`), a two-way link (question 3). ADR-0029 audit T-24.
