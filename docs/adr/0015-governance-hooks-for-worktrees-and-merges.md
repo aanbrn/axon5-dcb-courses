@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-24"
+date: "2026-12-23"
 decision-makers: ["repository author (debug session ask-rules-skip-worktree-agents)", "repository author (2026-11-24)"]
 ---
 
@@ -139,14 +139,23 @@ only where the file lives.
   - **Reason.** The reason lists each governed file and each problem once, in the order they were found, with problems
     capped at ten and a count of the rest, so a repeated problem cannot push the governed files or the other problems
     out of the prompt.
-- **Shared code.** `governed-paths.sh` holds the grammar and the glob matcher and is now also sourced by `check-pr.sh`;
-  `hook-common.sh` holds the hook protocol. [ADR-0003](0003-governance-gate-trust-boundary.md) does not require the gate to
-  be self-contained: the library lies under the same governed `scripts/governance/**` and comes from the same tree.
-  `GovernedPaths` in build-logic mirrors both the grammar and the matcher.
+- **Shared code.** `governed-paths.sh` holds the grammar and the glob matcher and is also sourced by `check-pr.sh`.
+  Three files hold what the hooks share, each with one purpose: `hook-protocol.sh` the protocol below, which the
+  CLAUDE.md hook of [ADR-0028](0028-generated-claude-md-sections.md) uses too, with its own reason prefix and
+  confirmation sentence; `governed-hook.sh` the governed-path part of the two hooks of this decision, which reads
+  the governed list from the session's tree and matches a path in folded ASCII case; and `hook-paths.sh` the
+  reading of a path as written and with its symbolic links followed, by one helper.
+  [ADR-0003](0003-governance-gate-trust-boundary.md) does not require the gate to be self-contained: the library
+  lies under the same governed `scripts/governance/**` and comes from the same tree. `GovernedPaths` in
+  build-logic mirrors both the grammar and the matcher.
 - **Protocol.** A hook prints one JSON object with `permissionDecision: "ask"`, or nothing, and exits 0. It never returns
   `allow`, so it only adds prompts; when hooks disagree, Claude Code lets `ask` win over `allow`. An EXIT trap turns any
   unexpected failure into an ask, a missing `jq` gets a fixed JSON answer, and an input, list, ref, manifest or directory
   that cannot be resolved is an ask with the reason. The scripts run under bash 3.2, the first bash on the macOS `PATH`.
+  Each hook keeps a copy of the fixed answer of `hook-protocol.sh` above its first `source`, so it asks even when the
+  shared files cannot be loaded. It loads them in one guard that also checks that the functions it uses are
+  defined, so a missing or empty file makes it ask too. `test-hook-protocol.sh` keeps every copy equal to the
+  protocol's text. The deny answer of the protocol serves only the CLAUDE.md hook.
 - **Registration.** `.claude/settings.json` registers each hook in exec form, `"command": "bash"` with
   `"args": ["${CLAUDE_PROJECT_DIR}/scripts/governance/<hook>.sh"]`, and with `"onFailure": "block"`, so a hook that cannot
   start or times out blocks the call instead of letting it through. `${CLAUDE_PROJECT_DIR}` is the directory the session
@@ -243,6 +252,10 @@ only where the file lives.
   spelling of the directory and for a symbolic link into the main checkout. The merge hook's cases cover the shell
   option clusters, wrapper option clusters, `--attr-source`, the repository variables, brace expansion, the moved refs
   and the deduplicated reasons.
+- `scripts/governance/test-hook-protocol.sh` runs the answers, the EXIT trap and the fixed answer of the protocol.
+  It compares the copy of the fixed answer in each hook with the protocol's text byte for byte and checks that the
+  copy stands above the hook's first `source`, on planted changes too. It also runs each hook with every library
+  that the hook loads missing, and with each guarded library empty, and requires the fixed answer.
 - `scripts/test-doctor.sh` covers the `git` check of `scripts/doctor.sh` with an older version, the minimum and a
   version that cannot be read, and the `--ci` skip.
 - Live check: with the hooks registered, a worktree subagent's Write to a governed path of its own worktree passes
@@ -259,3 +272,7 @@ only where the file lives.
 - Revisit when Claude Code anchors project rules at a subagent's worktree, which would make the edit hook redundant, when
   GSD or Claude Code brings agent worktree work into the main checkout by a means other than `git merge`, or when agent
   worktrees run sessions that load their own project settings.
+- Update of 2026-12-23 (quick task 261223-ksx): no decision changed. The hook protocol moved into
+  `hook-protocol.sh`, which all three hooks source, the CLAUDE.md hook included; the governed-path part into
+  `governed-hook.sh`; and the reading of paths, with one helper that follows symbolic links, into `hook-paths.sh`
+  ([ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md), rules 1 and 2).
