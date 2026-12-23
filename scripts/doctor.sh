@@ -912,8 +912,8 @@ check_codex() {
 
 # The only place the minimum git version lives. It is the git release the governance hooks need (ADR-0015):
 # scripts/governance/ask-governed-edit.sh calls `git worktree list --porcelain -z` (git 2.36), and
-# `git rev-parse --path-format=absolute` (git 2.31) is in scripts/lib/main-checkout.sh, which that hook, this script and
-# the claude-md step source. On an older git the edit hook fails closed and asks for every edit.
+# `git rev-parse --path-format=absolute` (git 2.31) is in scripts/lib/main-checkout.sh, which that hook and this script
+# source. On an older git the edit hook fails closed and asks for every edit.
 readonly GIT_MIN_VERSION=2.36.0
 
 # git (local only, AIDEV-08): the installed git supports the calls of the governance hooks. A missing git, an older
