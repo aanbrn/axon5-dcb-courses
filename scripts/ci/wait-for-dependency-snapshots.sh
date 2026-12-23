@@ -20,9 +20,9 @@
 # both are fine it sends the header with a blank value or leaves it out.
 #
 # The decision per poll, in this order:
-#   1. the answer is not usable: a failing `gh` call (the helper below says why it is one failed attempt), an answer
-#      without a 2xx status line or without the blank line that ends the headers, or a body that is not a JSON array:
-#      keep waiting, because a failed read must never read as "no warning";
+#   1. the answer is not usable: a failing `gh` call (scripts/ci/github-api-poll.sh says why), an answer without a 2xx
+#      status line or without the blank line that ends the headers, or a body that is not a JSON array: keep waiting,
+#      because a failed read must never read as "no warning";
 #   2. the snapshot-warnings header has a value that is not blank: keep waiting;
 #   3. otherwise both commits have a snapshot: done, exit 0.
 # The name of the header is compared without regard to case, and a value of only spaces and tabs counts as blank, as the
@@ -41,7 +41,7 @@
 #   HEAD_SHA                          the full lowercase commit id of the head of the pull request
 #   GH_TOKEN                          needs `contents: read`
 #   DEPENDENCY_SNAPSHOT_ATTEMPTS      number of polls, a positive integer, default 180
-#   DEPENDENCY_SNAPSHOT_POLL_SECONDS  seconds between two polls, a non-negative integer, default 10 (the tests use 0)
+#   DEPENDENCY_SNAPSHOT_POLL_SECONDS  seconds between two polls, a non-negative integer, default 10
 #
 # The default bound is 180 polls 10 seconds apart, 30 minutes, which is at least the 20 + 10 minutes of the timeouts of
 # the two jobs of the submission workflow, so a submission that GitHub still lets run is never cut off. The runs of that

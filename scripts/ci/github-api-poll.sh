@@ -4,9 +4,9 @@
 # after `set -euo pipefail`, by the absolute path of the sourcing script's own directory and never by a bare name,
 # which bash would look up on PATH. It sets no shell options.
 #
-# A caller may call poll_configure, poll_until and poll_report, and may read POLL_NAME, POLL_ATTEMPTS, POLL_WORK and
-# the patterns POLL_REPO_PATTERN, POLL_SHA_PATTERN, POLL_POSITIVE_PATTERN and POLL_NUMBER_PATTERN. Its decide function
-# sets POLL_STATE. Every global and function of this file starts with POLL_ or poll_.
+# A caller may call poll_configure, poll_until and poll_report, may read POLL_NAME, POLL_ATTEMPTS, POLL_STATE,
+# POLL_WORK and the patterns POLL_REPO_PATTERN, POLL_SHA_PATTERN, POLL_POSITIVE_PATTERN and POLL_NUMBER_PATTERN, and
+# sets POLL_STATE in its decide function. Every global and function of this file starts with POLL_ or poll_.
 #
 # Input. poll_configure checks GITHUB_REPOSITORY (owner/name), the commit ids, GH_TOKEN (read by `gh`, never printed)
 # and the two bounds before any `gh` call, because the values reach the API path or the loop bounds. A bad value ends

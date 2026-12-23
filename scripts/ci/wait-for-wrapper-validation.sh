@@ -20,22 +20,21 @@
 #   1. some run completed with the conclusion success: done, exit 0 (Scorecard's own rule, other runs do not matter);
 #   2. at least one run exists and every run completed, none with success: warn, exit 0;
 #   3. otherwise keep waiting: no run yet, or a run that has not completed.
-# An answer that is not a JSON object with a `workflow_runs` array counts as one failed attempt, as a failing `gh` call
-# does.
+# An answer that is not a JSON object with a `workflow_runs` array counts as one failed attempt.
 #
 # The input checks, the handling of a failing `gh` call, the attempt loop, the temporary directory and the annotation
 # follow the shared contract in the header of scripts/ci/github-api-poll.sh.
 #
 # Usage: wait-for-wrapper-validation.sh (no arguments)
 #
-# Output discipline: a line of this script carries only fixed text, the validated commit id, counts that jq computed and
-# a run id that matched POLL_NUMBER_PATTERN. Nothing from the API answer reaches the log.
+# Output discipline: a line of this script carries only fixed text, the validated commit id, counts, a run id that
+# matched POLL_NUMBER_PATTERN and the HTTP status that the helper reduces. Nothing from the API answer reaches the log.
 #
 # Environment:
 #   GITHUB_SHA                       the full lowercase commit id whose validation is awaited (set by the runner)
 #   GH_TOKEN                         needs `actions: read`
 #   WRAPPER_VALIDATION_ATTEMPTS      number of polls, a positive integer, default 60
-#   WRAPPER_VALIDATION_POLL_SECONDS  seconds between two polls, a non-negative integer, default 10 (the tests use 0)
+#   WRAPPER_VALIDATION_POLL_SECONDS  seconds between two polls, a non-negative integer, default 10
 #
 # Exit codes: 0 a run succeeded, or every run completed without success; 1 no conclusive state within the attempts, or
 # bash cannot load the helper; 2 invalid input.
