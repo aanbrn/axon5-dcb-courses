@@ -22,3 +22,9 @@ is published (the last of the three offered fixes).
 
 Implement the maintainers' ruling on `next` (the `offer_next` question in `map-codebase.md` and the fallback text that
 promises population), and publish through the steps of ADR-0030 with the author's approval before anything is posted.
+
+## Condition changed (2026-12-23)
+
+trek-e opened open-gsd/gsd-core#7353 for #7129 on 2026-12-23 (UP-0029), so our own pull request for #7129 is not sent
+and its todo is closed. This todo keeps the order of our offered fixes: it follows the pull request for #7119, unit UG5
+after unit UG3 of the work plan, and stays pending until its pull request is published.

@@ -630,7 +630,8 @@ waits for #7353 to merge and ship
 
 - Todo: "Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh".
 - Scope: the ruling of 2026-12-12 as `docs/upstream/0027-gsd-map-codebase-claude-md-not-refreshed.md` records it.
-- Files: the clone, UP-0027. Depends on: UG4 published (and #7103 merged, met on 2026-12-16). Size M. No label. ~0.8M.
+- Files: the clone, UP-0027. Depends on: UG3 published, the order of the todos, because the maintainer did UG4 with
+  #7353 (and #7103 merged, met on 2026-12-16). Size M. No label. ~0.8M.
 
 **UG6. Quick: Resume the embed-mode fix pull request for open-gsd/gsd-core#7038**
 
@@ -668,7 +669,7 @@ waits for #7353 to merge and ship
 | Adopt the Feature-Sliced Design skill and the frontend agent skills | feature-sliced/skills gains a licence (and the frontend phase starts) |
 | A2 GSD feature request for a `quick --validate` default | Published as open-gsd/gsd-core#7297 on 2026-12-20 and approved on 2026-12-22 with one boolean key (UP-0036): the pull request is unit UG7, then the maintainers' review of it |
 | The keep-on-mismatch proposal of UP-0034 (without `--auto`, keep a section whose fingerprint does not match) | The maintainers' review of the fingerprint pull request of UG2 |
-| G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22: Axoniq's answer on #889 |
+| G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22 and triaged on 2026-12-23 for Release 5.6.0 with no question to answer (UP-0037): an Axoniq Framework release that contains the fix, by the Removal criteria of UP-0037 |
 | H2 UP-0015 forum topic | Published as Axoniq forum topic 6872 on 2026-12-22: Axoniq's answer on topic 6872 |
 
 The GSD pull requests are the units of the section "Upstream units for GSD", and once one is published its maintainers'
