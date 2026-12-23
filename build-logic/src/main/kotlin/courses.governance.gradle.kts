@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: MIT
-import io.github.aanbrn.courses.buildlogic.ComposeVersions
-import io.github.aanbrn.courses.buildlogic.governance.AdrCheck
+import io.github.aanbrn.courses.buildlogic.buildscripts.BuildScriptLintCheck
+import io.github.aanbrn.courses.buildlogic.daemonjvm.DaemonJvmConsistencyCheck
+import io.github.aanbrn.courses.buildlogic.documents.AdrCheck
+import io.github.aanbrn.courses.buildlogic.documents.PrTemplateCheck
+import io.github.aanbrn.courses.buildlogic.documents.ToolingTableCheck
+import io.github.aanbrn.courses.buildlogic.documents.UpstreamRecordCheck
+import io.github.aanbrn.courses.buildlogic.generatedfiles.GeneratedFileCheck
 import io.github.aanbrn.courses.buildlogic.governance.AskRulesCheck
-import io.github.aanbrn.courses.buildlogic.governance.BuildScriptLintCheck
 import io.github.aanbrn.courses.buildlogic.governance.ConfigPolicyCheck
-import io.github.aanbrn.courses.buildlogic.governance.DaemonJvmConsistencyCheck
-import io.github.aanbrn.courses.buildlogic.governance.GeneratedFileCheck
-import io.github.aanbrn.courses.buildlogic.governance.ImageReferenceCheck
-import io.github.aanbrn.courses.buildlogic.governance.PrTemplateCheck
-import io.github.aanbrn.courses.buildlogic.governance.QodanaProfileCheck
-import io.github.aanbrn.courses.buildlogic.governance.ToolingTableCheck
-import io.github.aanbrn.courses.buildlogic.governance.UpstreamRecordCheck
+import io.github.aanbrn.courses.buildlogic.images.ComposeVersions
+import io.github.aanbrn.courses.buildlogic.images.ImageReferenceCheck
 import io.github.aanbrn.courses.buildlogic.licences.NoticeCheck
+import io.github.aanbrn.courses.buildlogic.qodana.QodanaProfileCheck
 import org.gradle.api.artifacts.VersionCatalogsExtension
 
 // Repository governance checks (D-13): cacheable build-logic tasks wired into `check`, so a local
