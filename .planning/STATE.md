@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-23T11:25:38.060Z"
+last_updated: "2026-12-23T17:33:08.563Z"
 last_activity: 2026-12-23
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: eedde93f9677baf7c9b5c85eaecb51b559276fd8
+state_head: c444ae28a5aaa01737a32e4b122295e48abfd047
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-23 - Completed quick task 261223-mxv: Close the three findings of the hook protocol verification
+Last activity: 2026-12-24 - Completed quick task 261223-ojb: Answer the question of smcvb on #5421: rewrite the opt-in issue around both kinds of value-class ids and relate it to #3761
 
 Progress: [██░░░░░░░░] 23%
 
@@ -612,6 +612,7 @@ Recent decisions affecting current work:
 | 261223-ksx | Split hook-common.sh into a shared hook protocol, one link helper and the governed-path part (work plan unit D5) | 2026-12-23 | 5adcf18e | [261223-ksx-split-hook-common-sh-into-a-hook-protoco](./quick/261223-ksx-split-hook-common-sh-into-a-hook-protoco/) |
 | 261223-lxf | Record the upstream events of 2026-12-23: the review of #7127, the maintainer fix #7353 for #7129 and the triage of #889 | 2026-12-23 | bc8c5813 | [261223-lxf-record-the-gsd-upstream-events-of-2026-1](./quick/261223-lxf-record-the-gsd-upstream-events-of-2026-1/) |
 | 261223-mxv | Close the three findings of the hook protocol verification | 2026-12-23 | eedde93f | [261223-mxv-close-the-three-findings-of-the-261223-k](./quick/261223-mxv-close-the-three-findings-of-the-261223-k/) |
+| 261223-ojb | Answer the question of smcvb on #5421: rewrite the opt-in issue around both kinds of value-class ids and relate it to #3761 | 2026-12-24 | 9249ffbd | [261223-ojb-answer-the-maintainer-s-question-on-the-](./quick/261223-ojb-answer-the-maintainer-s-question-on-the-/) |
 
 ## Deferred Items
 
