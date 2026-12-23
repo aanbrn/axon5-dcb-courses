@@ -38,8 +38,9 @@ HEALTHY_TOOLS='{
 # Every fake is reached through the file or fixture named below; remove a fake to simulate a missing command.
 make_env() {
   local dir=$1
-  mkdir -p "$dir/repo/scripts" "$dir/home" "$dir/bin"
+  mkdir -p "$dir/repo/scripts/lib" "$dir/home" "$dir/bin"
   cp "$DOCTOR" "$dir/repo/scripts/doctor.sh"
+  cp "$SCRIPT_DIR/lib/gsd.sh" "$SCRIPT_DIR/lib/main-checkout.sh" "$dir/repo/scripts/lib/"
   printf 'min_version = "2026.11.11"\n\n[tools]\njq = "1.8.2"\nshfmt = "3.14.1"\n' >"$dir/repo/mise.toml"
   printf '%s\n' "$HEALTHY_TOOLS" >"$dir/mise-tools.json"
 
@@ -120,11 +121,13 @@ cat "$FAKE_DIR/codex-version"
 FAKE
   # `node <gsd-tools> capability list --scope project --json` prints the file `capability-list.json` (written by
   # write_capability_list) and `loop render-hooks ship:pre --raw` the file `render-hooks.json` (written by add_capability);
-  # `node-fails` makes every call exit 1, and `render-hooks-fails` only the render-hooks call.
+  # `node-fails` makes every call exit 1, and `render-hooks-fails` only the render-hooks call. Every call appends the
+  # names of its exported variables that start with GSD_ to `node-env`.
   echo '[]' >"$dir/capability-list.json"
   echo '{"point": "ship:pre", "activeHooks": []}' >"$dir/render-hooks.json"
   cat >"$dir/bin/node" <<'FAKE'
 #!/usr/bin/env bash
+compgen -e GSD_ >>"$FAKE_DIR/node-env"
 [[ -e $FAKE_DIR/node-fails ]] && exit 1
 case "$*" in
 *"capability list --scope project --json") cat "$FAKE_DIR/capability-list.json" ;;
@@ -493,6 +496,17 @@ touch "$ENV/node-fails"
 run_doctor "$ENV"
 assert_code "capability list fails" 0
 assert_out "capability list fails" "^warn  gsd-capabilities: GSD cannot list the project capabilities"
+assert_out "capability list fails" \
+  "^      fix: node \\.claude/gsd-core/bin/gsd-tools\\.cjs capability list --scope project --json$"
+
+# A constant of scripts/lib/gsd.sh keeps no export that the caller's environment gave its name.
+fresh
+add_capability "$ENV" reconcile-knowledge
+add_gsd_tools "$ENV"
+EXTRA_ENV='GSD_TOOLS=leak GSD_PACKAGE=leak GSD_PIN_FILE=leak'
+run_doctor "$ENV"
+assert_equals "the GSD constants of scripts/lib/gsd.sh do not reach the GSD tools that doctor starts" "" \
+  "$(cat "$ENV/node-env" 2>/dev/null || echo "node never ran")"
 
 # The list is not a JSON array: warns.
 fresh
@@ -692,6 +706,24 @@ run_doctor "$ENV"
 assert_code "garbage pin" 1
 assert_out "garbage pin" "^fail  gsd: governance/gsd-version must hold one version such as 1\\.2\\.3"
 assert_no_out "garbage pin" "echo ?x"
+
+# The pin is the whole file, as the claude-md step and CI read it, so a second line is no pin even when the first one is
+# the installed version.
+fresh
+printf '1.22.0\n1.23.0\n' >"$ENV/repo/governance/gsd-version"
+run_doctor "$ENV"
+assert_code "pin of two lines" 1
+assert_out "pin of two lines" "^fail  gsd: governance/gsd-version must hold one version such as 1\\.2\\.3"
+
+# A copy of doctor.sh that lacks one of its libraries never goes on without it.
+for library in gsd.sh main-checkout.sh; do
+  fresh
+  rm "$ENV/repo/scripts/lib/$library"
+  run_doctor "$ENV"
+  assert_code "doctor without $library" 1
+  assert_out "doctor without $library says cannot load scripts/lib/$library" \
+    "^doctor\\.sh: cannot load scripts/lib/$library$"
+done
 
 fresh
 rm "$ENV/repo/.claude/gsd-file-manifest.json"

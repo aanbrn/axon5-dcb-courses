@@ -21,6 +21,9 @@ export LC_ALL=C
 
 # shellcheck source=/dev/null
 source "$(dirname -- "${BASH_SOURCE[0]}")/governed-paths.sh"
+# The path of the GSD pin, which never_exempt_reason names, comes from the library of the GSD installation facts.
+# shellcheck source=/dev/null
+source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/gsd.sh"
 
 readonly APPROVAL_LABEL="governance-approved"
 readonly BOT_AUTHOR="renovate[bot]"
@@ -84,7 +87,7 @@ has_label() {
 # ADR-0041 gives why these pins never take the exemption, and ADR-0018 why the Axon Framework plugin is pinned.
 never_exempt_reason() {
   case ${1:-} in
-  governance/gsd-version)
+  "$GSD_PIN_FILE")
     echo "a GSD release replaces the hooks that run in the maintainer's Claude Code session"
     ;;
   .qodana/axon-plugin.properties)
