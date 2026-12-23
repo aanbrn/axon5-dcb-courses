@@ -12,8 +12,10 @@ files:
 
 Quick planners repeatedly write `<verify>` blocks that exit 0 although a gate failed. Two shapes: the block ends with
 a git listing, so the status of the listing wins; or an empty value is compared numerically in zsh, where
-`test "" -eq 0` is true (confirmed on 2026-12-23; bash gives an error instead). The verifiers of quick batch 261223-cbb
-reported that the plan checker sent four of its five plans back for this; the checker's output is not in the tree.
+`test "" -eq 0` is true (confirmed on 2026-12-23; bash gives an error instead). In quick batch 261223-cbb all five
+plans went back to their planners for one of these shapes before dispatch: 261223-cbc, cbe, cbf and cbg for blocks
+ending in a listing, 261223-cbd for zsh empty-value gates (seen by the orchestrating session; the plan checker's output
+is not kept in the tree).
 
 GSD already gives planners some shell rules (`.claude/gsd-core/references/planner-guidance.md`, rules R3 to R6 for
 `verify.plan-structure`; R5 recommends `test "$n" -eq 0`, which passes on an empty `$n` in zsh). Those are installed
