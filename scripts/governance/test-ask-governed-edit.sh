@@ -301,5 +301,17 @@ no_root_lib_output=$(env -i PATH="$PATH" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_C
 check "a hook without scripts/lib/main-checkout.sh asks" ask 'could not load its shared scripts' "$no_root_lib_code" \
   "$no_root_lib_output"
 
+# A copy of the hook that exits right after it installs its fail-closed trap: an undecided exit becomes an ask.
+UNDECIDED="$TMP/undecided/governance/ask-governed-edit.sh"
+mkdir -p "$TMP/undecided/governance" "$TMP/undecided/lib"
+cp "$SCRIPT_DIR/hook-protocol.sh" "$SCRIPT_DIR/governed-paths.sh" "$SCRIPT_DIR/governed-hook.sh" \
+  "$SCRIPT_DIR/hook-paths.sh" "$TMP/undecided/governance/"
+cp "$SCRIPT_DIR/../lib/main-checkout.sh" "$TMP/undecided/lib/"
+awk '{ print } /^install_fail_closed$/ { print "exit 3" }' "$HOOK" >"$UNDECIDED" 2>/dev/null || : >"$UNDECIDED"
+undecided_output=$(env -i PATH="$PATH" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+  CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$UNDECIDED" \
+  <<<"$(edit_input Edit "$REPO/docs/readme.md")" 2>/dev/null) && undecided_code=0 || undecided_code=$?
+check "a copy that exits early asks and names the status" ask 'exit status 3' "$undecided_code" "$undecided_output"
+
 echo "$passed passed, $failed failed"
 [[ $failed -eq 0 ]]
