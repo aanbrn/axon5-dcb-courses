@@ -10,6 +10,8 @@ files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyNodeVersion.kt:2
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/ContainerImageArguments.kt:2
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/
+completed: 2026-12-23
+status: completed
 ---
 
 ## Problem
@@ -30,3 +32,12 @@ name the packages it creates.
 Verification: `./gradlew :build-logic:check` (detekt, Dokka, unit and functional tests, run in its lanes) and the root
 `check` with the configuration cache and isolated projects; `scripts/qodana.sh`; `PackageCycleArchitectureTest` of
 `:code-rules` (no ring). Size M.
+
+## Outcome
+
+Done in quick task 261223-axb (2026-12-23) on branch `gsd/phase-4-buildlogic-packages`. The task classes now live in one
+package per concern: `buildscripts`, `coverage`, `daemonjvm`, `detekt`, `diagrams`, `documents`, `formatting`,
+`generatedfiles`, `governance`, `images`, `licences`, `qodana` and `testfixtures`, and the root package keeps only the
+shared helpers. `images` replaced the proposed `compose`, because only `ComposeVersions` is about Compose and what it
+shares with `ContainerImageArguments` and `ImageReferenceCheck` is the container images of the version catalog. The
+functional tests moved along, and the governed list keeps the same files governed.

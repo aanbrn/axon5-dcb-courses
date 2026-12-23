@@ -7,14 +7,14 @@ files:
   - governance/governed-paths.txt:3-8
   - governance/governed-paths.txt:24-27
   - governance/governed-paths.txt:36-41
-  - governance/governed-paths.txt:220-224
+  - governance/governed-paths.txt:216-220
   - docs/adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md:51-61
 ---
 
 ## Problem
 
 `governance/governed-paths.txt` restates the scope boundary of ADR-0041 (`:24-27` against `docs/adr/0041-...md:51-55`),
-states the `courses.kotlin-library` rule twice (`:36-41`, `:220-224`) and again as ADR-0041 does (`:57-61`), and lists
+states the `courses.kotlin-library` rule twice (`:36-41`, `:216-220`) and again as ADR-0041 does (`:57-61`), and lists
 its consumers (`:3-8`), links that point back to users. This breaks questions 2 and 3 of ADR-0029. ADR-0029 audit T-42.
 
 ## Solution
