@@ -241,6 +241,7 @@ Recent decisions affecting current work:
 - [2026-12-22] [tooling] Make the shell tests pass under Homebrew bash — [todo file](.planning/todos/pending/2026-12-22-make-the-shell-tests-pass-under-homebrew-bash.md)
 - [2026-12-23] [docs] Cite the ADR template for the Coming from aggregates rule in the DOC-03 roadmap row — [todo file](.planning/todos/pending/2026-12-23-cite-the-adr-template-for-the-coming-from-aggregates-rule-in.md)
 - [2026-12-23] [testing] Give the shell tests one isolation harness and reject an inherited PATH — [todo file](.planning/todos/pending/2026-12-23-give-the-shell-tests-one-isolation-harness-and-reject-an-inh.md)
+- [2026-12-23] [docs] Keep the meaning rule of ADR-0044 only in ADR-0044 — [todo file](.planning/todos/pending/2026-12-23-keep-the-meaning-rule-of-adr-0044-only-in-adr-0044.md)
 - [2026-12-23] [ci] Rename check-pr.sh after the governed-file rule it holds — [todo file](.planning/todos/pending/2026-12-23-rename-check-pr-sh-after-the-governed-file-rule-it-holds.md)
 - [2026-12-23] [tooling] Stop the shared shell libraries from naming the scripts that load them — [todo file](.planning/todos/pending/2026-12-23-stop-the-shared-shell-libraries-from-naming-the-scripts-that.md)
 - [2026-12-23] [ci] Validate renovate.json5 as a repository config in the renovate lint step — [todo file](.planning/todos/pending/2026-12-23-validate-renovate-json5-as-a-repository-config-in-the-renova.md)
