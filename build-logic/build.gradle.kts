@@ -16,14 +16,29 @@ dependencies {
     implementation(libs.dokka.gradle.plugin)
     implementation(libs.kover.gradle.plugin)
     implementation(libs.cyclonedx.gradle.plugin)
-    // The compiler front end is compile-only: a second Kotlin compiler on the plugin classpath can clash with the
-    // embedded one of Gradle and with the Kotlin Gradle plugin. Its runtime is the per-module configuration that
-    // `courses.kotlin-library` puts on the classpath of the isolated worker alone.
-    compileOnly(libs.kotlin.compiler.embeddable)
     // UPSTREAM: UP-0008 Gradle exposes no typed `libs` accessor to precompiled script plugins (gradle/gradle#15383).
     // Required for the typed `libs` accessor inside precompiled script plugins.
     implementation(files(libs.javaClass.superclass.protectionDomain.codeSource.location))
 }
+
+// The compiler front end of the stale-suppression worker is for compiling alone: a second Kotlin compiler on the
+// plugin classpath can clash with the embedded one of Gradle and with the Kotlin Gradle plugin, so its runtime is the
+// per-module configuration that `courses.kotlin-library` puts on the classpath of the isolated worker. It is not
+// `compileOnly` either. The `kotlin-dsl` plugin generates the accessors of the precompiled script plugins in a build of
+// its own, which loads the main classpath as it was when that plugin applied, and the Kotlin Gradle plugin of that
+// build warns when it finds a compiler there. The addition to the source set below reaches the compilation, detekt and
+// the IDE, and not that build. It goes first, because the jar of the Kotlin Gradle plugin carries copies of some
+// compiler classes built against relocated types. Not transitive: the Kotlin libraries stay the ones of `kotlin-dsl`.
+val suppressionCompiler =
+    configurations.register("suppressionCompiler") {
+        description = "The Kotlin compiler front end that the stale-suppression worker compiles against."
+        isCanBeConsumed = false
+        isTransitive = false
+    }
+
+dependencies { suppressionCompiler(libs.kotlin.compiler.embeddable) }
+
+sourceSets.main { compileClasspath = files(suppressionCompiler) + compileClasspath }
 
 // build-logic follows the module rule that compiler warnings are errors (INFRA-12). The project-level convention
 // reaches every compilation: main with the bodies of the precompiled script plugins, test and functionalTest. The
