@@ -31,7 +31,7 @@ editorconfig-checker = "4.0.2"
 # official aqua packages `aqua:vale-cli/vale` and `aqua:crate-ci/typos`. Newest releases at least seven
 # days old at pinning time.
 typos = "1.53.0"
-vale = "3.31.0"
+vale = "3.32.0"
 # ripgrep decides the latin-script step of scripts/lint.sh. The Unicode tables that decide it are built into the
 # binary, so the pin fixes the verdict on every machine. Explicit aqua backend, like actionlint and taplo. Newest
 # release at least seven days old at pinning time.
@@ -57,5 +57,5 @@ gh = "2.107.0"
 # Shared MCP servers for Claude Code (AIDEV-04), started by `.mcp.json` through `mise x --`.
 # Approved by the author with these exact versions (newest releases at least seven days old at
 # planning time); Renovate proposes updates without automerge.
-"npm:@upstash/context7-mcp" = "4.9.9"
+"npm:@upstash/context7-mcp" = "4.9.11"
 "npm:@playwright/mcp" = "0.0.87"
