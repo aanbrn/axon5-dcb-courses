@@ -70,9 +70,9 @@ Done in quick task 261223-ksx (2026-12-23) on the branch `gsd/phase-4-hook-proto
     pins these answers.
 - Each hook loads its libraries in one guard that also checks with `declare -F` that the functions it uses are defined,
   so a missing or empty library makes it ask. The load matrix of `test-hook-protocol.sh` proves it in 24 rows.
-- Each hook keeps a copy of the fixed answer above its first `source`, and `test-hook-protocol.sh` keeps every copy equal
-  to the protocol's text. A scratch run with one byte planted in a copy failed on that case only, and a scratch run
-  with the merge hook's function check disabled failed the row of an empty `governed-hook.sh`.
+- Each hook keeps a copy of the fixed answer above its first `source`, and `test-hook-protocol.sh` keeps every copy
+  equal to the protocol's text. A scratch run with one byte planted in a copy failed on that case only, and a scratch
+  run with the merge hook's function check disabled failed the row of an empty `governed-hook.sh`.
 - The hook tests pass 63 (edit; its three protocol cases moved verbatim into `test-hook-protocol.sh`), 169 (merge) and
   67 (CLAUDE.md, one new case), and `test-hook-protocol.sh` passes 43. The CLAUDE.md hook keeps its own `fold`, because
   a case pins its dependency on `tr`.
