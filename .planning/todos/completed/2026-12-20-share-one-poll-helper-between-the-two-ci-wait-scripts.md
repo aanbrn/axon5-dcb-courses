@@ -20,3 +20,12 @@ Create `scripts/ci/github-api-poll.sh` with the shared helpers and the poll skel
 
 Verification: both scripts' shell tests (`env -i`); `mise x -- scripts/lint.sh`; the CI jobs that run them stay green.
 Size S.
+
+## Outcome
+
+Done in quick task 261223-cbd (2026-12-23) of batch 261223-cbb on the branch `gsd/phase-4-script-cohesion`.
+`scripts/ci/github-api-poll.sh` owns the input checks, the `gh` call with its HTTP-status reduction, the attempt loop,
+the temporary directory and the annotation. The two wait scripts keep their endpoint, bound, decision and messages.
+Their shell tests kept every base line, gained cases that pin the wait between attempts and the whole message of every
+input check, and passed with the same counts (131 and 167) against the base scripts and the moved code. The plan and the
+summary are in `.planning/quick/261223-cbd-share-one-poll-helper-between-the-two-ci-wait-scripts-script/`.

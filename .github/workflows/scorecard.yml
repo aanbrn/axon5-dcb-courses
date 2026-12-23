@@ -44,7 +44,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       actions: read # list the runs of the Gradle wrapper validation workflow
-      contents: read # check out the wait script
+      contents: read # check out the wait script and the helper it sources, scripts/ci/github-api-poll.sh
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

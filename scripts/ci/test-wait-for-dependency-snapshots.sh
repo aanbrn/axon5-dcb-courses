@@ -6,6 +6,7 @@
 # compare endpoint of the dependency graph. The guard cases read the real workflow files and prove the wiring that the
 # wait depends on: `ci-success` needs the review job, the review job waits before it reviews, the submission workflow
 # runs for pull requests, and only its `submit` job holds a write token and runs no code of the repository.
+# The last cases run the script in the environment of the Build Rules of .claude/CLAUDE.md, with a fake sleep.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -455,6 +456,95 @@ expect "submission: generate holds contents read only" \
   not job_matches "$SUBMISSION" generate ': write'
 expect "submission: a fork pull request is skipped by a condition on the head repository" \
   job_matches "$SUBMISSION" generate '^    if: .*github\.event\.pull_request\.head\.repo\.full_name == github\.repository'
+
+# The tools that the script, its helper and the fakes run, as links in a directory of their own, so the cases below
+# start the script with a PATH that holds nothing else. There are two sources: a system tool comes from /usr/bin and
+# /bin only, because a shell can put a stand-in first on PATH (an rm guard that runs the next rm on PATH), which must
+# never become a link, and jq comes from the caller's PATH, where mise puts the pinned version.
+TOOLS="$TMP/tools"
+mkdir -p "$TOOLS"
+for tool in awk bash cat dirname env jq mktemp rm; do
+  search=/usr/bin:/bin
+  if [[ $tool == jq ]]; then
+    search=$PATH
+  fi
+  found=$(PATH=$search && command -v "$tool") || found=''
+  if [[ $found != /* ]]; then
+    echo "test-wait-for-dependency-snapshots: $tool not found" >&2
+    exit 1
+  fi
+  ln -s "$found" "$TOOLS/$tool"
+done
+
+# A fake sleep, in a directory of its own, so the cases above keep the real one. Every call appends one line to
+# $FAKE_DIR/sleep.log: the number of gh calls so far and the arguments of the sleep.
+mkdir -p "$TMP/fake-sleep"
+cat >"$TMP/fake-sleep/sleep" <<'FAKE'
+#!/usr/bin/env bash
+set -u
+count=0
+if [[ -f $FAKE_DIR/count ]]; then
+  count=$(<"$FAKE_DIR/count")
+fi
+echo "$count $*" >>"$FAKE_DIR/sleep.log"
+FAKE
+chmod +x "$TMP/fake-sleep/sleep"
+
+# run_wait_isolated [VAR=value ...]: runs the real wait script as run_wait does, but in the environment of the Build
+# Rules: the PATH holds the fake sleep, the fake gh and the linked tools and nothing after them. It sets no interval, so
+# a case sees the script's own default. A case's assignment wins over a default of the same name. Sets OUT (standard
+# error alone) and CODE, and keeps standard output in $FAKE_DIR/stdout.
+run_wait_isolated() {
+  local -a assignments=(
+    "GITHUB_REPOSITORY=octo/repo"
+    "BASE_SHA=$BASE"
+    "HEAD_SHA=$HEAD"
+    "GH_TOKEN=fake-token"
+    "FAKE_DIR=$FAKE_DIR"
+    "PATH=$TMP/fake-sleep:$TMP/bin:$TOOLS"
+    "HOME=$TMP"
+    "TMPDIR=$TMP"
+  )
+  CODE=0
+  OUT=$(env -i "${assignments[@]}" "$@" "$WAIT" 2>&1 >"$FAKE_DIR/stdout") || CODE=$?
+}
+
+stderr_is() { [[ $OUT == "$1" ]]; }
+stdout_is_empty() { [[ ! -s $FAKE_DIR/stdout ]]; }
+# sleeps_are <text>: the log of the fake sleep is exactly the text.
+sleeps_are() { [[ $(cat "$FAKE_DIR/sleep.log" 2>/dev/null) == "$1" ]]; }
+
+# 12. The wait between attempts: the default interval, or the one of the script's own variable, after every attempt but
+# the last.
+new_case
+answer 1 'Tm8gc25hcHNob3Rz' '[]'
+run_wait_isolated DEPENDENCY_SNAPSHOT_ATTEMPTS=3
+expect "default interval: exits 1 after the attempts" exit_code_is 1
+expect "default interval: calls gh once per attempt" calls_is 3
+expect "default interval: waits 10 seconds between attempts and not after the last" sleeps_are $'1 10\n2 10'
+new_case
+answer 1 'Tm8gc25hcHNob3Rz' '[]'
+run_wait_isolated DEPENDENCY_SNAPSHOT_ATTEMPTS=3 DEPENDENCY_SNAPSHOT_POLL_SECONDS=7
+expect "given interval: waits that long between attempts and not after the last" sleeps_are $'1 7\n2 7'
+
+# 13. Every input check gives its whole message on standard error and nothing on standard output.
+# Each row is <assignment for run_wait_isolated>|<message>.
+for row in \
+  'GITHUB_REPOSITORY=octo|GITHUB_REPOSITORY must be owner/name' \
+  'GITHUB_REPOSITORY=octo/..|GITHUB_REPOSITORY must be owner/name' \
+  "BASE_SHA=${BASE:0:39}|BASE_SHA must be a full lowercase 40-character commit id" \
+  "HEAD_SHA=${HEAD:0:39}|HEAD_SHA must be a full lowercase 40-character commit id" \
+  'GH_TOKEN=|GH_TOKEN must be set' \
+  'DEPENDENCY_SNAPSHOT_ATTEMPTS=0|DEPENDENCY_SNAPSHOT_ATTEMPTS must be a positive integer' \
+  'DEPENDENCY_SNAPSHOT_POLL_SECONDS=x|DEPENDENCY_SNAPSHOT_POLL_SECONDS must be a non-negative integer'; do
+  IFS='|' read -r assignment message <<<"$row"
+  new_case
+  answer 1 '' '[]'
+  run_wait_isolated "$assignment"
+  expect "input message ($assignment): exits 2" exit_code_is 2
+  expect "input message ($assignment): standard error is exactly the message" stderr_is "$WAIT_PREFIX $message"
+  expect "input message ($assignment): standard output is empty" stdout_is_empty
+done
 
 echo
 echo "$passed passed, $failed failed"
