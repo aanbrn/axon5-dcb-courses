@@ -239,6 +239,7 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Wrap the worktree discovery of ask-governed-edit.sh in a function — [todo file](.planning/todos/pending/2026-12-20-wrap-the-worktree-discovery-of-ask-governed-edit-sh-in-a-fun.md)
 - [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
 - [2026-12-22] [tooling] Make the shell tests pass under Homebrew bash — [todo file](.planning/todos/pending/2026-12-22-make-the-shell-tests-pass-under-homebrew-bash.md)
+- [2026-12-23] [testing] Give the shell tests one isolation harness and reject an inherited PATH — [todo file](.planning/todos/pending/2026-12-23-give-the-shell-tests-one-isolation-harness-and-reject-an-inh.md)
 
 ### Blockers/Concerns
 
