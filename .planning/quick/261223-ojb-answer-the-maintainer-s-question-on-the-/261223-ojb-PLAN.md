@@ -569,9 +569,6 @@ for t in $TOK; do <<<"$OUT" grep -qF -- "| stored tag $t |" || fail "tag-$t-was-
 <<<"$BODY" grep -qF '@TargetEntityId' || fail "reply-names-TargetEntityId"
 KB=$(cat "$BD"/b*.kt) || fail "kotlin-blocks-readable"
 <<<"$KB" grep -qE 'override fun toString\(\)' || fail "reply-shows-the-toString-remedy"
-<<<"$KB" grep -qF '@EventCriteriaBuilder' || fail "reply-shows-the-criteria-builder-remedy"
-IDT=$(sed -n -E 's/^REPLY\| (today|wanted)-[a-z-]+ \| entity id type ([A-Za-z0-9_]+)$/\2/p' <<<"$OUT" | sort -u); [ -n "$IDT" ] || fail "id-types-in-the-result-lines"
-for ty in $IDT; do <<<"$BODY" grep -qE "(\`${ty}\`|${ty}::class)" || fail "reply-states-the-id-type-$ty"; done
 # part 3: the record around the draft, the SUMMARY and the checks
 for p in 'Opus fact' 'Codex fact' 'Claude reader' 'Codex reader' 'gh issue comment' "$(git -C "$WT" rev-parse --short=10 HEAD)"; do <<<"$SEC" grep -qF -- "$p" || fail "record-section-names-$p"; done
 E=$(printf '%s\n' "$SEC" | grep -cE '\|[[:space:]]*\|[[:space:]]*$'); [ "$E" = 0 ] || fail "every-finding-has-a-disposition"

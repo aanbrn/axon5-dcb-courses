@@ -3308,11 +3308,11 @@ Draft reply:
 
 <!-- prettier-ignore -->
 ````markdown
-@smcvb, here are the two samples you asked for; the request comes from the [review of #5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4966347274), where @MateuszNaKodach suggested tagging a Kotlin value class id by its underlying value and agreed to track that as an opt-in in its own issue.
+@smcvb, this comes from the [review of #5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4966347274), where @MateuszNaKodach suggested it and agreed to track it as an opt-in in its own issue.
 
-#5387 is an open pull request that adds `AnnotationBasedKotlinTagResolver` to the Kotlin extension, a tag resolver you register yourself. It tags a value class property with the `toString()` of the value class, instead of the underlying value that core's `AnnotationBasedTagResolver` reads from the field. This issue asks for an opt-in for value classes without their own `toString()`.
+`AnnotationBasedKotlinTagResolver` from #5387 tags an event property of a value class type with the `toString()` of the value class.
 
-**What it takes today.** With that resolver registered, this works:
+**Today** a value class id needs a `toString()` override, so that the tag holds the plain id:
 
 ```kotlin
 @JvmInline
@@ -3321,53 +3321,20 @@ value class DwellingId(val raw: String) {
 }
 
 data class DwellingBuilt(@EventTag val dwellingId: DwellingId)
-
-data class BuildDwelling(@TargetEntityId val dwellingId: DwellingId)
-
-@EventSourcedEntity(tagKey = "dwellingId")
-class Dwelling @EntityCreator constructor() {
-    var built = false
-
-    @EventSourcingHandler
-    fun on(event: DwellingBuilt) {
-        built = true
-    }
-}
-
-class DwellingHandler {
-    @CommandHandler
-    fun handle(command: BuildDwelling, @InjectEntity dwelling: Dwelling?, appender: EventAppender) {
-        check(dwelling?.built != true) { "already built" }
-        appender.append(DwellingBuilt(command.dwellingId))
-    }
-}
 ```
 
-The command names the id with `@TargetEntityId`, which reads the field where Kotlin stores the underlying `String`, so I register the entity with `String` as its id type, `autodetected<String, Dwelling>()`. The event is tagged `dwellingId=xyz`, the entity loads by `xyz`, and a second `BuildDwelling(DwellingId("xyz"))` fails with `already built`.
+`DwellingBuilt(DwellingId("xyz"))` is then tagged `dwellingId=xyz`. Without the override it is tagged `dwellingId=DwellingId(raw=xyz)`, so an entity whose command names the id with `@TargetEntityId` loads by `xyz` and never sees the event.
 
-Without the `toString()` override, the event is tagged `dwellingId=DwellingId(raw=xyz)` while the entity still loads by `xyz`, so it never sees its own event and the second command succeeds. Reading the id with `@InjectEntity(idProperty = "dwellingId")` and `autodetected<DwellingId, Dwelling>()` instead loads by `DwellingId(raw=xyz)` and works. With core's resolver alone it is the other way round: the event is tagged `dwellingId=xyz`, so `@TargetEntityId` works and `idProperty` misses the event.
-
-The other way to make the plain value class work today is criteria in the companion object of `Dwelling` that rebuild the tag text from either form of the id, while the tag stays `dwellingId=DwellingId(raw=xyz)`:
-
-```kotlin
-    companion object {
-        @JvmStatic
-        @EventCriteriaBuilder
-        fun criteria(id: Any): EventCriteria {
-            val dwellingId = id as? DwellingId ?: DwellingId(id as String)
-            return EventCriteria.havingTags(Tag.of("dwellingId", dwellingId.toString()))
-        }
-    }
-```
-
-**What we would like.** An opt-in under which the plain value class is enough, with no `toString()` and no criteria:
+**What we would like** is an opt-in under which the plain value class is enough:
 
 ```kotlin
 @JvmInline
 value class DwellingId(val raw: String)
+
+data class DwellingBuilt(@EventTag val dwellingId: DwellingId)
 ```
 
-With it, `AnnotationBasedKotlinTagResolver` tags the event with the underlying value, `dwellingId=xyz`, and the default criteria of the entity unwrap a value class id instead of using its `toString()`, so both setups look for `dwellingId=xyz`, with `String` registered for `@TargetEntityId` and `DwellingId` for `idProperty` as above. A second `BuildDwelling(DwellingId("xyz"))` then fails with `already built` in both setups. For this sample that tag is the one core's `AnnotationBasedTagResolver` already writes; the new part in core is the unwrapping in the default criteria of `AnnotationBasedEventCriteriaResolver`, which is what makes the `idProperty` way work.
+and `DwellingBuilt(DwellingId("xyz"))` is tagged `dwellingId=xyz`, as core's `AnnotationBasedTagResolver` already tags it.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
@@ -3404,6 +3371,12 @@ round, minor findings are fixed in place or answered):
 | Show the registration in a code block                                        | Opus fact, Codex fact | Declined: both registrations are named in the prose, and a block would not be an excerpt of the code that ran        |
 | Cut the criteria sample, the review history and the approval line            | Codex fact            | Declined as in the first round                                                                                       |
 | Every fact matches the probe and the code                                    | Opus fact             | No change                                                                                                            |
+
+The author found the reviewed draft hard to follow on 2026-12-23: its full sample, the registrations, the
+`idProperty` way, the table of resolvers and the criteria workaround buried the point. At the author's decision the
+reply shrank to the comparison of today and the wanted state; every remaining claim is one of the probe cases
+`today-tostring-target`, `today-plain-target` and `core-plain-target`, so no third review round ran (stopping rule).
+The rest stays in this record for a follow-up question.
 
 Publication plan, for the author's decision (`change-outside-services`): one
 `gh issue comment 5421 --repo AxonIQ/AxonFramework --body-file <file>`, whose file holds the text of the fence above byte
