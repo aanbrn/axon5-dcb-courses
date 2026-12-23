@@ -18,7 +18,7 @@ on:
     paths:
       - ".github/rulesets/**"
       - ".github/repository-settings.json"
-      - "scripts/apply-github-settings.sh"
+      - "scripts/github-settings.sh"
 
 permissions: {}
 
@@ -63,4 +63,4 @@ jobs:
           for section in "${words[@]}"; do
             only+=(--only "${section}")
           done
-          scripts/apply-github-settings.sh --check --repo "${GITHUB_REPOSITORY_NAME}" "${only[@]}"
+          scripts/github-settings.sh --check --repo "${GITHUB_REPOSITORY_NAME}" "${only[@]}"

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Self-contained tests for apply-github-settings.sh. A fake `gh` placed first on PATH serves fixture
+# Self-contained tests for github-settings.sh. A fake `gh` placed first on PATH serves fixture
 # JSON per endpoint from a temporary directory and logs `METHOD ENDPOINT` for every call, so the
 # tests prove what the script reads, what it writes and, above all, what it never writes.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-APPLY="$SCRIPT_DIR/apply-github-settings.sh"
+SCRIPT="$SCRIPT_DIR/github-settings.sh"
 RULESET="$SCRIPT_DIR/../.github/rulesets/main.json"
 SETTINGS="$SCRIPT_DIR/../.github/repository-settings.json"
 
@@ -112,12 +112,12 @@ make_state() {
   echo "{\"enabled\": $asf, \"paused\": false}" >"$dir/repos__$base""__automated-security-fixes"
 }
 
-# run_apply <fixture dir> args...: runs the script against the fake gh; sets OUT and CODE.
+# run_script <fixture dir> args...: runs the script against the fake gh; sets OUT and CODE.
 # The script starts in an environment built from nothing: `env -i` with the PATH (the fake gh first) and the fake's
 # fixture directory and log is the whole environment, so neither a GITHUB_REPOSITORY nor a GITHUB_ACTIONS of the caller
 # reaches it and the output format does not depend on where the tests run. Set RUN_IN_ACTIONS=true to run the script as
 # GitHub Actions would.
-run_apply() {
+run_script() {
   local dir=$1
   shift
   : >"$LOG"
@@ -125,7 +125,7 @@ run_apply() {
   CODE=0
   OUT=$(env -i ${RUN_IN_ACTIONS:+GITHUB_ACTIONS=true} \
     PATH="$TMP/bin:$PATH" FAKE_GH_FIXTURES="$dir" FAKE_GH_LOG="$LOG" \
-    bash "$APPLY" "$@" 2>&1) || CODE=$?
+    bash "$SCRIPT" "$@" 2>&1) || CODE=$?
 }
 
 pass() {
@@ -207,14 +207,14 @@ fresh() {
 
 fresh
 make_state "$FX"
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "matching state, --check" 0
 assert_out "matching state, --check" "no drift"
 assert_writes "matching state, --check" ""
 
 fresh
 make_state "$FX"
-run_apply "$FX" --apply --repo owner/repo
+run_script "$FX" --apply --repo owner/repo
 assert_code "matching state, --apply" 0
 assert_out "matching state, --apply" "nothing to apply"
 assert_out "matching state, --apply" "^ruleset main bypass actors:$"
@@ -224,7 +224,7 @@ assert_writes "matching state, --apply is idempotent" ""
 
 fresh
 make_state "$FX"
-run_apply "$FX" --repo owner/repo
+run_script "$FX" --repo owner/repo
 assert_code "matching state, default mode" 0
 assert_out "matching state, default mode" "mode: dry-run"
 assert_out "matching state, default mode" "0 delta\(s\); nothing written"
@@ -237,7 +237,7 @@ old_repo='. + {allow_merge_commit: true, allow_rebase_merge: true, delete_branch
 
 fresh
 make_state "$FX" "$old_repo" absent off false false
-run_apply "$FX" --dry-run --repo owner/repo
+run_script "$FX" --dry-run --repo owner/repo
 assert_code "starting point, --dry-run" 0
 assert_out "starting point, --dry-run" "ruleset main: create"
 assert_out "starting point, --dry-run" "repository.allow_merge_commit: true -> false"
@@ -253,7 +253,7 @@ assert_no_out "starting point, --dry-run" "security.automated_security_fixes"
 assert_no_out "starting point, --dry-run" "security.secret_scanning"
 assert_writes "starting point, --dry-run" ""
 
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "starting point, --check" 1
 assert_out "starting point, --check" "ruleset main: create"
 assert_writes "starting point, --check" ""
@@ -261,7 +261,7 @@ assert_writes "starting point, --check" ""
 fresh
 make_state "$FX" "$old_repo" absent off false false
 make_state "$FX/after"
-run_apply "$FX" --apply --repo owner/repo
+run_script "$FX" --apply --repo owner/repo
 assert_code "starting point, --apply" 0
 assert_called "starting point, --apply" "PATCH $R"
 assert_called "starting point, --apply" "POST $R/rulesets"
@@ -282,7 +282,7 @@ assert_body "starting point, --apply patches only differences" "PATCH $R" \
 fresh
 make_state "$FX" "$old_repo" absent off false false
 make_state "$FX/after" . absent off false false
-run_apply "$FX" --apply --only repository --repo owner/repo
+run_script "$FX" --apply --only repository --repo owner/repo
 assert_code "--apply --only repository" 0
 assert_writes "--apply --only repository" "PATCH $R"
 assert_not_called "--apply --only repository" "GET $R/rulesets"
@@ -291,7 +291,7 @@ assert_no_out "--apply --only repository" "ruleset main"
 
 fresh
 make_state "$FX" "$old_repo" absent off false false
-run_apply "$FX" --check --only ruleset --only security --repo owner/repo
+run_script "$FX" --check --only ruleset --only security --repo owner/repo
 assert_code "--check with two --only sections" 1
 assert_out "--check with two --only sections" "ruleset main: create"
 assert_out "--check with two --only sections" "security.vulnerability_alerts"
@@ -299,13 +299,13 @@ assert_no_out "--check with two --only sections" "repository\."
 
 fresh
 make_state "$FX" "$old_repo"
-run_apply "$FX" --check --only ruleset --repo owner/repo
+run_script "$FX" --check --only ruleset --repo owner/repo
 assert_code "--check --only ruleset ignores repository drift" 0
 assert_out "--check --only ruleset ignores repository drift" "no drift"
 
 fresh
 make_state "$FX" "$old_repo" absent off false false
-run_apply "$FX" --check --only repository --repo owner/repo
+run_script "$FX" --check --only repository --repo owner/repo
 assert_code "--check --only repository ignores ruleset and security drift" 1
 assert_no_out "--check --only repository ignores ruleset and security drift" "ruleset main|security\."
 
@@ -314,14 +314,14 @@ assert_no_out "--check --only repository ignores ruleset and security drift" "ru
 fresh
 make_state "$FX" . '.enforcement = "disabled"'
 make_state "$FX/after"
-run_apply "$FX" --apply --repo owner/repo
+run_script "$FX" --apply --repo owner/repo
 assert_code "ruleset enforcement drift, --apply" 0
 assert_writes "ruleset enforcement drift, --apply" "PUT $R/rulesets/42"
 
 fresh
 make_state "$FX" . '.rules |= map(if .type == "required_status_checks"
   then .parameters.required_status_checks |= map(select(.context != "governance-success")) else . end)'
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "a dropped required context is drift" 1
 assert_out "a dropped required context is drift" "ruleset main: update"
 assert_out "a dropped required context is drift" "governance-success"
@@ -329,19 +329,19 @@ assert_out "a dropped required context is drift" "governance-success"
 fresh
 make_state "$FX" . '.rules |= map(if .type == "required_status_checks"
   then .parameters.required_status_checks |= map(.integration_id = 1) else . end)'
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "required contexts bound to another app are drift" 1
 assert_out "required contexts bound to another app are drift" "ruleset main: update"
 
 fresh
 make_state "$FX" . '.rules |= map(if .type == "pull_request"
   then .parameters.allowed_merge_methods = ["squash", "merge"] else . end)'
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "an extra merge method is drift" 1
 
 fresh
 make_state "$FX" . '.bypass_actors = [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "pull_request"}]'
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "a bypass actor on the live ruleset is drift" 1
 assert_out "a bypass actor on the live ruleset is drift" "ruleset main: update"
 assert_out "a bypass actor on the live ruleset is drift" "RepositoryRole"
@@ -350,14 +350,14 @@ assert_out "a bypass actor on the live ruleset is drift" "RepositoryRole"
 # cannot see the list cannot prove it empty.
 fresh
 make_state "$FX" . 'del(.bypass_actors)'
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "a live ruleset without the bypass_actors field is drift" 1
 assert_out "a live ruleset without the bypass_actors field is drift" "ruleset main: update"
 
 fresh
 make_state "$FX" . '.rules |= map(if .type == "pull_request"
   then .parameters.dismiss_stale_reviews_on_push = false else . end)'
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "stale review dismissal switched off is drift" 1
 assert_out "stale review dismissal switched off is drift" "dismiss_stale_reviews_on_push"
 
@@ -367,7 +367,7 @@ assert_out "stale review dismissal switched off is drift" "dismiss_stale_reviews
 fresh
 make_state "$FX" . '.rules |= map(if .type == "pull_request"
   then .parameters.a_parameter_github_adds = true else . end)'
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "an undeclared rule parameter on the live ruleset is drift" 1
 assert_out "an undeclared rule parameter on the live ruleset is drift" "ruleset main: update"
 assert_out "an undeclared rule parameter on the live ruleset is drift" "a_parameter_github_adds"
@@ -376,24 +376,24 @@ assert_out "an undeclared rule parameter on the live ruleset is drift" "a_parame
 # timestamps there, and a field it adds later must not turn the drift run red.
 fresh
 make_state "$FX" . '. + {a_field_github_adds: {nested: true}}'
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "a top-level field the server adds is not drift" 0
 assert_out "a top-level field the server adds is not drift" "no drift"
 
 fresh
 make_state "$FX" . '.rules |= map(select(.type != "non_fast_forward"))'
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "a missing rule is drift" 1
 
 fresh
 make_state "$FX" . '.rules |= (. + [{"type": "creation"}])'
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "an extra rule is drift" 1
 
 fresh
 make_state "$FX"
 echo '[{"id": 9, "name": "main", "source_type": "Organization"}]' >"$FX/repos__owner__repo__rulesets"
-run_apply "$FX" --check --only ruleset --repo owner/repo
+run_script "$FX" --check --only ruleset --repo owner/repo
 assert_code "an organisation ruleset of the same name does not count" 1
 assert_out "an organisation ruleset of the same name does not count" "ruleset main: create"
 
@@ -405,12 +405,12 @@ before_enforcement='.bypass_actors = [{"actor_id": 5, "actor_type": "RepositoryR
 fresh
 make_state "$FX" . "$before_enforcement"
 make_state "$FX/after"
-run_apply "$FX" --dry-run --only ruleset --repo owner/repo
+run_script "$FX" --dry-run --only ruleset --repo owner/repo
 assert_code "the live ruleset before admin enforcement, --dry-run" 0
 assert_out "the live ruleset before admin enforcement, --dry-run" "ruleset main: update"
 assert_writes "the live ruleset before admin enforcement, --dry-run" ""
 
-run_apply "$FX" --apply --only ruleset --repo owner/repo
+run_script "$FX" --apply --only ruleset --repo owner/repo
 assert_code "the live ruleset before admin enforcement, --apply" 0
 assert_writes "the live ruleset before admin enforcement, --apply" "PUT $R/rulesets/42"
 assert_out "the live ruleset before admin enforcement, --apply" "applied; the live settings match"
@@ -422,14 +422,14 @@ assert_out "the live ruleset before admin enforcement, --apply" "^  none$"
 fresh
 make_state "$FX" . . on true true
 make_state "$FX/after"
-run_apply "$FX" --apply --repo owner/repo
+run_script "$FX" --apply --repo owner/repo
 assert_code "automated security fixes enabled, --apply" 0
 assert_writes "automated security fixes enabled, --apply" "DELETE $R/automated-security-fixes"
 
 fresh
 make_state "$FX" '.security_and_analysis.secret_scanning_push_protection.status = "disabled"'
 make_state "$FX/after"
-run_apply "$FX" --apply --repo owner/repo
+run_script "$FX" --apply --repo owner/repo
 assert_code "push protection off, --apply" 0
 assert_out "push protection off, --apply" "security.secret_scanning_push_protection: disabled -> enabled"
 assert_writes "push protection off, --apply" "PATCH $R"
@@ -442,20 +442,20 @@ assert_body "push protection off, --apply" "PATCH $R" \
 fresh
 make_state "$FX" '.security_and_analysis.secret_scanning_push_protection.status = "disabled"'
 mkdir -p "$TMP/unknown/scripts" "$TMP/unknown/.github/rulesets"
-cp "$APPLY" "$TMP/unknown/scripts/apply-github-settings.sh"
+cp "$SCRIPT" "$TMP/unknown/scripts/github-settings.sh"
 cp "$RULESET" "$TMP/unknown/.github/rulesets/main.json"
 jq '.security.code_scanning_default_setup = "configured"' "$SETTINGS" >"$TMP/unknown/.github/repository-settings.json"
-REAL_APPLY=$APPLY
-APPLY="$TMP/unknown/scripts/apply-github-settings.sh"
-run_apply "$FX" --apply --repo owner/repo
-APPLY=$REAL_APPLY
+REAL_SCRIPT=$SCRIPT
+SCRIPT="$TMP/unknown/scripts/github-settings.sh"
+run_script "$FX" --apply --repo owner/repo
+SCRIPT=$REAL_SCRIPT
 assert_code "an unknown security key, --apply" 1
 assert_out "an unknown security key, --apply" "security\.code_scanning_default_setup"
 assert_writes "an unknown security key, --apply" ""
 
 fresh
 make_state "$FX" . . error
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "a server error on the alerts probe is not read as disabled" 1
 assert_out "a server error on the alerts probe is not read as disabled" "HTTP 500"
 assert_no_out "a server error on the alerts probe is not read as disabled" "no drift|vulnerability_alerts: false"
@@ -472,7 +472,7 @@ null_repo="reduce (${merge_keys}[]) as \$k (.; .[\$k] = null)"
 
 fresh
 make_state "$FX" "$hidden_repo"
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "omitted merge settings, --check" 0
 assert_out "omitted merge settings, --check" "warning: repository.allow_squash_merge is not visible to this token"
 assert_out "omitted merge settings, --check" "warning: repository.allow_update_branch is not visible to this token"
@@ -482,20 +482,20 @@ assert_writes "omitted merge settings, --check" ""
 
 fresh
 make_state "$FX" "$null_repo"
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "null merge settings, --check" 0
 assert_out "null merge settings, --check" "8 field\(s\) not visible to this token"
 assert_no_out "null merge settings, --check" "repository\.[a-z_]+: null ->"
 
 fresh
 make_state "$FX" "$hidden_repo"
-RUN_IN_ACTIONS=true run_apply "$FX" --check --repo owner/repo
+RUN_IN_ACTIONS=true run_script "$FX" --check --repo owner/repo
 assert_code "omitted merge settings in GitHub Actions" 0
 assert_out "omitted merge settings in GitHub Actions" "^::warning::repository.allow_auto_merge is not visible to this token"
 
 fresh
 make_state "$FX" "del(.allow_auto_merge) | .delete_branch_on_merge = false"
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "a visible false still drifts next to a hidden field" 1
 assert_out "a visible false still drifts next to a hidden field" "repository.delete_branch_on_merge: false -> true"
 assert_out "a visible false still drifts next to a hidden field" "warning: repository.allow_auto_merge is not visible"
@@ -504,14 +504,14 @@ assert_out "a visible false still drifts next to a hidden field" "drift: 1 delta
 fresh
 make_state "$FX" "del(.allow_auto_merge) | .allow_rebase_merge = true"
 make_state "$FX/after" "del(.allow_auto_merge)"
-run_apply "$FX" --apply --repo owner/repo
+run_script "$FX" --apply --repo owner/repo
 assert_code "--apply patches only the visible differences" 0
 assert_body "--apply patches only the visible differences" "PATCH $R" \
   '. == {"allow_rebase_merge": false}'
 
 fresh
 make_state "$FX" "$hidden_repo" absent
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "hidden merge settings do not mask other drift" 1
 assert_out "hidden merge settings do not mask other drift" "ruleset main: create"
 
@@ -520,14 +520,14 @@ assert_out "hidden merge settings do not mask other drift" "ruleset main: create
 fresh
 make_state "$FX"
 rm "$FX/repos__owner__repo__rulesets"
-run_apply "$FX" --check --repo owner/repo
+run_script "$FX" --check --repo owner/repo
 assert_code "a failed ruleset list is an error, not an absent ruleset" 1
 assert_no_out "a failed ruleset list is an error, not an absent ruleset" "ruleset main: create"
 assert_writes "a failed ruleset list is an error, not an absent ruleset" ""
 
 fresh
 make_state "$FX" "$old_repo" absent off false false
-run_apply "$FX" --apply --repo owner/repo
+run_script "$FX" --apply --repo owner/repo
 assert_code "--apply fails when a delta remains after the writes" 1
 assert_out "--apply fails when a delta remains after the writes" "deltas remain after apply"
 
@@ -535,28 +535,28 @@ assert_out "--apply fails when a delta remains after the writes" "deltas remain 
 
 fresh
 make_state "$FX"
-run_apply "$FX" --frobnicate
+run_script "$FX" --frobnicate
 assert_code "unknown flag" 2
 assert_out "unknown flag" "unknown argument: --frobnicate"
 assert_writes "unknown flag" ""
 
-run_apply "$FX" --only cluster
+run_script "$FX" --only cluster
 assert_code "unknown --only value" 2
 assert_out "unknown --only value" "unknown section for --only: cluster"
 
-run_apply "$FX" --only
+run_script "$FX" --only
 assert_code "--only without a value" 2
 
-run_apply "$FX" --apply --check
+run_script "$FX" --apply --check
 assert_code "two modes" 2
 assert_out "two modes" "only one of"
 
-run_apply "$FX" --repo "owner/repo; rm -rf /"
+run_script "$FX" --repo "owner/repo; rm -rf /"
 assert_code "malformed --repo" 2
 
-run_apply "$FX" --help
+run_script "$FX" --help
 assert_code "--help" 0
-assert_out "--help" "Usage: apply-github-settings.sh"
+assert_out "--help" "Usage: github-settings.sh"
 
 echo
 echo "$passed passed, $failed failed"

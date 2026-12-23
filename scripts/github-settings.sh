@@ -49,7 +49,7 @@ readonly JQ_LIB
 
 usage() {
   cat <<'EOF'
-Usage: apply-github-settings.sh [--dry-run | --check | --apply] [--repo owner/name]
+Usage: github-settings.sh [--dry-run | --check | --apply] [--repo owner/name]
                                 [--only ruleset|repository|security]...
 
   --dry-run  print the deltas between the declared and the live settings; write nothing (default)
@@ -61,13 +61,13 @@ EOF
 }
 
 usage_error() {
-  echo "apply-github-settings: $*" >&2
+  echo "github-settings: $*" >&2
   usage >&2
   exit 2
 }
 
 die() {
-  echo "apply-github-settings: $*" >&2
+  echo "github-settings: $*" >&2
   exit 1
 }
 
