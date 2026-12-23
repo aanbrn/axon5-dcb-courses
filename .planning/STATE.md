@@ -197,7 +197,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Move parseSecurely into a shared secure-XML helper — [todo file](.planning/todos/pending/2026-12-20-move-parsesecurely-into-a-shared-secure-xml-helper.md)
 - [2026-12-20] [backend] Move STATE_CHANGING_COMMANDS into its own file — [todo file](.planning/todos/pending/2026-12-20-move-state-changing-commands-into-its-own-file.md)
 - [2026-12-20] [testing] Move the backticked-production-function rule to :code-rules — [todo file](.planning/todos/pending/2026-12-20-move-the-backticked-production-function-rule-to-code-rules.md)
-- [2026-12-20] [ci] Move the branch-name rule out of check-pr.sh into its own script — [todo file](.planning/todos/pending/2026-12-20-move-the-branch-name-rule-out-of-check-pr-sh-into-its-own-sc.md)
 - [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
 - [2026-12-20] [ci] Move the settings-schema pin check out of scripts/qodana.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-settings-schema-pin-check-out-of-scripts-qodana-sh.md)
 - [2026-12-20] [ci] Move the shell lexer out of ask-governed-merge.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-shell-lexer-out-of-ask-governed-merge-sh.md)
