@@ -3386,3 +3386,156 @@ body, reaction or change of #5387.
 State, read at 13:23Z on 2026-12-23: #5421 is open with the label `Status: Information Required` and one comment, the
 question of `smcvb`; the only pull request updated since the search of 11:28Z, #5302, changes no tagging. The next step
 is the author's decision on the reply; after publication, the maintainers' answer on #5421.
+
+### Rewrite of AxonIQ/AxonFramework#5421 and the reply to `smcvb` (2026-12-24)
+
+The short reply above was never posted. Working out the samples with the author showed that the problem behind #5421
+had not been stated: value-class ids come in two kinds, one with its own `toString()` (a TypeID such as `CourseId`) and
+one that only wraps its value (`DwellingId`), and the opt-in asks for one rule that serves both. It also showed where
+`@TargetEntityId` fits. `AnnotationBasedEntityIdResolver` reads the annotated member with
+`ReflectionUtils.getMemberValue`, not through the `PropertyAccessStrategy` that the Kotlin extension registers, so the
+entity gets the underlying value. That is [UP-0005](0005-target-entity-id-value-classes.md) and
+[AxonIQ/AxonFramework#3761](https://github.com/AxonIQ/AxonFramework/issues/3761), opened by `smcvb` himself. The
+earlier drafts of this answer had missed that link.
+
+Facts checked for the rewrite (local probes in the clone of Axon Framework at the head `241723f188` of #5387, never
+pushed; GitHub read with GET requests only):
+
+- The example of the Property access page of the Kotlin extension, `data class IssueCard(@get:TargetEntityId val
+cardId: CardId)`, gives the entity `String x` through `@TargetEntityId` and `CardId(value=x)` through
+  `@InjectEntity(idProperty = "cardId")` (probe `TargetEntityIdProbeTest`); the annotation on the property gives the
+  same.
+- A `CourseId` with its own `toString()` read through `idProperty`, with the entity registered with `CourseId` and the
+  Kotlin resolver registered, is tagged and loaded as `course=course-<uuid>`, and a second creation is rejected; read
+  through `@TargetEntityId` with the entity registered with `UUID`, it is loaded as `course=<uuid>` and a second
+  creation is accepted (probes of the Opus fact pass, `CourseIdReviewProbeTest`).
+- Under the opt-in, a plain wrapper through `@TargetEntityId` already matches (`wanted-plain-target` above), so the
+  opt-in does not depend on #3761 as a whole; only an id with its own `toString()` through `@TargetEntityId` does, as it
+  does under #5387 today.
+- The rule is implementable: read with `kotlin-metadata-jvm` 2.5.0, an own `toString()` of a value class or data class
+  has the kind `DECLARATION` and the generated one `SYNTHESIZED`, while Java reflection and the public `kotlin-reflect`
+  API show both alike. The Kotlin extension depends on `kotlin-reflect` only, so an implementation would add
+  `kotlin-metadata-jvm`.
+- Fixing #3761 changes the id type an entity is registered with for `@TargetEntityId`, and with core's tag resolver the
+  underlying value is what matches today's tags. Both belong to #3761 and are not part of these texts.
+
+At the author's decision, the title and the body of #5421 are replaced and one comment answers `smcvb`. The texts do not
+propose closing #5421 and do not fold it into #3761 or #5387: #5387 fixes a defect now, #3761 is a defect of its own,
+and the opt-in can follow either.
+
+New title:
+
+<!-- prettier-ignore -->
+```text
+Kotlin: opt-in to tag a value class without its own `toString()` by its underlying value, and load entities by the same rule
+```
+
+New body:
+
+<!-- prettier-ignore -->
+````markdown
+### Feature Description
+
+With `AnnotationBasedKotlinTagResolver` from #5387, an event property whose type is a Kotlin value class is tagged with the `toString()` of that value class. Value-class ids come in two kinds:
+
+```kotlin
+// An id with its own text form
+@JvmInline
+value class CourseId(val uuid: UUID) {
+    override fun toString() = "course-$uuid"
+}
+
+// An id that only wraps its value
+@JvmInline
+value class DwellingId(val raw: String)
+
+data class CourseCreated(@EventTag(key = "course") val courseId: CourseId)
+
+data class DwellingBuilt(@EventTag val dwellingId: DwellingId)
+
+@EventSourcedEntity(tagKey = "course")
+class Course
+
+@EventSourcedEntity(tagKey = "dwellingId")
+class Dwelling
+```
+
+This issue asks for one rule that serves both kinds without a `toString()` override in each id class that only wraps its value: a value class with its own `toString()` is written as that text, and a value class without it as its underlying value, both when an event is tagged and when an entity loads its events by its id. It is the opt-in that came up in the [review of #5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4966347274).
+
+### Current Behaviour
+
+| Event | Tag |
+| --- | --- |
+| `CourseCreated(CourseId(uuid))` | `course=course-<uuid>` |
+| `DwellingBuilt(DwellingId("xyz"))` | `dwellingId=DwellingId(raw=xyz)` |
+
+The second tag is the `toString()` that Kotlin generates, which repeats the type that the key already names.
+
+### Wanted Behaviour
+
+An opt-in under which:
+
+| Event | Tag |
+| --- | --- |
+| `CourseCreated(CourseId(uuid))` | `course=course-<uuid>` |
+| `DwellingBuilt(DwellingId("xyz"))` | `dwellingId=xyz` |
+
+and an entity loads its events by the same rule: a `Course` looks for `course=course-<uuid>`, a `Dwelling` for `dwellingId=xyz`. Without the opt-in nothing changes. Switching it on changes the tags of new events, as registering the resolver of #5387 does; events stored before keep their tags.
+
+### Possible Workarounds
+
+Add `override fun toString() = raw` to every value class that only wraps its value, as the guide in #5387 describes.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+Reply to `smcvb`:
+
+<!-- prettier-ignore -->
+````markdown
+@smcvb, thanks for asking. I rewrote the description around a Kotlin sample of both kinds of ids, today and with the opt-in.
+
+Writing it also showed how this relates to your #3761. By default, an entity loads its events by the `toString()` of the id it gets from the command, and with `@TargetEntityId` it gets the underlying value, not the value class:
+
+```kotlin
+data class CreateCourse(@TargetEntityId val courseId: CourseId)
+```
+
+With `Course` registered with `UUID` as its id type, the entity gets the bare `UUID` and looks for `course=<uuid>`, while the resolver of #5387 tags `course=course-<uuid>`, so the entity misses its events. That is #3761: `AnnotationBasedEntityIdResolver` reads the annotated member directly, not through the `PropertyAccessStrategy` that the Kotlin extension registers.
+
+Through `@InjectEntity(idProperty = ...)` the opt-in serves both kinds of ids. Through `@TargetEntityId` it serves a `DwellingId`, whose `xyz` is the tag it would write, while a `CourseId` needs #3761 first, as it does with #5387 today.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+Three review rounds ran on 2026-12-23 and 2026-12-24, each with the Opus and Codex fact passes and the Opus and Codex
+reader passes. Their findings and dispositions:
+
+| Round          | Finding                                                                                             | Raised by                           | Disposition                                                                               |
+| -------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| 1 (reply only) | The proposal to close #5421 drops the shorter tag that MateuszNaKodach asked for                    | Opus fact, Codex fact               | Fixed: the body states the opt-in as one rule, and the texts no longer propose closing    |
+| 1              | Fixing #3761 changes the registered id type and breaks users of core's tag resolver                 | Opus fact, Codex fact               | Recorded above; left to #3761                                                             |
+| 1              | The opt-in's unwrapping on the loading side is already part of the request                          | Opus fact                           | Fixed: the body asks for both sides                                                       |
+| 2              | "The opt-in can only follow #3761" is not accurate: a plain wrapper works through `@TargetEntityId` | Opus fact, Codex fact, both readers | Fixed: the comment names the one case that needs #3761                                    |
+| 2              | `@EventCriteriaBuilder` does not give `dwellingId=xyz`                                              | Opus fact, Codex fact               | Fixed: removed from the workarounds                                                       |
+| 2              | The sample has no entity and no `tagKey`                                                            | Opus fact, Codex fact               | Fixed: both entities with their `tagKey`                                                  |
+| 2              | The renaming consequence of the generated tag                                                       | Author                              | Cut at the author's decision                                                              |
+| 2              | Telling an own `toString()` from the generated one may not be possible                              | Opus fact                           | Probed: possible through Kotlin metadata, see above                                       |
+| 3              | The body's paragraph on the two id paths is broader than the facts and repeats the comment          | Opus fact, Codex fact, Opus reader  | Fixed: the paragraph is cut, the comment keeps the precise form                           |
+| 3              | The metadata sentence is an implementation detail                                                   | Opus fact, Codex fact, Opus reader  | Fixed: cut from the body, kept here                                                       |
+| 3              | The workaround appears twice                                                                        | Opus fact, Codex fact, both readers | Fixed: once, as code                                                                      |
+| 3              | The `CreateCourse` miss holds only with `Course` registered with `UUID`                             | Codex fact, Opus fact               | Fixed: the comment says so                                                                |
+| 3              | What happens to a `DwellingId` through `@TargetEntityId`                                            | Opus fact, both readers             | Fixed: the last paragraph of the comment                                                  |
+| 3              | The loading rule holds only for the default criteria                                                | Opus fact, Codex fact               | Fixed: "By default"                                                                       |
+| 3              | What happens to events stored before the switch                                                     | Codex fact, Codex reader            | Fixed: "events stored before keep their tags"                                             |
+| 3              | The second table repeats the `CourseId` row                                                         | Opus reader                         | Declined: the row shows that this kind keeps its text                                     |
+| 3              | Cut the cause sentence and the review link                                                          | Codex fact, Opus reader             | Declined: the cause ties the sample to #3761, the link answers where the opt-in came from |
+
+Publication plan, approved by the author on 2026-12-24 (`change-outside-services`): replace the title and the body of
+#5421 with `gh issue edit 5421 --repo AxonIQ/AxonFramework --title <title> --body-file <file>`, post the reply with
+`gh issue comment 5421 --repo AxonIQ/AxonFramework --body-file <file>`, each file holding the fence above byte for
+byte, then read both back with GET requests and compare them with the files. No label, reaction or change of #5387 or
+#3761.
+
+State, read at the start of 2026-12-24: #5421 is open with the label `Status: Information Required` and one comment,
+the question of `smcvb`; #3761 is open in the milestone Release 5.7.0; #5387 is open at the head `241723f188`.
