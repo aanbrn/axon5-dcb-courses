@@ -232,6 +232,16 @@ AxonIQ/AxonFramework with GET requests only, for `value class` tag, `value class
 that tags such a value class by its underlying value and loads entities by it. The reply on #5387 answers in the existing
 review thread, so no search ran for it.
 
+On 2026-12-23 at 11:28Z, before the reply to the question on #5421 was drafted, the search ran again with GET requests
+only. The REST issue search of AxonIQ/AxonFramework for items updated since 2026-12-22, once for issues and once for pull
+requests, with `AnnotationBasedKotlinTagResolver`, `"value class" tag`, `"value class" underlying`,
+`unwrap value class id` and `AnnotationBasedEventCriteriaResolver`, found #5421, #5387, #5392 and #5411 (closed, an
+`@CreateIfMissing` annotation of MateuszNaKodach that touches no tagging). The files of the six pull requests updated
+since 2026-12-22 change no tag or criteria resolver beyond #5387 and #5392. The Axoniq forum search for `value class tag`
+found only topic 6865 of UP-0032 among recent topics, with `DCB tags` as a control that returned results. The search
+page of the repository's discussions returned no discussion links for `value class tag` nor for the control `event tag`,
+so it shows nothing either way. No competing report or change was found.
+
 ## Contract
 
 The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `8619ea95a4` (ADR-0013, amendment of
@@ -3293,3 +3303,71 @@ Every case matched the hypothesis of the plan. The two failures that the samples
 where the entity does not see its own event and a second creation is accepted, and `core-plain-idproperty`, where core's
 resolver stores `xyz` while the entity loads by `DwellingId(raw=xyz)`. The opt-in would make the plain declaration
 behave as `wanted-plain-*` does. Both agree with the Current Behaviour of #5421 as published.
+
+Draft reply:
+
+<!-- prettier-ignore -->
+````markdown
+@smcvb, here are the two samples you asked for; the request comes from the [review of #5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4966347274), where @MateuszNaKodach suggested this opt-in and asked me to file it separately, so he may want to add to it.
+
+#5387 is an open pull request that adds `AnnotationBasedKotlinTagResolver` to the Kotlin extension, a tag resolver you register yourself. It tags a value class property with the `toString()` of the value class instead of its underlying value. #5421 builds on it.
+
+**What one writes today.** Take a value class id, an event tagged with it, and an entity created by a command that names the id with `@TargetEntityId`:
+
+```kotlin
+@JvmInline
+value class DwellingId(val raw: String)
+
+data class DwellingBuilt(@EventTag val dwellingId: DwellingId)
+
+data class BuildDwelling(@TargetEntityId val dwellingId: DwellingId)
+
+@EventSourcedEntity(tagKey = "dwellingId")
+class Dwelling @EntityCreator constructor() {
+    var built = false
+
+    @EventSourcingHandler
+    fun on(event: DwellingBuilt) {
+        built = true
+    }
+}
+
+class DwellingHandler {
+    @CommandHandler
+    fun handle(command: BuildDwelling, @InjectEntity dwelling: Dwelling?, appender: EventAppender) {
+        check(dwelling?.built != true) { "already built" }
+        appender.append(DwellingBuilt(command.dwellingId))
+    }
+}
+```
+
+With `AnnotationBasedKotlinTagResolver` registered, `DwellingBuilt` is tagged `dwellingId=DwellingId(raw=xyz)`. `@TargetEntityId` hands the entity the underlying value, so the entity has to be registered with `String` as its id type, and it loads its events by `dwellingId=xyz`. It never sees its own event: sending `BuildDwelling(DwellingId("xyz"))` twice succeeds twice. Reading the id with `@InjectEntity(idProperty = "dwellingId")` instead, with `DwellingId` as the id type, loads by `DwellingId(raw=xyz)` and works.
+
+To make the `@TargetEntityId` way work today, override `toString()`, so that the event is tagged `dwellingId=xyz`:
+
+```kotlin
+@JvmInline
+value class DwellingId(val raw: String) {
+    override fun toString() = raw
+}
+```
+
+or give the entity criteria that rebuild the tag text from either form of the id, the `DwellingId` of the `idProperty` way and the `String` of the `@TargetEntityId` way:
+
+```kotlin
+    companion object {
+        @JvmStatic
+        @EventCriteriaBuilder
+        fun criteria(id: Any): EventCriteria {
+            val dwellingId = id as? DwellingId ?: DwellingId(id as String)
+            return EventCriteria.havingTags(Tag.of("dwellingId", dwellingId.toString()))
+        }
+    }
+```
+
+Without the Kotlin resolver, core already tags `dwellingId=xyz`, but then the `idProperty` way loads by `DwellingId(raw=xyz)` and misses the event, so a second creation is accepted.
+
+**What we would like.** An opt-in under which the first sample works as written, with no `toString()` and no criteria: the event is tagged `dwellingId=xyz`, and the entity loads by `xyz` whichever way its id is read, still registered with `String` for `@TargetEntityId` and with `DwellingId` for `idProperty`. A second `BuildDwelling(DwellingId("xyz"))` is then rejected both ways.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
