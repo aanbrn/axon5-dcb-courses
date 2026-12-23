@@ -707,8 +707,7 @@ assert_code "garbage pin" 1
 assert_out "garbage pin" "^fail  gsd: governance/gsd-version must hold one version such as 1\\.2\\.3"
 assert_no_out "garbage pin" "echo ?x"
 
-# The pin is the whole file, as the claude-md step and CI read it, so a second line is no pin even when the first one is
-# the installed version.
+# The pin is the whole file, not its first line, so a second line fails even when the first one is the installed version.
 fresh
 printf '1.22.0\n1.23.0\n' >"$ENV/repo/governance/gsd-version"
 run_doctor "$ENV"

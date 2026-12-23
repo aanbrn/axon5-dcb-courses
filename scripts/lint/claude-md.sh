@@ -25,11 +25,11 @@ set -euo pipefail
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 readonly SCRIPT_DIR
 
-# The shared libraries: the generated sections of CLAUDE.md (shared with the CLAUDE.md hook), the facts about .claude/,
-# the GSD installation facts and the lookup of the main checkout's root. Loaded from beside the directory of this script,
-# never from the linted tree. Each file is tested first, because bash 3.2 under set -e ends the script inside `source`
-# when it cannot open the file, before the message below. The loop is no function, because a constant that a library
-# makes with `declare` would then be a local of it.
+# The shared libraries: the generated sections of CLAUDE.md, the facts about .claude/, the GSD installation facts and
+# the lookup of the main checkout's root. Loaded from beside the directory of this script, never from the linted tree.
+# Each file is tested first, because bash 3.2 under set -e ends the script inside `source` when it cannot open the file,
+# before the message below. The loop is no function, because a constant that a library makes with `declare` would then be
+# a local of it.
 for library in claude-md-sections.sh claude-files.sh gsd.sh main-checkout.sh; do
   # shellcheck source=/dev/null
   if [[ ! -f $SCRIPT_DIR/../lib/$library || ! -r $SCRIPT_DIR/../lib/$library ]] ||

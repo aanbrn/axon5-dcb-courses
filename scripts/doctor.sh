@@ -40,8 +40,7 @@ readonly ROOT
 
 # The GSD installation facts and the lookup of the main checkout's root, loaded from beside this script, never from ROOT.
 # Each file is tested first, because bash 3.2 under set -e ends the script inside `source` when it cannot open the file,
-# before the message below. The loop is no function, because a constant that a library makes with `declare` would then be
-# a local of it.
+# before the message below.
 for library in gsd.sh main-checkout.sh; do
   # shellcheck source=/dev/null
   if [[ ! -f $SCRIPT_DIR/lib/$library || ! -r $SCRIPT_DIR/lib/$library ]] || ! source "$SCRIPT_DIR/lib/$library"; then
@@ -914,8 +913,7 @@ check_codex() {
 # The only place the minimum git version lives. It is the git release the governance hooks need (ADR-0015):
 # scripts/governance/ask-governed-edit.sh calls `git worktree list --porcelain -z` (git 2.36), and
 # `git rev-parse --path-format=absolute` (git 2.31) is in scripts/lib/main-checkout.sh, which that hook, this script and
-# the claude-md step source. On an older git the edit hook fails closed and asks for every edit. docs/tooling.md points
-# here instead of repeating the number.
+# the claude-md step source. On an older git the edit hook fails closed and asks for every edit.
 readonly GIT_MIN_VERSION=2.36.0
 
 # git (local only, AIDEV-08): the installed git supports the calls of the governance hooks. A missing git, an older
