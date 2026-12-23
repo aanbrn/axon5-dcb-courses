@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-18"
+date: "2026-12-23"
 decision-makers:
   [
     "repository author (decision of 2026-12-02, recorded in ADR-0003 by quick task 261202-9ls, moved by quick task 261216-dob, 2026-12-16)",
@@ -99,9 +99,9 @@ reports the difference.
 ### Confirmation
 
 - `.github/rulesets/main.json` declares the settings.
-- `scripts/test-apply-github-settings.sh`, which the shell-tests step of `scripts/lint.sh` runs in the Lint job, proves
-  that a bypass actor on the live ruleset, a live ruleset without the `bypass_actors` field, switched-off stale review
-  dismissal and a rule parameter that the file does not declare are each reported as drift.
+- `scripts/test-apply-github-settings.sh`, which the `shell-tests-and-isolation` step of `scripts/lint.sh` runs in the
+  Lint job, proves that a bypass actor on the live ruleset, a live ruleset without the `bypass_actors` field, switched-off
+  stale review dismissal and a rule parameter that the file does not declare are each reported as drift.
 - The Settings drift workflow compares the live ruleset with the declared one every Monday and on every push to `main`
   that touches the ruleset or the settings script.
 
@@ -116,5 +116,7 @@ reports the difference.
   compares every parameter of the rules. The file declares the parameter with GitHub's default and the two other
   defaults, `required_reviewers` and `do_not_enforce_on_create`. No setting of the live ruleset changed, so nothing was
   applied.
+- Updated on 2026-12-23 (quick task 261222-x36): no decision changed. The step of `scripts/lint.sh` that runs the shell
+  tests is named `shell-tests-and-isolation`, for both of its jobs.
 - Revisit when a second person gets merge rights. A required approval, code-owner review and approval of the most recent
   push then become meaningful, and they are what raises the Branch-Protection score.

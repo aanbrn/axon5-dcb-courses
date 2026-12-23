@@ -6,7 +6,7 @@
 # selected), how the script reports a missing tool, what it skips locally and never skips under `--ci`, and that the
 # tool list and the workflow wiring match the real `.github/workflows/ci.yml`: the Lint job's two invocations together
 # cover every step once, and only the zizmor invocation has the job token. They never run a step on the real
-# repository, so the `shell-tests` step of the Lint job (which runs this file) cannot recurse into itself.
+# repository, so the `shell-tests-and-isolation` step of the Lint job (which runs this file) cannot recurse into itself.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -16,7 +16,7 @@ REAL_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 
 # The ids of the steps in CI order.
 STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking skill-mapping'
-STEPS+=' claude-md claude-md-citations link-cycles link-anchors eol renovate compose shell-tests'
+STEPS+=' claude-md claude-md-citations link-cycles link-anchors eol renovate compose shell-tests-and-isolation'
 
 # lint_job: the lint job of the real workflow.
 lint_job() {
@@ -239,7 +239,7 @@ assert_code "--skip with a step argument" 2
 assert_out "--skip with a step argument: says why" 'cannot be combined'
 run_lint "$D" --skip actionlint --skip zizmor --skip shellcheck --skip editorconfig --skip reuse --skip typos --skip vale \
   --skip latin-script --skip claude-tracking --skip skill-mapping --skip claude-md --skip claude-md-citations \
-  --skip link-cycles --skip link-anchors --skip eol --skip renovate --skip compose --skip shell-tests
+  --skip link-cycles --skip link-anchors --skip eol --skip renovate --skip compose --skip shell-tests-and-isolation
 assert_code "--skip of every step" 2
 assert_eq "usage errors call no tool" "$(called_tools "$D")" ""
 
@@ -308,7 +308,7 @@ assert_out "GH_TOKEN: the run is complete" '2 steps, 2 passed, 0 failed, 0 skipp
 
 # Without zizmor in the selection, a token in the environment reaches no tool and no shell test.
 rm -f "$D/shell-tests-token.log"
-EXTRA_ENV='GH_TOKEN=secret-one GITHUB_TOKEN=secret-two' run_lint "$D" actionlint shell-tests
+EXTRA_ENV='GH_TOKEN=secret-one GITHUB_TOKEN=secret-two' run_lint "$D" actionlint shell-tests-and-isolation
 assert_code "tokens without zizmor" 0
 assert_calls "$D" "tokens without zizmor: actionlint sees none" '^actionlint  \[token=\]$'
 assert_eq "tokens without zizmor: a shell test sees none" "$(sort -u "$D/shell-tests-token.log")" "token="

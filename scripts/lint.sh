@@ -36,7 +36,7 @@ readonly ROOT
 # The steps in CI order, and the binaries each one needs from mise. The docker and gh binaries are optional and handled
 # in their steps.
 readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking skill-mapping
-  claude-md claude-md-citations link-cycles link-anchors eol renovate compose shell-tests)
+  claude-md claude-md-citations link-cycles link-anchors eol renovate compose shell-tests-and-isolation)
 # The mise tool ids of the tools the Lint job installs, read by its step "Read the lint tools" through `--print-tools`.
 readonly MISE_TOOLS=(aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale
   aqua:BurntSushi/ripgrep jq)
@@ -257,8 +257,8 @@ step_compose() {
   docker compose config --quiet
 }
 
-step_shell_tests() {
-  run_check shell-tests
+step_shell_tests_and_isolation() {
+  run_check shell-tests-and-isolation
 }
 
 # resolve_token: GH_TOKEN, then GITHUB_TOKEN, then `gh auth token`, into TOKEN. Only the zizmor step passes it on.

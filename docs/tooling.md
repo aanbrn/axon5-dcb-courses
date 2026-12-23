@@ -327,11 +327,11 @@ mise x -- scripts/lint.sh
   `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below), `link-anchors` (links
   to a heading that does not exist, see **Link anchors** below), `eol` (line endings and attributes, checked on a copy
   of the index), `renovate` (validates the configuration, then checks each of its pull request notes against the note
-  rule of the update-dependencies skill), `compose` (validates the compose files) and `shell-tests` (every tracked
-  `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the environment of a runner, see **Shell tests** below).
-  The steps `latin-script`, `claude-tracking`, `skill-mapping`, `claude-md`, `claude-md-citations`, `link-cycles`,
-  `link-anchors` and `shell-tests` are checks of the repository's own: each is a
-  script under `scripts/lint/` named after its step, with its test `scripts/lint/test-{name}.sh`, and so is the note
+  rule of the update-dependencies skill), `compose` (validates the compose files) and `shell-tests-and-isolation` (runs
+  every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh` in the environment of a runner, and checks that no test
+  hands its environment to a script it starts, see **Shell tests** below). The steps `latin-script`, `claude-tracking`,
+  `skill-mapping`, `claude-md`, `claude-md-citations`, `link-cycles`, `link-anchors` and `shell-tests-and-isolation` are
+  checks of the repository's own: each is a script under `scripts/lint/` named after its step, with its test `scripts/lint/test-{name}.sh`, and so is the note
   check of `renovate`, `scripts/lint/renovate-notes.sh`. Each step that calls a tool holds the command that the job ran
   as a separate workflow step before 2026-12-10, and `renovate` also runs its note check after that command. Name steps
   to run only those, for example `mise x -- scripts/lint.sh typos vale`; they still run in the order above.
@@ -379,33 +379,7 @@ mise x -- scripts/lint.sh
     where the step runs over the whole tree. jq turns the JSON of ripgrep into the report and consults no Unicode
     property. Both are in the tool list of the script, and the job installs the tools that the script prints, so run the
     script through `mise x --`. A personal ripgrep configuration and a personal `~/.jq` change nothing.
-- **Shell tests.** The Build Rules of `.claude/CLAUDE.md` own the rule for shell tests: a test starts every script of
-  the repository that it runs (any bash script whose name ends in `.sh` and does not start with `test-`, and any copy of
-  one) with `env -i` followed by an explicit allowlist. A valid allowlist holds `PATH` with the fakes first and then a
-  directory of links to the real tools that the script and the fakes run, `bash` and `env` included, because a fake that
-  starts with `#!/usr/bin/env bash` exits 127 without them, a `HOME` and a `TMPDIR` inside the test's own temporary
-  directory when the script or a tool it runs reads them, the git isolation pair `GIT_CONFIG_NOSYSTEM=1` and
-  `GIT_CONFIG_GLOBAL=/dev/null` when the script runs git (`env -i` drops exported variables), a locale only when a case
-  depends on it, with a comment that names the dependency, and the variables of the case itself. Nothing else. The
-  `shell-tests` step enforces the rule on every run, locally and in the job, and the check does not read the test
-  source. The step runs each test with
-  the variables of a runner set to decoys (`GITHUB_ACTIONS`, `CI`, `GITHUB_REPOSITORY`, `GITHUB_SHA`, `GITHUB_BASE_REF`,
-  `GITHUB_HEAD_REF`, `GITHUB_EVENT_NAME`, `GITHUB_OUTPUT`, `GITHUB_STEP_SUMMARY`, `GITHUB_ENV`, `GITHUB_PATH`,
-  `GITHUB_STATE`, `RUNNER_TEMP` and `JAVA_HOME`, where the files and directories lie in a temporary directory of the
-  step), and with `BASH_ENV` pointing at a hook file. bash sources that file in every process that inherits it, and
-  `env -i` drops it, so only a script that a test started with a cleared environment never loads it. At the first
-  command of a started script the hook records the test and the script when the script's name ends in `.sh` and does
-  not start with `test-`. The step prints one line `inherited environment: <test> started <script>` per recorded pair
-  and fails, even when every test passed. Neither token variable is a decoy, because no test sees a token
-  (see **The token** above). The limits of the check: it reports the scripts that a test
-  starts with bash, not `bash -c` commands, executables without a `.sh` name or the scripts that a script under test
-  starts in turn (a grandchild), and a test that removes `BASH_ENV` escapes it, which a review has to catch. To run one
-  test alone, use `mise x -- bash scripts/<dir>/test-<name>.sh`: it has neither the decoys nor the hook, so export
-  runner variables yourself to reproduce a CI failure, or run the whole step. `scripts/lint/test-shell-tests.sh` proves
-  the step with fixture repositories: a test that starts its script through `env -i` passes, and a test that starts it
-  plainly, through an assignment prefix and its shebang, through an `env` that only removes some variables, or as a copy
-  in a temporary directory fails the step with one report line each. A case aimed at one check asserts that check's own
-  message, because a skip or failure notice of another step can match a looser pattern.
+- **Shell tests.** Step `shell-tests-and-isolation`; the Build Rules of `.claude/CLAUDE.md` own its isolation rule.
 - **Generated CLAUDE.md sections.** GSD writes seven blocks of `.claude/CLAUDE.md` between
   `<!-- GSD:<name>-start ... -->` and `<!-- GSD:<name>-end -->` markers: Project, Technology Stack, Conventions,
   Architecture, Project Skills, GSD Workflow Enforcement and Developer Profile. Each block copies a source (the list
