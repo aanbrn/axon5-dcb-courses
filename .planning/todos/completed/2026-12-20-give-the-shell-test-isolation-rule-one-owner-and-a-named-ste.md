@@ -28,7 +28,7 @@ Depends on "Reduce scripts/lint.sh to a launcher of separate check scripts" (the
 
 ## Outcome
 
-Done in quick task 261222-x36 (2026-12-23) on the branch `worktree-agent-a877fe8bc270223f4`. The step is named
+Done in quick task 261222-x36 (2026-12-23) on the branch `gsd/phase-4-lint-owners`. The step is named
 `shell-tests-and-isolation`, for both of its jobs, and was not split. The Build Rules of `.claude/CLAUDE.md` hold the
 whole isolation rule, the header of `scripts/lint/shell-tests-and-isolation.sh` says how the step enforces it and how to
 run one test alone, the failure message cites the Build Rules, and the tooling page keeps one line. A shell test that

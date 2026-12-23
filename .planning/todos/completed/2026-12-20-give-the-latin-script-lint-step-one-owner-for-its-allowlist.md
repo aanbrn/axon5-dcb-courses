@@ -31,7 +31,7 @@ Verification: `scripts/test-lint.sh` (latin-script cases); `mise x -- scripts/li
 
 ## Outcome
 
-Done in quick task 261222-x36 (2026-12-23) on the branch `worktree-agent-a877fe8bc270223f4`. The header of
+Done in quick task 261222-x36 (2026-12-23) on the branch `gsd/phase-4-lint-owners`. The header of
 `scripts/lint/latin-script.sh` says how the `latin-script` step applies the allowlist, the header of
 `governance/latin-script-allowlist.txt` keeps only the entry format, the step's hint is the one statement of the order of
 the fixes, ADR-0019 records the gate and the reasons of its scope in an amendment, and the tooling page keeps one line.

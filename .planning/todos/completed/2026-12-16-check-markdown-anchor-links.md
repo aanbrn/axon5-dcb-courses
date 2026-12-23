@@ -21,7 +21,7 @@ broken anchor in the test to prove it fails.
 
 ## Outcome
 
-Done in quick task 261222-x36 (2026-12-23) on the branch `worktree-agent-a877fe8bc270223f4`. The new `link-anchors` step
+Done in quick task 261222-x36 (2026-12-23) on the branch `gsd/phase-4-lint-owners`. The new `link-anchors` step
 of `scripts/lint.sh` fails when a relative Markdown link names a heading anchor that its target does not have, by
 GitHub's slug rule. The header of `scripts/lint/link-anchors.sh` owns which links and headings count, the Markdown
 reading that it shares with `link-cycles` is in `scripts/lib/markdown-links.awk`, and its cases in
