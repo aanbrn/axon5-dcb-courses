@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-23T09:49:10.287Z"
+last_updated: "2026-12-23T11:25:38.060Z"
 last_activity: 2026-12-23
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: bc8c5813653a761273b9d554bb2baf3b51c8a527
+state_head: eedde93f9677baf7c9b5c85eaecb51b559276fd8
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-23 - Completed quick task 261223-lxf: Record the upstream events of 2026-12-23: the review of #7127, the maintainer fix #7353 for #7129 and the triage of #889
+Last activity: 2026-12-23 - Completed quick task 261223-mxv: Close the three findings of the hook protocol verification
 
 Progress: [██░░░░░░░░] 23%
 
@@ -229,7 +229,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Split ADR-0018 by decision, the settings schema into its own record — [todo file](.planning/todos/pending/2026-12-20-split-adr-0018-by-decision-the-settings-schema-into-its-own.md)
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
 - [2026-12-20] [tooling] Split courses.root into one convention plugin per concern — [todo file](.planning/todos/pending/2026-12-20-split-courses-root-into-one-convention-plugin-per-concern.md)
-- [2026-12-20] [ci] Split hook-common.sh into a hook protocol and the governed-path part — [todo file](.planning/todos/pending/2026-12-20-split-hook-common-sh-into-a-hook-protocol-and-the-governed-p.md)
 - [2026-12-20] [backend] Split the idempotency tag out of KotlinTagResolver — [todo file](.planning/todos/pending/2026-12-20-split-the-idempotency-tag-out-of-kotlintagresolver.md)
 - [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
 - [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
@@ -610,7 +609,9 @@ Recent decisions affecting current work:
 | 261223-cbf | Move the branch-name rule out of scripts/governance/check-pr.sh into its own script | 2026-12-23 | 296a2705 | .planning/quick/261223-cbf-move-the-branch-name-rule-out-of-scripts-governance-check-pr |
 | 261223-cbc | Share the GSD installation facts and the main checkout root in one library under scripts/lib | 2026-12-23 | 3f551c0a | .planning/quick/261223-cbc-share-gsd-installation-facts-and-the-main-checkout-root-in-o |
 | 261223-ksh | Rename apply-github-settings.sh to github-settings.sh with one usage text and one section list (work plan unit D4 item 4) | 2026-12-23 | 7e4a96f2 | [261223-ksh-rename-apply-github-settings-sh-to-githu](./quick/261223-ksh-rename-apply-github-settings-sh-to-githu/) |
+| 261223-ksx | Split hook-common.sh into a shared hook protocol, one link helper and the governed-path part (work plan unit D5) | 2026-12-23 | 5adcf18e | [261223-ksx-split-hook-common-sh-into-a-hook-protoco](./quick/261223-ksx-split-hook-common-sh-into-a-hook-protoco/) |
 | 261223-lxf | Record the upstream events of 2026-12-23: the review of #7127, the maintainer fix #7353 for #7129 and the triage of #889 | 2026-12-23 | bc8c5813 | [261223-lxf-record-the-gsd-upstream-events-of-2026-1](./quick/261223-lxf-record-the-gsd-upstream-events-of-2026-1/) |
+| 261223-mxv | Close the three findings of the hook protocol verification | 2026-12-23 | eedde93f | [261223-mxv-close-the-three-findings-of-the-261223-k](./quick/261223-mxv-close-the-three-findings-of-the-261223-k/) |
 
 ## Deferred Items
 
