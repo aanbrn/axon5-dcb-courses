@@ -25,6 +25,9 @@ assert_out "latin-script: a Han character after a Greek letter, column 5 and not
   '^docs/mixed\.md:3:5: U\+65E5$'
 assert_eq "latin-script: three findings and no other line of the file" "$(grep -c '^docs/' <<<"$OUT")" "3"
 assert_out "latin-script: the hint names the allowlist" 'governance/latin-script-allowlist\.txt'
+assert_out "latin-script: the hint gives the English rewrite before the allowlist" \
+  '^hint: .*translate the text.*latin-script-allowlist\.txt'
+assert_no_out "latin-script: the hint holds no pointer to a page" '^hint: .*docs/'
 assert_eq "latin-script: the output is ASCII only" "$(LC_ALL=C grep -c '[^[:print:][:space:]]' <<<"$OUT")" "0"
 run_lint "$D" --ci latin-script
 assert_code "latin-script under --ci" 1

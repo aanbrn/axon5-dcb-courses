@@ -349,36 +349,7 @@ mise x -- scripts/lint.sh
   `scripts/test-lint.sh` proves that the two together cover every step once.
 - **The token.** Only `zizmor` receives a GitHub token, in a local run as in the job, and
   [ADR-0036](adr/0036-one-lint-script-for-local-and-ci-runs.md#decision-outcome) decides how no other tool gets one.
-- **Latin script.** Every artifact of the repository is in English (`.planning/PROJECT.md`, section Constraints), and
-  this step is the mechanical check of that rule. It fails on a letter, in Unicode category L, whose Script is none of Latin, Common
-  and Inherited. Latin letters with diacritics pass, and so do the Common letters (the micro sign U+00B5 and U+2139 occur
-  in the planning files), punctuation, symbols and combining marks. A finding is one line per occurrence, in the form
-  `<path>:<line>:<column>: U+XXXX`, with the column counted in characters. It names the code point and not the letter,
-  because the code point identifies it exactly and no pinned tool gives names. Every printed path is escaped, a
-  character outside printable ASCII being written as `<U+XXXX>`, so the output is ASCII only and a file name cannot
-  forge a report line.
-  - _Scope._ Every tracked file, the planning artifacts under `.planning/` and the agent files under `.claude/` included,
-    unlike typos and Vale. Those two exclude them because of generated noise. This rule has no such noise there, and the
-    planning artifacts are where text from chat sessions lands (decisions, quotes, todo titles), so they are the likeliest
-    place for a phrase in a language other than English to slip in. Excluding them would leave the gate blind where it
-    matters most.
-  - _Binaries and encoding._ A tracked file that holds a NUL byte is binary and skipped, which is ripgrep's own test.
-    The step applies it explicitly, because ripgrep searches a file named on its command line even when it looks binary.
-    A text file that is not valid UTF-8 fails the step with its first ill-formed line, because ripgrep never matches an
-    ill-formed byte and the file would pass unread; its letters are not reported until it is fixed. File names go through
-    the same two checks, including the names of binaries and symlinks, and a name has no allowlist: rename the file.
-  - _The allowlist._ `governance/latin-script-allowlist.txt` lists, per repository path, the exact code points that the
-    file may hold, each entry under a comment with its reason. It names code points and not letters, so a reviewer sees
-    which letter is allowed and the file stays free of the letters it excuses. An entry covers its own file only. The
-    step fails on an entry that is malformed, listed twice, names a code point that the step would not flag, names a path
-    that is not a tracked text file or lists a code point that the file no longer holds, so the list cannot outgrow the
-    tree. When the step reports a letter, translate the text; keep a code point in the allowlist only for test data, a
-    proper name or quoted upstream text.
-  - _The tools._ ripgrep decides, with the Unicode tables that are built into the pinned binary, so a local run and the
-    Lint job give the same verdict. A Renovate update of ripgrep can change the verdict only on its own pull request,
-    where the step runs over the whole tree. jq turns the JSON of ripgrep into the report and consults no Unicode
-    property. Both are in the tool list of the script, and the job installs the tools that the script prints, so run the
-    script through `mise x --`. A personal ripgrep configuration and a personal `~/.jq` change nothing.
+- **Latin script.** Step `latin-script`; the header of `scripts/lint/latin-script.sh` owns its rule (ADR-0019).
 - **Shell tests.** Step `shell-tests-and-isolation`; the Build Rules of `.claude/CLAUDE.md` own its isolation rule.
 - **Generated CLAUDE.md sections.** GSD writes seven blocks of `.claude/CLAUDE.md` between
   `<!-- GSD:<name>-start ... -->` and `<!-- GSD:<name>-end -->` markers: Project, Technology Stack, Conventions,
@@ -455,8 +426,7 @@ mise x -- scripts/lint.sh
   `scripts/lint/` prove the steps with fake tools, except that the `latin-script` cases run the real `rg` and `jq` on
   fixture repositories, the `skill-mapping` cases the real `git` and `jq`, the `link-cycles` and `claude-md-citations`
   cases run the real `awk` and `sort` on them, the `link-anchors` cases the real `awk` and `jq`, and the `claude-md`
-  cases use a fake `node` as the generator. The allowlist of the `latin-script` step lives under the governed
-  `governance/` directory.
+  cases use a fake `node` as the generator.
 - **Not part of it.** Qodana runs separately, through `scripts/qodana.sh` (see [Qodana](#qodana)).
 
 ## Prose and spelling
