@@ -3,16 +3,18 @@
 # The latin-script step enforces the rule that every artifact is in English (.claude/CLAUDE.md, Constraints). It flags a
 # letter, in Unicode category L, whose Script is none of Latin, Common and Inherited: Latin letters with diacritics pass,
 # and so do the Common letters (the micro sign U+00B5), punctuation, symbols and combining marks. The scope is every
-# tracked file, the planning artifacts and the agent files included, unlike typos and Vale: the text of chat sessions
-# lands there, so a phrase in another language is likeliest there, and the step has no noise to exclude. A tracked file
-# that holds a NUL byte is binary and skipped; that is ripgrep's own test, applied here by a first pass because ripgrep
-# searches a file named on its command line even when it looks binary. ripgrep decides with the Unicode tables that are
-# built into the pinned binary, so a local run and the Lint job give the same verdict, and jq only turns its JSON into
-# the report; no base-system interpreter takes part. Every ripgrep call ignores the personal configuration (--no-config)
-# and reads raw bytes (-E none), and every path comes after `--`, so a path that starts with a dash stays a path. xargs
-# folds every status from 1 to 125 into 123, so the wrapper below lets a ripgrep status of 1 (no match) through and keeps
-# 2 (an error) a failure of the step. jq runs with HOME in the step's temporary directory, so a personal ~/.jq adds
-# nothing. A finding is `<path>:<line>:<column>: U+XXXX`, the column counted in characters.
+# tracked file and file name, the planning artifacts and the agent files included; ADR-0019 gives the reasons. A tracked
+# file that holds a NUL byte is binary and skipped; that is ripgrep's own test, applied here by a first pass because
+# ripgrep searches a file named on its command line even when it looks binary. ripgrep decides with the Unicode tables
+# that are built into the pinned binary, so a local run and the Lint job give the same verdict; a Renovate update of
+# ripgrep can change the verdict only on its own pull request, where the step runs over the whole tree. jq only turns the
+# JSON of ripgrep into the report; no base-system interpreter takes part. Every ripgrep call ignores the personal
+# configuration (--no-config) and reads raw bytes (-E none), and every path comes after `--`, so a path that starts with a
+# dash stays a path. xargs folds every status from 1 to 125 into 123, so the wrapper below lets a ripgrep status of 1 (no
+# match) through and keeps 2 (an error) a failure of the step. jq runs with HOME in the step's temporary directory, so a
+# personal ~/.jq adds nothing. A finding is `<path>:<line>:<column>: U+XXXX`, the column counted in characters. It names
+# the code point and not the letter, because the code point identifies the letter exactly and no pinned tool gives
+# character names.
 # Strict UTF-8: ripgrep's regex engine never matches an ill-formed byte, so a text file with one would pass the letter pass
 # unread. A second pass, inverted, finds the first line that is not well-formed UTF-8 (LATIN_UTF8_LINE); the file is then
 # one finding, its letters are not reported, and its allowlist entry is neither used nor called stale, because the file
@@ -20,14 +22,12 @@
 # two patterns with the paths as NUL-terminated lines, and a path has no allowlist (rename the file). Every printed path
 # is escaped, so the output is ASCII only: a character outside U+0020 to U+007E is written as <U+XXXX>, and a newline in
 # a hostile name cannot forge a report line.
-# The allowlist (LATIN_ALLOWLIST, an absent file means no exceptions): `#` lines are comments, blank lines are ignored, and
-# every other line is a repository path, exactly as git ls-files prints it, then code points `U+XXXX` (four to six
-# uppercase hex digits) separated by blanks. Code points, not letters, so a reader sees which letter is allowed and the
-# file stays free of the letters it excuses. A listed code point passes in that file only. The step fails on a malformed
-# line (a code point above U+10FFFF or a surrogate included), a path listed twice, a code point that the step would not
-# flag (ripgrep decides that too: the characters are written to a probe file and the letter pattern runs on it), a path
-# that is not a tracked text file and a code point that the file no longer holds, so the list cannot outgrow the tree. The
-# jq program parses the allowlist with ASCII bracket classes only, so ripgrep's tables are the only Unicode tables.
+# The allowlist (LATIN_ALLOWLIST, an absent file means no exceptions) lists code points per path; its own header gives the
+# format of an entry. A listed code point passes in that file only. The step fails on a malformed line (a code point above
+# U+10FFFF or a surrogate included), a path listed twice, a code point that the step would not flag (ripgrep decides that
+# too: the characters are written to a probe file and the letter pattern runs on it), a path that is not a tracked text
+# file and a code point that the file no longer holds, so the list cannot outgrow the tree. The jq program parses the
+# allowlist with ASCII bracket classes only, so ripgrep's tables are the only Unicode tables.
 # The step needs rg, jq and git.
 #
 # Usage: latin-script.sh <work-dir>, in the repository root; lint.sh runs it with a temporary work directory.
@@ -148,7 +148,7 @@ def report:
     ]) as $problems
   | $findings + $problems
   | ., (if length > 0 then
-      "hint: every tracked text file is in English (.claude/CLAUDE.md, Constraints); translate the text, or list the code points of test data, a proper name or quoted upstream text under the path of the file in " + $allow + " with the reason (docs/tooling.md#lint)" else empty end)
+      "hint: every tracked text file is in English (.claude/CLAUDE.md, Constraints); translate the text, or list the code points of test data, a proper name or quoted upstream text under the path of the file in " + $allow + " with the reason" else empty end)
   | if type == "array" then .[] else . end;
 if $mode == "probe" then probe else report end
 JQ

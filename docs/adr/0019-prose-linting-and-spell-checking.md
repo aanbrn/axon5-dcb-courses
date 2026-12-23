@@ -1,10 +1,10 @@
 ---
 status: "accepted"
-date: "2026-12-19"
+date: "2026-12-23"
 decision-makers: ["repository author (decision of 2026-11-27, quick task 261127-d2o)"]
 ---
 
-# ADR-0019: Vale lints the documentation prose and typos checks the spelling of every tracked file
+# ADR-0019: Vale lints the documentation prose, typos checks the spelling and a letter check keeps every file English
 
 ## Context and Problem Statement
 
@@ -95,6 +95,15 @@ that the rule is its only check.
 is not governed (author decision of 2026-11-27): adding a term needs no governance label, and a broad entry shows in the
 reviewed diff like a suppression marker does.
 
+Amendment of 2026-12-23 (author decision of 2026-12-12 in quick task 261212-hgh, recorded by quick task 261222-x36): a
+third gate, the `latin-script` step of `scripts/lint.sh`, checks by their letters that the artifacts are in English. It
+flags a letter outside the Latin script. Its scope is wider than that of Vale and typos: every tracked file and file
+name, with the planning artifacts under `.planning/` and the agent files under `.claude/` included. Vale and typos leave
+those out because of generated noise, and this check has no such noise there. The text of conversations lands in the
+planning artifacts, as decisions, quotes and todo titles, so a phrase in another language is likeliest there, and leaving
+them out would blind the gate where it matters most. The content of a binary file, one that holds a NUL byte, is out of
+scope.
+
 ### Consequences
 
 - Good, because terminology is consistent and checked, and the pre-commit hook catches a misspelling before CI does.
@@ -115,7 +124,8 @@ The `typos` and `vale` steps of `scripts/lint.sh`, which the CI Lint job runs
 ([ADR-0036](0036-one-lint-script-for-local-and-ci-runs.md)), and the `typos` and `vale`
 jobs of the lefthook pre-commit hook run both tools. `checkClaudeAskRules` checks the ask rules of the governed configuration. A
 deliberately misspelled word and a rejected term in a scratch file under `docs/` fail both entry points, and the same
-text under `.planning/` passes; these probes are never committed.
+text under `.planning/` passes; these probes are never committed. The `latin-script` step of `scripts/lint.sh`, with its
+cases in `scripts/lint/test-latin-script.sh`, confirms the amendment.
 
 ## More Information
 

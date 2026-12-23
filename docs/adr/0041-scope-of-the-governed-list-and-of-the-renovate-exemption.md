@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-20"
+date: "2026-12-23"
 decision-makers:
   [
     "repository author (decisions of 2026-11-24 in quick tasks 261124-eum, 261124-gju and 261124-hbh, recorded in ADR-0003, moved by quick task 261216-k90, 2026-12-16)",
@@ -81,8 +81,8 @@ Three rules follow, one for each option:
 
 ### Confirmation
 
-`scripts/governance/test-check-pr.sh` pins both rules. The shell-tests step of `scripts/lint.sh` runs it in the Lint job
-and locally. Its boundary cases pin governed and ungoverned paths: nested configuration files and `courses.kotlin-library`
+`scripts/governance/test-check-pr.sh` pins both rules. The `shell-tests-and-isolation` step of `scripts/lint.sh` runs it
+in the Lint job and locally. Its boundary cases pin governed and ungoverned paths: nested configuration files and `courses.kotlin-library`
 are governed, the other module convention plugins and a module build script are not. Its Renovate cases pin the
 exemption: a version-only bump passes, a human author with a version-only diff needs the label, and a bump of either pin
 is told that the pin is never exempt. The `governance-success` job runs `check-pr.sh` on every pull request.
@@ -97,3 +97,5 @@ is told that the pin is never exempt. The `governance-success` job runs `check-p
   `NEVER_EXEMPT_PATHS`, became the function `never_exempt_reason` of `check-pr.sh`, so that the failure message prints
   the reason of the pin it names: the GSD hooks for `governance/gsd-version`, the Qodana gate for the Axon Framework
   plugin pin.
+- Updated on 2026-12-23 (quick task 261222-x36): no decision changed. The step of `scripts/lint.sh` that runs the shell
+  tests is named `shell-tests-and-isolation`, for both of its jobs.

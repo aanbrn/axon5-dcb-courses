@@ -439,10 +439,10 @@ echo "review dir: $REVIEW_DIR"
    `${TMPDIR:-/tmp}/fuf-second-opinion-smoke.sh` from `<smoke_scripts>` and run it from the worktree root; it must exit
    0. Use the same failure rule as Task 1, step 6.
 2. `docs/tooling.md`, Tools table: a row after Claude Code, `Codex CLI` | cross-AI reviewer of GSD plan reviews and the
-   second opinion on texts that GSD does not review ([Reviews](#reviews)) | `host (not pinned)` | Homebrew cask
+   second opinion on texts that GSD does not review (`[Reviews](#reviews)`) | `host (not pinned)` | Homebrew cask
    `codex`, signed in with `codex login`; `scripts/doctor.sh` checks it while `review.default_reviewers` names it |
    `local` (PD-7). Getting started: a step 7 saying that whoever runs GSD plan reviews installs the Codex CLI and signs
-   in ([Reviews](#reviews)).
+   in (`[Reviews](#reviews)`).
 3. `docs/tooling.md`, a new section `## Reviews` between "GSD updates" and "Claude Code skills" (AD-4), covering:
    - Which review covers what. Phase plans: run `/gsd-review --phase N` after `/gsd-plan-phase N`; Codex reviews as
      the default reviewer (ADR-0004), GSD writes `NN-REVIEWS.md`, and `/gsd-plan-phase N --reviews` applies it. When
@@ -486,8 +486,8 @@ echo "review dir: $REVIEW_DIR"
      accepted this residual risk on 2026-12-10 (AD-7, recorded in ADR-0004). `--ephemeral` keeps no session files on
      disk. CI never runs Codex.
 4. `docs/tooling.md`, "Tracked Claude Code files": extend the `.claude/settings.json` bullet with the `env` block that
-   raises the Bash timeout cap for the Codex lane ([Reviews](#reviews)). "Upstream pull request review", last
-   paragraph: issue drafts stay with the fresh-agent review and the Codex second opinion of [Reviews](#reviews).
+   raises the Bash timeout cap for the Codex lane (`[Reviews](#reviews)`). "Upstream pull request review", last
+   paragraph: issue drafts stay with the fresh-agent review and the Codex second opinion of `[Reviews](#reviews)`.
 5. Write the ADR-0004 decision with the Edit tool (AD-2, AD-3, AD-7, AD-8, PD-1 to PD-8):
    - Under Considered Options, continue the rejected alternatives at 25: leaving `review.default_reviewers` unset (all
      detected CLIs, so the set depends on the machine, and inside Claude Code the Claude lane is skipped, so a host

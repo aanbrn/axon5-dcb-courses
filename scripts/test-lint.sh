@@ -6,7 +6,7 @@
 # selected), how the script reports a missing tool, what it skips locally and never skips under `--ci`, and that the
 # tool list and the workflow wiring match the real `.github/workflows/ci.yml`: the Lint job's two invocations together
 # cover every step once, and only the zizmor invocation has the job token. They never run a step on the real
-# repository, so the `shell-tests` step of the Lint job (which runs this file) cannot recurse into itself.
+# repository, so the `shell-tests-and-isolation` step of the Lint job (which runs this file) cannot recurse into itself.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -16,7 +16,7 @@ REAL_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 
 # The ids of the steps in CI order.
 STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking skill-mapping'
-STEPS+=' claude-md claude-md-citations link-cycles eol renovate compose shell-tests'
+STEPS+=' claude-md claude-md-citations link-cycles link-anchors eol renovate compose shell-tests-and-isolation'
 
 # lint_job: the lint job of the real workflow.
 lint_job() {
@@ -167,10 +167,11 @@ assert_calls "$D" \
 assert_calls "$D" "all pass: docker" '^docker compose config --quiet \[token=\]$'
 assert_eq "all pass: both tracked shell tests ran, the untracked one did not" \
   "$(sort "$D/shell-tests.log" | tr '\n' ' ')" "nested ok "
-assert_out "all pass: summary" '17 steps, 17 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "all pass: summary" '18 steps, 18 passed, 0 failed, 0 skipped, 0 partial'
 assert_out "all pass: latin-script" '^ok +latin-script'
 assert_out "all pass: claude-md-citations" '^ok +claude-md-citations'
 assert_out "all pass: link-cycles" '^ok +link-cycles'
+assert_out "all pass: link-anchors" '^ok +link-anchors'
 assert_no_out "all pass: the token never appears" 'job-token'
 ALL_TOOLS=$(called_tools "$D")
 
@@ -195,6 +196,7 @@ while IFS= read -r ci_line; do
     assert_out "CI invocation '$ci_line': latin-script ran" '^ok +latin-script'
     assert_out "CI invocation '$ci_line': claude-md-citations ran" '^ok +claude-md-citations'
     assert_out "CI invocation '$ci_line': link-cycles ran" '^ok +link-cycles'
+    assert_out "CI invocation '$ci_line': link-anchors ran" '^ok +link-anchors'
   else
     EXTRA_ENV='GH_TOKEN=job-token' run_lint "$D" "${ci_args[@]}"
     assert_code "CI invocation '$ci_line' with the job token" 0
@@ -216,7 +218,7 @@ assert_eq "--skip zizmor: every tool but zizmor, in CI order" "$(called_tools "$
   "actionlint shellcheck editorconfig-checker reuse typos vale node node renovate-config-validator docker"
 assert_out "--skip zizmor: a notice names the excluded step" '^notice: excluded by --skip: zizmor'
 assert_out "--skip zizmor: the summary names the excluded step" '^  excluded by --skip: zizmor$'
-assert_out "--skip zizmor: the summary counts sixteen steps" '16 steps, 16 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "--skip zizmor: the summary counts seventeen steps" '17 steps, 17 passed, 0 failed, 0 skipped, 0 partial'
 run_lint "$D" --ci --skip zizmor --skip typos
 assert_code "--ci --skip zizmor --skip typos" 0
 assert_eq "--skip twice: both are left out" "$(called_tools "$D")" \
@@ -237,7 +239,7 @@ assert_code "--skip with a step argument" 2
 assert_out "--skip with a step argument: says why" 'cannot be combined'
 run_lint "$D" --skip actionlint --skip zizmor --skip shellcheck --skip editorconfig --skip reuse --skip typos --skip vale \
   --skip latin-script --skip claude-tracking --skip skill-mapping --skip claude-md --skip claude-md-citations \
-  --skip link-cycles --skip eol --skip renovate --skip compose --skip shell-tests
+  --skip link-cycles --skip link-anchors --skip eol --skip renovate --skip compose --skip shell-tests-and-isolation
 assert_code "--skip of every step" 2
 assert_eq "usage errors call no tool" "$(called_tools "$D")" ""
 
@@ -253,7 +255,7 @@ assert_eq "typos fails: every later step still runs" "$(called_tools "$D")" \
   "actionlint zizmor shellcheck editorconfig-checker reuse typos vale node node renovate-config-validator docker"
 assert_out "typos fails: the step result names typos" '^fail +typos'
 assert_out "typos fails: the summary names typos" 'failed steps: typos'
-assert_out "typos fails: summary counts" '17 steps, 16 passed, 1 failed'
+assert_out "typos fails: summary counts" '18 steps, 17 passed, 1 failed'
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Arguments
@@ -306,7 +308,7 @@ assert_out "GH_TOKEN: the run is complete" '2 steps, 2 passed, 0 failed, 0 skipp
 
 # Without zizmor in the selection, a token in the environment reaches no tool and no shell test.
 rm -f "$D/shell-tests-token.log"
-EXTRA_ENV='GH_TOKEN=secret-one GITHUB_TOKEN=secret-two' run_lint "$D" actionlint shell-tests
+EXTRA_ENV='GH_TOKEN=secret-one GITHUB_TOKEN=secret-two' run_lint "$D" actionlint shell-tests-and-isolation
 assert_code "tokens without zizmor" 0
 assert_calls "$D" "tokens without zizmor: actionlint sees none" '^actionlint  \[token=\]$'
 assert_eq "tokens without zizmor: a shell test sees none" "$(sort -u "$D/shell-tests-token.log")" "token="
@@ -423,11 +425,11 @@ make_env "$D"
 touch "$D/fail-typos"
 EXTRA_ENV="GITHUB_ACTIONS=true GITHUB_STEP_SUMMARY=$D/summary.md GH_TOKEN=job-token" run_lint "$D" --ci
 assert_code "GitHub Actions" 1
-assert_eq "GitHub Actions: one group per step" "$(grep -c '^::group::' <<<"$OUT")" "17"
-assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<"$OUT")" "17"
+assert_eq "GitHub Actions: one group per step" "$(grep -c '^::group::' <<<"$OUT")" "18"
+assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<"$OUT")" "18"
 assert_out "GitHub Actions: a failed step prints an error" '^::error title=lint::typos failed'
 assert_eq "GitHub Actions: only the failed step prints an error" "$(grep -c '^::error' <<<"$OUT")" "1"
-assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "17"
+assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "18"
 assert_eq "GitHub Actions: the summary row of the failed step" \
   "$(grep -c '^| typos | failed | [0-9]* |$' "$D/summary.md")" "1"
 

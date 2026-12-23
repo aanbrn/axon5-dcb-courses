@@ -481,10 +481,15 @@ Rules of the build that every plan and change must follow from the start; each h
 
 - Java Test Fixtures hold only test helpers that tests of other modules consume, and `checkTestFixtures` fails the
   build otherwise ([ADR-0010](../docs/adr/0010-test-levels-as-jvm-test-suites.md), amendment of 2026-12-05).
-- A shell test starts every repository script it runs, and every copy of one, with `env -i` and an explicit allowlist
-  (`PATH`, a `HOME` and a `TMPDIR` in its own temporary directory, the git isolation pair, the variables of the case),
-  never with an inherited environment or an `env` that only unsets names, because a runner exports `GITHUB_*` variables
-  that a workstation lacks. The `shell-tests` step of `scripts/lint.sh` fails otherwise, in the Lint job and locally.
+- A shell test starts every repository script it runs (a bash script whose name ends in `.sh` and does not start with
+  `test-`), and every copy of one, with `env -i` and an explicit allowlist: `PATH` with the fakes first and then a
+  directory of links to the real tools that the script and the fakes run, `bash` and `env` included for a fake's
+  shebang; a `HOME` and a `TMPDIR` in its own temporary directory when the script or a tool it runs reads them; the git
+  isolation pair `GIT_CONFIG_NOSYSTEM=1` and `GIT_CONFIG_GLOBAL=/dev/null` when the script runs git; a locale only when a
+  case depends on it, with a comment that names the dependency; the variables of the case; nothing else. It never starts
+  one with an inherited environment or an `env` that only unsets names, because a runner exports `GITHUB_*` variables
+  that a workstation lacks. The `shell-tests-and-isolation` step of `scripts/lint.sh` fails otherwise, in the Lint job
+  and locally.
 
 ## Working Rules
 

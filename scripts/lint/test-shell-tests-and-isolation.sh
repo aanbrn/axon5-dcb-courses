@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Tests of the shell-tests step. The cases run the step on fixture repositories whose tests are fixtures, so the step
-# never runs the tests of this repository from here.
+# Tests of the shell-tests-and-isolation step. The cases run the step on fixture repositories whose tests are fixtures,
+# so the step never runs the tests of this repository from here. A case aimed at one check asserts that check's own
+# message, because a skip or failure notice of another step can match a looser pattern.
 set -euo pipefail
 
 # shellcheck source=/dev/null
@@ -12,14 +13,14 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/harness.sh"
 
 D=$TMP/shell
 make_env "$D"
-run_lint "$D" shell-tests
+run_lint "$D" shell-tests-and-isolation
 assert_code "shell tests pass" 0
 assert_eq "shell tests: tracked tests ran, the untracked one did not" \
   "$(sort "$D/shell-tests.log" | tr '\n' ' ')" "nested ok "
 touch "$D/fail-shell-test"
-run_lint "$D" shell-tests
+run_lint "$D" shell-tests-and-isolation
 assert_code "a failing shell test" 1
-assert_out "a failing shell test: the step fails" '^fail +shell-tests'
+assert_out "a failing shell test: the step fails" '^fail +shell-tests-and-isolation'
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Shell tests: the environment of every repository script a test starts. The step runs each test with the variables of
@@ -90,9 +91,9 @@ echo "token=${GH_TOKEN:+yes}${GITHUB_TOKEN:+yes}" >>"$FAKE_DIR/shell-tests-token
 TEST
 chmod +x "$D/repo/scripts/test-isolated.sh"
 commit_all "$D/repo" "positive fixture"
-EXTRA_ENV='GH_TOKEN=secret-one GITHUB_TOKEN=secret-two' run_lint "$D" shell-tests
+EXTRA_ENV='GH_TOKEN=secret-one GITHUB_TOKEN=secret-two' run_lint "$D" shell-tests-and-isolation
 assert_code "isolated shell test" 0
-assert_out "isolated shell test: the step passes" '^ok +shell-tests'
+assert_out "isolated shell test: the step passes" '^ok +shell-tests-and-isolation'
 assert_no_out "isolated shell test: nothing is reported" '^inherited environment: '
 assert_out "isolated shell test: the fixture test passed on its own" '^fixture-pass scripts/test-isolated\.sh$'
 assert_eq "isolated shell test: the test saw the decoys of a runner, and no token" "$(cat "$D/decoys.log")" \
@@ -141,10 +142,11 @@ out=$(bash "$copy/target.sh") && status=0 || status=$?
 rm -rf "$copy"
 START
 commit_all "$D/repo" "negative fixtures"
-run_lint "$D" shell-tests
+run_lint "$D" shell-tests-and-isolation
 assert_code "inherited environment" 1
-assert_out "inherited environment: the step fails" '^fail +shell-tests'
-assert_out "inherited environment: the summary names the step" 'failed steps: shell-tests'
+assert_out "inherited environment: the step fails" '^fail +shell-tests-and-isolation'
+assert_out "inherited environment: the summary names the step" 'failed steps: shell-tests-and-isolation'
+assert_out "inherited environment: the message names the owner of the rule" '\(\.claude/CLAUDE\.md, Build Rules\)'
 assert_eq "inherited environment: one report line per negative fixture" \
   "$(grep -c '^inherited environment: ' <<<"$OUT")" "4"
 assert_out "inherited environment: a plain start is reported" \
@@ -161,8 +163,9 @@ assert_eq "inherited environment: every fixture test passed on its own" "$(grep 
 assert_no_out "inherited environment: no fixture test failed on its own" '^fixture-fail '
 
 D=$TMP/shell-tests-usage
-run_check_script "$D" "$SCRIPT_DIR/lint/shell-tests.sh"
-assert_code "shell-tests.sh: no work directory is a usage error" 2
-assert_out "shell-tests.sh: no work directory is a usage error" '^usage: shell-tests\.sh <work-dir>$'
+run_check_script "$D" "$SCRIPT_DIR/lint/shell-tests-and-isolation.sh"
+assert_code "shell-tests-and-isolation.sh: no work directory is a usage error" 2
+assert_out "shell-tests-and-isolation.sh: no work directory is a usage error" \
+  '^usage: shell-tests-and-isolation\.sh <work-dir>$'
 
 finish

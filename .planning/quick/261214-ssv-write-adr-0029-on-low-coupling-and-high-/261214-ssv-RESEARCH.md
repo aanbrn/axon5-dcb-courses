@@ -141,7 +141,7 @@ Rule keys: P = more than one purpose / reason to change, C = a rule copied from 
 - ADR-0014 (328 lines): P - tracked files, third-party skills, vendored skills, project skills, MCP servers in one record; B - lists every project skill by name (e.g. lines 187-202 for `writing-for-readers`), which `docs/tooling.md` "Tracked Claude Code files" repeats in a second list (967-1007, "Adding a project skill" repeats the places to change).
 - ADR-0004 (606 lines), ADR-0010 (477 lines), ADR-0018 (765 lines): P - candidates by size; confirm whether each holds more than one decision. ADR-0004 forward-links to ADR-0010, 0014, 0015, 0018.
 - The 12 forward ADR links (cycles: 0001->0003, 0001->0015, 0003->0015, 0004->0010, 0004->0014, 0004->0015, 0004->0018, 0006->0024, 0007->0025, 0020->0025, 0021->0025, 0024->0027) and ADR-0001 <-> ADR-0003: Y/B. A later ADR citing an earlier one cannot cycle; an earlier one linking forward can. The fix is plain-text citation of the later ADR number.
-- ADR -> `docs/tooling.md` (10 links, for example ADR-0028 More Information: "[docs/tooling.md](../tooling.md#lint)", ADR-0001): B/Y with `docs/tooling.md` -> ADR (10 links).
+- ADR -> `docs/tooling.md` (10 links, for example ADR-0028 More Information: "`[docs/tooling.md](../tooling.md#lint)`", ADR-0001): B/Y with `docs/tooling.md` -> ADR (10 links).
 - Upstream records `0004`, `0005`, `0020` link each other (Y, 3 nodes) if `docs/upstream` is in scope.
 
 **Templates**
