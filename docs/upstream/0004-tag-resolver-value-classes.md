@@ -13,7 +13,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/issues/5421",
   ]
 reported: "2026-11-23"
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -3539,3 +3539,7 @@ byte, then read both back with GET requests and compare them with the files. No 
 
 State, read at the start of 2026-12-24: #5421 is open with the label `Status: Information Required` and one comment,
 the question of `smcvb`; #3761 is open in the milestone Release 5.7.0; #5387 is open at the head `241723f188`.
+
+Published on 2026-12-23 at 17:31Z (UTC): the title and the body of #5421 were replaced, and the reply is
+[comment 8002265251](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8002265251). A GET read-back
+matched the approved texts. The next step is the maintainers' answer on #5421.
