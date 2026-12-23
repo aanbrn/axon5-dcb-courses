@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-22T16:12:35.017Z"
+last_updated: "2026-12-23T00:31:08.636Z"
 last_activity: 2026-12-22
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 76873da609801d3b0de41fbae5af1cafd3833369
+state_head: d89cb60dddc73bafdc5825904c17ff44771580e8
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-22 - Completed quick task 261222-qan: Record the UP-0015 reproduction and publish the reviewed post as Axoniq forum topic 6872
+Last activity: 2026-12-23 - Completed quick task 261222-x3o: Correct what UP-0006 and UP-0013 say about an Axon Server tracker
 
 Progress: [██░░░░░░░░] 23%
 
@@ -247,7 +247,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Wrap the worktree discovery of ask-governed-edit.sh in a function — [todo file](.planning/todos/pending/2026-12-20-wrap-the-worktree-discovery-of-ask-governed-edit-sh-in-a-fun.md)
 - [2026-12-20] [ci] Write the formatting-tools package list of renovate.json5 once — [todo file](.planning/todos/pending/2026-12-20-write-the-formatting-tools-package-list-of-renovate-json5-on.md)
 - [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
-- [2026-12-22] [docs] Correct what UP-0006 and UP-0013 say about an Axon Server tracker — [todo file](.planning/todos/pending/2026-12-22-correct-what-up-0006-and-up-0013-say-about-an-axon-server-tr.md)
 - [2026-12-22] [tooling] Make the shell tests pass under Homebrew bash — [todo file](.planning/todos/pending/2026-12-22-make-the-shell-tests-pass-under-homebrew-bash.md)
 
 ### Blockers/Concerns
@@ -603,6 +602,7 @@ Recent decisions affecting current work:
 | 261222-n01 | scripts/lint.sh is the launcher of the lint steps, and every repository check is its own script under scripts/lint/ with its own test | 2026-12-22 | 05afcf13 | [261222-n01-scripts-lint-sh-is-the-launcher-of-the-l](./quick/261222-n01-scripts-lint-sh-is-the-launcher-of-the-l/) |
 | 261222-nt3 | GeneratedFileCheckFunctionalTest and AskRulesCheckHooksFunctionalTest pass reliably: TestKit fixture builds run without file-system watching, guarded by a test | 2026-12-22 | 8bc4db32 | [261222-nt3-generatedfilecheckfunctionaltest-and-ask](./quick/261222-nt3-generatedfilecheckfunctionaltest-and-ask/) |
 | 261222-qan | Record the UP-0015 reproduction and publish the reviewed post as Axoniq forum topic 6872 | 2026-12-22 | 76873da6 | [261222-qan-up-0015-docs-upstream-0015-conflict-read](./quick/261222-qan-up-0015-docs-upstream-0015-conflict-read/) |
+| 261222-x3o | Correct what UP-0006 and UP-0013 say about an Axon Server tracker | 2026-12-23 | d89cb60d | [261222-x3o-correct-what-up-0006-and-up-0013-say-abo](./quick/261222-x3o-correct-what-up-0006-and-up-0013-say-abo/) |
 
 ## Deferred Items
 
