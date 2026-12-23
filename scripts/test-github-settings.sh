@@ -14,7 +14,13 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 LOG="$TMP/calls.log"
 BODIES="$LOG.bodies"
-mkdir -p "$TMP/bin"
+mkdir -p "$TMP/bin" "$TMP/tools"
+
+# The real tools that the script and the fake run, linked into one directory, so the PATH of a case holds the fake `gh`
+# and these tools and nothing else (the allowlist of the Build Rules in .claude/CLAUDE.md).
+for tool in bash env jq dirname sed diff tail grep cat; do
+  ln -s "$(command -v "$tool")" "$TMP/tools/$tool"
+done
 
 # The fake serves, for `gh api METHOD ENDPOINT`, the file named after the endpoint with `/` turned
 # into `__`: its content, an empty success (HTTP 204), `.404` or `.500` marker files for errors.
@@ -113,10 +119,10 @@ make_state() {
 }
 
 # run_script <fixture dir> args...: runs the script against the fake gh; sets OUT and CODE.
-# The script starts in an environment built from nothing: `env -i` with the PATH (the fake gh first) and the fake's
-# fixture directory and log is the whole environment, so neither a GITHUB_REPOSITORY nor a GITHUB_ACTIONS of the caller
-# reaches it and the output format does not depend on where the tests run. Set RUN_IN_ACTIONS=true to run the script as
-# GitHub Actions would.
+# The script starts in an environment built from nothing: `env -i` with the PATH (the fake gh first, then the linked
+# tools) and the fake's fixture directory and log is the whole environment, so neither a GITHUB_REPOSITORY nor a
+# GITHUB_ACTIONS of the caller reaches it and the output format does not depend on where the tests run. Set
+# RUN_IN_ACTIONS=true to run the script as GitHub Actions would.
 run_script() {
   local dir=$1
   shift
@@ -124,7 +130,7 @@ run_script() {
   : >"$BODIES"
   CODE=0
   OUT=$(env -i ${RUN_IN_ACTIONS:+GITHUB_ACTIONS=true} \
-    PATH="$TMP/bin:$PATH" FAKE_GH_FIXTURES="$dir" FAKE_GH_LOG="$LOG" \
+    PATH="$TMP/bin:$TMP/tools" FAKE_GH_FIXTURES="$dir" FAKE_GH_LOG="$LOG" \
     bash "$SCRIPT" "$@" 2>&1) || CODE=$?
 }
 
@@ -228,6 +234,7 @@ run_script "$FX" --repo owner/repo
 assert_code "matching state, default mode" 0
 assert_out "matching state, default mode" "mode: dry-run"
 assert_out "matching state, default mode" "0 delta\(s\); nothing written"
+assert_out "matching state, default mode" "sections: ruleset repository security$"
 
 # --- the live starting point of this repository: nothing declared yet ----------------------------
 
@@ -288,6 +295,7 @@ assert_writes "--apply --only repository" "PATCH $R"
 assert_not_called "--apply --only repository" "GET $R/rulesets"
 assert_not_called "--apply --only repository" "GET $R/vulnerability-alerts"
 assert_no_out "--apply --only repository" "ruleset main"
+assert_out "--apply --only repository" "sections: repository$"
 
 fresh
 make_state "$FX" "$old_repo" absent off false false
@@ -538,11 +546,14 @@ make_state "$FX"
 run_script "$FX" --frobnicate
 assert_code "unknown flag" 2
 assert_out "unknown flag" "unknown argument: --frobnicate"
+assert_out "unknown flag" "^Usage: github-settings\.sh "
+assert_out "unknown flag" "^Sections: ruleset repository security$"
 assert_writes "unknown flag" ""
 
 run_script "$FX" --only cluster
 assert_code "unknown --only value" 2
 assert_out "unknown --only value" "unknown section for --only: cluster"
+assert_out "unknown --only value" "expected one of: ruleset repository security\)$"
 
 run_script "$FX" --only
 assert_code "--only without a value" 2
@@ -556,7 +567,18 @@ assert_code "malformed --repo" 2
 
 run_script "$FX" --help
 assert_code "--help" 0
-assert_out "--help" "Usage: github-settings.sh"
+assert_out "--help" "^Applies the declared GitHub repository settings"
+usage_line='^Usage: github-settings\.sh \[--dry-run \| --check \| --apply\] '
+usage_line+='\[--repo owner/name\] \[--only SECTION\]\.\.\.$'
+assert_out "--help" "$usage_line"
+assert_out "--help" "^  --dry-run "
+assert_out "--help" "^  --check "
+assert_out "--help" "^  --apply "
+assert_out "--help" "^  --repo owner/name "
+assert_out "--help" "^  --only SECTION "
+assert_out "--help" "^Exit codes: "
+assert_out "--help" "^Sections: ruleset repository security$"
+assert_no_out "--help" "^#|SPDX|set -euo"
 
 echo
 echo "$passed passed, $failed failed"

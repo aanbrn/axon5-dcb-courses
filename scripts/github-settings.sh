@@ -4,19 +4,21 @@
 # repository differs from them (D-15). The desired state lives in `.github/rulesets/main.json` and
 # `.github/repository-settings.json`; this script is the only tool that writes it to GitHub.
 #
+# Usage: github-settings.sh [--dry-run | --check | --apply] [--repo owner/name] [--only SECTION]...
 # Modes (exactly one; the default writes nothing):
 #   --dry-run   print every delta, exit 0 (default)
 #   --check     print every delta, exit 1 when there is any (read-only drift check)
 #   --apply     change only what differs, re-read, fail when a delta remains, print bypass actors
 # Options:
 #   --repo owner/name   target repository (default: $GITHUB_REPOSITORY, else the current checkout)
-#   --only SECTION      limit the comparison and the writes to ruleset, repository or security;
-#                       repeatable, default is all three
+#   --only SECTION      limit the comparison and the writes to SECTION, one of the section names that --help
+#                       prints; repeatable, default is every section
+#   -h, --help          print this text, then the section names
 # Exit codes: 0 success or no drift, 1 drift (--check) or failure, 2 usage error.
-#
+set -euo pipefail
+
 # Reads use `gh api` GET calls piped to `jq`; every write sits in apply_changes, which only the
 # --apply mode reaches.
-set -euo pipefail
 
 # Byte-wise comparison and stable sorting regardless of the caller's locale.
 export LC_ALL=C
@@ -25,6 +27,10 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 readonly SCRIPT_DIR
 readonly RULESET_FILE="$SCRIPT_DIR/../.github/rulesets/main.json"
 readonly SETTINGS_FILE="$SCRIPT_DIR/../.github/repository-settings.json"
+
+# The one list of sections, in the order in which a run checks them: --only accepts these names, the usage text and the
+# default run label print them, and compute_deltas runs check_<section> for each selected one.
+readonly SECTIONS=(ruleset repository security)
 
 # jq helpers. `norm` sorts every list whose order carries no meaning, so two equal rulesets compare
 # equal. `proj` keeps only the top-level fields the desired document declares, because the server
@@ -47,17 +53,11 @@ def proj($d): with_entries(select(.key as $k | $d | has($k)));
 JQ
 readonly JQ_LIB
 
+# Prints the header of this file, from the line after the SPDX line up to `set -euo pipefail`, as the usage text, then
+# the section names.
 usage() {
-  cat <<'EOF'
-Usage: github-settings.sh [--dry-run | --check | --apply] [--repo owner/name]
-                                [--only ruleset|repository|security]...
-
-  --dry-run  print the deltas between the declared and the live settings; write nothing (default)
-  --check    like --dry-run, but exit 1 when any delta exists
-  --apply    change only what differs, then verify and print the ruleset bypass actors
-  --repo     target repository (default: $GITHUB_REPOSITORY, else the current checkout)
-  --only     limit the sections compared and applied; repeatable (default: all three)
-EOF
+  sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed -e '$d' -e '1d' -e 's/^# \{0,1\}//'
+  echo "Sections: ${SECTIONS[*]}"
 }
 
 usage_error() {
@@ -76,10 +76,14 @@ REPO=''
 ONLY=''
 
 add_only() {
-  case $1 in
-  ruleset | repository | security) ONLY="$ONLY $1" ;;
-  *) usage_error "unknown section for --only: $1 (expected ruleset, repository or security)" ;;
-  esac
+  local section
+  for section in "${SECTIONS[@]}"; do
+    if [[ $1 == "$section" ]]; then
+      ONLY="$ONLY $1"
+      return 0
+    fi
+  done
+  usage_error "unknown section for --only: $1 (expected one of: ${SECTIONS[*]})"
 }
 
 set_mode() {
@@ -126,7 +130,7 @@ selected() {
 
 sections_label() {
   if [[ -z $ONLY ]]; then
-    echo "ruleset repository security"
+    echo "${SECTIONS[*]}"
   else
     echo "${ONLY# }"
   fi
@@ -294,6 +298,7 @@ check_security() {
 }
 
 compute_deltas() {
+  local section
   DELTA_COUNT=0
   UNREADABLE_COUNT=0
   RULESET_ACTION=none
@@ -304,9 +309,9 @@ compute_deltas() {
   if selected repository || selected security; then
     REPO_JSON=$(api_get "repos/$REPO")
   fi
-  if selected ruleset; then check_ruleset; fi
-  if selected repository; then check_repository; fi
-  if selected security; then check_security; fi
+  for section in "${SECTIONS[@]}"; do
+    if selected "$section"; then "check_$section"; fi
+  done
 }
 
 # --- writes (reached only through --apply) ------------------------------------------------------

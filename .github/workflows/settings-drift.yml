@@ -7,8 +7,9 @@ name: Settings drift
 #
 # Until the author creates the `SETTINGS_READ_TOKEN` secret (approval gate, plan 01-14) the job
 # prints a notice and succeeds. The repository variable `SETTINGS_DRIFT_SECTIONS` records, as
-# space-separated section names, which sections the author has applied while that is a strict
-# subset of `ruleset repository security`; when it is unset every section is checked.
+# space-separated section names, which sections the author has applied while those are only some of
+# the sections that `scripts/github-settings.sh --help` names. The job passes each recorded name as
+# an `--only` option; when the variable is unset it passes none, and the script checks every section.
 on:
   schedule:
     - cron: "17 5 * * 1"
@@ -51,16 +52,13 @@ jobs:
             exit 0
           fi
 
-          words=()
-          read -ra words <<<"${DRIFT_SECTIONS}" || true
-          if [[ ${#words[@]} -eq 0 ]]; then
-            words=(ruleset repository security)
-          else
-            echo "::notice::Settings drift check covers only the recorded sections: ${words[*]}"
-          fi
-
+          sections=()
+          read -ra sections <<<"${DRIFT_SECTIONS}" || true
           only=()
-          for section in "${words[@]}"; do
+          for section in "${sections[@]}"; do
             only+=(--only "${section}")
           done
+          if [[ ${#only[@]} -gt 0 ]]; then
+            echo "::notice::Settings drift check covers only the recorded sections: ${sections[*]}"
+          fi
           scripts/github-settings.sh --check --repo "${GITHUB_REPOSITORY_NAME}" "${only[@]}"
