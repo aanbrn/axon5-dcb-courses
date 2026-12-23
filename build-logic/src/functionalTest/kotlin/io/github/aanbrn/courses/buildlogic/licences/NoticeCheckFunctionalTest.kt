@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package io.github.aanbrn.courses.buildlogic.governance
+package io.github.aanbrn.courses.buildlogic.licences
 
 import io.github.aanbrn.courses.buildlogic.GradleFixture
 import io.kotest.matchers.collections.shouldBeIn

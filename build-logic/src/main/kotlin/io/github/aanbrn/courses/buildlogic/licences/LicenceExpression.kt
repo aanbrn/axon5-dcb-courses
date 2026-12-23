@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package io.github.aanbrn.courses.buildlogic.governance
+package io.github.aanbrn.courses.buildlogic.licences
 
 /**
  * A parsed SPDX licence expression: licence identifiers combined with `AND`, `OR` and parentheses.

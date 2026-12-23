@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package io.github.aanbrn.courses.buildlogic.governance
+package io.github.aanbrn.courses.buildlogic.licences
 
 import io.github.aanbrn.courses.buildlogic.GradleFixture
 import io.kotest.matchers.collections.shouldBeIn
@@ -235,7 +235,7 @@ class DependencyLicenceCheckFunctionalTest {
         val BUILD_SCRIPT =
             """
             ${GradleFixture.HEADER}
-            import io.github.aanbrn.courses.buildlogic.governance.DependencyLicenceCheck
+            import io.github.aanbrn.courses.buildlogic.licences.DependencyLicenceCheck
 
             plugins { id("courses.governance") }
 

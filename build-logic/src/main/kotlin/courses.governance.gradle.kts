@@ -7,11 +7,11 @@ import io.github.aanbrn.courses.buildlogic.governance.ConfigPolicyCheck
 import io.github.aanbrn.courses.buildlogic.governance.DaemonJvmConsistencyCheck
 import io.github.aanbrn.courses.buildlogic.governance.GeneratedFileCheck
 import io.github.aanbrn.courses.buildlogic.governance.ImageReferenceCheck
-import io.github.aanbrn.courses.buildlogic.governance.NoticeCheck
 import io.github.aanbrn.courses.buildlogic.governance.PrTemplateCheck
 import io.github.aanbrn.courses.buildlogic.governance.QodanaProfileCheck
 import io.github.aanbrn.courses.buildlogic.governance.ToolingTableCheck
 import io.github.aanbrn.courses.buildlogic.governance.UpstreamRecordCheck
+import io.github.aanbrn.courses.buildlogic.licences.NoticeCheck
 import org.gradle.api.artifacts.VersionCatalogsExtension
 
 // Repository governance checks (D-13): cacheable build-logic tasks wired into `check`, so a local
