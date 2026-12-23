@@ -240,6 +240,7 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
 - [2026-12-22] [tooling] Make the shell tests pass under Homebrew bash — [todo file](.planning/todos/pending/2026-12-22-make-the-shell-tests-pass-under-homebrew-bash.md)
 - [2026-12-23] [testing] Give the shell tests one isolation harness and reject an inherited PATH — [todo file](.planning/todos/pending/2026-12-23-give-the-shell-tests-one-isolation-harness-and-reject-an-inh.md)
+- [2026-12-23] [ci] Validate renovate.json5 as a repository config in the renovate lint step — [todo file](.planning/todos/pending/2026-12-23-validate-renovate-json5-as-a-repository-config-in-the-renova.md)
 
 ### Blockers/Concerns
 
