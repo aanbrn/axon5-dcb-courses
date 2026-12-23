@@ -38,6 +38,15 @@ internal object SuppressionSites {
     private val NAMES = setOf("Suppress", "kotlin.Suppress", "SuppressWarnings", "java.lang.SuppressWarnings")
 
     /**
+     * Tells whether [source] can hold a site. Each name of a suppression annotation contains the text `Suppress`, so a
+     * source without that text has none and needs no parse.
+     *
+     * @param source the Kotlin source text
+     * @return `false` when [findIn] would find nothing
+     */
+    fun mayHold(source: String): Boolean = "Suppress" in source
+
+    /**
      * Finds the string-literal ids of every suppression annotation of [source], without templates.
      *
      * @param source the Kotlin source text

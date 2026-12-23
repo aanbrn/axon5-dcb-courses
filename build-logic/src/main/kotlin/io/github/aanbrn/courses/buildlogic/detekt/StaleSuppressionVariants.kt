@@ -135,11 +135,24 @@ internal abstract class WriteStaleSuppressionVariants : WorkAction<StaleSuppress
                 .filter { it.extension == "kt" || it.extension == "kts" }
                 .map { SourceFile(it, module.relativize(it.toPath().toAbsolutePath().normalize())) }
                 .sortedBy { it.relative.toString() }
+        val entries = writeVariants(variants, files)
+        parameters.manifest.get().asFile.apply {
+            parentFile.mkdirs()
+            writeText(JsonOutput.prettyPrint(JsonOutput.toJson(mapOf("variants" to entries))) + "\n")
+        }
+    }
+
+    /** Writes a variant for every detekt id of [files] below [variants] and returns their manifest entries. */
+    private fun writeVariants(variants: File, files: List<SourceFile>): List<Map<String, Any>> {
         val catalogue = DetektRuleCatalogue.parse(readCatalogue())
+        val candidates = files.mapNotNull { file ->
+            file.file.readText().takeIf(SuppressionSites::mayHold)?.let { file to it }
+        }
+        // Setting the compiler up is the costly part, so a compilation without a candidate does not do it.
+        if (candidates.isEmpty()) return emptyList()
         val entries = mutableListOf<Map<String, Any>>()
         KotlinSourceParser.use { parser ->
-            for (file in files) {
-                val text = file.file.readText()
+            for ((file, text) in candidates) {
                 for (literal in SuppressionSites.findIn(text, file.file.extension == "kts", parser)) {
                     val accepted = catalogue.accepts(literal.id)
                     if (accepted.isEmpty()) continue
@@ -149,10 +162,7 @@ internal abstract class WriteStaleSuppressionVariants : WorkAction<StaleSuppress
                 }
             }
         }
-        parameters.manifest.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(JsonOutput.prettyPrint(JsonOutput.toJson(mapOf("variants" to entries))) + "\n")
-        }
+        return entries
     }
 
     private fun entry(index: Int, relative: Path, literal: SuppressedId, accepted: Set<String>): Map<String, Any> {
