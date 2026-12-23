@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7040"]
 reported: "2026-12-06"
-updated: "2026-12-13"
+updated: "2026-12-23"
 ---
 
 # UP-0025: `generate-claude-md --auto` treats unedited embedded stack, conventions and architecture sections as manually edited because it compares against text from before normalization
@@ -567,3 +567,26 @@ Happy to send a fix PR with a regression test once this is confirmed.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
+
+### Merge of open-gsd/gsd-core#7103 (2026-12-16)
+
+trek-e reviewed the head again on 2026-12-16, asked for one change, approved it and merged the pull request:
+
+- [review 6362958008](https://github.com/open-gsd/gsd-core/pull/7103#pullrequestreview-6362958008), CHANGES_REQUESTED at
+  00:49:37Z on `03712c37e`, with one nit: the write checked the `.md` extension twice.
+- The reply from the author's account at 01:22:12Z,
+  [comment 7755691662](https://github.com/open-gsd/gsd-core/pull/7103#issuecomment-7755691662): the nit is fixed in
+  `9936d234b`.
+- [review 6374246466](https://github.com/open-gsd/gsd-core/pull/7103#pullrequestreview-6374246466), APPROVED at
+  15:21:18Z on `9936d234b`.
+- Added to the merge queue at 15:21:21Z and merged into `next` at 15:52:37Z as merge commit `ab3c89e34`. The closing
+  reference closed #7040 as completed at 15:52:39Z.
+
+The posted reply of 01:22:12Z ends with the footer
+`_Prepared with an AI coding agent; I reviewed and approved the text before posting._` (read on 2026-12-23), and this
+repository holds no draft, review or approval of it.
+
+v1.25.0, the latest release, does not contain the merge commit: the compare `v1.25.0...ab3c89e34` reads `ahead` by 27
+commits, read on 2026-12-23. So the record stays `reported` until a release does, and then "How to verify removal" runs.
+The fingerprint and the follow-ups that build on this fix are recorded in
+[UP-0034](0034-gsd-claude-md-section-fingerprint.md). Next step: wait for a GSD release that contains `ab3c89e34`.

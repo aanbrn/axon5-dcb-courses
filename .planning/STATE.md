@@ -4,7 +4,7 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-23T03:11:20.231Z"
+last_updated: "2026-12-23T03:13:28.945Z"
 last_activity: 2026-12-23
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
 state_head: ebd341679dcc977686432c3b76409d231e554a61
@@ -600,6 +600,7 @@ Recent decisions affecting current work:
 | 261222-qan | Record the UP-0015 reproduction and publish the reviewed post as Axoniq forum topic 6872 | 2026-12-22 | 76873da6 | [261222-qan-up-0015-docs-upstream-0015-conflict-read](./quick/261222-qan-up-0015-docs-upstream-0015-conflict-read/) |
 | 261222-x3o | Correct what UP-0006 and UP-0013 say about an Axon Server tracker | 2026-12-23 | d89cb60d | [261222-x3o-correct-what-up-0006-and-up-0013-say-abo](./quick/261222-x3o-correct-what-up-0006-and-up-0013-say-abo/) |
 | 261222-x36 | Work plan unit D3: the lint steps own their rules once | 2026-12-23 | 8d1044f6 | [261222-x36-work-plan-unit-d3-the-lint-steps-own-the](./quick/261222-x36-work-plan-unit-d3-the-lint-steps-own-the/) |
+| 261223-bm5 | Record the GSD upstream events through 2026-12-23 | 2026-12-23 | ff819900 | [261223-bm5-record-the-gsd-upstream-events-through-2](./quick/261223-bm5-record-the-gsd-upstream-events-through-2/) |
 | 261223-axb | Work plan unit E2: split the build-logic packages by concern | 2026-12-23 | ebd34167 | [261223-axb-work-plan-unit-e2-split-the-build-logic-](./quick/261223-axb-work-plan-unit-e2-split-the-build-logic-/) |
 
 ## Deferred Items
