@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Self-contained tests for shape-check.sh. Every case runs the real script inside a scratch git repository whose one
-# commit, the base, holds a small ADR in the old shape: the Context first, then a `### Coming from aggregates`
-# subsection at its end that points elsewhere. The cases prove that the old shape fails and the new one passes against
-# the base: the subsection opens the Context and is the only one there, `### In this project` follows it, it has two to
-# four paragraphs, it reads on its own and no Considered Option is an aggregate design, while the front matter (its date aside), the
-# title, the rest of the Context and everything from Decision Drivers on equal the base apart from lines appended at
-# the end. They also prove that each kind of pointer fails reads-on-its-own while plain words of place and time do not,
-# and that a usage error, a missing file or a base commit without the file exits 2. A base that is already in the new
-# shape passes after a change of the subsection alone.
+# Self-contained tests for check-coming-from-aggregates.sh. Every case runs the real script inside a scratch git
+# repository whose one commit, the base, holds a small ADR in the old shape: the Context first, then a
+# `### Coming from aggregates` subsection at its end that points elsewhere. The cases prove that the old shape fails and
+# the new one passes against the base: the subsection opens the Context and is the only one there, `### In this project`
+# follows it, it has two to four paragraphs, it reads on its own and no Considered Option is an aggregate design, while
+# the front matter (its date aside), the title, the rest of the Context and everything from Decision Drivers on equal
+# the base apart from lines appended at the end. They also prove that each kind of pointer fails reads-on-its-own while
+# plain words of place and time do not, and that a usage error, a missing file or a base commit without the file
+# exits 2. A base that is already in the new shape passes after a change of the subsection alone.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-SCRIPT="$SCRIPT_DIR/shape-check.sh"
+SCRIPT="$SCRIPT_DIR/check-coming-from-aggregates.sh"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -310,7 +310,7 @@ expect "new-shape base, changed Context: only that check fails" last_line_is 'sh
 CODE=0
 OUT=$(cd "$REPO" && env -i "${BASE_ENV[@]}" "$SCRIPT" 2>&1) || CODE=$?
 expect "no argument: exits 2" exit_code_is 2
-expect "no argument: prints the usage" contains 'usage: shape-check.sh'
+expect "no argument: prints the usage" contains 'usage: check-coming-from-aggregates.sh'
 run_check "$ADR" "$BASE" extra
 expect "three arguments: exits 2" exit_code_is 2
 run_check docs/adr/0098-missing.md
