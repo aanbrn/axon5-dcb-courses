@@ -27,7 +27,7 @@
 #   --help  print this text
 # Environment (for the shell tests): DOCTOR_ROOT is the repository root (default: the parent of
 # this script's directory), DOCTOR_SKIP_GRADLE=1 skips the delegation to Gradle.
-# Exit codes: 0 no check failed (warnings are allowed), 1 a check failed, 2 usage error.
+# Exit codes: 0 no check failed (warnings are allowed), 1 a check failed or a library could not be loaded, 2 usage error.
 set -euo pipefail
 
 # Byte-wise comparison and stable sorting regardless of the caller's locale.
@@ -37,6 +37,18 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 readonly SCRIPT_DIR
 ROOT=${DOCTOR_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}
 readonly ROOT
+
+# The GSD installation facts and the lookup of the main checkout's root, loaded from beside this script, never from ROOT.
+# Each file is tested first, because bash 3.2 under set -e ends the script inside `source` when it cannot open the file,
+# before the message below.
+for library in gsd.sh main-checkout.sh; do
+  # shellcheck source=/dev/null
+  if [[ ! -f $SCRIPT_DIR/lib/$library || ! -r $SCRIPT_DIR/lib/$library ]] || ! source "$SCRIPT_DIR/lib/$library"; then
+    echo "doctor.sh: cannot load scripts/lib/$library" >&2
+    exit 1
+  fi
+done
+unset library
 
 CI_MODE=false
 JAVA_OK=false
@@ -379,24 +391,27 @@ readonly GSD_DIRECTORIES=(gsd-core agents commands hooks scripts)
 # reinstalls the pinned version after you have looked at the difference.
 check_gsd() {
   local_only gsd && return
-  local claude=$ROOT/.claude pinned_file=$ROOT/governance/gsd-version manifest pinned installed jq install_fix
+  local claude=$ROOT/.claude manifest pinned installed jq install_fix status=0
   manifest=$claude/gsd-file-manifest.json
-  if [[ ! -f $pinned_file ]]; then
-    report fail gsd "governance/gsd-version is missing" "write the version of the installed GSD into governance/gsd-version"
+  local write_pin="write the version of the installed GSD into $GSD_PIN_FILE"
+  pinned=$(gsd_read_pin "$ROOT") || status=$?
+  # The message does not repeat the content of the pin file: it can hold anything a file can.
+  case $status in
+  0) ;;
+  1)
+    report fail gsd "$GSD_PIN_FILE is missing" "$write_pin"
     return
-  fi
-  if ! pinned=$(sed -n 1p "$pinned_file" 2>/dev/null | tr -d '[:space:]'); then
-    report fail gsd "governance/gsd-version cannot be read" "chmod u+r governance/gsd-version"
+    ;;
+  2)
+    report fail gsd "$GSD_PIN_FILE cannot be read" "chmod u+r $GSD_PIN_FILE"
     return
-  fi
-  # The pin goes into a command that a maintainer copies and runs, so it must be a plain version (the shape that the
-  # Renovate custom manager matches). The message does not repeat it: it can hold anything a file can.
-  if [[ ! $pinned =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    report fail gsd "governance/gsd-version must hold one version such as 1.2.3" \
-      "write the version of the installed GSD into governance/gsd-version"
+    ;;
+  *)
+    report fail gsd "$GSD_PIN_FILE must hold one version such as 1.2.3" "$write_pin"
     return
-  fi
-  install_fix="npx -y @opengsd/gsd-core@$pinned --claude --local"
+    ;;
+  esac
+  install_fix=$(gsd_install_command "$pinned")
   if [[ ! -f $manifest ]]; then
     report fail gsd ".claude/gsd-file-manifest.json is missing, so GSD is not installed" "$install_fix"
     return
@@ -424,7 +439,7 @@ check_gsd() {
     return
   fi
   if [[ $installed != "$pinned" ]]; then
-    report fail gsd "installed GSD ${installed:-unknown} differs from governance/gsd-version $pinned" \
+    report fail gsd "installed GSD ${installed:-unknown} differs from $GSD_PIN_FILE $pinned" \
       "$install_fix"
   fi
 
@@ -527,7 +542,7 @@ check_gsd_capabilities() {
     report ok gsd-capabilities "the repository defines no project GSD capability"
     return
   fi
-  local tools=$ROOT/.claude/gsd-core/bin/gsd-tools.cjs
+  local tools=$ROOT/$GSD_TOOLS
   if [[ ! -f $tools ]]; then
     report skip gsd-capabilities "GSD is not installed in this checkout, see the gsd check"
     return
@@ -545,15 +560,15 @@ check_gsd_capabilities() {
   if ! list=$(cd "$ROOT" && node "$tools" capability list --scope project --json 2>/dev/null) ||
     ! "$jq" -e 'type == "array" and all(.[]; type == "object")' >/dev/null 2>&1 <<<"$list"; then
     report warn gsd-capabilities "GSD cannot list the project capabilities of this checkout" \
-      "node .claude/gsd-core/bin/gsd-tools.cjs capability list --scope project --json"
+      "$(gsd_tools_command capability list --scope project --json)"
     return
   fi
   local install_fix update_fix enable_fix row status reason source_file relative installed_dir differs point rendered hooks
   for dir in "${sources[@]}"; do
     id=${dir##*/}
-    install_fix="node .claude/gsd-core/bin/gsd-tools.cjs capability install ./governance/gsd-capabilities/$id --scope project --yes"
-    update_fix="node .claude/gsd-core/bin/gsd-tools.cjs capability update $id --scope project --yes"
-    enable_fix="node .claude/gsd-core/bin/gsd-tools.cjs capability enable $id --scope project"
+    install_fix=$(gsd_tools_command capability install "./governance/gsd-capabilities/$id" --scope project --yes)
+    update_fix=$(gsd_tools_command capability update "$id" --scope project --yes)
+    enable_fix=$(gsd_tools_command capability enable "$id" --scope project)
     row=$("$jq" -c --arg id "$id" "[.[] | select(.id == \$id and .scope == \"project\")] | first // empty" <<<"$list") || row=''
     if [[ -z $row ]]; then
       report warn gsd-capabilities "$id is not installed for this checkout, so its ship:pre hook does not fire" \
@@ -818,10 +833,9 @@ check_claude_plugins() {
   fi
 
   local -a candidates=("$(resolve_dir "$ROOT")")
-  local common
-  if has git && common=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) &&
-    [[ $common == */.git ]]; then
-    candidates+=("$(resolve_dir "${common%/.git}")")
+  local main_root
+  if has git && main_root=$(main_checkout_root "$ROOT" 2>/dev/null) && [[ -n $main_root ]]; then
+    candidates+=("$(resolve_dir "$main_root")")
   fi
 
   local scope path candidate installed missing=0
@@ -897,9 +911,9 @@ check_codex() {
 }
 
 # The only place the minimum git version lives. It is the git release the governance hooks need (ADR-0015):
-# scripts/governance/ask-governed-edit.sh calls `git worktree list --porcelain -z` (git 2.36) and
-# `git rev-parse --path-format=absolute` (git 2.31). On an older git the edit hook fails closed and asks for every
-# edit. docs/tooling.md points here instead of repeating the number.
+# scripts/governance/ask-governed-edit.sh calls `git worktree list --porcelain -z` (git 2.36), and
+# `git rev-parse --path-format=absolute` (git 2.31) is in scripts/lib/main-checkout.sh, which that hook and this script
+# source. On an older git the edit hook fails closed and asks for every edit.
 readonly GIT_MIN_VERSION=2.36.0
 
 # git (local only, AIDEV-08): the installed git supports the calls of the governance hooks. A missing git, an older

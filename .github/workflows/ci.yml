@@ -465,22 +465,23 @@ jobs:
           version: ${{ steps.mise-version.outputs.version }}
           install_args: ${{ steps.lint-tools.outputs.tools }}
 
-      # The claude-md check regenerates .claude/CLAUDE.md with the GSD that governance/gsd-version pins, and the GSD
-      # installation is not committed (docs/tooling.md, GSD updates). This step fetches exactly that release and nothing
-      # else: `npm pack` with `--ignore-scripts` downloads the tarball, which npm checks against the integrity value of
-      # the registry, runs no lifecycle script and installs no dependency. Only package/gsd-core is unpacked, into the
+      # The claude-md check regenerates .claude/CLAUDE.md with the pinned GSD release, and the GSD installation is not
+      # committed (docs/tooling.md, GSD updates). This step fetches exactly that release and nothing else, and takes the
+      # pin and the package from scripts/lib/gsd.sh, as the check itself does: `npm pack` with `--ignore-scripts`
+      # downloads the tarball, which npm checks against the integrity value of the registry, runs no lifecycle script,
+      # installs no dependency and prints the name of the tarball it writes. Only package/gsd-core is unpacked, into the
       # ignored .claude/gsd-core/, and VERSION is written from the tarball's own package.json, as the installer does,
       # because runtime-identity reads it. The step needs no token.
       - name: Fetch the pinned GSD for the claude-md check
         run: |
           set -euo pipefail
-          pin="$(cat governance/gsd-version)"
-          if ! [[ "${pin}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "governance/gsd-version must hold one plain version, found: ${pin}" >&2
+          source scripts/lib/gsd.sh
+          if ! pin="$(gsd_read_pin .)"; then
+            echo "${GSD_PIN_FILE} must hold one plain version" >&2
             exit 1
           fi
-          npm pack --ignore-scripts --pack-destination "${RUNNER_TEMP}" "@opengsd/gsd-core@${pin}"
-          tarball="${RUNNER_TEMP}/opengsd-gsd-core-${pin}.tgz"
+          file="$(npm pack --ignore-scripts --pack-destination "${RUNNER_TEMP}" "${GSD_PACKAGE}@${pin}")"
+          tarball="${RUNNER_TEMP}/${file}"
           tar -xzf "${tarball}" -C .claude --strip-components=1 package/gsd-core
           tar -xzOf "${tarball}" package/package.json | jq -j .version > .claude/gsd-core/VERSION
 

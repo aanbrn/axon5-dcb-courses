@@ -156,7 +156,8 @@ cp -R "$SCRIPT_DIR/lint" "$TMP/empty-program/scripts/lint"
   cat "$SCRIPT_DIR/lib/claude-md-sections.sh"
   echo 'claude_md_split_program() { :; }'
 } >"$TMP/empty-program/scripts/lib/claude-md-sections.sh"
-cp "$SCRIPT_DIR/lib/claude-files.sh" "$TMP/empty-program/scripts/lib/claude-files.sh"
+cp "$SCRIPT_DIR/lib/claude-files.sh" "$SCRIPT_DIR/lib/gsd.sh" "$SCRIPT_DIR/lib/main-checkout.sh" \
+  "$TMP/empty-program/scripts/lib/"
 D=$TMP/claude-empty-program
 make_env "$D"
 real_lint=$LINT
@@ -178,6 +179,24 @@ run_lint "$D" claude-md
 LINT=$real_lint
 assert_code "lint: a missing shared library fails the run" 1
 assert_out "lint: a missing shared library is named" '^lint: cannot load scripts/lib/claude-md-sections\.sh$'
+
+# A copy that has every shared library but one never goes on without it.
+for library in gsd.sh main-checkout.sh; do
+  mkdir -p "$TMP/no-$library/scripts"
+  cp "$LINT" "$TMP/no-$library/scripts/lint.sh"
+  cp -R "$SCRIPT_DIR/lint" "$TMP/no-$library/scripts/lint"
+  cp -R "$SCRIPT_DIR/lib" "$TMP/no-$library/scripts/lib"
+  rm "$TMP/no-$library/scripts/lib/$library"
+  D=$TMP/claude-no-$library
+  make_env "$D"
+  real_lint=$LINT
+  LINT=$TMP/no-$library/scripts/lint.sh
+  run_lint "$D" claude-md
+  LINT=$real_lint
+  assert_code "lint: a copy without $library fails the run" 1
+  assert_out "lint: a copy without $library says cannot load scripts/lib/$library" \
+    "^lint: cannot load scripts/lib/$library\$"
+done
 
 D=$TMP/claude-fallback
 make_env "$D"
@@ -268,6 +287,8 @@ commit_all "$D/repo" "no CLAUDE.md"
 run_lint "$D" claude-md
 assert_code "claude-md: a missing .claude/CLAUDE.md" 1
 assert_out "claude-md: a missing file is named" '^claude-md: \.claude/CLAUDE\.md is missing'
+assert_out "claude-md: a missing file: the regeneration command is named" \
+  'node \.claude/gsd-core/bin/gsd-tools\.cjs generate-claude-md'
 
 # Skills: the generator lists every skill directory that holds a SKILL.md, tracked or not, except gsd-*. A skill that git
 # does not track would change the table here and not in CI, so the step fails on it.

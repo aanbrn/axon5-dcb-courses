@@ -9,12 +9,13 @@
 # none (the copy is made without it), because a generated profile describes a person and the repository holds none.
 # Text outside the markers is not compared.
 # The generator is the one of the GSD installation of the checkout, or, in a linked worktree that has none, of its main
-# checkout. The text depends on the GSD release, so the step proves with `runtime-identity` that the installation is
-# @opengsd/gsd-core at the version in governance/gsd-version, and node runs under `env -i` with PATH, HOME and an empty
-# GSD_HOME of its own, so that no user-level GSD state (a defaults file, GSD_RUNTIME, GSD_WORKSTREAM) changes the text. The
-# step fails, locally and under --ci and never skips, when a source is missing (the generator then falls back to a
-# placeholder text), the generator fails, is missing or is of another version, the markers are malformed, a section is on
-# one side only, or an untracked skill would change the Project Skills table here and not in CI (docs/tooling.md#lint).
+# checkout. The text depends on the GSD release, so the step proves with `runtime-identity` that the installation is the
+# package at the pinned version, both named in scripts/lib/gsd.sh, and node runs under `env -i` with PATH, HOME and an
+# empty GSD_HOME of its own, so that no user-level GSD state (a defaults file, GSD_RUNTIME, GSD_WORKSTREAM) changes the
+# text. The step fails, locally and under --ci and never skips, when a source is missing (the generator then falls back
+# to a placeholder text), the generator fails, is missing or is of another version, the markers are malformed, a section
+# is on one side only, or an untracked skill would change the Project Skills table here and not in CI
+# (docs/tooling.md#lint).
 # The step needs node, jq and git. The Lint job fetches the pinned GSD release in a workflow step of its own.
 #
 # Usage: claude-md.sh <work-dir>, in the repository root; lint.sh runs it with a temporary work directory.
@@ -24,29 +25,21 @@ set -euo pipefail
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 readonly SCRIPT_DIR
 
-# The generated sections of CLAUDE.md, shared with the CLAUDE.md hook. Loaded from beside the directory of this script,
-# never from the linted tree. The file is tested first, because bash 3.2 under set -e ends the script inside `source`
-# when it cannot open the file, before the message below.
-# shellcheck source=/dev/null
-if [[ ! -f $SCRIPT_DIR/../lib/claude-md-sections.sh || ! -r $SCRIPT_DIR/../lib/claude-md-sections.sh ]] ||
-  ! source "$SCRIPT_DIR/../lib/claude-md-sections.sh"; then
-  echo "lint: cannot load scripts/lib/claude-md-sections.sh" >&2
-  exit 1
-fi
+# The shared libraries: the generated sections of CLAUDE.md, the facts about .claude/, the GSD installation facts and
+# the lookup of the main checkout's root. Loaded from beside the directory of this script, never from the linted tree.
+# Each file is tested first, because bash 3.2 under set -e ends the script inside `source` when it cannot open the file,
+# before the message below. The loop is no function, because a constant that a library makes with `declare` would then be
+# a local of it.
+for library in claude-md-sections.sh claude-files.sh gsd.sh main-checkout.sh; do
+  # shellcheck source=/dev/null
+  if [[ ! -f $SCRIPT_DIR/../lib/$library || ! -r $SCRIPT_DIR/../lib/$library ]] ||
+    ! source "$SCRIPT_DIR/../lib/$library"; then
+    echo "lint: cannot load scripts/lib/$library" >&2
+    exit 1
+  fi
+done
+unset library
 
-# The facts about .claude/ that several checks read, loaded the same way.
-# shellcheck source=/dev/null
-if [[ ! -f $SCRIPT_DIR/../lib/claude-files.sh || ! -r $SCRIPT_DIR/../lib/claude-files.sh ]] ||
-  ! source "$SCRIPT_DIR/../lib/claude-files.sh"; then
-  echo "lint: cannot load scripts/lib/claude-files.sh" >&2
-  exit 1
-fi
-
-# The claude-md step: the pin of the GSD that writes the file it checks, the generator inside the GSD installation, and
-# the package name that the installation must report.
-readonly GSD_PIN_FILE=governance/gsd-version
-readonly GSD_TOOLS=.claude/gsd-core/bin/gsd-tools.cjs
-readonly GSD_PACKAGE=@opengsd/gsd-core
 # The directories in which generate-claude-md looks for project skills.
 readonly CLAUDE_MD_SKILL_DIRS=(.claude/skills .agents/skills .cursor/skills .github/skills .codex/skills)
 
@@ -57,17 +50,18 @@ claude_md_node() {
 
 # claude_md_read_inputs: the CLAUDE.md file exists and the pin file holds one plain version; sets pin.
 claude_md_read_inputs() {
+  local status=0
   if [[ ! -f $CLAUDE_MD ]]; then
     echo "claude-md: $CLAUDE_MD is missing"
-    echo "  create it with: node $GSD_TOOLS generate-claude-md"
+    echo "  create it with: $(gsd_tools_command generate-claude-md)"
     return 1
   fi
-  if [[ ! -f $GSD_PIN_FILE ]]; then
+  pin=$(gsd_read_pin "$PWD") || status=$?
+  if [[ $status -eq 1 ]]; then
     echo "claude-md: $GSD_PIN_FILE is missing; it holds the version of the GSD that writes $CLAUDE_MD"
     return 1
   fi
-  pin=$(<"$GSD_PIN_FILE")
-  if [[ ! $pin =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  if [[ $status -ne 0 ]]; then
     echo "claude-md: $GSD_PIN_FILE must hold one plain version such as 1.24.0"
     return 1
   fi
@@ -75,20 +69,19 @@ claude_md_read_inputs() {
 
 # claude_md_find_gsd: finds the GSD tools of the checkout, else of the main checkout; sets tools.
 claude_md_find_gsd() {
-  local common main_root
+  local main_root
   tools=$PWD/$GSD_TOOLS
   if [[ ! -f $tools ]]; then
     tools=''
-    common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || common=''
-    main_root=${common%/.git}
-    if [[ $main_root != "$common" && -f $main_root/$GSD_TOOLS ]]; then
+    main_root=$(main_checkout_root "$PWD" 2>/dev/null) || main_root=''
+    if [[ -n $main_root && -f $main_root/$GSD_TOOLS ]]; then
       tools=$main_root/$GSD_TOOLS
       printf 'notice: %s\n' "claude-md: no GSD installation in this checkout, using the GSD of the main checkout: $tools"
     fi
   fi
   if [[ -z $tools ]]; then
     echo "claude-md: no GSD installation found: $GSD_TOOLS is missing here and in the main checkout"
-    echo "  install the pinned release: npx -y $GSD_PACKAGE@$pin --claude --local"
+    echo "  install the pinned release: $(gsd_install_command "$pin")"
     echo "  the CI Lint job provides it in the workflow step \"Fetch the pinned GSD for the claude-md check\""
     return 1
   fi
@@ -106,7 +99,7 @@ claude_md_verify_gsd() {
   version=$(printf '%s' "$identity" | jq -r '.version // ""' 2>/dev/null) || version=''
   if [[ $package != "$GSD_PACKAGE" || $version != "$pin" ]]; then
     echo "claude-md: $tools is ${package:-an unknown package} ${version:-of an unknown version}, but $GSD_PIN_FILE pins $pin"
-    echo "  reinstall the pinned release: npx -y $GSD_PACKAGE@$pin --claude --local"
+    echo "  reinstall the pinned release: $(gsd_install_command "$pin")"
     return 1
   fi
 }
@@ -208,7 +201,7 @@ claude_md_compare() {
     failures=$((failures + 1))
   done <<<"$names"
   if [[ $failures -gt 0 ]]; then
-    echo "hint: text between the GSD markers is written only by generate-claude-md; put a project rule outside the markers or change the source of the section, then run node $GSD_TOOLS generate-claude-md (docs/tooling.md#lint)"
+    echo "hint: text between the GSD markers is written only by generate-claude-md; put a project rule outside the markers or change the source of the section, then run $(gsd_tools_command generate-claude-md) (docs/tooling.md#lint)"
     return 1
   fi
   echo "claude-md: $count sections equal what generate-claude-md writes (GSD $pin)"
