@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-23T03:13:28.945Z"
+last_updated: "2026-12-23T09:49:10.287Z"
 last_activity: 2026-12-23
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: ebd341679dcc977686432c3b76409d231e554a61
+state_head: bc8c5813653a761273b9d554bb2baf3b51c8a527
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-23 - Completed quick task 261223-axb: Work plan unit E2: split the build-logic packages by concern
+Last activity: 2026-12-23 - Completed quick task 261223-lxf: Record the upstream events of 2026-12-23: the review of #7127, the maintainer fix #7353 for #7129 and the triage of #889
 
 Progress: [██░░░░░░░░] 23%
 
@@ -156,7 +156,6 @@ Recent decisions affecting current work:
 - [2026-12-16] [upstream] Resume the GSD embed-mode fix PR after 7103 and 7127 merge — [todo file](.planning/todos/pending/2026-12-16-resume-the-gsd-embed-mode-fix-pr-after-7103-and-7127-merge.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7107-map-codebase-claude-md-refresh.md)
 - [2026-12-16] [upstream] Send the GSD fix PR for 7119 fenced-block blank lines — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7119-fenced-block-blank-lines.md)
-- [2026-12-16] [upstream] Send the GSD fix PR for 7129 special output targets — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7129-special-output-targets.md)
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
 - [2026-12-17] [backend] Keep axoniq-testcontainer off the runtime classpath — [todo file](.planning/todos/pending/2026-12-17-keep-axoniq-testcontainer-off-the-runtime-classpath.md)
 - [2026-12-17] [ci] Keep the TestKit dependency cache from growing — [todo file](.planning/todos/pending/2026-12-17-keep-the-testkit-dependency-cache-from-growing.md)
@@ -610,6 +609,7 @@ Recent decisions affecting current work:
 | 261223-cbg | Write the formatting-tools package list of renovate.json5 once | 2026-12-23 | a6580d49 | .planning/quick/261223-cbg-write-the-formatting-tools-package-list-of-renovate-json5-on |
 | 261223-cbf | Move the branch-name rule out of scripts/governance/check-pr.sh into its own script | 2026-12-23 | 296a2705 | .planning/quick/261223-cbf-move-the-branch-name-rule-out-of-scripts-governance-check-pr |
 | 261223-cbc | Share the GSD installation facts and the main checkout root in one library under scripts/lib | 2026-12-23 | 3f551c0a | .planning/quick/261223-cbc-share-gsd-installation-facts-and-the-main-checkout-root-in-o |
+| 261223-lxf | Record the upstream events of 2026-12-23: the review of #7127, the maintainer fix #7353 for #7129 and the triage of #889 | 2026-12-23 | bc8c5813 | [261223-lxf-record-the-gsd-upstream-events-of-2026-1](./quick/261223-lxf-record-the-gsd-upstream-events-of-2026-1/) |
 
 ## Deferred Items
 
