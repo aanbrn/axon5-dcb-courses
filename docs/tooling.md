@@ -313,7 +313,7 @@ staged files, so it does not replace the script. Commit first and then run:
 mise x -- scripts/lint.sh
 ```
 
-- **Steps.** Seventeen, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
+- **Steps.** Eighteen, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
   `latin-script` (letters outside the Latin script in every tracked file, see **Latin script** below),
   `claude-tracking` (every file under `.claude/skills/` is tracked and every tracked skill directory has its
   `SKILL.md`, and no file under `.claude/` is tracked against `.gitignore`, see **Tracked Claude Code files** below),
@@ -324,12 +324,13 @@ mise x -- scripts/lint.sh
   sections** below), `claude-md-citations` (a project skill that quotes the name of a section or rule of the
   hand-written part of `.claude/CLAUDE.md`, see
   [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md#what-the-citation-check-reads)),
-  `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below), `eol` (line endings
-  and attributes, checked on a copy of the index), `renovate` (validates the configuration, then
-  checks each of its pull request notes against the note rule of the update-dependencies skill), `compose` (validates
-  the compose files) and `shell-tests` (every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the
-  environment of a runner, see **Shell tests** below). The steps `latin-script`, `claude-tracking`, `skill-mapping`,
-  `claude-md`, `claude-md-citations`, `link-cycles` and `shell-tests` are checks of the repository's own: each is a
+  `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below), `link-anchors` (links
+  to a heading that does not exist, see **Link anchors** below), `eol` (line endings and attributes, checked on a copy
+  of the index), `renovate` (validates the configuration, then checks each of its pull request notes against the note
+  rule of the update-dependencies skill), `compose` (validates the compose files) and `shell-tests` (every tracked
+  `scripts/test-*.sh` and `scripts/*/test-*.sh`, each run in the environment of a runner, see **Shell tests** below).
+  The steps `latin-script`, `claude-tracking`, `skill-mapping`, `claude-md`, `claude-md-citations`, `link-cycles`,
+  `link-anchors` and `shell-tests` are checks of the repository's own: each is a
   script under `scripts/lint/` named after its step, with its test `scripts/lint/test-{name}.sh`, and so is the note
   check of `renovate`, `scripts/lint/renovate-notes.sh`. Each step that calls a tool holds the command that the job ran
   as a separate workflow step before 2026-12-10, and `renovate` also runs its note check after that command. Name steps
@@ -460,6 +461,9 @@ mise x -- scripts/lint.sh
   never prints file contents. To resolve one, follow the section
   [Choosing the direction of a link](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md#choosing-the-direction-of-a-link)
   of ADR-0029.
+- **Link anchors.** The `link-anchors` step fails when a relative Markdown link names a heading that its target does not
+  have, so that GitHub would open the page at its top. The header of `scripts/lint/link-anchors.sh` says which links and
+  headings count and how GitHub makes an anchor, and the last line of a failure says how to fix it.
 - **Output.** One result line per step, then a summary with the counts, each skip and each partial step with its
   reason, and the failed steps. Every step runs even when an earlier one failed. The exit code is 0 when no step failed,
   1 when a step failed or a tool is missing, and 2 for a usage error. Under GitHub Actions each step is a log group, a
@@ -476,8 +480,9 @@ mise x -- scripts/lint.sh
   fetches the pinned GSD changes (it checks that step against the real workflow). It and the test of each check under
   `scripts/lint/` prove the steps with fake tools, except that the `latin-script` cases run the real `rg` and `jq` on
   fixture repositories, the `skill-mapping` cases the real `git` and `jq`, the `link-cycles` and `claude-md-citations`
-  cases run the real `awk` and `sort` on them, and the `claude-md` cases use a fake `node` as the generator. The
-  allowlist of the `latin-script` step lives under the governed `governance/` directory.
+  cases run the real `awk` and `sort` on them, the `link-anchors` cases the real `awk` and `jq`, and the `claude-md`
+  cases use a fake `node` as the generator. The allowlist of the `latin-script` step lives under the governed
+  `governance/` directory.
 - **Not part of it.** Qodana runs separately, through `scripts/qodana.sh` (see [Qodana](#qodana)).
 
 ## Prose and spelling

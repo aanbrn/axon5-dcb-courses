@@ -351,7 +351,7 @@ Prettier does not re-pad existing rows: tools table 61 / 103 / 42 / 186 / 19 cha
 
 2. "How skills are installed": the first bullet opens with "A third-party skill is installed as a marketplace
    plugin." (instead of "only as") and ends with the sentence "A vetted skill that no marketplace publishes is
-   vendored instead (see [Vendored skills](#vendored-skills))." Rewrite the bullet at line 250, which says that a
+   vendored instead (see `[Vendored skills](#vendored-skills)`)." Rewrite the bullet at line 250, which says that a
    plugin lives in Claude Code's own plugin cache, to read "A plugin is never copied into `.claude/`; it lives in
    Claude Code's own plugin cache."
 
@@ -379,7 +379,7 @@ Prettier does not re-pad existing rows: tools table 61 / 103 / 42 / 186 / 19 cha
      pinned by commit replaces the copy and the exception is removed. Link [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md).
 
 4. Survey: in the paragraph above the table add that a skill whose verdict reads "approved (vendored ...)" is copied
-   at a pinned commit as [Vendored skills](#vendored-skills) describes and needs no install. Add a row after the
+   at a pinned commit as `[Vendored skills](#vendored-skills)` describes and needs no install. Add a row after the
    `axoniq-migration` row with these cell texts (same convention as step 1):
    - Area: Axon
    - Candidate: `AxonIQ/AxonFramework`, skill `dynamic-consistency-boundaries`
@@ -388,7 +388,7 @@ Prettier does not re-pad existing rows: tools table 61 / 103 / 42 / 186 / 19 cha
    - Phase: 3 to 4
 
 5. "Tracked Claude Code files": after the spike-findings bullet add a bullet for
-   `.claude/skills/dynamic-consistency-boundaries/`, the vendored DCB skill of [Vendored skills](#vendored-skills), a
+   `.claude/skills/dynamic-consistency-boundaries/`, the vendored DCB skill of `[Vendored skills](#vendored-skills)`, a
    second narrow exception.
 
 6. docs/adr/0014-claude-code-skills-and-mcp-servers.md:

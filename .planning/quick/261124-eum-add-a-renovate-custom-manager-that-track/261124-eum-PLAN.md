@@ -277,7 +277,7 @@ None of these four files is governed. Implements the flow the author described o
 2. `docs/tooling.md`, GSD row of the Tools table: keep the Version source `governance/gsd-version` and rewrite the
    Installation cell to say the installation command `npx -y @opengsd/gsd-core@<version from governance/gsd-version>
    --claude --local` stays, and that Renovate proposes new releases, adopted only after the review in
-   [GSD updates](#gsd-updates) (AIDEV-07). Prettier realigns the table.
+   `[GSD updates](#gsd-updates)` (AIDEV-07). Prettier realigns the table.
 
 3. `docs/tooling.md`, new section `## GSD updates`, placed directly after `## MCP servers` and before
    `## Claude Code skills`, in the page's bullet style. Write no version numbers (use `<old>`, `<new>`, `<pin>`). Cover:
