@@ -4,14 +4,14 @@ title: Share one manifest type between the stale-suppression tasks
 area: tooling
 severity: minor
 files:
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/StaleSuppressionVariants.kt:94
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/StaleSuppressionVariants.kt:100-107
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/StaleSuppressionCheck.kt:70-80
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionVariants.kt:94
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionVariants.kt:100-107
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionCheck.kt:72-82
 ---
 
 ## Problem
 
-The manifest that `StaleSuppressionVariants` writes (`:94`, `:100-107`) and `StaleSuppressionCheck` reads (`:70-80`) has
+The manifest that `StaleSuppressionVariants` writes (`:94`, `:100-107`) and `StaleSuppressionCheck` reads (`:72-82`) has
 its format written on both sides. This breaks question 2 of ADR-0029. ADR-0029 audit T-75.
 
 ## Solution

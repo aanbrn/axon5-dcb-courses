@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/detekt/detekt/issues/7531"]
 reported: "2024-08-10"
-updated: "2026-12-07"
+updated: "2026-12-23"
 ---
 
 # UP-0016: detekt does not apply the SAM-with-receiver plugin, so the bodies of Gradle `Action` lambdas stay unresolved
@@ -76,15 +76,16 @@ build on a line of a build-logic `.kt` source under `src/main/kotlin` that passe
 `configureEach` and `copy`, are not checked, because the build-logic `.kt` sources pass no lambda to them. The rule
 covers the `.kt` sources only; the precompiled script plugins are the subject of UP-0017.
 
-- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/GitIgnoredPaths.kt`: `runGit`.
-- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyFormatterBinary.kt`: `runsVersion`.
-- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyNodeVersion.kt`: `activeNodeVersion`.
+- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/GitIgnoredPaths.kt`: `runGit`.
+- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyFormatterBinary.kt`: `runsVersion`.
+- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyNodeVersion.kt`:
+  `activeNodeVersion`.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/RenderDiagrams.kt`: `runDocker`.
-- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/AdrCheck.kt`: `adrFiles`.
-- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/BuildScriptLintCheck.kt`: `check` and the
-  `action-lambda` rule, one marker each.
-- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ImageReferenceCheck.kt`: `check`.
-- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/UpstreamRecordCheck.kt`: `recordFiles` and
+- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/AdrCheck.kt`: `adrFiles`.
+- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/buildscripts/BuildScriptLintCheck.kt`: `check` and
+  the `action-lambda` rule, one marker each.
+- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/images/ImageReferenceCheck.kt`: `check`.
+- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordCheck.kt`: `recordFiles` and
   `scanMarkers`, one marker each.
 
 ## Removal criteria

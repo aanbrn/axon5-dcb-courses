@@ -4,8 +4,8 @@ title: Guard the container-image property contract between build-logic and test-
 area: tooling
 severity: minor
 files:
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/ContainerImageArguments.kt:18-20
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/ContainerImageArguments.kt:43-44
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/images/ContainerImageArguments.kt:18-20
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/images/ContainerImageArguments.kt:43-44
   - backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/ContainerImages.kt:14
   - backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/ContainerImages.kt:17
   - backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/ContainerImages.kt:20

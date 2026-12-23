@@ -12,8 +12,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 private const val GATE_REGION = "region DetektCompilerErrorGate"
-private const val GATE_SOURCE =
-    "src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DetektCompilerErrorGate.kt"
+private const val GATE_SOURCE = "src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/DetektCompilerErrorGate.kt"
 private const val BUILD_SCRIPT = "build.gradle.kts"
 
 /** The packages that Gradle Kotlin scripts import by default and that the gate class uses. */

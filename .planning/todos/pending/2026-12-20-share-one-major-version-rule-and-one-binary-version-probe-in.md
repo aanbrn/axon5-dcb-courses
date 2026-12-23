@@ -6,18 +6,18 @@ severity: minor
 files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/JavaVersionFile.kt:7-8
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/JavaVersionFile.kt:16-17
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/DaemonJvmConsistencyCheck.kt:63-72
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyNodeVersion.kt:61-82
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyNodeVersion.kt:86-87
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyNodeVersion.kt:91-93
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyFormatterBinary.kt:48-50
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/VerifyFormatterBinary.kt:59-73
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/daemonjvm/DaemonJvmConsistencyCheck.kt:63-72
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyNodeVersion.kt:62-83
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyNodeVersion.kt:87-88
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyNodeVersion.kt:92-94
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyFormatterBinary.kt:48-50
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyFormatterBinary.kt:59-73
 ---
 
 ## Problem
 
 `JavaVersionFile` (`:7-8`, `:16-17`) owns how a major version is read, but `DaemonJvmConsistencyCheck.kt:63-72` and
-`VerifyNodeVersion.kt:91-93` parse it again. `VerifyNodeVersion` (`:61-82`, `:86-87`) also repeats the binary-version
+`VerifyNodeVersion.kt:92-94` parse it again. `VerifyNodeVersion` (`:62-83`, `:87-88`) also repeats the binary-version
 probe of `VerifyFormatterBinary` (`:48-50`, `:59-73`). This breaks question 2 of ADR-0029. ADR-0029 audit T-74.
 
 ## Solution

@@ -339,7 +339,7 @@ class NoticeCheckFunctionalTest {
     }
 }
 ```
-(`build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/governance/NoticeCheckFunctionalTest.kt`)
+(`build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/licences/NoticeCheckFunctionalTest.kt`)
 - Write one class per convention or governance check. Build the fixture project in a `@TempDir` through
   `GradleFixture` (`standard`, `testSuites`, `governance` factories; `file`, `copyFromRepo`, `include`, `run`,
   `runAndFail`, `runWithout(tool, ...)`), and assert task outcomes with `shouldBeIn GradleFixture.PASSED`

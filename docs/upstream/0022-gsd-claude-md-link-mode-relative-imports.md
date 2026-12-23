@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7037"]
 reported: "2026-12-06"
-updated: "2026-12-13"
+updated: "2026-12-23"
 ---
 
 # UP-0022: `generate-claude-md` link mode writes `@` imports relative to the project root, which load nothing from `.claude/CLAUDE.md`
@@ -510,3 +510,47 @@ Happy to send a fix PR with a regression test once this is confirmed.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
+
+### Reviews of open-gsd/gsd-core#7127 (2026-12-16 and 2026-12-17)
+
+After the entry of 2026-12-13, trek-e requested changes twice more, and the author's account replied to both reviews:
+
+- [review 6362958218](https://github.com/open-gsd/gsd-core/pull/7127#pullrequestreview-6362958218), CHANGES_REQUESTED at
+  00:49:39Z on 2026-12-16 on `23837dfeb`. Major 1: a line of the body would also close #7040 on merge. Minor 1:
+  `expectedLinkBody` had its own normalizer next to `detectManualEdit`. Minor 2: a test fixture was pinned to generator
+  text that the fix does not own. At 00:49:40Z the maintainer removed the label `needs-review: merge-conflict`.
+- The reply at 02:55:26Z,
+  [comment 7757501763](https://github.com/open-gsd/gsd-core/pull/7127#issuecomment-7757501763): all three are fixed in
+  `76c5d1033`.
+- #7103 merged at 15:52:37Z ([UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)).
+  [review 6375421141](https://github.com/open-gsd/gsd-core/pull/7127#pullrequestreview-6375421141), CHANGES_REQUESTED at
+  16:20:53Z on `bb9b3152d`, confirms the three fixes and finds Blocker 1: a conflict with `next` at `ab3c89e34` in
+  `docs/CONFIGURATION.md`. At 16:20:55Z the maintainer set the labels `review: changes requested` and
+  `needs-review: merge-conflict`.
+- The reply at 02:39:06Z on 2026-12-17,
+  [comment 7793058493](https://github.com/open-gsd/gsd-core/pull/7127#issuecomment-7793058493): `next` is merged and the
+  conflict resolved. #7103 had replaced `detectManualEdit` with `classifyAutoSection`, so `expectedLinkBody` no longer
+  compiled and is removed; the earlier import is now one more unedited reference of `classifyAutoSection`. A CRLF file
+  that holds the earlier import is regenerated too, so the changeset drops its CRLF caveat and a test row covers the
+  case. The reply reports that the rows of both fixes pass together, the full suite passes on Linux and
+  `git merge-tree` against `next` is clean.
+
+Each of the two posted replies ends with the footer
+`_Prepared with an AI coding agent; I reviewed and approved the text before posting._` (read on 2026-12-23), and this
+repository holds no draft, review or approval of either.
+
+State at 2026-12-23T02:26Z: open, not a draft, head `ecadeeb6a`, mergeable, merge state `blocked`, labels
+`review: changes requested` and `needs-review: merge-conflict`, requested reviewers `jeremymcs`, `davesienkowski` and
+`Solvely-Colin`. The head is a test-only commit of 03:10:58Z on 2026-12-17, made after the second reply: it builds the
+CRLF fixture with `splitLines`. The self-test report in the body names this head, while the text of the body still
+describes the state before #7103 merged: that `--auto` skips a CRLF file, that the code and tests of the two pull
+requests merge without a conflict (the reply of 2026-12-17 found a conflict that git did not show), that the rows of
+`docs/CONFIGURATION.md` conflict, and which of the two pull requests should land first.
+
+The review was not re-requested after the reply of 2026-12-17: the timeline holds no `review_requested` event after
+2026-12-09, although `upstream-contribution` lists the re-request in the publication plan of a response to a
+CHANGES_REQUESTED review. No maintainer has acted since 2026-12-16 at 16:20:55Z. A review request from the pull
+request's author through the API returned 404 on #7103 on 2026-12-13, so the re-request goes through the browser as it
+did there. Next step: rewrite the part of the body on #7103 and its CRLF limit, with the review of a text that leaves
+the repository (`upstream-contribution`, `independent-reviews`), and re-request trek-e's review, both with the author's
+approval (`change-outside-services`), then wait for the review. The record stays `reported`.

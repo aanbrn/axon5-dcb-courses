@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7038"]
 reported: "2026-12-06"
-updated: "2026-12-13"
+updated: "2026-12-23"
 ---
 
 # UP-0023: `generate-claude-md` embed mode drops prose, list continuation lines and the contents of fenced blocks from codebase documents
@@ -614,3 +614,11 @@ I'll send the PR for the option you pick, with regression tests.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
+
+### Upstream changes up to 2026-12-23
+
+Our pull request #7103 merged into `next` on 2026-12-16 and #7040 closed
+([UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)). The issue of this record is unchanged. Next step: the paused
+fix pull request for #7038 resumes when #7127 merges too, because all three change `src/profile-output.cts`; #7127 is
+open after two more CHANGES_REQUESTED reviews and replies, recorded in
+[UP-0022](0022-gsd-claude-md-link-mode-relative-imports.md).

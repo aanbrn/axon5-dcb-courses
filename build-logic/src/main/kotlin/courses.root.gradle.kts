@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
-import io.github.aanbrn.courses.buildlogic.ComposeVersions
 import io.github.aanbrn.courses.buildlogic.ExecutableOnPath
-import io.github.aanbrn.courses.buildlogic.GenerateComposeVersions
-import io.github.aanbrn.courses.buildlogic.GitIgnoredPaths
-import io.github.aanbrn.courses.buildlogic.VerifyFormatterBinary
-import io.github.aanbrn.courses.buildlogic.VerifyNodeVersion
 import io.github.aanbrn.courses.buildlogic.diagrams.CheckDiagrams
 import io.github.aanbrn.courses.buildlogic.diagrams.RenderDiagrams
+import io.github.aanbrn.courses.buildlogic.formatting.GitIgnoredPaths
+import io.github.aanbrn.courses.buildlogic.formatting.VerifyFormatterBinary
+import io.github.aanbrn.courses.buildlogic.formatting.VerifyNodeVersion
+import io.github.aanbrn.courses.buildlogic.images.ComposeVersions
+import io.github.aanbrn.courses.buildlogic.images.GenerateComposeVersions
 import io.github.aanbrn.courses.buildlogic.readJavaMajorVersion
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.jvm.toolchain.JavaLanguageVersion

@@ -11,8 +11,8 @@ files:
   - build-logic/src/main/kotlin/courses.governance.gradle.kts:186-193
   - build-logic/src/main/kotlin/courses.governance.gradle.kts:199
   - build-logic/src/main/kotlin/courses.governance.gradle.kts:225-237
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/QodanaProfileCheck.kt:21
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/QodanaProfileCheck.kt:74
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/qodana/QodanaProfileCheck.kt:21
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/qodana/QodanaProfileCheck.kt:74
 ---
 
 ## Problem

@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-23T01:27:43.965Z"
+last_updated: "2026-12-23T03:13:28.945Z"
 last_activity: 2026-12-23
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 8d1044f643dbbb336cba81d2f4f0c859f836b831
+state_head: ebd341679dcc977686432c3b76409d231e554a61
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-23 - Completed quick task 261222-x36: Work plan unit D3: the lint steps own their rules once
+Last activity: 2026-12-23 - Completed quick task 261223-axb: Work plan unit E2: split the build-logic packages by concern
 
 Progress: [██░░░░░░░░] 23%
 
@@ -233,7 +233,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
 - [2026-12-20] [tooling] Split courses.root into one convention plugin per concern — [todo file](.planning/todos/pending/2026-12-20-split-courses-root-into-one-convention-plugin-per-concern.md)
 - [2026-12-20] [ci] Split hook-common.sh into a hook protocol and the governed-path part — [todo file](.planning/todos/pending/2026-12-20-split-hook-common-sh-into-a-hook-protocol-and-the-governed-p.md)
-- [2026-12-20] [tooling] Split the build-logic packages by concern — [todo file](.planning/todos/pending/2026-12-20-split-the-build-logic-packages-by-concern.md)
 - [2026-12-20] [backend] Split the idempotency tag out of KotlinTagResolver — [todo file](.planning/todos/pending/2026-12-20-split-the-idempotency-tag-out-of-kotlintagresolver.md)
 - [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
 - [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
@@ -597,6 +596,8 @@ Recent decisions affecting current work:
 | 261222-qan | Record the UP-0015 reproduction and publish the reviewed post as Axoniq forum topic 6872 | 2026-12-22 | 76873da6 | [261222-qan-up-0015-docs-upstream-0015-conflict-read](./quick/261222-qan-up-0015-docs-upstream-0015-conflict-read/) |
 | 261222-x3o | Correct what UP-0006 and UP-0013 say about an Axon Server tracker | 2026-12-23 | d89cb60d | [261222-x3o-correct-what-up-0006-and-up-0013-say-abo](./quick/261222-x3o-correct-what-up-0006-and-up-0013-say-abo/) |
 | 261222-x36 | Work plan unit D3: the lint steps own their rules once | 2026-12-23 | 8d1044f6 | [261222-x36-work-plan-unit-d3-the-lint-steps-own-the](./quick/261222-x36-work-plan-unit-d3-the-lint-steps-own-the/) |
+| 261223-bm5 | Record the GSD upstream events through 2026-12-23 | 2026-12-23 | ff819900 | [261223-bm5-record-the-gsd-upstream-events-through-2](./quick/261223-bm5-record-the-gsd-upstream-events-through-2/) |
+| 261223-axb | Work plan unit E2: split the build-logic packages by concern | 2026-12-23 | ebd34167 | [261223-axb-work-plan-unit-e2-split-the-build-logic-](./quick/261223-axb-work-plan-unit-e2-split-the-build-logic-/) |
 | 261223-cbd | Share one poll helper between the two CI wait scripts | 2026-12-23 | 3b5b6b7b | .planning/quick/261223-cbd-share-one-poll-helper-between-the-two-ci-wait-scripts-script |
 | 261223-cbe | Rename scripts/adr/shape-check.sh to scripts/adr/check-coming-from-aggregates.sh | 2026-12-23 | 35762c21 | .planning/quick/261223-cbe-rename-scripts-adr-shape-check-sh-to-scripts-adr-check-comin |
 | 261223-cbg | Write the formatting-tools package list of renovate.json5 once | 2026-12-23 | a6580d49 | .planning/quick/261223-cbg-write-the-formatting-tools-package-list-of-renovate-json5-on |
