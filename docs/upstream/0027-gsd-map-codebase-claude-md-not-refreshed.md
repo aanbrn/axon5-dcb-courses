@@ -736,3 +736,10 @@ Our pull request #7103 merged into `next` on 2026-12-16 and #7040 closed
 ruling paragraph that #7103 had an unanswered review is superseded: the fix that the offered `--auto` refresh needs is in
 `next`, not yet in a release. Next step: the pull request for #7107 follows the one for #7129
 ([UP-0029](0029-gsd-claude-md-special-output-target.md)), the order of the todos of 2026-12-16.
+
+### Fix of open-gsd/gsd-core#7129 by the maintainer (2026-12-23)
+
+trek-e opened #7353 for #7129 on 2026-12-23 ([UP-0029](0029-gsd-claude-md-special-output-target.md)), so our own pull
+request for #7129 is not sent. This supersedes the next step of the entry before: the pull request for #7107 now follows
+the one for #7119 ([UP-0028](0028-gsd-markdown-write-changes-fenced-blocks.md)), the next of our own offered fixes, which
+keeps the order of the todos of 2026-12-16. The record stays `reported`.

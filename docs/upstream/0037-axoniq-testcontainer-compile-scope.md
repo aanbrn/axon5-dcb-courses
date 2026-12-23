@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/axoniq-framework/issues/889"]
 reported: "2026-12-22"
-updated: "2026-12-22"
+updated: "2026-12-23"
 ---
 
 # UP-0037: `axoniq-spring-boot-autoconfigure` declares `axoniq-testcontainer` in compile scope, so test libraries ship in the application jar
@@ -190,3 +190,24 @@ reader pass of a fresh Claude agent and of Codex.
 The author approved the text before its publication.
 
 State read on 2026-12-22 at 01:44Z: open, no label, no comment. It awaits Axoniq's answer.
+
+### Triage of AxonIQ/axoniq-framework#889 (2026-12-23)
+
+`smcvb` triaged the issue on 2026-12-23:
+
+- At 08:54:26Z, the issue type Enhancement and the label `Priority 2: Should`.
+- At 08:54:29Z, the milestone `Release 5.6.0`, due on 2027-04-15.
+- At 08:55:03Z,
+  [comment 7986266076](https://github.com/AxonIQ/axoniq-framework/issues/889#issuecomment-7986266076): "Worth looking
+  into this for sure to minimize the modules." It also thanks the reporter.
+
+The comment asks no question, makes no request and leaves no decision to the author, so by ADR-0030 (Answers to
+maintainer responses) it needs no answer, and a thank-you without content is not posted. The defect is accepted for a
+release, not fixed: the record stays `reported`, and the Removal criteria and the exclusion that the Workaround section
+plans are unchanged.
+
+State at 2026-12-23T09:24Z: open, type Enhancement, label `Priority 2: Should`, milestone `Release 5.6.0`, due on
+2027-04-15.
+
+Next step: wait for an Axoniq Framework release whose `axoniq-spring-boot-autoconfigure` POM meets the Removal criteria;
+until then the exclusion that the Workaround section plans goes ahead.

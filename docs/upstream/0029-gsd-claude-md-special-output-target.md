@@ -512,3 +512,28 @@ Our pull request #7103 merged into `next` on 2026-12-16 and #7040 closed
 request for #7129 follows the one for #7119 ([UP-0028](0028-gsd-markdown-write-changes-fenced-blocks.md)) and is proven
 on macOS and Linux. #7127, cited in this record, is still open
 ([UP-0022](0022-gsd-claude-md-link-mode-relative-imports.md)).
+
+### Fix pull request open-gsd/gsd-core#7353 from the maintainer (2026-12-23)
+
+trek-e opened [#7353](https://github.com/open-gsd/gsd-core/pull/7353) for #7129 at 05:42:15Z on 2026-12-23, from
+`fix/7129-generate-to-special-target` into `next`. At +223/-20, it changes a changeset, `src/profile-output.cts`,
+`src/shell-command-projection.cts` and `tests/config-loader-bounded-read.platform.test.cjs`. Its body says "Fixes
+#7129", so it closes #7129 when it merges.
+
+Its body says what the change does:
+
+- Both commands write the whole document to a FIFO, `/dev/stdout` or `/dev/null` given with `--output`.
+- The reported `profile_status` comes from the content written.
+- A FIFO or device that comes from the configuration or from `--global` is refused at once.
+- Output to a regular file stays byte for byte the same.
+
+The root cause that it names is the read of the target before the write, and in `generate-claude-md` the read after it,
+as in the analysis of this record. Its body reports tests on Linux.
+
+Our own pull request for #7129, offered in the issue and planned on 2026-12-16, is therefore not needed. This supersedes
+the next step of the entry before, which placed that pull request after the one for #7119.
+
+State at 2026-12-23T09:21Z: open.
+
+Next step: wait for #7353 to merge and for a GSD release that contains it, then run How to verify removal with that
+release on macOS and on Linux. The record stays `reported`.
