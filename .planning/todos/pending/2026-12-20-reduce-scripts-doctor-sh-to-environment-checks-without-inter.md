@@ -29,6 +29,9 @@ its list of checks two or three times (`:24-25` against the ten `local_only` cal
 `:1079-1097`). Its hasher choice (`:409-416`) equals `scripts/qodana.sh:61-70`, and its usage idiom (`:52-54`) equals
 `scripts/lint.sh:86-88` (question 2). ADR-0029 audit T-44.
 
+Since quick task 261223-ksh, `scripts/github-settings.sh` prints its header as its usage text with the same idiom
+(author decision of 2026-12-20), so the shared `usage` has three users.
+
 ## Solution
 
 Move the upstream reminder to the owner set by "Make checkUpstreamRecords the one owner of the upstream marker rule" and

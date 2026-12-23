@@ -37,7 +37,7 @@ axon5-dcb-courses/
 │   └── quick-start.md, tooling.md, performance.md
 ├── config/                          # detekt (detekt.yml, stale-suppression-variants.yml), spotless headers, vale styles
 ├── governance/                      # governed-paths.txt, gsd-config-policy.json, dependency-licences.json, gsd-version
-├── scripts/                         # doctor.sh, qodana.sh, format-staged.sh, apply-github-settings.sh,
+├── scripts/                         # doctor.sh, qodana.sh, format-staged.sh, github-settings.sh,
 │                                    # ci/, governance/, adr/, upstream/ (each script has a test-*.sh sibling)
 ├── .github/                         # workflows, rulesets, composite action, labels, settings, PR template
 ├── .qodana/                         # Qodana profile, entry points, Axon plugin properties

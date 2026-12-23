@@ -37,7 +37,7 @@
       "Edit(/.renovaterc.json5)",
       "Edit(/package.json)",
       "Edit(/.github/**)",
-      "Edit(/scripts/apply-github-settings.sh)",
+      "Edit(/scripts/github-settings.sh)",
       "Edit(/scripts/governance/**)",
       "Edit(/build-logic/src/main/kotlin/courses.governance.gradle.kts)",
       "Edit(/build-logic/src/main/kotlin/courses.licences.gradle.kts)",

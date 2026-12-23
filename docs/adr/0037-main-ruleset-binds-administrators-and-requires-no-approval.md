@@ -73,7 +73,7 @@ The file declares every parameter that GitHub returns for its rules, defaults in
 and is decided here before the file declares it.
 
 A change of these settings is a change of that file. It takes effect when the author applies it with
-`scripts/apply-github-settings.sh --apply --only ruleset` after the merge; until then the Settings drift workflow
+`scripts/github-settings.sh --apply --only ruleset` after the merge; until then the Settings drift workflow
 reports the difference.
 
 ### Consequences
@@ -99,7 +99,7 @@ reports the difference.
 ### Confirmation
 
 - `.github/rulesets/main.json` declares the settings.
-- `scripts/test-apply-github-settings.sh`, which the `shell-tests-and-isolation` step of `scripts/lint.sh` runs in the
+- `scripts/test-github-settings.sh`, which the `shell-tests-and-isolation` step of `scripts/lint.sh` runs in the
   Lint job, proves that a bypass actor on the live ruleset, a live ruleset without the `bypass_actors` field, switched-off
   stale review dismissal and a rule parameter that the file does not declare are each reported as drift.
 - The Settings drift workflow compares the live ruleset with the declared one every Monday and on every push to `main`
@@ -118,5 +118,8 @@ reports the difference.
   applied.
 - Updated on 2026-12-23 (quick task 261222-x36): no decision changed. The step of `scripts/lint.sh` that runs the shell
   tests is named `shell-tests-and-isolation`, for both of its jobs.
+- Updated on 2026-12-23 (quick task 261223-ksh): no decision changed. The script that applies the ruleset and reports
+  its drift is named `scripts/github-settings.sh`, because it also checks and reports, not only applies, and its test
+  is `scripts/test-github-settings.sh`.
 - Revisit when a second person gets merge rights. A required approval, code-owner review and approval of the most recent
   push then become meaningful, and they are what raises the Branch-Protection score.
