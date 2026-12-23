@@ -5,6 +5,8 @@ area: upstream
 severity: minor
 files:
   - docs/upstream/0029-gsd-claude-md-special-output-target.md
+completed: 2026-12-23
+status: completed
 ---
 
 ## Problem
@@ -21,3 +23,12 @@ Condition that brings this back: the pull request for #7119 is published (the se
 
 Implement the behaviour of the Agent Brief on `next`, prove it on macOS and Linux, and publish through the steps of
 ADR-0030 with the author's approval before anything is posted.
+
+## Outcome
+
+Closed on 2026-12-23 in quick task 261223-lxf without our own pull request.
+
+- trek-e opened open-gsd/gsd-core#7353 for #7129 at 05:42:15Z on 2026-12-23, so the fix that this todo planned is not
+  needed.
+- UP-0029 records the pull request and waits for #7353 to merge and ship.
+- Unit UG4 of the work plan is marked done by the maintainer.
