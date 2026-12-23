@@ -220,7 +220,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [backend] Rename the subscribe and unsubscribe slice packages after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-slice-packages-after-th.md)
 - [2026-12-20] [tooling] Replace the hand-written Kotlin lexers with the Kotlin compiler front end — [todo file](.planning/todos/pending/2026-12-20-replace-the-hand-written-kotlin-lexers-with-the-kotlin-compi.md)
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
-- [2026-12-20] [tooling] Share GSD installation facts and the main-checkout root in one helper — [todo file](.planning/todos/pending/2026-12-20-share-gsd-installation-facts-and-the-main-checkout-root-in-o.md)
 - [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
 - [2026-12-20] [tooling] Share one major-version rule and one binary-version probe in build-logic — [todo file](.planning/todos/pending/2026-12-20-share-one-major-version-rule-and-one-binary-version-probe-in.md)
 - [2026-12-20] [tooling] Share one manifest type between the stale-suppression tasks — [todo file](.planning/todos/pending/2026-12-20-share-one-manifest-type-between-the-stale-suppression-tasks.md)
@@ -602,6 +601,7 @@ Recent decisions affecting current work:
 | 261223-cbe | Rename scripts/adr/shape-check.sh to scripts/adr/check-coming-from-aggregates.sh | 2026-12-23 | 35762c21 | .planning/quick/261223-cbe-rename-scripts-adr-shape-check-sh-to-scripts-adr-check-comin |
 | 261223-cbg | Write the formatting-tools package list of renovate.json5 once | 2026-12-23 | a6580d49 | .planning/quick/261223-cbg-write-the-formatting-tools-package-list-of-renovate-json5-on |
 | 261223-cbf | Move the branch-name rule out of scripts/governance/check-pr.sh into its own script | 2026-12-23 | 296a2705 | .planning/quick/261223-cbf-move-the-branch-name-rule-out-of-scripts-governance-check-pr |
+| 261223-cbc | Share the GSD installation facts and the main checkout root in one library under scripts/lib | 2026-12-23 | 3f551c0a | .planning/quick/261223-cbc-share-gsd-installation-facts-and-the-main-checkout-root-in-o |
 
 ## Deferred Items
 
