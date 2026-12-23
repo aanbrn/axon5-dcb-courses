@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-23T09:30:51.177Z"
+last_updated: "2026-12-23T11:25:38.060Z"
 last_activity: 2026-12-23
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 5adcf18e52f2d6fb183fbcb3e05f7d2ac0cc650b
+state_head: eedde93f9677baf7c9b5c85eaecb51b559276fd8
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-23 - Completed quick task 261223-ksx: Split hook-common.sh into a shared hook protocol, one link helper and the governed-path part (work plan unit D5)
+Last activity: 2026-12-23 - Completed quick task 261223-mxv: Close the three findings of the hook protocol verification
 
 Progress: [██░░░░░░░░] 23%
 
@@ -602,6 +602,7 @@ Recent decisions affecting current work:
 | 261223-cbf | Move the branch-name rule out of scripts/governance/check-pr.sh into its own script | 2026-12-23 | 296a2705 | .planning/quick/261223-cbf-move-the-branch-name-rule-out-of-scripts-governance-check-pr |
 | 261223-cbc | Share the GSD installation facts and the main checkout root in one library under scripts/lib | 2026-12-23 | 3f551c0a | .planning/quick/261223-cbc-share-gsd-installation-facts-and-the-main-checkout-root-in-o |
 | 261223-ksx | Split hook-common.sh into a shared hook protocol, one link helper and the governed-path part (work plan unit D5) | 2026-12-23 | 5adcf18e | [261223-ksx-split-hook-common-sh-into-a-hook-protoco](./quick/261223-ksx-split-hook-common-sh-into-a-hook-protoco/) |
+| 261223-mxv | Close the three findings of the hook protocol verification | 2026-12-23 | eedde93f | [261223-mxv-close-the-three-findings-of-the-261223-k](./quick/261223-mxv-close-the-three-findings-of-the-261223-k/) |
 
 ## Deferred Items
 
