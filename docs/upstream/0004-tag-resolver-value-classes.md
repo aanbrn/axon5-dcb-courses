@@ -3308,7 +3308,7 @@ Draft reply:
 
 <!-- prettier-ignore -->
 ````markdown
-@smcvb, here are the two samples you asked for; the request comes from the [review of #5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4966347274), where @MateuszNaKodach suggested tagging a Kotlin value class id by its underlying value and agreed to track that as an opt-in in its own issue, so he may want to add to it.
+@smcvb, here are the two samples you asked for; the request comes from the [review of #5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4966347274), where @MateuszNaKodach suggested tagging a Kotlin value class id by its underlying value and agreed to track that as an opt-in in its own issue.
 
 #5387 is an open pull request that adds `AnnotationBasedKotlinTagResolver` to the Kotlin extension, a tag resolver you register yourself. It tags a value class property with the `toString()` of the value class, instead of the underlying value that core's `AnnotationBasedTagResolver` reads from the field. This issue asks for an opt-in for value classes without their own `toString()`.
 
@@ -3347,7 +3347,7 @@ The command names the id with `@TargetEntityId`, which reads the field where Kot
 
 Without the `toString()` override, the event is tagged `dwellingId=DwellingId(raw=xyz)` while the entity still loads by `xyz`, so it never sees its own event and the second command succeeds. Reading the id with `@InjectEntity(idProperty = "dwellingId")` and `autodetected<DwellingId, Dwelling>()` instead loads by `DwellingId(raw=xyz)` and works. With core's resolver alone it is the other way round: the event is tagged `dwellingId=xyz`, so `@TargetEntityId` works and `idProperty` misses the event.
 
-The other way to make the plain value class work today is criteria in the companion object of `Dwelling` that rebuild the tag text from either form of the id:
+The other way to make the plain value class work today is criteria in the companion object of `Dwelling` that rebuild the tag text from either form of the id, while the tag stays `dwellingId=DwellingId(raw=xyz)`:
 
 ```kotlin
     companion object {
@@ -3367,7 +3367,7 @@ The other way to make the plain value class work today is criteria in the compan
 value class DwellingId(val raw: String)
 ```
 
-With it, `AnnotationBasedKotlinTagResolver` tags the event with the underlying value, `dwellingId=xyz`, and the default criteria of the entity unwrap a value class id to that value, so the entity loads by `xyz` whichever way its id is read, with `String` registered for `@TargetEntityId` and `DwellingId` for `idProperty` as above. A second `BuildDwelling(DwellingId("xyz"))` then fails with `already built` in both setups.
+With it, `AnnotationBasedKotlinTagResolver` tags the event with the underlying value, `dwellingId=xyz`, and the default criteria of the entity unwrap a value class id instead of using its `toString()`, so both setups look for `dwellingId=xyz`, with `String` registered for `@TargetEntityId` and `DwellingId` for `idProperty` as above. A second `BuildDwelling(DwellingId("xyz"))` then fails with `already built` in both setups. For this sample that tag is the one core's `AnnotationBasedTagResolver` already writes; the new part in core is the unwrapping in the default criteria of `AnnotationBasedEventCriteriaResolver`, which is what makes the `idProperty` way work.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
@@ -3391,3 +3391,16 @@ Review findings of the first round and their dispositions:
 | What one would write to switch the opt-in on                                                                  | Claude reader, Codex reader | Answered: no API exists yet, so the reply describes the behaviour and names none                                                                                                                                |
 | "So he may want to add to it" could go                                                                        | Claude reader               | Declined: the mention is intentional, so that MateuszNaKodach can confirm or add                                                                                                                                |
 | The disclosure line could go                                                                                  | Codex reader                | Declined: required on every upstream text                                                                                                                                                                       |
+
+Review findings of the second round (Opus and Codex fact passes on the revised draft, under the stopping rule: no third
+round, minor findings are fixed in place or answered):
+
+| Finding                                                                      | Raised by             | Disposition                                                                                                          |
+| ---------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Say which part of the request is new in core                                 | Opus fact             | Fixed: the last sentence of the wanted part names the unwrapping in `AnnotationBasedEventCriteriaResolver`           |
+| The criteria workaround keeps the tag the issue objects to                   | Opus fact, Codex fact | Fixed: the sentence says the tag stays `dwellingId=DwellingId(raw=xyz)`                                              |
+| The first sentence assumes a pronoun                                         | Opus fact             | Fixed: the clause is cut; the mention already notifies MateuszNaKodach                                               |
+| Present the opt-in as requested behaviour: both setups look for the same tag | Codex fact (HIGH)     | Fixed in wording: "so both setups look for `dwellingId=xyz`"; the samples and order are unchanged, so no third round |
+| Show the registration in a code block                                        | Opus fact, Codex fact | Declined: both registrations are named in the prose, and a block would not be an excerpt of the code that ran        |
+| Cut the criteria sample, the review history and the approval line            | Codex fact            | Declined as in the first round                                                                                       |
+| Every fact matches the probe and the code                                    | Opus fact             | No change                                                                                                            |
