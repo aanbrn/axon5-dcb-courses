@@ -239,6 +239,14 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Wrap the worktree discovery of ask-governed-edit.sh in a function — [todo file](.planning/todos/pending/2026-12-20-wrap-the-worktree-discovery-of-ask-governed-edit-sh-in-a-fun.md)
 - [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
 - [2026-12-22] [tooling] Make the shell tests pass under Homebrew bash — [todo file](.planning/todos/pending/2026-12-22-make-the-shell-tests-pass-under-homebrew-bash.md)
+- [2026-12-23] [docs] Cite the ADR template for the Coming from aggregates rule in the DOC-03 roadmap row — [todo file](.planning/todos/pending/2026-12-23-cite-the-adr-template-for-the-coming-from-aggregates-rule-in.md)
+- [2026-12-23] [tooling] Drop the fixed UP-0024 defect as a reason in add-project-skill — [todo file](.planning/todos/pending/2026-12-23-drop-the-fixed-up-0024-defect-as-a-reason-in-add-project-ski.md)
+- [2026-12-23] [planning] Give quick planners one rule that every verify gate fails its block and names itself — [todo file](.planning/todos/pending/2026-12-23-give-quick-planners-one-rule-that-every-verify-gate-fails-it.md)
+- [2026-12-23] [testing] Give the shell tests one isolation harness and reject an inherited PATH — [todo file](.planning/todos/pending/2026-12-23-give-the-shell-tests-one-isolation-harness-and-reject-an-inh.md)
+- [2026-12-23] [docs] Keep the meaning rule of ADR-0044 only in ADR-0044 — [todo file](.planning/todos/pending/2026-12-23-keep-the-meaning-rule-of-adr-0044-only-in-adr-0044.md)
+- [2026-12-23] [ci] Rename check-pr.sh after the governed-file rule it holds — [todo file](.planning/todos/pending/2026-12-23-rename-check-pr-sh-after-the-governed-file-rule-it-holds.md)
+- [2026-12-23] [tooling] Stop the shared shell libraries from naming the scripts that load them — [todo file](.planning/todos/pending/2026-12-23-stop-the-shared-shell-libraries-from-naming-the-scripts-that.md)
+- [2026-12-23] [ci] Validate renovate.json5 as a repository config in the renovate lint step — [todo file](.planning/todos/pending/2026-12-23-validate-renovate-json5-as-a-repository-config-in-the-renova.md)
 
 ### Blockers/Concerns
 
