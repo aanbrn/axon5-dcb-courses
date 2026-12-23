@@ -3308,15 +3308,17 @@ Draft reply:
 
 <!-- prettier-ignore -->
 ````markdown
-@smcvb, here are the two samples you asked for; the request comes from the [review of #5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4966347274), where @MateuszNaKodach suggested this opt-in and asked me to file it separately, so he may want to add to it.
+@smcvb, here are the two samples you asked for; the request comes from the [review of #5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4966347274), where @MateuszNaKodach suggested tagging a Kotlin value class id by its underlying value and agreed to track that as an opt-in in its own issue, so he may want to add to it.
 
-#5387 is an open pull request that adds `AnnotationBasedKotlinTagResolver` to the Kotlin extension, a tag resolver you register yourself. It tags a value class property with the `toString()` of the value class instead of its underlying value. #5421 builds on it.
+#5387 is an open pull request that adds `AnnotationBasedKotlinTagResolver` to the Kotlin extension, a tag resolver you register yourself. It tags a value class property with the `toString()` of the value class, instead of the underlying value that core's `AnnotationBasedTagResolver` reads from the field. This issue asks for an opt-in for value classes without their own `toString()`.
 
-**What one writes today.** Take a value class id, an event tagged with it, and an entity created by a command that names the id with `@TargetEntityId`:
+**What it takes today.** With that resolver registered, this works:
 
 ```kotlin
 @JvmInline
-value class DwellingId(val raw: String)
+value class DwellingId(val raw: String) {
+    override fun toString() = raw
+}
 
 data class DwellingBuilt(@EventTag val dwellingId: DwellingId)
 
@@ -3341,18 +3343,11 @@ class DwellingHandler {
 }
 ```
 
-With `AnnotationBasedKotlinTagResolver` registered, `DwellingBuilt` is tagged `dwellingId=DwellingId(raw=xyz)`. `@TargetEntityId` hands the entity the underlying value, so the entity has to be registered with `String` as its id type, and it loads its events by `dwellingId=xyz`. It never sees its own event: sending `BuildDwelling(DwellingId("xyz"))` twice succeeds twice. Reading the id with `@InjectEntity(idProperty = "dwellingId")` instead, with `DwellingId` as the id type, loads by `DwellingId(raw=xyz)` and works.
+The command names the id with `@TargetEntityId`, which reads the field where Kotlin stores the underlying `String`, so I register the entity with `String` as its id type, `autodetected<String, Dwelling>()`. The event is tagged `dwellingId=xyz`, the entity loads by `xyz`, and a second `BuildDwelling(DwellingId("xyz"))` fails with `already built`.
 
-To make the `@TargetEntityId` way work today, override `toString()`, so that the event is tagged `dwellingId=xyz`:
+Without the `toString()` override, the event is tagged `dwellingId=DwellingId(raw=xyz)` while the entity still loads by `xyz`, so it never sees its own event and the second command succeeds. Reading the id with `@InjectEntity(idProperty = "dwellingId")` and `autodetected<DwellingId, Dwelling>()` instead loads by `DwellingId(raw=xyz)` and works. With core's resolver alone it is the other way round: the event is tagged `dwellingId=xyz`, so `@TargetEntityId` works and `idProperty` misses the event.
 
-```kotlin
-@JvmInline
-value class DwellingId(val raw: String) {
-    override fun toString() = raw
-}
-```
-
-or give the entity criteria that rebuild the tag text from either form of the id, the `DwellingId` of the `idProperty` way and the `String` of the `@TargetEntityId` way:
+The other way to make the plain value class work today is criteria in the companion object of `Dwelling` that rebuild the tag text from either form of the id:
 
 ```kotlin
     companion object {
@@ -3365,9 +3360,34 @@ or give the entity criteria that rebuild the tag text from either form of the id
     }
 ```
 
-Without the Kotlin resolver, core already tags `dwellingId=xyz`, but then the `idProperty` way loads by `DwellingId(raw=xyz)` and misses the event, so a second creation is accepted.
+**What we would like.** An opt-in under which the plain value class is enough, with no `toString()` and no criteria:
 
-**What we would like.** An opt-in under which the first sample works as written, with no `toString()` and no criteria: the event is tagged `dwellingId=xyz`, and the entity loads by `xyz` whichever way its id is read, still registered with `String` for `@TargetEntityId` and with `DwellingId` for `idProperty`. A second `BuildDwelling(DwellingId("xyz"))` is then rejected both ways.
+```kotlin
+@JvmInline
+value class DwellingId(val raw: String)
+```
+
+With it, `AnnotationBasedKotlinTagResolver` tags the event with the underlying value, `dwellingId=xyz`, and the default criteria of the entity unwrap a value class id to that value, so the entity loads by `xyz` whichever way its id is read, with `String` registered for `@TargetEntityId` and `DwellingId` for `idProperty` as above. A second `BuildDwelling(DwellingId("xyz"))` then fails with `already built` in both setups.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
+
+Review findings of the first round and their dispositions:
+
+| Finding                                                                                                       | Raised by                   | Disposition                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The reply never says where the change lives, nor that core alone already makes the `@TargetEntityId` way work | Opus fact                   | Fixed: the pair of core and the Kotlin resolver comes right after the failure, and the wanted part names the tagging of the resolver and the default criteria                                                   |
+| The opt-in was agreed by MateuszNaKodach, not suggested by him; he suggested tagging by the underlying value  | Opus fact                   | Fixed: the first sentence says so                                                                                                                                                                               |
+| "Has to be registered with `String`" is too strong; repository selection uses assignability                   | Opus fact, Codex fact       | Fixed: "I register the entity with `String`"                                                                                                                                                                    |
+| The criteria snippet does not say where it sits                                                               | Opus fact                   | Fixed: "in the companion object of `Dwelling`"                                                                                                                                                                  |
+| The heading "What one writes today" sits over code that fails                                                 | Opus fact                   | Fixed: "What it takes today", over the working sample                                                                                                                                                           |
+| Lead with the working sample, and give the wanted part its own Kotlin block and the registrations             | Codex fact (HIGH)           | Fixed: the first block is the working `toString()` sample, the registrations are named, the wanted part shows the plain value class                                                                             |
+| Describe the opt-in as requested behaviour, for tagging and loading                                           | Codex fact                  | Fixed in the wanted paragraph                                                                                                                                                                                   |
+| Cut the criteria workaround and the core aside                                                                | Codex fact, Claude reader   | Declined for the criteria: it is the other way the maintainer asked about ("what you need to do today"); the core aside is kept and moved, because Opus found it answers why the Kotlin resolver is used at all |
+| Cut the review history and the approval line                                                                  | Codex fact                  | Declined: the origin answers why the issue exists, and the disclosure line is required                                                                                                                          |
+| After the first paragraph the reader does not know what the opt-in does                                       | Claude reader, Codex reader | Fixed: the first sentence names tagging by the underlying value, the second paragraph says what the issue asks                                                                                                  |
+| "#5421 builds on it" is unclear                                                                               | Claude reader, Codex reader | Fixed: "This issue asks for an opt-in for value classes without their own `toString()`"                                                                                                                         |
+| Why `@TargetEntityId` yields a `String`, and the registrations, are missing                                   | Claude reader, Codex reader | Fixed: the field holds the underlying `String`; both `autodetected` registrations are named                                                                                                                     |
+| What one would write to switch the opt-in on                                                                  | Claude reader, Codex reader | Answered: no API exists yet, so the reply describes the behaviour and names none                                                                                                                                |
+| "So he may want to add to it" could go                                                                        | Claude reader               | Declined: the mention is intentional, so that MateuszNaKodach can confirm or add                                                                                                                                |
+| The disclosure line could go                                                                                  | Codex reader                | Declined: required on every upstream text                                                                                                                                                                       |
