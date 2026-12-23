@@ -663,7 +663,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      # The wait script is the only thing taken from the tree.
+      # Only the wait script and the helper it sources, scripts/ci/github-api-poll.sh, are taken from the tree.
       - if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
