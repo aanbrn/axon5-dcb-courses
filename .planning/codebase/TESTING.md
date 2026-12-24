@@ -359,9 +359,9 @@ class NoticeCheckFunctionalTest {
   `UP_TO_DATE` or `FROM_CACHE` and the isolated-projects flags.
 - Exercise behaviour that depends on the environment (a tool version switched on PATH, a warm daemon) by changing the
   environment between the builds of one test, because a guard test that only shows the wiring exists does not cover it.
-  Give such a test its own daemon with a per-test `-Djava.io.tmpdir=<fresh dir>` in `org.gradle.jvmargs`, keeping
-  Gradle's default `-Xmx512m -XX:MaxMetaspaceSize=384m`, and print `daemon-pid=` from a `doLast` to prove every build
-  reused it (`ExecutableOnPathFunctionalTest`).
+- Give a test its own daemon through `daemonJvmArguments` of `GradleFixture` (ADR-0033, The hang diagnostics).
+  A per-test `-Djava.io.tmpdir=<fresh dir>` is such an argument; print `daemon-pid=` from a `doLast` to prove every
+  build reused that daemon, and assert that the daemon got the argument (`ExecutableOnPathFunctionalTest`).
 
 **Shell self-test:**
 - Write `scripts/<dir>/test-<name>.sh` as a self-contained script: build inputs in `mktemp -d` with a `trap` cleanup,

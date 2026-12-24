@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * Proves that a fixture build runs in a daemon with a raised class-metadata ceiling, TestKit's heap defaults and an
- * exit at the first OutOfMemoryError; [GradleFixture] and ADR-0033 say why.
+ * Proves that a fixture build runs in a daemon with a raised class-metadata ceiling, TestKit's heap defaults, no heap
+ * dump and an exit at the first OutOfMemoryError; [GradleFixture] and ADR-0033 say why.
  *
  * The values are the JVM's own, read from inside the daemon. The test does not repeat the ceiling that [GradleFixture]
  * sets; it asserts that the ceiling is above TestKit's default.
@@ -19,7 +19,7 @@ class GradleFixtureDaemonJvmFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
     @Test
-    fun `a fixture daemon has a raised class-metadata ceiling, TestKit's heap defaults and exits out of memory`() {
+    fun `a fixture daemon has a raised class-metadata ceiling, TestKit's heap, no heap dump and exits out of memory`() {
         val fixture = GradleFixture(projectDir)
         fixture.file(
             "build.gradle.kts",
@@ -57,7 +57,7 @@ class GradleFixtureDaemonJvmFunctionalTest {
         flags.getValue("MaxMetaspaceSize").toLong() shouldBeGreaterThan TESTKIT_DEFAULT_METASPACE_BYTES
         flags.getValue("MaxHeapSize").toLong() shouldBe TESTKIT_DEFAULT_MAX_HEAP_BYTES
         flags.getValue("InitialHeapSize").toLong() shouldBe TESTKIT_DEFAULT_INITIAL_HEAP_BYTES
-        flags.getValue("HeapDumpOnOutOfMemoryError") shouldBe "true"
+        flags.getValue("HeapDumpOnOutOfMemoryError") shouldBe "false"
         flags.getValue("ExitOnOutOfMemoryError") shouldBe "true"
     }
 
