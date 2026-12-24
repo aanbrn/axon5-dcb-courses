@@ -3602,6 +3602,16 @@ The course agreed with the author on 2026-12-24:
 - #3761 stays with `smcvb`.
 - The forum promises stand: the documentation and test pull request and the five issues after #5392.
 
+The answer to `smcvb` on #5421 must carry two findings that the published texts of 2026-12-23 lack:
+
+- #3761 alone silently breaks applications that work today. A wrapper without its own `toString()` that is read through
+  `@TargetEntityId` is stored and looked up as `xyz` by core; once #3761 boxes the id, the entity looks for
+  `DwellingId(raw=xyz)`, misses its stored events and lets duplicates through (the compatibility table above). The
+  override of the demo or the rule of #5421 prevents it. This goes to `smcvb` as the author of #3761 even if #5421 is
+  closed, as a separate warning.
+- #5421 is the convention of the Axoniq Kotlin demo, `override fun toString() = value`, taken into the framework. Naming
+  the demo answers the question of `smcvb` on what the issue is after, in the maintainers' own example.
+
 A side finding is a todo of its own: `KotlinReflectPropertyAccessStrategy` throws `NullPointerException` for a Java
 class instead of returning `null`, so `idProperty` on Java commands may fail when the Kotlin extension is on the
 classpath; it is checked end to end before any report.
