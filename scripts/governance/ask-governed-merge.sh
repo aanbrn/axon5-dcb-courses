@@ -53,31 +53,57 @@ hook_fixed_ask() {
 # What the fixed answer says for a failure before the shared scripts are loaded.
 readonly EARLY_FAILURE='the hook could not read its input or load its shared scripts'
 
+# holds_merge_word <text>: succeeds when the text holds merge or cleanup-wave as written.
+holds_merge_word() {
+  case $1 in
+  *merge* | *cleanup-wave*) return 0 ;;
+  esac
+  return 1
+}
+
+# mentions_merge <word>...: succeeds when a word mentions a merge, so that an unresolvable command around it matters.
+# Text that holds quotes, backslashes, `$` or newlines is searched again with these characters removed, because a shell
+# joins `mer''ge` and `mer\<newline>ge` to a merge word. The search is linear (one tr, no pattern substitution), and a
+# failing tr counts as a mention.
+mentions_merge() {
+  local word plain
+  for word in "$@"; do
+    if holds_merge_word "$word"; then
+      return 0
+    fi
+    case $word in
+    *"'"* | *'"'* | *\\* | *'$'* | *$'\n'*)
+      plain=$(printf '%s' "$word" | tr -d '\047\042\134\044\012') || return 0
+      if holds_merge_word "$plain"; then
+        return 0
+      fi
+      ;;
+    esac
+  done
+  return 1
+}
+
 INPUT=$(cat) || hook_fixed_ask "$EARLY_FAILURE"
 # The early probe: a command that cannot mention a merge leaves here, before the shared scripts are loaded. JSON keeps
-# letters unescaped, so the words merge and cleanup-wave appear as written, unless a \u escape hides them (full check) or
-# the shell assembles them, which quotes, backslashes, `$` and line continuations can do (`git mer''ge`, `git m\erge`,
-# `git mer\<newline>ge`). Without any of these three characters in the raw input the command has no shell quoting at all
-# (a quote that belongs to the command appears as \", which holds a backslash), so it leaves at once. Otherwise one sed
-# and one tr drop a line continuation (the JSON text backslash backslash backslash n) and then every quote, backslash and
-# `$`, and the words are searched again. Deleting characters can only join text, and neither word holds a deleted
-# character, so the filter can only add full checks. A failing filter takes the full check, too. The test stays linear
-# on purpose: bash pattern substitution on the whole input is quadratic in bash 3.2 and would run into the hook's
-# timeout, which blocks the call.
+# letters unescaped, so the words appear as written, unless a \u escape hides them (full check) or the shell assembles
+# them, which quotes, backslashes, `$` and line continuations can do (`git mer''ge`, `git m\erge`,
+# `git mer\<newline>ge`). In the JSON text every double quote and newline of the command carries a backslash, so input
+# without a single quote, backslash or `$` has no shell quoting: the words decide as written, and the commonest Bash
+# calls start no further program. Any other input is searched with mentions_merge after one sed has dropped a line
+# continuation, which reads backslash backslash backslash n here and whose n the tr of mentions_merge would keep. The
+# probe can only add full checks: deleting characters only joins text, the words hold none of the deleted characters,
+# and the sed cannot cut into a word, because the run it deletes starts with a backslash, which no word holds, and no
+# word's letter follows that run's backslashes. A failing sed or tr takes the full check, too. The test stays linear on
+# purpose: bash pattern substitution on the whole input is quadratic in bash 3.2 and would run into the hook's timeout,
+# which blocks the call.
 case $INPUT in
-*merge* | *cleanup-wave* | *'\u'*) ;;
-*)
-  case $INPUT in
-  *"'"* | *\\* | *'$'*) ;;
-  *) exit 0 ;;
-  esac
-  if PROBE=$(printf '%s' "$INPUT" | sed 's/\\\\\\n//g' | tr -d '\047\042\134\044'); then
-    case $PROBE in
-    *merge* | *cleanup-wave*) ;;
-    *) exit 0 ;;
-    esac
+*'\u'*) ;;
+*"'"* | *\\* | *'$'*)
+  if PROBE=$(printf '%s' "$INPUT" | sed 's/\\\\\\n//g') && ! mentions_merge "$PROBE"; then
+    exit 0
   fi
   ;;
+*) holds_merge_word "$INPUT" || exit 0 ;;
 esac
 
 SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || SCRIPT_DIR=''
@@ -154,26 +180,6 @@ check_merge() {
       HITS+=("$item (from $ref)")
     fi
   done
-}
-
-# mentions_merge <word>...: succeeds when a word mentions a merge, so that an unresolvable command around it matters.
-# Text that holds quotes, backslashes, `$` or newlines is searched again with these characters removed, because a shell
-# joins `mer''ge` and `mer\<newline>ge` to a merge word. The search is linear (one tr, no pattern substitution), and a
-# failing tr counts as a mention.
-mentions_merge() {
-  local word plain
-  for word in "$@"; do
-    case $word in
-    *merge* | *cleanup-wave*) return 0 ;;
-    *"'"* | *'"'* | *\\* | *'$'* | *$'\n'*)
-      plain=$(printf '%s' "$word" | tr -d '\047\042\134\044\012') || return 0
-      case $plain in
-      *merge* | *cleanup-wave*) return 0 ;;
-      esac
-      ;;
-    esac
-  done
-  return 1
 }
 
 # The analysis of one simple command reads WORDS and WORD_DYNAMIC from analyze_words and the current directory `cwd`
@@ -879,6 +885,21 @@ unique_messages() {
   done <<<"$lines"
 }
 
+# join_capped <limit> <separator> <item>...: sets JOINED to the first <limit> items joined by the separator, followed by
+# the separator and `and N more` when N items are left. It needs at least one item.
+join_capped() {
+  local limit=$1 separator=$2 index
+  shift 2
+  local -a items=("$@")
+  JOINED=''
+  for ((index = 0; index < ${#items[@]} && index < limit; index++)); do
+    JOINED+="${JOINED:+$separator}${items[index]}"
+  done
+  if [[ ${#items[@]} -gt $limit ]]; then
+    JOINED+="${separator}and $((${#items[@]} - limit)) more"
+  fi
+}
+
 command -v jq >/dev/null 2>&1 || ask_author "jq is not on PATH, so the hook cannot read the command."
 read_hook_input "$INPUT"
 input_string COMMAND '.tool_input.command' || ask_author "the command in the tool input is not a usable string."
@@ -906,28 +927,14 @@ fi
 REASON=''
 if [[ ${#HITS[@]} -gt 0 ]]; then
   unique_messages "${HITS[@]}"
-  HITS=("${UNIQUE_MESSAGES[@]}")
-  LISTED=''
-  for ((index = 0; index < ${#HITS[@]} && index < MAX_LISTED; index++)); do
-    LISTED+="${LISTED:+, }${HITS[index]}"
-  done
-  if [[ ${#HITS[@]} -gt $MAX_LISTED ]]; then
-    LISTED+=", and $((${#HITS[@]} - MAX_LISTED)) more"
-  fi
-  REASON="this command merges changes to governed paths: $LISTED. Merges of governed paths need the author's \
+  join_capped "$MAX_LISTED" ', ' "${UNIQUE_MESSAGES[@]}"
+  REASON="this command merges changes to governed paths: $JOINED. Merges of governed paths need the author's \
 confirmation (AIDEV-08)."
 fi
 if [[ ${#PROBLEMS[@]} -gt 0 ]]; then
   unique_messages "${PROBLEMS[@]}"
-  PROBLEMS=("${UNIQUE_MESSAGES[@]}")
-  PROBLEM_TEXT=''
-  for ((index = 0; index < ${#PROBLEMS[@]} && index < MAX_PROBLEMS; index++)); do
-    PROBLEM_TEXT+="${PROBLEM_TEXT:+; }${PROBLEMS[index]}"
-  done
-  if [[ ${#PROBLEMS[@]} -gt $MAX_PROBLEMS ]]; then
-    PROBLEM_TEXT+="; and $((${#PROBLEMS[@]} - MAX_PROBLEMS)) more"
-  fi
-  REASON+="${REASON:+ }the hook could not check every merge in this command ($PROBLEM_TEXT), so it asks. Confirm \
+  join_capped "$MAX_PROBLEMS" '; ' "${UNIQUE_MESSAGES[@]}"
+  REASON+="${REASON:+ }the hook could not check every merge in this command ($JOINED), so it asks. Confirm \
 that the command merges no governed path."
 fi
 ask_author "$REASON"
