@@ -3543,12 +3543,3 @@ the question of `smcvb`; #3761 is open in the milestone Release 5.7.0; #5387 is 
 Published on 2026-12-23 at 17:31Z (UTC): the title and the body of #5421 were replaced, and the reply is
 [comment 8002265251](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8002265251). A GET read-back
 matched the approved texts. The next step is the maintainers' answer on #5421.
-
-Open point for the next answer on #5421, raised by the author on 2026-12-24: the rule need not be an opt-in. #5387 is not
-released, so no stored tags depend on `AnnotationBasedKotlinTagResolver` yet, and for applications that move from core's
-resolver the rule keeps the tag of a plain wrapper (`dwellingId=xyz`, as core writes it) and keeps `@TargetEntityId`
-working for it. The rule could then be the default of the resolver, provided that the loading side ships with it: an entity
-that gets its id through `idProperty` would otherwise look for `DwellingId(raw=xyz)` and miss. The loading side can live
-in the Kotlin extension as a `CriteriaResolverDefinition` named per entity through
-`@EventSourcedEntity(criteriaResolverDefinition = ...)` (`EventSourcedEntity.java:152` at `241723f188`); switching it on
-for every entity at once would need an extension point in core. Raised only after the maintainers answer the rewrite.
