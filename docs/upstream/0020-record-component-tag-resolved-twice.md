@@ -264,7 +264,8 @@ The search before the answer to the review of 2026-12-24 ran on the same day, wi
 `dirty`, at `724ebe0656`, with no comment or review after the review of 08:56:40Z, and #5372 is unchanged since
 2026-12-09. `gh search prs` for open pull requests on `5372`, `AnnotationBasedTagResolver`, "record component" and "5.5
 release notes" returned only #5392, #5387 and the unrelated #5332 and #5086, and `gh search issues` for open issues on
-`EventTag` returned #5372, #5421, #5328, #4177 and #4735, so nothing competes. The conflict came from `main`, whose commits for #4311 had added a 5.5 section to the release
+`EventTag` returned #5372, #5421, #5328, #4177 and #4735, so nothing competes. The conflict came from `main`, whose
+commits for #4311 had added a 5.5 section to the release
 notes.
 
 ## Contract
