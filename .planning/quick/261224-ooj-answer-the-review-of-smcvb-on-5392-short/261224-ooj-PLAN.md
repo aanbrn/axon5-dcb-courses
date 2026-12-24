@@ -297,9 +297,12 @@ AssertJ's `assumeThat(compiler)`, keeping `.as("This test needs a JDK").isNotNul
 Step 6, proof. (a) The quick test command of the verify below passes on JDK 21. (b) javap of the nested class lists
 both moved methods (verify below). (c) Skip probe, red then green: run only `AnnotationBasedTagResolverModuleTest` on
 JDK 21 with `./mvnw -B -V -pl common,eventsourcing -am test -Dtest=AnnotationBasedTagResolverModuleTest
--Dsurefire.failIfNoSpecifiedTests=false -DargLine=--limit-modules=<a module set without jdk.compiler, for example
-java.se,jdk.unsupported,jdk.zipfs>` (no `-q`; no pom of `W` sets `argLine`, so the property reaches the fork; adjust the
-set only if the surefire fork cannot start, never to include `jdk.compiler`), once at the head, where the surefire
+-Dsurefire.failIfNoSpecifiedTests=false -Dmockito.agent.argLine=--limit-modules=<a module set without jdk.compiler, for
+example java.se,jdk.unsupported,jdk.zipfs>` (no `-q`; `build/parent/pom.xml` of `W` sets the surefire `<argLine>`
+explicitly as `${mockito.agent.argLine} -Djava.awt.headless=true`, so `-DargLine` would never reach the fork, while the
+interpolated `mockito.agent.argLine` does; it drops the Mockito agent, which this test does not use; before counting the
+result, confirm in the surefire log or with `-X` that the forked command line carries `--limit-modules`; adjust the set
+only if the surefire fork cannot start, never to include `jdk.compiler`), once at the head, where the surefire
 summary must read 1 test, 1 skipped, 0 failures, 0 errors, and once on a detached checkout of `HEAD^`, the commit before
 C, where it must report 1 failure whose message carries `This test needs a JDK`; then check the branch out again. Logs,
 each starting with the `HEAD=` and `UPSTREAM=` lines of the section Gate evidence: `E/skip-probe-head.log` and
