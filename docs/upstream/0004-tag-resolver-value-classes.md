@@ -3543,3 +3543,65 @@ the question of `smcvb`; #3761 is open in the milestone Release 5.7.0; #5387 is 
 Published on 2026-12-23 at 17:31Z (UTC): the title and the body of #5421 were replaced, and the reply is
 [comment 8002265251](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8002265251). A GET read-back
 matched the approved texts. The next step is the maintainers' answer on #5421.
+
+### Probes of the two faces of a value-class id and the course agreed (2026-12-24)
+
+After the publication the author asked where the misses come from at all. Local probes in the clone of Axon Framework
+answered it, on the head `241723f188` of #5387 with core's own criteria (the unboxing of the probe branch switched off),
+never pushed. The samples are `CourseId` over a `UUID` with an own `toString()` (`course-<uuid>`) and `DwellingId` over a
+`String` with the generated one.
+
+The root cause is inlining. On the JVM a value class has two faces: the unboxed value where the type is known
+statically (fields, parameters, getters) and the boxed object where it is not (collections, generic and nullable
+positions, `Any`). Java reflection reads the unboxed face: core's `AnnotationBasedTagResolver` and the
+`@TargetEntityId` resolver (#3761). The boxed face comes from `idProperty`, whose `KotlinReflectPropertyAccessStrategy`
+boxes again, from user code and criteria builders, and from a `List<CourseId>`. Default criteria take
+`id.toString()`, so whenever the two faces print differently, writing and loading use different tag texts and the
+lookup misses without an error. A `List<CourseId>` property is tagged `course_<uuid>` by core while a scalar one is
+tagged `<uuid>`.
+
+"Seen" means that the second command for the same id finds the first event and is rejected:
+
+| Setup                                                  | `CourseId`, `@TargetEntityId` | `CourseId`, `idProperty` | `DwellingId`, `@TargetEntityId` | `DwellingId`, `idProperty` |
+| ------------------------------------------------------ | ----------------------------- | ------------------------ | ------------------------------- | -------------------------- |
+| Core today                                             | seen                          | missed                   | seen                            | missed                     |
+| #5387 as published                                     | missed (#3761)                | seen                     | missed                          | seen                       |
+| The rule of #5421 on both sides                        | missed (#3761)                | seen                     | seen                            | seen                       |
+| Java records instead of value classes, core unchanged  | seen                          | seen                     | seen                            | seen                       |
+| #5387 plus a boxing `@TargetEntityId` (emulated #3761) | seen                          | seen                     | seen                            | seen                       |
+
+So correctness needs only what a Java id has for free: the same object everywhere. #5387 (or the hook of forum topic 6865) boxes on the writing side and #3761 on the loading side; no rule and no extension point of the criteria is
+needed. The probe found that a criteria extension point in core works too, but the parity makes it unnecessary.
+
+Upgrade compatibility, with events stored by core today through `@TargetEntityId` and the same command sent again after
+the upgrade on the same store:
+
+| Upgrade                     | `DwellingId`, stored `xyz` | `CourseId`, stored `<uuid>` |
+| --------------------------- | -------------------------- | --------------------------- |
+| #3761 only                  | missed                     | missed                      |
+| #5387 and #3761             | missed                     | missed                      |
+| #3761 and the rule of #5421 | seen                       | missed                      |
+
+The convention that the maintainers already use settles the wrappers. The Axoniq Kotlin demo
+(`university-demo-kotlin`, `shared/ids/CourseId.kt`) declares its ids as `@JvmInline value class CourseId(val value:
+String)` with `override fun toString() = value`, and the comment of `jangalinski` on #3761 names that override as the
+known limitation. With it both faces print the same text. A probe of such a `DemoId` saw the event stored by core under
+every upgrade (#5387, #3761, both) and on both paths, and the tag stayed `xyz`. Only a wrapper without an own
+`toString()` breaks under #3761, and it already misses through `idProperty` today; an id with an own text, as the
+TypeIDs of this repository, changes its tag by design and needs a migration note.
+
+So #5421 is an optional convenience: it takes the demo convention into the framework so that a wrapper needs no
+override. It is no condition of correctness, nor of compatibility for users who follow the convention.
+
+The course agreed with the author on 2026-12-24:
+
+- #5387 moves to the hook of forum topic 6865 after #5392 merges, as promised there, and its guide names the
+  convention of the demo: the text of an id is its `toString()`, and a wrapper overrides it with its value.
+- #5421 waits for the answer of `smcvb`. Then a short reply frames it as the demo convention taken into the framework
+  and proposes closing it if the maintainers prefer to keep the convention.
+- #3761 stays with `smcvb`.
+- The forum promises stand: the documentation and test pull request and the five issues after #5392.
+
+A side finding is a todo of its own: `KotlinReflectPropertyAccessStrategy` throws `NullPointerException` for a Java
+class instead of returning `null`, so `idProperty` on Java commands may fail when the Kotlin extension is on the
+classpath; it is checked end to end before any report.
