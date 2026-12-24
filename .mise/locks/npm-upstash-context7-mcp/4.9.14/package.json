@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "renovate": "45.38.0"
+    "@upstash/context7-mcp": "4.9.14"
   }
 }
