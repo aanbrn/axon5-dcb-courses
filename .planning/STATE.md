@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-24T15:10:54.213Z"
+last_updated: "2026-12-24T16:36:59.133Z"
 last_activity: 2026-12-24
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: f684018a255f1cedb8650956c9d0525de4d67555
+state_head: 08d7a30fe5c87609d89f3ead54d2dfaf8f86823e
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-24 - Completed quick task 261224-ooj: Answer the review of smcvb on AxonIQ/AxonFramework#5392
+Last activity: 2026-12-24 - Completed quick task 261224-uyu: Move the shell lexer out of ask-governed-merge.sh and wrap the worktree discovery of ask-governed-edit.sh (work plan unit D6)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -196,7 +196,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [testing] Move the backticked-production-function rule to :code-rules — [todo file](.planning/todos/pending/2026-12-20-move-the-backticked-production-function-rule-to-code-rules.md)
 - [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
 - [2026-12-20] [ci] Move the settings-schema pin check out of scripts/qodana.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-settings-schema-pin-check-out-of-scripts-qodana-sh.md)
-- [2026-12-20] [ci] Move the shell lexer out of ask-governed-merge.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-shell-lexer-out-of-ask-governed-merge-sh.md)
 - [2026-12-20] [docs] Move the two amendments of ADR-0010 to their owners — [todo file](.planning/todos/pending/2026-12-20-move-the-two-amendments-of-adr-0010-to-their-owners.md)
 - [2026-12-20] [tooling] Reduce CoverageTiers.kt to the coverage policy — [todo file](.planning/todos/pending/2026-12-20-reduce-coveragetiers-kt-to-the-coverage-policy.md)
 - [2026-12-20] [tooling] Reduce scripts/doctor.sh to environment checks without internal copies — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-doctor-sh-to-environment-checks-without-inter.md)
@@ -231,7 +230,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
 - [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
-- [2026-12-20] [ci] Wrap the worktree discovery of ask-governed-edit.sh in a function — [todo file](.planning/todos/pending/2026-12-20-wrap-the-worktree-discovery-of-ask-governed-edit-sh-in-a-fun.md)
 - [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
 - [2026-12-22] [tooling] Make the shell tests pass under Homebrew bash — [todo file](.planning/todos/pending/2026-12-22-make-the-shell-tests-pass-under-homebrew-bash.md)
 - [2026-12-23] [docs] Cite the ADR template for the Coming from aggregates rule in the DOC-03 roadmap row — [todo file](.planning/todos/pending/2026-12-23-cite-the-adr-template-for-the-coming-from-aggregates-rule-in.md)
@@ -622,6 +620,7 @@ Recent decisions affecting current work:
 | 261224-lj9 | Leave the heap dump out of the TestKit fixture daemons and bring TESTING.md, CONCERNS.md and ADR-0033 in line | 2026-12-24 | a0354de9 | [261224-lj9-keep-heap-dumps-of-testkit-fixture-daemo](./quick/261224-lj9-keep-heap-dumps-of-testkit-fixture-daemo/) |
 | 261224-ooj | Answer the review of smcvb on AxonIQ/AxonFramework#5392 | 2026-12-24 | 743ecf3e | [261224-ooj-answer-the-review-of-smcvb-on-5392-short](./quick/261224-ooj-answer-the-review-of-smcvb-on-5392-short/) |
 | 359 | Record the GSD merges for #7107 and #7162 of 2026-12-24 in UP-0027 and UP-0031 | 2026-12-24 | f684018a | — |
+| 261224-uyu | Move the shell lexer out of ask-governed-merge.sh and wrap the worktree discovery of ask-governed-edit.sh (work plan unit D6) | 2026-12-24 | 08d7a30f | [261224-uyu-move-the-shell-lexer-out-of-ask-governed](./quick/261224-uyu-move-the-shell-lexer-out-of-ask-governed/) |
 
 ## Deferred Items
 

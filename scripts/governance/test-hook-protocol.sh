@@ -298,6 +298,8 @@ ask-governed-merge.sh scripts/governance/governed-hook.sh missing guarded
 ask-governed-merge.sh scripts/governance/governed-hook.sh empty guarded
 ask-governed-merge.sh scripts/governance/hook-paths.sh missing guarded
 ask-governed-merge.sh scripts/governance/hook-paths.sh empty guarded
+ask-governed-merge.sh scripts/governance/shell-lexer.sh missing guarded
+ask-governed-merge.sh scripts/governance/shell-lexer.sh empty guarded
 deny-claude-md-managed-edit.sh scripts/governance/hook-protocol.sh missing guarded
 deny-claude-md-managed-edit.sh scripts/governance/hook-protocol.sh empty guarded
 deny-claude-md-managed-edit.sh scripts/governance/hook-paths.sh missing guarded
