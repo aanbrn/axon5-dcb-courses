@@ -88,42 +88,86 @@ Edits to governed paths need the author's confirmation (AIDEV-08)."
   fi
 }
 
-# agent_worktree_record <path> <branch>: records the worktree's name in AGENT_NAMES when the worktree, which git
-# reports on a branch, is an agent worktree: its path as written and resolved ends in agent-<id> and equals
-# <base>/.claude/worktrees/agent-<id> for a base in BASES, it is not itself a base, and the branch is agent-<id> or
-# worktree-agent-<id>. Anything else, such as a link in place of the directory, leaves it out.
-agent_worktree_record() {
-  local lexical physical name base lexical_ok=0 physical_ok=0
-  lexical_path lexical "$1"
-  physical_path physical "$1" || return 0
-  name=${lexical##*/}
-  [[ $name == "${physical##*/}" && $name == agent-* && ${#name} -gt 6 && $name != *[!A-Za-z0-9._-]* ]] || return 0
-  [[ $2 == "$name" || $2 == "worktree-$name" ]] || return 0
-  for base in "${BASES[@]}"; do
-    if [[ $lexical == "$base" || $physical == "$base" ]]; then
-      return 0
+# agent_worktree_name <variable> <path> <branch>: stores the name agent-<id> of a worktree, which git reports on a
+# branch, in the variable the caller names and succeeds when it is an agent worktree: its path as written and resolved
+# ends in agent-<id> and equals <base>/.claude/worktrees/agent-<id> for a base in BASES, it is not itself a base, and
+# the branch is agent-<id> or worktree-agent-<id>. Anything else, such as a link in place of the directory, fails. Its
+# locals start with `__`, so they never shadow that variable through bash's dynamic scoping.
+agent_worktree_name() {
+  local __lexical __physical __name __base __lexical_ok=0 __physical_ok=0
+  lexical_path __lexical "$2"
+  physical_path __physical "$2" || return 1
+  __name=${__lexical##*/}
+  [[ $__name == "${__physical##*/}" && $__name == agent-* && ${#__name} -gt 6 ]] || return 1
+  [[ $__name != *[!A-Za-z0-9._-]* ]] || return 1
+  [[ $3 == "$__name" || $3 == "worktree-$__name" ]] || return 1
+  for __base in "${BASES[@]}"; do
+    if [[ $__lexical == "$__base" || $__physical == "$__base" ]]; then
+      return 1
     fi
-    if [[ $lexical == "$base$CLAUDE_WORKTREES$name" ]]; then
-      lexical_ok=1
+    if [[ $__lexical == "$__base$CLAUDE_WORKTREES$__name" ]]; then
+      __lexical_ok=1
     fi
-    if [[ $physical == "$base$CLAUDE_WORKTREES$name" ]]; then
-      physical_ok=1
+    if [[ $__physical == "$__base$CLAUDE_WORKTREES$__name" ]]; then
+      __physical_ok=1
     fi
   done
-  if [[ $lexical_ok -eq 1 && $physical_ok -eq 1 ]]; then
-    AGENT_NAMES+=("$name")
-  fi
+  [[ $__lexical_ok -eq 1 && $__physical_ok -eq 1 ]] || return 1
+  printf -v "$1" '%s' "$__name"
 }
 
-# finish_worktree_record: hands the record read so far, when it is usable and has a branch, to agent_worktree_record,
-# and starts an empty record.
-finish_worktree_record() {
-  if [[ -n $record_path && $record_usable -eq 1 && -n $record_branch ]]; then
-    agent_worktree_record "$record_path" "$record_branch"
-  fi
-  record_path=''
-  record_branch=''
-  record_usable=0
+# discover_agent_roots <worktree list>: reads the output of `git worktree list --porcelain -z` with every NUL turned
+# into \001. It adds every listed worktree to ROOTS through add_root, in list order, and sets AGENT_ROOTS to
+# <base>/.claude/worktrees/<name> for every agent worktree <name> and every base of BASES that is not itself a base.
+discover_agent_roots() {
+  local rest=$1 field last=0 path='' branch='' usable=0 name base other agent_root skip
+  local -a names=()
+  # Each record of the list starts with its `worktree <path>` field and ends with an empty field. The branch name and
+  # the marks that make a record unusable for the agent worktree rule are read from the fields in between.
+  while [[ $last -eq 0 ]]; do
+    if [[ $rest == *$'\001'* ]]; then
+      field=${rest%%$'\001'*}
+      rest=${rest#*$'\001'}
+    else
+      # The end of the list ends the last record as an empty field does; text after the last \001 is ignored.
+      field=''
+      last=1
+    fi
+    case $field in
+    'worktree '* | '')
+      if [[ -n $path && $usable -eq 1 && -n $branch ]] && agent_worktree_name name "$path" "$branch"; then
+        names+=("$name")
+      fi
+      path=''
+      branch=''
+      usable=0
+      if [[ -n $field ]]; then
+        path=${field#worktree }
+        usable=1
+        add_root "$path"
+      fi
+      ;;
+    'branch refs/heads/'*) branch=${field#branch refs/heads/} ;;
+    detached | bare | prunable | 'prunable '*) usable=0 ;;
+    esac
+  done
+  # The roots of the agent worktrees, below every spelling of the session root and the main worktree root, except a root
+  # that is itself one of those.
+  AGENT_ROOTS=()
+  for name in ${names[@]+"${names[@]}"}; do
+    for base in "${BASES[@]}"; do
+      agent_root=$base$CLAUDE_WORKTREES$name
+      skip=0
+      for other in "${BASES[@]}"; do
+        if [[ $other == "$agent_root" ]]; then
+          skip=1
+        fi
+      done
+      if [[ $skip -eq 0 ]]; then
+        AGENT_ROOTS+=("$agent_root")
+      fi
+    done
+  done
 }
 
 # is_agent_root <root> <absolute path>: succeeds when the root is the root of an agent worktree and the path starts
@@ -169,47 +213,7 @@ add_root "$SESSION_ROOT"
 add_root "$MAIN_ROOT"
 # The roots that hold the .claude/worktrees/ directory of Claude Code, before the worktrees are added.
 BASES=("${ROOTS[@]}")
-# Each record of the list starts with its `worktree <path>` field and ends with an empty field. The branch name and
-# the marks that make a record unusable for the agent worktree rule are read from the fields in between.
-AGENT_NAMES=()
-record_path=''
-record_branch=''
-record_usable=0
-rest=$WORKTREE_LIST
-while [[ $rest == *$'\001'* ]]; do
-  field=${rest%%$'\001'*}
-  rest=${rest#*$'\001'}
-  case $field in
-  'worktree '*)
-    finish_worktree_record
-    record_path=${field#worktree }
-    record_usable=1
-    add_root "$record_path"
-    ;;
-  'branch refs/heads/'*) record_branch=${field#branch refs/heads/} ;;
-  detached | bare | prunable | 'prunable '*) record_usable=0 ;;
-  '') finish_worktree_record ;;
-  esac
-done
-finish_worktree_record
-
-# The roots of the agent worktrees, below every spelling of the session root and the main worktree root, except a root
-# that is itself one of those.
-AGENT_ROOTS=()
-for name in ${AGENT_NAMES[@]+"${AGENT_NAMES[@]}"}; do
-  for base in "${BASES[@]}"; do
-    agent_root=$base$CLAUDE_WORKTREES$name
-    skip=0
-    for other in "${BASES[@]}"; do
-      if [[ $other == "$agent_root" ]]; then
-        skip=1
-      fi
-    done
-    if [[ $skip -eq 0 ]]; then
-      AGENT_ROOTS+=("$agent_root")
-    fi
-  done
-done
+discover_agent_roots "$WORKTREE_LIST"
 
 CANDIDATES=()
 lexical_path candidate "$FILE_PATH"

@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-23"
+date: "2026-12-24"
 decision-makers: ["repository author (debug session ask-rules-skip-worktree-agents)", "repository author (2026-11-24)"]
 ---
 
@@ -105,8 +105,8 @@ only where the file lives.
 - **`scripts/governance/ask-governed-merge.sh`** (matcher `Bash`). A command that mentions neither `merge` nor
   `cleanup-wave` leaves at once, once quotes, backslashes, `$` and line continuations are removed from the text (so
   `git mer''ge` and `git mer\<newline>ge` count as mentions); the test is linear, because bash pattern substitution on a
-  long command is quadratic in bash 3.2 and would run into the hook's timeout. Otherwise a small lexer finds
-  `git ... merge <ref>...`, also with `-C` and `--attr-source <tree>`, after `cd`, in lists, pipelines, subshells,
+  long command is quadratic in bash 3.2 and would run into the hook's timeout. Otherwise a small lexer,
+  `shell-lexer.sh`, finds `git ... merge <ref>...`, also with `-C` and `--attr-source <tree>`, after `cd`, in lists, pipelines, subshells,
   command substitutions, `bash -c`, `eval`, heredocs and here-strings fed to a shell, behind `env` (also `env -S`),
   `sudo` and `doas`, behind programs that take git or `bash -c` among their arguments (`mise x -- git merge`, `stdbuf`,
   `caffeinate`, `script`), and GSD's `worktree.cleanup-wave --manifest <file>`, which merges every branch of the
@@ -252,6 +252,8 @@ only where the file lives.
   spelling of the directory and for a symbolic link into the main checkout. The merge hook's cases cover the shell
   option clusters, wrapper option clusters, `--attr-source`, the repository variables, brace expansion, the moved refs
   and the deduplicated reasons.
+- `scripts/governance/test-shell-lexer.sh` runs the lexer of the merge hook alone: words and quotes, command boundaries,
+  expansions, substitutions, redirections, here-strings, heredocs, arithmetic and incomplete text, and the shell names.
 - `scripts/governance/test-hook-protocol.sh` runs the answers, the EXIT trap and the fixed answer of the protocol.
   It compares the copy of the fixed answer in each hook with the protocol's text byte for byte and checks that the
   copy stands above the hook's first `source`, on planted changes too. It also runs each hook with every library
@@ -276,3 +278,7 @@ only where the file lives.
   `hook-protocol.sh`, which all three hooks source, the CLAUDE.md hook included; the governed-path part into
   `governed-hook.sh`; and the reading of paths, with one helper that follows symbolic links, into `hook-paths.sh`
   ([ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md), rules 1 and 2).
+- Update of 2026-12-24 (quick task 261224-uyu): no decision changed. The lexer of the merge hook moved into
+  `shell-lexer.sh`, which has its own test. The merge hook now takes the shell names, the two merge words and the capped
+  list of a reason from one owner each, and the edit hook finds the agent worktrees in one function
+  ([ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md), questions 1 and 2).
