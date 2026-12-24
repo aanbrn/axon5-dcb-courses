@@ -78,14 +78,18 @@ class GradleFixture(
     private val repoRoot = Path.of(requiredProperty("repoRoot"))
     // The flags of every run: the configuration cache, isolated projects, no file-system watching and the daemon JVM
     // arguments (the class description says why), plus the mirror script when the switch is on.
-    private val fixedArguments =
-        listOf("--configuration-cache", "--isolated-projects", "--no-watch-fs", "--stacktrace", "--console=plain") +
-            "-Dorg.gradle.jvmargs=${(FIXTURE_DAEMON_JVM_ARGUMENTS + daemonJvmArguments).joinToString(" ")}" +
-            if (mavenCentralMirror) {
-                listOf("--init-script", repoRoot.resolve(MAVEN_CENTRAL_MIRROR_SCRIPT).toString())
-            } else {
-                emptyList()
-            }
+    private val fixedArguments = buildList {
+        add("--configuration-cache")
+        add("--isolated-projects")
+        add("--no-watch-fs")
+        add("--stacktrace")
+        add("--console=plain")
+        add("-Dorg.gradle.jvmargs=${(FIXTURE_DAEMON_JVM_ARGUMENTS + daemonJvmArguments).joinToString(" ")}")
+        if (mavenCentralMirror) {
+            add("--init-script")
+            add(repoRoot.resolve(MAVEN_CENTRAL_MIRROR_SCRIPT).toString())
+        }
+    }
     private val includedBuildLock = Path.of(buildLogic, "build", "tmp", "functionalTest", "included-build.lock")
     private val includedProjects = mutableListOf<String>()
     private var holdsLock = false
