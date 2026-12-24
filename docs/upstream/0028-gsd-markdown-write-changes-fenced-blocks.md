@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7119"]
 reported: "2026-12-08"
-updated: "2026-12-23"
+updated: "2026-12-24"
 ---
 
 # UP-0028: GSD's shared Markdown write changes the contents of fenced code blocks
@@ -480,3 +480,34 @@ Our pull request #7103 merged into `next` on 2026-12-16 and #7040 closed
 request for #7119 follows the fingerprint pull request of #7206
 ([UP-0034](0034-gsd-claude-md-section-fingerprint.md)), because both change the shared write and
 `src/profile-output.cts`.
+
+### Fix pull request open-gsd/gsd-core#7367 from the maintainer (2026-12-23)
+
+trek-e opened [#7367](https://github.com/open-gsd/gsd-core/pull/7367) for #7119 at 11:21:21Z on 2026-12-23, from
+`fix/7119-markdown-write-keeps-fences` into `next`. At +524/-377 in 9 files, it changes among others
+`src/shell-command-projection.cts`, `src/markdown-sectionizer.cts` and `src/phase.cts`. Its body says "Fixes #7119".
+
+Its body says what the change does:
+
+- Every Markdown write leaves the lines of a fenced block as given, for backtick and tilde fences of any length, also a
+  block that opens on a list item.
+- Text outside fences keeps today's normalization.
+- The option `preserveFencedMarkdownStructure`, which gave this protection only to the bracket roadmap writers, is
+  removed, because the protection now always applies.
+
+The root cause that it names is that `_normalizeMd` used its own one-pattern fence check, and it now asks the shared
+`scanFencedBlocks`. That is the analysis of the Root cause section of this record. Its body reports tests on Linux.
+
+It merged into `next` at 18:33:04Z as merge commit `f9ddd2f69`, and the closing reference closed #7119 as completed at
+18:33:06Z.
+
+Our own pull request for #7119, offered in the issue and planned on 2026-12-16, is therefore not needed. This supersedes
+the next step of the entry before, which placed it after the fingerprint pull request of #7206.
+
+v1.25.0 of 2026-12-12, the latest release and the version that `governance/gsd-version` pins, does not contain the merge
+commit: the compare `v1.25.0...f9ddd2f69` reads `ahead` by 89 commits.
+
+State at 2026-12-24T07:55Z: merged.
+
+Next step: wait for a GSD release that contains `f9ddd2f69`, then run How to verify removal with that release. With no
+workaround to remove, the record then moves to `fixed-upstream` (ADR-0013). The record stays `reported` until then.

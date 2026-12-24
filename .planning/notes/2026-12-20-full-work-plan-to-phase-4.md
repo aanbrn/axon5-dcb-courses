@@ -614,10 +614,14 @@ author's approval before anything is published.
 
 - Todo: "Implement the GSD section fingerprint after PR 7103 merges" (condition met on 2026-12-16).
 - Scope: the pull request that the ruling of 2026-12-15 approved, as
-  `docs/upstream/0034-gsd-claude-md-section-fingerprint.md` records it, built on the fix of #7040 now in `next`.
+  `docs/upstream/0034-gsd-claude-md-section-fingerprint.md` records it, built on the fixes of #7040 and #7119 now in
+  `next` (#7119 by the maintainer's #7367, merged on 2026-12-23, which changes the shared write).
 - Files: the clone, UP-0034. Depends on: nothing. Size L. No label. ~1.5M.
 
-**UG3. Quick: Send the fix pull request for open-gsd/gsd-core#7119**
+**UG3. Quick: Send the fix pull request for open-gsd/gsd-core#7119** — done by the maintainer on 2026-12-23: trek-e
+opened [open-gsd/gsd-core#7367](https://github.com/open-gsd/gsd-core/pull/7367) for #7119 and merged it into `next` the
+same day, so our pull request is not needed and its todo is closed; recorded in UP-0028
+(`docs/upstream/0028-gsd-markdown-write-changes-fenced-blocks.md`), which waits for a GSD release that contains it
 
 - Todo: "Send the GSD fix PR for 7119 fenced-block blank lines".
 - Scope: the Agent Brief behavior as `docs/upstream/0028-gsd-markdown-write-changes-fenced-blocks.md` records it, with
