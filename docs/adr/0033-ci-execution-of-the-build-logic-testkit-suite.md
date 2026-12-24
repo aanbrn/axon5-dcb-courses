@@ -1,7 +1,8 @@
 ---
 status: "accepted"
-date: "2026-12-17"
-decision-makers: ["repository author (decisions of 2026-12-01, 2026-12-02 and 2026-12-17, restated by 261216-anq)"]
+date: "2026-12-24"
+decision-makers:
+  ["repository author (decisions of 2026-12-01, 2026-12-02, 2026-12-17 and 2026-12-24, restated by 261216-anq)"]
 ---
 
 # ADR-0033: CI execution of the build-logic TestKit suite
@@ -344,10 +345,46 @@ workers with their `Test worker` thread inside `GradleRunner` and the fixture da
 value appeared in no dump and no copied log: the TestKit daemon logs list environment variable names at debug level,
 never their values, so the copy of those logs stays.
 
-The fixture daemons run with TestKit's default `-XX:MaxMetaspaceSize=384m` and `-Xmx512m`. The largest class-metadata use
-seen was 295 MB, 77 percent of the limit, against 67, 50 and 49 percent for the others. No run logged
-`OutOfMemoryError: Metaspace` or `DaemonDisappearedException`, so the limit stays. Raise it only when a run shows that
-error or a dump shows a fixture daemon at 85 percent or more.
+The fixture daemons run with `-Xmx512m -Xms256m -XX:MaxMetaspaceSize=768m -XX:+ExitOnOutOfMemoryError` (amendment of
+2026-12-24). `GradleFixture` passes these arguments to every fixture build as `org.gradle.jvmargs` on the command line,
+which outranks any `gradle.properties` a test writes, and a test that needs a daemon of its own adds arguments through
+the fixture. Until that amendment the daemons ran with TestKit's default `-XX:MaxMetaspaceSize=384m` and `-Xmx512m`: the
+largest class-metadata use seen then was 295 MB, 77 percent of the limit, and the limit was to be raised only when a run
+showed `OutOfMemoryError: Metaspace` or a dump showed a fixture daemon at 85 percent or more.
+
+Amendment of 2026-12-24 (quick task 261224-jk2; main run 51528835720): a test of the `Functional tests` job ran into its
+8-minute timeout, because the fixture daemon under it had run out of class metadata, so the trigger above fired. The
+daemon had read 58 percent of 384 MiB at its 26th build, 67 percent at its 126th and 74 percent at its 216th. During that
+build, a `:lib:check` of `TestSuitesFunctionalTest` on commit 30cf413727, it threw `OutOfMemoryError: Metaspace` with 382
+of 384 MB taken by 73,667 classes in 2,064 class loaders, and Gradle then took about ten minutes to fail the build. The
+heap never passed 4 percent of 512 MiB, so only the class-metadata ceiling rises.
+
+The new ceiling of 768 MiB comes from what that run used. The rest of its lane ran on a fresh daemon, which grew by
+another 88 MiB over 135 builds. So one daemon for the whole lane would have read about 372 MiB at its last build start
+and peaked at about 472 MiB or more, because one heavy build needed at least 100 MiB beyond its reading at its start. 768
+MiB is the smallest ceiling, in steps of 128 MiB, that leaves room below the new trigger for as much growth again as the
+run showed, about 150 MiB. That last reading is about 48 percent of it and the peak about 61 percent. Class metadata is
+committed only as it is used, so the higher ceiling costs memory only when a daemon needs it.
+
+A daemon that still runs out now exits at its first OutOfMemoryError. It runs one build at a time, so the exit fails only
+the build that already ran out, and the next fixture build starts a fresh daemon. In a one-off local probe with a ceiling
+of 256 MiB, the fixture build failed about 10 seconds after it started, and TestKit reported
+`DaemonDisappearedException: Gradle build daemon disappeared unexpectedly`. The cost is that the exited daemon cannot be
+dumped, and its log never names the error, because the console lines of the JVM don't reach it. The log is still the
+evidence: if the daemon had run a build before, its last health line shows the reading at the start of the failed one.
+Gradle's default daemon arguments also ask for a heap dump at an OutOfMemoryError, and on a local machine every
+exhaustion left a file of about 190 to 330 MB in `build-logic/`, untracked and not ignored by git, so a broad `git add`
+could commit it. The fixture daemons therefore write no heap dump (quick task 261224-lj9). Nothing read those dumps: the
+diagnostics never take a heap dump (Decision Drivers), and the cause of the failure in run 51528835720 came from its
+daemon logs and `VM.metaspace`. A git-ignored directory would only keep a file that nobody reads, so the dump is left
+out, not moved. A test that needs one for an investigation asks for it through the fixture's own daemon arguments. The
+JUnit timeout stays the guard for every other hang.
+
+Raise the ceiling again when a run logs `OutOfMemoryError: Metaspace`, when a fixture daemon disappears during a build,
+or when a daemon log reads 75 percent or more of the ceiling at a build start (576 MiB of 768 MiB), because one heavy
+fixture build can need about 100 MiB more than the reading at its start. The last of the three shows in the daemon logs
+of a local TestKit home, or in the diagnostics of a run that already failed or was cancelled, because CI uploads daemon
+logs only then.
 
 ### Consequences
 
@@ -358,6 +395,10 @@ error or a dump shows a fixture daemon at 85 percent or more.
 - Good, because the lanes remove the last-fork imbalance that more forks of one task cannot remove.
 - Good, because a run that hangs leaves thread dumps of every JVM, the TestKit daemon logs and the binary results, and
   never a value of the environment.
+- Good, because a fixture daemon that runs out of class metadata fails its build at once instead of holding its lane
+  until the test timeout.
+- Bad, because such a daemon exits before the dump step can read it and leaves no heap dump, so its log, which does not
+  name the error, is the evidence.
 - Bad, because a skipped pull request trusts the last run of main for the same inputs, and drift outside the repository
   shows only on the next push to main.
 - Bad, because the list of inputs and the lane lists are kept by hand. A fixture that reads a new repository file needs a
@@ -383,6 +424,9 @@ error or a dump shows a fixture daemon at 85 percent or more.
 - `scripts/ci/test-dump-java-processes.sh`, run by the `lint` job, proves on a stub `jcmd` that the dump script dumps
   every JVM but the entry of `jcmd` itself, survives a JVM that `jcmd` cannot reach, copies the TestKit daemon logs and
   never a heap dump, prints nothing it dumped, and leaves no `sleep` behind when a TERM ends its wait.
+- `GradleFixtureDaemonJvmFunctionalTest` reads the flags of a fixture daemon from inside it and proves the raised
+  class-metadata ceiling, TestKit's heap defaults, the exit flag and that no heap dump is asked for, and
+  `ExecutableOnPathFunctionalTest` proves that a test's own daemon arguments reach its daemon.
 
 ## Pros and Cons of the Options
 
@@ -482,8 +526,16 @@ error or a dump shows a fixture daemon at 85 percent or more.
 ## More Information
 
 - Quick tasks: 261201-u51 (the skip, as an amendment of ADR-0010 on 2026-12-01), 261201-x4k (the parallel fixtures,
-  the amendment of 2026-12-02), 261202-dsd (the dependency cache of the fixtures) and 261202-ov2 (the lanes, the hang
-  diagnostics, the cache correction and the mise comparison, the second amendment of 2026-12-02).
+  the amendment of 2026-12-02), 261202-dsd (the dependency cache of the fixtures), 261202-ov2 (the lanes, the hang
+  diagnostics, the cache correction and the mise comparison, the second amendment of 2026-12-02), 261224-jk2 (the
+  class-metadata ceiling of the fixture daemons, the amendment of 2026-12-24) and 261224-lj9 (the heap dump left out, in
+  the same amendment).
+- The amendment of 2026-12-24: daemon 2900 of run 51528835720 ran 216 builds and the fresh daemon after it 139. The
+  one-off probe defined class loaders in a fixture task until the daemon ran out. TestKit threw after 9.5 to 10.4 seconds
+  in three runs, and in the run that sent the console output of the JVM to a file it read
+  `Terminating due to java.lang.OutOfMemoryError: Metaspace`. Three full local runs of the four lanes with the new
+  arguments, on the same Mac with Temurin 25.0.5.1 and Gradle 9.9.4, peaked at 44, 42 and 40 percent of 768 MiB at a
+  build start.
 - Parallel fixtures, local measurements on a 10-core Mac with 32 GB of memory, macOS 27.2.1, Temurin 25.0.5.1 and
   Gradle 9.9.3, each run with `--rerun`. One fork with a cold TestKit home took 13 minutes 25 seconds (the test window
   was 804 seconds) for 307 tests. Four forks took 3 minutes 41 seconds cold (window 219 seconds) and 3 minutes 51

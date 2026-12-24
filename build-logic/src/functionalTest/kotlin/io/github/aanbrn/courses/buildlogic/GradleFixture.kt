@@ -43,6 +43,11 @@ import org.gradle.testkit.runner.UnexpectedBuildResultException
  * add a dependency on when the operating system reports a change. The repository's own builds keep watching
  * (`gradle.properties`).
  *
+ * Every fixture build runs in a TestKit daemon with the JVM arguments of [FIXTURE_DAEMON_JVM_ARGUMENTS], which raise
+ * the class-metadata ceiling and end the daemon at its first OutOfMemoryError. The fixture passes them on the command
+ * line, which outranks every `gradle.properties`, so a test that writes its own into the fixture cannot drop them;
+ * ADR-0033 says why each one is there.
+ *
  * On CI the functional-test job turns the Maven Central mirror switch on, so every fixture build puts the mirror in
  * front of the declared repositories, as every other Gradle build of the job does (ADR-0016). Locally and in an IDE the
  * switch is off and the fixtures resolve from exactly the repositories their settings declare. A test whose subject is
@@ -60,23 +65,31 @@ import org.gradle.testkit.runner.UnexpectedBuildResultException
  *   the injected classpath.
  * @param mavenCentralMirror whether every run of the fixture adds the Maven Central mirror init script. It defaults to
  *   the switch of the test run, the system property `mavenCentralMirror`, which is false when the property is absent.
+ * @param daemonJvmArguments extra JVM arguments of the fixture daemon, for a test that needs a daemon no other test
+ *   shares. They follow the arguments every fixture daemon gets, so a later occurrence of a flag wins.
  */
 class GradleFixture(
     val projectDir: Path,
     private val includeBuildLogic: Boolean = false,
     mavenCentralMirror: Boolean = System.getProperty("mavenCentralMirror")?.toBooleanStrict() ?: false,
+    daemonJvmArguments: List<String> = emptyList(),
 ) {
     private val buildLogic = requiredProperty("buildLogic")
     private val repoRoot = Path.of(requiredProperty("repoRoot"))
-    // The flags of every run: the configuration cache, isolated projects and no file-system watching (the class
-    // description says why), plus the mirror script when the switch is on.
-    private val fixedArguments =
-        listOf("--configuration-cache", "--isolated-projects", "--no-watch-fs", "--stacktrace", "--console=plain") +
-            if (mavenCentralMirror) {
-                listOf("--init-script", repoRoot.resolve(MAVEN_CENTRAL_MIRROR_SCRIPT).toString())
-            } else {
-                emptyList()
-            }
+    // The flags of every run: the configuration cache, isolated projects, no file-system watching and the daemon JVM
+    // arguments (the class description says why), plus the mirror script when the switch is on.
+    private val fixedArguments = buildList {
+        add("--configuration-cache")
+        add("--isolated-projects")
+        add("--no-watch-fs")
+        add("--stacktrace")
+        add("--console=plain")
+        add("-Dorg.gradle.jvmargs=${(FIXTURE_DAEMON_JVM_ARGUMENTS + daemonJvmArguments).joinToString(" ")}")
+        if (mavenCentralMirror) {
+            add("--init-script")
+            add(repoRoot.resolve(MAVEN_CENTRAL_MIRROR_SCRIPT).toString())
+        }
+    }
     private val includedBuildLock = Path.of(buildLogic, "build", "tmp", "functionalTest", "included-build.lock")
     private val includedProjects = mutableListOf<String>()
     private var holdsLock = false
@@ -250,9 +263,12 @@ class GradleFixture(
          * The shared Spotless headers, the shared detekt, Prettier, taplo and editor configuration, `.nvmrc`, the
          * dependency licence policy, and a JDK 25 `.java-version` are copied or written as the real repository has
          * them.
+         *
+         * @param projectDir the empty directory the fixture build is written to.
+         * @param daemonJvmArguments the extra JVM arguments of the fixture daemon, as the constructor takes them.
          */
-        fun standard(projectDir: Path): GradleFixture =
-            GradleFixture(projectDir).apply {
+        fun standard(projectDir: Path, daemonJvmArguments: List<String> = emptyList()): GradleFixture =
+            GradleFixture(projectDir, daemonJvmArguments = daemonJvmArguments).apply {
                 copyFromRepo("config/spotless/license-header.txt")
                 copyFromRepo("config/detekt/detekt.yml")
                 copyFromRepo("config/detekt/stale-suppression-variants.yml")
@@ -386,6 +402,18 @@ class GradleFixture(
             }
     }
 }
+
+/**
+ * The JVM arguments of the TestKit daemon that runs the fixture builds (ADR-0033, amendment of 2026-12-24).
+ *
+ * `org.gradle.jvmargs` replaces Gradle's default daemon arguments wholesale, so the heap defaults to keep are listed:
+ * 512 MiB that starts at 256 MiB. Gradle's default heap dump on OutOfMemoryError is left out, because HotSpot wrote it
+ * into `build-logic/` as an untracked file of a few hundred MB and nothing reads it. The class-metadata ceiling of 768
+ * MiB replaces Gradle's default of 384 MiB, which a fixture daemon ran out of in main run 51528835720. The exit flag
+ * ends a build that ran out of memory at once, instead of letting it unwind into the JUnit timeout.
+ */
+private val FIXTURE_DAEMON_JVM_ARGUMENTS =
+    listOf("-Xmx512m", "-Xms256m", "-XX:MaxMetaspaceSize=768m", "-XX:+ExitOnOutOfMemoryError")
 
 /**
  * The start of the line Gradle prints for a request that a server answered with HTTP 429, for example `Received status
