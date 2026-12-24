@@ -5,6 +5,8 @@ area: upstream
 severity: minor
 files:
   - docs/upstream/0028-gsd-markdown-write-changes-fenced-blocks.md
+completed: 2026-12-24
+status: completed
 ---
 
 ## Problem
@@ -22,3 +24,12 @@ with our own open work in `src/profile-output.cts` and the shared write. This is
 
 Implement the behaviour of the Agent Brief on `next`, with the regression tests the record's reproduction gives, and
 publish through the steps of ADR-0030 with the author's approval before anything is posted.
+
+## Outcome
+
+Closed on 2026-12-24 in quick task 261224-k17 without our own pull request.
+
+- trek-e opened open-gsd/gsd-core#7367 for #7119 at 11:21:21Z on 2026-12-23 and merged it into `next` at 18:33:04Z, so
+  the fix that this todo planned is not needed.
+- UP-0028 records it and waits for a GSD release that contains it.
+- Unit UG3 of the work plan is marked done by the maintainer.
