@@ -247,6 +247,7 @@ Recent decisions affecting current work:
 - [2026-12-23] [tooling] Stop the shared shell libraries from naming the scripts that load them — [todo file](.planning/todos/pending/2026-12-23-stop-the-shared-shell-libraries-from-naming-the-scripts-that.md)
 - [2026-12-23] [ci] Validate renovate.json5 as a repository config in the renovate lint step — [todo file](.planning/todos/pending/2026-12-23-validate-renovate-json5-as-a-repository-config-in-the-renova.md)
 - [2026-12-24] [upstream] Check and report the Kotlin property access strategy failure on Java classes — [todo file](.planning/todos/pending/2026-12-24-check-and-report-the-kotlin-property-access-strategy-failure.md)
+- [2026-12-24] [ci] Point the Renovate Maven lookups at a Maven Central mirror — [todo file](.planning/todos/pending/2026-12-24-point-the-renovate-maven-lookups-at-a-maven-central-mirror.md)
 
 ### Blockers/Concerns
 
