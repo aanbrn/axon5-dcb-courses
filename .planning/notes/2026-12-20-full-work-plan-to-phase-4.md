@@ -638,7 +638,10 @@ waits for #7353 to merge and ship
 - Scope: as `docs/upstream/0029-gsd-claude-md-special-output-target.md` records it, proven on macOS and Linux.
 - Files: the clone, UP-0029. Depends on: UG3 published, the order of the todos. Size M. No label. ~0.8M.
 
-**UG5. Quick: Send the fix pull request for open-gsd/gsd-core#7107**
+**UG5. Quick: Send the fix pull request for open-gsd/gsd-core#7107** — done by the maintainer on 2026-12-23: trek-e
+opened [open-gsd/gsd-core#7379](https://github.com/open-gsd/gsd-core/pull/7379) for #7107, so our pull request is not
+needed and its todo is closed; recorded in UP-0027 (`docs/upstream/0027-gsd-map-codebase-claude-md-not-refreshed.md`),
+which waits for #7379 to merge and ship
 
 - Todo: "Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh".
 - Scope: the ruling of 2026-12-12 as `docs/upstream/0027-gsd-map-codebase-claude-md-not-refreshed.md` records it.

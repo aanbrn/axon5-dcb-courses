@@ -5,6 +5,8 @@ area: upstream
 severity: minor
 files:
   - docs/upstream/0027-gsd-map-codebase-claude-md-not-refreshed.md
+completed: 2026-12-24
+status: completed
 ---
 
 ## Problem
@@ -28,3 +30,12 @@ promises population), and publish through the steps of ADR-0030 with the author'
 trek-e opened open-gsd/gsd-core#7353 for #7129 on 2026-12-23 (UP-0029), so our own pull request for #7129 is not sent
 and its todo is closed. This todo keeps the order of our offered fixes: it follows the pull request for #7119, unit UG5
 after unit UG3 of the work plan, and stays pending until its pull request is published.
+
+## Outcome
+
+Closed on 2026-12-24 in quick task 261224-k17 without our own pull request.
+
+- trek-e opened open-gsd/gsd-core#7379 for #7107 at 12:44:21Z on 2026-12-23, so the fix that this todo planned is not
+  needed and the order of its section Condition changed no longer applies.
+- UP-0027 records the pull request and waits for #7379 to merge and ship.
+- Unit UG5 of the work plan is marked done by the maintainer.

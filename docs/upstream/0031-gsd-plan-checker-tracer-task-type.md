@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7162"]
 reported: "2026-12-11"
-updated: "2026-12-13"
+updated: "2026-12-24"
 ---
 
 # UP-0031: The GSD plan checker reports a `type="tracer"` task as an invalid task type
@@ -238,3 +238,29 @@ _Prepared with an AI coding agent; I reviewed and approved the text before posti
 
 - [x] I have reviewed all pasted output for PII (usernames, paths, API keys) and redacted where necessary
 ````
+
+### Fix pull request open-gsd/gsd-core#7359 from the maintainer (2026-12-23)
+
+trek-e opened [#7359](https://github.com/open-gsd/gsd-core/pull/7359) for #7162 at 11:19:19Z on 2026-12-23, from
+`fix/7162-plan-checker-tracer-type` into `next`. At +73/-11 in 6 files, it changes among others
+`agents/gsd-plan-checker.md` and `pi/package-agents/gsd-plan-checker.md`, the two copies of the checker that the Root
+cause section lists. Its body says "Fixes #7162".
+
+Its body says what the change does:
+
+- The checker's table and its type check list `tracer` with the required fields of `auto`.
+- A tracer task without a verify or done field is still flagged, and so is an unknown type.
+- Some wording elsewhere in the file is shorter to stay within the agent's size limit, with no rule changed.
+- A test compares the checker's two lists with the task-type table of `docs/reference/plan-md.md`.
+
+The root cause that it names is that the type reached the planner, the executor and the reference page but not the
+checker, as in this record. Its body reports tests on Linux and no live run of the plan checker, which How to verify
+removal includes.
+
+This supersedes the next step of the triage entry of 2026-12-12, the maintainers' fix. The practice of the Workaround
+section stays until the project runs a release that contains the fix.
+
+State at 2026-12-24T07:57Z: open.
+
+Next step: wait for #7359 to merge and for a GSD release that contains it, then run How to verify removal with that
+release. The record then moves to `fixed-upstream`. The record stays `reported`.
