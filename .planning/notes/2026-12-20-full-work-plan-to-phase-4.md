@@ -632,7 +632,7 @@ same day, so our pull request is not needed and its todo is closed; recorded in 
 **UG4. Quick: Send the fix pull request for open-gsd/gsd-core#7129** — done by the maintainer on 2026-12-23: trek-e
 opened [open-gsd/gsd-core#7353](https://github.com/open-gsd/gsd-core/pull/7353) for #7129, so our pull request is not
 needed and its todo is closed; recorded in UP-0029 (`docs/upstream/0029-gsd-claude-md-special-output-target.md`), which
-waits for #7353 to merge and ship
+waits for a GSD release that contains #7353, merged on 2026-12-24
 
 - Todo: "Send the GSD fix PR for 7129 special output targets".
 - Scope: as `docs/upstream/0029-gsd-claude-md-special-output-target.md` records it, proven on macOS and Linux.
@@ -652,7 +652,8 @@ which waits for #7379 to merge and ship
 
 - Todo: "Resume the GSD embed-mode fix PR after 7103 and 7127 merge".
 - Scope: the contract first, then the paused branch, as `docs/upstream/0023-gsd-claude-md-embed-mode-drops-content.md`
-  records it.
+  records it. The maintainer chose option (ii), the full block-aware summary, on 2026-12-23, and the fix of #7119 that
+  lets fenced blocks be kept whole is in `next` (#7367).
 - Files: the clone, UP-0023. Depends on: #7127 merged (Waits), after UG1 answers its review of 2026-12-23. Size L. No
   label. ~1.2M.
 
@@ -686,6 +687,7 @@ which waits for #7379 to merge and ship
 | The keep-on-mismatch proposal of UP-0034 (without `--auto`, keep a section whose fingerprint does not match) | The maintainers' review of the fingerprint pull request of UG2 |
 | G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22 and triaged on 2026-12-23 for Release 5.6.0 with no question to answer (UP-0037): an Axoniq Framework release that contains the fix, by the Removal criteria of UP-0037 |
 | H2 UP-0015 forum topic | Published as Axoniq forum topic 6872 on 2026-12-22: Axoniq's answer on topic 6872 |
+| Check the GSD records whose fixes wait for a GSD release | Renovate proposes a GSD release in `governance/gsd-version` that contains the fix of UP-0025, UP-0027, UP-0028, UP-0029, UP-0031 or UP-0033 (the fixes of UP-0027 and UP-0031 are still open pull requests) |
 
 The GSD pull requests are the units of the section "Upstream units for GSD", and once one is published its maintainers'
 review becomes a row here.

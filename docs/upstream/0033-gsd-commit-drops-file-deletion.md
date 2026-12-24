@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7182"]
 reported: "2026-12-12"
-updated: "2026-12-13"
+updated: "2026-12-24"
 ---
 
 # UP-0033: "Work on it now" commits the moved todo but not the removal of the pending file
@@ -343,3 +343,30 @@ _Prepared with an AI coding agent; I reviewed and approved the text before posti
 
 - [x] I have reviewed all pasted output for PII (usernames, paths, API keys) and redacted where necessary
 ````
+
+### Fix pull request open-gsd/gsd-core#7369 from the maintainer (2026-12-23)
+
+trek-e opened [#7369](https://github.com/open-gsd/gsd-core/pull/7369) for #7182 at 11:21:32Z on 2026-12-23, from
+`fix/7182-check-todos-commit-removal` into `next`. At +145/-2 in 5 files, it changes among others
+`gsd-core/workflows/check-todos.md`. Its body says "Fixes #7182".
+
+Its body says what the change does:
+
+- The commit step now passes the old path with `--files-removed`, so one commit records the whole move and `STATE.md`.
+- Both paths are quoted, so a todo whose file name has a space commits too.
+- A todo that was added to git but never committed is unstaged first.
+- With `commit_docs` off or `.planning` ignored, the step still commits nothing.
+
+The root cause that it names is that the step removed the old path from the index itself, then gave the commit command
+only the new path, as in this record. Its body reports tests on Linux.
+
+It merged into `next` at 20:40:26Z as merge commit `79ac57eb2`, and the closing reference closed #7182 as completed at
+20:40:29Z. This supersedes the next step of the triage entry of 2026-12-12, the maintainers' fix.
+
+v1.25.0, the version that `governance/gsd-version` pins, does not contain it: the compare `v1.25.0...79ac57eb2` reads
+`ahead` by 94 commits. The practice of the Workaround section stays until the project runs a release that contains it.
+
+State at 2026-12-24T07:59Z: merged.
+
+Next step: wait for a GSD release that contains `79ac57eb2`, then run How to verify removal with that release. The record
+then moves to `fixed-upstream`. The record stays `reported`.
