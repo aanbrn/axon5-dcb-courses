@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7206", "https://github.com/open-gsd/gsd-core/issues/7219"]
 reported: "2026-12-13"
-updated: "2026-12-23"
+updated: "2026-12-24"
 ---
 
 # UP-0034: `generate-claude-md` keeps no record of what it wrote, so `--auto` has to guess which managed sections a person edited
@@ -688,3 +688,15 @@ Next steps, which replace the wait for the triage in the entry of 2026-12-16:
 
 Before publishing the pull request for #7219, check its overlap with the fingerprint branch and with #7127 in the
 generator's section text. The record stays `reported`.
+
+### Fix of open-gsd/gsd-core#7119 merged into next (2026-12-23)
+
+trek-e's #7367, the fix of #7119 ([UP-0028](0028-gsd-markdown-write-changes-fenced-blocks.md)), merged into `next` at
+18:33:04Z on 2026-12-23. It changes the shared write that the fingerprint builds on: the lines of a fenced block stay as
+given, because `_normalizeMd` now asks `scanFencedBlocks`, the option `preserveFencedMarkdownStructure` is gone, and
+text outside fences keeps its normalization. So the normalizer change of #7119 that question 4 of the section Questions
+for the maintainers names lands before the fingerprint, and the fingerprint pull request of #7206 builds on a `next`
+that contains it.
+
+Next step: the next steps of the entry of 2026-12-22 stand, beginning with the fingerprint pull request of #7206 on that
+`next`. The record stays `reported`.
