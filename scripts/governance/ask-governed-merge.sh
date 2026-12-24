@@ -53,31 +53,57 @@ hook_fixed_ask() {
 # What the fixed answer says for a failure before the shared scripts are loaded.
 readonly EARLY_FAILURE='the hook could not read its input or load its shared scripts'
 
+# holds_merge_word <text>: succeeds when the text holds merge or cleanup-wave as written.
+holds_merge_word() {
+  case $1 in
+  *merge* | *cleanup-wave*) return 0 ;;
+  esac
+  return 1
+}
+
+# mentions_merge <word>...: succeeds when a word mentions a merge, so that an unresolvable command around it matters.
+# Text that holds quotes, backslashes, `$` or newlines is searched again with these characters removed, because a shell
+# joins `mer''ge` and `mer\<newline>ge` to a merge word. The search is linear (one tr, no pattern substitution), and a
+# failing tr counts as a mention.
+mentions_merge() {
+  local word plain
+  for word in "$@"; do
+    if holds_merge_word "$word"; then
+      return 0
+    fi
+    case $word in
+    *"'"* | *'"'* | *\\* | *'$'* | *$'\n'*)
+      plain=$(printf '%s' "$word" | tr -d '\047\042\134\044\012') || return 0
+      if holds_merge_word "$plain"; then
+        return 0
+      fi
+      ;;
+    esac
+  done
+  return 1
+}
+
 INPUT=$(cat) || hook_fixed_ask "$EARLY_FAILURE"
 # The early probe: a command that cannot mention a merge leaves here, before the shared scripts are loaded. JSON keeps
-# letters unescaped, so the words merge and cleanup-wave appear as written, unless a \u escape hides them (full check) or
-# the shell assembles them, which quotes, backslashes, `$` and line continuations can do (`git mer''ge`, `git m\erge`,
-# `git mer\<newline>ge`). Without any of these three characters in the raw input the command has no shell quoting at all
-# (a quote that belongs to the command appears as \", which holds a backslash), so it leaves at once. Otherwise one sed
-# and one tr drop a line continuation (the JSON text backslash backslash backslash n) and then every quote, backslash and
-# `$`, and the words are searched again. Deleting characters can only join text, and neither word holds a deleted
-# character, so the filter can only add full checks. A failing filter takes the full check, too. The test stays linear
-# on purpose: bash pattern substitution on the whole input is quadratic in bash 3.2 and would run into the hook's
-# timeout, which blocks the call.
+# letters unescaped, so the words appear as written, unless a \u escape hides them (full check) or the shell assembles
+# them, which quotes, backslashes, `$` and line continuations can do (`git mer''ge`, `git m\erge`,
+# `git mer\<newline>ge`). In the JSON text every double quote and newline of the command carries a backslash, so input
+# without a single quote, backslash or `$` has no shell quoting: the words decide as written, and the commonest Bash
+# calls start no further program. Any other input is searched with mentions_merge after one sed has dropped a line
+# continuation, which reads backslash backslash backslash n here and whose n the tr of mentions_merge would keep. The
+# probe can only add full checks: deleting characters only joins text, the words hold none of the deleted characters,
+# and the sed cannot cut into a word, because the run it deletes starts with a backslash, which no word holds, and no
+# word's letter follows that run's backslashes. A failing sed or tr takes the full check, too. The test stays linear on
+# purpose: bash pattern substitution on the whole input is quadratic in bash 3.2 and would run into the hook's timeout,
+# which blocks the call.
 case $INPUT in
-*merge* | *cleanup-wave* | *'\u'*) ;;
-*)
-  case $INPUT in
-  *"'"* | *\\* | *'$'*) ;;
-  *) exit 0 ;;
-  esac
-  if PROBE=$(printf '%s' "$INPUT" | sed 's/\\\\\\n//g' | tr -d '\047\042\134\044'); then
-    case $PROBE in
-    *merge* | *cleanup-wave*) ;;
-    *) exit 0 ;;
-    esac
+*'\u'*) ;;
+*"'"* | *\\* | *'$'*)
+  if PROBE=$(printf '%s' "$INPUT" | sed 's/\\\\\\n//g') && ! mentions_merge "$PROBE"; then
+    exit 0
   fi
   ;;
+*) holds_merge_word "$INPUT" || exit 0 ;;
 esac
 
 SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || SCRIPT_DIR=''
@@ -85,8 +111,9 @@ SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || SCRIPT_D
 # shellcheck source=/dev/null
 if [[ -z $SCRIPT_DIR ]] || ! source "$SCRIPT_DIR/hook-protocol.sh" || ! source "$SCRIPT_DIR/governed-paths.sh" ||
   ! source "$SCRIPT_DIR/governed-hook.sh" || ! source "$SCRIPT_DIR/hook-paths.sh" ||
+  ! source "$SCRIPT_DIR/shell-lexer.sh" ||
   ! declare -F install_fail_closed ask_author no_decision read_hook_input input_string governed_globs glob_match \
-    load_governed_globs match_governed fold_case join_path >/dev/null; then
+    load_governed_globs match_governed fold_case join_path lex_command is_shell_name >/dev/null; then
   hook_fixed_ask "$EARLY_FAILURE"
 fi
 install_fail_closed
@@ -97,12 +124,6 @@ readonly MAX_DEPTH=3
 readonly MAX_LISTED=20
 # How many distinct problems a reason lists before it says how many more there are.
 readonly MAX_PROBLEMS=10
-readonly ASSIGNMENT_PATTERN='^[A-Za-z_][A-Za-z0-9_]*='
-readonly DIGITS_PATTERN='^[0-9]+$'
-# The first word of a simple command after which `((` starts an arithmetic command (or none: `((i++))`, `for ((...))`).
-readonly ARITHMETIC_COMMAND_PATTERN='^(if|while|until|elif|then|do|else|for|!|\{)?$'
-# Unquoted text that bash expands as a brace expansion: braces around a comma or a `..`, as in `{a,b}` and `{1..3}`.
-readonly BRACE_EXPANSION_PATTERN='[{][^{}]*(,|\.\.)[^{}]*[}]'
 # An assignment or a bare name of a variable that moves git to another repository, which the hook cannot follow.
 readonly GIT_REPOSITORY_VARIABLE_PATTERN='^(GIT_DIR|GIT_WORK_TREE|GIT_COMMON_DIR|GIT_CEILING_DIRECTORIES)(=|$)'
 
@@ -121,484 +142,10 @@ REF_MOVER=''
 # when the command mentions a merge anywhere.
 COMMAND_MENTIONS_MERGE=0
 
-# --- lexer ----------------------------------------------------------------------------------------------------------
-# lex_command <text> splits a shell command into words without running anything, close enough to bash to find the
-# simple commands it runs. It sets
-#   TOKENS          each word with its quotes removed;
-#   TOKEN_SEGMENT   the number of the simple command the word belongs to;
-#   TOKEN_DYNAMIC   1 when the word holds an expansion the hook cannot evaluate ($NAME, $(...), `...`, $'...', or an
-#                   unquoted brace expansion such as {a,b} and {1..3}, which bash turns into several words);
-#   TOKEN_REDIRECT  1 when the word is the target of a redirection, 2 when it is the text of a here-string;
-#   HEREDOC_SHELL_SEGMENTS  the numbers of the simple commands that run a shell on a heredoc;
-#   TOKEN_DEPTH     how many command substitutions enclose the word;
-#   NESTED_SCRIPTS  the bodies of heredocs fed to a shell, to be analysed like the command;
-#   LEX_INCOMPLETE  1 when quoting, a substitution or an arithmetic is left open, an arithmetic closes with a single `)`,
-#                   or a heredoc does not get its delimiter line;
-#   LEX_HEREDOC_SUBSTITUTION  1 when the body of a heredoc with an unquoted delimiter, which the shell expands, holds a
-#                   command substitution and mentions a merge.
-# An unquoted `<<` is a heredoc except in arithmetic: inside `$((...))`, and inside `((...))` at the start of a command
-# (also after `if`, `while`, `for` and the like), `<` and `>` are operators, so the text there registers no redirect or
-# heredoc and is dropped when the arithmetic closes; only a command substitution inside it is read as a command. A
-# heredoc whose delimiter line never comes makes the lexing incomplete, as does an arithmetic that closes with a single
-# `)` (bash reads it as a subshell in a subshell) or that never closes.
-# The text of a command substitution is a simple command of its own; the word that holds it continues afterwards as a
-# dynamic word. The words of one simple command are contiguous among the words of the same TOKEN_DEPTH. The helpers
-# lex_* share the state of lex_command through bash's dynamic scoping. Runs of ordinary characters are taken in one
-# step, because every character access costs a pass over the text in bash.
-
-lex_end_word() {
-  if [[ $in_word -eq 1 ]]; then
-    # `shadow` holds the unquoted text of the word, which is all that brace expansion looks at.
-    if [[ $shadow == *'{'* && $shadow =~ $BRACE_EXPANSION_PATTERN ]]; then
-      dynamic=1
-    fi
-    TOKENS+=("$word")
-    TOKEN_SEGMENT+=("$segment")
-    TOKEN_DYNAMIC+=("$dynamic")
-    TOKEN_REDIRECT+=("$redirect")
-    TOKEN_DEPTH+=($((${#contexts[@]} - 1)))
-    if [[ $redirect -eq 0 && -z $segment_command && ! $word =~ $ASSIGNMENT_PATTERN ]]; then
-      segment_command=${word##*/}
-    fi
-    redirect=0
-  fi
-  word=''
-  shadow=''
-  in_word=0
-  dynamic=0
-}
-
-lex_end_segment() {
-  lex_end_word
-  segment_count=$((segment_count + 1))
-  segment=$segment_count
-  segment_command=''
-  redirect=0
-}
-
-# lex_open_substitution <S|B>: starts a command substitution, $(...) or `...`, inside the current word.
-lex_open_substitution() {
-  saved_words+=("$word")
-  saved_segments+=("$segment")
-  saved_commands+=("$segment_command")
-  word=''
-  in_word=0
-  dynamic=0
-  lex_end_segment
-  contexts+=("$1")
-  depths+=(0)
-}
-
-lex_close_substitution() {
-  local top=$((${#contexts[@]} - 1)) saved=$((${#saved_words[@]} - 1))
-  lex_end_word
-  unset 'contexts[top]' 'depths[top]'
-  word=${saved_words[saved]}
-  segment=${saved_segments[saved]}
-  segment_command=${saved_commands[saved]}
-  unset 'saved_words[saved]' 'saved_segments[saved]' 'saved_commands[saved]'
-  in_word=1
-  dynamic=1
-}
-
-# lex_open_dollar_paren: starts what `$(` at i opens: an arithmetic expansion for `$((`, whose text `<` and `>` are
-# operators in, or a command substitution. Moves i past the opening.
-lex_open_dollar_paren() {
-  if [[ ${text:i+2:1} == '(' ]]; then
-    lex_open_substitution A
-    i=$((i + 3))
-  else
-    lex_open_substitution S
-    i=$((i + 2))
-  fi
-}
-
-# lex_close_arithmetic: ends an arithmetic expansion or command at the closing parenthesis at i. Bash closes it with
-# `))`; a single `)` at its outer level means the text was a subshell in a subshell, which the lexer did not read as
-# commands, so the lexing is incomplete. The text of the arithmetic is dropped; a command substitution inside it was
-# opened as one and is analysed. An arithmetic expansion continues the word that holds it as a dynamic part, and an
-# arithmetic command leaves no word.
-lex_close_arithmetic() {
-  local kind=${contexts[${#contexts[@]} - 1]}
-  if [[ ${text:i+1:1} == ')' ]]; then
-    i=$((i + 2))
-  else
-    LEX_INCOMPLETE=1
-    i=$((i + 1))
-  fi
-  word=''
-  in_word=0
-  dynamic=0
-  lex_close_substitution
-  if [[ $kind == C ]]; then
-    word=''
-    shadow=''
-    in_word=0
-    dynamic=0
-  fi
-}
-
-# lex_quoted <ansi>: reads a single-quoted string that starts at i; with ansi=1 a backslash escapes the next character,
-# as in $'...', and the word becomes dynamic because the escapes are not decoded.
-lex_quoted() {
-  local ansi=$1 c rest
-  i=$((i + 1))
-  in_word=1
-  if [[ $ansi -eq 0 ]]; then
-    rest=${text:i}
-    if [[ $rest == *"'"* ]]; then
-      rest=${rest%%"'"*}
-      word+=$rest
-      i=$((i + ${#rest} + 1))
-      return 0
-    fi
-    word+=$rest
-    i=$length
-    LEX_INCOMPLETE=1
-    return 0
-  fi
-  while ((i < length)); do
-    c=${text:i:1}
-    if [[ $c == "'" ]]; then
-      i=$((i + 1))
-      return 0
-    fi
-    if [[ $ansi -eq 1 && $c == "\\" ]]; then
-      word+=${text:i:2}
-      dynamic=1
-      i=$((i + 2))
-      continue
-    fi
-    word+=$c
-    i=$((i + 1))
-  done
-  LEX_INCOMPLETE=1
-}
-
-# lex_heredoc_delimiter: reads the delimiter word of a heredoc that starts at i, with its quotes removed, and whether it
-# was quoted, which keeps the shell from expanding the body.
-lex_heredoc_delimiter() {
-  local c delimiter='' quoted=0
-  while [[ ${text:i:1} == ' ' || ${text:i:1} == $'\t' ]]; do
-    i=$((i + 1))
-  done
-  while ((i < length)); do
-    c=${text:i:1}
-    case $c in
-    ' ' | $'\t' | $'\n' | ';' | '&' | '|' | '<' | '>' | '(' | ')') break ;;
-    "'" | '"')
-      quoted=1
-      i=$((i + 1))
-      while ((i < length)) && [[ ${text:i:1} != "$c" ]]; do
-        delimiter+=${text:i:1}
-        i=$((i + 1))
-      done
-      i=$((i + 1))
-      ;;
-    "\\")
-      quoted=1
-      delimiter+=${text:i+1:1}
-      i=$((i + 2))
-      ;;
-    *)
-      delimiter+=$c
-      i=$((i + 1))
-      ;;
-    esac
-  done
-  if [[ -z $delimiter ]]; then
-    LEX_INCOMPLETE=1
-  fi
-  heredoc_delimiters+=("$delimiter")
-  heredoc_quoted+=("$quoted")
-}
-
-# lex_redirect: reads a redirection operator at i. A word of digits right before it is a file descriptor, and the word
-# after it is a target, not an argument. A heredoc is registered so that its body is skipped at the next newline.
-lex_redirect() {
-  if [[ $in_word -eq 1 && $dynamic -eq 0 && $word =~ $DIGITS_PATTERN ]]; then
-    word=''
-    shadow=''
-    in_word=0
-  else
-    lex_end_word
-  fi
-  if [[ ${text:i:3} == '<<<' ]]; then
-    i=$((i + 3))
-    redirect=2
-  elif [[ ${text:i:2} == '<<' ]]; then
-    i=$((i + 2))
-    if [[ ${text:i:1} == '-' ]]; then
-      heredoc_strips+=(1)
-      i=$((i + 1))
-    else
-      heredoc_strips+=(0)
-    fi
-    case $segment_command in
-    bash | sh | zsh | dash | ksh)
-      heredoc_shells+=(1)
-      HEREDOC_SHELL_SEGMENTS+=("$segment")
-      ;;
-    *) heredoc_shells+=(0) ;;
-    esac
-    lex_heredoc_delimiter
-  else
-    i=$((i + 1))
-    while [[ ${text:i:1} == '>' || ${text:i:1} == '&' || ${text:i:1} == '|' ]]; do
-      i=$((i + 1))
-    done
-    redirect=1
-  fi
-}
-
-# lex_heredoc_bodies: after a newline, skips the bodies of the heredocs registered on the line before and keeps those
-# fed to a shell in NESTED_SCRIPTS.
-lex_heredoc_bodies() {
-  local index line body rest candidate found
-  for ((index = 0; index < ${#heredoc_delimiters[@]}; index++)); do
-    body=''
-    found=0
-    while ((i < length)); do
-      rest=${text:i}
-      line=${rest%%$'\n'*}
-      i=$((i + ${#line} + 1))
-      candidate=$line
-      if [[ ${heredoc_strips[index]} -eq 1 ]]; then
-        while [[ $candidate == $'\t'* ]]; do
-          candidate=${candidate#?}
-        done
-      fi
-      if [[ $candidate == "${heredoc_delimiters[index]}" ]]; then
-        found=1
-        break
-      fi
-      body+=$line$'\n'
-    done
-    # The text ended before the delimiter line. Bash would take the rest as the body, but a `<<` that never gets its
-    # delimiter is more likely one the lexer misread, and then the rest holds commands it did not see.
-    if [[ $found -eq 0 ]]; then
-      LEX_INCOMPLETE=1
-    fi
-    if [[ ${heredoc_shells[index]} -eq 1 ]]; then
-      NESTED_SCRIPTS+=("$body")
-    elif [[ ${heredoc_quoted[index]} -eq 0 && ($body == *"\$("* || $body == *"\`"*) ]] && mentions_merge "$body"; then
-      LEX_HEREDOC_SUBSTITUTION=1
-    fi
-  done
-  heredoc_delimiters=()
-  heredoc_quoted=()
-  heredoc_strips=()
-  heredoc_shells=()
-}
-
-lex_command() {
-  local text=$1 length=${#1} i=0 c next context top rest chunk
-  local word='' shadow='' in_word=0 dynamic=0 redirect=0 segment=0 segment_count=0 segment_command=''
-  local -a contexts=(U) depths=(0) saved_words=() saved_segments=() saved_commands=()
-  local -a heredoc_delimiters=() heredoc_quoted=() heredoc_strips=() heredoc_shells=()
-  TOKENS=()
-  TOKEN_SEGMENT=()
-  TOKEN_DYNAMIC=()
-  TOKEN_REDIRECT=()
-  TOKEN_DEPTH=()
-  NESTED_SCRIPTS=()
-  HEREDOC_SHELL_SEGMENTS=()
-  LEX_INCOMPLETE=0
-  LEX_HEREDOC_SUBSTITUTION=0
-  while ((i < length)); do
-    c=${text:i:1}
-    top=$((${#contexts[@]} - 1))
-    context=${contexts[top]}
-    if [[ $context == D ]]; then
-      case $c in
-      '"')
-        unset 'contexts[top]' 'depths[top]'
-        i=$((i + 1))
-        ;;
-      "\\")
-        next=${text:i+1:1}
-        case $next in
-        '$' | '`' | '"' | "\\") word+=$next ;;
-        $'\n') ;;
-        *) word+="\\$next" ;;
-        esac
-        i=$((i + 2))
-        ;;
-      '$')
-        if [[ ${text:i+1:1} == '(' ]]; then
-          lex_open_dollar_paren
-        else
-          word+='$'
-          dynamic=1
-          i=$((i + 1))
-        fi
-        ;;
-      '`')
-        lex_open_substitution B
-        i=$((i + 1))
-        ;;
-      *)
-        rest=${text:i}
-        chunk=${rest%%[\"\$\`\\]*}
-        word+=$chunk
-        i=$((i + ${#chunk}))
-        ;;
-      esac
-      continue
-    fi
-    if [[ $context == A || $context == C ]]; then
-      # Arithmetic: `<` and `>` are operators, so nothing here is a redirection or a heredoc. Only a command
-      # substitution, which runs, is opened; the rest is dropped when the arithmetic closes.
-      case $c in
-      '(')
-        depths[top]=$((depths[top] + 1))
-        i=$((i + 1))
-        ;;
-      ')')
-        if [[ ${depths[top]} -gt 0 ]]; then
-          depths[top]=$((depths[top] - 1))
-          i=$((i + 1))
-        else
-          lex_close_arithmetic
-        fi
-        ;;
-      '$')
-        if [[ ${text:i+1:1} == '(' ]]; then
-          lex_open_dollar_paren
-        else
-          i=$((i + 1))
-        fi
-        ;;
-      '`')
-        lex_open_substitution B
-        i=$((i + 1))
-        ;;
-      "\\") i=$((i + 2)) ;;
-      *)
-        rest=${text:i}
-        chunk=${rest%%[\(\)\$\`\\]*}
-        i=$((i + ${#chunk}))
-        ;;
-      esac
-      continue
-    fi
-    case $c in
-    ' ' | $'\t')
-      lex_end_word
-      i=$((i + 1))
-      ;;
-    $'\n')
-      lex_end_segment
-      i=$((i + 1))
-      lex_heredoc_bodies
-      ;;
-    ';' | '|')
-      lex_end_segment
-      i=$((i + 1))
-      ;;
-    '&')
-      if [[ ${text:i+1:1} == '>' ]]; then
-        lex_end_word
-        i=$((i + 1))
-        lex_redirect
-      else
-        lex_end_segment
-        i=$((i + 1))
-      fi
-      ;;
-    '(')
-      if [[ $in_word -eq 0 && ${text:i+1:1} == '(' && $segment_command =~ $ARITHMETIC_COMMAND_PATTERN ]]; then
-        lex_open_substitution C
-        i=$((i + 2))
-      else
-        if [[ $context == S ]]; then
-          depths[top]=$((depths[top] + 1))
-        fi
-        lex_end_segment
-        i=$((i + 1))
-      fi
-      ;;
-    ')')
-      if [[ $context == S && ${depths[top]} -eq 0 ]]; then
-        lex_close_substitution
-      else
-        if [[ $context == S ]]; then
-          depths[top]=$((depths[top] - 1))
-        fi
-        lex_end_segment
-      fi
-      i=$((i + 1))
-      ;;
-    '`')
-      if [[ $context == B ]]; then
-        lex_close_substitution
-      else
-        lex_open_substitution B
-      fi
-      i=$((i + 1))
-      ;;
-    '<' | '>') lex_redirect ;;
-    "'") lex_quoted 0 ;;
-    '"')
-      contexts+=(D)
-      depths+=(0)
-      in_word=1
-      i=$((i + 1))
-      ;;
-    "\\")
-      next=${text:i+1:1}
-      if [[ $next != $'\n' ]]; then
-        word+=$next
-        in_word=1
-      fi
-      i=$((i + 2))
-      ;;
-    '$')
-      next=${text:i+1:1}
-      if [[ $next == '(' ]]; then
-        lex_open_dollar_paren
-      elif [[ $next == "'" ]]; then
-        i=$((i + 1))
-        dynamic=1
-        lex_quoted 1
-      else
-        word+='$'
-        dynamic=1
-        in_word=1
-        i=$((i + 1))
-      fi
-      ;;
-    '#')
-      if [[ $in_word -eq 0 ]]; then
-        rest=${text:i}
-        rest=${rest%%$'\n'*}
-        i=$((i + ${#rest}))
-      else
-        word+=$c
-        shadow+=$c
-        i=$((i + 1))
-      fi
-      ;;
-    *)
-      rest=${text:i}
-      chunk=${rest%%[[:space:]\;\&\|\(\)\<\>\'\"\$\`\\]*}
-      # A character that ends a run without being special, such as a carriage return, is taken alone.
-      [[ -n $chunk ]] || chunk=$c
-      word+=$chunk
-      shadow+=$chunk
-      in_word=1
-      i=$((i + ${#chunk}))
-      ;;
-    esac
-  done
-  lex_end_segment
-  # A heredoc registered on the last line has no body and no delimiter line.
-  if [[ ${#contexts[@]} -ne 1 || ${#heredoc_delimiters[@]} -gt 0 ]]; then
-    LEX_INCOMPLETE=1
-  fi
-}
-
 # --- analysis ---------------------------------------------------------------------------------------------------------
+
+# lex_command, which splits a command into words, and is_shell_name come from shell-lexer.sh, whose header describes the
+# outputs that lex_command sets.
 
 # check_merge <directory> <ref> <optional>: records the governed files the ref changes since its merge base with HEAD
 # of the repository that contains the directory. A ref that does not resolve is a problem, unless it is optional.
@@ -633,26 +180,6 @@ check_merge() {
       HITS+=("$item (from $ref)")
     fi
   done
-}
-
-# mentions_merge <word>...: succeeds when a word mentions a merge, so that an unresolvable command around it matters.
-# Text that holds quotes, backslashes, `$` or newlines is searched again with these characters removed, because a shell
-# joins `mer''ge` and `mer\<newline>ge` to a merge word. The search is linear (one tr, no pattern substitution), and a
-# failing tr counts as a mention.
-mentions_merge() {
-  local word plain
-  for word in "$@"; do
-    case $word in
-    *merge* | *cleanup-wave*) return 0 ;;
-    *"'"* | *'"'* | *\\* | *'$'* | *$'\n'*)
-      plain=$(printf '%s' "$word" | tr -d '\047\042\134\044\012') || return 0
-      case $plain in
-      *merge* | *cleanup-wave*) return 0 ;;
-      esac
-      ;;
-    esac
-  done
-  return 1
 }
 
 # The analysis of one simple command reads WORDS and WORD_DYNAMIC from analyze_words and the current directory `cwd`
@@ -1031,7 +558,11 @@ analyze_embedded() {
     fi
     case ${WORDS[index]##*/} in
     git) [[ $git_index -ge 0 ]] || git_index=$index ;;
-    bash | sh | zsh | dash | ksh) [[ $shell_index -ge 0 ]] || shell_index=$index ;;
+    *)
+      if is_shell_name "${WORDS[index]##*/}"; then
+        [[ $shell_index -ge 0 ]] || shell_index=$index
+      fi
+      ;;
     esac
   done
   if [[ $git_index -ge 0 ]]; then
@@ -1238,7 +769,6 @@ analyze_words() {
   case ${WORDS[index]##*/} in
   cd | pushd) change_directory "$index" ;;
   git) analyze_git "$index" ;;
-  bash | sh | zsh | dash | ksh) analyze_shell "$index" ;;
   eval) analyze_eval "$index" ;;
   source | .) analyze_source "$index" ;;
   export | declare | typeset | local | readonly)
@@ -1249,7 +779,13 @@ analyze_words() {
       fi
     done
     ;;
-  *) analyze_embedded "$index" ;;
+  *)
+    if is_shell_name "${WORDS[index]##*/}"; then
+      analyze_shell "$index"
+    else
+      analyze_embedded "$index"
+    fi
+    ;;
   esac
 }
 
@@ -1276,29 +812,30 @@ analyze_command() {
     PROBLEMS+=("the command nests shells more than $MAX_DEPTH levels deep")
     return 0
   fi
-  lex_command "$1"
-  if [[ $LEX_INCOMPLETE -eq 1 ]] && mentions_merge "$1"; then
+  if ! lex_command "$1" && mentions_merge "$1"; then
     PROBLEMS+=("the command leaves quoting, a substitution or a heredoc open")
   fi
-  if [[ $LEX_HEREDOC_SUBSTITUTION -eq 1 ]]; then
+  # Without a body mentions_merge gets no word and fails.
+  if mentions_merge ${HEREDOC_SUBSTITUTION_BODIES[@]+"${HEREDOC_SUBSTITUTION_BODIES[@]}"}; then
     PROBLEMS+=("a heredoc expands a command substitution that mentions a merge")
   fi
-  local -a tokens=(${TOKENS[@]+"${TOKENS[@]}"}) token_segment=(${TOKEN_SEGMENT[@]+"${TOKEN_SEGMENT[@]}"})
-  local -a token_dynamic=(${TOKEN_DYNAMIC[@]+"${TOKEN_DYNAMIC[@]}"}) token_depth=(${TOKEN_DEPTH[@]+"${TOKEN_DEPTH[@]}"})
-  local -a token_redirect=(${TOKEN_REDIRECT[@]+"${TOKEN_REDIRECT[@]}"})
+  # A nested analysis lexes again, so this one works on copies of the lexer's outputs.
+  local -a all_words=(${TOKENS[@]+"${TOKENS[@]}"}) all_segments=(${TOKEN_SEGMENT[@]+"${TOKEN_SEGMENT[@]}"})
+  local -a all_dynamic=(${TOKEN_DYNAMIC[@]+"${TOKEN_DYNAMIC[@]}"}) all_depths=(${TOKEN_DEPTH[@]+"${TOKEN_DEPTH[@]}"})
+  local -a all_redirects=(${TOKEN_REDIRECT[@]+"${TOKEN_REDIRECT[@]}"})
   # What analyze_stdin_script needs: the segments that run a shell on a heredoc, and the here-strings with their segment.
   local -a heredoc_segments=(${HEREDOC_SHELL_SEGMENTS[@]+"${HEREDOC_SHELL_SEGMENTS[@]}"})
   local -a herestring_segments=() herestring_words=() herestring_dynamic=()
   nested=(${NESTED_SCRIPTS[@]+"${NESTED_SCRIPTS[@]}"})
   # The words in order of depth, which keeps every simple command in one run, and then run by run.
-  for ((index = 0; index < ${#tokens[@]}; index++)); do
-    if ((token_depth[index] > deepest)); then
-      deepest=${token_depth[index]}
+  for ((index = 0; index < ${#all_words[@]}; index++)); do
+    if ((all_depths[index] > deepest)); then
+      deepest=${all_depths[index]}
     fi
   done
   for ((depth = 0; depth <= deepest; depth++)); do
-    for ((index = 0; index < ${#tokens[@]}; index++)); do
-      if ((token_depth[index] == depth)); then
+    for ((index = 0; index < ${#all_words[@]}; index++)); do
+      if ((all_depths[index] == depth)); then
         order+=("$index")
       fi
     done
@@ -1307,22 +844,22 @@ analyze_command() {
   SEGMENT_WORDS=()
   SEGMENT_DYNAMIC=()
   for index in ${order[@]+"${order[@]}"} end; do
-    if [[ $index == end || ${token_segment[index]} -ne $segment ]]; then
+    if [[ $index == end || ${all_segments[index]} -ne $segment ]]; then
       if [[ ${#SEGMENT_WORDS[@]} -gt 0 ]]; then
         analyze_words
       fi
       SEGMENT_WORDS=()
       SEGMENT_DYNAMIC=()
       [[ $index != end ]] || break
-      segment=${token_segment[index]}
+      segment=${all_segments[index]}
     fi
-    if [[ ${token_redirect[index]} -eq 0 ]]; then
-      SEGMENT_WORDS+=("${tokens[index]}")
-      SEGMENT_DYNAMIC+=("${token_dynamic[index]}")
-    elif [[ ${token_redirect[index]} -eq 2 ]]; then
-      herestring_segments+=("${token_segment[index]}")
-      herestring_words+=("${tokens[index]}")
-      herestring_dynamic+=("${token_dynamic[index]}")
+    if [[ ${all_redirects[index]} -eq 0 ]]; then
+      SEGMENT_WORDS+=("${all_words[index]}")
+      SEGMENT_DYNAMIC+=("${all_dynamic[index]}")
+    elif [[ ${all_redirects[index]} -eq 2 ]]; then
+      herestring_segments+=("${all_segments[index]}")
+      herestring_words+=("${all_words[index]}")
+      herestring_dynamic+=("${all_dynamic[index]}")
     fi
   done
   for script in ${nested[@]+"${nested[@]}"}; do
@@ -1346,6 +883,21 @@ unique_messages() {
   while IFS= read -r line; do
     UNIQUE_MESSAGES+=("$line")
   done <<<"$lines"
+}
+
+# join_capped <limit> <separator> <item>...: sets JOINED to the first <limit> items joined by the separator, followed by
+# the separator and `and N more` when N items are left. It needs at least one item.
+join_capped() {
+  local limit=$1 separator=$2 index
+  shift 2
+  local -a items=("$@")
+  JOINED=''
+  for ((index = 0; index < ${#items[@]} && index < limit; index++)); do
+    JOINED+="${JOINED:+$separator}${items[index]}"
+  done
+  if [[ ${#items[@]} -gt $limit ]]; then
+    JOINED+="${separator}and $((${#items[@]} - limit)) more"
+  fi
 }
 
 command -v jq >/dev/null 2>&1 || ask_author "jq is not on PATH, so the hook cannot read the command."
@@ -1375,28 +927,14 @@ fi
 REASON=''
 if [[ ${#HITS[@]} -gt 0 ]]; then
   unique_messages "${HITS[@]}"
-  HITS=("${UNIQUE_MESSAGES[@]}")
-  LISTED=''
-  for ((index = 0; index < ${#HITS[@]} && index < MAX_LISTED; index++)); do
-    LISTED+="${LISTED:+, }${HITS[index]}"
-  done
-  if [[ ${#HITS[@]} -gt $MAX_LISTED ]]; then
-    LISTED+=", and $((${#HITS[@]} - MAX_LISTED)) more"
-  fi
-  REASON="this command merges changes to governed paths: $LISTED. Merges of governed paths need the author's \
+  join_capped "$MAX_LISTED" ', ' "${UNIQUE_MESSAGES[@]}"
+  REASON="this command merges changes to governed paths: $JOINED. Merges of governed paths need the author's \
 confirmation (AIDEV-08)."
 fi
 if [[ ${#PROBLEMS[@]} -gt 0 ]]; then
   unique_messages "${PROBLEMS[@]}"
-  PROBLEMS=("${UNIQUE_MESSAGES[@]}")
-  PROBLEM_TEXT=''
-  for ((index = 0; index < ${#PROBLEMS[@]} && index < MAX_PROBLEMS; index++)); do
-    PROBLEM_TEXT+="${PROBLEM_TEXT:+; }${PROBLEMS[index]}"
-  done
-  if [[ ${#PROBLEMS[@]} -gt $MAX_PROBLEMS ]]; then
-    PROBLEM_TEXT+="; and $((${#PROBLEMS[@]} - MAX_PROBLEMS)) more"
-  fi
-  REASON+="${REASON:+ }the hook could not check every merge in this command ($PROBLEM_TEXT), so it asks. Confirm \
+  join_capped "$MAX_PROBLEMS" '; ' "${UNIQUE_MESSAGES[@]}"
+  REASON+="${REASON:+ }the hook could not check every merge in this command ($JOINED), so it asks. Confirm \
 that the command merges no governed path."
 fi
 ask_author "$REASON"

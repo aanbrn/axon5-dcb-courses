@@ -496,7 +496,7 @@ check "a hook without its shared scripts passes an ordinary command" none '' "$l
 UNDECIDED="$TMP/undecided/ask-governed-merge.sh"
 mkdir -p "$TMP/undecided"
 cp "$SCRIPT_DIR/hook-protocol.sh" "$SCRIPT_DIR/governed-paths.sh" "$SCRIPT_DIR/governed-hook.sh" \
-  "$SCRIPT_DIR/hook-paths.sh" "$TMP/undecided/"
+  "$SCRIPT_DIR/hook-paths.sh" "$SCRIPT_DIR/shell-lexer.sh" "$TMP/undecided/"
 awk '{ print } /^install_fail_closed$/ { print "exit 3" }' "$HOOK" >"$UNDECIDED" 2>/dev/null || : >"$UNDECIDED"
 undecided_output=$(env -i PATH="$PATH" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
   CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$UNDECIDED" \
