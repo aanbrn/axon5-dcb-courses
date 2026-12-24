@@ -246,6 +246,7 @@ Recent decisions affecting current work:
 - [2026-12-23] [ci] Validate renovate.json5 as a repository config in the renovate lint step — [todo file](.planning/todos/pending/2026-12-23-validate-renovate-json5-as-a-repository-config-in-the-renova.md)
 - [2026-12-24] [upstream] Check and report the Kotlin property access strategy failure on Java classes — [todo file](.planning/todos/pending/2026-12-24-check-and-report-the-kotlin-property-access-strategy-failure.md)
 - [2026-12-24] [upstream] Check the GSD records whose fixes wait for a GSD release — [todo file](.planning/todos/pending/2026-12-24-check-the-gsd-records-whose-fixes-wait-for-a-gsd-release.md)
+- [2026-12-24] [upstream] Write down the Qodana procedure for upstream clones — [todo file](.planning/todos/pending/2026-12-24-write-down-the-qodana-procedure-for-upstream-clones.md)
 
 ### Blockers/Concerns
 
@@ -618,6 +619,8 @@ Recent decisions affecting current work:
 | 261224-k17 | Record the GSD upstream events of 2026-12-23 and 2026-12-24: maintainer fixes for 7119, 7129, 7182, 7107 and 7162, and the option (ii) ruling on 7038 | 2026-12-24 | 034826ab | [261224-k17-record-the-gsd-upstream-events-of-2026-1](./quick/261224-k17-record-the-gsd-upstream-events-of-2026-1/) |
 | 261224-jk2 | Raise the class-metadata ceiling of the TestKit fixture daemons to 768m with a fast exit on exhaustion, and amend ADR-0033 | 2026-12-24 | 3fdd0d34 | [261224-jk2-raise-the-metaspace-of-the-testkit-fixtu](./quick/261224-jk2-raise-the-metaspace-of-the-testkit-fixtu/) |
 | 261224-lj9 | Leave the heap dump out of the TestKit fixture daemons and bring TESTING.md, CONCERNS.md and ADR-0033 in line | 2026-12-24 | a0354de9 | [261224-lj9-keep-heap-dumps-of-testkit-fixture-daemo](./quick/261224-lj9-keep-heap-dumps-of-testkit-fixture-daemo/) |
+| 261224-ooj | Answer the review of smcvb on AxonIQ/AxonFramework#5392 | 2026-12-24 | 743ecf3e | [261224-ooj-answer-the-review-of-smcvb-on-5392-short](./quick/261224-ooj-answer-the-review-of-smcvb-on-5392-short/) |
+| 359 | Record the GSD merges for #7107 and #7162 of 2026-12-24 in UP-0027 and UP-0031 | 2026-12-24 | f684018a | — |
 | 261224-uh3 | Point the Renovate Maven lookups at the Maven Central mirror of ADR-0016 | 2026-12-24 | cde864f1 | [261224-uh3-point-the-renovate-maven-lookups-at-the-](./quick/261224-uh3-point-the-renovate-maven-lookups-at-the-/) |
 
 ## Deferred Items
