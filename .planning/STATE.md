@@ -241,10 +241,12 @@ Recent decisions affecting current work:
 - [2026-12-23] [planning] Give quick planners one rule that every verify gate fails its block and names itself — [todo file](.planning/todos/pending/2026-12-23-give-quick-planners-one-rule-that-every-verify-gate-fails-it.md)
 - [2026-12-23] [tooling] Give the pull request title rule one owner and a check — [todo file](.planning/todos/pending/2026-12-23-give-the-pull-request-title-rule-one-owner-and-a-check.md) — Needs End state:.
 - [2026-12-23] [testing] Give the shell tests one isolation harness and reject an inherited PATH — [todo file](.planning/todos/pending/2026-12-23-give-the-shell-tests-one-isolation-harness-and-reject-an-inh.md)
+- [2026-12-23] [testing] Guard every value class used as an @EventTag type with its own toString() — [todo file](.planning/todos/pending/2026-12-23-guard-every-value-class-used-as-an-eventtag-type-with-its-ow.md)
 - [2026-12-23] [docs] Keep the meaning rule of ADR-0044 only in ADR-0044 — [todo file](.planning/todos/pending/2026-12-23-keep-the-meaning-rule-of-adr-0044-only-in-adr-0044.md)
 - [2026-12-23] [ci] Rename check-pr.sh after the governed-file rule it holds — [todo file](.planning/todos/pending/2026-12-23-rename-check-pr-sh-after-the-governed-file-rule-it-holds.md)
 - [2026-12-23] [tooling] Stop the shared shell libraries from naming the scripts that load them — [todo file](.planning/todos/pending/2026-12-23-stop-the-shared-shell-libraries-from-naming-the-scripts-that.md)
 - [2026-12-23] [ci] Validate renovate.json5 as a repository config in the renovate lint step — [todo file](.planning/todos/pending/2026-12-23-validate-renovate-json5-as-a-repository-config-in-the-renova.md)
+- [2026-12-24] [upstream] Check and report the Kotlin property access strategy failure on Java classes — [todo file](.planning/todos/pending/2026-12-24-check-and-report-the-kotlin-property-access-strategy-failure.md)
 
 ### Blockers/Concerns
 
