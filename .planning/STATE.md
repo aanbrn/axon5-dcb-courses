@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-24T14:44:28.788Z"
+last_updated: "2026-12-24T15:10:54.213Z"
 last_activity: 2026-12-24
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 743ecf3e4df7d07debccb2591d1fa65006ac6538
+state_head: f684018a255f1cedb8650956c9d0525de4d67555
 progress:
   total_phases: 13
   completed_phases: 3
@@ -621,6 +621,7 @@ Recent decisions affecting current work:
 | 261224-jk2 | Raise the class-metadata ceiling of the TestKit fixture daemons to 768m with a fast exit on exhaustion, and amend ADR-0033 | 2026-12-24 | 3fdd0d34 | [261224-jk2-raise-the-metaspace-of-the-testkit-fixtu](./quick/261224-jk2-raise-the-metaspace-of-the-testkit-fixtu/) |
 | 261224-lj9 | Leave the heap dump out of the TestKit fixture daemons and bring TESTING.md, CONCERNS.md and ADR-0033 in line | 2026-12-24 | a0354de9 | [261224-lj9-keep-heap-dumps-of-testkit-fixture-daemo](./quick/261224-lj9-keep-heap-dumps-of-testkit-fixture-daemo/) |
 | 261224-ooj | Answer the review of smcvb on AxonIQ/AxonFramework#5392 | 2026-12-24 | 743ecf3e | [261224-ooj-answer-the-review-of-smcvb-on-5392-short](./quick/261224-ooj-answer-the-review-of-smcvb-on-5392-short/) |
+| 359 | Record the GSD merges for #7107 and #7162 of 2026-12-24 in UP-0027 and UP-0031 | 2026-12-24 | f684018a | — |
 
 ## Deferred Items
 

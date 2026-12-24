@@ -264,3 +264,16 @@ State at 2026-12-24T07:57Z: open.
 
 Next step: wait for #7359 to merge and for a GSD release that contains it, then run How to verify removal with that
 release. The record then moves to `fixed-upstream`. The record stays `reported`.
+
+### Merge of open-gsd/gsd-core#7359 (2026-12-24)
+
+#7359 merged into `next` at 12:59:37Z as merge commit `1793832734`, and the closing reference closed #7162 as completed
+at 12:59:38Z. This supersedes the next step of the entry before.
+
+v1.25.0, the version that `governance/gsd-version` pins, does not contain it: the compare `v1.25.0...1793832734` reads
+`ahead` by 131 commits. The practice of the Workaround section stays until the project runs a release that contains it.
+
+State at 2026-12-24T15:10Z: merged.
+
+Next step: wait for a GSD release that contains `1793832734`, then run How to verify removal with that release. The
+record then moves to `fixed-upstream`. The record stays `reported`.
