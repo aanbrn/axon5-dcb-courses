@@ -245,6 +245,7 @@ Recent decisions affecting current work:
 - [2026-12-23] [ci] Rename check-pr.sh after the governed-file rule it holds — [todo file](.planning/todos/pending/2026-12-23-rename-check-pr-sh-after-the-governed-file-rule-it-holds.md)
 - [2026-12-23] [tooling] Stop the shared shell libraries from naming the scripts that load them — [todo file](.planning/todos/pending/2026-12-23-stop-the-shared-shell-libraries-from-naming-the-scripts-that.md)
 - [2026-12-23] [ci] Validate renovate.json5 as a repository config in the renovate lint step — [todo file](.planning/todos/pending/2026-12-23-validate-renovate-json5-as-a-repository-config-in-the-renova.md)
+- [2026-12-24] [upstream] Check and report the Kotlin property access strategy failure on Java classes — [todo file](.planning/todos/pending/2026-12-24-check-and-report-the-kotlin-property-access-strategy-failure.md)
 
 ### Blockers/Concerns
 
