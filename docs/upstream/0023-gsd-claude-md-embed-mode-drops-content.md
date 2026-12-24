@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7038"]
 reported: "2026-12-06"
-updated: "2026-12-23"
+updated: "2026-12-24"
 ---
 
 # UP-0023: `generate-claude-md` embed mode drops prose, list continuation lines and the contents of fenced blocks from codebase documents
@@ -622,3 +622,25 @@ Our pull request #7103 merged into `next` on 2026-12-16 and #7040 closed
 fix pull request for #7038 resumes when #7127 merges too, because all three change `src/profile-output.cts`; #7127 is
 open after two more CHANGES_REQUESTED reviews and replies, recorded in
 [UP-0022](0022-gsd-claude-md-link-mode-relative-imports.md).
+
+### Ruling on the scope of the fix for open-gsd/gsd-core#7038 (2026-12-23)
+
+trek-e answered the scope question of our comment of 2026-12-08 at 15:16:14Z on 2026-12-23 in
+[comment 7997856053](https://github.com/open-gsd/gsd-core/issues/7038#issuecomment-7997856053): "Option (ii), please: the
+full block-aware summary, as the triage brief asks. #7119, which altered fenced blocks on write, has a fix in the merge
+queue (PR 7367), so fenced blocks can be kept whole once it lands."
+
+Since then #7367 merged into `next` at 18:33:04Z ([UP-0028](0028-gsd-markdown-write-changes-fenced-blocks.md)), so on
+`next` the write leaves fenced blocks alone. That defect of the write was the reason of the author decision of
+2026-12-08 to omit fenced blocks outside list items whole (section Paused fix pull request).
+
+The ruling chooses the approach of our fix, so by ADR-0030 (Answer to an approach suggestion) the answer is our pull
+request for option (ii), not a comment. The paused fix still waits for #7127, because both change
+`src/profile-output.cts`, and the answer to the review of 2026-12-23 on #7127 comes first
+([UP-0022](0022-gsd-claude-md-link-mode-relative-imports.md)).
+
+State at 2026-12-24T07:59Z: open.
+
+Next step: once #7127 merges, settle the contract of option (ii) with the author, including whether fenced blocks outside
+list items are now kept whole as the ruling says they can be, then resume the paused branch on `next` and publish it
+through ADR-0030 as the answer. The record stays `reported`.
