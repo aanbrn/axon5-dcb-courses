@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-23T17:33:08.563Z"
-last_activity: 2026-12-23
+last_updated: "2026-12-24T06:40:41.471Z"
+last_activity: 2026-12-24
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: c444ae28a5aaa01737a32e4b122295e48abfd047
+state_head: 1537e6f40464fc9bca605f5d9b7237f1bdc1a9c9
 progress:
   total_phases: 13
   completed_phases: 3
@@ -615,6 +615,7 @@ Recent decisions affecting current work:
 | 261223-lxf | Record the upstream events of 2026-12-23: the review of #7127, the maintainer fix #7353 for #7129 and the triage of #889 | 2026-12-23 | bc8c5813 | [261223-lxf-record-the-gsd-upstream-events-of-2026-1](./quick/261223-lxf-record-the-gsd-upstream-events-of-2026-1/) |
 | 261223-mxv | Close the three findings of the hook protocol verification | 2026-12-23 | eedde93f | [261223-mxv-close-the-three-findings-of-the-261223-k](./quick/261223-mxv-close-the-three-findings-of-the-261223-k/) |
 | 261223-ojb | Answer the question of smcvb on #5421: rewrite the opt-in issue around both kinds of value-class ids and relate it to #3761 | 2026-12-24 | 9249ffbd | [261223-ojb-answer-the-maintainer-s-question-on-the-](./quick/261223-ojb-answer-the-maintainer-s-question-on-the-/) |
+| 354 | Record the probes of the two faces of a value-class id and the course agreed in UP-0004 | 2026-12-24 | 1537e6f4 | — |
 
 ## Deferred Items
 
