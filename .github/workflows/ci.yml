@@ -14,13 +14,14 @@ name: CI
 # Gradle does not move on to the next repository after an HTTP 429 or 5xx, so two mechanisms cover it. First, the local
 # composite action .github/actions/maven-central-mirror, called after setup-gradle in each of these jobs, installs
 # scripts/ci/maven-central-mirror.init.gradle.kts into the runner's Gradle user home, which puts Google's Maven Central
-# mirror first in every build's plugin and dependency repositories with the declared ones behind it; local builds and
-# Renovate never see it. The action is referenced as `./.github/actions/...`, with a zizmor ignore for its
-# self-repository audit, because actionlint does not parse the `$/...` form that audit asks for yet. Second, every
-# Gradle step runs through scripts/ci/retry-on-rate-limit.sh, which runs the step once more after a delay, and only
-# then, when Gradle reports HTTP 429; any other failure fails at once. The cache is written from main only. The
-# `qodana` job is the exception to both: it runs Gradle inside its own container through scripts/qodana.sh, a retry
-# would repeat an analysis of up to 60 minutes, and its cache is restored from main, where the job already runs.
+# mirror first in every build's plugin and dependency repositories with the declared ones behind it; local builds never
+# see it, and Renovate reaches the same mirror through a package rule of `renovate.json5`. The action is referenced as
+# `./.github/actions/...`, with a zizmor ignore for its self-repository audit, because actionlint does not parse the
+# `$/...` form that audit asks for yet. Second, every Gradle step runs through scripts/ci/retry-on-rate-limit.sh, which
+# runs the step once more after a delay, and only then, when Gradle reports HTTP 429; any other failure fails at once.
+# The cache is written from main only. The `qodana` job is the exception to both: it runs Gradle inside its own
+# container through scripts/qodana.sh, a retry would repeat an analysis of up to 60 minutes, and its cache is restored
+# from main, where the job already runs.
 on:
   push:
     branches: [main]
