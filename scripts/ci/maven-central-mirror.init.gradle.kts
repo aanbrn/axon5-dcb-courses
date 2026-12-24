@@ -3,8 +3,10 @@
 // Spotless takes every comment above the first statement for the licence header and rewrites it, so this explanation
 // sits below that statement's annotation.
 //
-// CI only. Local builds, local fixture builds and Renovate never apply it, so they read exactly the repositories the
-// settings files declare. See docs/adr/0016-ci-dependency-downloads.md.
+// CI only. Local builds and local fixture builds never apply it, so they read exactly the repositories the settings
+// files declare. Renovate never applies it either: a package rule of renovate.json5 sends Renovate's Maven lookups to
+// the same mirror with the same URL, which a JSON5 file cannot read from this script, so each file names the other. See
+// docs/adr/0016-ci-dependency-downloads.md.
 //
 // It puts Google's Maven Central mirror first in the plugin repositories and the dependency repositories of every build
 // (the root build and the included build-logic build), so a Maven Central rate limit no longer reaches a job as long as
