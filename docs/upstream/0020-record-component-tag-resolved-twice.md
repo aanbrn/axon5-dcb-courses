@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372", "https://github.com/AxonIQ/AxonFramework/pull/5392"]
 reported: "2026-12-04"
-updated: 2026-12-21
+updated: 2026-12-24
 ---
 
 # UP-0020: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice
@@ -334,6 +334,13 @@ each; after each, the binary reported 0.9.9 without `coderabbit update` being ru
   run 11 was listed again, fixed at `72c77cc9b5`.
 - Run 21, 2026-12-18: head `ce67bbddff`, the answer to the review of 2026-12-17 after both fact rounds, base
   `0640e63a64`, version 0.9.9 (after: 1.0.0 without `coderabbit update`, restored to 0.9.9), no new findings.
+- Run 23, 2026-12-24: head `798fd0cc15`, base `8f1497e83b`, the answer to the review of `smcvb` after the merge of
+  `upstream/main`, version 0.9.9 (after: 1.20261221.1 without `coderabbit update`, restored to 0.9.9), `--fresh`,
+  committed changes, no findings. Run 22 of 2026-12-18 is the one in the subsection "CodeRabbit reviews after the
+  answers to MateuszNaKodach".
+- Run 24, 2026-12-24: head `4c6fa18351`, base `8f1497e83b`, the final head of the answer to `smcvb` (release notes left
+  to the maintainers), version 0.9.9 (after: 1.20261221.1 without `coderabbit update`, restored to 0.9.9), `--fresh`,
+  committed changes, no findings.
 
 ## Upstream issue draft
 
@@ -1068,6 +1075,51 @@ _Prepared with an AI coding agent; I reviewed and approved the text before posti
 State, read at 17:16Z on 2026-12-21: open and not a draft, approved, not merged, at head `724ebe0656`, mergeable state
 unstable because of the red check.
 
-Next: the merge by the maintainers. After it come the pull request with docs and tests and the five issues that post 5
-promised ([UP-0032](0032-tag-resolver-contract.md)), and the switch of #5387 to the hook
-([UP-0004](0004-tag-resolver-value-classes.md)).
+Next: `smcvb` requested changes on 2026-12-24; see the next subsection.
+
+### Review of AxonIQ/AxonFramework#5392 by `smcvb` (2026-12-24)
+
+`smcvb` requested changes at 08:56:40Z on 2026-12-24
+([review 6458130240](https://github.com/AxonIQ/AxonFramework/pull/5392#pullrequestreview-6458130240)): the release
+notes of the pull request should be short and point to it, as every other entry does, because the issue and pull request
+descriptions carry the details. Four inline comments:
+
+| Comment    | Place                                           | Ask                                                                                                 | Answering commit |
+| ---------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------- |
+| 5044155577 | `major-releases.adoc:9`                         | drop the paragraph, or package it in one or two sentences that refer to the pull request            | `19d90390c8`     |
+| 5044184102 | `AnnotationBasedTagResolver.java:179`           | move `preferredReadMember` and `isReadableWithoutSetAccessible` into `TargetGroup`, their only user | `bc05062bde`     |
+| 5044199123 | thread 4966572661                               | remove the release-notes item for the single-pass `Iterable`                                        | `19d90390c8`     |
+| 5044249028 | `AnnotationBasedTagResolverModuleTest.java:106` | `Assumptions#assumeThat` instead of `assertThat`, so a contributor without a JDK is not broken      | `4c6fa18351`     |
+
+The pull request was `dirty`: upstream `main` (`8f1497e83b`) had added its own 5.5 section with a list of behavioral
+changes. `upstream/main` was merged into the branch as a new commit, `bf60f343e0`, with the conflict resolved as a
+union, and the published commits stay as they are. Commit `19d90390c8` then removes the whole addition of the pull
+request to the release notes, so the page is as it is on `main`. MateuszNaKodach had asked for those lines on
+2026-12-17 (threads 4966572436 and 4966572661); the author decided on 2026-12-24 to leave the release notes to the
+maintainers, since their place and form are theirs to choose, and the pull request body already describes every
+behaviour change. The Contract is unchanged.
+
+Gates on `4c6fa18351`:
+
+- Builds. Each commit after `724ebe0656` builds. `verify` of Modelling, Event Sourcing and Test Fixtures passes on JDK
+  21, and the test classes pass on JDK 25. `javap` lists both moved methods in `TargetGroup`.
+- The new assumption. With `--limit-modules java.se,jdk.unsupported,jdk.zipfs`, which leaves the runtime without a
+  compiler, the module test is skipped at `4c6fa18351` and fails at `bc05062bde`.
+- Format. The IntelliJ formatter touches only blank lines of a text block that predates this round.
+- Local CodeRabbit run 24 reports no findings.
+- Qodana with the committed `Project_Default.xml` in diff mode reports only the two problems of the planted probe.
+
+Qodana 2026.3.1 RC hangs in the Maven import with the Maven 3.10.3 wrapper that `main` brought. This was bisected on
+2026-12-24: `724ebe0656` passes with the 3.10.2 wrapper and hangs when only the wrapper changes. So both scanned commits
+used the 3.10.2 wrapper: a base of `8f1497e83b` plus that wrapper, and the pull request diff plus the probe on top.
+
+The reviews:
+
+- The fact pass (Opus) and Codex found no defect in the commits or the drafts.
+- The stale CodeRabbit summary in the body, which still mentions release notes, is checked after the push, as the
+  publication plan says.
+- The reader passes led to two changes: the comment on the review separates the merge from the removal of the release
+  notes, and the assumption reply drops the reason that `smcvb` gave.
+
+The drafts of the four replies and of a comment on the review wait with quick task 261224-ooj for the author's
+approval. Nothing is pushed or posted.
