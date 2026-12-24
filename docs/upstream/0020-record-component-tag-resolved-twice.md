@@ -1143,5 +1143,20 @@ The reviews:
   - the comment on the review is one sentence, because no merge needs explaining;
   - the assumption reply drops the reason that `smcvb` gave.
 
-The drafts of the four replies and of a comment on the review wait with quick task 261224-ooj for the author's
-approval. Nothing is pushed or posted.
+The author approved the commits and the texts on 2026-12-24, and they were published the same day:
+
+- The push `724ebe0656..130a8a4522` is a fast-forward, and every SHA named in a reply is on the pushed head.
+- Four replies, each read back equal to its approved text:
+  - [5047260436](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r5047260436) in 5044155577;
+  - [5047260770](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r5047260770) in 5044184102;
+  - [5047261120](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r5047261120) in 4966572661;
+  - [5047261454](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r5047261454) in 5044249028.
+- The comment on the review,
+  [8036318010](https://github.com/AxonIQ/AxonFramework/pull/5392#issuecomment-8036318010), read back equal.
+- The review of `smcvb` was re-requested through the "Re-request review" button in the author's signed-in browser
+  session at 14:32:26Z.
+
+The pull request is no longer `dirty`. Its state is `blocked`, waiting for reviews. The thread of MateuszNaKodach
+4966572436 keeps its reply of 2026-12-18 without a new one, by the author's choice. CodeRabbit reviewed `130a8a4522` with no new
+comment. It regenerated its summary in the body, which no longer mentions release notes, so no body edit was needed.
+The fork CI of `130a8a4522` passed: both test-and-build runs on JDK 21 and JDK 25, and the CLA check.
