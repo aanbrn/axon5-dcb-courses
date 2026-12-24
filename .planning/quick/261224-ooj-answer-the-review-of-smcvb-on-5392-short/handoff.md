@@ -51,11 +51,52 @@ The bridge method is not named in the body; the fact passes decide whether that 
   no longer touches it. B bc05062bde, C 4c6fa18351 (HEAD). P is an ancestor; origin unchanged; nothing pushed.
 - All gate evidence predates this fold; gates and reviews run once after the author agrees on the content.
 
-## State at 2026-12-24 14:20Z
+## Closing state
 
-- Final head `4c6fa18351`; nothing pushed or posted.
-- All gates pass on it: per-commit builds, verify on JDK 21, tests on JDK 25, javap, the skip probe on head and
-  `HEAD^`, the formatter, CodeRabbit run 24 and Qodana.
-- Qodana needed the 3.10.2 Maven wrapper in both scanned commits; see UP-0020.
-- The fact passes and reader passes are triaged in `findings.md`; the drafts are final and wait for the author's
-  review.
+The times of the earlier state blocks are approximate. A first version merged `main` and ended at `4c6fa18351`. It was
+never pushed. Its local backup is the branch `backup/5372-with-merge`. It was replaced on 2026-12-24 after the author
+observed that the merge was only needed for the release-notes conflict.
+
+- Fork branch on origin: `724ebe0656a6d0c1433732de33a0083c64f3fd14`, unchanged. Nothing is pushed or posted.
+- Local head: `130a8a4522fa55bd30d31e1686adcea5aa87f475`. After `724ebe0656` come:
+  - `b8fe994bf8`, A;
+  - `3185ffa643`, B;
+  - `130a8a4522`, C.
+- Against `0640e63a64` the pull request changes three Java files (608+/31-), with the same Java as `4c6fa18351`.
+  `git merge-tree` with `8f1497e83b` reports no conflict.
+- Evidence lives in `/Users/afanasyev/.cache/af-5372/evidence/`. Each file names the commit it ran on:
+  - `build-<sha>.log` for A, B and C;
+  - `verify-jdk21-130a8a4522…log`;
+  - `tests-jdk25-130a8a4522…log`;
+  - `javap-targetgroup-130a8a4522…txt`;
+  - `skip-probe-130a8a4522…log`, where the test is skipped;
+  - `skip-probe-3185ffa643…log`, where it fails;
+  - `format-130a8a4522…diff`;
+  - `coderabbit-130a8a4522…log`, run 25: one unverified finding, refuted by the code;
+  - `qodana-130a8a4522…log` and its `.sarif.json`: only the planted probe.
+
+## Approval message for the author
+
+1. What each comment gets:
+   - 5044155577: the release-notes paragraph is dropped (A).
+   - 5044184102: both methods are moved into `TargetGroup` (B).
+   - Thread 4966572661: the `Iterable` item is removed (A).
+   - 5044249028: `assumeThat` (C).
+   - The review comment is a one-line thanks.
+2. `git log --oneline 724ebe0656..130a8a4522`, and the diffs:
+   - A removes 15 lines from `major-releases.adoc`;
+   - B is a pure move, 22+/22-;
+   - C changes two lines.
+3. The drafts in `drafts/`, quoted as they would be posted.
+4. Findings: `findings.md`. Among them is CodeRabbit run 25's unverified finding, which the code refutes.
+5. For the author's eye:
+   - The removal of every release-notes line.
+   - MateuszNaKodach's thread 4966572436 still holds the old reply "Added in c4dd063f8b". The recommendation is no new
+     reply.
+   - The CodeRabbit block of the body still says that the release notes describe the tag changes. The choice is to
+     wait for CodeRabbit to regenerate it after the push, or to edit the body before the replies.
+   - Codex raised points that are kept out of this round:
+     - the module-access sentence of the body;
+     - a runtime without `java.compiler`;
+     - the module name, which the fixture writes twice.
+6. The publication plan: `publication-plan.md`.
