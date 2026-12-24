@@ -7,6 +7,8 @@ files:
   - renovate.json5:19-25
   - docs/adr/0016-ci-dependency-downloads.md
   - scripts/ci/maven-central-mirror.init.gradle.kts
+completed: 2026-12-24
+status: completed
 ---
 
 ## Problem
@@ -32,3 +34,20 @@ datasource with `registryUrls`, or the rule of ADR-0016 extended to Renovate. Pr
 (or the Mend job log) that shows the lookups served by the mirror, plugin markers resolved, and no group branch left
 unchanged for a lookup failure. Amend ADR-0016 where it says that Renovate reads only the declared repositories. If
 the throttling ends first, the change is still worth it only when it recurs: record that decision instead.
+
+## Outcome
+
+Closed in quick task 261224-uh3 on 2026-12-24.
+
+- A package rule of `renovate.json5` asks Google's Maven Central mirror first for every `maven` lookup, then Maven
+  Central and the Gradle Plugin Portal. The gradle manager's `ignorePaths` is gone.
+- Local lookup dry runs (Renovate 45.38.0, gradle and regex managers): 27 Maven packages looked up, the mirror asked
+  first for all 27; the mirror served 26, the Plugin Portal 27, Maven Central 21. The one package the mirror lacks,
+  `org.gradle.toolchains:foojay-resolver`, is served by the Plugin Portal itself. All 5 plugin markers resolved and
+  Maven Central was skipped for each.
+- With Maven Central disabled by a host rule: no warning, no failed lookup, the same proposals as the normal run.
+- ADR-0016 is amended (amendment of 2026-12-24).
+- The comments in the CI init script, `ci.yml` and `CiMavenMirrorFunctionalTest` no longer say that Renovate reads only
+  the declared repositories.
+- Open for the orchestrator: check the first hosted run after the merge (pull request #276 rebased, no group branch left
+  unchanged).
