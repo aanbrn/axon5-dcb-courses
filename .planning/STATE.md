@@ -619,6 +619,7 @@ Recent decisions affecting current work:
 | 261224-jk2 | Raise the class-metadata ceiling of the TestKit fixture daemons to 768m with a fast exit on exhaustion, and amend ADR-0033 | 2026-12-24 | 3fdd0d34 | [261224-jk2-raise-the-metaspace-of-the-testkit-fixtu](./quick/261224-jk2-raise-the-metaspace-of-the-testkit-fixtu/) |
 | 261224-lj9 | Leave the heap dump out of the TestKit fixture daemons and bring TESTING.md, CONCERNS.md and ADR-0033 in line | 2026-12-24 | a0354de9 | [261224-lj9-keep-heap-dumps-of-testkit-fixture-daemo](./quick/261224-lj9-keep-heap-dumps-of-testkit-fixture-daemo/) |
 | 261224-ooj | Answer the review of smcvb on AxonIQ/AxonFramework#5392 | 2026-12-24 | 743ecf3e | [261224-ooj-answer-the-review-of-smcvb-on-5392-short](./quick/261224-ooj-answer-the-review-of-smcvb-on-5392-short/) |
+| 359 | Record the GSD merges for #7107 and #7162 of 2026-12-24 in UP-0027 and UP-0031 | 2026-12-24 | f684018a | — |
 | 261224-uyu | Move the shell lexer out of ask-governed-merge.sh and wrap the worktree discovery of ask-governed-edit.sh (work plan unit D6) | 2026-12-24 | 08d7a30f | [261224-uyu-move-the-shell-lexer-out-of-ask-governed](./quick/261224-uyu-move-the-shell-lexer-out-of-ask-governed/) |
 
 ## Deferred Items

@@ -770,3 +770,16 @@ State at 2026-12-24T07:57Z: open.
 
 Next step: wait for #7379 to merge and for a GSD release that contains it, then run How to verify removal with that
 release. The record then moves to `fixed-upstream`. The record stays `reported`.
+
+### Merge of open-gsd/gsd-core#7379 (2026-12-24)
+
+#7379 merged into `next` at 10:49:51Z as merge commit `afb921441f`, and the closing reference closed #7107 as completed
+at 10:49:53Z. This supersedes the next step of the entry before.
+
+v1.25.0, the version that `governance/gsd-version` pins, does not contain it: the compare `v1.25.0...afb921441f` reads
+`ahead` by 123 commits.
+
+State at 2026-12-24T15:10Z: merged.
+
+Next step: wait for a GSD release that contains `afb921441f`, then run How to verify removal with that release. The
+record then moves to `fixed-upstream`. The record stays `reported`.
