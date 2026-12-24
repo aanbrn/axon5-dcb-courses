@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-24T06:40:41.471Z"
+last_updated: "2026-12-24T08:36:25.666Z"
 last_activity: 2026-12-24
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 1537e6f40464fc9bca605f5d9b7237f1bdc1a9c9
+state_head: 034826aba3885ce1e7897628382460915e83d49d
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-24 - Completed quick task 261223-ojb: Answer the question of smcvb on #5421: rewrite the opt-in issue around both kinds of value-class ids and relate it to #3761
+Last activity: 2026-12-24 - Completed quick task 261224-k17: Record the GSD upstream events of 2026-12-23 and 2026-12-24
 
 Progress: [██░░░░░░░░] 23%
 
@@ -154,8 +154,6 @@ Recent decisions affecting current work:
 - [2026-12-15] [testing] Test or bound the NFKC course name length on Axon Server — [todo file](.planning/todos/pending/2026-12-15-test-or-bound-the-nfkc-course-name-length-on-axon-server.md)
 - [2026-12-16] [upstream] Implement the GSD section fingerprint after PR 7103 merges — [todo file](.planning/todos/pending/2026-12-16-implement-the-gsd-section-fingerprint-after-pr-7103-merges.md)
 - [2026-12-16] [upstream] Resume the GSD embed-mode fix PR after 7103 and 7127 merge — [todo file](.planning/todos/pending/2026-12-16-resume-the-gsd-embed-mode-fix-pr-after-7103-and-7127-merge.md)
-- [2026-12-16] [upstream] Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7107-map-codebase-claude-md-refresh.md)
-- [2026-12-16] [upstream] Send the GSD fix PR for 7119 fenced-block blank lines — [todo file](.planning/todos/pending/2026-12-16-send-the-gsd-fix-pr-for-7119-fenced-block-blank-lines.md)
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
 - [2026-12-17] [backend] Keep axoniq-testcontainer off the runtime classpath — [todo file](.planning/todos/pending/2026-12-17-keep-axoniq-testcontainer-off-the-runtime-classpath.md)
 - [2026-12-17] [ci] Keep the TestKit dependency cache from growing — [todo file](.planning/todos/pending/2026-12-17-keep-the-testkit-dependency-cache-from-growing.md)
@@ -247,6 +245,7 @@ Recent decisions affecting current work:
 - [2026-12-23] [tooling] Stop the shared shell libraries from naming the scripts that load them — [todo file](.planning/todos/pending/2026-12-23-stop-the-shared-shell-libraries-from-naming-the-scripts-that.md)
 - [2026-12-23] [ci] Validate renovate.json5 as a repository config in the renovate lint step — [todo file](.planning/todos/pending/2026-12-23-validate-renovate-json5-as-a-repository-config-in-the-renova.md)
 - [2026-12-24] [upstream] Check and report the Kotlin property access strategy failure on Java classes — [todo file](.planning/todos/pending/2026-12-24-check-and-report-the-kotlin-property-access-strategy-failure.md)
+- [2026-12-24] [upstream] Check the GSD records whose fixes wait for a GSD release — [todo file](.planning/todos/pending/2026-12-24-check-the-gsd-records-whose-fixes-wait-for-a-gsd-release.md)
 - [2026-12-24] [ci] Point the Renovate Maven lookups at a Maven Central mirror — [todo file](.planning/todos/pending/2026-12-24-point-the-renovate-maven-lookups-at-a-maven-central-mirror.md)
 
 ### Blockers/Concerns
@@ -617,6 +616,7 @@ Recent decisions affecting current work:
 | 261223-mxv | Close the three findings of the hook protocol verification | 2026-12-23 | eedde93f | [261223-mxv-close-the-three-findings-of-the-261223-k](./quick/261223-mxv-close-the-three-findings-of-the-261223-k/) |
 | 261223-ojb | Answer the question of smcvb on #5421: rewrite the opt-in issue around both kinds of value-class ids and relate it to #3761 | 2026-12-24 | 9249ffbd | [261223-ojb-answer-the-maintainer-s-question-on-the-](./quick/261223-ojb-answer-the-maintainer-s-question-on-the-/) |
 | 354 | Record the probes of the two faces of a value-class id and the course agreed in UP-0004 | 2026-12-24 | 1537e6f4 | — |
+| 261224-k17 | Record the GSD upstream events of 2026-12-23 and 2026-12-24: maintainer fixes for 7119, 7129, 7182, 7107 and 7162, and the option (ii) ruling on 7038 | 2026-12-24 | 034826ab | [261224-k17-record-the-gsd-upstream-events-of-2026-1](./quick/261224-k17-record-the-gsd-upstream-events-of-2026-1/) |
 
 ## Deferred Items
 
