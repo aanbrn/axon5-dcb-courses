@@ -528,9 +528,9 @@ logs only then.
 - The amendment of 2026-12-24: daemon 2900 of run 51528835720 ran 216 builds and the fresh daemon after it 139. The
   one-off probe defined class loaders in a fixture task until the daemon ran out. TestKit threw after 9.5 to 10.4 seconds
   in three runs, and in the run that sent the console output of the JVM to a file it read
-  `Terminating due to java.lang.OutOfMemoryError: Metaspace`. Two full local runs of the four lanes with the new
-  arguments, on the same Mac with Temurin 25.0.5.1 and Gradle 9.9.4, peaked at 44 and 42 percent of 768 MiB at a build
-  start.
+  `Terminating due to java.lang.OutOfMemoryError: Metaspace`. Three full local runs of the four lanes with the new
+  arguments, on the same Mac with Temurin 25.0.5.1 and Gradle 9.9.4, peaked at 44, 42 and 40 percent of 768 MiB at a
+  build start.
 - Parallel fixtures, local measurements on a 10-core Mac with 32 GB of memory, macOS 27.2.1, Temurin 25.0.5.1 and
   Gradle 9.9.3, each run with `--rerun`. One fork with a cold TestKit home took 13 minutes 25 seconds (the test window
   was 804 seconds) for 307 tests. Four forks took 3 minutes 41 seconds cold (window 219 seconds) and 3 minutes 51
