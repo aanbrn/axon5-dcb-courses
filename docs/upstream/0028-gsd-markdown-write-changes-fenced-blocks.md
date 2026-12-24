@@ -492,8 +492,8 @@ Its body says what the change does:
 - Every Markdown write leaves the lines of a fenced block as given, for backtick and tilde fences of any length, also a
   block that opens on a list item.
 - Text outside fences keeps today's normalization.
-- The option `preserveFencedMarkdownStructure`, which gave this protection only to the bracket roadmap writers, is
-  removed, because the protection now always applies.
+- The option that gave this protection only to the bracket roadmap writers is removed, because the protection now
+  always applies. The diff shows that it is `preserveFencedMarkdownStructure`.
 
 The root cause that it names is that `_normalizeMd` used its own one-pattern fence check, and it now asks the shared
 `scanFencedBlocks`. That is the analysis of the Root cause section of this record. Its body reports tests on Linux.
