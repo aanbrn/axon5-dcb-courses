@@ -178,8 +178,8 @@ Rejected, with one reason each:
   01:56:35 UTC. The seven days of [ADR-0046](0046-seven-day-renovate-cooldown-and-its-exceptions.md) count from that
   later time, never from an earlier one, and the mirror's operator decides these timestamps on the same trust basis as
   the artifacts that CI downloads from it (amendment of 2026-12-24).
-- Bad, because two residuals of Renovate stay: a package that the mirror does not hold yet still fails its lookup while
-  Maven Central throttles, and Renovate still asks Maven Central for every library, so its rate-limit warning can still
+- Bad, because two residuals of Renovate stay: a package that neither the mirror nor the Gradle Plugin Portal holds yet
+  still fails its lookup while Maven Central throttles, and Renovate still asks Maven Central for every library, so its rate-limit warning can still
   show on the Dependency Dashboard (amendment of 2026-12-24).
 
 ### Confirmation
