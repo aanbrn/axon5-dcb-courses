@@ -187,8 +187,9 @@ version comment on each `uses:` line names its version).
 - MCP servers for Claude Code in `.mcp.json`, started through `mise x --`: Context7 (`npm:@upstash/context7-mcp`)
   and Playwright (`npm:@playwright/mcp`, `--isolated`, output in `.playwright-mcp/`), both pinned in `mise.toml`.
   ADR-0014.
-- Claude Code plugins enabled in `.claude/settings.json`: `axoniq-app-development@axoniq`, `gradle-skills@gradle-skills`;
-  skills in `.claude/skills/` as ADR-0014 and ADR-0043 admit them.
+- Claude Code plugins enabled in `.claude/settings.json`: `axoniq-app-development@axoniq`,
+  `axoniq-framework-contribution@axoniq`, `gradle-skills@gradle-skills`; skills in `.claude/skills/` as ADR-0014 and
+  ADR-0043 admit them.
 - GSD version pinned in `governance/gsd-version`, config policy in `governance/gsd-config-policy.json`
   (ADR-0004); governance hooks for worktrees and merges per ADR-0015.
 
