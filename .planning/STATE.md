@@ -213,11 +213,9 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Rename the file of ADR-0011 to its title — [todo file](.planning/todos/pending/2026-12-20-rename-the-file-of-adr-0011-to-its-title.md)
 - [2026-12-20] [backend] Rename the subscribe and unsubscribe results after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-results-after-their-com.md)
 - [2026-12-20] [backend] Rename the subscribe and unsubscribe slice packages after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-slice-packages-after-th.md)
-- [2026-12-20] [tooling] Replace the hand-written Kotlin lexers with the Kotlin compiler front end — [todo file](.planning/todos/pending/2026-12-20-replace-the-hand-written-kotlin-lexers-with-the-kotlin-compi.md)
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
 - [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
 - [2026-12-20] [tooling] Share one major-version rule and one binary-version probe in build-logic — [todo file](.planning/todos/pending/2026-12-20-share-one-major-version-rule-and-one-binary-version-probe-in.md)
-- [2026-12-20] [tooling] Share one manifest type between the stale-suppression tasks — [todo file](.planning/todos/pending/2026-12-20-share-one-manifest-type-between-the-stale-suppression-tasks.md)
 - [2026-12-20] [tooling] Share one numbered-record rule set between ADR and upstream checks — [todo file](.planning/todos/pending/2026-12-20-share-one-numbered-record-rule-set-between-adr-and-upstream.md)
 - [2026-12-20] [backend] Share one validity rule between CourseName and StudentName — [todo file](.planning/todos/pending/2026-12-20-share-one-validity-rule-between-coursename-and-studentname.md)
 - [2026-12-20] [backend] Share the capture decoration order with AppendBarrier as a constant — [todo file](.planning/todos/pending/2026-12-20-share-the-capture-decoration-order-with-appendbarrier-as-a-c.md)
@@ -625,7 +623,8 @@ Recent decisions affecting current work:
 | 363 | Record the maintainer's fix of GSD 7219 in UP-0034 and close work plan unit UG8 | 2026-12-25 | 283fa72b | — |
 | 364 | Move between parallel lanes with cd, never EnterWorktree (orchestrate-gsd) | 2026-12-25 | 9c5c3e27 | — |
 | 261225-9th | Give the pull request title rule one owner (ADR-0049) and a check in the governance job (work plan unit D7) | 2026-12-25 | 5b54aa5f | [261225-9th-pr-title-rule-one-owner-and-a-check](./quick/261225-9th-pr-title-rule-one-owner-and-a-check/) |
-| 366 | Record the volunteer for the fix of AxonFramework 5327 and the author's reply in UP-0002 | 2026-12-25 | fab29c86 | — |
+| 261223-nj3 | Replace the hand-written Kotlin lexers with the compiler front end and share one stale-suppression manifest (work plan unit E3) | 2026-12-25 | 0fc5a2d7 | [261223-nj3-replace-the-kotlin-lexers-with-the-compi](./quick/261223-nj3-replace-the-kotlin-lexers-with-the-compi/) |
+| 367 | Record the volunteer for the fix of AxonFramework 5327 and the author's reply in UP-0002 | 2026-12-25 | fab29c86 | — |
 
 ## Deferred Items
 

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.detekt
 
-import groovy.json.JsonSlurper
 import io.github.aanbrn.courses.buildlogic.qodana.childElements
 import io.github.aanbrn.courses.buildlogic.qodana.parseSecurely
 import java.io.File
@@ -46,7 +45,7 @@ abstract class StaleSuppressionCheck : DefaultTask() {
     /** Matches every variant against the report and fails with all stale suppressions. */
     @TaskAction
     fun check() {
-        val entries = readManifest()
+        val entries = StaleSuppressionManifest.read(manifest.get().asFile)
         val reportFile = detektReport.files.singleOrNull()?.takeIf { it.isFile }
         if (entries.isNotEmpty() && reportFile == null) {
             throw GradleException(
@@ -57,7 +56,7 @@ abstract class StaleSuppressionCheck : DefaultTask() {
         val found = reportFile?.let { findingsByVariant(it) }.orEmpty()
         val stale =
             entries
-                .filterNot { entry -> found[entry.index].orEmpty().any { entry.accepts(it) } }
+                .filterNot { entry -> found[entry.index].orEmpty().any { entry.names(it) } }
                 .sortedWith(compareBy({ it.path }, { it.line }, { it.id }))
         report.get().asFile.apply {
             parentFile.mkdirs()
@@ -65,21 +64,6 @@ abstract class StaleSuppressionCheck : DefaultTask() {
         }
         if (stale.isNotEmpty()) {
             throw GradleException(failureMessage(stale))
-        }
-    }
-
-    private fun readManifest(): List<Entry> {
-        val root = JsonSlurper().parse(manifest.get().asFile) as Map<*, *>
-        return (root["variants"] as List<*>).map { raw ->
-            val entry = raw as Map<*, *>
-            Entry(
-                index = (entry["index"] as Number).toInt(),
-                path = entry["path"] as String,
-                line = (entry["line"] as Number).toInt(),
-                annotation = entry["annotation"] as String,
-                id = entry["id"] as String,
-                accepts = (entry["accepts"] as List<*>).map { it as String }.toSet(),
-            )
         }
     }
 
@@ -99,7 +83,7 @@ abstract class StaleSuppressionCheck : DefaultTask() {
         return result
     }
 
-    private fun failureMessage(stale: List<Entry>): String = buildString {
+    private fun failureMessage(stale: List<StaleSuppressionManifest.Entry>): String = buildString {
         appendLine("${stale.size} suppression(s) of detekt rules no longer silence a finding:")
         stale.forEach { appendLine("  ${it.render()}") }
         appendLine()
@@ -110,20 +94,13 @@ abstract class StaleSuppressionCheck : DefaultTask() {
         )
     }
 
-    /** One suppression id of the manifest: [accepts] holds the rule ids it names, or `*` for every rule. */
-    private class Entry(
-        val index: Int,
-        val path: String,
-        val line: Int,
-        val annotation: String,
-        val id: String,
-        val accepts: Set<String>,
-    ) {
-        fun accepts(rule: String): Boolean = DetektRuleCatalogue.ALL_RULES in accepts || rule in accepts
+    /** Whether the suppression of this entry names [rule]. */
+    private fun StaleSuppressionManifest.Entry.names(rule: String): Boolean =
+        DetektRuleCatalogue.ALL_RULES in accepts || rule in accepts
 
-        fun render(): String {
-            val rules = if (DetektRuleCatalogue.ALL_RULES in accepts) "any" else accepts.sorted().joinToString(", ")
-            return "$path:$line: @$annotation(\"$id\") suppresses nothing; detekt reports no $rules finding here"
-        }
+    /** The line that reports this entry as stale. */
+    private fun StaleSuppressionManifest.Entry.render(): String {
+        val rules = if (DetektRuleCatalogue.ALL_RULES in accepts) "any" else accepts.sorted().joinToString(", ")
+        return "$path:$line: @$annotation(\"$id\") suppresses nothing; detekt reports no $rules finding here"
     }
 }
