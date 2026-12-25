@@ -81,7 +81,7 @@ class DecisionRecordPublisherEdgesTest {
             publisher.record(attempt().copy(commandId = "conflict", outcome = DecisionRecord.Outcome.Conflict(null)))
             publisher.record(
                 attempt()
-                    .copy(commandId = "failed", outcome = DecisionRecord.Outcome.Failed("IllegalStateException: no")),
+                    .copy(commandId = "failed", outcome = DecisionRecord.Outcome.Failed("IllegalStateException", "no")),
             )
 
             await().atMost(TIMEOUT).until { publisher.publishedCount() == OUTCOMES }

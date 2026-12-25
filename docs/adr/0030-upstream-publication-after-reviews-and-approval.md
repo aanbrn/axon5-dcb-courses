@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-19"
+date: "2026-12-25"
 decision-makers:
   [
     "repository author (decisions of 2026-11-25 to 2026-12-12 in the section Publication (UPS-03) of ADR-0013 and its amendments, moved by quick task 261216-ano, 2026-12-16)",
@@ -43,6 +43,8 @@ The question is which steps a text or a patch goes through before it leaves the 
   collapsed details block.
 - The prepared pull request as the answer to an approach suggestion (chosen), versus a comment that accepts, promises or
   designs a fix ahead of it.
+- A project skill for each upstream project before the first patch (chosen), versus reading the rules of the target
+  anew for each contribution.
 
 ## Decision Outcome
 
@@ -157,6 +159,17 @@ texts went to the author.
 
 ### Pull requests
 
+**The skill of the project comes first.** A project skill for an upstream project exists before work on a patch or
+pull request for it starts: before the first patch or pull request to a project, and before the next one for a project
+that already got pull requests from this repository. A lone issue, comment or forum post needs none. An existing skill
+is loaded and kept current. The author still admits each skill
+([ADR-0043](0043-project-skills-in-claude-skills-until-the-plugin-exists.md)).
+
+Why: on 2026-12-25 four misses were found in AxonIQ/AxonFramework#5338: a section on the wrong page, a text out of the
+tone of the guide, a mock in a test and lines over 120 columns. The `AGENTS.md` files of that repository hold the rule
+on mocks and the tone of the guide, its `.editorconfig` holds the line limit, and the guide itself shows which page a
+subject belongs to, and nobody had read them before the work.
+
 A pull request to an upstream project passes the same approval gate as an issue. It is prepared in a fork cloned outside
 this repository. It is judged against the upstream project's own code style and against the inspection profile that the
 upstream project commits for IntelliJ IDEA. It goes through independent review rounds and, once the base and the sync
@@ -225,8 +238,9 @@ parity with the IDE (author decisions of 2026-12-08 and 2026-12-09).
 ### Confirmation
 
 The author's approval of every text and patch is the review duty that enforces the gate. The author also confirms the
-record sections Contract and Local CodeRabbit review at that approval. No build check enforces the gate; the only check
-near it is `checkUpstreamRecords`, which requires the section Prior reports once a record leaves `open`
+record sections Contract and Local CodeRabbit review at that approval. No build check enforces the gate, and neither
+does one check that the skill of a project comes first, which the first pull request step sees to. The only check near
+the gate is `checkUpstreamRecords`, which requires the section Prior reports once a record leaves `open`
 ([ADR-0013](0013-upstream-records-and-workaround-markers.md)).
 
 ## More Information
@@ -272,3 +286,5 @@ near it is `checkUpstreamRecords`, which requires the section Prior reports once
   fresh-agent and Codex reviews live in the independent-reviews skill, and the rest in the upstream-contribution
   skill. The Prior reports content (ADR-0013) and the fields of a local CodeRabbit run entry (the record template)
   are cited, no longer restated.
+- Update of 2026-12-25 (quick task 261225-umz): the author decided on 2026-12-25 that the skill of an upstream project
+  comes before its first patch or pull request. The steps are in the upstream-contribution skill.
