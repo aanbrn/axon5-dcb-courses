@@ -8,6 +8,8 @@ files:
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/createcourse/CreateCourseSlice.kt
   - docs/adr/0039-one-normalisation-for-course-names.md
   - .planning/phases/03-command-walking-skeleton/03-VERIFICATION.md
+completed: 2026-12-25
+status: completed
 ---
 
 ## Problem
