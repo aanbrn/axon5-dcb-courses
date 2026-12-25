@@ -1,0 +1,152 @@
+--- published-before
++++ published-now
+@@ -10,57 +10,56 @@
+ 
+ ## What was broken
+ 
+-With `claude_md_assembly.mode: link` in `.planning/config.json`, `generate-claude-md` writes each linked section as an `@` import of the planning document's path from the project root, such as `@.planning/codebase/STACK.md`. It does so whether it is run directly or from `/gsd-new-project`, which passes the runtime's instruction file as `--output`, and for Claude Code that file is `.claude/CLAUDE.md`. Claude Code resolves an import against the directory of the file that holds it, so in `.claude/CLAUDE.md` the import points at `.claude/.planning/...` and loads nothing.
++With `claude_md_assembly.mode: link`, `generate-claude-md` writes `@` imports of the planning documents instead of their text, but in the default `.claude/CLAUDE.md` none of those imports loads. Each one is written as the path from the project root, such as `@.planning/codebase/STACK.md`, while Claude Code resolves an import from the directory of the file that holds it. So it looks for `.claude/.planning/...`, finds nothing, and the session starts without the project's documents.
+ 
+ ## What this fix does
+ 
+-Each import is now the path from the instruction file's directory to the document, so the default `.claude/CLAUDE.md` gets `@../.planning/<source-path>`.
++Each import is now the path from the instruction file to the document, so the default `.claude/CLAUDE.md` gets `@../.planning/codebase/STACK.md`, and Claude Code loads it. Existing files repair themselves: `--auto` regenerates a section that still holds the old import.
+ 
+-What changes against `next`, in link mode only:
+-- An instruction file in a subdirectory of the project gets one `../` per directory level: the default `.claude/CLAUDE.md`, the runtime files `.github/copilot-instructions.md` (Copilot) and `.trae/rules/rules.md` (Trae), and a deeper `claude_md_path` or `--output`, relative or absolute. A file inside `.planning/` gets `@PROJECT.md`.
+-- A link section that already holds the directory-relative import, for example an import fixed by hand as the issue describes, is no longer skipped by `--auto` as manually edited.
++**What changes, in link mode only:**
++- An instruction file in a subdirectory gets the path from its own directory. That covers the default file, the Copilot and Trae files, and any deeper `claude_md_path` or `--output`.
++- When `.claude` is a symbolic link, the path starts from the directory the link points to, because that is where Claude Code resolves it from.
++- A space in such a path is escaped, because Claude Code reads an unescaped space as the end of the import.
++- `--auto` treats the old import of the same source as generated text, in LF and CRLF files. Hand edits are still kept.
+ 
+-The project root is found among the output directory's ancestors by real path. So a symlinked or differently cased spelling of the root still counts as inside the project, and the import is written from the directory as spelled. Embed mode, every file at the project root (also a root `CLAUDE.md` that is a symlink) and every output path outside the project, such as `/dev/stdout`, keep the output of `next` byte for byte. Under `--auto`, a section that still holds the import earlier versions wrote is not taken for a hand edit and is regenerated with the new import; hand edits are still skipped.
++**What stays as on `next`:** embed mode, a file at the project root, and an output outside the project, which keeps `@.planning/...`.
+ 
+-One limit: in a file with CRLF line endings, `--auto` still skips that section, as it skips every section of a CRLF file on `next` (#7040).
++The rule is documented in the `claude_md_assembly.mode` row of `docs/CONFIGURATION.md` (also in its zh-CN and pt-BR translations) and in REQ-CMDPATH-06. The translated pages that still gave `./CLAUDE.md` as the default of `claude_md_path` now give `./.claude/CLAUDE.md`.
+ 
+-`docs/CONFIGURATION.md` (`claude_md_assembly.mode` row, also in its zh-CN and pt-BR translations) and REQ-CMDPATH-05 say which path link mode writes. Out of scope, as the triage says: #6159, #7038, #7040 and #6921.
++One existing test changes: the link-mode case of `tests/map-codebase-instruction-refresh.test.cjs` expected the old import in `.claude/CLAUDE.md` and now expects the new one.
+ 
+-Relation to #7103, which addresses #7040 in the same function:
+-- This change touches only the expected body that `--auto` compares with. The code and tests of the two pull requests merge without a conflict; the merged tree passes `tests/claude-md-path.test.cjs`, `tests/claude-md.test.cjs` and `tests/profile-output.test.cjs` (164 tests).
+-- With both merged, an old CRLF file is regenerated too.
+-- The adjacent rows of `docs/CONFIGURATION.md` conflict as text. Whichever lands second keeps both rows and should add the earlier import to the `claude_md_path` row as a third form `--auto` accepts. If #7103 lands first, the CRLF caveat of this change's changeset and REQ-CMDPATH-05 can go.
++Out of scope, as the triage says: making link mode the default (#6159), the content of embed mode (#7038) and `@` handling in agent files (#6921).
+ 
+ ## Root cause
+ 
+-`buildSectionContent` in `src/profile-output.cts` wrote `@${gen.linkPath}` with the project-root-relative path each generator returns, wherever the output file lives, and the `--auto` expected body repeated it. Link mode was added in 2b494407e (#2484), when the default output was still a root `CLAUDE.md`; the default later moved to `.claude/CLAUDE.md` in 827011b86 (#1118, for #1098).
++`buildSectionContent` in `src/profile-output.cts` wrote the document's path from the project root wherever the output file was, and the comparison under `--auto` repeated it. That was right when link mode was added in 2b494407e (#2484), because the default output was a root `CLAUDE.md`. The default moved to `.claude/CLAUDE.md` in 827011b86 (#1118), and the imports did not follow.
+ 
+ ## Testing
+ 
+ ### How I verified the fix
+ 
+-`tests/claude-md-path.test.cjs` gets a `#7037:` block of 16 tests:
+-- 10 fix tests:
+-  - the default path, with `--auto` right after changing nothing;
+-  - a file written in link mode by `next`, regenerated by `--auto` to the same bytes as a run without it;
+-  - nested and absolute `claude_md_path`;
+-  - `--output` through a symlinked spelling of the project root;
+-  - a `.claude` directory that is a link inside and outside the project;
+-  - per-block link, including `research/STACK.md`;
+-  - the copilot file;
+-  - a fast-check property over output locations inside the project, through `tests/helpers/fast-check-setup.cjs` (seed 42, 50 runs).
+-- 6 tests that pin unchanged behaviour: a root `CLAUDE.md`, also as a symlink; an output outside the project; embed mode; hand edits under `--auto`; the fallback of a section without its source.
++I checked it in three ways: regression tests that fail without the fix, Claude Code itself loading the generated file, and the full suite.
+ 
+-Against a build of `next` the 10 fix tests fail and the 6 others pass. On `next` the property's shrunk counterexample is a file one directory deep. With the fix all pass.
++**Regression tests.** `tests/claude-md-path.test.cjs` gets 19 `#7037:` tests:
++- 13 fail on the merge base with `next` and pass here:
++  - where the file lands: the default path, nested, absolute and symlinked outputs, the Copilot file, a path with a space, and a property test over output locations;
++  - link mode set for a single section;
++  - an old import that `--auto` regenerates, in LF and CRLF files.
++- 6 pass on both and pin what must not change: root files, outputs outside the project, embed mode, hand edits and the text written when a source document is missing.
+ 
+-The file now creates directory junctions, so it joins the Windows conformance tier, with its line and the reason in `tests/windows-tier-admission.tsv`.
++The test file creates directory links, so it is also added to the tests that CI runs on Windows.
+ 
+-Results (the CLI comparison ran before the merge of `next` and the macOS run before the last commit, which changes only how the tests spell expected paths; everything else on the head of this branch):
+-- The three CLAUDE.md test files pass in full (134 tests). `npm run lint` and `npm run lint:ci` pass.
+-- I ran the CLI of `next` and of this branch on the same fixtures, on macOS and in a Linux container. Embed mode (default, nested), a per-block link and link mode at a root `CLAUDE.md`, an absolute `--output` outside the project and the codex `AGENTS.md` gave identical bytes. Link mode at the default path differed only in its `@` lines.
+-- Full `npm test` in a `node:24` Linux container, with `GSD_EMITTED_BASE` pinned to the base commit as CI pins it: exit 0; summed over its 35 chunks, 67,828 tests, 67,504 pass, 0 fail, 323 skipped, 1 todo. Two runs before the last commit each failed one test in `tests/claude-local-uninstall-settings-local.test.cjs`: `hooks/dist/gsd-cursor-post-tool.js` was missing when the test ran the installer. That file passes alone and inside its chunk, and this change touches neither the installer nor the hooks.
+-- macOS `npm test`: the same 9 failures on `next` and with the fix, in tests this change does not touch.
++**Claude Code.** I generated the file in link mode and asked Claude Code 2.1.357 and 2.1.358 on macOS for a code word that only the project's own document holds:
++- plain `.claude`: loads; with the old import in the same place: does not load;
++- `.claude` linked to a directory inside the project: loads; at the head reviewed on 2026-12-23 it loaded a different file;
++- `.claude` linked to a directory outside the project: loads.
+ 
++With Claude Code I did not check Windows junctions, Linux or an interactive session.
++
++**Suites at this head:**
++- The five test files that cover the generated instruction file pass (214 tests), and so does `npm run lint:ci`.
++- The full `npm test` in a `node:24` Linux container, run as five shards: 76,055 tests pass, none fail, 409 are skipped and 1 is marked todo.
++
+ ### Regression test added?
+ 
+ - [x] Yes — added a test that would have caught this bug
+@@ -75,10 +74,10 @@
+ 
+ ### Runtimes tested
+ 
+-- [ ] Claude Code
++- [x] Claude Code
+ - [ ] Antigravity
+ - [ ] OpenCode
+-- [x] Other: the instruction files of Claude Code, Copilot and Codex, as `gsd-tools` writes them (Claude Code itself was not run)
++- [x] Other: the instruction files of Copilot and Codex, as `gsd-tools` writes them (the runtimes themselves were not run)
+ - [ ] N/A (not runtime-specific)
+ 
+ ---
+@@ -88,7 +87,7 @@
+ ```json
+ {
+   "schema": 1,
+-  "head_sha": "ecadeeb6a838df604bbce044eace06adabdfded5",
++  "head_sha": "c32bbd7d2126160e3499d8bfc17ac1d33179d2fd",
+   "tool": "npm-test",
+   "failing_first": {
+     "test": "tests/claude-md-path.test.cjs",
+@@ -97,22 +96,25 @@
+   },
+   "commands": [
+     "npm run build:lib",
+-    "node --test tests/claude-md-path.test.cjs tests/claude-md.test.cjs tests/profile-output.test.cjs",
+-    "npm run lint",
++    "node --test tests/claude-md-path.test.cjs tests/map-codebase-instruction-refresh.test.cjs tests/claude-md.test.cjs tests/profile-output.test.cjs tests/profile-pipeline.test.cjs",
+     "npm run lint:ci",
+-    "GSD_EMITTED_BASE=dabb7b4dd8e83712d8f93206510de11bdc25a797 AUDIT_BASELINE_REF=dabb7b4dd8e83712d8f93206510de11bdc25a797 npm test"
++    "GSD_EMITTED_BASE=2c12a2aa8e7b631f4368544e3575fad8d710ffe1 AUDIT_BASELINE_REF=2c12a2aa8e7b631f4368544e3575fad8d710ffe1 npm test -- --shard 1/5",
++    "GSD_EMITTED_BASE=2c12a2aa8e7b631f4368544e3575fad8d710ffe1 AUDIT_BASELINE_REF=2c12a2aa8e7b631f4368544e3575fad8d710ffe1 npm test -- --shard 2/5",
++    "GSD_EMITTED_BASE=2c12a2aa8e7b631f4368544e3575fad8d710ffe1 AUDIT_BASELINE_REF=2c12a2aa8e7b631f4368544e3575fad8d710ffe1 npm test -- --shard 3/5",
++    "GSD_EMITTED_BASE=2c12a2aa8e7b631f4368544e3575fad8d710ffe1 AUDIT_BASELINE_REF=2c12a2aa8e7b631f4368544e3575fad8d710ffe1 npm test -- --shard 4/5",
++    "GSD_EMITTED_BASE=2c12a2aa8e7b631f4368544e3575fad8d710ffe1 AUDIT_BASELINE_REF=2c12a2aa8e7b631f4368544e3575fad8d710ffe1 npm test -- --shard 5/5"
+   ],
+   "full_suite": {
+-    "command": "npm test",
++    "command": "npm test, as shards 1/5 to 5/5",
+     "result": "passed",
+-    "passed": 69047,
++    "passed": 76055,
+     "failed": 0
+   },
+   "environment": {
+     "os": "Debian GNU/Linux 12 (bookworm), node:24 Docker image",
+     "node": "v24.24.0"
+   },
+-  "output_excerpt": "    ok 2 - CRLF and LF of the same logical content count identically (\\#683)\n      ---\n      duration_ms: 0.660463\n      type: 'test'\n      ...\n    # Subtest: multibyte characters count as their UTF-8 byte length\n    ok 3 - multibyte characters count as their UTF-8 byte length\n      ---\n      duration_ms: 0.449586\n      type: 'test'\n      ...\n    # Subtest: empty file counts as zero bytes\n    ok 4 - empty file counts as zero bytes\n      ---\n      duration_ms: 0.380294\n      type: 'test'\n      ...\n    # Subtest: throws on a missing file (no silent zero)\n    ok 5 - throws on a missing file (no silent zero)\n      ---\n      duration_ms: 0.524671\n      type: 'test'\n      ...\n    1..5\nok 432 - lfByteCount\n  ---\n  duration_ms: 4.311946\n  type: 'suite'\n  ...\n# Subtest: listWorkflowStems / measureWorkflows\n    # Subtest: lists only .md stems, sorted, without extension\n    ok 1 - lists only .md stems, sorted, without extension\n      ---\n      duration_ms: 1.415385\n      type: 'test'\n      ...\n    # Subtest: does not recurse into subdirectories (modes/templates excluded)\n    ok 2 - does not recurse into subdirectories (modes/templates excluded)\n      ---\n      duration_ms: 0.87259\n      type: 'test'\n      ...\n    # Subtest: measureWorkflows keys by <stem>.md with LF byte sizes\n    ok 3 - measureWorkflows keys by <stem>.md with LF byte sizes\n      ---\n      duration_ms: 0.469837\n      type: 'test'\n      ...\n    # Subtest: canonical WORKFLOWS_DIR resolves to a real directory with workflows\n    ok 4 - canonical WORKFLOWS_DIR resolves to a real directory with workflows\n      ---\n      duration_ms: 81.184927\n      type: 'test'\n      ...\n    1..4\nok 433 - listWorkflowStems / measureWorkflows\n  ---\n  duration_ms: 84.300657\n  type: 'suite'\n  ...\n1..433\n# tests 4923\n# suites 398\n# pass 4910\n# fail 0\n# cancelled 0\n# skipped 13\n# todo 0\n# duration_ms 173861.415993\nrun-tests: chunk 35/35 completed in 174286ms\nrun-tests: temp sweep after chunk 35/35 \u2014 removed 2 leaked entries"
++  "output_excerpt": "# tests 2727\n# suites 438\n# pass 2727\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 129852.762799\nrun-tests: chunk 7/7 completed in 130531ms\nrun-tests: temp sweep after chunk 7/7 — removed 1 leaked entry"
+ }
+ ```
+ 
+@@ -133,7 +135,3 @@
+ None
+ 
+ _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+-
+-
+-
+-
