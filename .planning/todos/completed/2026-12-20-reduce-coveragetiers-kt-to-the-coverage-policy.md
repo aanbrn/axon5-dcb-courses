@@ -12,6 +12,8 @@ files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:264
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:297
   - build-logic/src/main/kotlin/courses.coverage.gradle.kts:12-16
+completed: 2026-12-25
+status: completed
 ---
 
 ## Problem
