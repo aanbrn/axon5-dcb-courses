@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-24T16:39:19.378Z"
+last_updated: "2026-12-24T23:45:05.596Z"
 last_activity: 2026-12-24
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: cde864f1126f3c4e953a6707c6a29639fb82fb7f
+state_head: 283fa72bafeac197aba887c340aef7f2ac459ddd
 progress:
   total_phases: 13
   completed_phases: 3
@@ -621,6 +621,8 @@ Recent decisions affecting current work:
 | 359 | Record the GSD merges for #7107 and #7162 of 2026-12-24 in UP-0027 and UP-0031 | 2026-12-24 | f684018a | — |
 | 261224-uyu | Move the shell lexer out of ask-governed-merge.sh and wrap the worktree discovery of ask-governed-edit.sh (work plan unit D6) | 2026-12-24 | 08d7a30f | [261224-uyu-move-the-shell-lexer-out-of-ask-governed](./quick/261224-uyu-move-the-shell-lexer-out-of-ask-governed/) |
 | 261224-uh3 | Point the Renovate Maven lookups at the Maven Central mirror of ADR-0016 | 2026-12-24 | cde864f1 | [261224-uh3-point-the-renovate-maven-lookups-at-the-](./quick/261224-uh3-point-the-renovate-maven-lookups-at-the-/) |
+| 362 | Record the approval of detekt pull request 9993 by cortinico in UP-0035 | 2026-12-25 | d6af0163 | — |
+| 363 | Record the maintainer's fix of GSD 7219 in UP-0034 and close work plan unit UG8 | 2026-12-25 | 283fa72b | — |
 
 ## Deferred Items
 

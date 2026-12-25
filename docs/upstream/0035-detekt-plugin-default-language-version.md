@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/detekt/detekt/issues/9992", "https://github.com/detekt/detekt/pull/9993"]
 reported: "2026-12-14"
-updated: "2026-12-20"
+updated: "2026-12-25"
 ---
 
 # UP-0035: detekt's Gradle plugin analyses at detekt's own Kotlin version when the build sets none
@@ -989,6 +989,18 @@ request (https://github.com/detekt/detekt/pull/9993#issuecomment-7723002002, wit
 re-request of the review failed with HTTP 404, because a contributor from a fork cannot request reviewers; the
 `@3flex` mention of the reply notifies the maintainer instead. Waiting for the maintainer's answer, which also decides
 the pending todo on the hidden CLI error.
+
+### Approval of 2026-12-24
+
+On 2026-12-16T21:24:13Z the maintainer `3flex` wrote to the maintainer `cortinico` that he would review again when he
+had a chance, or that another maintainer could look if it was urgent
+(https://github.com/detekt/detekt/pull/9993#issuecomment-7786255964). On 2026-12-24T20:26:05Z `cortinico` approved
+`a0e5d001b7`: the code looks good, the blast radius is limited, and the fix can
+be merged and included in the next alpha (https://github.com/detekt/detekt/pull/9993#pullrequestreview-6500760192).
+
+The changes requested by `3flex` on 2026-12-14 still stand, so the pull request is blocked from merging with every check
+green. Nobody has answered the question about the hidden CLI error, so its todo keeps waiting. The next step is the
+maintainers' merge, and no reply from this side is needed.
 
 ## Possible follow-up
 
