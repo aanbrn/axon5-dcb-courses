@@ -83,6 +83,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - `org.postgresql:postgresql` - JDBC driver, used only by the component test of `PostgresEnvironment`
 - `ch.qos.logback:logback-classic` - test runtime logging (`backend/command-service/src/*Test/resources/logback-test.xml`).
 - `com.lemonappdev:konsist` - architecture rule engine and catalogue generator (`:architecture-rules`, `:code-rules`).
+- `org.jetbrains.kotlin:kotlin-compiler-embeddable` - front end of the suppression checks (`:code-rules`, build-logic).
 - `dev.detekt:detekt-core` - non-transitive `architectureTestRuntimeOnly` jar for the detekt-suppression rule
 - `org.testcontainers:testcontainers` - also used by `:doctor` (`tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt`)
 

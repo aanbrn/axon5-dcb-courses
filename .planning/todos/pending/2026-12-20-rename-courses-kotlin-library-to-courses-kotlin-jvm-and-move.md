@@ -4,10 +4,10 @@ title: Rename courses.kotlin-library to courses.kotlin-jvm and move its gates ou
 area: tooling
 severity: minor
 files:
-  - build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:64-177
+  - build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:64-192
   - build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:74
-  - build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:179-220
-  - build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:189
+  - build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:194-235
+  - build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:204
   - tooling/doctor/build.gradle.kts:2
   - build-logic/src/main/kotlin/courses.test-suites.gradle.kts:5
   - governance/governed-paths.txt:221
@@ -17,8 +17,8 @@ files:
 
 `courses.kotlin-library` is applied to applications and tools too (`tooling/doctor/build.gradle.kts:2`,
 `courses.test-suites.gradle.kts:5`), so "library" does not state its purpose (question 4 of ADR-0029). It also owns two
-gates with their own reasons to change: the stale-suppression mechanism of `checkStaleSuppressions` (`:64-177`, task at
-`:74`) and `checkTestFixtures` (`:179-220`, task at `:189`) (question 1). ADR-0029 audit T-66.
+gates with their own reasons to change: the stale-suppression mechanism of `checkStaleSuppressions` (`:64-192`, task at
+`:74`) and `checkTestFixtures` (`:194-235`, task at `:204`) (question 1). ADR-0029 audit T-66.
 
 ## Solution
 

@@ -10,7 +10,7 @@ context: approved by the author on 2026-12-20; built from every pending todo and
 
 - Stages ran one after another until 2026-12-22. From then on, the author asked to run them as parallel lanes while
   the usage limits are doubled (until 2027-01-03), following the Parallel work section of the orchestrate-gsd skill.
-- Unit G0 (Spring Boot 4.2.0, Renovate PR 27) is dropped: the author held Spring Boot until 4.2.1 (`renovate.json5`), so it is a wait whose trigger is the release of 4.2.1 past the cooldown. Stage G starts with G1.
+- Unit G0 (Spring Boot 4.2.0, Renovate PR 27) is dropped: the author held Spring Boot until 4.2.1 (`renovate.json5`), so it is a wait whose trigger is the release of 4.2.1 past the cooldown, which ends on 2026-12-25 at 02:21 UTC. Stage G starts with G1.
 - H2 (the UP-0015 reproduction) has a budget of about 1M tokens; a reproduction not found within it is recorded as the result.
 - G1 may need an ADR-0024 amendment, which the author decides during the unit.
 - The licence question to the maintainers of feature-sliced/skills joins stage A as a draft with the reviews of `independent-reviews`, beside A2.
@@ -53,7 +53,7 @@ Conventions of this plan:
 | A. Process rules for every later quick task | A1-A2 | 0 (agreed items 3, 4) | 1.1M |
 | B. Agent skills survey | B1 | 1 | 2.5M |
 | C. Skill set and agent rule owners | C1-C9 | 19 | 7.2M |
-| D. Lint, hook and repository scripts | D1-D6 | 14 | 5.3M |
+| D. Lint, hook and repository scripts | D1-D7 | 15 | 6.0M |
 | E. Build logic | E1-E13 | 29 | 11.2M |
 | F. ADRs and pages for people | F1-F11 | 23 | 9.5M |
 | G. Spring Boot update and command-service code | G0-G12, G7a | 23 | 10.5M |
@@ -84,7 +84,8 @@ the same time.
 **A0. Merge Renovate PR 229 (renovate 45.31.0)** — done: `gh pr view 229` reports `MERGED`. Remaining step: check the
 main CI run after that merge is green (memory "Check main CI after merge"). ~0.02M.
 
-**A1. Quick: `--validate` as the rule, plan checker on Sonnet, Renovate notes say "Ask Claude Code"** (agreed item 3)
+**A1. Quick: `--validate` as the rule, plan checker on Sonnet, Renovate notes say "Ask Claude Code"** (agreed item 3) —
+done on 2026-12-20: quick task 261220-ovo
 
 - Todos: none (agreed item). Three parts: (a) a Working Rule in `.claude/CLAUDE.md` (outside the GSD markers) and a step
   in `orchestrate-gsd` that every quick task and batch runs with `--validate` and that its description names the end
@@ -102,7 +103,8 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
   outcome; the survey's own quick task then runs under the new rule and the cheaper checker.
 - ~0.7M.
 
-**A2. Draft the GSD upstream feature request for a `quick --validate` config default** (agreed item 4)
+**A2. Draft the GSD upstream feature request for a `quick --validate` config default** (agreed item 4) — done on
+2026-12-20: published as open-gsd/gsd-core#7297 and recorded as UP-0036; the pull request is unit UG7
 
 - Steps: search open-gsd/gsd-core first, draft through `upstream-contribution` and `writing-for-readers`, fact pass,
   Codex second opinion and cold reader through `independent-reviews` (Opus), author approval before publishing. After
@@ -112,7 +114,8 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 
 ### Stage B. Agent skills survey
 
-**B1. Quick (with author checkpoint): Survey agent skills with an architecture track and A/B trials**
+**B1. Quick (with author checkpoint): Survey agent skills with an architecture track and A/B trials** — done on
+2026-12-21: quick tasks 261220-rqq and 261221-9zi
 
 - Todo: "Survey agent skills with an architecture track and A/B trials".
 - Scope additions from this plan: compare every project skill that stage C renames, splits or creates
@@ -128,7 +131,7 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 
 ### Stage C. Skill set and agent rule owners
 
-**C1. Quick: Make .gitignore the one list of tracked project skills**
+**C1. Quick: Make .gitignore the one list of tracked project skills** — done on 2026-12-21: quick task 261221-ccr
 
 - Files: `.gitignore`, `scripts/doctor.sh`, `scripts/test-doctor.sh`, a new check (a lint step in `scripts/lint.sh` with
   `scripts/test-lint.sh`, or a build-logic governance task). Depends on B1. Size M. Label (doctor.sh, lint.sh or
@@ -136,13 +139,15 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 - Why before C2: the rename's own todo depends on it ("it shrinks the ripple"); renaming first would edit the doctor
   regex that C1 then deletes.
 
-**C2. Quick: Rename the verify-touched-modules skill to verify-before-commit** (agreed item 2)
+**C2. Quick: Rename the verify-touched-modules skill to verify-before-commit** (agreed item 2) — done on 2026-12-21:
+quick task 261221-f3l
 
 - Files: `.claude/skills/verify-touched-modules/` → `verify-before-commit/`, `.gitignore`, ADR-0043,
   `.planning/REQUIREMENTS.md` (AIDEV-02/03), `.planning/config.json` + policy (`agent_skills`), every citing skill and
   plan template, `.planning/codebase/*.md` **[map]**, regen. Depends on C1, B1. Size M. Label (config). ~0.6M.
 
-**C3. Batch (6 items, 7 todos): skill texts and back links**
+**C3. Batch (6 items, 7 todos): skill texts and back links** — done on 2026-12-21: quick batch 261221-htk (quick tasks
+261221-htl to 261221-htq)
 
 - Items:
   1. "Stop restating the scope of each admitted skill in ADR-0043" — `docs/adr/0043-...md` (before C5, C7, C8 add
@@ -157,7 +162,8 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
   6. "Drop the link back to the README from .github/SECURITY.md" — `.github/SECURITY.md`.
 - Depends on C2 (B1 for items 2-4: the survey may replace those skills). Size 6×S. Label (`.github/`). ~1.8M.
 
-**C4. Quick (3 todos, same four files): verification, waiting and suppression rule owners**
+**C4. Quick (3 todos, same four files): verification, waiting and suppression rule owners** — done on 2026-12-21: quick
+task 261221-k4z
 
 - Todos: "Make the pre-commit verification skill the one owner of its rules", "Make .claude/CLAUDE.md the one owner of
   the waiting rule", "Make ADR-0035 the cited owner of the suppression rule".
@@ -167,39 +173,43 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 - Why one quick: all three rewrite the same CLAUDE.md rules, the same skill and the same map lines.
 - Depends on C2. Size 3×S. No label. ~0.7M.
 
-**C4a. Quick: a skill never cites a rule of .claude/CLAUDE.md** (added 2026-12-21 by the author's decision)
+**C4a. Quick: a skill never cites a rule of .claude/CLAUDE.md** (added 2026-12-21 by the author's decision) — done on
+2026-12-21: quick task 261221-nx7
 
 - Todo: "A skill never cites a rule of .claude/CLAUDE.md". The rule in its owner ADR, the rule citations in
   `orchestrate-gsd` and `reconcile-knowledge` reworded, and a lint step that fails on a new one.
 - Depends on C4 (261221-k4z drops its own planned citation in `update-dependencies`). Before C5 and C8, which then
   start from skills without back references. Size M. No label unless `scripts/lint.sh` is governed.
 
-**C5. Quick: Move the steps of adding a project skill into add-project-skill**
+**C5. Quick: Move the steps of adding a project skill into add-project-skill** — done on 2026-12-21: quick task
+261221-q5e
 
 - Files: `.claude/skills/reconcile-knowledge/SKILL.md`, new `.claude/skills/add-project-skill/`, `.gitignore`,
   ADR-0043, `.planning/config.json` + policy, regen. Depends on C1, C3. Size M. Label. ~0.6M.
 
-**C6. Quick: Check that every project skill is assigned to agents or kept for the main session**
+**C6. Quick: Check that every project skill is assigned to agents or kept for the main session** — done on 2026-12-21:
+quick task 261221-tz3
 
 - Files: a new check (build-logic governance task or lint step) with its test, the main-session-only list with reasons,
   `.claude/skills/add-project-skill/SKILL.md` (assignment step, both files of ADR-0004), `.planning/config.json` +
   policy (review of current assignments), `docs/tooling.md` (skill-adding note), ADR-0014/0043 citations.
 - Depends on C5, B1. Before C7/C8, so every renamed or new skill is checked. Size M. Label. Qodana if build-logic. ~0.6M.
 
-**C7. Quick (2 todos, same procedure and files): two skill renames**
+**C7. Quick (2 todos, same procedure and files): two skill renames** — done on 2026-12-21: quick task 261221-vds
 
 - Todos: "Rename the complete-hand-made-pull-request skill to handle-outside-pull-request", "Rename the
   codebase-map-citations skill to write-codebase-map".
 - Files: both skill directories, `.gitignore`, ADR-0043, `.planning/config.json` + policy (`gsd-codebase-mapper`),
   every citing skill and map document **[map]**, regen. Depends on C5, C6. Size 2×M. Label. ~0.7M.
 
-**C8. Quick: Split shipping, CI triage and outside changes out of orchestrate-gsd**
+**C8. Quick: Split shipping, CI triage and outside changes out of orchestrate-gsd** — done on 2026-12-22: quick task
+261222-d53
 
 - Files: `orchestrate-gsd/SKILL.md`, three new skills, `handle-outside-pull-request/SKILL.md`,
   `update-dependencies/SKILL.md:17-19`, `.gitignore`, ADR-0043, `.planning/config.json` + policy, regen.
 - Depends on C5, C6, C7, A1 (A1's step stays in orchestrate-gsd). Size L. Label. ~0.9M.
 
-**C9. Quick (2 todos, both rewrite map documents and regenerate CLAUDE.md)**
+**C9. Quick (2 todos, both rewrite map documents and regenerate CLAUDE.md)** — done on 2026-12-22: quick task 261222-gpi
 
 - Todos: "Drop the routing line and restated decisions from .claude/CLAUDE.md", "Name catalog keys and pin files
   instead of versions in map documents".
@@ -209,12 +219,14 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 
 ### Stage D. Lint, hook and repository scripts
 
-**D1. Quick: Write the CLAUDE.md section map and marker grammar in one sourced file**
+**D1. Quick: Write the CLAUDE.md section map and marker grammar in one sourced file** — done on 2026-12-22: quick task
+261222-jvr
 
 - Files: new `scripts/lib/claude-md-sections.sh`, `scripts/lint.sh`, `scripts/governance/deny-claude-md-managed-edit.sh`,
   their tests. Depends on C9 (last CLAUDE.md layout change of stage C). Size M. Label. ~0.6M.
 
-**D2. Quick: Reduce scripts/lint.sh to a launcher of separate check scripts**
+**D2. Quick: Reduce scripts/lint.sh to a launcher of separate check scripts** — done on 2026-12-22: quick task
+261222-n01
 
 - Files: `scripts/lint.sh`, new `scripts/lint/latin-script.sh`, `claude-md.sh`, `link-cycles.sh` with tests,
   `scripts/test-lint.sh`, `.github/workflows/ci.yml:457-458` (Lint job reads `--print-tools`). Depends on D1. Size L.
@@ -233,7 +245,8 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 - Why one quick: all three edit the same lint layout and the same section of `docs/tooling.md`.
 - Depends on D2. Size 3×S. Label. ~0.7M.
 
-**D4. Batch (6 items): independent script cohesion fixes**
+**D4. Batch (6 items): independent script cohesion fixes** — done on 2026-12-23: quick batch 261223-cbb (quick tasks
+261223-cbc to 261223-cbg) and quick task 261223-ksh
 
 - Items:
   1. "Share GSD installation facts and the main-checkout root in one helper" — new `scripts/lib/gsd.sh`, `scripts/lint.sh`
@@ -250,21 +263,30 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 - Disjointness: only item 4 edits `docs/tooling.md` and `governed-paths.txt`; only item 1 edits lint and doctor.
 - Depends on D3. Label (scripts/governance, `.github/`, `.claude/settings.json`, renovate.json5, doctor.sh). ~1.8M.
 
-**D5. Quick: Split hook-common.sh into a hook protocol and the governed-path part**
+**D5. Quick: Split hook-common.sh into a hook protocol and the governed-path part** — done on 2026-12-23: quick tasks
+261223-ksx and 261223-mxv
 
 - Files: `scripts/governance/hook-common.sh` → `hook-protocol.sh` + governed part, `deny-claude-md-managed-edit.sh`,
   `ask-governed-merge.sh`, `ask-governed-edit.sh`, hook tests. Depends on D1, D4. Size M. Label. ~0.6M.
 
-**D6. Quick (2 todos, both governed hooks on the new protocol)**
+**D6. Quick (2 todos, both governed hooks on the new protocol)** — done on 2026-12-24: quick task 261224-uyu
 
 - Todos: "Move the shell lexer out of ask-governed-merge.sh", "Wrap the worktree discovery of ask-governed-edit.sh in a
   function".
 - Files: `scripts/governance/ask-governed-merge.sh`, new `shell-lexer.sh` with tests, `ask-governed-edit.sh`, hook tests.
 - Depends on D5. Size M+S. Label. ~0.7M.
 
+**D7. Quick: Give the pull request title rule one owner and a check** (added 2026-12-23 by the author's decision) — done on 2026-12-25: quick task 261225-9th put the rule in ADR-0049 and checks the title in the governance job
+
+- Todo: "Give the pull request title rule one owner and a check" (seven quick-task pull requests, #271 to #279, merged
+  without a Conventional Commits type).
+- Files: the owning ADR, `.claude/skills/ship-pull-request/SKILL.md`, `scripts/governance/check-pr.sh` or a lint step
+  with its shell test, `.github/workflows/governance.yml` if the check reads the title there.
+- Depends on: nothing. Size M. Label. ~0.7M.
+
 ### Stage E. Build logic
 
-**E1. Quick: Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests**
+**E1. Quick: Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests** — done on 2026-12-22: quick task 261222-nt3 did not reproduce the failures and runs every fixture build with `--no-watch-fs` as an unproven mitigation
 
 - Files: `build-logic/src/functionalTest/.../GeneratedFileCheckFunctionalTest.kt`, `AskRulesCheckHooksFunctionalTest.kt`,
   possibly fixtures. First, because every later build-logic unit runs `functionalTest` and a flaky gate hides failures.
@@ -279,7 +301,7 @@ in the root package.
   `documents`, `compose`, `formatting`), the convention plugins' imports, functional tests. Depends on E1. Size M.
   Label (buildlogic/governance, coverage, plugins). Qodana. ~0.6M.
 
-**E3. Quick (2 todos, probe first): Kotlin compiler front end and the stale-suppression manifest**
+**E3. Quick (2 todos, probe first): Kotlin compiler front end and the stale-suppression manifest** — done on 2026-12-25: quick task 261223-nj3 reads suppressions through the compiler front end in build-logic and `:code-rules`, and gives the manifest, the sites and the rule catalogue one owner each
 
 - Todos: "Replace the hand-written Kotlin lexers with the Kotlin compiler front end", "Share one manifest type between
   the stale-suppression tasks" (its todo says coordinate; both change the variants task).
@@ -439,8 +461,8 @@ page they cite. Depends on F1, F6 (the split records), F10. Size M. ~0.5M.
 
 ### Stage G. Spring Boot update and command-service code
 
-**G0. Renovate PR 27 (Spring Boot 4.2.0)** through `update-dependencies`: checks green, author approval, merge, main CI.
-Placed here so the backend refactors and Phase 4 run on the final stack. ~0.4M.
+**G0. Renovate PR 27 (Spring Boot 4.2.0)** through `update-dependencies` — done on 2026-12-25: PR 27 was closed, because
+PR 231 skipped 4.2.0, and Renovate PR 307 took Spring Boot 4.2.1 together with the removal of the skip rule.
 
 **G1. Quick: Remove the workarounds of UP-0018, UP-0021 and UP-0026** — `retry/`, `CommandServiceConfigurationEnhancer.kt`,
 the three UP records, ADR-0024 amendment (author approval checkpoint if Axon's retry chain returns). Depends on G0.
@@ -606,10 +628,14 @@ author's approval before anything is published.
 
 - Todo: "Implement the GSD section fingerprint after PR 7103 merges" (condition met on 2026-12-16).
 - Scope: the pull request that the ruling of 2026-12-15 approved, as
-  `docs/upstream/0034-gsd-claude-md-section-fingerprint.md` records it, built on the fix of #7040 now in `next`.
+  `docs/upstream/0034-gsd-claude-md-section-fingerprint.md` records it, built on the fixes of #7040 and #7119 now in
+  `next` (#7119 by the maintainer's #7367, merged on 2026-12-23, which changes the shared write).
 - Files: the clone, UP-0034. Depends on: nothing. Size L. No label. ~1.5M.
 
-**UG3. Quick: Send the fix pull request for open-gsd/gsd-core#7119**
+**UG3. Quick: Send the fix pull request for open-gsd/gsd-core#7119** — done by the maintainer on 2026-12-23: trek-e
+opened [open-gsd/gsd-core#7367](https://github.com/open-gsd/gsd-core/pull/7367) for #7119 and merged it into `next` the
+same day, so our pull request is not needed and its todo is closed; recorded in UP-0028
+(`docs/upstream/0028-gsd-markdown-write-changes-fenced-blocks.md`), which waits for a GSD release that contains it
 
 - Todo: "Send the GSD fix PR for 7119 fenced-block blank lines".
 - Scope: the Agent Brief behavior as `docs/upstream/0028-gsd-markdown-write-changes-fenced-blocks.md` records it, with
@@ -620,13 +646,16 @@ author's approval before anything is published.
 **UG4. Quick: Send the fix pull request for open-gsd/gsd-core#7129** — done by the maintainer on 2026-12-23: trek-e
 opened [open-gsd/gsd-core#7353](https://github.com/open-gsd/gsd-core/pull/7353) for #7129, so our pull request is not
 needed and its todo is closed; recorded in UP-0029 (`docs/upstream/0029-gsd-claude-md-special-output-target.md`), which
-waits for #7353 to merge and ship
+waits for a GSD release that contains #7353, merged on 2026-12-24
 
 - Todo: "Send the GSD fix PR for 7129 special output targets".
 - Scope: as `docs/upstream/0029-gsd-claude-md-special-output-target.md` records it, proven on macOS and Linux.
 - Files: the clone, UP-0029. Depends on: UG3 published, the order of the todos. Size M. No label. ~0.8M.
 
-**UG5. Quick: Send the fix pull request for open-gsd/gsd-core#7107**
+**UG5. Quick: Send the fix pull request for open-gsd/gsd-core#7107** — done by the maintainer on 2026-12-23: trek-e
+opened [open-gsd/gsd-core#7379](https://github.com/open-gsd/gsd-core/pull/7379) for #7107, so our pull request is not
+needed and its todo is closed; recorded in UP-0027 (`docs/upstream/0027-gsd-map-codebase-claude-md-not-refreshed.md`),
+which waits for #7379 to merge and ship
 
 - Todo: "Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh".
 - Scope: the ruling of 2026-12-12 as `docs/upstream/0027-gsd-map-codebase-claude-md-not-refreshed.md` records it.
@@ -637,7 +666,8 @@ waits for #7353 to merge and ship
 
 - Todo: "Resume the GSD embed-mode fix PR after 7103 and 7127 merge".
 - Scope: the contract first, then the paused branch, as `docs/upstream/0023-gsd-claude-md-embed-mode-drops-content.md`
-  records it.
+  records it. The maintainer chose option (ii), the full block-aware summary, on 2026-12-23, and the fix of #7119 that
+  lets fenced blocks be kept whole is in `next` (#7367).
 - Files: the clone, UP-0023. Depends on: #7127 merged (Waits), after UG1 answers its review of 2026-12-23. Size L. No
   label. ~1.2M.
 
@@ -650,7 +680,10 @@ waits for #7353 to merge and ship
   #7070, which change `src/init.cts`.
 - Files: the clone, UP-0036. Depends on: nothing. Size M. No label. ~0.9M.
 
-**UG8. Quick: Send the fix pull request for open-gsd/gsd-core#7219**
+**UG8. Quick: Send the fix pull request for open-gsd/gsd-core#7219** — done by the maintainer on 2026-12-24: trek-e
+opened [open-gsd/gsd-core#7451](https://github.com/open-gsd/gsd-core/pull/7451) for #7219 and merged it into `next` the
+same day, so our pull request is not needed; recorded in UP-0034
+(`docs/upstream/0034-gsd-claude-md-section-fingerprint.md`), which waits for a GSD release that contains it
 
 - Scope: the triage decision and the acceptance criteria of 2026-12-22 as
   `docs/upstream/0034-gsd-claude-md-section-fingerprint.md` records them; the decision makes it independent of #7206.
@@ -671,6 +704,7 @@ waits for #7353 to merge and ship
 | The keep-on-mismatch proposal of UP-0034 (without `--auto`, keep a section whose fingerprint does not match) | The maintainers' review of the fingerprint pull request of UG2 |
 | G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22 and triaged on 2026-12-23 for Release 5.6.0 with no question to answer (UP-0037): an Axoniq Framework release that contains the fix, by the Removal criteria of UP-0037 |
 | H2 UP-0015 forum topic | Published as Axoniq forum topic 6872 on 2026-12-22: Axoniq's answer on topic 6872 |
+| Check the GSD records whose fixes wait for a GSD release | Renovate proposes a GSD release in `governance/gsd-version` that contains the fix of UP-0025, UP-0027, UP-0028, UP-0029, UP-0031, UP-0033 or the #7219 part of UP-0034 |
 
 The GSD pull requests are the units of the section "Upstream units for GSD", and once one is published its maintainers'
 review becomes a row here.

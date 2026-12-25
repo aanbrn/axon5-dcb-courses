@@ -4,7 +4,7 @@ title: Give the shell tests one isolation harness and reject an inherited PATH
 area: testing
 severity: minor
 files:
-  - .claude/CLAUDE.md:484-491
+  - .claude/CLAUDE.md:485-493
   - scripts/lint/shell-tests-and-isolation.sh
   - scripts/lint/test-shell-tests-and-isolation.sh:68
   - scripts/lint/test-shell-tests-and-isolation.sh:126
@@ -16,7 +16,7 @@ files:
 
 ## Problem
 
-The Build Rules (`.claude/CLAUDE.md:484-491`) say that a shell test starts every repository script with `env -i` and a
+The Build Rules (`.claude/CLAUDE.md:485-493`) say that a shell test starts every repository script with `env -i` and a
 `PATH` of the fakes first and then a directory of links to the real tools. On 2026-12-23 these tests still put the
 caller's `PATH` into that environment (`PATH="$PATH"` or `PATH="<fakes>:$PATH"`):
 

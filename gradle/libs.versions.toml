@@ -12,7 +12,7 @@ cyclonedx = "3.6.1"
 foojay = "1.0.0"
 junit = "6.1.3"
 kotest = "6.2.7"
-spring-boot = "4.1.3"
+spring-boot = "4.2.1"
 # Shared by the Axon Framework and Axoniq Framework BOMs, which release together.
 axon = "5.4.3"
 testcontainers = "2.0.5"
@@ -104,6 +104,10 @@ konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 # The core library only, no JUnit engine of its own: JUnit stays the one test runner (TEST-14).
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
+# The compiler front end, which finds the suppression annotations of the stale-suppression gate. build-logic has no
+# `:platform`, so the entry names the version itself. In the main build the Kotlin BOM of `:platform` aligns it to the
+# same version, and Renovate's `kotlin` group updates it together with the compiler.
+kotlin-compiler-embeddable = { module = "org.jetbrains.kotlin:kotlin-compiler-embeddable", version.ref = "kotlin" }
 logback-classic = { module = "ch.qos.logback:logback-classic" }
 
 [plugins]

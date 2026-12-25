@@ -105,6 +105,9 @@ class StaleSuppressionCheckFunctionalTest {
                 "lib/src/main/kotlin/fixture/Stale.kt:2: @Suppress(\"MatchingDeclarationName\")",
                 "lib/src/main/kotlin/fixture/Inactive.kt:7: @Suppress(\"RedundantVisibilityModifier\")",
                 "lib/src/main/kotlin/fixture/Legacy.kt:7: @SuppressWarnings(\"TooGenericExceptionCaught\")",
+                "lib/src/main/kotlin/fixture/Grouped.kt:7: @Suppress(\"TooGenericExceptionCaught\")",
+                "lib/src/main/kotlin/fixture/Grouped.kt:11: @Suppress(\"style\")",
+                "lib/src/main/kotlin/fixture/Grouped.kt:15: @kotlin.Suppress(\"TooGenericExceptionCaught\")",
                 "lib/src/test/kotlin/fixture/Excluded.kt:6: @Suppress(\"UndocumentedPublicFunction\")",
             )
     }
@@ -180,6 +183,7 @@ class StaleSuppressionCheckFunctionalTest {
             }
             """,
         )
+        writeNeededWrappedForms()
         source(
             "lib/src/main/kotlin/fixture/Matching.kt",
             """
@@ -189,6 +193,62 @@ class StaleSuppressionCheckFunctionalTest {
 
             /** The only declaration of a file that has another name. */
             class Other
+            """,
+        )
+    }
+
+    /**
+     * Writes needed suppressions in array forms and under a rule-set id, next to mentions in a multi-dollar string, in
+     * a nested comment and after a backticked name with an apostrophe.
+     */
+    private fun GradleFixture.writeNeededWrappedForms() {
+        source(
+            "lib/src/main/kotlin/fixture/Wrapped.kt",
+            """
+            package fixture
+
+            /** Needed suppressions that need the parser of the compiler. */
+            class Wrapped {
+                /** Runs [action] and wraps its failure. */
+                @[Suppress("TooGenericExceptionCaught")]
+                fun grouped(action: () -> Unit) {
+                    try {
+                        action()
+                    } catch (e: Exception) {
+                        throw IllegalStateException("The action failed.", e)
+                    }
+                }
+
+                /** Runs [action] and wraps its failure. */
+                @Suppress("exceptions")
+                fun ruleSet(action: () -> Unit) {
+                    try {
+                        action()
+                    } catch (e: Exception) {
+                        throw IllegalStateException("The action failed.", e)
+                    }
+                }
+
+                /** A mention in a multi-dollar string. */
+                val template: String = $$"A $ before @Suppress(\"TooGenericExceptionCaught\")"
+
+                /* A nested /* comment with @Suppress("TooGenericExceptionCaught") */ that goes on. */
+
+                /** Returns [value]. */
+                @Suppress("FunctionNaming")
+                fun `keeps the author's value`(value: Int): Int = value // @Suppress("TooGenericExceptionCaught")
+            }
+            """,
+        )
+        source(
+            "lib/src/main/kotlin/fixture/Grouping.kt",
+            """
+            @file:[Suppress("MatchingDeclarationName")]
+
+            package fixture
+
+            /** The only declaration of a file that has another name, under an array form. */
+            class Another
             """,
         )
     }
@@ -238,6 +298,32 @@ class StaleSuppressionCheckFunctionalTest {
             """,
         )
         writeInactiveCases()
+        writeFormCases()
+    }
+
+    /** Writes stale suppressions in an array form, under a rule-set id and in a named array. */
+    private fun GradleFixture.writeFormCases() {
+        source(
+            "lib/src/main/kotlin/fixture/Grouped.kt",
+            """
+            package fixture
+
+            /** Stale suppressions in three more forms. */
+            class Grouped {
+                /** Returns [value] plus one. */
+                @[Suppress("TooGenericExceptionCaught")]
+                fun grouped(value: Int): Int = value + 1
+
+                /** Returns [value] plus one. */
+                @Suppress("style")
+                fun ruleSet(value: Int): Int = value + 1
+
+                /** Returns [value] plus one. */
+                @kotlin.Suppress(names = ["TooGenericExceptionCaught"])
+                fun named(value: Int): Int = value + 1
+            }
+            """,
+        )
     }
 
     /** Writes the stale suppressions of a matching file name, an inactive rule and an excluded rule. */
@@ -303,6 +389,6 @@ class StaleSuppressionCheckFunctionalTest {
 
     private companion object {
         const val HEADER = GradleFixture.HEADER
-        const val NEEDED_FORM_VARIANTS = 4
+        const val NEEDED_FORM_VARIANTS = 8
     }
 }

@@ -13,8 +13,7 @@ import org.junit.jupiter.api.io.TempDir
  * Proves the repository order that `scripts/ci/maven-central-mirror.init.gradle.kts` creates: with the script, the
  * Maven Central mirror is the first plugin repository and the first dependency repository of every build, the fixture
  * root build and the real `build-logic` build included, and the repositories the settings files declare follow in their
- * original order. Without the script the lists are exactly the declared ones, which is what local builds and Renovate
- * see.
+ * original order. Without the script the lists are exactly the declared ones, which is what local builds see.
  *
  * A probe init script prints the lists at `settingsEvaluated`, after the settings scripts and their plugins have added
  * their own repositories. Every run uses the configuration cache and isolated projects, as every fixture run does, so
