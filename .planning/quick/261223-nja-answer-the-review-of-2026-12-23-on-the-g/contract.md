@@ -1,7 +1,7 @@
 ## Contract
 
-The contract of the fix in open-gsd/gsd-core#7127, as prepared on 2026-12-23 (published head `ecadeeb6a`) in answer to
-the review of 2026-12-23. Core is the behaviour of `generate-claude-md` on `next` at the merge base `dabb7b4dd8`,
+The contract of the fix in open-gsd/gsd-core#7127, as prepared on 2026-12-23 (published head `ecadeeb6a`, synced with `next` on 2026-12-25) in answer to
+the review of 2026-12-23. Core is the behaviour of `generate-claude-md` on `next` at the merge base `2c12a2aa8`,
 including `classifyAutoSection` of #7103, which the fix reuses and does not change. Rule decided by the author on
 2026-12-23; the text is confirmed by the author before publication.
 
@@ -14,7 +14,7 @@ including `classifyAutoSection` of #7103, which the fix reuses and does not chan
   root keep `@.planning/`.
 - `--auto` counts the project-root-relative import that earlier versions wrote as unedited, in LF and CRLF files, and
   regenerates it.
-- Boundary, documented in `docs/CONFIGURATION.md` and REQ-CMDPATH-05: everything else behaves as `next`, byte for
+- Boundary, documented in `docs/CONFIGURATION.md` and REQ-CMDPATH-06: everything else behaves as `next`, byte for
   byte. That covers embed mode, every file at the project root (a root `CLAUDE.md` that is a symbolic link included),
   every output path outside the project such as `/dev/stdout`, the fallback sections and the hand-edit classification.
 - The fix adds no rejection.
