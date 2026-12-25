@@ -196,10 +196,9 @@ competing pull request and no other report of the defect; #7037 is open and has 
 
 ## Contract
 
-The contract of the fix in open-gsd/gsd-core#7127, as prepared on 2026-12-23 (published head `ecadeeb6a`, synced with `next` on 2026-12-25) in answer to
-the review of 2026-12-23. Core is the behaviour of `generate-claude-md` on `next` at the merge base `2c12a2aa8`,
-including `classifyAutoSection` of #7103, which the fix reuses and does not change. Rule decided by the author on
-2026-12-23; the text is confirmed by the author before publication.
+The contract of the fix in open-gsd/gsd-core#7127, as prepared on 2026-12-23 (published head `ecadeeb6a`, synced with
+`next` on 2026-12-25) in answer to the review of 2026-12-23. Core is the behaviour of `generate-claude-md` on `next` at
+the merge base `2c12a2aa8`, including `classifyAutoSection` of #7103, which the fix reuses and does not change.
 
 - Difference from core, link mode only: an import is written as the path from the real directory of the instruction
   file (the native real path of its directory) to the document. Claude Code resolves an import from that real
@@ -207,13 +206,16 @@ including `classifyAutoSection` of #7103, which the fix reuses and does not chan
   one of its directory's ancestors, as written with `..` resolved, has the project's real path, so a project reached
   through a link is still recognized; an output with no such ancestor keeps `@.planning/`, also when the kernel follows
   a link in the path back into the project.
-- The rule holds for the instruction file of every runtime: the `copilot` and `trae` files get `../`, files at the project
-  root keep `@.planning/`.
+- A space in an import path is escaped, because Claude Code ends an import at a space. A target on another Windows drive
+  gets an absolute path.
+- The rule holds for the instruction file of every runtime: the `copilot` and `trae` files get `../`, files at the
+  project root keep `@.planning/`.
 - `--auto` counts the project-root-relative import that earlier versions wrote as unedited, in LF and CRLF files, and
   regenerates it.
-- Boundary, documented in `docs/CONFIGURATION.md` and REQ-CMDPATH-06 at `c32bbd7d2`: everything else behaves as `next`, byte for
-  byte. That covers embed mode, every file at the project root (a root `CLAUDE.md` that is a symbolic link included),
-  every output path outside the project such as `/dev/stdout`, the fallback sections and the hand-edit classification.
+- Boundary, documented in `docs/CONFIGURATION.md` and REQ-CMDPATH-06 at `c32bbd7d2`: everything else behaves as `next`,
+  byte for byte. That covers embed mode, every file at the project root (a root `CLAUDE.md` that is a symbolic link
+  included), every output path outside the project such as `/dev/stdout`, the fallback sections and the hand-edit
+  classification.
 - The fix adds no rejection.
 - Changes of the contract, none of which widens it:
   - the triage's Agent Brief of 2026-12-06 (outside paths keep today's import, other runtimes follow the same rule,
@@ -229,7 +231,8 @@ including `classifyAutoSection` of #7103, which the fix reuses and does not chan
 
 Rule decided by the author at Checkpoint A, 2026-12-23. At Checkpoint B, 2026-12-25, the author approved the publication
 after the two layouts that stay as on `next` were explained: an output reached through a link from outside the project,
-and a root `CLAUDE.md` that is a link.
+and a root `CLAUDE.md` that is a link. The author confirmed this section on 2026-12-25, after the publication and from a
+plain explanation of its content, without reading the full text.
 
 ## Local CodeRabbit review
 
@@ -280,6 +283,11 @@ right before each run.
 - Run 8, 2026-12-25: CLI 1.0.0, same base, head `c32bbd7d2126160e3499d8bfc17ac1d33179d2fd`. Two unverified findings: the
   refuted finding of run 5 again, and the question whether a space in the import path is escaped, which it is, with a
   test, since `d9c4c348e`.
+
+The author's decision on the refuted finding, 2026-12-25: it stays without a change and without an answer in the pull
+request. It was named in the approval request as a finding that the generator's behaviour refutes, and the author
+approved the publication. The author confirmed this section on the same day, after the publication and from a plain
+explanation of its content.
 
 ## Upstream issue draft
 
@@ -694,3 +702,11 @@ The API refused the review request again with 404, so the author re-requested tr
 10:52:38Z. State after it: open, mergeable, labels `area: core` and `review: changes requested`. Upstream CI passes at
 that head, the Windows and macOS shards included; only the check `Reviewed or maintainer` fails, as it did on the
 earlier heads. Next step: wait for the review. The record stays `reported`.
+
+Corrected on 2026-12-25 with the author's approval, after the verification of quick task 261223-nja had found two
+sentences too broad; no commit was added. The body now says that a file in a subdirectory gets the path from its own
+directory, because `--output .planning/codebase/CLAUDE.md` gets `@STACK.md` and not one `../` per level. The reply,
+edited at 11:30:43Z, now limits the `..` after a link to a path that as written stays inside the project; any other such
+path behaves as on `next`. The review request stayed in place. The two sentences went to the author without a
+fresh-agent review, a Codex review or a new search for prior reports. The verifier checked them after the publication,
+and they hold.
