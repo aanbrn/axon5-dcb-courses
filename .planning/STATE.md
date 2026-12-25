@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-25T01:20:07.172Z"
+last_updated: "2026-12-25T02:01:09.327Z"
 last_activity: 2026-12-24
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 5b54aa5f16113a9733e867935a3bc29d59ec1e9b
+state_head: fab29c86b1eba374ded1c56ca51df21001a12c9c
 progress:
   total_phases: 13
   completed_phases: 3
@@ -625,6 +625,7 @@ Recent decisions affecting current work:
 | 363 | Record the maintainer's fix of GSD 7219 in UP-0034 and close work plan unit UG8 | 2026-12-25 | 283fa72b | — |
 | 364 | Move between parallel lanes with cd, never EnterWorktree (orchestrate-gsd) | 2026-12-25 | 9c5c3e27 | — |
 | 261225-9th | Give the pull request title rule one owner (ADR-0049) and a check in the governance job (work plan unit D7) | 2026-12-25 | 5b54aa5f | [261225-9th-pr-title-rule-one-owner-and-a-check](./quick/261225-9th-pr-title-rule-one-owner-and-a-check/) |
+| 366 | Record the volunteer for the fix of AxonFramework 5327 and the author's reply in UP-0002 | 2026-12-25 | fab29c86 | — |
 
 ## Deferred Items
 
