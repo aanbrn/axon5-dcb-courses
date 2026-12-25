@@ -6,7 +6,7 @@ description: How an agent takes in a dependency update that is not merged automa
 # Update dependencies
 
 Renovate proposes every dependency update after the seven-day cooldown of ADR-0046, and it automerges the safe ones
-(D-12 of `renovate.json5`). This skill holds the steps for the updates that wait for a merge by hand and for the vendored
+(ADR-0050). This skill holds the steps for the updates that wait for a merge by hand and for the vendored
 copies that no manager tracks. ADR-0048 places these steps here and leaves one line on `docs/tooling.md`, in the note of
 the Renovate pull request, or in the README beside a vendored copy, that says how a person starts each of them.
 

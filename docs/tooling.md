@@ -951,8 +951,9 @@ fails for a reason outside the change.
   `vulnerabilityAlerts`. Renovate's default, `auto`, rebased every open pull request whenever `main` moved, because the
   `main` ruleset requires up-to-date branches. Each rebase reran every CI job, including the build-logic TestKit suite
   of about 14 minutes, and on 2026-12-01 Renovate runs queued ahead of project pull requests. Pull requests that
-  automerge (D-12) still rebase whenever they fall behind, because platform automerge merges only an up-to-date
-  branch. To merge a manual Renovate pull request, name it and ask Claude Code to merge it: the update-dependencies skill
+  automerge still rebase whenever they fall behind, because platform automerge merges only an up-to-date branch;
+  [ADR-0050](adr/0050-routine-renovate-updates-cost-little-review-and-ci-time.md) lists them and the one exception.
+  To merge a manual Renovate pull request, name it and ask Claude Code to merge it: the update-dependencies skill
   holds the steps, which let Renovate rebase the branch first. A group pull request that mixes an automerge update with
   a manual one is never automerged and rebases like its first update.
   `prHourlyLimit` and `prConcurrentLimit` stay at Renovate's defaults. The first limits only how fast pull requests
@@ -965,7 +966,7 @@ fails for a reason outside the change.
   status check and automerge after the required checks show only on the first hosted run.
 - GitHub Actions updates. With `helpers:pinGitHubActionDigestsToSemver`, an action that is pinned by commit SHA with a
   version comment ([ADR-0040](adr/0040-workflow-hardening-rules.md)) is updated as a minor or patch
-  update, not as a digest update. The automerge rule for Actions digests (D-12) therefore fires only for an action that
+  update, not as a digest update. The automerge rule for Actions digests (ADR-0050) therefore fires only for an action that
   is pinned to a branch or not pinned yet, and a person merges the Action updates.
 - Gradle wrapper validation. `.github/workflows/gradle-wrapper-validation.yml` checks `gradle/wrapper/gradle-wrapper.jar`
   against the wrapper checksums that Gradle publishes, with `gradle/actions/wrapper-validation`, on every push to `main`
