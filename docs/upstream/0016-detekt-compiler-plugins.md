@@ -79,12 +79,11 @@ covers the `.kt` sources only; the precompiled script plugins are the subject of
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/GitIgnoredPaths.kt`: `runGit`.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/BinaryVersion.kt`: `binaryVersion`.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/RenderDiagrams.kt`: `runDocker`.
-- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/AdrCheck.kt`: `adrFiles`.
+- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/NumberedRecordRules.kt`: `readAll`.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/buildscripts/BuildScriptLintCheck.kt`: `check` and
   the `action-lambda` rule, one marker each.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/images/ImageReferenceCheck.kt`: `check`.
-- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordCheck.kt`: `recordFiles` and
-  `scanMarkers`, one marker each.
+- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordCheck.kt`: `scanMarkers`.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionVariants.kt`: `generate`, two
   markers.
 
@@ -100,7 +99,7 @@ functions.
 ## How to verify removal
 
 In a scratch copy, set `debug.set(true)` in the `detekt` block of `build-logic/build.gradle.kts`, turn the marked
-anonymous function in `AdrCheck` back into a lambda (`adrs.asFileTree.visit { ... }`), and run
+anonymous function in `NumberedRecordRules.kt` back into a lambda (`files.asFileTree.visit { ... }`), and run
 `./gradlew :build-logic:detektMain --rerun`. The removal is safe when the debug output lists no compiler error in a
 `.kt` file. Then remove the `action-lambda` rule from `BuildScriptLintCheck` with its two functional tests, turn every
 other marked site back into a lambda, and run `./gradlew -p build-logic check` and `./gradlew checkBuildScripts`.

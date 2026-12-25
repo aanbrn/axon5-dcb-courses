@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.documents
 
-import java.time.DateTimeException
-import java.time.LocalDate
 import java.util.Locale
 import org.gradle.api.DefaultTask
-import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
-import org.gradle.api.file.FileVisitDetails
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.IgnoreEmptyDirectories
@@ -19,23 +15,14 @@ import org.gradle.api.tasks.TaskAction
 
 /**
  * Fails the build when an architecture decision record under `docs/adr/` breaks the MADR front matter, numbering or
- * structure rules (DOC-03, D-38). The template is `docs/templates/adr.md`, which is never checked.
+ * structure rules (DOC-03, D-38), which the comment in `docs/templates/adr.md` states. The template itself is never
+ * checked.
  *
- * **File.** Every Markdown file directly in `docs/adr/` is named `NNNN-<slug>.md`: four digits from `0001`, a lowercase
- * slug. The numbers run from `0001` without gaps, and no two files share a number.
+ * Every Markdown file directly in `docs/adr/` is an ADR and follows the [NumberedRecordRules]. The template does not
+ * state that `decision-makers`, `consulted` and `informed` are a string or a list of strings, that `decision-makers` is
+ * not empty, or that a `superseded by` status names another ADR.
  *
- * **Front matter.** The block is read by the shared [FrontMatter] subset parser. The keys are `status`, `date` and
- * `decision-makers`, which are required, and `consulted` and `informed`, which are optional; any other key fails. The
- * `status` is `proposed`, `accepted`, `rejected`, `deprecated` or `superseded by ADR-NNNN`, naming another existing
- * ADR. The `date` is a valid `YYYY-MM-DD` day. `decision-makers`, `consulted` and `informed` are a string or a list of
- * strings without blank items; `decision-makers` is not empty.
- *
- * **Structure.** The first level-1 heading is `# ADR-NNNN: <title>` with the number of the file name, and the level-2
- * sections Context and Problem Statement, Considered Options and Decision Outcome exist and are not empty.
- * [MarkdownOutline] decides what a heading is.
- *
- * Problems are reported as `path:line: message`, sorted by path, line and message, so the report is deterministic. The
- * task collects every problem of every file before it fails with one exception.
+ * The task collects every problem of every file before it fails with one exception.
  */
 @CacheableTask
 abstract class AdrCheck : DefaultTask() {
@@ -52,224 +39,123 @@ abstract class AdrCheck : DefaultTask() {
     /** Validates every ADR, writes [report] and fails with every problem found. */
     @TaskAction
     fun check() {
-        val problems = AdrRules.validate(adrFiles()).sortedWith(compareBy({ it.path }, { it.line }, { it.message }))
-        report.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(problems.joinToString(separator = "") { it.render() + "\n" })
-        }
-        if (problems.isNotEmpty()) {
-            throw GradleException(failureMessage(problems))
-        }
-    }
-
-    private fun adrFiles(): List<AdrFile> {
-        val files = mutableListOf<AdrFile>()
-        // UPSTREAM: UP-0016 Not a lambda: detekt cannot resolve the receiver of an `Action` lambda.
-        adrs.asFileTree.visit(
-            fun FileVisitDetails.() {
-                if (!isDirectory) files += AdrFile(relativePath.pathString, file.readLines())
-            },
-        )
-        return files.sortedBy { it.path }
-    }
-
-    private fun failureMessage(problems: List<AdrProblem>): String = buildString {
-        appendLine("${problems.size} ADR problem(s), also written to ${report.get().asFile.path}:")
-        problems.forEach { appendLine("  ${it.render()}") }
-        appendLine()
-        append(
-            "Every ADR in docs/adr/ is named NNNN-<slug>.md, numbered from 0001 without gaps, and follows " +
-                "docs/templates/adr.md (DOC-03).",
+        RecordProblem.failOn(
+            problems = AdrRules.validate(NumberedRecord.readAll(adrs)),
+            report = report.get().asFile,
+            kind = "ADR",
+            hint =
+                "Every ADR in docs/adr/ is named NNNN-<slug>.md, numbered from 0001 without gaps, and follows " +
+                    "docs/templates/adr.md (DOC-03).",
         )
     }
 }
 
-/** One ADR file: its repository-relative [path] and [lines]. */
-private class AdrFile(val path: String, val lines: List<String>) {
-    /** The four-digit number of the file name, or null when the name is malformed. */
-    val number: String? = AdrRules.FILE_NAME.matchEntire(path.substringAfterLast('/'))?.groupValues?.get(1)
-}
-
-/** One violation: [message] about [path], on [line] when it is positive. */
-private class AdrProblem(val path: String, val line: Int, val message: String) {
-    fun render(): String = if (line > 0) "$path:$line: $message" else "$path: $message"
-}
-
-/** The ADR rules, kept apart from the task so they read as one specification. */
+/** The rules that only ADRs have, kept apart from the task so they read as one specification. */
 private object AdrRules {
-    val FILE_NAME = Regex("^([0-9]{4})-[a-z0-9-]+\\.md$")
     private const val DIRECTORY = "docs/adr"
     private const val STATUS_SUPERSEDED_PREFIX = "superseded by ADR-"
     private val STATUSES = listOf("proposed", "accepted", "rejected", "deprecated")
     private val SUPERSEDED = Regex("^superseded by ADR-([0-9]{4})$")
     private val REQUIRED_KEYS = listOf("status", "date", "decision-makers")
     private val OPTIONAL_KEYS = listOf("consulted", "informed")
-    private val DATE = Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
-    private val TITLE = Regex("^ADR-([0-9]{4}): (\\S.*)$")
-    private val SECTIONS = listOf("Context and Problem Statement", "Considered Options", "Decision Outcome")
+    private val RULES =
+        NumberedRecordRules(
+            prefix = "ADR",
+            keys = REQUIRED_KEYS + OPTIONAL_KEYS,
+            sections = listOf("Context and Problem Statement", "Considered Options", "Decision Outcome"),
+        )
 
-    fun validate(files: List<AdrFile>): List<AdrProblem> {
-        val known = files.mapNotNull { it.number }.toSet()
+    fun validate(adrs: List<NumberedRecord>): List<RecordProblem> {
+        val numbers = buildMap { adrs.forEach { adr -> adr.number?.let { put(adr.path, it) } } }
+        val known = numbers.values.toSet()
         return buildList {
-            files.flatMapTo(this) { validate(it, known) }
-            addAll(duplicates(files))
+            adrs.forEach { validate(it, known, this) }
+            addAll(NumberedRecordRules.duplicates("number", numbers))
             addAll(gaps(known))
         }
     }
 
-    private fun validate(file: AdrFile, known: Set<String>): List<AdrProblem> {
-        val problems = mutableListOf<AdrProblem>()
-        if (file.number == null) {
-            problems +=
-                AdrProblem(file.path, 0, "the file name must match NNNN-<slug>.md: four digits, a lowercase slug")
-        }
-        val front =
-            try {
-                FrontMatter.parse(file.path, file.lines)
-            } catch (failure: FrontMatter.Failure) {
-                return problems + AdrProblem(file.path, failure.line, "unsupported front matter: ${failure.reason}")
-            }
-        problems += Metadata(file, front, known).validate()
-        problems += structure(file, front)
-        return problems
+    private fun validate(adr: NumberedRecord, known: Set<String>, problems: MutableList<RecordProblem>) {
+        val content = RULES.check(adr, problems) ?: return
+        checkTitleNumber(content, adr.number)
+        Metadata(content, adr.number, known).validate()
     }
 
-    /** Reports every file of a group of ADRs that share one number, naming all of them. */
-    private fun duplicates(files: List<AdrFile>): List<AdrProblem> =
-        files
-            .filter { it.number != null }
-            .groupBy { it.number }
-            .filterValues { it.size > 1 }
-            .flatMap { (number, group) ->
-                group.map { file ->
-                    val others = group.filter { it !== file }.joinToString { it.path }
-                    AdrProblem(file.path, 0, "duplicate number $number, also in $others")
-                }
-            }
+    private fun checkTitleNumber(content: RecordContent, number: String?) {
+        val named = content.title?.id
+        if (named != null && number != null && named != RULES.id(number)) {
+            content.problem(
+                content.front.bodyStartLine,
+                "the title heading names $named, but the file name says $number",
+            )
+        }
+    }
 
     /** Reports `0000`, and every number below the highest that has no file. */
-    private fun gaps(known: Set<String>): List<AdrProblem> {
+    private fun gaps(known: Set<String>): List<RecordProblem> {
         val numbers = known.map { it.toInt() }
         val zero =
-            if (0 in numbers) listOf(AdrProblem(DIRECTORY, 0, "ADR numbers start at 0001, not 0000")) else emptyList()
+            if (0 in numbers) listOf(RecordProblem(DIRECTORY, 0, "ADR numbers start at 0001, not 0000"))
+            else emptyList()
         val highest = numbers.maxOrNull() ?: 0
         val missing =
             (1..highest)
                 .filter { it !in numbers }
                 .map { number ->
                     val name = "%04d".format(Locale.ROOT, number)
-                    AdrProblem(DIRECTORY, 0, "ADR-$name is missing; numbering runs from 0001 without gaps")
+                    RecordProblem(DIRECTORY, 0, "ADR-$name is missing; numbering runs from 0001 without gaps")
                 }
         return zero + missing
     }
 
-    private fun structure(file: AdrFile, front: FrontMatter.Result): List<AdrProblem> {
-        val problems = mutableListOf<AdrProblem>()
-        val headings = MarkdownOutline.headings(front.body, front.bodyStartLine)
-        val title = headings.firstOrNull { it.level == 1 }?.let { TITLE.matchEntire(it.text) }
-        if (title == null) {
-            problems += AdrProblem(file.path, front.bodyStartLine, "missing the title heading `# ADR-NNNN: <title>`")
-        } else if (file.number != null && title.groupValues[1] != file.number) {
-            problems +=
-                AdrProblem(
-                    file.path,
-                    front.bodyStartLine,
-                    "the title heading names ADR-${title.groupValues[1]}, but the file name says ${file.number}",
-                )
-        }
-        SECTIONS.forEach { name ->
-            val section = headings.firstOrNull { it.level == 2 && it.text == name }
-            when {
-                section == null ->
-                    problems += AdrProblem(file.path, front.bodyStartLine, "missing the section `## $name`")
-                section.content == 0 ->
-                    problems += AdrProblem(file.path, section.line, "the section `## $name` is empty")
-            }
-        }
-        return problems
-    }
-
-    /** Validates the front matter keys of one ADR and collects the problems it finds. */
+    /** Validates the front matter values of the ADR whose file name carries [number]. */
     private class Metadata(
-        private val file: AdrFile,
-        private val front: FrontMatter.Result,
+        private val content: RecordContent,
+        private val number: String?,
         private val known: Set<String>,
     ) {
-        private val problems = mutableListOf<AdrProblem>()
-
-        fun validate(): List<AdrProblem> {
-            front.entries
-                .filterKeys { it !in REQUIRED_KEYS && it !in OPTIONAL_KEYS }
-                .forEach { (key, entry) -> problem(entry.line, "unknown front matter key `$key`") }
+        fun validate() {
             status()
             date()
             people("decision-makers", required = true)
             OPTIONAL_KEYS.forEach { people(it, required = false) }
-            return problems
-        }
-
-        private fun problem(line: Int, message: String) {
-            problems += AdrProblem(file.path, line, message)
-        }
-
-        private fun entry(key: String, required: Boolean): FrontMatter.Entry? =
-            front.entries[key].also { if (it == null && required) problem(0, "missing front matter key `$key`") }
-
-        /** The string value of [key], or null when it is missing, not a string or blank; the last two are reported. */
-        private fun text(key: String): FrontMatter.Entry? {
-            val entry = entry(key, required = true) ?: return null
-            val value = (entry.value as? FrontMatter.Value.Text)?.value
-            return when {
-                value == null -> null.also { problem(entry.line, "`$key` must be a string") }
-                value.isBlank() -> null.also { problem(entry.line, "`$key` is empty") }
-                else -> entry
-            }
         }
 
         private fun status() {
-            val entry = text("status") ?: return
-            val value = (entry.value as FrontMatter.Value.Text).value
+            val value = content.text("status") ?: return
             if (value in STATUSES) return
+            val line = content.line("status")
             when (val target = SUPERSEDED.matchEntire(value)?.groupValues?.get(1)) {
                 null ->
-                    problem(
-                        entry.line,
+                    content.problem(
+                        line,
                         "`status` must be one of ${STATUSES.joinToString()}, or `${STATUS_SUPERSEDED_PREFIX}NNNN`, " +
                             "found `$value`",
                     )
-                file.number -> problem(entry.line, "`status` makes ADR-$target supersede itself")
-                !in known -> problem(entry.line, "`status` names ADR-$target, but no docs/adr/$target-<slug>.md exists")
+                number -> content.problem(line, "`status` makes ADR-$target supersede itself")
+                !in known ->
+                    content.problem(line, "`status` names ADR-$target, but no docs/adr/$target-<slug>.md exists")
             }
         }
 
         private fun date() {
-            val entry = text("date") ?: return
-            val value = (entry.value as FrontMatter.Value.Text).value
-            if (!isDate(value)) problem(entry.line, "`date` must be a valid YYYY-MM-DD date, found `$value`")
+            val value = content.text("date") ?: return
+            if (!NumberedRecordRules.isDate(value)) {
+                content.problem(content.line("date"), "`date` must be a valid YYYY-MM-DD date, found `$value`")
+            }
         }
-
-        private fun isDate(value: String): Boolean =
-            DATE.matches(value) &&
-                try {
-                    LocalDate.parse(value)
-                    true
-                } catch (_: DateTimeException) {
-                    false
-                }
 
         /** A string or a list of strings; [required] keys must also be present and hold at least one person. */
         private fun people(key: String, required: Boolean) {
-            val entry = entry(key, required) ?: return
+            val entry = (if (required) content.entry(key) else content.front.entries[key]) ?: return
             val names =
                 when (val value = entry.value) {
                     is FrontMatter.Value.Text -> listOf(value.value)
                     is FrontMatter.Value.Items -> value.values
-                    else -> null.also { problem(entry.line, "`$key` must be a string or a list of strings") }
+                    else -> null.also { content.problem(entry.line, "`$key` must be a string or a list of strings") }
                 } ?: return
-            when {
-                names.any { it.isBlank() } -> problem(entry.line, "`$key` has an empty item")
-                required && names.isEmpty() -> problem(entry.line, "`$key` is empty")
-            }
+            content.checkItems(key, names)
+            if (required && names.isEmpty()) content.problem(entry.line, "`$key` is empty")
         }
     }
 }
