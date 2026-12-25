@@ -5,6 +5,7 @@ area: tooling
 severity: minor
 files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordCheck.kt
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordRules.kt
   - scripts/doctor.sh:963-964
   - scripts/doctor.sh:997-998
   - scripts/upstream/changed-dependencies.sh:165-216
@@ -12,10 +13,11 @@ files:
 
 ## Problem
 
-The `// UPSTREAM:` marker rule and the reader of upstream-record front matter are owned by `checkUpstreamRecords`
-(`UpstreamRecordCheck.kt`), yet `scripts/doctor.sh:963-964` and `:997-998` copy the pattern ("The pattern mirrors the
-marker rule ... `checkUpstreamRecords` stays the authority") and `scripts/upstream/changed-dependencies.sh:165-216` is a
-second front-matter reader. This breaks question 2 of ADR-0029. ADR-0029 audit T-45.
+The `// UPSTREAM:` marker rule (`UpstreamRecordCheck.kt`) and the reader of upstream-record front matter
+(`UpstreamRecordRules.kt`) are owned by `checkUpstreamRecords`, yet `scripts/doctor.sh:963-964` and `:997-998` copy the
+pattern ("The pattern mirrors the marker rule ... `checkUpstreamRecords` stays the authority") and
+`scripts/upstream/changed-dependencies.sh:165-216` is a second front-matter reader. This breaks question 2 of ADR-0029.
+ADR-0029 audit T-45.
 
 ## Solution
 
