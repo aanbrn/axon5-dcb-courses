@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import io.github.aanbrn.courses.buildlogic.ExecutableOnPath
 import io.github.aanbrn.courses.buildlogic.diagrams.CheckDiagrams
+import io.github.aanbrn.courses.buildlogic.diagrams.DiagramVariant
 import io.github.aanbrn.courses.buildlogic.diagrams.RenderDiagrams
 import io.github.aanbrn.courses.buildlogic.formatting.GitIgnoredPaths
 import io.github.aanbrn.courses.buildlogic.formatting.VerifyFormatterBinary
@@ -250,10 +251,12 @@ tasks.register<GenerateComposeVersions>("generateComposeVersions") {
 // stamp of the committed SVGs. `docker` is resolved from the build's `PATH` through `ExecutableOnPath`, like `node`,
 // and absent when Docker is not installed, which fails only `renderDiagrams`, with a hint.
 val docsDirectory = layout.projectDirectory.dir("docs")
-val diagramSources = docsDirectory.asFileTree.matching { include("**/*.mmd") }
+val diagramSourcePattern = "**/*.${DiagramVariant.SOURCE_EXTENSION}"
+val diagramSources = docsDirectory.asFileTree.matching { include(diagramSourcePattern) }
 val diagramFileTree =
     docsDirectory.asFileTree.matching {
-        include("**/*.mmd", "**/*-light.svg", "**/*-dark.svg")
+        include(diagramSourcePattern)
+        include(DiagramVariant.entries.map { "**/*${it.fileNameEnding}" })
         exclude("**/node_modules/**", "**/build/**")
     }
 

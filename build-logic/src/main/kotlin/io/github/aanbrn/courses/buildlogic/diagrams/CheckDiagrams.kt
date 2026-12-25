@@ -21,9 +21,8 @@ import org.gradle.api.tasks.TaskAction
 /**
  * Fails the build when a committed diagram SVG has drifted from its Mermaid source (D-36), without Docker.
  *
- * Every `<name>.mmd` in [diagramFiles] must have `<name>-light.svg` and `<name>-dark.svg` beside it, and each SVG must
- * start with a [DiagramStamp] that still holds. The check compares the facts of the stamp with the files instead of
- * rendering again, so it gives the same answer on every machine, whatever the processor architecture. It reports:
+ * Every source in [diagramFiles] must have the SVG of each [DiagramVariant] beside it, and each SVG must start with a
+ * [DiagramStamp] that still holds. The check reports:
  * - a variant that is missing;
  * - an SVG whose first line is not a stamp;
  * - an SVG whose content differs from the hash in its stamp, which means someone edited it by hand;
@@ -37,7 +36,7 @@ import org.gradle.api.tasks.TaskAction
 @CacheableTask
 abstract class CheckDiagrams @Inject constructor(private val layout: ProjectLayout) : DefaultTask() {
 
-    /** The `.mmd` sources and the `-light.svg` and `-dark.svg` files of the diagrams, a file tree under `docs`. */
+    /** The Mermaid sources and the SVG files of every [DiagramVariant], a file tree under `docs`. */
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
     @get:IgnoreEmptyDirectories
@@ -53,11 +52,8 @@ abstract class CheckDiagrams @Inject constructor(private val layout: ProjectLayo
     @TaskAction
     fun check() {
         val files = diagramFiles.files
-        val sources = files.filter { it.extension == SOURCE_EXTENSION }
-        val svgs = files.filter { file -> DiagramVariant.entries.any { file.name.endsWith("-${it.suffix}.svg") } }
-        val problems =
-            (sources.flatMap { sourceProblems(it) } + svgs.filterNot { sourceOf(it).isFile }.map { orphanProblem(it) })
-                .sorted()
+        val sources = files.filter { it.extension == DiagramVariant.SOURCE_EXTENSION }
+        val problems = (sources.flatMap { sourceProblems(it) } + files.mapNotNull { orphanProblem(it) }).sorted()
         report.get().asFile.apply {
             parentFile.mkdirs()
             writeText(problems.joinToString(separator = "") { "$it\n" })
@@ -94,13 +90,14 @@ abstract class CheckDiagrams @Inject constructor(private val layout: ProjectLayo
         }
     }
 
-    private fun orphanProblem(svg: File): String =
-        "${relative(svg)}: has no source ${relative(sourceOf(svg))}; delete it or restore the source"
-
-    /** The `.mmd` source that the variant file [svg] would be rendered from. */
-    private fun sourceOf(svg: File): File {
-        val variant = DiagramVariant.entries.first { svg.name.endsWith("-${it.suffix}.svg") }
-        return svg.resolveSibling(svg.name.removeSuffix("-${variant.suffix}.svg") + ".$SOURCE_EXTENSION")
+    /** The problem of [file] when it is a rendered SVG without a source, or null. */
+    private fun orphanProblem(file: File): String? {
+        val source = DiagramVariant.of(file)?.sourceOf(file)
+        return if (source == null || source.isFile) {
+            null
+        } else {
+            "${relative(file)}: has no source ${relative(source)}; delete it or restore the source"
+        }
     }
 
     private fun relative(file: File): String =
@@ -117,7 +114,6 @@ abstract class CheckDiagrams @Inject constructor(private val layout: ProjectLayo
     }
 
     private companion object {
-        const val SOURCE_EXTENSION = "mmd"
         const val FIX = "run ./gradlew renderDiagrams"
     }
 }

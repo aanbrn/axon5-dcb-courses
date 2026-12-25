@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.diagrams
 
-import java.io.File
 import java.security.MessageDigest
 import java.util.HexFormat
 
@@ -10,10 +9,8 @@ import java.util.HexFormat
  * from (D-36).
  *
  * The stamp holds three facts: the SHA-256 of the `.mmd` source ([sourceSha256]), the full reference of the renderer
- * image, tag and digest ([image]), and the SHA-256 of everything after the stamp line ([svgSha256]). `checkDiagrams`
- * compares these facts instead of re-rendering, so a drift is visible on every machine without Docker and without
- * byte-identical rendering across processor architectures: the source hash catches a source that changed after the
- * render, the SVG hash catches a hand edit, and the image catches a renderer that the catalog no longer pins.
+ * image, tag and digest ([image]), and the SHA-256 of everything after the stamp line ([svgSha256]). Comparing them
+ * with the files shows a drift without rendering again, for the reasons that ADR-0017 gives.
  *
  * The line has the form `<!-- diagram source-sha256=<64 hex digits> image=<reference> svg-sha256=<64 hex digits> -->`.
  *
@@ -106,21 +103,4 @@ class StampedSvg(val stamp: DiagramStamp, val content: ByteArray) {
     /** The lower-case hexadecimal SHA-256 of [content], which is what [DiagramStamp.svgSha256] must equal. */
     val contentSha256: String
         get() = DiagramStamp.sha256(content)
-}
-
-/**
- * The two renderings of every diagram and their file names, which `renderDiagrams` writes and `checkDiagrams` reads.
- *
- * @property suffix the part of the file name before `.svg`, after the name of the source: `slice-light.svg`.
- * @property theme the Mermaid theme that renders the variant.
- */
-enum class DiagramVariant(val suffix: String, val theme: String) {
-    /** The rendering for a light page, in the `default` Mermaid theme. */
-    LIGHT("light", "default"),
-
-    /** The rendering for a dark page, in the `dark` Mermaid theme. */
-    DARK("dark", "dark");
-
-    /** Returns the SVG file of this variant that belongs to [source], next to it. */
-    fun fileFor(source: File): File = source.resolveSibling("${source.nameWithoutExtension}-$suffix.svg")
 }

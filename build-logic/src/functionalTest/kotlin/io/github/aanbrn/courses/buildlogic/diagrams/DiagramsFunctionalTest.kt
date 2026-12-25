@@ -126,13 +126,15 @@ class DiagramsFunctionalTest {
     }
 
     @Test
-    fun `an SVG without a source fails naming the missing source`() {
+    fun `an SVG of either variant without a source fails naming the missing source`() {
         fixture.diagram()
         fixture.file("docs/orphan-light.svg", stamped(SOURCE, IMAGE, svgBody("light")))
+        fixture.file("docs/orphan-dark.svg", stamped(SOURCE, IMAGE, svgBody("dark")))
 
         val output = fixture.runAndFail(CHECK).output
 
         output shouldContain "docs/orphan-light.svg: has no source docs/orphan.mmd"
+        output shouldContain "docs/orphan-dark.svg: has no source docs/orphan.mmd"
     }
 
     @Test
