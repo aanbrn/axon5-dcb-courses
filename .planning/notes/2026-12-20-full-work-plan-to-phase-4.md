@@ -10,7 +10,7 @@ context: approved by the author on 2026-12-20; built from every pending todo and
 
 - Stages ran one after another until 2026-12-22. From then on, the author asked to run them as parallel lanes while
   the usage limits are doubled (until 2027-01-03), following the Parallel work section of the orchestrate-gsd skill.
-- Unit G0 (Spring Boot 4.2.0, Renovate PR 27) is dropped: the author held Spring Boot until 4.2.1 (`renovate.json5`), so it is a wait whose trigger is the release of 4.2.1 past the cooldown. Stage G starts with G1.
+- Unit G0 (Spring Boot 4.2.0, Renovate PR 27) is dropped: the author held Spring Boot until 4.2.1 (`renovate.json5`), so it is a wait whose trigger is the release of 4.2.1 past the cooldown, which ends on 2026-12-25 at 02:21 UTC. Stage G starts with G1.
 - H2 (the UP-0015 reproduction) has a budget of about 1M tokens; a reproduction not found within it is recorded as the result.
 - G1 may need an ADR-0024 amendment, which the author decides during the unit.
 - The licence question to the maintainers of feature-sliced/skills joins stage A as a draft with the reviews of `independent-reviews`, beside A2.
@@ -84,7 +84,8 @@ the same time.
 **A0. Merge Renovate PR 229 (renovate 45.31.0)** — done: `gh pr view 229` reports `MERGED`. Remaining step: check the
 main CI run after that merge is green (memory "Check main CI after merge"). ~0.02M.
 
-**A1. Quick: `--validate` as the rule, plan checker on Sonnet, Renovate notes say "Ask Claude Code"** (agreed item 3)
+**A1. Quick: `--validate` as the rule, plan checker on Sonnet, Renovate notes say "Ask Claude Code"** (agreed item 3) —
+done on 2026-12-20: quick task 261220-ovo
 
 - Todos: none (agreed item). Three parts: (a) a Working Rule in `.claude/CLAUDE.md` (outside the GSD markers) and a step
   in `orchestrate-gsd` that every quick task and batch runs with `--validate` and that its description names the end
@@ -102,7 +103,8 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
   outcome; the survey's own quick task then runs under the new rule and the cheaper checker.
 - ~0.7M.
 
-**A2. Draft the GSD upstream feature request for a `quick --validate` config default** (agreed item 4)
+**A2. Draft the GSD upstream feature request for a `quick --validate` config default** (agreed item 4) — done on
+2026-12-20: published as open-gsd/gsd-core#7297 and recorded as UP-0036; the pull request is unit UG7
 
 - Steps: search open-gsd/gsd-core first, draft through `upstream-contribution` and `writing-for-readers`, fact pass,
   Codex second opinion and cold reader through `independent-reviews` (Opus), author approval before publishing. After
@@ -112,7 +114,8 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 
 ### Stage B. Agent skills survey
 
-**B1. Quick (with author checkpoint): Survey agent skills with an architecture track and A/B trials**
+**B1. Quick (with author checkpoint): Survey agent skills with an architecture track and A/B trials** — done on
+2026-12-21: quick tasks 261220-rqq and 261221-9zi
 
 - Todo: "Survey agent skills with an architecture track and A/B trials".
 - Scope additions from this plan: compare every project skill that stage C renames, splits or creates
@@ -128,7 +131,7 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 
 ### Stage C. Skill set and agent rule owners
 
-**C1. Quick: Make .gitignore the one list of tracked project skills**
+**C1. Quick: Make .gitignore the one list of tracked project skills** — done on 2026-12-21: quick task 261221-ccr
 
 - Files: `.gitignore`, `scripts/doctor.sh`, `scripts/test-doctor.sh`, a new check (a lint step in `scripts/lint.sh` with
   `scripts/test-lint.sh`, or a build-logic governance task). Depends on B1. Size M. Label (doctor.sh, lint.sh or
@@ -136,13 +139,15 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 - Why before C2: the rename's own todo depends on it ("it shrinks the ripple"); renaming first would edit the doctor
   regex that C1 then deletes.
 
-**C2. Quick: Rename the verify-touched-modules skill to verify-before-commit** (agreed item 2)
+**C2. Quick: Rename the verify-touched-modules skill to verify-before-commit** (agreed item 2) — done on 2026-12-21:
+quick task 261221-f3l
 
 - Files: `.claude/skills/verify-touched-modules/` → `verify-before-commit/`, `.gitignore`, ADR-0043,
   `.planning/REQUIREMENTS.md` (AIDEV-02/03), `.planning/config.json` + policy (`agent_skills`), every citing skill and
   plan template, `.planning/codebase/*.md` **[map]**, regen. Depends on C1, B1. Size M. Label (config). ~0.6M.
 
-**C3. Batch (6 items, 7 todos): skill texts and back links**
+**C3. Batch (6 items, 7 todos): skill texts and back links** — done on 2026-12-21: quick batch 261221-htk (quick tasks
+261221-htl to 261221-htq)
 
 - Items:
   1. "Stop restating the scope of each admitted skill in ADR-0043" — `docs/adr/0043-...md` (before C5, C7, C8 add
@@ -157,7 +162,8 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
   6. "Drop the link back to the README from .github/SECURITY.md" — `.github/SECURITY.md`.
 - Depends on C2 (B1 for items 2-4: the survey may replace those skills). Size 6×S. Label (`.github/`). ~1.8M.
 
-**C4. Quick (3 todos, same four files): verification, waiting and suppression rule owners**
+**C4. Quick (3 todos, same four files): verification, waiting and suppression rule owners** — done on 2026-12-21: quick
+task 261221-k4z
 
 - Todos: "Make the pre-commit verification skill the one owner of its rules", "Make .claude/CLAUDE.md the one owner of
   the waiting rule", "Make ADR-0035 the cited owner of the suppression rule".
@@ -167,39 +173,43 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 - Why one quick: all three rewrite the same CLAUDE.md rules, the same skill and the same map lines.
 - Depends on C2. Size 3×S. No label. ~0.7M.
 
-**C4a. Quick: a skill never cites a rule of .claude/CLAUDE.md** (added 2026-12-21 by the author's decision)
+**C4a. Quick: a skill never cites a rule of .claude/CLAUDE.md** (added 2026-12-21 by the author's decision) — done on
+2026-12-21: quick task 261221-nx7
 
 - Todo: "A skill never cites a rule of .claude/CLAUDE.md". The rule in its owner ADR, the rule citations in
   `orchestrate-gsd` and `reconcile-knowledge` reworded, and a lint step that fails on a new one.
 - Depends on C4 (261221-k4z drops its own planned citation in `update-dependencies`). Before C5 and C8, which then
   start from skills without back references. Size M. No label unless `scripts/lint.sh` is governed.
 
-**C5. Quick: Move the steps of adding a project skill into add-project-skill**
+**C5. Quick: Move the steps of adding a project skill into add-project-skill** — done on 2026-12-21: quick task
+261221-q5e
 
 - Files: `.claude/skills/reconcile-knowledge/SKILL.md`, new `.claude/skills/add-project-skill/`, `.gitignore`,
   ADR-0043, `.planning/config.json` + policy, regen. Depends on C1, C3. Size M. Label. ~0.6M.
 
-**C6. Quick: Check that every project skill is assigned to agents or kept for the main session**
+**C6. Quick: Check that every project skill is assigned to agents or kept for the main session** — done on 2026-12-21:
+quick task 261221-tz3
 
 - Files: a new check (build-logic governance task or lint step) with its test, the main-session-only list with reasons,
   `.claude/skills/add-project-skill/SKILL.md` (assignment step, both files of ADR-0004), `.planning/config.json` +
   policy (review of current assignments), `docs/tooling.md` (skill-adding note), ADR-0014/0043 citations.
 - Depends on C5, B1. Before C7/C8, so every renamed or new skill is checked. Size M. Label. Qodana if build-logic. ~0.6M.
 
-**C7. Quick (2 todos, same procedure and files): two skill renames**
+**C7. Quick (2 todos, same procedure and files): two skill renames** — done on 2026-12-21: quick task 261221-vds
 
 - Todos: "Rename the complete-hand-made-pull-request skill to handle-outside-pull-request", "Rename the
   codebase-map-citations skill to write-codebase-map".
 - Files: both skill directories, `.gitignore`, ADR-0043, `.planning/config.json` + policy (`gsd-codebase-mapper`),
   every citing skill and map document **[map]**, regen. Depends on C5, C6. Size 2×M. Label. ~0.7M.
 
-**C8. Quick: Split shipping, CI triage and outside changes out of orchestrate-gsd**
+**C8. Quick: Split shipping, CI triage and outside changes out of orchestrate-gsd** — done on 2026-12-22: quick task
+261222-d53
 
 - Files: `orchestrate-gsd/SKILL.md`, three new skills, `handle-outside-pull-request/SKILL.md`,
   `update-dependencies/SKILL.md:17-19`, `.gitignore`, ADR-0043, `.planning/config.json` + policy, regen.
 - Depends on C5, C6, C7, A1 (A1's step stays in orchestrate-gsd). Size L. Label. ~0.9M.
 
-**C9. Quick (2 todos, both rewrite map documents and regenerate CLAUDE.md)**
+**C9. Quick (2 todos, both rewrite map documents and regenerate CLAUDE.md)** — done on 2026-12-22: quick task 261222-gpi
 
 - Todos: "Drop the routing line and restated decisions from .claude/CLAUDE.md", "Name catalog keys and pin files
   instead of versions in map documents".
@@ -209,12 +219,14 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 
 ### Stage D. Lint, hook and repository scripts
 
-**D1. Quick: Write the CLAUDE.md section map and marker grammar in one sourced file**
+**D1. Quick: Write the CLAUDE.md section map and marker grammar in one sourced file** — done on 2026-12-22: quick task
+261222-jvr
 
 - Files: new `scripts/lib/claude-md-sections.sh`, `scripts/lint.sh`, `scripts/governance/deny-claude-md-managed-edit.sh`,
   their tests. Depends on C9 (last CLAUDE.md layout change of stage C). Size M. Label. ~0.6M.
 
-**D2. Quick: Reduce scripts/lint.sh to a launcher of separate check scripts**
+**D2. Quick: Reduce scripts/lint.sh to a launcher of separate check scripts** — done on 2026-12-22: quick task
+261222-n01
 
 - Files: `scripts/lint.sh`, new `scripts/lint/latin-script.sh`, `claude-md.sh`, `link-cycles.sh` with tests,
   `scripts/test-lint.sh`, `.github/workflows/ci.yml:457-458` (Lint job reads `--print-tools`). Depends on D1. Size L.
@@ -233,7 +245,8 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 - Why one quick: all three edit the same lint layout and the same section of `docs/tooling.md`.
 - Depends on D2. Size 3×S. Label. ~0.7M.
 
-**D4. Batch (6 items): independent script cohesion fixes**
+**D4. Batch (6 items): independent script cohesion fixes** — done on 2026-12-23: quick batch 261223-cbb (quick tasks
+261223-cbc to 261223-cbg) and quick task 261223-ksh
 
 - Items:
   1. "Share GSD installation facts and the main-checkout root in one helper" — new `scripts/lib/gsd.sh`, `scripts/lint.sh`
@@ -250,12 +263,13 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 - Disjointness: only item 4 edits `docs/tooling.md` and `governed-paths.txt`; only item 1 edits lint and doctor.
 - Depends on D3. Label (scripts/governance, `.github/`, `.claude/settings.json`, renovate.json5, doctor.sh). ~1.8M.
 
-**D5. Quick: Split hook-common.sh into a hook protocol and the governed-path part**
+**D5. Quick: Split hook-common.sh into a hook protocol and the governed-path part** — done on 2026-12-23: quick tasks
+261223-ksx and 261223-mxv
 
 - Files: `scripts/governance/hook-common.sh` → `hook-protocol.sh` + governed part, `deny-claude-md-managed-edit.sh`,
   `ask-governed-merge.sh`, `ask-governed-edit.sh`, hook tests. Depends on D1, D4. Size M. Label. ~0.6M.
 
-**D6. Quick (2 todos, both governed hooks on the new protocol)**
+**D6. Quick (2 todos, both governed hooks on the new protocol)** — done on 2026-12-24: quick task 261224-uyu
 
 - Todos: "Move the shell lexer out of ask-governed-merge.sh", "Wrap the worktree discovery of ask-governed-edit.sh in a
   function".
@@ -447,8 +461,10 @@ page they cite. Depends on F1, F6 (the split records), F10. Size M. ~0.5M.
 
 ### Stage G. Spring Boot update and command-service code
 
-**G0. Renovate PR 27 (Spring Boot 4.2.0)** through `update-dependencies`: checks green, author approval, merge, main CI.
-Placed here so the backend refactors and Phase 4 run on the final stack. ~0.4M.
+**G0. Renovate PR 27 (Spring Boot 4.2.0)** through `update-dependencies` — dropped as a unit (see the top of this note):
+PR 27 was closed, because PR 231 skips 4.2.0. What remains is a wait: the Spring Boot 4.2.1 pull request is expected
+after its seven-day cooldown ends on 2026-12-25 at 02:21 UTC, and it is taken in through `update-dependencies` (checks
+green, author approval, merge, main CI).
 
 **G1. Quick: Remove the workarounds of UP-0018, UP-0021 and UP-0026** — `retry/`, `CommandServiceConfigurationEnhancer.kt`,
 the three UP records, ADR-0024 amendment (author approval checkpoint if Axon's retry chain returns). Depends on G0.
