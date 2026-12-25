@@ -52,8 +52,8 @@ The rule:
 Renovate titles have the form already, because `renovate.json5` turns on its semantic commits: they read
 `chore(deps): ...`, `fix(deps): ...` or `build(deps): ...`.
 
-The nine types are those of the contributing guide and of the `type:` labels in `.github/labels.yml` (GH-11), and every
-typed subject on `main` uses one of them. The Angular convention adds `style` and `revert`, and both are left out.
+The nine types match the `type:` labels in `.github/labels.yml` (GH-11), and every typed subject on `main` uses one of
+them. The Angular convention adds `style` and `revert`, and both are left out.
 The formatters of the build keep every source in one style, so a change of style alone is a change of their
 configuration, which `build` covers. A revert reaches `main` through a GSD branch like any other change, because the
 branch-name rule refuses the branch that the Revert button of GitHub creates, so its title says what it does to the
