@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7037"]
 reported: "2026-12-06"
-updated: "2026-12-23"
+updated: "2026-12-25"
 ---
 
 # UP-0022: `generate-claude-md` link mode writes `@` imports relative to the project root, which load nothing from `.claude/CLAUDE.md`
@@ -187,6 +187,53 @@ fix for #7039) touch `src/profile-output.cts`, and several others change `docs/C
 their diffs and found that none of them changes a `claude_md` row. #7103 kept its head
 `9b8d3817b0cc2005932a45700ba69f9b65304771` throughout.
 
+Search of 2026-12-23, and again on 2026-12-25 right before the texts went to the author, GET requests only: `gh pr list`
+and `gh search` over the issues and pull requests of `open-gsd/gsd-core`, in every state, for `7037`, `linkImportPath`,
+`"link mode"`, `claude_md_assembly` and `classifyAutoSection`, and the open pull requests that change the same files. No
+competing pull request and no other report of the defect; #7037 is open and has no assignee. #7353 (merged since) and
+#7379 changed `src/profile-output.cts` and came in with the merge of `next`; the other open pull requests touch
+`docs/CONFIGURATION.md` only, none of them a `claude_md` row.
+
+## Contract
+
+The contract of the fix in open-gsd/gsd-core#7127, as prepared on 2026-12-23 (published head `ecadeeb6a`, synced with
+`next` on 2026-12-25) in answer to the review of 2026-12-23. Core is the behaviour of `generate-claude-md` on `next` at
+the merge base `2c12a2aa8`, including `classifyAutoSection` of #7103, which the fix reuses and does not change.
+
+- Difference from core, link mode only: an import is written as the path from the real directory of the instruction
+  file (the native real path of its directory) to the document. Claude Code resolves an import from that real
+  directory, so it loads the import also when `.claude` is a symbolic link. The output counts as inside the project when
+  one of its directory's ancestors, as written with `..` resolved, has the project's real path, so a project reached
+  through a link is still recognized; an output with no such ancestor keeps `@.planning/`, also when the kernel follows
+  a link in the path back into the project.
+- A space in an import path is escaped, because Claude Code ends an import at a space. A target on another Windows drive
+  gets an absolute path.
+- The rule holds for the instruction file of every runtime: the `copilot` and `trae` files get `../`, files at the
+  project root keep `@.planning/`.
+- `--auto` counts the project-root-relative import that earlier versions wrote as unedited, in LF and CRLF files, and
+  regenerates it.
+- Boundary, documented in `docs/CONFIGURATION.md` and REQ-CMDPATH-06 at `c32bbd7d2`: everything else behaves as `next`,
+  byte for byte. That covers embed mode, every file at the project root (a root `CLAUDE.md` that is a symbolic link
+  included), every output path outside the project such as `/dev/stdout`, the fallback sections and the hand-edit
+  classification.
+- The fix adds no rejection.
+- Changes of the contract, none of which widens it:
+  - the triage's Agent Brief of 2026-12-06 (outside paths keep today's import, other runtimes follow the same rule,
+    `--auto` accepts the earlier import);
+  - the special-target branch dropped on 2026-12-08;
+  - the symbolic-link handling settled by the control reviews and approved by the author on 2026-12-09;
+  - the CRLF limit removed after #7103 merged (reply of 2026-12-17);
+  - 2026-12-23, decided by the author after a Claude Code probe showed that a `.claude` linked to a directory inside
+    the project loads the import from the link target's directory: the import is now written from the real directory
+    of the instruction file, which supersedes the symbolic-link handling of 2026-12-09. It does not widen the contract,
+    because it makes the promised import load in a layout that the tests already claimed.
+- Open question to the maintainers: none.
+
+Rule decided by the author at Checkpoint A, 2026-12-23. At Checkpoint B, 2026-12-25, the author approved the publication
+after the two layouts that stay as on `next` were explained: an output reached through a link from outside the project,
+and a root `CLAUDE.md` that is a link. The author confirmed this section on 2026-12-25, after the publication and from a
+plain explanation of its content, without reading the full text.
+
 ## Local CodeRabbit review
 
 `open-gsd/gsd-core` has a `.coderabbit.yaml`, so ADR-0013 asks for a local review. Each run used the binary that
@@ -214,6 +261,33 @@ After run 2 the fix commit was amended once more, to `f99ccd56619fd18ac6ca2ec7e4
 the changeset and REQ-CMDPATH-05 word the CRLF restriction more plainly, and the zh-CN and pt-BR rows of
 `docs/CONFIGURATION.md` describe the import path as the English row does. The code and tests are those of the reviewed
 head, so CodeRabbit did not run again.
+
+Runs 3 to 8 reviewed the answer to the review of 2026-12-23, with the same command, repository and Free mode, read from
+the same printed line. The pin was 0.9.9 on 2026-12-23 and 1.0.0 on 2026-12-25; `coderabbit --version` printed the pin
+right before each run.
+
+- Run 3, 2026-12-23: CLI 0.9.9, base `dabb7b4dd8e83712d8f93206510de11bdc25a797`, head
+  `2cce1659c8c63b49e1837942b798b90ff298f6c1`. One minor finding, inside the contract: a space in a directory name ends
+  the import. Fixed in `d9c4c348e`.
+- Run 4, 2026-12-23: CLI 0.9.9, same base, head `868bac2b95148635361920b0c484625f73478825`. One unverified finding,
+  inside the contract: an absolute `--output` with `..` after a link gets the import of the wrong directory. Fixed in
+  `781fb199f`.
+- Run 5, 2026-12-23: CLI 0.9.9, same base, head `9a67a02f168b992149a8e8bef9880d0a464f46f6`. Two unverified findings.
+  Inside the contract: the new test expects the POSIX directory on Windows; fixed in `7410b624c`. Outside: a
+  `.claude/CLAUDE.md` that is itself a link would load its imports from the target's directory; refuted, because the
+  generator replaces a linked file with a regular file.
+- Run 6, 2026-12-25: CLI 1.0.0, base `2c12a2aa8e7b631f4368544e3575fad8d710ffe1`, head
+  `def5b44f9df330bb35dcc00936070bdae343c2e8`. The refuted finding of run 5 again.
+- Run 7, 2026-12-25: CLI 1.0.0, same base, head `a6569012d3984e34bf3f3f6bb21ef824b94795a6`. The refuted finding of run 5
+  again.
+- Run 8, 2026-12-25: CLI 1.0.0, same base, head `c32bbd7d2126160e3499d8bfc17ac1d33179d2fd`. Two unverified findings: the
+  refuted finding of run 5 again, and the question whether a space in the import path is escaped, which it is, with a
+  test, since `d9c4c348e`.
+
+The author's decision on the refuted finding, 2026-12-25: it stays without a change and without an answer in the pull
+request. It was named in the approval request as a finding that the generator's behaviour refutes, and the author
+approved the publication. The author confirmed this section on the same day, after the publication and from a plain
+explanation of its content.
 
 ## Upstream issue draft
 
@@ -592,3 +666,47 @@ symbolic link question. The patch and the texts that leave the repository are re
 `independent-reviews`), and the author approves them before the push and the reply. The publication plan ends with the
 re-request of trek-e's review after the push, the body edit and the reply, as `upstream-contribution` lists it. The
 record stays `reported`.
+
+Review answer preparation on 2026-12-23 and 2026-12-25: the symbolic link question was checked first. With `.claude`
+linked to a directory inside the project, Claude Code 2.1.357 loaded a decoy beside the link target at `ecadeeb6a`, so
+it resolves an import from the real directory of the file and the published head was wrong there. The author decided on
+2026-12-23 to write the import from that real directory, `5475ab249`. After it Claude Code loads the project's document
+through a link inside and a link outside the project, on 2.1.357 and 2.1.358. One answer of the last check said that the
+plain case did not load; nine repeats on the same fixture all loaded and the control with the old import never did, so
+it was the answer of the small model, and the repeated check passed. Not checked with Claude Code: Windows junctions,
+Linux and an interactive session.
+
+The findings: Minor 1 in `16c9503c4`, Minor 2 in `5d0725e58` and `a6569012d`, Minor 3 in `fff5654f2`, with the same old
+default of two translated feature pages in `a6569012d`, Minor 4 in the new body, Nit 1 in `a6569012d` and Nit 2 in
+`c5573c8af`. The reviews added the escaped space (`d9c4c348e`), the import base of an output with `..` after a link
+(`781fb199f`, `7410b624c`, `a6569012d`) and more exact documentation (`868bac2b9`, `9a67a02f1`).
+
+`next` was merged on 2026-12-25 in `def5b44f9`, because it conflicted, with the merge base `2c12a2aa8`. #7379 had
+brought a test that expected the earlier import in `.claude/CLAUDE.md`; it failed in the full suite and was corrected in
+`a6569012d`. The later commits of `next` merge without a conflict, so it was not merged again.
+
+State of the branch at the head `c32bbd7d2`: 19 tests of #7037, of which 13 fail on the merge base and 6 pin unchanged
+behaviour; the five test files of the instruction file with 214 tests and `lint:ci` pass; the full `npm test` in a
+`node:24` Linux container, as five shards with the base pinned, passes at that head: 76,055 tests pass, none fail, 409
+are skipped and 1 is marked todo. The patch and the texts were reviewed by fresh Opus agents, by Codex, by CodeRabbit
+(runs 3 to 8) and, for the texts, by reader passes of Opus and Codex. The last fresh review found no code defect. Codex
+rated one case HIGH: an absolute `--output` whose `..` leaves the project as written while a link leads the file back
+inside it keeps `@.planning/`. By the contract such an output is outside the project and behaves as `next`.
+
+On 2026-12-25 a reminder of trek-e's review bot said that the pull request closes as stale after five days without
+activity.
+
+Published on 2026-12-25 with the author's approval: the fast-forward push of `ecadeeb6a..c32bbd7d2`, the new body, and
+the reply at 10:38:11Z ([comment 8063701970](https://github.com/open-gsd/gsd-core/pull/7127#issuecomment-8063701970)).
+The API refused the review request again with 404, so the author re-requested trek-e's review in the browser at
+10:52:38Z. State after it: open, mergeable, labels `area: core` and `review: changes requested`. Upstream CI passes at
+that head, the Windows and macOS shards included; only the check `Reviewed or maintainer` fails, as it did on the
+earlier heads. Next step: wait for the review. The record stays `reported`.
+
+Corrected on 2026-12-25 with the author's approval, after the verification of quick task 261223-nja had found two
+sentences too broad; no commit was added. The body now says that a file in a subdirectory gets the path from its own
+directory, because `--output .planning/codebase/CLAUDE.md` gets `@STACK.md` and not one `../` per level. The reply,
+edited at 11:30:43Z, now limits the `..` after a link to a path that as written stays inside the project; any other such
+path behaves as on `next`. The review request stayed in place. The two sentences went to the author without a
+fresh-agent review, a Codex review or a new search for prior reports. The verifier checked them after the publication,
+and they hold.
