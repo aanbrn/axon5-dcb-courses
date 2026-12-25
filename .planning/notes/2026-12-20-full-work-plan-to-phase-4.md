@@ -388,7 +388,8 @@ in the root package.
 **E12. Quick: Share one helper file for build-logic task reports and file reads**
 
 - Files: new `TaskReports.kt` and about 15 task classes across all build-logic packages; last among build-logic code
-  because it touches every check. Depends on E4-E11. Size S (wide). Label. Qodana. ~0.6M.
+  because it touches every check. The todo misses five tasks that write a report the same way: `StaleSuppressionCheck`,
+  `QodanaProfileCheck`, `DaemonJvmConsistencyCheck`, `VerifyFormatterBinary` and `VerifyNodeVersion`. Depends on E4-E11. Size S (wide). Label. Qodana. ~0.6M.
 
 **E13. Quick (2 todos, same scripts): Reduce scripts/doctor.sh and remove the shellcheck disables**
 

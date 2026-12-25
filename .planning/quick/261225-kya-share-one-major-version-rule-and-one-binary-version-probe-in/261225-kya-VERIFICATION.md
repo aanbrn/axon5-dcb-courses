@@ -1,6 +1,6 @@
 ---
 phase: quick-261225-kya
-verified: 2026-12-25T12:06:07Z
+verified: 2026-12-25T13:11:07Z
 status: passed
 score: 8/8 must-haves verified
 covered_files:
@@ -16,7 +16,7 @@ covered_files:
   - "build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyFormatterBinary.kt"
   - "build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyNodeVersion.kt"
   - "docs/upstream/0016-detekt-compiler-plugins.md"
-covered_digest: "v4:sha256:37ddc84023ac4bf570b56d8414e66e2150b0885afa6a8125697a923eb494f035"
+covered_digest: "v4:sha256:ba84e50b13c479ac36334f7f6c5815567dea9e517a0707e65eb84ba21c636042"
 behavior_unverified: 0
 overrides_applied: 0
 ---
@@ -26,12 +26,23 @@ overrides_applied: 0
 **Item goal:** `JavaVersionFile` owns how a major version is read and `VerifyFormatterBinary` owns the binary-version
 probe, `DaemonJvmConsistencyCheck` and `VerifyNodeVersion` repeat neither, and a functional test proves that
 `verifyNodeVersion` still fails on a wrong `.nvmrc`.
-**Verified:** 2026-12-25T12:06:07Z on HEAD 468d58bd (item commit 65f7a582)
+**Verified:** 2026-12-25T13:11:07Z on HEAD 8c34b415 (item commit 65f7a582)
 **Status:** passed
-**Re-verification:** No, initial verification
+**Re-verification:** Yes, of the report of HEAD 468d58bd, which passed without gaps and read as stale after later
+commits
 
 The PLAN records a deliberate departure from the file names of the goal (planning decision 5): the two rules live in
 `MajorVersion.kt` and `formatting/BinaryVersion.kt`. That choice counts as the goal.
+
+## What changed since 468d58bd
+
+`git diff 468d58bd 8c34b415`, limited to the covered files, shows one changed line of code:
+`FormattingFunctionalTest.kt:80` now asserts `is active, but .nvmrc requires 1.` (commit a9ac44c9). The other two
+entries of that diff are the SUMMARY and the earlier report, which are now committed. The main sources of build-logic,
+`DaemonJvmCheckFunctionalTest.kt`, `ExecutableOnPathFunctionalTest.kt` and UP-0016 are unchanged.
+
+Outside the covered files, f8acde64 added the governed entries and ask rules of `JavaVersionFile.kt` and
+`MajorVersion.kt`, and 6be75e4f updated the codebase map and moved the source todo.
 
 ## Goal Achievement
 
@@ -39,61 +50,53 @@ The PLAN records a deliberate departure from the file names of the goal (plannin
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | Only `MajorVersion.kt` cuts a version text at its first dot in the main sources of build-logic | VERIFIED | `grep -rlF "substringBefore('.')" build-logic/src/main` prints only `MajorVersion.kt`; `git grep` finds no other version parse in build scripts, tooling or scripts |
-| 2 | Only `BinaryVersion.kt` runs a binary with `--version` | VERIFIED | `grep -rlF '"--version"' build-logic/src/main` prints only `formatting/BinaryVersion.kt`; `runsVersion`, `activeNodeVersion`, `missingNode` and `parseMajor` are gone |
-| 3 | The name of every created or changed file states its one purpose | VERIFIED | `JavaVersionFile.kt` holds only `readJavaMajorVersion`, `VerifyFormatterBinary.kt` only its task; see the note on `ExecutableOnPathFunctionalTest.kt` below |
-| 4 | `verifyNodeVersion` fails on another major in `.nvmrc` and on a `.nvmrc` with no major | VERIFIED | Both cases of `FormattingFunctionalTest` pass; with the rule planted to return a constant, the mismatch case fails |
-| 5 | `verifyNodeVersion` and `verifyTaplo` fail with their own `mise install` hint when the binary is missing or exits with an error | VERIFIED | The missing-node, missing-taplo and exit-status cases pass; with the exit status planted to be ignored, the exit-status case fails |
-| 6 | `checkDaemonJvm` reports a non-numeric `.java-version` with the message of `readJavaMajorVersion`, other messages unchanged | VERIFIED | Diff of `DaemonJvmConsistencyCheck.kt` removes only the second parse and its message; all 9 cases of `DaemonJvmCheckFunctionalTest` pass |
-| 7 | UP-0016 lists `BinaryVersion.kt` as the one probe, and `checkUpstreamRecords` passes | VERIFIED | `docs/upstream/0016-detekt-compiler-plugins.md:80`; marker at `BinaryVersion.kt:25`; the task passes |
-| 8 | The SUMMARY hands the governed entries and ask rules of the two files to the follow-up task | VERIFIED | SUMMARY section "Left for the follow-up task of the batch" names both entries, both `Edit(...)` rules and the proof command. Neither is in `governed-paths.txt` yet, as planned |
+| 1 | Only `MajorVersion.kt` cuts a version text at its first dot in the main sources of build-logic | VERIFIED | `git grep` at 8c34b415 over `build-logic` and `tooling` finds `substringBefore('.')` only in `MajorVersion.kt:12` |
+| 2 | Only `BinaryVersion.kt` runs a binary with `--version` | VERIFIED | `git grep` at 8c34b415 over `build-logic/src/main` and `tooling` finds `"--version"` only in `formatting/BinaryVersion.kt:28` |
+| 3 | The name of every created or changed file states its one purpose | VERIFIED | Kept: no covered file was renamed or gained a purpose |
+| 4 | `verifyNodeVersion` fails on another major in `.nvmrc` and on a `.nvmrc` with no major | VERIFIED | Both cases pass on a clone of 8c34b415. With the probe planted to always fail, the mismatch case now fails too, so it proves the mismatch by itself |
+| 5 | `verifyNodeVersion` and `verifyTaplo` fail with their own `mise install` hint when the binary is missing or exits with an error | VERIFIED | Kept: sources and cases unchanged. The full build of the lane ran the TestKit lanes again and passed |
+| 6 | `checkDaemonJvm` reports a non-numeric `.java-version` with the message of `readJavaMajorVersion`, other messages unchanged | VERIFIED | Kept: sources and cases unchanged, and the full build passed |
+| 7 | UP-0016 lists `BinaryVersion.kt` as the one probe, and `checkUpstreamRecords` passes | VERIFIED | UP-0016 unchanged; `checkUpstreamRecords` ran in the full build |
+| 8 | The SUMMARY hands the governed entries and ask rules of the two files to the follow-up task | VERIFIED | SUMMARY unchanged. The hand-over is now carried out: `governance/governed-paths.txt:177-178`, `.claude/settings.json:44-45`, and `checkClaudeAskRules` passes (`FROM-CACHE`) |
 
 **Score:** 8/8 truths verified (0 present, behavior-unverified)
 
 ### Required Artifacts and Key Links
 
-`gsd-tools query verify.artifacts`: 6/6 passed (exit 0). `verify.key-links`: 5/5 verified (exit 0). Both new functions
-are imported and called: `readJavaMajorVersion` by `courses.kotlin-library`, `courses.root` and
-`DaemonJvmConsistencyCheck`; `majorVersionOrNull` by `JavaVersionFile.kt` and `VerifyNodeVersion`; `binaryVersion` by
-both verify tasks.
+Kept from the report of 468d58bd, because no file they name changed except the one assertion:
+`verify.artifacts` 6/6 and `verify.key-links` 5/5.
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| Broad checks, `:build-logic:check` with all TestKit lanes included | orchestrator's `./gradlew build` log | `BUILD SUCCESSFUL in 13m 43s`, `build rc 0` | PASS |
-| Focused run in the lane worktree | `mise x -- ./gradlew checkUpstreamRecords checkDaemonJvm verifyNodeVersion :build-logic:functionalTest --tests ...` (four filters of the PLAN) | `BUILD FAILED`, `NoSuchFileException ... test-results/functionalTest/binary/in-progress-results-generic.bin`; no test failed. Most likely another run shared the build directory | not evidence |
-| The same command on a scratch clone of the same HEAD | as above | `BUILD SUCCESSFUL in 2m 18s`; 32 tests (2, 6, 9, 15), 0 failed, 0 skipped | PASS |
-| Planted: rule returns 24 for any number, and exit status ignored | focused filters on the clone | 12 tests, 6 failed: Node mismatch, exit-status hint, 4 cases of `DaemonJvmCheckFunctionalTest` | guards proven |
-| Planted: probe always reports "not available" | `--tests '*FormattingFunctionalTest.a Node major different*'` on the clone | `BUILD SUCCESSFUL`, the test passed | weak assertion, warning 1 |
+| Broad checks with `:build-logic:check` and all TestKit lanes | the full build log of the lane (`qlf-build.log`) | `BUILD SUCCESSFUL in 4m 59s`, `build rc 0` | PASS |
+| The two `.nvmrc` cases on a scratch clone of 8c34b415 | `:build-logic:functionalTest --tests '*FormattingFunctionalTest.*nvmrc*'` | `BUILD SUCCESSFUL in 1m 37s`; 2 tests, 0 failed, 0 skipped | PASS |
+| Planted: probe always reports "not available" | `--tests '*FormattingFunctionalTest.a Node major different*'` | `BUILD FAILED`, the mismatch case failed | guard proven |
+
+Kept from the report of 468d58bd, inputs unchanged: the focused run of 32 tests on a clone, and the planted faults in
+the major-version rule and the exit status (12 tests, 6 failed).
 
 ### Requirements Coverage
 
 | Requirement | Status | Evidence |
 |-------------|--------|----------|
 | INFRA-09 | SATISFIED | `.java-version` and `.nvmrc` stay the only version sources; both are read through one rule |
-| INFRA-12 | SATISFIED | KDoc, TestKit cases and `:build-logic:check` pass in the orchestrator's build. Qodana and `scripts/lint.sh` belong to the orchestrator and were not run here |
+| INFRA-12 | SATISFIED | KDoc, TestKit cases and `:build-logic:check` pass in the full build. Qodana and `scripts/lint.sh` belong to the orchestrator and were not run here |
 
 ### Warnings and Notes
 
-No debt markers in the files of the commit. No finding blocks the goal.
+No warning is open. The one warning of the earlier report, the weak assertion of the mismatch case, is closed by
+a9ac44c9. No finding blocks the goal. These notes stand, all in unchanged files:
 
-1. **Warning, `formatting/FormattingFunctionalTest.kt:80-81`** (older than this item). The mismatch case asserts only
-   `.nvmrc` and `mise install`, which the "not available" message (`VerifyNodeVersion.kt:72-73`) contains too, so the
-   case passes when the probe is broken. The suite as a whole still catches that fault: the matching-major case and the
-   "Node.js 1 is active" assertion of `ExecutableOnPathFunctionalTest` cannot pass with it. Asserting "but .nvmrc
-   requires 1" would make the case prove the mismatch by itself.
-2. **Note, ADR-0029 question 1 and 4, `ExecutableOnPathFunctionalTest.kt:17-18`.** The class KDoc and name speak of
-   resolving binaries from `PATH`; the new case at line 133 tests a resolved binary that exits with an error.
-3. **Note, question 2, `VerifyNodeVersion.kt:51-52` and `72-73`.** The hint "Run `mise install` locally, or use
-   setup-node ..." is written twice. This predates the item, and the PLAN's table of answers does not list it.
-4. **Note, question 2, `JavaVersionFile.kt:14`.** `@throws` still restates "the part before the first dot", which
+1. **ADR-0029 question 1 and 4, `ExecutableOnPathFunctionalTest.kt:17-18`.** The class KDoc and name speak of resolving
+   binaries from `PATH`; the case at line 133 tests a resolved binary that exits with an error.
+2. **Question 2, `VerifyNodeVersion.kt:51-52` and `72-73`.** The hint "Run `mise install` locally, or use
+   setup-node ..." is written twice. This predates the item.
+3. **Question 2, `JavaVersionFile.kt:14`.** `@throws` still restates "the part before the first dot", which
    `MajorVersion.kt` owns.
-5. **Note, outside the item, `renovate.json5:75-76`.** `extractVersionTemplate` reduces a Java release to its major in
-   Renovate's own regex. It cannot call the Kotlin rule; the SUMMARY's "no other place" does not mention it.
-
-Known and planned for the follow-up task of the batch, so not gaps: the two governed entries, the codebase map
-(`STRUCTURE.md:113`), the source todo and shifted line citations.
+4. **Outside the item, `renovate.json5:75-76`.** `extractVersionTemplate` reduces a Java release to its major in
+   Renovate's own regex. It cannot call the Kotlin rule.
 
 ### Human Verification Required
 
@@ -101,5 +104,5 @@ None.
 
 ---
 
-_Verified: 2026-12-25T12:06:07Z_
+_Verified: 2026-12-25T13:11:07Z_
 _Verifier: Claude (gsd-verifier)_

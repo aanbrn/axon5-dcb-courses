@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-25T11:46:12.772Z"
+last_updated: "2026-12-25T13:17:34.826Z"
 last_activity: 2026-12-25
-last_activity_desc: "Completed quick task 261223-nja: Answer the review of 2026-12-23 on the GSD link import pull request (UP-0022)"
-state_head: 802c9125b60d3edc8d62ec43e64fc505c8512889
+last_activity_desc: "Completed quick task 261225-qlf: Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests"
+state_head: e98fc94d5e0a7ce50bc8497b3f9fb280f0dedace
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-25 - Completed quick task 261223-nja: Answer the review of 2026-12-23 on the GSD link import pull request (UP-0022)
+Last activity: 2026-12-25 - Completed quick task 261225-qlf: Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests
 
 Progress: [██░░░░░░░░] 23%
 
@@ -625,6 +625,7 @@ Recent decisions affecting current work:
 | 261225-kyb | Make DiagramVariant the one owner of the diagram file names | 2026-12-25 | 0e63796c | .planning/quick/261225-kyb-make-diagramvariant-own-its-file-name-form-in-its-own-file-d |
 | 261225-kyc | Guard the container-image property names between build-logic and test-support with a test | 2026-12-25 | 949707cc | .planning/quick/261225-kyc-guard-the-container-image-property-contract-between-build-lo |
 | 261225-kyd | Write the test source globs of the detekt configuration once | 2026-12-25 | d7eece5d | .planning/quick/261225-kyd-write-the-test-source-globs-of-config-detekt-detekt-yml-once |
+| 261225-qlf | Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests | 2026-12-25 | e98fc94d | [261225-qlf-repoint-the-copies-and-citations-that-qu](./quick/261225-qlf-repoint-the-copies-and-citations-that-qu/) |
 
 ## Deferred Items
 
