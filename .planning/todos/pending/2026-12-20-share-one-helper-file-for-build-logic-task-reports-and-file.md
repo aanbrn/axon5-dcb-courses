@@ -15,7 +15,7 @@ files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/CheckDiagrams.kt:57-60
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/CheckDiagrams.kt:103-104
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/RenderDiagrams.kt:147-148
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:277-280
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiersCheck.kt:35-38
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/AskRulesCheck.kt:126
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ConfigPolicyCheck.kt:76
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/DependencyLicenceCheck.kt:62
@@ -32,7 +32,7 @@ Four small helpers are copied across the build-logic tasks, against question 2 o
 
 - Writing the task report: `AskRulesCheck.kt:69-77`, `ConfigPolicyCheck.kt:44-52`, `DependencyLicenceCheck.kt:42-50`,
   `NoticeCheck.kt:45-53`, `PrTemplateCheck.kt:55-63`, `ToolingTableCheck.kt:49-57`, `TestFixturesCheck.kt:116-119`,
-  `ImageReferenceCheck.kt:78-81`, `diagrams/CheckDiagrams.kt:57-60`, `coverage/CoverageTiers.kt:277-280`.
+  `ImageReferenceCheck.kt:78-81`, `diagrams/CheckDiagrams.kt:57-60`, `coverage/CoverageTiersCheck.kt:35-38`.
 - The error text of a JSON read: `AskRulesCheck.kt:126`, `ConfigPolicyCheck.kt:76`, `DependencyLicenceCheck.kt:62`,
   `PrTemplateCheck.kt:84`, `LicencePolicy.kt:120`.
 - `existing(files, path)`, the one file of a file collection: `DaemonJvmConsistencyCheck.kt:61-62`,
