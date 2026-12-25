@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/detekt/detekt/issues/7531"]
 reported: "2024-08-10"
-updated: "2026-12-23"
+updated: "2026-12-25"
 ---
 
 # UP-0016: detekt does not apply the SAM-with-receiver plugin, so the bodies of Gradle `Action` lambdas stay unresolved
@@ -77,9 +77,7 @@ build on a line of a build-logic `.kt` source under `src/main/kotlin` that passe
 covers the `.kt` sources only; the precompiled script plugins are the subject of UP-0017.
 
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/GitIgnoredPaths.kt`: `runGit`.
-- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyFormatterBinary.kt`: `runsVersion`.
-- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyNodeVersion.kt`:
-  `activeNodeVersion`.
+- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/BinaryVersion.kt`: `binaryVersion`.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/RenderDiagrams.kt`: `runDocker`.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/AdrCheck.kt`: `adrFiles`.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/buildscripts/BuildScriptLintCheck.kt`: `check` and

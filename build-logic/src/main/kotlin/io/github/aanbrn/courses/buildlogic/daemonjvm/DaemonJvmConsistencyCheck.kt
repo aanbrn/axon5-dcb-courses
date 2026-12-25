@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.daemonjvm
 
+import io.github.aanbrn.courses.buildlogic.readJavaMajorVersion
 import java.io.File
 import java.util.Properties
 import org.gradle.api.DefaultTask
@@ -61,14 +62,11 @@ abstract class DaemonJvmConsistencyCheck : DefaultTask() {
         files.files.singleOrNull()?.takeIf { it.isFile } ?: fail("$path is missing. $REGENERATE")
 
     private fun javaMajor(file: File): Int {
-        val text = file.readText().trim()
-        if (text.isEmpty()) {
+        val text = file.readText()
+        if (text.isBlank()) {
             fail("$JAVA_VERSION_PATH is empty. $REGENERATE")
         }
-        return text.substringBefore('.').toIntOrNull()
-            ?: fail(
-                "$JAVA_VERSION_PATH must start with a numeric JDK major version such as 25, but it holds '$text'.",
-            )
+        return readJavaMajorVersion(text)
     }
 
     private fun toolchainVersion(file: File): Int {

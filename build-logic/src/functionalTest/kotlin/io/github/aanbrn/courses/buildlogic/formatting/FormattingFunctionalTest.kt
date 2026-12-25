@@ -82,6 +82,17 @@ class FormattingFunctionalTest {
     }
 
     @Test
+    fun `an nvmrc without a major version fails verifyNodeVersion with its text`() {
+        val fixture = GradleFixture.standard(projectDir)
+        fixture.file(".nvmrc", "lts/krypton\n")
+
+        val result = fixture.runAndFail("verifyNodeVersion")
+
+        result.task(":verifyNodeVersion")?.outcome shouldBe TaskOutcome.FAILED
+        result.output shouldContain "Cannot read a Node.js major version from 'lts/krypton'"
+    }
+
+    @Test
     fun `a matching Node major passes verifyNodeVersion and guards the Prettier tasks`() {
         val fixture = GradleFixture.standard(projectDir)
 

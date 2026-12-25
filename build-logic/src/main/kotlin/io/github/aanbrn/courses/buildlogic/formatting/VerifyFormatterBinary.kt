@@ -1,17 +1,14 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.formatting
 
-import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 import org.gradle.api.DefaultTask
-import org.gradle.api.GradleException
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
-import org.gradle.process.ExecSpec
 import org.gradle.work.DisableCachingByDefault
 
 /**
@@ -42,33 +39,16 @@ abstract class VerifyFormatterBinary @Inject constructor(private val execOperati
     @TaskAction
     fun verify() {
         val path = executable.get()
-        val stdout = ByteArrayOutputStream()
-        if (path.isEmpty() || !runsVersion(path, stdout)) {
-            throw GradleException(
+        val version =
+            execOperations.binaryVersion(
+                path,
                 "${toolName.get()} is not available on PATH, but mise.toml pins it. Run " +
                     "`mise install`, then activate mise in the shell or run the build as " +
                     "`mise x -- ./gradlew ...`.",
             )
-        }
         output.get().asFile.apply {
             parentFile.mkdirs()
-            writeText("$path\n${stdout.toString(Charsets.UTF_8).trim()}\n")
+            writeText("$path\n$version\n")
         }
     }
-
-    private fun runsVersion(path: String, stdout: ByteArrayOutputStream): Boolean =
-        try {
-            // UPSTREAM: UP-0016 Not a lambda: detekt cannot resolve the receiver of an `Action` lambda.
-            execOperations
-                .exec(
-                    fun ExecSpec.() {
-                        commandLine(path, "--version")
-                        standardOutput = stdout
-                        isIgnoreExitValue = true
-                    },
-                )
-                .exitValue == 0
-        } catch (_: GradleException) {
-            false
-        }
 }
