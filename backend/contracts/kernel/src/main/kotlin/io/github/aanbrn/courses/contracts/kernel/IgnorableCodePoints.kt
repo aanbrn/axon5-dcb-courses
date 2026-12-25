@@ -25,11 +25,10 @@ private val ASSIGNED_DEFAULT_IGNORABLES: List<IntRange> =
 
 /**
  * Whether [codePoint] is ignorable: a code point that formats the text around it or renders as nothing instead of
- * standing for a character of a name, or that stands for no character the JDK knows. A name must not hold one, and
- * [normalizeCourseName] drops it, so the validity rule and the uniqueness key agree. It is
+ * standing for a character, or that stands for no character the JDK knows. It is
  * - a format character (category `Cf`), such as the zero-width space U+200B, the byte order mark U+FEFF or the
  *   bidirectional overrides U+202A to U+202E. Most show nothing; the few that show a sign, such as the Arabic number
- *   sign U+0600, which spans the digits after it, are refused with the rest of the category;
+ *   sign U+0600, which spans the digits after it, count with the rest of the category;
  * - another default-ignorable code point that Unicode 16.0 assigns: the combining grapheme joiner U+034F, the Hangul
  *   fillers, the Khmer inherent vowels U+17B4 and U+17B5, and the variation selectors, the Mongolian free variation
  *   selectors included;
@@ -38,15 +37,9 @@ private val ASSIGNED_DEFAULT_IGNORABLES: List<IntRange> =
  * - a surrogate code point, which encodes no character on its own and appears in [String.codePoints] only when the
  *   other half of its pair is missing.
  *
- * Neither `trim` nor the white space collapse treats any of them as white space, and NFKC keeps all of them but two
- * Hangul fillers, which it turns into a third one, so an invisible one would make two spellings of a name look alike
- * but differ, or a name look blank. The rule follows the PRECIS framework (RFC 8264) in disallowing default-ignorable
- * and unassigned code points in a free-form string. Refusing unassigned code points also means that a JDK upgrade
- * cannot change a valid key by assigning a code point the key holds, as Unicode promises nothing about an unassigned
- * code point. For an assigned character, Unicode guarantees that its NFKC form stays stable but not its lower-case
- * mapping: Unicode 5.0 gave the capital A with stroke U+023A, assigned in Unicode 4.1, a lower-case mapping. So before
- * the JDK moves to another Unicode version, the lower-case mappings and the NFKC forms of the characters assigned
- * before are checked for changes, as `IgnorableCodePointsTest` demands.
+ * Neither `trim` nor a white space pattern treats any of them as white space, and NFKC keeps all of them but two Hangul
+ * fillers, which it turns into a third one, so an invisible one survives all three, and a text that holds it can look
+ * like the text without it, or look blank.
  */
 internal fun isIgnorableCodePoint(codePoint: Int): Boolean =
     when (Character.getType(codePoint)) {
@@ -55,10 +48,3 @@ internal fun isIgnorableCodePoint(codePoint: Int): Boolean =
         Character.SURROGATE.toInt() -> true
         else -> ASSIGNED_DEFAULT_IGNORABLES.any { codePoint in it }
     }
-
-/**
- * Whether a name refuses [codePoint]: a control character (category `Cc`) or an [ignorable][isIgnorableCodePoint] code
- * point. [CourseName] and [StudentName] share this one rule.
- */
-internal fun isRefusedInName(codePoint: Int): Boolean =
-    Character.getType(codePoint) == Character.CONTROL.toInt() || isIgnorableCodePoint(codePoint)

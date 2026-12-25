@@ -170,7 +170,7 @@ class CourseNameTest {
             listOf(text, "Ma${text}th", "Math$text").forEach { name ->
                 withClue(name.toCodePointNotation()) {
                     shouldThrow<IllegalArgumentException> { CourseName.of(name) }.message.orEmpty() shouldContain
-                        "control, invisible, unassigned or malformed characters"
+                        "A course name must not contain control, invisible, unassigned or malformed characters"
                 }
             }
         }

@@ -25,7 +25,7 @@ gitleaks = "8.30.1"
 shellcheck = "0.12.0"
 lefthook = "2.3.3"
 zizmor = "1.33.1"
-editorconfig-checker = "4.0.2"
+editorconfig-checker = "4.1.0"
 # Prose and spelling gates (ADR-0019): Vale lints the human-facing documentation with the Google style
 # vendored under config/vale, typos spell-checks every tracked file. The registry names resolve to the
 # official aqua packages `aqua:vale-cli/vale` and `aqua:crate-ci/typos`. Newest releases at least seven
@@ -51,7 +51,7 @@ uv = "0.14.0"
 # Exact-version trust-policy exception, approved by the author: renovate pulls @yarnpkg/libzip@3.2.2
 # transitively; that release was published manually by the Yarn lead maintainer without provenance
 # (3.2.0 had it), which trips trustPolicy=no-downgrade. Remove once renovate no longer pulls it.
-"npm:renovate" = { version = "45.41.3", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
+"npm:renovate" = { version = "45.42.0", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
 jq = "1.8.2"
 gh = "2.108.0"
 # Shared MCP servers for Claude Code (AIDEV-04), started by `.mcp.json` through `mise x --`.

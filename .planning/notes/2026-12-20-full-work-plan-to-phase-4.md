@@ -13,6 +13,9 @@ context: approved by the author on 2026-12-20; built from every pending todo and
 - Unit G0 (Spring Boot 4.2.0, Renovate PR 27) is dropped: the author held Spring Boot until 4.2.1 (`renovate.json5`), so it is a wait whose trigger is the release of 4.2.1 past the cooldown, which ends on 2026-12-25 at 02:21 UTC. Stage G starts with G1.
 - H2 (the UP-0015 reproduction) has a budget of about 1M tokens; a reproduction not found within it is recorded as the result.
 - G1 may need an ADR-0024 amendment, which the author decides during the unit.
+- G1 and G2 wait for Axon Framework 5.5.0 (author decision of 2026-12-25): the fixes of UP-0018, UP-0021 and UP-0026 are
+  in no released version, and Spring Boot 4.2.1 did not bring them. The item of G3 on the DCB conflict test waits with
+  them, because its todo asks for G1 first. G6 ran ahead of them, because it shares no file with them.
 - The licence question to the maintainers of feature-sliced/skills joins stage A as a draft with the reviews of `independent-reviews`, beside A2.
 - Unit A0 (Renovate PR 229) is done; PR 232 (renovate 45.32.1) was merged as well.
 
@@ -331,7 +334,7 @@ in the root package.
 
 - Items: "Reduce CoverageTiers.kt to the coverage policy" (`coverage/`, `courses.coverage.gradle.kts`); "Share one
   numbered-record rule set between ADR and upstream checks" (M; `AdrCheck.kt`, `UpstreamRecordCheck.kt`,
-  `courses.governance.gradle.kts:183`); "Rename checkClaudeAskRules and cut hook behaviour from GovernanceHooks KDoc"
+  `courses.governance.gradle.kts:184`); "Rename checkClaudeAskRules and cut hook behaviour from GovernanceHooks KDoc"
   (`AskRulesCheck.kt`, `GovernanceHooks.kt`, verify-before-commit skill, map documents **[map]**); "Declare one
   repositoryRoot extension for the convention plugins" (`courses.licences`, `courses.kotlin-library`,
   `courses.architecture-tests`, `backend/architecture-rules/build.gradle.kts`).
@@ -339,7 +342,7 @@ in the root package.
 
 **E6. Quick: Derive the Qodana module directories from the settings project list**
 
-- Files: `qodana.yaml`, `courses.governance.gradle.kts:186-237`, `QodanaProfileCheck.kt` → `QodanaConfigurationCheck`,
+- Files: `qodana.yaml`, `courses.governance.gradle.kts:188-238`, `QodanaProfileCheck.kt` → `QodanaConfigurationCheck`,
   its functional test, callers of the task name. Depends on E5 (same plugin file). Before G12, so the module split edits
   one list. Size M. Label. Qodana. ~0.6M.
 
@@ -353,7 +356,7 @@ in the root package.
 - Todos: "Split courses.root into one convention plugin per concern", "Give the excluded-directory list of the build one
   owner".
 - Files: `courses.root.gradle.kts` → `courses.formatting`, `courses.diagrams`, `courses.compose-versions`,
-  `courses.governance.gradle.kts:42,106-107`, `build.gradle.kts`, a shared constant. Depends on E2, E6. Size M+S. Label.
+  `courses.governance.gradle.kts:43,107-108`, `build.gradle.kts`, a shared constant. Depends on E2, E6. Size M+S. Label.
   Qodana. ~0.7M.
 
 **E9. Quick (2 todos): Rename courses.kotlin-library to courses.kotlin-jvm and guard the detekt wiring copy**
@@ -362,7 +365,7 @@ in the root package.
   build-logic/build.gradle.kts copies".
 - Files: the plugin and new `courses.detekt`, `courses.test-suites` (gains `checkTestFixtures`), every module
   `plugins {}` block (`tooling/doctor/build.gradle.kts` included), `build-logic/build.gradle.kts`,
-  `QualityGatesFunctionalTest`, `governance/governed-paths.txt:221`, ADR-0041, map documents **[map]**, regen.
+  `QualityGatesFunctionalTest`, `governance/governed-paths.txt:225`, ADR-0041, map documents **[map]**, regen.
 - Depends on E3, E5, E8. Size M+S. Label. Qodana. ~0.7M.
 
 **E10. Quick (3 todos, all `governance/governed-paths.txt`): one grammar, one boundary citation, one mise list**
@@ -466,7 +469,8 @@ page they cite. Depends on F1, F6 (the split records), F10. Size M. ~0.5M.
 PR 231 skipped 4.2.0, and Renovate PR 307 took Spring Boot 4.2.1 together with the removal of the skip rule.
 
 **G1. Quick: Remove the workarounds of UP-0018, UP-0021 and UP-0026** — `retry/`, `CommandServiceConfigurationEnhancer.kt`,
-the three UP records, ADR-0024 amendment (author approval checkpoint if Axon's retry chain returns). Depends on G0.
+the three UP records, ADR-0024 amendment (author approval checkpoint if Axon's retry chain returns). Waits for Axon
+Framework 5.5.0 (see Waits).
 Size L. Qodana. ~0.9M.
 
 **G2. Quick (3 todos, retry package):** "Move ConflictRetryExecutor into the command.retry package", "Rename
@@ -477,7 +481,8 @@ rule". Files: `retry/`, enhancer, tests, ADR-0024 links, map citations **[map]**
 **G3. Quick (3 todos, capture package):** "Move AttemptCounter out of DecisionCaptureEngine.kt and type the failed
 outcome", "Give the DCB conflict test of a failure one owner", "Specify in one test class that a rejection code reaches
 the record". Files: `capture/DecisionCaptureEngine.kt`, new `AttemptCounter.kt`, `DecisionRecord`,
-`DecisionRecordPublisher.kt`, the retry sites of the conflict test, capture tests, enhancer import. Depends on G2.
+`DecisionRecordPublisher.kt`, the retry sites of the conflict test, capture tests, enhancer import. The conflict test
+item depends on G1 and waits with it, the other two depend on nothing in G1 and G2.
 Size 3×S. Qodana. ~0.7M.
 
 **G4. Batch (4 items):** "Share the capture decoration order with AppendBarrier as a constant" (enhancer, fixture);
@@ -489,10 +494,9 @@ Depends on G3. Qodana. ~1.3M.
 **G5. Quick: Split the idempotency tag out of KotlinTagResolver** — `KotlinTagResolver.kt`, a decorator in
 `command.idempotency`, enhancer registration, idempotency integration tests. Depends on G4. Size M. Qodana. ~0.6M.
 
-**G6. Quick (2 todos, CourseName):** "Test or bound the NFKC course name length on Axon Server" (integration test
-first; on failure an author decision amends ADR-0039), "Share one validity rule between CourseName and StudentName".
-Files: kernel `CourseName.kt`, `StudentName.kt`, a command-service integration test, maybe ADR-0039. Depends on G5.
-Size M+S, major. Qodana. ~0.7M.
+**G6. Quick (2 todos, CourseName):** — done on 2026-12-25: quick task 261225-mhx proved on a real Axon Server that the
+longest course name key (1800 code points) ends in a typed result, so ADR-0039 stays unchanged, and moved the validity
+rule of a display name to `ValidName.kt`.
 
 **G7a. Quick: Publish the upstream issue on the compile-scoped axoniq-testcontainer dependency** (added 2026-12-21 by
 the author's decision: runs right after quick task 261221-x4s, ahead of stage order, as soon as possible) —
@@ -612,18 +616,9 @@ is met. Each patch is prepared on `next` in a clone of open-gsd/gsd-core outside
 `upstream-contribution`, `writing-for-readers`, the reviews of `independent-reviews`, a local CodeRabbit review and the
 author's approval before anything is published.
 
-**UG1. Quick: Answer the review of 2026-12-23 on open-gsd/gsd-core#7127**
-
-- Scope: trek-e's CHANGES_REQUESTED review of 2026-12-23 (review 6474752633), made without a re-request, as
-  `docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md` records it. Fix its six text findings (Minor 1-4,
-  Nit 1-2) on the branch `fix/7037-link-imports-from-output-dir` of the upstream clone, rewrite the pull request body,
-  and answer the question about a `.claude` directory that is a symbolic link. The patch, the body and the reply go
-  through `upstream-contribution`, `writing-for-readers`, the reviews of `independent-reviews` and the author's approval
-  before any push or reply, the body edit through `change-outside-services`. The publication plan ends with the
-  re-request of trek-e's review after the push, the body edit and the reply, made in a browser session that the author
-  signs in to, because the API refuses one from the pull request's author (#7103, 2026-12-13); read back and recorded in
-  UP-0022.
-- Files: the clone, UP-0022. Depends on: nothing. Size M. No label. ~0.6M.
+**UG1. Quick: Answer the review of 2026-12-23 on open-gsd/gsd-core#7127** — done on 2026-12-25: quick task 261223-nja
+published the answer, and UP-0022 records it. The import is now written from the real directory of the instruction file.
+The pull request waits for trek-e's review.
 
 **UG2. Quick: Implement the section fingerprint of open-gsd/gsd-core#7206**
 
@@ -695,6 +690,7 @@ same day, so our pull request is not needed; recorded in UP-0034
 
 | Todo or item | Condition that brings it back |
 | --- | --- |
+| G1 Remove the workarounds of UP-0018, UP-0021 and UP-0026, then G2 and the conflict test item of G3 | Axon Framework 5.5.0 is released (the milestone "Release 5.5.0" is due on 2027-01-14) and Renovate proposes it |
 | U1 Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones | AxonIQ/AxonFramework pull request 5392 merged; after publication, the maintainers' reviews |
 | U2 Move #5387 to the protected hook in core | The issues and pull request of U1 published, then after the push the maintainers' review of #5387 |
 | U3 Opt-in issue for tagging a value class with its underlying value | Published as AxonIQ/AxonFramework#5421 on 2026-12-22: the maintainers' answer on #5421 |
