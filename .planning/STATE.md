@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-24T23:45:05.596Z"
+last_updated: "2026-12-25T00:05:40.847Z"
 last_activity: 2026-12-24
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: 283fa72bafeac197aba887c340aef7f2ac459ddd
+state_head: 9c5c3e2705c7f52b1cfbc26b385c484c9ce554b7
 progress:
   total_phases: 13
   completed_phases: 3
@@ -623,6 +623,7 @@ Recent decisions affecting current work:
 | 261224-uh3 | Point the Renovate Maven lookups at the Maven Central mirror of ADR-0016 | 2026-12-24 | cde864f1 | [261224-uh3-point-the-renovate-maven-lookups-at-the-](./quick/261224-uh3-point-the-renovate-maven-lookups-at-the-/) |
 | 362 | Record the approval of detekt pull request 9993 by cortinico in UP-0035 | 2026-12-25 | d6af0163 | — |
 | 363 | Record the maintainer's fix of GSD 7219 in UP-0034 and close work plan unit UG8 | 2026-12-25 | 283fa72b | — |
+| 364 | Move between parallel lanes with cd, never EnterWorktree (orchestrate-gsd) | 2026-12-25 | 9c5c3e27 | — |
 
 ## Deferred Items
 
