@@ -314,7 +314,8 @@ in the root package.
   `build-logic/build.gradle.kts`.
 - Depends on E2. Size L+S, major. Label. Qodana. ~1.2M.
 
-**E4. Batch (7 items): small build-logic owners**
+**E4. Batch (7 items): small build-logic owners** — done on 2026-12-25: quick batch 261225-ky6 (quick tasks
+261225-ky7 to 261225-kyd)
 
 - Items: "Move parseSecurely into a shared secure-XML helper" (`QodanaXml.kt` → `SecureXml.kt`, imports in
   `StaleSuppressionCheck.kt`, `CoverageTiers.kt`); "Make PrTemplateCheck read headings through MarkdownOutline";

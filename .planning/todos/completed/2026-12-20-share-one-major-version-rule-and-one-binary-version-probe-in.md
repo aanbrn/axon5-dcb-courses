@@ -12,6 +12,8 @@ files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyNodeVersion.kt:92-94
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyFormatterBinary.kt:48-50
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyFormatterBinary.kt:59-73
+completed: 2026-12-25
+status: completed
 ---
 
 ## Problem
