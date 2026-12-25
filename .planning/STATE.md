@@ -233,6 +233,7 @@ Recent decisions affecting current work:
 - [2026-12-24] [upstream] Check and report the Kotlin property access strategy failure on Java classes — [todo file](.planning/todos/pending/2026-12-24-check-and-report-the-kotlin-property-access-strategy-failure.md)
 - [2026-12-24] [upstream] Check the GSD records whose fixes wait for a GSD release — [todo file](.planning/todos/pending/2026-12-24-check-the-gsd-records-whose-fixes-wait-for-a-gsd-release.md)
 - [2026-12-24] [upstream] Write down the Qodana procedure for upstream clones — [todo file](.planning/todos/pending/2026-12-24-write-down-the-qodana-procedure-for-upstream-clones.md)
+- [2026-12-25] [backend] Record the type of the original failure instead of CompletionException — [todo file](.planning/todos/pending/2026-12-25-record-the-type-of-the-original-failure-instead-of-completio.md)
 
 ### Blockers/Concerns
 
