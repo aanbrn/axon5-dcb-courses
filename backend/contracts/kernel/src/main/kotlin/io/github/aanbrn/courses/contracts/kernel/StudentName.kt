@@ -4,27 +4,17 @@ package io.github.aanbrn.courses.contracts.kernel
 /**
  * The display name of a student.
  *
- * A name is valid by construction: it is already trimmed, holds 1 to [MAX_LENGTH] Unicode code points and contains no
- * control character and no ignorable code point, under the same rule as [CourseName]: no format character, no other
- * default-ignorable code point such as a variation selector or a Hangul filler, no unassigned code point and no
- * surrogate code point without its other half. Use [of] to turn text from a caller into a name; the constructor does
- * not trim, it refuses.
+ * A name is valid by construction (ADR-0022): it keeps the rule of [requireValidName], with [MAX_LENGTH] as its limit.
+ * Use [of] to turn text from a caller into a name: it trims, while the constructor refuses an untrimmed value.
  *
  * @property value the name text
- * @throws IllegalArgumentException if [value] is untrimmed, empty, longer than [MAX_LENGTH] code points or holds a
- *   control character or an ignorable code point
+ * @throws IllegalArgumentException if [value] breaks the rule of a valid name
  */
 @JvmInline
 value class StudentName(val value: String) {
 
     init {
-        require(value == value.trim()) { "A student name must not start or end with whitespace" }
-        require(value.codePointCount(0, value.length) in 1..MAX_LENGTH) {
-            "A student name must hold 1 to $MAX_LENGTH characters"
-        }
-        require(value.codePoints().noneMatch(::isRefusedInName)) {
-            "A student name must not contain control, invisible, unassigned or malformed characters"
-        }
+        requireValidName(value, MAX_LENGTH, "student name")
     }
 
     /** @return the name text */
@@ -32,7 +22,10 @@ value class StudentName(val value: String) {
 
     /** Factory of [StudentName]. */
     companion object {
-        /** The longest name, in Unicode code points. */
+        /**
+         * The longest name, in Unicode code points. It is a limit of its own: a student name is not unique, so this
+         * limit bounds no key.
+         */
         const val MAX_LENGTH: Int = 100
 
         /**

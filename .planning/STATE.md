@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-25T03:23:09.448Z"
-last_activity: 2026-12-24
-last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: ba10b96d85771a587df4215e7373bb40483d2b7b
+last_updated: "2026-12-25T11:10:01.072Z"
+last_activity: 2026-12-25
+last_activity_desc: "Completed quick task 261225-mhx: Prove the longest course name key on Axon Server and give the validity rule of a display name one owner"
+state_head: 7cb79847ad3652057021ac0601ba5c287fbf3c45
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-24 - Completed quick task 261224-uh3: Point the Renovate Maven lookups at the Maven Central mirror of ADR-0016
+Last activity: 2026-12-25 - Completed quick task 261225-mhx: Prove the longest course name key on Axon Server and give the validity rule of a display name one owner
 
 Progress: [██░░░░░░░░] 23%
 
@@ -151,7 +151,6 @@ Recent decisions affecting current work:
 - [2026-12-15] [planning] Decide the Mode line of phases 4-13 before planning phase 4 — [todo file](.planning/todos/pending/2026-12-15-decide-the-mode-line-of-phases-4-13-before-planning-phase-4.md)
 - [2026-12-15] [upstream] Offer detekt a fix for the hidden CLI argument error — [todo file](.planning/todos/pending/2026-12-15-offer-detekt-a-fix-for-the-hidden-cli-argument-error.md)
 - [2026-12-15] [tooling] Remove the shellcheck disable comments from the repository scripts — [todo file](.planning/todos/pending/2026-12-15-remove-the-shellcheck-disable-comments-from-the-repository-s.md)
-- [2026-12-15] [testing] Test or bound the NFKC course name length on Axon Server — [todo file](.planning/todos/pending/2026-12-15-test-or-bound-the-nfkc-course-name-length-on-axon-server.md)
 - [2026-12-16] [upstream] Implement the GSD section fingerprint after PR 7103 merges — [todo file](.planning/todos/pending/2026-12-16-implement-the-gsd-section-fingerprint-after-pr-7103-merges.md)
 - [2026-12-16] [upstream] Resume the GSD embed-mode fix PR after 7103 and 7127 merge — [todo file](.planning/todos/pending/2026-12-16-resume-the-gsd-embed-mode-fix-pr-after-7103-and-7127-merge.md)
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
@@ -217,7 +216,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
 - [2026-12-20] [tooling] Share one major-version rule and one binary-version probe in build-logic — [todo file](.planning/todos/pending/2026-12-20-share-one-major-version-rule-and-one-binary-version-probe-in.md)
 - [2026-12-20] [tooling] Share one numbered-record rule set between ADR and upstream checks — [todo file](.planning/todos/pending/2026-12-20-share-one-numbered-record-rule-set-between-adr-and-upstream.md)
-- [2026-12-20] [backend] Share one validity rule between CourseName and StudentName — [todo file](.planning/todos/pending/2026-12-20-share-one-validity-rule-between-coursename-and-studentname.md)
 - [2026-12-20] [backend] Share the capture decoration order with AppendBarrier as a constant — [todo file](.planning/todos/pending/2026-12-20-share-the-capture-decoration-order-with-appendbarrier-as-a-c.md)
 - [2026-12-20] [backend] Specify in one test class that a rejection code reaches the record — [todo file](.planning/todos/pending/2026-12-20-specify-in-one-test-class-that-a-rejection-code-reaches-the.md)
 - [2026-12-20] [docs] Split ADR-0004 into agent wiring, gates and review tooling — [todo file](.planning/todos/pending/2026-12-20-split-adr-0004-into-agent-wiring-gates-and-review-tooling.md)
@@ -233,7 +231,6 @@ Recent decisions affecting current work:
 - [2026-12-23] [docs] Cite the ADR template for the Coming from aggregates rule in the DOC-03 roadmap row — [todo file](.planning/todos/pending/2026-12-23-cite-the-adr-template-for-the-coming-from-aggregates-rule-in.md)
 - [2026-12-23] [tooling] Drop the fixed UP-0024 defect as a reason in add-project-skill — [todo file](.planning/todos/pending/2026-12-23-drop-the-fixed-up-0024-defect-as-a-reason-in-add-project-ski.md)
 - [2026-12-23] [planning] Give quick planners one rule that every verify gate fails its block and names itself — [todo file](.planning/todos/pending/2026-12-23-give-quick-planners-one-rule-that-every-verify-gate-fails-it.md)
-- [2026-12-23] [tooling] Give the pull request title rule one owner and a check — [todo file](.planning/todos/pending/2026-12-23-give-the-pull-request-title-rule-one-owner-and-a-check.md) — Needs End state:.
 - [2026-12-23] [testing] Give the shell tests one isolation harness and reject an inherited PATH — [todo file](.planning/todos/pending/2026-12-23-give-the-shell-tests-one-isolation-harness-and-reject-an-inh.md)
 - [2026-12-23] [testing] Guard every value class used as an @EventTag type with its own toString() — [todo file](.planning/todos/pending/2026-12-23-guard-every-value-class-used-as-an-eventtag-type-with-its-ow.md)
 - [2026-12-23] [docs] Keep the meaning rule of ADR-0044 only in ADR-0044 — [todo file](.planning/todos/pending/2026-12-23-keep-the-meaning-rule-of-adr-0044-only-in-adr-0044.md)
@@ -626,6 +623,7 @@ Recent decisions affecting current work:
 | 261223-nj3 | Replace the hand-written Kotlin lexers with the compiler front end and share one stale-suppression manifest (work plan unit E3) | 2026-12-25 | 0fc5a2d7 | [261223-nj3-replace-the-kotlin-lexers-with-the-compi](./quick/261223-nj3-replace-the-kotlin-lexers-with-the-compi/) |
 | 367 | Record the volunteer for the fix of AxonFramework 5327 and the author's reply in UP-0002 | 2026-12-25 | fab29c86 | — |
 | 368 | Mark the finished units of the work plan done and update the Spring Boot wait | 2026-12-25 | ba10b96d | — |
+| 261225-mhx | Prove the longest course name key on Axon Server and give the validity rule of a display name one owner (work plan unit G6) | 2026-12-25 | 7cb79847 | [261225-mhx-test-the-longest-nfkc-course-name-key-on](./quick/261225-mhx-test-the-longest-nfkc-course-name-key-on/) |
 
 ## Deferred Items
 

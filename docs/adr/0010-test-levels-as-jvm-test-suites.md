@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-25"
 decision-makers: ["repository author"]
 ---
 
@@ -71,8 +71,10 @@ settle the details:
   of `axoniq-testcontainer`, whose image is a hard-coded floating `latest` that bypasses the pin (UP-0007). Reuse across
   JVMs is opt-in and local only (`testcontainers.reuse.enable`), and CI never enables it.
 - **Isolation by fresh data (D-16).** Tests on the shared Axon Server create their own entities from fresh TypeIDs and
-  never purge the store. That is parallel-safe because DCB criteria select events by tag, and a global check such as name
-  uniqueness uses unique data.
+  never purge the store. That is parallel-safe because DCB criteria select events by tag, and a global check such as
+  name uniqueness uses unique data. A test whose subject is one fixed value, such as the longest course name key, cannot
+  use unique data. It asserts only what also holds on a server where an earlier run left that value, and its KDoc says
+  so.
 - **Fork settings per level (D-22).** Unit tests keep several forks. `componentTest` and `integrationTest` use one fork
   per module, so the container singletons and the Spring context cache are reused. In-fork JUnit parallelism waits for
   measurements.
@@ -221,3 +223,5 @@ projects. The empty-`main` flag is included because it is cheap and catches the 
   and of both amendments of 2026-12-02 on how CI runs the TestKit suite of `build-logic` moved to
   [ADR-0033](0033-ci-execution-of-the-build-logic-testkit-suite.md), which supersedes them, because they change for
   CI-runtime reasons and not for test-level reasons (ADR-0029, Rule 1).
+- The update of 2026-12-25 (quick task 261225-mhx) adds the case of a fixed value to the isolation rule, for the test of
+  the longest course name key.
