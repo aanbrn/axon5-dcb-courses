@@ -14,7 +14,10 @@ import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
-/** Proves `checkUpstreamRecords` validates the upstream records and keeps markers and records consistent. */
+/**
+ * Proves `checkUpstreamRecords` validates the upstream records and keeps markers and records consistent, and that
+ * `generateUpstreamIndex` runs with it and lists the valid records.
+ */
 class UpstreamRecordCheckFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
@@ -95,6 +98,21 @@ class UpstreamRecordCheckFunctionalTest {
                 "| UP-0001 | Capture hook | axon | reported | yes | https://github.com/o/r/issues/1 | 2026-11-22 |",
                 "| UP-0002 | Second \\| pipe | axon | open | yes | - | 2026-11-22 |",
             )
+    }
+
+    @Test
+    fun `a failed check still writes the index of the valid records`() {
+        val fixture = fixture()
+        fixture.upstream("0001-a.md", record("product" to null, "workaround" to "false"))
+        fixture.upstream("0002-b.md", record("id" to "\"UP-0002\"", "workaround" to "false", title = "UP-0002: B"))
+
+        val result = fixture.runAndFail(TASK)
+
+        result.output shouldContain "docs/upstream/0001-a.md: missing front matter key `product`"
+        result.task(":generateUpstreamIndex")?.outcome shouldBe TaskOutcome.SUCCESS
+        val index = fixture.read("build/reports/governance/upstream-index.md")
+        index shouldContain "| UP-0002 | B | axon | open | no | - | 2026-11-22 |"
+        index shouldNotContain "UP-0001"
     }
 
     @Test

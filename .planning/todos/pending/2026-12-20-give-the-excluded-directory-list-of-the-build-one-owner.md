@@ -6,13 +6,13 @@ severity: minor
 files:
   - build-logic/src/main/kotlin/courses.root.gradle.kts:22
   - build-logic/src/main/kotlin/courses.root.gradle.kts:40-43
-  - build-logic/src/main/kotlin/courses.governance.gradle.kts:43
+  - build-logic/src/main/kotlin/courses.governance.gradle.kts:44
 ---
 
 ## Problem
 
 The directories that the build's file scans exclude are written in `courses.root.gradle.kts:22` and `:40-43` and again
-as `scanExcludes` in `courses.governance.gradle.kts:43`; the copies have already drifted (`.gsd`, `gradle-user-home` and
+as `scanExcludes` in `courses.governance.gradle.kts:44`; the copies have already drifted (`.gsd`, `gradle-user-home` and
 `profile-out*` are missing from the governance scans). This breaks question 2 of ADR-0029. ADR-0029 audit T-67.
 
 ## Solution

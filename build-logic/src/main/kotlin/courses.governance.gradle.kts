@@ -2,6 +2,7 @@
 import io.github.aanbrn.courses.buildlogic.buildscripts.BuildScriptLintCheck
 import io.github.aanbrn.courses.buildlogic.daemonjvm.DaemonJvmConsistencyCheck
 import io.github.aanbrn.courses.buildlogic.documents.AdrCheck
+import io.github.aanbrn.courses.buildlogic.documents.GenerateUpstreamIndex
 import io.github.aanbrn.courses.buildlogic.documents.PrTemplateCheck
 import io.github.aanbrn.courses.buildlogic.documents.ToolingTableCheck
 import io.github.aanbrn.courses.buildlogic.documents.UpstreamRecordCheck
@@ -152,6 +153,18 @@ val checkAdrs =
         report.set(reports.map { it.file("adrs.txt") })
     }
 
+val upstreamRecords = layout.projectDirectory.asFileTree.matching { include("docs/upstream/*.md") }
+
+// The index of the upstream records that the documentation site publishes (UPS-02, ADR-0013). `checkUpstreamRecords`
+// is finalized by this task, so the index is written with every run of the check, a failed one included.
+val generateUpstreamIndex =
+    tasks.register<GenerateUpstreamIndex>("generateUpstreamIndex") {
+        group = "documentation"
+        description = "Writes the index of the upstream records as a Markdown table."
+        records.from(upstreamRecords)
+        index.set(reports.map { it.file("upstream-index.md") })
+    }
+
 // Every workaround carries an `UPSTREAM` marker that names a record in docs/upstream/, and a record whose workaround is
 // gone leaves no marker behind (UPS-01, UPS-02). The records and the templates are the only places that may show the
 // marker syntax as an example.
@@ -159,7 +172,7 @@ val checkUpstreamRecords =
     tasks.register<UpstreamRecordCheck>("checkUpstreamRecords") {
         group = "verification"
         description = "Fails when upstream records and UPSTREAM markers disagree."
-        records.from(layout.projectDirectory.asFileTree.matching { include("docs/upstream/*.md") })
+        records.from(upstreamRecords)
         sources.from(
             layout.projectDirectory.asFileTree.matching {
                 include(
@@ -181,8 +194,8 @@ val checkUpstreamRecords =
                 exclude("docs/upstream/**", "docs/templates/**")
             },
         )
-        index.set(reports.map { it.file("upstream-index.md") })
         report.set(reports.map { it.file("upstream-records.txt") })
+        finalizedBy(generateUpstreamIndex)
     }
 
 // The Qodana gate may run only the committed profile and entry-point list of ADR-0018 (D-27): IntelliJ's `Default`
