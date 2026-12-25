@@ -24,15 +24,10 @@ class ExecutableOnPathFunctionalTest {
 
     @Test
     fun `a node switched on PATH between builds of one daemon is the node verifyNodeVersion checks`() {
-        val fixture = GradleFixture.standard(projectDir)
-        // A per-test temporary directory makes this daemon incompatible with every other daemon, so
-        // build 1 is its first build and nothing earlier has initialised its process launcher.
-        val daemonTmp = Files.createDirectories(toolsDir.resolve("daemon-tmp"))
-        fixture.file(
-            "gradle.properties",
-            "org.gradle.jvmargs=-Xmx512m -XX:MaxMetaspaceSize=384m " +
-                "-Djava.io.tmpdir=${daemonTmp.toAbsolutePath()}\n",
-        )
+        // A per-test temporary directory, passed as a daemon JVM argument, makes this daemon incompatible with every
+        // other daemon, so build 1 is its first build and nothing earlier has initialised its process launcher.
+        val daemonTmp = Files.createDirectories(toolsDir.resolve("daemon-tmp")).toAbsolutePath()
+        val fixture = GradleFixture.standard(projectDir, daemonJvmArguments = listOf("-Djava.io.tmpdir=$daemonTmp"))
         fixture.file(
             "build.gradle.kts",
             """
@@ -40,7 +35,10 @@ class ExecutableOnPathFunctionalTest {
             plugins { id("courses.root") }
 
             tasks.register("daemonPid") {
-                doLast { println("daemon-pid=" + ProcessHandle.current().pid()) }
+                doLast {
+                    println("daemon-pid=" + ProcessHandle.current().pid())
+                    println("daemon-tmpdir=" + System.getProperty("java.io.tmpdir"))
+                }
             }
             """
                 .trimIndent() + "\n",
@@ -64,6 +62,8 @@ class ExecutableOnPathFunctionalTest {
         val first = fixture.run("daemonPid", "verifyNodeVersion", path = onPath())
         val second = fixture.run("daemonPid", "verifyNodeVersion", path = onPath(loggingDir))
 
+        // The daemon is this test's own, so the precondition of a first build holds.
+        first.output shouldContain "daemon-tmpdir=$daemonTmp\n"
         // The builds shared one daemon, so only the lookup of `node` can differ between them.
         daemonPid(second) shouldBe daemonPid(first)
         lines(log) shouldContain "--version"

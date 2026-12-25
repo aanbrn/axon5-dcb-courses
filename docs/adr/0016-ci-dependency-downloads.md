@@ -1,7 +1,7 @@
 ---
 status: "accepted"
-date: "2026-12-17"
-decision-makers: ["repository author (gap G-02-1 decision, 2026-11-25; amendment decision, 2026-12-17)"]
+date: "2026-12-24"
+decision-makers: ["repository author (gap G-02-1 decision, 2026-11-25; amendment decisions, 2026-12-17 and 2026-12-24)"]
 ---
 
 # ADR-0016: CI dependency downloads go through a Maven Central mirror first, with a one-retry rate-limit wrapper
@@ -25,7 +25,8 @@ repository reasons no more often than the shared infrastructure forces them to.
 ## Decision Drivers
 
 - Required jobs fail only for reasons that belong to the change, not for a rate limit on a shared host.
-- Local builds and Renovate read exactly the repositories the settings files declare.
+- Local builds read exactly the repositories the settings files declare, and Renovate looks Maven dependencies up in the
+  mirror first with the declared repositories behind it (amendment of 2026-12-24).
 - No weaker cache policy: the cache stays written from `main` only, and the provider stays `basic`.
 - Reproducibility: every run installs the same file with the same content, so configuration-cache entries restored from
   `main` stay reusable.
@@ -45,7 +46,7 @@ repository reasons no more often than the shared infrastructure forces them to.
 
 Chosen option: "a CI-only init script that puts a Maven Central mirror first, plus a one-retry wrapper keyed to
 Gradle's HTTP 429 message", because it is the only option that keeps rate-limited hosts out of the jobs without changing
-what local builds and Renovate read or weakening the cache policy.
+what local builds read or weakening the cache policy (amendment of 2026-12-24).
 
 - `scripts/ci/maven-central-mirror.init.gradle.kts` adds Google's mirror,
   `https://maven-central.storage-download.googleapis.com/maven2/`, as the first plugin repository and the first
@@ -101,11 +102,50 @@ Rejected, with one reason each:
   carry no 429 line there, and it would change the contract of a governed script.
 - The full exception format on the console: it prints 47 to 138 KB of fixture output for one real failure.
 
+Amendment of 2026-12-24 (author decision, recorded by quick task 261224-uh3): Renovate looks Maven dependencies up in
+the mirror first too, with Maven Central and the Gradle Plugin Portal behind it.
+
+What happened. Since 2026-12-23 Maven Central has answered the shared IP addresses of the hosted Renovate (Mend) with
+HTTP 429. The Mend job log of 2026-12-24, 13:22 GMT+7, shows it for `detekt-core`, the Axon BOM files and others, and
+lookups through the Plugin Portal are redirected to Maven Central and fail the same way. Renovate counts the 429 as a
+failed lookup of that dependency, and one failed lookup leaves every group branch unchanged for the run, with the log
+line "A dependency lookup failed in this run - leaving the group branch unchanged". So the `github-actions` group with
+the `jdx/mise-action` update (pull request 276) stopped moving although its own lookups all succeeded, and so did the
+`dev tools`, `kotest` and `spring-boot` groups; branches of a single dependency still moved. Renovate looked libraries
+up in the two declared repositories and plugin markers in the Plugin Portal alone, and the CI mirror was kept away from
+it on purpose.
+
+What changes.
+
+- A package rule of `renovate.json5` with `matchDatasources: ["maven"]` gives every Maven lookup three registries in
+  this order: the mirror, Maven Central and the Plugin Portal. It replaces the lists that the gradle manager reads from
+  the settings files.
+- Renovate asks every registry and merges the versions. Since renovatebot/renovate pull request 45299 (merged
+  2026-08-18, in 44.50.0 and later and in the pinned 45.38.0), a 429 from Maven Central fails the lookup only when no
+  other registry answered.
+- The mirror's versions win the merge, so release timestamps come from its `Last-Modified` header.
+- Renovate skips Maven Central for plugin markers by itself, so a marker comes from the mirror or the Plugin Portal.
+- The gradle manager no longer skips `scripts/ci/**`, because the rule, not the Gradle files, decides the registries.
+- Local builds are unchanged.
+
+Rejected, with one reason each:
+
+- Waiting for Maven Central to lift the throttling: the groups stay frozen for as long as it lasts, nobody sees when it
+  ends, and it recurs (CI met it in 2026-11, Renovate in 2026-12).
+- Maven Central first with the mirror behind it: the timestamps would come from Maven Central, and a timestamp request
+  that it refuses leaves the release without one, which holds the update under the cooldown.
+- The mirror alone without the declared repositories: a package that the mirror lacks, such as
+  `org.gradle.toolchains:foojay-resolver`, which only the Plugin Portal holds, would never be found.
+- Letting the gradle manager read the mirror from the CI init script: the order of the merged list then follows the
+  order in which Renovate reads the files, not a stated order.
+- The `hunt` strategy, which stops at the first registry that answers: no configuration option selects it, and Renovate
+  always merges the registries of a Maven lookup.
+
 ### Consequences
 
 - Good, because a Maven Central rate limit no longer reaches a job as long as the mirror serves the file.
-- Good, because local builds, Renovate and every settings file are unchanged: the mirror exists only in a file the
-  workflow installs.
+- Good, because local builds and every settings file are unchanged, and for Gradle the mirror exists only in a file the
+  workflow installs (amendment of 2026-12-24).
 - Good, because a TestKit test pins the repository order of the fixture build and of the real `build-logic` build, and
   the script is a `functionalTest` input, so a change to it reruns that test.
 - Bad, because the mirror is an additional, unverified download source until Phase 6. `gradle/verification-metadata.xml`
@@ -125,6 +165,22 @@ Rejected, with one reason each:
   job runs Gradle in its own container with its own Gradle home, so it is unchanged.
 - Bad, because the retry runs on the same runner IP address after 60 seconds, and Maven Central's operator publishes no block duration,
   so the second run can meet the 429 again (amendment of 2026-12-17).
+- Good, because a Maven Central 429 no longer fails a Renovate lookup while the mirror serves the file, so a throttled
+  run still moves the group branches (amendment of 2026-12-24).
+- Bad, because the mirror URL is written twice, in the init script and in `renovate.json5`, which cannot share a value,
+  and each names the other (amendment of 2026-12-24).
+- Bad, because the rule repeats the repositories that the settings files declare: a repository added to a settings file
+  must be added to the rule too, or Renovate never looks there, and the Dependency Dashboard reports a package that only
+  this repository holds as a failed lookup (amendment of 2026-12-24).
+- Bad, because release timestamps come from the mirror's `Last-Modified`, the time when Google copied the file. On
+  2026-12-24 the `spring-boot-dependencies` 4.2.1 POM showed 2026-12-17 14:36:59 UTC on Maven Central and 2026-12-18
+  02:21:21 UTC on the mirror, and the `detekt-core` 2.0.0-alpha.8 POM showed 2026-12-11 01:20:01 UTC and 2026-12-12
+  01:56:35 UTC. The seven days of [ADR-0046](0046-seven-day-renovate-cooldown-and-its-exceptions.md) count from that
+  later time, never from an earlier one, and the mirror's operator decides these timestamps on the same trust basis as
+  the artifacts that CI downloads from it (amendment of 2026-12-24).
+- Bad, because two residuals of Renovate stay: a package that neither the mirror nor the Gradle Plugin Portal holds yet
+  still fails its lookup while Maven Central throttles, and Renovate still asks Maven Central for every library, so its rate-limit warning can still
+  show on the Dependency Dashboard (amendment of 2026-12-24).
 
 ### Confirmation
 
@@ -140,8 +196,18 @@ fail their test with Gradle's line in the message and on standard error. Its loo
 wording of that line, which the wrapper matches too: a Gradle upgrade that changes it fails that test in its Renovate
 pull request, instead of silently ending the retry. The first run of the CI workflow on GitHub
 runners is plan 02-30. Revisit the decision when CICD-05 adds dependency verification (the mirror then needs no further
-trust note), when Maven Central stops rate-limiting shared runners, or when the mirror stops serving a file the build
-needs.
+trust note), when Maven Central stops rate-limiting shared runners, when the mirror stops serving a file the build
+needs, when a settings file declares another repository, or when a Renovate release changes how it merges the registries
+of a Maven lookup (amendment of 2026-12-24).
+
+The amendment of 2026-12-24 is confirmed by the local lookup dry runs of quick task 261224-uh3 (Renovate 45.38.0 from
+`mise.toml`, `--platform=local --dry-run=lookup`, the gradle and regex managers). They looked 27 Maven packages up and
+asked the mirror first for each. With Maven Central disabled by a host rule, every package was looked up without a
+warning or a failed lookup, with the same proposals as in the normal run. The mirror served 26 of the packages, and the
+other one, `org.gradle.toolchains:foojay-resolver`, came from the Plugin Portal itself, without its redirect to Maven
+Central. Renovate skipped Maven Central for all 5 plugin markers. The first hosted run after the merge confirms the
+amendment on Mend's addresses: its job log has no line that leaves a group branch unchanged, and pull request 276 is
+rebased.
 
 ## Pros and Cons of the Options
 
@@ -179,7 +245,8 @@ needs.
 ### The mirror in the settings files
 
 - Good, because every build would use it with no workflow step.
-- Bad, because it changes what local builds and Renovate read, and puts an unverified source into every developer's build.
+- Bad, because it changes what local builds read, and puts an unverified source into every developer's build. Renovate
+  asks the mirror through its own rule (amendment of 2026-12-24).
 
 ## More Information
 
@@ -191,3 +258,10 @@ needs.
   to the TestKit fixture builds. The evidence is run 49977514630 (attempt 1 failed 28 tests, the rerun passed) and the
   debug session `.planning/debug/testkit-429-after-dep-update.md`. The growth of the TestKit cache is a separate todo
   and not part of it.
+- The amendment of 2026-12-24 (author decision, recorded by quick task 261224-uh3) extended the mirror to Renovate's
+  lookups. The evidence is the Mend job log of 2026-12-24 (read by the author), pull request 276, the dry runs of that
+  quick task, the todo `2026-12-24-point-the-renovate-maven-lookups-at-a-maven-central-mirror` and these Renovate source
+  files at tag 45.38.0: `lib/modules/datasource/index.ts`, `lib/modules/datasource/maven/index.ts`,
+  `lib/modules/datasource/maven/util.ts`, `lib/modules/datasource/postprocess-release.ts` and, for the guard of the
+  group branches, `lib/workers/repository/process/fetch.ts`, `lib/workers/repository/updates/branchify.ts` and
+  `lib/workers/repository/process/write.ts`.

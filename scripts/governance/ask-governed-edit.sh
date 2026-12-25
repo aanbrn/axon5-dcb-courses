@@ -41,50 +41,32 @@ set -uo pipefail
 export LC_ALL=C
 unset CDPATH
 
-# The answer when the shared scripts cannot be loaded; hook-common.sh defines the same text for later failures.
-LOAD_FAILURE_ASK='{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask",'
-LOAD_FAILURE_ASK+='"permissionDecisionReason":"Governance hook: the hook could not load its shared scripts, so it '
-LOAD_FAILURE_ASK+='asks. Confirm that this call changes no governed path (governance/governed-paths.txt)."}}'
-readonly LOAD_FAILURE_ASK
+# The two parameters of the protocol of hook-protocol.sh: how every reason of this hook starts and what a fixed reason
+# asks to confirm.
+readonly HOOK_REASON_PREFIX='Governance hook: '
+readonly HOOK_CONFIRMATION='Confirm that this call changes no governed path (governance/governed-paths.txt).'
+
+# The copy of hook_fixed_ask of hook-protocol.sh that test-hook-protocol.sh keeps equal.
+hook_fixed_ask() {
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask",'
+  printf '"permissionDecisionReason":"%s%s, so it asks. %s"}}\n' "$HOOK_REASON_PREFIX" "$1" "$HOOK_CONFIRMATION"
+  exit 0
+}
 
 SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || SCRIPT_DIR=''
+# The check of the functions catches a file that loads but defines nothing, which would leave the hook silent.
 # shellcheck source=/dev/null
-if [[ -z $SCRIPT_DIR ]] || ! source "$SCRIPT_DIR/hook-common.sh" || ! source "$SCRIPT_DIR/governed-paths.sh" ||
-  ! source "$SCRIPT_DIR/../lib/main-checkout.sh"; then
-  printf '%s\n' "$LOAD_FAILURE_ASK"
-  exit 0
+if [[ -z $SCRIPT_DIR ]] || ! source "$SCRIPT_DIR/hook-protocol.sh" || ! source "$SCRIPT_DIR/governed-paths.sh" ||
+  ! source "$SCRIPT_DIR/governed-hook.sh" || ! source "$SCRIPT_DIR/hook-paths.sh" ||
+  ! source "$SCRIPT_DIR/../lib/main-checkout.sh" ||
+  ! declare -F install_fail_closed ask_author no_decision read_hook_input input_file_path governed_globs glob_match \
+    load_governed_globs match_governed fold_case lexical_path physical_path main_checkout_root >/dev/null; then
+  hook_fixed_ask 'the hook could not load its shared scripts'
 fi
 install_fail_closed
 
-# The most symbolic links followed for one path before the hook gives up and asks.
-readonly MAX_LINK_HOPS=40
 # Where Claude Code creates the worktrees of subagents and of `claude --worktree`, below a root.
 readonly CLAUDE_WORKTREES=/.claude/worktrees/
-
-# physical_path <variable> <absolute path>: stores the path with the symbolic links of its final component and of its
-# longest existing directory prefix resolved, as the operating system would follow them, and the rest of the path
-# appended through lexical_path. Fails when the links do not settle or the prefix cannot be entered.
-physical_path() {
-  local __path=$2 __target __directory __tail='' __hops=0
-  while [[ -L $__path ]]; do
-    __hops=$((__hops + 1))
-    [[ $__hops -le $MAX_LINK_HOPS ]] || return 1
-    __target=$(readlink -- "$__path") || return 1
-    if [[ $__target == /* ]]; then
-      __path=$__target
-    else
-      __path=${__path%/*}/$__target
-    fi
-  done
-  __directory=$__path
-  while [[ ! -d $__directory ]]; do
-    __tail=/${__directory##*/}$__tail
-    __directory=${__directory%/*}
-    [[ -n $__directory ]] || __directory=/
-  done
-  __directory=$(cd -P -- "$__directory" 2>/dev/null && pwd -P) || return 1
-  lexical_path "$1" "$__directory$__tail"
-}
 
 # add_root <path>: adds the path to ROOTS as written and resolved; an empty path adds nothing.
 add_root() {
@@ -106,42 +88,86 @@ Edits to governed paths need the author's confirmation (AIDEV-08)."
   fi
 }
 
-# agent_worktree_record <path> <branch>: records the worktree's name in AGENT_NAMES when the worktree, which git
-# reports on a branch, is an agent worktree: its path as written and resolved ends in agent-<id> and equals
-# <base>/.claude/worktrees/agent-<id> for a base in BASES, it is not itself a base, and the branch is agent-<id> or
-# worktree-agent-<id>. Anything else, such as a link in place of the directory, leaves it out.
-agent_worktree_record() {
-  local lexical physical name base lexical_ok=0 physical_ok=0
-  lexical_path lexical "$1"
-  physical_path physical "$1" || return 0
-  name=${lexical##*/}
-  [[ $name == "${physical##*/}" && $name == agent-* && ${#name} -gt 6 && $name != *[!A-Za-z0-9._-]* ]] || return 0
-  [[ $2 == "$name" || $2 == "worktree-$name" ]] || return 0
-  for base in "${BASES[@]}"; do
-    if [[ $lexical == "$base" || $physical == "$base" ]]; then
-      return 0
+# agent_worktree_name <variable> <path> <branch>: stores the name agent-<id> of a worktree, which git reports on a
+# branch, in the variable the caller names and succeeds when it is an agent worktree: its path as written and resolved
+# ends in agent-<id> and equals <base>/.claude/worktrees/agent-<id> for a base in BASES, it is not itself a base, and
+# the branch is agent-<id> or worktree-agent-<id>. Anything else, such as a link in place of the directory, fails. Its
+# locals start with `__`, so they never shadow that variable through bash's dynamic scoping.
+agent_worktree_name() {
+  local __lexical __physical __name __base __lexical_ok=0 __physical_ok=0
+  lexical_path __lexical "$2"
+  physical_path __physical "$2" || return 1
+  __name=${__lexical##*/}
+  [[ $__name == "${__physical##*/}" && $__name == agent-* && ${#__name} -gt 6 ]] || return 1
+  [[ $__name != *[!A-Za-z0-9._-]* ]] || return 1
+  [[ $3 == "$__name" || $3 == "worktree-$__name" ]] || return 1
+  for __base in "${BASES[@]}"; do
+    if [[ $__lexical == "$__base" || $__physical == "$__base" ]]; then
+      return 1
     fi
-    if [[ $lexical == "$base$CLAUDE_WORKTREES$name" ]]; then
-      lexical_ok=1
+    if [[ $__lexical == "$__base$CLAUDE_WORKTREES$__name" ]]; then
+      __lexical_ok=1
     fi
-    if [[ $physical == "$base$CLAUDE_WORKTREES$name" ]]; then
-      physical_ok=1
+    if [[ $__physical == "$__base$CLAUDE_WORKTREES$__name" ]]; then
+      __physical_ok=1
     fi
   done
-  if [[ $lexical_ok -eq 1 && $physical_ok -eq 1 ]]; then
-    AGENT_NAMES+=("$name")
-  fi
+  [[ $__lexical_ok -eq 1 && $__physical_ok -eq 1 ]] || return 1
+  printf -v "$1" '%s' "$__name"
 }
 
-# finish_worktree_record: hands the record read so far, when it is usable and has a branch, to agent_worktree_record,
-# and starts an empty record.
-finish_worktree_record() {
-  if [[ -n $record_path && $record_usable -eq 1 && -n $record_branch ]]; then
-    agent_worktree_record "$record_path" "$record_branch"
-  fi
-  record_path=''
-  record_branch=''
-  record_usable=0
+# discover_agent_roots <worktree list>: reads the output of `git worktree list --porcelain -z` with every NUL turned
+# into \001. It adds every listed worktree to ROOTS through add_root, in list order, and sets AGENT_ROOTS to
+# <base>/.claude/worktrees/<name> for every agent worktree <name> and every base of BASES that is not itself a base.
+discover_agent_roots() {
+  local rest=$1 field last=0 path='' branch='' usable=0 name base other agent_root skip
+  local -a names=()
+  # Each record of the list starts with its `worktree <path>` field and ends with an empty field. The branch name and
+  # the marks that make a record unusable for the agent worktree rule are read from the fields in between.
+  while [[ $last -eq 0 ]]; do
+    if [[ $rest == *$'\001'* ]]; then
+      field=${rest%%$'\001'*}
+      rest=${rest#*$'\001'}
+    else
+      # The end of the list ends the last record as an empty field does; text after the last \001 is ignored.
+      field=''
+      last=1
+    fi
+    case $field in
+    'worktree '* | '')
+      if [[ -n $path && $usable -eq 1 && -n $branch ]] && agent_worktree_name name "$path" "$branch"; then
+        names+=("$name")
+      fi
+      path=''
+      branch=''
+      usable=0
+      if [[ -n $field ]]; then
+        path=${field#worktree }
+        usable=1
+        add_root "$path"
+      fi
+      ;;
+    'branch refs/heads/'*) branch=${field#branch refs/heads/} ;;
+    detached | bare | prunable | 'prunable '*) usable=0 ;;
+    esac
+  done
+  # The roots of the agent worktrees, below every spelling of the session root and the main worktree root, except a root
+  # that is itself one of those.
+  AGENT_ROOTS=()
+  for name in ${names[@]+"${names[@]}"}; do
+    for base in "${BASES[@]}"; do
+      agent_root=$base$CLAUDE_WORKTREES$name
+      skip=0
+      for other in "${BASES[@]}"; do
+        if [[ $other == "$agent_root" ]]; then
+          skip=1
+        fi
+      done
+      if [[ $skip -eq 0 ]]; then
+        AGENT_ROOTS+=("$agent_root")
+      fi
+    done
+  done
 }
 
 # is_agent_root <root> <absolute path>: succeeds when the root is the root of an agent worktree and the path starts
@@ -172,14 +198,7 @@ below_agent_root() {
 
 command -v jq >/dev/null 2>&1 || ask_author "jq is not on PATH, so the hook cannot read the call."
 read_hook_input
-input_string FILE_PATH '.tool_input.file_path // .tool_input.notebook_path' ||
-  ask_author "the file path in the tool input is not a usable string."
-input_string CWD '.cwd' || ask_author "the cwd in the hook input is not a usable string."
-[[ -n $FILE_PATH ]] || ask_author "the tool input names no file path."
-if [[ $FILE_PATH != /* ]]; then
-  [[ $CWD == /* ]] || ask_author "the file path $FILE_PATH is relative and the hook input has no absolute cwd."
-  FILE_PATH=$CWD/$FILE_PATH
-fi
+input_file_path FILE_PATH '.tool_input.file_path // .tool_input.notebook_path'
 
 load_governed_globs "$SCRIPT_DIR"
 
@@ -194,47 +213,7 @@ add_root "$SESSION_ROOT"
 add_root "$MAIN_ROOT"
 # The roots that hold the .claude/worktrees/ directory of Claude Code, before the worktrees are added.
 BASES=("${ROOTS[@]}")
-# Each record of the list starts with its `worktree <path>` field and ends with an empty field. The branch name and
-# the marks that make a record unusable for the agent worktree rule are read from the fields in between.
-AGENT_NAMES=()
-record_path=''
-record_branch=''
-record_usable=0
-rest=$WORKTREE_LIST
-while [[ $rest == *$'\001'* ]]; do
-  field=${rest%%$'\001'*}
-  rest=${rest#*$'\001'}
-  case $field in
-  'worktree '*)
-    finish_worktree_record
-    record_path=${field#worktree }
-    record_usable=1
-    add_root "$record_path"
-    ;;
-  'branch refs/heads/'*) record_branch=${field#branch refs/heads/} ;;
-  detached | bare | prunable | 'prunable '*) record_usable=0 ;;
-  '') finish_worktree_record ;;
-  esac
-done
-finish_worktree_record
-
-# The roots of the agent worktrees, below every spelling of the session root and the main worktree root, except a root
-# that is itself one of those.
-AGENT_ROOTS=()
-for name in ${AGENT_NAMES[@]+"${AGENT_NAMES[@]}"}; do
-  for base in "${BASES[@]}"; do
-    agent_root=$base$CLAUDE_WORKTREES$name
-    skip=0
-    for other in "${BASES[@]}"; do
-      if [[ $other == "$agent_root" ]]; then
-        skip=1
-      fi
-    done
-    if [[ $skip -eq 0 ]]; then
-      AGENT_ROOTS+=("$agent_root")
-    fi
-  done
-done
+discover_agent_roots "$WORKTREE_LIST"
 
 CANDIDATES=()
 lexical_path candidate "$FILE_PATH"

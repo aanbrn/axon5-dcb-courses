@@ -5,7 +5,7 @@
 # version itself lives only in `min_version` below, read by CI and updated by Renovate.
 # Every entry below is locked per platform, with checksums, in `mise.lock`.
 
-min_version = "2026.12.9"
+min_version = "2026.12.11"
 
 [settings]
 idiomatic_version_file_enable_tools = ["node", "java"]
@@ -40,7 +40,7 @@ vale = "3.32.0"
 # installs need uv >= 0.12.10 and a mise-installed interpreter, so both are pinned here instead of
 # relying on whatever uv or Python the machine or runner happens to have.
 python = "3.15.3"
-uv = "0.13.16"
+uv = "0.14.0"
 "pipx:reuse" = { version = "6.3.0", extras = "charset-normalizer" }
 "github:gradle/gradle-profiler" = "0.26.0"
 # Formatter binaries Spotless runs for shell scripts and TOML.
@@ -51,11 +51,11 @@ uv = "0.13.16"
 # Exact-version trust-policy exception, approved by the author: renovate pulls @yarnpkg/libzip@3.2.2
 # transitively; that release was published manually by the Yarn lead maintainer without provenance
 # (3.2.0 had it), which trips trustPolicy=no-downgrade. Remove once renovate no longer pulls it.
-"npm:renovate" = { version = "45.38.0", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
+"npm:renovate" = { version = "45.40.4", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
 jq = "1.8.2"
-gh = "2.107.0"
+gh = "2.108.0"
 # Shared MCP servers for Claude Code (AIDEV-04), started by `.mcp.json` through `mise x --`.
 # Approved by the author with these exact versions (newest releases at least seven days old at
 # planning time); Renovate proposes updates without automerge.
-"npm:@upstash/context7-mcp" = "4.9.11"
-"npm:@playwright/mcp" = "0.0.87"
+"npm:@upstash/context7-mcp" = "4.9.14"
+"npm:@playwright/mcp" = "0.0.88"

@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7129"]
 reported: "2026-12-09"
-updated: "2026-12-23"
+updated: "2026-12-24"
 ---
 
 # UP-0029: GSD generate-claude-md hangs or fails on a FIFO or /dev/stdout output
@@ -537,3 +537,17 @@ State at 2026-12-23T09:21Z: open.
 
 Next step: wait for #7353 to merge and for a GSD release that contains it, then run How to verify removal with that
 release on macOS and on Linux. The record stays `reported`.
+
+### Merge of open-gsd/gsd-core#7353 (2026-12-24)
+
+Pull request #7353 merged into `next` at 01:59:39Z on 2026-12-24 as merge commit `b9a9b79d4`, and the closing reference
+closed #7129 as completed at 01:59:41Z. This supersedes the next step of the entry before, whose wait for the merge is
+over.
+
+v1.25.0, the latest release and the version that `governance/gsd-version` pins, does not contain the merge commit: the
+compare `v1.25.0...b9a9b79d4` reads `ahead` by 103 commits.
+
+State at 2026-12-24T07:59Z: merged.
+
+Next step: wait for a GSD release that contains `b9a9b79d4`, then run How to verify removal with that release on macOS
+and on Linux. The record then moves to `fixed-upstream`. The record stays `reported`.

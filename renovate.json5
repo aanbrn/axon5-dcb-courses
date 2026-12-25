@@ -16,20 +16,18 @@
   minimumReleaseAge: "7 days",
   // Do not let a pending minimum-release-age check create a branch or PR early.
   internalChecksFilter: "strict",
-  // The CI-only Maven Central mirror init script (docs/adr/0016-ci-dependency-downloads.md) is a Gradle file, so the
-  // gradle manager would otherwise add its mirror URL to the registries it looks every Gradle dependency up in, and
-  // Renovate must read only the repositories the settings files declare. `ignorePaths` is not mergeable, so a
-  // top-level array would replace the `:ignoreModulesAndTests` list that Renovate maintains for every manager. At
-  // manager scope it replaces that list for the gradle manager only: every other manager keeps the preset as Renovate
-  // ships it, and the gradle manager skips only scripts/ci/**. The preset's directories hold no Gradle build file here.
-  gradle: { ignorePaths: ["scripts/ci/**"] },
-  // The same manager-scope replacement keeps the docker-compose manager out of the spike compose files: they pin
-  // throwaway images of finished experiments and would only open noise pull requests. The preset's directories hold no
-  // compose file here; the only compose file Renovate reads is the root compose.yaml.
+  // The spike compose files pin throwaway images of finished experiments and would only open noise pull requests, so
+  // the docker-compose manager skips them. `ignorePaths` is not mergeable, so a top-level array would replace the
+  // `:ignoreModulesAndTests` list that Renovate maintains for every manager. At manager scope it replaces that list for
+  // the docker-compose manager only: every other manager keeps the preset as Renovate ships it. The preset's
+  // directories hold no compose file here; the only compose file Renovate reads is the root compose.yaml.
   "docker-compose": { ignorePaths: [".planning/spikes/**"] },
 
-  // PR conventions: titles read `build(deps): ...`, every PR carries `deps` plus an ecosystem label
-  // from .github/labels.yml, and nothing merges itself unless a rule below opts in (D-12).
+  // PR conventions: semantic commits stay on, because the title check of ADR-0049 fails a title without a
+  // Conventional Commits type. The type set here is `build`, but the package rules of `config:recommended`, which
+  // `config:best-practices` extends, set `chore`, or `fix` for production dependencies, so most titles read
+  // `chore(deps): ...`. Every PR carries `deps` plus an ecosystem label from .github/labels.yml, and nothing merges
+  // itself unless a rule below opts in (D-12).
   labels: ["deps"],
   semanticCommits: "enabled",
   semanticCommitType: "build",
@@ -142,8 +140,8 @@
   ],
 
   // Rules apply in order and later rules win, so the cooldown rules come first (npm, then the two lock file
-  // maintenance rules, then the Docker digest status rule), then labels and groups, then automerge, then the JDK
-  // restrictions, and the rebase rule comes last.
+  // maintenance rules, then the Docker digest status rule), then the Maven registry rule, then labels and groups, then
+  // automerge, then the JDK restrictions, and the rebase rule comes last.
   packageRules: [
     // Cooldown (CICD-04). The package rules of extended presets come before these and later rules win,
     // so this rule overrides the three days that `security:minimumReleaseAgeNpm` (part of
@@ -205,6 +203,27 @@
       matchDatasources: ["docker"],
       matchUpdateTypes: ["digest", "pinDigest"],
       statusCheckWhen: { minimumReleaseAge: "never" },
+    },
+
+    // Maven registries (CICD-04). Since 2026-12-23 Maven Central answers the shared IP addresses of the hosted Renovate
+    // with HTTP 429. Renovate counts that as a failed lookup, and one failed lookup leaves every group branch unchanged
+    // for the run. This rule asks the CI mirror of ADR-0016 first, then the two repositories the settings files declare.
+    // Renovate asks every registry and merges the answers, so a lookup fails only when none answers. The mirror comes
+    // first because the first registry's versions win the merge and their release timestamps are read from it, where
+    // Maven Central can refuse the request. The mirror's `Last-Modified` is the time of its copy, so the seven days
+    // start later, never earlier. A rule's `registryUrls` replaces the lists the gradle manager reads, so a repository
+    // added to a settings file goes into this list too. Renovate skips Maven Central for plugin markers itself, so a
+    // marker comes from the mirror or the Plugin Portal. The mirror URL is the one of
+    // `scripts/ci/maven-central-mirror.init.gradle.kts`, which a JSON5 file cannot read, so each file names the other
+    // (ADR-0029). ADR-0016 holds the details.
+    {
+      description: "Maven lookups: Google's Maven Central mirror first, then Maven Central and the Gradle Plugin Portal (ADR-0016)",
+      matchDatasources: ["maven"],
+      registryUrls: [
+        "https://maven-central.storage-download.googleapis.com/maven2/",
+        "https://repo.maven.apache.org/maven2",
+        "https://plugins.gradle.org/m2/",
+      ],
     },
 
     // Generated sidecar lockfiles of the mise npm and pipx tools: their versions are managed through

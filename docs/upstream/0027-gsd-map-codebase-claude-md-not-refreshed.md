@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7107"]
 reported: "2026-12-07"
-updated: "2026-12-23"
+updated: "2026-12-24"
 ---
 
 # UP-0027: `/gsd-map-codebase` never regenerates the project instruction file, so the Stack, Conventions and Architecture sections keep the fallback text that `/gsd-new-project` wrote
@@ -743,3 +743,43 @@ trek-e opened #7353 for #7129 on 2026-12-23 ([UP-0029](0029-gsd-claude-md-specia
 request for #7129 is not sent. This supersedes the next step of the entry before: the pull request for #7107 now follows
 the one for #7119 ([UP-0028](0028-gsd-markdown-write-changes-fenced-blocks.md)), the next of our own offered fixes, which
 keeps the order of the todos of 2026-12-16. The record stays `reported`.
+
+### Fix pull request open-gsd/gsd-core#7379 from the maintainer (2026-12-23)
+
+trek-e opened [#7379](https://github.com/open-gsd/gsd-core/pull/7379) for #7107 at 12:44:21Z on 2026-12-23, from
+`fix/7107-map-codebase-refreshes-instructions` into `next`. At +333/-7 in 12 files, it changes among others
+`gsd-core/workflows/map-codebase.md` and `src/profile-output.cts`. Its body says "Fixes #7107".
+
+Its body says what the change does:
+
+- When the map is committed, the command checks the instruction file.
+- When the Stack, Conventions or Architecture section holds nothing but its placeholder and its map document exists, the
+  command asks whether to fill it, and on yes it runs `generate-claude-md --auto` and commits the file.
+- Sections edited by hand are kept, and a file without GSD markers is left alone.
+- The placeholder texts no longer promise anything.
+
+It follows the ruling of 2026-12-12. The root cause that it names is that `map-codebase.md` never called the generator,
+and that the placeholder text in `src/profile-output.cts` promised a refresh, as in the analysis of this record. Its
+body reports tests on Linux.
+
+Our own pull request for #7107 is therefore not needed. With the maintainer's fix of #7119
+([UP-0028](0028-gsd-markdown-write-changes-fenced-blocks.md)), none of the three fixes offered on 2026-12-16 is ours to
+send. This supersedes the next step of the entry before.
+
+State at 2026-12-24T07:57Z: open.
+
+Next step: wait for #7379 to merge and for a GSD release that contains it, then run How to verify removal with that
+release. The record then moves to `fixed-upstream`. The record stays `reported`.
+
+### Merge of open-gsd/gsd-core#7379 (2026-12-24)
+
+#7379 merged into `next` at 10:49:51Z as merge commit `afb921441f`, and the closing reference closed #7107 as completed
+at 10:49:53Z. This supersedes the next step of the entry before.
+
+v1.25.0, the version that `governance/gsd-version` pins, does not contain it: the compare `v1.25.0...afb921441f` reads
+`ahead` by 123 commits.
+
+State at 2026-12-24T15:10Z: merged.
+
+Next step: wait for a GSD release that contains `afb921441f`, then run How to verify removal with that release. The
+record then moves to `fixed-upstream`. The record stays `reported`.

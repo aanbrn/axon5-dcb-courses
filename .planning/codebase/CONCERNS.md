@@ -85,15 +85,6 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 ## Known Bugs
 
-**Rare out-of-memory errors in `:build-logic:functionalTestLane2`:**
-- Symptoms: On 2026-12-05, a local `:build-logic:check` failed in `TestSuitesFunctionalTest > a failing integration test fails check`, with a `StreamCorruptedException` on a TestKit daemon connection. A 331 MB `build-logic/java_pid31748.hprof` appeared. The rerun passed (`.planning/quick/261205-k9d-reject-testfixtures-consumed-from-produc/261205-k9d-SUMMARY.md:106`).
-- Files: `build-logic/build.gradle.kts:239-260` (lane tasks), `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/GradleFixture.kt`, `gradle.properties`
-- Evidence: No lane task sets `maxHeapSize`, and the fixture builds write no `org.gradle.jvmargs`. The TestKit fixture daemons therefore run with the default `-Xmx512m`. Lane 2 runs heavy fixtures that compile Kotlin and run detekt and Dokka (`TestSuitesFunctionalTest`, `QualityGatesFunctionalTest`). The cause is unconfirmed.
-- Evidence: Checked on 2026-12-22 in quick task 261222-nt3 as a common cause of the stale verdicts of the two classes below: not their cause, because this error breaks the daemon connection and those builds each returned a full result. In nine runs of the four lanes an out-of-memory error came once, `OutOfMemoryError: Metaspace` in a TestKit fixture daemon (`-XX:MaxMetaspaceSize=384m`), in `TestSuitesFunctionalTest > a test in every suite can call a testFixtures class and check passes`. That failure came in the first run after the fixture stopped watching the file system (`post-1`). Its heap dump, `java_pid11159.hprof`, and the run logs were moved to the git-ignored `build-logic/build/tmp/nt3-evidence/` of the main checkout. No cause is established.
-- Trigger: It cannot be reproduced on demand. It happened locally with four lanes running in parallel.
-- Workaround: Rerun. Keep the next `.hprof` and identify its JVM with `scripts/ci/dump-java-processes.sh`. If it is a fixture daemon, give `GradleFixture` an explicit limit for the memory area that ran out: the 2026-12-22 dump came from a fixture daemon and ran out of Metaspace, not heap, so that limit is the next one to examine. If it is the lane JVM, set `maxHeapSize` on the lane tasks.
-- Side issue: `.gitignore` has no `*.hprof` entry. A dump under `build-logic/` therefore shows up as an untracked file of hundreds of MB, which a broad `git add` would commit.
-
 **Unexplained TestKit hang on CI:**
 - Symptoms: CI run 282 (PR #60) spent more than 29 minutes in `:build-logic:functionalTest`, logged no failure, and was cancelled by `timeout-minutes: 30`. The cause is unknown (`.planning/debug/testkit-warm-cache-no-gain.md`, side finding b).
 - Files: `.github/workflows/ci.yml:206-360` (`functional-test` job; the lane step has `timeout-minutes: 22` at line 291)

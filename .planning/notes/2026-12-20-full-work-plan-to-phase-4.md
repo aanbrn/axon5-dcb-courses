@@ -262,7 +262,7 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 - Files: `scripts/governance/ask-governed-merge.sh`, new `shell-lexer.sh` with tests, `ask-governed-edit.sh`, hook tests.
 - Depends on D5. Size M+S. Label. ~0.7M.
 
-**D7. Quick: Give the pull request title rule one owner and a check** (added 2026-12-23 by the author's decision)
+**D7. Quick: Give the pull request title rule one owner and a check** (added 2026-12-23 by the author's decision) — done on 2026-12-25: quick task 261225-9th put the rule in ADR-0049 and checks the title in the governance job
 
 - Todo: "Give the pull request title rule one owner and a check" (seven quick-task pull requests, #271 to #279, merged
   without a Conventional Commits type).
@@ -272,7 +272,7 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 
 ### Stage E. Build logic
 
-**E1. Quick: Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests**
+**E1. Quick: Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests** — done on 2026-12-22: quick task 261222-nt3 did not reproduce the failures and runs every fixture build with `--no-watch-fs` as an unproven mitigation
 
 - Files: `build-logic/src/functionalTest/.../GeneratedFileCheckFunctionalTest.kt`, `AskRulesCheckHooksFunctionalTest.kt`,
   possibly fixtures. First, because every later build-logic unit runs `functionalTest` and a flaky gate hides failures.
@@ -614,10 +614,14 @@ author's approval before anything is published.
 
 - Todo: "Implement the GSD section fingerprint after PR 7103 merges" (condition met on 2026-12-16).
 - Scope: the pull request that the ruling of 2026-12-15 approved, as
-  `docs/upstream/0034-gsd-claude-md-section-fingerprint.md` records it, built on the fix of #7040 now in `next`.
+  `docs/upstream/0034-gsd-claude-md-section-fingerprint.md` records it, built on the fixes of #7040 and #7119 now in
+  `next` (#7119 by the maintainer's #7367, merged on 2026-12-23, which changes the shared write).
 - Files: the clone, UP-0034. Depends on: nothing. Size L. No label. ~1.5M.
 
-**UG3. Quick: Send the fix pull request for open-gsd/gsd-core#7119**
+**UG3. Quick: Send the fix pull request for open-gsd/gsd-core#7119** — done by the maintainer on 2026-12-23: trek-e
+opened [open-gsd/gsd-core#7367](https://github.com/open-gsd/gsd-core/pull/7367) for #7119 and merged it into `next` the
+same day, so our pull request is not needed and its todo is closed; recorded in UP-0028
+(`docs/upstream/0028-gsd-markdown-write-changes-fenced-blocks.md`), which waits for a GSD release that contains it
 
 - Todo: "Send the GSD fix PR for 7119 fenced-block blank lines".
 - Scope: the Agent Brief behavior as `docs/upstream/0028-gsd-markdown-write-changes-fenced-blocks.md` records it, with
@@ -628,13 +632,16 @@ author's approval before anything is published.
 **UG4. Quick: Send the fix pull request for open-gsd/gsd-core#7129** — done by the maintainer on 2026-12-23: trek-e
 opened [open-gsd/gsd-core#7353](https://github.com/open-gsd/gsd-core/pull/7353) for #7129, so our pull request is not
 needed and its todo is closed; recorded in UP-0029 (`docs/upstream/0029-gsd-claude-md-special-output-target.md`), which
-waits for #7353 to merge and ship
+waits for a GSD release that contains #7353, merged on 2026-12-24
 
 - Todo: "Send the GSD fix PR for 7129 special output targets".
 - Scope: as `docs/upstream/0029-gsd-claude-md-special-output-target.md` records it, proven on macOS and Linux.
 - Files: the clone, UP-0029. Depends on: UG3 published, the order of the todos. Size M. No label. ~0.8M.
 
-**UG5. Quick: Send the fix pull request for open-gsd/gsd-core#7107**
+**UG5. Quick: Send the fix pull request for open-gsd/gsd-core#7107** — done by the maintainer on 2026-12-23: trek-e
+opened [open-gsd/gsd-core#7379](https://github.com/open-gsd/gsd-core/pull/7379) for #7107, so our pull request is not
+needed and its todo is closed; recorded in UP-0027 (`docs/upstream/0027-gsd-map-codebase-claude-md-not-refreshed.md`),
+which waits for #7379 to merge and ship
 
 - Todo: "Send the GSD fix PR for 7107 map-codebase CLAUDE.md refresh".
 - Scope: the ruling of 2026-12-12 as `docs/upstream/0027-gsd-map-codebase-claude-md-not-refreshed.md` records it.
@@ -645,7 +652,8 @@ waits for #7353 to merge and ship
 
 - Todo: "Resume the GSD embed-mode fix PR after 7103 and 7127 merge".
 - Scope: the contract first, then the paused branch, as `docs/upstream/0023-gsd-claude-md-embed-mode-drops-content.md`
-  records it.
+  records it. The maintainer chose option (ii), the full block-aware summary, on 2026-12-23, and the fix of #7119 that
+  lets fenced blocks be kept whole is in `next` (#7367).
 - Files: the clone, UP-0023. Depends on: #7127 merged (Waits), after UG1 answers its review of 2026-12-23. Size L. No
   label. ~1.2M.
 
@@ -658,7 +666,10 @@ waits for #7353 to merge and ship
   #7070, which change `src/init.cts`.
 - Files: the clone, UP-0036. Depends on: nothing. Size M. No label. ~0.9M.
 
-**UG8. Quick: Send the fix pull request for open-gsd/gsd-core#7219**
+**UG8. Quick: Send the fix pull request for open-gsd/gsd-core#7219** — done by the maintainer on 2026-12-24: trek-e
+opened [open-gsd/gsd-core#7451](https://github.com/open-gsd/gsd-core/pull/7451) for #7219 and merged it into `next` the
+same day, so our pull request is not needed; recorded in UP-0034
+(`docs/upstream/0034-gsd-claude-md-section-fingerprint.md`), which waits for a GSD release that contains it
 
 - Scope: the triage decision and the acceptance criteria of 2026-12-22 as
   `docs/upstream/0034-gsd-claude-md-section-fingerprint.md` records them; the decision makes it independent of #7206.
@@ -679,6 +690,7 @@ waits for #7353 to merge and ship
 | The keep-on-mismatch proposal of UP-0034 (without `--auto`, keep a section whose fingerprint does not match) | The maintainers' review of the fingerprint pull request of UG2 |
 | G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22 and triaged on 2026-12-23 for Release 5.6.0 with no question to answer (UP-0037): an Axoniq Framework release that contains the fix, by the Removal criteria of UP-0037 |
 | H2 UP-0015 forum topic | Published as Axoniq forum topic 6872 on 2026-12-22: Axoniq's answer on topic 6872 |
+| Check the GSD records whose fixes wait for a GSD release | Renovate proposes a GSD release in `governance/gsd-version` that contains the fix of UP-0025, UP-0027, UP-0028, UP-0029, UP-0031, UP-0033 or the #7219 part of UP-0034 |
 
 The GSD pull requests are the units of the section "Upstream units for GSD", and once one is published its maintainers'
 review becomes a row here.

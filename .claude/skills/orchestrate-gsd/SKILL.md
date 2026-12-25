@@ -93,6 +93,9 @@ its six items in six waves one after another, and its items regenerated the skil
   42 before any commit, and the orchestrator recovers. Reason: quick task 261222-njy, where on 2026-12-22, with `"head"`
   set, an executor dispatched after the session moved into its lane's worktree started at that lane's plan commit (`git
   reflog` of its branch: created from the plan commit).
+- Move between lanes only with `cd` into the lane's worktree, never with `EnterWorktree`. Reason: on 2026-12-24, with
+  the lanes of quick tasks 261224-uyu and 261224-uh3, `EnterWorktree` pinned the session and every agent it dispatched
+  to one worktree, so writes in the other lane's worktree were refused and the lanes stopped running side by side.
 - A change of the session's working directory also moves every running agent that has no worktree of its own, such as a
   planner, plan checker or verifier of the other lane. Give each such agent the absolute path of its lane's worktree and
   tell it to run every command with that path, never in its current directory. Reason: quick task 261222-njy, where on
