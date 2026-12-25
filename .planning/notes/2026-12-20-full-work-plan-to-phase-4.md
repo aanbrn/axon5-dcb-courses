@@ -666,7 +666,10 @@ which waits for #7379 to merge and ship
   #7070, which change `src/init.cts`.
 - Files: the clone, UP-0036. Depends on: nothing. Size M. No label. ~0.9M.
 
-**UG8. Quick: Send the fix pull request for open-gsd/gsd-core#7219**
+**UG8. Quick: Send the fix pull request for open-gsd/gsd-core#7219** — done by the maintainer on 2026-12-24: trek-e
+opened [open-gsd/gsd-core#7451](https://github.com/open-gsd/gsd-core/pull/7451) for #7219 and merged it into `next` the
+same day, so our pull request is not needed; recorded in UP-0034
+(`docs/upstream/0034-gsd-claude-md-section-fingerprint.md`), which waits for a GSD release that contains it
 
 - Scope: the triage decision and the acceptance criteria of 2026-12-22 as
   `docs/upstream/0034-gsd-claude-md-section-fingerprint.md` records them; the decision makes it independent of #7206.
@@ -687,7 +690,7 @@ which waits for #7379 to merge and ship
 | The keep-on-mismatch proposal of UP-0034 (without `--auto`, keep a section whose fingerprint does not match) | The maintainers' review of the fingerprint pull request of UG2 |
 | G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22 and triaged on 2026-12-23 for Release 5.6.0 with no question to answer (UP-0037): an Axoniq Framework release that contains the fix, by the Removal criteria of UP-0037 |
 | H2 UP-0015 forum topic | Published as Axoniq forum topic 6872 on 2026-12-22: Axoniq's answer on topic 6872 |
-| Check the GSD records whose fixes wait for a GSD release | Renovate proposes a GSD release in `governance/gsd-version` that contains the fix of UP-0025, UP-0027, UP-0028, UP-0029, UP-0031 or UP-0033 (the fixes of UP-0027 and UP-0031 are still open pull requests) |
+| Check the GSD records whose fixes wait for a GSD release | Renovate proposes a GSD release in `governance/gsd-version` that contains the fix of UP-0025, UP-0027, UP-0028, UP-0029, UP-0031, UP-0033 or the #7219 part of UP-0034 |
 
 The GSD pull requests are the units of the section "Upstream units for GSD", and once one is published its maintainers'
 review becomes a row here.
