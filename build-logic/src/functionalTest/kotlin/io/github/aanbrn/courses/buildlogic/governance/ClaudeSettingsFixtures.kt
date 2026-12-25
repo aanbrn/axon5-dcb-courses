@@ -3,7 +3,7 @@ package io.github.aanbrn.courses.buildlogic.governance
 
 import io.github.aanbrn.courses.buildlogic.GradleFixture
 
-/** The ask rule for GSD `config-set` calls that `checkClaudeAskRules` always expects. */
+/** The ask rule for GSD `config-set` calls that `checkClaudeGovernanceSettings` always expects. */
 internal const val CONFIG_SET_RULE = "Bash(*config-set*)"
 
 /** The script of the hook for the file tools, relative to the repository root. */
@@ -24,7 +24,7 @@ internal const val HOOK_SCRIPTS_RULE = "Edit(/$HOOK_SCRIPTS_ENTRY)"
 /** The `timeout` of a hook handler in the fixtures; the check accepts any. */
 private const val HOOK_TIMEOUT_SECONDS = 30
 
-/** A hook handler for [script] as `checkClaudeAskRules` expects it. A test changes one field to break it. */
+/** A hook handler for [script] as `checkClaudeGovernanceSettings` expects it. A test changes one field to break it. */
 internal fun hookHandler(script: String): Map<String, Any?> =
     linkedMapOf(
         "type" to "command",
@@ -64,7 +64,7 @@ internal fun claudeSettings(
 /** The ask rules for the governed [entries]: one `Edit(/<entry>)` rule each, plus [CONFIG_SET_RULE]. */
 internal fun askRules(entries: List<String>): List<String> = entries.map { "Edit(/$it)" } + CONFIG_SET_RULE
 
-/** Writes both governance hook scripts, which `checkClaudeAskRules` requires to exist. */
+/** Writes both governance hook scripts, which `checkClaudeGovernanceSettings` requires to exist. */
 internal fun GradleFixture.writeHookScripts() {
     listOf(EDIT_HOOK, MERGE_HOOK).forEach { file(it, "#!/usr/bin/env bash\nexit 0\n") }
 }

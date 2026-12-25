@@ -7,7 +7,7 @@ import io.github.aanbrn.courses.buildlogic.documents.PrTemplateCheck
 import io.github.aanbrn.courses.buildlogic.documents.ToolingTableCheck
 import io.github.aanbrn.courses.buildlogic.documents.UpstreamRecordCheck
 import io.github.aanbrn.courses.buildlogic.generatedfiles.GeneratedFileCheck
-import io.github.aanbrn.courses.buildlogic.governance.AskRulesCheck
+import io.github.aanbrn.courses.buildlogic.governance.ClaudeSettingsGovernanceCheck
 import io.github.aanbrn.courses.buildlogic.governance.ConfigPolicyCheck
 import io.github.aanbrn.courses.buildlogic.images.ComposeVersions
 import io.github.aanbrn.courses.buildlogic.images.ImageReferenceCheck
@@ -32,13 +32,13 @@ val checkGsdConfigPolicy =
         report.set(reports.map { it.file("gsd-config-policy.txt") })
     }
 
-val checkClaudeAskRules =
-    tasks.register<AskRulesCheck>("checkClaudeAskRules") {
+val checkClaudeGovernanceSettings =
+    tasks.register<ClaudeSettingsGovernanceCheck>("checkClaudeGovernanceSettings") {
         group = "verification"
         description = "Fails when the Claude Code ask rules and governance hooks do not cover the governed paths."
         claudeSettings.set(layout.projectDirectory.file(".claude/settings.json"))
         governedPaths.set(layout.projectDirectory.file("governance/governed-paths.txt"))
-        report.set(reports.map { it.file("claude-ask-rules.txt") })
+        report.set(reports.map { it.file("claude-governance-settings.txt") })
     }
 
 // Directories that are generated, vendored or owned by another tool are never scanned. The functional tests of the
@@ -263,7 +263,7 @@ val checkQodanaProfile =
 tasks.named("check") {
     dependsOn(
         checkGsdConfigPolicy,
-        checkClaudeAskRules,
+        checkClaudeGovernanceSettings,
         checkBuildScripts,
         checkDaemonJvm,
         checkPrTemplate,

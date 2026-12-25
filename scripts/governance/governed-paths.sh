@@ -3,7 +3,7 @@
 # The grammar of governance/governed-paths.txt and the glob matcher, in one place for every shell consumer: the pull
 # request gate (check-pr.sh) and the Claude Code hooks (ask-governed-edit.sh, ask-governed-merge.sh). Source this file;
 # it defines functions only and keeps no state. The grammar is shared with `GovernedPaths` in build-logic's governance
-# package, which backs `checkClaudeAskRules`; both must change together (WR-04).
+# package, which backs `checkClaudeGovernanceSettings`; both must change together (WR-04).
 #
 # Callers export LC_ALL=C first, so every comparison is byte-wise and a look-alike Unicode character never matches an
 # ASCII pattern. The functions run under bash 3.2, the bash macOS ships, because Claude Code starts the hooks with the
