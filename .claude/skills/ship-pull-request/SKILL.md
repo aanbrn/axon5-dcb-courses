@@ -12,8 +12,9 @@ repository follows until it merges and right after are the `merge-pull-request` 
 ## Shipping a quick-task or docs branch
 
 1. Push the `gsd/phase-<N>-<slug>` branch.
-2. Run `gh pr create` with a Summary section, a Verification section and the Claude Code footer. Keep `owner/repo#N`
-   references and upstream URLs out of the body, because GitHub would cross-reference the upstream thread.
+2. Run `gh pr create` with a title in the form that ADR-0049 decides and a body with a Summary section, a Verification
+   section and the Claude Code footer. Keep `owner/repo#N` references and upstream URLs out of the body, because
+   GitHub would cross-reference the upstream thread.
 3. Run `gh pr merge --squash --auto`.
 4. Until it merges and right after, follow `merge-pull-request`.
 5. Leave the worktree as "Leaving a worktree" says.

@@ -8,6 +8,8 @@ files:
   - .github/pull_request_template.md
   - .github/workflows/governance.yml
   - scripts/governance/check-pr.sh
+completed: 2026-12-25
+status: completed
 ---
 
 ## Problem
@@ -39,3 +41,19 @@ Proof:
 
 Work plan: a unit of stage D in `.planning/notes/2026-12-20-full-work-plan-to-phase-4.md`, runnable now with no
 dependency.
+
+## Outcome
+
+Done in quick task 261225-9th (2026-12-25) on the branch `gsd/phase-4-d7-pr-title-rule`, work plan unit D7.
+
+- The owner is ADR-0049, a new record, because no existing ADR owns pull request conventions. It states the title form,
+  the nine types, the reference suffix of the agent's titles and why `style` and `revert` are left out.
+- The check is `scripts/governance/check-pr-title.sh` with `scripts/governance/test-check-pr-title.sh`, run by the step
+  `Check the pull request title` of `.github/workflows/governance.yml`. It checks the type, scope, `!` and description,
+  not the suffix. The Renovate forms pass and the title that `/gsd-ship` gives a phase pull request fails.
+- The places that cite ADR-0049: step 5 of `.github/CONTRIBUTING.md`, step 2 of the ship-pull-request skill, the new
+  bullet of the merge-pull-request skill on retitling (the `/gsd-ship` title included), the header of the check script,
+  the header comment of the workflow and the comment in `renovate.json5`, which now gives the real Renovate title types.
+- The seven subjects without a type stay on `main`, whose history is not rewritten.
+
+The plan and the summary are in `.planning/quick/261225-9th-pr-title-rule-one-owner-and-a-check/`.
