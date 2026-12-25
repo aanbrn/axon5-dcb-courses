@@ -23,6 +23,8 @@ files:
   - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RuleCatalogue.kt
   - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RejectionCatalogue.kt
   - gradle/libs.versions.toml:2
+completed: 2026-12-25
+status: completed
 ---
 
 ## Problem
@@ -91,3 +93,14 @@ results.
 Depends on "Split the build-logic packages by concern". Verification: `./gradlew :code-rules:check
 :architecture-rules:check :build-logic:check` and the root `check` with the configuration cache and isolated projects;
 `./gradlew :architecture-rules:generateCatalogues` shows no diff; `scripts/qodana.sh`. Size L.
+
+## Outcome
+
+Done in quick task 261223-nj3. The Kotlin compiler front end at the catalog `kotlin` version is the only lexer and
+suppression parser left: `:code-rules` builds its masked view from `KotlinLexer` tokens and reads suppressions from the
+PSI, and build-logic does the latter in a classloader-isolated Gradle worker, parsing only sources that mention
+`Suppress`. A forced run over all modules takes about 1.3 to 1.6 s against 1.0 to 1.2 s before, and one module stays at
+about 0.7 s. All four checks now find the array forms, and a bare rule-set id is checked as detekt honours it. A one-off
+comparison over 257 Kotlin sources and scripts gave no mask difference and the same 17 annotations from the old and the
+new parser. build-logic has no unit-test suite, so the cases of its adapter live in
+`StaleSuppressionCheckFunctionalTest`; the unit and `.kts` cases are in `SuppressAnnotationTest` of `:code-rules`.

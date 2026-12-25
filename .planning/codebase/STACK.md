@@ -159,6 +159,9 @@ last_mapped_at: 2026-12-06
   (`backend/test-support/build.gradle.kts`).
 - `ch.qos.logback:logback-classic` - test runtime logging (`backend/command-service/src/*Test/resources/logback-test.xml`).
 - `com.lemonappdev:konsist` - architecture rule engine and catalogue generator (`:architecture-rules`, `:code-rules`).
+- `org.jetbrains.kotlin:kotlin-compiler-embeddable` - front end of the suppression checks (`:code-rules`, build-logic).
+  `:code-rules` reads suppressions from its PSI and builds its source views from `KotlinLexer`; build-logic loads it only
+  in the classloader-isolated worker of `staleSuppressionVariants`.
 - `dev.detekt:detekt-core` - non-transitive `architectureTestRuntimeOnly` jar for the detekt-suppression rule
   (`tooling/code-rules/build.gradle.kts`).
 - `org.testcontainers:testcontainers` - also used by `:doctor` (`tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt`)

@@ -39,14 +39,14 @@ import org.junit.jupiter.api.Test
  * fails the rule. It is the twin of `DetektRuleCatalogue` in build-logic, which this module cannot depend on.
  *
  * The rule recognises `@Suppress`, `@kotlin.Suppress`, `@SuppressWarnings` and `@java.lang.SuppressWarnings`, with any
- * use-site target. The build scripts of the backend and tooling modules and the scripts below `scripts/` are not
- * analysed by detekt at all, so a detekt id there never takes effect; they stay outside both this rule and the module
- * gate, and nobody should write such an id there.
+ * use-site target and in an array form. The build scripts of the backend and tooling modules and the scripts below
+ * `scripts/` are not analysed by detekt at all, so a detekt id there never takes effect; they stay outside both this
+ * rule and the module gate, and nobody should write such an id there.
  *
  * A real exception goes into [ALLOWED] as an entry of one path and one id with a reason. The entry admits only that
- * suppression, and an entry that no longer matches a suppression fails the rule. The text is read through
- * [SuppressAnnotation], so an annotation that only appears in a comment or a string, such as this KDoc, is not a
- * suppression.
+ * suppression, and an entry that no longer matches a suppression fails the rule. The annotations are read through
+ * [SuppressAnnotation] from the syntax tree of the compiler, a script with the grammar of a script, so an annotation
+ * that only appears in a comment or a string, such as this KDoc, is not a suppression.
  */
 class BuildLogicDetektSuppressionArchitectureTest {
     @Test
@@ -98,6 +98,25 @@ class BuildLogicDetektSuppressionArchitectureTest {
         violations.single() shouldContain "build-logic/src/main/kotlin/Sample.kt:3"
         violations.single() shouldContain "@Suppress(\"TooGenericExceptionCaught\")"
         violations.single() shouldContain "checkStaleSuppressions cannot verify"
+    }
+
+    @Test
+    fun `a detekt suppression in an array form is reported`() {
+        val declaration =
+            """
+            @[Suppress("MagicNumber")]
+            val x = 1
+            """
+                .trimIndent()
+        val fileLevel =
+            """
+            @file:[Suppress("MagicNumber")]
+            val y = 2
+            """
+                .trimIndent()
+
+        violationsIn("build-logic/Sample.kt", declaration, emptyList()) shouldHaveSize 1
+        violationsIn("build-logic/Sample.kt", fileLevel, emptyList()) shouldHaveSize 1
     }
 
     @Test
@@ -255,7 +274,8 @@ class BuildLogicDetektSuppressionArchitectureTest {
 
     /** The detekt-rule suppressions of [source], the text of the file at [path]. */
     private fun foundIn(path: String, source: String): List<FoundSuppression> =
-        SuppressAnnotation.findIn(source, includeSuppressWarnings = true).flatMap { (val line, val ids, val name) ->
+        SuppressAnnotation.findIn(source, includeSuppressWarnings = true, script = path.endsWith(".kts")).flatMap {
+            (val line, val ids, val name) ->
             ids.filter { id -> CATALOGUE.accepts(id).isNotEmpty() }.map { id -> FoundSuppression(path, line, name, id) }
         }
 
