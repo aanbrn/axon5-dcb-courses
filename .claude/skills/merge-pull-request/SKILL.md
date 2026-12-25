@@ -17,6 +17,11 @@ and never the person who opened the pull request: only the maintainer approves a
   `triage-ci-failures` says before you change anything. With auto-merge on, read
   `gh pr view <N> --json state,mergeCommit` in a loop with an upper bound until the state is `MERGED`, and keep the
   merge commit for "After the merge".
+- The governance job fails a pull request whose title is outside the form of ADR-0049, among them the title
+  `Phase <N>: <name>` that `/gsd-ship` gives a phase pull request. Give a pull request of the session's own, a phase
+  pull request included, a title in that form with `gh pr edit <N> --title '<title>'` as soon as it is open. Its
+  `edited` event starts a new governance run, and that run counts: a rerun of the failed run replays the old title
+  and fails again.
 - The maintainer adds the `governance-approved` label after `governance-success` already failed for the missing label.
   Before waiting on auto-merge, confirm that a governance run started after the label passed.
   - Run `gh pr checks <N> --required`. It must show `governance-success` passing.

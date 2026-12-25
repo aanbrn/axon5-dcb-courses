@@ -262,7 +262,7 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 - Files: `scripts/governance/ask-governed-merge.sh`, new `shell-lexer.sh` with tests, `ask-governed-edit.sh`, hook tests.
 - Depends on D5. Size M+S. Label. ~0.7M.
 
-**D7. Quick: Give the pull request title rule one owner and a check** (added 2026-12-23 by the author's decision)
+**D7. Quick: Give the pull request title rule one owner and a check** (added 2026-12-23 by the author's decision) — done on 2026-12-25: quick task 261225-9th put the rule in ADR-0049 and checks the title in the governance job
 
 - Todo: "Give the pull request title rule one owner and a check" (seven quick-task pull requests, #271 to #279, merged
   without a Conventional Commits type).
@@ -272,7 +272,7 @@ main CI run after that merge is green (memory "Check main CI after merge"). ~0.0
 
 ### Stage E. Build logic
 
-**E1. Quick: Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests**
+**E1. Quick: Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests** — done on 2026-12-22: quick task 261222-nt3 did not reproduce the failures and runs every fixture build with `--no-watch-fs` as an unproven mitigation
 
 - Files: `build-logic/src/functionalTest/.../GeneratedFileCheckFunctionalTest.kt`, `AskRulesCheckHooksFunctionalTest.kt`,
   possibly fixtures. First, because every later build-logic unit runs `functionalTest` and a flaky gate hides failures.

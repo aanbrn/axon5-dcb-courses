@@ -1,12 +1,14 @@
 name: Governance
 
-# Pull request policy: governed files need the `governance-approved` label and same-repository
-# branches follow the GSD or bot naming. The checks need the pull request context, so they live in
-# their own workflow; the single `governance-success` job is the stable context the ruleset requires.
+# Pull request policy: governed files need the `governance-approved` label, same-repository
+# branches follow the GSD or bot naming, and the title starts with a Conventional Commits type
+# (ADR-0049). The checks need the pull request context, so they live in their own workflow; the
+# single `governance-success` job is the stable context the ruleset requires.
 # The file list comes from the list-pr-files.sh script, and an unusable `gh` result fails the step
 # instead of reading as an empty list.
 on:
   pull_request:
+    # `edited` runs the gate again when the title changes, so a retitle replaces a failed title check.
     types: [opened, synchronize, reopened, labeled, unlabeled, edited]
 
 permissions: {}
@@ -56,6 +58,13 @@ jobs:
           PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           PR_BASE_REPO: ${{ github.repository }}
         run: scripts/governance/check-branch-name.sh
+
+      # Runs after a failed step too, so one run reports the title rule next to the other two.
+      - name: Check the pull request title
+        if: ${{ !cancelled() }}
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: scripts/governance/check-pr-title.sh
 
   governance-success:
     name: governance-success
