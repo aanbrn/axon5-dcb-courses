@@ -20,7 +20,7 @@ import org.gradle.api.tasks.TaskAction
  * `/gsd-ship` writes the pull request body with five core sections followed by the sections that are enabled in
  * `ship.pr_body_sections` of `.planning/config.json`. The template must start with exactly those `##` headings, in that
  * order, so that manual and bot pull requests have the same structure as generated ones. Headings after them, such as
- * the checklist, are allowed. Headings inside HTML comments and fenced code blocks are not headings.
+ * the checklist, are allowed. [MarkdownOutline] decides what a heading is.
  */
 @CacheableTask
 abstract class PrTemplateCheck : DefaultTask() {
@@ -38,7 +38,10 @@ abstract class PrTemplateCheck : DefaultTask() {
     @TaskAction
     fun check() {
         val expected = CORE_HEADINGS + configuredHeadings(config.get().asFile)
-        val actual = templateHeadings(template.get().asFile.readLines())
+        val actual =
+            MarkdownOutline.headings(template.get().asFile.readLines(), startLine = 1)
+                .filter { it.level == 2 }
+                .map { it.text }
         val problems =
             if (actual.take(expected.size) == expected) {
                 emptyList()
@@ -95,32 +98,9 @@ abstract class PrTemplateCheck : DefaultTask() {
         }
     }
 
-    private fun templateHeadings(lines: List<String>): List<String> {
-        val headings = mutableListOf<String>()
-        var inComment = false
-        var fence: String? = null
-        for (line in lines) {
-            val trimmed = line.trimStart()
-            when {
-                fence != null -> if (trimmed.startsWith(fence)) fence = null
-                inComment -> inComment = COMMENT_END !in line
-                trimmed.startsWith(COMMENT_START) -> inComment = COMMENT_END !in trimmed.removePrefix(COMMENT_START)
-                trimmed.startsWith(BACKTICK_FENCE) -> fence = BACKTICK_FENCE
-                trimmed.startsWith(TILDE_FENCE) -> fence = TILDE_FENCE
-                line.startsWith(HEADING_PREFIX) -> headings += line.removePrefix(HEADING_PREFIX).trim()
-            }
-        }
-        return headings
-    }
-
     private companion object {
         const val CONFIG_PATH = ".planning/config.json"
         const val TEMPLATE_PATH = ".github/PULL_REQUEST_TEMPLATE.md"
-        const val HEADING_PREFIX = "## "
-        const val COMMENT_START = "<!--"
-        const val COMMENT_END = "-->"
-        const val BACKTICK_FENCE = "```"
-        const val TILDE_FENCE = "~~~"
 
         /** The sections `/gsd-ship` always writes, in order. */
         val CORE_HEADINGS = listOf("Summary", "Changes", "Requirements Addressed", "Verification", "Key Decisions")

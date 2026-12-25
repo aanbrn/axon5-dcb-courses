@@ -95,6 +95,18 @@ class PrTemplateCheckFunctionalTest {
     }
 
     @Test
+    fun `a longer fence hides a heading behind a shorter fence line and a comment opener`() {
+        val hidden =
+            template("Summary", "Changes", "Requirements Addressed") +
+                "````\n```\n<!--\n## Verification\n````\n" +
+                template("Key Decisions")
+
+        val output = fixture(hidden, "{}").runAndFail("checkPrTemplate").output
+
+        output shouldContain "actual:   Summary, Changes, Requirements Addressed, Key Decisions"
+    }
+
+    @Test
     fun `a configuration that is not valid JSON fails naming the file`() {
         val output = fixture(template(*CORE), "{ not json").runAndFail("checkPrTemplate").output
 
