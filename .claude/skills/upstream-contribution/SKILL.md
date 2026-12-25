@@ -96,7 +96,8 @@ repositories share their rules and maintainers. Add it with the `add-project-ski
 
 - where the rules of the target are, its CLA or DCO included, and that they win over any other guidance;
 - the official agent guidance of the project, if there is any, reviewed under ADR-0014 before it is used;
-- the commands of the checks of the project, each run once before it is written down;
+- the commands of the checks of the project, each run once before it is written down, and the path of the inspection
+  profile that the project commits for IntelliJ IDEA, if there is one;
 - the remarks that its maintainers repeat, each with a link to a real comment;
 - what this project never touches there.
 
@@ -115,8 +116,8 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
    through, before the fix is designed, so that a defect there shows before the design and not in a review round.
    Reason: the shared Markdown write changed the fenced blocks that the fix for UP-0023 keeps whole, and review round 1
    found it only after the design; it is reported separately as UP-0028 (open-gsd/gsd-core#7119).
-4. **Code style.** Run the line-length and formatter checks of the skill of the project on the changed files. Judge
-   only the lines the change adds, and never reformat untouched legacy formatting.
+4. **Code style.** Run the style checks of the skill of the project on the changed files. Judge only the lines the
+   change adds, and never reformat untouched legacy formatting.
 5. **Inspection.** Run Qodana JVM Community in diff mode (`--diff-start=<merge base>`) with the inspection profile that
    the upstream project commits for IntelliJ IDEA, passed with `--profile-path`; the skill of the project names its
    path. Run it on a separate `git worktree` of the fork, because diff mode checks out the base commit, and mount the git

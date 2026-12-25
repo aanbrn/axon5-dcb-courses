@@ -15,6 +15,7 @@ Before you plan or change anything, read these in the clone of the target:
 
 - every `AGENTS.md` from the root down to each changed directory;
 - `.claude/rules/`, `.editorconfig` and `CONTRIBUTING.md`;
+- the skill in `.claude/skills/` that covers the change, if there is one;
 - `docs/_samples/README.md`, for a change to a sample;
 - the neighbouring files of the change, which show on which page or in which package a subject belongs.
 
@@ -62,11 +63,11 @@ The block prints each added line that is longer than the limit of `.editorconfig
 
 ```bash
 MAX=$(sed -n '/^\[\*\]$/,/^\[/s/^max_line_length *= *//p' .editorconfig)
-git diff --no-prefix -U0 "$BASE" -- '*.java' '*.kt' '*.adoc' | awk -v max="$MAX" '
-  /^diff --git / { header = 1 }
-  header && /^\+\+\+ / { file = substr($0, 5) }
-  /^@@ / { header = 0; split($3, at, ","); line = at[1] - 1; next }
-  !header && /^\+/ { line++; width = length($0) - 1; if (width > max) print file ":" line ": " width }'
+git diff --no-prefix -U0 "$BASE" -- '*.java' '*.kt' '*.adoc' | perl -CS -sne '
+  if (/^diff --git /) { $header = 1 }
+  elsif ($header && /^\+\+\+ (.*)/) { $file = $1 }
+  elsif (/^@@ \S+ \+(\d+)/) { $header = 0; $line = $1 }
+  elsif (!$header && /^\+(.*)/) { print "$file:$line: ", length($1), "\n" if length($1) > $max; $line++ }' -- -max="$MAX"
 ```
 
 In Java and Kotlin every hit is a finding. In AsciiDoc the neighbouring lines decide, because a table row or a URL that
