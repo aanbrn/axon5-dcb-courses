@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7206", "https://github.com/open-gsd/gsd-core/issues/7219"]
 reported: "2026-12-13"
-updated: "2026-12-24"
+updated: "2026-12-25"
 ---
 
 # UP-0034: `generate-claude-md` keeps no record of what it wrote, so `--auto` has to guess which managed sections a person edited
@@ -700,3 +700,16 @@ that contains it.
 
 Next step: the next steps of the entry of 2026-12-22 stand, beginning with the fingerprint pull request of #7206 on that
 `next`. The record stays `reported`.
+
+### Fix of open-gsd/gsd-core#7219 merged into next (2026-12-24)
+
+trek-e opened [open-gsd/gsd-core#7451](https://github.com/open-gsd/gsd-core/pull/7451) for #7219 at 19:03:33Z on
+2026-12-24, merged it into `next` at 20:48:14Z as merge commit `f375fd32dd` and closed #7219 as completed at 20:48:16Z.
+It implements the decision of the triage of 2026-12-22: both wrap-up steps place the routing line after the last `GSD:`
+end marker and do not add a line that is already there, the workflow section of the generated `CLAUDE.md` says once
+that the text between the markers is generated, and `--auto` still treats the workflow section of an earlier version as
+unedited. The compare `v1.25.0...f375fd32dd` is ahead by 146 commits, and v1.25.0 is still the latest release.
+
+So our pull request for #7219 is not needed. Next steps: the fingerprint pull request of #7206, then the keep-on-mismatch
+proposal once the fingerprint is settled; a GSD release that contains #7451 is checked when Renovate proposes it. The
+record stays `reported`.

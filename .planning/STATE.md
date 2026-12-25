@@ -621,7 +621,9 @@ Recent decisions affecting current work:
 | 359 | Record the GSD merges for #7107 and #7162 of 2026-12-24 in UP-0027 and UP-0031 | 2026-12-24 | f684018a | — |
 | 261224-uyu | Move the shell lexer out of ask-governed-merge.sh and wrap the worktree discovery of ask-governed-edit.sh (work plan unit D6) | 2026-12-24 | 08d7a30f | [261224-uyu-move-the-shell-lexer-out-of-ask-governed](./quick/261224-uyu-move-the-shell-lexer-out-of-ask-governed/) |
 | 261224-uh3 | Point the Renovate Maven lookups at the Maven Central mirror of ADR-0016 | 2026-12-24 | cde864f1 | [261224-uh3-point-the-renovate-maven-lookups-at-the-](./quick/261224-uh3-point-the-renovate-maven-lookups-at-the-/) |
-| 362 | Move between parallel lanes with cd, never EnterWorktree (orchestrate-gsd) | 2026-12-25 | 9c5c3e27 | — |
+| 362 | Record the approval of detekt pull request 9993 by cortinico in UP-0035 | 2026-12-25 | d6af0163 | — |
+| 363 | Record the maintainer's fix of GSD 7219 in UP-0034 and close work plan unit UG8 | 2026-12-25 | 283fa72b | — |
+| 364 | Move between parallel lanes with cd, never EnterWorktree (orchestrate-gsd) | 2026-12-25 | 9c5c3e27 | — |
 
 ## Deferred Items
 
