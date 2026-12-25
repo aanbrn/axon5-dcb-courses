@@ -76,7 +76,8 @@ class DaemonJvmCheckFunctionalTest {
         fixture.file(".java-version", "latest\n")
         fixture.buildJdkProperties()
 
-        fixture.runAndFail("checkDaemonJvm").output shouldContain ".java-version must start with a numeric JDK major"
+        fixture.runAndFail("checkDaemonJvm").output shouldContain
+            ".java-version must hold a numeric JDK major version, but it holds 'latest'"
     }
 
     @Test
