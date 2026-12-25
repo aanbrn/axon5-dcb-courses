@@ -188,11 +188,11 @@ class SuppressAnnotationTest {
 
     @Test
     fun `an array form on a file is read`() {
-        val annotation = SuppressAnnotation.findIn("@file:[Suppress(\"A\")]").single()
+        (val ids, val start, val name) = SuppressAnnotation.findIn("@file:[Suppress(\"A\")]").single()
 
-        annotation.ids shouldBe listOf("A")
-        annotation.start shouldBe 0
-        annotation.name shouldBe "Suppress"
+        ids shouldBe listOf("A")
+        start shouldBe 0
+        name shouldBe "Suppress"
     }
 
     @Test
@@ -204,10 +204,10 @@ class SuppressAnnotationTest {
             """
                 .trimIndent()
 
-        val annotation = SuppressAnnotation.findIn(source, script = true).single()
+        (val ids, val line) = SuppressAnnotation.findIn(source, script = true).single()
 
-        annotation.ids shouldBe listOf("A")
-        annotation.line shouldBe 2
+        ids shouldBe listOf("A")
+        line shouldBe 2
         SuppressAnnotation.findIn(source).shouldBeEmpty()
     }
 }
