@@ -771,7 +771,7 @@ resolve_dir() {
 
 # claude-plugins (local only, G-02-2): every plugin that .claude/settings.json enables has an install record usable from
 # this checkout. The settings only enable the plugins and register their marketplaces: Claude Code never installs a plugin
-# that only repository settings enable when its marketplace is a remote source, so each contributor installs both once per
+# that only repository settings enable when its marketplace is a remote source, so each contributor installs each once per
 # clone with `claude plugin install <id> --scope project`. A project-scope record is keyed by the path of the checkout it was
 # made in, and a session in a linked git worktree resolves to the record of the main checkout (observed 2026-11-25, see
 # docs/tooling.md), so the paths that count are this checkout and the main worktree of its repository. A user-scope record

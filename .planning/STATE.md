@@ -625,6 +625,7 @@ Recent decisions affecting current work:
 | 261225-kyc | Guard the container-image property names between build-logic and test-support with a test | 2026-12-25 | 949707cc | .planning/quick/261225-kyc-guard-the-container-image-property-contract-between-build-lo |
 | 261225-kyd | Write the test source globs of the detekt configuration once | 2026-12-25 | d7eece5d | .planning/quick/261225-kyd-write-the-test-source-globs-of-config-detekt-detekt-yml-once |
 | 261225-qlf | Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests | 2026-12-25 | e98fc94d | [261225-qlf-repoint-the-copies-and-citations-that-qu](./quick/261225-qlf-repoint-the-copies-and-citations-that-qu/) |
+| 261225-umz | Enable the official AxonIQ contribution plugin, add the project skill contribute-to-axoniq and ask for a skill of each upstream project before its first pull request | 2026-12-25 | 4f39fa6b | [261225-umz-enable-the-official-axoniq-contribution-](./quick/261225-umz-enable-the-official-axoniq-contribution-/) |
 | 261225-usm | Give AttemptCounter its own file, type the failure of a decision record and specify its rejection code in one test class | 2026-12-25 | d46deb11 | [261225-usm-move-attemptcounter-to-its-own-file-type](./quick/261225-usm-move-attemptcounter-to-its-own-file-type/) |
 
 ## Deferred Items
