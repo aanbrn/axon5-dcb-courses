@@ -287,7 +287,7 @@ in the root package.
   `documents`, `compose`, `formatting`), the convention plugins' imports, functional tests. Depends on E1. Size M.
   Label (buildlogic/governance, coverage, plugins). Qodana. ~0.6M.
 
-**E3. Quick (2 todos, probe first): Kotlin compiler front end and the stale-suppression manifest**
+**E3. Quick (2 todos, probe first): Kotlin compiler front end and the stale-suppression manifest** — done on 2026-12-25: quick task 261223-nj3 reads suppressions through the compiler front end in build-logic and `:code-rules`, and gives the manifest, the sites and the rule catalogue one owner each
 
 - Todos: "Replace the hand-written Kotlin lexers with the Kotlin compiler front end", "Share one manifest type between
   the stale-suppression tasks" (its todo says coordinate; both change the variants task).
