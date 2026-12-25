@@ -209,7 +209,7 @@ private fun DecisionRecord.toEvent(): DecisionRecorded? =
                 },
             rejectionCode = rejectionCode,
             markerAfterCommit = (outcome as? DecisionRecord.Outcome.Committed)?.markerAfterCommit,
-            failureType = (outcome as? DecisionRecord.Outcome.Failed)?.reason?.substringBefore(':'),
+            failureType = (outcome as? DecisionRecord.Outcome.Failed)?.failureType,
             appendedEvents = appendedEvents.map { it.toAppendedEvent() },
         )
     }
