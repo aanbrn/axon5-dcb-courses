@@ -343,10 +343,10 @@ specifiers = ["0.0.88"]
 repository = "github.com/microsoft/playwright-mcp"
 
 [[tools."npm:@upstash/context7-mcp"]]
-version = "4.9.14"
-aube = { path = ".mise/locks/npm-upstash-context7-mcp/4.9.14", digest = "sha256:5c126111560b2099e45d1fc7e1a7c1bb4489d54dedf9af41283367e8868d7767" }
+version = "4.9.15"
+aube = { path = ".mise/locks/npm-upstash-context7-mcp/4.9.15", digest = "sha256:745f044f88edca8d36ceca9b714cdb8d5b9ad7fe9df0668ca14064f6d1095a38" }
 backend = "npm:@upstash/context7-mcp"
-specifiers = ["4.9.14"]
+specifiers = ["4.9.15"]
 
 [[tools."npm:renovate"]]
 version = "45.43.1"
