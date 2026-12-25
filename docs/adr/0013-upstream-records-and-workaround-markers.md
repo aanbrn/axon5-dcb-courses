@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-19"
+date: "2026-12-25"
 decision-makers: ["repository author"]
 ---
 
@@ -56,11 +56,12 @@ introducing commit.
   markers of another record.
 - **`wont-fix` keeps its markers.** If upstream declines, the workaround becomes permanent, so its markers stay (D-45); only a
   record whose workaround has been removed forbids markers. This clarifies UPS-02.
-- **One task, one parser.** `checkUpstreamRecords` is a cacheable Gradle task in `build-logic` with TestKit tests, part of
-  `check` (carried forward from the Phase 1 decision on governance checks). It shares its front-matter parser with
-  `checkAdrs` (D-33 and D-38), so the two cannot drift. It writes a generated status index, a
-  Markdown table sorted by `id`, that the documentation site publishes from its Phase 5 skeleton on. The owner of that half
-  is recorded in the REQUIREMENTS.md traceability row
+- **One check, one parser.** `checkUpstreamRecords` is a cacheable Gradle task in `build-logic` with TestKit tests, part of
+  `check` (carried forward from the Phase 1 decision on governance checks). It shares with `checkAdrs` its front-matter
+  parser and the rules that every numbered record follows (D-33 and D-38), so the two cannot drift. After every run of
+  the check, `generateUpstreamIndex` writes the status index of the valid records, a Markdown table sorted by `id`, that
+  the documentation site publishes from its Phase 5 skeleton on. The owner of that half is recorded in the
+  REQUIREMENTS.md traceability row
   `UPS-02 | Phase 2 (markers, check, index), Phase 5 (index on the documentation site)` and in the ROADMAP Cross-Cutting row
   `CICD-09 (npm half), UPS-02 (index on the site) | Phase 5`.
 
@@ -112,3 +113,6 @@ supersedes this section.
   which until then only the record template stated. The record template and the ADR template now cite this ADR for the
   record keys and for the parser that `checkUpstreamRecords` shares with `checkAdrs`, so that one artifact states each
   (ADR-0029).
+- Update of 2026-12-25 (quick task 261225-usw): no rule of the records or the markers changed. The rules that a record
+  shares with an ADR have one owner in the code, `NumberedRecordRules`, and the index has a task of its own,
+  `generateUpstreamIndex`, so that each task has one purpose (ADR-0029).
