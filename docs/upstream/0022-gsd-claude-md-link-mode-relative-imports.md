@@ -227,7 +227,9 @@ including `classifyAutoSection` of #7103, which the fix reuses and does not chan
     because it makes the promised import load in a layout that the tests already claimed.
 - Open question to the maintainers: none.
 
-Rule decided by the author at Checkpoint A, 2026-12-23; text to be confirmed at Checkpoint B.
+Rule decided by the author at Checkpoint A, 2026-12-23. At Checkpoint B, 2026-12-25, the author approved the publication
+after the two layouts that stay as on `next` were explained: an output reached through a link from outside the project,
+and a root `CLAUDE.md` that is a link.
 
 ## Local CodeRabbit review
 
@@ -684,4 +686,11 @@ rated one case HIGH: an absolute `--output` whose `..` leaves the project as wri
 inside it keeps `@.planning/`. By the contract such an output is outside the project and behaves as `next`.
 
 On 2026-12-25 a reminder of trek-e's review bot said that the pull request closes as stale after five days without
-activity. Nothing of this answer is published. Next step: the author's approval of the final diff and texts.
+activity.
+
+Published on 2026-12-25 with the author's approval: the fast-forward push of `ecadeeb6a..c32bbd7d2`, the new body, and
+the reply at 10:38:11Z ([comment 8063701970](https://github.com/open-gsd/gsd-core/pull/7127#issuecomment-8063701970)).
+The API refused the review request again with 404, so the author re-requested trek-e's review in the browser at
+10:52:38Z. State after it: open, mergeable, labels `area: core` and `review: changes requested`. Upstream CI passes at
+that head, the Windows and macOS shards included; only the check `Reviewed or maintainer` fails, as it did on the
+earlier heads. Next step: wait for the review. The record stays `reported`.
