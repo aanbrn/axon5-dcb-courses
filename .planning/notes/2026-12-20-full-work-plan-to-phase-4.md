@@ -46,25 +46,25 @@ Conventions of this plan:
   comes after the start of Phase 4; listed under "Todos not placed").
 - Agreed items without a todo, scheduled: PR 229 (done, merged), the `--validate` rule bundle, the GSD upstream feature
   request draft, Renovate PR 27, the per-phase skill re-selection, the codebase-map refresh before Phase 4.
-- **Units: 75** (A0-A2, B1, C1-C9, D1-D6, E1-E13, F1-F11, G0-G12, G7a, H1-H3, I1-I4, U1-U3, UG1-UG8): 61 quick tasks
-  (B1 included), 6 batches, 8 other runs (PR 229 check, upstream draft, Renovate PR 27, UP-0015 debug session,
+- **Units: 79** (A0-A2, B1, C1-C9, C4a, D1-D7, E1-E13, F1-F11, G0-G12, G7a, H1-H3, I1-I4, U1-U4, UG1-UG9): 65 quick
+  tasks (B1 included), 6 batches, 8 other runs (PR 229 check, upstream draft, Renovate PR 27, UP-0015 debug session,
   `/gsd-phase`, skill re-selection, map refresh, Phase 4 planning).
-- **Total estimate: ~64M tokens** (rough).
+- **Total estimate: ~66M tokens** (rough).
 
 | Stage | Units | Todos | Estimate |
 | --- | --- | --- | --- |
 | A. Process rules for every later quick task | A1-A2 | 0 (agreed items 3, 4) | 1.1M |
 | B. Agent skills survey | B1 | 1 | 2.5M |
-| C. Skill set and agent rule owners | C1-C9 | 19 | 7.2M |
+| C. Skill set and agent rule owners | C1-C9, C4a | 19 | 7.2M |
 | D. Lint, hook and repository scripts | D1-D7 | 15 | 6.0M |
 | E. Build logic | E1-E13 | 29 | 11.2M |
 | F. ADRs and pages for people | F1-F11 | 23 | 9.5M |
 | G. Spring Boot update and command-service code | G0-G12, G7a | 23 | 10.5M |
 | H. CI cache, investigations | H1-H3 | 4 | 2.1M |
 | I. Before Phase 4 | I1-I4 | 3 | 4.0M |
-| U. Upstream units for Axon Framework | U1-U3 | 0 | 3.1M |
-| UG. Upstream units for GSD | UG1-UG8 | 4 | 7.3M |
-| **Total** | **75** | **120** | **~64M** |
+| U. Upstream units for Axon Framework | U1-U4 | 0 | 4.1M |
+| UG. Upstream units for GSD | UG1-UG9 | 4 | 7.9M |
+| **Total** | **79** | **120** | **~66M** |
 
 Order rationale in one paragraph: first the process rules that every later quick task runs under (A1); then the skills
 survey before any todo that renames, splits or creates a project skill, because a community skill may replace or
@@ -610,7 +610,7 @@ UP-0004 (`docs/upstream/0004-tag-resolver-value-classes.md`)
   2026-12-18, so when it runs is the author's decision, and ADR-0030 asks for a short acknowledgment soon when the answer
   takes time. Size M. No label. ~0.6M.
 
-**U4. Quick: Learn how the Axon maintainers write and turn it into a project skill**
+**U4. Quick: Learn how the Axon maintainers write and add it to the skill `contribute-to-axoniq`**
 
 - Scope: approved by the author on 2026-12-25, after the "Observing appends" section of AxonIQ/AxonFramework#5338 had to
   be rewritten because it did not read like the rest of its page. `writing-for-readers` teaches clear writing in general
@@ -618,13 +618,14 @@ UP-0004 (`docs/upstream/0004-tag-resolver-value-classes.md`)
 - Sources, in order of value: the edits of the maintainers to texts of others, their review comments on texts, the guide
   pages and Javadoc that they wrote, and their own issues and pull request bodies. Texts that an AI agent wrote are left
   out, because the skill would learn from a model again.
-- Result: a short skill with a part per kind of text (guide page, Javadoc, issue, pull request body, reply), each with a
-  few rules and real before and after examples with links. A rule enters only when the maintainers follow it regularly
-  and it would change our text. The method is written down so that it can be repeated for another project, such as GSD.
+- Result: a part of that skill per kind of text (guide page, Javadoc, issue, pull request body, reply), each with a few
+  rules and real before and after examples with links. A rule enters only when the maintainers follow it regularly and
+  it would change our text. The method is written down so that it can be repeated for another project, such as GSD.
 - Proof: pairs of texts written with and without the skill for the same task, which the author judges without knowing
   which is which. No model judges readability (ADR-0044).
-- Files: a new project skill (`add-project-skill`), ADR-0043, the regenerated `.claude/CLAUDE.md`. Depends on: the
-  rewrite of the texts of #5338. Runs before the lanes of E5, G3 and UG7. Size M. Label. ~1.0M.
+- Files: `.claude/skills/contribute-to-axoniq/SKILL.md`, with a regenerated `.claude/CLAUDE.md` only when the
+  description changes; no new skill, no admission and no label. Depends on: quick task 261225-umz, which creates the
+  skill, and the rewrite of the texts of #5338. Runs before the lanes of E5, G3 and UG7. Size M. No label. ~1.0M.
 
 ### Upstream units for GSD
 
@@ -643,7 +644,7 @@ The pull request waits for trek-e's review.
 - Scope: the pull request that the ruling of 2026-12-15 approved, as
   `docs/upstream/0034-gsd-claude-md-section-fingerprint.md` records it, built on the fixes of #7040 and #7119 now in
   `next` (#7119 by the maintainer's #7367, merged on 2026-12-23, which changes the shared write).
-- Files: the clone, UP-0034. Depends on: nothing. Size L. No label. ~1.5M.
+- Files: the clone, UP-0034. Depends on: UG9. Size L. No label. ~1.5M.
 
 **UG3. Quick: Send the fix pull request for open-gsd/gsd-core#7119** — done by the maintainer on 2026-12-23: trek-e
 opened [open-gsd/gsd-core#7367](https://github.com/open-gsd/gsd-core/pull/7367) for #7119 and merged it into `next` the
@@ -681,8 +682,8 @@ which waits for #7379 to merge and ship
 - Scope: the contract first, then the paused branch, as `docs/upstream/0023-gsd-claude-md-embed-mode-drops-content.md`
   records it. The maintainer chose option (ii), the full block-aware summary, on 2026-12-23, and the fix of #7119 that
   lets fenced blocks be kept whole is in `next` (#7367).
-- Files: the clone, UP-0023. Depends on: #7127 merged (Waits), after UG1 answers its review of 2026-12-23. Size L. No
-  label. ~1.2M.
+- Files: the clone, UP-0023. Depends on: UG9 and #7127 merged (Waits), after UG1 answers its review of 2026-12-23. Size
+  L. No label. ~1.2M.
 
 **UG7. Quick: Send the pull request for open-gsd/gsd-core#7297, a boolean default for --validate**
 
@@ -691,7 +692,7 @@ which waits for #7379 to merge and ship
   per-run flag that removes only the validation the setting adds, explicit mode flags adding to the default, resume and
   projects without the key unchanged. Before publication, check the overlap with the open pull requests #6653 and
   #7070, which change `src/init.cts`.
-- Files: the clone, UP-0036. Depends on: nothing. Size M. No label. ~0.9M.
+- Files: the clone, UP-0036. Depends on: UG9. Size M. No label. ~0.9M.
 
 **UG8. Quick: Send the fix pull request for open-gsd/gsd-core#7219** — done by the maintainer on 2026-12-24: trek-e
 opened [open-gsd/gsd-core#7451](https://github.com/open-gsd/gsd-core/pull/7451) for #7219 and merged it into `next` the
@@ -702,6 +703,15 @@ same day, so our pull request is not needed; recorded in UP-0034
   `docs/upstream/0034-gsd-claude-md-section-fingerprint.md` records them; the decision makes it independent of #7206.
   Before publication, check the overlap with the UG2 branch and with #7127 in the generator's section text.
 - Files: the clone, UP-0034. Depends on: nothing. Size M. No label. ~0.7M.
+
+**UG9. Quick: Create the skill for contributing to open-gsd/gsd-core** (added 2026-12-25 by the author's decision)
+
+- Scope: ADR-0030 asks for the skill before the next pull request to gsd-core. Its content follows the list of
+  `upstream-contribution`, section "The skill of an upstream project", and the gsd-core paragraph on `GSD_EMITTED_BASE`
+  moves into it from there.
+- Files: a new project skill (`add-project-skill`) after the author's admission, `upstream-contribution`, `.gitignore`,
+  ADR-0043, `governance/unmapped-skills.txt`, the regenerated `.claude/CLAUDE.md`. Depends on: nothing. Runs first among
+  the open units of this group. Size M. Label. Regen. ~0.6M.
 
 ## Waits on outside people
 
@@ -775,7 +785,7 @@ scheduled before it; each stays pending with its trigger:
    counts as done if no reproduction appears (for example, recording the negative result in UP-0015).
 4. **ADR-0024 amendment in G1.** If removing the UP-0021/UP-0026 workarounds brings back Axon's retry chain, the retry
    design changes; G1 stops for the author's approval of the amendment.
-5. **Cost.** ~64M tokens over ~75 units. Every GSD agent reads `STATE.md` (87 KB on 2026-12-19, ~22k tokens), which
+5. **Cost.** ~66M tokens over ~79 units. Every GSD agent reads `STATE.md` (87 KB on 2026-12-19, ~22k tokens), which
    grows by one row per quick task; the archive mechanism runs only at milestone close, so the estimate understates
    the real cost. If budget matters, the author may prefer to run stages D, E and G as parallel lanes or to accept
    fewer, larger units.

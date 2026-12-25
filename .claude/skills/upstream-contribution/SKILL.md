@@ -90,37 +90,52 @@ explains or verifies promised behaviour.
 Reason: the UP-0004 resolver grew to about 1900 lines, 47 tests and a body of 1100 words by 2026-12-08, mostly through
 scope added along the way.
 
+## The skill of an upstream project
+
+The skill of a project is named `contribute-to-<project>`, after the project, or after the organisation whose
+repositories share their rules and maintainers. Add it with the `add-project-skill` skill. It holds:
+
+- where the rules of the target are, its CLA or DCO included, and that they win over any other guidance;
+- the official agent guidance of the project, if there is any, reviewed under ADR-0014 before it is used;
+- the commands of the checks of the project, each run once before it is written down;
+- the remarks that its maintainers repeat, each with a link to a real comment;
+- what this project never touches there.
+
+The skill copies no rule of the target, because a copy goes stale.
+
 ## Pull request steps
 
 A pull request passes the approval gate of ADR-0030 (part Pull requests) and goes through these steps in order.
 
-1. **Fork.** Work in a fork cloned outside this repository, on a branch freshly based on the upstream default branch.
+1. **The skill of the project.** Load `contribute-to-<project>`, as ADR-0030 decides (part Pull requests). When there
+   is none, stop and create it (section "The skill of an upstream project") before any code.
+2. **Fork.** Work in a fork cloned outside this repository, on a branch freshly based on the upstream default branch.
    Sync the branch with that branch before every verification run and before publication.
-2. **Search first.** Before any code is written, run the search of "Before drafting", with the open and draft pull
+3. **Search first.** Before any code is written, run the search of "Before drafting", with the open and draft pull
    requests that touch the same code included. Then read and probe the shared code that the output of the fix passes
    through, before the fix is designed, so that a defect there shows before the design and not in a review round.
    Reason: the shared Markdown write changed the fenced blocks that the fix for UP-0023 keeps whole, and review round 1
    found it only after the design; it is reported separately as UP-0028 (open-gsd/gsd-core#7119).
-3. **Code style.** Run the IntelliJ command-line formatter with the upstream scheme (`axon_code_style.xml` for Axon
+4. **Code style.** Run the IntelliJ command-line formatter with the upstream scheme (`axon_code_style.xml` for Axon
    Framework) in dry-run mode, with a separate IDE configuration directory so that a running IDE does not interfere.
    Judge only the lines the change adds, and never reformat untouched legacy formatting.
-4. **Inspection.** Run Qodana JVM Community in diff mode (`--diff-start=<merge base>`) with the inspection profile that
+5. **Inspection.** Run Qodana JVM Community in diff mode (`--diff-start=<merge base>`) with the inspection profile that
    the upstream project commits for IntelliJ IDEA (for Axon Framework `.idea/inspectionProfiles/Project_Default.xml`,
    passed with `--profile-path`). Run it on a separate `git worktree` of the fork, because diff mode checks out the base
    commit, and mount the git directory of the repository into the container so that the worktree resolves. Plant a
    probe, an unused private function in a test class, and count the result only when the run reports it. Test fixtures
    that only reflection reads are accepted only by the author's decision. Reason: ADR-0030 (part Pull requests).
-5. **Review rounds.** Each round is the fresh-agent review of the `independent-reviews` skill. Repeat the rounds until
+6. **Review rounds.** Each round is the fresh-agent review of the `independent-reviews` skill. Repeat the rounds until
    none finds a major defect, and close them with a control review of the whole branch. While the branch is unpublished,
    fold each fix into the commit that introduced the code, with a test that fails without the fix. When the rounds keep
    finding new layers of the same root problem, stop and ask the maintainers about scope, as ADR-0030 says (part The
    contract of a fix, bullet Stop and ask about scope). Once the rounds have closed and the branch is synced, run the
    local CodeRabbit review (section "Local CodeRabbit review") and the Codex second opinion (the `independent-reviews`
    skill) together, and run CodeRabbit again after the fixes.
-6. **Final review.** Once the base and the sync are final, run a last review that checks the code for regressions after
+7. **Final review.** Once the base and the sync are final, run a last review that checks the code for regressions after
    the rebase and checks the pull request text against the code: every claim, table and behaviour list. It also covers
    the fixes of the Codex and CodeRabbit reviews.
-7. **Publication.** Push, open the pull request and comment only after the author approved the final diff and text, and
+8. **Publication.** Push, open the pull request and comment only after the author approved the final diff and text, and
    end the text with the disclosure footer. The publication plan of "Approval and publication" lists the re-request of a
    review.
 
