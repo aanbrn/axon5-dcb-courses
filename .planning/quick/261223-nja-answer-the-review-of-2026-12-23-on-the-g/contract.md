@@ -8,13 +8,14 @@ including `classifyAutoSection` of #7103, which the fix reuses and does not chan
 - Difference from core, link mode only: an import is written as the path from the real directory of the instruction
   file (the native real path of its directory) to the document. Claude Code resolves an import from that real
   directory, so it loads the import also when `.claude` is a symbolic link. The output counts as inside the project when
-  one of its directory's ancestors, as written, has the project's real path, so a project reached through a link is
-  still recognized; an output with no such ancestor keeps `@.planning/`.
-- The rule holds for the instruction file of every runtime: the copilot and trae files get `../`, files at the project
+  one of its directory's ancestors, as written with `..` resolved, has the project's real path, so a project reached
+  through a link is still recognized; an output with no such ancestor keeps `@.planning/`, also when the kernel follows
+  a link in the path back into the project.
+- The rule holds for the instruction file of every runtime: the `copilot` and `trae` files get `../`, files at the project
   root keep `@.planning/`.
 - `--auto` counts the project-root-relative import that earlier versions wrote as unedited, in LF and CRLF files, and
   regenerates it.
-- Boundary, documented in `docs/CONFIGURATION.md` and REQ-CMDPATH-06: everything else behaves as `next`, byte for
+- Boundary, documented in `docs/CONFIGURATION.md` and REQ-CMDPATH-06 at `c32bbd7d2`: everything else behaves as `next`, byte for
   byte. That covers embed mode, every file at the project root (a root `CLAUDE.md` that is a symbolic link included),
   every output path outside the project such as `/dev/stdout`, the fallback sections and the hand-edit classification.
 - The fix adds no rejection.
