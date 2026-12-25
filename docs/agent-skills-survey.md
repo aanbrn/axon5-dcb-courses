@@ -87,6 +87,28 @@ replace.
 | gradle-best-practices (plugin gradle-skills 1.1.0)   | Keep    | None                            | The pin `00b7790` is seven commits behind the head `02d98d4` (2026-12-14). Those seven commits change only `evals/`, `README.md` and the CI workflow, and no skill file.                                                         |
 | gradle-wrapper-upgrade (plugin gradle-skills 1.1.0)  | Keep    | None                            | The same pin as gradle-best-practices. ADR-0004 maps it to no agent.                                                                                                                                                             |
 
+## The Axon Framework contribution plugin (2026-12-25)
+
+The author approved the plugin `axoniq-framework-contribution` 1.4.2 on 2026-12-25, because this project now contributes
+to Axon Framework. The survey of Phase 2 had rejected it before that was the case. It loads where its marketplace is
+pinned in `.claude/settings.json`, and the reason for the change stands in
+[ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#more-information).
+
+Each of its four skills adds knowledge of Axon Framework that the model does not have by itself:
+
+- `axoniq-framework-contribute-code`: the design rules of framework components, such as `org.jspecify` null annotations
+  instead of Jakarta ones and no builder pattern on infrastructure components.
+- `axoniq-framework-contribute-docs`: the layout and writing rules of the reference guide, such as plain ASCII and samples
+  for both Spring Boot and plain Java.
+- `axoniq-framework-contribute-review`: the review checklist of the framework, with `@since` tags, the update of the
+  reference guide and the tests of configuration classes.
+- `axoniq-framework-contribute-pr-comments`: an order for working through the review comments of a pull request, one at a
+  time.
+
+Criterion 14 counts every skill of a plugin, because a plugin cannot be enabled for one of them. `claude plugin details`
+estimates about 353 tokens that the listing of the four adds to every session, and about 2.7k to 5.9k tokens on each use
+of one.
+
 ## Architecture track
 
 The track asks for skills that raise the design thinking of the agent, not only its framework knowledge. It has five

@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-25T13:17:34.826Z"
+last_updated: "2026-12-25T16:25:16.000Z"
 last_activity: 2026-12-25
-last_activity_desc: "Completed quick task 261225-qlf: Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests"
-state_head: e98fc94d5e0a7ce50bc8497b3f9fb280f0dedace
+last_activity_desc: "Completed quick task 261225-umz: Enable the official AxonIQ contribution plugin, add the project skill contribute-to-axoniq and ask for a skill of each upstream project before its first pull request"
+state_head: 4f39fa6b1a688758aac8a2e656c0d1e93cbf7356
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-25 - Completed quick task 261225-qlf: Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests
+Last activity: 2026-12-25 - Completed quick task 261225-umz: Enable the official AxonIQ contribution plugin, add the project skill contribute-to-axoniq and ask for a skill of each upstream project before its first pull request
 
 Progress: [██░░░░░░░░] 23%
 
@@ -626,6 +626,7 @@ Recent decisions affecting current work:
 | 261225-kyc | Guard the container-image property names between build-logic and test-support with a test | 2026-12-25 | 949707cc | .planning/quick/261225-kyc-guard-the-container-image-property-contract-between-build-lo |
 | 261225-kyd | Write the test source globs of the detekt configuration once | 2026-12-25 | d7eece5d | .planning/quick/261225-kyd-write-the-test-source-globs-of-config-detekt-detekt-yml-once |
 | 261225-qlf | Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests | 2026-12-25 | e98fc94d | [261225-qlf-repoint-the-copies-and-citations-that-qu](./quick/261225-qlf-repoint-the-copies-and-citations-that-qu/) |
+| 261225-umz | Enable the official AxonIQ contribution plugin, add the project skill contribute-to-axoniq and ask for a skill of each upstream project before its first pull request | 2026-12-25 | 4f39fa6b | [261225-umz-enable-the-official-axoniq-contribution-](./quick/261225-umz-enable-the-official-axoniq-contribution-/) |
 
 ## Deferred Items
 

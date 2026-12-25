@@ -171,6 +171,7 @@
   },
   "enabledPlugins": {
     "axoniq-app-development@axoniq": true,
+    "axoniq-framework-contribution@axoniq": true,
     "gradle-skills@gradle-skills": true
   },
   "env": {

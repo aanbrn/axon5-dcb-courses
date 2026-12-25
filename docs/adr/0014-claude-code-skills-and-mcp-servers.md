@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-21"
+date: "2026-12-25"
 decision-makers: ["repository author"]
 ---
 
@@ -63,15 +63,17 @@ was an option.
 - **Survey, then install what is needed.** The survey covers Axon, Kotlin, Gradle, Spring Boot, Playwright, React and shadcn,
   Feature-Sliced Design, GitHub Actions and Paketo, and `docs/tooling.md` records a verdict for every candidate, judged on the
   points of its section Review criteria. Only the plugins needed in Phases 2 to 4 are installed: `axoniq-app-development` (Axon) and
-  `gradle-skills` (Gradle). The survey rejected the Kotlin skills as not applicable (JPA and Android, and a bundled unpinned remote
+  `gradle-skills` (Gradle). `axoniq-framework-contribution` joined them on 2026-12-25, because the project contributes to
+  Axon Framework. The survey rejected the Kotlin skills as not applicable (JPA and Android, and a bundled unpinned remote
   MCP server), deferred the Spring Boot plugin until it can be pinned by commit (it installs from a CDN URL, downloads and
   runs a language server and ships hooks), and deferred the Playwright, React and FSD skills to their phases.
 - **Only as marketplace plugins, pinned by SHA.** A marketplace is registered under `extraKnownMarketplaces` in
   `.claude/settings.json` with `ref` set to a full 40-character commit SHA, and the plugin is enabled under `enabledPlugins`.
   A branch, a tag or `latest` is never a `ref`, no plugin is copied into `.claude/`, and no `autoUpdate` key is written: an
-  update is a pull request that changes the SHA after the new content was reviewed. The author approved both plugins
+  update is a pull request that changes the SHA after the new content was reviewed. The author approved the first two plugins
   individually on 2026-11-23 at the commits `59e7beb` (`axoniq-app-development`) and `00b7790` (`gradle-skills`, the commit of
-  its tag 1.1.0, kept although the default branch is four commits ahead). The SHAs live only in `.claude/settings.json`.
+  its tag 1.1.0, kept although the default branch is four commits ahead), and `axoniq-framework-contribution` on 2026-12-25
+  at the same commit `59e7beb` of the Axoniq marketplace. The SHAs live only in `.claude/settings.json`.
 - **Claude Code itself.** Pinning a marketplace by commit needs Claude Code 2.1.324 or newer. The stable release channel lagged
   at 2.1.323, so the installation moved to the `claude-code@latest` Homebrew cask, and `scripts/doctor.sh` enforces the minimum.
 - **`agent_skills` (D-41).** The GSD mapping of skills to agents was proposed after the survey and approved by the author as
@@ -239,7 +241,8 @@ was an option.
 ## More Information
 
 - Decisions: D-39 to D-42, and AIDEV-01, AIDEV-03 and AIDEV-04, and the author decision of 2026-11-25 that vendors the
-  DCB skill and the author decision of 2026-12-10 that vendors two Kotlin backend skills with project notes.
+  DCB skill, the author decision of 2026-12-10 that vendors two Kotlin backend skills with project notes and the author
+  decision of 2026-12-25 that approves the Axon Framework contribution plugin.
   `docs/tooling.md` holds the inventory, the review criteria and the survey verdicts.
 - Related: ADR-0004 (the `agent_skills` mapping and the GSD configuration policy) and ADR-0012 (the npm developer tools
   are outside the licence check and pass through the AIDEV-04 gate instead).
@@ -268,3 +271,7 @@ was an option.
 - Update of 2026-12-21 (quick task 261221-tz3): no decision changed. The reason why the two vendored Kotlin backend
   skills are mapped to no agent now has one place, `governance/unmapped-skills.txt`, which ADR-0004 owns and which the
   `skill-mapping` step of `scripts/lint.sh` checks (ADR-0029, rule 2).
+- Update of 2026-12-25 (quick task 261225-umz): the author approved the `axoniq-framework-contribution` plugin, which the
+  survey of Phase 2 had rejected before this project contributed to Axon Framework. The plugin would have caught three of
+  the four misses found on 2026-12-25 in AxonIQ/AxonFramework#5338 (a section on the wrong page, the tone of the guide and
+  a mock in a test), but not the limit of 120 columns. The `contribute-to-axoniq` skill (ADR-0043) covers what it lacks.

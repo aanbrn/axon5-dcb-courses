@@ -52,7 +52,8 @@ Facts found that day:
 
 1. Place the procedure where ADR-0048 says a procedure for agents goes, probably the `upstream-contribution` skill with
    a pointer from `docs/tooling.md`, "Upstream pull request review". It holds the command, the probe commit, the cache,
-   the rule never to kill a run mid-way, and the recovery.
+   the rule never to kill a run mid-way, and the recovery. What only concerns AxonIQ, such as the limitation of step 3,
+   goes to the `contribute-to-axoniq` skill.
 2. Search the JetBrains Qodana tracker for the Maven 3.10.3 import hang. If nobody has reported it, decide with the
    author whether to report it, following ADR-0030.
 3. Record the workaround in the same place as a known limitation: both scanned commits use the 3.10.2 wrapper. Add the
