@@ -150,8 +150,8 @@ class DecisionCaptureEngineTest {
                 .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
         }
 
-        val failed = recorder.records.single().outcome.shouldBeInstanceOf<DecisionRecord.Outcome.Failed>()
-        (val failureType, val message) = failed
+        (val failureType, val message) =
+            recorder.records.single().outcome.shouldBeInstanceOf<DecisionRecord.Outcome.Failed>()
         failureType shouldBe "IllegalStateException"
         message shouldBe "store: unreachable"
     }
