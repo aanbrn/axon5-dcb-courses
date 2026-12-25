@@ -22,8 +22,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 
 /**
- * Property tests of the student name rules: trimmed, 1 to 100 Unicode code points, no control character and no
- * invisible, unassigned or lone surrogate code point, the same code points that a course name refuses.
+ * Property tests of the student name: it keeps the rule of a valid name (ADR-0022) and refuses exactly the code points
+ * that a course name refuses.
  *
  * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
  */
@@ -98,7 +98,7 @@ class StudentNameTest {
             listOf(text, "Ada${text}Lovelace", "Ada Lovelace$text").forEach { name ->
                 withClue(name.codePoints().toArray().joinToString(" ") { "U+%04X".format(Locale.ROOT, it) }) {
                     shouldThrow<IllegalArgumentException> { StudentName.of(name) }.message.orEmpty() shouldContain
-                        "control, invisible, unassigned or malformed characters"
+                        "A student name must not contain control, invisible, unassigned or malformed characters"
                 }
             }
         }

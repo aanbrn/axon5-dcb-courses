@@ -18,6 +18,7 @@ import io.github.aanbrn.courses.contracts.kernel.Tags
 import io.github.aanbrn.courses.contracts.kernel.normalizeCourseName
 import io.github.aanbrn.courses.testsupport.AxonServerEnvironment
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldBeIn
 import io.kotest.matchers.shouldBe
 import java.util.concurrent.TimeUnit
 import org.axonframework.eventsourcing.eventstore.SourcingCondition
@@ -32,8 +33,8 @@ import org.junit.jupiter.api.TestInstance
 
 /**
  * Proves, through a real Axon Server, that the contracts survive storage (INFRA-06): events are stored under their
- * versioned names, are found by their TypeID tags and by nothing else, are read back equal to what was written, and a
- * sealed command result crosses the command bus as the right case.
+ * versioned names, are found by their tags, the longest course name key included, and by nothing else, are read back
+ * equal to what was written, and a sealed command result crosses the command bus as the right case.
  *
  * Everything here is invisible to a test over memory, where nothing is serialized. The stored name decides how an event
  * is replayed for as long as the store exists, the tag decides which decisions see the event at all, and the result
@@ -102,6 +103,27 @@ class AxonServerSerializationIntegrationTest {
             CreateCourseResult.Rejected(CreateCourseRejection.COURSE_NAME_TAKEN)
     }
 
+    /**
+     * The only name here that is not fresh, because the longest name cannot be made unique. Only a server that does not
+     * hold it yet, as in CI, exercises the append under the longest key; one that outlives a run rejects the first
+     * creation too, and the one stored event and the rejection of the second course hold either way.
+     */
+    @Test
+    fun `the longest key a valid course name can have is stored once, found by its tag and taken for a second course`() {
+        val name = CourseName.of(MOST_EXPANDED.repeat(CourseName.MAX_LENGTH))
+        val key = name.normalized
+        key.codePointCount(0, key.length) shouldBe LONGEST_KEY
+        val taken = CreateCourseResult.Rejected(CreateCourseRejection.COURSE_NAME_TAKEN)
+
+        createCourse(CourseId.random(), name) shouldBeIn listOf(CreateCourseResult.Created, taken)
+
+        source(Tag.of(Tags.COURSE_NAME, key))
+            .single()
+            .payloadAs(CourseCreated::class.java, application.messageConverter)
+            ?.normalizedName shouldBe key
+        createCourse(CourseId.random(), name) shouldBe taken
+    }
+
     private fun createCourse(course: CourseId, name: CourseName = uniqueCourseName()): CreateCourseResult =
         application.send(CreateCourse(course, name, Capacity(CAPACITY)), CreateCourseResult::class.java)
 
@@ -131,5 +153,11 @@ class AxonServerSerializationIntegrationTest {
         const val TIMEOUT_SECONDS = 60L
         const val CAPACITY = 1
         val STUDENT_NAME = StudentName.of("Ada Lovelace")
+
+        /** U+FDFA, the code point that the normalisation of a course name expands the most, into 18 code points. */
+        const val MOST_EXPANDED = "\uFDFA"
+
+        /** The code points of the longest key: 18 for each of the 100 code points of the longest name. */
+        const val LONGEST_KEY = 1_800
     }
 }
