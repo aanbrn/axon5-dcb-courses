@@ -37,8 +37,9 @@ import org.junit.jupiter.api.Test
  *
  * A real exception goes into [ALLOWED] as an entry of one path and one id with a reason that says why the diagnostic
  * cannot be fixed. The entry admits only that suppression, and an entry that no longer matches a suppression fails the
- * rule. The text is read through [SuppressAnnotation], so an annotation that only appears in a comment or a string,
- * such as this KDoc, is not a suppression.
+ * rule. The annotations are read through [SuppressAnnotation] from the syntax tree of the compiler, a script with the
+ * grammar of a script, so an array form such as `@file:[Suppress(...)]` counts and an annotation that only appears in a
+ * comment or a string, such as this KDoc, is not a suppression.
  */
 class CompilerSuppressionArchitectureTest {
     @Test
@@ -107,6 +108,40 @@ class CompilerSuppressionArchitectureTest {
         fileViolations shouldHaveSize 1
         fileViolations.single() shouldContain "unchecked_cast"
         fileViolations.single() shouldNotContain "TooGenericExceptionCaught"
+    }
+
+    @Test
+    fun `a suppression in an array form is reported`() {
+        val declaration =
+            """
+            @[Suppress("UNCHECKED_CAST")]
+            val x = 1
+            """
+                .trimIndent()
+        val fileLevel =
+            """
+            @file:[Suppress("UNCHECKED_CAST")]
+            val y = 2
+            """
+                .trimIndent()
+
+        violationsIn("fixture/Sample.kt", declaration, emptyList()) shouldHaveSize 1
+        violationsIn("fixture/Sample.kt", fileLevel, emptyList()) shouldHaveSize 1
+    }
+
+    @Test
+    fun `an annotated expression in an argument of a top-level call is reported in a script`() {
+        val source =
+            """
+            val names = listOf("a")
+            names.forEach { name -> @Suppress("UNCHECKED_CAST") (name as String) }
+            """
+                .trimIndent()
+
+        val violations = violationsIn("fixture/sample.gradle.kts", source, emptyList())
+
+        violations shouldHaveSize 1
+        violations.single() shouldContain "fixture/sample.gradle.kts:2"
     }
 
     @Test
@@ -207,7 +242,7 @@ class CompilerSuppressionArchitectureTest {
 
     /** The compiler-diagnostic suppressions of [source], the text of the file at [path]. */
     private fun foundIn(path: String, source: String): List<FoundSuppression> =
-        SuppressAnnotation.findIn(source).flatMap { (val line, val ids) ->
+        SuppressAnnotation.findIn(source, script = path.endsWith(".kts")).flatMap { (val line, val ids) ->
             ids.filter(::isCompilerDiagnosticId).map { id -> FoundSuppression(path, line, id) }
         }
 

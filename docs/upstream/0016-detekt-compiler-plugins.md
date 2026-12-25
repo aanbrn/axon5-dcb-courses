@@ -87,6 +87,8 @@ covers the `.kt` sources only; the precompiled script plugins are the subject of
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/images/ImageReferenceCheck.kt`: `check`.
 - `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordCheck.kt`: `recordFiles` and
   `scanMarkers`, one marker each.
+- `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionVariants.kt`: `generate`, two
+  markers.
 
 ## Removal criteria
 

@@ -1,15 +1,21 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.coderules
 
+import org.jetbrains.kotlin.com.intellij.psi.util.PsiTreeUtil
+import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.psi.KtAnnotationEntry
+import org.jetbrains.kotlin.psi.KtStringTemplateExpression
+
 /**
  * One `@Suppress` annotation of a Kotlin source text, with its position and the string-literal ids of its arguments.
  *
- * The suppression rules share this parser. It finds annotations in the [KotlinCodeView] of the text, so an annotation
- * that only appears in a comment or in a string is not found. The annotation may carry a use-site target
- * (`@file:Suppress`) or the qualified name (`@kotlin.Suppress`). `SuppressWarnings`, which detekt also honours, is a
- * match only when [findIn] is asked for it.
+ * The suppression rules share this parser. It reads the syntax tree of the Kotlin compiler front end, so an annotation
+ * that only appears in a comment or in a string is not found, and an annotation is found wherever it stands: on a
+ * declaration, a file, an expression, a local declaration or a type, on its own or in an array form such as `@[...]`
+ * and `@file:[...]`. The annotation may carry a use-site target (`@file:Suppress`) or the qualified name
+ * (`@kotlin.Suppress`). `SuppressWarnings`, which detekt also honours, is a match only when [findIn] is asked for it.
  *
- * @property start the offset of the `@` in the source text
+ * @property start the offset of the `@` in the source text, which is the `@` of the group for an array form
  * @property end the offset of the closing parenthesis of the argument list, or of the last character of the name when
  *   the annotation has no argument list
  * @property line the 1-based line of the `@`
@@ -26,24 +32,9 @@ data class SuppressAnnotation(
 ) {
     /** The search of a source text for `@Suppress` annotations. */
     companion object {
-        /** The annotation name, with or without a use-site target such as `file:` and the `kotlin.` qualifier. */
-        private val NAME = Regex("@(?:[a-z]+:)?(?<name>(?:kotlin\\.)?Suppress)\\b")
+        private val NAMES = setOf("Suppress", "kotlin.Suppress")
 
-        /**
-         * Like [NAME], and also `SuppressWarnings` with or without the `java.lang.` qualifier. The longer name is
-         * listed before `Suppress`, and the word boundary keeps a still longer name out.
-         */
-        private val NAME_WITH_WARNINGS =
-            Regex("""@(?:[a-z]+:)?(?<name>kotlin\.Suppress|java\.lang\.SuppressWarnings|SuppressWarnings|Suppress)\b""")
-
-        /**
-         * A literal in the masked view, which keeps only the delimiters of a literal: three quotes or one quote around
-         * characters that are not quotes. The raw form is tried first, so an empty string is not read as the start of a
-         * raw one.
-         */
-        private val LITERAL = Regex(""""{3}[^"]*"{3}|"[^"]*"""")
-
-        private const val RAW_DELIMITER_LENGTH = 3
+        private val NAMES_WITH_WARNINGS = NAMES + setOf("SuppressWarnings", "java.lang.SuppressWarnings")
 
         /**
          * Finds the `@Suppress` annotations of [source], and the `@SuppressWarnings` annotations too when
@@ -52,46 +43,53 @@ data class SuppressAnnotation(
          * @param source the Kotlin source text
          * @param includeSuppressWarnings whether `@SuppressWarnings` and `@java.lang.SuppressWarnings` are found as
          *   well; off by default, which keeps the rules that name only `@Suppress` unchanged
+         * @param script whether the text is a `.kts` script, which the compiler reads with a different grammar
          * @return the annotations in source order, each with the ids of its string-literal arguments
          */
-        fun findIn(source: String, includeSuppressWarnings: Boolean = false): List<SuppressAnnotation> {
-            val masked = KotlinCodeView.of(source)
-            val pattern = if (includeSuppressWarnings) NAME_WITH_WARNINGS else NAME
-            return pattern.findAll(masked).map { match -> read(source, masked, match) }.toList()
-        }
-
-        private fun read(source: String, masked: String, match: MatchResult): SuppressAnnotation {
-            val start = match.range.first
-            val name = checkNotNull(match.groups["name"]).value
-            val line = 1 + source.take(start).count { it == '\n' }
-            val open = (match.range.last + 1 until masked.length).firstOrNull { !masked[it].isWhitespace() }
-            if (open == null || masked[open] != '(') {
-                return SuppressAnnotation(start, match.range.last, line, emptyList(), name)
+        fun findIn(
+            source: String,
+            includeSuppressWarnings: Boolean = false,
+            script: Boolean = false,
+        ): List<SuppressAnnotation> {
+            val names = if (includeSuppressWarnings) NAMES_WITH_WARNINGS else NAMES
+            val file = KotlinSourceParser.parse(source, script)
+            return PsiTreeUtil.findChildrenOfType(file, KtAnnotationEntry::class.java).mapNotNull {
+                read(source, it, names)
             }
-            val close = closingParenthesis(masked, open)
-            return SuppressAnnotation(start, close, line, idsIn(source, masked, open, close), name)
         }
 
-        /**
-         * The offset of the parenthesis that matches the one at [open], or of the last character if it never closes.
-         */
-        private fun closingParenthesis(masked: String, open: Int): Int {
-            var depth = 0
-            val close =
-                (open until masked.length).firstOrNull { index ->
-                    if (masked[index] == '(') depth++ else if (masked[index] == ')') depth--
-                    depth == 0
-                }
-            return close ?: (masked.length - 1)
+        /** The annotation that [entry] is, or `null` when its name is none of [names]. */
+        private fun read(source: String, entry: KtAnnotationEntry, names: Set<String>): SuppressAnnotation? {
+            val name = entry.typeReference?.text
+            if (name == null || name !in names) return null
+            // The entries of an array form carry no `@` of their own, so it is the one of the group around them.
+            val start = (entry.atSymbol ?: entry.parent).textRange.startOffset
+            val line = 1 + source.take(start).count { it == '\n' }
+            return SuppressAnnotation(start, entry.textRange.endOffset - 1, line, idsIn(source, entry), name)
         }
 
-        /** The text of each literal between [open] and [close], read from [source] between the kept delimiters. */
-        private fun idsIn(source: String, masked: String, open: Int, close: Int): List<String> =
-            LITERAL.findAll(masked.substring(open, close + 1))
-                .map { literal ->
-                    val delimiter = if (literal.value.startsWith("\"\"\"")) RAW_DELIMITER_LENGTH else 1
-                    source.substring(open + literal.range.first + delimiter, open + literal.range.last + 1 - delimiter)
+        /** The content of each closed string literal of the argument list of [entry], as [source] writes it. */
+        private fun idsIn(source: String, entry: KtAnnotationEntry): List<String> {
+            val arguments = entry.valueArgumentList ?: return emptyList()
+            // A literal inside another literal is part of that literal's template, not an argument of the annotation.
+            return PsiTreeUtil.findChildrenOfType(arguments, KtStringTemplateExpression::class.java)
+                .filter {
+                    PsiTreeUtil.getParentOfType(
+                        it,
+                        KtStringTemplateExpression::class.java,
+                        true,
+                        KtAnnotationEntry::class.java,
+                    ) == null
                 }
-                .toList()
+                .mapNotNull { literal -> contentOf(source, literal) }
+        }
+
+        /** What stands between the quotes of [literal], or `null` when it is not closed. */
+        private fun contentOf(source: String, literal: KtStringTemplateExpression): String? {
+            val open = literal.node.findChildByType(KtTokens.OPEN_QUOTE)
+            val close = literal.node.findChildByType(KtTokens.CLOSING_QUOTE)
+            if (open == null || close == null) return null
+            return source.substring(open.textRange.endOffset, close.startOffset)
+        }
     }
 }

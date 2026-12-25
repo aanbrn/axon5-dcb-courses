@@ -27,24 +27,26 @@ import org.junit.jupiter.api.Test
  * the rule into a pass over nothing.
  *
  * Which ids count is decided by detekt's own catalogue, `default-detekt-config.yml` of the `detekt-core` jar on the
- * runtime classpath of this suite (see the build script of `:code-rules`): a rule id, an alias of a rule, the rule-set
- * qualified forms `<ruleSet>.<rule>` and `<ruleSet>:<rule>`, any of these behind a `detekt.` or `detekt:` prefix, and
- * the catch-all ids `ALL`, `all` and `All`. An id that IntelliJ and detekt both honour (`unused`,
- * `RedundantVisibilityModifier`, `ALL`) is a detekt id: it has to silence a detekt finding where it stands, so a
- * finding that only IntelliJ reports is fixed in the code. An id that only IntelliJ knows (`UnstableApiUsage`,
- * `ConvertCallChainIntoSequence`) is none of this rule's business. The catalogue reader fails closed: a missing
- * resource, fewer than 100 rules or no `exceptions.TooGenericExceptionCaught` fails the rule. It is the twin of
- * `DetektRuleCatalogue` in build-logic, which this module cannot depend on.
+ * runtime classpath of this suite (see the build script of `:code-rules`): a rule id, an alias of a rule, a rule-set
+ * id, the rule-set qualified forms `<ruleSet>.<rule>` and `<ruleSet>:<rule>`, any of these behind a `detekt.` or
+ * `detekt:` prefix in any letter case, and the catch-all ids `ALL`, `all` and `All`. The matching follows
+ * `dev/detekt/core/suppressors/Suppressions.kt` of detekt-core; the rule also reads a trimmed id, a qualified
+ * annotation name and a named array, which detekt does not honour, because build-logic has no use for them either. An
+ * id that IntelliJ and detekt both honour (`unused`, `RedundantVisibilityModifier`, `ALL`) is a detekt id: it has to
+ * silence a detekt finding where it stands, so a finding that only IntelliJ reports is fixed in the code. An id that
+ * only IntelliJ knows (`UnstableApiUsage`, `ConvertCallChainIntoSequence`) is none of this rule's business. The
+ * catalogue reader fails closed: a missing resource, fewer than 100 rules or no `exceptions.TooGenericExceptionCaught`
+ * fails the rule. It is the twin of `DetektRuleCatalogue` in build-logic, which this module cannot depend on.
  *
  * The rule recognises `@Suppress`, `@kotlin.Suppress`, `@SuppressWarnings` and `@java.lang.SuppressWarnings`, with any
- * use-site target. The build scripts of the backend and tooling modules and the scripts below `scripts/` are not
- * analysed by detekt at all, so a detekt id there never takes effect; they stay outside both this rule and the module
- * gate, and nobody should write such an id there.
+ * use-site target and in an array form. The build scripts of the backend and tooling modules and the scripts below
+ * `scripts/` are not analysed by detekt at all, so a detekt id there never takes effect; they stay outside both this
+ * rule and the module gate, and nobody should write such an id there.
  *
  * A real exception goes into [ALLOWED] as an entry of one path and one id with a reason. The entry admits only that
- * suppression, and an entry that no longer matches a suppression fails the rule. The text is read through
- * [SuppressAnnotation], so an annotation that only appears in a comment or a string, such as this KDoc, is not a
- * suppression.
+ * suppression, and an entry that no longer matches a suppression fails the rule. The annotations are read through
+ * [SuppressAnnotation] from the syntax tree of the compiler, a script with the grammar of a script, so an annotation
+ * that only appears in a comment or a string, such as this KDoc, is not a suppression.
  */
 class BuildLogicDetektSuppressionArchitectureTest {
     @Test
@@ -99,6 +101,25 @@ class BuildLogicDetektSuppressionArchitectureTest {
     }
 
     @Test
+    fun `a detekt suppression in an array form is reported`() {
+        val declaration =
+            """
+            @[Suppress("MagicNumber")]
+            val x = 1
+            """
+                .trimIndent()
+        val fileLevel =
+            """
+            @file:[Suppress("MagicNumber")]
+            val y = 2
+            """
+                .trimIndent()
+
+        violationsIn("build-logic/Sample.kt", declaration, emptyList()) shouldHaveSize 1
+        violationsIn("build-logic/Sample.kt", fileLevel, emptyList()) shouldHaveSize 1
+    }
+
+    @Test
     fun `a detekt id is recognised in every form and every annotation`() {
         val ids =
             listOf(
@@ -109,6 +130,8 @@ class BuildLogicDetektSuppressionArchitectureTest {
                 "detekt:TooGenericExceptionCaught",
                 "detekt.TooGenericExceptionCaught",
                 "detekt.exceptions.TooGenericExceptionCaught",
+                "Detekt:MagicNumber",
+                "style",
                 " TooGenericExceptionCaught ",
                 "RedundantVisibilityModifier",
                 "ALL",
@@ -170,6 +193,7 @@ class BuildLogicDetektSuppressionArchitectureTest {
         catalogue.size shouldBeGreaterThanOrEqual MINIMUM_RULES
         catalogue.ruleSetOf("TooGenericExceptionCaught") shouldBe "exceptions"
         catalogue.accepts("unused") shouldContain "UnusedPrivateFunction"
+        catalogue.accepts("style") shouldContain "MagicNumber"
         catalogue.accepts("ALL").shouldNotBeEmpty()
         catalogue.accepts("UnstableApiUsage").shouldBeEmpty()
     }
@@ -250,7 +274,8 @@ class BuildLogicDetektSuppressionArchitectureTest {
 
     /** The detekt-rule suppressions of [source], the text of the file at [path]. */
     private fun foundIn(path: String, source: String): List<FoundSuppression> =
-        SuppressAnnotation.findIn(source, includeSuppressWarnings = true).flatMap { (val line, val ids, val name) ->
+        SuppressAnnotation.findIn(source, includeSuppressWarnings = true, script = path.endsWith(".kts")).flatMap {
+            (val line, val ids, val name) ->
             ids.filter { id -> CATALOGUE.accepts(id).isNotEmpty() }.map { id -> FoundSuppression(path, line, name, id) }
         }
 
@@ -289,12 +314,12 @@ class BuildLogicDetektSuppressionArchitectureTest {
 
         /** The rule ids that a suppression [id] names, [CATCH_ALL_MARKER] for a catch-all id, or none. */
         fun accepts(id: String): Set<String> {
-            val trimmed = id.trim()
-            val bare = PREFIXES.firstOrNull { trimmed.startsWith(it) }?.let { trimmed.removePrefix(it) } ?: trimmed
+            val bare = id.trim().replace(PREFIX, "")
             if (bare in CATCH_ALL) return setOf(CATCH_ALL_MARKER)
             return rules
                 .filter { rule ->
                     bare == rule.id ||
+                        bare == rule.ruleSet ||
                         bare == "${rule.ruleSet}.${rule.id}" ||
                         bare == "${rule.ruleSet}:${rule.id}" ||
                         bare in rule.aliases
@@ -304,7 +329,7 @@ class BuildLogicDetektSuppressionArchitectureTest {
 
         companion object {
             private val CATCH_ALL = setOf("ALL", "all", "All")
-            private val PREFIXES = listOf("detekt.", "detekt:")
+            private val PREFIX = Regex("detekt[.:]", RegexOption.IGNORE_CASE)
             private const val RULE_INDENT = 2
             private const val ALIAS_INDENT = 4
             private val RULE_KEY = Regex("^[A-Z][A-Za-z0-9]*:")

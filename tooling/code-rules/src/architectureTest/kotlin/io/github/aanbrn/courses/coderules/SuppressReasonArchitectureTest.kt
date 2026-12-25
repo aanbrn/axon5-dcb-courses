@@ -3,6 +3,8 @@ package io.github.aanbrn.courses.coderules
 
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.verify.assertTrue
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
 /**
@@ -15,9 +17,10 @@ import org.junit.jupiter.api.Test
  * - a `//` comment line directly above the line that opens the annotation.
  *
  * A KDoc or block comment is no reason, and neither is a comment further away or an empty `//`. The rule finds the
- * annotations with [SuppressAnnotation], which reads the source text through [KotlinCodeView], so an `@Suppress` that
- * only appears in a comment or in a string, such as this KDoc, is not a suppression and a `//` inside a string is not a
- * comment. It covers every source set of the backend and tooling modules.
+ * annotations with [SuppressAnnotation], which reads the syntax tree of the compiler, so an array form such as
+ * `@[Suppress(...)]` counts and an `@Suppress` that only appears in a comment or in a string, such as this KDoc, is not
+ * a suppression. It tells a comment from the content of a string through [KotlinCodeView], so a `//` inside a string is
+ * not a comment. It covers every source set of the backend and tooling modules.
  */
 class SuppressReasonArchitectureTest {
     private val sourceFiles: List<KoFileDeclaration> =
@@ -34,6 +37,37 @@ class SuppressReasonArchitectureTest {
             }
             unexplained.isEmpty()
         }
+    }
+
+    @Test
+    fun `an array form without a reason comment is reported with its line`() {
+        val declaration =
+            """
+            val a = 1
+            @[Suppress("A")]
+            val x = 1
+            """
+                .trimIndent()
+        val fileLevel =
+            """
+            @file:[Suppress("A")]
+            """
+                .trimIndent()
+
+        unexplainedSuppressions(declaration) shouldBe listOf(2)
+        unexplainedSuppressions(fileLevel) shouldBe listOf(1)
+    }
+
+    @Test
+    fun `an array form with a reason comment after the group is accepted`() {
+        val source =
+            """
+            @[Suppress("A")] // The reason.
+            val x = 1
+            """
+                .trimIndent()
+
+        unexplainedSuppressions(source).shouldBeEmpty()
     }
 
     /** The 1-based line numbers of the `@Suppress` annotations of [source] that carry no reason comment. */
