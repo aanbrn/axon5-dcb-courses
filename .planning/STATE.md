@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-25T13:17:34.826Z"
+last_updated: "2026-12-25T16:51:55.000Z"
 last_activity: 2026-12-25
-last_activity_desc: "Completed quick task 261225-qlf: Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests"
-state_head: e98fc94d5e0a7ce50bc8497b3f9fb280f0dedace
+last_activity_desc: "Completed quick batch 261225-usu: one owner each for the coverage policy, the numbered-record rules and the repository root of the build"
+state_head: ec795131359735691a28c58f2ed8629d1ae85be6
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-25 - Completed quick task 261225-qlf: Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests
+Last activity: 2026-12-25 - Completed quick batch 261225-usu: one owner each for the coverage policy, the numbered-record rules and the repository root of the build
 
 Progress: [██░░░░░░░░] 23%
 
@@ -159,7 +159,6 @@ Recent decisions affecting current work:
 - [2026-12-19] [planning] Close the milestone with archive-quick — [todo file](.planning/todos/pending/2026-12-19-close-the-milestone-with-archive-quick.md)
 - [2026-12-19] [docs] Review the reference appendices of ADR-0035, ADR-0033 and ADR-0018 — [todo file](.planning/todos/pending/2026-12-19-review-the-reference-appendices-of-adr-0035-0033-and-0018.md)
 - [2026-12-20] [ci] Cite ADR-0041 in governance/governed-paths.txt and drop its consumer list — [todo file](.planning/todos/pending/2026-12-20-cite-adr-0041-in-governance-governed-paths-txt-and-drop-its.md)
-- [2026-12-20] [tooling] Declare one repositoryRoot extension for the convention plugins — [todo file](.planning/todos/pending/2026-12-20-declare-one-repositoryroot-extension-for-the-convention-plug.md)
 - [2026-12-20] [ci] Derive the Qodana module directories from the settings project list — [todo file](.planning/todos/pending/2026-12-20-derive-the-qodana-module-directories-from-the-settings-proje.md)
 - [2026-12-20] [docs] Document the CI secrets and how to rotate them — [todo file](.planning/todos/pending/2026-12-20-document-the-ci-secrets-and-how-to-rotate-them.md)
 - [2026-12-20] [ci] Drop the page and skill pointers from the Kotlin backend skills pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-page-and-skill-pointers-from-the-kotlin-backend-ski.md)
@@ -191,7 +190,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
 - [2026-12-20] [ci] Move the settings-schema pin check out of scripts/qodana.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-settings-schema-pin-check-out-of-scripts-qodana-sh.md)
 - [2026-12-20] [docs] Move the two amendments of ADR-0010 to their owners — [todo file](.planning/todos/pending/2026-12-20-move-the-two-amendments-of-adr-0010-to-their-owners.md)
-- [2026-12-20] [tooling] Reduce CoverageTiers.kt to the coverage policy — [todo file](.planning/todos/pending/2026-12-20-reduce-coveragetiers-kt-to-the-coverage-policy.md)
 - [2026-12-20] [tooling] Reduce scripts/doctor.sh to environment checks without internal copies — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-doctor-sh-to-environment-checks-without-inter.md)
 - [2026-12-20] [planning] Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR — [todo file](.planning/todos/pending/2026-12-20-reduce-the-key-decision-rows-of-planning-project-md-to-decis.md)
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
@@ -209,7 +207,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [backend] Rename the subscribe and unsubscribe slice packages after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-slice-packages-after-th.md)
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
 - [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
-- [2026-12-20] [tooling] Share one numbered-record rule set between ADR and upstream checks — [todo file](.planning/todos/pending/2026-12-20-share-one-numbered-record-rule-set-between-adr-and-upstream.md)
 - [2026-12-20] [backend] Share the capture decoration order with AppendBarrier as a constant — [todo file](.planning/todos/pending/2026-12-20-share-the-capture-decoration-order-with-appendbarrier-as-a-c.md)
 - [2026-12-20] [backend] Specify in one test class that a rejection code reaches the record — [todo file](.planning/todos/pending/2026-12-20-specify-in-one-test-class-that-a-rejection-code-reaches-the.md)
 - [2026-12-20] [docs] Split ADR-0004 into agent wiring, gates and review tooling — [todo file](.planning/todos/pending/2026-12-20-split-adr-0004-into-agent-wiring-gates-and-review-tooling.md)
@@ -626,6 +623,9 @@ Recent decisions affecting current work:
 | 261225-kyc | Guard the container-image property names between build-logic and test-support with a test | 2026-12-25 | 949707cc | .planning/quick/261225-kyc-guard-the-container-image-property-contract-between-build-lo |
 | 261225-kyd | Write the test source globs of the detekt configuration once | 2026-12-25 | d7eece5d | .planning/quick/261225-kyd-write-the-test-source-globs-of-config-detekt-detekt-yml-once |
 | 261225-qlf | Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests | 2026-12-25 | e98fc94d | [261225-qlf-repoint-the-copies-and-citations-that-qu](./quick/261225-qlf-repoint-the-copies-and-citations-that-qu/) |
+| 261225-usv | Reduce CoverageTiers.kt to the coverage policy and give the report reader, the measurement and the two tasks a file each | 2026-12-25 | 11bf4388 | .planning/quick/261225-usv-reduce-coveragetiers-kt-to-the-coverage-policy-coveragetiers |
+| 261225-usw | Share one set of numbered-record rules between the ADR and the upstream record checks and generate the upstream index in its own task | 2026-12-25 | bfff1b63 | .planning/quick/261225-usw-share-one-numbered-record-rule-set-between-the-adr-and-upstr |
+| 261225-usx | Read the repository root through layout.settingsDirectory in the build scripts instead of four copies of an incubating expression | 2026-12-25 | d9db5bc2 | .planning/quick/261225-usx-declare-one-repositoryroot-extension-for-the-convention-plug |
 
 ## Deferred Items
 

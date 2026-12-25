@@ -30,6 +30,6 @@ Verification: `./gradlew :build-logic:check` (detekt, Dokka, unit and functional
 
 Done in quick task 261225-usx (2026-12-25). The four declarations are gone, but the Solution above was not followed:
 there is no extension. The four scripts read `layout.settingsDirectory`. Gradle gives every project the same directory
-there, and the call is stable since Gradle 8.13. The expression of the copies was incubating, which is why each needed a
-suppression and a comment. Gradle owns where the directory is, so an extension around one stable call would only have
+there, and the call is no longer incubating in Gradle 9.9.4. The expression of the copies still is, which is why each
+needed a suppression and a comment. Gradle owns where the directory is, so an extension around one stable call would only have
 added a file, an entry in the governed list and an ask rule.
