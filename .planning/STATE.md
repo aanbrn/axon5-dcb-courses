@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-25T13:17:34.826Z"
+last_updated: "2026-12-25T16:32:59.000Z"
 last_activity: 2026-12-25
-last_activity_desc: "Completed quick task 261225-qlf: Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests"
-state_head: e98fc94d5e0a7ce50bc8497b3f9fb280f0dedace
+last_activity_desc: "Completed quick task 261225-usm: Give AttemptCounter its own file, type the failure of a decision record and specify its rejection code in one test class"
+state_head: d46deb11230906db7907f8c84bb75c0685f8ec96
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-25 - Completed quick task 261225-qlf: Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests
+Last activity: 2026-12-25 - Completed quick task 261225-usm: Give AttemptCounter its own file, type the failure of a decision record and specify its rejection code in one test class
 
 Progress: [██░░░░░░░░] 23%
 
@@ -183,7 +183,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Make maxLineWidth the one owner of the line width — [todo file](.planning/todos/pending/2026-12-20-make-maxlinewidth-the-one-owner-of-the-line-width.md)
 - [2026-12-20] [ci] Make the shell governed-paths grammar the only implementation — [todo file](.planning/todos/pending/2026-12-20-make-the-shell-governed-paths-grammar-the-only-implementatio.md)
 - [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
-- [2026-12-20] [backend] Move AttemptCounter out of DecisionCaptureEngine.kt and type the failed outcome — [todo file](.planning/todos/pending/2026-12-20-move-attemptcounter-out-of-decisioncaptureengine-kt-and-type.md)
 - [2026-12-20] [backend] Move ConflictRetryExecutor into the command.retry package — [todo file](.planning/todos/pending/2026-12-20-move-conflictretryexecutor-into-the-command-retry-package.md)
 - [2026-12-20] [backend] Move each entity ID resolver test into its slice — [todo file](.planning/todos/pending/2026-12-20-move-each-entity-id-resolver-test-into-its-slice.md)
 - [2026-12-20] [backend] Move STATE_CHANGING_COMMANDS into its own file — [todo file](.planning/todos/pending/2026-12-20-move-state-changing-commands-into-its-own-file.md)
@@ -211,7 +210,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
 - [2026-12-20] [tooling] Share one numbered-record rule set between ADR and upstream checks — [todo file](.planning/todos/pending/2026-12-20-share-one-numbered-record-rule-set-between-adr-and-upstream.md)
 - [2026-12-20] [backend] Share the capture decoration order with AppendBarrier as a constant — [todo file](.planning/todos/pending/2026-12-20-share-the-capture-decoration-order-with-appendbarrier-as-a-c.md)
-- [2026-12-20] [backend] Specify in one test class that a rejection code reaches the record — [todo file](.planning/todos/pending/2026-12-20-specify-in-one-test-class-that-a-rejection-code-reaches-the.md)
 - [2026-12-20] [docs] Split ADR-0004 into agent wiring, gates and review tooling — [todo file](.planning/todos/pending/2026-12-20-split-adr-0004-into-agent-wiring-gates-and-review-tooling.md)
 - [2026-12-20] [docs] Split ADR-0018 by decision, the settings schema into its own record — [todo file](.planning/todos/pending/2026-12-20-split-adr-0018-by-decision-the-settings-schema-into-its-own.md)
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
@@ -627,6 +625,7 @@ Recent decisions affecting current work:
 | 261225-kyc | Guard the container-image property names between build-logic and test-support with a test | 2026-12-25 | 949707cc | .planning/quick/261225-kyc-guard-the-container-image-property-contract-between-build-lo |
 | 261225-kyd | Write the test source globs of the detekt configuration once | 2026-12-25 | d7eece5d | .planning/quick/261225-kyd-write-the-test-source-globs-of-config-detekt-detekt-yml-once |
 | 261225-qlf | Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests | 2026-12-25 | e98fc94d | [261225-qlf-repoint-the-copies-and-citations-that-qu](./quick/261225-qlf-repoint-the-copies-and-citations-that-qu/) |
+| 261225-usm | Give AttemptCounter its own file, type the failure of a decision record and specify its rejection code in one test class | 2026-12-25 | d46deb11 | [261225-usm-move-attemptcounter-to-its-own-file-type](./quick/261225-usm-move-attemptcounter-to-its-own-file-type/) |
 
 ## Deferred Items
 
