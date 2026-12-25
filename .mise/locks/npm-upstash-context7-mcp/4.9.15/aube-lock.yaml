@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@upstash/context7-mcp':
-        specifier: 4.9.14
-        version: 4.9.14
+        specifier: 4.9.15
+        version: 4.9.15
 
 packages:
 
@@ -134,8 +134,8 @@ packages:
   '@types/serve-static@2.2.0':
     resolution: {integrity: sha512-8mam4H1NHLtu7nmtalF7eyBH14QyOASmcxHhSfEoRyr0nP/YdoesEtU+uSRvMe96TW/HPTtkoKqQLl53N7UXMQ==}
 
-  '@upstash/context7-mcp@4.9.14':
-    resolution: {integrity: sha512-V2rC90bLUgcRCcgy7W6QLlAFypsKIY/LMzu3amKKHecqZnVSdn+VViiNSJhA48EnX57RJCZ6VDryH0v8RtF/0g==}
+  '@upstash/context7-mcp@4.9.15':
+    resolution: {integrity: sha512-xRKsqgxQS2BAOXj4kD5rQUqnTYy9BzvdTHGF6umRQrabQGNHFLaKl5cbOumt/MoCQJUmTb5c9yChHb9mIOyEvQ==}
     engines: {node: '>=20.18.1'}
     hasBin: true
 
@@ -563,7 +563,7 @@ snapshots:
       '@types/http-errors': 2.0.5
       '@types/node': 26.6.12
 
-  '@upstash/context7-mcp@4.9.14':
+  '@upstash/context7-mcp@4.9.15':
     dependencies:
       '@modelcontextprotocol/node': 2.1.2(@modelcontextprotocol/server@2.4.0)
       '@modelcontextprotocol/server': 2.4.0

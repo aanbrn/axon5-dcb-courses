@@ -57,5 +57,5 @@ gh = "2.108.0"
 # Shared MCP servers for Claude Code (AIDEV-04), started by `.mcp.json` through `mise x --`.
 # Approved by the author with these exact versions (newest releases at least seven days old at
 # planning time); Renovate proposes updates without automerge.
-"npm:@upstash/context7-mcp" = "4.9.14"
+"npm:@upstash/context7-mcp" = "4.9.15"
 "npm:@playwright/mcp" = "0.0.88"
