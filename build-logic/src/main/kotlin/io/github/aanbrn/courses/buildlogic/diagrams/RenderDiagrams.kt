@@ -25,15 +25,15 @@ import org.gradle.process.ExecSpec
 /**
  * Renders every Mermaid source to a light and a dark SVG with the pinned `mermaid-cli` image (D-36).
  *
- * Run it after editing a diagram, then commit the changed SVGs; it is not part of `check`, which needs no Docker.
- * `checkDiagrams` fails until the SVGs are rendered again. For every `<name>.mmd` the task writes `<name>-light.svg`
- * with the `default` theme and `<name>-dark.svg` with the `dark` theme next to the source, both from the same bytes of
- * the source and in one run, and starts each file with the [DiagramStamp] of what it was rendered from.
+ * Run it after editing a diagram, then commit the changed SVGs; it is not part of `check`. `checkDiagrams` fails until
+ * the SVGs are rendered again. For every source the task writes the SVG of each [DiagramVariant] next to it, both from
+ * the same bytes of the source and in one run, and starts each file with the [DiagramStamp] of what it was rendered
+ * from.
  *
  * The renderer runs through `docker run`, with the directory of the source mounted at `/data` and the user of the build
  * as the user of the container, so the written files belong to the developer. The task is cacheable: the sources and
  * the [image] are its inputs, so an unchanged diagram is not rendered again, and two machines of different
- * architectures share the result, which is safe because `checkDiagrams` compares stamps and never rendered bytes.
+ * architectures share the result, which the [DiagramStamp] makes safe.
  *
  * The task needs Docker on a Unix-like machine, because it passes the numeric user and group of the build to the
  * container.
