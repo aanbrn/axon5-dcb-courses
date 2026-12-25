@@ -163,7 +163,7 @@ class DecisionRecordPublisherTest {
             attempt(failure, attempt = 1)
                 .copy(
                     sourcedEvents = listOf(seen),
-                    outcome = DecisionRecord.Outcome.Failed("IllegalStateException: $typed is not welcome"),
+                    outcome = DecisionRecord.Outcome.Failed("IllegalStateException", "$typed is not welcome"),
                 ),
         )
         publisher.record(attempt(rejection, attempt = 1).copy(rejectionCode = "course-full"))

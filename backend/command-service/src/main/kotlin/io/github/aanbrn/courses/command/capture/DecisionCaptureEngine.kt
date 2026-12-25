@@ -318,7 +318,7 @@ internal class DecisionDraft(
     private fun outcomeOf(error: Throwable): DecisionRecord.Outcome {
         val conflict = error.causeChain().filterIsInstance<AppendEventsTransactionRejectedException>().firstOrNull()
         return if (conflict == null) {
-            DecisionRecord.Outcome.Failed("${error.javaClass.simpleName}: ${error.message}")
+            DecisionRecord.Outcome.Failed(error.javaClass.simpleName, error.message)
         } else {
             val reported = conflict.conflictingEvent().map(::describe).orElse(null)
             DecisionRecord.Outcome.Conflict(reported ?: conflictingEvent.get())

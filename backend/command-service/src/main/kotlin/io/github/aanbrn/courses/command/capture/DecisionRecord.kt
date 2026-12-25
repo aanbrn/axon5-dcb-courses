@@ -64,9 +64,11 @@ data class DecisionRecord(
         /**
          * The attempt failed for a reason other than a conflict.
          *
-         * @property reason the type and message of the failure
+         * @property failureType the simple class name of the failure
+         * @property message the message of the failure, which may echo a payload (ADR-0020); `null` when the failure
+         *   has none
          */
-        data class Failed(val reason: String) : Outcome
+        data class Failed(val failureType: String, val message: String?) : Outcome
     }
 }
 

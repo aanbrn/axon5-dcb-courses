@@ -44,7 +44,7 @@ import org.junit.jupiter.api.Test
  *
  * It also pins down the diagnosis of a conflict when the store shows the conflicting event late, as Axon Server does:
  * the event is named when it becomes readable on any read the delays allow, and the original failure is re-raised
- * either way.
+ * either way. A failure that is no conflict is recorded by its type and message.
  */
 class DecisionCaptureEngineTest {
     private val recorder = CollectingDecisionRecorder()
@@ -134,6 +134,26 @@ class DecisionCaptureEngineTest {
 
         failure.causeChain().any { it is AppendEventsTransactionRejectedException } shouldBe true
         recorder.records.single().outcome shouldBe DecisionRecord.Outcome.Conflict(null)
+    }
+
+    @Test
+    fun `a failure that is no conflict is recorded with its type and its message, each in its own field`() {
+        val condition = SourcingCondition.conditionFor(EventCriteria.havingTags(Tag.of(Tags.COURSE, course.toString())))
+
+        shouldThrow<ExecutionException> {
+            application.unitOfWorkFactory
+                .create()
+                .executeWithResult { context ->
+                    engine.source(condition, context)
+                    CompletableFuture.failedFuture<Unit>(IllegalStateException("store: unreachable"))
+                }
+                .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        }
+
+        val failed = recorder.records.single().outcome.shouldBeInstanceOf<DecisionRecord.Outcome.Failed>()
+        (val failureType, val message) = failed
+        failureType shouldBe "IllegalStateException"
+        message shouldBe "store: unreachable"
     }
 
     /**
