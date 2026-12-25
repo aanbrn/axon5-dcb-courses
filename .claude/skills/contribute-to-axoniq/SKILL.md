@@ -39,8 +39,8 @@ The skills load only where the plugin is installed. The approval gate of ADR-003
 
 ## The CLA
 
-AxonIQ merges a pull request only with a signed Contributor License Agreement (CLA), so the plan of every pull request
-includes the CLA check. The CLA bot comments on the pull request.
+AxonIQ merges a pull request only with a signed Contributor License Agreement (CLA). The CLA bot comments on the pull
+request.
 
 ## Checks
 
