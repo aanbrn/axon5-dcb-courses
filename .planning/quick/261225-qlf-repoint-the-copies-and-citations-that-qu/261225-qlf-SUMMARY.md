@@ -197,3 +197,11 @@ not committed.
 - The commits `f8acde64`, `6be75e4f` and `a9ac44c9` are ancestors of HEAD.
 - The 18 files of `files_modified` are the files that the three commits change.
 - `git status --porcelain` was empty after the last commit, before this file was written.
+
+## Gap fix after the first verification
+
+The verifier sampled the line citations of every pending todo and found wrong ones in three todos that the plan's table
+did not hold. None came from the batch, and all are corrected: `.planning/codebase/CONCERNS.md:148` is now `:142`,
+`.planning/STATE.md:179` lost its line number because the table moves with every quick task, and the two amendments of
+ADR-0010 are cited at lines 93 and 110, where pull request #310 moved them. This replaces the remark above that the
+STATE.md citation stays.

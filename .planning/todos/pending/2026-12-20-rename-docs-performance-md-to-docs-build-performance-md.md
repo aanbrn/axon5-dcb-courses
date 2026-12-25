@@ -5,13 +5,13 @@ area: docs
 severity: minor
 files:
   - docs/performance.md:1
-  - .planning/codebase/CONCERNS.md:148
+  - .planning/codebase/CONCERNS.md:142
 ---
 
 ## Problem
 
 `docs/performance.md` is titled "# Build performance" (`:1`), but its name suggests the system's runtime performance,
-which `.planning/codebase/CONCERNS.md:148` has to tell apart from load tests. This breaks question 4 of ADR-0029.
+which `.planning/codebase/CONCERNS.md:142` has to tell apart from load tests. This breaks question 4 of ADR-0029.
 ADR-0029 audit T-32.
 
 ## Solution
