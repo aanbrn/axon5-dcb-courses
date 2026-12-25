@@ -461,10 +461,8 @@ page they cite. Depends on F1, F6 (the split records), F10. Size M. ~0.5M.
 
 ### Stage G. Spring Boot update and command-service code
 
-**G0. Renovate PR 27 (Spring Boot 4.2.0)** through `update-dependencies` — dropped as a unit (see the top of this note):
-PR 27 was closed, because PR 231 skips 4.2.0. What remains is a wait: the Spring Boot 4.2.1 pull request is expected
-after its seven-day cooldown ends on 2026-12-25 at 02:21 UTC, and it is taken in through `update-dependencies` (checks
-green, author approval, merge, main CI).
+**G0. Renovate PR 27 (Spring Boot 4.2.0)** through `update-dependencies` — done on 2026-12-25: PR 27 was closed, because
+PR 231 skipped 4.2.0, and Renovate PR 307 took Spring Boot 4.2.1 together with the removal of the skip rule.
 
 **G1. Quick: Remove the workarounds of UP-0018, UP-0021 and UP-0026** — `retry/`, `CommandServiceConfigurationEnhancer.kt`,
 the three UP records, ADR-0024 amendment (author approval checkpoint if Axon's retry chain returns). Depends on G0.
