@@ -7,13 +7,11 @@ import io.github.aanbrn.courses.command.fixtures.CommandServiceTestApplication
 import io.github.aanbrn.courses.contracts.commands.CreateCourse
 import io.github.aanbrn.courses.contracts.commands.CreateCourseResult
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
-import io.github.aanbrn.courses.contracts.commands.RegisterStudentRejection
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
 import io.github.aanbrn.courses.contracts.kernel.Capacity
 import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.CourseName
 import io.github.aanbrn.courses.contracts.kernel.IdempotencyKey
-import io.github.aanbrn.courses.contracts.kernel.IdempotencyRejection
 import io.github.aanbrn.courses.contracts.kernel.MetadataKeys
 import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.StudentName
@@ -34,9 +32,9 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * The two links of the decision record (D-02, D-04): every event a command appends names the record of the attempt that
- * committed it through the metadata `commandId` and `attempt`, without carrying the record, and every rejection code a
- * command returns reaches the record of its attempt.
+ * The reference from an event to its decision record (D-04): every event a command appends names the record of the
+ * attempt that committed it through the metadata `commandId` and `attempt`, without carrying the record, and the event
+ * that publishes a record names none.
  *
  * It runs the real command slices over an in-memory event store, with no container. Contention is made certain by an
  * `AppendBarrier`, so the retried attempt of a conflicting command is a certainty and not a matter of timing.
@@ -80,35 +78,9 @@ class DecisionReferenceTest {
         val winnerEvent = eventsOf(Tag.of(Tags.COURSE_NAME, NORMALIZED_NAME)).single()
         winnerEvent.metadata()[MetadataKeys.COMMAND_ID] shouldBe winner.commandId
         winnerEvent.metadata()[MetadataKeys.ATTEMPT] shouldBe "1"
-        (val commandId, val rejectionCode) = recorder.conflicts().single()
-        rejectionCode shouldBe null
-        (val outcome, val retryRejectionCode = rejectionCode) =
-            recorder.ofCommand(commandId.orEmpty()).single { it.attempt == 2 }
-        outcome shouldBe DecisionRecord.Outcome.NothingAppended
-        retryRejectionCode shouldBe "course-name-taken"
-    }
-
-    @Test
-    fun `a rejected command records its rejection code and a committed command records none`() {
-        val student = StudentId.random()
-        register(student) shouldBe RegisterStudentResult.Registered
-        recorder.committed().single().rejectionCode shouldBe null
-
-        register(student) shouldBe RegisterStudentResult.Rejected(RegisterStudentRejection.STUDENT_ALREADY_REGISTERED)
-
-        recorder.records.last().rejectionCode shouldBe "student-already-registered"
-    }
-
-    @Test
-    fun `a key reused for another payload reaches the record as idempotency-key-reused`() {
-        val student = StudentId.random()
-        val key = IdempotencyKey.random()
-        register(student, "Ada", key) shouldBe RegisterStudentResult.Registered
-
-        register(student, "Grace", key) shouldBe
-            RegisterStudentResult.Rejected(IdempotencyRejection.IDEMPOTENCY_KEY_REUSED)
-
-        recorder.records.last().rejectionCode shouldBe "idempotency-key-reused"
+        val commandId = recorder.conflicts().single().commandId.orEmpty()
+        val retried = recorder.ofCommand(commandId).single { it.attempt == 2 }
+        retried.outcome shouldBe DecisionRecord.Outcome.NothingAppended
     }
 
     @Test
@@ -118,7 +90,7 @@ class DecisionReferenceTest {
             CommandServiceTestApplication.inMemory(recorderFactory = { DecisionRecordPublisher.forConfiguration(it) })
         val student = StudentId.random()
         val key = IdempotencyKey.random()
-        register(student, "Ada", key) shouldBe RegisterStudentResult.Registered
+        register(student, key) shouldBe RegisterStudentResult.Registered
 
         await().atMost(AWAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS).until { decisionRecords().isNotEmpty() }
         val published = decisionRecords().single()
@@ -130,11 +102,12 @@ class DecisionReferenceTest {
     private fun decisionRecords(): List<EventMessage> =
         eventsOf(EventCriteria.havingAnyTag()).filter { it.type().name() == DECISION_RECORDED }
 
-    private fun register(
-        student: StudentId,
-        name: String = "Ada Lovelace",
-        key: IdempotencyKey = IdempotencyKey.random(),
-    ) = application.send(RegisterStudent(student, StudentName.of(name)), RegisterStudentResult::class.java, key)
+    private fun register(student: StudentId, key: IdempotencyKey = IdempotencyKey.random()) =
+        application.send(
+            RegisterStudent(student, StudentName.of("Ada Lovelace")),
+            RegisterStudentResult::class.java,
+            key,
+        )
 
     /** Creates [CONTENDERS] courses with different IDs and the one name [NAME], with their first appends held. */
     private fun createConcurrently(): List<CreateCourseResult> {
