@@ -23,4 +23,4 @@ Cite ADR-0041 for the boundary and keep a reason per entry; drop the consumer li
 courses.kotlin-library to courses.kotlin-jvm and move its gates out" changes the entry as well.
 
 Depends on "Make the shell governed-paths grammar the only implementation" (same header). Verification: `./gradlew
-checkClaudeAskRules` (or its renamed task); `mise x -- scripts/lint.sh`. Governed path: the label. Size S.
+checkClaudeGovernanceSettings`; `mise x -- scripts/lint.sh`. Governed path: the label. Size S.

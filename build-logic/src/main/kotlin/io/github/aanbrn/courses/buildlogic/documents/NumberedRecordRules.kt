@@ -36,8 +36,9 @@ internal class NumberedRecord(val path: String, val lines: List<String>) {
  * and the number.
  *
  * **Front matter.** The block is read by the [FrontMatter] subset parser, and a block outside that subset fails. So
- * does a key that the kind does not have. Where a rule reads a key, a missing key, a value that is not the string it
- * needs, a blank value and a blank item of a list fail, and a date is a day of the calendar written as `YYYY-MM-DD`.
+ * does a key that the kind does not have. Where a rule reads a key, a value of a type that the key does not take, a
+ * blank string and a blank item of a list fail, and a date is a day of the calendar written as `YYYY-MM-DD`. A missing
+ * key fails too, unless the kind reads it only from [RecordContent.front].
  *
  * **Structure.** The first level-1 heading is `# <prefix>-NNNN: <title>`, and the level-2 sections of the kind exist
  * and are not empty. [MarkdownOutline] decides what a heading is.

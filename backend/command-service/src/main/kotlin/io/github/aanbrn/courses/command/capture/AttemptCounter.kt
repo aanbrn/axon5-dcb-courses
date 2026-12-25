@@ -4,9 +4,8 @@ package io.github.aanbrn.courses.command.capture
 /**
  * Numbers the attempts of a command by its identifier.
  *
- * It is one component shared by two parties with different jobs: the [DecisionCaptureEngine] advances it when an
- * attempt ends ([next]), and the [DecisionReferenceProvider] reads the number of the attempt that is running ([peek]),
- * so that an event and the record of its attempt agree on the number.
+ * [next] ends the running attempt and returns its number, and [peek] reads that number while the attempt runs, so both
+ * give one attempt the same number.
  *
  * A command that ends without a conflict is forgotten, because it is not retried. A command that conflicts is kept for
  * its retry, and the number of commands kept is bounded: when a retry never comes, for example because the retries ran
