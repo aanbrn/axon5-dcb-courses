@@ -5,16 +5,16 @@ area: docs
 severity: minor
 files:
   - docs/adr/0010-test-levels-as-jvm-test-suites.md:59-60
-  - docs/adr/0010-test-levels-as-jvm-test-suites.md:91
-  - docs/adr/0010-test-levels-as-jvm-test-suites.md:108
+  - docs/adr/0010-test-levels-as-jvm-test-suites.md:93
+  - docs/adr/0010-test-levels-as-jvm-test-suites.md:110
   - .github/workflows/ci.yml:102-104
   - .claude/CLAUDE.md:483-484
 ---
 
 ## Problem
 
-ADR-0010 decides the test levels, but two amendments decide things for other reasons: the CI cache `--rerun` (`:91`) and
-the content rule of test fixtures (`:108`). It also copies the CI build command (`:59-60`), which
+ADR-0010 decides the test levels, but two amendments decide things for other reasons: the CI cache `--rerun` (`:93`) and
+the content rule of test fixtures (`:110`). It also copies the CI build command (`:59-60`), which
 `.github/workflows/ci.yml:102-104` owns. This breaks questions 1 and 2 of ADR-0029. ADR-0029 audit T-17.
 
 ## Solution

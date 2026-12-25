@@ -39,7 +39,7 @@ internal data class LicencedComponent(
 internal data class LicenceException(val artifact: String, val license: String, val reason: String)
 
 /**
- * The licence policy of `governance/dependency-licences.json` and the rules that apply it to SBOM components.
+ * The dependency licence policy, the file at [PATH], and the rules that apply it to SBOM components.
  *
  * A component passes when any of its entries is acceptable: an entry is acceptable when an exception covers its exact
  * text for this artifact, or when its licence expression is satisfied by identifiers the policy allows. Names are
@@ -54,6 +54,9 @@ internal class LicencePolicy(
     private val aliases: Map<String, String>,
     private val exceptions: List<LicenceException>,
 ) {
+    /** The `group:name` of every exception, in the order of the policy file. */
+    val exceptionArtifacts: List<String> = exceptions.map { it.artifact }
+
     /** The problem with [component], or null when it passes. */
     fun problemWith(component: LicencedComponent): String? =
         when {
@@ -86,6 +89,9 @@ internal class LicencePolicy(
 
     /** Reads and validates policy files. */
     companion object {
+        /** The path of the policy file, relative to the repository root. */
+        const val PATH = "governance/dependency-licences.json"
+
         /**
          * Reads the policy at [file].
          *

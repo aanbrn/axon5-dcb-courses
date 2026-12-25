@@ -130,6 +130,28 @@ class ExecutableOnPathFunctionalTest {
     }
 
     @Test
+    fun `a node and a taplo that exit with an error fail their checks with a mise install hint`() {
+        val fixture = GradleFixture.standard(projectDir)
+        // A mise shim does the same when no version of its tool is active.
+        val brokenDir = toolsDir.resolve("broken")
+        executable(brokenDir, "node", "#!/bin/sh\nexit 1\n")
+        executable(brokenDir, "taplo", "#!/bin/sh\nexit 1\n")
+
+        val result =
+            fixture.runAndFail(
+                "verifyNodeVersion",
+                "verifyTaplo",
+                "--continue",
+                path = onPath(brokenDir),
+            )
+
+        result.task(":verifyNodeVersion")?.outcome shouldBe TaskOutcome.FAILED
+        result.task(":verifyTaplo")?.outcome shouldBe TaskOutcome.FAILED
+        result.output shouldContain "Node.js is not available on PATH, but .nvmrc requires it"
+        result.output shouldContain "taplo is not available on PATH, but mise.toml pins it"
+    }
+
+    @Test
     fun `the configuration cache survives a PATH change that resolves the same node and not one that does not`() {
         val fixture = GradleFixture.standard(projectDir)
         // The relative entry's directory exists under the fixture root, so builds A and B see the

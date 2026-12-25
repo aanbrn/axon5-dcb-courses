@@ -8,6 +8,8 @@ files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/NoticeCheck.kt:61-71
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/NoticeCheck.kt:87
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/DependencyLicenceCheck.kt:102
+completed: 2026-12-25
+status: completed
 ---
 
 ## Problem

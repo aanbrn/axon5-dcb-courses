@@ -317,7 +317,8 @@ in the root package.
   `build-logic/build.gradle.kts`.
 - Depends on E2. Size L+S, major. Label. Qodana. ~1.2M.
 
-**E4. Batch (7 items): small build-logic owners**
+**E4. Batch (7 items): small build-logic owners** — done on 2026-12-25: quick batch 261225-ky6 (quick tasks
+261225-ky7 to 261225-kyd)
 
 - Items: "Move parseSecurely into a shared secure-XML helper" (`QodanaXml.kt` → `SecureXml.kt`, imports in
   `StaleSuppressionCheck.kt`, `CoverageTiers.kt`); "Make PrTemplateCheck read headings through MarkdownOutline";
@@ -333,7 +334,7 @@ in the root package.
 
 - Items: "Reduce CoverageTiers.kt to the coverage policy" (`coverage/`, `courses.coverage.gradle.kts`); "Share one
   numbered-record rule set between ADR and upstream checks" (M; `AdrCheck.kt`, `UpstreamRecordCheck.kt`,
-  `courses.governance.gradle.kts:183`); "Rename checkClaudeAskRules and cut hook behaviour from GovernanceHooks KDoc"
+  `courses.governance.gradle.kts:184`); "Rename checkClaudeAskRules and cut hook behaviour from GovernanceHooks KDoc"
   (`AskRulesCheck.kt`, `GovernanceHooks.kt`, verify-before-commit skill, map documents **[map]**); "Declare one
   repositoryRoot extension for the convention plugins" (`courses.licences`, `courses.kotlin-library`,
   `courses.architecture-tests`, `backend/architecture-rules/build.gradle.kts`).
@@ -341,7 +342,7 @@ in the root package.
 
 **E6. Quick: Derive the Qodana module directories from the settings project list**
 
-- Files: `qodana.yaml`, `courses.governance.gradle.kts:186-237`, `QodanaProfileCheck.kt` → `QodanaConfigurationCheck`,
+- Files: `qodana.yaml`, `courses.governance.gradle.kts:188-238`, `QodanaProfileCheck.kt` → `QodanaConfigurationCheck`,
   its functional test, callers of the task name. Depends on E5 (same plugin file). Before G12, so the module split edits
   one list. Size M. Label. Qodana. ~0.6M.
 
@@ -355,7 +356,7 @@ in the root package.
 - Todos: "Split courses.root into one convention plugin per concern", "Give the excluded-directory list of the build one
   owner".
 - Files: `courses.root.gradle.kts` → `courses.formatting`, `courses.diagrams`, `courses.compose-versions`,
-  `courses.governance.gradle.kts:42,106-107`, `build.gradle.kts`, a shared constant. Depends on E2, E6. Size M+S. Label.
+  `courses.governance.gradle.kts:43,107-108`, `build.gradle.kts`, a shared constant. Depends on E2, E6. Size M+S. Label.
   Qodana. ~0.7M.
 
 **E9. Quick (2 todos): Rename courses.kotlin-library to courses.kotlin-jvm and guard the detekt wiring copy**
@@ -364,7 +365,7 @@ in the root package.
   build-logic/build.gradle.kts copies".
 - Files: the plugin and new `courses.detekt`, `courses.test-suites` (gains `checkTestFixtures`), every module
   `plugins {}` block (`tooling/doctor/build.gradle.kts` included), `build-logic/build.gradle.kts`,
-  `QualityGatesFunctionalTest`, `governance/governed-paths.txt:221`, ADR-0041, map documents **[map]**, regen.
+  `QualityGatesFunctionalTest`, `governance/governed-paths.txt:225`, ADR-0041, map documents **[map]**, regen.
 - Depends on E3, E5, E8. Size M+S. Label. Qodana. ~0.7M.
 
 **E10. Quick (3 todos, all `governance/governed-paths.txt`): one grammar, one boundary citation, one mise list**
@@ -387,7 +388,8 @@ in the root package.
 **E12. Quick: Share one helper file for build-logic task reports and file reads**
 
 - Files: new `TaskReports.kt` and about 15 task classes across all build-logic packages; last among build-logic code
-  because it touches every check. Depends on E4-E11. Size S (wide). Label. Qodana. ~0.6M.
+  because it touches every check. The todo misses five tasks that write a report the same way: `StaleSuppressionCheck`,
+  `QodanaProfileCheck`, `DaemonJvmConsistencyCheck`, `VerifyFormatterBinary` and `VerifyNodeVersion`. Depends on E4-E11. Size S (wide). Label. Qodana. ~0.6M.
 
 **E13. Quick (2 todos, same scripts): Reduce scripts/doctor.sh and remove the shellcheck disables**
 

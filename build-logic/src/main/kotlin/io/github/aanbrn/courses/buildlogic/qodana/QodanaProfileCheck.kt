@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.qodana
 
+import io.github.aanbrn.courses.buildlogic.parseSecurely
 import java.io.File
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
@@ -27,8 +28,8 @@ import org.gradle.api.tasks.TaskAction
  * three files alone can switch an inspection off or hide findings behind a broad entry point or exclusion while the
  * required Qodana job stays green, so the policy lives in the governed `courses.governance.gradle.kts`. All inputs are
  * declared as file collections, which tolerate a missing file, so that a missing file produces a message that names it.
- * Every difference is collected and reported once; the XML files are never parsed with a DOCTYPE or an external entity,
- * and `qodana.yaml` is read with a fixed-shape line reader instead of a YAML library.
+ * Every difference is collected and reported once; `parseSecurely` reads the XML files, and `qodana.yaml` is read with
+ * a fixed-shape line reader instead of a YAML library.
  */
 @CacheableTask
 abstract class QodanaProfileCheck : DefaultTask() {

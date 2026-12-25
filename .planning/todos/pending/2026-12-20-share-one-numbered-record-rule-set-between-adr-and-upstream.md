@@ -20,7 +20,7 @@ files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordCheck.kt:329-347
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordCheck.kt:364-391
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordCheck.kt:522-528
-  - build-logic/src/main/kotlin/courses.governance.gradle.kts:183
+  - build-logic/src/main/kotlin/courses.governance.gradle.kts:184
 ---
 
 ## Problem
@@ -29,7 +29,7 @@ ADRs and upstream records are both numbered records, and `AdrCheck.kt` and `Upst
 rules twice: `AdrCheck.kt:88`, `:94-95`, `:100`, `:107`, `:124`, `:180-188`, `:219-226`, `:251-258` equal
 `UpstreamRecordCheck.kt:140`, `:149-150`, `:205`, `:207`, `:218`, `:522-528`, `:364-371`, `:384-391` (question 2 of
 ADR-0029). `UpstreamRecordCheck.kt` also generates the upstream index (`:40-41`, `:84`, `:329-347`; wired at
-`courses.governance.gradle.kts:183`), a second purpose its name does not state (questions 1 and 4). ADR-0029 audit T-70.
+`courses.governance.gradle.kts:184`), a second purpose its name does not state (questions 1 and 4). ADR-0029 audit T-70.
 
 ## Solution
 

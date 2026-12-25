@@ -9,6 +9,8 @@ files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/PrTemplateCheck.kt:98-113
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/PrTemplateCheck.kt:108
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/PrTemplateCheck.kt:122
+completed: 2026-12-25
+status: completed
 ---
 
 ## Problem

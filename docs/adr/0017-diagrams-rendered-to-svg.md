@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-26"
+date: "2026-12-25"
 decision-makers: ["repository author (decision D-36 of phase 03)"]
 ---
 
@@ -111,8 +111,10 @@ to a plain Mermaid block with no SVG, no stamp and no image to pin.
 
 ## More Information
 
-- `RenderDiagrams`, `CheckDiagrams` and `DiagramStamp` in `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/`
-  carry the same reasoning in their KDoc.
+- `RenderDiagrams`, `CheckDiagrams`, `DiagramStamp` and `DiagramVariant` in
+  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/` implement the decision.
 - `docs/event-model/register-student.md` is the first page that follows the fixed template.
 - The renderer is a container image but not a Compose image, so it is excluded from `compose/versions.env`
   (`ComposeVersions.NON_COMPOSE_IMAGES`).
+- Updated on 2026-12-25 (quick task 261225-kyb): no decision changed. The KDoc of `RenderDiagrams`, `CheckDiagrams` and
+  `DiagramStamp` no longer repeats the reasons of this record.

@@ -62,6 +62,19 @@ class NoticeCheckFunctionalTest {
         output shouldContain "missing from NOTICE: $TERMS_URL"
     }
 
+    @Test
+    fun `a policy that breaks a rule of its format fails even when NOTICE names the artifact`() {
+        val fixture = fixture(notice("`io.axoniq:connector`"))
+        fixture.file(
+            "governance/dependency-licences.json",
+            """{ "allowed": [], "exceptions": [{ "artifact": "io.axoniq:connector", "license": "Vendor Terms" }] }""",
+        )
+
+        val output = fixture.runAndFail(TASK).output
+
+        output shouldContain "exception 'io.axoniq:connector' needs a written reason"
+    }
+
     private fun notice(vararg mentions: String): String =
         """
             Third-party components

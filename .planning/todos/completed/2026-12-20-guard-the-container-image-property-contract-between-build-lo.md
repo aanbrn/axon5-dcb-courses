@@ -11,6 +11,8 @@ files:
   - backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/ContainerImages.kt:20
   - gradle/libs.versions.toml:34
   - gradle/libs.versions.toml:37-38
+completed: 2026-12-25
+status: completed
 ---
 
 ## Problem

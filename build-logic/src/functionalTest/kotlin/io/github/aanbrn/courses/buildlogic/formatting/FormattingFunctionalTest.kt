@@ -77,8 +77,19 @@ class FormattingFunctionalTest {
         val result = fixture.runAndFail("verifyNodeVersion")
 
         result.task(":verifyNodeVersion")?.outcome shouldBe TaskOutcome.FAILED
-        result.output shouldContain ".nvmrc"
+        result.output shouldContain "is active, but .nvmrc requires 1."
         result.output shouldContain "mise install"
+    }
+
+    @Test
+    fun `an nvmrc without a major version fails verifyNodeVersion with its text`() {
+        val fixture = GradleFixture.standard(projectDir)
+        fixture.file(".nvmrc", "lts/krypton\n")
+
+        val result = fixture.runAndFail("verifyNodeVersion")
+
+        result.task(":verifyNodeVersion")?.outcome shouldBe TaskOutcome.FAILED
+        result.output shouldContain "Cannot read a Node.js major version from 'lts/krypton'"
     }
 
     @Test

@@ -7,6 +7,8 @@ files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/qodana/QodanaXml.kt:20
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionCheck.kt:74
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:4
+completed: 2026-12-25
+status: completed
 ---
 
 ## Problem

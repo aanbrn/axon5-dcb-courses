@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-25T11:46:12.772Z"
+last_updated: "2026-12-25T13:17:34.826Z"
 last_activity: 2026-12-25
-last_activity_desc: "Completed quick task 261223-nja: Answer the review of 2026-12-23 on the GSD link import pull request (UP-0022)"
-state_head: 802c9125b60d3edc8d62ec43e64fc505c8512889
+last_activity_desc: "Completed quick task 261225-qlf: Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests"
+state_head: e98fc94d5e0a7ce50bc8497b3f9fb280f0dedace
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-25 - Completed quick task 261223-nja: Answer the review of 2026-12-23 on the GSD link import pull request (UP-0022)
+Last activity: 2026-12-25 - Completed quick task 261225-qlf: Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests
 
 Progress: [██░░░░░░░░] 23%
 
@@ -170,7 +170,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Give the excluded-directory list of the build one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-excluded-directory-list-of-the-build-one-owner.md)
 - [2026-12-20] [ci] Give the list of mise config locations one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-list-of-mise-config-locations-one-owner.md)
 - [2026-12-20] [ci] Give the typos and Vale invocations and the format glob one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-typos-and-vale-invocations-and-the-format-glob-one.md)
-- [2026-12-20] [tooling] Guard the container-image property contract between build-logic and test-support — [todo file](.planning/todos/pending/2026-12-20-guard-the-container-image-property-contract-between-build-lo.md)
 - [2026-12-20] [tooling] Guard the detekt wiring that build-logic/build.gradle.kts copies — [todo file](.planning/todos/pending/2026-12-20-guard-the-detekt-wiring-that-build-logic-build-gradle-kts-co.md)
 - [2026-12-20] [docs] Link the generated catalogues from the Event Model pages — [todo file](.planning/todos/pending/2026-12-20-link-the-generated-catalogues-from-the-event-model-pages.md)
 - [2026-12-20] [docs] Make ADR-0029 Confirmation the only text of the review trigger — [todo file](.planning/todos/pending/2026-12-20-make-adr-0029-confirmation-the-only-text-of-the-review-trigg.md)
@@ -178,19 +177,15 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Make an ADR-0046 amendment the owner of the Renovate rebase rule — [todo file](.planning/todos/pending/2026-12-20-make-an-adr-0046-amendment-the-owner-of-the-renovate-rebase.md)
 - [2026-12-20] [testing] Make ArchitectureScopes the owner of the backend suites and relative paths — [todo file](.planning/todos/pending/2026-12-20-make-architecturescopes-the-owner-of-the-backend-suites-and.md)
 - [2026-12-20] [tooling] Make checkUpstreamRecords the one owner of the upstream marker rule — [todo file](.planning/todos/pending/2026-12-20-make-checkupstreamrecords-the-one-owner-of-the-upstream-mark.md)
-- [2026-12-20] [tooling] Make DiagramVariant own its file-name form in its own file — [todo file](.planning/todos/pending/2026-12-20-make-diagramvariant-own-its-file-name-form-in-its-own-file.md)
 - [2026-12-20] [docs] Make docs/tooling.md the one owner of the install-and-build steps — [todo file](.planning/todos/pending/2026-12-20-make-docs-tooling-md-the-one-owner-of-the-install-and-build.md)
 - [2026-12-20] [backend] Make FullJitterRetryPolicy the one owner of the back-off validity rule — [todo file](.planning/todos/pending/2026-12-20-make-fulljitterretrypolicy-the-one-owner-of-the-back-off-val.md)
 - [2026-12-20] [docs] Make .github/CONTRIBUTING.md cite owners instead of restating them — [todo file](.planning/todos/pending/2026-12-20-make-github-contributing-md-cite-owners-instead-of-restating.md)
-- [2026-12-20] [tooling] Make LicencePolicy the one reader of the licence policy — [todo file](.planning/todos/pending/2026-12-20-make-licencepolicy-the-one-reader-of-the-licence-policy.md)
 - [2026-12-20] [ci] Make maxLineWidth the one owner of the line width — [todo file](.planning/todos/pending/2026-12-20-make-maxlinewidth-the-one-owner-of-the-line-width.md)
-- [2026-12-20] [tooling] Make PrTemplateCheck read headings through MarkdownOutline — [todo file](.planning/todos/pending/2026-12-20-make-prtemplatecheck-read-headings-through-markdownoutline.md)
 - [2026-12-20] [ci] Make the shell governed-paths grammar the only implementation — [todo file](.planning/todos/pending/2026-12-20-make-the-shell-governed-paths-grammar-the-only-implementatio.md)
 - [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
 - [2026-12-20] [backend] Move AttemptCounter out of DecisionCaptureEngine.kt and type the failed outcome — [todo file](.planning/todos/pending/2026-12-20-move-attemptcounter-out-of-decisioncaptureengine-kt-and-type.md)
 - [2026-12-20] [backend] Move ConflictRetryExecutor into the command.retry package — [todo file](.planning/todos/pending/2026-12-20-move-conflictretryexecutor-into-the-command-retry-package.md)
 - [2026-12-20] [backend] Move each entity ID resolver test into its slice — [todo file](.planning/todos/pending/2026-12-20-move-each-entity-id-resolver-test-into-its-slice.md)
-- [2026-12-20] [tooling] Move parseSecurely into a shared secure-XML helper — [todo file](.planning/todos/pending/2026-12-20-move-parsesecurely-into-a-shared-secure-xml-helper.md)
 - [2026-12-20] [backend] Move STATE_CHANGING_COMMANDS into its own file — [todo file](.planning/todos/pending/2026-12-20-move-state-changing-commands-into-its-own-file.md)
 - [2026-12-20] [testing] Move the backticked-production-function rule to :code-rules — [todo file](.planning/todos/pending/2026-12-20-move-the-backticked-production-function-rule-to-code-rules.md)
 - [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
@@ -214,7 +209,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [backend] Rename the subscribe and unsubscribe slice packages after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-slice-packages-after-th.md)
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
 - [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
-- [2026-12-20] [tooling] Share one major-version rule and one binary-version probe in build-logic — [todo file](.planning/todos/pending/2026-12-20-share-one-major-version-rule-and-one-binary-version-probe-in.md)
 - [2026-12-20] [tooling] Share one numbered-record rule set between ADR and upstream checks — [todo file](.planning/todos/pending/2026-12-20-share-one-numbered-record-rule-set-between-adr-and-upstream.md)
 - [2026-12-20] [backend] Share the capture decoration order with AppendBarrier as a constant — [todo file](.planning/todos/pending/2026-12-20-share-the-capture-decoration-order-with-appendbarrier-as-a-c.md)
 - [2026-12-20] [backend] Specify in one test class that a rejection code reaches the record — [todo file](.planning/todos/pending/2026-12-20-specify-in-one-test-class-that-a-rejection-code-reaches-the.md)
@@ -226,7 +220,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
 - [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
-- [2026-12-20] [tooling] Write the test source globs of config/detekt/detekt.yml once — [todo file](.planning/todos/pending/2026-12-20-write-the-test-source-globs-of-config-detekt-detekt-yml-once.md)
 - [2026-12-22] [tooling] Make the shell tests pass under Homebrew bash — [todo file](.planning/todos/pending/2026-12-22-make-the-shell-tests-pass-under-homebrew-bash.md)
 - [2026-12-23] [docs] Cite the ADR template for the Coming from aggregates rule in the DOC-03 roadmap row — [todo file](.planning/todos/pending/2026-12-23-cite-the-adr-template-for-the-coming-from-aggregates-rule-in.md)
 - [2026-12-23] [tooling] Drop the fixed UP-0024 defect as a reason in add-project-skill — [todo file](.planning/todos/pending/2026-12-23-drop-the-fixed-up-0024-defect-as-a-reason-in-add-project-ski.md)
@@ -625,6 +618,14 @@ Recent decisions affecting current work:
 | 368 | Mark the finished units of the work plan done and update the Spring Boot wait | 2026-12-25 | ba10b96d | — |
 | 261225-mhx | Prove the longest course name key on Axon Server and give the validity rule of a display name one owner (work plan unit G6) | 2026-12-25 | 7cb79847 | [261225-mhx-test-the-longest-nfkc-course-name-key-on](./quick/261225-mhx-test-the-longest-nfkc-course-name-key-on/) |
 | 261223-nja | Answer the review of 2026-12-23 on the GSD link import pull request (UP-0022, work plan unit UG1) | 2026-12-25 | 802c9125 | [261223-nja-answer-the-review-of-2026-12-23-on-the-g](./quick/261223-nja-answer-the-review-of-2026-12-23-on-the-g/) |
+| 261225-ky7 | Move the hardened XML parser of build-logic into SecureXml.kt of the root package | 2026-12-25 | 93d4a560 | .planning/quick/261225-ky7-move-parsesecurely-into-a-shared-secure-xml-helper-one-harde |
+| 261225-ky8 | Make PrTemplateCheck read headings through MarkdownOutline, the one heading rule of build-logic | 2026-12-25 | f6979c09 | .planning/quick/261225-ky8-make-prtemplatecheck-read-headings-through-markdownoutline-m |
+| 261225-ky9 | Make LicencePolicy the one reader of the dependency licence policy | 2026-12-25 | 86224eb1 | .planning/quick/261225-ky9-make-licencepolicy-the-one-reader-of-the-licence-policy-only |
+| 261225-kya | Share one major-version rule and one binary-version probe in build-logic | 2026-12-25 | 65f7a582 | .planning/quick/261225-kya-share-one-major-version-rule-and-one-binary-version-probe-in |
+| 261225-kyb | Make DiagramVariant the one owner of the diagram file names | 2026-12-25 | 0e63796c | .planning/quick/261225-kyb-make-diagramvariant-own-its-file-name-form-in-its-own-file-d |
+| 261225-kyc | Guard the container-image property names between build-logic and test-support with a test | 2026-12-25 | 949707cc | .planning/quick/261225-kyc-guard-the-container-image-property-contract-between-build-lo |
+| 261225-kyd | Write the test source globs of the detekt configuration once | 2026-12-25 | d7eece5d | .planning/quick/261225-kyd-write-the-test-source-globs-of-config-detekt-detekt-yml-once |
+| 261225-qlf | Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests | 2026-12-25 | e98fc94d | [261225-qlf-repoint-the-copies-and-citations-that-qu](./quick/261225-qlf-repoint-the-copies-and-citations-that-qu/) |
 
 ## Deferred Items
 

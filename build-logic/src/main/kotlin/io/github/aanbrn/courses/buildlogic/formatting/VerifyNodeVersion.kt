@@ -2,7 +2,7 @@
 package io.github.aanbrn.courses.buildlogic.formatting
 
 import io.github.aanbrn.courses.buildlogic.ExecutableOnPath
-import java.io.ByteArrayOutputStream
+import io.github.aanbrn.courses.buildlogic.majorVersionOrNull
 import javax.inject.Inject
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
@@ -16,7 +16,6 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
-import org.gradle.process.ExecSpec
 import org.gradle.work.DisableCachingByDefault
 
 /**
@@ -45,8 +44,8 @@ abstract class VerifyNodeVersion @Inject constructor(private val execOperations:
     /** Compares the active Node.js major version with the one in [nvmrc] and records it. */
     @TaskAction
     fun verify() {
-        val expected = parseMajor(nvmrc.get().asFile.readText())
-        val actual = parseMajor(activeNodeVersion())
+        val expected = nodeMajor(nvmrc.get().asFile.readText())
+        val actual = nodeMajor(execOperations.binaryVersion(executable.orNull.orEmpty(), NOT_AVAILABLE))
         if (actual != expected) {
             throw GradleException(
                 "Node.js $actual is active, but .nvmrc requires $expected. Run `mise install` " +
@@ -59,42 +58,18 @@ abstract class VerifyNodeVersion @Inject constructor(private val execOperations:
         }
     }
 
-    private fun activeNodeVersion(): String {
-        val stdout = ByteArrayOutputStream()
-        val result =
-            try {
-                executable.orNull?.let { node ->
-                    // UPSTREAM: UP-0016 Not a lambda: detekt cannot resolve the receiver of an `Action` lambda.
-                    execOperations.exec(
-                        fun ExecSpec.() {
-                            commandLine(node, "--version")
-                            standardOutput = stdout
-                            isIgnoreExitValue = true
-                        },
-                    )
-                }
-            } catch (e: GradleException) {
-                throw missingNode(e)
-            }
-        if (result == null || result.exitValue != 0) {
-            throw missingNode(null)
-        }
-        return stdout.toString(Charsets.UTF_8)
-    }
-
-    private fun missingNode(cause: Throwable?): GradleException =
-        GradleException(
-            "Node.js is not available on PATH, but .nvmrc requires it. Run `mise install` " +
-                "locally, or use setup-node with `node-version-file: .nvmrc` in CI.",
-            cause,
-        )
-
-    private fun parseMajor(version: String): Int {
+    private fun nodeMajor(version: String): Int {
         val text = version.trim().removePrefix("v")
-        return text.substringBefore('.').toIntOrNull()
+        return majorVersionOrNull(text)
             ?: throw GradleException(
                 "Cannot read a Node.js major version from '$text'. .nvmrc must start with a " +
                     "number such as 24 or 24.22.3.",
             )
+    }
+
+    private companion object {
+        const val NOT_AVAILABLE =
+            "Node.js is not available on PATH, but .nvmrc requires it. Run `mise install` " +
+                "locally, or use setup-node with `node-version-file: .nvmrc` in CI."
     }
 }

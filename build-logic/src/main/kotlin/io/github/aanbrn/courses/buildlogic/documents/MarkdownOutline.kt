@@ -2,15 +2,21 @@
 package io.github.aanbrn.courses.buildlogic.documents
 
 /**
- * Finds the headings of a Markdown body, the one scanner that the ADR and the upstream record checks share.
+ * Finds the headings of Markdown lines and alone decides what a heading is.
  *
  * Only level-1 (`# `) and level-2 (`## `) headings count, and only outside code fences, so an example block may show a
  * heading without it being mistaken for a section. A fence opens on a line that starts, after its indentation, with at
  * least three backticks or three tildes; its fence string is the whole run of that character. It closes only on a line
  * that starts with the same fence string, so a tilde line inside a backtick fence, or the other way round, is content.
+ *
+ * Headings inside HTML comments do not count either. A comment opens on a line that starts, after its indentation, with
+ * `<!--`, and it ends with the first line that holds `-->`, its opening line included. Fence lines inside a comment and
+ * comment lines inside a fence mean nothing.
  */
 internal object MarkdownOutline {
     private const val FENCE_LENGTH = 3
+    private const val COMMENT_START = "<!--"
+    private const val COMMENT_END = "-->"
 
     /**
      * A level-1 or level-2 heading with its [text], its 1-based file [line] and its count of non-blank [content] lines.
@@ -18,26 +24,30 @@ internal object MarkdownOutline {
     class Heading(val level: Int, val text: String, val line: Int, val content: Int)
 
     /**
-     * The level-1 and level-2 headings of the body of [front] outside code fences, in file order.
+     * The level-1 and level-2 headings of [lines] outside code fences and HTML comments, in order.
      *
-     * The text of a heading is its line without trailing blanks. Its content is the number of non-blank lines below it
-     * up to the next heading, counting fence lines and fenced lines.
+     * The text of a heading is its line without the marker and without blanks around it. Its content is the number of
+     * non-blank lines below it up to the next heading, counting the lines of fences and comments.
      *
-     * @param front the parsed file, whose body lines are numbered from its `bodyStartLine`
+     * @param lines the Markdown lines to read
+     * @param startLine the 1-based file line of the first of [lines]
      * @return the headings found
      */
-    fun headings(front: FrontMatter.Result): List<Heading> {
+    fun headings(lines: List<String>, startLine: Int): List<Heading> {
         val found = mutableListOf<OpenHeading>()
         var fence: String? = null
-        front.body.forEachIndexed { index, raw ->
-            val line = front.bodyStartLine + index
+        var inComment = false
+        lines.forEachIndexed { index, raw ->
+            val line = startLine + index
             val text = raw.trimEnd()
-            when (val open = fence) {
-                null -> {
+            val open = fence
+            when {
+                open != null -> if (text.trimStart().startsWith(open)) fence = null
+                inComment || text.trimStart().startsWith(COMMENT_START) -> inComment = COMMENT_END !in text
+                else -> {
                     fence = fenceOpenedBy(text)
                     if (fence == null) headingOf(text, line)?.let(found::add)
                 }
-                else -> if (text.trimStart().startsWith(open)) fence = null
             }
             if (text.isNotBlank() && found.isNotEmpty() && found.last().line != line) found.last().content++
         }
@@ -52,8 +62,8 @@ internal object MarkdownOutline {
 
     private fun headingOf(text: String, line: Int): OpenHeading? =
         when {
-            text.startsWith("# ") -> OpenHeading(1, text, line)
-            text.startsWith("## ") -> OpenHeading(2, text, line)
+            text.startsWith("# ") -> OpenHeading(1, text.removePrefix("# ").trim(), line)
+            text.startsWith("## ") -> OpenHeading(2, text.removePrefix("## ").trim(), line)
             else -> null
         }
 

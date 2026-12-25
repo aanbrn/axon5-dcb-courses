@@ -4,20 +4,20 @@ title: Split courses.root into one convention plugin per concern
 area: tooling
 severity: minor
 files:
-  - build-logic/src/main/kotlin/courses.root.gradle.kts:21-232
-  - build-logic/src/main/kotlin/courses.root.gradle.kts:234-245
-  - build-logic/src/main/kotlin/courses.root.gradle.kts:235
-  - build-logic/src/main/kotlin/courses.root.gradle.kts:247-281
-  - build-logic/src/main/kotlin/courses.root.gradle.kts:287-295
-  - build-logic/src/main/kotlin/courses.governance.gradle.kts:106-107
+  - build-logic/src/main/kotlin/courses.root.gradle.kts:22-233
+  - build-logic/src/main/kotlin/courses.root.gradle.kts:235-246
+  - build-logic/src/main/kotlin/courses.root.gradle.kts:236
+  - build-logic/src/main/kotlin/courses.root.gradle.kts:248-284
+  - build-logic/src/main/kotlin/courses.root.gradle.kts:290-298
+  - build-logic/src/main/kotlin/courses.governance.gradle.kts:107-108
   - build.gradle.kts:3
 ---
 
 ## Problem
 
-`courses.root` (applied at `build.gradle.kts:3`) wires four concerns: Spotless and its formatter guards (`:21-232`), the
-compose versions generator (`:234-245`), the diagrams (`:247-281`) and `updateDaemonJvm` (`:287-295`). The checks of two
-of these live elsewhere (`:235`; `courses.governance.gradle.kts:106-107`), so a generator and its check are in different
+`courses.root` (applied at `build.gradle.kts:3`) wires four concerns: Spotless and its formatter guards (`:22-233`), the
+compose versions generator (`:235-246`), the diagrams (`:248-284`) and `updateDaemonJvm` (`:290-298`). The checks of two
+of these live elsewhere (`:236`; `courses.governance.gradle.kts:107-108`), so a generator and its check are in different
 plugins. This breaks questions 1 and 4 of ADR-0029. ADR-0029 audit T-65.
 
 ## Solution

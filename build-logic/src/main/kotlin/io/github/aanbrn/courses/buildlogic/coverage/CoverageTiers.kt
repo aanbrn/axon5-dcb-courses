@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.coverage
 
-import io.github.aanbrn.courses.buildlogic.qodana.parseSecurely
+import io.github.aanbrn.courses.buildlogic.childElements
+import io.github.aanbrn.courses.buildlogic.parseSecurely
 import java.io.File
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
@@ -181,15 +182,11 @@ object CoverageTiers {
     private fun Ratio.violation(scope: String, unit: String, bound: Int): String? =
         if (meets(bound)) null else "$scope: $unit coverage ${describePercent()} is below the bound of $bound %."
 
-    private fun Element.counter(type: String): Ratio {
-        val children = childNodes
-        return (0 until children.length)
-            .map { children.item(it) }
-            .filterIsInstance<Element>()
+    private fun Element.counter(type: String): Ratio =
+        childElements()
             .firstOrNull { it.tagName == "counter" && it.getAttribute("type") == type }
             ?.let { Ratio(covered = it.getAttribute("covered").toLong(), missed = it.getAttribute("missed").toLong()) }
             ?: Ratio(covered = 0, missed = 0)
-    }
 
     private fun List<ClassCoverage>.sumLines(): Ratio = fold(Ratio(0, 0)) { sum, next -> sum + next.lines }
 

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 import io.github.aanbrn.courses.buildlogic.licences.DependencyLicenceCheck
+import io.github.aanbrn.courses.buildlogic.licences.LicencePolicy
 
 // Dependency licences (CICD-09, D-30, D-31). Every Kotlin module writes a CycloneDX SBOM of its runtime classpaths and
-// checks each component against `governance/dependency-licences.json` from `check`.
+// checks each component against the dependency licence policy from `check`.
 //
 // The SBOM plugin is applied per module here and never from the root project or `allprojects`: that is the combination
 // that works under the configuration cache and isolated projects, and a root task cannot read the outputs of other
@@ -29,9 +30,9 @@ tasks.cyclonedxDirectBom {
 val checkDependencyLicences =
     tasks.register<DependencyLicenceCheck>("checkDependencyLicences") {
         group = "verification"
-        description = "Fails when a runtime dependency's licence is not allowed by governance/dependency-licences.json."
+        description = "Fails when a runtime dependency's licence is not allowed by ${LicencePolicy.PATH}."
         bom.set(tasks.cyclonedxDirectBom.flatMap { it.jsonOutput })
-        policy.set(rootDirectory.file("governance/dependency-licences.json"))
+        policy.set(rootDirectory.file(LicencePolicy.PATH))
         report.set(layout.buildDirectory.file("reports/licences/dependency-licences.txt"))
     }
 

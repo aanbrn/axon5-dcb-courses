@@ -126,7 +126,7 @@ class UpstreamRecordCheckFunctionalTest {
 
         output shouldContain "docs/upstream/0001-a.md:"
         output shouldContain "missing the section `## Root cause`"
-        output shouldContain "the section `## Symptom` is empty"
+        output shouldContain "docs/upstream/0002-b.md:14: the section `## Symptom` is empty"
     }
 
     @Test

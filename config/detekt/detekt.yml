@@ -1,18 +1,19 @@
 # Strict overrides on top of the detekt defaults (buildUponDefaultConfig). There is no baseline file.
 #
-# The `excludes` lists below are detekt's own defaults for test source sets plus the test source
-# sets of this repository: the TestKit test classes (`*FunctionalTest.kt`) and the JVM test suites
-# `componentTest`, `integrationTest` and `architectureTest`. The defaults match `**/test/**`, which
-# does not match any of those, tests are named in backticked prose without KDoc, and they pass test
-# data through spread arguments. The shared TestKit fixture and the `testFixtures` source set are not
-# excluded and stay fully documented.
+# `testSources` is the one list of test source globs. It stands at the first rule that takes it, because detekt
+# rejects a top-level key that it does not know, and the other rules take it by its alias. It holds globs of detekt's
+# own default for test source sets plus the test sources of this repository that those globs miss: the TestKit test
+# classes (`*FunctionalTest.kt`) and the suites that `courses.test-suites` and `courses.architecture-tests` add. The
+# rules that take it do not fit tests, which are named in backticked prose without KDoc and pass test data through
+# spread arguments. The shared TestKit fixture and the `testFixtures` source set are not excluded and stay fully
+# documented.
 comments:
   UndocumentedPublicClass:
     active: true
   UndocumentedPublicFunction:
     active: true
     excludes:
-      [
+      &testSources [
         "**/test/**",
         "**/androidTest/**",
         "**/commonTest/**",
@@ -28,21 +29,7 @@ comments:
       ]
   UndocumentedPublicProperty:
     active: true
-    excludes:
-      [
-        "**/test/**",
-        "**/androidTest/**",
-        "**/commonTest/**",
-        "**/jvmTest/**",
-        "**/androidUnitTest/**",
-        "**/androidInstrumentedTest/**",
-        "**/jsTest/**",
-        "**/iosTest/**",
-        "**/*FunctionalTest.kt",
-        "**/componentTest/**",
-        "**/integrationTest/**",
-        "**/architectureTest/**",
-      ]
+    excludes: *testSources
   OutdatedDocumentation:
     active: true
   KDocReferencesNonPublicProperty:
@@ -53,61 +40,18 @@ comments:
 complexity:
   # A test class holds one function per behavior, so its size follows the number of behaviors it proves.
   TooManyFunctions:
-    excludes:
-      [
-        "**/test/**",
-        "**/androidTest/**",
-        "**/commonTest/**",
-        "**/jvmTest/**",
-        "**/androidUnitTest/**",
-        "**/androidInstrumentedTest/**",
-        "**/jsTest/**",
-        "**/iosTest/**",
-        "**/*FunctionalTest.kt",
-        "**/componentTest/**",
-        "**/integrationTest/**",
-        "**/architectureTest/**",
-      ]
+    excludes: *testSources
 
 naming:
   FunctionNaming:
-    excludes:
-      [
-        "**/test/**",
-        "**/androidTest/**",
-        "**/commonTest/**",
-        "**/jvmTest/**",
-        "**/androidUnitTest/**",
-        "**/androidInstrumentedTest/**",
-        "**/jsTest/**",
-        "**/iosTest/**",
-        "**/*FunctionalTest.kt",
-        "**/componentTest/**",
-        "**/integrationTest/**",
-        "**/architectureTest/**",
-      ]
+    excludes: *testSources
 
 performance:
   # SpreadOperator is a performance rule: spreading an array into a vararg copies it. detekt's own
-  # default exempts its test source sets, because the copy costs nothing measurable in a test; this
-  # list adds the test source sets of this repository like the lists above. Production code keeps
-  # the rule.
+  # default exempts its test source sets, because the copy costs nothing measurable in a test; the
+  # shared list adds the test sources of this repository. Production code keeps the rule.
   SpreadOperator:
-    excludes:
-      [
-        "**/test/**",
-        "**/androidTest/**",
-        "**/commonTest/**",
-        "**/jvmTest/**",
-        "**/androidUnitTest/**",
-        "**/androidInstrumentedTest/**",
-        "**/jsTest/**",
-        "**/iosTest/**",
-        "**/*FunctionalTest.kt",
-        "**/componentTest/**",
-        "**/integrationTest/**",
-        "**/architectureTest/**",
-      ]
+    excludes: *testSources
   # A `when` without a subject whose branches all test the type or nullness of one value reads better with
   # the subject, and then the JVM compiles it to a type switch.
   UnnecessarySubjectlessWhen:

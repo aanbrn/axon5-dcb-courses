@@ -499,7 +499,7 @@ private object RecordBody {
             "How to verify removal",
         )
     private const val PRIOR_REPORTS = "Prior reports"
-    private val TITLE = Regex("^# (UP-[0-9]{4}): (\\S.*)$")
+    private val TITLE = Regex("^(UP-[0-9]{4}): (\\S.*)$")
 
     /**
      * Reports problems through [report] as (line, message) and returns the title, or null when there is none.
@@ -512,7 +512,7 @@ private object RecordBody {
         priorReportsStatus: String?,
         report: (Int, String) -> Unit,
     ): String? {
-        val headings = MarkdownOutline.headings(front)
+        val headings = MarkdownOutline.headings(front.body, front.bodyStartLine)
         val title = headings.firstOrNull { it.level == 1 }?.let { TITLE.matchEntire(it.text) }
         if (title == null) {
             report(front.bodyStartLine, "missing the title heading `# UP-NNNN: <title>`")
@@ -520,7 +520,7 @@ private object RecordBody {
             report(front.bodyStartLine, "the title heading names ${title.groupValues[1]}, but `id` is $id")
         }
         SECTIONS.forEach { name ->
-            val section = headings.firstOrNull { it.level == 2 && it.text == "## $name" }
+            val section = headings.firstOrNull { it.level == 2 && it.text == name }
             when {
                 section == null -> report(front.bodyStartLine, "missing the section `## $name`")
                 section.content == 0 -> report(section.line, "the section `## $name` is empty")
@@ -536,7 +536,7 @@ private object RecordBody {
         priorReportsStatus: String?,
         report: (Int, String) -> Unit,
     ) {
-        val section = headings.firstOrNull { it.level == 2 && it.text == "## $PRIOR_REPORTS" }
+        val section = headings.firstOrNull { it.level == 2 && it.text == PRIOR_REPORTS }
         when {
             section == null && priorReportsStatus != null ->
                 report(

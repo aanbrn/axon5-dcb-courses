@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.qodana
 
+import io.github.aanbrn.courses.buildlogic.childElements
 import org.w3c.dom.Element
 
 /** Where the Qodana profile is committed. */

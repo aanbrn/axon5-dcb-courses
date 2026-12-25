@@ -4,7 +4,7 @@ title: Close the milestone with archive-quick
 area: planning
 severity: minor
 files:
-  - .planning/STATE.md:179
+  - .planning/STATE.md
   - .claude/gsd-core/workflows/complete-milestone.md:297
   - .claude/gsd-core/workflows/cleanup.md:217
 ---

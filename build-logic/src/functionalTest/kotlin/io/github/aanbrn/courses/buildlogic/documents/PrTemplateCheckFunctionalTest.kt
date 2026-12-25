@@ -95,6 +95,30 @@ class PrTemplateCheckFunctionalTest {
     }
 
     @Test
+    fun `a longer fence hides a heading behind a shorter fence line and a comment opener`() {
+        val hidden =
+            template("Summary", "Changes", "Requirements Addressed") +
+                "````\n```\n<!--\n## Verification\n````\n" +
+                template("Key Decisions")
+
+        val output = fixture(hidden, "{}").runAndFail("checkPrTemplate").output
+
+        output shouldContain "actual:   Summary, Changes, Requirements Addressed, Key Decisions"
+    }
+
+    @Test
+    fun `a fence line inside an HTML comment does not hide the headings after it`() {
+        val commented =
+            template("Summary", "Changes") +
+                "<!--\n```\n-->\n" +
+                template("Requirements Addressed", "Verification", "Key Decisions")
+
+        val result = fixture(commented, "{}").run("checkPrTemplate")
+
+        result.task(":checkPrTemplate")?.outcome shouldBeIn GradleFixture.PASSED
+    }
+
+    @Test
     fun `a configuration that is not valid JSON fails naming the file`() {
         val output = fixture(template(*CORE), "{ not json").runAndFail("checkPrTemplate").output
 
