@@ -6,18 +6,18 @@ severity: minor
 files:
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt:203
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt:319
-  - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt:409
+  - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt:360
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt:194
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt:199-200
-  - backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngineTest.kt:192
+  - backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngineTest.kt:212
   - backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/ConditionalAppendIntegrationTest.kt:127
 ---
 
 ## Problem
 
 The knowledge "this failure is a DCB append conflict" is written five times in production code,
-`capture/DecisionCaptureEngine.kt:203`, `:319`, `:409` and `retry/ConflictRetry.kt:194`, `:199-200`, and again in the
-tests `DecisionCaptureEngineTest.kt:192` and `ConditionalAppendIntegrationTest.kt:127`. This breaks question 2 of
+`capture/DecisionCaptureEngine.kt:203`, `:319`, `:360` and `retry/ConflictRetry.kt:194`, `:199-200`, and again in the
+tests `DecisionCaptureEngineTest.kt:212` and `ConditionalAppendIntegrationTest.kt:127`. This breaks question 2 of
 ADR-0029 (one owner per piece of knowledge). ADR-0029 audit T-82.
 
 ## Solution
