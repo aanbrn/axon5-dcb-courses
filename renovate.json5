@@ -23,8 +23,11 @@
   // directories hold no compose file here; the only compose file Renovate reads is the root compose.yaml.
   "docker-compose": { ignorePaths: [".planning/spikes/**"] },
 
-  // PR conventions: titles read `build(deps): ...`, every PR carries `deps` plus an ecosystem label
-  // from .github/labels.yml, and nothing merges itself unless a rule below opts in (D-12).
+  // PR conventions: semantic commits stay on, because the title check of ADR-0049 fails a title without a
+  // Conventional Commits type. The type set here is `build`, but the package rules of `config:recommended`, which
+  // `config:best-practices` extends, set `chore`, or `fix` for production dependencies, so most titles read
+  // `chore(deps): ...`. Every PR carries `deps` plus an ecosystem label from .github/labels.yml, and nothing merges
+  // itself unless a rule below opts in (D-12).
   labels: ["deps"],
   semanticCommits: "enabled",
   semanticCommitType: "build",

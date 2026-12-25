@@ -64,10 +64,12 @@ runtime, and `./gradlew test` is the fast loop while you develop.
 4. Open a pull request against `main`. Fill in every section of the
    [pull request template](https://github.com/aanbrn/axon5-dcb-courses/blob/main/.github/PULL_REQUEST_TEMPLATE.md);
    where a section does not apply, write `n/a`, as its comments say. Link the issue.
-5. Write the title in the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) form, for example
-   `docs: explain the course capacity rule`, with one of the types `feat`, `fix`, `docs`, `chore`, `refactor`, `test`,
-   `ci`, `build` or `perf`. Every pull request is squash-merged: its title becomes the commit title on `main` and its
-   description the commit message.
+5. Write the title in the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) form, with one of the
+   types that
+   [ADR-0049](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0049-pull-request-titles-in-the-conventional-commits-form.md)
+   allows, for example `docs: explain the course capacity rule`. Every pull request is squash-merged: its title becomes
+   the commit title on `main` and its description the commit message. The governance check of step 6 fails a title
+   without an allowed type, and a new title runs it again.
 6. Two required checks must pass. `ci-success` passes only when every job of the
    [CI workflow](https://github.com/aanbrn/axon5-dcb-courses/blob/main/.github/workflows/ci.yml) passes, including the
    build, the test suites and coverage, the lint job, the secret scan and the Qodana gate. The other is
