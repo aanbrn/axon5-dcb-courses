@@ -5,14 +5,14 @@ area: tooling
 severity: minor
 files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/qodana/QodanaXml.kt:20
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionCheck.kt:90
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionCheck.kt:74
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:4
 ---
 
 ## Problem
 
 `parseSecurely` (`qodana/QodanaXml.kt:20`) is a generic hardened XML parser, but its file is named after Qodana.
-`StaleSuppressionCheck.kt:90` uses it for detekt reports, and since quick task 261220-b9r `coverage/CoverageTiers.kt:4`
+`StaleSuppressionCheck.kt:74` uses it for detekt reports, and since quick task 261220-b9r `coverage/CoverageTiers.kt:4`
 imports it from the `qodana` package for Kover reports. The name does not state the purpose, and the coverage
 package depends on qodana for a helper (questions 2 and 4 of ADR-0029). ADR-0029 audit T-69.
 

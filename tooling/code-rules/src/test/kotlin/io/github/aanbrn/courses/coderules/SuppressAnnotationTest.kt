@@ -167,4 +167,47 @@ class SuppressAnnotationTest {
 
         annotation.ids shouldBe listOf(" unchecked_Cast ", "")
     }
+
+    @Test
+    fun `an array form is read and starts at the at sign of its group`() {
+        val source =
+            """
+            val a = 1
+            @[Suppress("A")] val x = 1
+            @[Suppress("B") Deprecated("x")] val y = 2
+            """
+                .trimIndent()
+
+        val annotations = SuppressAnnotation.findIn(source)
+
+        annotations.map { it.ids } shouldBe listOf(listOf("A"), listOf("B"))
+        annotations.map { it.start } shouldBe listOf(source.indexOf("@["), source.lastIndexOf("@["))
+        annotations.map { it.end } shouldBe listOf(source.indexOf(')'), source.indexOf("B") + "B\")".lastIndex)
+        annotations.map { it.line } shouldBe listOf(2, 3)
+    }
+
+    @Test
+    fun `an array form on a file is read`() {
+        (val ids, val start, val name) = SuppressAnnotation.findIn("@file:[Suppress(\"A\")]").single()
+
+        ids shouldBe listOf("A")
+        start shouldBe 0
+        name shouldBe "Suppress"
+    }
+
+    @Test
+    fun `an annotated expression of a script is found when the text is read as a script`() {
+        val source =
+            """
+            val names = listOf("a")
+            names.forEach { name -> @Suppress("A") println(name) }
+            """
+                .trimIndent()
+
+        (val ids, val line) = SuppressAnnotation.findIn(source, script = true).single()
+
+        ids shouldBe listOf("A")
+        line shouldBe 2
+        SuppressAnnotation.findIn(source).shouldBeEmpty()
+    }
 }

@@ -79,6 +79,20 @@ val checkStaleSuppressions =
 
 tasks.named("check") { dependsOn(checkStaleSuppressions) }
 
+val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()
+
+// The variants tasks parse the sources with the Kotlin compiler front end, which build-logic only compiles against. Its
+// runtime is a configuration of its own that nothing else reads, so the compiler reaches no classpath of the module and
+// is loaded in the isolated worker of those tasks alone. The catalog entry names the version, the one of the compiler
+// that builds the module.
+val staleSuppressionCompiler =
+    configurations.register("staleSuppressionCompiler") {
+        description = "The Kotlin compiler front end that the stale-suppression worker parses sources with."
+        isCanBeConsumed = false
+    }
+
+dependencies { staleSuppressionCompiler(libs.kotlin.compiler.embeddable) }
+
 /** The value of the `freeCompilerArgs` property of a detekt task, read by name. */
 fun compilerArgsOf(task: Task): Provider<List<String>> =
     (task.property("freeCompilerArgs") as ListProperty<*>).map { arguments -> arguments.map { it.toString() } }
@@ -123,6 +137,7 @@ kotlin.target.compilations.configureEach {
             description = "Writes one copy of each file per detekt suppression id of the $compilationName sources."
             sources.from(typeResolvedDetekt.map { it.source })
             detektClasspath.from(typeResolvedDetekt.map { it.detektClasspath })
+            compilerClasspath.from(staleSuppressionCompiler)
             moduleDirectory.set(layout.projectDirectory)
             modulePath.set(layout.projectDirectory.asFile.relativeTo(rootDirectory.asFile).invariantSeparatorsPath)
             sourceRoots.set(
