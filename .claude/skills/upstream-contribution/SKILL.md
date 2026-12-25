@@ -40,9 +40,8 @@ record or the issue that prompted it.
 - When a defect might be intentional and nothing proves either way, the issue goes first, framed as a question with the
   verified inconsistencies. The fix pull request waits for the maintainers' answer, and the record's pull request plan
   opens with that gate. Reason: UP-0018 on 2026-11-29.
-- CLA or DCO: AxonIQ projects require a signed Contributor License Agreement (CLA) before a pull request can be merged,
-  so the plan of every AxonIQ pull request includes the CLA check (the CLA bot comments on the pull request). For any
-  other project, find out whether it requires a CLA or a DCO sign-off and include that step in the plan.
+- CLA or DCO: find out whether the project requires a Contributor License Agreement (CLA) or a DCO sign-off and include
+  that step in the plan of every pull request. The skill of the project holds the answer.
 
 ## Writing the text
 
@@ -116,15 +115,14 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
    through, before the fix is designed, so that a defect there shows before the design and not in a review round.
    Reason: the shared Markdown write changed the fenced blocks that the fix for UP-0023 keeps whole, and review round 1
    found it only after the design; it is reported separately as UP-0028 (open-gsd/gsd-core#7119).
-4. **Code style.** Run the IntelliJ command-line formatter with the upstream scheme (`axon_code_style.xml` for Axon
-   Framework) in dry-run mode, with a separate IDE configuration directory so that a running IDE does not interfere.
-   Judge only the lines the change adds, and never reformat untouched legacy formatting.
+4. **Code style.** Run the line-length and formatter checks of the skill of the project on the changed files. Judge
+   only the lines the change adds, and never reformat untouched legacy formatting.
 5. **Inspection.** Run Qodana JVM Community in diff mode (`--diff-start=<merge base>`) with the inspection profile that
-   the upstream project commits for IntelliJ IDEA (for Axon Framework `.idea/inspectionProfiles/Project_Default.xml`,
-   passed with `--profile-path`). Run it on a separate `git worktree` of the fork, because diff mode checks out the base
-   commit, and mount the git directory of the repository into the container so that the worktree resolves. Plant a
-   probe, an unused private function in a test class, and count the result only when the run reports it. Test fixtures
-   that only reflection reads are accepted only by the author's decision. Reason: ADR-0030 (part Pull requests).
+   the upstream project commits for IntelliJ IDEA, passed with `--profile-path`; the skill of the project names its
+   path. Run it on a separate `git worktree` of the fork, because diff mode checks out the base commit, and mount the git
+   directory of the repository into the container so that the worktree resolves. Plant a probe, an unused private
+   function in a test class, and count the result only when the run reports it. Test fixtures that only reflection reads
+   are accepted only by the author's decision. Reason: ADR-0030 (part Pull requests).
 6. **Review rounds.** Each round is the fresh-agent review of the `independent-reviews` skill. Repeat the rounds until
    none finds a major defect, and close them with a control review of the whole branch. While the branch is unpublished,
    fold each fix into the commit that introduced the code, with a test that fails without the fix. When the rounds keep
@@ -223,7 +221,7 @@ MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
 
 ## After publication
 
-- After a forum post is published, fetch `https://discuss.axoniq.io/raw/<topic id>/1` and compare it,
+- After a forum post is published, fetch `https://<forum host>/raw/<topic id>/1` and compare it,
   whitespace-insensitively, with the approved draft in the record. When the substance differs, replace the draft of the
   record with the published text; editor normalisations are not substance. Check that the topic URL answers HTTP 200
   without a login. Reason: plans 02-28 and 02-29.

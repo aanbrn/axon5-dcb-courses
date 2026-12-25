@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-22"
+date: "2026-12-25"
 decision-makers: ["repository author"]
 ---
 
@@ -29,7 +29,7 @@ The question is where they live until the plugin arrives, and on what terms.
   `reconcile-knowledge`, on 2026-12-12 for `writing-for-readers`, on 2026-12-17 for `write-codebase-map`, on
   2026-12-19 for `independent-reviews`, `update-dependencies` and `handle-incoming-pull-request` and on 2026-12-20
   for `select-agent-skills`, `add-project-skill`, `ship-pull-request`, `triage-ci-failures` and
-  `change-outside-services`, and on 2026-12-22 for `merge-pull-request`).
+  `change-outside-services`, on 2026-12-22 for `merge-pull-request` and on 2026-12-25 for `contribute-to-axoniq`).
 - Building the plugin now, ahead of Phase 8 (weighed on 2026-11-30).
 - A directory outside `.claude/` that only GSD's `agent_skills` reads (weighed on 2026-11-30).
 - Keeping the content of the three skills of 2026-12-10 in Claude Code memory on one machine (weighed on 2026-12-10).
@@ -103,6 +103,10 @@ owns what the skill covers, so no entry restates it, and a change of that scope 
   session's own branch, and the rules that every pull request of the repository follows until it merges and right
   after. Skills that merge a pull request they did not open cited the whole shipping skill for the second purpose
   (ADR-0029, questions 1, 3 and 4). The author decided on 2026-12-22 to split the second purpose into its own skill.
+- **`contribute-to-axoniq` (2026-12-25).** `upstream-contribution` holds the steps for every upstream project, so the
+  rules of one organisation would give it a second reason to change (ADR-0029, rule 1). The official plugin of the
+  organisation (ADR-0014) holds neither the line limit of its repositories nor the commands of their checks, and names
+  a file that is gone. ADR-0030 asks for a skill of each upstream project. The author decided this on 2026-12-25.
 
 ### Controls
 
@@ -220,6 +224,8 @@ plugin reference and the exception goes.
   `handle-incoming-pull-request` on 2026-12-22, because "outside" also reads as a pull request from this repository to
   an upstream project, while the skill handles only one that a contributor opens against this repository (ADR-0029,
   question 4 of Confirmation). The rule, the controls and the exit did not change.
-- Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19, 2026-12-20 and
-  2026-12-22. Requirements: AIDEV-02 and AIDEV-03.
+- Updated on 2026-12-25 (recorded by quick task 261225-umz): the author admitted `contribute-to-axoniq` on 2026-12-25
+  on the terms above. The rule, the controls and the exit did not change.
+- Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19, 2026-12-20,
+  2026-12-22 and 2026-12-25. Requirements: AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.
