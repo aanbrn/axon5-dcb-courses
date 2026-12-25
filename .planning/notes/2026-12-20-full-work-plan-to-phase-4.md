@@ -610,6 +610,22 @@ UP-0004 (`docs/upstream/0004-tag-resolver-value-classes.md`)
   2026-12-18, so when it runs is the author's decision, and ADR-0030 asks for a short acknowledgment soon when the answer
   takes time. Size M. No label. ~0.6M.
 
+**U4. Quick: Learn how the Axon maintainers write and turn it into a project skill**
+
+- Scope: approved by the author on 2026-12-25, after the "Observing appends" section of AxonIQ/AxonFramework#5338 had to
+  be rewritten because it did not read like the rest of its page. `writing-for-readers` teaches clear writing in general
+  and `upstream-contribution` the steps of publication; neither holds the voice of Axon.
+- Sources, in order of value: the edits of the maintainers to texts of others, their review comments on texts, the guide
+  pages and Javadoc that they wrote, and their own issues and pull request bodies. Texts that an AI agent wrote are left
+  out, because the skill would learn from a model again.
+- Result: a short skill with a part per kind of text (guide page, Javadoc, issue, pull request body, reply), each with a
+  few rules and real before and after examples with links. A rule enters only when the maintainers follow it regularly
+  and it would change our text. The method is written down so that it can be repeated for another project, such as GSD.
+- Proof: pairs of texts written with and without the skill for the same task, which the author judges without knowing
+  which is which. No model judges readability (ADR-0044).
+- Files: a new project skill (`add-project-skill`), ADR-0043, the regenerated `.claude/CLAUDE.md`. Depends on: the
+  rewrite of the texts of #5338. Runs before the lanes of E5, G3 and UG7. Size M. Label. ~1.0M.
+
 ### Upstream units for GSD
 
 These units answer the GSD maintainers and run beside the stages, as the Axon Framework units do, once their dependency

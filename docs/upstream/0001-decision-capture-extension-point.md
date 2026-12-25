@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5326"]
 reported: "2026-11-23"
-updated: "2026-12-09"
+updated: "2026-12-25"
 ---
 
 # UP-0001: No public extension point to observe the conditional append of a decision
@@ -118,6 +118,19 @@ an append observer. The GraphQL discussion search for `AppendObserver`, "append 
 `AppendEventsTransactionRejectedException` returned nothing. #5326 had no comment after 2026-11-24, and #5338 had no
 review and no comment, at head `865664e406`. Nothing stopped the work.
 
+## Contract
+
+The contract of AxonIQ/AxonFramework#5338. Core is the `EventStorageEngine` that the decorator wraps.
+
+- Difference from core: with the opt-in decorator registered, the outcome of each append is reported at most once to an
+  `AppendObserver`, and to a `LoggingAppendObserver` when none is registered.
+- Boundary rule: everything else behaves as the wrapped engine. Results and failures pass through unchanged, and an
+  `Exception` of the observer is logged. An `Error` of the observer is not caught.
+- Rejections that the fix adds: none.
+- Changes of the contract: none.
+- Open questions to the maintainers: the four questions of the pull request body, on `@Internal`, the log level, a
+  transaction that is neither committed nor rolled back, and an `Error` of the observer.
+
 ## Local CodeRabbit review
 
 `AxonIQ/AxonFramework` runs the CodeRabbit bot on every pull request, so ADR-0013 asks for a local review before the
@@ -157,6 +170,9 @@ and `MISE_ENV=upstream mise install --force http:coderabbit` restored 0.9.7 befo
   failure stack trace are logged as the engine produced them, without sanitizing.
 - Run 6, 2026-12-09: head `2e106f27a5`, no new findings. The first attempt hit the review limit of the free OSS mode
   and ran again after the reset.
+- Run 7, 2026-12-25: head `14ce2bad2a`, CLI 1.0.0 (the pin, checked before the run; the binary replaced itself during
+  the run and the pin was restored), base upstream `main` at `8f1497e83b`, `--fresh`: no new findings. The CLI still
+  lists the finding of run 5, which the new WARNING of the guide covers.
 
 ## Upstream issue draft
 
@@ -282,48 +298,83 @@ stayed, was set with the extended question and read back equal, and
 [a comment](https://github.com/AxonIQ/AxonFramework/pull/5338#issuecomment-7544349901) answered the finding and read
 back equal to the draft.
 
+The body of that day is replaced by the one of 2026-12-25 below.
+
+### Rewrite of the texts of AxonIQ/AxonFramework#5338 (2026-12-25)
+
+No maintainer had reviewed the pull request yet. The author asked for a review of its section "Observing appends" in
+`infrastructure.adoc`, because the maintainer had criticised the very technical text of AxonIQ/AxonFramework#5379. The
+section started from the internals and was much denser than the rest of its page, so it was rewritten from what a user
+meets, in the form of its neighbours, and the body was rewritten the same way. The code did not change.
+
+- Commit `2033cec858` holds the section, and `947c9c4c6e` merges upstream `main` at `8f1497e83b`.
+- The fact passes (fresh agent and Codex) asked to name the logger again, to say that events can be stored after
+  `RolledBack` too, not to promise a log without sensitive data, and to describe a rejection without a time, because a
+  uniqueness check also conflicts with an old event. The reader passes asked what the observer receives and whether it
+  replaces the default logging. All of this is in the texts. Declined: a remark on `Error` in the guide, which the
+  Javadoc holds, and findings on parts of the page that the pull request does not touch.
+- The author asked for the exhaustive `switch` in the body as well, as in the samples.
+- The three test classes pass (40 tests) and the samples compile on the merge with upstream `main`; the one later change
+  is a sentence of the guide. Vale with the Axoniq rules reports nothing for the section.
+- The search of 2026-12-25 found no competing open pull request.
+- After the author's approval the branch was pushed as a fast-forward from `005202e340`, and the body was set and read
+  back equal to the draft.
+
+The page also says that the JPA engine translates a key violation to a `ConcurrencyException`, while the code raises an
+`AppendEventsTransactionRejectedException`. That was there before and is not part of this pull request.
+
 ````markdown
 Resolves #5326
 
-This follows the route agreed in [the issue](https://github.com/AxonIQ/AxonFramework/issues/5326#issuecomment-7126078229): an opt-in decorator in `org.axonframework.eventsourcing.eventstore`, with a configurable callback whose default only logs.
+Suppose two students both see the last seat of a course as available, and subscribe at the same moment. The event store accepts one append and rejects the other. If you run this application, you may want to know how often that happens. Today you would have to catch the `AppendEventsTransactionRejectedException` wherever it ends up, or decorate the `EventStorageEngine` yourself.
 
-## What
+This PR adds an opt-in decorator that tells you the outcome of every append. As agreed in [the issue](https://github.com/AxonIQ/AxonFramework/issues/5326#issuecomment-7126078229), it has a configurable callback, and the default callback only logs.
 
-Under DCB a rejected append is the expected result of two concurrent decisions over the same consistency boundary, yet today it only shows up as an `AppendEventsTransactionRejectedException` at whichever layer catches it. This PR adds one place to log, count or react to the outcome of every append:
+## Usage
 
-- `AppendObserver`, a functional interface receiving an `AppendObservation`: the condition, the events, the `@Nullable ProcessingContext` and a sealed `Outcome` (`Committed(ConsistencyMarker)`, `Rejected(AppendEventsTransactionRejectedException)`, `Failed(Throwable)`, `RolledBack()`).
-- `LoggingAppendObserver`, the default: it logs at `DEBUG` by event type, identifier and tags, never payload or metadata.
-- `AppendObservingEventStorageEngine`, installed through `decoratorDefinition()`, which reports to the `AppendObserver` component if one is registered and to the logging observer otherwise.
+Register the decorator and enable `DEBUG` for the `LoggingAppendObserver` to log every outcome:
+
+```java
+configurer.componentRegistry(registry -> registry
+        .registerDecorator(AppendObservingEventStorageEngine.decoratorDefinition()));
+```
+
+To do something else, such as counting the appends per outcome, register an `AppendObserver`. It replaces the default logging:
 
 ```java
 configurer.componentRegistry(registry -> registry
         .registerComponent(AppendObserver.class, config -> observation -> {
-            if (observation.outcome() instanceof AppendObservation.Outcome.Rejected) {
-                rejectedAppends.increment();
+            switch (observation.outcome()) {
+                case Outcome.Committed committed -> committedAppends.increment();
+                case Outcome.Rejected rejected -> rejectedAppends.increment();
+                case Outcome.Failed failed -> failedAppends.increment();
+                case Outcome.RolledBack rolledBack -> rolledBackAppends.increment();
             }
         })
         .registerDecorator(AppendObservingEventStorageEngine.decoratorDefinition()));
 ```
 
-The reference guide gets an "Observing appends" section with compiled Configuration API and Spring Boot samples.
+## Behavior
 
-## Semantics
+The observer gets one of four outcomes per append:
 
-- Each append is reported at most once. `Rejected` when an `AppendEventsTransactionRejectedException` is anywhere in the cause chain, raised by `appendEvents` or by `commit()`; anything else is `Failed`. `Committed` once `afterCommit` yields the marker. `RolledBack` for any rollback before another outcome; after a successful `commit()`, whether the events are stored depends on the engine.
-- The decorator only observes: results and failures pass through unchanged, and an observer `Exception` is logged at `WARN`; an `Error` is not caught. The observer runs before the caller continues, and a caller that stops waiting early does not suppress the report.
-- Axon Server: `AxonServerEventStorageEngine.commit` maps a `ConsistencyConditionException` to `AppendEventsTransactionRejectedException`, so its conflicts are reported as `Rejected`.
-- `DECORATION_ORDER = 100` places the decorator outside snapshot support (`0`) and inside tracing (`Integer.MAX_VALUE - 1000`), so an append span includes the observer. If #5305 lands first, I will express it through `DecoratorOrder`.
+- `Committed`: the append succeeded.
+- `Rejected`: the append conflicted with another event, like that of the second student.
+- `Failed`: the append failed for any other reason, such as an unavailable storage.
+- `RolledBack`: the append was rolled back, for example because another step of the same transaction failed.
 
-## Tests
+After `Failed` and `RolledBack` the events may still be stored, depending on the storage engine.
 
-`AppendObservingEventStorageEngineTest` (27), `AppendObservingEventStorageEngineConfigurationTest` (4) and `LoggingAppendObserverTest` (9) include real `UnitOfWork` scenarios through `StorageEngineBackedEventStore`. The eventsourcing module passes on JDK 21 and 25.
+The observer runs as part of the append, so a slow observer slows it down. An exception thrown by the observer is logged and does not change the result of the append.
+
+The tests cover all four outcomes. Commits, rejections and rollbacks are also tested through a real `UnitOfWork`.
 
 ## Questions
 
-1. `AppendObserver`, `AppendObservation` and `decoratorDefinition()` are meant as public API. Should the decorator class itself be `@Internal`, like `TracingEventStorageEngine`?
-2. Is `DEBUG` right for every outcome, or should `Rejected` and `Failed` log at a higher level?
-3. A transaction that is neither committed nor rolled back reports nothing. Do you want a `context.doFinally(..)` backstop, as `TracingEventStorageEngine` has?
-4. An `Error` thrown by the observer is not caught; this follows `EventSubscribers.notify`, which also catches only `Exception`. Thrown while reporting `Committed`, it fails the `afterCommit` stage of an engine that has already stored the events, so a context-free `StorageEngineBackedEventStore.publish` skips `EventBus.publish`. Thrown while reporting `RolledBack` from the `onError` handler of `DefaultEventStoreTransaction`, it passes the `UnitOfWork`'s own `Exception`-only guard, so with the default direct work scheduler the error handlers queued after it do not run. Should the decorator catch `Throwable` around the observer call instead, at the cost of also swallowing errors such as `OutOfMemoryError`, or keep letting `Error` propagate?
+1. Should the `AppendObservingEventStorageEngine` class be `@Internal`, like `TracingEventStorageEngine`? Users only need its `decoratorDefinition()`.
+2. Is `DEBUG` right for every outcome, or should `Rejected` and `Failed` be logged at a higher level?
+3. Nothing is reported when a transaction is abandoned without a commit or rollback. `TracingEventStorageEngine` closes its span in that case through `context.doFinally(..)`. Do you want something similar here?
+4. The decorator catches an `Exception` of the observer, but not an `Error`. An `Error` can thus reach the caller after the events are stored, or keep other error handlers from running after a rollback. Should it catch every `Throwable` instead?
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
