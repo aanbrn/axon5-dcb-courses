@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-23"
+date: "2026-12-25"
 decision-makers: ["repository author"]
 ---
 
@@ -57,12 +57,10 @@ lenient. The jk1 report plugin stays the documented fallback and was not needed.
   malformed expression fails, and the failure names `group:name:version` and the licence text, sorted so two runs report the
   same text. Project dependencies of the same build are recognised by the `?project_path=` purl qualifier of the SBOM and are
   not judged; no group-based exemption exists.
-- **Exceptions per artifact.** Five Axoniq artifacts are listed with the verbatim licence text `Axoniq Terms of Service`
-  and a written reason: `io.axoniq:axonserver-connector-java`, `io.axoniq.framework:axon-server-connector`,
-  `io.axoniq.framework:axoniq-distributed-messaging`, `io.axoniq.framework:axoniq-framework-bom` and
-  `io.axoniq.framework:axoniq-testcontainer` (test scope). An exception matches one artifact, never a pattern. The policy
-  refuses to be weakened: a wildcard exception, a blank text or reason, an alias that resolves to a forbidden licence,
-  and an allowed identifier that matches a forbidden family make it invalid.
+- **Exceptions per artifact.** `exceptions` lists each Axoniq artifact under the commercial terms with the verbatim
+  licence text `Axoniq Terms of Service` and a written reason. An exception matches one artifact, never a pattern. The
+  policy refuses to be weakened: a wildcard exception, a blank text or reason, an alias that resolves to a forbidden
+  licence, and an allowed identifier that matches a forbidden family make it invalid.
 - **`NOTICE` mirrors the exceptions.** It carries the third-party attributions and the Axoniq terms, and `checkNotice` fails
   when an exception artifact or the terms URL is missing, so a new exception cannot land without its attribution.
 - **Governed gate.** `courses.licences.gradle.kts` is a governed path with an ask rule, so changing it needs the
@@ -97,7 +95,7 @@ lenient. The jk1 report plugin stays the documented fallback and was not needed.
 ### Confirmation
 
 - `checkDependencyLicences` runs from `check` in every Kotlin module, and CI names it. `checkNotice` and the policy's
-  self-validation run in the same `check`. The TestKit suite in `build-logic` covers 17 licence and 5 `NOTICE` cases.
+  self-validation run in the same `check`. The TestKit suite in `build-logic` covers both checks.
 - `checkClaudeAskRules` and the governed-paths list keep `courses.licences.gradle.kts` behind the approval label.
 - `checkToolingInventory` keeps the CycloneDX row and the scope note of `docs/tooling.md` current.
 
@@ -140,5 +138,7 @@ lenient. The jk1 report plugin stays the documented fallback and was not needed.
 ## More Information
 
 - Decisions: D-30 and D-31, and CICD-09. The npm tools scope follows plan 02-20.
+- Updated on 2026-12-25 (quick task 261225-qlf): no decision changed. The record no longer copies the list of artifacts
+  with an exception, which `governance/dependency-licences.json` holds, and no longer counts the test cases.
 - Revisit the policy when a component with a new licence family enters, when the Axoniq terms change, or when Phase 5 adds the
   npm source (the allowlist is then shared, and the scope section here is updated).

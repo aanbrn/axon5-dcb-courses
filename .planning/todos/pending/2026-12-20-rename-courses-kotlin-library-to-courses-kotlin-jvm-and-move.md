@@ -10,7 +10,7 @@ files:
   - build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:204
   - tooling/doctor/build.gradle.kts:2
   - build-logic/src/main/kotlin/courses.test-suites.gradle.kts:5
-  - governance/governed-paths.txt:221
+  - governance/governed-paths.txt:225
 ---
 
 ## Problem
@@ -25,7 +25,7 @@ gates with their own reasons to change: the stale-suppression mechanism of `chec
 The author decided on 2026-12-20: rename the plugin to `courses.kotlin-jvm`. Move the detekt wiring and the
 stale-suppression gate into a `courses.detekt` plugin that `courses.kotlin-jvm` applies, and move `checkTestFixtures`
 next to the test wiring in `courses.test-suites`. Update every `plugins {}` block, the governed list entry
-(`governance/governed-paths.txt:221`), ADR-0041 and the map documents.
+(`governance/governed-paths.txt:225`), ADR-0041 and the map documents.
 
 Verification: `./gradlew :build-logic:check` (detekt, Dokka, unit and functional tests, run in its lanes) and the root
 `check` with the configuration cache and isolated projects; `scripts/qodana.sh`; `./gradlew checkClaudeAskRules` for the

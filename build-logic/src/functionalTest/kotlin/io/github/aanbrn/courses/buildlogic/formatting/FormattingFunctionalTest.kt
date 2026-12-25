@@ -77,7 +77,7 @@ class FormattingFunctionalTest {
         val result = fixture.runAndFail("verifyNodeVersion")
 
         result.task(":verifyNodeVersion")?.outcome shouldBe TaskOutcome.FAILED
-        result.output shouldContain ".nvmrc"
+        result.output shouldContain "is active, but .nvmrc requires 1."
         result.output shouldContain "mise install"
     }
 

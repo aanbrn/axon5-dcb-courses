@@ -4,21 +4,21 @@ title: Reduce CoverageTiers.kt to the coverage policy
 area: tooling
 severity: minor
 files:
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:17-19
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:114
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:130
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:140
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:170
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:267
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:300
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:18-20
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:115
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:131
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:141
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:171
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:264
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:297
   - build-logic/src/main/kotlin/courses.coverage.gradle.kts:12-16
 ---
 
 ## Problem
 
 `CoverageTiers.kt` is named for the coverage policy (bounds and class patterns), but it also reads the Kover XML report
-(`readClasses`, `:114`), measures the scopes (`:130`), renders the summary (`:140`) and the violations (`:170`), and
-holds two task classes (`CoverageTiersCheck`, `:267`; `CoverageSummary`, `:300`). The bounds are copied into the comment
+(`readClasses`, `:115`), measures the scopes (`:131`), renders the summary (`:141`) and the violations (`:171`), and
+holds two task classes (`CoverageTiersCheck`, `:264`; `CoverageSummary`, `:297`). The bounds are copied into the comment
 of `courses.coverage.gradle.kts:12-16`. This breaks questions 1, 2 and 4 of ADR-0029. ADR-0029 audit T-68.
 
 ## Solution
