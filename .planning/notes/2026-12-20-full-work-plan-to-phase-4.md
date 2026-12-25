@@ -615,18 +615,9 @@ is met. Each patch is prepared on `next` in a clone of open-gsd/gsd-core outside
 `upstream-contribution`, `writing-for-readers`, the reviews of `independent-reviews`, a local CodeRabbit review and the
 author's approval before anything is published.
 
-**UG1. Quick: Answer the review of 2026-12-23 on open-gsd/gsd-core#7127**
-
-- Scope: trek-e's CHANGES_REQUESTED review of 2026-12-23 (review 6474752633), made without a re-request, as
-  `docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md` records it. Fix its six text findings (Minor 1-4,
-  Nit 1-2) on the branch `fix/7037-link-imports-from-output-dir` of the upstream clone, rewrite the pull request body,
-  and answer the question about a `.claude` directory that is a symbolic link. The patch, the body and the reply go
-  through `upstream-contribution`, `writing-for-readers`, the reviews of `independent-reviews` and the author's approval
-  before any push or reply, the body edit through `change-outside-services`. The publication plan ends with the
-  re-request of trek-e's review after the push, the body edit and the reply, made in a browser session that the author
-  signs in to, because the API refuses one from the pull request's author (#7103, 2026-12-13); read back and recorded in
-  UP-0022.
-- Files: the clone, UP-0022. Depends on: nothing. Size M. No label. ~0.6M.
+**UG1. Quick: Answer the review of 2026-12-23 on open-gsd/gsd-core#7127** — done on 2026-12-25: quick task 261223-nja
+published the answer, and UP-0022 records it. The import is now written from the real directory of the instruction file.
+The pull request waits for trek-e's review.
 
 **UG2. Quick: Implement the section fingerprint of open-gsd/gsd-core#7206**
 
