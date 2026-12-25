@@ -31,8 +31,8 @@ import org.gradle.api.tasks.TaskAction
  * strings without blank items; `decision-makers` is not empty.
  *
  * **Structure.** The first level-1 heading is `# ADR-NNNN: <title>` with the number of the file name, and the level-2
- * sections Context and Problem Statement, Considered Options and Decision Outcome exist and are not empty. Headings
- * inside code fences do not count.
+ * sections Context and Problem Statement, Considered Options and Decision Outcome exist and are not empty.
+ * [MarkdownOutline] decides what a heading is.
  *
  * Problems are reported as `path:line: message`, sorted by path, line and message, so the report is deterministic. The
  * task collects every problem of every file before it fails with one exception.
@@ -105,7 +105,7 @@ private object AdrRules {
     private val REQUIRED_KEYS = listOf("status", "date", "decision-makers")
     private val OPTIONAL_KEYS = listOf("consulted", "informed")
     private val DATE = Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
-    private val TITLE = Regex("^# ADR-([0-9]{4}): (\\S.*)$")
+    private val TITLE = Regex("^ADR-([0-9]{4}): (\\S.*)$")
     private val SECTIONS = listOf("Context and Problem Statement", "Considered Options", "Decision Outcome")
 
     fun validate(files: List<AdrFile>): List<AdrProblem> {
@@ -165,7 +165,7 @@ private object AdrRules {
 
     private fun structure(file: AdrFile, front: FrontMatter.Result): List<AdrProblem> {
         val problems = mutableListOf<AdrProblem>()
-        val headings = MarkdownOutline.headings(front)
+        val headings = MarkdownOutline.headings(front.body, front.bodyStartLine)
         val title = headings.firstOrNull { it.level == 1 }?.let { TITLE.matchEntire(it.text) }
         if (title == null) {
             problems += AdrProblem(file.path, front.bodyStartLine, "missing the title heading `# ADR-NNNN: <title>`")
@@ -178,7 +178,7 @@ private object AdrRules {
                 )
         }
         SECTIONS.forEach { name ->
-            val section = headings.firstOrNull { it.level == 2 && it.text == "## $name" }
+            val section = headings.firstOrNull { it.level == 2 && it.text == name }
             when {
                 section == null ->
                     problems += AdrProblem(file.path, front.bodyStartLine, "missing the section `## $name`")

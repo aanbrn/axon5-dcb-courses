@@ -254,8 +254,7 @@ class AdrCheckFunctionalTest {
 
         val output = fixture.fails()
 
-        output shouldContain "docs/adr/0001-a.md:"
-        output shouldContain "the section `## Decision Outcome` is empty"
+        output shouldContain "docs/adr/0001-a.md:17: the section `## Decision Outcome` is empty"
         output shouldNotContain "0002-b.md"
     }
 
@@ -292,6 +291,24 @@ class AdrCheckFunctionalTest {
                 """
                     .trimIndent()
         fixture.adr("0001-a.md", fenced)
+
+        fixture.fails() shouldContain "missing the section `## Considered Options`"
+    }
+
+    @Test
+    fun `a heading inside an HTML comment is not a section`() {
+        val fixture = fixture()
+        val commented =
+            adr(sections = SECTIONS - "Considered Options") +
+                """
+
+                <!--
+                ## Considered Options
+                -->
+
+                """
+                    .trimIndent()
+        fixture.adr("0001-a.md", commented)
 
         fixture.fails() shouldContain "missing the section `## Considered Options`"
     }
