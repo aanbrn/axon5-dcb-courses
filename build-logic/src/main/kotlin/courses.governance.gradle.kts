@@ -10,6 +10,7 @@ import io.github.aanbrn.courses.buildlogic.governance.AskRulesCheck
 import io.github.aanbrn.courses.buildlogic.governance.ConfigPolicyCheck
 import io.github.aanbrn.courses.buildlogic.images.ComposeVersions
 import io.github.aanbrn.courses.buildlogic.images.ImageReferenceCheck
+import io.github.aanbrn.courses.buildlogic.licences.LicencePolicy
 import io.github.aanbrn.courses.buildlogic.licences.NoticeCheck
 import io.github.aanbrn.courses.buildlogic.qodana.QodanaProfileCheck
 import org.gradle.api.artifacts.VersionCatalogsExtension
@@ -135,8 +136,8 @@ val checkImageReferences =
 val checkNotice =
     tasks.register<NoticeCheck>("checkNotice") {
         group = "verification"
-        description = "Fails when NOTICE does not name every exception of governance/dependency-licences.json."
-        policy.set(layout.projectDirectory.file("governance/dependency-licences.json"))
+        description = "Fails when NOTICE does not name every exception of ${LicencePolicy.PATH}."
+        policy.set(layout.projectDirectory.file(LicencePolicy.PATH))
         notice.set(layout.projectDirectory.file("NOTICE"))
         report.set(reports.map { it.file("notice.txt") })
     }

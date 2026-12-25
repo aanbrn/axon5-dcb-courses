@@ -16,12 +16,8 @@ import org.gradle.api.tasks.TaskAction
 /**
  * Fails the build when a component of a module's CycloneDX SBOM has a licence the policy does not accept.
  *
- * The policy `governance/dependency-licences.json` lists the allowed SPDX identifiers, the forbidden families, the
- * aliases that map the free-text names found in POMs to identifiers, and per-artifact exceptions that each carry a
- * written reason. A component passes when any of its licence alternatives is allowed or an exception covers it. A
- * component without a licence entry, with a name the policy does not know, or with only forbidden alternatives fails,
- * and the failure names the coordinates and the licence text. Problems are sorted by `group:name:version`, so two runs
- * report the same text.
+ * [LicencePolicy] decides which components pass. The failure names the coordinates and the licence text of every other
+ * component, sorted by `group:name:version`, so two runs report the same text.
  *
  * The SBOM format is the only source-specific part. A second source, such as the npm dependencies of the frontend,
  * joins by producing a CycloneDX document and registering another instance of this task against the same policy.
@@ -32,7 +28,7 @@ abstract class DependencyLicenceCheck : DefaultTask() {
     /** The CycloneDX SBOM of one module in JSON form. */
     @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE) abstract val bom: RegularFileProperty
 
-    /** The licence policy, `governance/dependency-licences.json`. */
+    /** The policy file that [LicencePolicy] reads. */
     @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE) abstract val policy: RegularFileProperty
 
     /** The file the sorted list of problems is written to; empty when every component passes. */
@@ -94,13 +90,12 @@ abstract class DependencyLicenceCheck : DefaultTask() {
         appendLine()
         append(
             "An unknown licence name is resolved by an alias, a justified exception for exactly one artifact, or " +
-                "by replacing the dependency. Aliases and exceptions live in $POLICY_PATH, a governed path (D-31).",
+                "by replacing the dependency. Aliases and exceptions live in ${LicencePolicy.PATH}, a governed " +
+                "path (D-31).",
         )
     }
 
     private companion object {
-        const val POLICY_PATH = "governance/dependency-licences.json"
-
         // The purl qualifier the SBOM plugin adds to project dependencies of the same build and to nothing else.
         const val PROJECT_QUALIFIER = "?project_path="
     }
