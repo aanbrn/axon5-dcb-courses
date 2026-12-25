@@ -17,8 +17,8 @@ import org.testcontainers.utility.DockerImageName
  *
  * Reuse across JVMs is opt-in and local only: with `testcontainers.reuse.enable=true` in `~/.testcontainers.properties`
  * the container survives the JVM and the next test run, even in another module, attaches to it. CI never enables it, so
- * every CI run starts a fresh server. Sharing a server is safe because no test purges the store: every test creates its
- * own entities from fresh IDs, so its events never overlap another test's criteria (D-16).
+ * every CI run starts a fresh server. Sharing a server is safe because no test purges the store and every test follows
+ * the isolation rule of ADR-0010, so the events of one test never change the outcome of another.
  */
 object AxonServerEnvironment {
     private const val IMAGE_FAMILY = "docker.axoniq.io/axoniq/axonserver"
