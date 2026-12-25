@@ -190,7 +190,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Safe modification: Add every new command to `STATE_CHANGING_COMMANDS` and keep its result shape. `CommandOutcomesTest` fails when a contracts command is missing from the list or has the wrong shape.
 
 **CI guards gates by task name:**
-- Files: `.github/workflows/ci.yml:90-104`, `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:66-77,142`, `build-logic/src/main/kotlin/courses.licences.gradle.kts:29-38`
+- Files: `.github/workflows/ci.yml:90-104`, `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:66-77,142`, `build-logic/src/main/kotlin/courses.licences.gradle.kts:30-39`
 - Why fragile: CI names `checkDependencyLicences checkStaleSuppressions checkTestFixtures` on the command line, so that a lost gate fails with task-not-found. When no project has a task by the exact name, Gradle falls back to camel-case abbreviation matching. `checkStaleSuppressions` is a prefix of the per-source-set tasks `checkStaleSuppressions$suffix`. If the aggregate task disappeared, the name would be ambiguous, not missing. If exactly one per-source-set task remained, Gradle would silently run it alone. The guard also catches only a gate that is gone from every module. A gate removed from a single module goes unnoticed.
 - Safe modification: Add a root task that fails when any Kotlin module lacks one of the three gates. Alternatively, rename the per-source-set tasks so that their names do not extend the aggregate's name. Then correct the `ci.yml` comment, which promises task-not-found.
 - Test coverage: No test asserts that every Kotlin module registers the three gates.

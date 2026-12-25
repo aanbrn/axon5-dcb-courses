@@ -6,24 +6,23 @@ severity: minor
 files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/AskRulesCheck.kt:69-77
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ConfigPolicyCheck.kt:44-52
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/DependencyLicenceCheck.kt:46-54
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/NoticeCheck.kt:47-55
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/PrTemplateCheck.kt:52-60
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/DependencyLicenceCheck.kt:42-50
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/NoticeCheck.kt:45-53
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/PrTemplateCheck.kt:55-63
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/ToolingTableCheck.kt:49-57
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/testfixtures/TestFixturesCheck.kt:116-119
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/images/ImageReferenceCheck.kt:74-81
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/CheckDiagrams.kt:61-64
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/CheckDiagrams.kt:106-107
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/CheckDiagrams.kt:57-60
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/CheckDiagrams.kt:103-104
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/RenderDiagrams.kt:147-148
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:280-283
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt:277-280
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/AskRulesCheck.kt:126
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ConfigPolicyCheck.kt:76
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/DependencyLicenceCheck.kt:66
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/NoticeCheck.kt:67
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/PrTemplateCheck.kt:81
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/LicencePolicy.kt:114
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/daemonjvm/DaemonJvmConsistencyCheck.kt:60-61
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/qodana/QodanaProfileCheck.kt:98-99
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/DependencyLicenceCheck.kt:62
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/PrTemplateCheck.kt:84
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/LicencePolicy.kt:120
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/daemonjvm/DaemonJvmConsistencyCheck.kt:61-62
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/qodana/QodanaProfileCheck.kt:99-100
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/generatedfiles/GeneratedFileCheck.kt:50-51
 ---
 
@@ -31,15 +30,15 @@ files:
 
 Four small helpers are copied across the build-logic tasks, against question 2 of ADR-0029. ADR-0029 audit T-72.
 
-- Writing the task report: `AskRulesCheck.kt:69-77`, `ConfigPolicyCheck.kt:44-52`, `DependencyLicenceCheck.kt:46-54`,
-  `NoticeCheck.kt:47-55`, `PrTemplateCheck.kt:52-60`, `ToolingTableCheck.kt:49-57`, `TestFixturesCheck.kt:116-119`,
-  `ImageReferenceCheck.kt:78-81`, `diagrams/CheckDiagrams.kt:61-64`, `coverage/CoverageTiers.kt:280-283`.
-- The error text of a JSON read: `AskRulesCheck.kt:126`, `ConfigPolicyCheck.kt:76`, `DependencyLicenceCheck.kt:66`,
-  `NoticeCheck.kt:67`, `PrTemplateCheck.kt:81`, `LicencePolicy.kt:114`.
-- `existing(files, path)`, the one file of a file collection: `DaemonJvmConsistencyCheck.kt:60-61`,
-  `QodanaProfileCheck.kt:98-99`.
+- Writing the task report: `AskRulesCheck.kt:69-77`, `ConfigPolicyCheck.kt:44-52`, `DependencyLicenceCheck.kt:42-50`,
+  `NoticeCheck.kt:45-53`, `PrTemplateCheck.kt:55-63`, `ToolingTableCheck.kt:49-57`, `TestFixturesCheck.kt:116-119`,
+  `ImageReferenceCheck.kt:78-81`, `diagrams/CheckDiagrams.kt:57-60`, `coverage/CoverageTiers.kt:277-280`.
+- The error text of a JSON read: `AskRulesCheck.kt:126`, `ConfigPolicyCheck.kt:76`, `DependencyLicenceCheck.kt:62`,
+  `PrTemplateCheck.kt:84`, `LicencePolicy.kt:120`.
+- `existing(files, path)`, the one file of a file collection: `DaemonJvmConsistencyCheck.kt:61-62`,
+  `QodanaProfileCheck.kt:99-100`.
 - The repository-relative path: `GeneratedFileCheck.kt:50-51`, `ImageReferenceCheck.kt:74`,
-  `diagrams/CheckDiagrams.kt:106-107`, `diagrams/RenderDiagrams.kt:147-148`.
+  `diagrams/CheckDiagrams.kt:103-104`, `diagrams/RenderDiagrams.kt:147-148`.
 
 ## Solution
 
