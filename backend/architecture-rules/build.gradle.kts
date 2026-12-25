@@ -72,13 +72,7 @@ tasks.named<Test>("architectureTest") {
 // and writes below `docs/catalogues`. The pages are committed, and `CatalogueArchitectureTest` fails `check` when a
 // committed page differs from what the generator produces now, so this task is the fix command and is not a
 // dependency of `check`.
-//
-// The root directory through the isolated-projects view, the same way `courses.architecture-tests` reads root files.
-// Gradle still marks `Project.isolated` @Incubating; a Gradle upgrade that changes it fails this build in its Renovate
-// pull request.
-@Suppress("UnstableApiUsage") val rootDirectory: Directory = isolated.rootProject.projectDirectory
-
-val cataloguesDirectory: Directory = rootDirectory.dir("docs/catalogues")
+val cataloguesDirectory: Directory = layout.settingsDirectory.dir("docs/catalogues")
 
 tasks.register<JavaExec>("generateCatalogues") {
     group = "documentation"
@@ -86,13 +80,13 @@ tasks.register<JavaExec>("generateCatalogues") {
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "io.github.aanbrn.courses.architecture.catalogue.GenerateCataloguesKt"
     // Konsist finds the sources by walking up from the working directory to the repository root.
-    workingDir = rootDirectory.asFile
+    workingDir = layout.settingsDirectory.asFile
     args(cataloguesDirectory.asFile.path)
     // The generator reads the Kotlin sources of the backend and the requirement list that the business-rule
     // catalogue needs. The classpath of the generator itself is an input of the task already.
     inputs
         .files(
-            fileTree(rootDirectory) {
+            fileTree(layout.settingsDirectory) {
                 include("backend/**/src/**/*.kt", ".planning/REQUIREMENTS.md")
                 exclude("**/build/**")
             },
