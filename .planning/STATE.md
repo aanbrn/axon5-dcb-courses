@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-25T02:01:09.327Z"
+last_updated: "2026-12-25T03:23:09.448Z"
 last_activity: 2026-12-24
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: fab29c86b1eba374ded1c56ca51df21001a12c9c
+state_head: ba10b96d85771a587df4215e7373bb40483d2b7b
 progress:
   total_phases: 13
   completed_phases: 3
@@ -625,6 +625,7 @@ Recent decisions affecting current work:
 | 261225-9th | Give the pull request title rule one owner (ADR-0049) and a check in the governance job (work plan unit D7) | 2026-12-25 | 5b54aa5f | [261225-9th-pr-title-rule-one-owner-and-a-check](./quick/261225-9th-pr-title-rule-one-owner-and-a-check/) |
 | 261223-nj3 | Replace the hand-written Kotlin lexers with the compiler front end and share one stale-suppression manifest (work plan unit E3) | 2026-12-25 | 0fc5a2d7 | [261223-nj3-replace-the-kotlin-lexers-with-the-compi](./quick/261223-nj3-replace-the-kotlin-lexers-with-the-compi/) |
 | 367 | Record the volunteer for the fix of AxonFramework 5327 and the author's reply in UP-0002 | 2026-12-25 | fab29c86 | — |
+| 368 | Mark the finished units of the work plan done and update the Spring Boot wait | 2026-12-25 | ba10b96d | — |
 
 ## Deferred Items
 
