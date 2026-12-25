@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-24T16:39:19.378Z"
+last_updated: "2026-12-25T01:20:07.172Z"
 last_activity: 2026-12-24
 last_activity_desc: "Completed quick task 261215-8yf: Rework detekt PR 9993 (UP-0035) to the simplest fix and draft the reply to the maintainer"
-state_head: cde864f1126f3c4e953a6707c6a29639fb82fb7f
+state_head: 5b54aa5f16113a9733e867935a3bc29d59ec1e9b
 progress:
   total_phases: 13
   completed_phases: 3
@@ -621,6 +621,7 @@ Recent decisions affecting current work:
 | 359 | Record the GSD merges for #7107 and #7162 of 2026-12-24 in UP-0027 and UP-0031 | 2026-12-24 | f684018a | — |
 | 261224-uyu | Move the shell lexer out of ask-governed-merge.sh and wrap the worktree discovery of ask-governed-edit.sh (work plan unit D6) | 2026-12-24 | 08d7a30f | [261224-uyu-move-the-shell-lexer-out-of-ask-governed](./quick/261224-uyu-move-the-shell-lexer-out-of-ask-governed/) |
 | 261224-uh3 | Point the Renovate Maven lookups at the Maven Central mirror of ADR-0016 | 2026-12-24 | cde864f1 | [261224-uh3-point-the-renovate-maven-lookups-at-the-](./quick/261224-uh3-point-the-renovate-maven-lookups-at-the-/) |
+| 261225-9th | Give the pull request title rule one owner (ADR-0049) and a check in the governance job (work plan unit D7) | 2026-12-25 | 5b54aa5f | [261225-9th-pr-title-rule-one-owner-and-a-check](./quick/261225-9th-pr-title-rule-one-owner-and-a-check/) |
 
 ## Deferred Items
 
