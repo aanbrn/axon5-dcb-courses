@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.command.capture
 
+import io.github.aanbrn.courses.command.fixtures.ArrivalBarrier
 import io.github.aanbrn.courses.command.fixtures.CollectingDecisionRecorder
+import io.github.aanbrn.courses.command.fixtures.CommandServiceFixture
 import io.github.aanbrn.courses.command.fixtures.CommandServiceTestApplication
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentRejection
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
 import io.github.aanbrn.courses.contracts.events.StudentRegistered
+import io.github.aanbrn.courses.contracts.kernel.IdempotencyKey
+import io.github.aanbrn.courses.contracts.kernel.IdempotencyRejection
 import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.StudentName
 import io.github.aanbrn.courses.contracts.kernel.Tags
@@ -26,7 +30,8 @@ import org.junit.jupiter.api.Test
 
 /**
  * The core of the decision record: the position a decision's knowledge ends at, also when it appended nothing, and the
- * rejection code that reaches the record through the processing context.
+ * rejection code a command returns, which reaches the record of the attempt that rejected it through the processing
+ * context.
  *
  * The decisions run over an in-memory event store, with no container. The publisher persists the record core, so these
  * tests pin exactly the values it stores.
@@ -112,8 +117,55 @@ class DecisionRecordCoreTest {
         recorder.committed().single().rejectionCode shouldBe null
     }
 
-    private fun register(student: StudentId): RegisterStudentResult =
-        application.send(RegisterStudent(student, StudentName.of("Ada Lovelace")), RegisterStudentResult::class.java)
+    @Test
+    fun `a rejected registration records the code of its rejection`() {
+        val student = StudentId.random()
+        register(student) shouldBe RegisterStudentResult.Registered
+
+        register(student) shouldBe RegisterStudentResult.Rejected(RegisterStudentRejection.STUDENT_ALREADY_REGISTERED)
+
+        recorder.records.last().rejectionCode shouldBe REJECTION_CODE
+    }
+
+    @Test
+    fun `a key reused for another payload reaches the record as idempotency-key-reused`() {
+        val student = StudentId.random()
+        val key = IdempotencyKey.random()
+        register(student, "Ada", key) shouldBe RegisterStudentResult.Registered
+
+        register(student, "Grace", key) shouldBe
+            RegisterStudentResult.Rejected(IdempotencyRejection.IDEMPOTENCY_KEY_REUSED)
+
+        recorder.records.last().rejectionCode shouldBe "idempotency-key-reused"
+    }
+
+    @Test
+    fun `a rejection after a conflict is on the record of the retry and not on the record of the conflict`() {
+        application.close()
+        val barrier = ArrivalBarrier(parties = 2)
+        application = CommandServiceTestApplication.inMemory(recorder, appendBarrier = { barrier })
+        val registration = RegisterStudent(StudentId.random(), StudentName.of("Ada Lovelace"))
+
+        val results =
+            List(2) {
+                    application.commandGateway
+                        .send(registration, CommandServiceFixture.keyed())
+                        .resultAs(RegisterStudentResult::class.java)
+                }
+                .map { it.get(TIMEOUT_SECONDS, TimeUnit.SECONDS) }
+
+        results.count { it == RegisterStudentResult.Registered } shouldBe 1
+        (val commandId, val rejectionCode) = recorder.conflicts().single()
+        rejectionCode shouldBe null
+        recorder.ofCommand(commandId.orEmpty()).single { it.attempt == 2 }.rejectionCode shouldBe REJECTION_CODE
+    }
+
+    private fun register(
+        student: StudentId,
+        name: String = "Ada Lovelace",
+        key: IdempotencyKey = IdempotencyKey.random(),
+    ): RegisterStudentResult =
+        application.send(RegisterStudent(student, StudentName.of(name)), RegisterStudentResult::class.java, key)
 
     /** Runs a decision that only sources the events of [student] [sourceCalls] times and appends nothing. */
     private fun decide(

@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-25"
 decision-makers: ["repository author (decisions D-01 to D-06 of phase 03)"]
 ---
 
@@ -142,8 +142,8 @@ The type restriction in the criteria of the decision models (`andBeingOneOfTypes
 - `DecisionRecordPublisherTest` checks, over an in-memory store, that a committed registration publishes one record with
   its outcome, attempt and appended event, that a published record is invisible to a domain criterion, that a full queue
   drops and counts without blocking, that a failed publish is counted, and that no record carries event content.
-  `DecisionRecordCoreTest` pins the knowledge marker and the rejection code, and `DecisionReferenceTest` pins the
-  metadata reference and the code of a reused key.
+  `DecisionRecordCoreTest` pins the knowledge marker and the rejection code, the codes of a reused key and of a retried
+  attempt included, and `DecisionReferenceTest` pins the metadata reference.
 - `DecisionRecordIntegrationTest` runs on a real Axon Server in the `integrationTest` suite. It reads the records of a
   committed, a rejected and a conflicting attempt from the journal under the `decision` tag, shows that no course or
   student criterion returns a record, and pins the reconstruction convention `token <= knowledgeMarker`.
@@ -221,3 +221,5 @@ The type restriction in the criteria of the decision models (`andBeingOneOfTypes
 - The update of 2026-12-16 (quick task 261216-k8x) changed no decision. The bullet Type restriction is now one sentence
   that names the type restriction as the narrow-boundary rule of ADR-0026, which owns it, so that this record states
   only its own decision (ADR-0029).
+- The update of 2026-12-25 (quick task 261225-usm) changed no decision. The Confirmation follows the cases of the
+  rejection code, which moved from `DecisionReferenceTest` to `DecisionRecordCoreTest`.
