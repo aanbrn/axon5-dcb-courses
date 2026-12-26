@@ -398,12 +398,14 @@ in the root package.
   `QodanaConfigurationCheck`, `DaemonJvmConsistencyCheck`, `VerifyFormatterBinary` and `VerifyNodeVersion`.
   Depends on E4-E11. Size S (wide). Label. Qodana. ~0.6M.
 
-**E13. Quick (2 todos, same scripts): Reduce scripts/doctor.sh and remove the shellcheck disables**
+**E13. Quick (2 todos, same scripts): Reduce scripts/doctor.sh and remove the shellcheck disables** — done on
+2026-12-26: quick task 261226-v8e
 
 - Todos: "Reduce scripts/doctor.sh to environment checks without internal copies", "Remove the shellcheck disable
   comments from the repository scripts".
-- Files: `scripts/doctor.sh`, `scripts/test-doctor.sh`, `scripts/test-lint.sh`, `scripts/qodana.sh:61-70` (shared
-  `sha256_of`), `scripts/lib/gsd.sh`. Ask the author about a lint check that rejects new `shellcheck disable`.
+- Files: `scripts/doctor.sh`, `scripts/lib/sha256.sh`, `scripts/lib/usage.sed`, `scripts/qodana.sh`, `scripts/lint.sh`,
+  `scripts/github-settings.sh`, `scripts/lint/harness.sh`, `scripts/test-doctor.sh`, `scripts/test-qodana.sh`,
+  `governance/governed-paths.txt`. Ask the author about a lint check that rejects new `shellcheck disable`.
 - Depends on C1 (skill tracking), E7 (upstream reminder), D4 (GSD helper). Size M+S. Label. ~0.7M.
 
 ### Stage F. ADRs and pages for people
