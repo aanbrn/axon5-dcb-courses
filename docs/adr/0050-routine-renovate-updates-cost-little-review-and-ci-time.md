@@ -14,8 +14,9 @@ decision-makers:
 
 From 2026-12-16 to 2026-12-25, 30 merged pull requests of this repository moved the version of `npm:renovate` in
 `mise.toml`, up to six in a day, and 25 of them were for this tool alone. Each one ran CI, and 13 were minor updates,
-which waited for a person. Yet the tool only validates `renovate.json5`, in the Lint job and on a developer machine. The
-hosted Renovate, which opens the pull requests, does not use it.
+which waited for a person. Yet the tool only checks `renovate.json5`: it validates the file in the Lint job and on a
+developer machine, and proves a change of it in local dry runs. The hosted Renovate, which opens the pull requests, does
+not use it.
 
 Such an update is routine: when it breaks something, a required check fails, so reading it first gains little. D-12 of
 phase 01 already let three kinds of routine updates merge themselves, the patch updates of `npm:renovate` among them.
@@ -58,7 +59,10 @@ still wait ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)), and so does
 
 ### Consequences
 
-- Good, because no person merges a minor update of Renovate any more.
+- Good, because a minor update of Renovate needs no person as long as it changes nothing but versions.
+- Bad, because a minor update that adds packages to the lock file of the tool, or drops some, changes more than versions
+  there, so it still waits for the `governance-approved` label
+  ([ADR-0041](0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md)).
 - Good, because at most four pull requests of `npm:renovate` a night, by the release times of December 2026, replace up
   to six a day.
 - Bad, because a pull request of `npm:renovate` that is still open when `main` moves outside the window waits for the
