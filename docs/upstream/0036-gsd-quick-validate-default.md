@@ -299,8 +299,8 @@ The author approved the diff, the contract, the title and the body on 2026-12-26
 
 | Commit       | Content                                                                                           |
 | ------------ | ------------------------------------------------------------------------------------------------- |
-| `f965ef27b1` | The tests, which fail without the change                                                          |
-| `d5c1366e08` | The key, the flag, the rule and both workflows, with the two trailers that explain why these grow |
+| `f965ef27b5` | The tests, which fail without the change                                                          |
+| `d5c1366e07` | The key, the flag, the rule and both workflows, with the two trailers that explain why these grow |
 | `98f6617014` | The documentation, the help, `CONTEXT.md`, the changeset and the generated files                  |
 | `f0ce9ca81a` | The number of the pull request in the changeset, after the publication                            |
 
@@ -318,16 +318,18 @@ The design in short:
 
 The overlap with the open pull requests, read on 2026-12-26:
 
-- [#6653](https://github.com/open-gsd/gsd-core/pull/6653) at `e54d973575` makes a batch store its modes when it is
-  created and use them on every resume. A trial merge conflicts in 19 files, because that branch stands on an older
-  `next`; before the last four commits of `next` it was eight. When #6653 merges first, the rebase passes the result of
-  `quickRunModes` to its stored modes and changes the sentences that say that a resumed batch uses its own flags only.
+- [#6653](https://github.com/open-gsd/gsd-core/pull/6653) at `8b339fed72` makes a batch store its modes when it is
+  created and use them on every resume. A trial merge of the two branches conflicts in 13 files. When #6653 merges
+  first, the rebase passes the result of `quickRunModes` to its stored modes and changes the sentences that say that a
+  resumed batch uses its own flags only.
 - [#7070](https://github.com/open-gsd/gsd-core/pull/7070) at `ab1ec5f59c` changes other functions of `src/init.cts`. Its
   conflicts come from its own older base and the generated files.
 
 The checks:
 
-- Without the change, 45 test cases in six files fail on the test commit. None fails with it.
+- Without the change, 47 test cases in seven files fail on the test commit. None fails with it. Two of them, in
+  `tests/no-bare-gsd-tools-command-position.test.cjs`, fail only until the documentation commit, because the test commit
+  already moves the line number of an allowed text.
 - `npm run lint:ci` passed.
 - The changeset lint and the documentation lint pass with the number of the pull request in the changeset.
 - The full suite in a `node:24` container with `jq`, `GSD_EMITTED_BASE` at the base above, in two halves: 83,669 tests,
@@ -356,12 +358,15 @@ The reviews before publication, every finding with its answer:
     runs did the checks with the key alone.
   - _The two how-to guides link to each other and repeat the rule._ That is how the documentation of GSD is laid out.
   - _The exception for the init line in the guard is redundant._ Wrong: the test fails without it.
+  - _No test notices a workflow that ignores `modes`._ True. That step is an instruction to the agent, not code, and
+    `CONTRIBUTING.md` of the target ("Prohibited: Source-Grep Tests") forbids a test that only looks for a text. The
+    real runs above show that the agent follows it.
 - **Reader passes of the body, a fresh agent and Codex, three rounds.** Accepted: the text says each thing once, the
   implementation starts with its idea, the three review points name their kind, and #6653 is explained. Kept: the
   checklist of the template and the list of tests, which the template asks for.
 - **Local CodeRabbit review:** the section above.
 
-The published text, read back on 2026-12-26 and identical:
+The published text, read back on 2026-12-26 and identical except for the padding of a table:
 
 Title: enhance(#7297): validate quick tasks by default through a project key
 
@@ -475,5 +480,5 @@ _Prepared with an AI coding agent; I reviewed and approved the text before posti
 What is left:
 
 - The check `Reviewed or maintainer` fails until a maintainer approves the pull request.
-- GSD closes a pull request whose requested changes get no answer for more than five days.
+- When the maintainer requests changes, answer in time: gate 5 of `contribute-to-gsd-core`.
 - When #6653 merges first, this branch needs the rebase described above.
