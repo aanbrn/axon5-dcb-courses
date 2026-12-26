@@ -13,7 +13,7 @@ import io.github.aanbrn.courses.buildlogic.images.ComposeVersions
 import io.github.aanbrn.courses.buildlogic.images.ImageReferenceCheck
 import io.github.aanbrn.courses.buildlogic.licences.LicencePolicy
 import io.github.aanbrn.courses.buildlogic.licences.NoticeCheck
-import io.github.aanbrn.courses.buildlogic.qodana.QodanaProfileCheck
+import io.github.aanbrn.courses.buildlogic.qodana.QodanaConfigurationCheck
 import org.gradle.api.artifacts.VersionCatalogsExtension
 
 // Repository governance checks (D-13): cacheable build-logic tasks wired into `check`, so a local
@@ -214,8 +214,8 @@ val buildOutput =
 // inspection may be switched off, and qodana.yaml may exclude nothing but the build output and .editorconfig. This
 // block is the policy; an edit to one of the three files that it does not mirror fails the build. Axon annotations are
 // covered by the pinned Axon Framework plugin and must never become an entry point.
-val checkQodanaProfile =
-    tasks.register<QodanaProfileCheck>("checkQodanaProfile") {
+val checkQodanaConfiguration =
+    tasks.register<QodanaConfigurationCheck>("checkQodanaConfiguration") {
         group = "verification"
         description =
             "Fails when the Qodana profile, entry-point list or qodana.yaml exclude list deviates from the policy of " +
@@ -246,7 +246,7 @@ val checkQodanaProfile =
                 "EditorConfigOptionRedundancy" to listOf(".editorconfig"),
             ),
         )
-        report.set(reports.map { it.file("qodana-profile.txt") })
+        report.set(reports.map { it.file("qodana-configuration.txt") })
     }
 
 tasks.named("check") {
@@ -262,6 +262,6 @@ tasks.named("check") {
         checkNotice,
         checkUpstreamRecords,
         checkAdrs,
-        checkQodanaProfile,
+        checkQodanaConfiguration,
     )
 }

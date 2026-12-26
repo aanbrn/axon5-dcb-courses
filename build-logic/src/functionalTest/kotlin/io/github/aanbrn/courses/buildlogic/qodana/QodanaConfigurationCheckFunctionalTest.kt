@@ -14,10 +14,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * Proves `checkQodanaProfile` pins the committed Qodana profile, entry-point list and `qodana.yaml` exclude list to the
- * ADR-0018 policy, and the build directories of the exclude list to the projects and included builds.
+ * Proves `checkQodanaConfiguration` pins the committed Qodana profile, entry-point list and `qodana.yaml` exclude list
+ * to the ADR-0018 policy, and the build directories of the exclude list to the projects and included builds.
  */
-class QodanaProfileCheckFunctionalTest {
+class QodanaConfigurationCheckFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
     private val fixture by lazy { GradleFixture.governance(projectDir) }
@@ -67,13 +67,14 @@ class QodanaProfileCheckFunctionalTest {
         fixture.file(path, current.replace(from, to))
     }
 
-    private fun failureOutput(): String = fixture.runAndFail("checkQodanaProfile").output
+    private fun failureOutput(): String = fixture.runAndFail("checkQodanaConfiguration").output
 
     @Test
     fun `the committed files pass`() {
         committedFiles()
 
-        fixture.run("checkQodanaProfile").task(":checkQodanaProfile")?.outcome shouldBeIn GradleFixture.PASSED
+        fixture.run("checkQodanaConfiguration").task(":checkQodanaConfiguration")?.outcome shouldBeIn
+            GradleFixture.PASSED
     }
 
     @Test
@@ -414,7 +415,8 @@ class QodanaProfileCheckFunctionalTest {
         failureOutput() shouldContain "exclude `All` must cover `backend/orders/build`"
 
         mutate(config, "      - build\n", "      - build\n      - backend/orders/build\n")
-        fixture.run("checkQodanaProfile").task(":checkQodanaProfile")?.outcome shouldBeIn GradleFixture.PASSED
+        fixture.run("checkQodanaConfiguration").task(":checkQodanaConfiguration")?.outcome shouldBeIn
+            GradleFixture.PASSED
     }
 
     @Test
@@ -497,9 +499,9 @@ class QodanaProfileCheckFunctionalTest {
     @Test
     fun `a second run with unchanged inputs is up to date and a later mutation is still caught`() {
         committedFiles()
-        fixture.run("checkQodanaProfile")
+        fixture.run("checkQodanaConfiguration")
 
-        val second = fixture.run("checkQodanaProfile").task(":checkQodanaProfile")?.outcome
+        val second = fixture.run("checkQodanaConfiguration").task(":checkQodanaConfiguration")?.outcome
 
         withClue("second run outcome") {
             listOf(TaskOutcome.UP_TO_DATE, TaskOutcome.FROM_CACHE) shouldContain second
