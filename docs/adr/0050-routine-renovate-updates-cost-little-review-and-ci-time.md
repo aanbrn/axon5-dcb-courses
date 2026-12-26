@@ -53,7 +53,8 @@ still wait ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)), and so does
 ([ADR-0045](0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md)).
 
 mise [numbers its releases by date](https://mise.jdx.dev/contributing.html), `YYYY.M.PATCH`, so a patch update stays
-within one month, and the first release of a month or a year waits for a person.
+within one month. The first release of a month is a minor update and the first of a year a major one, so both wait for a
+person, with the one exception that Consequences names.
 
 **CI time.** Renovate opens, updates and rebases the pull requests of `npm:renovate`, major updates included, only from
 18:00 to 22:59 UTC and on a branch of their own:
