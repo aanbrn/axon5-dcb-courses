@@ -41,6 +41,8 @@ record or the issue that prompted it.
 - When a defect might be intentional and nothing proves either way, the issue goes first, framed as a question with the
   verified inconsistencies. The fix pull request waits for the maintainers' answer, and the record's pull request plan
   opens with that gate. Reason: UP-0018 on 2026-11-29.
+- Load the skill of the project, `contribute-to-<project>`, when there is one, for a lone issue or comment too. It says
+  what the project expects.
 - CLA or DCO: find out whether the project requires a Contributor License Agreement (CLA) or a DCO sign-off and include
   that step in the plan of every pull request. The skill of the project holds the answer.
 
@@ -81,10 +83,10 @@ explains or verifies promised behaviour.
   of a fix, bullet Behaves as core).
 - Ask the author before adding behaviour that the brief did not ask for.
 - Collapse characterisation tests into compact table-driven ones.
-- The body holds the problem, the solution, the migration, one paragraph on the alternative and the verification. Its
-  first paragraph says what a user of the project gains. Each part opens with its top level before its details, the
-  detail tree of `writing-for-readers`. Reason: UP-0035 on 2026-12-14, whose Solution, Behavior change and Verification
-  sections read clearly only after that rewrite.
+- The body follows the form of the target, such as its pull request template, on the terms of ADR-0030 (part Pull
+  requests). Its first paragraph says what a user of the project gains. The detail tree of `writing-for-readers` says
+  how deep it goes and when it gets sections. Typical ones are the problem, the solution, the migration, the
+  alternative and the verification. Reason: author decision of 2026-12-26.
 - The scope of a fix follows ADR-0030 (part The contract of a fix, bullet Scope of a fix).
 
 Reason: the UP-0004 resolver grew to about 1900 lines, 47 tests and a body of 1100 words by 2026-12-08, mostly through

@@ -26,16 +26,16 @@ none of them asks whether a reader knows after the first paragraph what the text
   the mechanism; Behavior change a one-sentence summary, then the cases grouped by where a version is set; Verification
   the three ways of checking, then one labelled list for each. Reason: UP-0035, section Pull request draft, 2026-12-14.
 
-Two texts that work. The README lead opens with two students who press Subscribe for the last free seat, goes through
-what an Axon Framework 4 reader knows and where it breaks, and names DCB only when the story needs it. Forum topic 6865
-(UP-0032) says why the answer was needed, gives the root problem in one paragraph, groups the cases by meaning and ends
-with one clear question.
+Two texts whose order works. The README lead opens with two students who press Subscribe for the last free seat, goes
+through what an Axon Framework 4 reader knows and where it breaks, and names DCB only when the story needs it. Forum
+topic 6865 (UP-0032) says why the answer was needed, gives the root problem in one paragraph, groups the cases by
+meaning and ends with one clear question.
 
 ## Before drafting
 
 Write one line for yourself, not into the text: who reads, what they already know, why they read and what they will ask
 first. Then list the facts the reader needs, and write from that list, not from the order of the work. Before the first
-sentence of the text, sketch the detail tree from that list: the top level, and under each point its next level (point 6
+sentence of the text, sketch the detail tree from that list: the top level, and for a complex problem the next (point 6
 of the pattern). When the reader's first question has no answer yet, such as when and how often a user meets a problem
 through the public entry points of a project, find it out first (for a defect, a check through those entry points)
 instead of drafting around the gap. Reason: the first version of AxonIQ/AxonFramework#5379 could not say who meets the
@@ -56,11 +56,18 @@ Framework 4 aggregates, and the author who decides between options.
 5. Length is not the measure; completeness and clarity of the meaning are. An addition that makes the meaning fuller or
    clearer for the reader belongs even when the text grows, as the full scope did in topic 6865. An addition that only
    proves what the reader already accepts, or retells how the work was done, does not.
-6. Lay out the detail as a tree, from general to specific: the detail tree. A reader holds about 5-7 details at once,
-   so the text, and every section of it, opens with its top level of about 5-7 points, then goes one level down, again
-   about 5-7 points per step, and so on down the tree. A longer list splits into labelled groups, each label a point of
-   the level above. The count measures attention: it limits the points at one level, never the length of the text,
-   which point 5 leaves to the meaning.
+6. Lay out the detail as a tree, from general to specific: the detail tree. A reader holds about 5-7 details at once, so
+   the text, and every section of it, opens with its top level of about 5-7 points and, where the problem needs it, goes
+   one level down, again about 5-7 points per step, and so on down the tree. A longer list splits into labelled groups,
+   each label a point of the level above. The count measures attention: it limits the points at one level, never the
+   length of the text, which point 5 leaves to the meaning.
+
+   How deep the tree goes follows from the problem. One level is enough to explain a simple problem, so the text ends
+   there, without headings. When the problem is complex and its explanation does not fit into one section on which the
+   reader can keep the focus, the text unfolds step by step from general to specific, and every part, the problem
+   included, stands under a heading of its own. A form that the text follows, such as an issue template, keeps its
+   headings in both cases. Reason: on 2026-12-26 the author found the structured draft of a pull request body redundant
+   for a simple change and preferred it for a complex one.
 
 ## By kind of text
 
@@ -69,8 +76,8 @@ Framework 4 aggregates, and the author who decides between options.
 - README or documentation page: choose the kind of page first (tutorial, how-to, reference or explanation, as Diataxis
   names them) and do not mix them. The README lead is an explanation that opens with a scene.
 
-Issues, topics and replies are read in order, while site pages and long ADRs are skimmed. Only the skimmed texts need
-headings that answer the reader's questions.
+Issues, topics and replies are read in order, while site pages and long ADRs are skimmed. Only the headings of the
+skimmed texts need to answer the reader's questions.
 
 ## Check before showing a draft
 
@@ -85,7 +92,9 @@ anyone sees the draft.
 5. Does every addition make the meaning fuller or clearer, and would the reader miss nothing that was cut?
 6. Is every term known to the reader or explained where it first appears?
 7. Does the text, and every section of it, give its top level before any detail, with about 5-7 points per level, and
-   does every longer list come in labelled groups (the detail tree)?
+   does every longer list come in labelled groups (the detail tree)? Does a text on a simple problem stop after one
+   level, without headings of its own? Does one whose explanation does not fit into one section on which the reader can
+   keep the focus unfold step by step, with every part under a heading?
 
 ## Reader pass in the reviews
 
