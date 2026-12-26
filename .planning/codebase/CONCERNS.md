@@ -185,9 +185,9 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Test coverage: `DecisionRecordPublisherTest` covers a full queue and failed appends. `DecisionRecordPublisherEdgesTest:63` covers records offered after close. Neither has a case for records still queued when the worker is interrupted.
 
 **Restoring idempotent outcomes by reflection:**
-- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/CommandOutcomes.kt:23-29,66-101`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/IdempotencyInterceptor.kt:104-131`
+- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/CommandOutcomes.kt:48-81`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/StateChangingCommands.kt`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/IdempotencyInterceptor.kt:104-131`
 - Why fragile: Replayed results are built with kotlin-reflect from the sealed result type. That type must have exactly one `object` success and one case whose only parameter is a `RejectionCode`. If a result's success carried a payload, such as a created ID, the first resend would fail at runtime rather than at compile time. `STATE_CHANGING_COMMANDS` is a hand-maintained list.
-- Safe modification: Add every new command to `STATE_CHANGING_COMMANDS` and keep its result shape. `CommandOutcomesTest` fails when a contracts command is missing from the list or has the wrong shape.
+- Safe modification: Add every new command to `STATE_CHANGING_COMMANDS` and keep its result shape. `StateChangingCommandsTest` fails when a contracts command is missing from the list. `CommandContractArchitectureTest` fails when a `*Result` type is not a sealed interface of one `data object` and one `data class Rejected` that implements `Rejection`, but it does not count the parameters of `Rejected`, so keep the code as the only one yourself.
 
 **CI guards gates by task name:**
 - Files: `.github/workflows/ci.yml:90-104`, `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:64-75,180`, `build-logic/src/main/kotlin/courses.licences.gradle.kts:25-34`
