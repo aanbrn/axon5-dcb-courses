@@ -13,11 +13,11 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * Proves `checkClaudeAskRules` keeps the Claude Code ask rules in `.claude/settings.json` in sync with the governed
- * paths: one `Edit(/<path>)` rule per path, plus `Bash(*config-set*)`. Every fixture also registers the governance
- * hooks, which `AskRulesCheckHooksFunctionalTest` covers.
+ * Proves `checkClaudeGovernanceSettings` keeps the Claude Code ask rules in `.claude/settings.json` in sync with the
+ * governed paths: one `Edit(/<path>)` rule per path, plus `Bash(*config-set*)`. Every fixture also registers the
+ * governance hooks, which `ClaudeSettingsGovernanceCheckHooksFunctionalTest` covers.
  */
-class AskRulesCheckFunctionalTest {
+class ClaudeSettingsGovernanceCheckFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
     private fun fixture(
@@ -120,7 +120,7 @@ class AskRulesCheckFunctionalTest {
     }
 
     private companion object {
-        const val TASK = "checkClaudeAskRules"
+        const val TASK = "checkClaudeGovernanceSettings"
         const val CONFIG_SET = CONFIG_SET_RULE
 
         val GOVERNED =

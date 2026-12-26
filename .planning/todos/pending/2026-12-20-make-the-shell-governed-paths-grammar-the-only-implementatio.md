@@ -14,15 +14,15 @@ files:
 
 The grammar of `governance/governed-paths.txt` is implemented twice: in `scripts/governance/governed-paths.sh:9-19`,
 which the hooks and `check-pr.sh` use, and in `GovernedPaths.kt` of build-logic (`:7-9`, `:46-48`), which
-`AskRulesCheck` uses; twin tests and a review rule keep them equal. The list header restates the grammar
+`ClaudeSettingsGovernanceCheck` uses; twin tests and a review rule keep them equal. The list header restates the grammar
 (`governance/governed-paths.txt:10-15`). This breaks question 2 of ADR-0029. ADR-0029 audit T-41.
 
 ## Solution
 
-The author decided on 2026-12-20: one implementation, the shell one; the Gradle check runs it. `AskRulesCheck` (or its
-renamed task) launches `governed-paths.sh` through the `ExecutableOnPath` value source with the file as a task input,
+The author decided on 2026-12-20: one implementation, the shell one; the Gradle check runs it. `ClaudeSettingsGovernanceCheck`
+launches `governed-paths.sh` through the `ExecutableOnPath` value source with the file as a task input,
 and `GovernedPaths.kt` and its twin tests go. The list header and the task KDoc cite the shell file.
 
-Verification: `./gradlew :build-logic:functionalTest` for the ask-rules cases and `check` with the configuration cache;
+Verification: `./gradlew :build-logic:functionalTest` for the cases of `checkClaudeGovernanceSettings` and `check` with the configuration cache;
 the shell test of `governed-paths.sh`; `mise x -- scripts/lint.sh`. Governed paths: the pull request needs the label.
 Size M.

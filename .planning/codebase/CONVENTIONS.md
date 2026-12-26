@@ -140,9 +140,9 @@ the checks that enforce a rule are named where they exist.
   (`backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionRecordPublisher.kt`)
 - No source or script suppresses a Kotlin compiler diagnostic (`CompilerSuppressionArchitectureTest.kt`), and no
   build-logic source suppresses a detekt rule (`BuildLogicDetektSuppressionArchitectureTest.kt`). The only allowed
-  suppression in Gradle scripts is `@Suppress("UnstableApiUsage")` on incubating Gradle APIs (JVM Test Suites,
-  `Project.isolated`), with a comment that explains why (`courses.test-suites.gradle.kts`,
-  `backend/architecture-rules/build.gradle.kts`).
+  suppression in Gradle scripts is `@Suppress("UnstableApiUsage")` on incubating Gradle APIs, with a comment that
+  explains why: the JVM Test Suites (`courses.test-suites.gradle.kts`) and the repositories block
+  (`courses.settings.settings.gradle.kts`).
 - A detekt suppression that no longer silences a finding fails `checkStaleSuppressions`
   (`courses.kotlin-library.gradle.kts`, `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionCheck.kt`).
 - Never use `!!`. Use `checkNotNull(x) { "message" }` or `requireNotNull(...)` with a message instead. No production
@@ -394,13 +394,13 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
   `io.github.aanbrn.courses.buildlogic` named after their one concern; the root package keeps only helpers that several
   packages or plugins share (ADR-0029). A new or moved file that holds a governance check, or a helper that such a check
   relies on, gets its own entry in `governance/governed-paths.txt` and its ask rule in `.claude/settings.json`, unless
-  a package entry already covers it (ADR-0041 owns the scope of the list, `checkClaudeAskRules` pairs entries and
-  rules).
+  a package entry already covers it (ADR-0041 owns the scope of the list, `checkClaudeGovernanceSettings` pairs entries
+  and rules).
 - A task class is `@CacheableTask abstract class X : DefaultTask()` with abstract `Property` inputs annotated
   `@get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE)`, an `@get:OutputFile` report, and one `@TaskAction`
   (`NoticeCheck.kt`).
 - Register tasks lazily (`tasks.register`, `tasks.named`, `configureEach`), and read root files through
-  `isolated.rootProject.projectDirectory` so the build stays isolated-projects safe.
+  `layout.settingsDirectory` so the build stays isolated-projects safe.
 - Read the catalog in a precompiled script plugin through `val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()`
   (`UPSTREAM: UP-0008`).
 - Launch every external program by the absolute path that the `ExecutableOnPath` value source resolves over
@@ -446,6 +446,7 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
   constants as the tool's own configuration (`CoverageTiers` feeds the Kover rules and `checkCoverageTiers`), so the two
   enforcers cannot drift apart
   (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt`,
+  `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiersCheck.kt`,
   `build-logic/src/main/kotlin/courses.coverage.gradle.kts`).
 
 **Shell scripts:**

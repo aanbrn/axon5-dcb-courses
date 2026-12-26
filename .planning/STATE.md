@@ -159,7 +159,6 @@ Recent decisions affecting current work:
 - [2026-12-19] [planning] Close the milestone with archive-quick — [todo file](.planning/todos/pending/2026-12-19-close-the-milestone-with-archive-quick.md)
 - [2026-12-19] [docs] Review the reference appendices of ADR-0035, ADR-0033 and ADR-0018 — [todo file](.planning/todos/pending/2026-12-19-review-the-reference-appendices-of-adr-0035-0033-and-0018.md)
 - [2026-12-20] [ci] Cite ADR-0041 in governance/governed-paths.txt and drop its consumer list — [todo file](.planning/todos/pending/2026-12-20-cite-adr-0041-in-governance-governed-paths-txt-and-drop-its.md)
-- [2026-12-20] [tooling] Declare one repositoryRoot extension for the convention plugins — [todo file](.planning/todos/pending/2026-12-20-declare-one-repositoryroot-extension-for-the-convention-plug.md)
 - [2026-12-20] [ci] Derive the Qodana module directories from the settings project list — [todo file](.planning/todos/pending/2026-12-20-derive-the-qodana-module-directories-from-the-settings-proje.md)
 - [2026-12-20] [docs] Document the CI secrets and how to rotate them — [todo file](.planning/todos/pending/2026-12-20-document-the-ci-secrets-and-how-to-rotate-them.md)
 - [2026-12-20] [ci] Drop the page and skill pointers from the Kotlin backend skills pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-page-and-skill-pointers-from-the-kotlin-backend-ski.md)
@@ -190,13 +189,11 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
 - [2026-12-20] [ci] Move the settings-schema pin check out of scripts/qodana.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-settings-schema-pin-check-out-of-scripts-qodana-sh.md)
 - [2026-12-20] [docs] Move the two amendments of ADR-0010 to their owners — [todo file](.planning/todos/pending/2026-12-20-move-the-two-amendments-of-adr-0010-to-their-owners.md)
-- [2026-12-20] [tooling] Reduce CoverageTiers.kt to the coverage policy — [todo file](.planning/todos/pending/2026-12-20-reduce-coveragetiers-kt-to-the-coverage-policy.md)
 - [2026-12-20] [tooling] Reduce scripts/doctor.sh to environment checks without internal copies — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-doctor-sh-to-environment-checks-without-inter.md)
 - [2026-12-20] [planning] Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR — [todo file](.planning/todos/pending/2026-12-20-reduce-the-key-decision-rows-of-planning-project-md-to-decis.md)
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Register the decision recorder through one function — [todo file](.planning/todos/pending/2026-12-20-register-the-decision-recorder-through-one-function.md)
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
-- [2026-12-20] [tooling] Rename checkClaudeAskRules and cut hook behaviour from GovernanceHooks KDoc — [todo file](.planning/todos/pending/2026-12-20-rename-checkclaudeaskrules-and-cut-hook-behaviour-from-gover.md)
 - [2026-12-20] [tooling] Rename courses.kotlin-library to courses.kotlin-jvm and move its gates out — [todo file](.planning/todos/pending/2026-12-20-rename-courses-kotlin-library-to-courses-kotlin-jvm-and-move.md)
 - [2026-12-20] [docs] Rename docs/performance.md to docs/build-performance.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-performance-md-to-docs-build-performance-md.md)
 - [2026-12-20] [docs] Rename docs/quick-start.md to docs/local-runtime.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-quick-start-md-to-docs-local-runtime-md.md)
@@ -208,7 +205,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [backend] Rename the subscribe and unsubscribe slice packages after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-slice-packages-after-th.md)
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
 - [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
-- [2026-12-20] [tooling] Share one numbered-record rule set between ADR and upstream checks — [todo file](.planning/todos/pending/2026-12-20-share-one-numbered-record-rule-set-between-adr-and-upstream.md)
 - [2026-12-20] [backend] Share the capture decoration order with AppendBarrier as a constant — [todo file](.planning/todos/pending/2026-12-20-share-the-capture-decoration-order-with-appendbarrier-as-a-c.md)
 - [2026-12-20] [docs] Split ADR-0004 into agent wiring, gates and review tooling — [todo file](.planning/todos/pending/2026-12-20-split-adr-0004-into-agent-wiring-gates-and-review-tooling.md)
 - [2026-12-20] [docs] Split ADR-0018 by decision, the settings schema into its own record — [todo file](.planning/todos/pending/2026-12-20-split-adr-0018-by-decision-the-settings-schema-into-its-own.md)
@@ -232,6 +228,7 @@ Recent decisions affecting current work:
 - [2026-12-24] [upstream] Check the GSD records whose fixes wait for a GSD release — [todo file](.planning/todos/pending/2026-12-24-check-the-gsd-records-whose-fixes-wait-for-a-gsd-release.md)
 - [2026-12-24] [upstream] Write down the Qodana procedure for upstream clones — [todo file](.planning/todos/pending/2026-12-24-write-down-the-qodana-procedure-for-upstream-clones.md)
 - [2026-12-25] [backend] Record the type of the original failure instead of CompletionException — [todo file](.planning/todos/pending/2026-12-25-record-the-type-of-the-original-failure-instead-of-completio.md)
+- [2026-12-26] [ci] Stop an interrupted write from failing the governed paths reader — [todo file](.planning/todos/pending/2026-12-26-stop-an-interrupted-write-from-failing-the-governed-paths-re.md)
 
 ### Blockers/Concerns
 
@@ -627,6 +624,10 @@ Recent decisions affecting current work:
 | 261225-qlf | Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests | 2026-12-25 | e98fc94d | [261225-qlf-repoint-the-copies-and-citations-that-qu](./quick/261225-qlf-repoint-the-copies-and-citations-that-qu/) |
 | 261225-umz | Enable the official AxonIQ contribution plugin, add the project skill contribute-to-axoniq and ask for a skill of each upstream project before its first pull request | 2026-12-25 | 4f39fa6b | [261225-umz-enable-the-official-axoniq-contribution-](./quick/261225-umz-enable-the-official-axoniq-contribution-/) |
 | 261225-usm | Give AttemptCounter its own file, type the failure of a decision record and specify its rejection code in one test class | 2026-12-25 | d46deb11 | [261225-usm-move-attemptcounter-to-its-own-file-type](./quick/261225-usm-move-attemptcounter-to-its-own-file-type/) |
+| 261225-usv | Reduce CoverageTiers.kt to the coverage policy and give the report reader, the measurement and the two tasks a file each | 2026-12-25 | 11bf4388 | .planning/quick/261225-usv-reduce-coveragetiers-kt-to-the-coverage-policy-coveragetiers |
+| 261225-usw | Share one set of numbered-record rules between the ADR and the upstream record checks and generate the upstream index in its own task | 2026-12-25 | bfff1b63 | .planning/quick/261225-usw-share-one-numbered-record-rule-set-between-the-adr-and-upstr |
+| 261225-usx | Read the repository root through layout.settingsDirectory in the build scripts instead of four copies of an incubating expression | 2026-12-25 | d9db5bc2 | .planning/quick/261225-usx-declare-one-repositoryroot-extension-for-the-convention-plug |
+| 261226-05f | Name the check of the Claude Code settings after all it checks and correct the texts that the build owner batch and the capture task made stale | 2026-12-26 | cb597ffe | [261226-05f-repoint-what-the-build-owner-batch-and-t](./quick/261226-05f-repoint-what-the-build-owner-batch-and-t/) |
 | 261226-14i | Give the npm:renovate tool a branch and a nightly window of its own, let its minor updates merge themselves and record the routine updates in ADR-0050 | 2026-12-26 | b3e65651 | [261226-14i-the-npm-renovate-tool-of-mise-toml-is-up](./quick/261226-14i-the-npm-renovate-tool-of-mise-toml-is-up/) |
 
 ## Deferred Items

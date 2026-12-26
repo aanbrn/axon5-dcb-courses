@@ -289,10 +289,11 @@ quick task 261221-tz3
 
 ### Stage E. Build logic
 
-**E1. Quick: Fix the flaky GeneratedFileCheck and AskRulesCheckHooks functional tests** — done on 2026-12-22: quick task 261222-nt3 did not reproduce the failures and runs every fixture build with `--no-watch-fs` as an unproven mitigation
+**E1. Quick: Fix the flaky GeneratedFileCheck and ClaudeSettingsGovernanceCheckHooks functional tests** — done on 2026-12-22: quick task 261222-nt3 did not reproduce the failures and runs every fixture build with `--no-watch-fs` as an unproven mitigation
 
-- Files: `build-logic/src/functionalTest/.../GeneratedFileCheckFunctionalTest.kt`, `AskRulesCheckHooksFunctionalTest.kt`,
-  possibly fixtures. First, because every later build-logic unit runs `functionalTest` and a flaky gate hides failures.
+- Files: `build-logic/src/functionalTest/.../GeneratedFileCheckFunctionalTest.kt`,
+  `ClaudeSettingsGovernanceCheckHooksFunctionalTest.kt`, possibly fixtures. First, because every later build-logic unit
+  runs `functionalTest` and a flaky gate hides failures.
 - Depends on D6 (stage order only). Size M (investigation). Qodana. ~0.7M.
 
 **E2. Quick: Split the build-logic packages by concern** — done on 2026-12-23: quick task 261223-axb moved the task
@@ -330,33 +331,35 @@ in the root package.
   "Write the test source globs of config/detekt/detekt.yml once" (probe of YAML anchors first).
 - Depends on E3 (StaleSuppressionCheck, catalog). Label. Qodana. ~2.05M.
 
-**E5. Batch (4 items)**
+**E5. Batch (4 items)** — done on 2026-12-26: quick batch 261225-usu (quick tasks 261225-usv, 261225-usw and
+261225-usx) and quick task 261226-05f, which did the rename and corrected the texts that the batch and G3 made stale
 
-- Items: "Reduce CoverageTiers.kt to the coverage policy" (`coverage/`, `courses.coverage.gradle.kts`); "Share one
-  numbered-record rule set between ADR and upstream checks" (M; `AdrCheck.kt`, `UpstreamRecordCheck.kt`,
-  `courses.governance.gradle.kts:184`); "Rename checkClaudeAskRules and cut hook behaviour from GovernanceHooks KDoc"
-  (`AskRulesCheck.kt`, `GovernanceHooks.kt`, verify-before-commit skill, map documents **[map]**); "Declare one
-  repositoryRoot extension for the convention plugins" (`courses.licences`, `courses.kotlin-library`,
-  `courses.architecture-tests`, `backend/architecture-rules/build.gradle.kts`).
-- Depends on E4 (parseSecurely), E1 (AskRulesCheckHooks test). Label. Qodana. ~1.3M.
+- Items: "Reduce CoverageTiers.kt to the coverage policy" (`coverage/`, `courses.coverage.gradle.kts`); the ADR check
+  and the upstream record check share the rule set in `NumberedRecordRules.kt`; the check of `.claude/settings.json` is
+  `checkClaudeGovernanceSettings` (`ClaudeSettingsGovernanceCheck.kt`), and the KDoc of `GovernanceHooks.kt` leaves the
+  hook behaviour to ADR-0015; the convention plugins take the repository root from `layout.settingsDirectory`
+  (`courses.licences`, `courses.kotlin-library`, `courses.architecture-tests`,
+  `backend/architecture-rules/build.gradle.kts`).
+- Depends on E4 (parseSecurely), E1 (ClaudeSettingsGovernanceCheckHooks test). Label. Qodana. ~1.3M.
 
 **E6. Quick: Derive the Qodana module directories from the settings project list**
 
-- Files: `qodana.yaml`, `courses.governance.gradle.kts:188-238`, `QodanaProfileCheck.kt` → `QodanaConfigurationCheck`,
+- Files: `qodana.yaml`, `courses.governance.gradle.kts:201-251`, `QodanaProfileCheck.kt` → `QodanaConfigurationCheck`,
   its functional test, callers of the task name. Depends on E5 (same plugin file). Before G12, so the module split edits
   one list. Size M. Label. Qodana. ~0.6M.
 
 **E7. Quick: Make checkUpstreamRecords the one owner of the upstream marker rule**
 
-- Files: `UpstreamRecordCheck.kt` (report), `scripts/doctor.sh:963-998`, `scripts/upstream/changed-dependencies.sh` and
-  tests. Depends on E5 (numbered-record rules). Size M. Label. Qodana. ~0.6M.
+- Files: `UpstreamRecordCheck.kt` (report), `UpstreamRecordRules.kt` (reads the front matter),
+  `scripts/doctor.sh:963-998`, `scripts/upstream/changed-dependencies.sh` and tests. Depends on E5 (numbered-record
+  rules). Size M. Label. Qodana. ~0.6M.
 
 **E8. Quick (2 todos, same plugin lines): Split courses.root and give the excluded-directory list one owner**
 
 - Todos: "Split courses.root into one convention plugin per concern", "Give the excluded-directory list of the build one
   owner".
 - Files: `courses.root.gradle.kts` → `courses.formatting`, `courses.diagrams`, `courses.compose-versions`,
-  `courses.governance.gradle.kts:43,107-108`, `build.gradle.kts`, a shared constant. Depends on E2, E6. Size M+S. Label.
+  `courses.governance.gradle.kts:44,108-109`, `build.gradle.kts`, a shared constant. Depends on E2, E6. Size M+S. Label.
   Qodana. ~0.7M.
 
 **E9. Quick (2 todos): Rename courses.kotlin-library to courses.kotlin-jvm and guard the detekt wiring copy**
@@ -372,8 +375,8 @@ in the root package.
 
 - Todos: "Make the shell governed-paths grammar the only implementation", "Cite ADR-0041 in governance/governed-paths.txt
   and drop its consumer list", "Give the list of mise config locations one owner".
-- Files: `scripts/governance/governed-paths.sh`, `governance/governed-paths.txt`, the renamed ask-rules task class (runs
-  the shell grammar through `ExecutableOnPath`), `GovernedPaths.kt` and twin tests (deleted),
+- Files: `scripts/governance/governed-paths.sh`, `governance/governed-paths.txt`, `ClaudeSettingsGovernanceCheck.kt`
+  (runs the shell grammar through `ExecutableOnPath`), `GovernedPaths.kt` and twin tests (deleted),
   `scripts/ci/functional-test-inputs.sh` and its test.
 - Depends on E5 (task rename), E9 (plugin entry), D4 (github-settings entry). Size M+2×S. Label. Qodana. ~0.7M.
 
@@ -479,12 +482,11 @@ retry/ConflictRetry.kt after its main declaration", "Make FullJitterRetryPolicy 
 rule". Files: `retry/`, enhancer, tests, ADR-0024 links, map citations **[map]**. Depends on G1. Size 3×S. Qodana.
 ~0.7M.
 
-**G3. Quick (3 todos, capture package):** "Move AttemptCounter out of DecisionCaptureEngine.kt and type the failed
-outcome", "Give the DCB conflict test of a failure one owner", "Specify in one test class that a rejection code reaches
-the record". Files: `capture/DecisionCaptureEngine.kt`, new `AttemptCounter.kt`, `DecisionRecord`,
-`DecisionRecordPublisher.kt`, the retry sites of the conflict test, capture tests, enhancer import. The conflict test
-item depends on G1 and waits with it, the other two depend on nothing in G1 and G2.
-Size 3×S. Qodana. ~0.7M.
+**G3. Quick (3 todos, capture package):** two of the three done on 2026-12-25: quick task 261225-usm did "Move
+AttemptCounter out of DecisionCaptureEngine.kt and type the failed outcome" and "Specify in one test class that a
+rejection code reaches the record". "Give the DCB conflict test of a failure one owner" waits with G1 for Axon Framework
+5.5.0. Files: `capture/DecisionCaptureEngine.kt`, the retry sites of the conflict test and its tests.
+Size S. Qodana. ~0.25M.
 
 **G4. Batch (4 items):** "Share the capture decoration order with AppendBarrier as a constant" (enhancer, fixture);
 "Register the decision recorder through one function" (`CommandServiceConfiguration.kt`, test application fixture);
@@ -539,7 +541,7 @@ shared piece of the catalogue package one owner". Files: `ArchitectureScopes.kt`
 
 **G12. Quick: Split :architecture-rules into :backend-rules and :catalogues** — `settings.gradle.kts`, module build
 scripts, `qodana.yaml`, coverage rules, CI commands, ADRs, map documents **[map]**, skills. Depends on G4, G11, E5
-(repositoryRoot), E6 (Qodana list). Size L. Label (settings.gradle.kts, qodana.yaml, ci.yml). Qodana. ~0.9M.
+(repository root), E6 (Qodana list). Size L. Label (settings.gradle.kts, qodana.yaml, ci.yml). Qodana. ~0.9M.
 
 ### Stage H. CI cache and investigations
 

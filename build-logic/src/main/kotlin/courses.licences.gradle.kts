@@ -12,11 +12,6 @@ import io.github.aanbrn.courses.buildlogic.licences.LicencePolicy
 
 plugins { id("org.cyclonedx.bom") }
 
-// The root directory through the isolated-projects view, the only safe way to read root files under isolated
-// projects. Gradle still marks `Project.isolated` @Incubating; a Gradle upgrade that changes it fails this build
-// in its Renovate pull request.
-@Suppress("UnstableApiUsage") val rootDirectory: Directory = isolated.rootProject.projectDirectory
-
 tasks.cyclonedxDirectBom {
     // Only what ships or runs: the compiler, analysis and documentation tool classpaths are not dependencies of the
     // product, and they would drown the check in tooling components.
@@ -32,7 +27,7 @@ val checkDependencyLicences =
         group = "verification"
         description = "Fails when a runtime dependency's licence is not allowed by ${LicencePolicy.PATH}."
         bom.set(tasks.cyclonedxDirectBom.flatMap { it.jsonOutput })
-        policy.set(rootDirectory.file(LicencePolicy.PATH))
+        policy.set(layout.settingsDirectory.file(LicencePolicy.PATH))
         report.set(layout.buildDirectory.file("reports/licences/dependency-licences.txt"))
     }
 
