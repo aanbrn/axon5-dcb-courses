@@ -409,7 +409,7 @@ val functionalTestLaneClasses: List<List<String>> =
             "UpstreamRecordCheckFunctionalTest",
             "AdrCheckFunctionalTest",
             "GeneratedFileCheckFunctionalTest",
-            "AskRulesCheckInputShapeFunctionalTest",
+            "ClaudeSettingsGovernanceCheckInputShapeFunctionalTest",
         ),
         listOf(
             "DependencyLicenceCheckFunctionalTest",

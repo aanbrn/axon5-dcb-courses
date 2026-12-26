@@ -146,10 +146,10 @@ version comment on each `uses:` line names its version).
   action `.github/actions/maven-central-mirror/action.yml` from `scripts/ci/maven-central-mirror.init.gradle.kts`
   (`docs/adr/0016-ci-dependency-downloads.md`). Local builds use `mavenCentral()` and the Gradle Plugin Portal.
 - Dependency updates: Renovate (Mend Renovate GitHub App) configured in `renovate.json5` - `config:best-practices`,
-  `helpers:pinGitHubActionDigestsToSemver`, 7-day `minimumReleaseAge` (also for npm), automerge off except three
-  narrow rules, custom regex managers for `.java-version`, `.qodana/axon-plugin.properties` (JetBrains Marketplace),
-  `governance/gsd-version`, `mise.toml`, `qodana.yaml` and the `image-*` entries of `gradle/libs.versions.toml` /
-  `compose/versions.env`.
+  `helpers:pinGitHubActionDigestsToSemver`, 7-day `minimumReleaseAge` (also for npm), automerge only for the
+  updates that ADR-0050 lists, custom regex managers for `.java-version`, `.qodana/axon-plugin.properties` (JetBrains
+  Marketplace), `governance/gsd-version`, `mise.toml`, `qodana.yaml` and the `image-*` entries of
+  `gradle/libs.versions.toml` / `compose/versions.env`.
 - Releases: Not detected (no release-please configuration file in the repository).
 
 ## Environment Configuration

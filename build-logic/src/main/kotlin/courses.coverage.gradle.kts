@@ -6,26 +6,13 @@ import kotlinx.kover.gradle.plugin.dsl.AggregationType
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 
 // Backend coverage (TEST-08, D-32). Applied to the root project, which merges the Kover reports of the backend modules
-// (`kover(project(...))` in the root build script) over every suite of every module: `test`, `componentTest` and
-// `integrationTest` all feed one report, as `courses.test-suites` instruments every `Test` task.
+// (`kover(project(...))` in the root build script) over every test level (ADR-0010), as `courses.test-suites`
+// instruments every `Test` task.
 //
-// What is measured. Two scopes, with bounds that live in `CoverageTiers` and only move up:
-//   whole backend  every class of the report that is not excluded: at least 80 % of lines and 70 % of branches
-//   high tier      the decision logic and the correctness mechanisms (command slices, decision capture, conflict
-//                  retry, idempotency, the tag resolver and the valid-by-construction kernel types and IDs): at least
-//                  95 % of lines and 90 % of branches
-// A Kover verification rule carries no class filter of its own in Kover 0.9.11, so Kover's `koverVerify` enforces the
-// whole backend and `checkCoverageTiers` enforces both scopes from the same XML report, which is how the high tier is
-// enforced at all. Both read the bounds from `CoverageTiers` and both run in `check`.
-//
-// Exclusions are by package or class pattern only, listed with their reason in `CoverageTiers.EXCLUDED_CLASSES`, and
-// that list is the only place they exist. In short: the Spring Boot entry point, the Spring and Axon wiring classes
-// (proven by the component test that starts the context) and the test-fixture packages. No exclusion annotation exists,
-// so code cannot opt itself out of the gate. Exclusions win over the tier patterns: a class matched by both is outside
-// both scopes (`CoverageTiers.measure`).
-//
-// Thresholds only move up. A first measurement may justify a higher bound; a lower one needs a new decision, not an
-// edit here. Coverage is never bought with tests that execute code without asserting its behaviour.
+// `CoverageTiers` is the coverage policy: the two scopes, the whole backend and the high tier, with their bounds, class
+// patterns and exclusions, and the rules for changing them. This plugin applies it. `koverVerify` enforces the whole
+// backend and `checkCoverageTiers` enforces both scopes from the same XML report; both read the bounds from
+// `CoverageTiers` and both run in `check`.
 
 plugins {
     base

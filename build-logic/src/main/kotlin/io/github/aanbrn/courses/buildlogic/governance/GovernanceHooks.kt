@@ -4,17 +4,10 @@ package io.github.aanbrn.courses.buildlogic.governance
 import java.io.File
 
 /**
- * The Claude Code hooks that guard the governed paths in every worktree of the repository (ADR-0015), and the check
- * that `.claude/settings.json` registers them.
+ * The Claude Code hooks that guard the governed paths, each with its matcher and its script, and the check that
+ * `.claude/settings.json` registers each of them once in the form that ADR-0015 prescribes. Further hooks are allowed.
  *
- * The project ask rules `Edit(/<path>)` anchor at the directory a session starts in, so they never match a file in the
- * worktree of a subagent. `ask-governed-edit.sh` asks the author before a file tool changes a governed path in the main
- * checkout or in a worktree that is not an agent worktree, while inside an agent worktree the merge hook asks once when
- * the work is merged. `ask-governed-merge.sh` asks before a Bash command merges changes to governed paths. Each hook
- * must be registered exactly once under `hooks.PreToolUse`, with its matcher, run through `bash` with the script under
- * `${CLAUDE_PROJECT_DIR}`, with `onFailure` set to `"block"` so that a hook that cannot start or times out blocks the
- * call, and without an `if` filter or `async`, which would narrow it or discard its decision. `disableAllHooks` must
- * not be true. Further hooks are allowed: when hooks disagree, Claude Code lets `ask` win over `allow`.
+ * ADR-0015 says how the hooks behave and why that form is needed.
  */
 internal object GovernanceHooks {
     /**

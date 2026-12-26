@@ -8,10 +8,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * Proves `checkClaudeAskRules` rejects `.claude/settings.json` and governed path lists that are malformed or empty
- * instead of passing vacuously.
+ * Proves `checkClaudeGovernanceSettings` rejects `.claude/settings.json` and governed path lists that are malformed or
+ * empty instead of passing vacuously.
  */
-class AskRulesCheckInputShapeFunctionalTest {
+class ClaudeSettingsGovernanceCheckInputShapeFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
     private fun fixture(settings: String, paths: String = GOVERNED): GradleFixture =
@@ -67,7 +67,7 @@ class AskRulesCheckInputShapeFunctionalTest {
     }
 
     private companion object {
-        const val TASK = "checkClaudeAskRules"
+        const val TASK = "checkClaudeGovernanceSettings"
         const val GOVERNED = ".mcp.json\nmise.toml\n"
         val EXPECTED = arrayOf("Edit(/.mcp.json)", "Edit(/mise.toml)", CONFIG_SET_RULE)
 

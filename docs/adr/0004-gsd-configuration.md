@@ -491,7 +491,7 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   call at 10 minutes by default, the lane runs up to 20, and the workflow says to raise the host cap through this
   variable. The author approved the value on 2026-12-10. The file is a governed path, so the edit and merge hooks of
   [ADR-0015](0015-governance-hooks-for-worktrees-and-merges.md) and the `governance-approved` label cover it, and
-  `checkClaudeAskRules` covers its ask rules.
+  `checkClaudeGovernanceSettings` covers its ask rules.
 - The root `AGENTS.md` holds two rules and a pointer. Codex merges personal instructions from `~/.codex/AGENTS.md` into
   every run, and probe runs of GSD-shaped review prompts on 2026-12-10 did not reliably come back in English without a
   repository file. The first rule therefore says that the final message of `codex exec` is a repository file and is

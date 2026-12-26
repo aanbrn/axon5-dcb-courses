@@ -11,7 +11,7 @@
 # It never returns "allow". It fails closed: install_fail_closed makes any exit that did not go through one of these
 # functions, such as an unset variable or a failing command, an "ask" as well. Claude Code treats any other exit code,
 # or a hook that cannot start or times out, as a non-blocking error unless the registration sets onFailure to "block",
-# which .claude/settings.json does (checked by checkClaudeAskRules).
+# which .claude/settings.json does (checked by checkClaudeGovernanceSettings).
 #
 # Each hook sets two parameters before it calls anything here:
 #   - HOOK_REASON_PREFIX: the start of every reason, which names the hook;

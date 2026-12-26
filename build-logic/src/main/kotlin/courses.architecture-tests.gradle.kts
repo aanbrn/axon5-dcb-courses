@@ -19,11 +19,6 @@ plugins { id("courses.test-suites") }
 
 val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()
 
-// The root directory through the isolated-projects view, the same way `courses.kotlin-library` reads root files. Gradle
-// still marks `Project.isolated` @Incubating; a Gradle upgrade that changes it fails this build in its Renovate pull
-// request.
-@Suppress("UnstableApiUsage") val rootDirectory: Directory = isolated.rootProject.projectDirectory
-
 // The JVM Test Suite API is still marked @Incubating, see `courses.test-suites`.
 @Suppress("UnstableApiUsage")
 testing {
@@ -39,7 +34,7 @@ testing {
                     mustRunAfter(tasks.named("integrationTest"))
                     inputs
                         .files(
-                            fileTree(rootDirectory) {
+                            fileTree(layout.settingsDirectory) {
                                 include("**/src/**/*.kt", "**/*.kts")
                                 exclude("**/.*/**", "**/build/**", "**/node_modules/**")
                             },
@@ -48,7 +43,7 @@ testing {
                         .withPathSensitivity(PathSensitivity.RELATIVE)
                     inputs
                         .files(
-                            fileTree(rootDirectory) {
+                            fileTree(layout.settingsDirectory) {
                                 include(
                                     "backend/**/src/test/resources/golden/**",
                                     "docs/event-model/**",

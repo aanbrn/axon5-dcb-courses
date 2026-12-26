@@ -21,6 +21,8 @@ files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordCheck.kt:364-391
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordCheck.kt:522-528
   - build-logic/src/main/kotlin/courses.governance.gradle.kts:184
+completed: 2026-12-25
+status: completed
 ---
 
 ## Problem
