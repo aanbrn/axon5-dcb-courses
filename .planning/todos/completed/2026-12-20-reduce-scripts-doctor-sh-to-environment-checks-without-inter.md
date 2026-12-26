@@ -15,6 +15,8 @@ files:
   - scripts/lint.sh:58-60
   - scripts/github-settings.sh:58-61
   - scripts/qodana.sh:60-70
+completed: 2026-12-26
+status: completed
 ---
 
 ## Problem
@@ -39,3 +41,21 @@ comments from the repository scripts" touches the same file.
 
 Verification: `scripts/test-doctor.sh` (`env -i`); `scripts/doctor.sh` on a workstation; `mise x -- scripts/lint.sh`.
 Size M.
+
+## Outcome
+
+Closed in quick task 261226-v8e on 2026-12-26.
+
+- The version comparison is `version_at_least` in `scripts/doctor.sh`, which the mise, image-store, claude-code and git
+  checks call. The three image-store fix lines are one array in `check_image_store`.
+- `scripts/lib/sha256.sh` is the one choice between `sha256sum` and `shasum`, for the doctor and the Qodana launcher.
+  Each script keeps its own message for a machine without both.
+- `scripts/lib/usage.sed` prints the header of a script as its usage text, for `doctor.sh`, `lint.sh` and
+  `github-settings.sh`.
+- `main` is the only list of checks. The header dropped both of its lists, so the help text of the doctor no longer
+  names single checks. A run prints every name, those that `--ci` skips included.
+- No check had to leave the doctor. The checks that can fail on a committed file (`gsd`, `mcp`, `claude-plugins`) each
+  ask about this machine and have no answer for such an input.
+- `scripts/test-doctor.sh` pins the tool list of several releases, the doctor with one hasher and with none, MCP servers
+  of unusual forms and all three image-store fix lines. `scripts/test-qodana.sh` pins the launcher with only `shasum`
+  and with no hasher. The new cases passed on the unchanged scripts first.
