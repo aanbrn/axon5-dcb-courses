@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-26T04:04:45.000Z"
+last_updated: "2026-12-26T04:51:38.000Z"
 last_activity: 2026-12-26
-last_activity_desc: "Completed quick task 261226-c7m: Give the work on gsd-core its own project skill"
-state_head: 6b1bacb29146212f08f353e07ea40807c0429c41
+last_activity_desc: "Completed quick task 261226-ea0: Never cancel a governance run of a pull request"
+state_head: ce0fd0ee4ecd4b57bd18f6cfa833f6a7a2a3132e
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-26 - Completed quick task 261226-c7m: Give the work on gsd-core its own project skill
+Last activity: 2026-12-26 - Completed quick task 261226-ea0: Never cancel a governance run of a pull request
 
 Progress: [██░░░░░░░░] 23%
 
@@ -630,6 +630,7 @@ Recent decisions affecting current work:
 | 261226-14i | Give the npm:renovate tool a branch and a nightly window of its own, let its minor updates merge themselves and record the routine updates in ADR-0050 | 2026-12-26 | b3e65651 | [261226-14i-the-npm-renovate-tool-of-mise-toml-is-up](./quick/261226-14i-the-npm-renovate-tool-of-mise-toml-is-up/) |
 | 261226-c3e | Stop an interrupted write from failing the governed paths reader and four other scripts | 2026-12-26 | 8e86dfb6 | [261226-c3e-reap-the-tr-child-of-the-governed-paths-](./quick/261226-c3e-reap-the-tr-child-of-the-governed-paths-/) |
 | 261226-c7m | Give the work on gsd-core its own project skill, and let the rules of an upstream project apply in its repository | 2026-12-26 | 6b1bacb2 | [261226-c7m-give-the-work-on-gsd-core-its-own-projec](./quick/261226-c7m-give-the-work-on-gsd-core-its-own-projec/) |
+| 261226-ea0 | Never cancel a governance run of a pull request: every run gets a concurrency group of its own, the newest run decides, and merge-pull-request says which run counts; proven on the runs of PR 328 | 2026-12-26 | ce0fd0ee | [261226-ea0-never-cancel-a-governance-run-of-a-pull-](./quick/261226-ea0-never-cancel-a-governance-run-of-a-pull-/) |
 
 ## Deferred Items
 
