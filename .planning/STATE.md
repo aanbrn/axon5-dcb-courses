@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-25T16:32:59.000Z"
-last_activity: 2026-12-25
-last_activity_desc: "Completed quick task 261225-usm: Give AttemptCounter its own file, type the failure of a decision record and specify its rejection code in one test class"
-state_head: d46deb11230906db7907f8c84bb75c0685f8ec96
+last_updated: "2026-12-26T00:59:16.000Z"
+last_activity: 2026-12-26
+last_activity_desc: "Completed quick task 261226-14i: Give the npm:renovate tool a branch and a nightly window of its own, let its minor updates merge themselves and record the routine updates in ADR-0050"
+state_head: b3e65651a824767e868471b4c79f4cea11a57f8d
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-25 - Completed quick task 261225-usm: Give AttemptCounter its own file, type the failure of a decision record and specify its rejection code in one test class
+Last activity: 2026-12-26 - Completed quick task 261226-14i: Give the npm:renovate tool a branch and a nightly window of its own, let its minor updates merge themselves and record the routine updates in ADR-0050
 
 Progress: [██░░░░░░░░] 23%
 
@@ -110,7 +110,7 @@ Recent decisions affecting current work:
 - [Phase 01]: Label descriptions for phase:1 to phase:13 carry the real roadmap phase names; community labels stay deferred to Phase 13
 - [Phase 01]: checkToolingInventory reads mise.toml and docs/tooling.md with zero-dependency line readers (no TOML library); keys are compared verbatim including backend prefix
 - [Phase 01]: Renovate java rule uses minimumReleaseAgeBehaviour timestamp-optional — The java-version datasource reports no release timestamps, so the default timestamp-required behaviour leaves every JDK bump pending; only LTS majors pass allowedVersions and the PR is a manual merge.
-- [Phase 01]: Renovate security PRs bypass the cooldown but never automerge — Renovate forces a zero cooldown for vulnerability alerts; vulnerabilityAlerts sets automerge false so a human always merges them, keeping the three-rule D-12 automerge set narrow.
+- [Phase 01]: Renovate security PRs bypass the cooldown but never automerge — Renovate forces a zero cooldown for vulnerability alerts; vulnerabilityAlerts sets automerge false so a human always merges them, keeping the D-12 automerge set narrow.
 - [Phase 01]: ktfmt version in the catalog carries a Renovate annotation; .mise/locks sidecar lockfiles are ignored — ktfmt has no library alias so no manager extracted it; the generated sidecar package.json and pyproject.toml would otherwise get PRs.
 - [Phase 01]: Plan 01-12: MISE_DISABLE_TOOLS=java,node is set at job level and the build job uses plain ./gradlew build with mise-action shims on PATH — Job-level env reaches the shims Gradle and lint steps invoke later; mise x without tool arguments would install every tool in mise.toml
 - [Phase 01]: Plan 01-12: CodeQL ships the actions language only; java-kotlin deferred after a negative local spike — Two extraction attempts saw no Kotlin source on macOS arm64 (and --no-configuration-cache is rejected by Isolated Projects); ADR-0002 records evidence and re-enable criteria
@@ -627,6 +627,7 @@ Recent decisions affecting current work:
 | 261225-qlf | Repoint the copies and citations that build-logic batch 261225-ky6 left outside its items and strengthen two weak tests | 2026-12-25 | e98fc94d | [261225-qlf-repoint-the-copies-and-citations-that-qu](./quick/261225-qlf-repoint-the-copies-and-citations-that-qu/) |
 | 261225-umz | Enable the official AxonIQ contribution plugin, add the project skill contribute-to-axoniq and ask for a skill of each upstream project before its first pull request | 2026-12-25 | 4f39fa6b | [261225-umz-enable-the-official-axoniq-contribution-](./quick/261225-umz-enable-the-official-axoniq-contribution-/) |
 | 261225-usm | Give AttemptCounter its own file, type the failure of a decision record and specify its rejection code in one test class | 2026-12-25 | d46deb11 | [261225-usm-move-attemptcounter-to-its-own-file-type](./quick/261225-usm-move-attemptcounter-to-its-own-file-type/) |
+| 261226-14i | Give the npm:renovate tool a branch and a nightly window of its own, let its minor updates merge themselves and record the routine updates in ADR-0050 | 2026-12-26 | b3e65651 | [261226-14i-the-npm-renovate-tool-of-mise-toml-is-up](./quick/261226-14i-the-npm-renovate-tool-of-mise-toml-is-up/) |
 
 ## Deferred Items
 
