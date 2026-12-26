@@ -20,7 +20,9 @@ files:
 
 `.github/workflows/ci.yml` repeats the mise setup with the same `sed` of `min_version` five times (`:61-66`, `:239-245`,
 `:446-451`, `:518-523`, `:580-585`) and the setup-gradle block with its cache policy comment five times (`:75-80`,
-`:144-149`, `:254-260`, `:395-400`, `:530-535`). This breaks question 2 of ADR-0029. ADR-0029 audit T-54.
+`:144-149`, `:254-260`, `:395-400`, `:530-535`). This breaks question 2 of ADR-0029. ADR-0029 audit T-54. Since quick
+task 261226-q85 the `upstream-records` job holds a sixth setup-gradle block, always read-only and without the cache
+encryption key.
 
 ## Solution
 

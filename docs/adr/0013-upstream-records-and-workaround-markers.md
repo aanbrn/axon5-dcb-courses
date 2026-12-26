@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-25"
+date: "2026-12-26"
 decision-makers: ["repository author"]
 ---
 
@@ -58,10 +58,16 @@ introducing commit.
   record whose workaround has been removed forbids markers. This clarifies UPS-02.
 - **One check, one parser.** `checkUpstreamRecords` is a cacheable Gradle task in `build-logic` with TestKit tests, part of
   `check` (carried forward from the Phase 1 decision on governance checks). It shares with `checkAdrs` its front-matter
-  parser and the rules that every numbered record follows (D-33 and D-38), so the two cannot drift. After every run of
-  the check, `generateUpstreamIndex` writes the status index of the valid records, a Markdown table sorted by `id`, that
-  the documentation site publishes from its Phase 5 skeleton on. The owner of that half is recorded in the
-  REQUIREMENTS.md traceability row
+  parser and the rules that every numbered record follows (D-33 and D-38), so the two cannot drift. No script reads a
+  record or looks for a marker by rules of its own: `exportUpstreamRecords` writes the checked records as JSON for the
+  advisory of ADR-0031. It leaves out the settled ones, `workaround-removed` and `wont-fix`, whose workaround is gone or
+  stays for good.
+- **The reminder.** Every build that runs the check also runs `remindUpstreamRemoval`, which warns about each record
+  with the status `fixed-upstream` and `workaround: true` and names its file, whatever its product. The check has proven
+  that such a record still has a marker, so the warning ends only when the workaround is gone.
+- **The index.** After every run of the check, `generateUpstreamIndex` writes the status index of the valid records, a
+  Markdown table sorted by `id`, that the documentation site publishes from its Phase 5 skeleton on. The owner of that
+  half is recorded in the REQUIREMENTS.md traceability row
   `UPS-02 | Phase 2 (markers, check, index), Phase 5 (index on the documentation site)` and in the ROADMAP Cross-Cutting row
   `CICD-09 (npm half), UPS-02 (index on the site) | Phase 5`.
 
@@ -116,3 +122,7 @@ supersedes this section.
 - Update of 2026-12-25 (quick task 261225-usw): no rule of the records or the markers changed. The rules that a record
   shares with an ADR have one owner in the code, `NumberedRecordRules`, and the index has a task of its own,
   `generateUpstreamIndex`, so that each task has one purpose (ADR-0029).
+- Update of 2026-12-26 (quick task 261226-q85): no rule of the records or the markers changed. `scripts/doctor.sh` had a
+  copy of the marker rule and a front matter reader for the reminder, and the script of the advisory had another reader
+  (ADR-0029). The reminder is now a task beside the check, and the advisory reads the export. The warning names the
+  record instead of printing its removal criteria and the places of its markers.
