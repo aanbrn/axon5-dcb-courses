@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-26T13:22:02.000Z"
+last_updated: "2026-12-26T15:05:19.000Z"
 last_activity: 2026-12-26
-last_activity_desc: "Completed quick task 261226-q9y: four single-owner edits of the command service and the architecture rules"
-state_head: 454605f93465c342499492911a173e70888df865
+last_activity_desc: "Completed quick task 261226-q85: Make checkUpstreamRecords the one owner of the UPSTREAM marker rule and of its two reminders"
+state_head: af62309a779a72284e1461a19eedd2ae58a50568
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-26 - Completed quick task 261226-q9y: four single-owner edits of the command service and the architecture rules
+Last activity: 2026-12-26 - Completed quick task 261226-q85: Make checkUpstreamRecords the one owner of the UPSTREAM marker rule and of its two reminders
 
 Progress: [██░░░░░░░░] 23%
 
@@ -174,7 +174,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Make ADR-0046 the one owner of the seven-day cooldown — [todo file](.planning/todos/pending/2026-12-20-make-adr-0046-the-one-owner-of-the-seven-day-cooldown.md)
 - [2026-12-20] [docs] Make an ADR-0046 amendment the owner of the Renovate rebase rule — [todo file](.planning/todos/pending/2026-12-20-make-an-adr-0046-amendment-the-owner-of-the-renovate-rebase.md)
 - [2026-12-20] [testing] Make ArchitectureScopes the owner of the backend suites and relative paths — [todo file](.planning/todos/pending/2026-12-20-make-architecturescopes-the-owner-of-the-backend-suites-and.md)
-- [2026-12-20] [tooling] Make checkUpstreamRecords the one owner of the upstream marker rule — [todo file](.planning/todos/pending/2026-12-20-make-checkupstreamrecords-the-one-owner-of-the-upstream-mark.md)
 - [2026-12-20] [docs] Make docs/tooling.md the one owner of the install-and-build steps — [todo file](.planning/todos/pending/2026-12-20-make-docs-tooling-md-the-one-owner-of-the-install-and-build.md)
 - [2026-12-20] [backend] Make FullJitterRetryPolicy the one owner of the back-off validity rule — [todo file](.planning/todos/pending/2026-12-20-make-fulljitterretrypolicy-the-one-owner-of-the-back-off-val.md)
 - [2026-12-20] [docs] Make .github/CONTRIBUTING.md cite owners instead of restating them — [todo file](.planning/todos/pending/2026-12-20-make-github-contributing-md-cite-owners-instead-of-restating.md)
@@ -634,6 +633,7 @@ Recent decisions affecting current work:
 | 261226-qa1 | Move the list of state-changing commands and its completeness test into files of their own | 2026-12-26 | 10a03472 | .planning/quick/261226-qa1-move-state-changing-commands-into-its-own-file-the-list-that |
 | 395 | Bring the codebase map up to date with batch 261226-q9y: the recorder registration, moved line numbers and the internal companion object | 2026-12-26 | 293d5dc8 | — |
 | 261226-qa2 | Give the rule against backticked production function names a class of its own in :code-rules, where it covers the Kotlin files of every module | 2026-12-26 | 3e3f02d5 | .planning/quick/261226-qa2-move-the-backticked-production-function-rule-to-code-rules-t |
+| 261226-q85 | Make checkUpstreamRecords the one owner of the UPSTREAM marker rule and of its two reminders | 2026-12-26 | af62309a | [261226-q85-make-checkupstreamrecords-the-one-owner-](./quick/261226-q85-make-checkupstreamrecords-the-one-owner-/) |
 
 ## Deferred Items
 
