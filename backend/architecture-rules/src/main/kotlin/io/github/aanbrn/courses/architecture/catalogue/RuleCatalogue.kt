@@ -167,15 +167,6 @@ object RuleCatalogue {
     }
 
     /**
-     * Finds the functions that [source] declares with a backticked name, ignoring comments and literals.
-     *
-     * @param source the Kotlin source text
-     * @return the names without backticks, in the order of the text
-     */
-    fun backtickedFunctionNames(source: String): List<String> =
-        BACKTICKED_FUNCTION.findAll(KotlinCodeView.of(source)).map { it.groupValues[1] }.toList()
-
-    /**
      * Reads the repository and renders the page.
      *
      * @return the page text, the same text `./gradlew generateCatalogues` writes
@@ -183,8 +174,6 @@ object RuleCatalogue {
     fun page(): String = render(requirementSections(), taggedTests(backendTests()))
 
     private const val REQUIREMENTS_PATH = ".planning/REQUIREMENTS.md"
-
-    private val BACKTICKED_FUNCTION = Regex("""\bfun\s+(?:<[^>\n]*>\s*)?(?:[\w.?<>, ]+\.)?`([^`\n]+)`""")
 }
 
 /** Renders the tables of the page of the business rules. */
