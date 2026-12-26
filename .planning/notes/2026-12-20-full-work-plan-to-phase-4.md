@@ -597,7 +597,8 @@ These units answer the Axon Framework maintainers and run beside the stages, as 
 
 - Scope: step 2 of the Next steps of 2026-12-21 in `docs/upstream/0004-tag-resolver-value-classes.md`, starting with the
   open point recorded there (enum entries and `@JvmExposeBoxed` getters tagged as core tags them, against one tag `id`
-  for a `@JvmExposeBoxed` property).
+  for a `@JvmExposeBoxed` property). The rework takes in the findings of two sections of that record, "Review of
+  AxonIQ/AxonFramework#5387 before its rework" and "New description of AxonIQ/AxonFramework#5387".
 - Files: the fork, UP-0004. Depends on: U1, because post 5 promised the issues first and the hook then. Size L. No
   label. ~1.0M.
 
@@ -759,7 +760,8 @@ skill of a project before every new pull request to it
 | G1 Remove the workarounds of UP-0018, UP-0021 and UP-0026, then G2 and the conflict test item of G3 | Axon Framework 5.5.0 is released (the milestone "Release 5.5.0" is due on 2027-01-14) and Renovate proposes it |
 | U1 Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones | AxonIQ/AxonFramework pull request 5392 merged; after publication, the maintainers' reviews |
 | U2 Move #5387 to the protected hook in core | The issues and pull request of U1 published, then after the push the maintainers' review of #5387 |
-| U3 Opt-in issue for tagging a value class with its underlying value | Published as AxonIQ/AxonFramework#5421 on 2026-12-22: the maintainers' answer on #5421 |
+| U3 Opt-in issue for tagging a value class with its underlying value | Published as AxonIQ/AxonFramework#5421 on 2026-12-22 and answered on 2026-12-26 ([comment 8087164645](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8087164645)): #5387 merged and #3761 settled, then decide between a pull request and a proposal to close it |
+| Check a pull request for AxonFramework 3761 against stored tags | AxonIQ/AxonFramework#3761 has a pull request, or a maintainer has started a design for it (UP-0004) |
 | Offer detekt a fix for the hidden CLI argument error | The maintainer answers the reply on detekt PR 9993 |
 | UG6 Resume the GSD embed-mode fix PR after 7103 and 7127 merge | open-gsd/gsd-core PR 7127 merged into `next` (PR 7103 merged on 2026-12-16), after the answer to its review of 2026-12-23 (UG1) |
 | Adopt the Feature-Sliced Design skill and the frontend agent skills | feature-sliced/skills gains a licence (and the frontend phase starts) |
