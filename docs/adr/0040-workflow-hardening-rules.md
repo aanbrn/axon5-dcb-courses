@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-18"
+date: "2026-12-26"
 decision-makers:
   [
     "repository author (interim retrospective of phases 1-3 of 2026-12-14, recorded by quick task 261215-i6k, moved by quick task 261216-k8z)",
@@ -55,7 +55,8 @@ Six rules apply to every workflow:
 - **Permissions and runs.** Each permission other than `contents: read` carries a one-line comment that says why, and
   each workflow sets a `concurrency` group.
 - **Reporting jobs.** A read-only reporting job that runs pull-request code, such as the advisory job of the upstream
-  records, gets no secret, no permission beyond `contents: read` and posts no comment.
+  records, gets no secret, no permission beyond `contents: read` and posts no comment. The advisory job runs Gradle
+  without the optional cache encryption key.
 - **Event values.** In every workflow an event value reaches a `run:` script only through `env`, never as an expression
   inside `run:` (T-02-43).
 - **Log text.** A script that writes repository text or other untrusted text to the log of a workflow writes it behind a
@@ -139,3 +140,5 @@ No check runs the pedantic or the auditor persona.
   an action pinned by commit SHA passes with a correct version comment; without a version comment it passes the default
   persona and only the pedantic persona reports it; with a comment that names another version it fails in both personas.
   The last two results need the online run with a token, which the `lint` job has.
+- The update of 2026-12-26 (quick task 261226-q85) says how the advisory job keeps the rule on secrets now that it runs
+  Gradle (ADR-0031); the rule did not change.
