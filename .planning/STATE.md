@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-26T00:57:17.000Z"
+last_updated: "2026-12-26T00:59:16.000Z"
 last_activity: 2026-12-26
-last_activity_desc: "Completed quick task 261226-05f: Name the check of the Claude Code settings after all it checks and correct the texts that the build owner batch and the capture task made stale"
-state_head: cb597ffebbe32590958631b0c9dcc4f6ed1285ee
+last_activity_desc: "Completed quick task 261226-14i: Give the npm:renovate tool a branch and a nightly window of its own, let its minor updates merge themselves and record the routine updates in ADR-0050"
+state_head: b3e65651a824767e868471b4c79f4cea11a57f8d
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-26 - Completed quick task 261226-05f: Name the check of the Claude Code settings after all it checks and correct the texts that the build owner batch and the capture task made stale
+Last activity: 2026-12-26 - Completed quick task 261226-14i: Give the npm:renovate tool a branch and a nightly window of its own, let its minor updates merge themselves and record the routine updates in ADR-0050
 
 Progress: [██░░░░░░░░] 23%
 
@@ -110,7 +110,7 @@ Recent decisions affecting current work:
 - [Phase 01]: Label descriptions for phase:1 to phase:13 carry the real roadmap phase names; community labels stay deferred to Phase 13
 - [Phase 01]: checkToolingInventory reads mise.toml and docs/tooling.md with zero-dependency line readers (no TOML library); keys are compared verbatim including backend prefix
 - [Phase 01]: Renovate java rule uses minimumReleaseAgeBehaviour timestamp-optional — The java-version datasource reports no release timestamps, so the default timestamp-required behaviour leaves every JDK bump pending; only LTS majors pass allowedVersions and the PR is a manual merge.
-- [Phase 01]: Renovate security PRs bypass the cooldown but never automerge — Renovate forces a zero cooldown for vulnerability alerts; vulnerabilityAlerts sets automerge false so a human always merges them, keeping the three-rule D-12 automerge set narrow.
+- [Phase 01]: Renovate security PRs bypass the cooldown but never automerge — Renovate forces a zero cooldown for vulnerability alerts; vulnerabilityAlerts sets automerge false so a human always merges them, keeping the D-12 automerge set narrow.
 - [Phase 01]: ktfmt version in the catalog carries a Renovate annotation; .mise/locks sidecar lockfiles are ignored — ktfmt has no library alias so no manager extracted it; the generated sidecar package.json and pyproject.toml would otherwise get PRs.
 - [Phase 01]: Plan 01-12: MISE_DISABLE_TOOLS=java,node is set at job level and the build job uses plain ./gradlew build with mise-action shims on PATH — Job-level env reaches the shims Gradle and lint steps invoke later; mise x without tool arguments would install every tool in mise.toml
 - [Phase 01]: Plan 01-12: CodeQL ships the actions language only; java-kotlin deferred after a negative local spike — Two extraction attempts saw no Kotlin source on macOS arm64 (and --no-configuration-cache is rejected by Isolated Projects); ADR-0002 records evidence and re-enable criteria
@@ -628,6 +628,7 @@ Recent decisions affecting current work:
 | 261225-usw | Share one set of numbered-record rules between the ADR and the upstream record checks and generate the upstream index in its own task | 2026-12-25 | bfff1b63 | .planning/quick/261225-usw-share-one-numbered-record-rule-set-between-the-adr-and-upstr |
 | 261225-usx | Read the repository root through layout.settingsDirectory in the build scripts instead of four copies of an incubating expression | 2026-12-25 | d9db5bc2 | .planning/quick/261225-usx-declare-one-repositoryroot-extension-for-the-convention-plug |
 | 261226-05f | Name the check of the Claude Code settings after all it checks and correct the texts that the build owner batch and the capture task made stale | 2026-12-26 | cb597ffe | [261226-05f-repoint-what-the-build-owner-batch-and-t](./quick/261226-05f-repoint-what-the-build-owner-batch-and-t/) |
+| 261226-14i | Give the npm:renovate tool a branch and a nightly window of its own, let its minor updates merge themselves and record the routine updates in ADR-0050 | 2026-12-26 | b3e65651 | [261226-14i-the-npm-renovate-tool-of-mise-toml-is-up](./quick/261226-14i-the-npm-renovate-tool-of-mise-toml-is-up/) |
 
 ## Deferred Items
 

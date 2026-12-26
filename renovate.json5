@@ -27,7 +27,7 @@
   // Conventional Commits type. The type set here is `build`, but the package rules of `config:recommended`, which
   // `config:best-practices` extends, set `chore`, or `fix` for production dependencies, so most titles read
   // `chore(deps): ...`. Every PR carries `deps` plus an ecosystem label from .github/labels.yml, and nothing merges
-  // itself unless a rule below opts in (D-12).
+  // itself unless a rule below opts in (ADR-0050).
   labels: ["deps"],
   semanticCommits: "enabled",
   semanticCommitType: "build",
@@ -341,7 +341,8 @@
       groupName: "dev tools",
     },
 
-    // Automerge (D-12): exactly three rules. Platform automerge waits for the ruleset's required checks.
+    // Automerge: ADR-0050 lists the updates that merge themselves. Platform automerge waits for the ruleset's required
+    // checks.
     {
       description: "Automerge GitHub Actions digest updates",
       matchManagers: ["github-actions"],
@@ -353,6 +354,18 @@
       matchManagers: ["mise"],
       matchUpdateTypes: ["patch"],
       automerge: true,
+    },
+    {
+      // ADR-0050 decides the branch, the window and the automerge. This rule stays after the group rule of the mise
+      // tools, because it takes the tool out of that group. The rule above automerges its patch updates. The hours are
+      // UTC, the default time zone of Renovate.
+      description: "Renovate itself: a branch of its own, one window a night and automerge of minor updates",
+      matchManagers: ["mise"],
+      matchPackageNames: ["renovate"],
+      groupName: null,
+      schedule: ["* 18-22 * * *"],
+      updateNotScheduled: false,
+      minor: { automerge: true },
     },
     {
       // Matches the group by the groupName that the group rule above has already set, because rules apply in order, so
@@ -470,7 +483,7 @@
 
     // Rebasing. The default setting, `auto`, rebases a branch whenever it falls behind main if the PR automerges or if
     // the repository requires up-to-date branches. The main ruleset requires them, so every merge to main rebased every
-    // open Renovate PR and reran every CI job. This rule keeps `auto` for the PRs that automerge (D-12), because
+    // open Renovate PR and reran every CI job. This rule keeps `auto` for the PRs that automerge (ADR-0050), because
     // platform automerge merges them only once they are up to date, and rebases every other PR only when it conflicts.
     // The update-dependencies skill holds how to merge such a PR by hand. The rule reads the automerge value that the
     // rules above settle, so it must stay the last rule. A group PR that mixes an automerge update with a

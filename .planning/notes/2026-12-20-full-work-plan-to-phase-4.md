@@ -711,8 +711,14 @@ same day, so our pull request is not needed; recorded in UP-0034
 - Scope: ADR-0030 asks for the skill before the next pull request to gsd-core. Its content follows the list of
   `upstream-contribution`, section "The skill of an upstream project", and the gsd-core paragraph on `GSD_EMITTED_BASE`
   moves into it from there.
-- Files: a new project skill (`add-project-skill`) after the author's admission, `upstream-contribution`, `.gitignore`,
-  ADR-0043, `governance/unmapped-skills.txt`, the regenerated `.claude/CLAUDE.md`. Depends on: nothing. Runs first among
+- Scope, added 2026-12-26 by the author's decision: before every new upstream pull request the skill of the project is
+  refreshed first. ADR-0030 says only that an existing skill is "kept current", so it gets the rule, and step 1 of the
+  pull request steps in `upstream-contribution` gets the procedure: read what changed since the last refresh in the
+  rules of the target (`AGENTS.md`, `CONTRIBUTING.md`, its skills and style files) and in the reviews of the maintainers,
+  update the skill, and note the date and the upstream commit it was checked against. `contribute-to-axoniq` gets its
+  first such note.
+- Files: a new project skill (`add-project-skill`) after the author's admission, `upstream-contribution`, ADR-0030,
+  `contribute-to-axoniq`, `.gitignore`, ADR-0043, `governance/unmapped-skills.txt`, the regenerated `.claude/CLAUDE.md`. Depends on: nothing. Runs first among
   the open units of this group. Size M. Label. Regen. ~0.6M.
 
 ## Waits on outside people
