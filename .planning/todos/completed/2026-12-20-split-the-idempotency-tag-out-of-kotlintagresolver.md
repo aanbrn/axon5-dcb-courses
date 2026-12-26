@@ -6,6 +6,8 @@ severity: minor
 files:
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt:42
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt:49-50
+completed: 2026-12-26
+status: completed
 ---
 
 ## Problem
@@ -23,3 +25,14 @@ contract for AnnotationBasedTagResolver from an analysis of its gray zones" conc
 Verification: `./gradlew :command-service:check` (all suites, detekt, Dokka, coverage tiers), both architecture suites
 (`:architecture-rules:architectureTest`, `:code-rules:architectureTest`), `scripts/qodana.sh`; the idempotency
 integration tests (resend, reused key). Size M.
+
+## Outcome
+
+Closed in quick task 261226-uou on 2026-12-26.
+
+- `IdempotencyTagResolver` in `command.idempotency` decorates the registered `TagResolver` and adds the key of the
+  handled command to the tags of an event. `KotlinTagResolver` resolves the payload tags only.
+- UP-0004 can now be removed by deleting `KotlinTagResolver` and registering the upstream resolver in its place.
+- Without the registration of the decorator the unit and component suites fail: seven tests of `IdempotencyTest`, one
+  each of `DecisionRecordCoreTest` and `DecisionReferenceTest`, and two of `CommandServiceComponentTest`, the wiring
+  test and the one in which a resent registration appends once.

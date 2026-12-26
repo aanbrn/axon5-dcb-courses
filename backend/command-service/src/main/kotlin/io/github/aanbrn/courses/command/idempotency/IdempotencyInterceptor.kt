@@ -39,7 +39,7 @@ import org.axonframework.messaging.eventstreaming.Tag
  *    is answered with the rejection `idempotency-key-reused` of its own result type, and nothing is appended (D-09).
  *
  * The fingerprint is read from the first event the key criterion returns; every event of one command carries the same
- * one (see [IdempotencyMetadataProvider]). The tag of the key is added to every event by `KotlinTagResolver`.
+ * one (see [IdempotencyMetadataProvider]). The tag of the key is added to every event by [IdempotencyTagResolver].
  *
  * @param eventStore the event store whose transaction the check sources through
  * @param messageTypeResolver resolves the message type of a restored outcome the way the handlers' results are resolved
@@ -78,7 +78,7 @@ class IdempotencyInterceptor(
             }
         // The transaction keeps the context it was first asked for and tags every event of the unit of work with it.
         // This check asks first, before the handler adds the command to the context, so it adds the command itself:
-        // without it `KotlinTagResolver` finds no command and no event would carry the tag of the key.
+        // without it `IdempotencyTagResolver` finds no command and no event would carry the tag of the key.
         val firstUse =
             eventStore
                 .transaction(Message.addToContext(context, message))

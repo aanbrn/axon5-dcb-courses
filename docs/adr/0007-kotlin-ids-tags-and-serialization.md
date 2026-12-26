@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-26"
 decision-makers: ["repository author"]
 ---
 
@@ -64,7 +64,8 @@ Chosen options: the first of each pair above, for the reasons below.
   `course=01a20333-…` while every criterion built from a `CourseId` asks for `course=course_01…`. The two never match
   and the criteria select nothing: no error, only invariants that silently stop being enforced. The short
   `KotlinTagResolver` reads the property through `kotlin-reflect`, so the value class is boxed and the tag is the
-  canonical TypeID. It is registered as the `TagResolver` component and tracked as UP-0004.
+  canonical TypeID. It is registered as the `TagResolver` component and tracked as UP-0004. It resolves the tags of the
+  payload only; the tag of the idempotency key comes from a decorator that ADR-0021 describes.
 - **Entities register with `UUID`.** `@TargetEntityId` on a value-class property resolves the unboxed type, so an entity
   module registered with `CourseId::class.java` fails with `MissingRepositoryException … with id type [java.util.UUID]`.
   Registering the entity with `UUID::class.java` works, because the JVM signatures of the criteria builder and the
@@ -152,3 +153,6 @@ Chosen options: the first of each pair above, for the reasons below.
   driver, option, consequence, confirmation and revisit criterion, moved to ADR-0042, which supersedes that part of this
   record, so that each ADR has one reason to change (ADR-0029). The two restatements of the metadata-only dependency of
   the contracts became citations of ADR-0038.
+- The update of 2026-12-26 (audit item T-89 of ADR-0029) changed no decision and no tag. `KotlinTagResolver` also
+  added the tag of the idempotency key. That part moved to a class of its own (ADR-0021), so the workaround of UP-0004
+  can be removed without touching the idempotency check.
