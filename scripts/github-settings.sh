@@ -53,10 +53,9 @@ def proj($d): with_entries(select(.key as $k | $d | has($k)));
 JQ
 readonly JQ_LIB
 
-# Prints the header of this file, from the line after the SPDX line up to `set -euo pipefail`, as the usage text, then
-# the section names.
+# Prints the header of this file as the usage text, then the section names.
 usage() {
-  sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed -e '$d' -e '1d' -e 's/^# \{0,1\}//'
+  sed -n -f "$SCRIPT_DIR/lib/usage.sed" "${BASH_SOURCE[0]}"
   echo "Sections: ${SECTIONS[*]}"
 }
 

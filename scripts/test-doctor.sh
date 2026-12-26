@@ -250,12 +250,12 @@ write_manifest() {
 # empty but for HOME, PATH and what the script is told, so nothing of the machine's setup influences a case.
 # Set EXTRA_ENV to a space-separated list of NAME=value pairs to add to it.
 run_doctor() {
-  local dir=$1
+  local dir=$1 extra
   shift
+  read -r -a extra <<<"${EXTRA_ENV:-}"
   CODE=0
-  # shellcheck disable=SC2086 # EXTRA_ENV is a word list of NAME=value pairs on purpose
   OUT=$(env -i HOME="$dir/home" PATH="$dir/bin:$SYSBIN" FAKE_DIR="$dir" DOCTOR_ROOT="$dir/repo" \
-    DOCTOR_SKIP_GRADLE=1 ${EXTRA_ENV:-} "$BASH_BIN" "$dir/repo/scripts/doctor.sh" "$@" 2>&1) || CODE=$?
+    DOCTOR_SKIP_GRADLE=1 ${extra[@]+"${extra[@]}"} "$BASH_BIN" "$dir/repo/scripts/doctor.sh" "$@" 2>&1) || CODE=$?
 }
 
 pass() {
@@ -1184,9 +1184,8 @@ assert_out "root through a symlink" "^ok  claude-plugins: 2 enabled plugins are 
 
 # A key that is no plugin id fails the check and is never echoed, nor reaches a command.
 fresh
-# shellcheck disable=SC2016 # the $( is text of the settings file on purpose, it must never be expanded
-printf '{"enabledPlugins": {"evil\\u001b[31m@m": true, "x$(touch %s/pwned)@m": true, "%s": true}}\n' \
-  "$ENV" "$PLUGIN_B" >"$ENV/repo/.claude/settings.json"
+printf '{"enabledPlugins": {"evil\\u001b[31m@m": true, "x%s@m": true, "%s": true}}\n' \
+  "\$(touch $ENV/pwned)" "$PLUGIN_B" >"$ENV/repo/.claude/settings.json"
 run_doctor "$ENV"
 assert_code "malformed plugin key" 1
 assert_out "malformed plugin key" "^fail  claude-plugins: 2 enabledPlugins entries in \\.claude/settings\\.json are not of the form"

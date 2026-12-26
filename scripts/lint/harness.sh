@@ -229,14 +229,14 @@ make_env() {
 # script is told, so nothing of the machine's setup (a GH_TOKEN, a GITHUB_ACTIONS flag) leaks in. Set EXTRA_ENV to a
 # space-separated list of NAME=value pairs to add to it, and ROOT_OVERRIDE to run against another root than dir/repo.
 run_lint() {
-  local dir=$1
+  local dir=$1 extra
   shift
+  read -r -a extra <<<"${EXTRA_ENV:-}"
   CODE=0
   : >"$dir/calls.log"
   : >"$dir/node-env.log"
-  # shellcheck disable=SC2086 # EXTRA_ENV is a word list of NAME=value pairs on purpose
   OUT=$(env -i HOME="$dir/home" PATH="$dir/bin:$SYSBIN" TMPDIR="$dir/tmp" FAKE_DIR="$dir" \
-    LINT_ROOT="${ROOT_OVERRIDE:-$dir/repo}" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 ${EXTRA_ENV:-} \
+    LINT_ROOT="${ROOT_OVERRIDE:-$dir/repo}" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 ${extra[@]+"${extra[@]}"} \
     "$BASH_BIN" "$LINT" "$@" 2>&1) || CODE=$?
 }
 
