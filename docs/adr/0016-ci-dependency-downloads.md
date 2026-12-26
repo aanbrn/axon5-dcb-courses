@@ -266,5 +266,5 @@ rebased.
   group branches, `lib/workers/repository/process/fetch.ts`, `lib/workers/repository/updates/branchify.ts` and
   `lib/workers/repository/process/write.ts`.
 - Update of 2026-12-26 (quick task 261226-q85): the advisory job of ADR-0031 runs Gradle too, so it uses the mirror and
-  the one retry like the five Gradle jobs above. It never writes the cache, because what one task resolves must not be the
-  entry that the build jobs restore.
+  the one retry like the five Gradle jobs above. It never writes the cache, because what one task resolves must not be
+  the entry that the build jobs restore.

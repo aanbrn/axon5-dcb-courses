@@ -21,10 +21,11 @@
 # The report names a record of the export when its `product` equals a changed key. Products without a pinned
 # key (colima, GSD) never match.
 #
-# Record text is repository-controlled, so no line of it may begin a workflow command. In the Markdown
-# summary every line carries a prefix (`### `, `- `, `> `). In the warning annotation `%`, CR and LF are
-# escaped (and `:` and `,` in the title property). Gradle names a record in the job log only behind text of
-# its own: the ID inside a sentence, and a problem behind the path and line of the record.
+# Record text is repository-controlled, so no line of it that this script writes may begin a workflow
+# command. In the Markdown summary every line carries a prefix (`### `, `- `, `> `). In the warning
+# annotation `%`, CR and LF are escaped (and `:` and `,` in the title property). What Gradle prints reaches
+# the job log unchanged, as in every Gradle job: the build runs code of the change, which could print
+# anything, and the job holds no secret and no write permission (ADR-0040).
 #
 # A missing, empty or all-zero base (a new branch, workflow_dispatch) or a base that is not in the
 # checkout (a force push) skips the advisory with exit 0. Exit codes: 0 success or skipped, 2 usage
