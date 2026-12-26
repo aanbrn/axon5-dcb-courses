@@ -496,8 +496,8 @@ Size S. Qodana. ~0.25M.
 one function registers the decision recorder, `STATE_CHANGING_COMMANDS` has a file of its own, and the rule on backticked
 production functions stands in `:code-rules` and covers the Kotlin files of every module.
 
-**G5. Quick: Split the idempotency tag out of KotlinTagResolver** — `KotlinTagResolver.kt`, a decorator in
-`command.idempotency`, enhancer registration, idempotency integration tests. Depends on G4. Size M. Qodana. ~0.6M.
+**G5. Quick: Split the idempotency tag out of KotlinTagResolver** — done on 2026-12-26: quick task 261226-uou. A
+decorator in `command.idempotency` adds the key and `KotlinTagResolver` keeps the payload tags.
 
 **G6. Quick (2 todos, CourseName):** — done on 2026-12-25: quick task 261225-mhx proved on a real Axon Server that the
 longest course name key (1800 code points) ends in a typed result, so ADR-0039 stays unchanged, and moved the validity

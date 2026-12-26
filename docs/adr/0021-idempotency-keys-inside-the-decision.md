@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-01"
+date: "2026-12-26"
 decision-makers: ["repository author (decisions D-07 to D-12 of phase 03)"]
 ---
 
@@ -96,11 +96,11 @@ not needed.
   reflection, takes its single success `data object` and builds a rejection from its case that takes a `RejectionCode`.
   A command that arrives over Axon Server holds the JSON bytes of its payload and no Java object, so the class is found
   from the payload type or, for bytes, from `STATE_CHANGING_COMMANDS` by message type name.
-- **The tag and the metadata.** `KotlinTagResolver.resolve(event, context)` adds `idempotency=<key>` to every event that
-  a keyed command appends, and `IdempotencyMetadataProvider` stamps `idempotencyKey` and `commandFingerprint` into the
-  metadata of those events. The tag is taken from a command message only, never from another message in the context, so
-  an event handler that appends events does not inherit the key of the event it handles, and the diagnostics events
-  published without a context carry no key.
+- **The tag and the metadata.** `IdempotencyTagResolver` decorates the tag resolver of the service, whichever that is
+  (ADR-0007), and adds `idempotency=<key>` to every event that a keyed command appends. `IdempotencyMetadataProvider`
+  stamps `idempotencyKey` and `commandFingerprint` into the metadata of those events. The tag is taken from a command
+  message only, never from another message in the context, so an event handler that appends events does not inherit the
+  key of the event it handles, and the diagnostics events published without a context carry no key.
 - **The fingerprint.** `<command name>#sha-256:<hex>` over canonical JSON, a JSON tree whose properties are sorted at
   every level. A command object and the bytes that Axon Server delivers for it give one fingerprint, whatever the order
   of the properties or the formatting.
@@ -134,11 +134,11 @@ not needed.
 - `IdempotencyTest` (the `test` suite, on the in-memory fixture) covers a registration, a course creation and a
   subscription sent again, a rejected command decided afresh, a key reused with another payload or another command, a
   client-generated ID with a new key, a missing or non-canonical key, and the tag and metadata on every event.
-  `CommandFingerprintTest`, `CommandOutcomesTest`, `KotlinTagResolverTest` and `IdempotencyKeyTest` pin the fingerprint,
-  the outcome restoration for all four commands and the format of the key.
+  `CommandFingerprintTest`, `CommandOutcomesTest`, `IdempotencyTagResolverTest` and `IdempotencyKeyTest` pin the
+  fingerprint, the outcome restoration for all four commands, the events that get the tag and the format of the key.
 - `IdempotencyIntegrationTest` runs on a real Axon Server: ten racing duplicates of one key, of one student or of one
   client-generated course ID append exactly one event, and the nine conflicts are recorded, so the contention is proven.
-  `CommandServiceComponentTest` pins the wiring order of the interceptors in the Spring context.
+  `CommandServiceComponentTest` pins the wiring order of the interceptors and the tag decorator in the Spring context.
 - `SliceArchitectureTest` fails when a slice imports the idempotency package or any other cross-cutting package.
 
 ## Pros and Cons of the Options
@@ -199,3 +199,6 @@ not needed.
   aggregates as a scenario for a reader who knows aggregates and not DCB, moved it to the start of the Context and put
   the rest of the Context, unchanged, under In this project. Diagrams, code and the comparison across scenarios follow
   with DOC-07 and DOC-08 in Phase 13.
+- The update of 2026-12-26 (audit item T-89 of ADR-0029) changed no decision and no tag. `KotlinTagResolver`, the
+  workaround of UP-0004, used to add the tag of the key. `IdempotencyTagResolver` in the idempotency package adds it
+  now, so that each of the two classes has one reason to change.
