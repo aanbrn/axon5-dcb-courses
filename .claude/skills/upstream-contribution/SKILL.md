@@ -18,6 +18,7 @@ record or the issue that prompted it.
   contract of a fix. This skill holds the steps that carry them out and restates none of the decisions. ADR-0044 holds
   the rules for every text people read: findings judged by their meaning, and clarity confirmed by the author alone.
   ADR-0013 holds the upstream records and their workaround markers.
+- A step of this skill gives way to a rule of the target on the terms of ADR-0030 (part Pull requests).
 - The `independent-reviews` skill holds the steps of the fresh-agent and Codex reviews, and the section Local CodeRabbit
   review of this skill holds the CodeRabbit run. The shapes are `docs/templates/upstream-record.md` and
   `docs/templates/upstream-issue.md`.
@@ -94,12 +95,14 @@ scope added along the way.
 The skill of a project is named `contribute-to-<project>`, after the project, or after the organisation whose
 repositories share their rules and maintainers. Add it with the `add-project-skill` skill. It holds:
 
-- where the rules of the target are, its CLA or DCO included, and that they win over any other guidance;
+- where the rules of the target are, its CLA or DCO included, and that they win on the terms of ADR-0030;
 - the official agent guidance of the project, if there is any, reviewed under ADR-0014 before it is used;
 - the commands of the checks of the project, each run once before it is written down, and the path of the inspection
   profile that the project commits for IntelliJ IDEA, if there is one;
 - the remarks that its maintainers repeat, each with a link to a real comment;
-- what this project never touches there.
+- what this project never touches there;
+- the note of its last refresh, near the top: the date, the upstream commit it was checked against and the day up to
+  which the reviews were read.
 
 The skill copies no rule of the target, because a copy goes stale.
 
@@ -108,7 +111,15 @@ The skill copies no rule of the target, because a copy goes stale.
 A pull request passes the approval gate of ADR-0030 (part Pull requests) and goes through these steps in order.
 
 1. **The skill of the project.** Load `contribute-to-<project>`, as ADR-0030 decides (part Pull requests). When there
-   is none, stop and create it (section "The skill of an upstream project") before any code.
+   is none, stop and create it (section "The skill of an upstream project") before any code. When there is one, refresh
+   it before the work on a new pull request starts, from the point that the note of its last refresh names:
+   - In a clone outside this repository, fetch the default branch of the upstream. Then read what changed in the rules
+     of the target since that commit, with
+     `git log -p <commit>..<upstream remote>/<default branch> -- <the rule files that the skill names>`, and the reviews
+     of its maintainers since that day.
+   - Update the skill to what you read. Run a command again when the target changed it, and add a remark that the
+     maintainers now repeat.
+   - Write the new date, the commit that you fetched and the day into the note, also when nothing else changed.
 2. **Fork.** Work in a fork cloned outside this repository, on a branch freshly based on the upstream default branch.
    Sync the branch with that branch before every verification run and before publication.
 3. **Search first.** Before any code is written, run the search of "Before drafting", with the open and draft pull
@@ -146,13 +157,8 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
   shows the bare one.
 - Before the full test suite of an upstream project runs in its clone, align the refs that the suite treats as the base
   with the upstream default branch that the pull request targets, or pin the base the way upstream CI pins it, because
-  otherwise a base-relative test fails for a reason that has nothing to do with the change. For gsd-core, set
-  `GSD_EMITTED_BASE` to the base commit, as its `test.yml` does with the base of the pull request. The emitted-attribution
-  gate (`differential attribution over the real tree`) measures the commits between that base and `HEAD`. Without the
-  variable it falls back to the refs `upstream/next`, `origin/next` and `next` of the clone (`baseRefCandidates`, read at
-  the upstream `next` on 2026-12-08), and when those lag it counts commits that are not part of the branch. Reason:
-  UP-0025, whose first container run failed that test because the `next` and `origin/next` of the clone pointed at an
-  older commit, and the rerun with `GSD_EMITTED_BASE` set to the base commit passed.
+  otherwise a base-relative test fails for a reason that has nothing to do with the change. The skill of the project
+  says which refs or variables those are.
 - An experiment on the author's shared tooling (a colima VM, for example) runs on a throwaway resource. Register its
   deletion in a `trap` first, pass the throwaway name to every command, start it from no template, and confirm at the
   end that only the author's own resources remain. Reason: plan 02-26.

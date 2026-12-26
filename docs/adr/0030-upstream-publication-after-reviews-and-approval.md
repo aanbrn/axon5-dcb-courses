@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-25"
+date: "2026-12-26"
 decision-makers:
   [
     "repository author (decisions of 2026-11-25 to 2026-12-12 in the section Publication (UPS-03) of ADR-0013 and its amendments, moved by quick task 261216-ano, 2026-12-16)",
@@ -162,13 +162,25 @@ texts went to the author.
 **The skill of the project comes first.** A project skill for an upstream project exists before work on a patch or
 pull request for it starts: before the first patch or pull request to a project, and before the next one for a project
 that already got pull requests from this repository. A lone issue, comment or forum post needs none. An existing skill
-is loaded and kept current. The author still admits each skill
-([ADR-0043](0043-project-skills-in-claude-skills-until-the-plugin-exists.md)).
+is loaded, and it is refreshed before every new pull request to its project: the rules of the target and the reviews of
+its maintainers are read again from the point where the last refresh stopped (author decision of 2026-12-26). The author
+still admits each skill ([ADR-0043](0043-project-skills-in-claude-skills-until-the-plugin-exists.md)).
 
 Why: on 2026-12-25 four misses were found in AxonIQ/AxonFramework#5338: a section on the wrong page, a text out of the
 tone of the guide, a mock in a test and lines over 120 columns. The `AGENTS.md` files of that repository hold the rule
 on mocks and the tone of the guide, its `.editorconfig` holds the line limit, and the guide itself shows which page a
-subject belongs to, and nobody had read them before the work.
+subject belongs to, and nobody had read them before the work. The refresh keeps a skill from going the same way, because
+the rules move on while the skill stands still: in the month up to 2026-12-25, eleven commits changed `CONTRIBUTING.md`
+or `TESTING-STANDARDS.md` of open-gsd/gsd-core.
+
+**In the repository of an upstream project, the rules of that project apply.** The working rules of this repository,
+those of `.claude/CLAUDE.md` on branches and formatting included, stop at its border. Only the approval gate stands
+above the rules of the target, because it is about who approves what is published under the author's name (author
+decision of 2026-12-26).
+
+Why: these are two different projects, each with its own rules. On 2026-12-26 an agent had called the rebase with a
+force-push that open-gsd/gsd-core asks for on a merge conflict forbidden, because this repository never rewrites a
+pushed branch.
 
 A pull request to an upstream project passes the same approval gate as an issue. It is prepared in a fork cloned outside
 this repository. It is judged against the upstream project's own code style and against the inspection profile that the
@@ -239,8 +251,8 @@ parity with the IDE (author decisions of 2026-12-08 and 2026-12-09).
 
 The author's approval of every text and patch is the review duty that enforces the gate. The author also confirms the
 record sections Contract and Local CodeRabbit review at that approval. No build check enforces the gate, and neither
-does one check that the skill of a project comes first, which the first pull request step sees to. The only check near
-the gate is `checkUpstreamRecords`, which requires the section Prior reports once a record leaves `open`
+does one check that the skill of a project comes first and is refreshed, which the first pull request step sees to. The
+only check near the gate is `checkUpstreamRecords`, which requires the section Prior reports once a record leaves `open`
 ([ADR-0013](0013-upstream-records-and-workaround-markers.md)).
 
 ## More Information
@@ -288,3 +300,6 @@ the gate is `checkUpstreamRecords`, which requires the section Prior reports onc
   are cited, no longer restated.
 - Update of 2026-12-25 (quick task 261225-umz): the author decided on 2026-12-25 that the skill of an upstream project
   comes before its first patch or pull request. The steps are in the upstream-contribution skill.
+- Update of 2026-12-26 (quick task 261226-c7m): the author decided on 2026-12-26 that the rules of an upstream project
+  apply in its repository, and that the skill of the project is refreshed before every new pull request to it. The steps
+  are in the upstream-contribution skill.

@@ -625,9 +625,21 @@ UP-0004 (`docs/upstream/0004-tag-resolver-value-classes.md`)
   it would change our text. The method is written down so that it can be repeated for another project, such as GSD.
 - Proof: pairs of texts written with and without the skill for the same task, which the author judges without knowing
   which is which. No model judges readability (ADR-0044).
-- Files: `.claude/skills/contribute-to-axoniq/SKILL.md`, with a regenerated `.claude/CLAUDE.md` only when the
-  description changes; no new skill, no admission and no label. Depends on: quick task 261225-umz, which creates the
-  skill, and the rewrite of the texts of #5338. Runs before the lanes of E5, G3 and UG7. Size M. No label. ~1.0M.
+- Starts from: the study, done on 2026-12-26. Its sources and its rules per kind of text are in
+  `~/.cache/axon5-dcb-courses/axon-style/FINDINGS.md`, outside this repository.
+- Takes in, besides the voice:
+  - the sentence of `contribute-to-axoniq` that puts the rules of the target above the plugin only: it points to the
+    decision of ADR-0030 (part Pull requests);
+  - the release-notes item of that skill: it gets its evidence from the practice of the maintainers and is weighed
+    against that decision;
+  - `upstream-contribution`, which prescribes one pull request body of five parts for every project: the body follows
+    the form of the target (author decision of 2026-12-26: for Axon a few sentences of prose);
+  - issues for Axon: they start from the skill of AxonIQ/AxonFramework, `.claude/skills/issue-from-notes`, and the
+    findings only add to it (author decision of 2026-12-26: the published issues stay as they are).
+- Files: `.claude/skills/contribute-to-axoniq/SKILL.md` and `.claude/skills/upstream-contribution/SKILL.md`, with a
+  regenerated `.claude/CLAUDE.md` only when a description changes; no new skill, no admission and no label. Depends on:
+  quick task 261225-umz, which creates the skill, and the rewrite of the texts of #5338. Runs before the lanes of E5, G3
+  and UG7. Size M. No label. ~1.0M.
 
 ### Upstream units for GSD
 
@@ -694,7 +706,10 @@ which waits for #7379 to merge and ship
   per-run flag that removes only the validation the setting adds, explicit mode flags adding to the default, resume and
   projects without the key unchanged. Before publication, check the overlap with the open pull requests #6653 and
   #7070, which change `src/init.cts`.
-- Files: the clone, UP-0036. Depends on: UG9. Size M. No label. ~0.9M.
+- Starts from: `contribute-to-gsd-core`, refreshed first (step 1 of the pull request steps of `upstream-contribution`),
+  and a fresh clone of `next` prepared outside this repository on 2026-12-26. #7297 carries `approved-enhancement`, so
+  the code may start.
+- Files: the clone, UP-0036. Depends on: UG9, met on 2026-12-26. Size M. No label. ~0.9M.
 
 **UG8. Quick: Send the fix pull request for open-gsd/gsd-core#7219** — done by the maintainer on 2026-12-24: trek-e
 opened [open-gsd/gsd-core#7451](https://github.com/open-gsd/gsd-core/pull/7451) for #7219 and merged it into `next` the
@@ -706,7 +721,9 @@ same day, so our pull request is not needed; recorded in UP-0034
   Before publication, check the overlap with the UG2 branch and with #7127 in the generator's section text.
 - Files: the clone, UP-0034. Depends on: nothing. Size M. No label. ~0.7M.
 
-**UG9. Quick: Create the skill for contributing to open-gsd/gsd-core** (added 2026-12-25 by the author's decision)
+**UG9. Quick: Create the skill for contributing to open-gsd/gsd-core** (added 2026-12-25 by the author's decision) —
+done on 2026-12-26: quick task 261226-c7m created `contribute-to-gsd-core`, and ADR-0030 now asks for a refresh of the
+skill of a project before every new pull request to it
 
 - Scope: ADR-0030 asks for the skill before the next pull request to gsd-core. Its content follows the list of
   `upstream-contribution`, section "The skill of an upstream project", and the gsd-core paragraph on `GSD_EMITTED_BASE`
