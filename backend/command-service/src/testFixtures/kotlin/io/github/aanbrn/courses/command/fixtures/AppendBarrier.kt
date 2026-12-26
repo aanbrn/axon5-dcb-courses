@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.command.fixtures
 
+import io.github.aanbrn.courses.command.CommandServiceConfigurationEnhancer
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import org.axonframework.common.infra.ComponentDescriptor
@@ -15,10 +16,10 @@ import org.axonframework.messaging.core.unitofwork.ProcessingContext
 import org.axonframework.messaging.eventhandling.EventMessage
 
 /**
- * The decoration order of [AppendBarrier]: outside the decision capture, which is registered at order 0 and so stays
- * adjacent to the real engine and records exactly what the store sees.
+ * The decoration order of [AppendBarrier]: right outside the decision capture, so that the capture stays adjacent to
+ * the real engine and records exactly what the store sees.
  */
-const val APPEND_BARRIER_ORDER: Int = 1
+const val APPEND_BARRIER_ORDER: Int = CommandServiceConfigurationEnhancer.CAPTURE_DECORATION_ORDER + 1
 
 /**
  * Holds the first append attempt of every command at an [ArrivalBarrier], so that concurrent real decisions all decide

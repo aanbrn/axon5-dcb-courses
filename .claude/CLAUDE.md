@@ -128,7 +128,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Name command-service packages by role: `slice.<command>` for business rules, the root `slice` package for helpers
 - Put diagnostics events in the `diagnostics` sub-package of the events module
 - Use flat Gradle project names (ADR-0009), such as `:contracts-kernel`, `:command-service` and `:code-rules`, mapped to
-- Use camelCase in production code. Backticked prose names are for test sources only. A production function with a
+- Use camelCase in production code. Prose names are for tests (TEST-15, `ProductionFunctionNamingArchitectureTest`).
 - Name `@EventSourcingHandler` methods `on(event: X)`. When the handler needs no field of the event, declare it without
 - Name the companion `@EventCriteriaBuilder` method `criteria(id)`. Annotate it `@JvmStatic` (ADR-0026).
 - Name a command handler method `handle(command, decision, appender)` in a `@Component` class `<Command>Handler`.
@@ -261,7 +261,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 | Component | Responsibility | File |
 |-----------|----------------|------|
 | `CommandServiceApplication` | Spring Boot entry point. The only HTTP surface is actuator health (D-28). | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceApplication.kt` |
-| `CommandServiceConfiguration` | Spring beans: the enhancer with bound `ConflictRetryProperties`, the `DecisionRecorder` registration (`DecisionRecordPublisher`, closed at `Phase.OUTBOUND_EVENT_CONNECTORS`), the `CoursesJsonModule` bean | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfiguration.kt` |
+| `CommandServiceConfiguration` | Spring beans: the enhancer with bound `ConflictRetryProperties`, the `DecisionRecordPublisher` as the `DecisionRecorder` through `registerDecisionRecorder` (`capture/DecisionRecorderRegistration.kt`), which closes it at `Phase.OUTBOUND_EVENT_CONNECTORS`, the `CoursesJsonModule` bean | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfiguration.kt` |
 | `CommandServiceConfigurationEnhancer` | Axon `ConfigurationEnhancer`. Registers the converter (only if absent), `KotlinTagResolver`, `AttemptCounter`, both correlation data providers, both command interceptors, the capture decorator, `RecorderGuard`, `ConflictRetryExecutor` and the `ConflictRetryingCommandBus` decorator | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt` |
 | `KotlinTagResolver` | Resolves `@EventTag` through kotlin-reflect so value-class IDs become TypeID strings. Adds `idempotency=<key>` to every event appended in a keyed command. Workaround UP-0004. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt` |
 | `UuidGeneratorIdentifierFactory` | Axon `IdentifierFactory` backed by the single UUIDv7 `UuidGenerator` (ADR-0025). Registered through `META-INF/services`. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/UuidGeneratorIdentifierFactory.kt`, `backend/command-service/src/main/resources/META-INF/services/org.axonframework.common.IdentifierFactory` |
@@ -384,10 +384,9 @@ A reference implementation of the classic "students subscribe to courses" domain
 - **Explicit enhancer registration:** `CommandServiceConfigurationEnhancer` has no `META-INF/services` entry, so it never applies to another service's configuration on the classpath.
 - **No `RetryScheduler` component (ADR-0024):** The enhancer registers none (`retry/ConflictRetry.kt:32`).
 - **A `DecisionRecorder` is mandatory:** `RecorderGuard` resolves it at `Phase.EXTERNAL_CONNECTIONS`, so a missing recorder stops startup.
-- **New state-changing commands must be added to `STATE_CHANGING_COMMANDS`** (`idempotency/CommandOutcomes.kt:23`). `CommandOutcomesTest` fails when one is missing.
+- **New state-changing commands must be added to `STATE_CHANGING_COMMANDS`** (`idempotency/StateChangingCommands.kt`). `StateChangingCommandsTest` fails when one is missing.
 - **Test fixtures:** the test fixtures rule of Build Rules in `.claude/CLAUDE.md` (ADR-0010), checked by `checkTestFixtures` (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/testfixtures/TestFixturesCheck.kt`).
-- **Architecture rules fail the build:** Konsist suites in `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/` (`SliceArchitectureTest`, `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`, `EventsPackageArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`, `CatalogueArchitectureTest`, `EventModelPageArchitectureTest`, `BackendScopeSanityArchitectureTest`) and repository rules in `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/` (no compiler or detekt suppressions, `@Suppress` reasons, no container image literals, test naming, scope sanity, `PackageCycleArchitectureTest` for package rings).
-
+- **Architecture rules fail the build:** Konsist suites in `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/` (`SliceArchitectureTest`, `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`, `EventsPackageArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`, `CatalogueArchitectureTest`, `EventModelPageArchitectureTest`, `BackendScopeSanityArchitectureTest`) and repository rules in `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/` (no compiler or detekt suppressions, `@Suppress` reasons, no container image literals, test naming, no backticked production function names, scope sanity, `PackageCycleArchitectureTest` for package rings).
 ## Anti-Patterns
 
 ### Cross-cutting code inside a slice

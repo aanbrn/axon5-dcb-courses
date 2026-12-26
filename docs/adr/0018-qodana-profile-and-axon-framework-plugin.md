@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-19"
+date: "2026-12-26"
 decision-makers: ["repository author (decision D-27 of phase 03, as amended on 2026-11-26)"]
 ---
 
@@ -54,7 +54,7 @@ plugin as the only mechanism for Axon, with every framework annotation covered b
 
 `.qodana/profiles/courses.xml` is loaded by `profile.path` in `qodana.yaml` (Qodana logs "Inspecting with the 'courses'
 profile"; the launcher passes no profile flag, which would override it). It is IntelliJ's `Default` plus three deviations,
-pinned by `checkQodanaProfile`:
+pinned by `checkQodanaConfiguration`:
 
 - **`SameParameterValue.highestModifier` is `PRIVATE`.** The inspection skips a method whose visibility sorts before the
   option (the enum order is `PUBLIC`, `PROTECTED`, `PACKAGE_LOCAL`, `PRIVATE`, default `PROTECTED`), so public API is not
@@ -89,7 +89,7 @@ proves the need:
   introduced the first such method and the gate reported it as an unused function).
 
 Other Spring names are not listed: nothing reports them today. A new one is added the same way, to the list and to the
-policy of `checkQodanaProfile`, rather than by rewriting test code around the missing plugin.
+policy of `checkQodanaConfiguration`, rather than by rewriting test code around the missing plugin.
 
 - **The `bootstrap` route failed.** Copying the file to `.idea/misc.xml` from the `bootstrap` key left Qodana without
   modules ("This project contains no modules. Inspection cannot proceed.", 0 modules against a baseline of 53). The same
@@ -132,8 +132,8 @@ plugin loads: `Axon Framework (io.axoniq.ide.intellij, 0.10.1)` appears in `idea
 
 Spring is covered by the entry point, Axon by the plugin only. If the profile and the plugin both covered an annotation,
 a plugin that failed to load would leave the gate green and the failure invisible. With one mechanism a plugin that does
-not load brings the Axon findings back and fails the gate. `checkQodanaProfile` therefore rejects any Axon name in the
-entry-point list.
+not load brings the Axon findings back and fails the gate. `checkQodanaConfiguration` therefore rejects any Axon name in
+the entry-point list.
 
 ### `RejectionCode` is not a value class
 
@@ -146,9 +146,10 @@ and JSON form), which keeps the shared result shape of D-17 and the public API.
 
 ### The guard and the IDE
 
-`checkQodanaProfile` (part of `check`; 20 functional tests) parses both files with an XXE-hardened DOM parser and fails on
-any other tool, attribute, option, entry point or wildcard, with a DOCTYPE, or with a missing file. The policy is written
-in the governed `courses.governance.gradle.kts`. To use the profile in IntelliJ IDEA without committing `.idea/`, import it
+`checkQodanaConfiguration` (part of `check`) parses the profile and the entry-point list with an XXE-hardened DOM parser
+and fails on any other tool, attribute, option, entry point or wildcard, with a DOCTYPE, or with a missing file. It also
+checks the `exclude` list of `qodana.yaml` (amendment of 2026-11-28). The policy is written in the governed
+`courses.governance.gradle.kts`. To use the profile in IntelliJ IDEA without committing `.idea/`, import it
 (Settings | Editor | Inspections | Import Profile...) and select `courses`; the IDE needs no entry-point configuration
 because its bundled Spring plugin and the Axon Framework plugin already apply.
 
@@ -174,9 +175,10 @@ own it.
 
 ### Confirmation
 
-`scripts/qodana.sh` exits 0 with zero results on the final commit (53 modules, plugin loaded). `checkQodanaProfile` and its
-functional tests, the probes (a lookalike `Bean`, an unannotated unused function, a private same-value parameter, a bad
-checksum and a different plugin id) and `bash scripts/governance/test-check-pr.sh` pin the behaviour.
+`scripts/qodana.sh` exits 0 with zero results on the final commit (53 modules, plugin loaded).
+`checkQodanaConfiguration` and its functional tests, the probes (a lookalike `Bean`, an unannotated unused function, a
+private same-value parameter, a bad checksum and a different plugin id) and `bash scripts/governance/test-check-pr.sh`
+pin the behaviour.
 
 The phase-end confirmation of Phase 3 (plan 03-25, run on 2026-11-29 at commit `5cef6e0`, the final commit of the phase's
 sources) found the decision unchanged:
@@ -250,18 +252,23 @@ this ADR the way the entry for `DynamicPropertySource` did.
   the Renovate note into the update-dependencies skill, and the note now tells a person to ask Claude Code (ADR-0048).
 - Updated on 2026-12-19 (quick task 261219-p72): no decision changed. The update procedure of the settings schema moved
   from the tooling page into the update-dependencies skill (ADR-0048), and the page keeps a start line for people.
+- Updated on 2026-12-26 (quick task 261226-isz): what the gate analyses did not change. The build directories of the
+  modules were written in `qodana.yaml` and again in the policy, so the check compared two copies with each other and
+  missed a module that neither named. The policy now takes them from the projects that `settings.gradle.kts` includes
+  and from the included builds, and `qodana.yaml` holds the one list (ADR-0029). The check reads three files, so its
+  name changed from the profile to the configuration: `checkQodanaConfiguration`.
 
 Amendment of 2026-11-28 (author decision): the `exclude` list of `qodana.yaml` is now pinned like the profile and the
-entry-point list: `checkQodanaProfile` compares it with the policy in `courses.governance.gradle.kts` and fails on an
-added, removed or duplicated name, an added or removed path, a name without paths (which excludes the inspection for the
-whole project), a glob and any YAML form outside the fixed shape. Only directory prefixes work in this Qodana CLI: a
-glob excludes nothing, and the `inspections:` key that the current Qodana documentation shows aborts the run. A new
-module adds its build directory both to `qodana.yaml` and to the policy in the same pull request. The earlier sentence
+entry-point list: `checkQodanaConfiguration` compares it with the policy in `courses.governance.gradle.kts` and fails on
+an added, removed or duplicated name, an added or removed path, a name without paths (which excludes the inspection for
+the whole project), a glob and any YAML form outside the fixed shape. Only directory prefixes work in this Qodana CLI: a
+glob excludes nothing, and the `inspections:` key that the current Qodana documentation shows aborts the run. The
+directories of the build output are written in `qodana.yaml` only (update of 2026-12-26). The earlier sentence
 "no exclusion change" stays true, because the pin mirrors the two entries that exist.
 
-Confirmation: the fixtures of `QodanaProfileCheckFunctionalTest` that each failed before the pin existed, and the green
-gates of the change (the CI build command, the functional tests, the lint tools and Qodana with zero findings on the
-committed result).
+Confirmation: the fixtures of `QodanaConfigurationCheckFunctionalTest` that each failed before the pin existed, and the
+green gates of the change (the CI build command, the functional tests, the lint tools and Qodana with zero findings on
+the committed result).
 
 ### Gradle version freshness
 
@@ -290,7 +297,7 @@ Options considered:
 - A baseline or a suppression. Rejected: D-27 forbids both.
 - Chosen: switch the inspection off in the committed profile.
 
-The outcome and the guard. `checkQodanaProfile` gains a `disabledTools` input. The policy in
+The outcome and the guard. `checkQodanaConfiguration` gains a `disabledTools` input. The policy in
 `courses.governance.gradle.kts` names `LatestMinorVersion` as the only switched-off tool, with level `WARNING`.
 Re-enabling it, enabling it by default or removing its element fails `check`, and so does switching off any other tool
 (the existing `UnusedSymbol` fixture). The three new functional tests cover the first three cases. `qodana.yaml` and its
@@ -312,11 +319,11 @@ Consequences:
   (label `deps:gradle`) is merged.
 - Bad, because a Gradle security release waits out the cooldown unless the author adopts it as an exception.
 
-Confirmation: `checkQodanaProfile` and its functional tests, among them the three new fixtures. The Qodana run on the
-committed result reports 0 problems, its effective profile has no enabled `LatestMinorVersion` and still enables the 14
-Gradle inspections, and its set of enabled classes equals the run before the change minus that one inspection. The local
-Renovate lookup of 2026-12-01 (quick task 261201-s93) listed the then-pending 9.9.3 update for the `gradle-wrapper`
-manager, which shows that Renovate tracks the wrapper.
+Confirmation: `checkQodanaConfiguration` and its functional tests, among them the three new fixtures. The Qodana run on
+the committed result reports 0 problems, its effective profile has no enabled `LatestMinorVersion` and still enables the
+14 Gradle inspections, and its set of enabled classes equals the run before the change minus that one inspection. The
+local Renovate lookup of 2026-12-01 (quick task 261201-s93) listed the then-pending 9.9.3 update for the
+`gradle-wrapper` manager, which shows that Renovate tracks the wrapper.
 
 Revisit:
 

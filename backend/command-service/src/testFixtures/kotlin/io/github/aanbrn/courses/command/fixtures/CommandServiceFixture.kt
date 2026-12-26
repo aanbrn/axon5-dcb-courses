@@ -4,6 +4,7 @@ package io.github.aanbrn.courses.command.fixtures
 import io.github.aanbrn.courses.command.CommandServiceConfigurationEnhancer
 import io.github.aanbrn.courses.command.capture.DecisionRecorder
 import io.github.aanbrn.courses.command.capture.RecordedTag
+import io.github.aanbrn.courses.command.capture.registerDecisionRecorder
 import io.github.aanbrn.courses.contracts.kernel.IdempotencyKey
 import io.github.aanbrn.courses.contracts.kernel.MetadataKeys
 import io.github.aanbrn.courses.contracts.kernel.Tags
@@ -38,7 +39,7 @@ object CommandServiceFixture {
         val configurer =
             EventSourcingConfigurer.create().componentRegistry { registry ->
                 registry.registerEnhancer(CommandServiceConfigurationEnhancer())
-                registry.registerComponent(DecisionRecorder::class.java) { recorder }
+                registry.registerDecisionRecorder { recorder }
             }
         configurer.registerCommandSlices()
         return AxonTestFixture.with(configurer)

@@ -8,7 +8,7 @@ files:
   - docs/adr/0010-test-levels-as-jvm-test-suites.md:93
   - docs/adr/0010-test-levels-as-jvm-test-suites.md:110
   - .github/workflows/ci.yml:102-104
-  - .claude/CLAUDE.md:483-484
+  - .claude/CLAUDE.md:484-485
 ---
 
 ## Problem
@@ -19,7 +19,7 @@ the content rule of test fixtures (`:110`). It also copies the CI build command 
 
 ## Solution
 
-Move the test-fixtures content rule into its own ADR and update its citations (`.claude/CLAUDE.md:483-484` Build Rules,
+Move the test-fixtures content rule into its own ADR and update its citations (`.claude/CLAUDE.md:484-485` Build Rules,
 the KDoc of `TestFixturesCheck`); move the `--rerun` amendment into ADR-0033; describe the CI jobs by what they exclude
 and cite `ci.yml` instead of copying the command.
 

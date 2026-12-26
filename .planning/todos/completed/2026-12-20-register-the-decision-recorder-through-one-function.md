@@ -6,6 +6,8 @@ severity: minor
 files:
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfiguration.kt:46-59
   - backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/CommandServiceTestApplication.kt:222-232
+completed: 2026-12-26
+status: completed
 ---
 
 ## Problem

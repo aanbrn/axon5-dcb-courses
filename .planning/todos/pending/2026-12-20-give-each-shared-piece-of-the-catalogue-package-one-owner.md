@@ -11,10 +11,8 @@ files:
   - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RuleCatalogue.kt:33
   - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RuleCatalogue.kt:46-48
   - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RuleCatalogue.kt:75
-  - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RuleCatalogue.kt:175
-  - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RuleCatalogue.kt:256-257
-  - backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/RuleTagArchitectureTest.kt:75
-  - backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/RuleTagArchitectureTest.kt:88
+  - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RuleCatalogue.kt:245-246
+  - backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/RuleTagArchitectureTest.kt:74
   - backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Rejection.kt:20
 ---
 
@@ -24,9 +22,9 @@ The catalogue generator copies four pieces between its files, and one file holds
 2 and 3 of ADR-0029). ADR-0029 audit T-96.
 
 - The generated-file note: `GENERATED_NOTE` in `RejectionCatalogue.kt:33` equals `RuleCatalogue.kt:33`.
-- The test-source reader: `isTest` in `RejectionCatalogue.kt:274` equals `RuleCatalogue.kt:256-257`.
+- The test-source reader: `isTest` in `RejectionCatalogue.kt:274` equals `RuleCatalogue.kt:245-246`.
 - The scopes: `RejectionCatalogue.kt:81-88` and `RuleCatalogue.kt:75` build their own instead of using `BackendScopes`.
-- The prose-name reader in `RuleCatalogue.kt:46-48`, `:175` is used only by `RuleTagArchitectureTest.kt:75`, `:88`.
+- The prose-name reader in `RuleCatalogue.kt:46-48` is used only by `RuleTagArchitectureTest.kt:74`.
 - The code-stability sentence of `RejectionCatalogue.kt:329` copies the KDoc of `Rejection.kt:20`.
 
 ## Solution

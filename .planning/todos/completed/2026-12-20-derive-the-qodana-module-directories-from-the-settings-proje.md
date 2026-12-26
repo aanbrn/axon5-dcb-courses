@@ -13,6 +13,8 @@ files:
   - build-logic/src/main/kotlin/courses.governance.gradle.kts:239-251
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/qodana/QodanaProfileCheck.kt:22
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/qodana/QodanaProfileCheck.kt:75
+completed: 2026-12-26
+status: completed
 ---
 
 ## Problem
@@ -32,3 +34,19 @@ list and the plugin holds none; keep the add-a-module instruction once; drop the
 
 Verification: the functional test fails when a planted project's directory is missing from `qodana.yaml`; `./gradlew
 check` with the configuration cache and isolated projects; `scripts/qodana.sh`. Size M.
+
+## Outcome
+
+Closed in quick task 261226-isz on 2026-12-26.
+
+- The governance plugin takes the build directories from the directories of the projects that `settings.gradle.kts`
+  includes (`allprojects`) and of the included builds (`gradle.includedBuilds`). It holds no list, so `qodana.yaml` is
+  the one written list, and its path entries did not change.
+- An included build, `build-logic` today, adds its `build`, `.gradle` and `.kotlin` directories, the last two because
+  Gradle and the Kotlin plugin keep their caches at the root of a build. A project of the main build adds `build` alone.
+- `QodanaConfigurationCheckFunctionalTest` proves it with a planted project, which fails the check until `qodana.yaml`
+  lists its build directory, and a planted included build, whose three directories the failure names. Both tests failed
+  on the old plugin.
+- The task and class are `checkQodanaConfiguration` and `QodanaConfigurationCheck`.
+- The instruction for a new module stands once, beside the `All` entry of `qodana.yaml`, and the file no longer points
+  to `docs/tooling.md`.

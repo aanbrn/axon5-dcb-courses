@@ -4,6 +4,7 @@ package io.github.aanbrn.courses.command.retry
 import io.axoniq.framework.axonserver.connector.configuration.AxonServerConfigurationEnhancer
 import io.github.aanbrn.courses.command.CommandServiceConfigurationEnhancer
 import io.github.aanbrn.courses.command.capture.DecisionRecorder
+import io.github.aanbrn.courses.command.capture.registerDecisionRecorder
 import io.github.aanbrn.courses.contracts.commands.CommandOverloaded
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.nulls.shouldBeNull
@@ -235,7 +236,7 @@ class ConflictRetryTest {
             EventSourcingConfigurer.create().componentRegistry { registry ->
                 registry.disableEnhancer(AxonServerConfigurationEnhancer::class.java)
                 registry.registerEnhancer(enhancer)
-                registry.registerComponent(DecisionRecorder::class.java) { DecisionRecorder {} }
+                registry.registerDecisionRecorder { DecisionRecorder {} }
                 registry.registerComponent(EventStorageEngine::class.java) { InMemoryEventStorageEngine() }
             }
         val configuration = configurer.build()

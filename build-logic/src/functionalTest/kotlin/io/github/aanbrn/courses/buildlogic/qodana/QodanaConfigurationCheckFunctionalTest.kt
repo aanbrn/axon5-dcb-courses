@@ -14,10 +14,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * Proves `checkQodanaProfile` pins the committed Qodana profile, entry-point list and `qodana.yaml` exclude list to the
- * ADR-0018 policy.
+ * Proves `checkQodanaConfiguration` pins the committed Qodana profile, entry-point list and `qodana.yaml` exclude list
+ * to the ADR-0018 policy, and the build directories of the exclude list to the projects and included builds.
  */
-class QodanaProfileCheckFunctionalTest {
+class QodanaConfigurationCheckFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
     private val fixture by lazy { GradleFixture.governance(projectDir) }
@@ -25,12 +25,40 @@ class QodanaProfileCheckFunctionalTest {
     private val profile = ".qodana/profiles/courses.xml"
     private val entryPoints = ".qodana/entry-points.xml"
     private val config = "qodana.yaml"
+    private val settings = "settings.gradle.kts"
 
-    /** Copies the three committed files into the fixture, so each test mutates the real files. */
+    /** Copies the three committed files into the fixture, `qodana.yaml` with the exclude list of [copyConfig]. */
     private fun committedFiles() {
         fixture.copyFromRepo(profile)
         fixture.copyFromRepo(entryPoints)
+        copyConfig()
+    }
+
+    /**
+     * Copies the committed `qodana.yaml` with an exclude list of the fixture's own, because the list names the build
+     * directories of the build that holds it, and the fixture starts with a root project only.
+     */
+    private fun copyConfig() {
         fixture.copyFromRepo(config)
+        val excludes =
+            listOf(
+                    "exclude:",
+                    "  - name: All",
+                    "    paths:",
+                    "      - build",
+                    "      - .gradle",
+                    "      - .kotlin",
+                    "  - name: EditorConfigOptionRedundancy",
+                    "    paths:",
+                    "      - .editorconfig",
+                )
+                .joinToString("\n", postfix = "\n")
+        fixture.file(config, fixture.read(config).substringBefore("exclude:\n") + excludes)
+    }
+
+    /** Adds [statements] to the end of the fixture's settings script. */
+    private fun extendSettings(statements: String) {
+        fixture.file(settings, fixture.read(settings) + statements.trimIndent())
     }
 
     private fun mutate(path: String, from: String, to: String) {
@@ -39,13 +67,14 @@ class QodanaProfileCheckFunctionalTest {
         fixture.file(path, current.replace(from, to))
     }
 
-    private fun failureOutput(): String = fixture.runAndFail("checkQodanaProfile").output
+    private fun failureOutput(): String = fixture.runAndFail("checkQodanaConfiguration").output
 
     @Test
     fun `the committed files pass`() {
         committedFiles()
 
-        fixture.run("checkQodanaProfile").task(":checkQodanaProfile")?.outcome shouldBeIn GradleFixture.PASSED
+        fixture.run("checkQodanaConfiguration").task(":checkQodanaConfiguration")?.outcome shouldBeIn
+            GradleFixture.PASSED
     }
 
     @Test
@@ -304,7 +333,7 @@ class QodanaProfileCheckFunctionalTest {
     @Test
     fun `a missing profile fails naming its path`() {
         fixture.copyFromRepo(entryPoints)
-        fixture.copyFromRepo(config)
+        copyConfig()
 
         failureOutput() shouldContain ".qodana/profiles/courses.xml is missing"
     }
@@ -312,7 +341,7 @@ class QodanaProfileCheckFunctionalTest {
     @Test
     fun `a missing entry-point list fails naming its path`() {
         fixture.copyFromRepo(profile)
-        fixture.copyFromRepo(config)
+        copyConfig()
 
         failureOutput() shouldContain ".qodana/entry-points.xml is missing"
     }
@@ -357,7 +386,7 @@ class QodanaProfileCheckFunctionalTest {
     @Test
     fun `an added excluded path fails and names the path`() {
         committedFiles()
-        mutate(config, "      - build-logic/.kotlin\n", "      - build-logic/.kotlin\n      - backend/extra/build\n")
+        mutate(config, "      - .kotlin\n", "      - .kotlin\n      - backend/extra/build\n")
 
         failureOutput() shouldContain "backend/extra/build"
     }
@@ -365,15 +394,58 @@ class QodanaProfileCheckFunctionalTest {
     @Test
     fun `a removed excluded path fails and names the path as missing`() {
         committedFiles()
-        mutate(config, "      - tooling/doctor/build\n", "")
+        mutate(config, "      - .gradle\n", "")
 
-        failureOutput() shouldContain "tooling/doctor/build"
+        failureOutput() shouldContain "exclude `All` must cover `.gradle`"
+    }
+
+    @Test
+    fun `a new project fails until qodana yaml lists its build directory`() {
+        committedFiles()
+        fixture.file("backend/orders/build.gradle.kts", GradleFixture.HEADER + "\n")
+        extendSettings(
+            """
+            include(":order-service")
+
+            project(":order-service").projectDir = file("backend/orders")
+
+            """,
+        )
+
+        failureOutput() shouldContain "exclude `All` must cover `backend/orders/build`"
+
+        mutate(config, "      - build\n", "      - build\n      - backend/orders/build\n")
+        fixture.run("checkQodanaConfiguration").task(":checkQodanaConfiguration")?.outcome shouldBeIn
+            GradleFixture.PASSED
+    }
+
+    @Test
+    fun `a new included build fails until qodana yaml lists its build and cache directories`() {
+        committedFiles()
+        fixture.file("tools/settings.gradle.kts", GradleFixture.HEADER + "\n")
+        extendSettings(
+            """
+            includeBuild("tools")
+
+            """,
+        )
+
+        val output = failureOutput()
+
+        output shouldContain "exclude `All` must cover `tools/build`"
+        output shouldContain "exclude `All` must cover `tools/.gradle`"
+        output shouldContain "exclude `All` must cover `tools/.kotlin`"
+
+        val listed = listOf("build", "tools/build", "tools/.gradle", "tools/.kotlin")
+        mutate(config, "      - build\n", listed.joinToString("") { "      - $it\n" })
+        fixture.run("checkQodanaConfiguration").task(":checkQodanaConfiguration")?.outcome shouldBeIn
+            GradleFixture.PASSED
     }
 
     @Test
     fun `a glob path fails and says that only directory prefixes work`() {
         committedFiles()
-        mutate(config, "      - build-logic/.kotlin\n", "      - build-logic/.kotlin\n      - backend/**/build\n")
+        mutate(config, "      - .kotlin\n", "      - .kotlin\n      - backend/**/build\n")
 
         val output = failureOutput()
 
@@ -432,9 +504,9 @@ class QodanaProfileCheckFunctionalTest {
     @Test
     fun `a second run with unchanged inputs is up to date and a later mutation is still caught`() {
         committedFiles()
-        fixture.run("checkQodanaProfile")
+        fixture.run("checkQodanaConfiguration")
 
-        val second = fixture.run("checkQodanaProfile").task(":checkQodanaProfile")?.outcome
+        val second = fixture.run("checkQodanaConfiguration").task(":checkQodanaConfiguration")?.outcome
 
         withClue("second run outcome") {
             listOf(TaskOutcome.UP_TO_DATE, TaskOutcome.FROM_CACHE) shouldContain second

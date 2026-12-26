@@ -153,7 +153,7 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
         }
     }
 
-    private companion object {
+    internal companion object {
         /** The capture engine wraps the engine as Axon built it, with nothing in between. */
         const val CAPTURE_DECORATION_ORDER = 0
     }

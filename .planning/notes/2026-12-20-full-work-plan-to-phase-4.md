@@ -342,11 +342,12 @@ in the root package.
   `backend/architecture-rules/build.gradle.kts`).
 - Depends on E4 (parseSecurely), E1 (ClaudeSettingsGovernanceCheckHooks test). Label. Qodana. ~1.3M.
 
-**E6. Quick: Derive the Qodana module directories from the settings project list**
+**E6. Quick: Derive the Qodana module directories from the settings project list** — done on 2026-12-26: quick task
+261226-isz
 
-- Files: `qodana.yaml`, `courses.governance.gradle.kts:201-251`, `QodanaProfileCheck.kt` → `QodanaConfigurationCheck`,
-  its functional test, callers of the task name. Depends on E5 (same plugin file). Before G12, so the module split edits
-  one list. Size M. Label. Qodana. ~0.6M.
+- Files: `qodana.yaml`, `courses.governance.gradle.kts`, `QodanaConfigurationCheck.kt`, its functional test, callers of
+  the task name. Depends on E5 (same plugin file). The check takes the directories from the build, so the module split
+  of G12 edits only `qodana.yaml`. Size M. Label. Qodana. ~0.6M.
 
 **E7. Quick: Make checkUpstreamRecords the one owner of the upstream marker rule**
 
@@ -392,7 +393,8 @@ in the root package.
 
 - Files: new `TaskReports.kt` and about 15 task classes across all build-logic packages; last among build-logic code
   because it touches every check. The todo misses five tasks that write a report the same way: `StaleSuppressionCheck`,
-  `QodanaProfileCheck`, `DaemonJvmConsistencyCheck`, `VerifyFormatterBinary` and `VerifyNodeVersion`. Depends on E4-E11. Size S (wide). Label. Qodana. ~0.6M.
+  `QodanaConfigurationCheck`, `DaemonJvmConsistencyCheck`, `VerifyFormatterBinary` and `VerifyNodeVersion`.
+  Depends on E4-E11. Size S (wide). Label. Qodana. ~0.6M.
 
 **E13. Quick (2 todos, same scripts): Reduce scripts/doctor.sh and remove the shellcheck disables**
 
@@ -488,11 +490,9 @@ rejection code reaches the record". "Give the DCB conflict test of a failure one
 5.5.0. Files: `capture/DecisionCaptureEngine.kt`, the retry sites of the conflict test and its tests.
 Size S. Qodana. ~0.25M.
 
-**G4. Batch (4 items):** "Share the capture decoration order with AppendBarrier as a constant" (enhancer, fixture);
-"Register the decision recorder through one function" (`CommandServiceConfiguration.kt`, test application fixture);
-"Move STATE_CHANGING_COMMANDS into its own file" (`idempotency/`, `ARCHITECTURE.md:260` **[map]**); "Move the
-backticked-production-function rule to :code-rules" (`RuleTagArchitectureTest.kt`, `TestNamingArchitectureTest.kt`).
-Depends on G3. Qodana. ~1.3M.
+**G4. Batch (4 items)** — done on 2026-12-26 with quick batch 261226-q9y: the capture decoration order is one constant,
+one function registers the decision recorder, `STATE_CHANGING_COMMANDS` has a file of its own, and the rule on backticked
+production functions stands in `:code-rules` and covers the Kotlin files of every module.
 
 **G5. Quick: Split the idempotency tag out of KotlinTagResolver** — `KotlinTagResolver.kt`, a decorator in
 `command.idempotency`, enhancer registration, idempotency integration tests. Depends on G4. Size M. Qodana. ~0.6M.
@@ -597,7 +597,8 @@ These units answer the Axon Framework maintainers and run beside the stages, as 
 
 - Scope: step 2 of the Next steps of 2026-12-21 in `docs/upstream/0004-tag-resolver-value-classes.md`, starting with the
   open point recorded there (enum entries and `@JvmExposeBoxed` getters tagged as core tags them, against one tag `id`
-  for a `@JvmExposeBoxed` property).
+  for a `@JvmExposeBoxed` property). The rework takes in the findings of two sections of that record, "Review of
+  AxonIQ/AxonFramework#5387 before its rework" and "New description of AxonIQ/AxonFramework#5387".
 - Files: the fork, UP-0004. Depends on: U1, because post 5 promised the issues first and the hook then. Size L. No
   label. ~1.0M.
 
@@ -761,7 +762,8 @@ skill of a project before every new pull request to it
 | G1 Remove the workarounds of UP-0018, UP-0021 and UP-0026, then G2 and the conflict test item of G3 | Axon Framework 5.5.0 is released (the milestone "Release 5.5.0" is due on 2027-01-14) and Renovate proposes it |
 | U1 Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones | AxonIQ/AxonFramework pull request 5392 merged; after publication, the maintainers' reviews |
 | U2 Move #5387 to the protected hook in core | The issues and pull request of U1 published, then after the push the maintainers' review of #5387 |
-| U3 Opt-in issue for tagging a value class with its underlying value | Published as AxonIQ/AxonFramework#5421 on 2026-12-22: the maintainers' answer on #5421 |
+| U3 Opt-in issue for tagging a value class with its underlying value | Published as AxonIQ/AxonFramework#5421 on 2026-12-22 and answered on 2026-12-26 ([comment 8087164645](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8087164645)): #5387 merged and #3761 settled, then decide between a pull request and a proposal to close it |
+| Check a pull request for AxonFramework 3761 against stored tags | AxonIQ/AxonFramework#3761 has a pull request, or a maintainer has started a design for it (UP-0004) |
 | Offer detekt a fix for the hidden CLI argument error | The maintainer answers the reply on detekt PR 9993 |
 | UG6 Resume the GSD embed-mode fix PR after 7103 and 7127 merge | open-gsd/gsd-core PR 7127 merged into `next` (PR 7103 merged on 2026-12-16), after the answer to its review of 2026-12-23 (UG1) |
 | Adopt the Feature-Sliced Design skill and the frontend agent skills | feature-sliced/skills gains a licence (and the frontend phase starts) |

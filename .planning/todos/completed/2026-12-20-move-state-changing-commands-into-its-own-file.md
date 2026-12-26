@@ -8,6 +8,8 @@ files:
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/CommandOutcomes.kt:42
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/IdempotencyInterceptor.kt:52
   - .planning/codebase/ARCHITECTURE.md:260
+completed: 2026-12-26
+status: completed
 ---
 
 ## Problem
@@ -24,3 +26,11 @@ Move the list into `idempotency/StateChangingCommands.kt`, and update the line i
 Verification: `./gradlew :command-service:check` (all suites, detekt, Dokka, coverage tiers), both architecture suites
 (`:architecture-rules:architectureTest`, `:code-rules:architectureTest`), `scripts/qodana.sh`; `CommandOutcomesTest`;
 `mise x -- scripts/lint.sh` (claude-md step). Size S.
+
+## Outcome
+
+Closed in quick task 261226-qa1 on 2026-12-26.
+
+- The list stands alone in `idempotency/StateChangingCommands.kt`, with its content and order unchanged.
+- Its completeness test moved with it into `StateChangingCommandsTest`.
+- `.planning/codebase/ARCHITECTURE.md`, `STRUCTURE.md`, `CONCERNS.md` and `.claude/CLAUDE.md` name the new places.

@@ -189,7 +189,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 - New events: `backend/contracts/events/src/main/kotlin/io/github/aanbrn/courses/contracts/events/<Area>Events.kt`, listed in `EventCatalogue.kt`, with a golden file `backend/serialization-jackson/src/test/resources/golden/events/<Event>-v1.json` (ADR-0023)
 - New tag key: `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Tags.kt`
 - Slice: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/<lowercase>/<Command>Slice.kt`
-- Register the command in `STATE_CHANGING_COMMANDS` (`backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/CommandOutcomes.kt`)
+- Register the command in `STATE_CHANGING_COMMANDS` (`backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/StateChangingCommands.kt`)
 - Register the slice for plain-Axon tests in `backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/SliceRegistrations.kt`
 - Unit test: `backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/<lowercase>/<Command>Test.kt` (`CommandServiceFixture`, requirement `@Tag`s)
 - Integration test: `backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/<Subject>IntegrationTest.kt`

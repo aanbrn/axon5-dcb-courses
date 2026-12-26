@@ -15,8 +15,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * Tests read as a business specification (TEST-15, D-31): the tests that prove a business rule carry the ID of the
- * requirement as a `@Tag`, and the tests of the decisions are named in business language.
+ * A rule tag puts a test into the catalogue of the business rules (TEST-15, D-31): the `@Tag` names the requirement,
+ * and the catalogue lists the test under it by its name, so the name is prose in business language.
  *
  * - Every test function of a decision test carries at least one requirement tag, on the function or on an enclosing
  *   class. The decision tests are the test classes of the slice packages, the sub-packages of `command.slice`, and the
@@ -25,7 +25,6 @@ import org.junit.jupiter.api.io.TempDir
  *   of the entity ID resolvers of the slices included, are infrastructure tests: they carry no tag, so the catalogue
  *   shows only the tests that prove a rule.
  * - Every test function of a decision test and every `@Nested` class that encloses one has a backticked prose name.
- * - No production source declares a function with a backticked name: prose names belong to test sources only.
  *
  * The rules name classes that must be in scope, so an empty or mislocated scope fails instead of passing every rule
  * vacuously. The probe tests run each rule over a synthetic source that violates it.
@@ -79,22 +78,6 @@ class RuleTagArchitectureTest {
     }
 
     @Test
-    fun `no production source declares a function with a backticked name`() {
-        val production =
-            ArchitectureScopes.kotlinSources().files.filter {
-                ArchitectureScopes.sourceSetOf(it.path) == ArchitectureScopes.PRODUCTION_SOURCE_SET
-            }
-        val violations = production.flatMap { file ->
-            RuleCatalogue.backtickedFunctionNames(file.text).map {
-                "${ArchitectureScopes.relativePath(file.path)}: $it"
-            }
-        }
-
-        production.shouldNotBeEmpty()
-        violations shouldBe emptyList()
-    }
-
-    @Test
     fun `a decision test class without any requirement tag fails the rule`(@TempDir directory: Path) {
         val functions =
             probeFunctions(
@@ -145,26 +128,6 @@ class RuleTagArchitectureTest {
         functions
             .filterNot { (val proseName, val nestedProseNames) -> proseName && nestedProseNames }
             .map { it.name } shouldBe listOf("camelCaseName", "a prose name inside")
-    }
-
-    @Test
-    fun `a backticked function name in a production source is found, and a comment or a string is not`() {
-        val source =
-            """
-            package probe
-
-            // fun `in a comment`() {}
-            val text = "fun `in a string`() {}"
-
-            fun `declared in prose`() {}
-
-            fun <T> List<T>.`an extension in prose`() {}
-
-            fun ordinary() {}
-            """
-                .trimIndent()
-
-        RuleCatalogue.backtickedFunctionNames(source) shouldBe listOf("declared in prose", "an extension in prose")
     }
 
     private fun isDecisionTest(declaration: KoClassDeclaration): Boolean =

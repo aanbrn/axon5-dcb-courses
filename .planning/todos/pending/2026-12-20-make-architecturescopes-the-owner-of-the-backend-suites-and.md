@@ -8,17 +8,17 @@ files:
   - tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/ArchitectureScopes.kt:88
   - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RejectionCatalogue.kt:43
   - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RejectionCatalogue.kt:320-323
-  - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RuleCatalogue.kt:221
-  - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RuleCatalogue.kt:275-278
-  - backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/RuleTagArchitectureTest.kt:182
+  - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RuleCatalogue.kt:210
+  - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RuleCatalogue.kt:264-267
+  - backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/RuleTagArchitectureTest.kt:145
   - backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/EventModelPageArchitectureTest.kt:341
 ---
 
 ## Problem
 
 `ArchitectureScopes` owns the suite suffixes (`:32-39`) and `relativePath` (`:88`), but the set of backend test suites
-is written again in `RejectionCatalogue.kt:43`, `RuleCatalogue.kt:221` and `RuleTagArchitectureTest.kt:182`, and the
-relative path in `RejectionCatalogue.kt:320-323`, `RuleCatalogue.kt:275-278` and
+is written again in `RejectionCatalogue.kt:43`, `RuleCatalogue.kt:210` and `RuleTagArchitectureTest.kt:145`, and the
+relative path in `RejectionCatalogue.kt:320-323`, `RuleCatalogue.kt:264-267` and
 `EventModelPageArchitectureTest.kt:341`. This breaks question 2 of ADR-0029. ADR-0029 audit T-95.
 
 ## Solution

@@ -5,6 +5,7 @@ import io.axoniq.framework.axonserver.connector.api.AxonServerConfiguration
 import io.axoniq.framework.axonserver.connector.configuration.AxonServerConfigurationEnhancer
 import io.github.aanbrn.courses.command.CommandServiceConfigurationEnhancer
 import io.github.aanbrn.courses.command.capture.DecisionRecorder
+import io.github.aanbrn.courses.command.capture.registerDecisionRecorder
 import io.github.aanbrn.courses.command.retry.ConflictRetryProperties
 import io.github.aanbrn.courses.contracts.events.StudentSubscribed
 import io.github.aanbrn.courses.contracts.kernel.CourseId
@@ -15,10 +16,8 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
 import java.util.concurrent.TimeUnit
 import org.axonframework.common.configuration.AxonConfiguration
-import org.axonframework.common.configuration.ComponentDefinition
 import org.axonframework.common.configuration.ComponentRegistry
 import org.axonframework.common.configuration.Configuration
-import org.axonframework.common.lifecycle.Phase
 import org.axonframework.eventsourcing.configuration.EventSourcingConfigurer
 import org.axonframework.eventsourcing.eventstore.EventStorageEngine
 import org.axonframework.eventsourcing.eventstore.EventStore
@@ -41,12 +40,12 @@ import org.axonframework.messaging.eventstreaming.Tag
  *
  * The production wiring requires a [DecisionRecorder], and so does this application: every factory takes one, and the
  * default discards the records. A test that inspects them passes a [CollectingDecisionRecorder]. A test whose recorder
- * needs the configuration, such as the one that publishes the records into the event store, passes a factory instead:
- * the application builds the recorder from the configuration and closes it, when it is [AutoCloseable], before the
- * event store stops. The command slices of the service are always registered (see [registerCommandSlices]), so a test
- * dispatches the real commands. A test that needs contention to be certain passes an `appendBarrier`, which registers
- * an [AppendBarrier] around the decision capture: the first append attempt of every command then waits at the barrier,
- * so all concurrent decisions have decided on the same events before one of them commits.
+ * needs the configuration, such as the one that publishes the records into the event store, passes a factory instead.
+ * Either way the recorder is registered by the production function `registerDecisionRecorder`, which also closes it.
+ * The command slices of the service are always registered (see [registerCommandSlices]), so a test dispatches the real
+ * commands. A test that needs contention to be certain passes an `appendBarrier`, which registers an [AppendBarrier]
+ * around the decision capture: the first append attempt of every command then waits at the barrier, so all concurrent
+ * decisions have decided on the same events before one of them commits.
  */
 class CommandServiceTestApplication private constructor(private val configuration: AxonConfiguration) : AutoCloseable {
 
@@ -148,14 +147,13 @@ class CommandServiceTestApplication private constructor(private val configuratio
             recorder: DecisionRecorder = DecisionRecorder {},
             appendBarrier: () -> ArrivalBarrier? = NO_BARRIER,
             retry: ConflictRetryProperties = ConflictRetryProperties(),
-        ): CommandServiceTestApplication = start(fixedRecorder(recorder), appendBarrier, retry, axonServer(address))
+        ): CommandServiceTestApplication = start({ recorder }, appendBarrier, retry, axonServer(address))
 
         /**
          * Starts the application against an Axon Server, with a recorder that is built from the configuration.
          *
          * @param address the gRPC address of the server, as `host:port`
-         * @param recorderFactory builds the recorder that receives the decision record of every command attempt; the
-         *   application closes the recorder when it is [AutoCloseable]
+         * @param recorderFactory builds the recorder that receives the decision record of every command attempt
          * @param appendBarrier supplies the barrier that holds the first append attempt of every command, or `null` for
          *   no hold; the decorator is registered only when a barrier supplier is passed
          * @param retry the bound and the back-off of the conflict retry; the defaults are those of the service
@@ -166,8 +164,7 @@ class CommandServiceTestApplication private constructor(private val configuratio
             recorderFactory: (Configuration) -> DecisionRecorder,
             appendBarrier: () -> ArrivalBarrier? = NO_BARRIER,
             retry: ConflictRetryProperties = ConflictRetryProperties(),
-        ): CommandServiceTestApplication =
-            start(factoryRecorder(recorderFactory), appendBarrier, retry, axonServer(address))
+        ): CommandServiceTestApplication = start(recorderFactory, appendBarrier, retry, axonServer(address))
 
         /**
          * Starts the application over an in-memory event store, with Axon Server's wiring switched off.
@@ -182,13 +179,12 @@ class CommandServiceTestApplication private constructor(private val configuratio
             recorder: DecisionRecorder = DecisionRecorder {},
             appendBarrier: () -> ArrivalBarrier? = NO_BARRIER,
             retry: ConflictRetryProperties = ConflictRetryProperties(),
-        ): CommandServiceTestApplication = start(fixedRecorder(recorder), appendBarrier, retry, memory)
+        ): CommandServiceTestApplication = start({ recorder }, appendBarrier, retry, memory)
 
         /**
          * Starts the application over an in-memory event store, with a recorder that is built from the configuration.
          *
-         * @param recorderFactory builds the recorder that receives the decision record of every command attempt; the
-         *   application closes the recorder when it is [AutoCloseable]
+         * @param recorderFactory builds the recorder that receives the decision record of every command attempt
          * @param appendBarrier supplies the barrier that holds the first append attempt of every command, or `null` for
          *   no hold; the decorator is registered only when a barrier supplier is passed
          * @param retry the bound and the back-off of the conflict retry; the defaults are those of the service
@@ -198,7 +194,7 @@ class CommandServiceTestApplication private constructor(private val configuratio
             recorderFactory: (Configuration) -> DecisionRecorder,
             appendBarrier: () -> ArrivalBarrier? = NO_BARRIER,
             retry: ConflictRetryProperties = ConflictRetryProperties(),
-        ): CommandServiceTestApplication = start(factoryRecorder(recorderFactory), appendBarrier, retry, memory)
+        ): CommandServiceTestApplication = start(recorderFactory, appendBarrier, retry, memory)
 
         private const val DECISION_TIMEOUT_SECONDS = 60L
         private val NO_BARRIER: () -> ArrivalBarrier? = { null }
@@ -214,28 +210,8 @@ class CommandServiceTestApplication private constructor(private val configuratio
             }
         }
 
-        private fun fixedRecorder(recorder: DecisionRecorder): (ComponentRegistry) -> Unit = { registry ->
-            registry.registerComponent(DecisionRecorder::class.java) { recorder }
-        }
-
-        /**
-         * Registers the recorder the factory builds and closes it with the configuration. It is closed in the phase of
-         * the outbound event connectors: after the commands have stopped, so that the last records are queued, and
-         * before the connections stop, so that a recorder that publishes can still flush them.
-         */
-        private fun factoryRecorder(factory: (Configuration) -> DecisionRecorder): (ComponentRegistry) -> Unit =
-            { registry ->
-                registry.registerComponent(
-                    ComponentDefinition.ofType(DecisionRecorder::class.java)
-                        .withBuilder { configuration -> factory(configuration) }
-                        .onShutdown(Phase.OUTBOUND_EVENT_CONNECTORS) { recorder: DecisionRecorder ->
-                            (recorder as? AutoCloseable)?.close()
-                        },
-                )
-            }
-
         private fun start(
-            registerRecorder: (ComponentRegistry) -> Unit,
+            recorderFactory: (Configuration) -> DecisionRecorder,
             appendBarrier: () -> ArrivalBarrier?,
             retry: ConflictRetryProperties,
             configureStore: (ComponentRegistry) -> Unit,
@@ -243,7 +219,7 @@ class CommandServiceTestApplication private constructor(private val configuratio
             val configurer =
                 EventSourcingConfigurer.create().componentRegistry { registry ->
                     registry.registerEnhancer(CommandServiceConfigurationEnhancer(retry))
-                    registerRecorder(registry)
+                    registry.registerDecisionRecorder(recorderFactory)
                     configureStore(registry)
                     if (appendBarrier !== NO_BARRIER) {
                         registry.registerDecorator(EventStorageEngine::class.java, APPEND_BARRIER_ORDER) { _, _, engine

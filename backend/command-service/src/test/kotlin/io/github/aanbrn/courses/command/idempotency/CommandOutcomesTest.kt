@@ -18,12 +18,6 @@ import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
-import java.net.URI
-import java.nio.file.FileSystemAlreadyExistsException
-import java.nio.file.FileSystems
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.io.path.name
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
@@ -171,37 +165,6 @@ class CommandOutcomesTest {
 
         failure.message.orEmpty() shouldContain "but has 1 and 0"
     }
-
-    @Test
-    fun `the list of state changing commands holds every command of the contracts`() {
-        STATE_CHANGING_COMMANDS.shouldContainExactlyInAnyOrder(commandsOfTheContracts())
-    }
-
-    /** The classes of the commands package of the contracts that implement [StateChangingCommand]. */
-    private fun commandsOfTheContracts(): List<Class<*>> {
-        val packageName = RegisterStudent::class.java.packageName
-        val directory = checkNotNull(RegisterStudent::class.java.classLoader.getResource(packageName.replace('.', '/')))
-        return listing(directory.toURI())
-            .map { it.name }
-            .filter { it.endsWith(".class") && '$' !in it }
-            .map { Class.forName("$packageName.${it.removeSuffix(".class")}") }
-            .filter { StateChangingCommand::class.java.isAssignableFrom(it) }
-    }
-
-    /** The entries of a package directory, which is a plain directory or a directory inside a jar. */
-    private fun listing(directory: URI): List<Path> =
-        if (directory.scheme == "jar") {
-            val jar = URI.create(directory.toString().substringBefore("!"))
-            val fileSystem =
-                try {
-                    FileSystems.newFileSystem(jar, emptyMap<String, Any>())
-                } catch (_: FileSystemAlreadyExistsException) {
-                    FileSystems.getFileSystem(jar)
-                }
-            Files.list(fileSystem.getPath(directory.toString().substringAfter("!"))).use { it.toList() }
-        } else {
-            Files.list(Path.of(directory)).use { it.toList() }
-        }
 
     /** A command whose result type is an open interface, which has no sealed cases to read. */
     data class OpenResultCommand(val id: String) : StateChangingCommand<OpenResult>

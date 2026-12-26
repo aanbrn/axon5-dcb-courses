@@ -130,6 +130,6 @@ private fun pathProblems(entry: ExcludeEntry, allowed: List<String>): List<Strin
         "$QODANA_CONFIG_PATH: exclude `${entry.name}` must not cover `$it`"
     } +
         (allowed.toSet() - listed).sorted().map {
-            "$QODANA_CONFIG_PATH: exclude `${entry.name}` no longer covers `$it`"
+            "$QODANA_CONFIG_PATH: exclude `${entry.name}` must cover `$it`"
         }
 }

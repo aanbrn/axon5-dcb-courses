@@ -23,7 +23,7 @@ files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/generatedfiles/GeneratedFileCheck.kt:53-56
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyFormatterBinary.kt:49-52
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyNodeVersion.kt:55-58
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/qodana/QodanaProfileCheck.kt:90-96
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/qodana/QodanaConfigurationCheck.kt:90-96
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/buildscripts/BuildScriptLintCheck.kt:53-56
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/daemonjvm/DaemonJvmConsistencyCheck.kt:55-58
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionCheck.kt:61-64
@@ -34,7 +34,7 @@ files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/PrTemplateCheck.kt:84
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/LicencePolicy.kt:120
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/daemonjvm/DaemonJvmConsistencyCheck.kt:61-62
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/qodana/QodanaProfileCheck.kt:99-100
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/qodana/QodanaConfigurationCheck.kt:99-100
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/generatedfiles/GeneratedFileCheck.kt:50-51
 ---
 
@@ -48,13 +48,13 @@ Four small helpers are copied across the build-logic tasks, against question 2 o
   `coverage/CoverageSummary.kt:31-34`, `documents/RecordProblem.kt:26-27`, `documents/GenerateUpstreamIndex.kt:40-43`,
   `images/ComposeVersions.kt:108-111`, `generatedfiles/GeneratedFileCheck.kt:53-56`,
   `formatting/VerifyFormatterBinary.kt:49-52`, `formatting/VerifyNodeVersion.kt:55-58`,
-  `qodana/QodanaProfileCheck.kt:90-96`, `buildscripts/BuildScriptLintCheck.kt:53-56`,
+  `qodana/QodanaConfigurationCheck.kt:90-96`, `buildscripts/BuildScriptLintCheck.kt:53-56`,
   `daemonjvm/DaemonJvmConsistencyCheck.kt:55-58`, `detekt/StaleSuppressionCheck.kt:61-64`,
   `detekt/StaleSuppressionManifest.kt:44-45`.
 - The error text of a JSON read: `ClaudeSettingsGovernanceCheck.kt:126`, `ConfigPolicyCheck.kt:76`, `DependencyLicenceCheck.kt:62`,
   `PrTemplateCheck.kt:84`, `LicencePolicy.kt:120`.
 - `existing(files, path)`, the one file of a file collection: `DaemonJvmConsistencyCheck.kt:61-62`,
-  `QodanaProfileCheck.kt:99-100`.
+  `QodanaConfigurationCheck.kt:99-100`.
 - The repository-relative path: `GeneratedFileCheck.kt:50-51`, `ImageReferenceCheck.kt:74`,
   `diagrams/CheckDiagrams.kt:103-104`, `diagrams/RenderDiagrams.kt:147-148`.
 

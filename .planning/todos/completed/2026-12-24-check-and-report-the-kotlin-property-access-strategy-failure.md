@@ -6,6 +6,8 @@ severity: minor
 files:
   - "upstream AxonIQ/AxonFramework: extensions/kotlin/kotlin/src/main/kotlin/common/KotlinReflectPropertyAccessStrategy.kt (propertyFor)"
   - "upstream AxonIQ/AxonFramework: common/src/main/java/org/axonframework/common/property/PropertyAccessStrategy.java (getProperty)"
+completed: 2026-12-26
+status: completed
 ---
 
 ## Problem
@@ -34,3 +36,19 @@ observed.
    (scenario first, steps, expected, actual), run the independent reviews, get the author's approval before posting,
    and add a UP record. The likely fix is that `propertyFor` returns `null` when no Kotlin property matches.
 3. If it does not fail: close this todo with the probe result.
+
+## Outcome
+
+Completed in quick task 261226-k9m on 2026-12-26. Commands fail as expected above, and the fix is already merged upstream,
+so nothing is reported.
+
+- **The fix.** AxonIQ/AxonFramework#4995, merged into `main` on 2026-12-21 as `652735362f` for Release 5.5.0, makes
+  `propertyFor` return `null` when no Kotlin property matches, so the next strategy is asked. That is the likely fix of
+  step 2. Its tests cover a Java class and an unknown property name.
+- **The scenario of step 1.** The description of #4995 shows it in a Spring Boot application: with the Kotlin extension
+  on the classpath, `@InjectEntity(idProperty = "orderId")` on a Java record command fails with `NullPointerException` on
+  every command before the change, and the entity is injected after it. That run was not repeated here.
+- **Why the probe still failed on 2026-12-24.** It ran on the head `241723f188` of #5387, which does not contain that
+  merge.
+- **This repository.** Axon Framework 5.4.3, which it uses, still has the failure. It does not meet it, because it has no
+  Java source and uses neither `idProperty` nor `PropertySequencingPolicy`. So it needs no workaround and no record.

@@ -5,7 +5,7 @@
   member that carries one of these annotations is used by its framework, which creates or calls it reflectively.
   Spring is listed because the Community image has no Spring plugin. No Axon annotation is ever listed: the pinned Axon
   Framework plugin covers Axon, and a duplicate entry point would hide a plugin that fails to load. The names are fully
-  qualified and never wildcards; ADR-0018 explains the list and checkQodanaProfile pins it.
+  qualified and never wildcards; ADR-0018 explains the list and checkQodanaConfiguration pins it.
 -->
 <project version="4">
   <component name="EntryPointsManager">
