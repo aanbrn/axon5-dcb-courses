@@ -3542,7 +3542,8 @@ the question of `smcvb`; #3761 is open in the milestone Release 5.7.0; #5387 is 
 
 Published on 2026-12-23 at 17:31Z (UTC): the title and the body of #5421 were replaced, and the reply is
 [comment 8002265251](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8002265251). A GET read-back
-matched the approved texts. The next step is the maintainers' answer on #5421.
+matched the approved texts. The next step is the maintainers' answer on #5421. It came on 2026-12-24 (section "Answer to
+`smcvb` on AxonIQ/AxonFramework#5421").
 
 ### Probes of the two faces of a value-class id and the course agreed (2026-12-24)
 
@@ -3598,11 +3599,13 @@ The course agreed with the author on 2026-12-24:
 - #5387 moves to the hook of forum topic 6865 after #5392 merges, as promised there, and its guide names the
   convention of the demo: the text of an id is its `toString()`, and a wrapper overrides it with its value.
 - #5421 waits for the answer of `smcvb`. Then a short reply frames it as the demo convention taken into the framework
-  and proposes closing it if the maintainers prefer to keep the convention.
+  and proposes closing it if the maintainers prefer to keep the convention. Superseded on 2026-12-26: the reply does
+  neither and puts the decision off (section "Answer to `smcvb` on AxonIQ/AxonFramework#5421").
 - #3761 stays with `smcvb`.
 - The forum promises stand: the documentation and test pull request and the five issues after #5392.
 
-The answer to `smcvb` on #5421 must carry two findings that the published texts of 2026-12-23 lack:
+The answer to `smcvb` on #5421 was planned to carry two findings that the published texts of 2026-12-23 lack. The answer
+of 2026-12-26 carries neither:
 
 - #3761 alone silently breaks applications that work today. A wrapper without its own `toString()` that is read through
   `@TargetEntityId` is stored and looked up as `xyz` by core; once #3761 boxes the id, the entity looks for
@@ -3631,3 +3634,28 @@ takes these findings in:
   description about 680 words. Both are rewritten together with the code.
 
 Its 44 tests pass, and the build of the guide reports no error on the pages of the pull request.
+
+### Answer to `smcvb` on AxonIQ/AxonFramework#5421 (2026-12-26)
+
+At 08:08:18Z on 2026-12-24 `smcvb` answered the rewritten issue in
+[comment 8026038696](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8026038696): it gets priority 4,
+because the workaround is easy and the scope slim, the team has no time for it soon, and a contribution is welcome. The
+issue carries the label `Priority 4: Would`, is in the milestone Release 5.8.0 and stays assigned to the author.
+
+The answer was posted at 07:02:06Z on 2026-12-26, after the approval of the author, as
+[comment 8087164645](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8087164645), and read back equal:
+
+<!-- prettier-ignore -->
+````markdown
+@smcvb, thanks, that priority makes sense to me. I won't open a PR for this now.
+
+I'd first like to finish #5387 and see how #3761 turns out. After that it's easier to judge whether this is still worth a PR. If the `toString()` override is good enough in practice, I'll suggest closing the issue instead.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+Four rounds of the fact and reader passes ran on earlier versions. After them the text was shortened, and the clause that
+repeated our comment of 2026-12-23 went. The final text had no independent pass, which the author knew when approving it.
+
+Next: once #5387 is merged and #3761 is settled, decide whether #5421 gets a pull request or a proposal to close it.
+MateuszNaKodach asked for the issue, so a proposal to close it concerns MateuszNaKodach as well.
