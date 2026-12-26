@@ -79,6 +79,7 @@ if [[ -n $base ]]; then
   }
   head_then() { git show "$base:$f" | head_of; }
   head_now() { head_of <"$f"; }
+  same_or_changed() { if [ "$1" = "$2" ]; then echo same; else echo changed; fi; }
   # Everything from the first level-2 heading after Context and Problem Statement on; Decision Drivers is optional.
   decision_tail() { awk '/^## Context and Problem Statement$/ { c = 1; next } c && /^## / { d = 1 } d'; }
   tail_then="$(git show "$base:$f" | decision_tail)"
@@ -92,8 +93,8 @@ if [[ -n $base ]]; then
   else
     tail_state=changed
   fi
-  check rest-of-context-unchanged "$(diff <(context_rest_then) <(context_rest_now) >/dev/null && echo same || echo changed)" same
-  check front-matter-and-title-unchanged "$(diff <(head_then) <(head_now) >/dev/null && echo same || echo changed)" same
+  check rest-of-context-unchanged "$(same_or_changed "$(context_rest_then)" "$(context_rest_now)")" same
+  check front-matter-and-title-unchanged "$(same_or_changed "$(head_then)" "$(head_now)")" same
   check decision-sections-unchanged "$tail_state" same
 fi
 

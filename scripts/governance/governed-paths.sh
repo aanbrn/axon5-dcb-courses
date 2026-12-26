@@ -17,10 +17,10 @@
 #   4. Every other entry must be printable ASCII (0x20 to 0x7E), checked byte-wise under LC_ALL=C.
 #      A NUL byte, which `read` would silently drop, is turned into a non-printable byte first.
 #   5. A file without entries is unusable.
-# For a missing or unusable file nothing goes to standard output: every problem goes to standard error, offending lines
-# in ascending order, and the function fails.
+# For a missing or unusable file, or one that cannot be read to its end, nothing goes to standard output: every problem
+# goes to standard error, offending lines in ascending order, and the function fails.
 governed_globs() {
-  local file=$1 line number=0 entries='' failed=0
+  local file=$1 line number=0 entries='' failed=0 text
   if [[ ${LC_ALL:-} != C ]]; then
     echo "governance: reading the governed paths needs LC_ALL=C" >&2
     return 1
@@ -29,7 +29,13 @@ governed_globs() {
     echo "governance: governed paths file not found: $file" >&2
     return 1
   fi
-  while IFS= read -r line || [[ -n $line ]]; do
+  # bash waits for the tr of a command substitution, so the shell has no child left when the function writes its result.
+  # A child that ends during that write interrupts the printf of bash 3.2, which does not repeat it.
+  if ! text=$(tr '\0' '\001' <"$file"); then
+    echo "governance: governed paths file cannot be read: $file" >&2
+    return 1
+  fi
+  while IFS= read -r line; do
     number=$((number + 1))
     while [[ $line == [$' \t\r']* ]]; do
       line=${line#?}
@@ -46,7 +52,7 @@ governed_globs() {
     else
       entries+=$line$'\n'
     fi
-  done < <(tr '\0' '\001' <"$file")
+  done <<<"$text"
   [[ $failed -eq 0 ]] || return 1
   if [[ -z $entries ]]; then
     echo "governance: governed paths file lists no governed path: $file" >&2

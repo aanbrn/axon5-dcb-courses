@@ -8,6 +8,8 @@ files:
   - scripts/governance/governed-hook.sh:21
   - scripts/governance/check-pr.sh:64
   - scripts/governance/test-ask-governed-merge.sh
+completed: 2026-12-26
+status: completed
 ---
 
 ## Problem
@@ -28,3 +30,18 @@ scripts for the same pattern.
 
 Verification: the reproduction fails before the fix and passes after it; the shell tests of `scripts/governance`;
 `mise x -- scripts/lint.sh`. Governed path: the pull request needs the label. Size S.
+
+## Outcome
+
+Closed in quick task 261226-c3e on 2026-12-26.
+
+- The signal is the SIGCHLD of the subshell that bash starts for the process substitution of `tr`. Bash never waits for
+  such a child, so it can end while `governed_globs` writes its result.
+- `governed_globs` now reads `tr` through a command substitution, which bash waits for, and feeds its loop from a
+  here-string. A `tr` that fails is an unusable file with a message of its own.
+- `scripts/governance/test-governed-paths.sh` reproduces the failure with a `tr` function that ends late: the old
+  function failed with `write error: Interrupted system call` under bash 3.2.
+- The same race is gone from `scripts/doctor.sh` (three loops), `scripts/ci/dump-java-processes.sh`,
+  `scripts/upstream/changed-dependencies.sh` and `scripts/adr/check-coming-from-aggregates.sh`.
+- The other process substitutions of `scripts/doctor.sh` and `scripts/github-settings.sh` are safe: each is a file
+  operand of a program inside a pipeline, so the child belongs to that program and not to the shell that writes.
