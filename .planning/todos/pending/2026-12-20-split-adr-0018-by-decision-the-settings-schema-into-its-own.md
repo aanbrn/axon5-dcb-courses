@@ -5,16 +5,16 @@ area: docs
 severity: minor
 files:
   - docs/adr/0018-qodana-profile-and-axon-framework-plugin.md:138
-  - docs/adr/0018-qodana-profile-and-axon-framework-plugin.md:266
-  - docs/adr/0018-qodana-profile-and-axon-framework-plugin.md:327
-  - docs/adr/0018-qodana-profile-and-axon-framework-plugin.md:399
+  - docs/adr/0018-qodana-profile-and-axon-framework-plugin.md:272
+  - docs/adr/0018-qodana-profile-and-axon-framework-plugin.md:333
+  - docs/adr/0018-qodana-profile-and-axon-framework-plugin.md:405
 ---
 
 ## Problem
 
 ADR-0018 is titled for the Qodana profile and the Axon Framework plugin, but it also decides that `RejectionCode` is no
-value class (`:138`), Gradle version freshness (`:266`), the pinned Claude Code settings schema (`:327`) and a bounded
-image pull (`:399`); none is in the title. This breaks questions 1 and 4 of ADR-0029. ADR-0029 audit T-19.
+value class (`:138`), Gradle version freshness (`:272`), the pinned Claude Code settings schema (`:333`) and a bounded
+image pull (`:405`); none is in the title. This breaks questions 1 and 4 of ADR-0029. ADR-0029 audit T-19.
 
 ## Solution
 
