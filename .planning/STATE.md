@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-26T07:36:11.000Z"
+last_updated: "2026-12-26T11:16:11.000Z"
 last_activity: 2026-12-26
-last_activity_desc: "Completed quick task 261226-isz: Derive the Qodana module directories from the projects of the build, and name the check for the three files it reads"
-state_head: 5c84658c9f81bb30bcd83bf4e799f45d5550729d
+last_activity_desc: "Completed quick task 261226-k9m: Record what happened upstream on the value-class ids"
+state_head: c2b855392b6ae1f50eedaab730e469b276a4de93
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-26 - Completed quick task 261226-isz: Derive the Qodana module directories from the projects of the build, and name the check for the three files it reads
+Last activity: 2026-12-26 - Completed quick task 261226-k9m: Record what happened upstream on the value-class ids
 
 Progress: [██░░░░░░░░] 23%
 
@@ -223,10 +223,10 @@ Recent decisions affecting current work:
 - [2026-12-23] [ci] Rename check-pr.sh after the governed-file rule it holds — [todo file](.planning/todos/pending/2026-12-23-rename-check-pr-sh-after-the-governed-file-rule-it-holds.md)
 - [2026-12-23] [tooling] Stop the shared shell libraries from naming the scripts that load them — [todo file](.planning/todos/pending/2026-12-23-stop-the-shared-shell-libraries-from-naming-the-scripts-that.md)
 - [2026-12-23] [ci] Validate renovate.json5 as a repository config in the renovate lint step — [todo file](.planning/todos/pending/2026-12-23-validate-renovate-json5-as-a-repository-config-in-the-renova.md)
-- [2026-12-24] [upstream] Check and report the Kotlin property access strategy failure on Java classes — [todo file](.planning/todos/pending/2026-12-24-check-and-report-the-kotlin-property-access-strategy-failure.md)
 - [2026-12-24] [upstream] Check the GSD records whose fixes wait for a GSD release — [todo file](.planning/todos/pending/2026-12-24-check-the-gsd-records-whose-fixes-wait-for-a-gsd-release.md)
 - [2026-12-24] [upstream] Write down the Qodana procedure for upstream clones — [todo file](.planning/todos/pending/2026-12-24-write-down-the-qodana-procedure-for-upstream-clones.md)
 - [2026-12-25] [backend] Record the type of the original failure instead of CompletionException — [todo file](.planning/todos/pending/2026-12-25-record-the-type-of-the-original-failure-instead-of-completio.md)
+- [2026-12-26] [upstream] Check a pull request for AxonFramework 3761 against stored tags — [todo file](.planning/todos/pending/2026-12-26-check-a-pull-request-for-axonframework-3761-against-stored-t.md)
 
 ### Blockers/Concerns
 
@@ -632,6 +632,7 @@ Recent decisions affecting current work:
 | 261226-ea0 | Never cancel a governance run of a pull request: every run gets a concurrency group of its own, the newest run decides, and merge-pull-request says which run counts; proven on the runs of PR 328 | 2026-12-26 | ce0fd0ee | [261226-ea0-never-cancel-a-governance-run-of-a-pull-](./quick/261226-ea0-never-cancel-a-governance-run-of-a-pull-/) |
 | 261226-g0y | Let the depth of a text follow its problem: one level for a simple one, step by step under headings for a complex one; an upstream body and an Axon issue follow the form of the target | 2026-12-26 | b293ba4f | [261226-g0y-let-the-depth-of-a-text-follow-its-probl](./quick/261226-g0y-let-the-depth-of-a-text-follow-its-probl/) |
 | 261226-isz | Derive the Qodana module directories from the projects of the build, and name the check for the three files it reads | 2026-12-26 | 5c84658c | [261226-isz-derive-the-qodana-module-directories-fro](./quick/261226-isz-derive-the-qodana-module-directories-fro/) |
+| 261226-k9m | Record what happened in AxonIQ/AxonFramework on the value-class ids up to 2026-12-26: the new description of #5387, the answer on #5421, the held comment on #3761 with its condition, and the todo that #4995 settles | 2026-12-26 | c2b85539 | [261226-k9m-record-what-happened-upstream-on-the-val](./quick/261226-k9m-record-what-happened-upstream-on-the-val/) |
 
 ## Deferred Items
 

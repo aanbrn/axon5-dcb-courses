@@ -3542,7 +3542,8 @@ the question of `smcvb`; #3761 is open in the milestone Release 5.7.0; #5387 is 
 
 Published on 2026-12-23 at 17:31Z (UTC): the title and the body of #5421 were replaced, and the reply is
 [comment 8002265251](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8002265251). A GET read-back
-matched the approved texts. The next step is the maintainers' answer on #5421.
+matched the approved texts. The next step is the maintainers' answer on #5421. It came on 2026-12-24 (section "Answer to
+`smcvb` on AxonIQ/AxonFramework#5421").
 
 ### Probes of the two faces of a value-class id and the course agreed (2026-12-24)
 
@@ -3598,23 +3599,129 @@ The course agreed with the author on 2026-12-24:
 - #5387 moves to the hook of forum topic 6865 after #5392 merges, as promised there, and its guide names the
   convention of the demo: the text of an id is its `toString()`, and a wrapper overrides it with its value.
 - #5421 waits for the answer of `smcvb`. Then a short reply frames it as the demo convention taken into the framework
-  and proposes closing it if the maintainers prefer to keep the convention.
+  and proposes closing it if the maintainers prefer to keep the convention. Superseded on 2026-12-26: the reply does
+  neither and puts the decision off (section "Answer to `smcvb` on AxonIQ/AxonFramework#5421").
 - #3761 stays with `smcvb`.
 - The forum promises stand: the documentation and test pull request and the five issues after #5392.
 
-The answer to `smcvb` on #5421 must carry two findings that the published texts of 2026-12-23 lack:
+The answer to `smcvb` on #5421 was planned to carry two findings that the published texts of 2026-12-23 lack. The answer
+of 2026-12-26 carries neither:
 
 - #3761 alone silently breaks applications that work today. A wrapper without its own `toString()` that is read through
   `@TargetEntityId` is stored and looked up as `xyz` by core; once #3761 boxes the id, the entity looks for
   `DwellingId(raw=xyz)`, misses its stored events and lets duplicates through (the compatibility table above). The
-  override of the demo or the rule of #5421 prevents it. This goes to `smcvb` as the author of #3761 even if #5421 is
-  closed, as a separate warning.
+  override of the demo or the rule of #5421 prevents it. The plan to send this to `smcvb` as a separate warning is
+  superseded (section "Comment on AxonIQ/AxonFramework#3761 that was not posted").
 - #5421 is the convention of the Axoniq Kotlin demo, `override fun toString() = value`, taken into the framework. Naming
   the demo answers the question of `smcvb` on what the issue is after, in the maintainers' own example.
 
 A side finding is a todo of its own: `KotlinReflectPropertyAccessStrategy` throws `NullPointerException` for a Java
 class instead of returning `null`, so `idProperty` on Java commands may fail when the Kotlin extension is on the
-classpath; it is checked end to end before any report.
+classpath; it is checked end to end before any report. Settled on 2026-12-26: #4995 had fixed it on `main` on
+2026-12-21, so nothing is reported. The completed todo
+`.planning/todos/completed/2026-12-24-check-and-report-the-kotlin-property-access-strategy-failure.md` holds the
+evidence.
+
+### Comment on AxonIQ/AxonFramework#3761 that was not posted (2026-12-24)
+
+The first of the two findings was also drafted as a comment on
+[AxonIQ/AxonFramework#3761](https://github.com/AxonIQ/AxonFramework/issues/3761). At 09:07Z on 2026-12-24 the author
+objected to posting it now: `smcvb` opened the issue, knows the problem and has not started on it, so a comment that
+speculates about one possible solution would be noise. It was not posted.
+
+The session agreed and proposed a condition: once #3761 has a pull request or a started design, the probe runs on it, and
+a comment follows only when entities miss their stored events. The author did not object, so the condition is a proposal
+of the session and not a decision of the author. The todo
+`2026-12-26-check-a-pull-request-for-axonframework-3761-against-stored-t.md` holds it since 2026-12-26.
+On that day #3761 is open in the milestone Release 5.7.0, with no assignee, no pull request and no comment since
+2025-10-13.
+
+The last draft, version 8, unpublished. The fact passes of Opus and Codex ran on versions 2, 4 and 7, and none on this
+one:
+
+<!-- prettier-ignore -->
+````markdown
+I emulated the change this issue asks for, and with the default tag resolver an entity no longer finds its own events, so a duplicate command goes through.
+
+What I ran: an id resolver that reads the `@TargetEntityId` member through the `PropertyAccessStrategy`, and `Dwelling` registered with `DwellingId` as its id type, so the entity gets the value class itself:
+
+```kotlin
+@JvmInline
+value class DwellingId(val raw: String)
+
+data class BuildDwelling(@TargetEntityId val dwellingId: DwellingId)
+
+data class DwellingBuilt(@EventTag val dwellingId: DwellingId)
+
+@EventSourcedEntity(tagKey = "dwellingId")
+class Dwelling
+```
+
+The handler of `BuildDwelling` rejects the command when the dwelling already exists. I made two runs, each on an empty event store, and sent `BuildDwelling(DwellingId("xyz"))` twice in each:
+
+- Today's resolver, with `String` as the id type: accepted, then rejected, as expected. The event is tagged `dwellingId=xyz`, and the entity gets `"xyz"` and looks for the same tag.
+- The emulated change: accepted twice, so the dwelling is built twice. The event is still tagged `dwellingId=xyz`, because the tag resolver still reads the unwrapped value, but the entity now gets `DwellingId("xyz")` and the default criteria look for its `toString()`, `dwellingId=DwellingId(raw=xyz)`.
+
+With the Kotlin tag resolver proposed in pull request #5387 as well, the event is tagged `dwellingId=DwellingId(raw=xyz)`, so the second command is rejected again. Events stored before switching to it keep the tag `dwellingId=xyz`, though, and the entity misses them.
+
+So the change alone breaks an application whose value-class id does not return the raw value from `toString()` (an id with `override fun toString() = raw` keeps working), and even together with #5387 such an application needs a way to still find the events it has already stored.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+The probes behind it ran on the head `241723f188` of #5387 with the default criteria of core, on an in-memory store,
+with the same command sent twice. The table shows the runs with the tag resolver of core. What the draft says about
+#5387 comes from runs with the resolver of #5387. The emulation of #3761 is an `EntityIdResolver` that finds the field
+with `@TargetEntityId` and reads it through `PropertyAccessStrategy`, with the entity registered with the value class as
+its id type:
+
+| `toString()` of the id | Core today         | #3761 emulated     | Events stored with the emulation |
+| ---------------------- | ------------------ | ------------------ | -------------------------------- |
+| Generated by Kotlin    | accepted, rejected | accepted, accepted | two, tagged `dwellingId=xyz`     |
+| `raw`                  | accepted, rejected | accepted, rejected | one, tagged `dwellingId=xyz`     |
+| `"dwelling-$raw"`      | accepted, rejected | accepted, accepted | two, tagged `dwellingId=xyz`     |
+
+Three more facts for a later comment:
+
+- An entity that stays registered with `String` and is loaded through `@InjectEntity` fails with
+  `MissingRepositoryException` on every command once the id arrives as the value class. So even an id whose `toString()`
+  returns `raw` needs a new registration.
+- An event that core stored today for an id whose `toString()` returns `raw` is found after the change, with and without
+  #5387.
+- The last paragraph of the draft claims too much, because it holds for the default criteria only. An entity whose
+  `@EventCriteriaBuilder` matches the stored tag as well still finds its events (next section).
+
+### Two ideas of 2026-12-24 that were probed and not proposed
+
+Both came up in the work on #3761 and #5421.
+
+**The opt-in of #5387 could cover `@TargetEntityId` too.** An id resolver in the Kotlin extension that returns the value
+class, together with the tag resolver of #5387, makes all nine probed cases work: three kinds of ids (with the
+`toString()` that Kotlin generates, with one that returns the value and with one that adds a prefix), each through a
+plain `@InjectEntity`, through `idProperty` and through a handler inside the entity. Its price:
+
+- **Wiring.** A default id resolver for the whole configuration, `EntityIdResolverDefinition`, exists only for handlers
+  inside the entity. A plain `@InjectEntity` takes its resolver from the annotation, so the probe wraps the parameter
+  resolver factory of core. It would be cleaner when `InjectEntityParameterResolverFactory` asked the configuration for a
+  default too; that was not probed.
+- **Registration.** The entity has to be registered with the value class. Otherwise the application starts, and a handler
+  that loads the entity through `@InjectEntity` fails on its first command with `MissingRepositoryException`.
+- **Stored events.** They are found only when `toString()` returns the underlying value, or through an
+  `@EventCriteriaBuilder` that takes `Any` and matches the old and the new tag. A builder that takes the value class is
+  skipped without an error.
+- **Size.** The candidate code has 84 lines. The estimate for an upstream change is 200 to 260 lines and 15 to 25 tests.
+  Spring and Spring Boot were not probed.
+
+**A value class without its own `toString()` could fail early.** Neither place for such a check is exact:
+
+- When the entity is registered, the check finds an id read through `idProperty` that misses its events with core. It
+  also blocks the same setup with #5387, which works, and does not see an id read through `@TargetEntityId`, which misses
+  its events with #5387.
+- Inside the resolver of #5387 the check finds that last case, but it also blocks the setup that works and rejects a tag
+  that no entity reads.
+
+Not probed: when the check would run under Spring Boot, a custom `criteriaResolverDefinition`, a declarative module, and
+an entity registered with the value class whose id still arrives through `@TargetEntityId` as the underlying value.
 
 ### Review of AxonIQ/AxonFramework#5387 before its rework (2026-12-26)
 
@@ -3628,6 +3735,127 @@ takes these findings in:
 - **It rejects what core tags:** enum entries and `@JvmExposeBoxed` getters.
 - **It is large.** About 158 lines of code, where the hook needs about 40.
 - **Its texts are long.** The guide section has about 540 words with 20 AsciiDoc lines over 120 characters, and the
-  description about 680 words. Both are rewritten together with the code.
+  description about 680 words. The description was replaced on the same day (next section). The guide section is still
+  to be rewritten together with the code.
 
 Its 44 tests pass, and the build of the guide reports no error on the pages of the pull request.
+
+### New description of AxonIQ/AxonFramework#5387 (2026-12-26)
+
+The description was replaced at 06:27Z on 2026-12-26, after the author approved the text. The code stays at `241723f188`.
+Two parts of the text matter for what comes next:
+
+- **Its relation to #3761.** With the new resolver an entity whose id is read through `@TargetEntityId` can miss its new
+  events. The description names two ways to prevent that and says that neither is needed once #3761 is solved.
+- **The hook.** The description announces the `protected` hook for the time after #5392 and calls it a proposal, because
+  `smcvb` has not confirmed it. The rework then updates what the description says on rejected members, in the solution and
+  in the verification, and its section on the next step.
+
+Three rounds of the fact and reader passes ran on earlier versions, and the text changed after the last one. The
+published text, without the notes that CodeRabbit keeps at its end:
+
+<!-- prettier-ignore -->
+````markdown
+Resolves #5328
+
+When a Kotlin application uses a value class as the id of an entity and tags its events with it, criteria built from that value class may not find these events: the entity loads empty, without an error, and its commands are decided on that empty state. This PR adds an opt-in tag resolver to the Kotlin extension that tags the value class itself, so the criteria match.
+
+## Problem
+
+```kotlin
+@JvmInline
+value class CourseId(val uuid: UUID) {
+    override fun toString() = "course-$uuid"
+}
+
+data class CourseCreated(@EventTag(key = "course") val courseId: CourseId)
+```
+
+Kotlin usually compiles a value class away, so the JVM field of `courseId` holds the plain `UUID`. `AnnotationBasedTagResolver` reads that field, while criteria built from the value class use its `toString()`. When the two texts differ, as here, the event and the criteria disagree:
+
+| | Tag |
+|---|---|
+| Stored with the event | `course=<uuid>` |
+| Criteria with `Tag.of("course", courseId.toString())` | `course=course-<uuid>` |
+
+The table shows criteria built from the value class. Whether an entity uses such criteria depends on how its id is read:
+
+- With `@TargetEntityId` on a property of the command, Axon reads the plain `UUID`, which is then also the id type of the entity. The default criteria hold `course=<uuid>` and match today.
+- With `@InjectEntity(idProperty = "courseId")` on a parameter of the command handler, Axon reads the value class, with `CourseId` as the id type. The default criteria hold `course=course-<uuid>` and do not match. The same goes for criteria that the application builds from the value class itself.
+
+## Solution
+
+With `AnnotationBasedKotlinTagResolver` both sides are `course=course-<uuid>`:
+
+```kotlin
+EventSourcingConfigurer.create()
+    .registerTagResolver { AnnotationBasedKotlinTagResolver() }
+```
+
+It mainly differs from `AnnotationBasedTagResolver` in the value of a tag, in its default key and in the members it accepts. The value is the fix, the other two come with it:
+
+- **Value:** a property of a value class type, or a function that returns one, is tagged with the `toString()` of the value class. If the value class only wraps a list, and is not an `Iterable` or a `Map` itself, that is one tag, where core gives one tag per item.
+- **Default key:** Kotlin usually adds a hash to the JVM name of a getter or function that returns a value class. When such a getter is tagged without a key (`@get:EventTag val courseId: CourseId`), the key is `courseId` instead of `courseId-<hash>`.
+- **Rejected members:** two kinds of tagged members that core tags fail here with a `KotlinTagResolutionException`, because the resolver cannot match them to a Kotlin property or function. They are an enum entry, even in an event without a value class, and the extra getter that `@JvmExposeBoxed` adds to a value class property.
+
+## What to know before switching
+
+- **Stored events keep their tags.** Only new events get the new tags, so the resolver is never registered automatically. Register it before the first event is stored, or migrate the stored events when you switch.
+- **`@TargetEntityId` can stop matching.** It still reads the plain `UUID`, while new events are tagged with the value class. An entity with the default criteria then no longer finds its new events, and a second creation command for the same id can be accepted. There are two ways to prevent this:
+  - Change `CourseId.toString()` to return only the `UUID`, without the `course-` prefix. This works for every command handler.
+  - If the command handler gets the entity through an `@InjectEntity` parameter, set `idProperty = "courseId"` on it. Axon then reads the id from that property as the value class and no longer looks for `@TargetEntityId`. The entity gets a `CourseId` instead of a `UUID`, so it has to be registered with `CourseId` as its id type. A command handler inside the entity has no such parameter.
+
+  #3761 asks for `@TargetEntityId` to support value classes. Once it reads the value class too, `CourseId` can keep its prefix and `idProperty` is not needed.
+
+The new section of the reference guide describes the migration and the reading of the id in detail.
+
+## Next step
+
+Once #5392 is merged, I plan to replace the code in this PR that finds the tagged members, so that part needs no detailed review now.
+
+MateuszNaKodach and I prefer a small `protected` hook in `AnnotationBasedTagResolver`, which adds two methods to core and keeps its behavior. Core then decides which members are tagged, and the Kotlin resolver only decides how a value is read and what its default key is. The resolver no longer rejects any member itself, and it follows later changes of core. Today it repeats what core does for events with a value class tag, so these would miss what #5392 changes: reading a tagged member, and going through an `Iterable` in it, only once.
+
+This is still a proposal, so other preferences are welcome.
+
+## Verification
+
+The tests compare the resolver with `AnnotationBasedTagResolver` on members that are not value classes. They also cover the value class cases, a rejected enum entry, failures in reading a member, and a run through `EventSourcingConfigurer`. The rejected getter of `@JvmExposeBoxed` has no test yet.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+Two gaps for the rework, found while the description was written:
+
+- **The guide offers a way that some handlers do not have.** Its section (`eventsourcing.adoc`, line 72 at `241723f188`)
+  offers `@InjectEntity(idProperty = ...)` and does not say that a command handler inside the entity has no such
+  parameter. There the id comes from the `entityIdResolverDefinition` of the entity, which looks for `@TargetEntityId` by
+  default. An entity that only changes its id type to the value class still misses its events without an error. The
+  description says that such a handler has no such parameter, and the guide has to say it too.
+- **No test covers the rejected getter that `@JvmExposeBoxed` adds.** The hook ends the rejection. Which tag the getter
+  gets then is the open point of the section "Replies of MateuszNaKodach on AxonIQ/AxonFramework#5387", and the rework
+  tests it.
+
+### Answer to `smcvb` on AxonIQ/AxonFramework#5421 (2026-12-26)
+
+At 08:08:18Z on 2026-12-24 `smcvb` answered the rewritten issue in
+[comment 8026038696](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8026038696): it gets priority 4,
+because the workaround is easy and the scope slim, the team has no time for it soon, and a contribution is welcome. The
+issue carries the label `Priority 4: Would`, is in the milestone Release 5.8.0 and stays assigned to the author.
+
+The answer was posted at 07:02:06Z on 2026-12-26, after the approval of the author, as
+[comment 8087164645](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8087164645), and read back equal:
+
+<!-- prettier-ignore -->
+````markdown
+@smcvb, thanks, that priority makes sense to me. I won't open a PR for this now.
+
+I'd first like to finish #5387 and see how #3761 turns out. After that it's easier to judge whether this is still worth a PR. If the `toString()` override is good enough in practice, I'll suggest closing the issue instead.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+Four rounds of the fact and reader passes ran on earlier versions. After them the text was shortened, and the clause that
+repeated our comment of 2026-12-23 went. The final text had no independent pass, which the author knew when approving it.
+
+Next: once #5387 is merged and #3761 is settled, decide whether #5421 gets a pull request or a proposal to close it.
+MateuszNaKodach asked for the issue, so a proposal to close it concerns MateuszNaKodach as well.
