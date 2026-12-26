@@ -8,6 +8,7 @@ import io.github.aanbrn.courses.command.capture.DecisionReferenceProvider
 import io.github.aanbrn.courses.command.capture.RejectionCodeInterceptor
 import io.github.aanbrn.courses.command.idempotency.IdempotencyInterceptor
 import io.github.aanbrn.courses.command.idempotency.IdempotencyMetadataProvider
+import io.github.aanbrn.courses.command.idempotency.IdempotencyTagResolver
 import io.github.aanbrn.courses.command.retry.CONFLICT_RETRY_DECORATION_ORDER
 import io.github.aanbrn.courses.command.retry.CommandOverloadedException
 import io.github.aanbrn.courses.command.retry.ConflictRetryProperties
@@ -45,12 +46,13 @@ import org.axonframework.messaging.core.interception.HandlerInterceptorRegistry
  *   plain-Java wiring and the tests get the project mapper, and the Spring application keeps Boot's converter, which is
  *   built from Boot's Jackson mapper with the `CoursesJsonModule` bean and so serialises the same way.
  * - [TagResolver] is [KotlinTagResolver], so that events are tagged with the TypeID of their value-class properties and
- *   the criteria built from the same IDs match them, and with the idempotency key of the command that appends them.
+ *   the criteria built from the same IDs match them.
  * - [IdempotencyInterceptor] is registered as a command handler interceptor through the [HandlerInterceptorRegistry],
- *   so that every command is checked against its idempotency key in its own unit of work, and
- *   [IdempotencyMetadataProvider] is registered with the [CorrelationDataProviderRegistry], so that every event of a
- *   keyed command carries the key and the fingerprint of the command in its metadata (D-10). No slice holds any
- *   idempotency code (D-26).
+ *   so that every command is checked against its idempotency key in its own unit of work. [IdempotencyTagResolver]
+ *   decorates the [TagResolver], so that every event of a keyed command carries the key as the tag that this check
+ *   selects, and [IdempotencyMetadataProvider] is registered with the [CorrelationDataProviderRegistry], so that the
+ *   event carries the key and the fingerprint of the command in its metadata (D-10). No slice holds any idempotency
+ *   code (D-26).
  * - [DecisionCaptureEngine] decorates the [EventStorageEngine], so that every command attempt produces a decision
  *   record without any code in a slice (D-13). It reports to the [DecisionRecorder] component, which the application
  *   must register: a missing recorder fails the configuration, so that capture is never silently off.
@@ -76,8 +78,8 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
     ConfigurationEnhancer {
 
     /**
-     * Registers the converter, the tag resolver, the idempotency interceptor and metadata provider, the attempt
-     * counter, the decision reference provider and rejection code interceptor, the capture decorator, the retry
+     * Registers the converter, the tag resolver, the idempotency tag decorator, metadata provider and interceptor, the
+     * attempt counter, the decision reference provider and rejection code interceptor, the capture decorator, the retry
      * executor and the retry decorator.
      *
      * @param registry the registry of the Axon configuration being built
@@ -92,6 +94,8 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
         // UPSTREAM: UP-0004 Axon's default tag resolver tags the raw UUID of a Kotlin value-class property, so the
         // resolver is replaced.
         registry.registerComponent(TagResolver::class.java) { KotlinTagResolver() }
+        // Decorated and not part of the resolver above, so that the key tag stays when that workaround goes.
+        registry.registerDecorator(TagResolver::class.java, 0) { _, _, resolver -> IdempotencyTagResolver(resolver) }
         // The registries are decorated, not replaced, so that Axon's own interceptors and providers stay in place. The
         // provider is registered in the enhancer and not when the first command arrives, so that the interceptor chain
         // that Axon builds from the registries always contains it.
