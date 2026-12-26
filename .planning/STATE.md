@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-25T16:51:55.000Z"
-last_activity: 2026-12-25
-last_activity_desc: "Completed quick batch 261225-usu: one owner each for the coverage policy, the numbered-record rules and the repository root of the build"
-state_head: ec795131359735691a28c58f2ed8629d1ae85be6
+last_updated: "2026-12-26T00:57:17.000Z"
+last_activity: 2026-12-26
+last_activity_desc: "Completed quick task 261226-05f: Name the check of the Claude Code settings after all it checks and correct the texts that the build owner batch and the capture task made stale"
+state_head: cb597ffebbe32590958631b0c9dcc4f6ed1285ee
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-25 - Completed quick batch 261225-usu: one owner each for the coverage policy, the numbered-record rules and the repository root of the build
+Last activity: 2026-12-26 - Completed quick task 261226-05f: Name the check of the Claude Code settings after all it checks and correct the texts that the build owner batch and the capture task made stale
 
 Progress: [██░░░░░░░░] 23%
 
@@ -194,7 +194,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Register the decision recorder through one function — [todo file](.planning/todos/pending/2026-12-20-register-the-decision-recorder-through-one-function.md)
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
-- [2026-12-20] [tooling] Rename checkClaudeAskRules and cut hook behaviour from GovernanceHooks KDoc — [todo file](.planning/todos/pending/2026-12-20-rename-checkclaudeaskrules-and-cut-hook-behaviour-from-gover.md)
 - [2026-12-20] [tooling] Rename courses.kotlin-library to courses.kotlin-jvm and move its gates out — [todo file](.planning/todos/pending/2026-12-20-rename-courses-kotlin-library-to-courses-kotlin-jvm-and-move.md)
 - [2026-12-20] [docs] Rename docs/performance.md to docs/build-performance.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-performance-md-to-docs-build-performance-md.md)
 - [2026-12-20] [docs] Rename docs/quick-start.md to docs/local-runtime.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-quick-start-md-to-docs-local-runtime-md.md)
@@ -229,6 +228,7 @@ Recent decisions affecting current work:
 - [2026-12-24] [upstream] Check the GSD records whose fixes wait for a GSD release — [todo file](.planning/todos/pending/2026-12-24-check-the-gsd-records-whose-fixes-wait-for-a-gsd-release.md)
 - [2026-12-24] [upstream] Write down the Qodana procedure for upstream clones — [todo file](.planning/todos/pending/2026-12-24-write-down-the-qodana-procedure-for-upstream-clones.md)
 - [2026-12-25] [backend] Record the type of the original failure instead of CompletionException — [todo file](.planning/todos/pending/2026-12-25-record-the-type-of-the-original-failure-instead-of-completio.md)
+- [2026-12-26] [ci] Stop an interrupted write from failing the governed paths reader — [todo file](.planning/todos/pending/2026-12-26-stop-an-interrupted-write-from-failing-the-governed-paths-re.md)
 
 ### Blockers/Concerns
 
@@ -627,6 +627,7 @@ Recent decisions affecting current work:
 | 261225-usv | Reduce CoverageTiers.kt to the coverage policy and give the report reader, the measurement and the two tasks a file each | 2026-12-25 | 11bf4388 | .planning/quick/261225-usv-reduce-coveragetiers-kt-to-the-coverage-policy-coveragetiers |
 | 261225-usw | Share one set of numbered-record rules between the ADR and the upstream record checks and generate the upstream index in its own task | 2026-12-25 | bfff1b63 | .planning/quick/261225-usw-share-one-numbered-record-rule-set-between-the-adr-and-upstr |
 | 261225-usx | Read the repository root through layout.settingsDirectory in the build scripts instead of four copies of an incubating expression | 2026-12-25 | d9db5bc2 | .planning/quick/261225-usx-declare-one-repositoryroot-extension-for-the-convention-plug |
+| 261226-05f | Name the check of the Claude Code settings after all it checks and correct the texts that the build owner batch and the capture task made stale | 2026-12-26 | cb597ffe | [261226-05f-repoint-what-the-build-owner-batch-and-t](./quick/261226-05f-repoint-what-the-build-owner-batch-and-t/) |
 
 ## Deferred Items
 
