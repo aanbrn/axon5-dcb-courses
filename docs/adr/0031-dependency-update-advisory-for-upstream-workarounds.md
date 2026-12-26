@@ -47,9 +47,9 @@ permissions, never fails on a match and posts no comment.
 
 When a key changed, it reads the records from the export of the Gradle task `exportUpstreamRecords` (ADR-0013), so a
 record added in the same change is judged as merged. A record that fails the check, an export without a value that the
-script needs and a failed git command fail the job and never look like "no record affected". Record text is escaped so
-that it cannot inject a workflow command. A base that is not in the checkout, as after a force push, skips the advisory
-with exit 0, because the job sits under the required `ci-success`.
+script needs and a failed git command fail the job and never look like "no record affected". In what the script
+writes, record text is escaped so that it cannot inject a workflow command. A base that is not in the checkout, as after
+a force push, skips the advisory with exit 0, because the job sits under the required `ci-success`.
 
 The mise version is a key of its own because the advisory first compared only the `[tools]` table of `mise.toml`. A pull
 request that bumps mise changed no key, so a record about mise itself, such as UP-0019, never showed (debug session
