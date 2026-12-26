@@ -18,7 +18,7 @@ trap 'rm -rf "$TMP"' EXIT
 # a `java` or `docker` that the machine has must never leak into a case that expects it to be absent.
 SYSBIN="$TMP/sysbin"
 mkdir -p "$SYSBIN"
-for tool in bash env awk sed sort grep cat dirname basename jq paste tr head tail cut find git shasum sha256sum \
+for tool in bash env awk sed sort grep cat dirname basename jq paste tr head tail find git shasum sha256sum \
   comm xargs wc uname cmp; do
   if command -v "$tool" >/dev/null 2>&1; then ln -s "$(command -v "$tool")" "$SYSBIN/$tool"; fi
 done
@@ -95,9 +95,9 @@ FAKE
 [[ -e $FAKE_DIR/claude-fails ]] && exit 1
 echo "$(cat "$FAKE_DIR/claude-version") (Claude Code)"
 FAKE
-  # `git --version` prints the line in `git-version`; every other call goes to the real git (the tracking and
-  # upstream-removal checks run `git -C ...`), whose path is kept in `real-git`. `git-broken` makes every call
-  # fail like the macOS `/usr/bin/git` shim when the Xcode Command Line Tools are missing.
+  # `git --version` prints the line in `git-version`; every other call goes to the real git, with which
+  # `scripts/lib/main-checkout.sh` finds the main checkout, whose path is kept in `real-git`. `git-broken` makes every
+  # call fail like the macOS `/usr/bin/git` shim when the Xcode Command Line Tools are missing.
   echo "git version 2.47.1 (Apple Git-154)" >"$dir/git-version"
   echo "$REAL_GIT" >"$dir/real-git"
   cat >"$dir/bin/git" <<'FAKE'
@@ -1297,87 +1297,11 @@ assert_code "git shim fails" 1
 assert_out "git shim fails" "^fail  git: cannot read the version from 'git --version'"
 assert_out "git shim fails" "^      fix: brew install git"
 assert_out "git shim fails" "^      fix: xcode-select --install"
-assert_out "git shim fails" "^skip  upstream-removal: "
 assert_out "git shim fails" "^summary: "
-
-# --- upstream-removal ----------------------------------------------------------------------------
-
-# The marker word lives in a variable: written out after a comment opener, it would itself be a marker, and the
-# upstream record check would report it for a record that does not exist.
-MARK=UPSTREAM
-
-# add_record <env dir> <number> <status>: a tracked upstream record UP-<number> with two lines of removal criteria.
-add_record() {
-  local dir=$1 number=$2 status=$3 record
-  record="$dir/repo/docs/upstream/$number-sample.md"
-  mkdir -p "$dir/repo/docs/upstream"
-  printf -- '---\nid: "UP-%s"\nproduct: "docker"\nstatus: "%s"\n---\n\n# UP-%s: Sample\n\n## Symptom\n\nIt fails.\n\n' \
-    "$number" "$status" "$number" >"$record"
-  printf '## Removal criteria\n\nThe fixed release is out.\nThe workaround is no longer needed.\n\n' >>"$record"
-  printf '## How to verify removal\n\nRun it.\n' >>"$record"
-  git -C "$dir/repo" add "docs/upstream/$number-sample.md"
-}
-
-# add_marker <env dir> <path> <line text>: a tracked file that holds the line.
-add_marker() {
-  mkdir -p "$(dirname "$1/repo/$2")"
-  printf '%s\n' "$3" >"$1/repo/$2"
-  git -C "$1/repo" add "$2"
-}
-
-fresh
-run_doctor "$ENV"
-assert_code "no record" 0
-assert_out "no record" "^ok  upstream-removal: "
-
-fresh
-add_record "$ENV" 0042 fixed-upstream
-add_marker "$ENV" scripts/sample.sh "# $MARK: UP-0042 sample workaround"
-run_doctor "$ENV"
-assert_code "fixed-upstream record with a marker" 0
-assert_out "fixed-upstream record with a marker" "^warn  upstream-removal: UP-0042 .*scripts/sample\\.sh:1"
-assert_out "fixed-upstream record with a marker" \
-  "^      fix: removal criteria \\(docs/upstream/0042-sample\\.md\\): The fixed release is out\\. The workaround is no longer needed\\.$"
-assert_no_out "fixed-upstream record with a marker" "^ok  upstream-removal: "
-run_doctor "$ENV" --ci
-assert_code "fixed-upstream record with a marker, --ci" 0
-assert_out "fixed-upstream record with a marker, --ci" "^warn  upstream-removal: UP-0042 .*scripts/sample\\.sh:1"
-
-fresh
-add_record "$ENV" 0042 open
-add_marker "$ENV" scripts/sample.sh "# $MARK: UP-0042 sample workaround"
-run_doctor "$ENV"
-assert_out "open record with a marker" "^ok  upstream-removal: "
-assert_no_out "open record with a marker" "^warn  upstream-removal: "
-
-fresh
-add_record "$ENV" 0042 fixed-upstream
-add_marker "$ENV" docs/notes.md "See $MARK: UP-0042 in prose, and UP-0042 alone."
-run_doctor "$ENV"
-assert_out "an ID in prose" "^ok  upstream-removal: "
-
-fresh
-add_record "$ENV" 0042 fixed-upstream
-add_marker "$ENV" docs/templates/sample.md "<!-- $MARK: UP-0042 template example -->"
-run_doctor "$ENV"
-assert_out "a marker under docs/templates" "^ok  upstream-removal: "
-
-fresh
-add_record "$ENV" 0042 fixed-upstream
-add_marker "$ENV" scripts/sample.sh "# $MARK: UP-00421 another record"
-run_doctor "$ENV"
-assert_out "a longer ID" "^ok  upstream-removal: "
-
-fresh
-add_record "$ENV" 0042 fixed-upstream
-printf '# %s: UP-0042 sample workaround\n' "$MARK" >"$ENV/repo/untracked.sh"
-run_doctor "$ENV"
-assert_out "an untracked file" "^ok  upstream-removal: "
 
 # --- --ci -------------------------------------------------------------------------------------------
 
-# The local-only checks are skipped, so a tree without any GSD, token, MCP or colima state passes, and the
-# tracking check still runs.
+# The local-only checks are skipped, so a tree without any GSD, token, MCP or colima state passes.
 fresh
 rm -r "$ENV/repo/.claude/gsd-file-manifest.json" "$ENV/repo/.env" "$ENV/home/.colima" "$ENV/bin/claude"
 mkdir -p "$ENV/home/.gsd"

@@ -15,10 +15,10 @@ files:
 
 ## Problem
 
-The three upstream records have `status: "fixed-upstream"` with `workaround: true`, so the `upstream-removal` step of
-`scripts/doctor.sh` warns on every run that their `// UPSTREAM:` markers remain (seen on 2026-12-20 after the GSD
-1.25.0 update; the code itself works). The workarounds are dead weight once the framework release that carries each fix
-is the one the catalog pins (`axon` key of `gradle/libs.versions.toml`).
+The three upstream records have `status: "fixed-upstream"` with `workaround: true`, so `./gradlew checkUpstreamRecords`
+warns on every run that their workarounds are still in the code (seen on 2026-12-20 after the GSD 1.25.0 update; the
+code itself works). The workarounds are dead weight once the framework release that carries each fix is the one the
+catalog pins (`axon` key of `gradle/libs.versions.toml`).
 
 - UP-0018: `CommandExecutionException` constructors required a cause (AxonFramework issue 5350, pull request 5359);
   the workaround is in `CommandOverloadedException`.
@@ -36,4 +36,4 @@ the workaround with the framework's own behaviour and remove the marker, keeping
 UP-0021 and UP-0026 the replacement may bring back Axon's retry chain, which is an ADR-0024 decision: amend it with the
 author's approval before changing the retry path. Close each record as ADR-0013 says (`workaround: false`, resolution
 note). Verification: `verify-before-commit` for `:command-service`, both architecture suites, `checkUpstreamRecords`,
-`scripts/qodana.sh`, and `scripts/doctor.sh` without the `upstream-removal` warnings.
+`scripts/qodana.sh`, and `./gradlew checkUpstreamRecords` without the warnings about these records.

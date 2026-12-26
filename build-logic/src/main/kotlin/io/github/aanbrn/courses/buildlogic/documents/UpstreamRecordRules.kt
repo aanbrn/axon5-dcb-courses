@@ -6,6 +6,7 @@ import org.gradle.api.file.FileCollection
 /**
  * What an upstream record without problems says.
  *
+ * @property path the repository-relative path of the record file.
  * @property id the `UP-NNNN` identifier.
  * @property title the text of the title heading.
  * @property product the `product` value.
@@ -13,8 +14,10 @@ import org.gradle.api.file.FileCollection
  * @property workaround the `workaround` flag.
  * @property upstream the `upstream` links.
  * @property updated the `updated` date, or null when the record gives none.
+ * @property removalCriteria the text of the section `## Removal criteria`, without blank lines around it.
  */
 internal data class UpstreamRecord(
+    val path: String,
     val id: String,
     val title: String,
     val product: String,
@@ -22,6 +25,7 @@ internal data class UpstreamRecord(
     val workaround: Boolean,
     val upstream: List<String>,
     val updated: String?,
+    val removalCriteria: String,
 )
 
 /**
@@ -55,11 +59,16 @@ internal data class ValidatedRecord(
 internal object UpstreamRecordRules {
     /** The status of a record whose workaround is gone from the sources. */
     const val STATUS_WORKAROUND_REMOVED = "workaround-removed"
+
+    /** The status of a record whose fix is released, while its workaround may still be in the sources. */
+    const val STATUS_FIXED_UPSTREAM = "fixed-upstream"
     private const val PREFIX = "UP"
     private const val STATUS_OPEN = "open"
     private const val STATUS_REPORTED = "reported"
     private const val PRIOR_REPORTS = "Prior reports"
-    private val STATUSES = listOf(STATUS_OPEN, STATUS_REPORTED, "fixed-upstream", STATUS_WORKAROUND_REMOVED, "wont-fix")
+    private const val REMOVAL_CRITERIA = "Removal criteria"
+    private val SETTLED = listOf(STATUS_WORKAROUND_REMOVED, "wont-fix")
+    private val STATUSES = listOf(STATUS_OPEN, STATUS_REPORTED, STATUS_FIXED_UPSTREAM) + SETTLED
     private val ID = Regex("^$PREFIX-[0-9]{4}$")
     private val RULES =
         NumberedRecordRules(
@@ -72,7 +81,7 @@ internal object UpstreamRecordRules {
                     "Minimal reproduction",
                     "Root cause",
                     "Workaround",
-                    "Removal criteria",
+                    REMOVAL_CRITERIA,
                     "How to verify removal",
                 ),
         )
@@ -82,6 +91,20 @@ internal object UpstreamRecordRules {
 
     /** Validates every record of [files], a file tree rooted at the repository, in the order of their paths. */
     fun validateAll(files: FileCollection): List<ValidatedRecord> = NumberedRecord.readAll(files).map(::validate)
+
+    /**
+     * What every record of [files] says, in the order of their paths, for a reader that must not miss one.
+     *
+     * @throws IllegalStateException when a record has problems, which `checkUpstreamRecords` reports.
+     */
+    fun readAll(files: FileCollection): List<UpstreamRecord> =
+        validateAll(files).map { checkNotNull(it.record) { "${it.path} has problems, see checkUpstreamRecords" } }
+
+    /**
+     * Whether no release can change what happens to the workaround of [record], because it is gone or stays for good.
+     * Every other status counts as unsettled, so a new one is never left out by accident.
+     */
+    fun isSettled(record: UpstreamRecord): Boolean = record.status in SETTLED
 
     private fun validate(file: NumberedRecord): ValidatedRecord {
         val problems = mutableListOf<RecordProblem>()
@@ -93,7 +116,7 @@ internal object UpstreamRecordRules {
             id = values?.id,
             status = values?.status,
             workaround = values?.workaround,
-            record = values.takeIf { problems.isEmpty() }?.toRecord(),
+            record = values.takeIf { problems.isEmpty() }?.toRecord(file.path),
         )
     }
 
@@ -118,8 +141,9 @@ internal object UpstreamRecordRules {
         }
 
         /** What the record says; only a record without problems can tell. */
-        fun toRecord(): UpstreamRecord =
+        fun toRecord(path: String): UpstreamRecord =
             UpstreamRecord(
+                path = path,
                 id = checkNotNull(id),
                 title = checkNotNull(content.title).text,
                 product = checkNotNull(product),
@@ -127,6 +151,7 @@ internal object UpstreamRecordRules {
                 workaround = checkNotNull(workaround),
                 upstream = checkNotNull(upstream),
                 updated = updated,
+                removalCriteria = checkNotNull(content.section(REMOVAL_CRITERIA)).content.joinToString("\n").trim('\n'),
             )
 
         private fun idValue(): String? {

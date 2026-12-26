@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-24"
+date: "2026-12-26"
 decision-makers: ["repository author (gap G-02-1 decision, 2026-11-25; amendment decisions, 2026-12-17 and 2026-12-24)"]
 ---
 
@@ -55,10 +55,10 @@ what local builds read or weakening the cache policy (amendment of 2026-12-24).
   the plugin list, because it is Gradle's implicit default and disappears once that list is not empty. A file the mirror
   lacks (HTTP 404, for example a Plugin Portal marker) is found in the repositories behind it.
 - The local composite action `.github/actions/maven-central-mirror` installs the script into
-  `${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/`, and each of the five Gradle jobs calls it after `setup-gradle`. A file
+  `${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/`, and each Gradle job of `ci.yml` calls it after `setup-gradle`. A file
   there reaches every Gradle invocation of a job, including the one inside `scripts/doctor.sh --ci`, with no change to
-  any command line. One definition replaces five copies, so the step cannot drift between jobs, and the init script's
-  contribution to the configuration-cache fingerprint is the same everywhere, on `main` and on pull requests.
+  any command line. One definition replaces a copy in each job, so the step cannot drift between jobs, and the init
+  script's contribution to the configuration-cache fingerprint is the same everywhere, on `main` and on pull requests.
 - `scripts/ci/retry-on-rate-limit.sh` (plan 02-24) stays as the second line: it reruns a Gradle step once, after a delay,
   when Gradle reports HTTP 429 from whichever host answered.
 - `cache-provider: basic` and `cache-read-only` on pull requests stay as they are.
@@ -265,3 +265,6 @@ rebased.
   `lib/modules/datasource/maven/util.ts`, `lib/modules/datasource/postprocess-release.ts` and, for the guard of the
   group branches, `lib/workers/repository/process/fetch.ts`, `lib/workers/repository/updates/branchify.ts` and
   `lib/workers/repository/process/write.ts`.
+- Update of 2026-12-26 (quick task 261226-q85): the advisory job of ADR-0031 runs Gradle too, so it uses the mirror and
+  the one retry like the five Gradle jobs above. It never writes the cache, because what one task resolves must not be
+  the entry that the build jobs restore.

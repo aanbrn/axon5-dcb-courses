@@ -506,10 +506,7 @@ empty or absent.
   `loop render-hooks` lists its hook), the
   MCP servers, the Platform token, colima, the Claude Code release, the project's Claude Code
   plugins (every plugin enabled in `.claude/settings.json` has an install for this clone), the Codex CLI while
-  `review.default_reviewers` in `.planning/config.json` names it, the git release the governance hooks need, and the
-  upstream-removal reminder: every `docs/upstream` record
-  whose status is `fixed-upstream` while its workaround markers remain in a tracked file is listed with its removal
-  criteria, whatever its product (a warning, never a failure).
+  `review.default_reviewers` in `.planning/config.json` names it, and the git release the governance hooks need.
 - `./gradlew doctor` runs the rest (D-48 in ADR-0034): the Node.js major
   (`verifyNodeVersion`), the formatter binaries (`verifyShfmt`, `verifyTaplo`), the daemon JVM criteria
   (`checkDaemonJvm`) and Testcontainers connectivity through the Testcontainers library itself
@@ -518,7 +515,6 @@ empty or absent.
 - `scripts/doctor.sh --ci` is what the `Doctor` CI job runs (ADR-0034). It skips the checks that only make sense on a
   developer machine: GSD, the global GSD defaults, the project GSD capabilities, the MCP servers, the Platform token,
   colima, the Claude Code release, the Claude Code plugins, the Codex CLI and the git release the governance hooks need.
-  The upstream-removal reminder reads only repository files, so it runs in `--ci` too.
 - The `gsd-defaults` step warns while `~/.gsd/defaults.json` sets any key. Since GSD 1.23.0, GSD fills several keys that
   `.planning/config.json` leaves unset from that machine-wide file, and installing GSD for another runtime writes keys
   such as `runtime` and `resolve_model_ids` into it. The project sets those two keys explicitly

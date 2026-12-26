@@ -8,7 +8,7 @@ name: CI
 # request that changes none of the inputs of the build-logic TestKit suite and still ends with `success`
 # (scripts/ci/functional-test-inputs.sh, docs/adr/0010-test-levels-as-jvm-test-suites.md).
 #
-# Dependency downloads of the five Gradle jobs (docs/adr/0016-ci-dependency-downloads.md). Pull-request runs of the
+# Dependency downloads of the Gradle jobs (docs/adr/0016-ci-dependency-downloads.md). Pull-request runs of the
 # jobs that main does not run yet start with an empty cache (the `cache-read-only` comment below explains why a pull
 # request never writes the cache) and download the whole classpath, which is when Maven Central rate-limits a runner.
 # Gradle does not move on to the next repository after an HTTP 429 or 5xx, so two mechanisms cover it. First, the local
@@ -556,11 +556,14 @@ jobs:
   # (docs/upstream) with their removal criteria in the job summary and as warnings, so a reviewer can see which
   # workarounds might now be removable. It never fails on a match, posts no comment and has no write permission or
   # secret. The base commit reaches the script through the environment, never through the script text; an empty or
-  # all-zero base (workflow_dispatch, a new branch) makes the script skip.
+  # all-zero base (workflow_dispatch, a new branch) makes the script skip. When a key changed, the script reads the
+  # records through the Gradle task `exportUpstreamRecords`, so the job sets up Java and Gradle. It gets no
+  # `cache-encryption-key`, because a reporting job holds no secret (ADR-0040), and it never writes the cache, because a
+  # home that holds only what one task resolves must not be the entry that the build jobs restore.
   upstream-records:
     name: Upstream records advisory
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -569,10 +572,24 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+          cache-read-only: true
+
+      # See docs/adr/0016-ci-dependency-downloads.md.
+      - name: Use the Maven Central mirror (CI only)
+        uses: ./.github/actions/maven-central-mirror # zizmor: ignore[self-repository]
+
       - name: List the upstream records the change touches
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: scripts/upstream/changed-dependencies.sh "${BASE_SHA}" HEAD
+        run: scripts/ci/retry-on-rate-limit.sh scripts/upstream/changed-dependencies.sh "${BASE_SHA}"
 
   secrets:
     name: Secret scan
