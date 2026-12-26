@@ -19,7 +19,8 @@ import io.github.aanbrn.courses.buildlogic.qodana.QodanaConfigurationCheck
 import org.gradle.api.artifacts.VersionCatalogsExtension
 
 // Repository governance checks (D-13): cacheable build-logic tasks wired into `check`, so a local
-// build and CI enforce the same rules. The plugin is applied to the root project only.
+// build and CI enforce the same rules. A task here that is no check says so in its own comment. The
+// plugin is applied to the root project only.
 
 plugins { base }
 
