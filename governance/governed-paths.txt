@@ -303,14 +303,14 @@ scripts/lint.sh
 # to one alone can make its check pass while CI stays green.
 scripts/lint/**
 
-# The shared libraries, which the checks under scripts/lint/, the hooks and the gate under scripts/governance/, doctor
-# and the GSD fetch step of the Lint job load: an edit to one alone changes what those checks evaluate.
-# scripts/lib/claude-md-sections.sh holds the section table and the marker grammar of the claude-md, claude-md-citations
-# and link-cycles steps and of the CLAUDE.md hook (ADR-0028), scripts/lib/claude-files.sh the facts about .claude/ that
-# several of the checks read (ADR-0029), scripts/lib/gsd.sh the facts about the pinned GSD installation,
-# scripts/lib/main-checkout.sh how a script finds the main checkout from a worktree, and
-# scripts/lib/markdown-links.awk the reading of Markdown paths, link destinations and fenced blocks of the link-cycles
-# and link-anchors checks.
+# The shared libraries. Checks, gates and hooks are among the scripts that load them: an edit to one library alone
+# changes what every script that loads it does. scripts/lib/claude-md-sections.sh holds the section table and the marker
+# grammar of the claude-md, claude-md-citations and link-cycles steps and of the CLAUDE.md hook (ADR-0028),
+# scripts/lib/claude-files.sh the facts about .claude/ that several of the checks read (ADR-0029), scripts/lib/gsd.sh
+# the facts about the pinned GSD installation, scripts/lib/main-checkout.sh how a script finds the main checkout from a
+# worktree, scripts/lib/sha256.sh how a script hashes a file that it compares with a pin or a manifest,
+# scripts/lib/usage.sed how a script prints its header as its usage text, and scripts/lib/markdown-links.awk the reading
+# of Markdown paths, link destinations and fenced blocks of the link-cycles and link-anchors checks.
 scripts/lib/**
 
 # The CI launchers of the required jobs. scripts/ci/retry-on-rate-limit.sh decides the exit status of every Gradle step of

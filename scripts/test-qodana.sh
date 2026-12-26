@@ -70,12 +70,13 @@ fresh() {
   rm "$PROJECT/qodana.yaml.bak"
 }
 
-# run_launcher: runs the launcher on $PROJECT and records its output and exit status. The launcher starts in an
-# environment built from nothing: `env -i` with the PATH, a HOME and a TMPDIR inside the test's temporary directory and
-# the work directory is the whole environment, so no XDG_CACHE_HOME or other variable of the caller reaches it.
+# run_launcher [VAR=value ...]: runs the launcher on $PROJECT and records its output and exit status. The launcher starts
+# in an environment built from nothing: `env -i` with the PATH, a HOME and a TMPDIR inside the test's temporary directory,
+# the work directory and the variables of the case is the whole environment, so no XDG_CACHE_HOME or other variable of
+# the caller reaches it.
 run_launcher() {
   CODE=0
-  OUT=$(env -i PATH="$PATH" HOME="$TMP" TMPDIR="$TMP" QODANA_WORK_DIR="$TMP/work$n" \
+  OUT=$(env -i PATH="$PATH" HOME="$TMP" TMPDIR="$TMP" QODANA_WORK_DIR="$TMP/work$n" "$@" \
     bash "$LAUNCHER" "$PROJECT" 2>&1) || CODE=$?
 }
 
@@ -103,6 +104,21 @@ run_launcher
 assert_code "one byte appended to the copy" 1
 assert_out "one byte appended to the copy" "$pinned"
 assert_out "one byte appended to the copy" "$actual"
+
+# Without sha256sum the launcher takes shasum, and without both it refuses. The PATH of these cases holds only links to
+# the real tools that the launcher runs up to the linter check.
+mkdir "$TMP/tools"
+for tool in bash cut dirname grep head sed shasum; do
+  ln -s "$(command -v "$tool")" "$TMP/tools/$tool"
+done
+fresh
+run_launcher PATH="$TMP/tools"
+assert_out "only shasum" "qodana.yaml must pin linter"
+fresh
+rm "$TMP/tools/shasum"
+run_launcher PATH="$TMP/tools"
+assert_code "no hasher" 1
+assert_out "no hasher" "qodana: neither sha256sum nor shasum is on PATH"
 
 fresh
 rm "$PROJECT/$SCHEMA"
