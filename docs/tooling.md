@@ -232,8 +232,8 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   `scripts/qodana.sh` after the Gradle build (ADR-0004).
 - The profile is IntelliJ's `Default` plus three deviations (`SameParameterValue`, `Annotator` and
   `LatestMinorVersion`), and [ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-profile) gives each one
-  with its reason. `checkQodanaProfile` pins the profile, the entry-point list and the exclude list of `qodana.yaml`, and
-  fails on any other tool, option, switched-off inspection, entry point or exclusion.
+  with its reason. `checkQodanaConfiguration` pins the profile, the entry-point list and the exclude list of
+  `qodana.yaml`, and fails on any other tool, option, switched-off inspection, entry point or exclusion.
 - Framework annotations each have exactly one mechanism
   ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#one-mechanism-per-annotation)). Spring `@Bean` and
   `@DynamicPropertySource` are entry points: IntelliJ keeps entry points per project, so `scripts/qodana.sh` installs
@@ -271,10 +271,10 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   configuration ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide)).
 - Two exclusions keep the gate quiet without hiding real findings. Build output and generated Kotlin
   DSL accessors are excluded, and `EditorConfigOptionRedundancy` is excluded for `.editorconfig`; the comment beside
-  that entry in `qodana.yaml` gives the reason (INFRA-14). `checkQodanaProfile` pins the exclude list against
-  the policy in `courses.governance.gradle.kts`, and the
-  [More Information](adr/0018-qodana-profile-and-axon-framework-plugin.md#more-information) of ADR-0018 says what a new
-  module adds and where, and why only directory prefixes work. The reader accepts one fixed shape and reports any other
+  that entry in `qodana.yaml` gives the reason (INFRA-14). `checkQodanaConfiguration` fails when a module of the build
+  has no entry for its build directory, and the comment beside the `All` entry says what a new module adds. The
+  [More Information](adr/0018-qodana-profile-and-axon-framework-plugin.md#more-information) of ADR-0018 says why only
+  directory prefixes work. The reader accepts one fixed shape and reports any other
   line by number. The overlap with detekt is not excluded on the Qodana side
   ([ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#overlap-with-qodana)).
 - Suppressions: the decision on which id a site needs, where detekt and Qodana both report it, and why fixing the

@@ -424,7 +424,7 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
 - Declare an input whose absence is itself a finding as a `ConfigurableFileCollection`, so the task can raise a message
   that names the missing file
   (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/daemonjvm/DaemonJvmConsistencyCheck.kt`,
-  `QodanaProfileCheck.kt`).
+  `QodanaConfigurationCheck.kt`).
 - Write the pattern of a line-based source scanner in an escaped form that its own source does not match
   (`\btasks\.(create|getByName)\(`, not the call it forbids), and change a rule only together with its test
   (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/buildscripts/BuildScriptLintCheck.kt`,
