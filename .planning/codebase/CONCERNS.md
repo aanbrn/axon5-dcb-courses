@@ -26,7 +26,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:94,119,147-150`
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt:37`
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt:65,195,229`
-  - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt:35,92,165`
+  - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt:35,93,132,167`
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/CommandOverloadedException.kt:29-30`
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/*/*Slice.kt` (UP-0014 and UP-0005 markers)
   - `backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/SliceRegistrations.kt:30`

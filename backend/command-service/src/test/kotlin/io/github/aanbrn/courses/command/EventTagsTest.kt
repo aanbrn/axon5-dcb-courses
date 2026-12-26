@@ -24,7 +24,7 @@ import org.axonframework.messaging.eventstreaming.Tag
 import org.junit.jupiter.api.Test
 
 /**
- * TEST-02: the tags the production tag resolver produces for every event class are the ones the event model expects.
+ * TEST-02: the payload tags of every event class are the ones the event model expects.
  *
  * A DCB criterion selects events by tag, so an event that carries the wrong tag, or none, is silently invisible to the
  * decision that needs it. The test walks the [EventCatalogue] and compares the tags [KotlinTagResolver] resolves for a
