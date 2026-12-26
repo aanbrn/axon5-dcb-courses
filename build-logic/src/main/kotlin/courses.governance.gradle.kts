@@ -198,14 +198,22 @@ val checkUpstreamRecords =
         finalizedBy(generateUpstreamIndex)
     }
 
+// The directories that the `All` entry of qodana.yaml has to name, which hold what the build writes into the checkout.
+// They follow the projects that settings.gradle.kts includes and the included builds, so no list of them stands here.
+// Under isolated projects the root project may read the directory of another project, which the settings fix, but not
+// its `layout.buildDirectory`, so `build` is Gradle's default name, which every project of this build keeps. The caches
+// `.gradle` and `.kotlin` lie at the root of a build only.
+val includedBuildDirectories = gradle.includedBuilds.map { it.projectDir }
+val buildOutput =
+    (allprojects.map { it.projectDir } + includedBuildDirectories).map { it.resolve("build") } +
+        (listOf(projectDir) + includedBuildDirectories).flatMap { listOf(it.resolve(".gradle"), it.resolve(".kotlin")) }
+
 // The Qodana gate may run only the committed profile and entry-point list of ADR-0018 (D-27): IntelliJ's `Default`
 // profile plus the SameParameterValue scope and the Annotator options, with LatestMinorVersion switched off because
 // Renovate owns Gradle version freshness (ADR-0018, amendment of 2026-12-02), and the two Spring entry points. No other
-// inspection may be switched off. This block is the policy; an edit to either file that it does not mirror fails the
-// build. Axon annotations are covered by the pinned Axon Framework plugin and must never become an entry point. The
-// `exclude` list of qodana.yaml is pinned too: a new module adds its build directory both to qodana.yaml and to the
-// `All` entry below in the same pull request, and only directory prefixes work because globs match nothing in this
-// Qodana CLI.
+// inspection may be switched off, and qodana.yaml may exclude nothing but the build output and .editorconfig. This
+// block is the policy; an edit to one of the three files that it does not mirror fails the build. Axon annotations are
+// covered by the pinned Axon Framework plugin and must never become an entry point.
 val checkQodanaProfile =
     tasks.register<QodanaProfileCheck>("checkQodanaProfile") {
         group = "verification"
@@ -234,26 +242,7 @@ val checkQodanaProfile =
         )
         excludes.putAll(
             mapOf(
-                "All" to
-                    listOf(
-                        "build",
-                        "build-logic/build",
-                        "platform/build",
-                        "backend/contracts/kernel/build",
-                        "backend/contracts/events/build",
-                        "backend/contracts/commands/build",
-                        "backend/contracts/queries/build",
-                        "backend/serialization-jackson/build",
-                        "backend/test-support/build",
-                        "backend/architecture-rules/build",
-                        "backend/command-service/build",
-                        "tooling/code-rules/build",
-                        "tooling/doctor/build",
-                        ".gradle",
-                        "build-logic/.gradle",
-                        ".kotlin",
-                        "build-logic/.kotlin",
-                    ),
+                "All" to buildOutput.map { it.relativeTo(projectDir).invariantSeparatorsPath },
                 "EditorConfigOptionRedundancy" to listOf(".editorconfig"),
             ),
         )
