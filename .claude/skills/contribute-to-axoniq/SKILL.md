@@ -9,6 +9,9 @@ This skill says how work in a repository of the AxonIQ organisation is done. It 
 repositories to the `upstream-contribution` skill, which holds the steps for every upstream project, and ADR-0030 says
 when to load it.
 
+Last refresh: 2026-12-26, against `8f1497e83b3a1419d26878fb749f31700563121b` of `main` of AxonIQ/AxonFramework and the
+review comments up to 2026-12-25.
+
 ## Read the rules of the target first
 
 Before you plan or change anything, read these in the clone of the target:

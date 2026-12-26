@@ -26,10 +26,11 @@ add-project-skill
 # service.
 change-outside-services
 
-# It is the part of upstream-contribution for one organisation, loaded on the same terms. The planner or executor of a
-# task in an AxonIQ repository finds the skill by its description, and a mapping would load it into every plan and
-# execution although few touch an upstream repository.
+# Each is the part of upstream-contribution for one upstream project or organisation, loaded on the same terms. The
+# planner or executor of a task in its repository finds the skill by its description, and a mapping would load it into
+# every plan and execution although few touch an upstream repository.
 contribute-to-axoniq
+contribute-to-gsd-core
 
 # Vendored Kotlin backend skills. Every agent finds them by their description in the project-skill manifest, and
 # forcing them into every spawn would cost context for failures that occur rarely (author decision of 2026-12-10,
