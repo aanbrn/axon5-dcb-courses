@@ -597,7 +597,8 @@ These units answer the Axon Framework maintainers and run beside the stages, as 
 
 - Scope: step 2 of the Next steps of 2026-12-21 in `docs/upstream/0004-tag-resolver-value-classes.md`, starting with the
   open point recorded there (enum entries and `@JvmExposeBoxed` getters tagged as core tags them, against one tag `id`
-  for a `@JvmExposeBoxed` property).
+  for a `@JvmExposeBoxed` property). The rework takes in the findings of two sections of that record, "Review of
+  AxonIQ/AxonFramework#5387 before its rework" and "New description of AxonIQ/AxonFramework#5387".
 - Files: the fork, UP-0004. Depends on: U1, because post 5 promised the issues first and the hook then. Size L. No
   label. ~1.0M.
 
