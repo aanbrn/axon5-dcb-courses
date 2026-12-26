@@ -190,5 +190,5 @@ internal class RecordContent(
     fun section(name: String): MarkdownOutline.Heading? =
         headings
             .firstOrNull { it.level == 2 && it.text == name }
-            ?.also { if (it.content == 0) problem(it.line, "the section `## $name` is empty") }
+            ?.also { if (it.content.all(String::isBlank)) problem(it.line, "the section `## $name` is empty") }
 }

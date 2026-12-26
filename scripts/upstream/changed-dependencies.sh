@@ -4,10 +4,10 @@
 # records (docs/upstream/*.md) whose workaround that version might make removable, with their removal
 # criteria, in the job summary and as warning annotations. Advisory only: it never fails on a match.
 #
-# Usage: changed-dependencies.sh <base-sha> [<head-ref>]   (head-ref defaults to HEAD)
+# Usage: changed-dependencies.sh <base-sha>
 #
-# Changed keys, each compared between the base and the head revision (so a moved line or a comment
-# change is not a change):
+# Changed keys, each compared between the base revision and HEAD (so a moved line or a comment change is
+# not a change):
 #   <key>             a changed, added or removed key of [versions] in gradle/libs.versions.toml
 #   <key>             a changed, added or removed key of [tools] in mise.toml (quotes removed)
 #   mise              the top-level `min_version` of mise.toml differs, the mise version that CI installs
@@ -16,27 +16,29 @@
 #   node              .nvmrc differs
 #   action:<o>/<r>    the set of `uses: <o>/<r>@<ref>` lines under .github/workflows/ differs for <o>/<r>
 #
-# A record is reported when its front matter `status` is open, reported or fixed-upstream and its
-# `product` equals a changed key. Records are read from the head revision. Products without a pinned
+# The records come from the Gradle task `exportUpstreamRecords`, which checks the records of the working
+# tree and exports those that are not settled. It runs only when a key changed and needs a Java runtime.
+# The report names a record of the export when its `product` equals a changed key. Products without a pinned
 # key (colima, GSD) never match.
 #
-# Record text is repository-controlled. It reaches only the Markdown summary, where every line carries a
-# prefix (`### `, `- `, `> `) so that none can begin a workflow command, and the warning annotation,
-# where `%`, CR and LF are escaped (and `:` and `,` in the title property) so a record cannot inject
-# annotations or commands.
+# Record text is repository-controlled, so no line of it that this script writes may begin a workflow
+# command. In the Markdown summary every line carries a prefix (`### `, `- `, `> `). In the warning
+# annotation `%`, CR and LF are escaped (and `:` and `,` in the title property). What Gradle prints reaches
+# the job log unchanged, as in every Gradle job: the build runs code of the change, which could print
+# anything, and the job holds no secret and no write permission (ADR-0040).
 #
 # A missing, empty or all-zero base (a new branch, workflow_dispatch) or a base that is not in the
 # checkout (a force push) skips the advisory with exit 0. Exit codes: 0 success or skipped, 2 usage
-# error or an unreadable record (the fail-closed parsing the governance check shares).
+# error, any other a failed git, Gradle or jq command.
 set -euo pipefail
 
 # Byte-wise comparison and stable sorting regardless of the caller's locale.
 export LC_ALL=C
 
-readonly STATUS_PATTERN='^(open|reported|fixed-upstream)$'
+readonly RECORDS='build/reports/governance/upstream-records.json'
 
 usage() {
-  echo "usage: changed-dependencies.sh <base-sha> [<head-ref>]" >&2
+  echo "usage: changed-dependencies.sh <base-sha>" >&2
   exit 2
 }
 
@@ -162,71 +164,17 @@ read -r -d '' AWK_USES <<'AWK' || true
 AWK
 readonly AWK_USES
 
-# Prints id, product, status and title on four lines, then the Removal criteria section without its
-# leading and trailing blank lines. Prints nothing when the front matter is missing or unterminated.
-AWK_RECORD=''
-read -r -d '' AWK_RECORD <<'AWK' || true
-function scalar(v) {
-  v = trim(v)
-  if (substr(v, 1, 1) == "\"") {
-    v = substr(v, 2)
-    end = index(v, "\"")
-    return end == 0 ? v : substr(v, 1, end - 1)
-  }
-  return strip_comment(v)
+# file_at <rev> <path>: the content of the file at the revision, or nothing when the revision has no such file. A read
+# that fails is a failure.
+file_at() {
+  local listed
+  listed=$(git ls-tree --name-only "$1" -- "$2") || return
+  [[ -z $listed ]] || git show "$1:$2"
 }
-{ sub(/\r$/, "") }
-NR == 1 {
-  if ($0 != "---") exit
-  state = 1
-  next
-}
-state == 1 {
-  if ($0 == "---") {
-    state = 2
-    next
-  }
-  if (match($0, /^[A-Za-z][A-Za-z0-9_-]*:/)) {
-    name = substr($0, 1, RLENGTH - 1)
-    value = scalar(substr($0, RLENGTH + 1))
-    if (name == "id") id = value
-    else if (name == "product") product = value
-    else if (name == "status") status = value
-  }
-  next
-}
-state == 2 {
-  if (title == "" && $0 ~ /^# UP-[0-9][0-9][0-9][0-9]:[[:space:]]+/) {
-    title = $0
-    sub(/^# UP-[0-9][0-9][0-9][0-9]:[[:space:]]+/, "", title)
-    title = trim(title)
-    next
-  }
-  if ($0 ~ /^##[[:space:]]+Removal criteria[[:space:]]*$/) {
-    in_criteria = 1
-    next
-  }
-  if ($0 ~ /^##?[[:space:]]/) in_criteria = 0
-  if (in_criteria) lines[++count] = $0
-}
-END {
-  if (state != 2) exit
-  print id
-  print product
-  print status
-  print title
-  first = 1
-  while (first <= count && trim(lines[first]) == "") first++
-  last = count
-  while (last >= first && trim(lines[last]) == "") last--
-  for (i = first; i <= last; i++) print lines[i]
-}
-AWK
-readonly AWK_RECORD
 
 # tagged_pairs <tag> <rev> <path> <section>: the key/value pairs of one TOML section at one revision.
 tagged_pairs() {
-  { git show "$2:$3" 2>/dev/null || true; } |
+  file_at "$2" "$3" |
     awk -v tag="$1" -v section="$4" "${AWK_LIB}
 ${AWK_TOML}"
 }
@@ -234,14 +182,15 @@ ${AWK_TOML}"
 # toml_changed <path> <section>: the keys of the section that differ between base and head.
 toml_changed() {
   {
-    tagged_pairs B "$BASE_SHA" "$1" "$2"
-    tagged_pairs H "$HEAD_SHA" "$1" "$2"
+    tagged_pairs B "$BASE_SHA" "$1" "$2" &&
+      tagged_pairs H "$HEAD_SHA" "$1" "$2"
   } | awk -F '\t' "${AWK_PAIR_DIFF}"
 }
 
-# file_changed <path>: succeeds when the file differs between base and head (or exists in only one).
-file_changed() {
-  ! git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- "$1"
+# single_value_changed: `gradle`, `java` or `node` for every file of one version that differs between base and head.
+single_value_changed() {
+  git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- gradle/wrapper/gradle-wrapper.properties .java-version .nvmrc |
+    sed -e 's|^gradle/.*|gradle|' -e 's|^\.java-version$|java|' -e 's|^\.nvmrc$|node|'
 }
 
 # workflow_uses <rev>: every remote `uses:` reference of the workflows at the revision.
@@ -273,22 +222,23 @@ action_changed() {
     }'
 }
 
+# The changed keys, one per line. Call it as a plain command and not inside `$(...)`, where bash drops `set -e` and a
+# failed read would be lost.
 collect_changed_keys() {
+  local top_level
   toml_changed gradle/libs.versions.toml versions
   toml_changed mise.toml tools
-  if grep -Fxq min_version <<<"$(toml_changed mise.toml '')"; then echo mise; fi
-  if file_changed gradle/wrapper/gradle-wrapper.properties; then echo gradle; fi
-  if file_changed .java-version; then echo java; fi
-  if file_changed .nvmrc; then echo node; fi
+  top_level=$(toml_changed mise.toml '')
+  if grep -Fxq min_version <<<"$top_level"; then echo mise; fi
+  single_value_changed
   action_changed
 }
 
 # --- arguments ----------------------------------------------------------------------------------
 
-[[ $# -ge 1 && $# -le 2 ]] || usage
+[[ $# -eq 1 ]] || usage
 BASE=$1
-HEAD_REF=${2:-HEAD}
-[[ $BASE != -* && $HEAD_REF != -* ]] || usage
+[[ $BASE != -* ]] || usage
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
 cd "$REPO_ROOT"
@@ -330,69 +280,60 @@ if [[ -z $BASE || $BASE =~ ^0+$ ]]; then
 fi
 BASE_SHA=$(git rev-parse --verify --quiet "${BASE}^{commit}") ||
   skip "Base commit is not available in this checkout; upstream advisory skipped."
-HEAD_SHA=$(git rev-parse --verify --quiet "${HEAD_REF}^{commit}") ||
-  {
-    echo "changed-dependencies.sh: cannot resolve the head revision '${HEAD_REF}'" >&2
-    exit 2
-  }
+HEAD_SHA=$(git rev-parse --verify 'HEAD^{commit}')
 
 # --- changed keys -------------------------------------------------------------------------------
 
-CHANGED=$(collect_changed_keys | sort -u)
+collect_changed_keys >"$TMP/collected-keys.txt"
+sort -u "$TMP/collected-keys.txt" >"$TMP/changed-keys.txt"
 
 {
   printf '## Upstream records advisory\n\n'
-  if [[ -z $CHANGED ]]; then
+  if [[ ! -s $TMP/changed-keys.txt ]]; then
     printf 'No dependency version changed.\n\n'
   else
     keys=''
     while IFS= read -r key; do
       keys+="$(code_span "$key"), "
-    done <<<"$CHANGED"
+    done <"$TMP/changed-keys.txt"
     printf 'Changed keys: %s\n\n' "${keys%, }"
   fi
 } >>"$REPORT"
 
 # --- records ------------------------------------------------------------------------------------
 
-matched=0
-record_paths=$(git ls-tree --name-only "$HEAD_SHA" -- docs/upstream/ | grep -E '^docs/upstream/[^/]+\.md$' || true)
-while IFS= read -r record_path; do
-  [[ -n $record_path ]] || continue
-  parsed=$(git show "${HEAD_SHA}:${record_path}" | awk "${AWK_LIB}
-${AWK_RECORD}")
-  id=$(printf '%s\n' "$parsed" | sed -n 1p)
-  product=$(printf '%s\n' "$parsed" | sed -n 2p)
-  status=$(printf '%s\n' "$parsed" | sed -n 3p)
-  title=$(printf '%s\n' "$parsed" | sed -n 4p)
-  if [[ -z $id || -z $product || -z $status ]]; then
-    echo "changed-dependencies.sh: ${record_path} has no readable front matter with id, product and status" >&2
-    exit 2
-  fi
-  [[ $status =~ $STATUS_PATTERN ]] || continue
-  grep -Fxq -- "$product" <<<"$CHANGED" || continue
+# One JSON object per matching record, on one line each. An export that is empty or lacks a value is an
+# error and never "no match".
+: >"$TMP/matches.jsonl"
+if [[ -s $TMP/changed-keys.txt ]]; then
+  ./gradlew exportUpstreamRecords --console=plain >&2
+  jq -nc --rawfile changed "$TMP/changed-keys.txt" '
+    ($changed | split("\n")) as $keys
+    | input[]
+    | if [.id, .title, .product, .status, .path, .removalCriteria] | all(type == "string" and . != "") then .
+      else error("a record of the export lacks a value") end
+    | select(.product | IN($keys[]))' "$RECORDS" >"$TMP/matches.jsonl"
+fi
 
+matched=0
+while IFS= read -r record; do
+  id=$(jq -r .id <<<"$record")
+  title=$(jq -r .title <<<"$record")
+  record_path=$(jq -r .path <<<"$record")
   matched=$((matched + 1))
-  criteria=$(printf '%s\n' "$parsed" | sed -n '5,$p')
   {
     printf '### %s: %s\n\n' "$id" "$title"
-    printf -- '- Product: %s\n' "$(code_span "$product")"
-    printf -- '- Status: %s\n' "$(code_span "$status")"
+    printf -- '- Product: %s\n' "$(code_span "$(jq -r .product <<<"$record")")"
+    printf -- '- Status: %s\n' "$(code_span "$(jq -r .status <<<"$record")")"
     printf -- '- Record: %s\n\n' "$(code_span "$record_path")"
     printf 'Removal criteria:\n\n'
-    if [[ -n $criteria ]]; then
-      while IFS= read -r line; do
-        printf '> %s\n' "$line"
-      done <<<"$criteria"
-    else
-      printf '> (the record has no removal criteria text)\n'
-    fi
+    jq -r '.removalCriteria | split("\n")[] | "> \(.)"' <<<"$record"
     printf '\n'
   } >>"$REPORT"
   printf '::warning title=%s::%s\n' \
     "$(escape_property "Upstream record ${id}")" \
     "$(escape_data "${title} — check the removal criteria in ${record_path}")" >>"$WARNINGS"
-done <<<"$record_paths"
+done <"$TMP/matches.jsonl"
 
 if [[ $matched -eq 0 ]]; then
   printf 'No upstream records affected.\n' >>"$REPORT"

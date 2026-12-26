@@ -349,11 +349,13 @@ in the root package.
   the task name. Depends on E5 (same plugin file). The check takes the directories from the build, so the module split
   of G12 edits only `qodana.yaml`. Size M. Label. Qodana. ~0.6M.
 
-**E7. Quick: Make checkUpstreamRecords the one owner of the upstream marker rule**
+**E7. Quick: Make checkUpstreamRecords the one owner of the upstream marker rule** — done on 2026-12-26: quick task
+261226-q85
 
-- Files: `UpstreamRecordCheck.kt` (report), `UpstreamRecordRules.kt` (reads the front matter),
-  `scripts/doctor.sh:963-998`, `scripts/upstream/changed-dependencies.sh` and tests. Depends on E5 (numbered-record
-  rules). Size M. Label. Qodana. ~0.6M.
+- Files: `RemindUpstreamRemoval.kt` (the reminder), `ExportUpstreamRecords.kt` (the export),
+  `UpstreamRecordRules.kt` (reads the front matter), `courses.governance.gradle.kts`, `scripts/doctor.sh`,
+  `scripts/upstream/changed-dependencies.sh` and tests, the `upstream-records` job of `ci.yml`. Depends on E5
+  (numbered-record rules). Size M. Label. Qodana. ~0.6M.
 
 **E8. Quick (2 todos, same plugin lines): Split courses.root and give the excluded-directory list one owner**
 

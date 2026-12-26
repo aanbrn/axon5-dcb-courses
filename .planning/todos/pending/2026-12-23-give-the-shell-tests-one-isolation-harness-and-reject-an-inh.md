@@ -29,7 +29,6 @@ caller's `PATH` into that environment (`PATH="$PATH"` or `PATH="<fakes>:$PATH"`)
   `scripts/governance/test-ask-governed-merge.sh:137,487,491`, `scripts/governance/test-check-pr.sh:29,714,796`,
   `scripts/governance/test-deny-claude-md-managed-edit.sh:169,323,333`,
   `scripts/governance/test-list-pr-files.sh:81,90`
-- `scripts/upstream/test-changed-dependencies.sh:183,192`
 - the fixture tests that `scripts/lint/test-shell-tests-and-isolation.sh:68,126` writes, one of them the positive case
 
 The `shell-tests-and-isolation` step passes all of them: its hook (`BASH_ENV`) only notices a script that started

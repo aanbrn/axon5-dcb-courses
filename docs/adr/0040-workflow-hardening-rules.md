@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-18"
+date: "2026-12-26"
 decision-makers:
   [
     "repository author (interim retrospective of phases 1-3 of 2026-12-14, recorded by quick task 261215-i6k, moved by quick task 261216-k8z)",
@@ -42,7 +42,8 @@ The question is which rules every workflow keeps beyond its grants, and how each
 
 Chosen option: "both personas clean, with the rules for reporting jobs, event values and log text", because the
 pedantic persona reports what the default persona suppresses, and because the rule on secrets has to name the jobs it
-can hold for: the Gradle jobs of `ci.yml` run pull-request code and need the optional cache encryption key.
+can hold for: the Gradle jobs of `ci.yml` other than the advisory job run pull-request code and need the optional
+cache encryption key.
 
 Six rules apply to every workflow:
 
@@ -55,7 +56,8 @@ Six rules apply to every workflow:
 - **Permissions and runs.** Each permission other than `contents: read` carries a one-line comment that says why, and
   each workflow sets a `concurrency` group.
 - **Reporting jobs.** A read-only reporting job that runs pull-request code, such as the advisory job of the upstream
-  records, gets no secret, no permission beyond `contents: read` and posts no comment.
+  records, gets no secret, no permission beyond `contents: read` and posts no comment. The advisory job runs Gradle
+  without the optional cache encryption key.
 - **Event values.** In every workflow an event value reaches a `run:` script only through `env`, never as an expression
   inside `run:` (T-02-43).
 - **Log text.** A script that writes repository text or other untrusted text to the log of a workflow writes it behind a
@@ -74,8 +76,8 @@ Six rules apply to every workflow:
   arrives only as a pull request that changes the pin.
 - Bad, because the pedantic run is a review duty and not a gate, so a review that skips it lets a finding through.
 - Bad, because the two secrets that the auditor persona names stay outside a dedicated environment.
-- Bad, because the reporting-job rule does not cover the Gradle jobs, which run pull-request code with the optional
-  cache encryption key.
+- Bad, because the reporting-job rule does not cover the Gradle jobs other than the advisory job, which run
+  pull-request code with the optional cache encryption key.
 
 ### Confirmation
 
@@ -106,8 +108,9 @@ No check runs the pedantic or the auditor persona.
 ### No secret for any job that runs pull-request code
 
 - Good, because it is one short rule with no exception to remember.
-- Bad, because the Gradle jobs of `ci.yml` run pull-request code and receive the optional cache encryption key, so the
-  rule would be false for them from the day it was written (quick task 261215-i6k found this in its first wording).
+- Bad, because the Gradle jobs of `ci.yml` other than the advisory job run pull-request code and receive the optional
+  cache encryption key, so the rule would be false for them from the day it was written (quick task 261215-i6k found
+  this in its first wording).
 
 ### Both personas clean, with the rules for reporting jobs, event values and log text (chosen)
 
@@ -139,3 +142,5 @@ No check runs the pedantic or the auditor persona.
   an action pinned by commit SHA passes with a correct version comment; without a version comment it passes the default
   persona and only the pedantic persona reports it; with a comment that names another version it fails in both personas.
   The last two results need the online run with a token, which the `lint` job has.
+- The update of 2026-12-26 (quick task 261226-q85) says how the advisory job keeps the rule on secrets now that it runs
+  Gradle (ADR-0031); the rule did not change.
