@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-26T04:51:38.000Z"
+last_updated: "2026-12-26T05:24:58.000Z"
 last_activity: 2026-12-26
-last_activity_desc: "Completed quick task 261226-ea0: Never cancel a governance run of a pull request"
-state_head: ce0fd0ee4ecd4b57bd18f6cfa833f6a7a2a3132e
+last_activity_desc: "Completed quick task 261226-g0y: Let the depth of a text follow its problem"
+state_head: b293ba4fcf45c591751e3218483d3e42a0bd9807
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-26 - Completed quick task 261226-ea0: Never cancel a governance run of a pull request
+Last activity: 2026-12-26 - Completed quick task 261226-g0y: Let the depth of a text follow its problem
 
 Progress: [██░░░░░░░░] 23%
 
@@ -631,6 +631,7 @@ Recent decisions affecting current work:
 | 261226-c3e | Stop an interrupted write from failing the governed paths reader and four other scripts | 2026-12-26 | 8e86dfb6 | [261226-c3e-reap-the-tr-child-of-the-governed-paths-](./quick/261226-c3e-reap-the-tr-child-of-the-governed-paths-/) |
 | 261226-c7m | Give the work on gsd-core its own project skill, and let the rules of an upstream project apply in its repository | 2026-12-26 | 6b1bacb2 | [261226-c7m-give-the-work-on-gsd-core-its-own-projec](./quick/261226-c7m-give-the-work-on-gsd-core-its-own-projec/) |
 | 261226-ea0 | Never cancel a governance run of a pull request: every run gets a concurrency group of its own, the newest run decides, and merge-pull-request says which run counts; proven on the runs of PR 328 | 2026-12-26 | ce0fd0ee | [261226-ea0-never-cancel-a-governance-run-of-a-pull-](./quick/261226-ea0-never-cancel-a-governance-run-of-a-pull-/) |
+| 261226-g0y | Let the depth of a text follow its problem: one level for a simple one, step by step under headings for a complex one; an upstream body and an Axon issue follow the form of the target | 2026-12-26 | b293ba4f | [261226-g0y-let-the-depth-of-a-text-follow-its-probl](./quick/261226-g0y-let-the-depth-of-a-text-follow-its-probl/) |
 
 ## Deferred Items
 
