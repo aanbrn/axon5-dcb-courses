@@ -55,10 +55,10 @@ fill it. Add what the maintainers judge its priority by:
   marked this as a prio 4."
   ([AxonIQ/AxonFramework#5421](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8026038696)).
 
-How much each section holds follows from the problem, as the detail tree of `writing-for-readers` says. In the
-enhancement example of that skill the description explains the case, and the current and the wanted behaviour take one
-sentence each. For a complex problem the maintainers give every section its own material: what happens today stands
-under Current Behaviour and the options under Wanted Behaviour, as in
+How much each section holds follows from the problem. In the enhancement example of `issue-from-notes` the description
+explains the case, and the current and the wanted behaviour take one sentence each. For a complex problem the
+maintainers mostly give every section its own material: what happens today stands under Current Behaviour and the
+options under Wanted Behaviour, as in
 [AxonIQ/AxonFramework#5311](https://github.com/AxonIQ/AxonFramework/issues/5311).
 
 ## The CLA
