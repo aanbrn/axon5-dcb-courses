@@ -96,7 +96,8 @@ lenient. The jk1 report plugin stays the documented fallback and was not needed.
 
 - `checkDependencyLicences` runs from `check` in every Kotlin module, and CI names it. `checkNotice` and the policy's
   self-validation run in the same `check`. The TestKit suite in `build-logic` covers both checks.
-- `checkClaudeAskRules` and the governed-paths list keep `courses.licences.gradle.kts` behind the approval label.
+- `checkClaudeGovernanceSettings` and the governed-paths list keep `courses.licences.gradle.kts` behind the approval
+  label.
 - `checkToolingInventory` keeps the CycloneDX row and the scope note of `docs/tooling.md` current.
 
 ## Pros and Cons of the Options

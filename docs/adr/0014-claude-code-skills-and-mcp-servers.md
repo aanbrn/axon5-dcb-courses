@@ -179,8 +179,8 @@ was an option.
 
 ### Confirmation
 
-- `checkToolingInventory` keeps `docs/tooling.md` in step with `mise.toml`, and `checkClaudeAskRules` keeps the ask rules for the
-  governed files.
+- `checkToolingInventory` keeps `docs/tooling.md` in step with `mise.toml`, and `checkClaudeGovernanceSettings` keeps
+  the ask rules for the governed files.
 - `scripts/doctor.sh` checks the MCP servers and the Claude Code release against the minimum. The `claude-tracking` step
   of `scripts/lint.sh` checks the files under `.claude/` against the `.gitignore` exceptions in every run and in the CI
   Lint job, and `reuse lint` checks the licence of the vendored files. The

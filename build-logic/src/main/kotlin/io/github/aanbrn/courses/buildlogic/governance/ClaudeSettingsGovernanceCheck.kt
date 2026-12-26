@@ -30,7 +30,7 @@ import org.gradle.api.tasks.TaskAction
  * (`checkGsdConfigPolicy` and the governance workflow) stays the enforcement.
  */
 @CacheableTask
-abstract class AskRulesCheck : DefaultTask() {
+abstract class ClaudeSettingsGovernanceCheck : DefaultTask() {
 
     /** The Claude Code project settings, `.claude/settings.json`. */
     @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE) abstract val claudeSettings: RegularFileProperty

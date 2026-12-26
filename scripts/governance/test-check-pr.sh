@@ -909,7 +909,7 @@ boundary_case gradle/gradle-daemon-jvm.properties governed
 
 # Deliberately outside the boundary, for the reasons recorded in governance/governed-paths.txt.
 boundary_case \
-  build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/governance/AskRulesCheckFunctionalTest.kt \
+  build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/governance/ClaudeSettingsGovernanceCheckFunctionalTest.kt \
   ungoverned
 boundary_case gradle/libs.versions.toml ungoverned
 boundary_case gradlew.bat ungoverned

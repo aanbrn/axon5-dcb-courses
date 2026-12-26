@@ -92,8 +92,8 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Workaround: On failure or cancellation, the job uploads the lanes' binary in-progress results, the daemon logs and process dumps. Use them to diagnose the next occurrence.
 
 **Two TestKit classes failed once each and passed on rerun:**
-- Symptoms: In first full builds of phase 3 plans, `GeneratedFileCheckFunctionalTest` failed once with `UnexpectedBuildSuccess` (plan 03-01), and `AskRulesCheckHooksFunctionalTest` failed once in each of two tests, one with `UnexpectedBuildSuccess` (plan 03-22) and one on a task outcome (`Collection should contain UP_TO_DATE`, plan 03-15). Every one passed on a rerun of its class alone and in the later full builds.
-- Files: `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/generatedfiles/GeneratedFileCheckFunctionalTest.kt`, `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/governance/AskRulesCheckHooksFunctionalTest.kt`
+- Symptoms: In first full builds of phase 3 plans, `GeneratedFileCheckFunctionalTest` failed once with `UnexpectedBuildSuccess` (plan 03-01), and `ClaudeSettingsGovernanceCheckHooksFunctionalTest` failed once in each of two tests, one with `UnexpectedBuildSuccess` (plan 03-22) and one on a task outcome (`Collection should contain UP_TO_DATE`, plan 03-15). Every one passed on a rerun of its class alone and in the later full builds.
+- Files: `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/generatedfiles/GeneratedFileCheckFunctionalTest.kt`, `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/governance/ClaudeSettingsGovernanceCheckHooksFunctionalTest.kt`
 - Evidence: The plans changed nothing under `build-logic`. Their authors suspected timing under the parallel lanes and the state of the shared build cache. The cause is unconfirmed.
 - Evidence: Quick task 261222-nt3 (2026-12-22) did not reproduce them: in three runs of the four lanes, a probe that changes an input between two builds of a fixture saw no stale verdict in 120 watched rebuilds. Fixture builds now run with `--no-watch-fs` as an unproven mitigation (the `GradleFixture` KDoc says why). The runs after it show no regression only, not that a cause was removed.
 - Trigger: A first full `./gradlew build` of a plan. It cannot be reproduced on demand.
@@ -143,7 +143,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 **Every sourced and appended payload is turned into text, and production throws it away:**
 - Problem: `DecisionCaptureEngine.source` calls `describe` on every event a decision sources. `noteAppend` does the same for every appended event. For a byte payload, `payloadText` converts the whole payload to a UTF-8 `String`. `DecisionRecordPublisher` never persists payloads or `sourcedEvents`, only the record core (`DecisionRecordPublisher.kt:52`, `toEvent` at lines 191-215).
-- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt:81-96,312-316,411-422`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionRecordPublisher.kt`
+- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt:81-96,312-316,362-373`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionRecordPublisher.kt`
 - Cause: The draft keeps the full `DecisionRecord` for in-process recorders such as the test fixture `CollectingDecisionRecorder`.
 - Improvement path: A subscription decision sources every subscription of its course and of its student, so this cost grows with history. Record only the type and tags in production, or make payload capture opt-in on the recorder.
 
@@ -190,7 +190,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Safe modification: Add every new command to `STATE_CHANGING_COMMANDS` and keep its result shape. `CommandOutcomesTest` fails when a contracts command is missing from the list or has the wrong shape.
 
 **CI guards gates by task name:**
-- Files: `.github/workflows/ci.yml:90-104`, `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:66-77,142`, `build-logic/src/main/kotlin/courses.licences.gradle.kts:30-39`
+- Files: `.github/workflows/ci.yml:90-104`, `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:64-75,180`, `build-logic/src/main/kotlin/courses.licences.gradle.kts:25-34`
 - Why fragile: CI names `checkDependencyLicences checkStaleSuppressions checkTestFixtures` on the command line, so that a lost gate fails with task-not-found. When no project has a task by the exact name, Gradle falls back to camel-case abbreviation matching. `checkStaleSuppressions` is a prefix of the per-source-set tasks `checkStaleSuppressions$suffix`. If the aggregate task disappeared, the name would be ambiguous, not missing. If exactly one per-source-set task remained, Gradle would silently run it alone. The guard also catches only a gate that is gone from every module. A gate removed from a single module goes unnoticed.
 - Safe modification: Add a root task that fails when any Kotlin module lacks one of the three gates. Alternatively, rename the per-source-set tasks so that their names do not extend the aggregate's name. Then correct the `ci.yml` comment, which promises task-not-found.
 - Test coverage: No test asserts that every Kotlin module registers the three gates.
@@ -229,8 +229,8 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Scaling path: Phase 4 projections must filter out the diagnostics namespace. `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/DiagnosticsIsolationArchitectureTest.kt` guards the criteria. For longer runs, consider a separate Axon Server context for diagnostics.
 
 **Attempt numbering is in memory, per instance:**
-- Current capacity: `AttemptCounter` keeps up to 10,000 conflicted commands (`DecisionCaptureEngine.kt:373-407`).
-- Limit: A restart, or more than 10,000 concurrently conflicting commands, resets the numbering, and a retry is then recorded as attempt 1. Only the diagnostic records are affected.
+- Current capacity: `AttemptCounter` keeps up to `DEFAULT_CAPACITY` conflicted commands (`AttemptCounter.kt`).
+- Limit: A restart, or more than that many concurrently conflicting commands, resets the numbering, and a retry is then recorded as attempt 1. Only the diagnostic records are affected.
 - Scaling path: Accept this at demo scale.
 
 ## Dependencies at Risk
@@ -297,7 +297,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Priority: Low
 
 **Cyclic cause chains:**
-- What's not tested: `isConflict` (`ConflictRetry.kt:197-198`), `causeClasses` (`ConflictRetry.kt:191-194`) and `causeChain()` (`DecisionCaptureEngine.kt:409`) all walk `generateSequence(failure) { it.cause }` without a cycle guard. `Throwable` prevents only a self-cycle, so a cause cycle of two exceptions would loop forever on the handling thread.
+- What's not tested: `isConflict` (`ConflictRetry.kt:197-198`), `causeClasses` (`ConflictRetry.kt:191-194`) and `causeChain()` (`DecisionCaptureEngine.kt:360`) all walk `generateSequence(failure) { it.cause }` without a cycle guard. `Throwable` prevents only a self-cycle, so a cause cycle of two exceptions would loop forever on the handling thread.
 - Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt`
 - Risk: Unlikely, but the result would be a hang rather than an error.
 - Priority: Low

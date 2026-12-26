@@ -8,6 +8,8 @@ files:
   - build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:28-31
   - build-logic/src/main/kotlin/courses.architecture-tests.gradle.kts:22-25
   - backend/architecture-rules/build.gradle.kts:76-79
+completed: 2026-12-25
+status: completed
 ---
 
 ## Problem
@@ -23,3 +25,11 @@ Add `val Project.repositoryRoot: Directory` to build-logic with the reason in it
 
 Verification: `./gradlew :build-logic:check` (detekt, Dokka, unit and functional tests, run in its lanes) and the root
 `check` with the configuration cache and isolated projects; `scripts/qodana.sh`. Size S.
+
+## Outcome
+
+Done in quick task 261225-usx (2026-12-25). The four declarations are gone, but the Solution above was not followed:
+there is no extension. The four scripts read `layout.settingsDirectory`. Gradle gives every project the same directory
+there, and the call is no longer incubating in Gradle 9.9.4. The expression of the copies still is, which is why each
+needed a suppression and a comment. Gradle owns where the directory is, so an extension around one stable call would only have
+added a file, an entry in the governed list and an ask rule.

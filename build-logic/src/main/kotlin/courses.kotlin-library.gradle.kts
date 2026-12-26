@@ -25,14 +25,9 @@ configurations
     .matching { it.name == "implementation" || it.name.endsWith("Implementation") }
     .configureEach { this.dependencies.add(project.dependencies.platform(platformProject)) }
 
-// The root directory through the isolated-projects view, the only safe way to read root files under isolated
-// projects. Gradle still marks `Project.isolated` @Incubating; a Gradle upgrade that changes it fails this build
-// in its Renovate pull request.
-@Suppress("UnstableApiUsage") val rootDirectory: Directory = isolated.rootProject.projectDirectory
-
 // `.java-version` is the only place the JDK version lives (INFRA-09).
 val javaLanguageVersion: Provider<JavaLanguageVersion> =
-    providers.fileContents(rootDirectory.file(".java-version")).asText.map { text ->
+    providers.fileContents(layout.settingsDirectory.file(".java-version")).asText.map { text ->
         JavaLanguageVersion.of(readJavaMajorVersion(text))
     }
 
@@ -57,7 +52,7 @@ tasks.withType<Test>().configureEach {
 // `DetektCompilerErrorGate` below, because those errors silently weaken the rules that need type information.
 detekt {
     buildUponDefaultConfig.set(true)
-    config.setFrom(rootDirectory.file("config/detekt/detekt.yml"))
+    config.setFrom(layout.settingsDirectory.file("config/detekt/detekt.yml"))
     source.setFrom()
 }
 
@@ -139,7 +134,9 @@ kotlin.target.compilations.configureEach {
             detektClasspath.from(typeResolvedDetekt.map { it.detektClasspath })
             compilerClasspath.from(staleSuppressionCompiler)
             moduleDirectory.set(layout.projectDirectory)
-            modulePath.set(layout.projectDirectory.asFile.relativeTo(rootDirectory.asFile).invariantSeparatorsPath)
+            modulePath.set(
+                layout.projectDirectory.asFile.relativeTo(layout.settingsDirectory.asFile).invariantSeparatorsPath,
+            )
             sourceRoots.set(
                 providers.provider {
                     compilation.allKotlinSourceSets
@@ -170,7 +167,7 @@ kotlin.target.compilations.configureEach {
             multiPlatformEnabled.convention(typeResolvedDetekt.flatMap { it.multiPlatformEnabled })
             // A variant is meant to produce findings; the verifier reads them from the report. The extra config file
             // switches off the console report, so a green build does not print them; the real tasks never load it.
-            config.setFrom(detekt.config, rootDirectory.file("config/detekt/stale-suppression-variants.yml"))
+            config.setFrom(detekt.config, layout.settingsDirectory.file("config/detekt/stale-suppression-variants.yml"))
             ignoreFailures.set(true)
             reports.checkstyle.required.set(true)
             reports.checkstyle.outputLocation.set(workDirectory.map { it.file("detekt.xml") })

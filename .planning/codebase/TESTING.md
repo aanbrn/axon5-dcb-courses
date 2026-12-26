@@ -489,13 +489,11 @@ enforces:
 - whole backend: the line and branch bounds `ALL_LINE` and `ALL_BRANCH` (`koverVerify`);
 - high tier, the classes of `HIGH_TIER_CLASSES`: the bounds `HIGH_LINE` and `HIGH_BRANCH` (`checkCoverageTiers`).
 
-Bounds and exclusions live only in
-`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt` (`HIGH_LINE`, `HIGH_BRANCH`,
-`ALL_LINE`, `ALL_BRANCH`, `HIGH_TIER_CLASSES`, `EXCLUDED_CLASSES`), and bounds only move up. Exclusions are by package
-or class pattern, each with a reason (the Spring Boot entry point, the Spring and Axon wiring classes, `*.fixtures.*`).
-No exclusion annotation exists. Suite source sets are left out of the report, so tests never measure themselves. Never
-buy coverage with tests that run code without asserting its behaviour. CI computes coverage in the `integration-test`
-job, where every suite runs, and writes the table to the job summary (`.github/workflows/ci.yml`).
+The bounds, the class patterns and the exclusions live only in
+`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt`, with the rules for changing
+them. Suite source sets are left out of the report (`courses.test-suites.gradle.kts`), so tests never measure
+themselves. CI computes coverage in the `integration-test` job, where every suite runs, and writes the table to the job
+summary (`.github/workflows/ci.yml`).
 
 **View Coverage:**
 ```bash

@@ -12,10 +12,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * Proves `checkClaudeAskRules` reads `governance/governed-paths.txt` with the same grammar as `governed_globs` in
- * `scripts/governance/governed-paths.sh`, which `scripts/governance/check-pr.sh` uses. Every case has a twin in
- * `scripts/governance/test-check-pr.sh`. A fixture that is meant to pass also governs the hook scripts and registers
- * the hooks, which the check requires as well.
+ * Proves `checkClaudeGovernanceSettings` reads `governance/governed-paths.txt` with the same grammar as
+ * `governed_globs` in `scripts/governance/governed-paths.sh`, which `scripts/governance/check-pr.sh` uses. Every case
+ * has a twin in `scripts/governance/test-check-pr.sh`. A fixture that is meant to pass also governs the hook scripts
+ * and registers the hooks, which the check requires as well.
  */
 class GovernedPathsFormatFunctionalTest {
     @TempDir lateinit var projectDir: Path
@@ -124,7 +124,7 @@ class GovernedPathsFormatFunctionalTest {
     private companion object {
         const val TAB = "\t"
         const val CRLF = "\r\n"
-        const val TASK = "checkClaudeAskRules"
+        const val TASK = "checkClaudeGovernanceSettings"
         const val CONFIG_SET = CONFIG_SET_RULE
         const val LINE_COUNT = 10
         val MISE_RULES = listOf("Edit(/mise.toml)", CONFIG_SET)
