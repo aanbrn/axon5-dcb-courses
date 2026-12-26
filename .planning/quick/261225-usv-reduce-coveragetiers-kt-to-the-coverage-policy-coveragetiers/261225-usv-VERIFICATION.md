@@ -1,6 +1,6 @@
 ---
 phase: quick-261225-usv
-verified: 2026-12-25T16:41:23Z
+verified: 2026-12-26T00:59:25Z
 status: passed
 score: 7/7 must-haves verified
 covered_files:
@@ -13,18 +13,37 @@ covered_files:
   - "build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiersCheck.kt"
   - "build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/KoverXmlReport.kt"
   - "build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/Ratio.kt"
-covered_digest: "v4:sha256:b17d78f7a1519e8de38e81a4293d79eecb1741e099ddf84e533000ca335b370d"
+covered_digest: "v4:sha256:0859c489845151962be8e76fdd23838642790c532691589caf070711270483cf"
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: passed
+  previous_score: 7/7
+  gaps_closed: []
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Quick 261225-usv: Reduce CoverageTiers.kt to the coverage policy, Verification Report
 
 **Goal:** `CoverageTiers` holds only the coverage policy, the reader, the measurement and each task have a file of their
 own, the plugin comment cites the policy instead of copying it, and the coverage gate behaves as before.
-**Verified:** 2026-12-25T16:41:23Z on HEAD `ec795131359735691a28c58f2ed8629d1ae85be6`
+**Verified:** 2026-12-26T00:59:25Z on HEAD `0db2a9f9fd5e3af593fe52a930c2f56c9de2eccd`
 **Status:** passed
-**Re-verification:** No, initial verification
+**Re-verification:** Yes, the report went stale after the follow-up quick task 261226-05f
+
+## Re-verification
+
+The first run was on `ec795131` (2026-12-25T16:41:23Z). Since then one covered file changed, `CoverageTiersCheck.kt`, in
+`c3a00ec5`: two KDoc lines that no longer copy the Kover version. No code line changed, and the line numbers are the
+same.
+
+- Re-checked: the diff, the whole file, `verify.artifacts` (7/7, rc 0), `verify.key-links` (5/5, rc 0), the file list of
+  the package, no `import` or `fun` in `CoverageTiers.kt`, `parseSecurely` in `KoverXmlReport.kt` alone, and the
+  governed entry and ask rule of truth 7 (both files changed since the first run).
+- Not re-run: the spot-checks below, which are those of `ec795131`; a KDoc change cannot affect them. The orchestrator's
+  `./gradlew build` and `scripts/lint.sh` passed on `cb597ffe`, and Qodana reported 0 problems on `647d1062`; later
+  commits change only `.planning`.
 
 ## Goal Achievement
 
@@ -38,7 +57,7 @@ own, the plugin comment cites the policy instead of copying it, and the coverage
 | 4   | Each task has a file of its own with the text that only it writes | VERIFIED | `CoverageTiersCheck.kt:47-58` (violations), `CoverageSummary.kt:37-65` (table) |
 | 5   | The plugin comment names the two scopes and cites `CoverageTiers`; it states no bound, exclusion or policy rule | VERIFIED | `courses.coverage.gradle.kts:8-15`, read whole |
 | 6   | The gate behaves as before: the ten functional tests pass unchanged, `koverVerify` and `checkCoverageTiers` pass | VERIFIED | Test file unchanged since `b016fc60`; 10 tests, 0 failures; planted faults turn them red; line diff of the moved code (below); root `build` rc 0 |
-| 7   | Every file of the coverage package is governed as before | VERIFIED | `governance/governed-paths.txt:196` and `.claude/settings.json:58` cover `coverage/**`; all six files are tracked through `.gitignore:117`; `:checkClaudeAskRules` ran in the root build |
+| 7   | Every file of the coverage package is governed as before | VERIFIED | `governance/governed-paths.txt:196` and `.claude/settings.json:58` cover `coverage/**`; all six files are tracked through `.gitignore:117`; `:checkClaudeAskRules`, since renamed `checkClaudeGovernanceSettings`, ran in the root build; re-run on `0db2a9f9`: rc 0 (up to date) |
 
 **Score:** 7/7 truths verified (0 present, behavior-unverified)
 
@@ -52,8 +71,8 @@ table string is unchanged.
 - `gsd-tools query verify.artifacts`: 7/7 passed (rc 0). All are wired: the plugin registers both tasks, the tasks call
   the measurement and the reader.
 - `gsd-tools query verify.key-links`: 5/5 verified (rc 0).
-- `gsd-tools query verify.commits bcb503d1 9eb67546`: both valid. No later commit touches the coverage package, the
-  plugin or the coverage test.
+- `gsd-tools query verify.commits bcb503d1 9eb67546`: both valid. The one later commit on the coverage package,
+  `c3a00ec5`, changes KDoc only; none touches the plugin or the coverage test.
 
 ### Data-Flow Trace
 
@@ -89,21 +108,23 @@ Not applicable: the item declares no probe.
 Asked about each of the seven whole artifacts. Questions 1 and 4 are yes for all. Findings on question 2 and remarks on
 question 3 are in the table below. Dependencies run one way (plugin, tasks, measurement and reader, policy and `Ratio`).
 
+Asked again for the whole of `CoverageTiersCheck.kt`: 1 yes; 2 no, for the report-writing lines 35-38, which the pending
+todo about one helper file for build-logic task reports owns, and for the Info row on line 41; 3 yes (only the plugin
+uses the task, and nothing it uses names it); 4 yes.
+
 ### Anti-Patterns Found
 
 No `TBD`, `FIXME`, `XXX`, `TODO`, `HACK`, placeholder or `@Suppress` in the seven files; no line over 120 characters.
 
 | File | Line | Finding | Severity |
 | ---- | ---- | ------- | -------- |
-| `.planning/codebase/TESTING.md` | 494-497 | Second copy of the policy rules (bounds only move up, exclusions by pattern with reason and their list in short, no exclusion annotation, no coverage bought without assertions), outside the files of the task. Predates the item, is still true, and is not among the follow-up places | Warning |
-| `build-logic/.../coverage/CoverageTiersCheck.kt` | 18 | The KDoc copies the Kover version `0.9.11`, owned by `gradle/libs.versions.toml:10`; a version update leaves it stale (question 2). Moved text, not new; the plan's question table does not name it | Warning |
-| `.planning/codebase/CONVENTIONS.md` | 445-449 | The example of "a build-logic task over the tool's report" cites `CoverageTiers.kt` and the plugin; the task now lives in `CoverageTiersCheck.kt`. The sentence stays true, the SUMMARY does not list it as a follow-up place | Info |
-| `.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md` | 35 | The list of report writers names `CoverageTiersCheck.kt:35-38` but not the same statements of `CoverageSummary.kt:31-34` (also not listed before the split) | Info |
+| `build-logic/.../coverage/CoverageTiersCheck.kt` | 41 | The failure message repeats "the bounds only move up" of `CoverageTiers.kt:17`, with its decision ID. Moved text, present at `b016fc60` (question 2) | Info |
 | `CoverageMeasurement.kt`, `Ratio.kt`, `CoverageSummary.kt` | 7, 28, 14 | KDoc mentions a user ("the summary table", "the job summary of CI"); moved text (question 3) | Info |
 | `build-logic/src/main/kotlin/courses.coverage.gradle.kts` | 12-15 | The plan's step 7 also had a pointer to the KDoc of `CoverageTiersCheck` for why the high tier is not a Kover rule; the comment has none. No must-have needs it | Info |
 
-The follow-up places of the SUMMARY were checked: `governance/governed-paths.txt:191-194` and
-`.planning/codebase/STRUCTURE.md:113` are indeed out of date and listed.
+Resolved by `c3a00ec5`: the second copy of the policy rules in `TESTING.md`, the Kover version in the KDoc of
+`CoverageTiersCheck`, the old citation in `CONVENTIONS.md`, the missing `CoverageSummary.kt` in the report-helper todo,
+and the follow-up places `governance/governed-paths.txt:191-194` and `.planning/codebase/STRUCTURE.md:113`.
 
 ### Human Verification Required
 
@@ -116,5 +137,5 @@ No gaps. The goal is achieved.
 
 ---
 
-_Verified: 2026-12-25T16:41:23Z_
+_Verified: 2026-12-26T00:59:25Z_
 _Verifier: Claude (gsd-verifier)_
