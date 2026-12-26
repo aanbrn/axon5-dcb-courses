@@ -492,11 +492,9 @@ rejection code reaches the record". "Give the DCB conflict test of a failure one
 5.5.0. Files: `capture/DecisionCaptureEngine.kt`, the retry sites of the conflict test and its tests.
 Size S. Qodana. ~0.25M.
 
-**G4. Batch (4 items):** "Share the capture decoration order with AppendBarrier as a constant" (enhancer, fixture);
-"Register the decision recorder through one function" (`CommandServiceConfiguration.kt`, test application fixture);
-"Move STATE_CHANGING_COMMANDS into its own file" (`idempotency/`, `ARCHITECTURE.md:260` **[map]**); "Move the
-backticked-production-function rule to :code-rules" (`RuleTagArchitectureTest.kt`, `TestNamingArchitectureTest.kt`).
-Depends on G3. Qodana. ~1.3M.
+**G4. Batch (4 items)** — done on 2026-12-26 with quick batch 261226-q9y: the capture decoration order is one constant,
+one function registers the decision recorder, `STATE_CHANGING_COMMANDS` has a file of its own, and the rule on backticked
+production functions stands in `:code-rules` and covers the Kotlin files of every module.
 
 **G5. Quick: Split the idempotency tag out of KotlinTagResolver** — `KotlinTagResolver.kt`, a decorator in
 `command.idempotency`, enhancer registration, idempotency integration tests. Depends on G4. Size M. Qodana. ~0.6M.

@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-26T11:16:11.000Z"
+last_updated: "2026-12-26T13:22:02.000Z"
 last_activity: 2026-12-26
-last_activity_desc: "Completed quick task 261226-k9m: Record what happened upstream on the value-class ids"
-state_head: c2b855392b6ae1f50eedaab730e469b276a4de93
+last_activity_desc: "Completed quick task 261226-q9y: four single-owner edits of the command service and the architecture rules"
+state_head: 454605f93465c342499492911a173e70888df865
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-26 - Completed quick task 261226-k9m: Record what happened upstream on the value-class ids
+Last activity: 2026-12-26 - Completed quick task 261226-q9y: four single-owner edits of the command service and the architecture rules
 
 Progress: [██░░░░░░░░] 23%
 
@@ -183,15 +183,12 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
 - [2026-12-20] [backend] Move ConflictRetryExecutor into the command.retry package — [todo file](.planning/todos/pending/2026-12-20-move-conflictretryexecutor-into-the-command-retry-package.md)
 - [2026-12-20] [backend] Move each entity ID resolver test into its slice — [todo file](.planning/todos/pending/2026-12-20-move-each-entity-id-resolver-test-into-its-slice.md)
-- [2026-12-20] [backend] Move STATE_CHANGING_COMMANDS into its own file — [todo file](.planning/todos/pending/2026-12-20-move-state-changing-commands-into-its-own-file.md)
-- [2026-12-20] [testing] Move the backticked-production-function rule to :code-rules — [todo file](.planning/todos/pending/2026-12-20-move-the-backticked-production-function-rule-to-code-rules.md)
 - [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
 - [2026-12-20] [ci] Move the settings-schema pin check out of scripts/qodana.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-settings-schema-pin-check-out-of-scripts-qodana-sh.md)
 - [2026-12-20] [docs] Move the two amendments of ADR-0010 to their owners — [todo file](.planning/todos/pending/2026-12-20-move-the-two-amendments-of-adr-0010-to-their-owners.md)
 - [2026-12-20] [tooling] Reduce scripts/doctor.sh to environment checks without internal copies — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-doctor-sh-to-environment-checks-without-inter.md)
 - [2026-12-20] [planning] Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR — [todo file](.planning/todos/pending/2026-12-20-reduce-the-key-decision-rows-of-planning-project-md-to-decis.md)
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
-- [2026-12-20] [backend] Register the decision recorder through one function — [todo file](.planning/todos/pending/2026-12-20-register-the-decision-recorder-through-one-function.md)
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
 - [2026-12-20] [tooling] Rename courses.kotlin-library to courses.kotlin-jvm and move its gates out — [todo file](.planning/todos/pending/2026-12-20-rename-courses-kotlin-library-to-courses-kotlin-jvm-and-move.md)
 - [2026-12-20] [docs] Rename docs/performance.md to docs/build-performance.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-performance-md-to-docs-build-performance-md.md)
@@ -204,7 +201,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [backend] Rename the subscribe and unsubscribe slice packages after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-slice-packages-after-th.md)
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
 - [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
-- [2026-12-20] [backend] Share the capture decoration order with AppendBarrier as a constant — [todo file](.planning/todos/pending/2026-12-20-share-the-capture-decoration-order-with-appendbarrier-as-a-c.md)
 - [2026-12-20] [docs] Split ADR-0004 into agent wiring, gates and review tooling — [todo file](.planning/todos/pending/2026-12-20-split-adr-0004-into-agent-wiring-gates-and-review-tooling.md)
 - [2026-12-20] [docs] Split ADR-0018 by decision, the settings schema into its own record — [todo file](.planning/todos/pending/2026-12-20-split-adr-0018-by-decision-the-settings-schema-into-its-own.md)
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
@@ -633,6 +629,11 @@ Recent decisions affecting current work:
 | 261226-g0y | Let the depth of a text follow its problem: one level for a simple one, step by step under headings for a complex one; an upstream body and an Axon issue follow the form of the target | 2026-12-26 | b293ba4f | [261226-g0y-let-the-depth-of-a-text-follow-its-probl](./quick/261226-g0y-let-the-depth-of-a-text-follow-its-probl/) |
 | 261226-isz | Derive the Qodana module directories from the projects of the build, and name the check for the three files it reads | 2026-12-26 | 5c84658c | [261226-isz-derive-the-qodana-module-directories-fro](./quick/261226-isz-derive-the-qodana-module-directories-fro/) |
 | 261226-k9m | Record what happened in AxonIQ/AxonFramework on the value-class ids up to 2026-12-26: the new description of #5387, the answer on #5421, the held comment on #3761 with its condition, and the todo that #4995 settles | 2026-12-26 | c2b85539 | [261226-k9m-record-what-happened-upstream-on-the-val](./quick/261226-k9m-record-what-happened-upstream-on-the-val/) |
+| 261226-q9z | Write the order of the capture decorator once, and let the test fixture AppendBarrier derive its own order from it | 2026-12-26 | e1308270 | .planning/quick/261226-q9z-share-the-capture-decoration-order-with-appendbarrier-as-a-c |
+| 261226-qa0 | Register the decision recorder through one production function that holds its lifecycle, called by the service and the tests | 2026-12-26 | dc3e1044 | .planning/quick/261226-qa0-register-the-decision-recorder-through-one-function-one-prod |
+| 261226-qa1 | Move the list of state-changing commands and its completeness test into files of their own | 2026-12-26 | 10a03472 | .planning/quick/261226-qa1-move-state-changing-commands-into-its-own-file-the-list-that |
+| 395 | Bring the codebase map up to date with batch 261226-q9y: the recorder registration, moved line numbers and the internal companion object | 2026-12-26 | 293d5dc8 | — |
+| 261226-qa2 | Give the rule against backticked production function names a class of its own in :code-rules, where it covers the Kotlin files of every module | 2026-12-26 | 3e3f02d5 | .planning/quick/261226-qa2-move-the-backticked-production-function-rule-to-code-rules-t |
 
 ## Deferred Items
 

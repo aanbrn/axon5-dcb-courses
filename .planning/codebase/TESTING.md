@@ -300,7 +300,8 @@ class SubscribeRaceIntegrationTest {
   vacuously (`BackendScopeSanityArchitectureTest.kt`, `ScopeSanityArchitectureTest.kt`, `the scope finds ...` tests),
   and assert the grouped set is non-empty before asserting no violations (as above).
 - Give each rule probe tests that write a synthetic violating source to a `@TempDir` and assert that the rule reports
-  it, and that comments and string literals do not count (`RuleTagArchitectureTest.kt`, `IdentifierArchitectureTest.kt`).
+  it (`RuleTagArchitectureTest.kt`), and that comments and string literals do not count
+  (`ProductionFunctionNamingArchitectureTest.kt`).
 - Declare any file a rule reads outside the module as a test-task input in `courses.architecture-tests.gradle.kts`
   (`scannedKotlinFiles`, `scannedDataFiles`): golden files, Event Modeling pages, catalogues and the requirements file.
   Otherwise Gradle serves a stale cached pass (T-03-19).
