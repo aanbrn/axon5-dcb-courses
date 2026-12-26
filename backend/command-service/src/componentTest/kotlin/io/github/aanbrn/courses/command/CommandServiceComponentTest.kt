@@ -4,6 +4,7 @@ package io.github.aanbrn.courses.command
 import io.github.aanbrn.courses.command.capture.RejectionCodeInterceptor
 import io.github.aanbrn.courses.command.fixtures.CommandServiceFixture
 import io.github.aanbrn.courses.command.idempotency.IdempotencyInterceptor
+import io.github.aanbrn.courses.command.idempotency.IdempotencyTagResolver
 import io.github.aanbrn.courses.command.retry.ConflictRetryProperties
 import io.github.aanbrn.courses.command.slice.eventName
 import io.github.aanbrn.courses.contracts.commands.CreateCourse
@@ -215,7 +216,7 @@ constructor(
 
     @Test
     fun `the Axon configuration holds the production tag resolver, capture engine and retrying command bus`() {
-        axonConfiguration.getComponent(TagResolver::class.java).javaClass shouldBe KotlinTagResolver::class.java
+        axonConfiguration.getComponent(TagResolver::class.java).javaClass shouldBe IdempotencyTagResolver::class.java
         val engine = describe(axonConfiguration.getComponent(EventStorageEngine::class.java))
         engine shouldContain "DecisionCaptureEngine"
         engine shouldContain "DecisionRecordPublisher"

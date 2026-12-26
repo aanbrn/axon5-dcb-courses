@@ -24,7 +24,7 @@ import org.axonframework.messaging.eventstreaming.Tag
 import org.junit.jupiter.api.Test
 
 /**
- * TEST-02: the tags the production tag resolver produces for every event class are the ones the event model expects.
+ * TEST-02: the payload tags of every event class are the ones the event model expects.
  *
  * A DCB criterion selects events by tag, so an event that carries the wrong tag, or none, is silently invisible to the
  * decision that needs it. The test walks the [EventCatalogue] and compares the tags [KotlinTagResolver] resolves for a
@@ -33,9 +33,9 @@ import org.junit.jupiter.api.Test
  * and `DecisionRecorded` carries `decision` only. A catalogued event without a row in the table fails the test, so a
  * new event cannot join the catalogue without a tag expectation.
  *
- * The `idempotency` tag is not part of this table: the resolver adds it only to an event appended in the unit of work
- * of a command that carries an idempotency key (D-10, plan 03-13). `KotlinTagResolverTest` covers that case, and both
- * forms of `resolve` are checked here for the context-free case the event store calls.
+ * The `idempotency` tag is not part of this table, because it comes from the command and not from the event (D-10):
+ * `IdempotencyTagResolver` adds it, and `IdempotencyTagResolverTest` covers it. Both forms of `resolve` are checked
+ * here for an event without a unit of work.
  */
 class EventTagsTest {
     private val resolver = KotlinTagResolver()

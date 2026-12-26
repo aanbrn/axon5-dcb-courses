@@ -29,8 +29,9 @@ last_mapped_at: 2026-12-06
 - Decision models source events by tag through `EventCriteria.havingTags(...)`; tags come from `KotlinTagResolver.kt`,
   which replaces Axon's default `TagResolver` (UP-0004).
 - `idempotency/IdempotencyInterceptor.kt` sources `EventCriteria.havingTags(Tag.of(Tags.IDEMPOTENCY, key))` inside the
-  command's transaction so the key joins the append condition (ADR-0021); `idempotency/IdempotencyMetadataProvider.kt`
-  stamps key and fingerprint into event metadata.
+  command's transaction so the key joins the append condition (ADR-0021); `idempotency/IdempotencyTagResolver.kt` adds
+  that tag to every event of a keyed command, and `idempotency/IdempotencyMetadataProvider.kt` stamps key and
+  fingerprint into event metadata.
 - `capture/DecisionCaptureEngine.kt` decorates the `@Internal` `EventStorageEngine` to observe conditional appends
   (UP-0001, ADR-0006).
 - `capture/DecisionRecordPublisher.kt` appends `DecisionRecorded` diagnostic events with

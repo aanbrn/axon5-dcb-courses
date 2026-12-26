@@ -23,10 +23,10 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
   - UP-0015: the conflicting event is read again with back-off.
   - UP-0018 and UP-0021: the project's own `ConflictRetryingCommandBus` and a `CommandOverloadedException` that extends the base class of `CommandExecutionException`.
 - Files:
-  - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:92,115,143-146`
-  - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt:49`
+  - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:94,119,147-150`
+  - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt:37`
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt:65,195,229`
-  - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt:35,92,165`
+  - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt:35,93,132,167`
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/CommandOverloadedException.kt:29-30`
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/*/*Slice.kt` (UP-0014 and UP-0005 markers)
   - `backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/SliceRegistrations.kt:30`
@@ -148,8 +148,8 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Improvement path: A subscription decision sources every subscription of its course and of its student, so this cost grows with history. Record only the type and tags in production, or make payload capture opt-in on the recorder.
 
 **Tag resolution reflects over every payload on every append:**
-- Problem: `KotlinTagResolver.payloadTags` walks `payload::class.memberProperties` with kotlin-reflect. For every property it collects annotations from the property, the field and the getter, and it sets `isAccessible = true` on each call. Nothing is cached per payload class.
-- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt:73-125`
+- Problem: `KotlinTagResolver.resolve` walks `payload::class.memberProperties` with kotlin-reflect. For every property it collects annotations from the property, the field and the getter, and it sets `isAccessible = true` on each call. Nothing is cached per payload class.
+- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt:48-96`
 - Cause: The resolver is written for correctness with value classes (UP-0004) and has not been optimised.
 - Improvement path: Cache the list of tagged properties and their `EventTag` keys per `KClass` in a `ConcurrentHashMap`, so that only the value is read per event. Revisit this when the load test exists.
 
@@ -167,13 +167,13 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Safe modification: Before Phase 11 consumes the fields, render criteria and markers with project code into a documented form, such as the global index as a number and the criteria as a structured list. Pin that form in a golden test against a real Axon Server.
 
 **Two Jackson mapper paths:**
-- Files: `backend/serialization-jackson/src/main/kotlin/io/github/aanbrn/courses/serialization/CoursesJsonModule.kt` (`coursesJsonMapper()`), `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:89-91`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfiguration.kt:57` (`coursesJsonModule` bean), `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/CommandFingerprint.kt:24-30`
+- Files: `backend/serialization-jackson/src/main/kotlin/io/github/aanbrn/courses/serialization/CoursesJsonModule.kt` (`coursesJsonMapper()`), `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:91-93`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfiguration.kt:57` (`coursesJsonModule` bean), `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/idempotency/CommandFingerprint.kt:24-30`
 - Why fragile: Plain-Java wiring and the tests use `coursesJsonMapper()`, the Kotlin module plus `CoursesJsonModule`. The Spring application uses Boot's mapper with the `CoursesJsonModule` bean (`axon.converter.general: jackson`, `application.yml:8-9`). The command fingerprint always uses a copy of `coursesJsonMapper()`, both for typed payloads and for bytes that Boot's mapper wrote. If a `spring.jackson.*` property or a different Boot default (null inclusion, for example) made the two paths serialise differently, typed and byte payloads would fingerprint differently. An honest resend would then be rejected as `idempotency-key-reused`.
 - Safe modification: Never set `spring.jackson.*` in a service. Today no service sets one. Add a component test that serialises each command and event with both Boot's mapper and `coursesJsonMapper()` and asserts byte-equal output and equal fingerprints.
 - Test coverage: No test compares the two mappers. `CommandServiceComponentTest` does not reference `coursesJsonMapper`.
 
 **Retry executor shutdown:**
-- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:173-216`
+- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:177-220`
 - Why fragile: After `shutdown`, the executor rejects new retries, and the caller gets a `RejectedExecutionException` (`ConflictRetry.kt:152-157`). After `SHUTDOWN_WAIT_SECONDS = 10`, or on interrupt, `shutdownNow` drops pending retries, and their callers never complete, as the KDoc states. The pool size is fixed at `THREADS = 4` and cannot be configured through `ConflictRetryProperties`.
 - Safe modification: Keep the executor's shutdown at `Phase.EXTERNAL_CONNECTIONS`. When `shutdownNow` drops tasks, complete their futures exceptionally rather than leaving them pending. That requires keeping the `retried` futures reachable from the scheduled tasks. Expose the pool size through `ConflictRetryProperties` before anyone needs to change it.
 - Test coverage: `ConflictRetryTest.kt:174,185` covers retries rejected by a stopped executor. `ConflictRetryExecutorTest` covers `close`. No test covers tasks dropped after the timeout.
@@ -292,7 +292,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 **Retries dropped after the shutdown timeout:**
 - What's not tested: Futures left pending when `ConflictRetryExecutor.close()` reaches `shutdownNow`.
-- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:191-206`, `backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/ConflictRetryExecutorTest.kt`
+- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:195-210`, `backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/ConflictRetryExecutorTest.kt`
 - Risk: Callers hang while the application stops.
 - Priority: Low
 

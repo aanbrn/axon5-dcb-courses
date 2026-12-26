@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-26T15:05:19.000Z"
-last_activity: 2026-12-26
-last_activity_desc: "Completed quick task 261226-q85: Make checkUpstreamRecords the one owner of the UPSTREAM marker rule and of its two reminders"
-state_head: af62309a779a72284e1461a19eedd2ae58a50568
+last_updated: "2026-12-26T17:17:00.000Z"
+last_activity: 2026-12-27
+last_activity_desc: "Completed quick task 261226-uou: Split the idempotency tag out of KotlinTagResolver"
+state_head: 9d83fb3df662ac784ec25b9dcd6cdbc338d92057
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-26 - Completed quick task 261226-q85: Make checkUpstreamRecords the one owner of the UPSTREAM marker rule and of its two reminders
+Last activity: 2026-12-27 - Completed quick task 261226-uou: Split the idempotency tag out of KotlinTagResolver
 
 Progress: [██░░░░░░░░] 23%
 
@@ -204,7 +204,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Split ADR-0018 by decision, the settings schema into its own record — [todo file](.planning/todos/pending/2026-12-20-split-adr-0018-by-decision-the-settings-schema-into-its-own.md)
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
 - [2026-12-20] [tooling] Split courses.root into one convention plugin per concern — [todo file](.planning/todos/pending/2026-12-20-split-courses-root-into-one-convention-plugin-per-concern.md)
-- [2026-12-20] [backend] Split the idempotency tag out of KotlinTagResolver — [todo file](.planning/todos/pending/2026-12-20-split-the-idempotency-tag-out-of-kotlintagresolver.md)
 - [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
 - [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
@@ -634,6 +633,7 @@ Recent decisions affecting current work:
 | 395 | Bring the codebase map up to date with batch 261226-q9y: the recorder registration, moved line numbers and the internal companion object | 2026-12-26 | 293d5dc8 | — |
 | 261226-qa2 | Give the rule against backticked production function names a class of its own in :code-rules, where it covers the Kotlin files of every module | 2026-12-26 | 3e3f02d5 | .planning/quick/261226-qa2-move-the-backticked-production-function-rule-to-code-rules-t |
 | 261226-q85 | Make checkUpstreamRecords the one owner of the UPSTREAM marker rule and of its two reminders | 2026-12-26 | af62309a | [261226-q85-make-checkupstreamrecords-the-one-owner-](./quick/261226-q85-make-checkupstreamrecords-the-one-owner-/) |
+| 261226-uou | IdempotencyTagResolver adds the idempotency tag around any tag resolver, and KotlinTagResolver, the workaround of UP-0004, resolves payload tags only | 2026-12-27 | 9d83fb3d | [261226-uou-split-the-idempotency-tag-out-of-kotlint](./quick/261226-uou-split-the-idempotency-tag-out-of-kotlint/) |
 
 ## Deferred Items
 
