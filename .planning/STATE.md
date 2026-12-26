@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-26T05:24:58.000Z"
+last_updated: "2026-12-26T07:36:11.000Z"
 last_activity: 2026-12-26
-last_activity_desc: "Completed quick task 261226-g0y: Let the depth of a text follow its problem"
-state_head: b293ba4fcf45c591751e3218483d3e42a0bd9807
+last_activity_desc: "Completed quick task 261226-isz: Derive the Qodana module directories from the projects of the build, and name the check for the three files it reads"
+state_head: 5c84658c9f81bb30bcd83bf4e799f45d5550729d
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-26 - Completed quick task 261226-g0y: Let the depth of a text follow its problem
+Last activity: 2026-12-26 - Completed quick task 261226-isz: Derive the Qodana module directories from the projects of the build, and name the check for the three files it reads
 
 Progress: [██░░░░░░░░] 23%
 
@@ -159,7 +159,6 @@ Recent decisions affecting current work:
 - [2026-12-19] [planning] Close the milestone with archive-quick — [todo file](.planning/todos/pending/2026-12-19-close-the-milestone-with-archive-quick.md)
 - [2026-12-19] [docs] Review the reference appendices of ADR-0035, ADR-0033 and ADR-0018 — [todo file](.planning/todos/pending/2026-12-19-review-the-reference-appendices-of-adr-0035-0033-and-0018.md)
 - [2026-12-20] [ci] Cite ADR-0041 in governance/governed-paths.txt and drop its consumer list — [todo file](.planning/todos/pending/2026-12-20-cite-adr-0041-in-governance-governed-paths-txt-and-drop-its.md)
-- [2026-12-20] [ci] Derive the Qodana module directories from the settings project list — [todo file](.planning/todos/pending/2026-12-20-derive-the-qodana-module-directories-from-the-settings-proje.md)
 - [2026-12-20] [docs] Document the CI secrets and how to rotate them — [todo file](.planning/todos/pending/2026-12-20-document-the-ci-secrets-and-how-to-rotate-them.md)
 - [2026-12-20] [ci] Drop the page and skill pointers from the Kotlin backend skills pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-page-and-skill-pointers-from-the-kotlin-backend-ski.md)
 - [2026-12-20] [ci] Drop the pointer to docs/tooling.md from the Qodana profile — [todo file](.planning/todos/pending/2026-12-20-drop-the-pointer-to-docs-tooling-md-from-the-qodana-profile.md) — Needs Drop the sentence.
@@ -632,6 +631,7 @@ Recent decisions affecting current work:
 | 261226-c7m | Give the work on gsd-core its own project skill, and let the rules of an upstream project apply in its repository | 2026-12-26 | 6b1bacb2 | [261226-c7m-give-the-work-on-gsd-core-its-own-projec](./quick/261226-c7m-give-the-work-on-gsd-core-its-own-projec/) |
 | 261226-ea0 | Never cancel a governance run of a pull request: every run gets a concurrency group of its own, the newest run decides, and merge-pull-request says which run counts; proven on the runs of PR 328 | 2026-12-26 | ce0fd0ee | [261226-ea0-never-cancel-a-governance-run-of-a-pull-](./quick/261226-ea0-never-cancel-a-governance-run-of-a-pull-/) |
 | 261226-g0y | Let the depth of a text follow its problem: one level for a simple one, step by step under headings for a complex one; an upstream body and an Axon issue follow the form of the target | 2026-12-26 | b293ba4f | [261226-g0y-let-the-depth-of-a-text-follow-its-probl](./quick/261226-g0y-let-the-depth-of-a-text-follow-its-probl/) |
+| 261226-isz | Derive the Qodana module directories from the projects of the build, and name the check for the three files it reads | 2026-12-26 | 5c84658c | [261226-isz-derive-the-qodana-module-directories-fro](./quick/261226-isz-derive-the-qodana-module-directories-fro/) |
 
 ## Deferred Items
 
