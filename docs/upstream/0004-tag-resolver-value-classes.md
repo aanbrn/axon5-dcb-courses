@@ -3632,9 +3632,9 @@ speculates about one possible solution would be noise. It was not posted.
 The session agreed and proposed a condition: once #3761 has a pull request or a started design, the probe runs on it, and
 a comment follows only when entities miss their stored events. The author did not object, so the condition is a proposal
 of the session and not a decision of the author. The todo
-`.planning/todos/pending/2026-12-26-check-a-pull-request-for-axonframework-3761-against-stored-t.md` holds it since
-2026-12-26. On that day #3761 is open in the milestone Release 5.7.0, with no assignee, no pull request and no comment
-since 2025-10-13.
+`2026-12-26-check-a-pull-request-for-axonframework-3761-against-stored-t.md` holds it since 2026-12-26.
+On that day #3761 is open in the milestone Release 5.7.0, with no assignee, no pull request and no comment since
+2025-10-13.
 
 The last draft, version 8, unpublished. The fact passes of Opus and Codex ran on versions 2, 4 and 7, and none on this
 one:
@@ -3669,10 +3669,11 @@ So the change alone breaks an application whose value-class id does not return t
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
 
-The probes behind it ran on the head `241723f188` of #5387 with the criteria and the tag resolver of core, on an in-memory
-store, with the same command sent twice. The emulation of #3761 is an `EntityIdResolver` that finds the field with
-`@TargetEntityId` and reads it through `PropertyAccessStrategy`, with the entity registered with the value class as its
-id type:
+The probes behind it ran on the head `241723f188` of #5387 with the default criteria of core, on an in-memory store,
+with the same command sent twice. The table shows the runs with the tag resolver of core. What the draft says about
+#5387 comes from runs with the resolver of #5387. The emulation of #3761 is an `EntityIdResolver` that finds the field
+with `@TargetEntityId` and reads it through `PropertyAccessStrategy`, with the entity registered with the value class as
+its id type:
 
 | `toString()` of the id | Core today         | #3761 emulated     | Events stored with the emulation |
 | ---------------------- | ------------------ | ------------------ | -------------------------------- |
@@ -3718,6 +3719,9 @@ plain `@InjectEntity`, through `idProperty` and through a handler inside the ent
   its events with #5387.
 - Inside the resolver of #5387 the check finds that last case, but it also blocks the setup that works and rejects a tag
   that no entity reads.
+
+Not probed: when the check would run under Spring Boot, a custom `criteriaResolverDefinition`, a declarative module, and
+an entity registered with the value class whose id still arrives through `@TargetEntityId` as the underlying value.
 
 ### Review of AxonIQ/AxonFramework#5387 before its rework (2026-12-26)
 
