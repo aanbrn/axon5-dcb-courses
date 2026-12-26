@@ -293,7 +293,8 @@ State at 2026-12-23T02:23Z: #7297 is open, labeled `enhancement` and `approved-e
 
 ### Pull request open-gsd/gsd-core#7675 (published on 2026-12-26)
 
-The author approved the diff, the contract, the title and the body on 2026-12-26. The branch
+The author approved the diff, the contract, the title and the body on 2026-12-26, and later that day one more commit
+with the test of the instruction that hands the modes on, together with its place in the body. The branch
 `enhance/7297-quick-validate-default` of the fork aanbrn/gsd-core stands on `next` at
 `37980e4569c08d4f08e54a3e6187c053ea326340`.
 
@@ -303,6 +304,7 @@ The author approved the diff, the contract, the title and the body on 2026-12-26
 | `d5c1366e07` | The key, the flag, the rule and both workflows, with the two trailers that explain why these grow |
 | `98f6617014` | The documentation, the help, `CONTEXT.md`, the changeset and the generated files                  |
 | `f0ce9ca81a` | The number of the pull request in the changeset, after the publication                            |
+| `eecab5906d` | The test that both workflows take their modes from init, after the publication                    |
 
 The design in short:
 
@@ -328,12 +330,12 @@ The overlap with the open pull requests, read on 2026-12-26:
 The checks:
 
 - Without the change, 47 test cases in seven files fail on the test commit. None fails with it. Two of them, in
-  `tests/no-bare-gsd-tools-command-position.test.cjs`, fail only until the documentation commit, because the test commit
-  already moves the line number of an allowed text.
+  `tests/no-bare-gsd-tools-command-position.test.cjs`, fail only until the code commit, because the test commit already
+  moves the line number of an allowed text.
 - `npm run lint:ci` passed.
 - The changeset lint and the documentation lint pass with the number of the pull request in the changeset.
-- The full suite in a `node:24` container with `jq`, `GSD_EMITTED_BASE` at the base above, in two halves: 83,669 tests,
-  83,316 passed, 0 failed, 352 skipped. When the halves ran side by side, one test of `tests/stall-leftovers.test.cjs`
+- The full suite in a `node:24` container with `jq`, `GSD_EMITTED_BASE` at the base above, in two halves: 83,671 tests,
+  83,318 passed, 0 failed, 352 skipped, on `eecab5906d`. In a run on an earlier commit, with the halves side by side, one test of `tests/stall-leftovers.test.cjs`
   failed, so its half ran again alone. That test is unstable under load: on the base without the change it passed 642
   runs of 642 on idle processors and failed 37 of 132 on busy ones. An earlier run, before the last wording fix and
   without `jq`, failed four cases of three files: two for the missing `jq`, one of the unstable file and one whose cause
@@ -348,8 +350,8 @@ The reviews before publication, every finding with its answer:
 - **Codex, facts and code, three rounds.** Fixed from the last one: the completion step of a batch named `--validate` as
   the condition for committing `VERIFICATION.md`, and two sentences of the body claimed too much, that a batch takes
   `--full` and that the guard rejects every other edit. Declined over the rounds:
-  - _A batch without worktrees skips its verification._ The merge step records the commits that the verification step
-    looks for, and it is skipped there. An explicit `--validate` has the same gap, so it is a separate matter of GSD.
+  - _A batch without worktrees skips its verification._ It does not. The text of the verification step names only merged
+    items, but in two real runs of GSD 1.25.0 with `workflow.use_worktrees: false` the agent verified every item.
   - _A task text that contains `--skip-validate` turns the validation off._ See the Limit in the Contract.
   - _`--ws=<name>` is not passed on._ It was a gap of the two commands, and `next` has closed it since.
   - _The introduction of the table in `docs/CONFIGURATION.md` says that absent keys count as on._ It was wrong for other
@@ -358,9 +360,11 @@ The reviews before publication, every finding with its answer:
     runs did the checks with the key alone.
   - _The two how-to guides link to each other and repeat the rule._ That is how the documentation of GSD is laid out.
   - _The exception for the init line in the guard is redundant._ Wrong: the test fails without it.
-  - _No test notices a workflow that ignores `modes`._ True. That step is an instruction to the agent, not code, and
-    `CONTRIBUTING.md` of the target ("Prohibited: Source-Grep Tests") forbids a test that only looks for a text. The
-    real runs above show that the agent follows it.
+    Answered only after the publication: Codex had said in the first two rounds that no test notices a workflow that
+    ignores `modes`. It was right: without that paragraph every test passed. `tests/quick-validate-modes.test.cjs` closes
+    the gap. `CONTRIBUTING.md` of gsd-core allows such a test on workflow text.
+- **Fresh agent and Codex on that test, one round.** Fixed: the test did not notice swapped values, and the new sentence
+  of the body claimed that the key would have no effect at all without the instruction.
 - **Reader passes of the body, a fresh agent and Codex, three rounds.** Accepted: the text says each thing once, the
   implementation starts with its idea, the three review points name their kind, and #6653 is explained. Kept: the
   checklist of the template and the list of tests, which the template asks for.
@@ -426,10 +430,11 @@ Three things to know for the review, a behavior, a test and an open pull request
 
 - **The modes of a run:** `tests/section-manifest-init-facts.test.cjs` runs both init commands with the combinations of the key and the flags, and separately a resume and a workstream with its own config.
 - **The workflows:** `tests/quick-validate-init-lines.process.test.cjs` runs the shell lines of both workflows that call init.
+- **The later steps:** `tests/quick-validate-modes.test.cjs` checks that both workflows still tell the agent to take the modes from init instead of the flags. Without that instruction, those steps would skip the validation that the key adds.
 - **The key:** `tests/config.test.cjs` covers its default and the values that `config-set` takes and refuses.
 - **Real runs in Claude Code**, in a small project with the key on: `/gsd-quick` and `/gsd-quick-batch` ran the plan checker and the verifier, and `/gsd-quick --skip-validate` ran neither.
 
-The full suite passes in a `node:24` container: 83,316 tests passed, none failed, 352 were skipped.
+The full suite passes in a `node:24` container: 83,318 tests passed, none failed, 352 were skipped.
 
 ### Platforms tested
 
