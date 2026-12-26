@@ -51,9 +51,9 @@ the checks that enforce a rule are named where they exist.
   nested directories in `settings.gradle.kts`.
 
 **Functions:**
-- Use camelCase in production code. Backticked prose names are for test sources only. A production function with a
-  backticked name fails
-  `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/RuleTagArchitectureTest.kt`.
+- Use camelCase in production code. Prose names are for tests (TEST-15, `ProductionFunctionNamingArchitectureTest`).
+  The check fails on a function with a backticked name in the `main` source set of any module
+  (`tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/ProductionFunctionNamingArchitectureTest.kt`).
 - Name `@EventSourcingHandler` methods `on(event: X)`. When the handler needs no field of the event, declare it without
   a parameter and name the type in the annotation:
   `@EventSourcingHandler(payloadType = StudentRegistered::class) fun onStudentRegistered()` (`SubscribeStudentSlice.kt`,

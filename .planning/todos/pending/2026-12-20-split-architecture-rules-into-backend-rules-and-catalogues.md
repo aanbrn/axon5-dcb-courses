@@ -23,6 +23,6 @@ The author decided on 2026-12-20: split the module into `:backend-rules` (the ru
 mapped in `settings.gradle.kts` (flat project names, ADR-0009), with the Qodana exclude list, the coverage rules, CI
 commands, ADRs, map documents and skills updated.
 
-Depends on "Give each shared piece of the catalogue package one owner" and "Move the backticked-production-function rule
-to :code-rules". Verification: `./gradlew build`; `./gradlew :catalogues:generateCatalogues` with no diff; `./gradlew
-checkQodanaConfiguration`; `scripts/qodana.sh`; `mise x -- scripts/lint.sh`. Size L.
+Depends on "Give each shared piece of the catalogue package one owner". Verification: `./gradlew build`; `./gradlew
+:catalogues:generateCatalogues` with no diff; `./gradlew checkQodanaConfiguration`; `scripts/qodana.sh`; `mise x --
+scripts/lint.sh`. Size L.
