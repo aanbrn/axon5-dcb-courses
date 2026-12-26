@@ -67,9 +67,9 @@ the checks that enforce a rule are named where they exist.
 - Use camelCase for locals and properties. Expose the mutable state of a decision model as `var x: T = ... private set`
   (`SubscriptionDecision` in `SubscribeStudentSlice.kt`).
 - Write constants in `UPPER_SNAKE_CASE`, either `const val` at top level (`MAX_COURSES_PER_STUDENT` in
-  `SubscribeStudentSlice.kt`) or in a `private companion object` (`ConflictRetryProperties.DEFAULT_BASE_MILLIS`,
-  `CAPTURE_DECORATION_ORDER` in `CommandServiceConfigurationEnhancer.kt`). Hold a `Regex` in a private top-level `val`
-  in UPPER_SNAKE_CASE (`REJECTION_CODE_FORMAT` in `Rejection.kt`, `WHITESPACE_RUN` in `CourseName.kt`).
+  `SubscribeStudentSlice.kt`) or in a `private companion object` (`ConflictRetryProperties.DEFAULT_BASE_MILLIS`). Hold
+  a `Regex` in a private top-level `val` in UPPER_SNAKE_CASE (`REJECTION_CODE_FORMAT` in `Rejection.kt`,
+  `WHITESPACE_RUN` in `CourseName.kt`).
 - Name a logger `LOGGER` and keep it in a `private companion object` (see Logging).
 
 **Types:**
