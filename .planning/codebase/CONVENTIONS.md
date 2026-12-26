@@ -52,7 +52,7 @@ the checks that enforce a rule are named where they exist.
 
 **Functions:**
 - Use camelCase in production code. Prose names are for tests (TEST-15, `ProductionFunctionNamingArchitectureTest`).
-  The check fails on a function with a backticked name in the `main` source set of any module
+  The check fails on a function with a backticked name in a `.kt` file of the `main` source set of any module
   (`tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/ProductionFunctionNamingArchitectureTest.kt`).
 - Name `@EventSourcingHandler` methods `on(event: X)`. When the handler needs no field of the event, declare it without
   a parameter and name the type in the annotation:
