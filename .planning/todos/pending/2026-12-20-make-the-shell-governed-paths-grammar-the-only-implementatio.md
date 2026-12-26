@@ -23,6 +23,6 @@ The author decided on 2026-12-20: one implementation, the shell one; the Gradle 
 launches `governed-paths.sh` through the `ExecutableOnPath` value source with the file as a task input,
 and `GovernedPaths.kt` and its twin tests go. The list header and the task KDoc cite the shell file.
 
-Verification: `./gradlew :build-logic:functionalTest` for the ask-rules cases and `check` with the configuration cache;
+Verification: `./gradlew :build-logic:functionalTest` for the cases of `checkClaudeGovernanceSettings` and `check` with the configuration cache;
 the shell test of `governed-paths.sh`; `mise x -- scripts/lint.sh`. Governed paths: the pull request needs the label.
 Size M.

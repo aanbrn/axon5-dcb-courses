@@ -337,8 +337,9 @@ in the root package.
 - Items: "Reduce CoverageTiers.kt to the coverage policy" (`coverage/`, `courses.coverage.gradle.kts`); the ADR check
   and the upstream record check share the rule set in `NumberedRecordRules.kt`; the check of `.claude/settings.json` is
   `checkClaudeGovernanceSettings` (`ClaudeSettingsGovernanceCheck.kt`), and the KDoc of `GovernanceHooks.kt` leaves the
-  hook behaviour to ADR-0015; "Declare one repositoryRoot extension for the convention plugins" (`courses.licences`,
-  `courses.kotlin-library`, `courses.architecture-tests`, `backend/architecture-rules/build.gradle.kts`).
+  hook behaviour to ADR-0015; the convention plugins take the repository root from `layout.settingsDirectory`
+  (`courses.licences`, `courses.kotlin-library`, `courses.architecture-tests`,
+  `backend/architecture-rules/build.gradle.kts`).
 - Depends on E4 (parseSecurely), E1 (ClaudeSettingsGovernanceCheckHooks test). Label. Qodana. ~1.3M.
 
 **E6. Quick: Derive the Qodana module directories from the settings project list**
@@ -485,7 +486,7 @@ rule". Files: `retry/`, enhancer, tests, ADR-0024 links, map citations **[map]**
 AttemptCounter out of DecisionCaptureEngine.kt and type the failed outcome" and "Specify in one test class that a
 rejection code reaches the record". "Give the DCB conflict test of a failure one owner" waits with G1 for Axon Framework
 5.5.0. Files: `capture/DecisionCaptureEngine.kt`, the retry sites of the conflict test and its tests.
-Size 3×S. Qodana. ~0.7M.
+Size S. Qodana. ~0.25M.
 
 **G4. Batch (4 items):** "Share the capture decoration order with AppendBarrier as a constant" (enhancer, fixture);
 "Register the decision recorder through one function" (`CommandServiceConfiguration.kt`, test application fixture);
@@ -540,7 +541,7 @@ shared piece of the catalogue package one owner". Files: `ArchitectureScopes.kt`
 
 **G12. Quick: Split :architecture-rules into :backend-rules and :catalogues** — `settings.gradle.kts`, module build
 scripts, `qodana.yaml`, coverage rules, CI commands, ADRs, map documents **[map]**, skills. Depends on G4, G11, E5
-(repositoryRoot), E6 (Qodana list). Size L. Label (settings.gradle.kts, qodana.yaml, ci.yml). Qodana. ~0.9M.
+(repository root), E6 (Qodana list). Size L. Label (settings.gradle.kts, qodana.yaml, ci.yml). Qodana. ~0.9M.
 
 ### Stage H. CI cache and investigations
 

@@ -13,6 +13,7 @@ files:
   - build-logic/src/main/kotlin/courses.architecture-tests.gradle.kts:53
   - backend/architecture-rules/build.gradle.kts:91
   - tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/ArchitectureScopes.kt:105-107
+  - tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/ScopeSanityArchitectureTest.kt:59
 ---
 
 ## Problem
@@ -23,7 +24,8 @@ as `scanExcludes` in `courses.governance.gradle.kts:44`; the copies have already
 `courses.root.gradle.kts:260` (the diagram files), `courses.architecture-tests.gradle.kts:10-12`, `:39` and `:53` (the
 inputs of the architecture tests), `backend/architecture-rules/build.gradle.kts:91` (the inputs of the catalogue
 generator) and `tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/ArchitectureScopes.kt:105-107`,
-whose script walk skips the same directories as the tree of `courses.architecture-tests.gradle.kts:39`. This breaks
+whose script walk skips the same directories as the tree of `courses.architecture-tests.gradle.kts:39`. `ScopeSanityArchitectureTest.kt:59` restates the rule that it
+skips hidden and `build` directories. This breaks
 question 2 of ADR-0029. ADR-0029 audit T-67.
 
 ## Solution
