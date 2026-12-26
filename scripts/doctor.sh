@@ -37,10 +37,9 @@ readonly SCRIPT_DIR
 ROOT=${DOCTOR_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}
 readonly ROOT
 
-# The GSD installation facts and the lookup of the main checkout's root, loaded from beside this script, never from ROOT.
-# Each file is tested first, because bash 3.2 under set -e ends the script inside `source` when it cannot open the file,
-# before the message below.
-for library in gsd.sh main-checkout.sh; do
+# The shared libraries, loaded from beside this script, never from ROOT. Each file is tested first, because bash 3.2
+# under set -e ends the script inside `source` when it cannot open the file, before the message below.
+for library in gsd.sh main-checkout.sh sha256.sh; do
   # shellcheck source=/dev/null
   if [[ ! -f $SCRIPT_DIR/lib/$library || ! -r $SCRIPT_DIR/lib/$library ]] || ! source "$SCRIPT_DIR/lib/$library"; then
     echo "doctor.sh: cannot load scripts/lib/$library" >&2
@@ -419,12 +418,7 @@ check_gsd() {
     report fail gsd "jq is needed to read the GSD manifest and is not installed" "mise install"
     return
   fi
-  local -a hasher
-  if has sha256sum; then
-    hasher=(sha256sum)
-  elif has shasum; then
-    hasher=(shasum -a 256)
-  else
+  if ! find_sha256_command; then
     report fail gsd "neither sha256sum nor shasum is installed, so the files cannot be verified" "install coreutils or perl"
     return
   fi
@@ -448,7 +442,7 @@ check_gsd() {
   actual=$(cd "$claude" && "$jq" -r '.files | keys[]' "$manifest" |
     while IFS= read -r path; do
       if [[ -f $path ]]; then printf '%s\0' "$path"; fi
-    done | xargs -0 "${hasher[@]}" 2>/dev/null || true)
+    done | xargs -0 "${SHA256_COMMAND[@]}" 2>/dev/null || true)
   problems=$(awk '
     function path_of(line) { return substr(line, index(line, "  ") + 2) }
     function hash_of(line) { return substr(line, 1, index(line, "  ") - 1) }
