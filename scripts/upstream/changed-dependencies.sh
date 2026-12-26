@@ -356,6 +356,7 @@ CHANGED=$(collect_changed_keys | sort -u)
 # --- records ------------------------------------------------------------------------------------
 
 matched=0
+record_paths=$(git ls-tree --name-only "$HEAD_SHA" -- docs/upstream/ | grep -E '^docs/upstream/[^/]+\.md$' || true)
 while IFS= read -r record_path; do
   [[ -n $record_path ]] || continue
   parsed=$(git show "${HEAD_SHA}:${record_path}" | awk "${AWK_LIB}
@@ -391,7 +392,7 @@ ${AWK_RECORD}")
   printf '::warning title=%s::%s\n' \
     "$(escape_property "Upstream record ${id}")" \
     "$(escape_data "${title} — check the removal criteria in ${record_path}")" >>"$WARNINGS"
-done < <(git ls-tree --name-only "$HEAD_SHA" -- docs/upstream/ | grep -E '^docs/upstream/[^/]+\.md$' || true)
+done <<<"$record_paths"
 
 if [[ $matched -eq 0 ]]; then
   printf 'No upstream records affected.\n' >>"$REPORT"
