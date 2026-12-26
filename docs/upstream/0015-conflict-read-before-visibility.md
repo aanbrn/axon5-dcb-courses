@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://discuss.axoniq.io/t/dcb-a-read-right-after-an-append-rejection-sometimes-returns-no-events/6872"]
 reported: "2026-12-22"
-updated: "2026-12-22"
+updated: "2026-12-26"
 ---
 
 # UP-0015: Axon Server rejects a DCB append before the competing events are readable, so a single read beyond the marker can miss the conflicting event
@@ -308,6 +308,24 @@ No effect:
 
 A 1 MB payload and 200 extra tags on the winning event did not open a window either (0 misses of 88 rejections each).
 
+### The connection and the delay of the read
+
+On 2026-12-26 a variant of the program answered the question of the forum topic, whether the read behaves differently on
+another connection. It sends one read after each rejection, in a way that changes from round to round, and compares the
+end of the read with the acknowledgement of A. Three new containers of 2026.2.0 (the image of
+[Results on 2026.2.0](#results-on-202620)), 5,000 events in A, B 15 ms after A:
+
+| Read after the rejection                              | Missed   |
+| ----------------------------------------------------- | -------- |
+| at once, on the connection of the rejected append     | 39 of 40 |
+| at once, on a second connection that was already open | 17 of 17 |
+| 30 ms later, on the connection of the rejected append | 0 of 22  |
+| 30 ms later, on the second connection                 | 0 of 24  |
+| on a new connection, opened after the rejection       | 2 of 19  |
+
+All 58 empty reads ended before the client got the acknowledgement of A, and all 64 others ended after it and returned
+all 5,000 events. So the connection has no effect. A new connection most likely helps only because opening it takes time.
+
 ### What the server logs
 
 TRACE logging was switched on with two environment variables of the container, for package names taken from the class
@@ -556,6 +574,41 @@ The rejection itself does not include the conflicting events, so to show which e
 In my test I append 5,000 events and, 15 ms later, one event, both with the same consistency marker and criteria. On three fresh 2026.2.0 servers the second append was rejected in 18 rounds, and in all 18 the read in its rejection callback returned no events and the old marker. After the 5,000-event append was acknowledged, the same read returned all 5,000 events. I have a small standalone Java program (connector only) that reproduces it and can share it.
 
 `dcb.proto` says: "If there are events with a sequence greater or equal than the consistency marker and those are matching the given criteria, the condition is not met and the transaction is rejected", and that a Source stream "is capped by the HEAD of the event store". So I expected the events that caused a rejection to be readable once the rejection arrives. Is that meant to hold? If not, how should a client learn what it conflicted with? Could the rejection carry the sequence of the first conflicting event?
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+### Answer to the question of David Jones (2026-12-26)
+
+On 2026-12-25 David Jones asked in
+[post 2](https://discuss.axoniq.io/t/dcb-a-read-right-after-an-append-rejection-sometimes-returns-no-events/6872/2):
+"Does the immediate read behave differently on the same connection as the rejected append versus a new one?" The
+measurement is in [The connection and the delay of the read](#the-connection-and-the-delay-of-the-read).
+
+- Fact passes (Opus and Codex): every number matches the logs. Codex called the conclusion on the new connection too
+  strong, so the reads with a delay were added and the last sentence says "most likely".
+- Reader passes (Claude and Codex): the first paragraph now names the acknowledgement, which the last one measures.
+
+After the author's approval the answer was typed into the composer character by character in the author's signed-in
+browser session and posted as
+[post 3](https://discuss.axoniq.io/t/dcb-a-read-right-after-an-append-rejection-sometimes-returns-no-events/6872/3) at
+01:07:11Z. `/raw/6872/3` equals the approved text.
+
+<!-- prettier-ignore -->
+````markdown
+No, it makes no difference which connection the read uses. What matters is whether the winning append has been acknowledged by then, and a read right after the rejection usually comes too early.
+
+I extended the test from my first post and ran it on three fresh Axon Server 2026.2.0 servers. After each rejection I sent the read in one of these ways:
+
+| Read after the rejection | Reads that returned no events |
+| --- | --- |
+| at once, on the same connection as the rejected append | 39 of 40 |
+| at once, on a second connection that was already open | 17 of 17 |
+| 30 ms later, on the same connection | 0 of 22 |
+| 30 ms later, on the second connection | 0 of 24 |
+| on a new connection, opened after the rejection | 2 of 19 |
+
+Every read that returned no events finished before my client got the acknowledgement of the winning append, and every read that returned the events finished after it. So a new connection most likely helps only because opening it takes time.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````

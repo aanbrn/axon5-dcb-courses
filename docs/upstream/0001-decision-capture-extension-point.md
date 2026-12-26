@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5326"]
 reported: "2026-11-23"
-updated: "2026-12-25"
+updated: "2026-12-26"
 ---
 
 # UP-0001: No public extension point to observe the conditional append of a decision
@@ -323,10 +323,41 @@ meets, in the form of its neighbours, and the body was rewritten the same way. T
 The page also says that the JPA engine translates a key violation to a `ConcurrencyException`, while the code raises an
 `AppendEventsTransactionRejectedException`. That was there before and is not part of this pull request.
 
+The body of that day is replaced by the one below.
+
+### Review by the rules of the target and the causeless wrapper (2026-12-25 and 2026-12-26)
+
+The author reviewed the pull request in IntelliJ IDEA and asked where else it could break a rule of Axon Framework. The
+answers became three commits, each pushed after the author's approval:
+
+- `4cb5d3e673` moves "Observing appends" from `infrastructure.adoc` to the new page `monitoring/pages/event-store.adoc`.
+- `acfdfb5bac` removes guards for situations that a user cannot reach, shortens the Javadoc, breaks lines at 120
+  characters and tests the decorator on the in-memory engine instead of a mock.
+- `42c6dfe314` reports a `CompletionException` without a cause as it is. `FutureUtils.unwrap` returns `null` for it, and
+  `Outcome.Failed` rejects `null`. A failed future then lost only the observation, but an engine that threw the exception
+  had it replaced by a `NullPointerException`. The test of the case fails without the fix.
+
+CodeRabbit left three comments, all answered:
+
+- An `Error` of the observer and the logged append condition
+  ([5055453558](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5055453558), [5055453563](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5055453563)): fixed in `acfdfb5bac`.
+- The causeless wrapper ([5056372762](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5056372762)): first declined, because the framework never
+  creates such an exception. CodeRabbit answered that the decorator also gets failures of its delegate. On 2026-12-26 the
+  author decided to fix it, because the fix is one expression and makes the code stricter
+  ([reply](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5057978883)).
+
+One finding of the local CodeRabbit runs stays declined by the author's decision: when a caller cancels the future of
+`commit()` or `afterCommit()`, the observation is lost. A `.copy()` of the future would prevent it.
+
+Checks of `42c6dfe314`: 826 tests of the module, no failure, 54 skipped; the IntelliJ formatter changes nothing; Codex
+approves; the CI of the pull request passed.
+
+The body, set after the author's approval of 2026-12-25:
+
 ````markdown
 Resolves #5326
 
-Suppose two students both see the last seat of a course as available, and subscribe at the same moment. The event store accepts one append and rejects the other. If you run this application, you may want to know how often that happens. Today you would have to catch the `AppendEventsTransactionRejectedException` wherever it ends up, or decorate the `EventStorageEngine` yourself.
+Suppose two students both see the last seat of a course as available, and subscribe at the same moment. Both decisions are based on the same events, so the event store accepts one append and rejects the other. If you run this application, you may want to know how often that happens. Today you would have to count the `AppendEventsTransactionRejectedException` wherever it ends up, or decorate the `EventStorageEngine` yourself.
 
 This PR adds an opt-in decorator that tells you the outcome of every append. As agreed in [the issue](https://github.com/AxonIQ/AxonFramework/issues/5326#issuecomment-7126078229), it has a configurable callback, and the default callback only logs.
 
@@ -342,6 +373,8 @@ configurer.componentRegistry(registry -> registry
 To do something else, such as counting the appends per outcome, register an `AppendObserver`. It replaces the default logging:
 
 ```java
+import org.axonframework.eventsourcing.eventstore.AppendObservation.Outcome;
+
 configurer.componentRegistry(registry -> registry
         .registerComponent(AppendObserver.class, config -> observation -> {
             switch (observation.outcome()) {
@@ -365,7 +398,9 @@ The observer gets one of four outcomes per append:
 
 After `Failed` and `RolledBack` the events may still be stored, depending on the storage engine.
 
-The observer runs as part of the append, so a slow observer slows it down. An exception thrown by the observer is logged and does not change the result of the append.
+The observer runs as part of the append, so a slow observer slows it down. An `Exception` thrown by the observer is logged and does not change the result of the append; question 4 is about an `Error`.
+
+The reference guide has a new page for this, "Event Store Monitoring", in the Monitoring section.
 
 The tests cover all four outcomes. Commits, rejections and rollbacks are also tested through a real `UnitOfWork`.
 

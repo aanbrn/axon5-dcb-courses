@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372", "https://github.com/AxonIQ/AxonFramework/pull/5392"]
 reported: "2026-12-04"
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # UP-0020: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice
@@ -1160,3 +1160,73 @@ The pull request is no longer `dirty`. Its state is `blocked`, waiting for revie
 4966572436 keeps its reply of 2026-12-18 without a new one, by the author's choice. CodeRabbit reviewed `130a8a4522` with no new
 comment. It regenerated its summary in the body, which no longer mentions release notes, so no body edit was needed.
 The fork CI of `130a8a4522` passed: both test-and-build runs on JDK 21 and JDK 25, and the CLA check.
+
+### New description of AxonIQ/AxonFramework#5392 (2026-12-26)
+
+The pull request was reviewed again by the rules of the skill `contribute-to-axoniq`. The code needed no change, and the
+head is still `130a8a4522`. On top of upstream `main` of that day 798 tests pass and 54 are skipped. The description was
+long and started from the internals, so it was rewritten: what was wrong, the change, and the three cases in which a user
+sees a difference. It was set after the author's approval and read back equal.
+
+One behaviour has no test: an accessor that returns `null` or an empty collection gives no tag. A probe confirmed it, and
+the description names it. The test is added only when `smcvb` asks for another change.
+
+When `smcvb` has not answered by about 2027-01-05, a short polite reminder is drafted for the author.
+
+````markdown
+Resolves #5372
+
+`AnnotationBasedTagResolver` read a tagged component of a Java record twice for every event, once from the field and once from the accessor. This PR reads it once. Ordinary events keep their tags. A few unusual ones get other tags than before, and they are listed under "What changes for users".
+
+## What was wrong
+
+```java
+record CourseCreated(@EventTag String courseId) {
+}
+```
+
+The Java compiler copies `@EventTag` to the field of `courseId` and to the accessor it generates. The resolver read both, only to get the same tag twice.
+
+The same happened to a method that has `@EventTag` on more than one of its declarations, for example in an interface and in the class that implements it. It was invoked once for each of them.
+
+## Change
+
+- A record component is read once, through its accessor, when the accessor carries `@EventTag` too. An accessor written by hand without `@EventTag` is not used, and the field is read as before.
+- A method with several tagged declarations is invoked once.
+- When the annotations on the field and the accessor, or on the declarations of a method, have different keys, the one value gets a tag for each key.
+- An `Iterable` is traversed once for all its keys.
+
+Reusing `ReflectionUtils.collectMatchingMethodsAndFields`, as suggested in the issue, would lose tags. For a record it always takes the accessor instead of the field, even when the accessor is written by hand and only the field carries `@EventTag`.
+
+## What changes for users
+
+There are three cases. In the first two an event gets other tags than before, and in the third an event that used to fail now works.
+
+Events that are already stored keep their tags. In cases 1 and 2 a new event can therefore have other tags than an old one with the same content. Criteria that match only one of them miss the other, both when an entity is loaded and when an append is checked for conflicts. Anyone with such an event should check the criteria that use its tags.
+
+**1. The field and the accessor of a record give different values.** This takes an accessor that is written by hand and carries `@EventTag` itself:
+
+```java
+record CourseCreated(@EventTag String courseId) {
+
+    @EventTag
+    public String courseId() {
+        return courseId.toUpperCase();
+    }
+}
+// before: courseId=c-1, courseId=C-1    after: courseId=C-1
+```
+
+Only the value of the accessor counts now. When the accessor returns `null` or an empty collection, there is no tag.
+
+**2. A second read gives another result than the first.**
+
+| Tagged member                                                                                      | Before                                       | After              |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------ |
+| Method with several tagged declarations that returns a new value on every call                     | a different value for each declaration       | one value          |
+| `Iterable` that can be traversed only once, in a record component or with several `@EventTag` keys | tags for the first key only, or an exception | tags for every key |
+
+**3. The event is in a Java module that does not open its package to Axon.** A tagged record component always failed there, because Axon could not read the field. It now works when the record is public, its package is exported and the accessor carries `@EventTag`, as a generated one does. A method with several tagged declarations now works when one of them is a public method of a public type in an exported package.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
