@@ -35,7 +35,7 @@ with one clear question.
 
 Write one line for yourself, not into the text: who reads, what they already know, why they read and what they will ask
 first. Then list the facts the reader needs, and write from that list, not from the order of the work. Before the first
-sentence of the text, sketch the detail tree from that list: the top level, and under each point its next level (point 6
+sentence of the text, sketch the detail tree from that list: the top level, and for a complex problem the next (point 6
 of the pattern). When the reader's first question has no answer yet, such as when and how often a user meets a problem
 through the public entry points of a project, find it out first (for a defect, a check through those entry points)
 instead of drafting around the gap. Reason: the first version of AxonIQ/AxonFramework#5379 could not say who meets the
@@ -62,6 +62,13 @@ Framework 4 aggregates, and the author who decides between options.
    the level above. The count measures attention: it limits the points at one level, never the length of the text,
    which point 5 leaves to the meaning.
 
+   How deep the tree goes follows from the problem. One level is enough to explain a simple problem, so the text ends
+   there, without headings. When the problem is complex and its explanation does not fit into one section on which the
+   reader can keep the focus, the text unfolds step by step from general to specific, and every part, the problem
+   included, stands under a heading of its own. A form that the text follows, such as an issue template, keeps its
+   headings in both cases. Reason: on 2026-12-26 the author found the structured draft of a pull request body redundant
+   for a simple change and preferred it for a complex one.
+
 ## By kind of text
 
 - Reply in a running thread: the first sentence answers the question that was asked. Never retell what the thread
@@ -69,8 +76,8 @@ Framework 4 aggregates, and the author who decides between options.
 - README or documentation page: choose the kind of page first (tutorial, how-to, reference or explanation, as Diataxis
   names them) and do not mix them. The README lead is an explanation that opens with a scene.
 
-Issues, topics and replies are read in order, while site pages and long ADRs are skimmed. Only the skimmed texts need
-headings that answer the reader's questions.
+Issues, topics and replies are read in order, while site pages and long ADRs are skimmed. Only the headings of the
+skimmed texts need to answer the reader's questions.
 
 ## Check before showing a draft
 
@@ -85,7 +92,9 @@ anyone sees the draft.
 5. Does every addition make the meaning fuller or clearer, and would the reader miss nothing that was cut?
 6. Is every term known to the reader or explained where it first appears?
 7. Does the text, and every section of it, give its top level before any detail, with about 5-7 points per level, and
-   does every longer list come in labelled groups (the detail tree)?
+   does every longer list come in labelled groups (the detail tree)? Does a text on a simple problem stop after one
+   level, without headings of its own? Does one whose explanation does not fit into one section on which the reader can
+   keep the focus unfold step by step, with every part under a heading?
 
 ## Reader pass in the reviews
 

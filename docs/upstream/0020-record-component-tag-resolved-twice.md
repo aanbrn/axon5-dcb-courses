@@ -1106,8 +1106,8 @@ descriptions carry the details. Four inline comments:
 
 The pull request was `dirty`: upstream `main` (`8f1497e83b`) had added its own 5.5 section with a list of behavioral
 changes, which conflicted with the release-notes addition of the pull request. MateuszNaKodach had asked for those lines
-on 2026-12-17 (threads 4966572436 and 4966572661). The author decided on 2026-12-24 to leave the release notes to the
-maintainers, since their place and form are theirs to choose, and the pull request body already describes every
+on 2026-12-17 (threads 4966572436 and 4966572661). On 2026-12-24 the author approved dropping them. In practice the
+maintainers edit the release notes themselves, and the pull request body already describes every
 behaviour change. Commit `b8fe994bf8` therefore removes the whole addition, so the page is as it was before the pull
 request. Without it the pull request no longer conflicts with `main`, and no merge of `main` is needed: `git merge-tree`
 of `130a8a4522` with `8f1497e83b` reports no conflict. A first version merged `main` (`bf60f343e0`) before the removal;

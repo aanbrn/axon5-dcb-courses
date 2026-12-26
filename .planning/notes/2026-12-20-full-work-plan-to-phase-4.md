@@ -612,7 +612,10 @@ UP-0004 (`docs/upstream/0004-tag-resolver-value-classes.md`)
   2026-12-18, so when it runs is the author's decision, and ADR-0030 asks for a short acknowledgment soon when the answer
   takes time. Size M. No label. ~0.6M.
 
-**U4. Quick: Learn how the Axon maintainers write and add it to the skill `contribute-to-axoniq`**
+**U4. Quick: Learn how the Axon maintainers write and add it to the skill `contribute-to-axoniq`** — done on 2026-12-26:
+quick task 261226-g0y wrote into `writing-for-readers` how deep the detail tree goes, made the body of an upstream pull
+request follow the form of the target in `upstream-contribution`, and added to `contribute-to-axoniq` how an issue for
+Axon starts
 
 - Scope: approved by the author on 2026-12-25, after the "Observing appends" section of AxonIQ/AxonFramework#5338 had to
   be rewritten because it did not read like the rest of its page. `writing-for-readers` teaches clear writing in general
@@ -625,6 +628,16 @@ UP-0004 (`docs/upstream/0004-tag-resolver-value-classes.md`)
   it would change our text. The method is written down so that it can be repeated for another project, such as GSD.
 - Proof: pairs of texts written with and without the skill for the same task, which the author judges without knowing
   which is which. No model judges readability (ADR-0044).
+- Outcome: the author judged three rounds of such pairs on 2026-12-26 (`blind/` beside the study). What lost or made no
+  difference is dropped, so do not add it again, in other words either:
+  - for an issue, the current and the wanted behaviour in one sentence each: the author preferred the request with its
+    material spread over the sections of the template;
+  - for every pull request body, no headings, and the tests in half a sentence instead of a verification section: for a
+    complex change the author preferred the body with a heading for every part;
+  - every rule for guide pages and Javadoc: the author preferred the texts written without them or saw no difference.
+
+  Rules for a review reply were not compared, so none was added. The method, to repeat for another project, is written
+  down in section 10 of `FINDINGS.md`, outside this repository.
 - Starts from: the study, done on 2026-12-26. Its sources and its rules per kind of text are in
   `~/.cache/axon5-dcb-courses/axon-style/FINDINGS.md`, outside this repository.
 - Takes in, besides the voice:
@@ -633,7 +646,8 @@ UP-0004 (`docs/upstream/0004-tag-resolver-value-classes.md`)
   - the release-notes item of that skill: it gets its evidence from the practice of the maintainers and is weighed
     against that decision;
   - `upstream-contribution`, which prescribes one pull request body of five parts for every project: the body follows
-    the form of the target (author decision of 2026-12-26: for Axon a few sentences of prose);
+    the form of the target (author decision of 2026-12-26: for Axon a simple change in a few sentences of prose, a
+    complex one in sections);
   - issues for Axon: they start from the skill of AxonIQ/AxonFramework, `.claude/skills/issue-from-notes`, and the
     findings only add to it (author decision of 2026-12-26: the published issues stay as they are).
 - Files: `.claude/skills/contribute-to-axoniq/SKILL.md` and `.claude/skills/upstream-contribution/SKILL.md`, with a
