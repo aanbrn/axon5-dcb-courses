@@ -85,8 +85,8 @@ explains or verifies promised behaviour.
 - Collapse characterisation tests into compact table-driven ones.
 - The body follows the form of the target, such as its pull request template, on the terms of ADR-0030 (part Pull
   requests). Its first paragraph says what a user of the project gains. The detail tree of `writing-for-readers` says
-  how deep it goes: a complex change gets sections, such as the problem, the solution, the migration, the alternative
-  and the verification, and a simple change needs no sections of its own. Reason: author decision of 2026-12-26.
+  how deep it goes and when it gets sections. Typical ones are the problem, the solution, the migration, the
+  alternative and the verification. Reason: author decision of 2026-12-26.
 - The scope of a fix follows ADR-0030 (part The contract of a fix, bullet Scope of a fix).
 
 Reason: the UP-0004 resolver grew to about 1900 lines, 47 tests and a body of 1100 words by 2026-12-08, mostly through
