@@ -2,6 +2,7 @@
 import io.github.aanbrn.courses.buildlogic.buildscripts.BuildScriptLintCheck
 import io.github.aanbrn.courses.buildlogic.daemonjvm.DaemonJvmConsistencyCheck
 import io.github.aanbrn.courses.buildlogic.documents.AdrCheck
+import io.github.aanbrn.courses.buildlogic.documents.ExportUpstreamRecords
 import io.github.aanbrn.courses.buildlogic.documents.GenerateUpstreamIndex
 import io.github.aanbrn.courses.buildlogic.documents.PrTemplateCheck
 import io.github.aanbrn.courses.buildlogic.documents.ToolingTableCheck
@@ -197,6 +198,16 @@ val checkUpstreamRecords =
         report.set(reports.map { it.file("upstream-records.txt") })
         finalizedBy(generateUpstreamIndex)
     }
+
+// The records for the dependency-update advisory (ADR-0031). The export depends on the check, so a record or a marker
+// with a problem fails it instead of missing from it.
+tasks.register<ExportUpstreamRecords>("exportUpstreamRecords") {
+    group = "documentation"
+    description = "Writes the upstream records that are not settled as JSON."
+    dependsOn(checkUpstreamRecords)
+    records.from(upstreamRecords)
+    json.set(reports.map { it.file("upstream-records.json") })
+}
 
 // The directories that the `All` entry of qodana.yaml has to name, which hold what the build writes into the checkout.
 // They follow the projects that settings.gradle.kts includes and the included builds, so no list of them stands here.
