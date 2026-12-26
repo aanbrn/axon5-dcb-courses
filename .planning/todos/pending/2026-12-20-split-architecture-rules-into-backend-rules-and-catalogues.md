@@ -25,4 +25,4 @@ commands, ADRs, map documents and skills updated.
 
 Depends on "Give each shared piece of the catalogue package one owner" and "Move the backticked-production-function rule
 to :code-rules". Verification: `./gradlew build`; `./gradlew :catalogues:generateCatalogues` with no diff; `./gradlew
-checkQodanaProfile`; `scripts/qodana.sh`; `mise x -- scripts/lint.sh`. Size L.
+checkQodanaConfiguration`; `scripts/qodana.sh`; `mise x -- scripts/lint.sh`. Size L.
