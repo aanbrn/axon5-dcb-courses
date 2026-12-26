@@ -114,6 +114,7 @@ carries the number of the pull request. The second fails when the type of the ch
 ```bash
 docker run --rm -v "$(git rev-parse --path-format=absolute --git-common-dir):/src.git:ro" \
   -e GSD_EMITTED_BASE="$BASE" node:24 bash -c '
+    apt-get -qq update && apt-get -qq install -y jq &&
     git config --global --add safe.directory "*" && git clone -q /src.git /work && cd /work &&
     git checkout -q "$1" && npm ci && npm test
   ' bash "$(git rev-parse HEAD)" >"$WORK/suite.log" 2>&1
@@ -126,7 +127,8 @@ report of a fix names the last commit.
 
 It takes about half an hour. It runs in a container because on macOS some tests fail on `next` as well (UP-0022). The
 container makes its own clone of the last commit, from the git directory that the worktrees of a clone share, so that
-clone has to lie under the home directory, which colima shares.
+clone has to lie under the home directory, which colima shares. It installs `jq`, which the image lacks: without it
+`tests/executor-prompt-stdin.integration.test.cjs` fails with `jq: command not found` (UP-0036, 2026-12-26).
 
 `GSD_EMITTED_BASE` is the base commit, as in the `test.yml` of the project. The emitted-attribution gate
 (`differential attribution over the real tree`) measures the commits between that base and `HEAD`. Without the variable

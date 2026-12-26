@@ -4,9 +4,9 @@ product: "gsd"
 product-version: "1.25.0"
 status: "reported"
 workaround: false
-upstream: ["https://github.com/open-gsd/gsd-core/issues/7297"]
+upstream: ["https://github.com/open-gsd/gsd-core/issues/7297", "https://github.com/open-gsd/gsd-core/pull/7675"]
 reported: "2026-12-20"
-updated: "2026-12-23"
+updated: "2026-12-26"
 ---
 
 # UP-0036: GSD has no project setting that runs `/gsd-quick` and `/gsd-quick-batch` with `--validate` by default
@@ -121,6 +121,48 @@ Result: no existing request. Related items, none of which solves it:
   defaults.
 
 The search ran again right before publication on 2026-12-20 and found no duplicate.
+
+The search ran again on 2026-12-26 before the code was written, with GET requests: `quick validate default`,
+`"skip-validate"` and `7297` on `open-gsd/gsd-core`, issues and pull requests in every state. It found no other request
+for the default and no pull request for #7297. The search before the texts went to the author, later on the same day and
+with `quick_validate` added, had the same result.
+
+## Contract
+
+The contract of the change for open-gsd/gsd-core#7297. The author confirmed it on 2026-12-26 together with the pull
+request. Core is the behaviour of `next` at
+`37980e4569c08d4f08e54a3e6187c053ea326340`.
+
+- Promise: with `workflow.quick_validate: true` in `.planning/config.json`, every new `/gsd-quick` task and every new
+  `/gsd-quick-batch` run has the modes and the workflow sections of a run with `--validate`. Other mode flags add to it.
+- Differences from core:
+  - `--skip-validate` removes the validation that the key adds, and nothing else. An explicit `--validate`
+    wins over it, and so does the `--full` of `/gsd-quick`; without the key it has no effect.
+  - `init.quick` and `init.quick-batch` report the modes of the run as `modes`, and both workflows take their modes from
+    there.
+  - `init.quick-batch` accepts `--resume <id>`, which only says that the batch is not new, both init commands accept
+    `--skip-validate`, and `quick-batch parse-args` reports it as `skip_validate`.
+- Boundary: everything else behaves as core. A project without the key sees no change, and a resumed task or batch uses
+  its own flags only. The row `workflow.quick_validate` of `docs/CONFIGURATION.md` says so, with commit `98f6617014`.
+- Rejection: `config-set workflow.quick_validate` stores only `true` or `false`, because init reads only the boolean
+  `true`. `null` clears the key, as for every key. A string that someone writes into the file by hand leaves the
+  validation off.
+- Limit: `--skip-validate` is read like every other flag of the two commands, so a task text that contains it as a word
+  of its own turns the added validation off. The author decided on 2026-12-26 to keep this, because a rule of its own
+  for one flag would be harder to understand, and a change for all flags is a separate matter of GSD.
+- No change of the contract against the decision of 2026-12-22, and no open question to the maintainer.
+
+## Local CodeRabbit review
+
+Run on 2026-12-26 on `4091f22fa0` with CLI 1.0.0, the pinned version, before and after which the version was checked. The
+CLI replaced itself during the run, so the pin was installed again. The CLI said that the repository is not connected to
+an organization of the account and used the free allowance. It reviewed 43 files.
+
+| Finding                                                                                            | Inside contract? | Disposition                                                                                                                                                                 |
+| -------------------------------------------------------------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Minor: `gsd-tools config-set` in the how-to guide fails, because `gsd-tools` runs the SDK CLI      | yes              | Wrong. The `bin` entry `gsd-tools` of `package.json` is `gsd-core/bin/gsd-tools.cjs`, the repository has no SDK, and the command stored the key in a scratch project        |
+| Unverified: is `gsd-tools` on the path of a user?                                                  | yes              | The same `bin` entry installs it, and other guides show commands in this form                                                                                               |
+| Unverified, twice: do the sections and the steps follow the key, or only the flags of the command? | yes              | They follow the key. Without a flag both init commands return `modes` with `validate` and a manifest with the verification sections, and the real runs below ran the checks |
 
 ## Upstream issue draft
 
@@ -242,12 +284,196 @@ the list-valued keys, and the per-run opt-out that the author required is part o
 so the name in the merged pull request counts, and "How to verify removal" keeps its meaning.
 
 By ADR-0030 (Answer to an approach suggestion) the answer to the decision is the prepared pull request, not a comment.
-Next step: our pull request that implements the decision, through `upstream-contribution`, `writing-for-readers`, the
-reviews of `independent-reviews`, a local CodeRabbit review and the author's approval before publication. Before
-publication, check the overlap with the open pull requests
-[#6653](https://github.com/open-gsd/gsd-core/pull/6653) (stored quick-batch modes; it changes
-`gsd-core/workflows/quick-batch.md` and `src/init.cts`) and
-[#7070](https://github.com/open-gsd/gsd-core/pull/7070) (`src/init.cts`). The record stays `reported` until a GSD
-release ships the setting; then its Removal criteria apply.
+The pull request that implements the decision is
+[open-gsd/gsd-core#7675](https://github.com/open-gsd/gsd-core/pull/7675), which the section "Pull request
+open-gsd/gsd-core#7675" describes. The record stays `reported` until a GSD release ships the setting; then its Removal
+criteria apply.
 
 State at 2026-12-23T02:23Z: #7297 is open, labeled `enhancement` and `approved-enhancement`.
+
+### Pull request open-gsd/gsd-core#7675 (published on 2026-12-26)
+
+The author approved the diff, the contract, the title and the body on 2026-12-26. The branch
+`enhance/7297-quick-validate-default` of the fork aanbrn/gsd-core stands on `next` at
+`37980e4569c08d4f08e54a3e6187c053ea326340`.
+
+| Commit       | Content                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| `f965ef27b1` | The tests, which fail without the change                                                          |
+| `d5c1366e08` | The key, the flag, the rule and both workflows, with the two trailers that explain why these grow |
+| `98f6617014` | The documentation, the help, `CONTEXT.md`, the changeset and the generated files                  |
+| `f0ce9ca81a` | The number of the pull request in the changeset, after the publication                            |
+
+The design in short:
+
+- **One function owns the rule.** `quickRunModes` in `src/init.cts` turns the flags, the key, `--skip-validate` and
+  `--resume` into the modes of a run. Both init commands build their sections from its result, so the rule is not
+  written a second time in a workflow.
+- **The workflows read the result.** Their first step still knows only the flags. After init they take their modes from
+  `modes`, so the banner and the later steps agree with the sections.
+- **The guard of ordinary `/gsd-quick` has an exception for the change.** Row 48 of
+  `tests/gsd-quick-batch-quick-regression.test.cjs` rejects a branch that edits the files of `/gsd-quick` and
+  `/gsd-quick-batch` together. This change has to do that, so the test lists its added and removed lines and the three
+  lines that only gain a token, as it does for earlier changes to both.
+
+The overlap with the open pull requests, read on 2026-12-26:
+
+- [#6653](https://github.com/open-gsd/gsd-core/pull/6653) at `e54d973575` makes a batch store its modes when it is
+  created and use them on every resume. A trial merge conflicts in 19 files, because that branch stands on an older
+  `next`; before the last four commits of `next` it was eight. When #6653 merges first, the rebase passes the result of
+  `quickRunModes` to its stored modes and changes the sentences that say that a resumed batch uses its own flags only.
+- [#7070](https://github.com/open-gsd/gsd-core/pull/7070) at `ab1ec5f59c` changes other functions of `src/init.cts`. Its
+  conflicts come from its own older base and the generated files.
+
+The checks:
+
+- Without the change, 45 test cases in six files fail on the test commit. None fails with it.
+- `npm run lint:ci` passed.
+- The changeset lint and the documentation lint pass with the number of the pull request in the changeset.
+- The full suite in a `node:24` container with `jq`, `GSD_EMITTED_BASE` at the base above, in two halves: 83,669 tests,
+  83,316 passed, 0 failed, 352 skipped. When the halves ran side by side, one test of `tests/stall-leftovers.test.cjs`
+  failed, so its half ran again alone. That test is unstable under load: on the base without the change it passed 642
+  runs of 642 on idle processors and failed 37 of 132 on busy ones. An earlier run, before the last wording fix and
+  without `jq`, failed four cases of three files: two for the missing `jq`, one of the unstable file and one whose cause
+  was not isolated. With `jq` the three files pass, twice each, on the branch and on the base.
+- Real runs in Claude Code with the text of the last commit, in three new projects with the key on: `/gsd-quick` and
+  `/gsd-quick-batch` ran the plan checker and the verifier, and `/gsd-quick --skip-validate` ran neither.
+
+The reviews before publication, every finding with its answer:
+
+- **Fresh agent, facts and code, three rounds.** The findings of the first two are fixed in the commits. The last one, on
+  the rebased branch, found nothing.
+- **Codex, facts and code, three rounds.** Fixed from the last one: the completion step of a batch named `--validate` as
+  the condition for committing `VERIFICATION.md`, and two sentences of the body claimed too much, that a batch takes
+  `--full` and that the guard rejects every other edit. Declined over the rounds:
+  - _A batch without worktrees skips its verification._ The merge step records the commits that the verification step
+    looks for, and it is skipped there. An explicit `--validate` has the same gap, so it is a separate matter of GSD.
+  - _A task text that contains `--skip-validate` turns the validation off._ See the Limit in the Contract.
+  - _`--ws=<name>` is not passed on._ It was a gap of the two commands, and `next` has closed it since.
+  - _The introduction of the table in `docs/CONFIGURATION.md` says that absent keys count as on._ It was wrong for other
+    keys before; the row of the key gives its own default.
+  - _The final checklists of the workflows still say `(--validate)`._ They label the modes for a reader, and the real
+    runs did the checks with the key alone.
+  - _The two how-to guides link to each other and repeat the rule._ That is how the documentation of GSD is laid out.
+  - _The exception for the init line in the guard is redundant._ Wrong: the test fails without it.
+- **Reader passes of the body, a fresh agent and Codex, three rounds.** Accepted: the text says each thing once, the
+  implementation starts with its idea, the three review points name their kind, and #6653 is explained. Kept: the
+  checklist of the template and the list of tests, which the template asks for.
+- **Local CodeRabbit review:** the section above.
+
+The published text, read back on 2026-12-26 and identical:
+
+Title: enhance(#7297): validate quick tasks by default through a project key
+
+````markdown
+## Enhancement PR
+
+---
+
+## Linked Issue
+
+Closes #7297
+
+---
+
+## What this enhancement improves
+
+`/gsd-quick` and `/gsd-quick-batch`: a project can turn on `--validate` once for all its new quick tasks, so nobody has to remember the flag. The setting is off by default.
+
+## Before / After
+
+**Before:** a quick task gets the plan checker and the verifier only when its own command line carries `--validate` or `--full`.
+
+**After:** a project sets one key in `.planning/config.json`:
+
+```json
+{ "workflow": { "quick_validate": true } }
+```
+
+A new flag, `--skip-validate`, turns this default off for one run:
+
+| Command                                   | Runs with               |
+| ----------------------------------------- | ----------------------- |
+| `/gsd-quick "fix the login"`              | validation              |
+| `/gsd-quick --research "fix the login"`   | research and validation |
+| `/gsd-quick --skip-validate "fix a typo"` | neither                 |
+
+`/gsd-quick-batch` works the same way. Two rules decide the remaining cases:
+
+- **An explicit `--validate` wins over `--skip-validate`, and so does the `--full` of `/gsd-quick`.** The new flag removes only what the key adds.
+- **The key does not affect a resume.** As today, a resumed task or batch is validated only when the resume command itself asks for it.
+
+## How it was implemented
+
+Both commands now learn the modes of a run (discuss, research, validate) from one place, the function `quickRunModes` in `src/init.cts`. It combines the flags with the key before the workflow sections are chosen, as ADR-1671 asks. The two init commands return the result in a new field, `modes`, and the workflows read it from there.
+
+`init.quick-batch` now also takes `--resume`, so that it knows when a batch is not new.
+
+Three things to know for the review, a behavior, a test and an open pull request:
+
+- **`--skip-validate` also counts inside the task text.** `/gsd-quick Document the --skip-validate flag` runs without the validation that the key adds. The other flags of the two commands are read the same way, so I kept one rule for all of them. Since this one turns a check off, I can make it stricter if you prefer.
+- **An existing guard has a new exception.** `tests/gsd-quick-batch-quick-regression.test.cjs` keeps work on `/gsd-quick-batch` from changing `/gsd-quick` by accident. This change edits both on purpose, so the test now has an exception for the lines it changes in `/gsd-quick`.
+- **Pull request #6653 is open and changes some of the same lines.** It makes a resumed batch use the modes it was created with, while this change leaves a resume as it is today. Whichever of the two merges second needs a rebase.
+
+## Testing
+
+### How I verified the enhancement works
+
+- **The modes of a run:** `tests/section-manifest-init-facts.test.cjs` runs both init commands with the combinations of the key and the flags, and separately a resume and a workstream with its own config.
+- **The workflows:** `tests/quick-validate-init-lines.process.test.cjs` runs the shell lines of both workflows that call init.
+- **The key:** `tests/config.test.cjs` covers its default and the values that `config-set` takes and refuses.
+- **Real runs in Claude Code**, in a small project with the key on: `/gsd-quick` and `/gsd-quick-batch` ran the plan checker and the verifier, and `/gsd-quick --skip-validate` ran neither.
+
+The full suite passes in a `node:24` container: 83,316 tests passed, none failed, 352 were skipped.
+
+### Platforms tested
+
+- [x] macOS (the test files above)
+- [ ] Windows (including backslash path handling)
+- [x] Linux
+- [ ] N/A (not platform-specific)
+
+### Runtimes tested
+
+- [x] Claude Code
+- [ ] Antigravity
+- [ ] OpenCode
+- [ ] Other: ___
+- [ ] N/A (not runtime-specific)
+
+---
+
+## Scope confirmation
+
+- [x] The implementation matches the scope approved in the linked issue — no additions or removals
+- [ ] If scope changed during implementation, I updated the issue and got re-approval before continuing (it did not change)
+
+---
+
+## Documentation
+
+- [x] Updated the relevant file(s) under `docs/` to reflect this change
+- [x] All `docs/` content added in this PR is written in English
+
+## Checklist
+
+- [x] Issue linked above with `Closes #NNN`
+- [x] Linked issue has the `approved-enhancement` label
+- [x] Changes are scoped to the approved enhancement — nothing extra included
+- [x] All existing tests pass (`npm test`)
+- [x] New or updated tests cover the enhanced behavior
+- [x] `.changeset/` fragment added
+- [x] No unnecessary dependencies added
+
+## Breaking changes
+
+None. The JSON of `init.quick` and `init.quick-batch` gains the field `modes`, and that of `quick-batch parse-args` gains `skip_validate`.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
+What is left:
+
+- The check `Reviewed or maintainer` fails until a maintainer approves the pull request.
+- GSD closes a pull request whose requested changes get no answer for more than five days.
+- When #6653 merges first, this branch needs the rebase described above.
