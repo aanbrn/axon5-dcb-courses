@@ -9,7 +9,7 @@ This skill says how work in open-gsd/gsd-core, the repository of GSD, is done. I
 repository to the `upstream-contribution` skill, which holds the steps for every upstream project, and ADR-0030 says
 when to load it.
 
-Last refresh: 2026-12-26, against `f1a446b1f7ff41eec6b85bd1d95f77cb727ff7c9` of `next` and the reviews up to 2026-12-25.
+Last refresh: 2026-12-26, against `215c72acd52e292e8190ba8d7dc47622b3cb9fd3` of `next` and the reviews up to 2026-12-26.
 
 ## The gates that decide the order of the work
 
@@ -26,7 +26,12 @@ Last refresh: 2026-12-26, against `f1a446b1f7ff41eec6b85bd1d95f77cb727ff7c9` of 
    ([open-gsd/gsd-core#7127](https://github.com/open-gsd/gsd-core/pull/7127#pullrequestreview-6285608359)), and CI does
    not run on one. Rebase onto the `next` of the upstream, not of your fork, and push with `--force-with-lease`, as
    `CONTRIBUTING.md`, section "A conflicted PR runs no CI", says. The rebase changes `HEAD`, so the full test suite has
-   to pass again, and the self-test report of a fix has to name the new commit.
+   to pass again, and the self-test report of a fix has to name the new commit. Until then a review covers the conflict
+   alone, and an approval that the pull request had is taken back: "A conflicting PR is never approved, so the verdict is
+   request-changes and the earlier approval is withdrawn."
+   ([open-gsd/gsd-core#7210](https://github.com/open-gsd/gsd-core/pull/7210#pullrequestreview-6506813128)). Many
+   conflicts are in generated files only. Take either side of those and generate them again (section Checks, "Lint, for
+   every change").
 5. **A silent pull request is closed.** "Closing as stale: the changes requested in the 2026-12-10 review have had no
    reply or new commit for more than 5 days."
    ([open-gsd/gsd-core#7099](https://github.com/open-gsd/gsd-core/pull/7099#issuecomment-7755074174)). When the answer
@@ -85,7 +90,14 @@ npm run lint:ci
 ```
 
 It takes about two minutes. When it reports a generated file as stale, run `npm run regen:derived` and commit what
-changed.
+changed. That command leaves out two generated files
+([open-gsd/gsd-core#7284](https://github.com/open-gsd/gsd-core/pull/7284#pullrequestreview-6512227718)):
+
+- `docs/CLI-SURFACE-MANIFEST.json`, which a changed verb or flag makes stale. Run `npm run build:lib` and
+  `npm run gen:cli-surface-manifest` before `npm run regen:derived`, also after a rebase: the manifest is written from
+  the compiled registry, and `regen:derived` writes `docs/reference/coverage-matrix.md` from the manifest.
+- `tests/fixtures/compact-content-benchmark-baseline.json`, which `npm run lint:ci` does not check either:
+  `node scripts/benchmark-compact-content.cjs --check`, and `--write` when it reports a drift.
 
 ### Changeset and documentation, for every change that a user sees
 
@@ -121,6 +133,14 @@ clone has to lie under the home directory, which colima shares.
 it falls back to the refs `upstream/next`, `origin/next` and `next` of the clone, and when those lag it counts commits
 that are not part of the branch. Reason: UP-0025, whose first container run failed that test because the `next` and
 `origin/next` of the clone pointed at an older commit, and the rerun with the variable passed.
+
+The same gate fails when a workflow or agent file grows and no commit of the branch says why. `CONTRIBUTING.md`, section
+"Editing shipped content", has the commit trailer for it. The test alone takes about a minute and a half, so run it
+before the container:
+
+```bash
+npm run build:lib && GSD_EMITTED_BASE="$BASE" node --test tests/emitted-attribution.test.cjs
+```
 
 ### The open pull request, after every push and every edit of its body
 
