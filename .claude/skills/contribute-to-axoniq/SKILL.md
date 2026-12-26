@@ -22,10 +22,10 @@ Before you plan or change anything, read these in the clone of the target:
 - `docs/_samples/README.md`, for a change to a sample;
 - the neighbouring files of the change, which show on which page or in which package a subject belongs.
 
-These rules win over the plugin of the next section. When a rule names a file that is gone, the tree decides:
-`docs/changes-to-process.md` was removed, but the plugin and `docs/AGENTS.md` still ask to update it. The plugin also
-shows Java samples inline, while Axon keeps them in the `examples` directories of the guide, which `docs/_samples`
-compiles.
+These rules win on the terms of ADR-0030 (part Pull requests), over the plugin of the next section too. When a rule
+names a file that is gone, the tree decides: `docs/changes-to-process.md` was removed, but the plugin and
+`docs/AGENTS.md` still ask to update it. The plugin also shows Java samples inline, while Axon keeps them in the
+`examples` directories of the guide, which `docs/_samples` compiles.
 
 ## Load the official skill
 
@@ -40,6 +40,24 @@ The plugin `axoniq-framework-contribution` (ADR-0014) has one skill for each kin
 
 The skills load only where the plugin is installed. The approval gate of ADR-0030 and the steps of
 `upstream-contribution` win over every step of them that posts, commits or pushes.
+
+## Write an issue
+
+Start an issue from the target's own skill, `.claude/skills/issue-from-notes`, which picks the template and says how to
+fill it. Add what the maintainers judge its priority by:
+
+- **Who hits the problem, when and how often, in an application and not in a unit test.** "an actual **user application
+  example** where you hit this"
+  ([AxonIQ/AxonFramework#5379](https://github.com/AxonIQ/AxonFramework/issues/5379#issuecomment-7477640398)). "details
+  on **when** a user would hit this problem"
+  ([AxonIQ/AxonFramework#5379](https://github.com/AxonIQ/AxonFramework/issues/5379#issuecomment-7478500009)).
+- **A workaround, even when it weakens the case.** "Given the extremely easy work around and the slim scope, I have
+  marked this as a prio 4."
+  ([AxonIQ/AxonFramework#5421](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8026038696)).
+
+Give every section of the template its own material instead of explaining everything in the description. In an
+enhancement request the steps that show the problem stand under Current Behaviour and the options under Wanted Behaviour
+(author decision of 2026-12-26).
 
 ## The CLA
 
@@ -156,8 +174,10 @@ The inspection step of `upstream-contribution` takes the profile `.idea/inspecti
   ([AxonIQ/AxonFramework#5302](https://github.com/AxonIQ/AxonFramework/pull/5302#discussion_r5010211237)). "Why decide
   to break behavior" ([AxonIQ/AxonFramework#5332](https://github.com/AxonIQ/AxonFramework/pull/5332#discussion_r4978339724)).
 
-## Never touch the release notes
+## Leave the release notes to the maintainers
 
 Leave `docs/reference-guide/modules/release-notes/` and `.github/release-notes.yml` alone, even when the review skill of
-the plugin or a rule asks for them, because the maintainers write them (author decision of 2026-12-24 on
-AxonIQ/AxonFramework#5392). Name a change of behaviour in the pull request body instead.
+the plugin asks for a change there. In practice the maintainers write the release notes themselves, mostly in a pull
+request of their own for each release, such as
+[AxonIQ/AxonFramework#5389](https://github.com/AxonIQ/AxonFramework/pull/5389). Name a change of behaviour in the pull
+request body instead, and add a line to the release notes only when a maintainer asks for it.
