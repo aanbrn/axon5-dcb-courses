@@ -399,7 +399,7 @@ val functionalTestLaneClasses: List<List<String>> =
             "ExecutableOnPathFunctionalTest",
             "DaemonJvmCheckFunctionalTest",
             "PrTemplateCheckFunctionalTest",
-            "QodanaProfileCheckFunctionalTest",
+            "QodanaConfigurationCheckFunctionalTest",
             "ToolingTableCheckFunctionalTest",
         ),
         listOf(

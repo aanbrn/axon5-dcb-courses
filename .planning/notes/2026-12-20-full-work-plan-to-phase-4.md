@@ -342,11 +342,12 @@ in the root package.
   `backend/architecture-rules/build.gradle.kts`).
 - Depends on E4 (parseSecurely), E1 (ClaudeSettingsGovernanceCheckHooks test). Label. Qodana. ~1.3M.
 
-**E6. Quick: Derive the Qodana module directories from the settings project list**
+**E6. Quick: Derive the Qodana module directories from the settings project list** — done on 2026-12-26: quick task
+261226-isz
 
-- Files: `qodana.yaml`, `courses.governance.gradle.kts:201-251`, `QodanaProfileCheck.kt` → `QodanaConfigurationCheck`,
-  its functional test, callers of the task name. Depends on E5 (same plugin file). Before G12, so the module split edits
-  one list. Size M. Label. Qodana. ~0.6M.
+- Files: `qodana.yaml`, `courses.governance.gradle.kts`, `QodanaConfigurationCheck.kt`, its functional test, callers of
+  the task name. Depends on E5 (same plugin file). The check takes the directories from the build, so the module split
+  of G12 edits only `qodana.yaml`. Size M. Label. Qodana. ~0.6M.
 
 **E7. Quick: Make checkUpstreamRecords the one owner of the upstream marker rule**
 
@@ -392,7 +393,8 @@ in the root package.
 
 - Files: new `TaskReports.kt` and about 15 task classes across all build-logic packages; last among build-logic code
   because it touches every check. The todo misses five tasks that write a report the same way: `StaleSuppressionCheck`,
-  `QodanaProfileCheck`, `DaemonJvmConsistencyCheck`, `VerifyFormatterBinary` and `VerifyNodeVersion`. Depends on E4-E11. Size S (wide). Label. Qodana. ~0.6M.
+  `QodanaConfigurationCheck`, `DaemonJvmConsistencyCheck`, `VerifyFormatterBinary` and `VerifyNodeVersion`.
+  Depends on E4-E11. Size S (wide). Label. Qodana. ~0.6M.
 
 **E13. Quick (2 todos, same scripts): Reduce scripts/doctor.sh and remove the shellcheck disables**
 

@@ -32,7 +32,7 @@ import org.gradle.api.tasks.TaskAction
  * a fixed-shape line reader instead of a YAML library.
  */
 @CacheableTask
-abstract class QodanaProfileCheck : DefaultTask() {
+abstract class QodanaConfigurationCheck : DefaultTask() {
 
     /** The committed profile, `.qodana/profiles/courses.xml`. */
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val profileFile: ConfigurableFileCollection
@@ -72,7 +72,7 @@ abstract class QodanaProfileCheck : DefaultTask() {
     /** The file the verified policy summary is written to. */
     @get:OutputFile abstract val report: RegularFileProperty
 
-    /** Compares both files with the policy and fails with every difference. */
+    /** Compares the three files with the policy and fails with every difference. */
     @TaskAction
     fun check() {
         val profileRoot = parseSecurely(existing(profileFile, PROFILE_PATH), PROFILE_PATH)
@@ -106,8 +106,9 @@ abstract class QodanaProfileCheck : DefaultTask() {
         problems.forEach { appendLine("  $it") }
         appendLine()
         append(
-            "The allowed deviations are declared in courses.governance.gradle.kts and explained in ADR-0018; " +
-                "change them deliberately in the same pull request (governed paths).",
+            "The policy is declared in courses.governance.gradle.kts and explained in ADR-0018; change it " +
+                "deliberately in the same pull request (governed paths). The build directories that the exclude list " +
+                "must cover follow the projects of the build.",
         )
     }
 }
