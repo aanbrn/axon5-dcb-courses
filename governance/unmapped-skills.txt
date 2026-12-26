@@ -47,8 +47,8 @@ handle-incoming-pull-request
 # and the Codex run itself, so no GSD agent starts them.
 independent-reviews
 
-# The main session waits for a pull request, reruns governance after the author's label and watches main after the
-# merge, and only with the author's approval of each merge. No GSD agent merges a pull request.
+# The main session waits for a pull request, checks the governance run that counts and watches main after the merge, and
+# only with the author's approval of each merge. No GSD agent merges a pull request.
 merge-pull-request
 
 # It holds how the orchestrating session runs GSD workflows and dispatches agents. An agent that it dispatches runs no
