@@ -13,7 +13,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/issues/5421",
   ]
 reported: "2026-11-23"
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -3615,3 +3615,19 @@ The answer to `smcvb` on #5421 must carry two findings that the published texts 
 A side finding is a todo of its own: `KotlinReflectPropertyAccessStrategy` throws `NullPointerException` for a Java
 class instead of returning `null`, so `idProperty` on Java commands may fail when the Kotlin extension is on the
 classpath; it is checked end to end before any report.
+
+### Review of AxonIQ/AxonFramework#5387 before its rework (2026-12-26)
+
+The pull request was reviewed at `241723f188` by the rules of the skill `contribute-to-axoniq`. Nothing was changed or
+published, because the move to the `protected` hook in core, once #5392 has merged, replaces most of the code. The rework
+takes these findings in:
+
+- **It drifts from core once #5392 merges.** A probe with both branches merged showed two differences: the Kotlin
+  resolver reads a tagged property twice, so a property that changes its value gives two tags, and an `Iterable` that can
+  be traversed only once fails with a `KotlinTagResolutionException` when it has two keys. The hook removes both.
+- **It rejects what core tags:** enum entries and `@JvmExposeBoxed` getters.
+- **It is large.** About 158 lines of code, where the hook needs about 40.
+- **Its texts are long.** The guide section has about 540 words with 20 AsciiDoc lines over 120 characters, and the
+  description about 680 words. Both are rewritten together with the code.
+
+Its 44 tests pass, and the build of the guide reports no error on the pages of the pull request.
