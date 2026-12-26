@@ -146,9 +146,10 @@ and JSON form), which keeps the shared result shape of D-17 and the public API.
 
 ### The guard and the IDE
 
-`checkQodanaConfiguration` (part of `check`) parses both files with an XXE-hardened DOM parser and fails on
-any other tool, attribute, option, entry point or wildcard, with a DOCTYPE, or with a missing file. The policy is written
-in the governed `courses.governance.gradle.kts`. To use the profile in IntelliJ IDEA without committing `.idea/`, import it
+`checkQodanaConfiguration` (part of `check`) parses the profile and the entry-point list with an XXE-hardened DOM parser
+and fails on any other tool, attribute, option, entry point or wildcard, with a DOCTYPE, or with a missing file. It also
+checks the `exclude` list of `qodana.yaml` (amendment of 2026-11-28). The policy is written in the governed
+`courses.governance.gradle.kts`. To use the profile in IntelliJ IDEA without committing `.idea/`, import it
 (Settings | Editor | Inspections | Import Profile...) and select `courses`; the IDE needs no entry-point configuration
 because its bundled Spring plugin and the Axon Framework plugin already apply.
 

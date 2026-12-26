@@ -22,7 +22,7 @@ failThreshold: 0
 runPromoInspections: false
 
 # checkQodanaConfiguration pins this list (ADR-0018) and takes the build directories that it expects from the
-# projects of the build. Only directory prefixes work, because globs match nothing in this Qodana CLI.
+# projects and the included builds. Only directory prefixes work, because globs match nothing in this Qodana CLI.
 exclude:
   # Build output and Gradle-generated Kotlin DSL accessors (240 findings, none in our code). A new
   # module adds its build directory here. The gate fails closed: a missing entry shows up as findings

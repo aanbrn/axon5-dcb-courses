@@ -27,7 +27,7 @@ class QodanaConfigurationCheckFunctionalTest {
     private val config = "qodana.yaml"
     private val settings = "settings.gradle.kts"
 
-    /** Copies the three committed files into the fixture, so each test mutates the real files. */
+    /** Copies the three committed files into the fixture, `qodana.yaml` with the exclude list of [copyConfig]. */
     private fun committedFiles() {
         fixture.copyFromRepo(profile)
         fixture.copyFromRepo(entryPoints)
@@ -420,7 +420,7 @@ class QodanaConfigurationCheckFunctionalTest {
     }
 
     @Test
-    fun `a new included build fails and names its build and cache directories`() {
+    fun `a new included build fails until qodana yaml lists its build and cache directories`() {
         committedFiles()
         fixture.file("tools/settings.gradle.kts", GradleFixture.HEADER + "\n")
         extendSettings(
@@ -435,6 +435,11 @@ class QodanaConfigurationCheckFunctionalTest {
         output shouldContain "exclude `All` must cover `tools/build`"
         output shouldContain "exclude `All` must cover `tools/.gradle`"
         output shouldContain "exclude `All` must cover `tools/.kotlin`"
+
+        val listed = listOf("build", "tools/build", "tools/.gradle", "tools/.kotlin")
+        mutate(config, "      - build\n", listed.joinToString("") { "      - $it\n" })
+        fixture.run("checkQodanaConfiguration").task(":checkQodanaConfiguration")?.outcome shouldBeIn
+            GradleFixture.PASSED
     }
 
     @Test
