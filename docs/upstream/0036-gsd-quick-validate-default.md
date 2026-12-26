@@ -378,8 +378,9 @@ The reviews after publication, on the last commit and the sentence of the body a
   gap. `CONTRIBUTING.md` of gsd-core allows such a test on workflow text.
 - **Fresh agent and Codex on that test, one round.** Fixed: the test did not notice swapped values, and the new sentence
   of the body claimed that the key would have no effect at all without the instruction. Declined: the test does not
-  notice when the line that normalizes `$FULL_MODE` goes. The agent called it optional, and the test guards the reading
-  of the modes from `init`, not every line of the workflow.
+  notice when the sentence of the same paragraph that normalizes `$FULL_MODE` goes. The agent rated the finding low and
+  warned that pinning more prose makes a test brittle, and the test guards the reading of the modes from `init`, not
+  every sentence of the workflow.
 
 The published text, read back on 2026-12-26 and identical except for the padding of a table. The rebase changed only the
 numbers of the full suite in it:
