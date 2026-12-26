@@ -57,18 +57,6 @@ pin_value() {
   sed -n "s/^${key}=//p" "${file}"
 }
 
-# Prints the SHA-256 of a file with whichever of sha256sum and shasum exists.
-sha256_of() {
-  if command -v sha256sum >/dev/null; then
-    sha256sum "$1" | cut -d' ' -f1
-  elif command -v shasum >/dev/null; then
-    shasum -a 256 "$1" | cut -d' ' -f1
-  else
-    echo "qodana: neither sha256sum nor shasum is on PATH" >&2
-    exit 1
-  fi
-}
-
 # Makes the engine hold the image given as the first argument, which the caller has checked against LINTER_PATTERN. An
 # image that is already there is not pulled. Otherwise `docker pull` runs under `timeout` for at most the number of
 # seconds given as the second argument, and one more time at once when that attempt fails or runs out of time. Two
@@ -102,6 +90,8 @@ ensure_image() {
 }
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=/dev/null
+source "${root}/scripts/lib/sha256.sh"
 work_dir="${QODANA_WORK_DIR:-${XDG_CACHE_HOME:-${HOME}/.cache}/axon5-dcb-courses/qodana}"
 
 if [[ $# -gt 1 ]]; then
@@ -155,6 +145,10 @@ if ! [[ "${schema_source}" =~ ${SCHEMA_SOURCE_PATTERN} ]]; then
 fi
 if ! [[ "${schema_sha256}" =~ ${SHA256_PATTERN} ]]; then
   echo "qodana: the sha256 in ${SCHEMA_PIN} must be 64 lower-case hexadecimal characters" >&2
+  exit 1
+fi
+if ! find_sha256_command; then
+  echo "qodana: neither sha256sum nor shasum is on PATH" >&2
   exit 1
 fi
 schema_actual_sha256="$(sha256_of "${project_dir}/${SCHEMA_COPY}")"

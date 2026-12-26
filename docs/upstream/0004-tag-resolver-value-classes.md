@@ -89,22 +89,22 @@ An `axon-kotlin` release that contains the Kotlin-aware tag resolver of the merg
 annotated value-class property with the `toString()` of the value class. Since the maintainer reply of 2026-12-07 the
 upstream direction is an opt-in resolver in the Kotlin extension, prepared as `AnnotationBasedKotlinTagResolver`, that
 neither the Kotlin extension nor the Spring Boot starter registers, because tags are stored with the events; this
-repository registers it itself. Only the payload tagging of `KotlinTagResolver` becomes removable: its idempotency tag
-(D-10) is this repository's own logic and stays, as a decorator of the upstream resolver. The release notes or the
-resolver in the release show it. On 2026-12-08 the issue is assigned to the author and sits on milestone "Release
-5.5.0" (due 2027-01-14); which release carries the resolver depends on when the pull request merges.
+repository registers it itself, in place of `KotlinTagResolver`, which then goes as a whole. The idempotency tag (D-10)
+is not part of the workaround: `IdempotencyTagResolver` decorates whichever resolver is registered and stays as it is.
+The release notes or the resolver in the release show it. On 2026-12-08 the issue is assigned to the author and sits on
+milestone "Release 5.5.0" (due 2027-01-14); which release carries the resolver depends on when the pull request merges.
 
 ## How to verify removal
 
-With the new release, let `KotlinTagResolver` take its payload tags from the upstream resolver and add only the
-idempotency tag, then run the `KotlinTagResolverTest`. The tests of the TypeID tags pass with the upstream resolver,
-and both null tests must pass as well: the upstream resolver yields no tag for a tagged property whose value is null
-and for a nullable value-class property that holds null. A release whose resolver throws or emits a tag for either null
-case does not meet the removal criteria yet. The test `Axon's own resolver tags the raw UUID...` is no signal, because
-the opt-in resolver leaves `AnnotationBasedTagResolver` unchanged; it keeps passing and then shows why the upstream
-resolver is registered. Then delete the payload code of `KotlinTagResolver` and both markers, and run
-`mise x -- ./gradlew :command-service:integrationTest`: the capture and conflict tests still see their events through
-criteria built from the TypeIDs.
+With the new release, let `KotlinTagResolverTest` and `EventTagsTest` create the upstream resolver instead of
+`KotlinTagResolver`, and run them. The tests of the TypeID tags pass with the upstream resolver, and both null tests
+must pass as well: the upstream resolver yields no tag for a tagged property whose value is null and for a nullable
+value-class property that holds null. A release whose resolver throws or emits a tag for either null case does not meet
+the removal criteria yet. The test `Axon's own resolver tags the raw UUID...` is no signal, because the opt-in resolver
+leaves `AnnotationBasedTagResolver` unchanged; it keeps passing and then shows why the upstream resolver is registered.
+Then register the upstream resolver in `CommandServiceConfigurationEnhancer`, delete `KotlinTagResolver`, both markers
+and the class pattern in `CoverageTiers`, and run `mise x -- ./gradlew :command-service:integrationTest`: the capture
+and conflict tests still see their events through criteria built from the TypeIDs.
 
 ## Prior reports
 

@@ -5,24 +5,11 @@
 # when any check fails, and changes nothing: no install, update, start, pull or write. The fix lines are
 # suggestions for you.
 #
-# Which checks live where (D-48, one implementation per check):
-#   - This script runs only what must work before Gradle can start (mise and its tools, a Java runtime
-#     for the Gradle wrapper, the Docker engine and its image store) and what Gradle does not own: the
-#     Testcontainers settings, the pinned GSD installation (AIDEV-07), the global GSD defaults, the project
-#     GSD capabilities (each source under governance/gsd-capabilities is installed and active for this
-#     checkout), the MCP servers, the Platform token, colima, the Claude Code version, the project's Claude Code plugins (each
-#     one enabled in `.claude/settings.json` has an install for this clone), the Codex CLI while
-#     `review.default_reviewers` names it, and the git version the governance
-#     hooks need.
-#   - Everything else runs as `./gradlew doctor`: the Node major (verifyNodeVersion), the formatter
-#     binaries (verifyShfmt, verifyTaplo), the daemon JVM criteria (checkDaemonJvm) and Testcontainers
-#     connectivity (testcontainersProbe). The last check below runs it, so each failure carries the
-#     fix hint of the task that found it.
+# This script runs only what must work before Gradle can start and what Gradle does not own. The rest runs as
+# `./gradlew doctor`, the last check, so each failure carries the fix hint of the task that found it.
 #
 # Usage: doctor.sh [--ci] [--help]
-#   --ci    skip the checks that only make sense on a developer machine (gsd, gsd-defaults,
-#           gsd-capabilities, mcp, platform-token, colima, claude-code, claude-plugins, codex and git); CI runs
-#           this mode
+#   --ci    report the checks that only make sense on a developer machine as skip; CI runs this mode
 #   --help  print this text
 # Environment (for the shell tests): DOCTOR_ROOT is the repository root (default: the parent of
 # this script's directory), DOCTOR_SKIP_GRADLE=1 skips the delegation to Gradle.
@@ -37,10 +24,9 @@ readonly SCRIPT_DIR
 ROOT=${DOCTOR_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}
 readonly ROOT
 
-# The GSD installation facts and the lookup of the main checkout's root, loaded from beside this script, never from ROOT.
-# Each file is tested first, because bash 3.2 under set -e ends the script inside `source` when it cannot open the file,
-# before the message below.
-for library in gsd.sh main-checkout.sh; do
+# The shared libraries, loaded from beside this script, never from ROOT. Each file is tested first, because bash 3.2
+# under set -e ends the script inside `source` when it cannot open the file, before the message below.
+for library in gsd.sh main-checkout.sh sha256.sh; do
   # shellcheck source=/dev/null
   if [[ ! -f $SCRIPT_DIR/lib/$library || ! -r $SCRIPT_DIR/lib/$library ]] || ! source "$SCRIPT_DIR/lib/$library"; then
     echo "doctor.sh: cannot load scripts/lib/$library" >&2
@@ -61,7 +47,7 @@ COUNT_FAIL=0
 COUNT_SKIP=0
 
 usage() {
-  sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed -e '$d' -e '1d' -e 's/^# \{0,1\}//'
+  sed -n -f "$SCRIPT_DIR/lib/usage.sed" "${BASH_SOURCE[0]}"
 }
 
 # report <ok|warn|fail|skip> <check> <detail> [fix...]
@@ -87,6 +73,12 @@ report() {
 
 has() {
   command -v "$1" >/dev/null 2>&1
+}
+
+# version_at_least <version> <minimum>: succeeds when the version is the minimum or newer. `sort -V` compares number by
+# number, so 29.10.0 is newer than 29.9.0.
+version_at_least() {
+  [[ $(printf '%s\n%s\n' "$2" "$1" | sort -V | sed -n 1p) == "$2" ]]
 }
 
 # local_only <check>: in --ci mode reports skip for a check that only makes sense on a developer machine and succeeds,
@@ -117,7 +109,7 @@ check_mise() {
       "install mise (brew install mise, or https://mise.jdx.dev/getting-started.html), then run: mise install"
     return
   fi
-  local minimum installed lowest
+  local minimum installed
   # A missing mise.toml is restored from git; one that exists but cannot be read keeps its content and needs its mode
   # changed. The first sed fails on either, which pipefail would turn into the end of the run.
   if [[ ! -e $ROOT/mise.toml ]]; then
@@ -140,8 +132,7 @@ check_mise() {
     report ok mise "$installed (mise.toml sets no min_version)"
     return
   fi
-  lowest=$(printf '%s\n%s\n' "$minimum" "$installed" | sort -V | sed -n 1p)
-  if [[ $lowest == "$minimum" ]]; then
+  if version_at_least "$installed" "$minimum"; then
     report ok mise "$installed satisfies min_version $minimum"
   else
     report fail mise "$installed is older than min_version $minimum from mise.toml" \
@@ -166,13 +157,12 @@ check_tools() {
     return
   fi
   # The tool list must be an object whose values are arrays of objects, or the program below cannot run on it.
-  # shellcheck disable=SC2016 # a jq program, not shell
   if ! total=$("$jq" -r 'if type == "object" and all(.[]; type == "array" and all(.[]; type == "object"))
     then [.[][]] | length else error("not a tool list") end' <<<"$json" 2>/dev/null) ||
     ! missing=$("$jq" -r '
-      to_entries[] | .key as $tool | .value[]
-      | select(((.installed // false) and (.active // false)) | not)
-      | "\($tool)@\(.requested_version // .version // "?")"' <<<"$json" 2>/dev/null | paste -sd, - | sed 's/,/, /g'); then
+      to_entries[] | "\(.key)@" + (.value[]
+        | select(((.installed // false) and (.active // false)) | not)
+        | "\(.requested_version // .version // "?")")' <<<"$json" 2>/dev/null | paste -sd, - | sed 's/,/, /g'); then
     report fail tools "cannot read the tool list that 'mise ls --current --json' printed (not a JSON object of tool lists)" \
       "mise install" \
       "if the output is still not a JSON object of tool lists: brew upgrade mise, or: mise self-update"
@@ -260,31 +250,31 @@ check_image_store() {
     report skip image-store "the engine does not answer, see the docker check"
     return
   fi
-  local driver status version=$DOCKER_SERVER_VERSION core lowest
+  local driver status version=$DOCKER_SERVER_VERSION core
   driver=$(docker_field Driver)
   status=$(docker info --format '{{json .DriverStatus}}' 2>/dev/null || true)
   if [[ $driver != overlayfs && $status != *io.containerd.snapshotter* ]]; then
     report ok image-store "the classic image store is active on Docker $version (driver ${driver:-unknown})"
     return
   fi
+  local -a fixes=(
+    "upgrade the Docker engine to $CONTAINERD_STORE_MIN_DOCKER or newer (docker version shows it), see docs/tooling.md"
+    "or use the classic image store, colima: colima stop && colima start --edit, then set docker.features.containerd-snapshotter: false"
+    "or use the classic image store, Docker Desktop: Settings > General, turn off 'Use containerd for pulling and storing images'"
+  )
   core=${version%%[-+]*}
   if [[ ! $core =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     report warn image-store \
       "the containerd image store is active on Docker '$version', a version that cannot be compared with its minimum $CONTAINERD_STORE_MIN_DOCKER" \
-      "upgrade the Docker engine to $CONTAINERD_STORE_MIN_DOCKER or newer (docker version shows it), see docs/tooling.md" \
-      "or use the classic image store, colima: colima stop && colima start --edit, then set docker.features.containerd-snapshotter: false" \
-      "or use the classic image store, Docker Desktop: Settings > General, turn off 'Use containerd for pulling and storing images'"
+      "${fixes[@]}"
     return
   fi
-  lowest=$(printf '%s\n%s\n' "$CONTAINERD_STORE_MIN_DOCKER" "$core" | sort -V | sed -n 1p)
-  if [[ $lowest == "$CONTAINERD_STORE_MIN_DOCKER" ]]; then
+  if version_at_least "$core" "$CONTAINERD_STORE_MIN_DOCKER"; then
     report ok image-store "the containerd image store is active on Docker $version (driver ${driver:-unknown}), which meets its minimum $CONTAINERD_STORE_MIN_DOCKER"
   else
     report warn image-store \
       "the containerd image store is active on Docker $version, which is older than $CONTAINERD_STORE_MIN_DOCKER and cannot export the Paketo noble run image (UP-0012)" \
-      "upgrade the Docker engine to $CONTAINERD_STORE_MIN_DOCKER or newer (docker version shows it), see docs/tooling.md" \
-      "or use the classic image store, colima: colima stop && colima start --edit, then set docker.features.containerd-snapshotter: false" \
-      "or use the classic image store, Docker Desktop: Settings > General, turn off 'Use containerd for pulling and storing images'"
+      "${fixes[@]}"
   fi
 }
 
@@ -419,12 +409,7 @@ check_gsd() {
     report fail gsd "jq is needed to read the GSD manifest and is not installed" "mise install"
     return
   fi
-  local -a hasher
-  if has sha256sum; then
-    hasher=(sha256sum)
-  elif has shasum; then
-    hasher=(shasum -a 256)
-  else
+  if ! find_sha256_command; then
     report fail gsd "neither sha256sum nor shasum is installed, so the files cannot be verified" "install coreutils or perl"
     return
   fi
@@ -448,7 +433,7 @@ check_gsd() {
   actual=$(cd "$claude" && "$jq" -r '.files | keys[]' "$manifest" |
     while IFS= read -r path; do
       if [[ -f $path ]]; then printf '%s\0' "$path"; fi
-    done | xargs -0 "${hasher[@]}" 2>/dev/null || true)
+    done | xargs -0 "${SHA256_COMMAND[@]}" 2>/dev/null || true)
   problems=$(awk '
     function path_of(line) { return substr(line, index(line, "  ") + 2) }
     function hash_of(line) { return substr(line, 1, index(line, "  ") - 1) }
@@ -642,18 +627,16 @@ check_mcp() {
   # binary to resolve. `none` is a server with a url and no command, `missing` one with neither. No field is ever empty,
   # because `read` with a tab as separator would drop an empty field and shift the ones behind it; a server that has
   # nothing to resolve gets `-` as its binary, and the url never leaves jq.
-  # shellcheck disable=SC2016 # a jq program, not shell
   if ! servers=$("$jq" -r '
     def text: if type == "string" and . != "" then . else null end;
     if type == "object" and ((.mcpServers // {}) | type == "object" and all(.[]; type == "object")) then
       .mcpServers // {} | to_entries[]
-      | ((.value.args // []) | if type == "array" then . else [] end) as $args
-      | (.value.command | text) as $command
-      | (.key | text // "(unnamed)") as $name
-      | if $command == null then (if (.value.url | text) != null then ["none", $name, "-"] else ["missing", $name, "-"] end)
-        elif $command == "mise" and ($args[0] == "x" or $args[0] == "exec") and $args[1] == "--"
-            and ($args[2] | text) != null then ["mise", $name, $args[2]]
-        else ["path", $name, $command] end | @tsv
+      | .key |= (text // "(unnamed)")
+      | .value.args |= (if type == "array" then . else [] end)
+      | if (.value.command | text) == null then [(if (.value.url | text) == null then "missing" else "none" end), .key, "-"]
+        elif .value.command == "mise" and (.value.args[0] == "x" or .value.args[0] == "exec")
+            and .value.args[1] == "--" and (.value.args[2] | text) != null then ["mise", .key, .value.args[2]]
+        else ["path", .key, .value.command] end | @tsv
     else error("not MCP server configuration") end' "$file" 2>/dev/null); then
     report warn mcp ".mcp.json cannot be read as MCP server configuration (not JSON, or not an object of server objects)" \
       "repair .mcp.json, or restore the committed version: git restore .mcp.json"
@@ -743,14 +726,13 @@ check_claude_code() {
     report warn claude-code "the claude CLI is not on PATH" "brew install --cask claude-code@latest"
     return
   fi
-  local installed lowest
+  local installed
   installed=$(claude --version 2>/dev/null | awk 'NR == 1 { print $1 }') || installed=''
   if [[ -z $installed ]]; then
     report warn claude-code "cannot read the version from 'claude --version'" "brew upgrade --cask claude-code@latest"
     return
   fi
-  lowest=$(printf '%s\n%s\n' "$CLAUDE_CODE_MIN_VERSION" "$installed" | sort -V | sed -n 1p)
-  if [[ $lowest == "$CLAUDE_CODE_MIN_VERSION" ]]; then
+  if version_at_least "$installed" "$CLAUDE_CODE_MIN_VERSION"; then
     report ok claude-code "$installed meets the minimum $CLAUDE_CODE_MIN_VERSION for marketplaces pinned by commit SHA"
   else
     report warn claude-code "$installed is older than $CLAUDE_CODE_MIN_VERSION, which marketplaces pinned by commit SHA need" \
@@ -884,7 +866,6 @@ check_codex() {
     return
   fi
   local names
-  # shellcheck disable=SC2016 # no shell variable in the jq program
   if ! names=$("$jq" -r '(.review.default_reviewers // []) | if type == "array" then any(.[]; . == "codex") else false end' \
     "$config" 2>/dev/null); then
     report warn codex ".planning/config.json cannot be read as JSON, so the default reviewers are unknown" \
@@ -926,7 +907,7 @@ check_git() {
       "brew install git (or install git with your package manager), then check that it comes first on PATH"
     return
   fi
-  local installed lowest
+  local installed
   installed=$(git --version 2>/dev/null | awk 'NR == 1 && $1 == "git" && $2 == "version" { print $3 }') || installed=''
   if [[ ! $installed =~ ^[0-9]+\.[0-9]+ ]]; then
     report fail git "cannot read the version from 'git --version'" \
@@ -934,8 +915,7 @@ check_git() {
       "xcode-select --install (on macOS, /usr/bin/git is a stub until the Xcode Command Line Tools are installed)"
     return
   fi
-  lowest=$(printf '%s\n%s\n' "$GIT_MIN_VERSION" "$installed" | sort -V | sed -n 1p)
-  if [[ $lowest == "$GIT_MIN_VERSION" ]]; then
+  if version_at_least "$installed" "$GIT_MIN_VERSION"; then
     report ok git "$installed meets the minimum $GIT_MIN_VERSION that the governance hooks need"
   else
     report fail git "$installed is older than $GIT_MIN_VERSION, which the governance hooks need (ADR-0015)" \

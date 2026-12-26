@@ -40,7 +40,7 @@ make_env() {
   local dir=$1
   mkdir -p "$dir/repo/scripts/lib" "$dir/home" "$dir/bin"
   cp "$DOCTOR" "$dir/repo/scripts/doctor.sh"
-  cp "$SCRIPT_DIR/lib/gsd.sh" "$SCRIPT_DIR/lib/main-checkout.sh" "$dir/repo/scripts/lib/"
+  cp "$SCRIPT_DIR"/lib/* "$dir/repo/scripts/lib/"
   printf 'min_version = "2026.11.11"\n\n[tools]\njq = "1.8.2"\nshfmt = "3.14.1"\n' >"$dir/repo/mise.toml"
   printf '%s\n' "$HEALTHY_TOOLS" >"$dir/mise-tools.json"
 
@@ -250,12 +250,12 @@ write_manifest() {
 # empty but for HOME, PATH and what the script is told, so nothing of the machine's setup influences a case.
 # Set EXTRA_ENV to a space-separated list of NAME=value pairs to add to it.
 run_doctor() {
-  local dir=$1
+  local dir=$1 extra
   shift
+  read -r -a extra <<<"${EXTRA_ENV:-}"
   CODE=0
-  # shellcheck disable=SC2086 # EXTRA_ENV is a word list of NAME=value pairs on purpose
   OUT=$(env -i HOME="$dir/home" PATH="$dir/bin:$SYSBIN" FAKE_DIR="$dir" DOCTOR_ROOT="$dir/repo" \
-    DOCTOR_SKIP_GRADLE=1 ${EXTRA_ENV:-} "$BASH_BIN" "$dir/repo/scripts/doctor.sh" "$@" 2>&1) || CODE=$?
+    DOCTOR_SKIP_GRADLE=1 ${extra[@]+"${extra[@]}"} "$BASH_BIN" "$dir/repo/scripts/doctor.sh" "$@" 2>&1) || CODE=$?
 }
 
 pass() {
@@ -304,6 +304,13 @@ fresh() {
   ENV="$TMP/env$n"
   make_env "$ENV"
   EXTRA_ENV=''
+}
+
+# without_tools <name>...: the next run of the case finds none of these real tools on its PATH.
+without_tools() {
+  cp -R "$SYSBIN" "$ENV/tools"
+  (cd "$ENV/tools" && rm -f "$@")
+  EXTRA_ENV="PATH=$ENV/bin:$ENV/tools"
 }
 
 # make_unreadable <file>: sets the mode of the file to 000. Succeeds only when that really makes it unreadable: root
@@ -400,6 +407,13 @@ run_doctor "$ENV"
 assert_code "tool not installed" 1
 assert_out "tool not installed" "^fail  tools: not installed or not active: taplo@0\\.10\\.0"
 assert_out "tool not installed" "^      fix: mise install"
+
+# Every release of a tool is judged alone, and one without any version prints a question mark.
+fresh
+printf '%s\n' '{"jq": [{"version": "1.8.2", "installed": true, "active": true}, {"version": "1.7.1", "installed": true}],
+  "taplo": [{"requested_version": "latest", "version": "0.10.0"}, {}]}' >"$ENV/mise-tools.json"
+run_doctor "$ENV"
+assert_out "several releases of a tool" "^fail  tools: not installed or not active: jq@1\\.7\\.1, taplo@latest, taplo@\\?$"
 
 fresh
 touch "$ENV/mise-version-fails"
@@ -715,7 +729,7 @@ assert_code "pin of two lines" 1
 assert_out "pin of two lines" "^fail  gsd: governance/gsd-version must hold one version such as 1\\.2\\.3"
 
 # A copy of doctor.sh that lacks one of its libraries never goes on without it.
-for library in gsd.sh main-checkout.sh; do
+for library in gsd.sh main-checkout.sh sha256.sh; do
   fresh
   rm "$ENV/repo/scripts/lib/$library"
   run_doctor "$ENV"
@@ -747,6 +761,21 @@ for content in '{' '[]' '{"version": "1.22.0"}' '{"version": "1.22.0", "files": 
   assert_no_out "unreadable manifest [$content]" "jq: "
   assert_no_out "unreadable manifest [$content]" "^fail  gsd: (unexpected|missing|modified)"
 done
+
+# Either hasher is enough, and without one the files cannot be verified.
+for hasher in sha256sum shasum; do
+  fresh
+  without_tools "$hasher"
+  run_doctor "$ENV"
+  assert_out "no $hasher" "^ok  gsd: version 1\\.22\\.0, 3 files match the manifest"
+done
+fresh
+without_tools sha256sum shasum
+run_doctor "$ENV"
+assert_code "no hasher" 1
+assert_out "no hasher" "^fail  gsd: neither sha256sum nor shasum is installed, so the files cannot be verified$"
+assert_out "no hasher" "^      fix: install coreutils or perl$"
+assert_out "no hasher" "^summary: "
 
 # A pin that cannot be read is a failure with a fix (skipped where root reads a mode-000 file).
 fresh
@@ -849,6 +878,15 @@ fresh
 printf '{"mcpServers": {"plain": {"command": "no-such-server-binary"}}}\n' >"$ENV/repo/.mcp.json"
 run_doctor "$ENV"
 assert_out "unresolved stdio binary" "^warn  mcp: .*plain \\(no-such-server-binary\\)"
+
+# `mise exec --` resolves like `mise x --`, arguments that are no list are ignored, and a server without a name still
+# shows up.
+fresh
+printf '{"mcpServers": {"": {"command": "mise", "args": ["exec", "--", "missing-mcp"]},
+  "odd": {"command": "no-such-server-binary", "args": "x"}}}\n' >"$ENV/repo/.mcp.json"
+run_doctor "$ENV"
+assert_out "MCP servers of unusual forms" \
+  "^warn  mcp: .*: \\(unnamed\\) \\(missing-mcp\\), odd \\(no-such-server-binary\\)$"
 
 # A .mcp.json that is not JSON, or not an object of server objects, is a warning with a fix (the review's WR-01 class).
 for content in '{' '{"mcpServers": {"context7": 1}}' '{"mcpServers": []}'; do
@@ -957,6 +995,8 @@ for version in 29.8.2 28.5.2; do
   assert_out "containerd image store on Docker $version" "^      fix: upgrade the Docker engine to 29\\.9\\.0 or newer"
   assert_out "containerd image store on Docker $version" \
     "^      fix: or use the classic image store, colima: .*containerd-snapshotter: false"
+  assert_out "containerd image store on Docker $version" \
+    "^      fix: or use the classic image store, Docker Desktop: Settings > General, turn off 'Use containerd for pulling and storing images'$"
   assert_no_out "containerd image store on Docker $version" "^ok  image-store:"
 done
 
@@ -994,6 +1034,10 @@ assert_code "containerd image store on an uncomparable version" 0
 assert_out "containerd image store on an uncomparable version" \
   "^warn  image-store: the containerd image store is active on Docker 'dev', a version that cannot be compared with its minimum 29\\.9\\.0"
 assert_out "containerd image store on an uncomparable version" "^      fix: upgrade the Docker engine to 29\\.9\\.0 or newer"
+assert_out "containerd image store on an uncomparable version" \
+  "^      fix: or use the classic image store, colima: .*containerd-snapshotter: false"
+assert_out "containerd image store on an uncomparable version" \
+  "^      fix: or use the classic image store, Docker Desktop: Settings > General, turn off 'Use containerd for pulling and storing images'$"
 assert_no_out "containerd image store on an uncomparable version" "^ok  image-store:"
 assert_out "containerd image store on an uncomparable version" "^summary: "
 
@@ -1140,9 +1184,8 @@ assert_out "root through a symlink" "^ok  claude-plugins: 2 enabled plugins are 
 
 # A key that is no plugin id fails the check and is never echoed, nor reaches a command.
 fresh
-# shellcheck disable=SC2016 # the $( is text of the settings file on purpose, it must never be expanded
-printf '{"enabledPlugins": {"evil\\u001b[31m@m": true, "x$(touch %s/pwned)@m": true, "%s": true}}\n' \
-  "$ENV" "$PLUGIN_B" >"$ENV/repo/.claude/settings.json"
+printf '{"enabledPlugins": {"evil\\u001b[31m@m": true, "x%s@m": true, "%s": true}}\n' \
+  "\$(touch $ENV/pwned)" "$PLUGIN_B" >"$ENV/repo/.claude/settings.json"
 run_doctor "$ENV"
 assert_code "malformed plugin key" 1
 assert_out "malformed plugin key" "^fail  claude-plugins: 2 enabledPlugins entries in \\.claude/settings\\.json are not of the form"
@@ -1185,11 +1228,7 @@ assert_no_out "settings not JSON" "jq: "
 
 # Without jq the records cannot be read: a warning with the mise fix, not a crash.
 fresh
-mkdir -p "$ENV/nojq"
-for tool in "$SYSBIN"/*; do
-  [[ ${tool##*/} == jq ]] || ln -s "$(readlink "$tool")" "$ENV/nojq/${tool##*/}"
-done
-EXTRA_ENV="PATH=$ENV/bin:$ENV/nojq"
+without_tools jq
 run_doctor "$ENV"
 assert_out "jq missing" "^warn  claude-plugins: jq is needed to read the plugin install records and is not installed"
 assert_out "jq missing" "^      fix: mise install"
@@ -1257,11 +1296,7 @@ assert_no_out "config not JSON" "jq: "
 
 # Without jq the configuration cannot be read: a warning with the mise fix, not a crash.
 fresh
-mkdir -p "$ENV/nojq"
-for tool in "$SYSBIN"/*; do
-  [[ ${tool##*/} == jq ]] || ln -s "$(readlink "$tool")" "$ENV/nojq/${tool##*/}"
-done
-EXTRA_ENV="PATH=$ENV/bin:$ENV/nojq"
+without_tools jq
 run_doctor "$ENV"
 assert_out "codex jq missing" "^warn  codex: jq is needed to read review\\.default_reviewers and is not installed"
 assert_out "codex jq missing" "^      fix: mise install"

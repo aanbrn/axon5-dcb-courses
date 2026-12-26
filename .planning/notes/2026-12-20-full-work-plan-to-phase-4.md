@@ -398,12 +398,14 @@ in the root package.
   `QodanaConfigurationCheck`, `DaemonJvmConsistencyCheck`, `VerifyFormatterBinary` and `VerifyNodeVersion`.
   Depends on E4-E11. Size S (wide). Label. Qodana. ~0.6M.
 
-**E13. Quick (2 todos, same scripts): Reduce scripts/doctor.sh and remove the shellcheck disables**
+**E13. Quick (2 todos, same scripts): Reduce scripts/doctor.sh and remove the shellcheck disables** — done on
+2026-12-26: quick task 261226-v8e
 
 - Todos: "Reduce scripts/doctor.sh to environment checks without internal copies", "Remove the shellcheck disable
   comments from the repository scripts".
-- Files: `scripts/doctor.sh`, `scripts/test-doctor.sh`, `scripts/test-lint.sh`, `scripts/qodana.sh:61-70` (shared
-  `sha256_of`), `scripts/lib/gsd.sh`. Ask the author about a lint check that rejects new `shellcheck disable`.
+- Files: `scripts/doctor.sh`, `scripts/lib/sha256.sh`, `scripts/lib/usage.sed`, `scripts/qodana.sh`, `scripts/lint.sh`,
+  `scripts/github-settings.sh`, `scripts/lint/harness.sh`, `scripts/test-doctor.sh`, `scripts/test-qodana.sh`,
+  `governance/governed-paths.txt`. Ask the author about a lint check that rejects new `shellcheck disable`.
 - Depends on C1 (skill tracking), E7 (upstream reminder), D4 (GSD helper). Size M+S. Label. ~0.7M.
 
 ### Stage F. ADRs and pages for people
@@ -496,8 +498,8 @@ Size S. Qodana. ~0.25M.
 one function registers the decision recorder, `STATE_CHANGING_COMMANDS` has a file of its own, and the rule on backticked
 production functions stands in `:code-rules` and covers the Kotlin files of every module.
 
-**G5. Quick: Split the idempotency tag out of KotlinTagResolver** — `KotlinTagResolver.kt`, a decorator in
-`command.idempotency`, enhancer registration, idempotency integration tests. Depends on G4. Size M. Qodana. ~0.6M.
+**G5. Quick: Split the idempotency tag out of KotlinTagResolver** — done on 2026-12-26: quick task 261226-uou. A
+decorator in `command.idempotency` adds the key and `KotlinTagResolver` keeps the payload tags.
 
 **G6. Quick (2 todos, CourseName):** — done on 2026-12-25: quick task 261225-mhx proved on a real Axon Server that the
 longest course name key (1800 code points) ends in a typed result, so ADR-0039 stays unchanged, and moved the validity
