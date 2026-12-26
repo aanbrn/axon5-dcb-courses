@@ -60,8 +60,8 @@ still wait ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)), and so does
 ### Consequences
 
 - Good, because a minor update of Renovate needs no person as long as it changes nothing but versions.
-- Bad, because a minor update that adds packages to the lock file of the tool, or drops some, changes more than versions
-  there, so it still waits for the `governance-approved` label
+- Bad, because a minor update that changes the dependencies in the lock file of the tool, not only their versions, still
+  waits for the `governance-approved` label
   ([ADR-0041](0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md)).
 - Good, because at most four pull requests of `npm:renovate` a night, by the release times of December 2026, replace up
   to six a day.
