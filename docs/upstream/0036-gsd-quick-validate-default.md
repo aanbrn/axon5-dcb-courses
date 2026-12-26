@@ -296,15 +296,20 @@ State at 2026-12-23T02:23Z: #7297 is open, labeled `enhancement` and `approved-e
 The author approved the diff, the contract, the title and the body on 2026-12-26, and later that day one more commit
 with the test of the instruction that hands the modes on, together with its place in the body. The branch
 `enhance/7297-quick-validate-default` of the fork aanbrn/gsd-core stands on `next` at
-`37980e4569c08d4f08e54a3e6187c053ea326340`.
+`67eb6b8aa44689c68c30d8ea0fcc1a4a364f30f2`.
+
+It was published on `37980e4569` and rebased on 2026-12-26 with the author's approval, because #7676 had changed the
+generated table `docs/reference/coverage-matrix.md` too and GitHub reported a conflict. The table was generated again.
+`git range-diff` shows no other difference. The commits before the rebase were `f965ef27b5`, `d5c1366e07`, `98f6617014`,
+`f0ce9ca81a` and `eecab5906d`, in the order of the table.
 
 | Commit       | Content                                                                                           |
 | ------------ | ------------------------------------------------------------------------------------------------- |
-| `f965ef27b5` | The tests, which fail without the change                                                          |
-| `d5c1366e07` | The key, the flag, the rule and both workflows, with the two trailers that explain why these grow |
-| `98f6617014` | The documentation, the help, `CONTEXT.md`, the changeset and the generated files                  |
-| `f0ce9ca81a` | The number of the pull request in the changeset, after the publication                            |
-| `eecab5906d` | The test that both workflows take their modes from init, after the publication                    |
+| `e13b826848` | The tests, which fail without the change                                                          |
+| `44c6e43d11` | The key, the flag, the rule and both workflows, with the two trailers that explain why these grow |
+| `f67b18219c` | The documentation, the help, `CONTEXT.md`, the changeset and the generated files                  |
+| `cc54fd5600` | The number of the pull request in the changeset, after the publication                            |
+| `c611b76804` | The test that both workflows take their modes from init, after the publication                    |
 
 The design in short:
 
@@ -334,9 +339,9 @@ The checks:
   moves the line number of an allowed text.
 - `npm run lint:ci` passed.
 - The changeset lint and the documentation lint pass with the number of the pull request in the changeset.
-- The full suite in a `node:24` container with `jq`, `GSD_EMITTED_BASE` at the base above, in two halves: 83,671 tests,
-  83,318 passed, 0 failed, 352 skipped, on `eecab5906d`. In a run on an earlier commit, with the halves side by side,
-  one test of `tests/stall-leftovers.test.cjs` failed, so its half ran again alone. That test is unstable under load: on
+- The full suite in a `node:24` container with `jq`, `GSD_EMITTED_BASE` at the base above, in two halves: 83,894 tests,
+  83,540 passed, 0 failed, 353 skipped, on `c611b76804`. When the halves ran side by side, one test of
+  `tests/stall-leftovers.test.cjs` failed, before the rebase and after it, so its half ran again alone each time. That test is unstable under load: on
   the base without the change it passed 642 runs of 642 on idle processors and failed 37 of 132 on busy ones. An earlier
   run, before the last wording fix and without `jq`, failed four cases of three files: two for the missing `jq`, one of
   the unstable file and one whose cause was not isolated. With `jq` the three files pass, twice each, on the branch and
@@ -361,17 +366,23 @@ The reviews before publication, every finding with its answer:
     runs did the checks with the key alone.
   - _The two how-to guides link to each other and repeat the rule._ That is how the documentation of GSD is laid out.
   - _The exception for the init line in the guard is redundant._ Wrong: the test fails without it.
-    Answered only after the publication: Codex had said in the first two rounds that no test notices a workflow that
-    ignores `modes`. It was right: without that paragraph every test passed. `tests/quick-validate-modes.test.cjs` closes
-    the gap. `CONTRIBUTING.md` of gsd-core allows such a test on workflow text.
-- **Fresh agent and Codex on that test, one round.** Fixed: the test did not notice swapped values, and the new sentence
-  of the body claimed that the key would have no effect at all without the instruction.
 - **Reader passes of the body, a fresh agent and Codex, three rounds.** Accepted: the text says each thing once, the
   implementation starts with its idea, the three review points name their kind, and #6653 is explained. Kept: the
   checklist of the template and the list of tests, which the template asks for.
 - **Local CodeRabbit review:** the section above.
 
-The published text, read back on 2026-12-26 and identical except for the padding of a table:
+The reviews after publication, on the last commit and the sentence of the body about it:
+
+- **Codex, a finding of the first two rounds that had no answer.** No test noticed a workflow that ignores `modes`. It
+  was right: without the paragraph that reads them every test passed. `tests/quick-validate-modes.test.cjs` closes the
+  gap. `CONTRIBUTING.md` of gsd-core allows such a test on workflow text.
+- **Fresh agent and Codex on that test, one round.** Fixed: the test did not notice swapped values, and the new sentence
+  of the body claimed that the key would have no effect at all without the instruction. Declined: the test does not
+  notice when the line that normalizes `$FULL_MODE` goes. The agent called it optional, and the test guards the reading
+  of the modes from `init`, not every line of the workflow.
+
+The published text, read back on 2026-12-26 and identical except for the padding of a table. The rebase changed only the
+numbers of the full suite in it:
 
 Title: enhance(#7297): validate quick tasks by default through a project key
 
@@ -435,7 +446,7 @@ Three things to know for the review, a behavior, a test and an open pull request
 - **The key:** `tests/config.test.cjs` covers its default and the values that `config-set` takes and refuses.
 - **Real runs in Claude Code**, in a small project with the key on: `/gsd-quick` and `/gsd-quick-batch` ran the plan checker and the verifier, and `/gsd-quick --skip-validate` ran neither.
 
-The full suite passes in a `node:24` container: 83,318 tests passed, none failed, 352 were skipped.
+The full suite passes in a `node:24` container: 83,540 tests passed, none failed, 353 were skipped.
 
 ### Platforms tested
 
