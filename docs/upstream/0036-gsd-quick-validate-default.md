@@ -335,11 +335,12 @@ The checks:
 - `npm run lint:ci` passed.
 - The changeset lint and the documentation lint pass with the number of the pull request in the changeset.
 - The full suite in a `node:24` container with `jq`, `GSD_EMITTED_BASE` at the base above, in two halves: 83,671 tests,
-  83,318 passed, 0 failed, 352 skipped, on `eecab5906d`. In a run on an earlier commit, with the halves side by side, one test of `tests/stall-leftovers.test.cjs`
-  failed, so its half ran again alone. That test is unstable under load: on the base without the change it passed 642
-  runs of 642 on idle processors and failed 37 of 132 on busy ones. An earlier run, before the last wording fix and
-  without `jq`, failed four cases of three files: two for the missing `jq`, one of the unstable file and one whose cause
-  was not isolated. With `jq` the three files pass, twice each, on the branch and on the base.
+  83,318 passed, 0 failed, 352 skipped, on `eecab5906d`. In a run on an earlier commit, with the halves side by side,
+  one test of `tests/stall-leftovers.test.cjs` failed, so its half ran again alone. That test is unstable under load: on
+  the base without the change it passed 642 runs of 642 on idle processors and failed 37 of 132 on busy ones. An earlier
+  run, before the last wording fix and without `jq`, failed four cases of three files: two for the missing `jq`, one of
+  the unstable file and one whose cause was not isolated. With `jq` the three files pass, twice each, on the branch and
+  on the base.
 - Real runs in Claude Code with the text of the last commit, in three new projects with the key on: `/gsd-quick` and
   `/gsd-quick-batch` ran the plan checker and the verifier, and `/gsd-quick --skip-validate` ran neither.
 
