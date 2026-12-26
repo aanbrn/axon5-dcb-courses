@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-26T00:59:16.000Z"
+last_updated: "2026-12-26T02:31:30.000Z"
 last_activity: 2026-12-26
-last_activity_desc: "Completed quick task 261226-14i: Give the npm:renovate tool a branch and a nightly window of its own, let its minor updates merge themselves and record the routine updates in ADR-0050"
-state_head: b3e65651a824767e868471b4c79f4cea11a57f8d
+last_activity_desc: "Completed quick task 261226-c3e: Stop an interrupted write from failing the governed paths reader and four other scripts"
+state_head: 8e86dfb685c5ec0bf8867a537fac5391f80c5dcb
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-26 - Completed quick task 261226-14i: Give the npm:renovate tool a branch and a nightly window of its own, let its minor updates merge themselves and record the routine updates in ADR-0050
+Last activity: 2026-12-26 - Completed quick task 261226-c3e: Stop an interrupted write from failing the governed paths reader and four other scripts
 
 Progress: [██░░░░░░░░] 23%
 
@@ -228,7 +228,6 @@ Recent decisions affecting current work:
 - [2026-12-24] [upstream] Check the GSD records whose fixes wait for a GSD release — [todo file](.planning/todos/pending/2026-12-24-check-the-gsd-records-whose-fixes-wait-for-a-gsd-release.md)
 - [2026-12-24] [upstream] Write down the Qodana procedure for upstream clones — [todo file](.planning/todos/pending/2026-12-24-write-down-the-qodana-procedure-for-upstream-clones.md)
 - [2026-12-25] [backend] Record the type of the original failure instead of CompletionException — [todo file](.planning/todos/pending/2026-12-25-record-the-type-of-the-original-failure-instead-of-completio.md)
-- [2026-12-26] [ci] Stop an interrupted write from failing the governed paths reader — [todo file](.planning/todos/pending/2026-12-26-stop-an-interrupted-write-from-failing-the-governed-paths-re.md)
 
 ### Blockers/Concerns
 
@@ -629,6 +628,7 @@ Recent decisions affecting current work:
 | 261225-usx | Read the repository root through layout.settingsDirectory in the build scripts instead of four copies of an incubating expression | 2026-12-25 | d9db5bc2 | .planning/quick/261225-usx-declare-one-repositoryroot-extension-for-the-convention-plug |
 | 261226-05f | Name the check of the Claude Code settings after all it checks and correct the texts that the build owner batch and the capture task made stale | 2026-12-26 | cb597ffe | [261226-05f-repoint-what-the-build-owner-batch-and-t](./quick/261226-05f-repoint-what-the-build-owner-batch-and-t/) |
 | 261226-14i | Give the npm:renovate tool a branch and a nightly window of its own, let its minor updates merge themselves and record the routine updates in ADR-0050 | 2026-12-26 | b3e65651 | [261226-14i-the-npm-renovate-tool-of-mise-toml-is-up](./quick/261226-14i-the-npm-renovate-tool-of-mise-toml-is-up/) |
+| 261226-c3e | Stop an interrupted write from failing the governed paths reader and four other scripts | 2026-12-26 | 8e86dfb6 | [261226-c3e-reap-the-tr-child-of-the-governed-paths-](./quick/261226-c3e-reap-the-tr-child-of-the-governed-paths-/) |
 
 ## Deferred Items
 
