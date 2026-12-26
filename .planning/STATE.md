@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-26T15:05:19.000Z"
+last_updated: "2026-12-26T16:49:39.000Z"
 last_activity: 2026-12-26
-last_activity_desc: "Completed quick task 261226-q85: Make checkUpstreamRecords the one owner of the UPSTREAM marker rule and of its two reminders"
-state_head: af62309a779a72284e1461a19eedd2ae58a50568
+last_activity_desc: "Completed quick task 261226-v8e: Reduce scripts/doctor.sh and remove the shellcheck directives"
+state_head: 253f34ae127dfa39f27b42f895635c10f89ec285
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-26 - Completed quick task 261226-q85: Make checkUpstreamRecords the one owner of the UPSTREAM marker rule and of its two reminders
+Last activity: 2026-12-26 - Completed quick task 261226-v8e: Reduce scripts/doctor.sh and remove the shellcheck directives
 
 Progress: [██░░░░░░░░] 23%
 
@@ -150,7 +150,6 @@ Recent decisions affecting current work:
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-15] [planning] Decide the Mode line of phases 4-13 before planning phase 4 — [todo file](.planning/todos/pending/2026-12-15-decide-the-mode-line-of-phases-4-13-before-planning-phase-4.md)
 - [2026-12-15] [upstream] Offer detekt a fix for the hidden CLI argument error — [todo file](.planning/todos/pending/2026-12-15-offer-detekt-a-fix-for-the-hidden-cli-argument-error.md)
-- [2026-12-15] [tooling] Remove the shellcheck disable comments from the repository scripts — [todo file](.planning/todos/pending/2026-12-15-remove-the-shellcheck-disable-comments-from-the-repository-s.md)
 - [2026-12-16] [upstream] Implement the GSD section fingerprint after PR 7103 merges — [todo file](.planning/todos/pending/2026-12-16-implement-the-gsd-section-fingerprint-after-pr-7103-merges.md)
 - [2026-12-16] [upstream] Resume the GSD embed-mode fix PR after 7103 and 7127 merge — [todo file](.planning/todos/pending/2026-12-16-resume-the-gsd-embed-mode-fix-pr-after-7103-and-7127-merge.md)
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
@@ -185,7 +184,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
 - [2026-12-20] [ci] Move the settings-schema pin check out of scripts/qodana.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-settings-schema-pin-check-out-of-scripts-qodana-sh.md)
 - [2026-12-20] [docs] Move the two amendments of ADR-0010 to their owners — [todo file](.planning/todos/pending/2026-12-20-move-the-two-amendments-of-adr-0010-to-their-owners.md)
-- [2026-12-20] [tooling] Reduce scripts/doctor.sh to environment checks without internal copies — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-doctor-sh-to-environment-checks-without-inter.md)
 - [2026-12-20] [planning] Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR — [todo file](.planning/todos/pending/2026-12-20-reduce-the-key-decision-rows-of-planning-project-md-to-decis.md)
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
@@ -634,6 +632,7 @@ Recent decisions affecting current work:
 | 395 | Bring the codebase map up to date with batch 261226-q9y: the recorder registration, moved line numbers and the internal companion object | 2026-12-26 | 293d5dc8 | — |
 | 261226-qa2 | Give the rule against backticked production function names a class of its own in :code-rules, where it covers the Kotlin files of every module | 2026-12-26 | 3e3f02d5 | .planning/quick/261226-qa2-move-the-backticked-production-function-rule-to-code-rules-t |
 | 261226-q85 | Make checkUpstreamRecords the one owner of the UPSTREAM marker rule and of its two reminders | 2026-12-26 | af62309a | [261226-q85-make-checkupstreamrecords-the-one-owner-](./quick/261226-q85-make-checkupstreamrecords-the-one-owner-/) |
+| 261226-v8e | scripts/doctor.sh holds each rule once, shares the hash tool choice and the help printer through scripts/lib, and no script outside gradlew disables a shellcheck finding | 2026-12-26 | 253f34ae | [261226-v8e-reduce-doctor-sh-to-environment-checks-a](./quick/261226-v8e-reduce-doctor-sh-to-environment-checks-a/) |
 
 ## Deferred Items
 
