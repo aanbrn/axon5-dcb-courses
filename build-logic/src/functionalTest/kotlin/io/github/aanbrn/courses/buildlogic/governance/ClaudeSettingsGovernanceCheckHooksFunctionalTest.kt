@@ -11,10 +11,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * Proves `checkClaudeAskRules` requires `.claude/settings.json` to register the governance hooks of ADR-0015 exactly
- * once each, in the form that makes them decide every call, and their scripts to exist as governed paths.
+ * Proves `checkClaudeGovernanceSettings` requires `.claude/settings.json` to register the governance hooks of ADR-0015
+ * exactly once each, in the form that makes them decide every call, and their scripts to exist as governed paths.
  */
-class AskRulesCheckHooksFunctionalTest {
+class ClaudeSettingsGovernanceCheckHooksFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
     private fun fixture(
@@ -185,7 +185,7 @@ class AskRulesCheckHooksFunctionalTest {
         hooksSetting(hookGroup(EDIT_MATCHER, hookHandler(EDIT_HOOK)), hookGroup("Bash", handler))
 
     private companion object {
-        const val TASK = "checkClaudeAskRules"
+        const val TASK = "checkClaudeGovernanceSettings"
         val ENTRIES = listOf(".claude/settings.json", HOOK_SCRIPTS_ENTRY)
     }
 }

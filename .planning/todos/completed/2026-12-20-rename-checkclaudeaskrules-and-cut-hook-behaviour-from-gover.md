@@ -10,6 +10,8 @@ files:
   - scripts/governance/ask-governed-edit.sh:8-13
   - docs/adr/0015-governance-hooks-for-worktrees-and-merges.md:84
   - docs/adr/0015-governance-hooks-for-worktrees-and-merges.md:105
+completed: 2026-12-26
+status: completed
 ---
 
 ## Problem

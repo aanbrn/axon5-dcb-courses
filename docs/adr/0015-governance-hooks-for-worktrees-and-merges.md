@@ -10,7 +10,7 @@ decision-makers: ["repository author (debug session ask-rules-skip-worktree-agen
 
 AIDEV-08 requires the author to confirm every agent edit of a governed path. Phase 1 implemented it as one
 `Edit(/<entry>)` ask rule per entry of `governance/governed-paths.txt` in `.claude/settings.json`, kept in step by
-`checkClaudeAskRules`.
+`checkClaudeGovernanceSettings`.
 
 GSD dispatches executors as subagents with `isolation: worktree`, which work under `.claude/worktrees/<name>/`. In the
 quick tasks 261123-mub and 261123-rzt such executors edited governed files (the governance package,
@@ -43,7 +43,7 @@ its single confirmation point.
 - Governed content that reaches a worktree through any write channel is caught before it enters the main checkout.
 - Prompts stay few enough to be read.
 - One source of truth: the hooks read `governance/governed-paths.txt` with the grammar the pull request gate and
-  `checkClaudeAskRules` use.
+  `checkClaudeGovernanceSettings` use.
 - Fail closed: a hook that cannot decide asks, and a hook that cannot start blocks.
 - `check` verifies the setup, as it verifies the ask rules.
 - Ordinary work stays fast and free of prompts.
@@ -172,8 +172,8 @@ only where the file lives.
 - Good, because governed content that shell commands, scripts or git wrote in a worktree is caught when it is merged
   through `git merge` or `worktree.cleanup-wave`, with the governed files listed in the prompt. That holds for the forms
   the hook analyses or, failing that, asks about; the forms under Residual risks stay outside.
-- Good, because the hooks fail closed, and `checkClaudeAskRules` fails the build when a registration, a script or its
-  governance is missing.
+- Good, because the hooks fail closed, and `checkClaudeGovernanceSettings` fails the build when a registration, a
+  script or its governance is missing.
 - Bad, because every Edit and Write pays for a hook run, about 80 ms, and every Bash command for a short one; a command
   that mentions `merge` pays for the full check.
 - Bad, because a merge the hook cannot resolve, such as `git merge "$BRANCH"`, asks even when it brings nothing
@@ -219,7 +219,8 @@ only where the file lives.
   add prompts for ordinary merges.
 - The `Edit(/**/<name>)` ask rules for `.editorconfig`, `.gitattributes`, `REUSE.toml`, `.shellcheckrc` and `shellcheckrc`
   still prompt per edit inside an agent worktree: they anchor at the session root and match any depth, so they match
-  `.claude/worktrees/agent-<id>/<file>`, and `checkClaudeAskRules` requires one `Edit(/<entry>)` rule per entry.
+  `.claude/worktrees/agent-<id>/<file>`, and `checkClaudeGovernanceSettings` requires one `Edit(/<entry>)` rule per
+  entry.
   Explicit directory entries would drop coverage of nested configs that these tools read from any directory, so the
   prompts stay. That is safe, only extra.
 - A script file that a shell or `source` runs counts with the programs that run git themselves: the hook does not read
@@ -231,16 +232,16 @@ only where the file lives.
 - A shell write by the main session into a governed path of its own tree is not prompted. That is unchanged since
   Phase 1, and the same review covers it.
 - `disableAllHooks` in the untracked `.claude/settings.local.json` or in the user settings switches the hooks off;
-  `checkClaudeAskRules` checks only the tracked project settings.
+  `checkClaudeGovernanceSettings` checks only the tracked project settings.
 - The hooks are a guard rail, not a security boundary. A confirmed edit of the hook scripts, or a session started
   outside the repository root, where the project settings do not load, is beyond them.
 
 ### Confirmation
 
-- `checkClaudeAskRules` (`AskRulesCheck` with `GovernanceHooks`) checks, besides the ask rules, that
-  `.claude/settings.json` registers each hook exactly once with its matcher, command, `args` and `onFailure: "block"`,
-  without `if` or `async`, that `disableAllHooks` is not true, and that both scripts exist and are governed paths. Its
-  TestKit tests are in `AskRulesCheckHooksFunctionalTest`.
+- `checkClaudeGovernanceSettings` (`ClaudeSettingsGovernanceCheck` with `GovernanceHooks`) checks, besides the ask
+  rules, that `.claude/settings.json` registers each hook exactly once with its matcher, command, `args` and
+  `onFailure: "block"`, without `if` or `async`, that `disableAllHooks` is not true, and that both scripts exist and are
+  governed paths. Its TestKit tests are in `ClaudeSettingsGovernanceCheckHooksFunctionalTest`.
 - `scripts/governance/test-ask-governed-edit.sh` and `test-ask-governed-merge.sh` run the real hooks against throwaway
   repositories with linked worktrees and branches; CI runs every `scripts/*/test-*.sh`. The edit hook's cases cover
   agent worktrees on both branch namespaces (silent, for every edit tool), the main checkout, a session started inside

@@ -28,5 +28,5 @@ next to the test wiring in `courses.test-suites`. Update every `plugins {}` bloc
 (`governance/governed-paths.txt:225`), ADR-0041 and the map documents.
 
 Verification: `./gradlew :build-logic:check` (detekt, Dokka, unit and functional tests, run in its lanes) and the root
-`check` with the configuration cache and isolated projects; `scripts/qodana.sh`; `./gradlew checkClaudeAskRules` for the
+`check` with the configuration cache and isolated projects; `scripts/qodana.sh`; `./gradlew checkClaudeGovernanceSettings` for the
 governed list. The plugin is a governed path: the pull request needs the label. Size M.

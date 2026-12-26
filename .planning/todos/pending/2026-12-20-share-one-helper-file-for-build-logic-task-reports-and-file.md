@@ -4,7 +4,7 @@ title: Share one helper file for build-logic task reports and file reads
 area: tooling
 severity: minor
 files:
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/AskRulesCheck.kt:69-77
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ClaudeSettingsGovernanceCheck.kt:69-77
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ConfigPolicyCheck.kt:44-52
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/DependencyLicenceCheck.kt:42-50
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/NoticeCheck.kt:45-53
@@ -16,7 +16,19 @@ files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/CheckDiagrams.kt:103-104
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/diagrams/RenderDiagrams.kt:147-148
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiersCheck.kt:35-38
-  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/AskRulesCheck.kt:126
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageSummary.kt:31-34
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/RecordProblem.kt:26-27
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/GenerateUpstreamIndex.kt:40-43
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/images/ComposeVersions.kt:108-111
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/generatedfiles/GeneratedFileCheck.kt:53-56
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyFormatterBinary.kt:49-52
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyNodeVersion.kt:55-58
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/qodana/QodanaProfileCheck.kt:90-96
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/buildscripts/BuildScriptLintCheck.kt:53-56
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/daemonjvm/DaemonJvmConsistencyCheck.kt:55-58
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionCheck.kt:61-64
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionManifest.kt:44-45
+  - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ClaudeSettingsGovernanceCheck.kt:126
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ConfigPolicyCheck.kt:76
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/DependencyLicenceCheck.kt:62
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/PrTemplateCheck.kt:84
@@ -30,10 +42,16 @@ files:
 
 Four small helpers are copied across the build-logic tasks, against question 2 of ADR-0029. ADR-0029 audit T-72.
 
-- Writing the task report: `AskRulesCheck.kt:69-77`, `ConfigPolicyCheck.kt:44-52`, `DependencyLicenceCheck.kt:42-50`,
+- Writing the task report: `ClaudeSettingsGovernanceCheck.kt:69-77`, `ConfigPolicyCheck.kt:44-52`, `DependencyLicenceCheck.kt:42-50`,
   `NoticeCheck.kt:45-53`, `PrTemplateCheck.kt:55-63`, `ToolingTableCheck.kt:49-57`, `TestFixturesCheck.kt:116-119`,
-  `ImageReferenceCheck.kt:78-81`, `diagrams/CheckDiagrams.kt:57-60`, `coverage/CoverageTiersCheck.kt:35-38`.
-- The error text of a JSON read: `AskRulesCheck.kt:126`, `ConfigPolicyCheck.kt:76`, `DependencyLicenceCheck.kt:62`,
+  `ImageReferenceCheck.kt:78-81`, `diagrams/CheckDiagrams.kt:57-60`, `coverage/CoverageTiersCheck.kt:35-38`,
+  `coverage/CoverageSummary.kt:31-34`, `documents/RecordProblem.kt:26-27`, `documents/GenerateUpstreamIndex.kt:40-43`,
+  `images/ComposeVersions.kt:108-111`, `generatedfiles/GeneratedFileCheck.kt:53-56`,
+  `formatting/VerifyFormatterBinary.kt:49-52`, `formatting/VerifyNodeVersion.kt:55-58`,
+  `qodana/QodanaProfileCheck.kt:90-96`, `buildscripts/BuildScriptLintCheck.kt:53-56`,
+  `daemonjvm/DaemonJvmConsistencyCheck.kt:55-58`, `detekt/StaleSuppressionCheck.kt:61-64`,
+  `detekt/StaleSuppressionManifest.kt:44-45`.
+- The error text of a JSON read: `ClaudeSettingsGovernanceCheck.kt:126`, `ConfigPolicyCheck.kt:76`, `DependencyLicenceCheck.kt:62`,
   `PrTemplateCheck.kt:84`, `LicencePolicy.kt:120`.
 - `existing(files, path)`, the one file of a file collection: `DaemonJvmConsistencyCheck.kt:61-62`,
   `QodanaProfileCheck.kt:99-100`.

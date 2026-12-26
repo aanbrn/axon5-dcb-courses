@@ -15,8 +15,8 @@ import org.gradle.api.tasks.TaskAction
  * Fails the build when the high tier or the whole backend is below its line or branch bound in the Kover XML report,
  * and when a scope has no executed line at all, so that an empty report never passes.
  *
- * It exists next to `koverVerify` because a Kover verification rule cannot carry a class filter in Kover 0.9.11, so the
- * high tier could not be a rule. The failure message names every breached scope and bound.
+ * It exists next to `koverVerify` because a Kover verification rule cannot carry a class filter, so the high tier could
+ * not be a rule. The failure message names every breached scope and bound.
  */
 @CacheableTask
 abstract class CoverageTiersCheck : DefaultTask() {
