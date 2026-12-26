@@ -18,9 +18,14 @@ defaults:
   run:
     shell: bash
 
+# The group holds one run, so no run of a pull request cancels another. It is here because every workflow sets a group
+# (ADR-0040). The ruleset takes `governance-success` from the newest run of the head commit alone, whichever run ends
+# last: only the latest check suite of a workflow counts ("Troubleshooting required status checks" in the GitHub docs).
+# A group per pull request also cancels a run that waits, even without `cancel-in-progress`, and runs that start
+# together join it in any order. So the newest run could be cancelled before its first job, without a
+# `governance-success`, and the merge stayed blocked (pull request #326).
 concurrency:
-  group: governance-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: governance-${{ github.run_id }}
 
 jobs:
   governance:
