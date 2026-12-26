@@ -109,11 +109,13 @@ copy_logs() {
   local source=$1 target=$2 file relative
   shift 2
   [[ -d $source ]] || return 0
-  while IFS= read -r -d '' file; do
+  {
+    find "$source" -type f \( "$@" \) -print0 2>/dev/null || true
+  } | while IFS= read -r -d '' file; do
     relative=${file#"$source"/}
     mkdir -p "$target/$(dirname "$relative")"
     cp "$file" "$target/$relative" 2>/dev/null || true
-  done < <(find "$source" -type f \( "$@" \) -print0 2>/dev/null || true)
+  done
 }
 
 copied=0
