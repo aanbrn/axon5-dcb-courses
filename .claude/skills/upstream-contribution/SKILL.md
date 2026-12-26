@@ -146,13 +146,8 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
   shows the bare one.
 - Before the full test suite of an upstream project runs in its clone, align the refs that the suite treats as the base
   with the upstream default branch that the pull request targets, or pin the base the way upstream CI pins it, because
-  otherwise a base-relative test fails for a reason that has nothing to do with the change. For gsd-core, set
-  `GSD_EMITTED_BASE` to the base commit, as its `test.yml` does with the base of the pull request. The emitted-attribution
-  gate (`differential attribution over the real tree`) measures the commits between that base and `HEAD`. Without the
-  variable it falls back to the refs `upstream/next`, `origin/next` and `next` of the clone (`baseRefCandidates`, read at
-  the upstream `next` on 2026-12-08), and when those lag it counts commits that are not part of the branch. Reason:
-  UP-0025, whose first container run failed that test because the `next` and `origin/next` of the clone pointed at an
-  older commit, and the rerun with `GSD_EMITTED_BASE` set to the base commit passed.
+  otherwise a base-relative test fails for a reason that has nothing to do with the change. The skill of the project
+  says which refs or variables those are.
 - An experiment on the author's shared tooling (a colima VM, for example) runs on a throwaway resource. Register its
   deletion in a `trap` first, pass the throwaway name to every command, start it from no template, and confirm at the
   end that only the author's own resources remain. Reason: plan 02-26.
