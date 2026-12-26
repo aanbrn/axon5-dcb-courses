@@ -506,8 +506,8 @@ here ([ADR-0032](../docs/adr/0032-knowledge-reconciliation-before-a-phase-ships.
   squash auto-merge.
 - **Branches.** Every change reaches `main` through a pull request from a `gsd/phase-<N>-<slug>` branch (GH-06, GH-07),
   or `governance-success` fails. Rename an `EnterWorktree` branch (`worktree-<name>`) before the first push.
-- **No force-push.** Never rewrite a pushed branch. After a rebase, push the result under a new branch name and delete
-  the old remote branch.
+- **No force-push.** Never rewrite a pushed branch of this repository. After a rebase, push the result under a new
+  branch name and delete the old remote branch.
 - **No `git stash`.** Every worktree of the clone shares one stash stack, so a pop can take another session's changes.
   Set work aside with a temporary commit on the own branch instead.
 - **Git in a worktree.** Run each git command on its own, and never hand the human a terminal step: the sandbox

@@ -24,9 +24,9 @@ Last refresh: 2026-12-26, against `f1a446b1f7ff41eec6b85bd1d95f77cb727ff7c9` of 
    ([open-gsd/gsd-core#7103](https://github.com/open-gsd/gsd-core/pull/7103#pullrequestreview-6362958008)).
 4. **No approval with a merge conflict.** "a conflicting PR cannot be approved or queued"
    ([open-gsd/gsd-core#7127](https://github.com/open-gsd/gsd-core/pull/7127#pullrequestreview-6285608359)), and CI does
-   not run on one. Rebase onto `next` and push with `--force-with-lease`, as `CONTRIBUTING.md`, section "A conflicted PR
-   runs no CI", says. The rebase changes `HEAD`, so the full test suite has to pass again, and the self-test report of a
-   fix has to name the new commit.
+   not run on one. Rebase onto the `next` of the upstream, not of your fork, and push with `--force-with-lease`, as
+   `CONTRIBUTING.md`, section "A conflicted PR runs no CI", says. The rebase changes `HEAD`, so the full test suite has
+   to pass again, and the self-test report of a fix has to name the new commit.
 5. **A silent pull request is closed.** "Closing as stale: the changes requested in the 2026-12-10 review have had no
    reply or new commit for more than 5 days."
    ([open-gsd/gsd-core#7099](https://github.com/open-gsd/gsd-core/pull/7099#issuecomment-7755074174)). When the answer

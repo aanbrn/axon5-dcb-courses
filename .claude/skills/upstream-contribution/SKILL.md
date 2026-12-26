@@ -18,8 +18,7 @@ record or the issue that prompted it.
   contract of a fix. This skill holds the steps that carry them out and restates none of the decisions. ADR-0044 holds
   the rules for every text people read: findings judged by their meaning, and clarity confirmed by the author alone.
   ADR-0013 holds the upstream records and their workaround markers.
-- In an upstream repository the rules of that project win, as ADR-0030 decides (part Pull requests): a step of this
-  skill gives way too when the target decides something differently, and only the approval gate never does.
+- A step of this skill gives way to a rule of the target on the terms of ADR-0030 (part Pull requests).
 - The `independent-reviews` skill holds the steps of the fresh-agent and Codex reviews, and the section Local CodeRabbit
   review of this skill holds the CodeRabbit run. The shapes are `docs/templates/upstream-record.md` and
   `docs/templates/upstream-issue.md`.
@@ -96,7 +95,7 @@ scope added along the way.
 The skill of a project is named `contribute-to-<project>`, after the project, or after the organisation whose
 repositories share their rules and maintainers. Add it with the `add-project-skill` skill. It holds:
 
-- where the rules of the target are, its CLA or DCO included, and that they win over any other guidance;
+- where the rules of the target are, its CLA or DCO included, and that they win on the terms of ADR-0030;
 - the official agent guidance of the project, if there is any, reviewed under ADR-0014 before it is used;
 - the commands of the checks of the project, each run once before it is written down, and the path of the inspection
   profile that the project commits for IntelliJ IDEA, if there is one;
@@ -114,7 +113,8 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
 1. **The skill of the project.** Load `contribute-to-<project>`, as ADR-0030 decides (part Pull requests). When there
    is none, stop and create it (section "The skill of an upstream project") before any code. When there is one, refresh
    it before the work on a new pull request starts, from the point that the note of its last refresh names:
-   - Fetch the default branch of the upstream. Then read what changed in the rules of the target since that commit, with
+   - In a clone outside this repository, fetch the default branch of the upstream. Then read what changed in the rules
+     of the target since that commit, with
      `git log -p <commit>..<upstream remote>/<default branch> -- <the rule files that the skill names>`, and the reviews
      of its maintainers since that day.
    - Update the skill to what you read. Run a command again when the target changed it, and add a remark that the
