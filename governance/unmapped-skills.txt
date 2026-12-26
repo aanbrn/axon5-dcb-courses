@@ -30,6 +30,7 @@ change-outside-services
 # planner or executor of a task in its repository finds the skill by its description, and a mapping would load it into
 # every plan and execution although few touch an upstream repository.
 contribute-to-axoniq
+contribute-to-detekt
 contribute-to-gsd-core
 
 # Vendored Kotlin backend skills. Every agent finds them by their description in the project-skill manifest, and
