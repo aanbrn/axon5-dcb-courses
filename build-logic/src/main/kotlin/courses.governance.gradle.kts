@@ -5,6 +5,7 @@ import io.github.aanbrn.courses.buildlogic.documents.AdrCheck
 import io.github.aanbrn.courses.buildlogic.documents.ExportUpstreamRecords
 import io.github.aanbrn.courses.buildlogic.documents.GenerateUpstreamIndex
 import io.github.aanbrn.courses.buildlogic.documents.PrTemplateCheck
+import io.github.aanbrn.courses.buildlogic.documents.RemindUpstreamRemoval
 import io.github.aanbrn.courses.buildlogic.documents.ToolingTableCheck
 import io.github.aanbrn.courses.buildlogic.documents.UpstreamRecordCheck
 import io.github.aanbrn.courses.buildlogic.generatedfiles.GeneratedFileCheck
@@ -198,6 +199,19 @@ val checkUpstreamRecords =
         report.set(reports.map { it.file("upstream-records.txt") })
         finalizedBy(generateUpstreamIndex)
     }
+
+// The reminder that a workaround may go (ADR-0013). It finalizes the check, so every build that checks the records
+// shows it, even when the check is up to date. It also depends on the check, so a record or a marker with a problem
+// fails the build instead of dropping its reminder.
+val remindUpstreamRemoval =
+    tasks.register<RemindUpstreamRemoval>("remindUpstreamRemoval") {
+        group = "verification"
+        description = "Warns about every upstream record that is fixed upstream while its workaround remains."
+        dependsOn(checkUpstreamRecords)
+        records.from(upstreamRecords)
+    }
+
+checkUpstreamRecords { finalizedBy(remindUpstreamRemoval) }
 
 // The records for the dependency-update advisory (ADR-0031). The export depends on the check, so a record or a marker
 // with a problem fails it instead of missing from it.

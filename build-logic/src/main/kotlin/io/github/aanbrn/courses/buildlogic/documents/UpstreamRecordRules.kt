@@ -59,13 +59,16 @@ internal data class ValidatedRecord(
 internal object UpstreamRecordRules {
     /** The status of a record whose workaround is gone from the sources. */
     const val STATUS_WORKAROUND_REMOVED = "workaround-removed"
+
+    /** The status of a record whose fix is released, while its workaround may still be in the sources. */
+    const val STATUS_FIXED_UPSTREAM = "fixed-upstream"
     private const val PREFIX = "UP"
     private const val STATUS_OPEN = "open"
     private const val STATUS_REPORTED = "reported"
     private const val PRIOR_REPORTS = "Prior reports"
     private const val REMOVAL_CRITERIA = "Removal criteria"
     private val SETTLED = listOf(STATUS_WORKAROUND_REMOVED, "wont-fix")
-    private val STATUSES = listOf(STATUS_OPEN, STATUS_REPORTED, "fixed-upstream") + SETTLED
+    private val STATUSES = listOf(STATUS_OPEN, STATUS_REPORTED, STATUS_FIXED_UPSTREAM) + SETTLED
     private val ID = Regex("^$PREFIX-[0-9]{4}$")
     private val RULES =
         NumberedRecordRules(
