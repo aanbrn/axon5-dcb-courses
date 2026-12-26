@@ -563,7 +563,7 @@ check_gsd_capabilities() {
       "$(gsd_tools_command capability list --scope project --json)"
     return
   fi
-  local install_fix update_fix enable_fix row status reason source_file relative installed_dir differs point rendered hooks
+  local install_fix update_fix enable_fix row status reason source_file points point rendered hooks
   for dir in "${sources[@]}"; do
     id=${dir##*/}
     install_fix=$(gsd_tools_command capability install "./governance/gsd-capabilities/$id" --scope project --yes)
@@ -590,13 +590,10 @@ check_gsd_capabilities() {
         "$install_fix" "run it from the repository root"
       continue
     fi
-    installed_dir=$ROOT/.gsd/capabilities/$id
-    differs=false
-    while IFS= read -r -d '' source_file; do
-      relative=${source_file#"$dir"/}
-      cmp -s "$source_file" "$installed_dir/$relative" || differs=true
-    done < <(find "$dir" -type f -print0)
-    if $differs; then
+    # Through pipefail a find that fails counts as a difference too.
+    if ! find "$dir" -type f -print0 | while IFS= read -r -d '' source_file; do
+      cmp -s "$source_file" "$ROOT/.gsd/capabilities/$id/${source_file#"$dir"/}" || exit 1
+    done; then
       report warn gsd-capabilities "the installed copy of $id under .gsd/capabilities differs from its source" \
         "$update_fix" "run it from the repository root"
       continue
@@ -605,6 +602,8 @@ check_gsd_capabilities() {
     # while the runtime state of the capability is active, which a configuration toggle can turn off, so ask the
     # resolver that the workflows use: every point the source declares must list this capability.
     rendered=true
+    points=$("$jq" -r '[.contributions[]?, .steps[]?, .gates[]?] | map(.point? // empty | strings) | unique | .[]' \
+      "$dir/capability.json" 2>/dev/null || true)
     while IFS= read -r point; do
       [[ -n $point ]] || continue
       if ! hooks=$(cd "$ROOT" && node "$tools" loop render-hooks "$point" --raw 2>/dev/null) ||
@@ -612,7 +611,7 @@ check_gsd_capabilities() {
         rendered=false
         break
       fi
-    done < <("$jq" -r '[.contributions[]?, .steps[]?, .gates[]?] | map(.point? // empty | strings) | unique | .[]' "$dir/capability.json" 2>/dev/null || true)
+    done <<<"$points"
     if $rendered; then
       report ok gsd-capabilities "$id is installed, consented and active for this checkout"
     else
@@ -838,11 +837,12 @@ check_claude_plugins() {
     candidates+=("$(resolve_dir "$main_root")")
   fi
 
-  local scope path candidate installed missing=0
+  local scope path candidate installed installs missing=0
   for id in "${ids[@]}"; do
     installed=false
     if [[ -e $records ]]; then
-      # shellcheck disable=SC2016 # $id in the jq program is a jq variable bound by --arg
+      installs=$("$jq" -r --arg id "$id" "(.plugins[\$id] // []) | .[] | [.scope, (.projectPath // \"\")] | @tsv" \
+        "$records") || true
       while IFS=$'\t' read -r scope path; do
         if [[ $scope == user ]]; then
           installed=true
@@ -852,7 +852,7 @@ check_claude_plugins() {
             if [[ $path == "$candidate" ]]; then installed=true; fi
           done
         fi
-      done < <("$jq" -r --arg id "$id" '(.plugins[$id] // []) | .[] | [.scope, (.projectPath // "")] | @tsv' "$records")
+      done <<<"$installs"
     fi
     if ! $installed; then
       missing=$((missing + 1))
