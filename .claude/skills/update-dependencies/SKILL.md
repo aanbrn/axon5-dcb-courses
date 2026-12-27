@@ -5,8 +5,8 @@ description: How an agent takes in a dependency update that is not merged automa
 
 # Update dependencies
 
-Renovate proposes every dependency update after the seven-day cooldown of ADR-0046, and it automerges the safe ones
-(ADR-0050). This skill holds the steps for the updates that wait for a merge by hand and for the vendored
+Renovate is set to propose every dependency update after the seven-day cooldown of ADR-0046, and it automerges the safe
+ones (ADR-0050). This skill holds the steps for the updates that wait for a merge by hand and for the vendored
 copies that no manager tracks. ADR-0048 places these steps here and leaves one line on `docs/tooling.md`, in the note of
 the Renovate pull request, or in the README beside a vendored copy, that says how a person starts each of them.
 
@@ -30,6 +30,9 @@ an older base. Let Renovate rebase it before the merge:
    write it back with `gh pr edit <N> --body-file <file>`.
 3. Wait until the head commit differs from the one of step 1. Renovate acts on its next run, and no command blocks
    until then. Never merge on the checks of the head from before its rebase, because they ran on the old base.
+   When Renovate comments "Rebase not applied" instead, the update is still inside the cooldown of ADR-0046. Hold the
+   merge: Renovate rebases the branch itself once the cooldown has passed. For a container image, step 1 of its section
+   below shows when that is.
 4. Wait for the required checks of the new head as `merge-pull-request` says ("Until the pull request merges").
 5. Merge with `gh pr merge <N> --squash` once the author has approved it, under the approval rule of that section.
 
@@ -93,14 +96,31 @@ Why: `checkDaemonJvm` fails until `gradle/gradle-daemon-jvm.properties` follows 
 
 ### Container images
 
-Recognise it by the tag and the digest of one image changing together in `gradle/libs.versions.toml` and
-`compose/versions.env`, with the label `deps:docker`. The Qodana image has its own subsection below.
+Recognise it by a changed `image-*` entry of `gradle/libs.versions.toml`, often only its digest, with the label
+`deps:docker`. The Qodana image has its own subsection below.
 
-Why: the catalog is the source of the image references, and `compose/versions.env` is generated from it. The checks
-`checkComposeVersions` and `checkImageReferences` fail when the two disagree.
+Why: the catalog is the source of the image references, and `compose/versions.env` is generated from it for the local
+stack. `checkComposeVersions` fails when the two disagree, and `checkImageReferences` when an entry is not pinned by tag
+and digest. No check looks at the age of an image, and Renovate has let one through too early (ADR-0046, update of
+2026-12-27).
 
-1. On the branch, run `mise x -- ./gradlew checkComposeVersions checkImageReferences --console=plain`.
-2. When it fails, run `mise x -- ./gradlew generateComposeVersions --console=plain`, commit `compose/versions.env` and run
+1. Ask Docker Hub when the tag that the pull request sets was last pushed. The `7` is the cooldown of ADR-0046 in days:
+
+   ```sh
+   curl -fsS "https://hub.docker.com/v2/repositories/<repository>/tags/<tag>" |
+     jq -er '(.tag_last_pushed[:19] + "Z" | fromdate + 7 * 86400) as $end
+       | "pushed \(.tag_last_pushed), " + if now < $end then "WAIT until \($end | todate)" else "cooldown passed" end'
+   ```
+
+   `<repository>` is the name in the entry, except `library/postgres` for PostgreSQL and `axoniq/axonserver` for Axon
+   Server. Only `cooldown passed` lets the merge go on, unless the author approves an exception under ADR-0046.
+   - `cooldown passed`: go on with step 2, and run the command again when the head changes before the merge.
+   - `WAIT until <time>`: hold the merge and run the command again at that time, because a new push of the tag restarts
+     the wait.
+   - Anything else, an error included: hold the merge and run the command again. For mermaid-cli ask the author instead,
+     because its registry, ghcr.io, reports no push time.
+2. On the branch, run `mise x -- ./gradlew checkComposeVersions checkImageReferences --console=plain`.
+3. When it fails, run `mise x -- ./gradlew generateComposeVersions --console=plain`, commit `compose/versions.env` and run
    the check again.
 
 ### The Axon Framework IntelliJ plugin
@@ -127,18 +147,20 @@ the same file, so the version bump alone fails the gate.
 
 ### The Qodana image
 
-Recognise it by the `linter:` tag and digest of `qodana.yaml` changing. Only year.minor tags pass the Renovate rule.
+Recognise it by the `linter:` image of `qodana.yaml` changing, sometimes only its digest. Only year.minor tags
+pass the Renovate rule.
 
 Why: the tag must equal the IntelliJ IDEA release used for development (ADR-0018, "IDE parity"), and a new year.minor
-can bring new inspections. A digest-only update needs no step beyond the merge and no change of the IDE.
+can bring new inspections. A digest-only update needs only step 1 before the merge and no change of the IDE.
 
-1. Run `scripts/qodana.sh` on the branch and fix every new finding in commits of your own. A finding that you would not
+1. Carry out step 1 of "Container images" for `jetbrains/qodana-jvm-community`.
+2. Run `scripts/qodana.sh` on the branch and fix every new finding in commits of your own. A finding that you would not
    fix goes to the author with its reason first, because ADR-0035 forbids suppressions and baselines, and a change of
    the profile is a decision of ADR-0018.
-2. List the ADR passages that a new year.minor triggers with `git grep -n 'year.minor' -- docs/adr` (ADR-0018 and
+3. List the ADR passages that a new year.minor triggers with `git grep -n 'year.minor' -- docs/adr` (ADR-0018 and
    ADR-0035 hold them today). Read each hit with its neighbours, carry out the check it names and report the results to
    the author.
-3. Before the merge, ask the author to confirm that IntelliJ IDEA runs the new release with its Axon Framework plugin
+4. Before the merge, ask the author to confirm that IntelliJ IDEA runs the new release with its Axon Framework plugin
    still at the pinned version, then merge as steps 4 and 5 of the section above say.
 
 ### MCP servers
