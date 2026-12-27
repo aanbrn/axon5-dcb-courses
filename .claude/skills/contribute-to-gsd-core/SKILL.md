@@ -9,7 +9,7 @@ This skill says how work in open-gsd/gsd-core, the repository of GSD, is done. I
 repository to the `upstream-contribution` skill, which holds the steps for every upstream project, and ADR-0030 says
 when to load it.
 
-Last refresh: 2026-12-26, against `215c72acd52e292e8190ba8d7dc47622b3cb9fd3` of `next` and the reviews up to 2026-12-26.
+Last refresh: 2026-12-27, against `c8727bc0c710ec4b194f6dbf1151afdfded70921` of `next` and the reviews up to 2026-12-27.
 
 ## The gates that decide the order of the work
 
@@ -86,18 +86,21 @@ The tests load the compiled `gsd-core/bin/lib`. Without the build they pass or f
 ### Lint, for every change
 
 ```bash
-npm run lint:ci
+npm run build:lib && npm run lint:ci
 ```
 
-It takes about two minutes. When it reports a generated file as stale, run `npm run regen:derived` and commit what
-changed. That command leaves out two generated files
+It takes two to three minutes. Its last part installs every runtime from the compiled `gsd-core/bin/lib`, so it needs
+the build. When it reports a generated file as stale, run `npm run regen:derived` and commit what changed. That command
+leaves out two generated files
 ([open-gsd/gsd-core#7284](https://github.com/open-gsd/gsd-core/pull/7284#pullrequestreview-6512227718)):
 
 - `docs/CLI-SURFACE-MANIFEST.json`, which a changed verb or flag makes stale. Run `npm run build:lib` and
   `npm run gen:cli-surface-manifest` before `npm run regen:derived`, also after a rebase: the manifest is written from
   the compiled registry, and `regen:derived` writes `docs/reference/coverage-matrix.md` from the manifest.
 - `tests/fixtures/compact-content-benchmark-baseline.json`, which `npm run lint:ci` does not check either:
-  `node scripts/benchmark-compact-content.cjs --check`, and `--write` when it reports a drift.
+  `node scripts/benchmark-compact-content.cjs --check`, and `--write` when it reports a drift. The check "exits 0 even
+  when the file is out of date, so read the output"
+  ([open-gsd/gsd-core#5635](https://github.com/open-gsd/gsd-core/pull/5635#pullrequestreview-6513307949)).
 
 ### Changeset and documentation, for every change that a user sees
 
@@ -129,6 +132,11 @@ It takes about half an hour. It runs in a container because on macOS some tests 
 container makes its own clone of the last commit, from the git directory that the worktrees of a clone share, so that
 clone has to lie under the home directory, which colima shares. It installs `jq`, which the image lacks: without it
 `tests/executor-prompt-stdin.integration.test.cjs` fails with `jq: command not found` (UP-0036, 2026-12-26).
+
+Two halves side by side took about half the time on 2026-12-26: `npm test -- --shard 1/2` in one container and
+`npm test -- --shard 2/2` in another, each with its own half of the processors (`--cpuset-cpus`). When a test of
+`tests/stall-leftovers.test.cjs` fails that way, run its half again alone, because that test is unstable on busy
+processors (UP-0036, 2026-12-26).
 
 `GSD_EMITTED_BASE` is the base commit, as in the `test.yml` of the project. The emitted-attribution gate
 (`differential attribution over the real tree`) measures the commits between that base and `HEAD`. Without the variable
