@@ -1,9 +1,10 @@
 ---
 status: "accepted"
-date: "2026-12-21"
+date: "2026-12-27"
 decision-makers:
   [
     "repository author (CICD-04 and D-11 of phase 01, the exceptions approved on 2026-11-22 and 2026-12-01, the decisions of 2026-12-07 and 2026-12-09, moved here by quick task 261217-kf1)",
+    "repository author (decision of 2026-12-27 to check the age of a container image before its merge, recorded by quick task 261227-az9)",
   ]
 ---
 
@@ -90,12 +91,14 @@ that the author approves.
   so `renovate/stability-days` stayed pending on every run although the lookup stage had passed the update (upstream
   issue 45236, recorded as [UP-0030](../upstream/0030-renovate-digest-stability-check-pending.md)). The hold did not move
   and was not waived. `timestamp-optional` was not used, because it would also let the lookup stage pass a digest
-  without a push time: the GHCR images, and any Docker Hub image while the Docker Hub tag API fails.
+  without a push time: the GHCR images, and any Docker Hub image while the Docker Hub tag API fails. The hold let one
+  digest through early (update of 2026-12-27 below), so Claude Code merges the pull request of a container image only
+  after the check of the push time that the update-dependencies skill holds.
 
 ### Consequences
 
-- Good, because every kind of update waits seven days, and each place where Renovate cannot show the wait has a named
-  owner.
+- Good, because every kind of update waits seven days before it reaches `main`, and each place where Renovate cannot
+  show the wait has a named owner.
 - Good, because a reviewer sees no status that can never pass.
 - Good, because an exception is rare, listed and approved by the author.
 - Bad, because the hold of mise applies only when mise reads the project settings. mise reads them for a trusted
@@ -121,6 +124,7 @@ that the author approves.
   the same refresh without it took, and a local Renovate lookup showed one lock file maintenance update, for mise, and
   none for Gradle.
 - A review duty: an exception carries the author's approval in its pull request and is added to the list above.
+- A review duty: whoever merges a container image runs the check of the push time first, because no CI check reads it.
 
 ## More Information
 
@@ -141,3 +145,10 @@ that the author approves.
   procedure (ADR-0048; ADR-0029, question 2 of Confirmation; audit finding T-22). The Bad consequence on mise safe mode
   no longer says that the note of the pull request asks for the checks, which the note has not done since the update
   of 2026-12-19.
+- Update of 2026-12-27 (quick task 261227-az9): the merge of a container image now waits for a check of its push time. On
+  2026-12-26 Renovate opened pull request 336 for a digest of `postgres:18.7` that had been pushed 37 minutes before, the
+  one observed digest that the lookup stage did not hold. The most likely cause, read from the source of Renovate 45.47.1
+  and not confirmed in a log of the run: Renovate caches the push times of the tags apart from the digests
+  ([`docker/index.ts`](https://github.com/renovatebot/renovate/blob/45.47.1/lib/modules/datasource/docker/index.ts#L1134-L1270)),
+  so it aged the new digest by the push time of the one before it, which had passed the seven days by that day (pull
+  request 332).
