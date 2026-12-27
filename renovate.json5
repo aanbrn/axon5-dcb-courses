@@ -350,8 +350,9 @@
       automerge: true,
     },
     {
-      description: "Automerge patch updates of mise tools",
-      matchManagers: ["mise"],
+      // By file, because two managers read mise.toml: the mise manager the tools, a custom manager min_version.
+      description: "Automerge patch updates of mise and its tools",
+      matchFileNames: ["mise.toml"],
       matchUpdateTypes: ["patch"],
       automerge: true,
     },
