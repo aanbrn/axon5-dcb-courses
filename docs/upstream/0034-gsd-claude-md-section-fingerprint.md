@@ -388,12 +388,18 @@ and #7219.
   - Under `--auto`, a section whose text matches its fingerprint is regenerated. One whose text differs is kept,
     marker included, and listed in `sections_skipped`.
   - A section that core judges unedited and that has no fingerprint gets one. A skipped section never gets one.
-  - Every run changes only what it regenerates. Core can change blank lines in the whole file, and it turns CRLF into
-    LF.
+  - Every run changes only what it regenerates. When it appends a section that the file does not have, it also trims
+    white space at the end of the file, as core does. Core can change blank lines in the whole file, and it turns CRLF
+    into LF.
 - Boundary: everything else behaves as core. A section without a fingerprint in exactly that form is compared as
   today. A section gets a fingerprint only when the file holds one start marker of it and then one end marker. A run
   without `--auto` regenerates every section, and the profile section has no fingerprint. The row `claude_md_path` of
-  `docs/CONFIGURATION.md` says so, with commit `531bffc91d`.
+  `docs/CONFIGURATION.md` says so, with commit `b38f76dc7e`.
+- Marker text in a source: a regenerated section goes into the file after all sections are decided, so marker text that
+  it brings in never changes what the same run replaces elsewhere. Core can delete the text between two sections there.
+  From the next run on, the file holds that marker twice, and `--auto` compares the section it names as core does.
+- Without a fingerprint a section that holds exactly the text GSD would write now counts as unedited. Core also needs
+  the spacing to fit the text around the section, so it lists a section that somebody put into a code fence.
 - Rejections: none. A mismatch is reported the way core reports an edit.
 - Exception, beyond the approved text. The issue says that a section is kept and listed when its text differs from its
   fingerprint. When the section holds exactly the text GSD would write now, the change does not list it and corrects its
@@ -401,16 +407,18 @@ and #7219.
   ends) does not count here either; every other blank line does. The session recommended the exception, the author
   accepted that on 2026-12-26, and the comment of that day asks the maintainer for it. A merge needs it, as the next
   point shows.
-- Limit in merges: when two branches regenerate the same section, both change its fingerprint, and `git merge` reports
+- Limit in merges: when two branches regenerate the same section with different results, both change its fingerprint, and `git merge` reports
   a conflict on the start marker. In core the same merge is clean when the changed lines of the text do not overlap. The
   person who resolves it keeps either marker line, which fits the text of one branch and not the merged text, and then
   runs `--auto`, which corrects the fingerprint. The source documents have to be merged too. When they are not, for
   example because `.planning/` is ignored, `--auto` lists the section, as core does. It also lists it when the merged
   text differs from the generated one, even by a blank line only.
-- Other limits: a section that core already skips stays without a fingerprint until a run without `--auto`; with a
+- Other limits: a section that core already skips has no fingerprint while `--auto` skips it, and a run without `--auto` adds one; with a
   fingerprint, a blank line that a person or a formatter added or removed counts as an edit, where core ignores some of
-  them; on a file of an earlier version the first `--auto` adds fingerprints and keeps the text, and the next one can
-  change blank lines, because it writes the sections with the spacing of today; and in a team that mixes releases an
+  them; on a file of an earlier version the first `--auto` adds fingerprints and keeps the text, except where it is a
+  text that GSD has replaced since, such as the fallback text of a source that exists by now or the workflow section of
+  v1.25.0, which it regenerates, as core does; one of the first runs can change blank lines, because it writes the
+  sections with the spacing of today; and in a team that mixes releases an
   older one, v1.26.0 of 2026-12-26 included, drops fingerprints, and can report an unedited section as edited when a
   source holds an unclosed code fence. It loses no text. The issue names these limits, except the one of the unclosed
   code fence.
@@ -419,6 +427,25 @@ and #7219.
 - Out of scope, by the ruling of 2026-12-15: keeping an edited section on a run without `--auto`.
 - Open with the maintainer: the exception. The comment of 2026-12-26 on #7206 asks for it and names the merge
   conflict, which the issue does not mention. The pull request waits for the answer.
+
+## Local CodeRabbit review
+
+Three runs on 2026-12-27 against the base `c8727bc0c710ec4b194f6dbf1151afdfded70921` of open-gsd/gsd-core. The CLI said that the
+repository is not connected to an organization of the account and used the free allowance. It reviewed 8 files each time.
+
+| Run | CLI          | Head         | Findings        |
+| --- | ------------ | ------------ | --------------- |
+| 1   | 1.0.0        | `137e37bf2`  | none            |
+| 2   | 1.20261221.1 | `a2b629c2cf` | two, both minor |
+| 3   | 1.0.0        | `b38f76dc7e` | no new ones     |
+
+The CLI had replaced itself with 1.20261221.1 during the first run. The second run started without the check of the
+version, which is why it ran on a release other than the pin. The pin was installed again before and after the third run.
+
+| Finding of run 2                                                                                               | Inside contract? | Disposition                                                                                                                                                                          |
+| -------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| After a merge, keeping either marker line does not always let `--auto` recover                                 | yes              | Fixed in `b38f76dc7e`: the documentation, the changeset and the body name the run without `--auto` for a section that is still listed                                                |
+| A source that starts with the fallback sentence of its section and then holds its end marker grows on each run | no               | Kept. Core does the same without `--auto`, and with it when the source document appears later. With any other text before the marker the second `--auto` keeps and lists the section |
 
 ## Upstream issue draft
 
@@ -790,9 +817,9 @@ pushed.
 
 | Commit       | Content                                                                           |
 | ------------ | --------------------------------------------------------------------------------- |
-| `62da6dc5d2` | The tests, which fail without the change                                          |
-| `0668ec291b` | The fingerprint, the decision of `--auto` and the write that changes only its own |
-| `531bffc91d` | The documentation and the changeset                                               |
+| `5f289af785` | The tests, which fail without the change                                          |
+| `8027f8f883` | The fingerprint, the decision of `--auto` and the write that changes only its own |
+| `b38f76dc7e` | The documentation and the changeset                                               |
 
 The design in short:
 
@@ -810,9 +837,9 @@ generated `docs/FEATURES.md`. Whichever pull request merges second keeps both ch
 the number REQ-CMDPATH-07, and edits one helper of the #7037 tests: `writeRootRelativeLinkFile` puts the import of an
 earlier version into a new file, so it has to take the fingerprints out.
 
-The checks on `531bffc91d`:
+The checks on `b38f76dc7e`:
 
-- Without the change 22 of the 93 tests of `tests/claude-md.test.cjs` fail, and none with it. The one new test that
+- Without the change 27 of the 98 tests of `tests/claude-md.test.cjs` fail, and none with it. The one new test that
   also passes without it is marked `(control)`.
 - 240 combinations through the CLI, on the last commit and on its base: fingerprint absent, matching, different,
   malformed or doubled; source same or changed; text untouched, edited or without a blank line that the write added;
@@ -825,14 +852,34 @@ The checks on `531bffc91d`:
 - `npm run lint:ci`: passed.
 - The changeset lint and the documentation lint pass with a temporary number in the changeset. The committed file has
   `pr: 0`, which both refuse until the pull request has a number.
-- The full suite in a `node:24` container with `jq`, `GSD_EMITTED_BASE` at the base above, in two halves: 84,937 tests, 84,582 passed, 0 failed, 354 skipped.
+- The full suite in a `node:24` container with `jq`, `GSD_EMITTED_BASE` at the base above, in two halves: 84,942 tests, 84,587 passed, 0 failed, 354 skipped.
 
-The reviews before publication, filled in by the orchestrating session:
+The reviews before publication, all on 2026-12-27. While the branch is unpublished, each fix is folded into the commit
+that introduced the code:
 
-- Review rounds of a fresh agent, code and text: not run yet.
-- Codex second opinion: not run yet.
-- Reader passes of the pull request body: not run yet.
-- Local CodeRabbit review: not run yet; its result gets the section "Local CodeRabbit review" after the contract.
+- **Fresh agent, facts and code, one round.** No high finding. Fixed: the texts said that a file of v1.25.0 keeps its
+  text on the first `--auto`, tests were missing for a source that moved with the same text and for mixed line endings,
+  and several sentences claimed too much. Declined: a test for the order of the two markers, because no input reaches the
+  case and the test could not fail.
+- **Codex, facts and code, one round and two control rounds.** Each round found a way to lose text, and all are fixed:
+  - _Marker text in a new source deleted the text between two sections._ The first fix guarded one case, and the control
+    round found a second one. Now a regenerated section goes into the file after all sections are decided.
+  - _The placeholder of that fix could stand in the file already._ It now carries a random UUID.
+  - _Tests that passed with the behaviour broken._ The property test now compares the regenerated sections, and the test
+    above 2 MiB again holds the spacing of an earlier version.
+- **Declined findings of Codex.** They are outside the contract or have no effect that a user meets:
+  - _A section block inside another section can be regenerated._ Core does the same with a fallback text.
+  - _A section in a code fence counts as unedited._ The contract names this difference.
+  - _A stray carriage return before a CRLF does not count as an edit._ Line endings do not count.
+  - _A file that is not UTF-8 loses bytes._ Core reads every file as UTF-8.
+  - _`docs/COMMANDS.md` and `docs/USER-GUIDE.md` do not describe the rule._ The row `claude_md_path` owns it.
+  - _The writer and the reader both spell the marker format, and the module has several purposes._ The first pair is
+    pinned by a test, and the second was so before.
+- **Reader passes of the body, a fresh agent and Codex, two rounds.** Accepted: the first paragraph says what went wrong,
+  the table names the exception, the implementation starts with its two parts, the earlier changes outside the sections
+  and the property tests are lists, and the text explains how a quoted marker led to a deletion. Kept: `<ANSWER>` and the
+  empty boxes, which wait for the maintainer.
+- **Local CodeRabbit review:** the section above.
 
 The draft of the body, in the enhancement template of the target. Two things in it wait for the maintainer's answer on
 the exception: `<ANSWER>` becomes the link to that answer, and three boxes stay empty until it is there, the two under
@@ -853,11 +900,11 @@ Closes #7206
 
 ## What this enhancement improves
 
-`gsd-tools generate-claude-md --auto`, which should update the sections of `CLAUDE.md` that GSD wrote and keep the ones that a person edited.
+`gsd-tools generate-claude-md --auto`, which should update the sections of `CLAUDE.md` that GSD wrote and keep the ones that a person edited. Until now it stopped updating a section as soon as its source document changed, so agents kept reading outdated instructions.
 
 ## Before / After
 
-**Before:** GSD kept no record of what it had written. When `.planning/codebase/STACK.md` changed, `--auto` reported the stack section as manually edited and left its old text in place, although nobody had edited it.
+**Before:** GSD kept no record of what it had written, so `--auto` compared a section with the text it would write now. When `.planning/codebase/STACK.md` changed, the two differed, and `--auto` reported the stack section as manually edited and left its old text in place, although nobody had edited it.
 
 **After:** GSD records a fingerprint, a short hash of the section's text, in the start marker:
 
@@ -865,25 +912,32 @@ Closes #7206
 <!-- GSD:stack-start source:codebase/STACK.md sha256:3f2a9c1d4e5b6a70 -->
 ```
 
-| Under `--auto`, a section               | Result                                                          |
-| --------------------------------------- | --------------------------------------------------------------- |
-| whose text matches its fingerprint      | is regenerated, also after its source changed                   |
-| whose text differs from its fingerprint | is kept and listed in `sections_skipped`                        |
-| without a fingerprint                   | is compared as before, and gets a fingerprint if it is unedited |
+| Under `--auto`, a section               | Result                                                                                             |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| whose text matches its fingerprint      | is regenerated, also after its source changed                                                      |
+| whose text differs from its fingerprint | is kept and listed in `sections_skipped`, unless it already holds the text GSD would write now     |
+| without a fingerprint                   | is compared with the text GSD would write now, as before, and gets a fingerprint if it is unedited |
 
 A run without `--auto` still regenerates every section.
 
-A run now also leaves everything that it does not regenerate exactly as it was. Before, a large regenerated section or a file over 2 MiB could make it change blank lines in hand-written text, and it turned CRLF line endings into LF.
+The text outside the sections a run writes now also stays exactly as it was, with and without `--auto`. The one exception is white space at the end of the file when a missing section is appended. Before, a run could change that text in three ways:
+
+- It turned CRLF line endings into LF.
+- A large regenerated section or a file over 2 MiB could change blank lines in hand-written text.
+- When a source quoted the marker of another section as an example, GSD took the quoted marker for the real one and could delete the text in front of that section.
 
 ## How it was implemented
 
-A fingerprint is only useful when it describes the text on disk, and the write used to change blank lines after the file was assembled. So `src/profile-output.cts` now normalizes each section on its own, takes the fingerprint from the assembled file, and writes that file with the existing `verbatim` option of `platformWriteSync`, as `phase remove` does since #7521. The comparison from #7040 still decides for sections without a fingerprint.
+The change has two parts, both in `src/profile-output.cts`:
 
-The change follows "TDD discipline" in `docs/contributor-standards.md`: the first commit holds the failing tests. I found no ADR on the markers of the instruction file.
+- **The write.** A fingerprint has to describe the text on disk, but the write used to change blank lines after the file was assembled. Now each section is normalized on its own, the fingerprint is taken from the assembled file, and that file is written with the existing `verbatim` option of `platformWriteSync`. New sections go into the file only after every section is decided, so a quoted marker cannot mislead the same run.
+- **The decision.** `--auto` first checks whether the section already holds the text GSD would write now. If not, the fingerprint decides. A section without one still goes through the comparison from #7040.
 
-Two things to know for the review, a behavior and an open pull request:
+The first commit holds the failing tests.
 
-- **One case goes beyond the text of the issue, as agreed in <ANSWER>.** A section whose text differs from its fingerprint is not listed when it holds exactly what GSD would write now; its fingerprint is corrected instead. A merge needs this. When two branches have regenerated the same section, `git merge` reports a conflict on its start marker, and neither of the two marker lines fits the merged text. With this rule the person keeps either line and runs `--auto`.
+Two things to know for the review:
+
+- **One case goes beyond the text of the issue, as agreed in <ANSWER>.** When a section already holds the text GSD would write now, `--auto` does not list it and corrects its fingerprint, even if the recorded one differs. Without this, a section would count as edited after two branches that both regenerated it are merged, because neither of their two fingerprints fits the merged text.
 - **My pull request #7127 is open and changes some of the same lines.** Whichever of the two merges second needs a rebase.
 
 ## Testing
@@ -892,15 +946,18 @@ Two things to know for the review, a behavior and an open pull request:
 
 `tests/claude-md.test.cjs` runs the command and compares the file on disk:
 
-- **The decision:** matching, different, missing and malformed fingerprints, with changed sources, in embed and link mode.
-- **The rest of the file:** byte for byte the same beside a section of 410 headings, in a file over 2 MiB and with CRLF line endings.
-- **Two property tests:** over random sources, `--auto` skips exactly the edited section and a second run changes nothing; and marker text inside a source never leads to a fingerprint for a broken pair of markers.
+- **The decision:** sections with a matching, different, missing or malformed fingerprint, before and after their source changed.
+- **The rest of the file:** unchanged in the three cases listed above, and with mixed line endings.
+- **Random sources, in three property tests:**
+  - `--auto` skips exactly the edited section, and a second run changes nothing.
+  - `--auto` never deletes the text between the sections when a source quotes their markers.
+  - A section whose marker the file holds twice gets no fingerprint.
 
-The full suite passes in a `node:24` container: 84,582 tests passed, none failed, 354 were skipped.
+The full suite passes in a `node:24` container: 84,587 tests passed, none failed, 354 were skipped.
 
 ### Platforms tested
 
-- [x] macOS (the test files above)
+- [x] macOS (`tests/claude-md.test.cjs` and `tests/map-codebase-instruction-refresh.test.cjs`)
 - [ ] Windows (including backslash path handling)
 - [x] Linux
 - [ ] N/A (not platform-specific)
@@ -939,37 +996,35 @@ The full suite passes in a `node:24` container: 84,582 tests passed, none failed
 
 ## Breaking changes
 
-None for the options and the JSON fields. For existing files:
+None for the options and the JSON fields. Existing files change in three ways:
 
-- The start markers get the new attribute on the next write. Tools that find a marker by its beginning, `<!-- GSD:<name>-start`, still work, older releases of GSD included.
-- A section that `--auto` skips today gets its fingerprint only when a run without `--auto` regenerates it.
-- The first `--auto` on an existing file only adds fingerprints to the sections that nobody edited. The next one can change blank lines in them once, because it writes them with today's spacing.
-- When two branches have regenerated the same section, `git merge` now reports a conflict on its start marker, because both recorded a new fingerprint. Before, that merge was clean when the changed lines of the text did not overlap. To resolve it, keep either marker line, then run `--auto`, which corrects the fingerprint.
+- **Markers.** The start markers get the new attribute on the next write. Tools that find a marker by its beginning, `<!-- GSD:<name>-start`, still work, older releases of GSD included.
+- **The first runs after the upgrade.** The first `--auto` adds fingerprints to the sections it finds unedited. A section nobody edited whose source changed before the upgrade is still skipped, until a run without `--auto` regenerates it and adds its fingerprint. One of the first runs can also change blank lines inside the sections.
+- **Merges.** When two branches have regenerated the same section with different results, `git merge` now reports a conflict on its start marker, because both recorded a new fingerprint. Before, that merge was clean when the changed lines of the text did not overlap. To resolve it, keep either marker line, merge the source documents too, then run `--auto`, which corrects the fingerprint. If the merged text is not what GSD would write, `--auto` lists the section, and a run without `--auto` regenerates it.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
 
 What is left, in this order:
 
-1. The reviews above, with their fixes.
-2. The gate: the pull request waits for the maintainer's answer to the comment of 2026-12-26 on #7206.
-3. The answer. When the maintainer accepts the exception, `<ANSWER>` gets the link, and all three boxes are ticked.
+1. The gate: the pull request waits for the maintainer's answer to the comment of 2026-12-26 on #7206.
+2. The answer. When the maintainer accepts the exception, `<ANSWER>` gets the link, and all three boxes are ticked.
    When the maintainer prefers the approved rule, the list below applies. Any other answer goes to the author first.
-4. Right before the texts go to the author, the orchestrating session repeats the search for prior reports and for
+3. Right before the texts go to the author, the orchestrating session repeats the search for prior reports and for
    competing open and draft pull requests, as `upstream-contribution` asks, and records it in "Prior reports". It
    repeats the trial merge and fetches `next` again. When `next` has moved, it rebases and repeats the checks on the new
    last commit.
-5. The author decides on the diff, the contract, the title and the body.
-6. After the approval: push the branch to the fork, open the pull request against `next` with the title and the body
+4. The author decides on the diff, the contract, the title and the body.
+5. After the approval: push the branch to the fork, open the pull request against `next` with the title and the body
    above, write its number into the changeset in a commit of its own, push that commit, and read the pull request back.
-7. Once the maintainer has settled the fingerprint, the proposal to keep an edited section without `--auto` follows.
+6. Once the maintainer has settled the fingerprint, the proposal to keep an edited section without `--auto` follows.
 
-When the maintainer declines the exception, these places change, and nothing else. The planning ran this variant on
-2026-12-27: every test of the four test files on this command passed.
+When the maintainer declines the exception, these places change, and nothing else. The session ran this variant on
+2026-12-27: of the two changed test files only the test named below failed, as it should.
 
-- Code, in `classifyByFingerprint` of `src/profile-output.cts`: the last two lines become
-  `if (held !== recorded[1]) return 'edited';` and
-  `return written && held === sectionFingerprint(written.text) ? 'current' : 'replace';`.
+- Code, in `classifyByFingerprint` of `src/profile-output.cts`: the lines after `const held`
+  become, in this order, the match of `recorded`, `if (recorded && held !== recorded[1]) return 'edited';`, the line that
+  returns `'current'`, and `return recorded ? 'replace' : null;`.
 - Tests, in `tests/claude-md.test.cjs`: "a wrong fingerprint on the text GSD would write now is no hand edit" becomes
   "is kept and listed", and expects `['stack']` in `sections_skipped` and the file unchanged. No other test changes.
 - Documentation, in the row `claude_md_path`: the clause "unless it holds exactly the text the generator would write
