@@ -161,6 +161,77 @@ gh pr view <number> --repo open-gsd/gsd-core --json mergeable,closingIssuesRefer
 
 `mergeable` shows a conflict with `next`, and `closes` must name the approved issue alone.
 
+## How people write there
+
+Read on 2026-12-27 in the files, in recently merged pull requests and in the conversations on them.
+
+There is no human style to imitate here, because gsd-core is an AI-native project. The reviews of
+trek-e are marked "AI-assisted review by @trek-e"
+([open-gsd/gsd-core#7207](https://github.com/open-gsd/gsd-core/pull/7207#issuecomment-7983825677)), most commits name
+Claude as co-author, and the project says "AI assistance is appropriate for every contribution type."
+([`contributor-standards.md`](https://github.com/open-gsd/gsd-core/blob/c8727bc0c710ec4b194f6dbf1151afdfded70921/docs/contributor-standards.md#L174)).
+So a text follows the rules and the templates of the project, and it is clear and holds nothing superfluous, as every
+text of ours. The points below are what a writer needs beyond that.
+
+### The description of a pull request
+
+- **It follows the template, and the counts of test runs stay in the self-test report.** Under `How I verified the fix`
+  the template asks for the test that proves the fix. Since 25 December trek-e gives counts in the description too
+  ([open-gsd/gsd-core#7499](https://github.com/open-gsd/gsd-core/pull/7499)). Ours do not.
+- **It says which ADR or which section of the standards the change follows**, as `docs/contributor-standards.md`,
+  section "Pre-work requirements", asks. The template has no place for it.
+- **What a reviewer would not expect, a limit included, gets a heading of its own.** The template does not have it:
+  `Behavior to know when reviewing`, before `Testing`
+  ([open-gsd/gsd-core#7499](https://github.com/open-gsd/gsd-core/pull/7499)).
+
+### A comment or an answer to a review
+
+- **One comment answers the whole review**, because a thread is closed without a reply
+  (`docs/contributor-standards.md`, section "CR-loop discipline").
+- **Each finding gets a point under the name that the review gave it**, such as Minor 1. The point says what is true now
+  ([open-gsd/gsd-core#7092](https://github.com/open-gsd/gsd-core/pull/7092#issuecomment-7607541990)), or why the finding
+  stays: "maintainer decision, left as is. Renaming the branch would close the PR."
+  ([open-gsd/gsd-core#5454](https://github.com/open-gsd/gsd-core/pull/5454#issuecomment-6315572542)).
+- **The comment is short, because that is clearer.** Many answers there retell every finding, commit and test run. Ours
+  do not.
+
+### What a patch writes into the files
+
+`docs/contributor-standards.md`, section "Contributor requirements", decides which words a comment and a test use, and
+`CONTRIBUTING.md`, section "Code Style", the subject of a commit. A subject keeps to its 72 characters unless it would
+lose its meaning. Practice adds:
+
+- **Most functions have a JSDoc, also those that are not exported.** In new code it says only what holds: "A phase id
+  with no leading zeros: two spellings that differ by padding only write the same id."
+  ([`state-transition.cts`](https://github.com/open-gsd/gsd-core/blob/c8727bc0c710ec4b194f6dbf1151afdfded70921/src/state-transition.cts#L2087)).
+- **A comment gives the reason and opens with the issue that it comes from.** "#7107: fallback texts written by earlier
+  versions; `--auto` still treats them as unedited."
+  ([`profile-output.cts`](https://github.com/open-gsd/gsd-core/blob/c8727bc0c710ec4b194f6dbf1151afdfded70921/src/profile-output.cts#L292)).
+- **The name of a test holds the issue, the case and the result.** "#7461 row 2: header layout, begin-phase -> both
+  header lines and both keys move"
+  ([`state.test.cjs`](https://github.com/open-gsd/gsd-core/blob/c8727bc0c710ec4b194f6dbf1151afdfded70921/tests/state.test.cjs#L32547)).
+- **The merge joins the messages of all commits into one, so each of them stays.** The subject says what is true now,
+  "only a call of a GSD script counts as GSD's hook", and the text below it what a user met
+  ([`fa6d574`](https://github.com/open-gsd/gsd-core/commit/fa6d574f4818494f73faf01da4a80413ca32e754)).
+
+### A text of the documentation
+
+`CONTRIBUTING.md`, section "Documentation Updates — Update the Relevant Docs", names the pages for each kind of change
+and what is generated from what, and `docs/README.md` sorts the pages into tutorials, how-to guides, reference and
+explanation. Practice adds:
+
+- **A fact stands on one page.** Reference states it, the reason goes to `docs/explanation/`, the steps go to
+  `docs/how-to/`, and the other pages link it
+  ([open-gsd/gsd-core#6882](https://github.com/open-gsd/gsd-core/pull/6882)).
+- **A changed behaviour rewrites the text where it stands**, and leaves no trace of the old one
+  ([open-gsd/gsd-core#7477](https://github.com/open-gsd/gsd-core/pull/7477)).
+- **Only a task of its own gets a new how-to page, with its line in `docs/README.md`.** The page opens with the goal and
+  the prerequisites, or says when to use it. Numbered steps follow, each with its command and what to look for in the
+  output
+  ([`resolve-an-ambiguous-phase-number.md`](https://github.com/open-gsd/gsd-core/blob/c8727bc0c710ec4b194f6dbf1151afdfded70921/docs/how-to/resolve-an-ambiguous-phase-number.md)).
+- **A changeset ends with the number of the issue**
+  ([`7460-advance-plan-from-plan-files.md`](https://github.com/open-gsd/gsd-core/blob/c8727bc0c710ec4b194f6dbf1151afdfded70921/.changeset/7460-advance-plan-from-plan-files.md)).
+
 ## What the maintainer keeps asking for
 
 trek-e reviews the pull requests, and the findings stand in the body of each review.

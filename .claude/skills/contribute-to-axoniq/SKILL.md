@@ -61,6 +61,93 @@ maintainers mostly give every section its own material: what happens today stand
 options under Wanted Behaviour, as in
 [AxonIQ/AxonFramework#5311](https://github.com/AxonIQ/AxonFramework/issues/5311).
 
+## How people write there
+
+Read on 2026-12-27 in the files of AxonIQ/AxonFramework, in recently merged pull requests and in the conversations on
+them. The authors write in different ways, so there is no single style. The declared rules come first, and for the style
+follow the main maintainers: abuijze for a fix inside the framework, who opens with what goes wrong for the one who uses
+the component, and smcvb for a small change or a page of the guide.
+
+### The description of a pull request
+
+- **abuijze tells the symptom, then the cause, then the change.** "A pooled streaming event processor could claim a
+  segment again while it was still releasing it." The cause follows in prose. What behaves differently now is a list
+  after the word "Changes:" ([AxonIQ/AxonFramework#5318](https://github.com/AxonIQ/AxonFramework/pull/5318)).
+- **smcvb tells the change, then what happened without it.** "This PR ensures we keep the `routingKey` and `priority`
+  variables", then "Without this change, we only copied the base message fields", and at the end "By doing the above,
+  this PR resolves #5341." ([AxonIQ/AxonFramework#5342](https://github.com/AxonIQ/AxonFramework/pull/5342)).
+- **Both do without headings and name the older branches that the fix concerns.** "The bug is also present on 5.3.x and
+  5.4.x" ([AxonIQ/AxonFramework#5318](https://github.com/AxonIQ/AxonFramework/pull/5318)). Headings are for a large
+  change, such as the `## Why` of hjohn
+  ([AxonIQ/AxonFramework#5396](https://github.com/AxonIQ/AxonFramework/pull/5396)).
+- **The reason and the place where the problem surfaced belong to it.** A reviewer asks for the reason when it is
+  missing: "The description says what changes, but not why."
+  ([AxonIQ/AxonFramework#5396](https://github.com/AxonIQ/AxonFramework/pull/5396#issuecomment-7774277091)).
+- **Tests are mentioned in passing, if at all.** "Tests have been added validating the behavior"
+  ([AxonIQ/AxonFramework#5302](https://github.com/AxonIQ/AxonFramework/pull/5302)). Some by abuijze count the passed
+  tests. Do not imitate that, because most descriptions do without.
+- **Left out:** an FAQ, tables and diagrams, which are the way of one author only. The "Summary by CodeRabbit" below
+  many descriptions comes from the bot ([AxonIQ/AxonFramework#5342](https://github.com/AxonIQ/AxonFramework/pull/5342)).
+
+### A comment or an answer to a review
+
+- **The first word is the answer, and the commit or the change follows**, in an informal tone. "Good catch. It now takes
+  one snapshot of `activeThreads` per log statement"
+  ([AxonIQ/AxonFramework#5310](https://github.com/AxonIQ/AxonFramework/pull/5310#discussion_r4644980784)).
+- **What was not done stands in the same answer, with its reason.** "I left the sleep in `TimeoutUnitOfWorkFactoryTest`,
+  since there it is the unrelated work itself, not a wait."
+  ([AxonIQ/AxonFramework#5310](https://github.com/AxonIQ/AxonFramework/pull/5310#discussion_r4644981081)).
+- **Disagreement gives the reason from the design first, and then what the reviewer is right about.** "Shutdown has to
+  go on regardless", and later "You are right that it should not disappear silently, though"
+  ([AxonIQ/AxonFramework#5337](https://github.com/AxonIQ/AxonFramework/pull/5337#discussion_r4720253779)).
+- **After a large round one comment says what the pull request is now**
+  ([AxonIQ/AxonFramework#5318](https://github.com/AxonIQ/AxonFramework/pull/5318#issuecomment-7160435814)).
+- **Left out:** test runs and tables of measurements. smcvb answered a comment with such a table "Frankly, this comment
+  was hard to digest"
+  ([AxonIQ/AxonFramework#5302](https://github.com/AxonIQ/AxonFramework/pull/5302#discussion_r5003309611)).
+
+### What a patch writes into the files
+
+`AGENTS.md` decides the form of Javadoc (section "Javadoc Guidelines"), of tests (section "Test Guidelines") and of
+commits (section "Commit Guidelines"), and `.claude/rules/javadoc-no-spec-references.md` what a Javadoc never names.
+Practice adds:
+
+- **The Javadoc of a class says what the class does and shows how it is used. Most private methods have none.** In
+  `AnnotationBasedTagResolver` the only one stands where the name does not tell the rule, "Return the given {@code
+  member}'s name.", and explains what is stripped off
+  ([`AnnotationBasedTagResolver.java`](https://github.com/AxonIQ/AxonFramework/blob/8f1497e83b3a1419d26878fb749f31700563121b/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L211-L229)).
+- **A comment in a method says why, without the number of an issue.** "Readers are bounded by this position, so they see
+  either none of the batch or all of it, never a prefix."
+  ([`InMemoryEventStorageEngine.java`](https://github.com/AxonIQ/AxonFramework/blob/8f1497e83b3a1419d26878fb749f31700563121b/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/inmemory/InMemoryEventStorageEngine.java#L161-L162)).
+- **The merge keeps every commit, so each message stays in the history.** The text below the subject says what happened
+  before and then what the commit does about it: "Assert on the exception type instead."
+  ([`61e89c7`](https://github.com/AxonIQ/AxonFramework/commit/61e89c7360fa4b1426308c798c21e2d13cedfc13)). Many commits
+  leave out the issue number that `AGENTS.md` asks for. Ours have it.
+
+### A text of the documentation
+
+`docs/AGENTS.md`, section "Writing Style", decides the voice and the wording, and the skill
+`axoniq-framework-contribute-docs` the layout of a module, its navigation and a page. Practice adds:
+
+- **A page opens with what happens, and not with what the page is about.** "Before invoking a command handler on an
+  entity, Axon resolves the identifier of the entity instance the command targets."
+  ([`entity-id-resolution.adoc`](https://github.com/AxonIQ/AxonFramework/blob/8f1497e83b3a1419d26878fb749f31700563121b/docs/reference-guide/modules/commands/pages/entities/entity-id-resolution.adoc#L5-L13)).
+- **A sentence that ends in a colon introduces a sample, and what follows from it comes after.** "When the same tag
+  occurs in many events, you can define your own annotation and meta-annotate it with `@EventTag`:"
+  ([`event-publishing.adoc`](https://github.com/AxonIQ/AxonFramework/blob/8f1497e83b3a1419d26878fb749f31700563121b/docs/reference-guide/modules/events/pages/event-publishing.adoc#L242-L254)).
+  A `NOTE` holds a trap or a distinction.
+- **A feature extends the section on its subject**
+  ([AxonIQ/AxonFramework#5172](https://github.com/AxonIQ/AxonFramework/pull/5172)). One that readers meet on several
+  pages gets one section with an anchor, and those pages link it
+  ([AxonIQ/AxonFramework#5153](https://github.com/AxonIQ/AxonFramework/pull/5153)). A subject with several sections gets
+  a page of its own, with its line in `partials/nav.adoc`
+  ([AxonIQ/AxonFramework#5219](https://github.com/AxonIQ/AxonFramework/pull/5219)).
+- **A Spring property goes to `configuration/pages/spring.adoc`**
+  ([AxonIQ/AxonFramework#5302](https://github.com/AxonIQ/AxonFramework/pull/5302)), and what differs from Axon Framework
+  4 to the page of its subject in `migration/pages/paths/`
+  ([AxonIQ/AxonFramework#5057](https://github.com/AxonIQ/AxonFramework/pull/5057)). The other pages hardly name version
+  4.
+
 ## The CLA
 
 AxonIQ merges a pull request only with a signed Contributor License Agreement (CLA). The CLA bot comments on the pull
