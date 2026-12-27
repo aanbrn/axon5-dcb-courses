@@ -303,8 +303,8 @@ generated table `docs/reference/coverage-matrix.md` too and GitHub reported a co
 `git range-diff` shows no other difference. The commits before that rebase were `f965ef27b5`, `d5c1366e07`, `98f6617014`,
 `f0ce9ca81a` and `eecab5906d`, in the order of the table.
 
-On 2026-12-27 it was rebased again with the author's approval, because #7727 had changed two files that the branch
-changes too. The guard test `tests/gsd-quick-batch-quick-regression.test.cjs` keeps the exceptions of both changes, and
+On 2026-12-27 it was rebased again with the author's approval, because #7727 had changed many of the files that the
+branch changes too, and two of them conflicted. The guard test `tests/gsd-quick-batch-quick-regression.test.cjs` keeps the exceptions of both changes, and
 the generated `docs/CLI-SURFACE-MANIFEST.json` was generated again. The commits before were `e13b826848`, `44c6e43d11`,
 `f67b18219c`, `cc54fd5600` and `c611b76804`.
 
@@ -347,11 +347,11 @@ The checks:
 - The full suite in a `node:24` container with `jq`, `GSD_EMITTED_BASE` at the base above, in two halves: 84,955 tests,
   84,601 passed, 0 failed, 353 skipped, on `eef17fa968`. On the earlier heads, when the halves ran side by side, one test
   of `tests/stall-leftovers.test.cjs` failed, so its half ran again alone each time. That test is unstable under load: on
-  the base without the change it passed 642 runs of 642 on idle processors and failed 37 of 132 on busy ones. An earlier
+  the base of that time without the change it passed 642 runs of 642 on idle processors and failed 37 of 132 on busy ones. An earlier
   run, before the last wording fix and without `jq`, failed four cases of three files: two for the missing `jq`, one of
   the unstable file and one whose cause was not isolated. With `jq` the three files pass, twice each, on the branch and
   on the base.
-- Real runs in Claude Code with the text of the last commit, in three new projects with the key on: `/gsd-quick` and
+- Real runs in Claude Code with the text of `c611b76804`, before the second rebase, in three new projects with the key on: `/gsd-quick` and
   `/gsd-quick-batch` ran the plan checker and the verifier, and `/gsd-quick --skip-validate` ran neither.
 
 The reviews before publication, every finding with its answer:
