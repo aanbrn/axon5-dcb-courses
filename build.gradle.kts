@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 plugins {
-    id("courses.root")
+    id("courses.formatting")
+    id("courses.diagrams")
+    id("courses.compose-versions")
     id("courses.governance")
     id("courses.coverage")
 }
@@ -16,3 +18,7 @@ dependencies {
     kover(project(":serialization-jackson"))
     kover(project(":command-service"))
 }
+
+// build-logic is a separate included build: root `check` reaches its detekt, Dokka and TestKit
+// checks through it.
+tasks.named("check") { dependsOn(gradle.includedBuild("build-logic").task(":check")) }

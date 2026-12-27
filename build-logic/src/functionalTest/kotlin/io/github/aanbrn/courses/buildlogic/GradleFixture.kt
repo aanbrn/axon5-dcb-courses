@@ -20,12 +20,11 @@ import org.gradle.testkit.runner.UnexpectedBuildResultException
  * precompiled script plugins too, because its classes are among those dependencies. No fixture build writes the copy,
  * so fixtures in this mode run in parallel test forks.
  *
- * A test opts into the included mode when it asserts something about the included build itself or runs a convention
- * that reaches `gradle.includedBuild("build-logic")`. The fixture then includes the actual `build-logic` directory
- * through `pluginManagement { includeBuild }`. Such builds compile that directory into its own build directory, and two
- * of them in different forks would write it at the same time, so every included-mode run holds an exclusive lock across
- * the test forks (see [exclusively]). A test about a JDK mismatch needs no included mode: it keeps the fixture daemon
- * on the build JDK and creates the mismatch in the files it checks.
+ * A test opts into the included mode when it asserts something about the included build itself. The fixture then
+ * includes the actual `build-logic` directory through `pluginManagement { includeBuild }`. Such builds compile that
+ * directory into its own build directory, and two of them in different forks would write it at the same time, so every
+ * included-mode run holds an exclusive lock across the test forks (see [exclusively]). A test about a JDK mismatch
+ * needs no included mode: it keeps the fixture daemon on the build JDK and creates the mismatch in the files it checks.
  *
  * Every fixture build reads the outer Gradle user home's dependency cache read-only through `GRADLE_RO_DEP_CACHE`, so a
  * fresh TestKit home does not download what the outer build already has. Every fixture build uses the TestKit home that
@@ -256,9 +255,9 @@ class GradleFixture(
         const val MAVEN_CENTRAL_MIRROR_SCRIPT = "scripts/ci/maven-central-mirror.init.gradle.kts"
 
         /**
-         * Creates a fixture in [projectDir] with the `courses.root` plugin on the root project, the repository's own
-         * `:platform` project, and a `:lib` project that applies `courses.kotlin-library` and declares no dependencies
-         * of its own.
+         * Creates a fixture in [projectDir] with the `courses.formatting` plugin on the root project, the repository's
+         * own `:platform` project, and a `:lib` project that applies `courses.kotlin-library` and declares no
+         * dependencies of its own.
          *
          * The shared Spotless headers, the shared detekt, Prettier, taplo and editor configuration, `.nvmrc`, the
          * dependency licence policy, and a JDK 25 `.java-version` are copied or written as the real repository has
@@ -283,7 +282,7 @@ class GradleFixture(
                     "build.gradle.kts",
                     """
                     $HEADER
-                    plugins { id("courses.root") }
+                    plugins { id("courses.formatting") }
 
                     """
                         .trimIndent(),

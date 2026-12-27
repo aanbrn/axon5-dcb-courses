@@ -40,7 +40,7 @@ class ScopeSanityArchitectureTest {
     }
 
     @Test
-    fun `the Kotlin script list holds the root, module, build-logic and CI scripts and nothing below a hidden or build directory`() {
+    fun `the Kotlin script list holds the root, module, build-logic and CI scripts`() {
         val paths = ArchitectureScopes.kotlinScripts().map { ArchitectureScopes.relativePath(it.toString()) }
 
         listOf(
@@ -54,11 +54,6 @@ class ScopeSanityArchitectureTest {
             .forEach { script ->
                 withClue("the Kotlin script list does not hold $script") { paths shouldContain script }
             }
-        withClue("the Kotlin script list holds a script below a hidden or build directory") {
-            paths
-                .filter { path -> path.split('/').dropLast(1).any { it.startsWith(".") || it == "build" } }
-                .shouldBeEmpty()
-        }
     }
 
     @Test

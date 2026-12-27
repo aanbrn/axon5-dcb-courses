@@ -67,9 +67,9 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
   host port when 5432 is taken, and end with `docker compose down -v`. Axon Server keeps the fixed host ports 8024 and
   8124, so only one stack runs on a machine at a time.
 - A file outside every module (`docs/`, `governance/`, `scripts/`, `.github/`, root configuration): run the root task
-  that reads it, wired into `check` in `build-logic/src/main/kotlin/courses.governance.gradle.kts` (for example
-  `checkAdrs` for `docs/adr/`, `checkGsdConfigPolicy` for `.planning/config.json` and `checkToolingInventory` for the
-  tool table of the tooling page). For a changed shell script, also run its test script `scripts/test-<name>.sh` or
+  that reads it, which the plugins that the root `build.gradle.kts` applies wire into `check` (for example `checkAdrs`
+  for `docs/adr/`, `checkGsdConfigPolicy` for `.planning/config.json` and `checkToolingInventory` for the tool table of
+  the tooling page). For a changed shell script, also run its test script `scripts/test-<name>.sh` or
   `scripts/<dir>/test-<name>.sh`.
 - A change to `renovate.json5`: run the `renovate` step of `scripts/lint.sh` and read its exit status as the verdict,
   because the validator can print a warning that RE2 is not usable and still exit 0. Then prove the managers, the

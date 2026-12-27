@@ -27,10 +27,7 @@ class ComposeVersionsFunctionalTest {
                 "build.gradle.kts",
                 """
                 ${GradleFixture.HEADER}
-                plugins {
-                    id("courses.root")
-                    id("courses.governance")
-                }
+                plugins { id("courses.compose-versions") }
                 """
                     .trimIndent() + "\n",
             )

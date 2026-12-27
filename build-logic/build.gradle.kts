@@ -70,7 +70,7 @@ val detektMain =
     }
 
 // detekt has no Gradle script definition, so for the implicit `Project` receiver, the default imports and the
-// generated accessors of a precompiled script plugin it reports compiler errors, hundreds of them in the eight scripts.
+// generated accessors of a precompiled script plugin it reports compiler errors, hundreds of them.
 // Rules that need type information still report the script code whose types resolve without the receiver, so the
 // scripts keep type-resolved analysis, in a task of their own that stays outside the compiler-error gate. The task
 // takes its type resolution from `detektMain`, the way the stale-suppression analysis of a module takes it from the
@@ -387,10 +387,9 @@ tasks
 // from 271 to 281 the fork that got CiMavenMirrorFunctionalTest ended at 1.3 to 1.8 times the balanced bound. Every
 // test JVM takes a worker lease, so at most max-workers of them run at once across all Test tasks, four on the 4-vCPU
 // runner; four single-fork lanes therefore run together there, each with the classes listed for it. The lists come
-// from the normalised per-class times of those CI runs, assigned longest first, with the two included-mode classes in
-// lane 1 so that they never wait for each other's lock. Lane 4 runs every class the lists do not name, so a new or
-// renamed class still runs. Rebalance the lists when the `functional-test-results` windows show one lane ending far
-// after the others (ADR-0010).
+// from the normalised per-class times of those CI runs, assigned longest first. Lane 4 runs every class the lists do
+// not name, so a new or renamed class still runs. Rebalance the lists when the `functional-test-results` windows show
+// one lane ending far after the others (ADR-0010).
 val functionalTestLaneClasses: List<List<String>> =
     listOf(
         listOf(

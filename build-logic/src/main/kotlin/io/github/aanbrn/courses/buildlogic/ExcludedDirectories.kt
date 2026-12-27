@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: MIT
+package io.github.aanbrn.courses.buildlogic
+
+/**
+ * The directories that no file scan of the build enters, because they are generated, vendored or owned by another tool.
+ *
+ * `.planning` and `.claude` are owned by GSD, which would otherwise fail `spotlessCheck` on every generated document.
+ * `.gsd` holds GSD's self-ignored runtime state, such as dispatch sentinels. `gradle-user-home` and `profile-out*` are
+ * written into the project by gradle-profiler. A name that ends in `*` stands for every directory whose name starts
+ * with the text before the star.
+ */
+object ExcludedDirectories {
+    /** The names of the directories, at any depth. A trailing star matches any ending. */
+    val NAMES: List<String> =
+        listOf(
+            "build",
+            ".gradle",
+            ".kotlin",
+            "node_modules",
+            ".git",
+            ".idea",
+            ".planning",
+            ".claude",
+            ".gsd",
+            ".mise",
+            "gradle-user-home",
+            "profile-out*",
+        )
+
+    /** [NAMES] as Ant patterns that match every file below such a directory. */
+    val PATTERNS: List<String> = NAMES.map { "**/$it/**" }
+}

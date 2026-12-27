@@ -3,6 +3,7 @@ package io.github.aanbrn.courses.coderules
 
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.container.KoScope
+import java.io.File
 import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.invariantSeparatorsPathString
@@ -62,21 +63,23 @@ object ArchitectureScopes {
      * Every Kotlin script (`*.kts`) of the repository, sorted: the root and module build scripts, the settings scripts,
      * the precompiled script plugins of build-logic and the init scripts under `scripts/ci`.
      *
-     * Konsist collects only files that end with `.kt`, so no Konsist scope holds a script and the scripts need a walk
-     * of their own. The walk never enters a directory below the repository root whose name starts with a dot (the spike
-     * sources and the agent worktrees), or is `build` (build output, including the generated Kotlin DSL accessors), or
-     * is `node_modules`. `courses.architecture-tests` declares the same files as inputs of the `architectureTest` task,
-     * so an edit of a script runs the rules again.
+     * Konsist collects only files that end with `.kt`, so no Konsist scope holds a script. The build hands the scripts
+     * over instead: `courses.architecture-tests` gives the test JVM the system property `courses.kotlinScripts` with
+     * the scripts that it declares as inputs of the `architectureTest` task, so an edit of a script runs the rules
+     * again.
+     *
+     * @return the absolute paths of the scripts
+     * @throws IllegalStateException when the property is absent, as it is outside the `architectureTest` task
      */
     fun kotlinScripts(): List<Path> =
-        repositoryRoot
-            .toFile()
-            .walkTopDown()
-            .onEnter { directory -> directory.toPath() == repositoryRoot || !isSkippedDirectory(directory.name) }
-            .filter { it.isFile && it.name.endsWith(KOTLIN_SCRIPT_EXTENSION) }
-            .map { it.toPath() }
+        checkNotNull(System.getProperty(KOTLIN_SCRIPTS_PROPERTY)) {
+                "The system property $KOTLIN_SCRIPTS_PROPERTY is not set. Run the rules with the `architectureTest` " +
+                    "task, which sets it."
+            }
+            .split(File.pathSeparator)
+            .filter { it.isNotEmpty() }
+            .map { Path(it) }
             .sorted()
-            .toList()
 
     /**
      * The path of a file relative to the repository root.
@@ -100,9 +103,5 @@ object ArchitectureScopes {
 
     private val SOURCE_SET_PATTERN = Regex("/src/([A-Za-z]+)/kotlin/")
 
-    private const val KOTLIN_SCRIPT_EXTENSION = ".kts"
-
-    private val SKIPPED_DIRECTORY_NAMES = setOf("build", "node_modules")
-
-    private fun isSkippedDirectory(name: String): Boolean = name.startsWith(".") || name in SKIPPED_DIRECTORY_NAMES
+    private const val KOTLIN_SCRIPTS_PROPERTY = "courses.kotlinScripts"
 }

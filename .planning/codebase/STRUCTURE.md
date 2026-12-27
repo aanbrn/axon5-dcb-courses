@@ -45,7 +45,7 @@ axon5-dcb-courses/
 ├── .claude/                         # tracked: settings.json, CLAUDE.md, skills (ADR-0014, ADR-0043)
 ├── LICENSES/, REUSE.toml, NOTICE    # REUSE licensing
 ├── settings.gradle.kts              # project list + projectDir mapping
-├── build.gradle.kts                 # root: courses.root, courses.governance, courses.coverage, kover aggregation
+├── build.gradle.kts                 # root: courses.formatting, diagrams, compose-versions, governance, coverage, kover
 ├── mise.toml, mise.lock, .mise/locks# pinned CLI tools
 ├── .java-version, .nvmrc            # JDK and Node versions (single source)
 ├── lefthook.yml                     # pre-commit hook (format, gitleaks, reuse, ...)
@@ -110,7 +110,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 
 **`build-logic`:**
 - Purpose: Convention plugins and the task classes of every repository check.
-- Contains: Precompiled script plugins in `build-logic/src/main/kotlin/` (`courses.kotlin-library`, `courses.test-suites`, `courses.architecture-tests`, `courses.coverage`, `courses.governance`, `courses.licences`, `courses.root`, `courses.settings`); task classes in `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/`, one package per concern: `buildscripts/` (the lint of the Gradle build scripts), `coverage/` (the coverage policy, the reader and the measurement of the Kover report, and their two tasks), `daemonjvm/` (the daemon JVM criteria against `.java-version`), `detekt/` (the detekt gates), `diagrams/` (the Mermaid diagrams), `documents/` (the checks of the repository's Markdown documents, their readers and the generator of the upstream index), `formatting/` (the guards of the formatter toolchain that Spotless runs), `generatedfiles/` (the check that a committed generated file is fresh), `governance/` (agent change control: governed paths, ask rules, hooks, GSD config policy), `images/` (the container images of the version catalog), `licences/` (the dependency licence policy and the `NOTICE` file), `qodana/` (the Qodana profile policy) and `testfixtures/` (the content rule of test fixtures, ADR-0010); the root package holds only the shared helpers `ExecutableOnPath.kt`, `JavaVersionFile.kt`, `MajorVersion.kt` and `SecureXml.kt`; TestKit suite in `build-logic/src/functionalTest/` (shared `GradleFixture.kt`).
+- Contains: Precompiled script plugins in `build-logic/src/main/kotlin/` (`courses.kotlin-library`, `courses.test-suites`, `courses.architecture-tests`, `courses.coverage`, `courses.governance`, `courses.licences`, `courses.formatting`, `courses.diagrams`, `courses.compose-versions`, `courses.settings`); task classes in `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/`, one package per concern: `architecturetests/` (the Kotlin scripts that the test JVM of the architecture rules gets), `buildscripts/` (the lint of the Gradle build scripts), `coverage/` (the coverage policy, the reader and the measurement of the Kover report, and their two tasks), `daemonjvm/` (the daemon JVM criteria against `.java-version`), `detekt/` (the detekt gates), `diagrams/` (the Mermaid diagrams), `documents/` (the checks of the repository's Markdown documents, their readers and the generator of the upstream index), `formatting/` (the guards of the formatter toolchain that Spotless runs), `generatedfiles/` (the check that a committed generated file is fresh), `governance/` (agent change control: governed paths, ask rules, hooks, GSD config policy), `images/` (the container images of the version catalog), `licences/` (the dependency licence policy and the `NOTICE` file), `qodana/` (the Qodana profile policy) and `testfixtures/` (the content rule of test fixtures, ADR-0010); the root package holds only the shared helpers `ExcludedDirectories.kt`, `ExecutableOnPath.kt`, `JavaVersionFile.kt`, `MajorVersion.kt` and `SecureXml.kt`; TestKit suite in `build-logic/src/functionalTest/` (shared `GradleFixture.kt`).
 - Key files: `build-logic/src/main/kotlin/courses.test-suites.gradle.kts`, `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts`, `build-logic/src/main/kotlin/courses.governance.gradle.kts`, `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/testfixtures/TestFixturesCheck.kt`, `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/UpstreamRecordCheck.kt`
 
 **`docs/`:**
@@ -220,7 +220,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 - Marker: `// UPSTREAM: UP-NNNN <reason>` at every workaround site (ADR-0013, `checkUpstreamRecords`)
 
 **New generated and committed file:**
-- A generator task plus a `GeneratedFileCheck` (expected text, committed file, fix command) registered in `check` in `build-logic/src/main/kotlin/courses.governance.gradle.kts`, as `checkComposeVersions` does for `compose/versions.env`. INFRA-17 reuses it for `.env.example`.
+- A generator task plus a `GeneratedFileCheck` (expected text, committed file, fix command) registered in `check` by the convention plugin of its concern, as `courses.compose-versions` does with `checkComposeVersions` for `compose/versions.env`. INFRA-17 reuses it for `.env.example`.
 
 **New architectural decision:**
 - `docs/adr/NNNN-kebab-title.md` from `docs/templates/adr.md` (`checkAdrs`)

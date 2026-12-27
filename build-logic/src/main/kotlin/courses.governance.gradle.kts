@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import io.github.aanbrn.courses.buildlogic.ExcludedDirectories
 import io.github.aanbrn.courses.buildlogic.buildscripts.BuildScriptLintCheck
 import io.github.aanbrn.courses.buildlogic.daemonjvm.DaemonJvmConsistencyCheck
 import io.github.aanbrn.courses.buildlogic.documents.AdrCheck
@@ -8,15 +9,14 @@ import io.github.aanbrn.courses.buildlogic.documents.PrTemplateCheck
 import io.github.aanbrn.courses.buildlogic.documents.RemindUpstreamRemoval
 import io.github.aanbrn.courses.buildlogic.documents.ToolingTableCheck
 import io.github.aanbrn.courses.buildlogic.documents.UpstreamRecordCheck
-import io.github.aanbrn.courses.buildlogic.generatedfiles.GeneratedFileCheck
 import io.github.aanbrn.courses.buildlogic.governance.ClaudeSettingsGovernanceCheck
 import io.github.aanbrn.courses.buildlogic.governance.ConfigPolicyCheck
-import io.github.aanbrn.courses.buildlogic.images.ComposeVersions
 import io.github.aanbrn.courses.buildlogic.images.ImageReferenceCheck
 import io.github.aanbrn.courses.buildlogic.licences.LicencePolicy
 import io.github.aanbrn.courses.buildlogic.licences.NoticeCheck
 import io.github.aanbrn.courses.buildlogic.qodana.QodanaConfigurationCheck
-import org.gradle.api.artifacts.VersionCatalogsExtension
+import io.github.aanbrn.courses.buildlogic.readJavaMajorVersion
+import org.gradle.jvm.toolchain.JavaLanguageVersion
 
 // Repository governance checks (D-13): cacheable build-logic tasks wired into `check`, so a local
 // build and CI enforce the same rules. A task here that is no check says so in its own comment. The
@@ -44,21 +44,8 @@ val checkClaudeGovernanceSettings =
         report.set(reports.map { it.file("claude-governance-settings.txt") })
     }
 
-// Directories that are generated, vendored or owned by another tool are never scanned. The functional tests of the
-// checks hold fixture text that would trip the checks themselves.
-val scanExcludes =
-    listOf(
-        "**/build/**",
-        "**/.gradle/**",
-        "**/.kotlin/**",
-        "**/node_modules/**",
-        "**/.git/**",
-        "**/.idea/**",
-        "**/.mise/**",
-        "**/.planning/**",
-        "**/.claude/**",
-        "build-logic/src/functionalTest/**",
-    )
+// The functional tests of the checks hold fixture text that would trip the checks themselves.
+val scanExcludes = ExcludedDirectories.PATTERNS + "build-logic/src/functionalTest/**"
 
 val checkBuildScripts =
     tasks.register<BuildScriptLintCheck>("checkBuildScripts") {
@@ -90,6 +77,16 @@ val checkDaemonJvm =
         report.set(reports.map { it.file("daemon-jvm.txt") })
     }
 
+// `updateDaemonJvm` is no check: it writes the daemon JVM criteria that `checkDaemonJvm` compares. `.java-version` is
+// the only place the JDK version lives (INFRA-09), so regenerating the criteria needs no command-line argument.
+tasks.named<UpdateDaemonJvm>("updateDaemonJvm") {
+    languageVersion.set(
+        providers.fileContents(layout.projectDirectory.file(".java-version")).asText.map { text ->
+            JavaLanguageVersion.of(readJavaMajorVersion(text))
+        },
+    )
+}
+
 val checkPrTemplate =
     tasks.register<PrTemplateCheck>("checkPrTemplate") {
         group = "verification"
@@ -106,20 +103,6 @@ val checkToolingInventory =
         miseToml.set(layout.projectDirectory.file("mise.toml"))
         inventory.set(layout.projectDirectory.file("docs/tooling.md"))
         report.set(reports.map { it.file("tooling-inventory.txt") })
-    }
-
-// The expected text is the rendering of every compose image of the catalog through `ComposeVersions.images`, the same
-// function `generateComposeVersions` (courses.root) uses. The catalog is read at configuration time as a plain value:
-// its contents are settings-level constants and a changed catalog already invalidates the configuration cache.
-val composeImages = ComposeVersions.images(the<VersionCatalogsExtension>().named("libs"))
-val checkComposeVersions =
-    tasks.register<GeneratedFileCheck>("checkComposeVersions") {
-        group = "verification"
-        description = "Fails when compose/versions.env differs from the image references in the version catalog."
-        expected.set(ComposeVersions.render(composeImages))
-        actual.set(layout.projectDirectory.file("compose/versions.env"))
-        fixCommand.set("./gradlew generateComposeVersions")
-        report.set(reports.map { it.file("compose-versions.txt") })
     }
 
 val checkImageReferences =
@@ -283,7 +266,6 @@ tasks.named("check") {
         checkDaemonJvm,
         checkPrTemplate,
         checkToolingInventory,
-        checkComposeVersions,
         checkImageReferences,
         checkNotice,
         checkUpstreamRecords,

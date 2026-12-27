@@ -1,16 +1,9 @@
 // SPDX-License-Identifier: MIT
+import io.github.aanbrn.courses.buildlogic.ExcludedDirectories
 import io.github.aanbrn.courses.buildlogic.ExecutableOnPath
-import io.github.aanbrn.courses.buildlogic.diagrams.CheckDiagrams
-import io.github.aanbrn.courses.buildlogic.diagrams.DiagramVariant
-import io.github.aanbrn.courses.buildlogic.diagrams.RenderDiagrams
 import io.github.aanbrn.courses.buildlogic.formatting.GitIgnoredPaths
 import io.github.aanbrn.courses.buildlogic.formatting.VerifyFormatterBinary
 import io.github.aanbrn.courses.buildlogic.formatting.VerifyNodeVersion
-import io.github.aanbrn.courses.buildlogic.images.ComposeVersions
-import io.github.aanbrn.courses.buildlogic.images.GenerateComposeVersions
-import io.github.aanbrn.courses.buildlogic.readJavaMajorVersion
-import org.gradle.api.artifacts.VersionCatalogsExtension
-import org.gradle.jvm.toolchain.JavaLanguageVersion
 
 plugins {
     base
@@ -19,31 +12,13 @@ plugins {
 
 val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()
 
-// Directories that are generated, vendored or owned by another tool. `.planning` and `.claude` are
-// owned by GSD, which would otherwise fail `spotlessCheck` on every generated document.
-// `.gsd` holds GSD's self-ignored runtime state, such as dispatch sentinels.
-// `gradle-user-home` and `profile-out*` are written into the project by gradle-profiler.
-// Untracked files that git ignores are skipped as well (`gitIgnored` below); tracked files are always formatted.
+// The directories of `ExcludedDirectories` are never formatted, and neither are the vendored files below. Untracked
+// files that git ignores are skipped as well (`gitIgnored` below); tracked files are always formatted.
 // `LICENSES` holds the verbatim licence texts, `config/vale/styles/Google` the byte for byte copy of a vendored Vale
 // style (config/vale/README.md) and `config/json-schemas/claude-code-settings.json` the byte for byte copy of the
 // SchemaStore schema that its pin file records, so a formatter must never touch any of them.
-val excludedDirectoryNames =
-    listOf(
-        "build",
-        ".gradle",
-        ".kotlin",
-        "node_modules",
-        ".git",
-        ".idea",
-        ".planning",
-        ".claude",
-        ".gsd",
-        ".mise",
-        "gradle-user-home",
-        "profile-out*",
-    )
 val excluded =
-    excludedDirectoryNames.map { "**/$it/**" } +
+    ExcludedDirectories.PATTERNS +
         listOf(
             "gradle/wrapper/**",
             "LICENSES/**",
@@ -64,7 +39,7 @@ val gitIgnored: List<String> =
         .of(GitIgnoredPaths::class.java) {
             parameters.gitExecutable.set(executableOnPath("git"))
             parameters.workTree.set(layout.projectDirectory)
-            parameters.coveredDirectoryNames.set(excludedDirectoryNames)
+            parameters.coveredDirectoryNames.set(ExcludedDirectories.NAMES)
         }
         .get()
 
@@ -231,68 +206,3 @@ tasks
 tasks
     .matching { it.name.startsWith("spotlessPrettier") }
     .configureEach { inputs.files(verifyNodeVersion.flatMap { it.output }) }
-
-// The container images of the version catalog reach Docker Compose through the committed `compose/versions.env`
-// (INFRA-09, D-23). `checkComposeVersions` (courses.governance) fails `check` when that file is stale. The image set
-// comes from `ComposeVersions.images`, the function `checkComposeVersions` uses too. The catalog is read here, outside
-// the task action, because `the` inside it would look the extension up on the task.
-val composeImages = ComposeVersions.images(the<VersionCatalogsExtension>().named("libs"))
-
-tasks.register<GenerateComposeVersions>("generateComposeVersions") {
-    group = "build setup"
-    description = "Writes compose/versions.env from the image references in the version catalog."
-    images.set(composeImages)
-    target.set(layout.projectDirectory.file("compose/versions.env"))
-}
-
-// Documentation diagrams are Mermaid sources (`.mmd`) rendered to a light and a dark SVG by the `mermaid-cli` image of
-// the catalog, pinned by tag and digest (D-36). `renderDiagrams` runs Docker on demand and is not part of `check`;
-// `checkDiagrams` needs no Docker and fails `check` when a source, an SVG or the pinned image no longer agree with the
-// stamp of the committed SVGs. `docker` is resolved from the build's `PATH` through `ExecutableOnPath`, like `node`,
-// and absent when Docker is not installed, which fails only `renderDiagrams`, with a hint.
-val docsDirectory = layout.projectDirectory.dir("docs")
-val diagramSourcePattern = "**/*.${DiagramVariant.SOURCE_EXTENSION}"
-val diagramSources = docsDirectory.asFileTree.matching { include(diagramSourcePattern) }
-val diagramFileTree =
-    docsDirectory.asFileTree.matching {
-        include(diagramSourcePattern)
-        include(DiagramVariant.entries.map { "**/*${it.fileNameEnding}" })
-        exclude("**/node_modules/**", "**/build/**")
-    }
-
-val renderDiagrams =
-    tasks.register<RenderDiagrams>("renderDiagrams") {
-        group = "documentation"
-        description =
-            "Renders every docs/**/*.mmd to a light and a dark SVG with the pinned mermaid-cli image (Docker)."
-        sources.from(diagramSources)
-        image.set(libs.versions.image.mermaid.cli)
-        docker.set(executableOnPath("docker"))
-    }
-
-val checkDiagrams =
-    tasks.register<CheckDiagrams>("checkDiagrams") {
-        group = "verification"
-        description = "Fails when a committed diagram SVG differs from its .mmd source or the pinned renderer image."
-        diagramFiles.from(diagramFileTree)
-        image.set(libs.versions.image.mermaid.cli)
-        report.set(layout.buildDirectory.file("reports/diagrams/check-diagrams.txt"))
-        // Rendering rewrites the SVGs this task reads; when both are requested, the check sees the fresh files.
-        mustRunAfter(renderDiagrams)
-    }
-
-tasks.named("check") { dependsOn(checkDiagrams) }
-
-// build-logic is a separate included build: root `check` reaches its detekt, Dokka and TestKit
-// checks through it.
-tasks.named("check") { dependsOn(gradle.includedBuild("build-logic").task(":check")) }
-
-// `.java-version` is the only place the JDK version lives (INFRA-09), so regenerating the daemon
-// JVM criteria needs no command-line argument.
-tasks.named<UpdateDaemonJvm>("updateDaemonJvm") {
-    languageVersion.set(
-        providers.fileContents(layout.projectDirectory.file(".java-version")).asText.map { text ->
-            JavaLanguageVersion.of(readJavaMajorVersion(text))
-        },
-    )
-}
