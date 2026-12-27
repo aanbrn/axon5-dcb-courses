@@ -261,8 +261,8 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
 - Updating the image: when Renovate proposes a new year.minor, update IntelliJ IDEA in the same pull request and keep
   its Axon Framework plugin at the pinned version; a digest-only update needs no change of the IDE
   ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule and
-  its reason). Then ask Claude Code to merge the pull request. The update-dependencies skill runs Qodana on the branch,
-  fixes the new findings and brings you any it would not fix.
+  its reason). Then ask Claude Code to merge the pull request. For a new year.minor, the update-dependencies skill
+  runs Qodana on the branch, fixes the new findings and brings you any it would not fix.
 - To use the profile in IntelliJ IDEA without committing `.idea/`: Settings | Editor | Inspections, the
   gear next to Profile, Import Profile..., choose `.qodana/profiles/courses.xml`. The import always stores
   `courses` in the IDE, so select it, then the gear, Copy to Project, select the copy under Stored in
