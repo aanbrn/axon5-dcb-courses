@@ -59,7 +59,8 @@ that the author approves.
   `config:best-practices` lowers npm packages to three days, so the first package rule restores seven days for the
   `major`, `minor` and `patch` updates of npm packages. It leaves the opt-outs of the preset for the other update types
   alone, because those carry no release timestamp and would wait for ever. A security pull request waives the wait by
-  design and is decided in [ADR-0045](0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md).
+  design and is decided in [ADR-0045](0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md). A new JDK
+  major waives it too, because its source reports no release dates, and its pull request is merged by hand.
 - **Exceptions.** A release inside the hold is adopted by hand only when the author approves it, and the approval is
   recorded in the pull request. Each exception is listed here with its reason, and a later one is added to the list.
   - The Qodana image 2026.3, adopted three days after its push, so that the gate and the IDE agree
@@ -97,8 +98,8 @@ that the author approves.
 
 ### Consequences
 
-- Good, because every kind of update waits seven days before it reaches `main`, and each place where Renovate cannot
-  show the wait has a named owner.
+- Good, because an update waits seven days before it reaches `main` unless a waiver or exception above covers it, and
+  each place where Renovate cannot show the wait has a named owner.
 - Good, because a reviewer sees no status that can never pass.
 - Good, because an exception is rare, listed and approved by the author.
 - Bad, because the hold of mise applies only when mise reads the project settings. mise reads them for a trusted
@@ -145,10 +146,11 @@ that the author approves.
   procedure (ADR-0048; ADR-0029, question 2 of Confirmation; audit finding T-22). The Bad consequence on mise safe mode
   no longer says that the note of the pull request asks for the checks, which the note has not done since the update
   of 2026-12-19.
-- Update of 2026-12-27 (quick task 261227-az9): the merge of a container image now waits for a check of its push time. On
-  2026-12-26 Renovate opened pull request 336 for a digest of `postgres:18.7` that had been pushed 37 minutes before, the
-  one observed digest that the lookup stage did not hold. The most likely cause, read from the source of Renovate 45.47.1
-  and not confirmed in a log of the run: Renovate caches the push times of the tags apart from the digests
+- Update of 2026-12-27 (quick task 261227-az9): the merge of a container image now waits for a check of its push time,
+  and the waiver of the JDK, which `renovate.json5` already held, is named above. On 2026-12-26 Renovate opened pull
+  request 336 for a digest of `postgres:18.7` that had been pushed 37 minutes before, the one observed digest that the
+  lookup stage did not hold. A possible cause, read from the source of Renovate 45.47.1
+  and not confirmed in a log of the run: Renovate can cache the push times of the tags apart from the digests
   ([`docker/index.ts`](https://github.com/renovatebot/renovate/blob/45.47.1/lib/modules/datasource/docker/index.ts#L1134-L1270)),
-  so it aged the new digest by the push time of the one before it, which had passed the seven days by that day (pull
-  request 332).
+  so it could age the new digest by the push time of the one before it, which had passed the seven days by that day
+  (pull request 332).

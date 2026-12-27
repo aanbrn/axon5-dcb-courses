@@ -28,7 +28,7 @@ tag, so the cooldown held. The Temurin pin left pull request 28 after its tag wa
 one. But a check that never passes teaches reviewers to ignore it.
 
 The cooldown failed once: [pull request 336](https://github.com/aanbrn/axon5-dcb-courses/pull/336) opened on 2026-12-26,
-37 minutes after the push of its digest. That is another defect than the one of this record: most likely Renovate aged
+37 minutes after the push of its digest. That is another problem than the one of this record: possibly Renovate aged
 the digest by an older push time from its cache (ADR-0046, update of 2026-12-27).
 
 The product `renovate` names the hosted Renovate, which no file of this repository pins: `npm:renovate` in `mise.toml`

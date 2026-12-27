@@ -147,7 +147,8 @@ the same file, so the version bump alone fails the gate.
 
 ### The Qodana image
 
-Recognise it by the `linter:` tag and digest of `qodana.yaml` changing. Only year.minor tags pass the Renovate rule.
+Recognise it by the `linter:` image of `qodana.yaml` changing, sometimes only its digest. Only year.minor tags
+pass the Renovate rule.
 
 Why: the tag must equal the IntelliJ IDEA release used for development (ADR-0018, "IDE parity"), and a new year.minor
 can bring new inspections. A digest-only update needs only step 1 before the merge and no change of the IDE.
