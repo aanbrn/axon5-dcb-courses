@@ -106,10 +106,10 @@ Read on 2026-12-27 in the files, in recently merged pull requests and in the con
 
 ### The description of a pull request
 
-- **It opens with the link to the issue and then the problem or the change.** `Fixes #…` or `Closes #…` stands on a line
-  of its own. What follows says what was wrong, "Baseline support is built into detekt, but detekt treated it as an
-  optional extension." ([detekt/detekt#9691](https://github.com/detekt/detekt/pull/9691)), or what is possible now
-  ([detekt/detekt#9871](https://github.com/detekt/detekt/pull/9871)).
+- **It opens with the problem or the change.** `Fixes #…` or `Closes #…`, when there is an issue, stands on a line of its
+  own, mostly the first. The text says what was wrong, "Baseline support is built into detekt, but detekt treated it as an
+  optional extension." ([detekt/detekt#9691](https://github.com/detekt/detekt/pull/9691)), or what the change
+  brings ([detekt/detekt#9871](https://github.com/detekt/detekt/pull/9871)).
 - **It tells in prose what went wrong, why, and what the change does about it.** "The fix was to ask for the path of the
   import instead." ([detekt/detekt#9673](https://github.com/detekt/detekt/pull/9673)). That holds for a complex change
   too ([detekt/detekt#9911](https://github.com/detekt/detekt/pull/9911)). When words do not show the case, a Kotlin
@@ -162,7 +162,7 @@ Read on 2026-12-27 in the files, in recently merged pull requests and in the con
 ### A text of the documentation
 
 The section "The documentation" above says which file holds a page and which copies it has. The sidebar follows the
-folders and the `sidebar_position` of each page, so there is no navigation file to change.
+folders and the `sidebar_position` of each page, so a new page needs no change of `website/sidebars.js`.
 
 - **The place follows from what the reader wants.** `gettingstarted/` is about running detekt, `introduction/` about its
   concepts and its configuration, and the migration guide about what changes for a user of 1.x. A new behaviour gets a
@@ -204,10 +204,14 @@ folders and the `sidebar_position` of each page, so there is no navigation file 
 - **Add few tests, each of which fails without the fix.** "can you confirm that without the fix all of the new tests
   fail?" ([detekt/detekt#9364](https://github.com/detekt/detekt/pull/9364#pullrequestreview-4423976668)). "The
   implementation code is trivial and Gradle plugin functional tests are slow."
-  ([detekt/detekt#9946](https://github.com/detekt/detekt/pull/9946#issuecomment-7374891888)).
+  ([detekt/detekt#9946](https://github.com/detekt/detekt/pull/9946#issuecomment-7374891888)). But a promise about what
+  detekt does when it runs gets a functional test: "There's no functional test checking that this results in expected
+  behaviour" ([detekt/detekt#9993](https://github.com/detekt/detekt/pull/9993#discussion_r5066021657)).
 - **Keep a pull request to one concern.** "Can this be split please?"
   ([detekt/detekt#9672](https://github.com/detekt/detekt/pull/9672#pullrequestreview-5056678962)). "This is unrelated to
   this PR, please cleanup" ([detekt/detekt#9936](https://github.com/detekt/detekt/pull/9936#discussion_r4757952663)).
+  That can hold for the documentation too: "make any documentation changes in a new PR"
+  ([detekt/detekt#9993](https://github.com/detekt/detekt/pull/9993#discussion_r5066013387)).
 - **Note a breaking change in the migration guide.** "Can you also update the migration guide with a note about this
   please" ([detekt/detekt#9672](https://github.com/detekt/detekt/pull/9672#pullrequestreview-5055034413)). "let's
   document it in the migration guide"

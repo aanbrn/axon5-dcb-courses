@@ -165,8 +165,8 @@ gh pr view <number> --repo open-gsd/gsd-core --json mergeable,closingIssuesRefer
 
 Read on 2026-12-27 in the files, in recently merged pull requests and in the conversations on them.
 
-There is no human style to imitate here, because gsd-core is an AI-native project. The reviews of
-trek-e are marked "AI-assisted review by @trek-e"
+There is no human style to imitate here, because gsd-core is an AI-native project. The recent
+reviews of trek-e are marked "AI-assisted review by @trek-e"
 ([open-gsd/gsd-core#7207](https://github.com/open-gsd/gsd-core/pull/7207#issuecomment-7983825677)), most commits name
 Claude as co-author, and the project says "AI assistance is appropriate for every contribution type."
 ([`contributor-standards.md`](https://github.com/open-gsd/gsd-core/blob/c8727bc0c710ec4b194f6dbf1151afdfded70921/docs/contributor-standards.md#L174)).
@@ -176,8 +176,8 @@ text of ours. The points below are what a writer needs beyond that.
 ### The description of a pull request
 
 - **It follows the template, and the counts of test runs stay in the self-test report.** Under `How I verified the fix`
-  the template asks for the test that proves the fix. Since 25 December trek-e gives counts in the description too
-  ([open-gsd/gsd-core#7499](https://github.com/open-gsd/gsd-core/pull/7499)). Ours do not.
+  the template asks for the manual steps or the test that proves the fix. Since 25 December trek-e gives counts in the
+  description too ([open-gsd/gsd-core#7499](https://github.com/open-gsd/gsd-core/pull/7499)). Ours do not.
 - **It says which ADR or which section of the standards the change follows**, as `docs/contributor-standards.md`,
   section "Pre-work requirements", asks. The template has no place for it.
 - **What a reviewer would not expect, a limit included, gets a heading of its own.** The template does not have it:
