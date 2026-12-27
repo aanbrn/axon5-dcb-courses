@@ -718,7 +718,9 @@ which waits for #7379 to merge and ship
 - Files: the clone, UP-0023. Depends on: UG9 and #7127 merged (Waits), after UG1 answers its review of 2026-12-23. Size
   L. No label. ~1.2M.
 
-**UG7. Quick: Send the pull request for open-gsd/gsd-core#7297, a boolean default for --validate**
+**UG7. Quick: Send the pull request for open-gsd/gsd-core#7297, a boolean default for --validate** — done on 2026-12-26:
+quick task 261226-ise published [open-gsd/gsd-core#7675](https://github.com/open-gsd/gsd-core/pull/7675), and UP-0036
+records it. The pull request waits for the maintainer's review.
 
 - Scope: the maintainer decision of 2026-12-22 as `docs/upstream/0036-gsd-quick-validate-default.md` records it: one
   boolean key (the example name is `workflow.quick_validate`), default off, for `/gsd-quick` and `/gsd-quick-batch`, a
@@ -769,7 +771,7 @@ skill of a project before every new pull request to it
 | Offer detekt a fix for the hidden CLI argument error | The maintainer answers the reply on detekt PR 9993 |
 | UG6 Resume the GSD embed-mode fix PR after 7103 and 7127 merge | open-gsd/gsd-core PR 7127 merged into `next` (PR 7103 merged on 2026-12-16), after the answer to its review of 2026-12-23 (UG1) |
 | Adopt the Feature-Sliced Design skill and the frontend agent skills | feature-sliced/skills gains a licence (and the frontend phase starts) |
-| A2 GSD feature request for a `quick --validate` default | Published as open-gsd/gsd-core#7297 on 2026-12-20 and approved on 2026-12-22 with one boolean key (UP-0036): the pull request is unit UG7, then the maintainers' review of it |
+| A2 GSD feature request for a `quick --validate` default | The pull request open-gsd/gsd-core#7675 of unit UG7 is published since 2026-12-26 (UP-0036): the maintainers' review of it, then a GSD release that contains it |
 | The keep-on-mismatch proposal of UP-0034 (without `--auto`, keep a section whose fingerprint does not match) | The maintainers' review of the fingerprint pull request of UG2 |
 | G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22 and triaged on 2026-12-23 for Release 5.6.0 with no question to answer (UP-0037): an Axoniq Framework release that contains the fix, by the Removal criteria of UP-0037 |
 | H2 UP-0015 forum topic | Published as Axoniq forum topic 6872 on 2026-12-22: Axoniq's answer on topic 6872 |

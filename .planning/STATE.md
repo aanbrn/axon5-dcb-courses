@@ -635,6 +635,7 @@ Recent decisions affecting current work:
 | 261226-uou | IdempotencyTagResolver adds the idempotency tag around any tag resolver, and KotlinTagResolver, the workaround of UP-0004, resolves payload tags only | 2026-12-27 | 9d83fb3d | [261226-uou-split-the-idempotency-tag-out-of-kotlint](./quick/261226-uou-split-the-idempotency-tag-out-of-kotlint/) |
 | 261227-87b | Let the patch updates of mise itself merge themselves once the required checks pass | 2026-12-27 | 334d8e35 | [261227-87b-let-patch-updates-of-mise-itself-merge-t](./quick/261227-87b-let-patch-updates-of-mise-itself-merge-t/) |
 | 261227-7vp | Give the work on detekt its own project skill, contribute-to-detekt | 2026-12-27 | 7049b7d4 | [261227-7vp-give-the-work-on-detekt-its-own-project-](./quick/261227-7vp-give-the-work-on-detekt-its-own-project-/) |
+| 261226-ise | Add a project default for the validation of quick tasks in GSD and publish it as a pull request | 2026-12-27 | e78319bf | [261226-ise-add-a-project-default-for-the-validation](./quick/261226-ise-add-a-project-default-for-the-validation/) |
 
 ## Deferred Items
 
