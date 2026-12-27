@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-26"
+date: "2026-12-27"
 decision-makers:
   [
     "repository author (decisions of 2026-11-25 to 2026-12-12 in the section Publication (UPS-03) of ADR-0013 and its amendments, moved by quick task 261216-ano, 2026-12-16)",
@@ -182,6 +182,20 @@ Why: these are two different projects, each with its own rules. On 2026-12-26 an
 force-push that open-gsd/gsd-core asks for on a merge conflict forbidden, because this repository never rewrites a
 pushed branch.
 
+**A gap is reported to the author and decided together.** When the skill of the project does not say how something is
+written there, where it belongs or which step comes next, the agent does not fill the gap quietly. It always reports the
+gap, and the author and the agent decide together (author decision of 2026-12-27). This holds for everything that the
+skill of a project covers, a lone issue or comment included.
+
+A clear answer in the rules or the precedents of the target does not stop the work, as long as the gap is reported at
+the approval (confirmed by the author on 2026-12-27). The agent follows that answer, and the author decides on the gap
+before anything leaves this repository. Without a clear answer, the part that depends on it waits for the decision. How
+a patch is built inside stays with the agent, as long as no reader of the target would see a convention in it. This last
+point is derived and not decided by the author.
+
+Why: the skill of the project did not say how people write in detekt/detekt, and the author learned that only from the
+finished texts for detekt/detekt#9993 (UP-0035).
+
 A pull request to an upstream project passes the same approval gate as an issue. It is prepared in a fork cloned outside
 this repository. It is judged against the upstream project's own code style and against the inspection profile that the
 upstream project commits for IntelliJ IDEA. It goes through independent review rounds and, once the base and the sync
@@ -251,8 +265,9 @@ parity with the IDE (author decisions of 2026-12-08 and 2026-12-09).
 
 The author's approval of every text and patch is the review duty that enforces the gate. The author also confirms the
 record sections Contract and Local CodeRabbit review at that approval. No build check enforces the gate, and neither
-does one check that the skill of a project comes first and is refreshed, which the first pull request step sees to. The
-only check near the gate is `checkUpstreamRecords`, which requires the section Prior reports once a record leaves `open`
+does one check that the skill of a project comes first and is refreshed, which the first pull request step sees to. No
+check finds a gap that an agent filled quietly either, so the briefs of the reviews ask for such a place. The only check
+near the gate is `checkUpstreamRecords`, which requires the section Prior reports once a record leaves `open`
 ([ADR-0013](0013-upstream-records-and-workaround-markers.md)).
 
 ## More Information
@@ -303,3 +318,6 @@ only check near the gate is `checkUpstreamRecords`, which requires the section P
 - Update of 2026-12-26 (quick task 261226-c7m): the author decided on 2026-12-26 that the rules of an upstream project
   apply in its repository, and that the skill of the project is refreshed before every new pull request to it. The steps
   are in the upstream-contribution skill.
+- Update of 2026-12-27 (quick task 261227-m9k): the author decided on 2026-12-27 that a gap in the skill of a project is
+  always reported and decided together with the author, and that a clear answer in the project does not stop the work
+  meanwhile. The steps are in the upstream-contribution skill.
