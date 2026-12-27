@@ -266,9 +266,9 @@ parity with the IDE (author decisions of 2026-12-08 and 2026-12-09).
 The author's approval of every text and patch is the review duty that enforces the gate. The author also confirms the
 record sections Contract and Local CodeRabbit review at that approval. No build check enforces the gate, and neither
 does one check that the skill of a project comes first and is refreshed, which the first pull request step sees to. No
-check finds a gap that an agent filled quietly either, so the briefs of the reviews ask for such a place. The only check
-near the gate is `checkUpstreamRecords`, which requires the section Prior reports once a record leaves `open`
-([ADR-0013](0013-upstream-records-and-workaround-markers.md)).
+check finds a gap that an agent filled quietly either, so the briefs of the reviews of a pull request text, a comment or
+a patch ask for such a place. The only check near the gate is `checkUpstreamRecords`, which requires the section Prior
+reports once a record leaves `open` ([ADR-0013](0013-upstream-records-and-workaround-markers.md)).
 
 ## More Information
 

@@ -76,10 +76,10 @@ the component, and smcvb for a small change or a page of the guide.
 - **smcvb tells the change, then what happened without it.** "This PR ensures we keep the `routingKey` and `priority`
   variables", then "Without this change, we only copied the base message fields", and at the end "By doing the above,
   this PR resolves #5341." ([AxonIQ/AxonFramework#5342](https://github.com/AxonIQ/AxonFramework/pull/5342)).
-- **Both do without headings and name the older branches that the fix concerns.** "The bug is also present on 5.3.x and
-  5.4.x" ([AxonIQ/AxonFramework#5318](https://github.com/AxonIQ/AxonFramework/pull/5318)). Headings are for a large
-  change, such as the `## Why` of hjohn
-  ([AxonIQ/AxonFramework#5396](https://github.com/AxonIQ/AxonFramework/pull/5396)).
+- **Both name the older branches that the fix concerns.** "The bug is also present on 5.3.x and 5.4.x"
+  ([AxonIQ/AxonFramework#5318](https://github.com/AxonIQ/AxonFramework/pull/5318)).
+- **Most descriptions have no headings.** smcvb hardly ever uses them. abuijze has them in one description of three,
+  such as Problem and Solution, and not in the latest ones.
 - **The reason and the place where the problem surfaced belong to it.** A reviewer asks for the reason when it is
   missing: "The description says what changes, but not why."
   ([AxonIQ/AxonFramework#5396](https://github.com/AxonIQ/AxonFramework/pull/5396#issuecomment-7774277091)).

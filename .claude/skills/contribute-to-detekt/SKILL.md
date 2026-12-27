@@ -113,8 +113,8 @@ Read on 2026-12-27 in the files, in recently merged pull requests and in the con
 - **It tells in prose what went wrong, why, and what the change does about it.** "The fix was to ask for the path of the
   import instead." ([detekt/detekt#9673](https://github.com/detekt/detekt/pull/9673)). That holds for a complex change
   too ([detekt/detekt#9911](https://github.com/detekt/detekt/pull/9911)). When words do not show the case, a Kotlin
-  snippet does ([detekt/detekt#9829](https://github.com/detekt/detekt/pull/9829)). The maintainers use no headings. Some
-  contributors use Problem and Fix ([detekt/detekt#9894](https://github.com/detekt/detekt/pull/9894)).
+  snippet does ([detekt/detekt#9829](https://github.com/detekt/detekt/pull/9829)). The maintainers hardly ever use
+  headings. Some contributors use Problem and Fix ([detekt/detekt#9894](https://github.com/detekt/detekt/pull/9894)).
 - **It sounds like a colleague.** It is in the first person and says what the author does not know: "I don't know why
   these classes were used in the wrapper" ([detekt/detekt#10020](https://github.com/detekt/detekt/pull/10020)).
 - **A limit or a change of behaviour belongs to the story.** "Not a comprehensive fix for #9965, but the simplest

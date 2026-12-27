@@ -199,20 +199,19 @@ text of ours. The points below are what a writer needs beyond that.
 
 `docs/contributor-standards.md`, section "Contributor requirements", decides which words a comment and a test use, and
 `CONTRIBUTING.md`, section "Code Style", the subject of a commit. A subject keeps to its 72 characters unless it would
-lose its meaning. Practice adds:
+lose its meaning, and to its imperative mood, although most recent subjects there state the result. Practice adds:
 
 - **Most functions have a JSDoc, also those that are not exported.** In new code it says only what holds: "A phase id
   with no leading zeros: two spellings that differ by padding only write the same id."
   ([`state-transition.cts`](https://github.com/open-gsd/gsd-core/blob/c8727bc0c710ec4b194f6dbf1151afdfded70921/src/state-transition.cts#L2087)).
-- **A comment gives the reason and opens with the issue that it comes from.** "#7107: fallback texts written by earlier
-  versions; `--auto` still treats them as unedited."
+- **A comment gives the reason, and names the issue when the behaviour comes from one, often at the start.** "#7107:
+  fallback texts written by earlier versions; `--auto` still treats them as unedited."
   ([`profile-output.cts`](https://github.com/open-gsd/gsd-core/blob/c8727bc0c710ec4b194f6dbf1151afdfded70921/src/profile-output.cts#L292)).
-- **The name of a test holds the issue, the case and the result.** "#7461 row 2: header layout, begin-phase -> both
-  header lines and both keys move"
+- **The name of a test holds the case and the result.** A set of rows for one issue may name it: "#7461 row 2: header
+  layout, begin-phase -> both header lines and both keys move"
   ([`state.test.cjs`](https://github.com/open-gsd/gsd-core/blob/c8727bc0c710ec4b194f6dbf1151afdfded70921/tests/state.test.cjs#L32547)).
-- **The merge joins the messages of all commits into one, so each of them stays.** The subject says what is true now,
-  "only a call of a GSD script counts as GSD's hook", and the text below it what a user met
-  ([`fa6d574`](https://github.com/open-gsd/gsd-core/commit/fa6d574f4818494f73faf01da4a80413ca32e754)).
+- **The merge joins the messages of all commits into one, so each of them stays.** The text below the subject says what
+  a user met ([`fa6d574`](https://github.com/open-gsd/gsd-core/commit/fa6d574f4818494f73faf01da4a80413ca32e754)).
 
 ### A text of the documentation
 
