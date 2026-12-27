@@ -199,8 +199,8 @@ commit). Probes of 2026-12-14 agree with it: an explicit `2.2`,
 `2.6` and `2.7` are accepted, and `2.1`, `3.0` and `9.9` make the task fail with `There was a problem running detekt.`
 (the CLI's usage error is not printed in the build output). The plugin's other tasks (`detektMain`, `detektBaselineMain`
 and their siblings for every compilation) all come from the two registration functions: `DetektJvmCompilations.kt`,
-`DetektKmpJvmCompilations.kt` and `DetektAndroidCompilations.kt` are their only callers, so one change covers the JVM,
-Android and shared-project cases.
+`DetektKmpJvmCompilations.kt` and `DetektAndroidCompilations.kt` are their only callers, so the JVM, Android
+and shared-project cases all have this gap.
 
 How the related work differs is in Prior reports. The closest, detekt/detekt#7471, passes the versions of source sets to
 the tasks without type resolution; it concerns other tasks and another source of the versions.
@@ -589,13 +589,13 @@ After the last reader pass the author shortened the reply and approved every tex
 
 ### Checks
 
-Before the publication, on the merge of `873aab2279` with the `main` of that day (`1a5118c95a`): `./gradlew build`, the detekt tasks of all modules, `buildHealth` and the build of the Gradle plugin with its
-functional tests passed, with JDK 21. The Android tests were skipped, because no Android SDK is installed. The first new
-test fails without the message, and the second when detekt does not look for a language version that is set.
+Before the publication, on the merge of `873aab2279` with the `main` of that day (`1a5118c95a`): `./gradlew build`, the
+detekt tasks of all modules, `buildHealth` and the build of the Gradle plugin with its functional tests passed, with JDK 21. The Android tests were skipped, because no Android SDK is installed. The first new test fails without the message,
+and the second when detekt does not look for a language version that is set.
 
-`d3b8221c8e` replaced that commit before the publication. It differs only in how the source builds the string of the message
-and in the names of the tests, so only the tests of core and the CLI and their detekt tasks ran again. The CI of the
-pull request then passed on `d3b8221c8e` in all 21 checks.
+`d3b8221c8e` replaced that commit before the publication. It differs only in how the source builds the string of the
+message and in the names of the tests, so only the tests of core and the CLI and their detekt tasks ran again. The CI of
+the pull request then passed on `d3b8221c8e` in all 21 checks.
 
 Small Gradle builds of two modules ran the detekt of that merge. On Kotlin 2.5.0 without a version, `detektMain` and
 the `detektMainJvm` of modules with `kotlin("multiplatform")` print the message once for each module, and the plain

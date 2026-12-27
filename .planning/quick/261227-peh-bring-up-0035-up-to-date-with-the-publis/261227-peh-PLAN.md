@@ -217,7 +217,7 @@ Checked on 2026-12-27, read-only on GitHub and by probes in scratch clones.
       <cons>The record keeps the state of 2026-12-15 until a new plan.</cons>
     </option>
   </options>
-  **Outcome of 2026-12-27.** Published as `d3b8221c8e`, with one main reply (8123879295). The author dropped the two inline answers, because the code and the text that those comments are about are gone, and the offer of a message for a missing API version alone, because the compiler derives that version. The author agreed that users of the CLI see the message, and accepted no other widening. The blocks below were corrected to this outcome.
+  **Outcome of 2026-12-27.** Published as `d3b8221c8e`, with one main reply (8123879295). The author dropped the two inline answers, because the code and the text that those comments are about are gone, and the offer of a message for a missing API version alone, because the compiler derives that version. The author agreed that users of the CLI see the message, and accepted no other widening. The blocks that Tasks 2 and 3 use were corrected to this outcome. The blocks of Task 1 (`detekt.patch`, `pr-body` and the replies) keep the earlier forms, and the published texts stand in UP-0035.
   <resume-signal>"published" with the id of the main reply, the day on which the author decided the widening of the contract, and the finished Markdown text of the reviews for the record: when they ran and on which commit, one line for each pass, and one table of the findings with the columns Finding, Inside contract? and Answer. Otherwise "rework" with the accepted findings, or "stop" with the reason.</resume-signal>
 </task>
 
