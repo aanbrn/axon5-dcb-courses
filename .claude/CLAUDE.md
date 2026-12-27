@@ -59,7 +59,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Konsist (catalog key `konsist`) - architecture rules in the `architectureTest` suites of `:architecture-rules`
 - Gradle TestKit - functional tests of `build-logic` (`build-logic/src/functionalTest/**`), run in four balanced
 - Test levels are Gradle JVM Test Suites: `test`, `componentTest`, `integrationTest` (`courses.test-suites`) and
-- Gradle convention plugins in included build `build-logic/`: `courses.settings`, `courses.root`, `courses.governance`,
+- Gradle convention plugins in included build `build-logic/`: `courses.settings`, `courses.formatting`,
 - Spotless (catalog keys `spotless`, `ktfmt`, `prettier`) - ktfmt in `kotlinlangStyle` for `*.kt`/`*.kts`, Prettier for
 - detekt (catalog key `detekt`, plugin `dev.detekt`) - type-resolved analysis on every compilation, config
 - Dokka (catalog key `dokka`) - KDoc HTML with `failOnWarning`, wired into `check`.
@@ -354,7 +354,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Examples: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionRecord.kt`, `backend/contracts/events/src/main/kotlin/io/github/aanbrn/courses/contracts/events/diagnostics/DecisionRecorded.kt`
 - Pattern: Sealed `Outcome` (`Committed`, `NothingAppended`, `Conflict`, `Failed`) mapped to string constants in `DecisionOutcomes`. The event carries exactly one tag, `decision`, in the `courses-diagnostics` namespace (`DiagnosticsIsolationArchitectureTest`).
 - Purpose: Every module's build behaviour, applied by id.
-- Examples: `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts`, `courses.test-suites.gradle.kts`, `courses.architecture-tests.gradle.kts`, `courses.coverage.gradle.kts`, `courses.governance.gradle.kts`, `courses.licences.gradle.kts`, `courses.root.gradle.kts`, `courses.settings.settings.gradle.kts`.
+- Examples: `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts`, `courses.test-suites.gradle.kts`, `courses.architecture-tests.gradle.kts`, `courses.coverage.gradle.kts`, `courses.governance.gradle.kts`, `courses.licences.gradle.kts`, `courses.formatting.gradle.kts`, `courses.diagrams.gradle.kts`, `courses.compose-versions.gradle.kts`, `courses.settings.settings.gradle.kts`.
 - Pattern: Precompiled script plugins; task logic lives in typed task classes under `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/` and is covered by TestKit tests in `build-logic/src/functionalTest/`.
 
 ## Entry Points

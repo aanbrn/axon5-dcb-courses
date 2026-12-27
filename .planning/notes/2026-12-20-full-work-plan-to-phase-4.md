@@ -357,13 +357,15 @@ in the root package.
   `scripts/upstream/changed-dependencies.sh` and tests, the `upstream-records` job of `ci.yml`. Depends on E5
   (numbered-record rules). Size M. Label. Qodana. ~0.6M.
 
-**E8. Quick (2 todos, same plugin lines): Split courses.root and give the excluded-directory list one owner**
+**E8. Quick (2 todos, same plugin lines): Split courses.root and give the excluded-directory list one owner** — done on
+2026-12-27: quick task 261227-q0j
 
 - Todos: "Split courses.root into one convention plugin per concern", "Give the excluded-directory list of the build one
   owner".
-- Files: `courses.root.gradle.kts` → `courses.formatting`, `courses.diagrams`, `courses.compose-versions`,
-  `courses.governance.gradle.kts:44,108-109`, `build.gradle.kts`, a shared constant. Depends on E2, E6. Size M+S. Label.
-  Qodana. ~0.7M.
+- Files: `courses.formatting`, `courses.diagrams`, `courses.compose-versions` (the split of the root plugin),
+  `courses.governance`, `courses.architecture-tests`, `build.gradle.kts`, `ExcludedDirectories.kt`,
+  `KotlinScriptArguments.kt`, `ArchitectureScopes.kt`, `backend/architecture-rules/build.gradle.kts`. Depends on E2, E6.
+  Size M+S. Label. Qodana. ~0.7M.
 
 **E9. Quick (2 todos): Rename courses.kotlin-library to courses.kotlin-jvm and guard the detekt wiring copy**
 
