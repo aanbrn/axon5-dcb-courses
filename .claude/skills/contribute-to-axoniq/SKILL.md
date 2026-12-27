@@ -77,8 +77,8 @@ the component, and smcvb for a small change or a page of the guide.
   variables", then "Without this change, we only copied the base message fields", and at the end "By doing the above,
   this PR resolves #5341." ([AxonIQ/AxonFramework#5342](https://github.com/AxonIQ/AxonFramework/pull/5342)).
 - **The text names the older branches that the fix concerns.** "The bug is also present on 5.3.x and 5.4.x"
-  ([AxonIQ/AxonFramework#5318](https://github.com/AxonIQ/AxonFramework/pull/5318)). smcvb often does so. abuijze mostly
-  asks for the backport in a comment to the bot, which is a step of the maintainers.
+  ([AxonIQ/AxonFramework#5318](https://github.com/AxonIQ/AxonFramework/pull/5318)). smcvb often does so. For a fix of
+  abuijze the maintainers mostly ask for the backport in a comment to the bot instead.
 - **Most descriptions have no headings.** smcvb hardly ever uses them. abuijze has them in one description of three,
   such as Problem and Solution ([AxonIQ/AxonFramework#5175](https://github.com/AxonIQ/AxonFramework/pull/5175)), and not
   in the latest ones.
