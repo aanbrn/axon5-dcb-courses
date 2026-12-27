@@ -28,7 +28,7 @@ The project asks for no CLA and no sign-off. It has no inspection profile for In
 ## Follow the policy on AI
 
 The policy on AI-assisted contributions is in `AGENTS.md`, section "AI Contribution Policy", and in
-`.github/CONTRIBUTING.md`, section "A note on AI-generated contributions". Two things follow for our work:
+`.github/CONTRIBUTING.md`, section "A note on AI-generated contributions". Three things follow for our work:
 
 - **Replies.** An agent may improve the wording of a reply, but "human judgment must guide the conversation"
   (`AGENTS.md`, section "Human Explanation Requests"). So the author gives the substance of every reply, and the agent
@@ -36,6 +36,7 @@ The policy on AI-assisted contributions is in `AGENTS.md`, section "AI Contribut
 - **Reviews.** Under "Review Policy" (`AGENTS.md`, section "Requirements for AI-Assisted PRs"), the Codex second opinion
   of `independent-reviews` is the review by another model. A pass by the model that wrote the patch stays our own check
   and is never presented as a review in the pull request.
+- **Commits.** Every commit names the agent in a `Co-authored-by:` trailer ("Commit Attribution" in the same section).
 
 ## Checks
 
