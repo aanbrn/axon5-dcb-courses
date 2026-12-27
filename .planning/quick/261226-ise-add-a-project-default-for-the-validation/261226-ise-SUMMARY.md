@@ -62,7 +62,7 @@ coverage:
     requirement: UPS-03
     verification:
       - kind: other
-        ref: "npm run lint:ci; changeset lint and documentation lint; full suite in node:24 with 83,540 passed and 0 failed"
+        ref: "npm run lint:ci; changeset lint and documentation lint; full suite in node:24 with 84,601 passed and 0 failed"
         status: pass
     human_judgment: false
   - id: D4
@@ -86,9 +86,9 @@ key.**
 
 ## What was done
 
-- **The change in gsd-core.** Five commits on `next` at `67eb6b8aa4`: `e13b826848` the tests, `44c6e43d11` the key, the
-  flag and the workflows, `f67b18219c` the documentation, `cc54fd5600` the number of the pull request in the
-  changeset, and `c611b76804` the test that both workflows take their modes from init. `quickRunModes` in `src/init.cts`
+- **The change in gsd-core.** Five commits on `next` at `c8727bc0c7`: `99cf9c0816` the tests, `c232139e43` the key, the
+  flag and the workflows, `1dfd266dee` the documentation, `e43f6c99b4` the number of the pull request in the
+  changeset, and `eef17fa968` the test that both workflows take their modes from init. `quickRunModes` in `src/init.cts`
   alone decides the modes of a run.
 - **The skill of the target.** `contribute-to-gsd-core` was read again against the newest `next` and the latest reviews.
   Its container run now installs `jq`.
@@ -105,7 +105,8 @@ key.**
 - **One test came after the publication.** Codex had asked for it in the first two rounds, and the finding was left
   unanswered. The author approved the commit and the new body before the push.
 - **The branch was rebased after the publication.** `next` had changed a generated table that the branch changes too. The
-  author approved the push and the new numbers in the body.
+  author approved the push and the new numbers in the body. The same happened again on 2026-12-27, after #7727 had changed
+  the guard test and the generated manifest of the commands.
 - **One part of the suite ran twice.** `tests/stall-leftovers.test.cjs` is unstable under load, on the base as well.
   UP-0036 has the measurement.
 

@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7297", "https://github.com/open-gsd/gsd-core/pull/7675"]
 reported: "2026-12-20"
-updated: "2026-12-26"
+updated: "2026-12-27"
 ---
 
 # UP-0036: GSD has no project setting that runs `/gsd-quick` and `/gsd-quick-batch` with `--validate` by default
@@ -296,20 +296,25 @@ State at 2026-12-23T02:23Z: #7297 is open, labeled `enhancement` and `approved-e
 The author approved the diff, the contract, the title and the body on 2026-12-26, and later that day one more commit
 with the test of the instruction that hands the modes on, together with its place in the body. The branch
 `enhance/7297-quick-validate-default` of the fork aanbrn/gsd-core stands on `next` at
-`67eb6b8aa44689c68c30d8ea0fcc1a4a364f30f2`.
+`c8727bc0c710ec4b194f6dbf1151afdfded70921`.
 
-It was published on `37980e4569` and rebased on 2026-12-26 with the author's approval, because #7676 had changed the
+It was published on `37980e4569` and first rebased on 2026-12-26 with the author's approval, because #7676 had changed the
 generated table `docs/reference/coverage-matrix.md` too and GitHub reported a conflict. The table was generated again.
-`git range-diff` shows no other difference. The commits before the rebase were `f965ef27b5`, `d5c1366e07`, `98f6617014`,
+`git range-diff` shows no other difference. The commits before that rebase were `f965ef27b5`, `d5c1366e07`, `98f6617014`,
 `f0ce9ca81a` and `eecab5906d`, in the order of the table.
+
+On 2026-12-27 it was rebased again with the author's approval, because #7727 had changed two files that the branch
+changes too. The guard test `tests/gsd-quick-batch-quick-regression.test.cjs` keeps the exceptions of both changes, and
+the generated `docs/CLI-SURFACE-MANIFEST.json` was generated again. The commits before were `e13b826848`, `44c6e43d11`,
+`f67b18219c`, `cc54fd5600` and `c611b76804`.
 
 | Commit       | Content                                                                                           |
 | ------------ | ------------------------------------------------------------------------------------------------- |
-| `e13b826848` | The tests, which fail without the change                                                          |
-| `44c6e43d11` | The key, the flag, the rule and both workflows, with the two trailers that explain why these grow |
-| `f67b18219c` | The documentation, the help, `CONTEXT.md`, the changeset and the generated files                  |
-| `cc54fd5600` | The number of the pull request in the changeset, after the publication                            |
-| `c611b76804` | The test that both workflows take their modes from init, after the publication                    |
+| `99cf9c0816` | The tests, which fail without the change                                                          |
+| `c232139e43` | The key, the flag, the rule and both workflows, with the two trailers that explain why these grow |
+| `1dfd266dee` | The documentation, the help, `CONTEXT.md`, the changeset and the generated files                  |
+| `e43f6c99b4` | The number of the pull request in the changeset, after the publication                            |
+| `eef17fa968` | The test that both workflows take their modes from init, after the publication                    |
 
 The design in short:
 
@@ -339,9 +344,9 @@ The checks:
   moves the line number of an allowed text.
 - `npm run lint:ci` passed.
 - The changeset lint and the documentation lint pass with the number of the pull request in the changeset.
-- The full suite in a `node:24` container with `jq`, `GSD_EMITTED_BASE` at the base above, in two halves: 83,894 tests,
-  83,540 passed, 0 failed, 353 skipped, on `c611b76804`. When the halves ran side by side, one test of
-  `tests/stall-leftovers.test.cjs` failed, before the rebase and after it, so its half ran again alone each time. That test is unstable under load: on
+- The full suite in a `node:24` container with `jq`, `GSD_EMITTED_BASE` at the base above, in two halves: 84,955 tests,
+  84,601 passed, 0 failed, 353 skipped, on `eef17fa968`. On the earlier heads, when the halves ran side by side, one test
+  of `tests/stall-leftovers.test.cjs` failed, so its half ran again alone each time. That test is unstable under load: on
   the base without the change it passed 642 runs of 642 on idle processors and failed 37 of 132 on busy ones. An earlier
   run, before the last wording fix and without `jq`, failed four cases of three files: two for the missing `jq`, one of
   the unstable file and one whose cause was not isolated. With `jq` the three files pass, twice each, on the branch and
@@ -382,8 +387,8 @@ The reviews after publication, on the last commit and the sentence of the body a
   warned that pinning more prose makes a test brittle, and the test guards the reading of the modes from `init`, not
   every sentence of the workflow.
 
-The published text, read back on 2026-12-26 and identical except for the padding of a table. The rebase changed only the
-numbers of the full suite in it:
+The published text, read back on 2026-12-27 and identical except for the padding of a table. The rebases changed only
+the numbers of the full suite in it:
 
 Title: enhance(#7297): validate quick tasks by default through a project key
 
@@ -447,7 +452,7 @@ Three things to know for the review, a behavior, a test and an open pull request
 - **The key:** `tests/config.test.cjs` covers its default and the values that `config-set` takes and refuses.
 - **Real runs in Claude Code**, in a small project with the key on: `/gsd-quick` and `/gsd-quick-batch` ran the plan checker and the verifier, and `/gsd-quick --skip-validate` ran neither.
 
-The full suite passes in a `node:24` container: 83,540 tests passed, none failed, 353 were skipped.
+The full suite passes in a `node:24` container: 84,601 tests passed, none failed, 353 were skipped.
 
 ### Platforms tested
 
