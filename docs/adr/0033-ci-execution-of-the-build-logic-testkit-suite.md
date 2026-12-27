@@ -158,7 +158,7 @@ A fixture loads `build-logic` in one of two modes, and no test may pass because 
 - **Why the fixtures were serial.** Every fixture included the real directory through `includeBuild`, and those nested
   builds compile it into its own build directory.
 - **The default mode.** The fixture injects a frozen copy of the jar.
-- **The included mode.** Five tests still include the real directory, because their subject is the included build.
+- **The included mode.** Four tests still include the real directory, because their subject is the included build.
 - **The cross-fork lock.** Every included-mode run holds an exclusive file lock.
 - **The one mismatch test.** The JDK mismatch test runs in the default mode.
 - **The guard and the canary.** A fixture that loaded nothing cannot pass a test.
@@ -171,13 +171,12 @@ writes the copy, so fixtures in this mode run in parallel test forks. The Phase 
 classpath cannot resolve the typed `libs` accessor no longer holds on Gradle 9.9.3: the runtime classpath of
 `build-logic` carries the accessor classes, and with them the accessor resolves.
 
-Five tests keep the included mode, because their subject is the included build itself: the four tests of
-`CiMavenMirrorFunctionalTest` assert the repositories of the included `build-logic` build (its two tests of the mirror
-switch, added on 2026-12-17, run in the default mode), and
-`check depends on checkDiagrams` of `DiagramsFunctionalTest` runs the root `check`, which `courses.root` wires to the
-`check` of the included `build-logic`. Every included-mode run holds an exclusive `FileChannel` lock on a file under
-`build-logic/build/tmp/functionalTest`, across forks. The lock must stay: two included builds in different forks would
-write the same build directory at the same time, and the configuration cache test holds it across both of its runs.
+Four tests keep the included mode, because their subject is the included build itself: the four tests of
+`CiMavenMirrorFunctionalTest` that assert the repositories of the included `build-logic` build (its two tests of the
+mirror switch, added on 2026-12-17, run in the default mode). Every included-mode run holds an exclusive `FileChannel`
+lock on a file under `build-logic/build/tmp/functionalTest`, across forks. The lock must stay: two included builds in
+different forks would write the same build directory at the same time, and the configuration cache test holds it across
+both of its runs.
 
 The test `different majors fail and name the regeneration command` of `DaemonJvmCheckFunctionalTest` needs a mismatch
 between the build JDK and the JDK that `.java-version` names. It creates the mismatch through `.java-version`, with the
@@ -189,7 +188,7 @@ build JDK.
 following sources`, a missing `LibrariesForLibs` extension, `UnsupportedClassVersionError`, `NoClassDefFoundError`, or a
 missing included `build-logic`. Such a failure cannot satisfy a test that expects some other failure. A canary test,
 `a default fixture applies the conventions from the frozen plugin-under-test jar` of `ConventionsFunctionalTest`, proves
-that a default fixture includes no build and applies `courses.root` from a jar with the content of the frozen jar
+that a default fixture includes no build and applies `courses.formatting` from a jar with the content of the frozen jar
 (Gradle loads it from a copy in its transforms cache).
 
 ### The lanes
@@ -225,13 +224,11 @@ critical fork. They are model predictions, not results:
 
 `check` and the `functional-test` job run the suite through `functionalTestLanes`, the lifecycle task that depends on
 the four single-fork Test tasks. Lanes 1 to 3 run the explicit class lists in `build-logic/build.gradle.kts`, assigned
-longest first from the normalised CI class times. Lane 1 holds the two included-mode classes,
-`CiMavenMirrorFunctionalTest` and `DiagramsFunctionalTest`, so they never wait for each other's lock. Lane 4 runs every
-class the lists do not name, so a new or renamed class still runs, and a check at configuration time rejects a class
-listed for two lanes. `functionalTest` stays the whole suite in four round-robin forks (`maxParallelForks = 4`), for a
-focused `--tests` run, and is not wired into `check`. The shared inputs, system properties and argument providers are
-declared once for the five tasks, `functionalTest` and the four lanes. The `build` job excludes the lanes (D-20 of
-ADR-0010).
+longest first from the normalised CI class times. Lane 4 runs every class the lists do not name, so a new or renamed
+class still runs, and a check at configuration time rejects a class listed for two lanes. `functionalTest` stays the
+whole suite in four round-robin forks (`maxParallelForks = 4`), for a focused `--tests` run, and is not wired into
+`check`. The shared inputs, system properties and argument providers are declared once for the five tasks,
+`functionalTest` and the four lanes. The `build` job excludes the lanes (D-20 of ADR-0010).
 
 Every run that executes the suite uploads its XML results as the artifact `functional-test-results`, kept 30 days, with
 one directory per lane, so the CI test windows can be compared over runs. The HTML reports keep their upload on a
@@ -417,8 +414,9 @@ logs only then.
   either side, a failing `python3` and a deleted file run it, and that the script's job-tool list equals the
   `install_args` of the `functional-test` job.
 - The canary test of `ConventionsFunctionalTest` proves that a default-mode fixture includes no build and applies
-  `courses.root` from a jar with the content of the frozen `plugin-under-test` jar, and `GradleFixture.runAndFail` fails
-  a test whose build could not load the conventions, so the parallel suite cannot pass on a fixture that loads nothing.
+  `courses.formatting` from a jar with the content of the frozen `plugin-under-test` jar, and `GradleFixture.runAndFail`
+  fails a test whose build could not load the conventions, so the parallel suite cannot pass on a fixture that loads
+  nothing.
 - `build-logic/build.gradle.kts` rejects, at configuration time, a test class listed for two lanes, and lane 4 runs
   every class the other lists do not name, so the lanes can neither run a class twice nor drop one.
 - `scripts/ci/test-dump-java-processes.sh`, run by the `lint` job, proves on a stub `jcmd` that the dump script dumps
@@ -472,7 +470,7 @@ logs only then.
 ### The plugin classpath from a frozen jar, with an included mode
 
 - Good, because fixtures in the default mode never write what another one reads, so they run in parallel.
-- Bad, because the five tests of the included mode need a lock across forks, and a fixture could pass on a plugin that
+- Bad, because the four tests of the included mode need a lock across forks, and a fixture could pass on a plugin that
   loaded differently, which the plugin-load guard and the canary close.
 
 ### A private copy of `build-logic` for the daemon-JVM test
@@ -580,7 +578,6 @@ logs only then.
 - Revisit criteria:
   - Lower the four forks of `functionalTest` to 3 or 2 when a CI run shows memory pressure.
   - Drop the read-only dependency cache if a fixture build ever fails reading it.
-  - Revisit the list of included-mode tests when `courses.root` stops reaching the included build.
   - Drop the TestKit dependency cache of the `functional-test` job when a restored cache fails a fixture build or its
     entries evict the setup-gradle or Qodana caches.
   - Rebalance the lane lists when the `functional-test-results` windows show one lane ending far after the others.
@@ -592,3 +589,8 @@ logs only then.
 - This ADR supersedes three amendments of ADR-0010, which held these decisions until ADR-0010 moved them here on
   2026-12-16: the amendment of 2026-12-01 (the skip, quick task 261201-u51), the amendment of 2026-12-02 (quick task
   261201-x4k) and the second amendment of 2026-12-02 (quick task 261202-ov2).
+- Updated on 2026-12-27 (quick task 261227-q0j): no decision changed. The root plugin was split into one plugin per
+  concern, and the root build script now wires the `check` of the included build, so the root `check` of a fixture no
+  longer reaches it. `check depends on checkDiagrams` of `DiagramsFunctionalTest` therefore runs in the default mode,
+  only the four tests of `CiMavenMirrorFunctionalTest` keep the included mode, and the revisit criterion about that list
+  is gone.

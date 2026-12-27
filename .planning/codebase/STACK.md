@@ -100,14 +100,15 @@ last_mapped_at: 2026-12-06
   `architectureTest` (`courses.architecture-tests`); ADR-0010.
 
 **Build/Dev:**
-- Gradle convention plugins in included build `build-logic/`: `courses.settings`, `courses.root`, `courses.governance`,
-  `courses.coverage`, `courses.kotlin-library`, `courses.test-suites`, `courses.architecture-tests`,
-  `courses.licences` (`build-logic/src/main/kotlin/`). Supporting Kotlin classes live in one package per concern under
+- Gradle convention plugins in included build `build-logic/`: `courses.settings`, `courses.formatting`,
+  `courses.diagrams`, `courses.compose-versions`, `courses.governance`, `courses.coverage`, `courses.kotlin-library`,
+  `courses.test-suites`, `courses.architecture-tests`, `courses.licences` (`build-logic/src/main/kotlin/`). Supporting
+  Kotlin classes live in one package per concern under
   `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/`, as the build-logic section of
   `.planning/codebase/STRUCTURE.md` lists them.
 - Spotless (catalog keys `spotless`, `ktfmt`, `prettier`) - ktfmt in `kotlinlangStyle` for `*.kt`/`*.kts`, Prettier for
   Markdown/YAML/JSON, taplo for TOML, shfmt for shell, licence headers from `config/spotless/license-header*.txt`
-  (`build-logic/src/main/kotlin/courses.root.gradle.kts`).
+  (`build-logic/src/main/kotlin/courses.formatting.gradle.kts`).
 - detekt (catalog key `detekt`, plugin `dev.detekt`) - type-resolved analysis on every compilation, config
   `config/detekt/detekt.yml`, no baseline; stale-suppression check.
 - Dokka (catalog key `dokka`) - KDoc HTML with `failOnWarning`, wired into `check`.

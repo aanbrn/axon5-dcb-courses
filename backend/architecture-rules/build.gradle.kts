@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import io.github.aanbrn.courses.buildlogic.ExcludedDirectories
+
 plugins { id("courses.architecture-tests") }
 
 // A resolvable configuration for the class directories of the backend modules. The dependencies are not transitive and
@@ -87,9 +89,10 @@ tasks.register<JavaExec>("generateCatalogues") {
     inputs
         .files(
             fileTree(layout.settingsDirectory) {
-                include("backend/**/src/**/*.kt", ".planning/REQUIREMENTS.md")
-                exclude("**/build/**")
+                include("backend/**/src/**/*.kt")
+                exclude(ExcludedDirectories.PATTERNS)
             },
+            layout.settingsDirectory.file(".planning/REQUIREMENTS.md"),
         )
         .withPropertyName("catalogueSources")
         .withPathSensitivity(PathSensitivity.RELATIVE)

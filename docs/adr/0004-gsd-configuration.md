@@ -294,10 +294,10 @@ CI makes the same change in its `integration-test` and `compose-smoke` jobs, rec
 [ADR-0010](0010-test-levels-as-jvm-test-suites.md).
 
 The build-logic TestKit suite joins the test gate (quick task 261202-eop, author decision of 2026-12-02). The command
-drops only the exclusion of the suite. `build` reaches the suite because `courses.root` makes the root `check` depend on
-the `check` of the included `build-logic`, whose `check` depends on `functionalTestLanes`, which runs the suite in four
-lanes ([ADR-0010](0010-test-levels-as-jvm-test-suites.md), second amendment of 2026-12-02). `--rerun` stays on
-`:command-service:integrationTest` alone. Why now: the revisit trigger about the suite's speed fired. Since the
+drops only the exclusion of the suite. `build` reaches the suite because the root `build.gradle.kts` makes the root
+`check` depend on the `check` of the included `build-logic`, whose `check` depends on `functionalTestLanes`, which runs
+the suite in four lanes ([ADR-0010](0010-test-levels-as-jvm-test-suites.md), second amendment of 2026-12-02). `--rerun`
+stays on `:command-service:integrationTest` alone. Why now: the revisit trigger about the suite's speed fired. Since the
 [ADR-0010](0010-test-levels-as-jvm-test-suites.md) amendment of 2026-12-02 the suite runs in four forks, locally 3
 minutes 41 seconds with a cold TestKit home and 3 minutes 51 seconds with a warm one, and a wave that breaks a
 convention plugin end to end now fails the gate after the merge instead of CI's `functional-test` job after the push.

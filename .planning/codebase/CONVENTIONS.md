@@ -103,19 +103,19 @@ the checks that enforce a rule are named where they exist.
 
 **Formatting:**
 - Format Kotlin and `*.kts` with ktfmt (catalog key `ktfmt`) in kotlinlang style through Spotless: 4-space indent,
-  120-column limit. ktlint is not used (`build-logic/src/main/kotlin/courses.root.gradle.kts`, `.editorconfig`).
+  120-column limit. ktlint is not used (`build-logic/src/main/kotlin/courses.formatting.gradle.kts`, `.editorconfig`).
 - Start every Kotlin file with `// SPDX-License-Identifier: MIT`. Spotless adds it from
   `config/spotless/license-header.txt`. Shell scripts carry `# SPDX-License-Identifier: MIT` on line 2, under the
   shebang (`config/spotless/license-header-shell.txt`).
 - REUSE reads any SPDX tag text as a tag. SPDX text in a string literal, or in prose outside the paths that `REUSE.toml`
   overrides (`.planning/**` and `.claude/CLAUDE.md`), sits between `REUSE-IgnoreStart` and `REUSE-IgnoreEnd` comments,
   never rewritten and never overridden by a new path entry, so the source keeps its own authoritative header
-  (`build-logic/src/main/kotlin/courses.root.gradle.kts`, `REUSE.toml`).
+  (`build-logic/src/main/kotlin/courses.formatting.gradle.kts`, `REUSE.toml`).
 - Spotless also formats JSON, JSON5, YAML and Markdown with Prettier (`.prettierrc.yaml`: `printWidth: 120`,
   `tabWidth: 2`, `proseWrap: preserve`), TOML with taplo (`.taplo.toml`) and shell with shfmt (2-space indent). Plain
   text files get whitespace and final-newline checks only.
 - Use one line width for every formatter, as the Maximum line width row of the Key Decisions decides: `maxLineWidth`
-  (120) in `build-logic/src/main/kotlin/courses.root.gradle.kts`. detekt `MaxLineLength` (140,
+  (120) in `build-logic/src/main/kotlin/courses.formatting.gradle.kts`. detekt `MaxLineLength` (140,
   `config/detekt/detekt.yml`) is only a backstop.
 - Fix formatting with `mise x -- ./gradlew spotlessApply --console=plain`. `spotlessCheck` gates every change. The
   `lefthook.yml` pre-commit hook formats staged files (`scripts/format-staged.sh`) and runs the other checks that it
@@ -176,7 +176,7 @@ the checks that enforce a rule are named where they exist.
 **Path Aliases:**
 - Not applicable (Kotlin/JVM). Take every dependency version from `gradle/libs.versions.toml`. The `:platform` module
   aligns every `implementation` configuration. The JDK version lives only in `.java-version`, Node.js in `.nvmrc`
-  (`courses.kotlin-library.gradle.kts`, `build-logic/src/main/kotlin/courses.root.gradle.kts`).
+  (`courses.kotlin-library.gradle.kts`, `build-logic/src/main/kotlin/courses.formatting.gradle.kts`).
 - A version held back for an upstream defect carries an `UPSTREAM:` comment in the catalog and a Renovate rule that
   skips the broken version. ADR-0027 records a past case.
 
@@ -407,7 +407,7 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
 - Launch every external program by the absolute path that the `ExecutableOnPath` value source resolves over
   `System.getenv("PATH")`, never by a bare name, because the JDK resolves a bare name against the `PATH` it cached at its
   first process launch, so a warm daemon runs the binary of a stale `PATH` (G-01-2, JDK-6413313). Feed the one resolved
-  path to both the version guard and the tool: `nodePath` of `courses.root` goes to `verifyNodeVersion` and to the
+  path to both the version guard and the tool: `nodePath` of `courses.formatting` goes to `verifyNodeVersion` and to the
   Spotless `nodeExecutable`, and `VerifyNodeVersion` takes it as an `@Input @Optional executable`, so a missing binary
   fails that task first. `ExecutableOnPath` returns the first absolute `PATH` entry that holds an executable regular
   file, skips relative and empty entries and does not resolve symlinks. Keep it the only build-logic main source that
@@ -415,12 +415,12 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
   configuration cache only when the resolved path changes, unlike a direct read of `PATH`
   (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/ExecutableOnPath.kt`,
   `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyNodeVersion.kt`,
-  `build-logic/src/main/kotlin/courses.root.gradle.kts`).
+  `build-logic/src/main/kotlin/courses.formatting.gradle.kts`).
 - Check an external binary or runtime in its own task (`VerifyNodeVersion`, `VerifyFormatterBinary`), never in a
   `doFirst`, because Spotless fingerprints its step state before any `doFirst` runs and only an upstream task can fail
   first with a useful message. The task runs every build (`outputs.upToDateWhen { false }`), writes its result to a file,
   and every dependent cacheable task takes that file as an input
-  (`build-logic/src/main/kotlin/courses.root.gradle.kts`,
+  (`build-logic/src/main/kotlin/courses.formatting.gradle.kts`,
   `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/formatting/VerifyFormatterBinary.kt`).
 - Declare an input whose absence is itself a finding as a `ConfigurableFileCollection`, so the task can raise a message
   that names the missing file
@@ -435,9 +435,9 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
   Prettier writes
   (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/documents/ToolingTableCheck.kt`).
 - Keep a file that is derived from one source and committed fresh with a generator task and a cacheable
-  `GeneratedFileCheck` in `check` that fails with the fix command. Render the text in one function that both use
-  (`ComposeVersions.render`), so the check and the generator compare the same text
-  (`build-logic/src/main/kotlin/courses.governance.gradle.kts`,
+  `GeneratedFileCheck` in `check` that fails with the fix command, both registered by the plugin of their concern.
+  Render the text in one function that both use (`ComposeVersions.render`), so they compare the same text
+  (`build-logic/src/main/kotlin/courses.compose-versions.gradle.kts`,
   `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/images/ComposeVersions.kt`).
 - Make a strict check that lands before its data a temporary bridge that empties itself: a task input names the known
   gaps it tolerates, logs them as a warning, and fails as soon as a tolerated entry gets a record or loses its marker

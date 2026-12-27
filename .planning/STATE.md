@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-27T15:23:05.000Z"
+last_updated: "2026-12-27T15:50:50.000Z"
 last_activity: 2026-12-27
-last_activity_desc: "Completed quick task 261227-tjl: Name the original failure in DecisionRecorded, and guard the text of value classes in event tags (batch 261227-tjj)"
-state_head: ab9a8403b682c028dada4b0b364f8c738576e47c
+last_activity_desc: "Completed quick task 261227-q0j: Split courses.root into one convention plugin per concern, with one owner for the excluded directories"
+state_head: 8eb941945d63a4f7b6c831fbfb4856619a5bc75a
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-27 - Completed quick task 261227-tjl: Name the original failure in DecisionRecorded, and guard the text of value classes in event tags (batch 261227-tjj)
+Last activity: 2026-12-27 - Completed quick task 261227-q0j: Split courses.root into one convention plugin per concern, with one owner for the excluded directories
 
 Progress: [██░░░░░░░░] 23%
 
@@ -164,7 +164,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Drop the skill pointer from the Claude Code settings schema pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-skill-pointer-from-the-claude-code-settings-schema.md) — Needs Drop the sentence.
 - [2026-12-20] [testing] Give each shared piece of the catalogue package one owner — [todo file](.planning/todos/pending/2026-12-20-give-each-shared-piece-of-the-catalogue-package-one-owner.md)
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
-- [2026-12-20] [tooling] Give the excluded-directory list of the build one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-excluded-directory-list-of-the-build-one-owner.md)
 - [2026-12-20] [ci] Give the list of mise config locations one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-list-of-mise-config-locations-one-owner.md)
 - [2026-12-20] [ci] Give the typos and Vale invocations and the format glob one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-typos-and-vale-invocations-and-the-format-glob-one.md)
 - [2026-12-20] [tooling] Guard the detekt wiring that build-logic/build.gradle.kts copies — [todo file](.planning/todos/pending/2026-12-20-guard-the-detekt-wiring-that-build-logic-build-gradle-kts-co.md)
@@ -201,7 +200,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Split ADR-0004 into agent wiring, gates and review tooling — [todo file](.planning/todos/pending/2026-12-20-split-adr-0004-into-agent-wiring-gates-and-review-tooling.md)
 - [2026-12-20] [docs] Split ADR-0018 by decision, the settings schema into its own record — [todo file](.planning/todos/pending/2026-12-20-split-adr-0018-by-decision-the-settings-schema-into-its-own.md)
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
-- [2026-12-20] [tooling] Split courses.root into one convention plugin per concern — [todo file](.planning/todos/pending/2026-12-20-split-courses-root-into-one-convention-plugin-per-concern.md)
 - [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
 - [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
@@ -639,6 +637,7 @@ Recent decisions affecting current work:
 | 261227-m9k | Every upstream project skill says how texts are written there, drafts start from it, and a gap in a skill always goes to the author | 2026-12-27 | 24cfe1d9 | [261227-m9k-start-upstream-pull-request-descriptions](./quick/261227-m9k-start-upstream-pull-request-descriptions/) |
 | 261227-tjk | Name the original failure in DecisionRecorded instead of the CompletionException that a composed future wraps around it | 2026-12-27 | 1ce1eca4 | .planning/quick/261227-tjk-the-diagnostics-event-decisionrecorded-names-the-failure-tha |
 | 261227-tjl | Fail the build when a value class without its own toString() is the type of an @EventTag property | 2026-12-27 | ab9a8403 | .planning/quick/261227-tjl-a-value-class-without-its-own-tostring-cannot-become-the-typ |
+| 261227-q0j | Split courses.root into one convention plugin per concern (formatting, diagrams, compose versions) and give the excluded-directory list of the build one owner | 2026-12-27 | 8eb94194 | [261227-q0j-split-courses-root-into-one-plugin-per-c](./quick/261227-q0j-split-courses-root-into-one-plugin-per-c/) |
 
 ## Deferred Items
 

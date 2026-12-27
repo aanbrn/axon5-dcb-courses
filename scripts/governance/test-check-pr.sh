@@ -879,6 +879,8 @@ boundary_case() {
 boundary_case build-logic/src/main/kotlin/courses.governance.gradle.kts governed
 boundary_case \
   build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ConfigPolicyCheck.kt governed
+# The excluded directories take files out of Spotless and of the repository scans, so their one list is governed.
+boundary_case build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/ExcludedDirectories.kt governed
 boundary_case scripts/github-settings.sh governed
 # The shared shell libraries that the lint checks and the hooks source are governed.
 boundary_case scripts/lib/claude-md-sections.sh governed
@@ -901,7 +903,9 @@ boundary_case build-logic/build.gradle.kts governed
 boundary_case build-logic/build.gradle governed
 boundary_case build-logic/settings.gradle.kts governed
 boundary_case build-logic/settings.gradle governed
-boundary_case build-logic/src/main/kotlin/courses.root.gradle.kts governed
+boundary_case build-logic/src/main/kotlin/courses.formatting.gradle.kts governed
+boundary_case build-logic/src/main/kotlin/courses.diagrams.gradle.kts governed
+boundary_case build-logic/src/main/kotlin/courses.compose-versions.gradle.kts governed
 boundary_case build-logic/src/main/kotlin/courses.settings.settings.gradle.kts governed
 boundary_case gradlew governed
 boundary_case gradle/wrapper/gradle-wrapper.jar governed

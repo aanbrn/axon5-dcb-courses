@@ -213,23 +213,23 @@ expect "docs only under Actions: wraps the listing in a stop-commands block" wra
 # --- 2. build-logic change, in the CI shape ----------------------------------------------------------
 
 new_repo
-pr_merge build-logic/src/main/kotlin/courses.root.gradle.kts
+pr_merge build-logic/src/main/kotlin/courses.formatting.gradle.kts
 shallow_clone 2
 run_pr "$CLONE"
 expect "build-logic change, depth 2: exits 0" exit_code_is 0
 expect "build-logic change, depth 2: runs the suite" runs_suite
-expect "build-logic change, depth 2: lists the path" has_line '  build-logic/src/main/kotlin/courses.root.gradle.kts'
+expect "build-logic change, depth 2: lists the path" has_line '  build-logic/src/main/kotlin/courses.formatting.gradle.kts'
 expect "build-logic change, depth 2: counts the inputs" contains '1 of the 1 changed files are inputs of it'
 
 run_pr "$CLONE" GITHUB_ACTIONS=true
 expect "build-logic change under Actions: runs the suite" runs_suite
 expect "build-logic change under Actions: raises no skip notice" absent "$NOTICE_PREFIX"
-expect "build-logic change under Actions: wraps the listing in a stop-commands block" wrapped_in_stop_block '  build-logic/src/main/kotlin/courses.root.gradle.kts'
+expect "build-logic change under Actions: wraps the listing in a stop-commands block" wrapped_in_stop_block '  build-logic/src/main/kotlin/courses.formatting.gradle.kts'
 
 # --- 3. one case per input path: each changed alone, each must run the suite and name the path --------
 
 SPEC_PATHS=(
-  build-logic/src/main/kotlin/courses.root.gradle.kts
+  build-logic/src/main/kotlin/courses.formatting.gradle.kts
   build-logic/src/functionalTest/kotlin/Example.kt
   build-logic/build.gradle.kts
   build-logic/settings.gradle.kts
@@ -581,10 +581,10 @@ expect "mise, mise.toml deleted: runs the suite" runs_suite
 expect "mise, mise.toml deleted: names mise.toml" has_line '  mise.toml'
 
 mise_pr mise.toml "$RENOVATE_TOML" mise.lock "$RENOVATE_LOCK" "$RENOVATE_LOCKS_DIR/package.json" '{}' \
-  build-logic/src/main/kotlin/courses.root.gradle.kts '// change'
+  build-logic/src/main/kotlin/courses.formatting.gradle.kts '// change'
 expect "mise, npm:renovate bump with a build-logic change: runs the suite" runs_suite
 expect "mise, npm:renovate bump with a build-logic change: names the build-logic path" \
-  has_line '  build-logic/src/main/kotlin/courses.root.gradle.kts'
+  has_line '  build-logic/src/main/kotlin/courses.formatting.gradle.kts'
 expect "mise, npm:renovate bump with a build-logic change: counts only that path as an input" \
   contains '1 of the 4 changed files are inputs of it'
 not_listed() { ! has_line "$1"; }

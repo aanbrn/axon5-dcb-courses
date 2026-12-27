@@ -75,9 +75,10 @@ class ConventionsFunctionalTest {
             "build.gradle.kts",
             """
             ${GradleFixture.HEADER}
-            plugins { id("courses.root") }
+            plugins { id("courses.formatting") }
 
-            val codeSource = checkNotNull(plugins.findPlugin("courses.root")).javaClass.protectionDomain.codeSource
+            val codeSource =
+                checkNotNull(plugins.findPlugin("courses.formatting")).javaClass.protectionDomain.codeSource
             val jar = java.nio.file.Files.readAllBytes(java.nio.file.Path.of(codeSource.location.toURI()))
             val digest = java.security.MessageDigest.getInstance("SHA-256").digest(jar)
             println("PLUGIN-SHA256 " + java.util.HexFormat.of().formatHex(digest))

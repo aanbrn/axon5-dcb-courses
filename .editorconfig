@@ -10,7 +10,7 @@ indent_style = space
 indent_size = 2
 
 # Kotlin: ktfmt kotlinlang style with 4 spaces. ktfmt does not read this file: the 120-column limit
-# is set on the ktfmt step in `build-logic/src/main/kotlin/courses.root.gradle.kts`.
+# is set on the ktfmt step in `build-logic/src/main/kotlin/courses.formatting.gradle.kts`.
 [*.{kt,kts}]
 indent_size = 4
 max_line_length = 120
