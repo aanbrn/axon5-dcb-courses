@@ -56,7 +56,7 @@ FAILED_STEPS=()
 NOTES=()
 
 usage() {
-  sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed -e '$d' -e '1d' -e 's/^# \{0,1\}//'
+  sed -n -f "$SCRIPT_DIR/lib/usage.sed" "${BASH_SOURCE[0]}"
 }
 
 die_usage() {

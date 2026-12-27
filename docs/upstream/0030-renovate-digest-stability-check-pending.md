@@ -27,9 +27,9 @@ The impact is a false signal only. Each digest entered its branch seven days and
 tag, so the cooldown held. The Temurin pin left pull request 28 after its tag was pushed again. The check is not a required
 one. But a check that never passes teaches reviewers to ignore it.
 
-The product `renovate` names the hosted Renovate, which no file of this repository pins: `npm:renovate` in `mise.toml` is
-the local config validator, a separate install. So the dependency-update advisory never matches this record, and
-`scripts/doctor.sh` lists it once its status is `fixed-upstream` while its marker remains.
+The product `renovate` names the hosted Renovate, which no file of this repository pins: `npm:renovate` in `mise.toml`
+is the local config validator, a separate install. So the dependency-update advisory never matches this record, and the
+reminder of `checkUpstreamRecords` names the record once its status is `fixed-upstream` while its marker remains.
 
 The upstream issue also names lock file maintenance. This repository's two lock file maintenance rules have their own
 reasons (ADR-0046) and are not workarounds of this record.

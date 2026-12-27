@@ -18,16 +18,14 @@ internal object MarkdownOutline {
     private const val COMMENT_START = "<!--"
     private const val COMMENT_END = "-->"
 
-    /**
-     * A level-1 or level-2 heading with its [text], its 1-based file [line] and its count of non-blank [content] lines.
-     */
-    class Heading(val level: Int, val text: String, val line: Int, val content: Int)
+    /** A level-1 or level-2 heading with its [text], its 1-based file [line] and the lines of its [content]. */
+    class Heading(val level: Int, val text: String, val line: Int, val content: List<String>)
 
     /**
      * The level-1 and level-2 headings of [lines] outside code fences and HTML comments, in order.
      *
-     * The text of a heading is its line without the marker and without blanks around it. Its content is the number of
-     * non-blank lines below it up to the next heading, counting the lines of fences and comments.
+     * The text of a heading is its line without the marker and without blanks around it. Its content is every line
+     * below it up to the next heading, blank lines and the lines of fences and comments included.
      *
      * @param lines the Markdown lines to read
      * @param startLine the 1-based file line of the first of [lines]
@@ -49,7 +47,7 @@ internal object MarkdownOutline {
                     if (fence == null) headingOf(text, line)?.let(found::add)
                 }
             }
-            if (text.isNotBlank() && found.isNotEmpty() && found.last().line != line) found.last().content++
+            if (found.isNotEmpty() && found.last().line != line) found.last().content.add(raw)
         }
         return found.map { Heading(it.level, it.text, it.line, it.content) }
     }
@@ -67,8 +65,8 @@ internal object MarkdownOutline {
             else -> null
         }
 
-    /** A heading whose content is still being counted. */
+    /** A heading whose content is still being collected. */
     private class OpenHeading(val level: Int, val text: String, val line: Int) {
-        var content = 0
+        val content = mutableListOf<String>()
     }
 }

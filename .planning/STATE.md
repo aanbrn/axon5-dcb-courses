@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-26T13:22:02.000Z"
-last_activity: 2026-12-26
-last_activity_desc: "Completed quick task 261226-q9y: four single-owner edits of the command service and the architecture rules"
-state_head: 454605f93465c342499492911a173e70888df865
+last_updated: "2026-12-27T00:41:37.000Z"
+last_activity: 2026-12-27
+last_activity_desc: "Completed quick task 261227-7vp: Give the work on detekt its own project skill, contribute-to-detekt"
+state_head: 7049b7d42c40f66dacc44fcad3df9c72a2326e22
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-26 - Completed quick task 261226-q9y: four single-owner edits of the command service and the architecture rules
+Last activity: 2026-12-27 - Completed quick task 261227-7vp: Give the work on detekt its own project skill, contribute-to-detekt
 
 Progress: [██░░░░░░░░] 23%
 
@@ -150,7 +150,6 @@ Recent decisions affecting current work:
 - [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-15] [planning] Decide the Mode line of phases 4-13 before planning phase 4 — [todo file](.planning/todos/pending/2026-12-15-decide-the-mode-line-of-phases-4-13-before-planning-phase-4.md)
 - [2026-12-15] [upstream] Offer detekt a fix for the hidden CLI argument error — [todo file](.planning/todos/pending/2026-12-15-offer-detekt-a-fix-for-the-hidden-cli-argument-error.md)
-- [2026-12-15] [tooling] Remove the shellcheck disable comments from the repository scripts — [todo file](.planning/todos/pending/2026-12-15-remove-the-shellcheck-disable-comments-from-the-repository-s.md)
 - [2026-12-16] [upstream] Implement the GSD section fingerprint after PR 7103 merges — [todo file](.planning/todos/pending/2026-12-16-implement-the-gsd-section-fingerprint-after-pr-7103-merges.md)
 - [2026-12-16] [upstream] Resume the GSD embed-mode fix PR after 7103 and 7127 merge — [todo file](.planning/todos/pending/2026-12-16-resume-the-gsd-embed-mode-fix-pr-after-7103-and-7127-merge.md)
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
@@ -174,7 +173,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Make ADR-0046 the one owner of the seven-day cooldown — [todo file](.planning/todos/pending/2026-12-20-make-adr-0046-the-one-owner-of-the-seven-day-cooldown.md)
 - [2026-12-20] [docs] Make an ADR-0046 amendment the owner of the Renovate rebase rule — [todo file](.planning/todos/pending/2026-12-20-make-an-adr-0046-amendment-the-owner-of-the-renovate-rebase.md)
 - [2026-12-20] [testing] Make ArchitectureScopes the owner of the backend suites and relative paths — [todo file](.planning/todos/pending/2026-12-20-make-architecturescopes-the-owner-of-the-backend-suites-and.md)
-- [2026-12-20] [tooling] Make checkUpstreamRecords the one owner of the upstream marker rule — [todo file](.planning/todos/pending/2026-12-20-make-checkupstreamrecords-the-one-owner-of-the-upstream-mark.md)
 - [2026-12-20] [docs] Make docs/tooling.md the one owner of the install-and-build steps — [todo file](.planning/todos/pending/2026-12-20-make-docs-tooling-md-the-one-owner-of-the-install-and-build.md)
 - [2026-12-20] [backend] Make FullJitterRetryPolicy the one owner of the back-off validity rule — [todo file](.planning/todos/pending/2026-12-20-make-fulljitterretrypolicy-the-one-owner-of-the-back-off-val.md)
 - [2026-12-20] [docs] Make .github/CONTRIBUTING.md cite owners instead of restating them — [todo file](.planning/todos/pending/2026-12-20-make-github-contributing-md-cite-owners-instead-of-restating.md)
@@ -186,7 +184,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
 - [2026-12-20] [ci] Move the settings-schema pin check out of scripts/qodana.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-settings-schema-pin-check-out-of-scripts-qodana-sh.md)
 - [2026-12-20] [docs] Move the two amendments of ADR-0010 to their owners — [todo file](.planning/todos/pending/2026-12-20-move-the-two-amendments-of-adr-0010-to-their-owners.md)
-- [2026-12-20] [tooling] Reduce scripts/doctor.sh to environment checks without internal copies — [todo file](.planning/todos/pending/2026-12-20-reduce-scripts-doctor-sh-to-environment-checks-without-inter.md)
 - [2026-12-20] [planning] Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR — [todo file](.planning/todos/pending/2026-12-20-reduce-the-key-decision-rows-of-planning-project-md-to-decis.md)
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
@@ -205,7 +202,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Split ADR-0018 by decision, the settings schema into its own record — [todo file](.planning/todos/pending/2026-12-20-split-adr-0018-by-decision-the-settings-schema-into-its-own.md)
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
 - [2026-12-20] [tooling] Split courses.root into one convention plugin per concern — [todo file](.planning/todos/pending/2026-12-20-split-courses-root-into-one-convention-plugin-per-concern.md)
-- [2026-12-20] [backend] Split the idempotency tag out of KotlinTagResolver — [todo file](.planning/todos/pending/2026-12-20-split-the-idempotency-tag-out-of-kotlintagresolver.md)
 - [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
 - [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
@@ -634,6 +630,12 @@ Recent decisions affecting current work:
 | 261226-qa1 | Move the list of state-changing commands and its completeness test into files of their own | 2026-12-26 | 10a03472 | .planning/quick/261226-qa1-move-state-changing-commands-into-its-own-file-the-list-that |
 | 395 | Bring the codebase map up to date with batch 261226-q9y: the recorder registration, moved line numbers and the internal companion object | 2026-12-26 | 293d5dc8 | — |
 | 261226-qa2 | Give the rule against backticked production function names a class of its own in :code-rules, where it covers the Kotlin files of every module | 2026-12-26 | 3e3f02d5 | .planning/quick/261226-qa2-move-the-backticked-production-function-rule-to-code-rules-t |
+| 261226-q85 | Make checkUpstreamRecords the one owner of the UPSTREAM marker rule and of its two reminders | 2026-12-26 | af62309a | [261226-q85-make-checkupstreamrecords-the-one-owner-](./quick/261226-q85-make-checkupstreamrecords-the-one-owner-/) |
+| 261226-v8e | scripts/doctor.sh holds each rule once, shares the hash tool choice and the help printer through scripts/lib, and no script outside gradlew disables a shellcheck finding | 2026-12-26 | 253f34ae | [261226-v8e-reduce-doctor-sh-to-environment-checks-a](./quick/261226-v8e-reduce-doctor-sh-to-environment-checks-a/) |
+| 261226-uou | IdempotencyTagResolver adds the idempotency tag around any tag resolver, and KotlinTagResolver, the workaround of UP-0004, resolves payload tags only | 2026-12-27 | 9d83fb3d | [261226-uou-split-the-idempotency-tag-out-of-kotlint](./quick/261226-uou-split-the-idempotency-tag-out-of-kotlint/) |
+| 261227-87b | Let the patch updates of mise itself merge themselves once the required checks pass | 2026-12-27 | 334d8e35 | [261227-87b-let-patch-updates-of-mise-itself-merge-t](./quick/261227-87b-let-patch-updates-of-mise-itself-merge-t/) |
+| 261227-7vp | Give the work on detekt its own project skill, contribute-to-detekt | 2026-12-27 | 7049b7d4 | [261227-7vp-give-the-work-on-detekt-its-own-project-](./quick/261227-7vp-give-the-work-on-detekt-its-own-project-/) |
+| 261226-ise | Add a project default for the validation of quick tasks in GSD and publish it as a pull request | 2026-12-27 | e78319bf | [261226-ise-add-a-project-default-for-the-validation](./quick/261226-ise-add-a-project-default-for-the-validation/) |
 
 ## Deferred Items
 

@@ -18,7 +18,7 @@ trap 'rm -rf "$TMP"' EXIT
 # a `java` or `docker` that the machine has must never leak into a case that expects it to be absent.
 SYSBIN="$TMP/sysbin"
 mkdir -p "$SYSBIN"
-for tool in bash env awk sed sort grep cat dirname basename jq paste tr head tail cut find git shasum sha256sum \
+for tool in bash env awk sed sort grep cat dirname basename jq paste tr head tail find git shasum sha256sum \
   comm xargs wc uname cmp; do
   if command -v "$tool" >/dev/null 2>&1; then ln -s "$(command -v "$tool")" "$SYSBIN/$tool"; fi
 done
@@ -40,7 +40,7 @@ make_env() {
   local dir=$1
   mkdir -p "$dir/repo/scripts/lib" "$dir/home" "$dir/bin"
   cp "$DOCTOR" "$dir/repo/scripts/doctor.sh"
-  cp "$SCRIPT_DIR/lib/gsd.sh" "$SCRIPT_DIR/lib/main-checkout.sh" "$dir/repo/scripts/lib/"
+  cp "$SCRIPT_DIR"/lib/* "$dir/repo/scripts/lib/"
   printf 'min_version = "2026.11.11"\n\n[tools]\njq = "1.8.2"\nshfmt = "3.14.1"\n' >"$dir/repo/mise.toml"
   printf '%s\n' "$HEALTHY_TOOLS" >"$dir/mise-tools.json"
 
@@ -95,9 +95,9 @@ FAKE
 [[ -e $FAKE_DIR/claude-fails ]] && exit 1
 echo "$(cat "$FAKE_DIR/claude-version") (Claude Code)"
 FAKE
-  # `git --version` prints the line in `git-version`; every other call goes to the real git (the tracking and
-  # upstream-removal checks run `git -C ...`), whose path is kept in `real-git`. `git-broken` makes every call
-  # fail like the macOS `/usr/bin/git` shim when the Xcode Command Line Tools are missing.
+  # `git --version` prints the line in `git-version`; every other call goes to the real git, with which
+  # `scripts/lib/main-checkout.sh` finds the main checkout, whose path is kept in `real-git`. `git-broken` makes every
+  # call fail like the macOS `/usr/bin/git` shim when the Xcode Command Line Tools are missing.
   echo "git version 2.47.1 (Apple Git-154)" >"$dir/git-version"
   echo "$REAL_GIT" >"$dir/real-git"
   cat >"$dir/bin/git" <<'FAKE'
@@ -250,12 +250,12 @@ write_manifest() {
 # empty but for HOME, PATH and what the script is told, so nothing of the machine's setup influences a case.
 # Set EXTRA_ENV to a space-separated list of NAME=value pairs to add to it.
 run_doctor() {
-  local dir=$1
+  local dir=$1 extra
   shift
+  read -r -a extra <<<"${EXTRA_ENV:-}"
   CODE=0
-  # shellcheck disable=SC2086 # EXTRA_ENV is a word list of NAME=value pairs on purpose
   OUT=$(env -i HOME="$dir/home" PATH="$dir/bin:$SYSBIN" FAKE_DIR="$dir" DOCTOR_ROOT="$dir/repo" \
-    DOCTOR_SKIP_GRADLE=1 ${EXTRA_ENV:-} "$BASH_BIN" "$dir/repo/scripts/doctor.sh" "$@" 2>&1) || CODE=$?
+    DOCTOR_SKIP_GRADLE=1 ${extra[@]+"${extra[@]}"} "$BASH_BIN" "$dir/repo/scripts/doctor.sh" "$@" 2>&1) || CODE=$?
 }
 
 pass() {
@@ -304,6 +304,13 @@ fresh() {
   ENV="$TMP/env$n"
   make_env "$ENV"
   EXTRA_ENV=''
+}
+
+# without_tools <name>...: the next run of the case finds none of these real tools on its PATH.
+without_tools() {
+  cp -R "$SYSBIN" "$ENV/tools"
+  (cd "$ENV/tools" && rm -f "$@")
+  EXTRA_ENV="PATH=$ENV/bin:$ENV/tools"
 }
 
 # make_unreadable <file>: sets the mode of the file to 000. Succeeds only when that really makes it unreadable: root
@@ -400,6 +407,13 @@ run_doctor "$ENV"
 assert_code "tool not installed" 1
 assert_out "tool not installed" "^fail  tools: not installed or not active: taplo@0\\.10\\.0"
 assert_out "tool not installed" "^      fix: mise install"
+
+# Every release of a tool is judged alone, and one without any version prints a question mark.
+fresh
+printf '%s\n' '{"jq": [{"version": "1.8.2", "installed": true, "active": true}, {"version": "1.7.1", "installed": true}],
+  "taplo": [{"requested_version": "latest", "version": "0.10.0"}, {}]}' >"$ENV/mise-tools.json"
+run_doctor "$ENV"
+assert_out "several releases of a tool" "^fail  tools: not installed or not active: jq@1\\.7\\.1, taplo@latest, taplo@\\?$"
 
 fresh
 touch "$ENV/mise-version-fails"
@@ -715,7 +729,7 @@ assert_code "pin of two lines" 1
 assert_out "pin of two lines" "^fail  gsd: governance/gsd-version must hold one version such as 1\\.2\\.3"
 
 # A copy of doctor.sh that lacks one of its libraries never goes on without it.
-for library in gsd.sh main-checkout.sh; do
+for library in gsd.sh main-checkout.sh sha256.sh; do
   fresh
   rm "$ENV/repo/scripts/lib/$library"
   run_doctor "$ENV"
@@ -747,6 +761,21 @@ for content in '{' '[]' '{"version": "1.22.0"}' '{"version": "1.22.0", "files": 
   assert_no_out "unreadable manifest [$content]" "jq: "
   assert_no_out "unreadable manifest [$content]" "^fail  gsd: (unexpected|missing|modified)"
 done
+
+# Either hasher is enough, and without one the files cannot be verified.
+for hasher in sha256sum shasum; do
+  fresh
+  without_tools "$hasher"
+  run_doctor "$ENV"
+  assert_out "no $hasher" "^ok  gsd: version 1\\.22\\.0, 3 files match the manifest"
+done
+fresh
+without_tools sha256sum shasum
+run_doctor "$ENV"
+assert_code "no hasher" 1
+assert_out "no hasher" "^fail  gsd: neither sha256sum nor shasum is installed, so the files cannot be verified$"
+assert_out "no hasher" "^      fix: install coreutils or perl$"
+assert_out "no hasher" "^summary: "
 
 # A pin that cannot be read is a failure with a fix (skipped where root reads a mode-000 file).
 fresh
@@ -849,6 +878,15 @@ fresh
 printf '{"mcpServers": {"plain": {"command": "no-such-server-binary"}}}\n' >"$ENV/repo/.mcp.json"
 run_doctor "$ENV"
 assert_out "unresolved stdio binary" "^warn  mcp: .*plain \\(no-such-server-binary\\)"
+
+# `mise exec --` resolves like `mise x --`, arguments that are no list are ignored, and a server without a name still
+# shows up.
+fresh
+printf '{"mcpServers": {"": {"command": "mise", "args": ["exec", "--", "missing-mcp"]},
+  "odd": {"command": "no-such-server-binary", "args": "x"}}}\n' >"$ENV/repo/.mcp.json"
+run_doctor "$ENV"
+assert_out "MCP servers of unusual forms" \
+  "^warn  mcp: .*: \\(unnamed\\) \\(missing-mcp\\), odd \\(no-such-server-binary\\)$"
 
 # A .mcp.json that is not JSON, or not an object of server objects, is a warning with a fix (the review's WR-01 class).
 for content in '{' '{"mcpServers": {"context7": 1}}' '{"mcpServers": []}'; do
@@ -957,6 +995,8 @@ for version in 29.8.2 28.5.2; do
   assert_out "containerd image store on Docker $version" "^      fix: upgrade the Docker engine to 29\\.9\\.0 or newer"
   assert_out "containerd image store on Docker $version" \
     "^      fix: or use the classic image store, colima: .*containerd-snapshotter: false"
+  assert_out "containerd image store on Docker $version" \
+    "^      fix: or use the classic image store, Docker Desktop: Settings > General, turn off 'Use containerd for pulling and storing images'$"
   assert_no_out "containerd image store on Docker $version" "^ok  image-store:"
 done
 
@@ -994,6 +1034,10 @@ assert_code "containerd image store on an uncomparable version" 0
 assert_out "containerd image store on an uncomparable version" \
   "^warn  image-store: the containerd image store is active on Docker 'dev', a version that cannot be compared with its minimum 29\\.9\\.0"
 assert_out "containerd image store on an uncomparable version" "^      fix: upgrade the Docker engine to 29\\.9\\.0 or newer"
+assert_out "containerd image store on an uncomparable version" \
+  "^      fix: or use the classic image store, colima: .*containerd-snapshotter: false"
+assert_out "containerd image store on an uncomparable version" \
+  "^      fix: or use the classic image store, Docker Desktop: Settings > General, turn off 'Use containerd for pulling and storing images'$"
 assert_no_out "containerd image store on an uncomparable version" "^ok  image-store:"
 assert_out "containerd image store on an uncomparable version" "^summary: "
 
@@ -1140,9 +1184,8 @@ assert_out "root through a symlink" "^ok  claude-plugins: 2 enabled plugins are 
 
 # A key that is no plugin id fails the check and is never echoed, nor reaches a command.
 fresh
-# shellcheck disable=SC2016 # the $( is text of the settings file on purpose, it must never be expanded
-printf '{"enabledPlugins": {"evil\\u001b[31m@m": true, "x$(touch %s/pwned)@m": true, "%s": true}}\n' \
-  "$ENV" "$PLUGIN_B" >"$ENV/repo/.claude/settings.json"
+printf '{"enabledPlugins": {"evil\\u001b[31m@m": true, "x%s@m": true, "%s": true}}\n' \
+  "\$(touch $ENV/pwned)" "$PLUGIN_B" >"$ENV/repo/.claude/settings.json"
 run_doctor "$ENV"
 assert_code "malformed plugin key" 1
 assert_out "malformed plugin key" "^fail  claude-plugins: 2 enabledPlugins entries in \\.claude/settings\\.json are not of the form"
@@ -1185,11 +1228,7 @@ assert_no_out "settings not JSON" "jq: "
 
 # Without jq the records cannot be read: a warning with the mise fix, not a crash.
 fresh
-mkdir -p "$ENV/nojq"
-for tool in "$SYSBIN"/*; do
-  [[ ${tool##*/} == jq ]] || ln -s "$(readlink "$tool")" "$ENV/nojq/${tool##*/}"
-done
-EXTRA_ENV="PATH=$ENV/bin:$ENV/nojq"
+without_tools jq
 run_doctor "$ENV"
 assert_out "jq missing" "^warn  claude-plugins: jq is needed to read the plugin install records and is not installed"
 assert_out "jq missing" "^      fix: mise install"
@@ -1257,11 +1296,7 @@ assert_no_out "config not JSON" "jq: "
 
 # Without jq the configuration cannot be read: a warning with the mise fix, not a crash.
 fresh
-mkdir -p "$ENV/nojq"
-for tool in "$SYSBIN"/*; do
-  [[ ${tool##*/} == jq ]] || ln -s "$(readlink "$tool")" "$ENV/nojq/${tool##*/}"
-done
-EXTRA_ENV="PATH=$ENV/bin:$ENV/nojq"
+without_tools jq
 run_doctor "$ENV"
 assert_out "codex jq missing" "^warn  codex: jq is needed to read review\\.default_reviewers and is not installed"
 assert_out "codex jq missing" "^      fix: mise install"
@@ -1297,87 +1332,11 @@ assert_code "git shim fails" 1
 assert_out "git shim fails" "^fail  git: cannot read the version from 'git --version'"
 assert_out "git shim fails" "^      fix: brew install git"
 assert_out "git shim fails" "^      fix: xcode-select --install"
-assert_out "git shim fails" "^skip  upstream-removal: "
 assert_out "git shim fails" "^summary: "
-
-# --- upstream-removal ----------------------------------------------------------------------------
-
-# The marker word lives in a variable: written out after a comment opener, it would itself be a marker, and the
-# upstream record check would report it for a record that does not exist.
-MARK=UPSTREAM
-
-# add_record <env dir> <number> <status>: a tracked upstream record UP-<number> with two lines of removal criteria.
-add_record() {
-  local dir=$1 number=$2 status=$3 record
-  record="$dir/repo/docs/upstream/$number-sample.md"
-  mkdir -p "$dir/repo/docs/upstream"
-  printf -- '---\nid: "UP-%s"\nproduct: "docker"\nstatus: "%s"\n---\n\n# UP-%s: Sample\n\n## Symptom\n\nIt fails.\n\n' \
-    "$number" "$status" "$number" >"$record"
-  printf '## Removal criteria\n\nThe fixed release is out.\nThe workaround is no longer needed.\n\n' >>"$record"
-  printf '## How to verify removal\n\nRun it.\n' >>"$record"
-  git -C "$dir/repo" add "docs/upstream/$number-sample.md"
-}
-
-# add_marker <env dir> <path> <line text>: a tracked file that holds the line.
-add_marker() {
-  mkdir -p "$(dirname "$1/repo/$2")"
-  printf '%s\n' "$3" >"$1/repo/$2"
-  git -C "$1/repo" add "$2"
-}
-
-fresh
-run_doctor "$ENV"
-assert_code "no record" 0
-assert_out "no record" "^ok  upstream-removal: "
-
-fresh
-add_record "$ENV" 0042 fixed-upstream
-add_marker "$ENV" scripts/sample.sh "# $MARK: UP-0042 sample workaround"
-run_doctor "$ENV"
-assert_code "fixed-upstream record with a marker" 0
-assert_out "fixed-upstream record with a marker" "^warn  upstream-removal: UP-0042 .*scripts/sample\\.sh:1"
-assert_out "fixed-upstream record with a marker" \
-  "^      fix: removal criteria \\(docs/upstream/0042-sample\\.md\\): The fixed release is out\\. The workaround is no longer needed\\.$"
-assert_no_out "fixed-upstream record with a marker" "^ok  upstream-removal: "
-run_doctor "$ENV" --ci
-assert_code "fixed-upstream record with a marker, --ci" 0
-assert_out "fixed-upstream record with a marker, --ci" "^warn  upstream-removal: UP-0042 .*scripts/sample\\.sh:1"
-
-fresh
-add_record "$ENV" 0042 open
-add_marker "$ENV" scripts/sample.sh "# $MARK: UP-0042 sample workaround"
-run_doctor "$ENV"
-assert_out "open record with a marker" "^ok  upstream-removal: "
-assert_no_out "open record with a marker" "^warn  upstream-removal: "
-
-fresh
-add_record "$ENV" 0042 fixed-upstream
-add_marker "$ENV" docs/notes.md "See $MARK: UP-0042 in prose, and UP-0042 alone."
-run_doctor "$ENV"
-assert_out "an ID in prose" "^ok  upstream-removal: "
-
-fresh
-add_record "$ENV" 0042 fixed-upstream
-add_marker "$ENV" docs/templates/sample.md "<!-- $MARK: UP-0042 template example -->"
-run_doctor "$ENV"
-assert_out "a marker under docs/templates" "^ok  upstream-removal: "
-
-fresh
-add_record "$ENV" 0042 fixed-upstream
-add_marker "$ENV" scripts/sample.sh "# $MARK: UP-00421 another record"
-run_doctor "$ENV"
-assert_out "a longer ID" "^ok  upstream-removal: "
-
-fresh
-add_record "$ENV" 0042 fixed-upstream
-printf '# %s: UP-0042 sample workaround\n' "$MARK" >"$ENV/repo/untracked.sh"
-run_doctor "$ENV"
-assert_out "an untracked file" "^ok  upstream-removal: "
 
 # --- --ci -------------------------------------------------------------------------------------------
 
-# The local-only checks are skipped, so a tree without any GSD, token, MCP or colima state passes, and the
-# tracking check still runs.
+# The local-only checks are skipped, so a tree without any GSD, token, MCP or colima state passes.
 fresh
 rm -r "$ENV/repo/.claude/gsd-file-manifest.json" "$ENV/repo/.env" "$ENV/home/.colima" "$ENV/bin/claude"
 mkdir -p "$ENV/home/.gsd"

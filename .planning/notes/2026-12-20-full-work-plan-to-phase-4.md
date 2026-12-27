@@ -349,11 +349,13 @@ in the root package.
   the task name. Depends on E5 (same plugin file). The check takes the directories from the build, so the module split
   of G12 edits only `qodana.yaml`. Size M. Label. Qodana. ~0.6M.
 
-**E7. Quick: Make checkUpstreamRecords the one owner of the upstream marker rule**
+**E7. Quick: Make checkUpstreamRecords the one owner of the upstream marker rule** — done on 2026-12-26: quick task
+261226-q85
 
-- Files: `UpstreamRecordCheck.kt` (report), `UpstreamRecordRules.kt` (reads the front matter),
-  `scripts/doctor.sh:963-998`, `scripts/upstream/changed-dependencies.sh` and tests. Depends on E5 (numbered-record
-  rules). Size M. Label. Qodana. ~0.6M.
+- Files: `RemindUpstreamRemoval.kt` (the reminder), `ExportUpstreamRecords.kt` (the export),
+  `UpstreamRecordRules.kt` (reads the front matter), `courses.governance.gradle.kts`, `scripts/doctor.sh`,
+  `scripts/upstream/changed-dependencies.sh` and tests, the `upstream-records` job of `ci.yml`. Depends on E5
+  (numbered-record rules). Size M. Label. Qodana. ~0.6M.
 
 **E8. Quick (2 todos, same plugin lines): Split courses.root and give the excluded-directory list one owner**
 
@@ -396,12 +398,14 @@ in the root package.
   `QodanaConfigurationCheck`, `DaemonJvmConsistencyCheck`, `VerifyFormatterBinary` and `VerifyNodeVersion`.
   Depends on E4-E11. Size S (wide). Label. Qodana. ~0.6M.
 
-**E13. Quick (2 todos, same scripts): Reduce scripts/doctor.sh and remove the shellcheck disables**
+**E13. Quick (2 todos, same scripts): Reduce scripts/doctor.sh and remove the shellcheck disables** — done on
+2026-12-26: quick task 261226-v8e
 
 - Todos: "Reduce scripts/doctor.sh to environment checks without internal copies", "Remove the shellcheck disable
   comments from the repository scripts".
-- Files: `scripts/doctor.sh`, `scripts/test-doctor.sh`, `scripts/test-lint.sh`, `scripts/qodana.sh:61-70` (shared
-  `sha256_of`), `scripts/lib/gsd.sh`. Ask the author about a lint check that rejects new `shellcheck disable`.
+- Files: `scripts/doctor.sh`, `scripts/lib/sha256.sh`, `scripts/lib/usage.sed`, `scripts/qodana.sh`, `scripts/lint.sh`,
+  `scripts/github-settings.sh`, `scripts/lint/harness.sh`, `scripts/test-doctor.sh`, `scripts/test-qodana.sh`,
+  `governance/governed-paths.txt`. Ask the author about a lint check that rejects new `shellcheck disable`.
 - Depends on C1 (skill tracking), E7 (upstream reminder), D4 (GSD helper). Size M+S. Label. ~0.7M.
 
 ### Stage F. ADRs and pages for people
@@ -494,8 +498,8 @@ Size S. Qodana. ~0.25M.
 one function registers the decision recorder, `STATE_CHANGING_COMMANDS` has a file of its own, and the rule on backticked
 production functions stands in `:code-rules` and covers the Kotlin files of every module.
 
-**G5. Quick: Split the idempotency tag out of KotlinTagResolver** — `KotlinTagResolver.kt`, a decorator in
-`command.idempotency`, enhancer registration, idempotency integration tests. Depends on G4. Size M. Qodana. ~0.6M.
+**G5. Quick: Split the idempotency tag out of KotlinTagResolver** — done on 2026-12-26: quick task 261226-uou. A
+decorator in `command.idempotency` adds the key and `KotlinTagResolver` keeps the payload tags.
 
 **G6. Quick (2 todos, CourseName):** — done on 2026-12-25: quick task 261225-mhx proved on a real Axon Server that the
 longest course name key (1800 code points) ends in a typed result, so ADR-0039 stays unchanged, and moved the validity
@@ -716,7 +720,9 @@ which waits for #7379 to merge and ship
 - Files: the clone, UP-0023. Depends on: UG9 and #7127 merged (Waits), after UG1 answers its review of 2026-12-23. Size
   L. No label. ~1.2M.
 
-**UG7. Quick: Send the pull request for open-gsd/gsd-core#7297, a boolean default for --validate**
+**UG7. Quick: Send the pull request for open-gsd/gsd-core#7297, a boolean default for --validate** — done on 2026-12-26:
+quick task 261226-ise published [open-gsd/gsd-core#7675](https://github.com/open-gsd/gsd-core/pull/7675), and UP-0036
+records it. The pull request waits for the maintainer's review.
 
 - Scope: the maintainer decision of 2026-12-22 as `docs/upstream/0036-gsd-quick-validate-default.md` records it: one
   boolean key (the example name is `workflow.quick_validate`), default off, for `/gsd-quick` and `/gsd-quick-batch`, a
@@ -767,7 +773,7 @@ skill of a project before every new pull request to it
 | Offer detekt a fix for the hidden CLI argument error | The maintainer answers the reply on detekt PR 9993 |
 | UG6 Resume the GSD embed-mode fix PR after 7103 and 7127 merge | open-gsd/gsd-core PR 7127 merged into `next` (PR 7103 merged on 2026-12-16), after the answer to its review of 2026-12-23 (UG1) |
 | Adopt the Feature-Sliced Design skill and the frontend agent skills | feature-sliced/skills gains a licence (and the frontend phase starts) |
-| A2 GSD feature request for a `quick --validate` default | Published as open-gsd/gsd-core#7297 on 2026-12-20 and approved on 2026-12-22 with one boolean key (UP-0036): the pull request is unit UG7, then the maintainers' review of it |
+| A2 GSD feature request for a `quick --validate` default | The pull request open-gsd/gsd-core#7675 of unit UG7 is published since 2026-12-26 (UP-0036): the maintainers' review of it, then a GSD release that contains it |
 | The keep-on-mismatch proposal of UP-0034 (without `--auto`, keep a section whose fingerprint does not match) | The maintainers' review of the fingerprint pull request of UG2 |
 | G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22 and triaged on 2026-12-23 for Release 5.6.0 with no question to answer (UP-0037): an Axoniq Framework release that contains the fix, by the Removal criteria of UP-0037 |
 | H2 UP-0015 forum topic | Published as Axoniq forum topic 6872 on 2026-12-22: Axoniq's answer on topic 6872 |

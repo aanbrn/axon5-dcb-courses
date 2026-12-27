@@ -24,15 +24,17 @@ Blocker: the README of feature-sliced/skills has said MIT since 2026-03-07, but 
 copyright holder exists to record in `REUSE.toml` and `NOTICE`, and MIT requires the copyright notice with every copy.
 The files cannot be vendored into this MIT/REUSE repository until the maintainers add the file. Asked on 2026-12-21 in
 https://github.com/feature-sliced/skills/issues/22 (root `LICENSE`, and a copy inside `feature-sliced-design/`,
-because installing the skill copies only that directory). Comes back when the issue is answered or the file lands.
+because installing the skill copies only that directory). The maintainers answered with pull request #23 of that
+repository, which adds the MIT text as `LICENSE.md` in both places. It is open (checked 2026-12-27). Comes back when it
+merges.
 
 Related: the open frontend state-management choice (todo of 2026-11-27); the skill's TanStack Query and Redux guidance
 must not decide it by default.
 
 ## Solution
 
-- Done 2026-12-21: the licence question is feature-sliced/skills#22. Follow it up when the maintainers answer; take
-  the copyright line of their `LICENSE` into `REUSE.toml` and `NOTICE`. Until then, at most a local, uncommitted
+- Done 2026-12-21: the licence question is feature-sliced/skills#22. Once pull request #23 has merged, take the
+  copyright line of its `LICENSE.md` into `REUSE.toml` and `NOTICE`. Until then, at most a local, uncommitted
   `npx skills add feature-sliced/skills`.
 - Before adoption, read each skill in full and check it against the project decisions: the Steiger configuration, the
   FSD layout, the frontend stack choices and the still-open state-management decision; record a caveat or reject the

@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-26"
+date: "2026-12-27"
 decision-makers: ["repository author"]
 ---
 
@@ -29,8 +29,8 @@ The question is where they live until the plugin arrives, and on what terms.
   `reconcile-knowledge`, on 2026-12-12 for `writing-for-readers`, on 2026-12-17 for `write-codebase-map`, on
   2026-12-19 for `independent-reviews`, `update-dependencies` and `handle-incoming-pull-request` and on 2026-12-20
   for `select-agent-skills`, `add-project-skill`, `ship-pull-request`, `triage-ci-failures` and
-  `change-outside-services`, on 2026-12-22 for `merge-pull-request`, on 2026-12-25 for `contribute-to-axoniq` and on
-  2026-12-26 for `contribute-to-gsd-core`).
+  `change-outside-services`, on 2026-12-22 for `merge-pull-request`, on 2026-12-25 for `contribute-to-axoniq`, on
+  2026-12-26 for `contribute-to-gsd-core` and on 2026-12-27 for `contribute-to-detekt`).
 - Building the plugin now, ahead of Phase 8 (weighed on 2026-11-30).
 - A directory outside `.claude/` that only GSD's `agent_skills` reads (weighed on 2026-11-30).
 - Keeping the content of the three skills of 2026-12-10 in Claude Code memory on one machine (weighed on 2026-12-10).
@@ -112,6 +112,8 @@ owns what the skill covers, so no entry restates it, and a change of that scope 
   had got three pull requests from this repository without one. `upstream-contribution` held a paragraph on the test
   suite of this one project, which gave the steps for every project a second reason to change (ADR-0029, rule 1). The
   author decided this on 2026-12-26.
+- **`contribute-to-detekt` (2026-12-27).** ADR-0030 asks for a skill of each upstream project, and detekt/detekt had got
+  a pull request from this repository without one (UP-0035). The author decided this on 2026-12-27.
 
 ### Controls
 
@@ -233,6 +235,8 @@ plugin reference and the exception goes.
   on the terms above. The rule, the controls and the exit did not change.
 - Updated on 2026-12-26 (recorded by quick task 261226-c7m): the author admitted `contribute-to-gsd-core` on 2026-12-26
   on the terms above. The rule, the controls and the exit did not change.
+- Updated on 2026-12-27 (recorded by quick task 261227-7vp): the author admitted `contribute-to-detekt` on 2026-12-27
+  on the terms above. The rule, the controls and the exit did not change.
 - Decisions: the author decisions of 2026-11-30, 2026-12-10, 2026-12-12, 2026-12-17, 2026-12-19, 2026-12-20,
-  2026-12-22, 2026-12-25 and 2026-12-26. Requirements: AIDEV-02 and AIDEV-03.
+  2026-12-22, 2026-12-25, 2026-12-26 and 2026-12-27. Requirements: AIDEV-02 and AIDEV-03.
 - Revisit this decision when the plugin of AIDEV-02 lands.
