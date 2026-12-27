@@ -13,7 +13,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/issues/5421",
   ]
 reported: "2026-11-23"
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -71,6 +71,11 @@ maintainer confirmed that this defect is separate from #3761, which concerns `An
 `KotlinTagResolver` reads `@EventTag` through `kotlin-reflect`, from the Kotlin property, its backing field and its
 getter, boxes the value and uses its `toString()`. `CommandServiceConfigurationEnhancer` registers it as the
 `TagResolver` component.
+
+A tagged collection yields one tag for each element that is not null, with the element's `toString()`, as Axon's
+resolver does. The defect of this record does not reach these elements, because the JVM holds the IDs of a
+`List<CourseId>` boxed, so both resolvers tag their TypeIDs. The KDoc of `KotlinTagResolver` names the values that the
+two expand differently.
 
 A tagged property whose value is null yields no tag. This covers a nullable value-class property too:
 `kotlin-reflect` boxes the null JVM value of a `CourseId?` that holds null into a `CourseId` that wraps null, so the
