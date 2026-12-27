@@ -421,8 +421,8 @@ and #7219.
   sections with the spacing of today; and in a team that mixes releases an
   older one, v1.26.0 of 2026-12-26 included, drops fingerprints, and can report an unedited section as edited when a
   source holds an unclosed code fence. It loses no text. The issue names these limits, except the changed blank
-  lines and the unclosed code fence. A marker that a person quoted by hand in front of a section is taken for the real
-  one, as core does, so a run without `--auto` can delete or repeat the text between the two.
+  lines and the unclosed code fence. A marker quoted in front of its section can be taken
+  for the real one, as core does, so a run without `--auto` can delete or repeat the text between the two.
 - The fingerprint finds accidental edits. It does not protect against somebody who edits the text and writes the
   matching hash into the marker.
 - Out of scope, by the ruling of 2026-12-15: keeping an edited section on a run without `--auto`.
@@ -921,7 +921,7 @@ Closes #7206
 
 A run without `--auto` still regenerates every section.
 
-The text outside the sections a run writes now also stays exactly as it was, with and without `--auto`. There are two exceptions: white space at the end of the file when a missing section is appended, and, as before, a marker quoted in front of its section, by a person or by the source of a section that was moved, which GSD still takes for the real one. Before, a run could change that text in three ways:
+The text outside the sections a run writes now also stays exactly as it was, with and without `--auto`. There are two exceptions: white space at the end of the file when a missing section is appended, and, as before, a marker quoted in front of its section, which GSD can still take for the real one. Before, a run could change that text in three ways:
 
 - It turned CRLF line endings into LF.
 - A large regenerated section or a file over 2 MiB could change blank lines in hand-written text.
