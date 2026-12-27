@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-27T10:40:03.000Z"
+last_updated: "2026-12-27T12:54:55.000Z"
 last_activity: 2026-12-27
-last_activity_desc: "Completed quick task 261226-ump: Prepare the section fingerprint for GSD and record it in UP-0034"
-state_head: 779d28c35b71310a44038710d90a199e9b9cb07a
+last_activity_desc: "Completed quick task 261227-m9k: Say in the project skills how texts are written upstream"
+state_head: 24cfe1d9c3b59eed36b3b3fa4b40a13baaf201ad
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-27 - Completed quick task 261226-ump: Prepare the section fingerprint for GSD and record it in UP-0034
+Last activity: 2026-12-27 - Completed quick task 261227-m9k: Say in the project skills how texts are written upstream
 
 Progress: [██░░░░░░░░] 23%
 
@@ -638,6 +638,7 @@ Recent decisions affecting current work:
 | 261226-ise | Add a project default for the validation of quick tasks in GSD and publish it as a pull request | 2026-12-27 | e78319bf | [261226-ise-add-a-project-default-for-the-validation](./quick/261226-ise-add-a-project-default-for-the-validation/) |
 | 261227-az9 | Read the push time of a container image tag before its pull request merges by hand, and state in ADR-0046, UP-0030 and renovate.json5 that the cooldown once let a digest through early | 2026-12-27 | 43b9341e | [261227-az9-check-the-age-of-a-container-image-befor](./quick/261227-az9-check-the-age-of-a-container-image-befor/) |
 | 261226-ump | Prepare the pull request for open-gsd/gsd-core#7206, a fingerprint in the start marker of each managed CLAUDE.md section, and record its contract and publication gate in UP-0034 | 2026-12-27 | 779d28c3 | [261226-ump-record-a-fingerprint-of-each-managed-cla](./quick/261226-ump-record-a-fingerprint-of-each-managed-cla/) |
+| 261227-m9k | Every upstream project skill says how texts are written there, drafts start from it, and a gap in a skill always goes to the author | 2026-12-27 | 24cfe1d9 | [261227-m9k-start-upstream-pull-request-descriptions](./quick/261227-m9k-start-upstream-pull-request-descriptions/) |
 
 ## Deferred Items
 

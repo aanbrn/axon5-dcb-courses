@@ -48,6 +48,22 @@ record or the issue that prompted it.
 
 ## Writing the text
 
+- Write everything that people of the project read as one of them would: a pull request description, a comment, an
+  answer to a review, and in a patch the comments and the API documentation in the code, the names of tests, the commit
+  messages and the pages of the documentation. Start the draft from the section "How people write there" of the skill of
+  the project, and from the template of the target when there is one, on the terms of ADR-0030 (part Pull requests).
+  What a text says about verification follows them too. The rest of the log of our checks, its commands and its tables
+  of manual runs, stays in the record (`writing-for-readers`, point 4 of the pattern). Before the author sees the text
+  or the patch, compare it with the examples that the section links: how it opens, how it tells the problem, its form,
+  its voice and what it leaves out. Rewrite what people there would not write. Reason: on 2026-12-27 the texts prepared
+  for detekt/detekt#9993 read unlike what people write there. The description had headings, a table of manual runs and
+  caveats. The reply held a list, repeated an earlier comment and explained to the reviewer what the reviewer had
+  written. In the patch the KDoc of a private function repeated the name of the function, an example of the guide was
+  laid out unlike the others, and the commit message had three explaining paragraphs.
+- A change of the documentation begins with its place. Before the first line is written, read the navigation or the
+  table of contents and the whole page around the place, and be able to say why the text belongs there. Reason: in
+  AxonIQ/AxonFramework#5338 (UP-0001) the section "Observing appends" stood on the page about infrastructure until the
+  author asked in December 2026 whether that was its place, and it moved to the monitoring pages.
 - An issue text is a plain user report, as ADR-0030 decides (part Texts for maintainers, bullet Plain issue texts).
   Verify its scenario end to end through the public API in the default configuration, and check in the code the entry
   point that a user takes, instead of assuming it. Reason: on AxonIQ/AxonFramework#5379 (UP-0026) the end-to-end check
@@ -83,10 +99,9 @@ explains or verifies promised behaviour.
   of a fix, bullet Behaves as core).
 - Ask the author before adding behaviour that the brief did not ask for.
 - Collapse characterisation tests into compact table-driven ones.
-- The body follows the form of the target, such as its pull request template, on the terms of ADR-0030 (part Pull
-  requests). Its first paragraph says what a user of the project gains. The detail tree of `writing-for-readers` says
-  how deep it goes and when it gets sections. Typical ones are the problem, the solution, the migration, the
-  alternative and the verification. Reason: author decision of 2026-12-26.
+- The body starts from the form that people use there, as the first point of "Writing the text" says. Within that form
+  its first paragraph says what a user of the project gains. Where the form leaves it open, the detail tree of
+  `writing-for-readers` says how deep the body goes and when it gets sections. Reason: author decision of 2026-12-26.
 - The scope of a fix follows ADR-0030 (part The contract of a fix, bullet Scope of a fix).
 
 Reason: the UP-0004 resolver grew to about 1900 lines, 47 tests and a body of 1100 words by 2026-12-08, mostly through
@@ -101,12 +116,51 @@ repositories share their rules and maintainers. Add it with the `add-project-ski
 - the official agent guidance of the project, if there is any, reviewed under ADR-0014 before it is used;
 - the commands of the checks of the project, each run once before it is written down, and the path of the inspection
   profile that the project commits for IntelliJ IDEA, if there is one;
+- how people write there, in a section of that name;
 - the remarks that its maintainers repeat, each with a link to a real comment;
 - what this project never touches there;
 - the note of its last refresh, near the top: the date, the upstream commit it was checked against and the day up to
   which the reviews were read.
 
 The skill copies no rule of the target, because a copy goes stale.
+
+The section "How people write there" has a group for each kind of text. It is read from recent work of people, not of
+bots or of ours, and for the last two groups also from the files near the areas that we touch. A statement that people
+there do something rests on a count of their recent texts, and one example shows only a good way to do it. Each group
+says what a writer has to imitate and what is left out:
+
+- **The description of a pull request, and a comment or an answer to a review:** how the text opens, how it tells the
+  problem and the cause, how much code and evidence stands in it, when a list or a heading appears, the voice, and how
+  tests, limits, open points and disagreement are said.
+- **What a patch writes into the files:** when people comment at all and what a comment says, what the documentation of
+  a class holds and what private members get, how a test is named, how a commit message looks, and whether the merge
+  replaces it.
+- **A text of the documentation:** how a page and a section open, how examples, notes, tables and versions appear, which
+  parts there are and what each is for, when a text extends a section and when it gets a page, and what has to change
+  together with it.
+
+Where a rule file of the target already decides something, the section names the file and says only what practice adds.
+Each statement links an example that is worth following, a file by a permalink with its commit. When the authors differ,
+the section says whom to follow and why. Where a project has no human style to imitate, the section says so and what a
+text follows instead, and that then holds wherever this skill asks how people there write. What the reading did not
+settle stands there as open. The section describes how the project writes and sets no length (ADR-0044), and it names
+the day of the reading.
+
+## When the project gives no clear answer
+
+ADR-0030 decides that a gap is always reported to the author (part Pull requests). When the skill of the project has no
+exact answer for a text, a comment in the code, the place of a page or a step of the process, take these steps:
+
+1. Read the rule files of the target and look for precedents in the project. When they answer clearly, follow them, go
+   on, and report the gap in the approval message: what the skill does not say, and which rule or precedent you
+   followed.
+2. When they give no clear answer or contradict each other, stop before the text or the patch goes on. Tell the author
+   what the situation is, what you looked at and found, and one recommendation. Until the decision, go on only with what
+   does not depend on it.
+3. Write the outcome, in either case, into the skill of the project, so that nobody asks the same question twice.
+
+A subagent cannot ask the author. It names every gap in its result, with the rule or the precedent that it followed, and
+leaves a gap without a clear answer open. The orchestrating session takes both kinds to the author.
 
 ## Pull request steps
 
@@ -119,8 +173,10 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
      of the target since that commit, with
      `git log -p <commit>..<upstream remote>/<default branch> -- <the rule files that the skill names>`, and the reviews
      of its maintainers since that day.
-   - Update the skill to what you read. Run a command again when the target changed it, and add a remark that the
-     maintainers now repeat.
+   - Read what people merged since the day that the section "How people write there" names: the descriptions, the
+     conversations, and what they wrote into the code, the commit messages and the documentation.
+   - Update the skill to what you read, that section and its day included. Run a command again when the target changed
+     it, and add a remark that the maintainers now repeat.
    - Write the new date, the commit that you fetched and the day into the note, also when nothing else changed.
 2. **Fork.** Work in a fork cloned outside this repository, on a branch freshly based on the upstream default branch.
    Sync the branch with that branch before every verification run and before publication.
@@ -130,7 +186,8 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
    Reason: the shared Markdown write changed the fenced blocks that the fix for UP-0023 keeps whole, and review round 1
    found it only after the design; it is reported separately as UP-0028 (open-gsd/gsd-core#7119).
 4. **Code style.** Run the style checks of the skill of the project on the changed files. Judge only the lines the
-   change adds, and never reformat untouched legacy formatting.
+   change adds, and never reformat untouched legacy formatting. Then compare what the patch writes into the files with
+   the examples, as the first point of "Writing the text" says.
 5. **Inspection.** Run Qodana JVM Community in diff mode (`--diff-start=<merge base>`) with the inspection profile that
    the upstream project commits for IntelliJ IDEA, passed with `--profile-path`; the skill of the project names its
    path. Run it on a separate `git worktree` of the fork, because diff mode checks out the base commit, and mount the git
@@ -213,12 +270,14 @@ MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
 
 ## Approval and publication
 
-- The approval message carries the final diff and text, the findings of the independent reviews, fact pass and reader
-  pass (fresh agent and Codex, the `independent-reviews` skill), every local CodeRabbit finding that is not fixed in code
-  with its trade-off and the decision asked (or the sentence that all local findings are fixed), every item that widens
-  the contract, and the publication plan: push, pull request, body edit, reply and the re-requested review. List an
-  item that widens the contract on its own, marked `widens the contract`, and never in a recommended bundle, because
-  ADR-0030 makes it a separate author decision (part The contract of a fix, bullet Widening the contract).
+- The approval message carries the final diff and text, for a change of the documentation its place and why it belongs
+  there, each gap in the skill of the project and the answer that you followed, the findings of the independent reviews,
+  fact pass and reader pass (fresh agent and Codex, the `independent-reviews` skill), every local CodeRabbit finding
+  that is not fixed in code with its trade-off and the decision asked (or the sentence that all local findings are
+  fixed), every item that widens the contract, and the publication plan: push, pull request, body edit, reply and the
+  re-requested review. List an item that widens the contract on its own, marked `widens the contract`, and never in a
+  recommended bundle, because ADR-0030 makes it a separate author decision (part The contract of a fix, bullet Widening
+  the contract).
 - The publication plan of a response to a CHANGES_REQUESTED review lists the re-request of that review after the push,
   the body edit and the reply, because the re-request is a separate action from the reply. Reason: on
   open-gsd/gsd-core#7075 (UP-0024) the reply to the CHANGES_REQUESTED review of 2026-12-07 was posted at 05:50Z and the

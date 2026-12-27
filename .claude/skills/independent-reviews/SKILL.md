@@ -48,6 +48,14 @@ The brief of the fact pass, and of the Codex request, for an upstream issue draf
 to cut what a user who hit the problem would not write, and to add only what makes the meaning fuller or clearer for
 the reader, never analysis or evidence chains. Reason: on 2026-12-11 the issue draft of UP-0031 grew into a source
 analysis through two review rounds whose brief asked for evidence, and the author asked for a plain problem description.
+
+For a pull request description, a comment or an answer to a review, and for what a patch writes into the files, its
+documentation included, both briefs also hold what the skill of the project says about how people write there, and the
+examples that it links, quoted as data. They ask the reviewer to quote each place that does not fit them and to say what
+would, to judge whether a text of the documentation stands in the right place, and to name each choice that neither the
+skill, an example nor a rule of the project supports. Reason: no brief asked for it when the texts for
+detekt/detekt#9993 were reviewed (UP-0035).
+
 How the findings of this pass count is decided by ADR-0044.
 
 ## Codex second opinion
@@ -78,6 +86,8 @@ The request holds:
 - the instruction to verify every claim against the code and the record, to cite `path:line` and to rate each finding
   HIGH, MEDIUM or LOW;
 - for an upstream issue draft, the brief of the fact pass above;
+- for a pull request description, a comment, an answer to a review or a patch, the material and the questions that the
+  fact pass above names for these texts;
 - the instruction to answer the review questions of ADR-0029 (Confirmation) about each whole artifact that the draft or
   the patch creates or changes, with the absolute path of
   `docs/adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md` in this repository's checkout, which the
