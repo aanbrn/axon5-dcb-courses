@@ -927,8 +927,8 @@ fails for a reason outside the change.
 - `renovate` (`npm:renovate`) is installed under the npm trust policy of mise, with one narrow,
   exact-version exception for a transitive dependency that was published without provenance. The
   reason and the removal condition are documented next to the entry in `mise.toml`.
-- Renovate holds every release back for seven days (CICD-04), and a release inside that cooldown is adopted by hand only
-  as an exception that the author approves. [ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) owns the rule and lists
+- Renovate is set to hold every release back for seven days (CICD-04), and a release inside that cooldown is adopted by
+  hand only as an exception that the author approves. [ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) owns the rule and lists
   every exception with its reason. How the Gradle wrapper stays current is in
   [ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#gradle-version-freshness): Renovate's `gradle-wrapper`
   manager proposes it, and a person merges that pull request.
@@ -938,7 +938,7 @@ fails for a reason outside the change.
   that pull request, as the update-dependencies skill says. Gradle lock file maintenance is switched off until Gradle
   lockfiles exist, and ADR-0046 names the todo that re-enables it.
 - Renovate posts no stability check on Docker digest and pin-digest pull requests, and the seven-day cooldown still
-  holds for them ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) gives the reason,
+  applies to them ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) gives the reason,
   [UP-0030](upstream/0030-renovate-digest-stability-check-pending.md) the upstream issue and the steps to remove the
   rule). A pending status that Renovate set before the rule existed stays on its commit until Renovate pushes a new
   one.
