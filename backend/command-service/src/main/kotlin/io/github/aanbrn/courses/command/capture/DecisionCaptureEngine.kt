@@ -3,6 +3,7 @@ package io.github.aanbrn.courses.command.capture
 
 import java.time.Duration
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CompletionException
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -318,7 +319,9 @@ internal class DecisionDraft(
     private fun outcomeOf(error: Throwable): DecisionRecord.Outcome {
         val conflict = error.causeChain().filterIsInstance<AppendEventsTransactionRejectedException>().firstOrNull()
         return if (conflict == null) {
-            DecisionRecord.Outcome.Failed(error.javaClass.simpleName, error.message)
+            // A composed stage wraps the failure in a CompletionException; one without a cause is itself the failure.
+            val original = error.causeChain().firstOrNull { it !is CompletionException } ?: error
+            DecisionRecord.Outcome.Failed(original.javaClass.simpleName, original.message)
         } else {
             val reported = conflict.conflictingEvent().map(::describe).orElse(null)
             DecisionRecord.Outcome.Conflict(reported ?: conflictingEvent.get())
