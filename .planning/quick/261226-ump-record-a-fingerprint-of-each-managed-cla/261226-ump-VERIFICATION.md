@@ -1,6 +1,6 @@
 ---
 phase: quick-261226-ump
-verified: 2026-12-27T10:40:36Z
+verified: 2026-12-27T10:50:16Z
 status: passed
 score: 14/14 must-haves verified
 covered_files:
@@ -9,7 +9,7 @@ covered_files:
   - ".planning/quick/261226-ump-record-a-fingerprint-of-each-managed-cla/261226-ump-PLAN.md"
   - ".planning/quick/261226-ump-record-a-fingerprint-of-each-managed-cla/261226-ump-SUMMARY.md"
   - "docs/upstream/0034-gsd-claude-md-section-fingerprint.md"
-covered_digest: "v4:sha256:0c4e3f2617a54d81f467e90f3a12cae07cc1787eac362ae045c344a8129f53eb"
+covered_digest: "v4:sha256:40c64fdb6ca2067669fd17637069e60c3a9517fb54ca3eee7b21c8ac143ecc11"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -27,8 +27,8 @@ is ready except for the maintainer's answer, the author's approval and the push.
 
 **Status:** `passed`. The notes below block nothing.
 
-**Re-verification:** yes, of commit `de0c31b5` in UP-0034 and of the merge `779d28c3`. The patch is still `b38f76dc7e`,
-so its test, probe and lint results stand and were not repeated.
+**Re-verification:** yes, of commit `de0c31b5` in UP-0034, of the merge `779d28c3` and of commit `63178c0e` in the work
+plan. The patch is still `b38f76dc7e`, so its test, probe and lint results stand and were not repeated.
 
 Below, U is `/Users/afanasyev/.cache/gsd-7206/wt`, base `c8727bc0c7`. Line numbers without a file name belong to
 `docs/upstream/0034-gsd-claude-md-section-fingerprint.md`.
@@ -48,7 +48,12 @@ from a source is gone before the quoted section is written. These close the two 
 The SUMMARY changed after that, in two front matter fields, and both hold. `plan_head_after: de0c31b5` is the last commit
 of the task before the merge. `commits: 9` is six non-merge commits of the lane in `7a458506..de0c31b5`, those of `main`
 left out (`1d1a769e`, `b9f7ff9a`, `247cf79f`, `6166849a`, `ebc46c6f`, `de0c31b5`), and three in U (`5f289af785`,
-`8027f8f883`, `b38f76dc7e`). The record commit of the SUMMARY and this report comes after them and is not counted.
+`8027f8f883`, `b38f76dc7e`). The record commit of the SUMMARY and this report comes after them and is not counted, and
+neither is `63178c0e`.
+
+The line of unit UG2 in the work plan matches UP-0034. The record holds the contract, the reviews of 2026-12-27 with the
+local CodeRabbit review, and the draft. Its list of what is left has the maintainer's answer, the rebase that the moved
+`next` asks for, the author's approval and the push, in that order.
 
 ## Observable truths
 
@@ -116,6 +121,6 @@ This run changed only this report. `git status` of U is clean. Nothing was poste
 
 ---
 
-_Verified: 2026-12-27T10:40:36Z_
+_Verified: 2026-12-27T10:50:16Z_
 
 _Verifier: Claude (gsd-verifier)_
