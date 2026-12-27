@@ -26,7 +26,7 @@ must_haves:
     - "That commit stands on top of the published head 603a0f65f7, and the pull request then changes only Lifecycle.kt and RunnerSpec.kt, no longer the plugin, its tests, the build files and the migration guide"
     - "Its tests fail without the change, the checks of detekt pass on its merge with the current main, and small Gradle builds see the message exactly where the plan says"
     - "Nothing reaches GitHub before the author gave the substance of the replies and approved the final commit and every text"
-    - "UP-0035 holds the published title, body and three replies word for word, the contract of the published commit, its reviews and what the pull request waits for"
+    - "UP-0035 holds the published title, body and reply word for word, the contract of the published commit, its reviews and what the pull request waits for"
     - "The removal criteria of UP-0035 name Kotlin 2.5.20 alone, a pull request that bumps Kotlin shows the record in its advisory, and ADR-0035, the pending todo and the work plan agree with the record"
     - "The skill contribute-to-detekt says how to check a change in core and the CLI and how a reworked pull request updates its branch"
   artifacts:
@@ -217,6 +217,7 @@ Checked on 2026-12-27, read-only on GitHub and by probes in scratch clones.
       <cons>The record keeps the state of 2026-12-15 until a new plan.</cons>
     </option>
   </options>
+  **Outcome of 2026-12-27.** Published as `d3b8221c8e`, with one main reply (8123879295). The author dropped the two inline answers, because the code and the text that those comments are about are gone, and the offer of a message for a missing API version alone, because the compiler derives that version. The author agreed that users of the CLI see the message, and accepted no other widening. The blocks below were corrected to this outcome.
   <resume-signal>"published" with the id of the main reply, the day on which the author decided the widening of the contract, and the finished Markdown text of the reviews for the record: when they ran and on which commit, one line for each pass, and one table of the findings with the columns Finding, Inside contract? and Answer. Otherwise "rework" with the accepted findings, or "stop" with the reason.</resume-signal>
 </task>
 
@@ -237,7 +238,7 @@ Checked on 2026-12-27, read-only on GitHub and by probes in scratch clones.
     <automated>mise x -- ./gradlew spotlessCheck checkUpstreamRecords --console=plain</automated>
     <automated>mise x -- vale --no-global --config .vale.ini docs/upstream/0035-detekt-plugin-default-language-version.md</automated>
   </verify>
-  <done>`compare.py` prints "the record agrees with GitHub": the titles and bodies of #9992 and #9993, the three replies and the quotes of the reviews equal GitHub, and the review of `3flex` is requested again. Vale has no error in it, and the record is committed with the vocabulary.</done>
+  <done>`compare.py` prints "the record agrees with GitHub": the titles and bodies of #9992 and #9993, the reply and the quotes of the reviews equal GitHub, and the review of `3flex` is requested again. Vale has no error in it, and the record is committed with the vocabulary.</done>
 </task>
 
 <task type="auto">
@@ -708,11 +709,12 @@ The contract of `@SHA@`, the head of the pull request since @DATE@. Core is `Lif
   it prints the language version and the API version that it uses, and how to set another one. A language version counts
   as set when it comes as `--language-version` or as `-language-version` among the free compiler arguments.
 - **Boundary.** Everything else behaves as core: the versions that detekt uses, the findings and the result of the run.
-  Two cases that the proposal of `3flex` includes print nothing. Without type resolution the tasks never get a version,
-  on no Kotlin version ([#7471](https://github.com/detekt/detekt/issues/7471)), so they would print the message in every
-  build. When only the API version is missing, the compiler derives it from the language version, in the build of the
-  project and in detekt alike. The fix has no documentation, because `3flex` asked for documentation changes in a pull
-  request of their own; the body states the boundary.
+  Two cases that the proposal of `3flex` includes print nothing. Without type resolution, the plain `detekt` task and the
+  source set tasks never get a version from the build, on no Kotlin version
+  ([#7471](https://github.com/detekt/detekt/issues/7471)), so they would print the message in every build. When only the
+  API version is missing, the compiler derives it from the language version, in the build of the project and in detekt
+  alike. The fix has no documentation, because `3flex` asked for documentation changes in a pull request of their own;
+  the body states the boundary.
 - **Rejection.** None.
 - **Changes of the contract.**
   - 2026-12-14, `498025969a`: the plugin passes the default of the Kotlin Gradle plugin, only when it can be sure that
@@ -822,17 +824,8 @@ this [reply](@REPLY_URL@):
 @REPLY@
 ```
 
-The comment on the migration guide got this [answer](@GUIDE_URL@):
-
-```markdown
-@GUIDE@
-```
-
-The comment on the tests got this [answer](@TESTS_URL@):
-
-```markdown
-@TESTS@
-```
+The two inline comments got no answer of their own, by the author's decision: the code and the text that they are about
+are gone, and the reply says so.
 
 ### Reviews before the publication
 
@@ -840,10 +833,13 @@ The comment on the tests got this [answer](@TESTS_URL@):
 
 ### Checks
 
-Before the publication, on the merge of `@SHA@` with the `main` of that day, which is what the CI of a pull request
-tests: `./gradlew build`, the detekt tasks of all modules, `buildHealth` and the build of the Gradle plugin with its
+Before the publication, on the merge of `873aab2279` with the `main` of that day (`1a5118c95a`): `./gradlew build`, the detekt tasks of all modules, `buildHealth` and the build of the Gradle plugin with its
 functional tests passed, with JDK 21. The Android tests were skipped, because no Android SDK is installed. The first new
 test fails without the message, and the second when detekt does not look for a language version that is set.
+
+`@SHA@` replaced that commit before the publication. It differs only in how the source builds the string of the message
+and in the names of the tests, so only the tests of core and the CLI and their detekt tasks ran again. The CI of the
+pull request then passed on `@SHA@` in all 21 checks.
 
 Small Gradle builds of two modules ran the detekt of that merge. On Kotlin 2.5.0 without a version, `detektMain` and
 the `detektMainJvm` of modules with `kotlin("multiplatform")` print the message once for each module, and the plain
@@ -917,13 +913,6 @@ if pull["state"] != "open" or later:
     sys.exit(f"#9993 is {pull['state']} and has newer answers {later}: the texts of the plan are out of date, stop")
 
 sha = pull["head"]["sha"]
-# Our answers in the threads of the two inline comments of the review.
-threads = {
-    comment["in_reply_to_id"]: comment
-    for comment in github("pulls/9993/comments?per_page=100")
-    if "in_reply_to_id" in comment and comment["user"]["login"] == "aanbrn"
-}
-guide, tests = threads[5066013387], threads[5066021657]
 values = {
     "SHA": sha[:10],
     "BASE": github(f"compare/{pull['base']['ref']}...{sha}")["merge_base_commit"]["sha"][:10],
@@ -933,10 +922,6 @@ values = {
     "BODY": text(pull["body"]),
     "REPLY": text(reply["body"]),
     "REPLY_URL": reply["html_url"],
-    "GUIDE": text(guide["body"]),
-    "GUIDE_URL": guide["html_url"],
-    "TESTS": text(tests["body"]),
-    "TESTS_URL": tests["html_url"],
     "REVIEWS": text(reviews),
 }
 
@@ -1039,8 +1024,8 @@ same("body of #9993", "Pull request draft", BODY, pull["body"])
 answers = re.findall(
     r"\]\(\S+#(issuecomment-|discussion_r)(\d+)\):\n\n```markdown\n(.*?)\n```$", sections.get(CURRENT, ""), re.S | re.M
 )
-if len(answers) != 3:
-    problems.append(f"the current version has {len(answers)} answers to the review instead of 3")
+if len(answers) != 1:
+    problems.append(f"the current version has {len(answers)} answers to the review instead of 1")
 for kind, number, answer in answers:
     path = "issues/comments/" if kind == "issuecomment-" else "pulls/comments/"
     if answer != github(path + number)["body"].replace("\r\n", "\n").strip():
