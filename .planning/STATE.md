@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-26T17:17:00.000Z"
+last_updated: "2026-12-26T23:55:48.000Z"
 last_activity: 2026-12-27
-last_activity_desc: "Completed quick task 261226-uou: Split the idempotency tag out of KotlinTagResolver"
-state_head: 9d83fb3df662ac784ec25b9dcd6cdbc338d92057
+last_activity_desc: "Completed quick task 261227-87b: Let the patch updates of mise itself merge themselves once the required checks pass"
+state_head: 334d8e3509e8be1cf8fb2ddc758e0f3333de78d2
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-27 - Completed quick task 261226-uou: Split the idempotency tag out of KotlinTagResolver
+Last activity: 2026-12-27 - Completed quick task 261227-87b: Let the patch updates of mise itself merge themselves once the required checks pass
 
 Progress: [██░░░░░░░░] 23%
 
@@ -633,6 +633,7 @@ Recent decisions affecting current work:
 | 261226-q85 | Make checkUpstreamRecords the one owner of the UPSTREAM marker rule and of its two reminders | 2026-12-26 | af62309a | [261226-q85-make-checkupstreamrecords-the-one-owner-](./quick/261226-q85-make-checkupstreamrecords-the-one-owner-/) |
 | 261226-v8e | scripts/doctor.sh holds each rule once, shares the hash tool choice and the help printer through scripts/lib, and no script outside gradlew disables a shellcheck finding | 2026-12-26 | 253f34ae | [261226-v8e-reduce-doctor-sh-to-environment-checks-a](./quick/261226-v8e-reduce-doctor-sh-to-environment-checks-a/) |
 | 261226-uou | IdempotencyTagResolver adds the idempotency tag around any tag resolver, and KotlinTagResolver, the workaround of UP-0004, resolves payload tags only | 2026-12-27 | 9d83fb3d | [261226-uou-split-the-idempotency-tag-out-of-kotlint](./quick/261226-uou-split-the-idempotency-tag-out-of-kotlint/) |
+| 261227-87b | Let the patch updates of mise itself merge themselves once the required checks pass | 2026-12-27 | 334d8e35 | [261227-87b-let-patch-updates-of-mise-itself-merge-t](./quick/261227-87b-let-patch-updates-of-mise-itself-merge-t/) |
 
 ## Deferred Items
 
