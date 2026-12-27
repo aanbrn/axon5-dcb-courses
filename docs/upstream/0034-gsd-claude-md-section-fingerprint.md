@@ -921,7 +921,7 @@ Closes #7206
 
 A run without `--auto` still regenerates every section.
 
-The text outside the sections a run writes now also stays exactly as it was, with and without `--auto`. There are two exceptions: white space at the end of the file when a missing section is appended, and, as before, a marker that a person quoted by hand, which GSD still takes for a real one. Before, a run could change that text in three ways:
+The text outside the sections a run writes now also stays exactly as it was, with and without `--auto`. There are two exceptions: white space at the end of the file when a missing section is appended, and, as before, a marker quoted in front of its section, by a person or by the source of a section that was moved, which GSD still takes for the real one. Before, a run could change that text in three ways:
 
 - It turned CRLF line endings into LF.
 - A large regenerated section or a file over 2 MiB could change blank lines in hand-written text.
@@ -939,7 +939,7 @@ The first commit holds the failing tests.
 Two things to know for the review:
 
 - **One case goes beyond the text of the issue, as agreed in <ANSWER>.** When a section already holds the text GSD would write now, `--auto` does not list it and corrects its fingerprint, even if the recorded one differs. Without this, a section would count as edited after two branches that both regenerated it are merged, because neither of their two fingerprints fits the merged text.
-- **My pull request #7127 is open and changes some of the same lines.** Whichever of the two merges second needs a rebase.
+- **Pull request #7127 is open and changes some of the same lines.** Whichever of the two merges second needs a rebase.
 
 ## Testing
 
@@ -999,8 +999,8 @@ The full suite passes in a `node:24` container: 84,587 tests passed, none failed
 
 None for the options and the JSON fields. Existing files change in three ways:
 
-- **Markers.** The start markers get the new attribute when `--auto` finds their section unedited or a run regenerates it. Tools that find a marker by its beginning, `<!-- GSD:<name>-start`, still work, older releases of GSD included.
-- **The first runs after the upgrade.** The first `--auto` adds fingerprints to the sections it finds unedited. A section nobody edited whose source changed before the upgrade is usually still skipped, until a run without `--auto` regenerates it and adds its fingerprint. The exceptions are texts GSD has replaced since, such as the fallback text of a source that exists by now, which `--auto` regenerates as before. One of the first runs can also change blank lines inside the sections.
+- **Markers.** The start markers get the new attribute when `--auto` finds their section unedited or a run regenerates it, unless the file holds a marker of that section twice. Tools that find a marker by its beginning, `<!-- GSD:<name>-start`, still work, older releases of GSD included.
+- **The first runs after the upgrade.** The first `--auto` adds fingerprints to the sections it finds unedited. A section nobody edited whose source changed before the upgrade is usually still skipped, until a run without `--auto` regenerates it and adds its fingerprint. `--auto` still regenerates a text GSD has replaced since, such as the fallback text of a source that exists by now. A section in link mode is not affected, because it holds only the import. One of the first runs can also change blank lines inside the sections.
 - **Merges.** When two branches have regenerated the same section with different results, `git merge` now reports a conflict on its start marker, because both recorded a new fingerprint. Before, that merge was clean when the changed lines of the text did not overlap. To resolve it, keep either marker line, merge the source documents too, then run `--auto`, which corrects the fingerprint. If the merged text is not what GSD would write, `--auto` lists the section, and a run without `--auto` regenerates it.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
