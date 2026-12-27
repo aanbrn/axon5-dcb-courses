@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-27T12:54:55.000Z"
+last_updated: "2026-12-27T15:23:05.000Z"
 last_activity: 2026-12-27
-last_activity_desc: "Completed quick task 261227-m9k: Say in the project skills how texts are written upstream"
-state_head: 24cfe1d9c3b59eed36b3b3fa4b40a13baaf201ad
+last_activity_desc: "Completed quick task 261227-tjl: Name the original failure in DecisionRecorded, and guard the text of value classes in event tags (batch 261227-tjj)"
+state_head: ab9a8403b682c028dada4b0b364f8c738576e47c
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-27 - Completed quick task 261227-m9k: Say in the project skills how texts are written upstream
+Last activity: 2026-12-27 - Completed quick task 261227-tjl: Name the original failure in DecisionRecorded, and guard the text of value classes in event tags (batch 261227-tjj)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -210,14 +210,12 @@ Recent decisions affecting current work:
 - [2026-12-23] [tooling] Drop the fixed UP-0024 defect as a reason in add-project-skill — [todo file](.planning/todos/pending/2026-12-23-drop-the-fixed-up-0024-defect-as-a-reason-in-add-project-ski.md)
 - [2026-12-23] [planning] Give quick planners one rule that every verify gate fails its block and names itself — [todo file](.planning/todos/pending/2026-12-23-give-quick-planners-one-rule-that-every-verify-gate-fails-it.md)
 - [2026-12-23] [testing] Give the shell tests one isolation harness and reject an inherited PATH — [todo file](.planning/todos/pending/2026-12-23-give-the-shell-tests-one-isolation-harness-and-reject-an-inh.md)
-- [2026-12-23] [testing] Guard every value class used as an @EventTag type with its own toString() — [todo file](.planning/todos/pending/2026-12-23-guard-every-value-class-used-as-an-eventtag-type-with-its-ow.md)
 - [2026-12-23] [docs] Keep the meaning rule of ADR-0044 only in ADR-0044 — [todo file](.planning/todos/pending/2026-12-23-keep-the-meaning-rule-of-adr-0044-only-in-adr-0044.md)
 - [2026-12-23] [ci] Rename check-pr.sh after the governed-file rule it holds — [todo file](.planning/todos/pending/2026-12-23-rename-check-pr-sh-after-the-governed-file-rule-it-holds.md)
 - [2026-12-23] [tooling] Stop the shared shell libraries from naming the scripts that load them — [todo file](.planning/todos/pending/2026-12-23-stop-the-shared-shell-libraries-from-naming-the-scripts-that.md)
 - [2026-12-23] [ci] Validate renovate.json5 as a repository config in the renovate lint step — [todo file](.planning/todos/pending/2026-12-23-validate-renovate-json5-as-a-repository-config-in-the-renova.md)
 - [2026-12-24] [upstream] Check the GSD records whose fixes wait for a GSD release — [todo file](.planning/todos/pending/2026-12-24-check-the-gsd-records-whose-fixes-wait-for-a-gsd-release.md)
 - [2026-12-24] [upstream] Write down the Qodana procedure for upstream clones — [todo file](.planning/todos/pending/2026-12-24-write-down-the-qodana-procedure-for-upstream-clones.md)
-- [2026-12-25] [backend] Record the type of the original failure instead of CompletionException — [todo file](.planning/todos/pending/2026-12-25-record-the-type-of-the-original-failure-instead-of-completio.md)
 - [2026-12-26] [upstream] Check a pull request for AxonFramework 3761 against stored tags — [todo file](.planning/todos/pending/2026-12-26-check-a-pull-request-for-axonframework-3761-against-stored-t.md)
 
 ### Blockers/Concerns
@@ -639,6 +637,8 @@ Recent decisions affecting current work:
 | 261227-az9 | Read the push time of a container image tag before its pull request merges by hand, and state in ADR-0046, UP-0030 and renovate.json5 that the cooldown once let a digest through early | 2026-12-27 | 43b9341e | [261227-az9-check-the-age-of-a-container-image-befor](./quick/261227-az9-check-the-age-of-a-container-image-befor/) |
 | 261226-ump | Prepare the pull request for open-gsd/gsd-core#7206, a fingerprint in the start marker of each managed CLAUDE.md section, and record its contract and publication gate in UP-0034 | 2026-12-27 | 779d28c3 | [261226-ump-record-a-fingerprint-of-each-managed-cla](./quick/261226-ump-record-a-fingerprint-of-each-managed-cla/) |
 | 261227-m9k | Every upstream project skill says how texts are written there, drafts start from it, and a gap in a skill always goes to the author | 2026-12-27 | 24cfe1d9 | [261227-m9k-start-upstream-pull-request-descriptions](./quick/261227-m9k-start-upstream-pull-request-descriptions/) |
+| 261227-tjk | Name the original failure in DecisionRecorded instead of the CompletionException that a composed future wraps around it | 2026-12-27 | 1ce1eca4 | .planning/quick/261227-tjk-the-diagnostics-event-decisionrecorded-names-the-failure-tha |
+| 261227-tjl | Fail the build when a value class without its own toString() is the type of an @EventTag property | 2026-12-27 | ab9a8403 | .planning/quick/261227-tjl-a-value-class-without-its-own-tostring-cannot-become-the-typ |
 
 ## Deferred Items
 
