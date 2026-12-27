@@ -30,6 +30,9 @@ import org.junit.jupiter.api.io.TempDir
  *
  * The type is read by the names in the written type, so nullable types and collection elements at any depth are seen,
  * and an inferred type is reported. Which other types an event may hold is the rule of [EventsPackageArchitectureTest].
+ *
+ * The annotation is read by its name on the property itself, with a use-site target or without one. A tag written on an
+ * accessor, through an import alias or inside `@EventTags` is not seen.
  */
 class EventTagValueArchitectureTest {
     @Test
