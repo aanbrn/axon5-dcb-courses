@@ -13,6 +13,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.kotest.matchers.types.shouldNotBeInstanceOf
 import java.time.Duration
 import java.util.SplittableRandom
@@ -39,6 +40,7 @@ import org.axonframework.messaging.commandhandling.GenericCommandMessage
 import org.axonframework.messaging.commandhandling.GenericCommandResultMessage
 import org.axonframework.messaging.core.MessageType
 import org.axonframework.messaging.core.QualifiedName
+import org.axonframework.messaging.core.retry.FilteringRetryPolicy
 import org.axonframework.messaging.core.unitofwork.ProcessingContext
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Tag
@@ -166,6 +168,44 @@ class ConflictRetryTest {
         }
 
         failureOf(busFor(MAX_RETRIES, bus).dispatch(command, null)) shouldBe failure
+
+        bus.dispatches.get() shouldBe 2
+    }
+
+    @Test
+    fun `a wrapper with a cause is removed before the policy judges the failure`() {
+        val failure = IllegalStateException("not a conflict")
+        val bus = ScriptedBus { CompletableFuture.failedFuture(CompletionException(failure)) }
+        val judged = mutableListOf<Throwable>()
+        val policy =
+            FilteringRetryPolicy(conflictRetryPolicy()) {
+                judged += it
+                false
+            }
+
+        failureOf(ConflictRetryingCommandBus(bus, policy, executor).dispatch(command, null)) shouldBe failure
+
+        judged.single() shouldBeSameInstanceAs failure
+    }
+
+    @Test
+    fun `a wrapper without a cause reaches the caller as it is after a single dispatch`() {
+        val failure = CompletionException("not a conflict", null)
+        val bus = ScriptedBus { CompletableFuture.failedFuture(failure) }
+
+        failureOf(busFor(MAX_RETRIES, bus).dispatch(command, null)) shouldBeSameInstanceAs failure
+
+        bus.dispatches.get() shouldBe 1
+    }
+
+    @Test
+    fun `a wrapper without a cause that ends a retry reaches the caller as it is`() {
+        val failure = CompletionException("not a conflict", null)
+        val bus = ScriptedBus { dispatch ->
+            CompletableFuture.failedFuture(if (dispatch == 1) CompletionException(conflict()) else failure)
+        }
+
+        failureOf(busFor(MAX_RETRIES, bus).dispatch(command, null)) shouldBeSameInstanceAs failure
 
         bus.dispatches.get() shouldBe 2
     }
