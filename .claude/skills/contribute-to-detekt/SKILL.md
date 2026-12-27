@@ -59,12 +59,14 @@ first. Without `-PenablePTS=false`, Develocity predicts which tests the change n
 ./gradlew -pdetekt-gradle-plugin detektMain detektTest detektFunctionalTest detektFunctionalTestMinSupportedGradle \
   detektTestFixtures
 ./gradlew :detekt-gradle-plugin:buildHealth
+./gradlew :detekt-cli:runWithArgsFile
 ```
 
 These commands cover what CI checks of the plugin. Those in `AGENTS.md` run none of its tests: the root `build` leaves
 the plugin out, and `detektFunctionalTest` analyses the functional tests without running them. The first line publishes
 the detekt of the checkout, which the functional tests take from the local Maven repository. With an empty Gradle cache
-it took eight minutes, and the second line five.
+it took eight minutes, and the second line five. The last line runs the detekt of the checkout over the whole repository
+with the rules of `config/detekt/detekt.yml`, which the detekt tasks of the plugin do not use.
 
 Without an Android SDK the Android tests are skipped, and the build still passes. Say in the pull request that they did
 not run.
@@ -127,7 +129,9 @@ Which file to change depends on where the page comes from:
 
 ## Never touch
 
-- `website/src/pages/changelog-2.0.0.mdx`. A maintainer fills it from the report of a script when a release is prepared
-  (`.github/CONTRIBUTING.md`, section "Releasing new detekt versions").
+- `website/src/pages/changelog-2.0.0.mdx`, unless a maintainer asks for a note there. A maintainer fills it from the
+  report of a script when a release is prepared (`.github/CONTRIBUTING.md`, section "Releasing new detekt versions").
 - `default-detekt-config.yml` and `deprecation.properties` in `detekt-core/src/main/resources/` by hand.
   `./gradlew generateDefaultDetektConfig generateDeprecationList` writes them from the rules.
+- `src/main/resources/config/config.yml` in `detekt-rules-ktlint-wrapper`, `detekt-rules-libraries` and
+  `detekt-rules-ruleauthors` by hand. The build of each module writes it from its rules.
