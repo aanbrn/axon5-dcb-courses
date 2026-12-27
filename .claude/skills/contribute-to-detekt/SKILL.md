@@ -58,15 +58,18 @@ first. Without `-PenablePTS=false`, Develocity predicts which tests the change n
 ./gradlew -pdetekt-gradle-plugin build -x detekt -PenablePTS=false -PwarningsAsErrors=true
 ./gradlew -pdetekt-gradle-plugin detektMain detektTest detektFunctionalTest detektFunctionalTestMinSupportedGradle \
   detektTestFixtures
-./gradlew :detekt-gradle-plugin:buildHealth
+./gradlew :detekt-gradle-plugin:buildHealth :detekt-gradle-plugin:dokkaGenerate
 ./gradlew :detekt-cli:runWithArgsFile
 ```
 
-These commands cover what CI checks of the plugin. Those in `AGENTS.md` run none of its tests: the root `build` leaves
-the plugin out, and `detektFunctionalTest` analyses the functional tests without running them. The first line publishes
-the detekt of the checkout, which the functional tests take from the local Maven repository. With an empty Gradle cache
-it took eight minutes, and the second line five. The last line runs the detekt of the checkout over the whole repository
-with the rules of `config/detekt/detekt.yml`, which the detekt tasks of the plugin do not use.
+Besides these commands, CI repeats the tests on other JDKs and on Windows and macOS, and runs the detekt tasks of every
+module with the changed plugin. The commands in `AGENTS.md` run none of the plugin's tests: the root `build` leaves the
+plugin out, and `detektFunctionalTest` analyses the functional tests without running them.
+
+The first line publishes the detekt of the checkout, which the functional tests take from the local Maven repository.
+With an empty Gradle cache it took eight minutes, and the second line five. The last line runs the detekt of the
+checkout over the whole repository with the rules of `config/detekt/detekt.yml`, which the detekt tasks of the plugin do
+not use.
 
 Without an Android SDK the Android tests are skipped, and the build still passes. Say in the pull request that they did
 not run.
