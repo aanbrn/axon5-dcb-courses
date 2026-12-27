@@ -21,9 +21,9 @@ import org.gradle.work.DisableCachingByDefault
 /**
  * Fails the build when the Node.js on `PATH` does not have the major version recorded in `.nvmrc`.
  *
- * Spotless runs Prettier with this same binary, because `courses.root` gives the one resolved path to both this task
- * and Spotless's `nodeExecutable`. A silent mismatch with `.nvmrc` would format with a runtime the repository does not
- * pin. The task writes the verified major version to [output]; the Prettier Spotless tasks declare that file as an
+ * Spotless runs Prettier with this same binary, because `courses.formatting` gives the one resolved path to both this
+ * task and Spotless's `nodeExecutable`. A silent mismatch with `.nvmrc` would format with a runtime the repository does
+ * not pin. The task writes the verified major version to [output]; the Prettier Spotless tasks declare that file as an
  * input, so a cached Spotless result can never be reused after the active Node major changes.
  */
 @DisableCachingByDefault(because = "reads the environment")

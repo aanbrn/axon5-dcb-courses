@@ -32,7 +32,7 @@ class ExecutableOnPathFunctionalTest {
             "build.gradle.kts",
             """
             $HEADER
-            plugins { id("courses.root") }
+            plugins { id("courses.formatting") }
 
             tasks.register("daemonPid") {
                 doLast {
@@ -164,9 +164,9 @@ class ExecutableOnPathFunctionalTest {
             "build.gradle.kts",
             """
             $HEADER
-            plugins { id("courses.root") }
+            plugins { id("courses.formatting") }
 
-            // Realises the value source at configuration time, which `courses.root` does only for
+            // Realises the value source at configuration time, which `courses.formatting` does only for
             // graphs that hold Spotless tasks (which read `PATH` themselves).
             val resolvedNode =
                 providers
@@ -226,7 +226,7 @@ class ExecutableOnPathFunctionalTest {
             "build.gradle.kts",
             """
             $HEADER
-            plugins { id("courses.root") }
+            plugins { id("courses.formatting") }
 
             val taplo =
                 providers

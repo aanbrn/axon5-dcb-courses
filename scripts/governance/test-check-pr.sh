@@ -901,7 +901,9 @@ boundary_case build-logic/build.gradle.kts governed
 boundary_case build-logic/build.gradle governed
 boundary_case build-logic/settings.gradle.kts governed
 boundary_case build-logic/settings.gradle governed
-boundary_case build-logic/src/main/kotlin/courses.root.gradle.kts governed
+boundary_case build-logic/src/main/kotlin/courses.formatting.gradle.kts governed
+boundary_case build-logic/src/main/kotlin/courses.diagrams.gradle.kts governed
+boundary_case build-logic/src/main/kotlin/courses.compose-versions.gradle.kts governed
 boundary_case build-logic/src/main/kotlin/courses.settings.settings.gradle.kts governed
 boundary_case gradlew governed
 boundary_case gradle/wrapper/gradle-wrapper.jar governed

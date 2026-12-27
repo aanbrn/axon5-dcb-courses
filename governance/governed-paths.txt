@@ -211,7 +211,9 @@ build-logic/build.gradle.kts
 build-logic/build.gradle
 build-logic/settings.gradle.kts
 build-logic/settings.gradle
-build-logic/src/main/kotlin/courses.root.gradle.kts
+build-logic/src/main/kotlin/courses.formatting.gradle.kts
+build-logic/src/main/kotlin/courses.diagrams.gradle.kts
+build-logic/src/main/kotlin/courses.compose-versions.gradle.kts
 build-logic/src/main/kotlin/courses.settings.settings.gradle.kts
 
 # The detekt rule set: an edit to it alone can switch rules off, so detekt passes without evaluating them.
@@ -266,8 +268,9 @@ config/vale/styles/Courses/**
 _typos.toml
 
 # The build job's formatters. Spotless hands the Prettier and taplo configuration to the tools explicitly from
-# courses.root.gradle.kts, together with the licence header templates; shfmt reads the `.editorconfig` files above.
-# GitIgnoredPaths decides which untracked files Spotless skips, so an edit to it alone could empty the Spotless file sets.
+# courses.formatting.gradle.kts, together with the licence header templates; shfmt reads the `.editorconfig` files
+# above. GitIgnoredPaths decides which untracked files Spotless skips, so an edit to it alone could empty the Spotless
+# file sets.
 .prettierrc.yaml
 .taplo.toml
 config/spotless/**

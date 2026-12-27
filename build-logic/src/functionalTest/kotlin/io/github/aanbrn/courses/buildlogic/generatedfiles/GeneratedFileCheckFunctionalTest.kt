@@ -19,7 +19,19 @@ import org.junit.jupiter.api.io.TempDir
 class GeneratedFileCheckFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
-    private val fixture by lazy { GradleFixture.governance(projectDir) }
+    private val fixture by lazy {
+        GradleFixture(projectDir).apply {
+            file(
+                "build.gradle.kts",
+                """
+                ${GradleFixture.HEADER}
+                plugins { id("courses.compose-versions") }
+
+                """
+                    .trimIndent(),
+            )
+        }
+    }
 
     @Test
     fun `a versions file equal to the rendering of the catalog images passes`() {
