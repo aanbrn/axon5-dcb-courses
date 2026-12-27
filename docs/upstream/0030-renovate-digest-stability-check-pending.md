@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/renovatebot/renovate/issues/45236", "https://github.com/renovatebot/renovate/pull/46645"]
 reported: "2026-08-12"
-updated: "2026-12-20"
+updated: "2026-12-27"
 ---
 
 # UP-0030: Renovate's branch-stage release-age check stays pending for good on Docker digest and pin-digest updates
@@ -26,6 +26,10 @@ never turned green, while the versioned pull request [27](https://github.com/aan
 The impact is a false signal only. Each digest entered its branch seven days and two to ten hours after the push of its
 tag, so the cooldown held. The Temurin pin left pull request 28 after its tag was pushed again. The check is not a required
 one. But a check that never passes teaches reviewers to ignore it.
+
+The cooldown failed once: [pull request 336](https://github.com/aanbrn/axon5-dcb-courses/pull/336) opened on 2026-12-26,
+37 minutes after the push of its digest. That is another defect than the one of this record: most likely Renovate aged
+the digest by an older push time from its cache (ADR-0046, update of 2026-12-27).
 
 The product `renovate` names the hosted Renovate, which no file of this repository pins: `npm:renovate` in `mise.toml`
 is the local config validator, a separate install. So the dependency-update advisory never matches this record, and the
