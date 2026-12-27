@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import io.github.aanbrn.courses.buildlogic.ExcludedDirectories
 import io.github.aanbrn.courses.buildlogic.ExecutableOnPath
 import io.github.aanbrn.courses.buildlogic.diagrams.CheckDiagrams
 import io.github.aanbrn.courses.buildlogic.diagrams.DiagramVariant
@@ -20,7 +21,7 @@ val diagramFileTree =
     docsDirectory.asFileTree.matching {
         include(diagramSourcePattern)
         include(DiagramVariant.entries.map { "**/*${it.fileNameEnding}" })
-        exclude("**/node_modules/**", "**/build/**")
+        exclude(ExcludedDirectories.PATTERNS)
     }
 
 val renderDiagrams =

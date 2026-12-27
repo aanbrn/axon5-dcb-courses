@@ -22,9 +22,9 @@ import org.junit.jupiter.api.Test
  * run on build-logic itself, and a suppression of a detekt rule there could go stale without any gate noticing. The
  * project therefore forbids such suppressions under `build-logic/` instead of trying to detect their staleness. The
  * rule scans two scopes below `build-logic/`: every Kotlin source (`main` and `functionalTest`) and every Kotlin script
- * (the build and settings scripts and the precompiled script plugins), which Konsist does not collect and
- * `ArchitectureScopes.kotlinScripts` finds by a walk. Both scopes must be non-empty, so a moved directory cannot turn
- * the rule into a pass over nothing.
+ * (the build and settings scripts and the precompiled script plugins), which Konsist does not collect and the build
+ * hands over to `ArchitectureScopes.kotlinScripts`. Both scopes must be non-empty, so a moved directory cannot turn the
+ * rule into a pass over nothing.
  *
  * Which ids count is decided by detekt's own catalogue, `default-detekt-config.yml` of the `detekt-core` jar on the
  * runtime classpath of this suite (see the build script of `:code-rules`): a rule id, an alias of a rule, a rule-set

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import io.github.aanbrn.courses.buildlogic.ExcludedDirectories
 import io.github.aanbrn.courses.buildlogic.buildscripts.BuildScriptLintCheck
 import io.github.aanbrn.courses.buildlogic.daemonjvm.DaemonJvmConsistencyCheck
 import io.github.aanbrn.courses.buildlogic.documents.AdrCheck
@@ -43,21 +44,8 @@ val checkClaudeGovernanceSettings =
         report.set(reports.map { it.file("claude-governance-settings.txt") })
     }
 
-// Directories that are generated, vendored or owned by another tool are never scanned. The functional tests of the
-// checks hold fixture text that would trip the checks themselves.
-val scanExcludes =
-    listOf(
-        "**/build/**",
-        "**/.gradle/**",
-        "**/.kotlin/**",
-        "**/node_modules/**",
-        "**/.git/**",
-        "**/.idea/**",
-        "**/.mise/**",
-        "**/.planning/**",
-        "**/.claude/**",
-        "build-logic/src/functionalTest/**",
-    )
+// The functional tests of the checks hold fixture text that would trip the checks themselves.
+val scanExcludes = ExcludedDirectories.PATTERNS + "build-logic/src/functionalTest/**"
 
 val checkBuildScripts =
     tasks.register<BuildScriptLintCheck>("checkBuildScripts") {
