@@ -255,6 +255,7 @@ class BuildScriptLintCheckFunctionalTest {
         fixture.file("lib/build/generated.gradle.kts", literal)
         fixture.file(".planning/example.gradle.kts", literal)
         fixture.file("lib/node_modules/pkg/example.gradle.kts", literal)
+        fixture.file("profile-out-2/example.gradle.kts", literal)
 
         val result = fixture.run("checkBuildScripts")
 

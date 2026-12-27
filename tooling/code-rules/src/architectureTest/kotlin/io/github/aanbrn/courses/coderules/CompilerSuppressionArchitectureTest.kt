@@ -23,8 +23,8 @@ import org.junit.jupiter.api.Test
  * whose string-literal id names a compiler diagnostic. It scans two scopes: every Kotlin source below a `src` directory
  * of the repository (the backend, tooling and build-logic modules, every test suite and the functional tests), and
  * every Kotlin script (the root and module build scripts, the settings scripts, the precompiled script plugins of
- * build-logic and the CI init scripts), which Konsist does not collect and `ArchitectureScopes.kotlinScripts` finds by
- * a walk.
+ * build-logic and the CI init scripts), which Konsist does not collect and the build hands over to
+ * `ArchitectureScopes.kotlinScripts`.
  *
  * Which ids count follows the K2 frontend of Kotlin 2.5.0, which reads only string-literal arguments of
  * `kotlin.Suppress`, keeps the catch-all keys `warnings`, `infos` and `errors` as written and upper-cases every other

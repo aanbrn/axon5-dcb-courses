@@ -8,6 +8,8 @@ files:
   - backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Ids.kt:19
   - backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/
   - docs/upstream/0004-tag-resolver-value-classes.md
+completed: 2026-12-27
+status: completed
 ---
 
 ## Problem
@@ -30,3 +32,15 @@ that is the type of an `@EventTag` property, directly or as the element type of 
 its own `toString()`. Proven by the rule passing on the current contracts and failing on a planted value class without
 its own `toString()` (a scratch copy or a fixture scope of the suite). The rule names its owner in its KDoc (UP-0004
 and the tag contract of the slices), as the other architecture rules do.
+
+## Outcome
+
+Closed in quick task 261227-tjl on 2026-12-27.
+
+- The rule is `EventTagValueArchitectureTest` of `:architecture-rules`.
+- It reports an `@EventTag` property whose written type names a value class without its own `toString()`, also as
+  nullable or as an element of a collection at any depth, and a tagged property without a written type.
+- Its planted cases stay in the class, one test for the reported properties and one for the accepted ones.
+- It passes on the current contracts and failed on a value class without `toString()` planted in the events module.
+- One correction to the Problem section: the criteria of today's slices call the same `toString()`, so the default text
+  would match until the class or its property is renamed, or until criteria are built from the canonical text.

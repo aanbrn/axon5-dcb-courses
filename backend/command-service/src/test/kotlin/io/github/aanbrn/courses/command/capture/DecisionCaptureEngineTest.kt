@@ -12,8 +12,10 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import java.time.Duration
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CompletionException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -44,7 +46,8 @@ import org.junit.jupiter.api.Test
  *
  * It also pins down the diagnosis of a conflict when the store shows the conflicting event late, as Axon Server does:
  * the event is named when it becomes readable on any read the delays allow, and the original failure is re-raised
- * either way. A failure that is no conflict is recorded by its type and message.
+ * either way. A failure that is no conflict is recorded by its type and message, without the wrapper that a composed
+ * stage adds.
  */
 class DecisionCaptureEngineTest {
     private val recorder = CollectingDecisionRecorder()
@@ -138,22 +141,48 @@ class DecisionCaptureEngineTest {
 
     @Test
     fun `a failure that is no conflict is recorded with its type and its message, each in its own field`() {
-        val condition = SourcingCondition.conditionFor(EventCriteria.havingTags(Tag.of(Tags.COURSE, course.toString())))
-
-        shouldThrow<ExecutionException> {
-            application.unitOfWorkFactory
-                .create()
-                .executeWithResult { context ->
-                    engine.source(condition, context)
-                    CompletableFuture.failedFuture<Unit>(IllegalStateException("store: unreachable"))
-                }
-                .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        }
+        failAfterSourcing(CompletableFuture.failedFuture(IllegalStateException("store: unreachable")))
 
         (val failureType, val message) =
             recorder.records.single().outcome.shouldBeInstanceOf<DecisionRecord.Outcome.Failed>()
         failureType shouldBe "IllegalStateException"
         message shouldBe "store: unreachable"
+    }
+
+    @Test
+    fun `a failure that arrives through a composed stage is recorded as the original failure and re-raised`() {
+        val failure = IllegalStateException("store: unreachable")
+
+        val raised = failAfterSourcing(CompletableFuture.failedFuture<Unit>(failure).thenApply {})
+
+        recorder.records.single().outcome shouldBe
+            DecisionRecord.Outcome.Failed("IllegalStateException", "store: unreachable")
+        raised.cause shouldBeSameInstanceAs failure
+    }
+
+    @Test
+    fun `a wrapper without a cause is recorded with its own type and message`() {
+        failAfterSourcing(CompletableFuture.failedFuture(CompletionException("store: unreachable", null)))
+
+        recorder.records.single().outcome shouldBe
+            DecisionRecord.Outcome.Failed("CompletionException", "store: unreachable")
+    }
+
+    /**
+     * Sources through [engine] in a unit of work that then ends with [failed], and returns the failure of the unit of
+     * work.
+     */
+    private fun failAfterSourcing(failed: CompletableFuture<Unit>): Throwable {
+        val condition = SourcingCondition.conditionFor(EventCriteria.havingTags(Tag.of(Tags.COURSE, course.toString())))
+        return shouldThrow<ExecutionException> {
+            application.unitOfWorkFactory
+                .create()
+                .executeWithResult { context ->
+                    engine.source(condition, context)
+                    failed
+                }
+                .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        }
     }
 
     /**
