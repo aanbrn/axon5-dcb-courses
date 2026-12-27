@@ -71,15 +71,17 @@ the component, and smcvb for a small change or a page of the guide.
 ### The description of a pull request
 
 - **abuijze tells the symptom, then the cause, then the change.** "A pooled streaming event processor could claim a
-  segment again while it was still releasing it." The cause follows in prose. What behaves differently now is a list
-  after the word "Changes:" ([AxonIQ/AxonFramework#5318](https://github.com/AxonIQ/AxonFramework/pull/5318)).
+  segment again while it was still releasing it." The cause follows in prose. What behaves differently now can be a list
+  after the word "Changes:", as there ([AxonIQ/AxonFramework#5318](https://github.com/AxonIQ/AxonFramework/pull/5318)).
 - **smcvb tells the change, then what happened without it.** "This PR ensures we keep the `routingKey` and `priority`
   variables", then "Without this change, we only copied the base message fields", and at the end "By doing the above,
   this PR resolves #5341." ([AxonIQ/AxonFramework#5342](https://github.com/AxonIQ/AxonFramework/pull/5342)).
-- **Both name the older branches that the fix concerns.** "The bug is also present on 5.3.x and 5.4.x"
-  ([AxonIQ/AxonFramework#5318](https://github.com/AxonIQ/AxonFramework/pull/5318)).
+- **The text names the older branches that the fix concerns.** "The bug is also present on 5.3.x and 5.4.x"
+  ([AxonIQ/AxonFramework#5318](https://github.com/AxonIQ/AxonFramework/pull/5318)). smcvb often does so. abuijze mostly
+  asks for the backport in a comment to the bot, which is a step of the maintainers.
 - **Most descriptions have no headings.** smcvb hardly ever uses them. abuijze has them in one description of three,
-  such as Problem and Solution, and not in the latest ones.
+  such as Problem and Solution ([AxonIQ/AxonFramework#5175](https://github.com/AxonIQ/AxonFramework/pull/5175)), and not
+  in the latest ones.
 - **The reason and the place where the problem surfaced belong to it.** A reviewer asks for the reason when it is
   missing: "The description says what changes, but not why."
   ([AxonIQ/AxonFramework#5396](https://github.com/AxonIQ/AxonFramework/pull/5396#issuecomment-7774277091)).
@@ -97,8 +99,8 @@ the component, and smcvb for a small change or a page of the guide.
 - **What was not done stands in the same answer, with its reason.** "I left the sleep in `TimeoutUnitOfWorkFactoryTest`,
   since there it is the unrelated work itself, not a wait."
   ([AxonIQ/AxonFramework#5310](https://github.com/AxonIQ/AxonFramework/pull/5310#discussion_r4644981081)).
-- **Disagreement gives the reason from the design first, and then what the reviewer is right about.** "Shutdown has to
-  go on regardless", and later "You are right that it should not disappear silently, though"
+- **Disagreement gives the reason from the design, and says what the reviewer is right about when there is something.**
+  "Shutdown has to go on regardless", and later "You are right that it should not disappear silently, though"
   ([AxonIQ/AxonFramework#5337](https://github.com/AxonIQ/AxonFramework/pull/5337#discussion_r4720253779)).
 - **After a large round one comment says what the pull request is now**
   ([AxonIQ/AxonFramework#5318](https://github.com/AxonIQ/AxonFramework/pull/5318#issuecomment-7160435814)).
@@ -112,17 +114,17 @@ the component, and smcvb for a small change or a page of the guide.
 commits (section "Commit Guidelines"), and `.claude/rules/javadoc-no-spec-references.md` what a Javadoc never names.
 Practice adds:
 
-- **The Javadoc of a class says what the class does and shows how it is used. Most private methods have none.** In
+- **The Javadoc of a class says what the class does and how it is used. Most private methods have none.** In
   `AnnotationBasedTagResolver` the only one stands where the name does not tell the rule, "Return the given {@code
   member}'s name.", and explains what is stripped off
   ([`AnnotationBasedTagResolver.java`](https://github.com/AxonIQ/AxonFramework/blob/8f1497e83b3a1419d26878fb749f31700563121b/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L211-L229)).
 - **A comment in a method says why, without the number of an issue.** "Readers are bounded by this position, so they see
   either none of the batch or all of it, never a prefix."
   ([`InMemoryEventStorageEngine.java`](https://github.com/AxonIQ/AxonFramework/blob/8f1497e83b3a1419d26878fb749f31700563121b/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/inmemory/InMemoryEventStorageEngine.java#L161-L162)).
-- **The merge keeps every commit, so each message stays in the history.** The text below the subject says what happened
-  before and then what the commit does about it: "Assert on the exception type instead."
-  ([`61e89c7`](https://github.com/AxonIQ/AxonFramework/commit/61e89c7360fa4b1426308c798c21e2d13cedfc13)). Many commits
-  leave out the issue number that `AGENTS.md` asks for. Ours have it.
+- **The merge keeps every commit, so each message stays in the history.** For a fix, follow abuijze, whose text below
+  the subject mostly says what happened before and then what the commit does about it: "Assert on the exception type
+  instead." ([`61e89c7`](https://github.com/AxonIQ/AxonFramework/commit/61e89c7360fa4b1426308c798c21e2d13cedfc13)). Many
+  commits leave out the issue number that `AGENTS.md` asks for. Ours have it.
 
 ### A text of the documentation
 

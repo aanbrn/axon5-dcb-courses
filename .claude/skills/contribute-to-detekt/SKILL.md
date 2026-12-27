@@ -115,13 +115,13 @@ Read on 2026-12-27 in the files, in recently merged pull requests and in the con
   too ([detekt/detekt#9911](https://github.com/detekt/detekt/pull/9911)). When words do not show the case, a Kotlin
   snippet does ([detekt/detekt#9829](https://github.com/detekt/detekt/pull/9829)). The maintainers hardly ever use
   headings. Some contributors use Problem and Fix ([detekt/detekt#9894](https://github.com/detekt/detekt/pull/9894)).
-- **It sounds like a colleague.** It is in the first person and says what the author does not know: "I don't know why
-  these classes were used in the wrapper" ([detekt/detekt#10020](https://github.com/detekt/detekt/pull/10020)).
+- **It sounds like a colleague.** The first person is fine, and an author who does not know something says so: "I don't
+  know why these classes were used in the wrapper" ([detekt/detekt#10020](https://github.com/detekt/detekt/pull/10020)).
 - **A limit or a change of behaviour belongs to the story.** "Not a comprehensive fix for #9965, but the simplest
   workaround possible to unblock #9888." ([detekt/detekt#9966](https://github.com/detekt/detekt/pull/9966)).
 - **A test is mentioned for what it shows, and evidence is linked or folded.** "This PR adds a failing test for that
   case (first commit) and then fixes it (second commit)."
-  ([detekt/detekt#9784](https://github.com/detekt/detekt/pull/9784)). A stack trace is folded in `<details>`
+  ([detekt/detekt#9784](https://github.com/detekt/detekt/pull/9784)). A long stack trace can be folded in `<details>`
   ([detekt/detekt#9847](https://github.com/detekt/detekt/pull/9847)).
 - **Left out:** the commands, counts and tables of test runs, checklists, lists of what did not change, and the history
   of the work. Many contributors end with commands and counts, the maintainers hardly ever. Follow the maintainers.
@@ -175,9 +175,9 @@ folders and the `sidebar_position` of each page, so a new page needs no change o
 - **The migration guide changes where its subject stands.** A new minimum version changes the table, and the paragraph
   that it makes wrong goes ([detekt/detekt#9672](https://github.com/detekt/detekt/pull/9672)). A `diff` block shows
   before and after, and a plain block shows what is new.
-- **A section opens with what the reader can do.** "A rule can run several times with different settings." Then comes
-  the example after an introduction, "For example, this forbids `println` everywhere and reports `Thread.sleep` in tests
-  as a warning only:", and after it what follows from it
+- **A section on a feature opens with what the reader can do.** "A rule can run several times with different settings."
+  Then comes the example after an introduction, "For example, this forbids `println` everywhere and reports
+  `Thread.sleep` in tests as a warning only:", and after it what follows from it
   ([`configurations.mdx`](https://github.com/detekt/detekt/blob/b79d997bedced40c475d69912b963da49db0c0e3/website/docs/introduction/configurations.mdx#L152-L187)).
 - **A version is named only where the behaviour differs**, "Since 2.0.0, detekt analyzes code with the Kotlin Analysis
   API."

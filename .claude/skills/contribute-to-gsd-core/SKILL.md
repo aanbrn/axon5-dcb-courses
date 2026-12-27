@@ -210,8 +210,9 @@ lose its meaning, and to its imperative mood, although most recent subjects ther
 - **The name of a test holds the case and the result.** A set of rows for one issue may name it: "#7461 row 2: header
   layout, begin-phase -> both header lines and both keys move"
   ([`state.test.cjs`](https://github.com/open-gsd/gsd-core/blob/c8727bc0c710ec4b194f6dbf1151afdfded70921/tests/state.test.cjs#L32547)).
-- **The merge joins the messages of all commits into one, so each of them stays.** The text below the subject says what
-  a user met ([`fa6d574`](https://github.com/open-gsd/gsd-core/commit/fa6d574f4818494f73faf01da4a80413ca32e754)).
+- **The merge joins the messages of all commits into one, so each of them stays.** For a fix, the text below the subject
+  says what a user met
+  ([`fa6d574`](https://github.com/open-gsd/gsd-core/commit/fa6d574f4818494f73faf01da4a80413ca32e754)).
 
 ### A text of the documentation
 

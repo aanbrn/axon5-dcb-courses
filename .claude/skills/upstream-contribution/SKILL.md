@@ -125,8 +125,9 @@ repositories share their rules and maintainers. Add it with the `add-project-ski
 The skill copies no rule of the target, because a copy goes stale.
 
 The section "How people write there" has a group for each kind of text. It is read from recent work of people, not of
-bots or of ours, and for the last two groups also from the files near the areas that we touch. Each group says what a
-writer has to imitate and what is left out:
+bots or of ours, and for the last two groups also from the files near the areas that we touch. A statement that people
+there do something rests on a count of their recent texts, and one example shows only a good way to do it. Each group
+says what a writer has to imitate and what is left out:
 
 - **The description of a pull request, and a comment or an answer to a review:** how the text opens, how it tells the
   problem and the cause, how much code and evidence stands in it, when a list or a heading appears, the voice, and how
