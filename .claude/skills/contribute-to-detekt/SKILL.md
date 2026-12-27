@@ -8,7 +8,7 @@ description: What work in detekt/detekt needs on top of upstream-contribution, w
 This skill says how work in detekt/detekt is done. It adds what is particular to that repository to the
 `upstream-contribution` skill, which holds the steps for every upstream project, and ADR-0030 says when to load it.
 
-Last refresh: 2026-12-27, against `b79d997bedced40c475d69912b963da49db0c0e3` of `main` and the reviews up to 2026-12-26.
+Last refresh: 2026-12-27, against `1a5118c95a4f49c9fac6976d0e236d4f4e6ae145` of `main` and the reviews up to that day.
 
 ## Read the rules of the target first
 
@@ -74,6 +74,18 @@ not use.
 
 Without an Android SDK the Android tests are skipped, and the build still passes. Say in the pull request that they did
 not run.
+
+### Core and the CLI, for the commit that goes to review
+
+```bash
+./gradlew build -PenablePTS=false -PwarningsAsErrors=true
+./gradlew detektMain detektTest detektFunctionalTest detektTestFixtures
+./gradlew buildHealth
+```
+
+These lines leave the plugin out, but its functional tests run the detekt of the checkout. So run the first two lines
+and the last one of the block above as well. While you write, this runs one test class:
+`./gradlew :detekt-cli:test --tests '*<class>*' -PenablePTS=false`.
 
 ### The documentation
 
@@ -220,6 +232,15 @@ folders and the `sidebar_position` of each page, so a new page needs no change o
   ([detekt/detekt#9565](https://github.com/detekt/detekt/pull/9565#discussion_r3708181929)). On one explanation that
   stood in the options of three rules: "the code is still duplicated"
   ([detekt/detekt#8783](https://github.com/detekt/detekt/issues/8783#issuecomment-7262641416)).
+
+## Update a pull request after a review
+
+Answer a review with a new commit, also when the approach changes, and change the title and the description with it.
+That is what authors do there. Of the 49 pull requests that were merged from 2026-12-07 to 2026-12-27 after the review
+of a maintainer, 9 got new commits and no force-push after the first such review, as in
+[detekt/detekt#9983](https://github.com/detekt/detekt/pull/9983). In 13 others the branch was force-pushed after that
+review, but in only one of them by the author. The extra commits do not stay, because detekt merges a pull request as
+one commit under its title.
 
 ## Never touch
 
