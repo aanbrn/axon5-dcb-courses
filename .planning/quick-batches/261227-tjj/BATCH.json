@@ -1,0 +1,59 @@
+{
+  "schema_version": 2,
+  "batch_id": "261227-tjj",
+  "created_at": "2026-12-27T14:16:15.873Z",
+  "options": {},
+  "base_revision": "312d6b838db65d596299368085bcc0ffa4b22e7e",
+  "head_revision": "4f0446da1a7946decf7c2cf74464f686482980b1",
+  "items": [
+    {
+      "quick_id": "261227-tjk",
+      "client_id": null,
+      "description": "The diagnostics event `DecisionRecorded` names the failure that really happened. End state: when a command fails with something other than a DCB conflict and the error arrives wrapped by a composed `CompletableFuture` stage, `failureType` and the message come from the original failure and not from `CompletionException`; a wrapper without a cause is still recorded; the outcome of the command and the thrown error do not change; the todo \"Record the type of the original failure instead of CompletionException\" is completed. Decide by ADR-0023 whether the event version changes (the shape stays the same) and state the decision with its reason in the summary. Proven by a test in `DecisionCaptureEngineTest` that fails before the change, in which the failure arrives through a composed stage, and by the suites of `:command-service`. Owners: ADR-0020 the decision record, ADR-0023 event versions. The conflict test of a failure and its owner are out of scope, because that todo waits for Axon Framework 5.5.0.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt",
+        "backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngineTest.kt",
+        ".planning/todos/completed/2026-12-25-record-the-type-of-the-original-failure-instead-of-completio.md",
+        ".planning/todos/pending/2026-12-25-record-the-type-of-the-original-failure-instead-of-completio.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "1ce1eca4",
+      "failure_reason": null,
+      "planned": true,
+      "merged": false,
+      "merge_in_flight": null,
+      "verifier_status": null
+    },
+    {
+      "quick_id": "261227-tjl",
+      "client_id": null,
+      "description": "A value class without its own `toString()` cannot become the type of an `@EventTag` property unnoticed. End state: an architecture rule in the `architectureTest` suite of `:architecture-rules` fails the build when a value class that is the type of an `@EventTag` property, directly or as the element type of a tagged collection, does not declare its own `toString()`; the todo \"Guard every value class used as an EventTag type with its own toString\" is completed. Proven by the rule passing on the current contracts and by a permanent test in which a planted value class without its own `toString()` is reported, so that the rule can fail. Its KDoc names its owner, UP-0004 and the tag contract of the slices. Owners: ADR-0026 slices and tags, UP-0004 the resolver. `RuleTagArchitectureTest.kt`, the ADR files, `docs/tooling.md`, the codebase map and `.claude/CLAUDE.md` stay untouched, because another task edits them now; name in the summary any passage there that the rule makes incomplete.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/EventTagValueArchitectureTest.kt",
+        ".planning/todos/completed/2026-12-23-guard-every-value-class-used-as-an-eventtag-type-with-its-ow.md",
+        ".planning/todos/pending/2026-12-23-guard-every-value-class-used-as-an-eventtag-type-with-its-ow.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "ab9a8403",
+      "failure_reason": null,
+      "planned": true,
+      "merged": false,
+      "merge_in_flight": null,
+      "verifier_status": null
+    }
+  ]
+}
