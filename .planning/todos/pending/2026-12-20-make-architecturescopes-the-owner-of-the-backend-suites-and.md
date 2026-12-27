@@ -5,7 +5,7 @@ area: testing
 severity: minor
 files:
   - tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/ArchitectureScopes.kt:33-40
-  - tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/ArchitectureScopes.kt:88
+  - tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/ArchitectureScopes.kt:90
   - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RejectionCatalogue.kt:43
   - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RejectionCatalogue.kt:320-323
   - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RuleCatalogue.kt:210
@@ -16,7 +16,7 @@ files:
 
 ## Problem
 
-`ArchitectureScopes` owns the suite suffixes (`:32-39`) and `relativePath` (`:88`), but the set of backend test suites
+`ArchitectureScopes` owns the suite suffixes (`:33-40`) and `relativePath` (`:90`), but the set of backend test suites
 is written again in `RejectionCatalogue.kt:43`, `RuleCatalogue.kt:210` and `RuleTagArchitectureTest.kt:145`, and the
 relative path in `RejectionCatalogue.kt:320-323`, `RuleCatalogue.kt:264-267` and
 `EventModelPageArchitectureTest.kt:341`. This breaks question 2 of ADR-0029. ADR-0029 audit T-95.

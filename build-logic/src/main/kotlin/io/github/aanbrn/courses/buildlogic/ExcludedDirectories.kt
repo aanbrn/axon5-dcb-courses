@@ -10,9 +10,10 @@ package io.github.aanbrn.courses.buildlogic
  * into the project by gradle-profiler. A name that ends in `*` stands for every directory whose name starts with the
  * text before the star.
  *
- * Konsist does not read this list. Add a directory only when it holds no `.kt` file below a `src` directory or when its
- * name starts with a dot, which Konsist skips by itself. Otherwise the architecture rules scan files that are no input
- * of their task, and an edit there gets a stale result from the cache.
+ * Konsist does not read this list. By itself it skips only directories whose name starts with a dot, `node_modules` and
+ * the build output of a module. Add any other directory only when it holds no `.kt` file below a `src` directory.
+ * Otherwise the architecture rules scan files that are no input of their task, and an edit there gets a stale result
+ * from the cache.
  */
 object ExcludedDirectories {
     /** The names of the directories, at any depth. A trailing star matches any ending. */
