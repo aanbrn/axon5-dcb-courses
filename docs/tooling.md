@@ -259,10 +259,10 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   The update-dependencies skill holds the steps and when to check. Claude Code shows you the upstream change, and you
   approve the change in the pull request and add the `governance-approved` label.
 - Updating the image: when Renovate proposes a new year.minor, update IntelliJ IDEA in the same pull request and keep
-  its Axon Framework plugin at the pinned version; a digest-only update needs nothing
+  its Axon Framework plugin at the pinned version; a digest-only update needs no change of the IDE
   ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule and
-  its reason). Then ask Claude Code to merge the pull request. The update-dependencies skill runs Qodana on the branch,
-  fixes the new findings and brings you any it would not fix.
+  its reason). Then ask Claude Code to merge the pull request. For a new year.minor, the update-dependencies skill
+  runs Qodana on the branch, fixes the new findings and brings you any it would not fix.
 - To use the profile in IntelliJ IDEA without committing `.idea/`: Settings | Editor | Inspections, the
   gear next to Profile, Import Profile..., choose `.qodana/profiles/courses.xml`. The import always stores
   `courses` in the IDE, so select it, then the gear, Copy to Project, select the copy under Stored in
@@ -927,8 +927,8 @@ fails for a reason outside the change.
 - `renovate` (`npm:renovate`) is installed under the npm trust policy of mise, with one narrow,
   exact-version exception for a transitive dependency that was published without provenance. The
   reason and the removal condition are documented next to the entry in `mise.toml`.
-- Renovate holds every release back for seven days (CICD-04), and a release inside that cooldown is adopted by hand only
-  as an exception that the author approves. [ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) owns the rule and lists
+- Renovate is set to hold every release back for seven days (CICD-04), and a release inside that cooldown is adopted by
+  hand only as an exception that the author approves. [ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) owns the rule and lists
   every exception with its reason. How the Gradle wrapper stays current is in
   [ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#gradle-version-freshness): Renovate's `gradle-wrapper`
   manager proposes it, and a person merges that pull request.
@@ -938,7 +938,7 @@ fails for a reason outside the change.
   that pull request, as the update-dependencies skill says. Gradle lock file maintenance is switched off until Gradle
   lockfiles exist, and ADR-0046 names the todo that re-enables it.
 - Renovate posts no stability check on Docker digest and pin-digest pull requests, and the seven-day cooldown still
-  holds for them ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) gives the reason,
+  applies to them ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) gives the reason,
   [UP-0030](upstream/0030-renovate-digest-stability-check-pending.md) the upstream issue and the steps to remove the
   rule). A pending status that Renovate set before the rule existed stays on its commit until Renovate pushes a new
   one.

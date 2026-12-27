@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-27T00:41:37.000Z"
+last_updated: "2026-12-27T01:52:09.000Z"
 last_activity: 2026-12-27
-last_activity_desc: "Completed quick task 261227-7vp: Give the work on detekt its own project skill, contribute-to-detekt"
-state_head: 7049b7d42c40f66dacc44fcad3df9c72a2326e22
+last_activity_desc: "Completed quick task 261227-az9: Check the age of a container image before its merge"
+state_head: 43b9341e7226a546e4b3bdc808efd65e76152b79
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-27 - Completed quick task 261227-7vp: Give the work on detekt its own project skill, contribute-to-detekt
+Last activity: 2026-12-27 - Completed quick task 261227-az9: Check the age of a container image before its merge
 
 Progress: [██░░░░░░░░] 23%
 
@@ -636,6 +636,7 @@ Recent decisions affecting current work:
 | 261227-87b | Let the patch updates of mise itself merge themselves once the required checks pass | 2026-12-27 | 334d8e35 | [261227-87b-let-patch-updates-of-mise-itself-merge-t](./quick/261227-87b-let-patch-updates-of-mise-itself-merge-t/) |
 | 261227-7vp | Give the work on detekt its own project skill, contribute-to-detekt | 2026-12-27 | 7049b7d4 | [261227-7vp-give-the-work-on-detekt-its-own-project-](./quick/261227-7vp-give-the-work-on-detekt-its-own-project-/) |
 | 261226-ise | Add a project default for the validation of quick tasks in GSD and publish it as a pull request | 2026-12-27 | e78319bf | [261226-ise-add-a-project-default-for-the-validation](./quick/261226-ise-add-a-project-default-for-the-validation/) |
+| 261227-az9 | Read the push time of a container image tag before its pull request merges by hand, and state in ADR-0046, UP-0030 and renovate.json5 that the cooldown once let a digest through early | 2026-12-27 | 43b9341e | [261227-az9-check-the-age-of-a-container-image-befor](./quick/261227-az9-check-the-age-of-a-container-image-befor/) |
 
 ## Deferred Items
 
