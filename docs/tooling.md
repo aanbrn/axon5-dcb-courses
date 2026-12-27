@@ -259,7 +259,7 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   The update-dependencies skill holds the steps and when to check. Claude Code shows you the upstream change, and you
   approve the change in the pull request and add the `governance-approved` label.
 - Updating the image: when Renovate proposes a new year.minor, update IntelliJ IDEA in the same pull request and keep
-  its Axon Framework plugin at the pinned version; a digest-only update needs nothing
+  its Axon Framework plugin at the pinned version; a digest-only update needs no change of the IDE
   ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule and
   its reason). Then ask Claude Code to merge the pull request. The update-dependencies skill runs Qodana on the branch,
   fixes the new findings and brings you any it would not fix.
