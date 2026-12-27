@@ -667,7 +667,9 @@ author's approval before anything is published.
 published the answer, and UP-0022 records it. The import is now written from the real directory of the instruction file.
 The pull request waits for trek-e's review.
 
-**UG2. Quick: Implement the section fingerprint of open-gsd/gsd-core#7206**
+**UG2. Quick: Implement the section fingerprint of open-gsd/gsd-core#7206** — prepared on 2026-12-27: quick task 261226-ump
+made the change on a branch of the local clone, and UP-0034 holds its contract and the draft of the pull request. The
+reviews, the maintainer's answer on one exception, the author's approval and the push come next
 
 - Todo: "Implement the GSD section fingerprint after PR 7103 merges" (condition met on 2026-12-16).
 - Scope: the pull request that the ruling of 2026-12-15 approved, as
