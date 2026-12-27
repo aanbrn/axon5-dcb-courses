@@ -102,7 +102,8 @@ last_mapped_at: 2026-12-06
 **Build/Dev:**
 - Gradle convention plugins in included build `build-logic/`: `courses.settings`, `courses.formatting`,
   `courses.diagrams`, `courses.compose-versions`, `courses.governance`, `courses.coverage`, `courses.kotlin-library`,
-  `courses.test-suites`, `courses.architecture-tests`, `courses.licences` (`build-logic/src/main/kotlin/`). Supporting Kotlin classes live in one package per concern under
+  `courses.test-suites`, `courses.architecture-tests`, `courses.licences` (`build-logic/src/main/kotlin/`). Supporting
+  Kotlin classes live in one package per concern under
   `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/`, as the build-logic section of
   `.planning/codebase/STRUCTURE.md` lists them.
 - Spotless (catalog keys `spotless`, `ktfmt`, `prettier`) - ktfmt in `kotlinlangStyle` for `*.kt`/`*.kts`, Prettier for

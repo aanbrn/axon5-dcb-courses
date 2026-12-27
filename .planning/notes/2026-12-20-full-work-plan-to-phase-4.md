@@ -373,7 +373,7 @@ in the root package.
   build-logic/build.gradle.kts copies".
 - Files: the plugin and new `courses.detekt`, `courses.test-suites` (gains `checkTestFixtures`), every module
   `plugins {}` block (`tooling/doctor/build.gradle.kts` included), `build-logic/build.gradle.kts`,
-  `QualityGatesFunctionalTest`, `governance/governed-paths.txt:225`, ADR-0041, map documents **[map]**, regen.
+  `QualityGatesFunctionalTest`, `governance/governed-paths.txt:229`, ADR-0041, map documents **[map]**, regen.
 - Depends on E3, E5, E8. Size M+S. Label. Qodana. ~0.7M.
 
 **E10. Quick (3 todos, all `governance/governed-paths.txt`): one grammar, one boundary citation, one mise list**

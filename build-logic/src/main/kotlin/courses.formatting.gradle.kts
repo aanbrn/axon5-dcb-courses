@@ -12,8 +12,9 @@ plugins {
 
 val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()
 
-// The directories of `ExcludedDirectories` are never formatted, and neither are the vendored files below. Untracked
-// files that git ignores are skipped as well (`gitIgnored` below); tracked files are always formatted.
+// The directories of `ExcludedDirectories` are not formatted, except for `claudeSettings` below, and neither are the
+// vendored files of this list. Untracked files that git ignores are skipped as well (`gitIgnored` below), and every
+// other tracked file is formatted.
 // `LICENSES` holds the verbatim licence texts, `config/vale/styles/Google` the byte for byte copy of a vendored Vale
 // style (config/vale/README.md) and `config/json-schemas/claude-code-settings.json` the byte for byte copy of the
 // SchemaStore schema that its pin file records, so a formatter must never touch any of them.

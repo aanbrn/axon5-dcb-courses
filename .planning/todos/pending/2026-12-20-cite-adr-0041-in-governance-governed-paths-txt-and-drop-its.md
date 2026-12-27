@@ -7,7 +7,7 @@ files:
   - governance/governed-paths.txt:3-8
   - governance/governed-paths.txt:24-27
   - governance/governed-paths.txt:36-41
-  - governance/governed-paths.txt:220-224
+  - governance/governed-paths.txt:224-228
   - docs/adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md:51-61
 ---
 
