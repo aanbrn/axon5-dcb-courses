@@ -14,9 +14,9 @@ plugins { id("courses.test-suites") }
 // for its project scan, and the directories of `ExcludedDirectories`, so it never fingerprints the agent worktrees
 // under `.claude/`. The rules take their scripts from this tree too: the test JVM gets them through
 // `KotlinScriptArguments`, so the scripts that are scanned and the declared input cannot differ. The `.kt` files are
-// found by Konsist, which also looks into the gradle-profiler directories. The tree may leave those out because they
-// hold no source of the repository: git tracks nothing in them. A gap between the tree and the scans would serve a
-// cached green result after an edit that breaks a rule (T-vvk-03).
+// found by Konsist, which also looks into the gradle-profiler directories. The tree may leave those out because no
+// `.kt` file lies below a `src` directory there and git tracks nothing in them. A gap between the tree and the scans
+// would serve a cached green result after an edit that breaks a rule (T-vvk-03).
 //
 // `scannedDataFiles` holds what the rules read besides Kotlin files: the golden JSON of the events under
 // `backend/**/src/test/resources/golden` (the golden-file rule, D-23), and the Event Modeling pages, the catalogues and
