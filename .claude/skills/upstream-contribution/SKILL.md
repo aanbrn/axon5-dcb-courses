@@ -292,18 +292,19 @@ working directory and reads the upstream `.coderabbit.yaml` from the clone:
 
 ```bash
 CODERABBIT=$(MISE_ENV=upstream mise which coderabbit)
-"$CODERABBIT" --version
+CODERABBIT_CLI_DISABLE_AUTO_UPDATE=true "$CODERABBIT" --version
 cd <upstream clone>
 git fetch <upstream remote>
 MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
-"$CODERABBIT" review --committed --base-commit "$MERGE_BASE" --plain
+CODERABBIT_CLI_DISABLE_AUTO_UPDATE=true "$CODERABBIT" review --committed --base-commit "$MERGE_BASE" --plain
 ```
 
-- Compare the version that `"$CODERABBIT" --version` prints with the one in `mise.upstream.toml` before each run. On a
-  mismatch, the review does not run: `MISE_ENV=upstream mise install --force http:coderabbit` reinstalls the pin from the
-  checksum in `mise.upstream.lock`, and the check repeats. Check again after each run, because the replacement happens
-  during a run and takes effect on the next one. ADR-0030 (bullet The CodeRabbit CLI and its version) owns the rule and
-  its reason, including that the update command is never run.
+- Compare the version that the second command prints with the one in `mise.upstream.toml` before each run. On a
+  mismatch, the review does not run: `MISE_ENV=upstream mise install --force http:coderabbit` reinstalls the pin from
+  the checksum in `mise.upstream.lock`, and the check repeats. Check again after each run, because a release that ignores
+  the variable replaces itself during a run, which takes effect on the next one. ADR-0030 (bullet The CodeRabbit CLI and
+  its version) owns the rule and its reason, including why every call sets the variable and that the update command is
+  never run.
 - Sync the branch with the upstream default branch first, and pass no `--config` from this repository, so that the
   upstream configuration applies.
 - The command names the comparison point with `--base-commit`, because `--base` saves its branch as the
