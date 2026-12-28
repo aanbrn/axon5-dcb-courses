@@ -13,6 +13,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.kotest.matchers.types.shouldNotBeInstanceOf
 import java.time.Duration
 import java.util.SplittableRandom
@@ -39,6 +40,8 @@ import org.axonframework.messaging.commandhandling.GenericCommandMessage
 import org.axonframework.messaging.commandhandling.GenericCommandResultMessage
 import org.axonframework.messaging.core.MessageType
 import org.axonframework.messaging.core.QualifiedName
+import org.axonframework.messaging.core.retry.FilteringRetryPolicy
+import org.axonframework.messaging.core.retry.RetryPolicy
 import org.axonframework.messaging.core.unitofwork.ProcessingContext
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Tag
@@ -61,10 +64,14 @@ class ConflictRetryTest {
         executor.shutdownNow()
     }
 
-    private fun busFor(maxRetries: Int, bus: CommandBus): ConflictRetryingCommandBus {
-        val properties = ConflictRetryProperties(Duration.ofMillis(1), Duration.ofMillis(1), maxRetries)
-        return ConflictRetryingCommandBus(bus, conflictRetryPolicy(properties, SplittableRandom(SEED)), executor)
-    }
+    private fun policyOf(maxRetries: Int): RetryPolicy =
+        conflictRetryPolicy(
+            ConflictRetryProperties(Duration.ofMillis(1), Duration.ofMillis(1), maxRetries),
+            SplittableRandom(SEED),
+        )
+
+    private fun busFor(maxRetries: Int, bus: CommandBus): ConflictRetryingCommandBus =
+        ConflictRetryingCommandBus(bus, policyOf(maxRetries), executor)
 
     private fun failureOf(future: CompletableFuture<*>): Throwable =
         shouldThrow<ExecutionException> { future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS) }.cause.shouldNotBeNull()
@@ -166,6 +173,44 @@ class ConflictRetryTest {
         }
 
         failureOf(busFor(MAX_RETRIES, bus).dispatch(command, null)) shouldBe failure
+
+        bus.dispatches.get() shouldBe 2
+    }
+
+    @Test
+    fun `a wrapper with a cause is removed before the policy judges the failure`() {
+        val failure = IllegalStateException("not a conflict")
+        val bus = ScriptedBus { CompletableFuture.failedFuture(CompletionException(failure)) }
+        val judged = mutableListOf<Throwable>()
+        val policy =
+            FilteringRetryPolicy(policyOf(MAX_RETRIES)) {
+                judged += it
+                false
+            }
+
+        failureOf(ConflictRetryingCommandBus(bus, policy, executor).dispatch(command, null)) shouldBe failure
+
+        judged.single() shouldBeSameInstanceAs failure
+    }
+
+    @Test
+    fun `a wrapper without a cause reaches the caller as it is after a single dispatch`() {
+        val failure = CompletionException("not a conflict", null)
+        val bus = ScriptedBus { CompletableFuture.failedFuture(failure) }
+
+        failureOf(busFor(MAX_RETRIES, bus).dispatch(command, null)) shouldBeSameInstanceAs failure
+
+        bus.dispatches.get() shouldBe 1
+    }
+
+    @Test
+    fun `a wrapper without a cause that ends a retry reaches the caller as it is`() {
+        val failure = CompletionException("not a conflict", null)
+        val bus = ScriptedBus { dispatch ->
+            CompletableFuture.failedFuture(if (dispatch == 1) CompletionException(conflict()) else failure)
+        }
+
+        failureOf(busFor(MAX_RETRIES, bus).dispatch(command, null)) shouldBeSameInstanceAs failure
 
         bus.dispatches.get() shouldBe 2
     }

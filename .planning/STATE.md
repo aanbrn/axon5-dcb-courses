@@ -638,6 +638,8 @@ Recent decisions affecting current work:
 | 261227-tjk | Name the original failure in DecisionRecorded instead of the CompletionException that a composed future wraps around it | 2026-12-27 | 1ce1eca4 | .planning/quick/261227-tjk-the-diagnostics-event-decisionrecorded-names-the-failure-tha |
 | 261227-tjl | Fail the build when a value class without its own toString() is the type of an @EventTag property | 2026-12-27 | ab9a8403 | .planning/quick/261227-tjl-a-value-class-without-its-own-tostring-cannot-become-the-typ |
 | 261227-q0j | Split courses.root into one convention plugin per concern (formatting, diagrams, compose versions) and give the excluded-directory list of the build one owner | 2026-12-27 | 8eb94194 | [261227-q0j-split-courses-root-into-one-plugin-per-c](./quick/261227-q0j-split-courses-root-into-one-plugin-per-c/) |
+| 261227-w69 | Hand a failure that is a wrapper without a cause to the caller of a command instead of a NullPointerException | 2026-12-28 | 62ddfbd5 | .planning/quick/261227-w69-a-command-that-fails-with-a-wrapper-without-a-cause-reaches |
+| 261227-w6a | Give every element of a tagged collection of an event a tag of its own, as Axon's own resolver does | 2026-12-28 | 8b238d11 | .planning/quick/261227-w6a-every-element-of-a-tagged-collection-of-an-event-gets-a-tag |
 
 ## Deferred Items
 
