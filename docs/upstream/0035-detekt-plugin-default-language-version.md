@@ -660,9 +660,13 @@ nothing either.
 
 Before each of `6847b70bca`, `03063185d7` and `fa2317aa55`, the build of core and the CLI with all their tests,
 `buildHealth` and the detekt tasks of core passed on the branch, and so did those of the CLI, without `detektMain` for
-`03063185d7`, which changes no file of the CLI. The functional tests of the Gradle plugin, which run the detekt of the
-checkout, did not run locally for these three commits. The commits change only tests, which that detekt does not
-contain. The CI of the pull request ran them and passed on all three commits, each time in all 21 checks.
+`03063185d7`, which changes no file of the CLI. The other modules and the Gradle plugin, which `contribute-to-detekt`
+names for a change of core too, were left out before the publication.
+
+They ran on `fa2317aa55` right after it, without the build cache: the build and the detekt tasks of all modules, the
+build of the plugin with its functional tests, and the detekt of the checkout over the whole repository. All passed,
+with the 29 Android tests skipped as before. The CI of the pull request passed on all three commits, each time in all 21
+checks, but took the results of the plugin tests from its build cache.
 
 ### What the pull request waits for
 
