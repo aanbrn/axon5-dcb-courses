@@ -107,9 +107,9 @@ to its second Gradle command, and its last command, as well. While you write, th
 (cd detekt-sample-extensions && ./gradlew build)
 ```
 
-The first line fails when a generated configuration file is not committed. The second compiles the code snippets in the
-tests of the rule, which the other test runs do not. CI does that for all rules. The last one builds the sample rules
-that users copy.
+The first line fails when a generated configuration file is not committed. The second is for a change of a rule: it
+compiles the code snippets in the tests of the rule, which the other test runs do not. CI does that for all rules. The
+last one builds the sample rules that users copy.
 
 ### The two generators of the website, for a change of a rule, `CliArgs.kt`, `detekt-generator` or `website/scripts/`
 
