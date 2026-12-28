@@ -36,7 +36,7 @@ import org.axonframework.messaging.eventstreaming.Tag
  * resolver does, so the criteria of each course find an event that holds a `List<CourseId>`. An empty collection yields
  * no tag, and an inner collection is one element. Unlike Axon's resolver, this one does not expand a map, because no
  * event may hold one (D-20). Because this resolver boxes a value class first, the value class is judged by itself and
- * not by the value inside it, which is all that Axon's resolver sees: it is expanded only when it is an `Iterable`
+ * not by the value inside it, which is what Axon's resolver usually sees: it is expanded only when it is an `Iterable`
  * itself, and otherwise its own `toString()` is the tag.
  *
  * An empty `key` falls back to the property name, as Axon's resolver does.

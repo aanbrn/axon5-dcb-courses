@@ -105,11 +105,12 @@ With the new release, let `KotlinTagResolverTest` and `EventTagsTest` create the
 `KotlinTagResolver`, and run them. The tests of the TypeID tags pass with the upstream resolver, and both null tests
 must pass as well: the upstream resolver yields no tag for a tagged property whose value is null and for a nullable
 value-class property that holds null. A release whose resolver throws or emits a tag for either null case does not meet
-the removal criteria yet. The test `Axon's own resolver tags the raw UUID...` is no signal, because the opt-in resolver
-leaves `AnnotationBasedTagResolver` unchanged; it keeps passing and then shows why the upstream resolver is registered.
-Then register the upstream resolver in `CommandServiceConfigurationEnhancer`, delete `KotlinTagResolver`, both markers
-and the class pattern in `CoverageTiers`, and run `mise x -- ./gradlew :command-service:integrationTest`: the capture
-and conflict tests still see their events through criteria built from the TypeIDs.
+the removal criteria yet. The tests of a tagged collection must pass too. The test `Axon's own resolver tags the raw
+UUID...` is no signal, because the opt-in resolver leaves `AnnotationBasedTagResolver` unchanged; it keeps passing and
+then shows why the upstream resolver is registered. Then register the upstream resolver in
+`CommandServiceConfigurationEnhancer`, delete `KotlinTagResolver`, both markers and the class pattern in
+`CoverageTiers`, and run `mise x -- ./gradlew :command-service:integrationTest`: the capture and conflict tests still
+see their events through criteria built from the TypeIDs.
 
 ## Prior reports
 

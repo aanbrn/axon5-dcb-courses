@@ -90,7 +90,7 @@ class KotlinTagResolverTest {
     @Test
     fun `every element of a tagged collection gets a tag of its own, as Axon's own resolver tags it`() {
         val otherCourse = TestIds.courseId(3)
-        val message = event(TaggedCourses(listOf(course, otherCourse)))
+        val message = event(TaggedCourses(setOf(course, otherCourse)))
 
         val tags = resolver.resolve(message)
 
@@ -110,7 +110,7 @@ class KotlinTagResolverTest {
 
     @Test
     fun `an empty tagged collection yields no tag, as in Axon's own resolver`() {
-        val payload = TaggedCourses(emptyList())
+        val payload = TaggedCourses(emptySet())
         payload.courses.shouldBeEmpty()
         val message = event(payload)
 
@@ -150,4 +150,4 @@ private class OptionallyTagged(
     @EventTag(key = Tags.COURSE) val course: CourseId?,
 )
 
-private class TaggedCourses(@EventTag(key = Tags.COURSE) val courses: List<CourseId?>)
+private class TaggedCourses(@EventTag(key = Tags.COURSE) val courses: Collection<CourseId?>)
