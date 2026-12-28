@@ -156,7 +156,7 @@ knowledge.
 | simplify-code of `ericrisco/rsc-harness`                                         | MIT, 745 stars, last push 2026-12-19, commit `6e6b4c193053dcb6b933a66c8b86327e55c3ffcc`                                                   | `skills/simplify-code/SKILL.md` (6,115 bytes)                                         | A loop of bound, characterise, baseline, reduce, verify and explain, for behaviour-preserving simplification of a bounded scope.                                                                                                                                | A refactoring procedure for code that works, not a way to judge a decomposition. The repository is a harness with `scripts/`, `package.json` and a `manifest.json` around its skills.                                             | Reject                                                                                                                                      |
 
 The skills that raise design thinking are all in this group, and none of them covers low coupling and high cohesion as a
-review question with an owner: ADR-0029 and its four questions already own that for this project. What a candidate adds
+review question with an owner: ADR-0029 and its questions already own that for this project. What a candidate adds
 is the vocabulary and the procedures around it, the deletion test and the design-it-twice step, and the trials measure
 whether that changes a proposal.
 
@@ -228,13 +228,13 @@ row is wired. The size is what the skill adds to the forced read at every spawn 
 the agent. Reference files are read on demand and are not counted, and the plan checker has no `agent_skills` entry
 today.
 
-| Agent                            | Candidate skills                                                         | Forced read per spawn | Why this agent                                                                                          |
-| -------------------------------- | ------------------------------------------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------- |
-| `gsd-planner`                    | codebase-design (design it twice); the `jwilger` event-modeling skill    | 6.4 KB; 13.6 KB       | Plans fix the decomposition, and the failure that started the todo was a missing decomposition.         |
-| `gsd-phase-researcher`           | None new; at most the vocabulary of codebase-design                      | 0 to 6.4 KB           | It researches options, and the planner consumes its output.                                             |
-| `gsd-plan-checker`               | codebase-design (the deletion test)                                      | 6.4 KB                | It checks plans against the four questions of ADR-0029, and a model override already runs it on Sonnet. |
-| `gsd-code-reviewer`              | codebase-design (shallow module, seam, leaked detail)                    | 6.4 KB                | It reviews code, and it gets gradle-best-practices and the spike findings now.                          |
-| `gsd-code-fixer`, `gsd-executor` | receiving-code-review, only if the planted-claim trial changes behaviour | 6.2 KB                | They receive review findings and act on them.                                                           |
+| Agent                            | Candidate skills                                                         | Forced read per spawn | Why this agent                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------ | --------------------- | --------------------------------------------------------------------------------------------------------- |
+| `gsd-planner`                    | codebase-design (design it twice); the `jwilger` event-modeling skill    | 6.4 KB; 13.6 KB       | Plans fix the decomposition, and the failure that started the todo was a missing decomposition.           |
+| `gsd-phase-researcher`           | None new; at most the vocabulary of codebase-design                      | 0 to 6.4 KB           | It researches options, and the planner consumes its output.                                               |
+| `gsd-plan-checker`               | codebase-design (the deletion test)                                      | 6.4 KB                | It checks plans against the review questions of ADR-0029, and a model override already runs it on Sonnet. |
+| `gsd-code-reviewer`              | codebase-design (shallow module, seam, leaked detail)                    | 6.4 KB                | It reviews code, and it gets gradle-best-practices and the spike findings now.                            |
+| `gsd-code-fixer`, `gsd-executor` | receiving-code-review, only if the planted-claim trial changes behaviour | 6.2 KB                | They receive review findings and act on them.                                                             |
 
 The planner row alone adds 20 KB to every planner spawn, and the checker and the reviewer add 6.4 KB each, so 33 KB
 across the three agents. That is why the proposal leaves the researcher out unless a trial shows a gain.
@@ -373,8 +373,8 @@ found that the file declares `AttemptCounter`, a component of its own, so the fi
 evidence of this trial is weak, because the plan itself says it changes nothing in `AttemptCounter`, and the author may
 name a better plan.
 
-- **Arms:** baseline; codebase-design. The brief gives the four review questions of ADR-0029 in the words of the task
-  and no more.
+- **Arms:** baseline; codebase-design. The brief gives the review questions of ADR-0029 in the words of the task and
+  no more.
 - **Leak terms:** `T-83`, `audit`, `AttemptCounter.kt`, `failureType`.
 - **Checklist:** (1) names the file that declares two components; (2) says that its name states one of them; (3)
   proposes a file of its own for the second; (4) names the task of the plan that adds to that file; (5) gives one reason
@@ -603,7 +603,7 @@ instrument, uses it as it is.
 - [ADR-0004: GSD configuration](adr/0004-gsd-configuration.md): the `agent_skills` entries that the mapping above would
   have changed.
 - [ADR-0029: Low coupling and high cohesion for every artifact](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md):
-  the four questions that the track's structure candidates are compared against.
+  the review questions that the track's structure candidates are compared against.
 - [ADR-0043: Project skills until the plugin exists](adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md):
   the admission of a new project skill, which select-agent-skills and the C8 splits need.
 - [ADR-0044: Findings by meaning and clarity by the author](adr/0044-findings-by-meaning-and-clarity-by-the-author.md):

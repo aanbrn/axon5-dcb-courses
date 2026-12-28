@@ -8,7 +8,7 @@ description: What work in detekt/detekt needs on top of upstream-contribution, w
 This skill says how work in detekt/detekt is done. It adds what is particular to that repository to the
 `upstream-contribution` skill, which holds the steps for every upstream project, and ADR-0030 says when to load it.
 
-Last refresh: 2026-12-27, against `1a5118c95a4f49c9fac6976d0e236d4f4e6ae145` of `main` and the reviews up to that day.
+Last refresh: 2026-12-27, against `1a5118c95a4f49c9fac6976d0e236d4f4e6ae145` of `main`.
 
 ## Read the rules of the target first
 
@@ -56,19 +56,25 @@ first. Without `-PenablePTS=false`, Develocity predicts which tests the change n
 
 ```bash
 ./gradlew publishToMavenLocal
-./gradlew -pdetekt-gradle-plugin build -x detekt -PenablePTS=false -PwarningsAsErrors=true
+./gradlew -pdetekt-gradle-plugin cleanTest cleanFunctionalTest cleanFunctionalTestMinSupportedGradle \
+  build -x detekt --no-build-cache -PenablePTS=false -PwarningsAsErrors=true
 ./gradlew -pdetekt-gradle-plugin detektMain detektTest detektFunctionalTest detektFunctionalTestMinSupportedGradle \
   detektTestFixtures
 ./gradlew :detekt-gradle-plugin:buildHealth :detekt-gradle-plugin:dokkaGenerate
 ./gradlew :detekt-cli:runWithArgsFile
 ```
 
-Besides these commands, CI repeats the tests on other JDKs and on Windows and macOS, and runs the detekt tasks of every
-module with the changed plugin. The commands in `AGENTS.md` run none of the plugin's tests: the root `build` leaves the
-plugin out, and `detektFunctionalTest` analyses the functional tests without running them.
+Besides these commands, CI has test jobs for other JDKs and for Windows and macOS, and runs the detekt tasks of every
+module with the changed plugin. The test tasks of the plugin declare no input for the published detekt, so after a
+change of core Gradle takes their old results, as up to date or from the build cache. That is why the second command
+deletes these results and leaves the cache out, and why a green CI does not show that the tests ran: in
+[this job of detekt/detekt#9993](https://github.com/detekt/detekt/actions/runs/52199121428/job/161416545684) `test`,
+`functionalTest` and `functionalTestMinSupportedGradle` are `FROM-CACHE`. The commands in `AGENTS.md` run none of the
+plugin's tests: the root `build` leaves the plugin out, and `detektFunctionalTest` analyses the functional tests without
+running them.
 
 The first line publishes the detekt of the checkout, which the functional tests take from the local Maven repository.
-With an empty Gradle cache it took eight minutes, and the second line five. The last line runs the detekt of the
+With an empty Gradle cache it took eight minutes, and the second command five. The last line runs the detekt of the
 checkout over the whole repository with the rules of `config/detekt/detekt.yml`, which the detekt tasks of the plugin do
 not use.
 
@@ -83,8 +89,8 @@ not run.
 ./gradlew buildHealth
 ```
 
-These lines leave the plugin out, but its functional tests run the detekt of the checkout. So run the first two lines
-and the last one of the block above as well. While you write, this runs one test class:
+These lines leave the plugin out, but its functional tests run the detekt of the checkout. So run the first two
+commands and the last one of the block above as well. While you write, this runs one test class:
 `./gradlew :<module>:test --tests '*<class>*' -PenablePTS=false`, with `detekt-core` or `detekt-cli` as the module.
 
 ### The documentation
@@ -198,7 +204,7 @@ folders and the `sidebar_position` of each page, so a new page needs no change o
 
 ## What the maintainers keep asking for
 
-3flex, cortinico, BraisGabin and schalkms review the pull requests.
+3flex, cortinico, BraisGabin and schalkms review the pull requests. Their reviews were read up to 2026-12-27.
 
 ### The code
 
@@ -230,6 +236,13 @@ folders and the `sidebar_position` of each page, so a new page needs no change o
   ([detekt/detekt#9300](https://github.com/detekt/detekt/pull/9300#pullrequestreview-4217781682)). But a promise about
   what detekt does when it runs gets a functional test: "There's no functional test checking that this results in
   expected behaviour" ([detekt/detekt#9993](https://github.com/detekt/detekt/pull/9993#discussion_r5066021657)).
+- **Put a test into the module of the code that it checks, and into the spec that is there for it.** "the
+  detekt-gradle-plugin shouldn't be testing something that belongs in UnreachableCodeSpec", as a contributor put it
+  ([detekt/detekt#9911](https://github.com/detekt/detekt/pull/9911#discussion_r4723584684)). "Can you instead move those
+  tests to be inside" `SuppressionsSpec.kt`, a maintainer asked
+  ([detekt/detekt#10013](https://github.com/detekt/detekt/pull/10013#discussion_r5050065856)). So the test of a change
+  in `Lifecycle.kt` of `detekt-core` stands in `detekt-core` too, also when the command line shows the result
+  ([detekt/detekt#8560](https://github.com/detekt/detekt/pull/8560)).
 - **Check in a test that the run it makes succeeds.** "Please add assertions for each task execution that checks that
   the build is successful"
   ([detekt/detekt#7535](https://github.com/detekt/detekt/pull/7535#pullrequestreview-2235064265)). In core that is

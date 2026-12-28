@@ -9,7 +9,7 @@ This skill says how work in open-gsd/gsd-core, the repository of GSD, is done. I
 repository to the `upstream-contribution` skill, which holds the steps for every upstream project, and ADR-0030 says
 when to load it.
 
-Last refresh: 2026-12-27, against `c8727bc0c710ec4b194f6dbf1151afdfded70921` of `next` and the reviews up to 2026-12-27.
+Last refresh: 2026-12-27, against `c8727bc0c710ec4b194f6dbf1151afdfded70921` of `next`.
 
 ## The gates that decide the order of the work
 
@@ -234,7 +234,7 @@ explanation. Practice adds:
 
 ## What the maintainer keeps asking for
 
-trek-e reviews the pull requests, and the findings stand in the body of each review.
+trek-e reviews the pull requests, and the findings stand in the body of each review. They were read up to 2026-12-27.
 
 - **Bring every text up to the last commit.** That is the pull request body, the changeset, the documentation with its
   translations, the entry of `CONTEXT.md` that the change makes wrong, and the comments near the change. "the PR body
@@ -246,6 +246,12 @@ trek-e reviews the pull requests, and the findings stand in the body of each rev
   ([open-gsd/gsd-core#7103](https://github.com/open-gsd/gsd-core/pull/7103#pullrequestreview-6286092738)). "copies
   `loadReleaseMapFile`"
   ([open-gsd/gsd-core#7213](https://github.com/open-gsd/gsd-core/pull/7213#pullrequestreview-6362961597)).
+- **Put code into the module that owns its subject, and a test into the file that its suite asks for.** `CONTEXT.md`,
+  section "Glossary — Domain modules and seams", says what each module owns, and a new module gets an entry there
+  (`docs/contributor-standards.md`, section "CONTEXT.md"). `docs/TESTING-SUITES.md`, sections "How to place a new test"
+  and "Regression tests", and `TESTING-STANDARDS.md`, section "In-process CLI tests: the rules", decide the file of a
+  test. On tests that start a real shell: "they belong in `tests/gsd-quick-batch-modes.process.test.cjs`"
+  ([open-gsd/gsd-core#6653](https://github.com/open-gsd/gsd-core/pull/6653#pullrequestreview-6052268279)).
 - **Write tests that can fail, and mark those that pass on the base with `(control)`.** "the new blocked-section test
   cannot fail"
   ([open-gsd/gsd-core#6246](https://github.com/open-gsd/gsd-core/pull/6246#pullrequestreview-6478658747)). "some rows
