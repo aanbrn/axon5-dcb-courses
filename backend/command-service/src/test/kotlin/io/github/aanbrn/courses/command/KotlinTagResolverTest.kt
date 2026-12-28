@@ -110,7 +110,9 @@ class KotlinTagResolverTest {
 
     @Test
     fun `an empty tagged collection yields no tag, as in Axon's own resolver`() {
-        val message = event(TaggedCourses(emptyList()))
+        val payload = TaggedCourses(emptyList())
+        payload.courses.shouldBeEmpty()
+        val message = event(payload)
 
         val tags = resolver.resolve(message)
 
