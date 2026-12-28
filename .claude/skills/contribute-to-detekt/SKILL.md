@@ -99,6 +99,18 @@ These lines leave the plugin out, but its functional tests run the detekt of the
 to its second Gradle command, and its last command, as well. While you write, this runs one test class:
 `./gradlew :<module>:test --tests '*<class>*' -PenablePTS=false`, with `detekt-core` or `detekt-cli` as the module.
 
+### Coverage, for a change of code or tests
+
+```bash
+./gradlew jacocoMergedTestReport jacocoMergedFunctionalTestReport -PenablePTS=false
+python3 -I <directory of the script>/uncovered.py "$(git merge-base HEAD <upstream remote>/main)" \
+  code-coverage-report/build/reports/jacoco/*/*.xml
+```
+
+`uncovered.py` is the script of `upstream-contribution`, section "Checks before every push and every text". The reports
+take the results of the test runs above and run the tests that are missing. CI sends the same two reports to Codecov,
+which asks for 80 % of the added lines (`.codecov.yml`).
+
 ### The documentation
 
 ```bash

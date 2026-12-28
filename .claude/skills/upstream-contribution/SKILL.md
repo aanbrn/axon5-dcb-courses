@@ -116,8 +116,11 @@ repositories share their rules and maintainers. Add it with the `add-project-ski
 
 - where the rules of the target are, its CLA or DCO included, and that they win on the terms of ADR-0030;
 - the official agent guidance of the project, if there is any, reviewed under ADR-0014 before it is used;
-- the commands of the checks of the project, each run once before it is written down, and the path of the inspection
-  profile that the project commits for IntelliJ IDEA, if there is one;
+- the commands of the checks of the project, each run once before it is written down: every check of its CI that can run
+  on the author's machine, in the way CI runs it, the coverage included if the project measures it. The section names
+  each check of the CI that cannot run there, with the reason. Otherwise the pull request finds the failure, and every
+  failed run and every correcting commit is noise for its reviewers;
+- the path of the inspection profile that the project commits for IntelliJ IDEA, if there is one;
 - how people write there, in a section of that name;
 - where code, tests and texts go there, when a review or a rule of the project says something particular about it;
 - its reviewers, each by name with the day up to which their reviews were read, also when these prove nothing, and the
@@ -197,12 +200,8 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
 4. **Code style.** Run the style checks of the skill of the project on the changed files. Judge only the lines the
    change adds, and never reformat untouched legacy formatting. Then compare what the patch writes into the files with
    the examples, as the first point of "Writing the text" says.
-5. **Inspection.** Run Qodana JVM Community in diff mode (`--diff-start=<merge base>`) with the inspection profile that
-   the upstream project commits for IntelliJ IDEA, passed with `--profile-path`; the skill of the project names its
-   path. Run it on a separate `git worktree` of the fork, because diff mode checks out the base commit, and mount the git
-   directory of the repository into the container so that the worktree resolves. Plant a probe, an unused private
-   function in a test class, and count the result only when the run reports it. Test fixtures that only reflection reads
-   are accepted only by the author's decision. Reason: ADR-0030 (part Pull requests).
+5. **Inspection.** Run Qodana as the section "Inspection of a patch" says. Test fixtures that only reflection reads are
+   accepted only by the author's decision. Reason: ADR-0030 (part Pull requests).
 6. **Review rounds.** Each round is the fresh-agent review of the `independent-reviews` skill. Repeat the rounds until
    none finds a major defect, and close them with a control review of the whole branch. While the branch is unpublished,
    fold each fix into the commit that introduced the code, with a test that fails without the fix. When the rounds keep
@@ -237,6 +236,42 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
   no new round starts, and the author decides which open findings are fixed and which become caveats in the text. A fix
   and a caveat both change what goes out, so its set runs once more, the reviews included, and the author decides on
   what they still find. Reason: the UP-0004 endgame of 2026-12-04.
+
+## Inspection of a patch
+
+Qodana JVM Community inspects only what the patch changes, with the inspection profile that the upstream project commits
+for IntelliJ IDEA. The skill of the project names the path of the profile and what the project needs besides. Look there
+and into the records before you change anything about a run that fails.
+
+Prepare a copy of the clone. It lies under the home directory, because colima shares only that with the containers:
+
+```bash
+IMAGE=$(sed -n 's/^linter: //p' qodana.yaml) # in this repository
+cd <clone>
+RUN=<directory under the home directory>
+GIT_DIR_OF_CLONE=$(git rev-parse --path-format=absolute --git-common-dir)
+BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
+mkdir -p "$RUN/cache" "$RUN/results"
+git worktree add --detach "$RUN/project" HEAD
+```
+
+Commit a probe in the copy, an unused private function in a test class that the patch changes. Then run:
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" \
+  --volume "$RUN/project:/data/project" --volume "$GIT_DIR_OF_CLONE:$GIT_DIR_OF_CLONE" \
+  --volume "$RUN/cache:/data/cache" --volume "$RUN/results:/data/results" \
+  "$IMAGE" scan --profile-path "/data/project/<profile>" --diff-start="$BASE" --print-problems \
+  --property=idea.headless.enable.statistics=false >"$RUN/qodana.log" 2>&1
+```
+
+- The run counts only when it reports the probe. "Nothing to analyse" with exit status 0 is no result.
+- Qodana checks out the base in the copy. So before another run check out the commit with the probe again, and never take
+  the `HEAD` of the copy for the patch.
+- The first run finds the JDK of the project and keeps it in the cache, so keep the cache for the next run.
+- Never stop a run on its way, because that breaks the cache and the next import hangs. When it happened, move `263`,
+  `config`, `idea` and `.idea` out of `$RUN/cache` and keep `.m2`. `263` is the build of the IDE, so the number changes
+  with the image. Reason: UP-0020, 2026-12-24, and the runs for AxonIQ/AxonFramework#5338 on 2026-12-28.
 
 ## Local CodeRabbit review
 
@@ -283,11 +318,11 @@ MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
 This is the fixed list of ADR-0030 (part The approval gate, bullet Every check first). A push runs the set of every kind
 that it changes:
 
-| What changes                                  | Independent reviews                       | Other checks                          |
-| --------------------------------------------- | ----------------------------------------- | ------------------------------------- |
-| Code or tests, the build and its settings     | Fact pass, Codex, reader pass, CodeRabbit | Section Checks, inspection, reviewers |
-| Documentation                                 | Fact pass, Codex, reader pass, CodeRabbit | Section Checks, reviewers             |
-| A description, a reply or another posted text | Fact pass, Codex, reader pass             | Repeated search, reviewers            |
+| What changes                                  | Independent reviews                       | Other checks                                    |
+| --------------------------------------------- | ----------------------------------------- | ----------------------------------------------- |
+| Code or tests, the build and its settings     | Fact pass, Codex, reader pass, CodeRabbit | Section Checks, coverage, inspection, reviewers |
+| Documentation                                 | Fact pass, Codex, reader pass, CodeRabbit | Section Checks, reviewers                       |
+| A description, a reply or another posted text | Fact pass, Codex, reader pass             | Repeated search, reviewers                      |
 
 - **Fact pass, Codex and reader pass** follow the `independent-reviews` skill. In a patch the reader pass reads the
   texts: the comments, the documentation and the commit messages.
@@ -295,17 +330,53 @@ that it changes:
 - **Section Checks** is the one in the skill of the project. Run every command of each block whose heading fits the
   change, and those commands of other blocks that the fitting one names. When you are not sure that a heading fits, it
   does. Only a block that its heading calls "while you write" is no check.
-- **Inspection** is step 5 of "Pull request steps", where the project commits a profile for it.
+- **Coverage** runs where the project measures it, with the commands of its skill. Every added line of code that no test
+  runs, or only in part, gets a test, or the approval message names it with the reason. The percentage that the project
+  asks for is not enough, because it can hide the one line that matters. A covered line is only a line that ran: whether
+  a test fails without it is a question of its own.
+- **Inspection** is the section "Inspection of a patch", where the project commits a profile for it.
 - **Reviewers**, for a pull request: compare the change with what the skill of the project says that they ask for, and
   name each place that differs. After a further commit compare only its lines, and read no review again.
 - **Repeated search** is the one of "Before drafting".
+
+For a project that measures with JaCoCo, this prints the added lines that no test runs in full. Its arguments are the
+merge base and the XML reports:
+
+```python
+import re, subprocess, sys
+import xml.etree.ElementTree as ET
+
+added, seen, covered, file = {}, set(), set(), ""
+for line in subprocess.check_output(["git", "diff", "--no-prefix", "-U0", sys.argv[1]], text=True).splitlines():
+    if line.startswith("+++ "):
+        file = line[4:]
+    elif hunk := re.match(r"@@ \S+ \+(\d+)(?:,(\d+))?", line):
+        added.setdefault(file, set()).update(range(int(hunk[1]), int(hunk[1]) + int(hunk[2] or 1)))
+for report in sys.argv[2:]:
+    for package in ET.parse(report).iter("package"):
+        for source in package.iter("sourcefile"):
+            for path in added:
+                if path.endswith(f"/{package.get('name')}/{source.get('name')}"):
+                    for row in source.iter("line"):
+                        at = (path, int(row.get("nr")))
+                        if at[1] in added[path]:
+                            seen.add(at)
+                            if row.get("mi") == "0" and row.get("mb") == "0":
+                                covered.add(at)
+print(len(seen), "added lines measured")
+for path, number in sorted(seen - covered):
+    print(f"{path}:{number}")
+```
+
+When it measures no line although the patch adds code, the report is of another module or empty.
 
 A result holds for one commit or one text. A rebase or a sync makes every commit new, so even a push that does nothing
 else runs the set of every kind in the patch. A set has passed when every command has passed and every finding is
 answered as ADR-0030 says (part Reviews), without a change of the commit or the text.
 
-What can pass only after the publication runs then, and the publication plan names it: the CI of the project, a check
-that needs the number of the pull request, and a block that its heading puts after a push. It replaces no check of the
+What can pass only after the publication runs then, and the publication plan names it: the checks of the CI that the
+skill of the project says cannot run here, a check that needs the number of the pull request, and a block that its
+heading puts after a push. It replaces no check of the
 list. A green CI does not even show that a check ran, because its result can come from a cache.
 
 When a check or a part of it cannot run or seems unnecessary, ask the author to waive it, in a message of its own before

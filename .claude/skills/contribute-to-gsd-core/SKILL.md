@@ -152,6 +152,19 @@ before the container:
 npm run build:lib && GSD_EMITTED_BASE="$BASE" node --test tests/emitted-attribution.test.cjs
 ```
 
+### Coverage, for a change of code or tests
+
+```bash
+npm run build:lib
+npx c8 --reporter lcovonly --reports-dir "$WORK/lcov" --temp-directory "$WORK/c8" \
+  --include 'gsd-core/bin/lib/<module>.cjs' node --test tests/<file>.test.cjs
+awk -F'[:,]' '/^SF/ {file = $2} /^DA/ && $3 == 0 {print file ":" $2}' "$WORK/lcov/lcov.info"
+```
+
+Give it every test file that covers the module. It prints the lines of the compiled module that no test runs, so look
+for those of the change among them. CI measures all of `gsd-core/bin/lib` at once and asks for 70 % of the lines and
+60 % of the branches (`test:coverage:report` in `package.json`).
+
 ### The open pull request, after every push and every edit of its body
 
 ```bash

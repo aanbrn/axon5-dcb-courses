@@ -117,6 +117,9 @@ Practice adds:
   `AnnotationBasedTagResolver` the only one stands where the name does not tell the rule, "Return the given {@code
   member}'s name.", and explains what is stripped off
   ([`AnnotationBasedTagResolver.java`](https://github.com/AxonIQ/AxonFramework/blob/8f1497e83b3a1419d26878fb749f31700563121b/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L211-L229)).
+- **The members of a class stand in the order of `axon_code_style.xml`:** fields, constructors, static methods, other
+  methods, and nested types last. The visibility of a method plays no role. Nothing enforces the order, and public static
+  factories mostly stand before the overriding methods (in 71 of 79 classes on 2026-12-28).
 - **A comment in a method says why, without the number of an issue.** "Readers are bounded by this position, so they see
   either none of the batch or all of it, never a prefix."
   ([`InMemoryEventStorageEngine.java`](https://github.com/AxonIQ/AxonFramework/blob/8f1497e83b3a1419d26878fb749f31700563121b/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/inmemory/InMemoryEventStorageEngine.java#L161-L162)).
@@ -230,6 +233,18 @@ does not find the classes of the module itself.
 
 Keep `-am`. Without it the sibling modules come from the local Maven repository, perhaps built from another branch.
 
+### Coverage, for a change of code or tests
+
+```bash
+./mvnw -B -ntp -Dcoverage -pl <module> -am -Dtest='<package path>/**' -Dsurefire.failIfNoSpecifiedTests=false \
+  test org.jacoco:jacoco-maven-plugin:report -Djacoco.dataFile=target/jacoco-ut.exec
+python3 -I "$WORK/uncovered.py" "$BASE" $(find . -path '*/target/site/jacoco/jacoco.xml')
+```
+
+`uncovered.py` is the script of `upstream-contribution`, section "Checks before every push and every text". Only the
+profile `coverage` measures: without `-Dcoverage` the build replaces the setting that JaCoCo needs. CI does not measure,
+because its builds run with `-Djacoco.skip=true`.
+
 ### The guide, for a change of documentation
 
 ```bash
@@ -244,7 +259,26 @@ The verdict is the errors on the changed pages, not the exit status, which error
 
 ### Inspection
 
-The inspection step of `upstream-contribution` takes the profile `.idea/inspectionProfiles/Project_Default.xml`.
+`upstream-contribution`, section "Inspection of a patch", takes the profile
+`.idea/inspectionProfiles/Project_Default.xml`.
+
+With the Maven Wrapper 3.10.3 of `main` the run hangs in "Project configuration", because the IDEA 2026.3.1 in the image
+cannot import such a project ([IDEA-397101](https://youtrack.jetbrains.com/issue/IDEA-397101)). So the base and the
+patch both get Maven 3.10.2 in the copy, `$BASE` becomes the first of the two commits, and the probe goes into the
+second:
+
+```bash
+PATCH=$(git rev-parse HEAD) # in the clone
+cd "$RUN/project"
+git checkout --detach "$BASE"
+sed -i '' 's/3\.10\.3/3.10.2/g' .mvn/wrapper/maven-wrapper.properties
+git commit -am "Base with Maven 3.10.2"
+BASE=$(git rev-parse HEAD)
+git read-tree -u --reset "$PATCH"
+git checkout "$BASE" -- .mvn/wrapper/maven-wrapper.properties
+```
+
+Drop this workaround when the image in `qodana.yaml` holds IDEA 2026.3.2, which has the fix.
 
 ## What the maintainers keep asking for
 
