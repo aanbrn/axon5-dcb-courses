@@ -77,6 +77,10 @@ commit, a rebase and the edit of a description or a reply, whatever the size.
   decision of 2026-12-28). Why: on 2026-12-28 the commits `6847b70bca` and `03063185d7` of detekt/detekt#9993 (UP-0035)
   went out without the independent reviews. The first one only moved tests, and the reviews after the push found that
   the move had lost two checks.
+- **Manual review before the last run.** The author reviews a patch and its texts after the review rounds and before the
+  set runs on the final commit, and the set starts only when the author says that this review is finished (author
+  decision of 2026-12-28). Why: on AxonIQ/AxonFramework#5338 (UP-0001) every remark of the author led to a new commit
+  and a new run of the whole set, and the author had to wait for each of them.
 - **Self-contained.** Every text is self-contained for maintainers who do not know this repository, so it points at none
   of its internal documents, such as its records, ADRs or planning files.
 - **Verified.** Every statement in a text, whether an issue, a pull request, a comment or a forum post, is verified
@@ -347,5 +351,6 @@ reports once a record leaves `open` ([ADR-0013](0013-upstream-records-and-workar
   meanwhile. The steps are in the upstream-contribution skill.
 - Update of 2026-12-28 (quick task 261228-atk): the author decided on 2026-12-28 that the whole set of reviews and
   checks passes before every push and every published text, that only the author waives a check, that a finding is
-  declined only with a fact that can be checked, and that a change is compared with what its reviewers ask for. The list
+  declined only with a fact that can be checked, that a change is compared with what its reviewers ask for, and that the
+  author reviews a patch by hand before the last run of the set. The list
   and the steps are in the upstream-contribution skill.

@@ -209,10 +209,18 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
    contract of a fix, bullet Stop and ask about scope). Once the rounds have closed and the branch is synced, run the
    local CodeRabbit review (section "Local CodeRabbit review") and the Codex second opinion (the `independent-reviews`
    skill) together, and run CodeRabbit again after the fixes.
-7. **Final review.** Once the base and the sync are final, run the sets of the section "Checks before every push and
-   every text" on the commit and the text that go out. This time the fact pass also checks the code for regressions
-   after the rebase, and the pull request text against the code: every claim, table and behaviour list.
-8. **Publication.** Push, open the pull request and comment only after the author approved the final diff and text, and
+7. **Manual review.** Stop here and hand the change to the author, before anything that takes long runs again. Open the
+   whole diff in IntelliJ IDEA, with the pull request text and the commit messages beside the files, and say in the
+   message what changed, which findings you declined and what is still open. Collect the remarks of the author in the
+   working copy. After each one run only the quick checks that it touches, such as the tests of the class, the formatter
+   and the line length, and start no review and no full build. Go on only when the author says that the review is
+   finished. For a further commit to an open pull request this step comes in the same place.
+8. **Final review.** Once the author has finished, and the base and the sync are final, run the sets of the section
+   "Checks before every push and every text" on the commit and the text that go out. This time the fact pass also checks
+   the code for regressions after the rebase, and the pull request text against the code: every claim, table and
+   behaviour list. Collect all findings of the run before you change anything. When they change the commit or the text, show the author only that
+   difference, and run the set again after the answer.
+9. **Publication.** Push, open the pull request and comment only after the author approved the final diff and text, and
    end the text with the disclosure footer. The publication plan of "Approval and publication" lists the re-request of a
    review.
 
