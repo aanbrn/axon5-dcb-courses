@@ -328,7 +328,7 @@ a message. Two open pull requests touch the same file or its neighbour,
 
 ## Contract
 
-The contract of `d3b8221c8e`, published since 2026-12-27. The commits after it, up to the head `03063185d7` of
+The contract of `d3b8221c8e`, published since 2026-12-27. The commits after it, up to the head `fa2317aa55` of
 2026-12-28, only move and complete its tests. Core is `Lifecycle.analyze()` in `detekt-core` at `b8e3d96962`, the commit
 of `main` from which the branch starts.
 
@@ -570,7 +570,8 @@ change stands in the right places. The message does: core alone knows both the a
 and the CLI and the Gradle tasks both run it. The tests did not, because the maintainers test a change of `Lifecycle.kt`
 in `detekt-core`. The commit `6847b70bca` moved them into the new `LifecycleSpec` there. The move lost two checks, which
 `03063185d7` brought back the same day: that the analysis ends without an error, and the option `-language-version 2.3`
-in two arguments. The title, the body and the reply stayed as they were.
+in two arguments. `fa2317aa55` then made the test check the reason that the message gives. The title, the body and the
+reply stayed as they were.
 
 ### Reviews before the publication
 
@@ -599,17 +600,42 @@ After the last reader pass the author shortened the reply and approved every tex
 
 ### Reviews of the moved tests
 
-`6847b70bca` was published on 2026-12-28 without the reviews that ADR-0030 asks for. A fresh agent on Claude Opus and
-Codex read it right after that, and `03063185d7` closes what both found. The author saw its diff before the publication.
-Both found the place and the name of `LifecycleSpec` right, and neither had a HIGH finding.
+`6847b70bca` and `03063185d7` were published on 2026-12-28 without the reviews that ADR-0030 asks for before a
+publication, and the author was not told so. A fresh agent on Claude Opus and Codex then read each of them. `fa2317aa55`
+had both reviews before the author approved it. No review had a HIGH finding.
 
-- Opus and Codex, MEDIUM: a test that expects no output passes when the analysis fails. Fixed.
-- Opus and Codex, MEDIUM: the option in two arguments is no longer tested. Fixed.
-- Opus and Codex, LOW: no test of core runs without type resolution. Declined: a test in `RunnerSpec` fails when the
-  message appears there.
-- Codex, LOW: a test of the CLI that passes the versions on. Declined: `CliArgsSpec` tests how the CLI reads its
-  options.
-- Codex, LOW: other names, a nested group and a constant for the version. Declined as a matter of taste.
+On `6847b70bca`:
+
+- Opus and Codex, MEDIUM: a test that expects no output passes when the analysis fails. Fixed in `03063185d7`.
+- Opus and Codex, MEDIUM: the option in two arguments is no longer tested. Fixed in `03063185d7`.
+- Opus and Codex, LOW: no test of core runs without type resolution. Declined: `Default configuration without issues` in
+  `RunnerSpec` fails when the message appears there.
+- Codex, LOW: the tests that expect no output refuse any output, not only the message. Declined: `RunnerSpec` checks its
+  output with `isEmpty()` too.
+- Codex, LOW: the class name does not name the message. Declined: a spec there has the name of the class it tests, as
+  `DefaultConfigProviderSpec` beside it. In its review of `fa2317aa55`, Codex found the name right.
+- Codex, LOW: the API version stands in the test twice, as the input and in the expected text. Declined: it is an
+  example value, and later reviews of Codex found no copied knowledge.
+
+On `03063185d7`:
+
+- Codex, MEDIUM: the test passes when the message no longer says that no language version is set. Fixed in `fa2317aa55`.
+- Codex, MEDIUM: no test leaves out the API version. Declined: the condition reads only the language version and the
+  free compiler arguments.
+- Codex, MEDIUM, and Opus, LOW: no test shows that the CLI passes both forms of the option on. Declined: the pull
+  request changes no file of the CLI, and no test of `main` covers that either.
+- Opus, LOW: the parameter `languageVersion` holds a whole option and hides the property of the same name. Fixed in
+  `fa2317aa55`.
+
+On `fa2317aa55`:
+
+- Opus, LOW: the test passes without the advice in the message.
+- Codex, LOW: the test passes when any free compiler argument silences the message.
+
+A local commit closed these two. Codex then found that it had lost the case without free arguments, which is the usual
+one, so closing both takes one more test. Declined for that reason: 3flex asked for something much simpler here and
+removes tests that add little
+([detekt/detekt#9300](https://github.com/detekt/detekt/pull/9300#pullrequestreview-4217781682)).
 
 ### Checks
 
@@ -627,9 +653,10 @@ the `detektMainJvm` of modules with `kotlin("multiplatform")` print the message 
 `detekt` prints nothing. On Kotlin 2.4.21 with `languageVersion` set to 2.4, as the message advises, `detektMain` prints
 nothing either.
 
-Before `6847b70bca` and before `03063185d7`, the build of core and the CLI with all their tests, their detekt tasks and
-`buildHealth` passed on the branch. Each test fails when the part of the code that it covers is taken out or broken. The
-CI of the pull request passed on both commits, each time in all 21 checks.
+Before each of `6847b70bca`, `03063185d7` and `fa2317aa55`, the build of core and the CLI with all their tests, their
+detekt tasks and `buildHealth` passed on the branch. The functional tests of the Gradle plugin did not run for them,
+because the pull request changes no file of the plugin. The author agreed to that for `fa2317aa55`. The CI of the pull
+request passed on all three, each time in all 21 checks.
 
 ### What the pull request waits for
 

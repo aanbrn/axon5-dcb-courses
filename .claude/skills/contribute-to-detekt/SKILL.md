@@ -200,30 +200,51 @@ folders and the `sidebar_position` of each page, so a new page needs no change o
 
 3flex, cortinico, BraisGabin and schalkms review the pull requests.
 
+### The code
+
+- **Change no more than is needed, and take the simplest fix.** "I think this can be fixed with something much simpler."
+  ([detekt/detekt#9993](https://github.com/detekt/detekt/pull/9993#pullrequestreview-6339999915)). "we don't need to
+  make this change" ([detekt/detekt#9454](https://github.com/detekt/detekt/pull/9454#pullrequestreview-4608256611)).
 - **Write few comments in the code, and none that repeats it.** "Can we reduce the commentary in the comment?"
   ([detekt/detekt#9659](https://github.com/detekt/detekt/pull/9659#pullrequestreview-5013175740)). "Too much comments."
   ([detekt/detekt#9403](https://github.com/detekt/detekt/pull/9403#pullrequestreview-5049270858)). "clean up unnecessary
   comments, presumably made by AI"
   ([detekt/detekt#9869](https://github.com/detekt/detekt/pull/9869#pullrequestreview-5983452117)).
-- **Change no more than is needed, and take the simplest fix.** "I think this can be fixed with something much simpler."
-  ([detekt/detekt#9993](https://github.com/detekt/detekt/pull/9993#pullrequestreview-6339999915)). "we don't need to
-  make this change" ([detekt/detekt#9454](https://github.com/detekt/detekt/pull/9454#pullrequestreview-4608256611)).
+- **Name a thing for what it is, and the same everywhere.** "I was confused what it meant"
+  ([detekt/detekt#8421](https://github.com/detekt/detekt/pull/8421#discussion_r2262602819)). "would prefer the test
+  names are all using "Analysis API" consistently"
+  ([detekt/detekt#8421](https://github.com/detekt/detekt/pull/8421#discussion_r2262621124)).
 - **Let the Gradle plugin behave as the Kotlin compiler and its Gradle plugin do.** "Can you check the behaviour of the
   Kotlin compiler? I'd prefer to align to that."
   ([detekt/detekt#9626](https://github.com/detekt/detekt/pull/9626#pullrequestreview-4967415949)). "We shouldn't need
   any parameters to configure the detekt compilation task that doesn't exist on the Kotlin compilation task."
   ([detekt/detekt#9403](https://github.com/detekt/detekt/pull/9403#issuecomment-4704843091)).
+
+### The tests
+
 - **Add few tests, each of which fails without the fix.** "can you confirm that without the fix all of the new tests
   fail?" ([detekt/detekt#9364](https://github.com/detekt/detekt/pull/9364#pullrequestreview-4423976668)). "The
   implementation code is trivial and Gradle plugin functional tests are slow."
-  ([detekt/detekt#9946](https://github.com/detekt/detekt/pull/9946#issuecomment-7374891888)). But a promise about what
-  detekt does when it runs gets a functional test: "There's no functional test checking that this results in expected
-  behaviour" ([detekt/detekt#9993](https://github.com/detekt/detekt/pull/9993#discussion_r5066021657)).
+  ([detekt/detekt#9946](https://github.com/detekt/detekt/pull/9946#issuecomment-7374891888)). "We don't need tests for
+  such a trivial function"
+  ([detekt/detekt#9300](https://github.com/detekt/detekt/pull/9300#pullrequestreview-4217781682)). But a promise about
+  what detekt does when it runs gets a functional test: "There's no functional test checking that this results in
+  expected behaviour" ([detekt/detekt#9993](https://github.com/detekt/detekt/pull/9993#discussion_r5066021657)).
+- **Check in a test that the run it makes succeeds.** "Please add assertions for each task execution that checks that
+  the build is successful"
+  ([detekt/detekt#7535](https://github.com/detekt/detekt/pull/7535#pullrequestreview-2235064265)). In core that is
+  `error` of the result, because `AnalysisFacade.run()` returns a failure instead of throwing it.
+
+### The pull request and the documentation
+
 - **Keep a pull request to one concern.** "Can this be split please?"
   ([detekt/detekt#9672](https://github.com/detekt/detekt/pull/9672#pullrequestreview-5056678962)). "This is unrelated to
   this PR, please cleanup" ([detekt/detekt#9936](https://github.com/detekt/detekt/pull/9936#discussion_r4757952663)).
   That can hold for the documentation too: "make any documentation changes in a new PR"
   ([detekt/detekt#9993](https://github.com/detekt/detekt/pull/9993#discussion_r5066013387)).
+- **Test a claim before you write it.** "This "may not" should have been tested before submitting a PR to confirm, so it
+  could be turned into a "does not" instead."
+  ([detekt/detekt#8858](https://github.com/detekt/detekt/pull/8858#pullrequestreview-3470506127)).
 - **Note a breaking change in the migration guide.** "Can you also update the migration guide with a note about this
   please" ([detekt/detekt#9672](https://github.com/detekt/detekt/pull/9672#pullrequestreview-5055034413)). "let's
   document it in the migration guide"
