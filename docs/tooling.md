@@ -872,11 +872,9 @@ CLI command on this page runs through the `MISE_ENV=upstream mise x --` prefix.
 `MISE_ENV=upstream scripts/doctor.sh` checks the installation, and `MISE_ENV=upstream mise x -- coderabbit doctor`
 checks the CLI itself. Never run `coderabbit update`: it replaces the pinned binary with the latest release. The CLI
 prints a prompt to install CodeRabbit skills (`coderabbit skills`) and an update banner (`Run: coderabbit update`).
-Ignore both: the review uses the CLI alone (ADR-0030), and `coderabbit update` is never run. The CLI also replaces
-itself in place during a run, without that command, so the pin fixes the install and not the version that runs
-([UP-0025](upstream/0025-gsd-claude-md-auto-false-manual-edit.md),
-[UP-0024](upstream/0024-gsd-skill-description-folded-scalar.md)). The vendor's CLI reference names no setting that turns
-this off (read on 2026-12-08).
+Ignore both: the review uses the CLI alone (ADR-0030). Even without `coderabbit update`, a review replaces the pinned
+binary with a newer release, unless the automatic update is turned off. The author's agent turns it off for every review
+that it runs (ADR-0030).
 
 **Login.** Run `MISE_ENV=upstream mise x -- coderabbit auth login` and sign in through the browser. The CLI keeps the
 login on your machine, not in the repository; the CLI help and documentation do not name the location, so

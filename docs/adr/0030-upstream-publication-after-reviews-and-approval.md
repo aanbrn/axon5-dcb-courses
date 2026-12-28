@@ -167,12 +167,18 @@ texts went to the author.
 - **The CodeRabbit CLI and its version.** The CLI alone is used, without the Claude Code plugin and without an
   automatic fix loop, because each finding is triaged and its resolution recorded. The CLI is pinned, with checksums,
   in the opt-in mise environment `upstream` (`mise.upstream.toml`, selected with `MISE_ENV=upstream`), which CI and
-  other contributors never select, and its login stays in the home directory, never in the repository. The pin fixes
-  what is installed and not what runs, because the CLI replaces itself in place during a run. So
-  `coderabbit --version` is compared with the pin before each local review, and on a mismatch the review waits until
-  the pin is restored. `coderabbit update` is never run. Why: UP-0025 found that `coderabbit --version` printed 0.9.8 under the 0.9.7 pin on 2026-12-07, and UP-0024 had
-  recorded 0.9.7 for all seven of its runs, although the 0.9.8 binary was put in place at 15:46Z on 2026-12-06, as its
-  run 1 ended, so its runs 2 to 7 ran 0.9.8 (corrected on 2026-12-08).
+  other contributors never select, and its login stays in the home directory, never in the repository. The pin alone
+  fixes what is installed and not what runs, because the CLI by default replaces itself in place during a review. So
+  every call of the CLI for a local review sets `CODERABBIT_CLI_DISABLE_AUTO_UPDATE=true`, which turns this update off
+  (decided on 2026-12-28). Only the exact value `true` works, and `1` is ignored. CodeRabbit does not document the
+  variable, so a later release can drop it without notice. The version check therefore stays: `coderabbit --version` is
+  compared with the pin before each local review, and on a mismatch the review waits until the pin is restored.
+  `coderabbit update` is never run. Why: UP-0025 found that `coderabbit --version` printed 0.9.8 under the 0.9.7 pin on
+  2026-12-07, and UP-0024 had recorded 0.9.7 for all seven of its runs, although the 0.9.8 binary was put in place at
+  15:46Z on 2026-12-06, as its run 1 ended, so its runs 2 to 7 ran 0.9.8 (corrected on 2026-12-08). On 2026-12-28 a
+  review without the variable replaced 1.0.0 with 1.20261221.1, and a later one with it left 1.0.0 in place, although
+  1.20261221.1 was available. `coderabbit doctor` shows the difference: it prints "Auto-update is disabled" with the
+  variable and "Auto-update is eligible" without it.
 - **Local CodeRabbit findings.** Every finding of a local run is treated as a comment that CodeRabbit posts publicly.
   No finding is declined on the agent's own judgment ("by design", "out of scope", "per maintainer guidance" or an
   earlier decision). Each finding is fixed, or shown to the author with its trade-off before publication, and the
@@ -292,7 +298,8 @@ parity with the IDE (author decisions of 2026-12-08 and 2026-12-09).
   is asked to approve it.
 - Bad, because the CI can still fail on what did not run here, which costs a further commit.
 - Bad, because drafts and diffs go to OpenAI through the Codex CLI and to CodeRabbit, which uses no code for training.
-- Bad, because the CodeRabbit CLI replaces itself, so the version check before each run is a manual step.
+- Bad, because the variable that keeps the CodeRabbit CLI from replacing itself is undocumented, so the version check
+  before each run stays a manual step.
 - Bad, because publication needs the author, so a defect can wait unreported.
 
 ### Confirmation
@@ -360,3 +367,5 @@ reports once a record leaves `open` ([ADR-0013](0013-upstream-records-and-workar
   declined only with a fact that can be checked, that a change is compared with what its reviewers ask for, that the
   author reviews a patch by hand before the last run of the set, and that the rest of the CI of a project is not
   repeated here. The list and the steps are in the upstream-contribution skill.
+- Update of 2026-12-28 (quick task 261228-v78): a local review runs with the automatic update of the CodeRabbit CLI
+  turned off, and the version check stays. The command is in the upstream-contribution skill.
