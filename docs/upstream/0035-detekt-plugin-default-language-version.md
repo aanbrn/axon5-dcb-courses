@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/detekt/detekt/issues/9992", "https://github.com/detekt/detekt/pull/9993"]
 reported: "2026-12-14"
-updated: "2026-12-27"
+updated: "2026-12-28"
 ---
 
 # UP-0035: detekt's Gradle plugin analyses at detekt's own Kotlin version when the build sets none
@@ -328,8 +328,8 @@ a message. Two open pull requests touch the same file or its neighbour,
 
 ## Contract
 
-The contract of `d3b8221c8e`, the head of the pull request since 2026-12-27. Core is `Lifecycle.analyze()` in
-`detekt-core` at `b8e3d96962`, the commit of `main` from which the branch starts.
+The contract of `d3b8221c8e` of 2026-12-27, which `6847b70bca` left as it is on 2026-12-28. Core is
+`Lifecycle.analyze()` in `detekt-core` at `b8e3d96962`, the commit of `main` from which the branch starts.
 
 - **Difference from core.** When detekt runs with type resolution (`--analysis-mode full`) and gets no language version,
   it prints the language version and the API version that it uses, and how to set another one. A language version counts
@@ -359,7 +359,8 @@ Run on 2026-12-27 with CLI 1.0.0, the pinned version, on `51e40c61dc`, the first
 `b8e3d969625fd8c93e67593cda86578e8a1d68e2`. The CLI said that the repository is not connected to an organization of the
 account and used the free allowance. It had no findings.
 
-ADR-0030 asks for no run, because detekt does not use CodeRabbit (checked on 2026-12-14), and `d3b8221c8e` had none.
+ADR-0030 asks for no run, because detekt does not use CodeRabbit (checked on 2026-12-14), and the commits since
+`d3b8221c8e` had none.
 
 ## Upstream issue draft
 
@@ -516,11 +517,12 @@ the maintainer `3flex`.
 - **2026-12-27, `603a0f65f7`.** `3flex` had pointed to the fixes of Kotlin 2.5.20 on 2026-12-26 and offered two ways: to
   document the gap or to behave as those fixes
   ([review](https://github.com/detekt/detekt/pull/9993#pullrequestreview-6517380050)). The author kept the fix in the
-  code, "so that users need not configure anything". The default followed `compilerVersion`, and the migration guide
-  said what to set on Kotlin 2.1 ([reply](https://github.com/detekt/detekt/pull/9993#issuecomment-8116720806)). Codex,
-  two reader passes and the local CodeRabbit review had read earlier forms of it, with a longer body and reply. The
-  author rejected those two texts, because they were not in the style of the project, and approved shorter ones. The
-  code and the guide text that the open findings were about are gone.
+  code, so that nobody before Kotlin 2.5.20 has to set the versions by hand. The default followed `compilerVersion`, and
+  the migration guide said what to set on Kotlin 2.1
+  ([reply](https://github.com/detekt/detekt/pull/9993#issuecomment-8116720806)). Codex, two reader passes and the local
+  CodeRabbit review had read earlier forms of it, with a longer body and reply. The author rejected those two texts,
+  because they were not in the style of the project, and approved shorter ones. The code and the guide text that the
+  open findings were about are gone.
 
 The versions before `603a0f65f7`, with their contract, texts, reviews and checks, are told in full in this record as it
 stood at the commit `5b00b6ca` of this repository.
@@ -539,11 +541,17 @@ The author decided on the same day to follow the proposal, to warn only with typ
 commit on top of the earlier ones instead of rewriting the branch. `d3b8221c8e` is that commit:
 
 - **Code.** `Lifecycle.kt` in `detekt-core` prints the message right before detekt looks for compiler errors.
-- **Tests.** Two in `RunnerSpec` of `detekt-cli`: a run with type resolution and without a language version names the
-  versions it uses, and a run with a language version prints nothing, for each way to set one. An older test of the same
-  class expects no output from a run without type resolution.
+- **Tests.** They run detekt with type resolution: without a language version it names the versions it uses, and with
+  one it prints nothing, for each way to set one. An older test in `RunnerSpec` of `detekt-cli` expects no output from a
+  run without type resolution.
 - **Nothing else.** The commit takes back what the earlier ones changed in the Gradle plugin and its tests, the build
-  files and the migration guide, so the pull request changes only the two files named above.
+  files and the migration guide, so the pull request changes only `Lifecycle.kt` and the file of the tests.
+
+`d3b8221c8e` put the tests into `RunnerSpec`, away from the code they test. On 2026-12-28 the author asked whether the
+change stands in the right places. The message does: core alone knows both the analysis mode and the versions in effect,
+and the CLI and the Gradle tasks both run it. The tests did not, because the maintainers test a change of `Lifecycle.kt`
+in `detekt-core`. The commit `6847b70bca` moved them into the new `LifecycleSpec` there, as three tests. The title, the
+body and the reply stayed as they were.
 
 It goes less far than the proposal, and the boundary of the contract gives the reasons. The title and the body above
 were published on 2026-12-27 together with
@@ -590,8 +598,9 @@ After the last reader pass the author shortened the reply and approved every tex
 ### Checks
 
 Before the publication, on the merge of `873aab2279` with the `main` of that day (`1a5118c95a`): `./gradlew build`, the
-detekt tasks of all modules, `buildHealth` and the build of the Gradle plugin with its functional tests passed, with JDK 21. The Android tests were skipped, because no Android SDK is installed. The first new test fails without the message,
-and the second when detekt does not look for a language version that is set.
+detekt tasks of all modules, `buildHealth` and the build of the Gradle plugin with its functional tests passed, with
+JDK 21. The Android tests were skipped, because no Android SDK is installed. The first new test fails without the
+message, and the second when detekt does not look for a language version that is set.
 
 `d3b8221c8e` replaced that commit before the publication. It differs only in how the source builds the string of the
 message and in the names of the tests, so only the tests of core and the CLI and their detekt tasks ran again. The CI of
@@ -601,6 +610,10 @@ Small Gradle builds of two modules ran the detekt of that merge. On Kotlin 2.5.0
 the `detektMainJvm` of modules with `kotlin("multiplatform")` print the message once for each module, and the plain
 `detekt` prints nothing. On Kotlin 2.4.21 with `languageVersion` set to 2.4, as the message advises, `detektMain` prints
 nothing either.
+
+Before `6847b70bca`, the build of core and the CLI with all their tests, their detekt tasks and `buildHealth` passed on
+the branch. Each of the three tests fails when its part of the message code is taken out. The CI of the pull request
+passed on it in all 21 checks.
 
 ### What the pull request waits for
 

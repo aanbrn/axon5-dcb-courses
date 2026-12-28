@@ -85,7 +85,7 @@ not run.
 
 These lines leave the plugin out, but its functional tests run the detekt of the checkout. So run the first two lines
 and the last one of the block above as well. While you write, this runs one test class:
-`./gradlew :detekt-cli:test --tests '*<class>*' -PenablePTS=false`.
+`./gradlew :<module>:test --tests '*<class>*' -PenablePTS=false`, with `detekt-core` or `detekt-cli` as the module.
 
 ### The documentation
 
@@ -236,11 +236,11 @@ folders and the `sidebar_position` of each page, so a new page needs no change o
 ## Update a pull request after a review
 
 Answer a review with a new commit, also when the approach changes, and change the title and the description with it.
-That is what authors do there. Of the 49 pull requests that were merged from 2026-12-07 to 2026-12-27 after the review
-of a maintainer, 9 got new commits and no force-push after the first such review, as in
-[detekt/detekt#9983](https://github.com/detekt/detekt/pull/9983). In 13 others the branch was force-pushed after that
-review, but in only one of them by the author. The extra commits do not stay, because detekt merges a pull request as
-one commit under its title.
+That is what authors do there. Of the 49 pull requests of people, those of bots left out, that were merged from
+2026-12-07 to 2026-12-27 after the review of a maintainer, 9 got new commits and no force-push after the first such
+review, as in [detekt/detekt#9983](https://github.com/detekt/detekt/pull/9983). In 13 others the branch was force-pushed
+after that review, but in only one of them by the author. The extra commits do not stay, because they become one at the
+merge.
 
 ## Never touch
 
