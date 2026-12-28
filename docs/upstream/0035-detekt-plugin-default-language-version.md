@@ -328,8 +328,9 @@ a message. Two open pull requests touch the same file or its neighbour,
 
 ## Contract
 
-The contract of `d3b8221c8e` of 2026-12-27, which `6847b70bca` left as it is on 2026-12-28. Core is
-`Lifecycle.analyze()` in `detekt-core` at `b8e3d96962`, the commit of `main` from which the branch starts.
+The contract of `d3b8221c8e`, published since 2026-12-27. The commits after it, up to the head `03063185d7` of
+2026-12-28, only move and complete its tests. Core is `Lifecycle.analyze()` in `detekt-core` at `b8e3d96962`, the commit
+of `main` from which the branch starts.
 
 - **Difference from core.** When detekt runs with type resolution (`--analysis-mode full`) and gets no language version,
   it prints the language version and the API version that it uses, and how to set another one. A language version counts
@@ -359,8 +360,8 @@ Run on 2026-12-27 with CLI 1.0.0, the pinned version, on `51e40c61dc`, the first
 `b8e3d969625fd8c93e67593cda86578e8a1d68e2`. The CLI said that the repository is not connected to an organization of the
 account and used the free allowance. It had no findings.
 
-ADR-0030 asks for no run, because detekt does not use CodeRabbit (checked on 2026-12-14), and the commits since
-`d3b8221c8e` had none.
+ADR-0030 asks for no run, because detekt does not use CodeRabbit (checked on 2026-12-14), and neither `d3b8221c8e` nor
+the commits after it had one.
 
 ## Upstream issue draft
 
@@ -547,12 +548,6 @@ commit on top of the earlier ones instead of rewriting the branch. `d3b8221c8e` 
 - **Nothing else.** The commit takes back what the earlier ones changed in the Gradle plugin and its tests, the build
   files and the migration guide, so the pull request changes only `Lifecycle.kt` and the file of the tests.
 
-`d3b8221c8e` put the tests into `RunnerSpec`, away from the code they test. On 2026-12-28 the author asked whether the
-change stands in the right places. The message does: core alone knows both the analysis mode and the versions in effect,
-and the CLI and the Gradle tasks both run it. The tests did not, because the maintainers test a change of `Lifecycle.kt`
-in `detekt-core`. The commit `6847b70bca` moved them into the new `LifecycleSpec` there, as three tests. The title, the
-body and the reply stayed as they were.
-
 It goes less far than the proposal, and the boundary of the contract gives the reasons. The title and the body above
 were published on 2026-12-27 together with
 this [reply](https://github.com/detekt/detekt/pull/9993#issuecomment-8123879295):
@@ -569,6 +564,13 @@ _Prepared with an AI coding agent; I reviewed and approved the text before posti
 
 The two inline comments got no answer of their own, by the author's decision: the code and the text that they are about
 are gone, and the reply says so.
+
+`d3b8221c8e` put the tests into `RunnerSpec`, away from the code they test. On 2026-12-28 the author asked whether the
+change stands in the right places. The message does: core alone knows both the analysis mode and the versions in effect,
+and the CLI and the Gradle tasks both run it. The tests did not, because the maintainers test a change of `Lifecycle.kt`
+in `detekt-core`. The commit `6847b70bca` moved them into the new `LifecycleSpec` there. The move lost two checks, which
+`03063185d7` brought back the same day: that the analysis ends without an error, and the option `-language-version 2.3`
+in two arguments. The title, the body and the reply stayed as they were.
 
 ### Reviews before the publication
 
@@ -595,6 +597,20 @@ After the last reader pass the author shortened the reply and approved every tex
 | Readers: the reply and the answers repeated and did not connect with each other, and one promised more than the change does                                             | Not about the code | Fixed: one reply is left                                                                    |
 | Readers: the footer about the AI agent could go                                                                                                                         | Not about the code | Declined, because ADR-0030 requires it                                                      |
 
+### Reviews of the moved tests
+
+`6847b70bca` was published on 2026-12-28 without the reviews that ADR-0030 asks for. A fresh agent on Claude Opus and
+Codex read it right after that, and `03063185d7` closes what both found. The author saw its diff before the publication.
+Both found the place and the name of `LifecycleSpec` right, and neither had a HIGH finding.
+
+- Opus and Codex, MEDIUM: a test that expects no output passes when the analysis fails. Fixed.
+- Opus and Codex, MEDIUM: the option in two arguments is no longer tested. Fixed.
+- Opus and Codex, LOW: no test of core runs without type resolution. Declined: a test in `RunnerSpec` fails when the
+  message appears there.
+- Codex, LOW: a test of the CLI that passes the versions on. Declined: `CliArgsSpec` tests how the CLI reads its
+  options.
+- Codex, LOW: other names, a nested group and a constant for the version. Declined as a matter of taste.
+
 ### Checks
 
 Before the publication, on the merge of `873aab2279` with the `main` of that day (`1a5118c95a`): `./gradlew build`, the
@@ -611,9 +627,9 @@ the `detektMainJvm` of modules with `kotlin("multiplatform")` print the message 
 `detekt` prints nothing. On Kotlin 2.4.21 with `languageVersion` set to 2.4, as the message advises, `detektMain` prints
 nothing either.
 
-Before `6847b70bca`, the build of core and the CLI with all their tests, their detekt tasks and `buildHealth` passed on
-the branch. Each of the three tests fails when its part of the message code is taken out. The CI of the pull request
-passed on it in all 21 checks.
+Before `6847b70bca` and before `03063185d7`, the build of core and the CLI with all their tests, their detekt tasks and
+`buildHealth` passed on the branch. Each test fails when the part of the code that it covers is taken out or broken. The
+CI of the pull request passed on both commits, each time in all 21 checks.
 
 ### What the pull request waits for
 

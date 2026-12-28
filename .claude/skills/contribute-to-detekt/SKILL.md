@@ -236,8 +236,8 @@ folders and the `sidebar_position` of each page, so a new page needs no change o
 ## Update a pull request after a review
 
 Answer a review with a new commit, also when the approach changes, and change the title and the description with it.
-That is what authors do there. Of the 49 pull requests of people, those of bots left out, that were merged from
-2026-12-07 to 2026-12-27 after the review of a maintainer, 9 got new commits and no force-push after the first such
+That is what authors do there. Of the 50 pull requests of people, those of bots left out, that were merged from
+2026-12-07 to 2026-12-27 after the review of a maintainer, 10 got new commits and no force-push after the first such
 review, as in [detekt/detekt#9983](https://github.com/detekt/detekt/pull/9983). In 13 others the branch was force-pushed
 after that review, but in only one of them by the author. The extra commits do not stay, because they become one at the
 merge.
