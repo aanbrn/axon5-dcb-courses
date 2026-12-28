@@ -72,11 +72,16 @@ commit, a rebase and the edit of a description or a reply, whatever the size.
 - **Every check first.** A fixed list says for each kind of change, which is code, tests, documentation or a posted
   text, which independent reviews and which checks it needs. One changed line runs the whole set of its kind. That a
   change is minor, only a move or just tests, or that it cannot affect a check, is no reason to skip one. Apart from
-  what can pass only after the publication, the set passes on the exact commit or text before the author is asked, and
+  what runs only after the publication, the set passes on the exact commit or text before the author is asked, and
   whatever changes after that runs its set again. Only the author waives a check, and is asked for that first (author
   decision of 2026-12-28). Why: on 2026-12-28 the commits `6847b70bca` and `03063185d7` of detekt/detekt#9993 (UP-0035)
   went out without the independent reviews. The first one only moved tests, and the reviews after the push found that
   the move had lost two checks.
+- **What stays with the CI.** The list holds the checks that find a mistake in what the change touches. The rest of
+  the CI of the project, such as other JDK versions and systems and the tests of areas that the change leaves alone,
+  is not repeated here (author decision of 2026-12-28). Why: on that day most of the CI of three projects ran here and
+  took hours, a test of an untouched example of Axon Framework hung for more than two of them, and no run found a
+  mistake in our changes.
 - **Manual review before the last run.** The author reviews a patch and its texts after the review rounds and before the
   set runs on the final commit, and the set starts only when the author says that this review is finished (author
   decision of 2026-12-28). Why: on AxonIQ/AxonFramework#5338 (UP-0001) every remark of the author led to a new commit
@@ -285,6 +290,7 @@ parity with the IDE (author decisions of 2026-12-08 and 2026-12-09).
   approval.
 - Bad, because every text and every push, the smallest one included, costs its whole set of checks before the author
   sees it.
+- Bad, because the CI can still fail on what did not run here, which costs a further commit.
 - Bad, because drafts and diffs go to OpenAI through the Codex CLI and to CodeRabbit, which uses no code for training.
 - Bad, because the CodeRabbit CLI replaces itself, so the version check before each run is a manual step.
 - Bad, because publication needs the author, so a defect can wait unreported.
@@ -351,6 +357,6 @@ reports once a record leaves `open` ([ADR-0013](0013-upstream-records-and-workar
   meanwhile. The steps are in the upstream-contribution skill.
 - Update of 2026-12-28 (quick task 261228-atk): the author decided on 2026-12-28 that the whole set of reviews and
   checks passes before every push and every published text, that only the author waives a check, that a finding is
-  declined only with a fact that can be checked, that a change is compared with what its reviewers ask for, and that the
-  author reviews a patch by hand before the last run of the set. The list
-  and the steps are in the upstream-contribution skill.
+  declined only with a fact that can be checked, that a change is compared with what its reviewers ask for, that the
+  author reviews a patch by hand before the last run of the set, and that the rest of the CI of a project is not
+  repeated here. The list and the steps are in the upstream-contribution skill.

@@ -116,10 +116,11 @@ repositories share their rules and maintainers. Add it with the `add-project-ski
 
 - where the rules of the target are, its CLA or DCO included, and that they win on the terms of ADR-0030;
 - the official agent guidance of the project, if there is any, reviewed under ADR-0014 before it is used;
-- the commands of the checks of the project, each run once before it is written down: every check of its CI that can run
-  on the author's machine, in the way CI runs it, the coverage included if the project measures it. The section names
-  each check of the CI that cannot run there, with the reason. Otherwise the pull request finds the failure, and every
-  failed run and every correcting commit is noise for its reviewers;
+- the commands of the checks of the project, each run once before it is written down: those that find a mistake in what
+  the change touches, the coverage included if the project measures it. A long one runs on one JDK or one version. A
+  check of a special area gets a block whose heading names that area. The section also says what stays with the CI, such
+  as the other JDKs and systems and the tests of areas that the change does not touch, because repeating the whole CI
+  costs more than a rare correcting commit;
 - the path of the inspection profile that the project commits for IntelliJ IDEA, if there is one;
 - how people write there, in a section of that name;
 - where code, tests and texts go there, when a review or a rule of the project says something particular about it;
@@ -218,8 +219,8 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
 8. **Final review.** Once the author has finished, and the base and the sync are final, run the sets of the section
    "Checks before every push and every text" on the commit and the text that go out. This time the fact pass also checks
    the code for regressions after the rebase, and the pull request text against the code: every claim, table and
-   behaviour list. Collect all findings of the run before you change anything. When they change the commit or the text, show the author only that
-   difference, and run the set again after the answer.
+   behaviour list. Collect all findings of the run before you change anything. When they change the commit or the text,
+   show the author only that difference, and run the set again after the answer.
 9. **Publication.** Push, open the pull request and comment only after the author approved the final diff and text, and
    end the text with the disclosure footer. The publication plan of "Approval and publication" lists the re-request of a
    review.
@@ -382,10 +383,10 @@ A result holds for one commit or one text. A rebase or a sync makes every commit
 else runs the set of every kind in the patch. A set has passed when every command has passed and every finding is
 answered as ADR-0030 says (part Reviews), without a change of the commit or the text.
 
-What can pass only after the publication runs then, and the publication plan names it: the checks of the CI that the
-skill of the project says cannot run here, a check that needs the number of the pull request, and a block that its
-heading puts after a push. It replaces no check of the
-list. A green CI does not even show that a check ran, because its result can come from a cache.
+Some checks run only after the publication, and the publication plan names them: those that the skill of the project
+leaves to the CI, a check that needs the number of the pull request, and a block that its heading puts after a push.
+They replace no check of the list. A green CI does not even show that a check ran, because its result can come from a
+cache.
 
 When a check or a part of it cannot run or seems unnecessary, ask the author to waive it, in a message of its own before
 the approval message. Say what the check would show and why it does not run. A waiver holds for the one commit or text

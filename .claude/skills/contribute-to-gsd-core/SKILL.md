@@ -107,10 +107,28 @@ leaves out two generated files
 ```bash
 GITHUB_BASE_REF=next node scripts/changeset/lint.cjs
 GITHUB_BASE_REF=next node scripts/lint-docs-required.cjs
+GITHUB_BASE_REF=next node scripts/lint-default-flip-documentation.cjs
 ```
 
-`npm run lint:ci` runs neither. The first fails without a changeset and on `pr: 0`, so run it again once the changeset
-carries the number of the pull request. The second fails when the type of the changeset asks for a change under `docs/`.
+`npm run lint:ci` runs none of them. The first fails without a changeset and on `pr: 0`, so run it again once the
+changeset carries the number of the pull request. The second fails when the type of the changeset asks for a change
+under `docs/`. The third fails when a default changes and no document says so.
+
+### Security scans, for every change
+
+```bash
+node scripts/check-npm-integrity.cjs
+for scan in prompt-injection-scan secret-scan; do
+  bash "scripts/$scan.sh" --diff origin/next || echo "$scan: exit $?"
+done
+bash scripts/secret-scan-lint.sh --file .secretscanignore
+git diff --name-only "$BASE" -- .planning
+```
+
+Exit 66 of a scan means that the change has no file for it. The last line must print nothing, because CI refuses a
+committed `.planning/`.
+
+The base64 scan, the mutation tests and the comparison of the QA smells stay with CI.
 
 ### The full test suite, for the commit that goes to review
 
@@ -164,6 +182,24 @@ awk -F'[:,]' '/^SF/ {file = $2} /^DA/ && $3 == 0 {print file ":" $2}' "$WORK/lco
 Give it every test file that covers the module. It prints the lines of the compiled module that no test runs, so look
 for those of the change among them. CI measures all of `gsd-core/bin/lib` at once and asks for 70 % of the lines and
 60 % of the branches (`test:coverage:report` in `package.json`).
+
+### The package, for a change of `package.json` or the hooks
+
+```bash
+npm run build:hooks
+node scripts/release-tarball-smoke.cjs --json
+```
+
+The second line packs the checkout and installs it below a temporary directory, so it leaves the GSD of this machine
+alone.
+
+### The plugin manifest, for a change of the plugin files
+
+```bash
+node scripts/run-tests.cjs --files plugin-manifest.test.cjs
+```
+
+It needs `claude` on the `PATH`, which the container of the full suite lacks.
 
 ### The open pull request, after every push and every edit of its body
 

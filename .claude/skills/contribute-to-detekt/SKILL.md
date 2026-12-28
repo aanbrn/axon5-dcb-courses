@@ -99,6 +99,35 @@ These lines leave the plugin out, but its functional tests run the detekt of the
 to its second Gradle command, and its last command, as well. While you write, this runs one test class:
 `./gradlew :<module>:test --tests '*<class>*' -PenablePTS=false`, with `detekt-core` or `detekt-cli` as the module.
 
+### What a rule consists of, for a change of a rule, its tests or its documentation
+
+```bash
+./gradlew verifyGeneratorOutput
+./gradlew :<module>:test --tests '*<Rule>*' -Pcompile-test-snippets=true -PenablePTS=false
+(cd detekt-sample-extensions && ./gradlew build)
+```
+
+The first line fails when a generated configuration file is not committed. The second compiles the code snippets in the
+tests of the rule, which the other test runs do not. CI does that for all rules. The last one builds the sample rules
+that users copy.
+
+### The two generators of the website, for a change of `detekt-generator`, `website/scripts/` or the KDoc of a rule
+
+```bash
+clear_pages() { rm -f website/docs/rules/*.mdx website/docs/gettingstarted/_cli-options.mdx; }
+JS=$(mktemp -d)
+(cd website && npx --yes yarn@1 install --frozen-lockfile)
+clear_pages && (cd website && node scripts/generate-docs.mjs)
+cp website/docs/rules/*.mdx website/docs/gettingstarted/_cli-options.mdx "$JS"
+clear_pages && ./gradlew :detekt-generator:copyDocumentation :detekt-generator:generateCliOptions
+for page in "$JS"/*.mdx; do
+  diff -u "$page" "$(find website/docs/rules website/docs/gettingstarted -name "$(basename "$page")")"
+done
+```
+
+Two scripts write the same pages, and `verify-website-generators.yaml` fails when they differ. No output means that they
+agree.
+
 ### Coverage, for a change of code or tests
 
 ```bash

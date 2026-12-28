@@ -245,6 +245,38 @@ python3 -I "$WORK/uncovered.py" "$BASE" $(find . -path '*/target/site/jacoco/jac
 profile `coverage` measures: without `-Dcoverage` the build replaces the setting that JaCoCo needs. CI does not measure,
 because its builds run with `-Djacoco.skip=true`.
 
+### The full build, for a change of code or tests
+
+```bash
+JAVA_HOME=<home of JDK 21> ./mvnw -B -U -ntp -Pintegration-test -Djacoco.skip=true clean verify \
+  -Dsurefire.rerunFailingTestsCount=5 -Dfailsafe.rerunFailingTestsCount=5 -Dparallel=classes -DthreadCount=1 \
+  -DforkCount=2 >"$WORK/build.log" 2>&1
+echo "exit $?"
+grep -A4 '^\[WARNING\] Flakes' "$WORK/build.log"
+```
+
+This is the command of `pullrequest.yml`. It needs Docker for the integration tests and took nine minutes. The last line
+shows each test that failed first and passed when it ran again. Find out whether the change causes it.
+
+CI also runs this build on JDK 25, all examples, and the versions of Spring Boot. These stay with CI, apart from the
+next block.
+
+### One module, for a change under `examples/` or `extensions/spring/`
+
+Run it for each example that changes. For a change under `extensions/spring/`, run it for each module and version in the
+matrix of `.github/workflows/spring-boot-compatibility.yml`, with `-Dspring.boot.version=<version>` added to the last
+command:
+
+```bash
+MVN=(./mvnw -B -ntp "-Dmaven.repo.local=<a copy of ~/.m2/repository>" -Pexamples,spring-boot-compatibility)
+"${MVN[@]}" -pl <module> -am install -DskipTests
+"${MVN[@]}" -pl <module> verify
+```
+
+`install` writes the modules of the branch into the Maven repository, where builds of other branches would find them, so
+it gets a copy (`cp -Rc` on macOS takes no extra space). Version 4.1.0 of Spring Boot fails and is expected to, as the
+comment in the matrix says.
+
 ### The guide, for a change of documentation
 
 ```bash
