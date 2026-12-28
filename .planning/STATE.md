@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-27T15:50:50.000Z"
-last_activity: 2026-12-27
-last_activity_desc: "Completed quick task 261227-q0j: Split courses.root into one convention plugin per concern, with one owner for the excluded directories"
-state_head: 8eb941945d63a4f7b6c831fbfb4856619a5bc75a
+last_updated: "2026-12-28T01:31:41.000Z"
+last_activity: 2026-12-28
+last_activity_desc: "Completed quick task 261227-peh: UP-0035 and the detekt skill follow the published warning about a missing language version"
+state_head: b8260d51d1577257b7612767e6252e3e4e8decbc
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-27 - Completed quick task 261227-q0j: Split courses.root into one convention plugin per concern, with one owner for the excluded directories
+Last activity: 2026-12-28 - Completed quick task 261227-peh: UP-0035 and the detekt skill follow the published warning about a missing language version
 
 Progress: [██░░░░░░░░] 23%
 
@@ -640,6 +640,7 @@ Recent decisions affecting current work:
 | 261227-q0j | Split courses.root into one convention plugin per concern (formatting, diagrams, compose versions) and give the excluded-directory list of the build one owner | 2026-12-27 | 8eb94194 | [261227-q0j-split-courses-root-into-one-plugin-per-c](./quick/261227-q0j-split-courses-root-into-one-plugin-per-c/) |
 | 261227-w69 | Hand a failure that is a wrapper without a cause to the caller of a command instead of a NullPointerException | 2026-12-28 | 62ddfbd5 | .planning/quick/261227-w69-a-command-that-fails-with-a-wrapper-without-a-cause-reaches |
 | 261227-w6a | Give every element of a tagged collection of an event a tag of its own, as Axon's own resolver does | 2026-12-28 | 8b238d11 | .planning/quick/261227-w6a-every-element-of-a-tagged-collection-of-an-event-gets-a-tag |
+| 261227-peh | UP-0035 and the detekt skill follow the published warning about a missing language version | 2026-12-28 | b8260d51 | [261227-peh-bring-up-0035-up-to-date-with-the-publis](./quick/261227-peh-bring-up-0035-up-to-date-with-the-publis/) |
 
 ## Deferred Items
 

@@ -39,7 +39,7 @@ JVMs
 KDoc
 Konsist
 Kotest
-Kotlin
+(?i)Kotlin
 Kover
 ktfmt
 lefthook

@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-20"
+date: "2026-12-27"
 decision-makers: ["repository author (amendments of ADR-0018 of 2026-11-28 and 2026-12-07)"]
 ---
 
@@ -383,8 +383,8 @@ as compiler errors in 12 of the 27 type-resolved detekt tasks that have sources.
   Once build-logic fails on the first three constructs, those rules qualify for removal, while `UnusedUnaryOperator`
   stays as long as the continuation form compiles silently.
 - Revisit `MissingStackTraceRecoverable` with the coroutine-based BFF.
-- Revisit the Kotlin version of the analysis when the project moves to a newer detekt release: check whether the plugin
-  now hands detekt the default language version itself, which is the removal criterion of UP-0035.
+- Revisit the Kotlin version of the analysis when the project moves to Kotlin 2.5.20 or later: check whether the version
+  conventions can go by the removal criteria of UP-0035.
 - Updated on 2026-12-17 (quick task 261217-kf1): no decision changed. The reason why a suppression of a Kotlin compiler
   diagnostic is forbidden (section Stale suppressions) and the Kotlin version of detekt's analysis (section The Kotlin
   version of the analysis), decided on 2026-12-13 by quick task 261213-wqa and until now stated only on the tooling page
@@ -393,6 +393,9 @@ as compiler errors in 12 of the 27 type-resolved detekt tasks that have sources.
   type-resolved detekt task passes the compiler-error gate without the bridge flag, so the flag left
   `courses.kotlin-library`. The plugin still hands detekt no default language version, so the version conventions of
   UP-0035 stay. The count of 142 active rules in section Active rules is dated to the release it was measured on.
+- Updated on 2026-12-27 (quick task 261227-peh): no decision changed. The revisit note waits for a Kotlin release and no
+  longer for one of detekt, because the pull request of UP-0035 makes detekt report the versions of its analysis and
+  leaves them as they are.
 
 ### Duplicates: the same defect in both tools (51 rules)
 
