@@ -78,7 +78,7 @@ commit, a rebase and the edit of a description or a reply, whatever the size.
   went out without the independent reviews. The first one only moved tests, and the reviews after the push found that
   the move had lost two checks.
 - **What stays with the CI.** The list holds the checks that find a mistake in what the change touches. The rest of
-  the CI of the project, such as other JDK versions and systems and the tests of areas that the change leaves alone,
+  the CI of the project, such as other JDK versions and systems and the jobs for areas that the change leaves alone,
   is not repeated here (author decision of 2026-12-28). Why: on that day most of the CI of three projects ran here and
   took hours, a test of an untouched example of Axon Framework hung for more than two of them, and no run found a
   mistake in our changes.
@@ -289,7 +289,7 @@ parity with the IDE (author decisions of 2026-12-08 and 2026-12-09).
 - Good, because publication has one visible gate: no text or patch reaches an upstream project without the author's
   approval.
 - Bad, because every text and every push, the smallest one included, costs its whole set of checks before the author
-  sees it.
+  is asked to approve it.
 - Bad, because the CI can still fail on what did not run here, which costs a further commit.
 - Bad, because drafts and diffs go to OpenAI through the Codex CLI and to CodeRabbit, which uses no code for training.
 - Bad, because the CodeRabbit CLI replaces itself, so the version check before each run is a manual step.

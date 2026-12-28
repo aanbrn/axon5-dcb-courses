@@ -117,8 +117,7 @@ Practice adds:
   `AnnotationBasedTagResolver` the only one stands where the name does not tell the rule, "Return the given {@code
   member}'s name.", and explains what is stripped off
   ([`AnnotationBasedTagResolver.java`](https://github.com/AxonIQ/AxonFramework/blob/8f1497e83b3a1419d26878fb749f31700563121b/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L211-L229)).
-- **The members of a class stand in the order of `axon_code_style.xml`:** fields, constructors, static methods, other
-  methods, and nested types last. The visibility of a method plays no role. Nothing enforces the order, and public static
+- **The members of a class stand in the order of `axon_code_style.xml`.** Nothing enforces it, and public static
   factories mostly stand before the overriding methods (in 71 of 79 classes on 2026-12-28).
 - **A comment in a method says why, without the number of an issue.** "Readers are bounded by this position, so they see
   either none of the batch or all of it, never a prefix."
@@ -263,9 +262,9 @@ next block.
 
 ### One module, for a change under `examples/` or `extensions/spring/`
 
-Run it for each example that changes. For a change under `extensions/spring/`, run it for each module and version in the
-matrix of `.github/workflows/spring-boot-compatibility.yml`, with `-Dspring.boot.version=<version>` added to the last
-command:
+Run it for each example that changes. For a change under `extensions/spring/`, run it for each entry of the matrix in
+`.github/workflows/spring-boot-compatibility.yml`: its module lies in
+`extensions/spring/spring-boot-compatibility-tests/`, and the last command gets `-Dspring.boot.version=<version>`:
 
 ```bash
 MVN=(./mvnw -B -ntp "-Dmaven.repo.local=<a copy of ~/.m2/repository>" -Pexamples,spring-boot-compatibility)

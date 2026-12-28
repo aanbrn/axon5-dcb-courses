@@ -66,8 +66,8 @@ rm -rf detekt-gradle-plugin/build/tmp/functionalTest/work/.gradle-test-kit/cache
 ./gradlew :detekt-cli:runWithArgsFile
 ```
 
-Besides these commands, CI has test jobs for other JDKs and for Windows and macOS, and runs the detekt tasks of every
-module with the changed plugin. The test tasks of the plugin declare no input for the published detekt, so after a
+The test jobs for other JDKs and for Windows and macOS stay with CI, and so do the detekt tasks of every module with the
+changed plugin. The test tasks of the plugin declare no input for the published detekt, so after a
 change of core Gradle takes their old results, as up to date or from the build cache. That is why the second Gradle
 command deletes these results and leaves the cache out, and why a green CI does not show that the tests ran: in
 [this job of detekt/detekt#9993](https://github.com/detekt/detekt/actions/runs/52199121428/job/161416545684) `test`,
@@ -99,7 +99,7 @@ These lines leave the plugin out, but its functional tests run the detekt of the
 to its second Gradle command, and its last command, as well. While you write, this runs one test class:
 `./gradlew :<module>:test --tests '*<class>*' -PenablePTS=false`, with `detekt-core` or `detekt-cli` as the module.
 
-### What a rule consists of, for a change of a rule, its tests or its documentation
+### What a rule consists of, for a change of a rule, its tests or its documentation, or of `detekt-generator`
 
 ```bash
 ./gradlew verifyGeneratorOutput
@@ -111,22 +111,19 @@ The first line fails when a generated configuration file is not committed. The s
 tests of the rule, which the other test runs do not. CI does that for all rules. The last one builds the sample rules
 that users copy.
 
-### The two generators of the website, for a change of `detekt-generator`, `website/scripts/` or the KDoc of a rule
+### The two generators of the website, for a change of a rule, `CliArgs.kt`, `detekt-generator` or `website/scripts/`
 
 ```bash
-clear_pages() { rm -f website/docs/rules/*.mdx website/docs/gettingstarted/_cli-options.mdx; }
-JS=$(mktemp -d)
+PAGES=$(mktemp -d)
 (cd website && npx --yes yarn@1 install --frozen-lockfile)
-clear_pages && (cd website && node scripts/generate-docs.mjs)
-cp website/docs/rules/*.mdx website/docs/gettingstarted/_cli-options.mdx "$JS"
-clear_pages && ./gradlew :detekt-generator:copyDocumentation :detekt-generator:generateCliOptions
-for page in "$JS"/*.mdx; do
-  diff -u "$page" "$(find website/docs/rules website/docs/gettingstarted -name "$(basename "$page")")"
-done
+git clean -fqX website/docs && (cd website && node scripts/generate-docs.mjs)
+cp -R website/docs "$PAGES"
+git clean -fqX website/docs && ./gradlew :detekt-generator:copyDocumentation :detekt-generator:generateCliOptions
+diff -ru "$PAGES/docs" website/docs
 ```
 
-Two scripts write the same pages, and `verify-website-generators.yaml` fails when they differ. No output means that they
-agree.
+Two generators write the same pages, and `verify-website-generators.yaml` fails when they differ. `git clean` deletes
+only the generated pages, which git ignores. The generators agree when `diff` prints nothing.
 
 ### Coverage, for a change of code or tests
 

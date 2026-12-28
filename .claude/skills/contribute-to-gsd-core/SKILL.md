@@ -128,7 +128,8 @@ git diff --name-only "$BASE" -- .planning
 Exit 66 of a scan means that the change has no file for it. The last line must print nothing, because CI refuses a
 committed `.planning/`.
 
-The base64 scan, the mutation tests and the comparison of the QA smells stay with CI.
+The base64 scan, the mutation tests, the comparison of the QA smells and the jobs for other systems and versions of
+Node.js stay with CI.
 
 ### The full test suite, for the commit that goes to review
 
@@ -176,12 +177,14 @@ npm run build:lib && GSD_EMITTED_BASE="$BASE" node --test tests/emitted-attribut
 npm run build:lib
 npx c8 --reporter lcovonly --reports-dir "$WORK/lcov" --temp-directory "$WORK/c8" \
   --include 'gsd-core/bin/lib/<module>.cjs' node --test tests/<file>.test.cjs
-awk -F'[:,]' '/^SF/ {file = $2} /^DA/ && $3 == 0 {print file ":" $2}' "$WORK/lcov/lcov.info"
+awk -F'[:,]' '/^SF/ {file = $2} /^DA/ && $3 == 0 {print file ":" $2} /^BRDA/ && $5 == 0 {print file ":" $2 " branch"}
+  END {if (!file) print "no test loads the module"}' "$WORK/lcov/lcov.info"
 ```
 
-Give it every test file that covers the module. It prints the lines of the compiled module that no test runs, so look
-for those of the change among them. CI measures all of `gsd-core/bin/lib` at once and asks for 70 % of the lines and
-60 % of the branches (`test:coverage:report` in `package.json`).
+Give it every test file that covers the module. It prints the lines and branches of the compiled module that no test
+runs, so look for those of the change among them. For a change under `scripts/`, include the script instead. The limits
+of CI are in `test:coverage:report` and `test:coverage:scripts-floor` of `package.json` and in
+`scripts/check-coverage-gate.cjs`.
 
 ### The package, for a change of `package.json` or the hooks
 

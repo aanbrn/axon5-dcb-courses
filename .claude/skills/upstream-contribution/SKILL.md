@@ -116,11 +116,10 @@ repositories share their rules and maintainers. Add it with the `add-project-ski
 
 - where the rules of the target are, its CLA or DCO included, and that they win on the terms of ADR-0030;
 - the official agent guidance of the project, if there is any, reviewed under ADR-0014 before it is used;
-- the commands of the checks of the project, each run once before it is written down: those that find a mistake in what
-  the change touches, the coverage included if the project measures it. A long one runs on one JDK or one version. A
-  check of a special area gets a block whose heading names that area. The section also says what stays with the CI, such
-  as the other JDKs and systems and the tests of areas that the change does not touch, because repeating the whole CI
-  costs more than a rare correcting commit;
+- the commands of the checks of the project, each run once before it is written down, the coverage included if the
+  project measures it. ADR-0030 (bullet What stays with the CI) decides which checks belong here, and the section names
+  the ones that stay with the CI. A long check runs on one JDK or one version, and a check of a special area gets a
+  block whose heading names that area;
 - the path of the inspection profile that the project commits for IntelliJ IDEA, if there is one;
 - how people write there, in a section of that name;
 - where code, tests and texts go there, when a review or a rule of the project says something particular about it;
@@ -348,14 +347,14 @@ that it changes:
   name each place that differs. After a further commit compare only its lines, and read no review again.
 - **Repeated search** is the one of "Before drafting".
 
-For a project that measures with JaCoCo, this prints the added lines that no test runs in full. Its arguments are the
-merge base and the XML reports:
+For a project that measures with JaCoCo, this script, `uncovered.py`, prints the added lines that no test runs in full
+and the changed sources that no report holds. Its arguments are the merge base and the XML reports:
 
 ```python
 import re, subprocess, sys
 import xml.etree.ElementTree as ET
 
-added, seen, covered, file = {}, set(), set(), ""
+added, reported, seen, covered, file = {}, set(), set(), set(), ""
 for line in subprocess.check_output(["git", "diff", "--no-prefix", "-U0", sys.argv[1]], text=True).splitlines():
     if line.startswith("+++ "):
         file = line[4:]
@@ -366,6 +365,7 @@ for report in sys.argv[2:]:
         for source in package.iter("sourcefile"):
             for path in added:
                 if path.endswith(f"/{package.get('name')}/{source.get('name')}"):
+                    reported.add(path)
                     for row in source.iter("line"):
                         at = (path, int(row.get("nr")))
                         if at[1] in added[path]:
@@ -373,11 +373,14 @@ for report in sys.argv[2:]:
                             if row.get("mi") == "0" and row.get("mb") == "0":
                                 covered.add(at)
 print(len(seen), "added lines measured")
+for path in sorted(added.keys() - reported):
+    if "/src/main/" in path and path.endswith((".java", ".kt")):
+        print(f"{path}: in no report")
 for path, number in sorted(seen - covered):
     print(f"{path}:{number}")
 ```
 
-When it measures no line although the patch adds code, the report is of another module or empty.
+A source in no report means that the report of its module is missing, or that the file holds nothing to run.
 
 A result holds for one commit or one text. A rebase or a sync makes every commit new, so even a push that does nothing
 else runs the set of every kind in the patch. A set has passed when every command has passed and every finding is
