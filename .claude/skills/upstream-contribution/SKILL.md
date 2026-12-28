@@ -175,7 +175,7 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
    - In a clone outside this repository, fetch the default branch of the upstream. Then read what changed in the rules
      of the target since that commit, with
      `git log -p <commit>..<upstream remote>/<default branch> -- <the rule files that the skill names>`, and the reviews
-     of each reviewer whom the skill names, since the day beside the name.
+     of the maintainers since that refresh. For a reviewer whom the skill names, start from the day beside the name.
    - Read what people merged since the day that the section "How people write there" names: the descriptions, the
      conversations, and what they wrote into the code, the commit messages and the documentation.
    - Update the skill to what you read, that section and its day included. Run a command again when the target changed
@@ -234,9 +234,9 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
   contract of a fix, bullet Triage against the contract). Keep the findings in a table with the column
   `Inside contract?`. Before calling a finding outside the contract, check what the code does with that input.
 - Set the stopping rule before the review rounds start: the number of rounds or the exit criterion. When it is reached,
-  the search for further findings ends, and the author decides which open findings are fixed and which become caveats in
-  the text. A fix and a caveat both change what goes out, so its set runs again. Reason: the UP-0004 endgame of
-  2026-12-04.
+  no new round starts, and the author decides which open findings are fixed and which become caveats in the text. A fix
+  and a caveat both change what goes out, so its set runs once more, the reviews included, and the author decides on
+  what they still find. Reason: the UP-0004 endgame of 2026-12-04.
 
 ## Local CodeRabbit review
 
@@ -309,7 +309,8 @@ that needs the number of the pull request, and a block that its heading puts aft
 list. A green CI does not even show that a check ran, because its result can come from a cache.
 
 When a check or a part of it cannot run or seems unnecessary, ask the author to waive it, in a message of its own before
-the approval message. Say what the check would show and why it does not run.
+the approval message. Say what the check would show and why it does not run. A waiver holds for the one commit or text
+that it was asked for.
 
 ## Approval and publication
 

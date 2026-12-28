@@ -55,6 +55,8 @@ first. Without `-PenablePTS=false`, Develocity predicts which tests the change n
 ### The Gradle plugin, for the commit that goes to review
 
 ```bash
+export ANDROID_HOME=<Android SDK>
+rm -rf detekt-gradle-plugin/build/tmp/functionalTest/work/.gradle-test-kit/caches/build-cache-1
 ./gradlew publishToMavenLocal
 ./gradlew -pdetekt-gradle-plugin cleanTest cleanFunctionalTest cleanFunctionalTestMinSupportedGradle \
   build -x detekt --no-build-cache -PenablePTS=false -PwarningsAsErrors=true
@@ -66,20 +68,23 @@ first. Without `-PenablePTS=false`, Develocity predicts which tests the change n
 
 Besides these commands, CI has test jobs for other JDKs and for Windows and macOS, and runs the detekt tasks of every
 module with the changed plugin. The test tasks of the plugin declare no input for the published detekt, so after a
-change of core Gradle takes their old results, as up to date or from the build cache. That is why the second command
-deletes these results and leaves the cache out, and why a green CI does not show that the tests ran: in
+change of core Gradle takes their old results, as up to date or from the build cache. That is why the second Gradle
+command deletes these results and leaves the cache out, and why a green CI does not show that the tests ran: in
 [this job of detekt/detekt#9993](https://github.com/detekt/detekt/actions/runs/52199121428/job/161416545684) `test`,
 `functionalTest` and `functionalTestMinSupportedGradle` are `FROM-CACHE`. The commands in `AGENTS.md` run none of the
 plugin's tests: the root `build` leaves the plugin out, and `detektFunctionalTest` analyses the functional tests without
 running them.
 
-The first line publishes the detekt of the checkout, which the functional tests take from the local Maven repository.
-With an empty Gradle cache it took eight minutes, and the second command five. The last line runs the detekt of the
-checkout over the whole repository with the rules of `config/detekt/detekt.yml`, which the detekt tasks of the plugin do
-not use.
+The first Gradle command publishes the detekt of the checkout, which the functional tests take from the local Maven
+repository. With an empty Gradle cache it took eight minutes, and the second one five. The last one runs the detekt of
+the checkout over the whole repository with the rules of `config/detekt/detekt.yml`, which the detekt tasks of the
+plugin do not use.
 
-Without an Android SDK the Android tests are skipped, and the build still passes. Say in the pull request that they did
-not run.
+Without an Android SDK the Android tests are skipped, and the build still passes. The SDK needs the platform 34 and the
+Build-Tools 36.0.0 before the run, because otherwise the parallel tests download the Build-Tools at the same time and
+break the archive. `rm` deletes the build cache of the builds that the functional tests start. With an old one,
+`DetektAndroidSpec` fails, because the detekt task inside comes from the cache and does not print its arguments. With
+the SDK, three tests of `DetektMultiplatformSpec` stay skipped, because detekt disables them itself.
 
 ### Core and the CLI, for the commit that goes to review
 
@@ -89,8 +94,8 @@ not run.
 ./gradlew buildHealth
 ```
 
-These lines leave the plugin out, but its functional tests run the detekt of the checkout. So run the first two
-commands and the last one of the block above as well. While you write, this runs one test class:
+These lines leave the plugin out, but its functional tests run the detekt of the checkout. So run the block above up
+to its second Gradle command, and its last command, as well. While you write, this runs one test class:
 `./gradlew :<module>:test --tests '*<class>*' -PenablePTS=false`, with `detekt-core` or `detekt-cli` as the module.
 
 ### The documentation

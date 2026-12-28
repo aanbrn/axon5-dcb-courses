@@ -311,7 +311,7 @@ smcvb, MateuszNaKodach, schananas and hatzlj review the pull requests. The revie
 - **Announce every change of behaviour, and have the reason ready.** "This is a behavior change too."
   ([AxonIQ/AxonFramework#5302](https://github.com/AxonIQ/AxonFramework/pull/5302#discussion_r5010211237)). "Why decide
   to break behavior" ([AxonIQ/AxonFramework#5332](https://github.com/AxonIQ/AxonFramework/pull/5332#discussion_r4978339724)).
-  Name a changed signature too, also one that few users call: "this is a breaking change on a public constructor"
+  A changed public signature counts as one: "this is a breaking change on a public constructor"
   ([AxonIQ/AxonFramework#5098](https://github.com/AxonIQ/AxonFramework/pull/5098#discussion_r4155983005)).
 - **Keep another concern out of it.** "i expected a separate PR for it"
   ([AxonIQ/AxonFramework#5098](https://github.com/AxonIQ/AxonFramework/pull/5098#discussion_r4155865773)).
