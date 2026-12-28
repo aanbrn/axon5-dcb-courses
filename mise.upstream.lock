@@ -3,22 +3,22 @@
 lockfile_version = 5
 
 [[tools."http:coderabbit"]]
-version = "1.0.0"
+version = "1.20261221.1"
 backend = "http:coderabbit"
-specifiers = ["1.0.0"]
+specifiers = ["1.20261221.1"]
 
 [tools."http:coderabbit"."platforms.linux-arm64"]
-checksum = "sha256:9084f58a650243f16d7d3a0edeff5659fddb2f9ecc00ac96460de96a53b25496"
-url = "https://cli.coderabbit.ai/releases/1.0.0/coderabbit-linux-arm64.zip"
+checksum = "sha256:ce4b2f85f30c948e620c1ab7539ef0094b474073136bc158ad99f3a6950cdfcf"
+url = "https://cli.coderabbit.ai/releases/1.20261221.1/coderabbit-linux-arm64.zip"
 
 [tools."http:coderabbit"."platforms.linux-x64"]
-checksum = "sha256:5cef65a53c6ef95faef2e2f8c667e5dee5a9a5f15c5211ab6b8af4db54305cb7"
-url = "https://cli.coderabbit.ai/releases/1.0.0/coderabbit-linux-x64.zip"
+checksum = "sha256:a0dcae953eda9c555f9ceba8fc97f2096b51a3bb47d7a8021de07b96867d2dad"
+url = "https://cli.coderabbit.ai/releases/1.20261221.1/coderabbit-linux-x64.zip"
 
 [tools."http:coderabbit"."platforms.macos-arm64"]
-checksum = "sha256:d0d1341786e0fe3033c512746cc7d9b94e5c3bdf1902387d9505ba1dbc105fa2"
-url = "https://cli.coderabbit.ai/releases/1.0.0/coderabbit-darwin-arm64.zip"
+checksum = "sha256:52682ee6f75635b82e4a7f5a8f00aa4a375095e9f31b35bee7df169a7b234013"
+url = "https://cli.coderabbit.ai/releases/1.20261221.1/coderabbit-darwin-arm64.zip"
 
 [tools."http:coderabbit"."platforms.macos-x64"]
-checksum = "sha256:4aec4f8a96f14182123968846ad829b731afb0ded87175d98c9e3bbae4891545"
-url = "https://cli.coderabbit.ai/releases/1.0.0/coderabbit-darwin-x64.zip"
+checksum = "sha256:b0465d2a7a7b17c3d3d1e00e27398d149fa17595594cf35c943e92b16daec5c7"
+url = "https://cli.coderabbit.ai/releases/1.20261221.1/coderabbit-darwin-x64.zip"
