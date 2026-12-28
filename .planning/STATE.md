@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-28T01:31:41.000Z"
+last_updated: "2026-12-28T13:12:28.000Z"
 last_activity: 2026-12-28
-last_activity_desc: "Completed quick task 261227-peh: UP-0035 and the detekt skill follow the published warning about a missing language version"
-state_head: b8260d51d1577257b7612767e6252e3e4e8decbc
+last_activity_desc: "Completed quick task 261228-atk: Place of upstream changes and the checks before a push"
+state_head: f8d57bc6d33c6ca2981ae94943760cca87d58bfa
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-28 - Completed quick task 261227-peh: UP-0035 and the detekt skill follow the published warning about a missing language version
+Last activity: 2026-12-28 - Completed quick task 261228-atk: Place of upstream changes and the checks before a push
 
 Progress: [██░░░░░░░░] 23%
 
@@ -213,8 +213,8 @@ Recent decisions affecting current work:
 - [2026-12-23] [tooling] Stop the shared shell libraries from naming the scripts that load them — [todo file](.planning/todos/pending/2026-12-23-stop-the-shared-shell-libraries-from-naming-the-scripts-that.md)
 - [2026-12-23] [ci] Validate renovate.json5 as a repository config in the renovate lint step — [todo file](.planning/todos/pending/2026-12-23-validate-renovate-json5-as-a-repository-config-in-the-renova.md)
 - [2026-12-24] [upstream] Check the GSD records whose fixes wait for a GSD release — [todo file](.planning/todos/pending/2026-12-24-check-the-gsd-records-whose-fixes-wait-for-a-gsd-release.md)
-- [2026-12-24] [upstream] Write down the Qodana procedure for upstream clones — [todo file](.planning/todos/pending/2026-12-24-write-down-the-qodana-procedure-for-upstream-clones.md)
 - [2026-12-26] [upstream] Check a pull request for AxonFramework 3761 against stored tags — [todo file](.planning/todos/pending/2026-12-26-check-a-pull-request-for-axonframework-3761-against-stored-t.md)
+- [2026-12-28] [upstream] Report that a decorator bean can get lost silently to AxonFramework — [todo file](.planning/todos/pending/2026-12-28-report-that-a-decorator-bean-can-get-lost-silently-to-axonfr.md)
 
 ### Blockers/Concerns
 
@@ -641,6 +641,7 @@ Recent decisions affecting current work:
 | 261227-w69 | Hand a failure that is a wrapper without a cause to the caller of a command instead of a NullPointerException | 2026-12-28 | 62ddfbd5 | .planning/quick/261227-w69-a-command-that-fails-with-a-wrapper-without-a-cause-reaches |
 | 261227-w6a | Give every element of a tagged collection of an event a tag of its own, as Axon's own resolver does | 2026-12-28 | 8b238d11 | .planning/quick/261227-w6a-every-element-of-a-tagged-collection-of-an-event-gets-a-tag |
 | 261227-peh | UP-0035 and the detekt skill follow the published warning about a missing language version | 2026-12-28 | b8260d51 | [261227-peh-bring-up-0035-up-to-date-with-the-publis](./quick/261227-peh-bring-up-0035-up-to-date-with-the-publis/) |
+| 261228-atk | Settle the place of every upstream change, run a fixed list of checks before each push, leave the rest to the project's CI, and let the author review a patch by hand first | 2026-12-28 | f8d57bc6 | [261228-atk-upstream-place-and-checks](./quick/261228-atk-upstream-place-and-checks/) |
 
 ## Deferred Items
 

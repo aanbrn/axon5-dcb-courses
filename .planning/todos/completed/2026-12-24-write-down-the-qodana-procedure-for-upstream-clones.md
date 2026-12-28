@@ -3,6 +3,8 @@ created: 2026-12-24T14:46:02.007Z
 title: Write down the Qodana procedure for upstream clones
 area: upstream
 severity: minor
+completed: 2026-12-28
+status: completed
 files:
   - .claude/skills/upstream-contribution/SKILL.md
   - docs/tooling.md
@@ -61,3 +63,14 @@ Facts found that day:
 
 Done when the procedure lives at its owner and the scratch scripts are no longer the only copy. The hang must also be
 either reported or recorded with its removal condition.
+
+## Resolution
+
+Quick task 261228-atk, 2026-12-28. The skill `upstream-contribution` holds the procedure in its section "Inspection of a
+patch", and `contribute-to-axoniq` the workaround with Maven 3.10.2 in its block "Inspection". Both were run for
+AxonIQ/AxonFramework#5338, and the run reported the planted probe. `docs/tooling.md` gets no pointer, because only an
+agent runs the procedure (ADR-0048).
+
+The hang needs no report of ours. JetBrains has it as IDEA-397101, fixed in IDEA 2026.3.2, and the skill names that
+version as the condition that removes the workaround. The project met the hang a second time on 2026-12-28, because the
+workaround stood only in UP-0020 and in this todo, and not where the run is prepared.

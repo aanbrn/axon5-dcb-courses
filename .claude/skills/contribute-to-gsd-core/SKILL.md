@@ -9,7 +9,7 @@ This skill says how work in open-gsd/gsd-core, the repository of GSD, is done. I
 repository to the `upstream-contribution` skill, which holds the steps for every upstream project, and ADR-0030 says
 when to load it.
 
-Last refresh: 2026-12-27, against `c8727bc0c710ec4b194f6dbf1151afdfded70921` of `next` and the reviews up to 2026-12-27.
+Last refresh: 2026-12-27, against `c8727bc0c710ec4b194f6dbf1151afdfded70921` of `next`.
 
 ## The gates that decide the order of the work
 
@@ -107,10 +107,29 @@ leaves out two generated files
 ```bash
 GITHUB_BASE_REF=next node scripts/changeset/lint.cjs
 GITHUB_BASE_REF=next node scripts/lint-docs-required.cjs
+GITHUB_BASE_REF=next node scripts/lint-default-flip-documentation.cjs
 ```
 
-`npm run lint:ci` runs neither. The first fails without a changeset and on `pr: 0`, so run it again once the changeset
-carries the number of the pull request. The second fails when the type of the changeset asks for a change under `docs/`.
+`npm run lint:ci` runs none of them. The first fails without a changeset and on `pr: 0`, so run it again once the
+changeset carries the number of the pull request. The second fails when the type of the changeset asks for a change
+under `docs/`. The third fails when a default changes and no document says so.
+
+### Security scans, for every change
+
+```bash
+node scripts/check-npm-integrity.cjs
+for scan in prompt-injection-scan secret-scan; do
+  bash "scripts/$scan.sh" --diff origin/next || echo "$scan: exit $?"
+done
+bash scripts/secret-scan-lint.sh --file .secretscanignore
+git diff --name-only "$BASE" -- .planning
+```
+
+Exit 66 of a scan means that the change has no file for it. The last line must print nothing, because CI refuses a
+committed `.planning/`.
+
+The base64 scan, the mutation tests, the comparison of the QA smells and the jobs for other systems and versions of
+Node.js stay with CI.
 
 ### The full test suite, for the commit that goes to review
 
@@ -151,6 +170,39 @@ before the container:
 ```bash
 npm run build:lib && GSD_EMITTED_BASE="$BASE" node --test tests/emitted-attribution.test.cjs
 ```
+
+### Coverage, for a change of code or tests
+
+```bash
+npm run build:lib
+npx c8 --reporter lcovonly --reports-dir "$WORK/lcov" --temp-directory "$WORK/c8" \
+  --include 'gsd-core/bin/lib/<module>.cjs' node --test tests/<file>.test.cjs
+awk -F'[:,]' '/^SF/ {file = $2} /^DA/ && $3 == 0 {print file ":" $2} /^BRDA/ && $5 == 0 {print file ":" $2 " branch"}
+  END {if (!file) print "no test loads the module"}' "$WORK/lcov/lcov.info"
+```
+
+Give it every test file that covers the module. It prints the lines and branches of the compiled module that no test
+runs, so look for those of the change among them. For a change under `scripts/`, include the script instead. The limits
+of CI are in `test:coverage:report` and `test:coverage:scripts-floor` of `package.json` and in
+`scripts/check-coverage-gate.cjs`.
+
+### The package, for a change of `package.json` or the hooks
+
+```bash
+npm run build:hooks
+node scripts/release-tarball-smoke.cjs --json
+```
+
+The second line packs the checkout and installs it below a temporary directory, so it leaves the GSD of this machine
+alone.
+
+### The plugin manifest, for a change of the plugin files
+
+```bash
+node scripts/run-tests.cjs --files plugin-manifest.test.cjs
+```
+
+It needs `claude` on the `PATH`, which the container of the full suite lacks.
 
 ### The open pull request, after every push and every edit of its body
 
@@ -234,7 +286,7 @@ explanation. Practice adds:
 
 ## What the maintainer keeps asking for
 
-trek-e reviews the pull requests, and the findings stand in the body of each review.
+trek-e reviews the pull requests, and the findings stand in the body of each review. They were read up to 2026-12-27.
 
 - **Bring every text up to the last commit.** That is the pull request body, the changeset, the documentation with its
   translations, the entry of `CONTEXT.md` that the change makes wrong, and the comments near the change. "the PR body
@@ -246,6 +298,12 @@ trek-e reviews the pull requests, and the findings stand in the body of each rev
   ([open-gsd/gsd-core#7103](https://github.com/open-gsd/gsd-core/pull/7103#pullrequestreview-6286092738)). "copies
   `loadReleaseMapFile`"
   ([open-gsd/gsd-core#7213](https://github.com/open-gsd/gsd-core/pull/7213#pullrequestreview-6362961597)).
+- **Put code into the module that owns its subject, and a test into the file that its suite asks for.** `CONTEXT.md`,
+  section "Glossary — Domain modules and seams", says what each module owns, and a new module gets an entry there
+  (`docs/contributor-standards.md`, section "CONTEXT.md"). `docs/TESTING-SUITES.md`, sections "How to place a new test"
+  and "Regression tests", and `TESTING-STANDARDS.md`, section "In-process CLI tests: the rules", decide the file of a
+  test. On tests that start a real shell: "they belong in `tests/gsd-quick-batch-modes.process.test.cjs`"
+  ([open-gsd/gsd-core#6653](https://github.com/open-gsd/gsd-core/pull/6653#pullrequestreview-6052268279)).
 - **Write tests that can fail, and mark those that pass on the base with `(control)`.** "the new blocked-section test
   cannot fail"
   ([open-gsd/gsd-core#6246](https://github.com/open-gsd/gsd-core/pull/6246#pullrequestreview-6478658747)). "some rows

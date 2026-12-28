@@ -45,6 +45,12 @@ record or the issue that prompted it.
   what the project expects.
 - CLA or DCO: find out whether the project requires a Contributor License Agreement (CLA) or a DCO sign-off and include
   that step in the plan of every pull request. The skill of the project holds the answer.
+- Settle the place of every change before its first line is written, be it code, a test or a text. Answer question 5 of
+  ADR-0029 (Confirmation) for it, start from what the skill of the project says about places, and keep the answer for
+  the approval message. For the documentation, read the navigation or the table of contents and the whole page around
+  the place. Reason: in AxonIQ/AxonFramework#5338 (UP-0001) the section "Observing appends" stood on the page about
+  infrastructure until the author asked in December 2026 whether that was its place, and it moved to the monitoring
+  pages. The tests of detekt/detekt#9993 (UP-0035) moved to another module after the same question.
 
 ## Writing the text
 
@@ -60,10 +66,6 @@ record or the issue that prompted it.
   caveats. The reply held a list, repeated an earlier comment and explained to the reviewer what the reviewer had
   written. In the patch the KDoc of a private function repeated the name of the function, an example of the guide was
   laid out unlike the others, and the commit message had three explaining paragraphs.
-- A change of the documentation begins with its place. Before the first line is written, read the navigation or the
-  table of contents and the whole page around the place, and be able to say why the text belongs there. Reason: in
-  AxonIQ/AxonFramework#5338 (UP-0001) the section "Observing appends" stood on the page about infrastructure until the
-  author asked in December 2026 whether that was its place, and it moved to the monitoring pages.
 - An issue text is a plain user report, as ADR-0030 decides (part Texts for maintainers, bullet Plain issue texts).
   Verify its scenario end to end through the public API in the default configuration, and check in the code the entry
   point that a user takes, instead of assuming it. Reason: on AxonIQ/AxonFramework#5379 (UP-0026) the end-to-end check
@@ -114,13 +116,17 @@ repositories share their rules and maintainers. Add it with the `add-project-ski
 
 - where the rules of the target are, its CLA or DCO included, and that they win on the terms of ADR-0030;
 - the official agent guidance of the project, if there is any, reviewed under ADR-0014 before it is used;
-- the commands of the checks of the project, each run once before it is written down, and the path of the inspection
-  profile that the project commits for IntelliJ IDEA, if there is one;
+- the commands of the checks of the project, each run once before it is written down, the coverage included if the
+  project measures it. ADR-0030 (bullet What stays with the CI) decides which checks belong here, and the section names
+  the ones that stay with the CI. A long check runs on one JDK or one version, and a check of a special area gets a
+  block whose heading names that area;
+- the path of the inspection profile that the project commits for IntelliJ IDEA, if there is one;
 - how people write there, in a section of that name;
-- the remarks that its maintainers repeat, each with a link to a real comment;
+- where code, tests and texts go there, when a review or a rule of the project says something particular about it;
+- its reviewers, each by name with the day up to which their reviews were read, also when these prove nothing, and the
+  remarks that they repeat, each with a link to a real comment;
 - what this project never touches there;
-- the note of its last refresh, near the top: the date, the upstream commit it was checked against and the day up to
-  which the reviews were read.
+- the note of its last refresh, near the top: the date and the upstream commit it was checked against.
 
 The skill copies no rule of the target, because a copy goes stale.
 
@@ -172,28 +178,30 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
    - In a clone outside this repository, fetch the default branch of the upstream. Then read what changed in the rules
      of the target since that commit, with
      `git log -p <commit>..<upstream remote>/<default branch> -- <the rule files that the skill names>`, and the reviews
-     of its maintainers since that day.
+     of the maintainers since that refresh. For a reviewer whom the skill names, start from the day beside the name.
    - Read what people merged since the day that the section "How people write there" names: the descriptions, the
      conversations, and what they wrote into the code, the commit messages and the documentation.
    - Update the skill to what you read, that section and its day included. Run a command again when the target changed
      it, and add a remark that the maintainers now repeat.
-   - Write the new date, the commit that you fetched and the day into the note, also when nothing else changed.
+   - Write the new date and the commit that you fetched into the note, and the new day beside each reviewer, also when
+     nothing else changed.
 2. **Fork.** Work in a fork cloned outside this repository, on a branch freshly based on the upstream default branch.
-   Sync the branch with that branch before every verification run and before publication.
+   Sync the branch with that branch before every verification run. The last sync comes before the final review, because
+   a later one makes new commits.
 3. **Search first.** Before any code is written, run the search of "Before drafting", with the open and draft pull
-   requests that touch the same code included. Then read and probe the shared code that the output of the fix passes
-   through, before the fix is designed, so that a defect there shows before the design and not in a review round.
-   Reason: the shared Markdown write changed the fenced blocks that the fix for UP-0023 keeps whole, and review round 1
-   found it only after the design; it is reported separately as UP-0028 (open-gsd/gsd-core#7119).
+   requests that touch the same code included, and settle the place of each change, as that section says. Then find the
+   reviewers of the change: who owns its files (`CODEOWNERS`, when the project has one), and who reviewed the last pull
+   requests that changed them. Read the reviews of each one whom the skill of the project does not name yet, write the
+   result into the skill, and compare the planned change with what all of them ask for. After that, read and probe the
+   shared code that the output of the fix passes through, before the fix is designed, so that a defect there shows
+   before the design and not in a review round. Reason: the shared Markdown write changed the fenced blocks that the fix
+   for UP-0023 keeps whole, and review round 1 found it only after the design; it is reported separately as UP-0028
+   (open-gsd/gsd-core#7119).
 4. **Code style.** Run the style checks of the skill of the project on the changed files. Judge only the lines the
    change adds, and never reformat untouched legacy formatting. Then compare what the patch writes into the files with
    the examples, as the first point of "Writing the text" says.
-5. **Inspection.** Run Qodana JVM Community in diff mode (`--diff-start=<merge base>`) with the inspection profile that
-   the upstream project commits for IntelliJ IDEA, passed with `--profile-path`; the skill of the project names its
-   path. Run it on a separate `git worktree` of the fork, because diff mode checks out the base commit, and mount the git
-   directory of the repository into the container so that the worktree resolves. Plant a probe, an unused private
-   function in a test class, and count the result only when the run reports it. Test fixtures that only reflection reads
-   are accepted only by the author's decision. Reason: ADR-0030 (part Pull requests).
+5. **Inspection.** Run Qodana as the section "Inspection of a patch" says. Test fixtures that only reflection reads are
+   accepted only by the author's decision. Reason: ADR-0030 (part Pull requests).
 6. **Review rounds.** Each round is the fresh-agent review of the `independent-reviews` skill. Repeat the rounds until
    none finds a major defect, and close them with a control review of the whole branch. While the branch is unpublished,
    fold each fix into the commit that introduced the code, with a test that fails without the fix. When the rounds keep
@@ -201,10 +209,18 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
    contract of a fix, bullet Stop and ask about scope). Once the rounds have closed and the branch is synced, run the
    local CodeRabbit review (section "Local CodeRabbit review") and the Codex second opinion (the `independent-reviews`
    skill) together, and run CodeRabbit again after the fixes.
-7. **Final review.** Once the base and the sync are final, run a last review that checks the code for regressions after
-   the rebase and checks the pull request text against the code: every claim, table and behaviour list. It also covers
-   the fixes of the Codex and CodeRabbit reviews.
-8. **Publication.** Push, open the pull request and comment only after the author approved the final diff and text, and
+7. **Manual review.** Stop here and hand the change to the author, before anything that takes long runs again. Open the
+   whole diff in IntelliJ IDEA, with the pull request text and the commit messages beside the files, and say in the
+   message what changed, which findings you declined and what is still open. Collect the remarks of the author in the
+   working copy. After each one run only the quick checks that it touches, such as the tests of the class, the formatter
+   and the line length, and start no review and no full build. Go on only when the author says that the review is
+   finished. For a further commit to an open pull request this step comes in the same place.
+8. **Final review.** Once the author has finished, and the base and the sync are final, run the sets of the section
+   "Checks before every push and every text" on the commit and the text that go out. This time the fact pass also checks
+   the code for regressions after the rebase, and the pull request text against the code: every claim, table and
+   behaviour list. Collect all findings of the run before you change anything. When they change the commit or the text,
+   show the author only that difference, and run the set again after the answer.
+9. **Publication.** Push, open the pull request and comment only after the author approved the final diff and text, and
    end the text with the disclosure footer. The publication plan of "Approval and publication" lists the re-request of a
    review.
 
@@ -224,9 +240,46 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
 - Triage every finding on an upstream fix, from any review, against the contract first, as ADR-0030 decides (part The
   contract of a fix, bullet Triage against the contract). Keep the findings in a table with the column
   `Inside contract?`. Before calling a finding outside the contract, check what the code does with that input.
-- Set the stopping rule of an endgame before the review rounds start: the number of rounds or the exit criterion, and
-  that later minor findings become caveats in the text, with no new measurement rounds. Reason: the UP-0004 endgame of
-  2026-12-04.
+- Set the stopping rule before the review rounds start: the number of rounds or the exit criterion. When it is reached,
+  no new round starts, and the author decides which open findings are fixed and which become caveats in the text. A fix
+  and a caveat both change what goes out, so its set runs once more, the reviews included, and the author decides on
+  what they still find. Reason: the UP-0004 endgame of 2026-12-04.
+
+## Inspection of a patch
+
+Qodana JVM Community inspects only what the patch changes, with the inspection profile that the upstream project commits
+for IntelliJ IDEA. The skill of the project names the path of the profile and what the project needs besides. Look there
+and into the records before you change anything about a run that fails.
+
+Prepare a copy of the clone. It lies under the home directory, because colima shares only that with the containers:
+
+```bash
+IMAGE=$(sed -n 's/^linter: //p' qodana.yaml) # in this repository
+cd <clone>
+RUN=<directory under the home directory>
+GIT_DIR_OF_CLONE=$(git rev-parse --path-format=absolute --git-common-dir)
+BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
+mkdir -p "$RUN/cache" "$RUN/results"
+git worktree add --detach "$RUN/project" HEAD
+```
+
+Commit a probe in the copy, an unused private function in a test class that the patch changes. Then run:
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" \
+  --volume "$RUN/project:/data/project" --volume "$GIT_DIR_OF_CLONE:$GIT_DIR_OF_CLONE" \
+  --volume "$RUN/cache:/data/cache" --volume "$RUN/results:/data/results" \
+  "$IMAGE" scan --profile-path "/data/project/<profile>" --diff-start="$BASE" --print-problems \
+  --property=idea.headless.enable.statistics=false >"$RUN/qodana.log" 2>&1
+```
+
+- The run counts only when it reports the probe. "Nothing to analyse" with exit status 0 is no result.
+- Qodana checks out the base in the copy. So before another run check out the commit with the probe again, and never take
+  the `HEAD` of the copy for the patch.
+- The first run finds the JDK of the project and keeps it in the cache, so keep the cache for the next run.
+- Never stop a run on its way, because that breaks the cache and the next import hangs. When it happened, move `263`,
+  `config`, `idea` and `.idea` out of `$RUN/cache` and keep `.m2`. `263` is the build of the IDE, so the number changes
+  with the image. Reason: UP-0020, 2026-12-24, and the runs for AxonIQ/AxonFramework#5338 on 2026-12-28.
 
 ## Local CodeRabbit review
 
@@ -268,16 +321,95 @@ MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
   the commit that introduced the code, with a test for a defect. Code that stays gets its answer in the pull request
   body or in a prepared reply. A triage entry such as "answered" or "by design" is never a disposition by itself.
 
+## Checks before every push and every text
+
+This is the fixed list of ADR-0030 (part The approval gate, bullet Every check first). A push runs the set of every kind
+that it changes:
+
+| What changes                                  | Independent reviews                       | Other checks                                    |
+| --------------------------------------------- | ----------------------------------------- | ----------------------------------------------- |
+| Code or tests, the build and its settings     | Fact pass, Codex, reader pass, CodeRabbit | Section Checks, coverage, inspection, reviewers |
+| Documentation                                 | Fact pass, Codex, reader pass, CodeRabbit | Section Checks, reviewers                       |
+| A description, a reply or another posted text | Fact pass, Codex, reader pass             | Repeated search, reviewers                      |
+
+- **Fact pass, Codex and reader pass** follow the `independent-reviews` skill. In a patch the reader pass reads the
+  texts: the comments, the documentation and the commit messages.
+- **CodeRabbit** is the local review, where ADR-0030 asks for it (part Reviews).
+- **Section Checks** is the one in the skill of the project. Run every command of each block whose heading fits the
+  change, and those commands of other blocks that the fitting one names. When you are not sure that a heading fits, it
+  does. Only a block that its heading calls "while you write" is no check.
+- **Coverage** runs where the project measures it, with the commands of its skill. Every added line of code that no test
+  runs, or only in part, gets a test, or the approval message names it with the reason. The percentage that the project
+  asks for is not enough, because it can hide the one line that matters. A covered line is only a line that ran: whether
+  a test fails without it is a question of its own.
+- **Inspection** is the section "Inspection of a patch", where the project commits a profile for it.
+- **Reviewers**, for a pull request: compare the change with what the skill of the project says that they ask for, and
+  name each place that differs. After a further commit compare only its lines, and read no review again.
+- **Repeated search** is the one of "Before drafting".
+
+For a project that measures with JaCoCo, this script, `uncovered.py`, prints the added lines that no test runs in full
+and the changed sources that no report holds. Its arguments are the merge base and the XML reports:
+
+```python
+import re, subprocess, sys
+import xml.etree.ElementTree as ET
+
+added, reported, seen, covered, file = {}, set(), set(), set(), ""
+for line in subprocess.check_output(["git", "diff", "--no-prefix", "-U0", sys.argv[1]], text=True).splitlines():
+    if line.startswith("+++ "):
+        file = line[4:]
+    elif hunk := re.match(r"@@ \S+ \+(\d+)(?:,(\d+))?", line):
+        added.setdefault(file, set()).update(range(int(hunk[1]), int(hunk[1]) + int(hunk[2] or 1)))
+for report in sys.argv[2:]:
+    for package in ET.parse(report).iter("package"):
+        for source in package.iter("sourcefile"):
+            for path in added:
+                if path.endswith(f"/{package.get('name')}/{source.get('name')}"):
+                    reported.add(path)
+                    for row in source.iter("line"):
+                        at = (path, int(row.get("nr")))
+                        if at[1] in added[path]:
+                            seen.add(at)
+                            if row.get("mi") == "0" and row.get("mb") == "0":
+                                covered.add(at)
+print(len(seen), "added lines measured")
+for path in sorted(added.keys() - reported):
+    if "/src/main/" in path and path.endswith((".java", ".kt")):
+        print(f"{path}: in no report")
+for path, number in sorted(seen - covered):
+    print(f"{path}:{number}")
+```
+
+A source in no report means that the report of its module is missing, or that the file holds nothing to run.
+
+A result holds for one commit or one text. A rebase or a sync makes every commit new, so even a push that does nothing
+else runs the set of every kind in the patch. A set has passed when every command has passed and every finding is
+answered as ADR-0030 says (part Reviews), without a change of the commit or the text.
+
+Some checks run only after the publication, and the publication plan names them: those that the skill of the project
+leaves to the CI, a check that needs the number of the pull request, and a block that its heading puts after a push.
+They replace no check of the list. A green CI does not even show that a check ran, because its result can come from a
+cache.
+
+When a check or a part of it cannot run or seems unnecessary, ask the author to waive it, in a message of its own before
+the approval message. Say what the check would show and why it does not run. A waiver holds for the one commit or text
+that it was asked for.
+
 ## Approval and publication
 
-- The approval message carries the final diff and text, for a change of the documentation its place and why it belongs
-  there, each gap in the skill of the project and the answer that you followed, the findings of the independent reviews,
-  fact pass and reader pass (fresh agent and Codex, the `independent-reviews` skill), every local CodeRabbit finding
-  that is not fixed in code with its trade-off and the decision asked (or the sentence that all local findings are
-  fixed), every item that widens the contract, and the publication plan: push, pull request, body edit, reply and the
-  re-requested review. List an item that widens the contract on its own, marked `widens the contract`, and never in a
-  recommended bundle, because ADR-0030 makes it a separate author decision (part The contract of a fix, bullet Widening
-  the contract).
+- The approval message carries:
+  - the final diff and text, and for every change its place and why it belongs there;
+  - every check of the section "Checks before every push and every text" with its result and the commit or the text that
+    it ran on, and every one that did not run, with the waiver of the author or the sentence of the list that leaves it
+    out;
+  - each gap in the skill of the project and the answer that you followed;
+  - the findings of the independent reviews, fact pass and reader pass (fresh agent and Codex, the `independent-reviews`
+    skill), with the answer to each;
+  - every local CodeRabbit finding that is not fixed in code with its trade-off and the decision asked, or the sentence
+    that all local findings are fixed;
+  - every item that widens the contract, on its own, marked `widens the contract`, and never in a recommended bundle,
+    because ADR-0030 makes it a separate author decision (part The contract of a fix, bullet Widening the contract);
+  - the publication plan: push, pull request, body edit, reply and the re-requested review.
 - The publication plan of a response to a CHANGES_REQUESTED review lists the re-request of that review after the push,
   the body edit and the reply, because the re-request is a separate action from the reply. Reason: on
   open-gsd/gsd-core#7075 (UP-0024) the reply to the CHANGES_REQUESTED review of 2026-12-07 was posted at 05:50Z and the
@@ -296,6 +428,9 @@ MERGE_BASE=$(git merge-base HEAD <upstream remote>/<default branch>)
 - In an upstream status report, list the author's own open pull requests that are still drafts first. When their work is
   complete, recommend `gh pr ready` unprompted and confirm with the author before running it. Reason: maintainers do not
   review drafts and fork CI does not run, and AxonIQ/AxonFramework#5338 sat in draft for a day.
+- When a pull request is open, see who is requested for review (`gh pr view <number> --json reviewRequests`), and look
+  again each time you check it. For each one whom the skill of the project does not name, do what step 3 of "Pull
+  request steps" says, before the review starts.
 - Watch only short expected events: the own pull request's CI and merge, or a bot review right after a push. Stop
   watching a pull request that only awaits maintainers, and check it when the author mentions it or asks for a status.
 - Answer a maintainer response as ADR-0030 decides (part Texts for maintainers, bullets Answers to maintainer

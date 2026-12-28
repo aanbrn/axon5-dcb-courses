@@ -9,8 +9,7 @@ This skill says how work in a repository of the AxonIQ organisation is done. It 
 repositories to the `upstream-contribution` skill, which holds the steps for every upstream project, and ADR-0030 says
 when to load it.
 
-Last refresh: 2026-12-26, against `8f1497e83b3a1419d26878fb749f31700563121b` of `main` of AxonIQ/AxonFramework and the
-review comments up to 2026-12-25.
+Last refresh: 2026-12-26, against `8f1497e83b3a1419d26878fb749f31700563121b` of `main` of AxonIQ/AxonFramework.
 
 ## Read the rules of the target first
 
@@ -118,6 +117,8 @@ Practice adds:
   `AnnotationBasedTagResolver` the only one stands where the name does not tell the rule, "Return the given {@code
   member}'s name.", and explains what is stripped off
   ([`AnnotationBasedTagResolver.java`](https://github.com/AxonIQ/AxonFramework/blob/8f1497e83b3a1419d26878fb749f31700563121b/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/AnnotationBasedTagResolver.java#L211-L229)).
+- **The members of a class stand in the order of `axon_code_style.xml`.** Nothing enforces it, and public static
+  factories mostly stand before the overriding methods (in 71 of 79 classes on 2026-12-28).
 - **A comment in a method says why, without the number of an issue.** "Readers are bounded by this position, so they see
   either none of the batch or all of it, never a prefix."
   ([`InMemoryEventStorageEngine.java`](https://github.com/AxonIQ/AxonFramework/blob/8f1497e83b3a1419d26878fb749f31700563121b/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/inmemory/InMemoryEventStorageEngine.java#L161-L162)).
@@ -231,6 +232,50 @@ does not find the classes of the module itself.
 
 Keep `-am`. Without it the sibling modules come from the local Maven repository, perhaps built from another branch.
 
+### Coverage, for a change of code or tests
+
+```bash
+./mvnw -B -ntp -Dcoverage -pl <module> -am -Dtest='<package path>/**' -Dsurefire.failIfNoSpecifiedTests=false \
+  test org.jacoco:jacoco-maven-plugin:report -Djacoco.dataFile=target/jacoco-ut.exec
+python3 -I "$WORK/uncovered.py" "$BASE" $(find . -path '*/target/site/jacoco/jacoco.xml')
+```
+
+`uncovered.py` is the script of `upstream-contribution`, section "Checks before every push and every text". Only the
+profile `coverage` measures: without `-Dcoverage` the build replaces the setting that JaCoCo needs. CI does not measure,
+because its builds run with `-Djacoco.skip=true`.
+
+### The full build, for a change of code or tests
+
+```bash
+JAVA_HOME=<home of JDK 21> ./mvnw -B -U -ntp -Pintegration-test -Djacoco.skip=true clean verify \
+  -Dsurefire.rerunFailingTestsCount=5 -Dfailsafe.rerunFailingTestsCount=5 -Dparallel=classes -DthreadCount=1 \
+  -DforkCount=2 >"$WORK/build.log" 2>&1
+echo "exit $?"
+grep -A4 '^\[WARNING\] Flakes' "$WORK/build.log"
+```
+
+This is the command of `pullrequest.yml`. It needs Docker for the integration tests and took nine minutes. The last line
+shows each test that failed first and passed when it ran again. Find out whether the change causes it.
+
+CI also runs this build on JDK 25, all examples, and the versions of Spring Boot. These stay with CI, apart from the
+next block.
+
+### One module, for a change under `examples/` or `extensions/spring/`
+
+Run it for each example that changes. For a change under `extensions/spring/`, run it for each entry of the matrix in
+`.github/workflows/spring-boot-compatibility.yml`: its module lies in
+`extensions/spring/spring-boot-compatibility-tests/`, and the last command gets `-Dspring.boot.version=<version>`:
+
+```bash
+MVN=(./mvnw -B -ntp "-Dmaven.repo.local=<a copy of ~/.m2/repository>" -Pexamples,spring-boot-compatibility)
+"${MVN[@]}" -pl <module> -am install -DskipTests
+"${MVN[@]}" -pl <module> verify
+```
+
+`install` writes the modules of the branch into the Maven repository, where builds of other branches would find them, so
+it gets a copy (`cp -Rc` on macOS takes no extra space). Version 4.1.0 of Spring Boot fails and is expected to, as the
+comment in the matrix says.
+
 ### The guide, for a change of documentation
 
 ```bash
@@ -245,14 +290,34 @@ The verdict is the errors on the changed pages, not the exit status, which error
 
 ### Inspection
 
-The inspection step of `upstream-contribution` takes the profile `.idea/inspectionProfiles/Project_Default.xml`.
+`upstream-contribution`, section "Inspection of a patch", takes the profile
+`.idea/inspectionProfiles/Project_Default.xml`.
+
+With the Maven Wrapper 3.10.3 of `main` the run hangs in "Project configuration", because the IDEA 2026.3.1 in the image
+cannot import such a project ([IDEA-397101](https://youtrack.jetbrains.com/issue/IDEA-397101)). So the base and the
+patch both get Maven 3.10.2 in the copy, `$BASE` becomes the first of the two commits, and the probe goes into the
+second:
+
+```bash
+PATCH=$(git rev-parse HEAD) # in the clone
+cd "$RUN/project"
+git checkout --detach "$BASE"
+sed -i '' 's/3\.10\.3/3.10.2/g' .mvn/wrapper/maven-wrapper.properties
+git commit -am "Base with Maven 3.10.2"
+BASE=$(git rev-parse HEAD)
+git read-tree -u --reset "$PATCH"
+git checkout "$BASE" -- .mvn/wrapper/maven-wrapper.properties
+```
+
+Drop this workaround when the image in `qodana.yaml` holds IDEA 2026.3.2, which has the fix.
 
 ## What the maintainers keep asking for
 
-- **Write only what a user needs.** "The section is long for what a user needs"
-  ([AxonIQ/AxonFramework#5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4955431046)). "We have not
-  been in the habit of writing prose for bug fixes and I don't think we should start with that today."
-  ([AxonIQ/AxonFramework#5392](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r5044199123)).
+smcvb, MateuszNaKodach, schananas and hatzlj review the pull requests. The reviews of the first two were read up to
+2026-12-25, those of the other two up to 2026-12-28.
+
+### The code
+
 - **Guard only against what a user can meet.** "I don't think users can reach this."
   ([AxonIQ/AxonFramework#5406](https://github.com/AxonIQ/AxonFramework/pull/5406#discussion_r4931939724)). "Chances are
   extremely slim users would ever customize the `UnitOfWorkFactory` themselves"
@@ -261,9 +326,67 @@ The inspection step of `upstream-contribution` takes the profile `.idea/inspecti
   ([AxonIQ/AxonFramework#5332](https://github.com/AxonIQ/AxonFramework/pull/5332#discussion_r4978429150)). "two maps
   with the same keys, kept in sync by hand"
   ([AxonIQ/AxonFramework#5392](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r4966573119)).
+- **Put a helper into the class that alone uses it.** "This `static` method belongs to the `TargetGroup`, as it's the
+  only user." ([AxonIQ/AxonFramework#5392](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r5044184102)).
+
+### The tests
+
+- **Run the change as a user runs it, and compare the result with `main`.** That means with Spring Boot, and with types
+  and settings that are less common. On a projection with a generic base class: "breaks with this PR"
+  ([AxonIQ/AxonFramework#5332](https://github.com/AxonIQ/AxonFramework/pull/5332#discussion_r4912971662)). On an
+  interceptor from a customization bean: "is called 2 times for every event, on main 1 time"
+  ([AxonIQ/AxonFramework#5302](https://github.com/AxonIQ/AxonFramework/pull/5302#discussion_r4944482089)).
+- **Test the promised outcome end to end, and see each test fail without the change.** "nothing tests the handler order
+  end to end" ([AxonIQ/AxonFramework#5304](https://github.com/AxonIQ/AxonFramework/pull/5304#discussion_r4667530541)).
+  "tests pass even without the fix, i tried locally"
+  ([AxonIQ/AxonFramework#5299](https://github.com/AxonIQ/AxonFramework/pull/5299#discussion_r4666162398)).
+- **Leave out a test that proves nothing of the change, and a mock or a spy that nothing verifies.** "this test can be
+  dropped entirely i think"
+  ([AxonIQ/AxonFramework#5098](https://github.com/AxonIQ/AxonFramework/pull/5098#discussion_r4164344692)). "I'm not sure
+  if those two tests have any real value"
+  ([AxonIQ/AxonFramework#5049](https://github.com/AxonIQ/AxonFramework/pull/5049#discussion_r3989895718)). On a `spy`:
+  "of the logger that is never verified"
+  ([AxonIQ/AxonFramework#5098](https://github.com/AxonIQ/AxonFramework/pull/5098#discussion_r4156714717)).
+- **Put a test into the package of what it uses.** "You're using annotations, so this is a test that belongs in the
+  annotations package, right?"
+  ([AxonIQ/AxonFramework#4125](https://github.com/AxonIQ/AxonFramework/pull/4125#discussion_r4614472508), and the same
+  for [a second test](https://github.com/AxonIQ/AxonFramework/pull/4125#discussion_r4614466213)).
+
+### The documentation
+
+- **Write only what a user needs.** "The section is long for what a user needs"
+  ([AxonIQ/AxonFramework#5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4955431046)). "We have not
+  been in the habit of writing prose for bug fixes and I don't think we should start with that today."
+  ([AxonIQ/AxonFramework#5392](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r5044199123)).
+- **Check each sentence of the guide against the code, for every case that it covers.** "this doesnt hold for a message
+  that arrives serialized"
+  ([AxonIQ/AxonFramework#5408](https://github.com/AxonIQ/AxonFramework/pull/5408#discussion_r4946192306)). "this doesn't
+  work because the actual method is called" something else
+  ([AxonIQ/AxonFramework#4665](https://github.com/AxonIQ/AxonFramework/pull/4665#discussion_r3437690401)).
+- **Put a passage beside what it belongs to.** "would move this to L27, just below the target entity id example"
+  ([AxonIQ/AxonFramework#5219](https://github.com/AxonIQ/AxonFramework/pull/5219#discussion_r4452041407)).
+- **Link inside the guide with `xref`, and give a heading that you link an explicit anchor.** "that should probably
+  become an xref instead of a link"
+  ([AxonIQ/AxonFramework#5167](https://github.com/AxonIQ/AxonFramework/pull/5167#discussion_r4283071687)). "should be
+  explicitly declared, since you reference it"
+  ([AxonIQ/AxonFramework#4562](https://github.com/AxonIQ/AxonFramework/pull/4562#discussion_r3259196283)).
+
+### The pull request
+
 - **Announce every change of behaviour, and have the reason ready.** "This is a behavior change too."
   ([AxonIQ/AxonFramework#5302](https://github.com/AxonIQ/AxonFramework/pull/5302#discussion_r5010211237)). "Why decide
   to break behavior" ([AxonIQ/AxonFramework#5332](https://github.com/AxonIQ/AxonFramework/pull/5332#discussion_r4978339724)).
+  A changed public signature counts as one: "this is a breaking change on a public constructor"
+  ([AxonIQ/AxonFramework#5098](https://github.com/AxonIQ/AxonFramework/pull/5098#discussion_r4155983005)).
+- **Keep another concern out of it.** "i expected a separate PR for it"
+  ([AxonIQ/AxonFramework#5098](https://github.com/AxonIQ/AxonFramework/pull/5098#discussion_r4155865773)).
+- **Compare the finished change with the root `AGENTS.md` once more, because reviews hold it to that file.** "the new
+  tests are missing the `// given / // when / // then` sections"
+  ([AxonIQ/AxonFramework#5098](https://github.com/AxonIQ/AxonFramework/pull/5098#discussion_r4156714717)). On the tags
+  of the Javadoc: "we decided to use fragment style consistently some time ago"
+  ([AxonIQ/AxonFramework#4765](https://github.com/AxonIQ/AxonFramework/pull/4765#discussion_r3619597643)). The file does
+  not name the licence header, which every new file needs too: "missing the standard Apache license header"
+  ([AxonIQ/AxonFramework#5073](https://github.com/AxonIQ/AxonFramework/pull/5073#discussion_r4106372405)).
 
 ## Leave the release notes to the maintainers
 

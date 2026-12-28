@@ -22,8 +22,7 @@ carry that decision out, and a task that adds a project skill carries out all of
    reason in the agent table of ADR-0004. Or list the skill in `governance/unmapped-skills.txt` under the reason that no
    agent loads it. Both files are governed paths, so the pull request needs the `governance-approved` label, and the
    `skill-mapping` step of `scripts/lint.sh` fails until the skill is mapped or listed.
-6. Answer the four review questions of ADR-0029, section Confirmation, about the new skill as a whole before it is
-   committed.
+6. Answer the review questions of ADR-0029, section Confirmation, about the new skill as a whole before it is committed.
 7. Regenerate the whole `.claude/CLAUDE.md` with one plain `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`
    run and commit it. The `claude-md` step of `scripts/lint.sh` fails on any difference between the file and the
    generator's output, so the Project Skills table and the other generated sections come from one run, and the embed

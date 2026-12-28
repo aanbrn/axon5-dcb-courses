@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-22"
+date: "2026-12-28"
 decision-makers:
   [
     "repository author (quick task 261214-ssv, 2026-12-14)",
@@ -8,6 +8,7 @@ decision-makers:
     "repository author (decision of 2026-12-19 on the naming question and a second audit, recorded by quick task 261219-syb)",
     "repository author (decision of 2026-12-20 on the grouping of the second audit)",
     "repository author (decision of 2026-12-21 on skills citing .claude/CLAUDE.md, quick task 261221-nx7)",
+    "repository author (decision of 2026-12-28 on the place of a change, quick task 261228-atk)",
   ]
 ---
 
@@ -69,8 +70,8 @@ Seven options, from the least checked to the chosen one and its variants. The nu
 
 Chosen option: "alternative C", a check of the whole tracked scope with a fixed record class, plus one review question.
 It is the only option that catches a cycle when it is written, keeps no list of exceptions beyond the record class
-below, and leaves what a check cannot judge (one purpose, a name that states it, one owner, copies) to a question that
-has one written text.
+below, and leaves what a check cannot judge (one purpose, a name that states it, one owner, copies, the right place) to
+a question that has one written text.
 
 The decision has eight parts: the scope and the owner, four rules, how to choose the direction of a link, what the link
 check reads, what the citation check reads, what checks program code, the policy for violations that already exist, and
@@ -248,13 +249,14 @@ todo that groups all its violations. The todos are fixed after this ADR merges, 
 `writing-for-readers` is the first.
 
 For program code the measurement of 2026-12-19 found no ring in any source set, so no code needed a fix and no todo was
-opened. The questions that need judgment, one responsibility, a name that states it, and one owner per piece of
-knowledge, apply whenever an agent creates, changes or reviews code, with no separate audit of the existing code.
+opened. The questions that need judgment, one responsibility, a name that states it, one owner per piece of knowledge
+and the right place, apply whenever an agent creates, changes or reviews code, with no separate audit of the existing
+code.
 
-The author amended this on 2026-12-19: the existing artifacts, program code included, are audited once more, against
-all four questions of Confirmation. For that audit this paragraph replaces the statement above that the existing code
-gets no separate audit. Each violating artifact gets one todo that groups all its violations, as the first paragraph
-says. The update of quick task 261219-syb under More Information gives the reason.
+The author amended this on 2026-12-19: the existing artifacts, program code included, are audited once more, against the
+four questions that Confirmation had on that day. For that audit this paragraph replaces the statement above that the
+existing code gets no separate audit. Each violating artifact gets one todo that groups all its violations, as the first
+paragraph says. The update of quick task 261219-syb under More Information gives the reason.
 
 The author amended the grouping of that audit on 2026-12-20: a piece of knowledge copied into several artifacts, such
 as a rule, a value, a list or a helper, becomes one todo filed at the artifact that should own it, and that todo lists
@@ -291,9 +293,9 @@ Four checks and one review question:
 - Gradle itself, for the project dependencies of the modules.
 - The review question, written only here. Every agent asks it, in every kind of work, about every artifact it creates,
   changes or reviews: when it plans, before each commit when it executes, and in every review, the code review and the
-  reviews by Codex included. A review with a separate cold reader pass has the fact pass ask it. The agent asks all four
-  questions about the whole artifact, not only about its diff, because a name or a purpose that a change leaves alone
-  can still be wrong. Four yes-or-no questions, each with its form for program code where the wording differs:
+  reviews by Codex included. A review with a separate cold reader pass has the fact pass ask it. The agent asks every
+  question below about the whole artifact, not only about its diff, because a name or a purpose that a change leaves
+  alone can still be wrong. They are yes-or-no questions, each with its form for program code where the wording differs:
   1. Can the artifact's purpose be stated in one sentence, with one reason to change? For code: one responsibility for
      each module, package, class and function.
   2. Is every rule it states written only here, copied from no owner and copied by no other artifact? For code: one
@@ -304,6 +306,10 @@ Four checks and one review question:
   4. Does the artifact's name state its one purpose? This covers the name of a file, a skill, a document, a workflow or
      a script, and the title of an ADR. For code: the name of each module, package, class, function, Gradle task and
      script states its one responsibility.
+  5. Does the artifact stand in the place where it belongs, and does each of its parts, be it code, a test or a text?
+     For what the change adds or moves, answer with facts: which places were compared, who passes through each of them
+     (the callers of a function, the runs of a test suite, the readers of a page), where the neighbours stand, and where
+     the project put similar things before. Without these facts the answer is "no".
 
 A "no" is a finding. It is never a verdict on whether a text is clear, which the author alone decides.
 
@@ -415,6 +421,12 @@ A "no" is a finding. It is never a verdict on whether a text is clear, which the
   moved from `scripts/lint.sh` into `scripts/lint/link-cycles.sh` and `scripts/lint/claude-md-citations.sh`, which the
   steps of the same names run, and their fixture cases into `scripts/lint/test-link-cycles.sh` and
   `scripts/lint/test-claude-md-citations.sh`.
+- Updated on 2026-12-28 (recorded by quick task 261228-atk, on the decision of the author): the review question gains a
+  fifth question, on the place of an artifact and its parts, and the sentences around the questions no longer count
+  them. The reason: on 2026-12-27 the new tests of detekt/detekt#9993 went into `detekt-cli`, although the code that
+  they test is in `detekt-core` (UP-0035). The reviews asked for the place of a documentation text only, and the author
+  asked about the tests the next day. The question wants facts, because an agent that chose a place finds it right. No
+  decision of the link check or of the code checks changed.
 - Revisit when an artifact kind appears that the three link forms cannot see, or when a record class entry stops being
   a citation-only file. Revisit the code check when Kotlin code names a declaration of another package by its full name
   instead of an import, when Konsist gains a cycle assertion of its own, or when a second JVM language joins the
