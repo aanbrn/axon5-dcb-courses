@@ -41,6 +41,7 @@ import org.axonframework.messaging.commandhandling.GenericCommandResultMessage
 import org.axonframework.messaging.core.MessageType
 import org.axonframework.messaging.core.QualifiedName
 import org.axonframework.messaging.core.retry.FilteringRetryPolicy
+import org.axonframework.messaging.core.retry.RetryPolicy
 import org.axonframework.messaging.core.unitofwork.ProcessingContext
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Tag
@@ -63,10 +64,14 @@ class ConflictRetryTest {
         executor.shutdownNow()
     }
 
-    private fun busFor(maxRetries: Int, bus: CommandBus): ConflictRetryingCommandBus {
-        val properties = ConflictRetryProperties(Duration.ofMillis(1), Duration.ofMillis(1), maxRetries)
-        return ConflictRetryingCommandBus(bus, conflictRetryPolicy(properties, SplittableRandom(SEED)), executor)
-    }
+    private fun policyOf(maxRetries: Int): RetryPolicy =
+        conflictRetryPolicy(
+            ConflictRetryProperties(Duration.ofMillis(1), Duration.ofMillis(1), maxRetries),
+            SplittableRandom(SEED),
+        )
+
+    private fun busFor(maxRetries: Int, bus: CommandBus): ConflictRetryingCommandBus =
+        ConflictRetryingCommandBus(bus, policyOf(maxRetries), executor)
 
     private fun failureOf(future: CompletableFuture<*>): Throwable =
         shouldThrow<ExecutionException> { future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS) }.cause.shouldNotBeNull()
@@ -178,7 +183,7 @@ class ConflictRetryTest {
         val bus = ScriptedBus { CompletableFuture.failedFuture(CompletionException(failure)) }
         val judged = mutableListOf<Throwable>()
         val policy =
-            FilteringRetryPolicy(conflictRetryPolicy()) {
+            FilteringRetryPolicy(policyOf(MAX_RETRIES)) {
                 judged += it
                 false
             }
