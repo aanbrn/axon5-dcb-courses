@@ -136,7 +136,11 @@ class ConflictRetryingCommandBus(
         failures: List<Array<Class<out Throwable>>>,
     ): CompletableFuture<CommandResultMessage> =
         FutureUtils.runFailing { delegate.dispatch(command, context) }
-            .exceptionallyCompose { failure -> afterFailure(command, context, FutureUtils.unwrap(failure), failures) }
+            .exceptionallyCompose { failure ->
+                // For a wrapper without a cause `unwrap` returns null; such a wrapper is itself the failure.
+                val original = if (failure.cause == null) failure else FutureUtils.unwrap(failure)
+                afterFailure(command, context, original, failures)
+            }
 
     /** Schedules the next attempt after [failure] when [policy] says so, and fails with the final failure otherwise. */
     private fun afterFailure(
@@ -153,7 +157,7 @@ class ConflictRetryingCommandBus(
         val retried = CompletableFuture<CommandResultMessage>()
         // A rejected retry throws here, and the future of this attempt fails with the rejection.
         executor.schedule(
-            { relay(attempt(command, context, history), retried) },
+            { attempt(command, context, history).whenComplete(FutureUtils.alsoComplete(retried)) },
             outcome.rescheduleInterval(),
             outcome.rescheduleIntervalTimeUnit(),
         )
@@ -179,13 +183,6 @@ class ConflictRetryingCommandBus(
 
     private companion object {
         private val LOGGER: System.Logger = System.getLogger(ConflictRetryingCommandBus::class.java.name)
-    }
-}
-
-/** Completes [target] with the outcome of [source], without the `CompletionException` that a dependent stage adds. */
-private fun <T> relay(source: CompletableFuture<T>, target: CompletableFuture<T>) {
-    source.whenComplete { result: T?, failure: Throwable? ->
-        if (failure == null) target.complete(result) else target.completeExceptionally(FutureUtils.unwrap(failure))
     }
 }
 
