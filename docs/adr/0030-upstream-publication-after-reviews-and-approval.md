@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-27"
+date: "2026-12-28"
 decision-makers:
   [
     "repository author (decisions of 2026-11-25 to 2026-12-12 in the section Publication (UPS-03) of ADR-0013 and its amendments, moved by quick task 261216-ano, 2026-12-16)",
@@ -62,12 +62,21 @@ its fix, and approves every text and patch before it leaves.
 ### The approval gate
 
 The gate holds for every upstream text: an issue, a comment, an answer, an acknowledgment, a forum post, a pull request
-text and a patch.
+text and a patch. It holds for every push and every published text, which means the first pull request, a further
+commit, a rebase and the edit of a description or a reply, whatever the size.
 
 - **Approval.** Nothing is published, commented on or reacted to before the author has approved the final text, and for
   a pull request the final diff. The draft stays in the record ([ADR-0013](0013-upstream-records-and-workaround-markers.md)),
   in a verbatim publishable block, until then. The author's reading before the approval is where the clarity of an
   upstream text is confirmed (ADR-0044).
+- **Every check first.** A fixed list says for each kind of change, which is code, tests, documentation or a posted
+  text, which independent reviews and which checks it needs. One changed line runs the whole set of its kind. That a
+  change is minor, only a move or just tests, or that it cannot affect a check, is no reason to skip one. Apart from
+  what can pass only after the publication, the set passes on the exact commit or text before the author is asked, and
+  whatever changes after that runs its set again. Only the author waives a check, and is asked for that first (author
+  decision of 2026-12-28). Why: on 2026-12-28 the commits `6847b70bca` and `03063185d7` of detekt/detekt#9993 (UP-0035)
+  went out without the independent reviews. The first one only moved tests, and the reviews after the push found that
+  the move had lost two checks.
 - **Self-contained.** Every text is self-contained for maintainers who do not know this repository, so it points at none
   of its internal documents, such as its records, ADRs or planning files.
 - **Verified.** Every statement in a text, whether an issue, a pull request, a comment or a forum post, is verified
@@ -129,13 +138,18 @@ texts went to the author.
   draft before the author sees it.
 - **Codex second opinion.** Every upstream text and every upstream patch also gets a second opinion from Codex, a model
   of another family, reviewing read-only. It comes in addition to the fresh-agent review and never instead of it, and
-  for a pull request also in addition to the local CodeRabbit review. It runs before the text goes to the author. Every
-  finding is fixed or answered with a reason. The author approved on 2026-12-10 that drafts and patches go to OpenAI
-  through the Codex CLI. Why: the cross-AI review of GSD covers phase plans only, and the texts that leave this
-  repository deserve the same check by a model of another family.
-- **Local CodeRabbit review.** Before a pull request goes to an upstream repository that runs CodeRabbit (its recent
-  pull requests carry CodeRabbit reviews, or it has a CodeRabbit configuration file), a local CodeRabbit CLI review of
-  the patch runs under the upstream project's own CodeRabbit configuration. It comes in addition to the fresh-agent
+  for a pull request also in addition to the local CodeRabbit review. It runs before the text goes to the author. The
+  author approved on 2026-12-10 that drafts and patches go to OpenAI through the Codex CLI. Why: the cross-AI review of
+  GSD covers phase plans only, and the texts that leave this repository deserve the same check by a model of another
+  family.
+- **Findings of the fresh agent and of Codex.** Every finding is fixed or answered with a reason, and the reason is a
+  fact that can be checked: a test, a line of the code or of the text, a rule, an example or a review comment of the
+  project, or the contract of the fix. Taste is no such fact, because nobody can check it. A finding that no fact
+  answers is fixed, or the author decides on it (author decision of 2026-12-28). ADR-0044 says which findings on a text
+  count.
+- **Local CodeRabbit review.** Before a patch goes to an upstream repository that runs CodeRabbit (its recent pull
+  requests carry CodeRabbit reviews, or it has a CodeRabbit configuration file), a local CodeRabbit CLI review of the
+  patch runs under the upstream project's own CodeRabbit configuration. It comes in addition to the fresh-agent
   review and never instead of it, and it runs again after the fixes until no finding is left unresolved. Each run is recorded in the record section
   `Local CodeRabbit review`, and the author confirms that the section is present when approving the final diff and
   text. Issue drafts stay with the fresh-agent review, and CodeRabbit on this repository's own pull requests is a
@@ -172,6 +186,15 @@ on mocks and the tone of the guide, its `.editorconfig` holds the line limit, an
 subject belongs to, and nobody had read them before the work. The refresh keeps a skill from going the same way, because
 the rules move on while the skill stands still: in the month up to 2026-12-25, eleven commits changed `CONTRIBUTING.md`
 or `TESTING-STANDARDS.md` of open-gsd/gsd-core.
+
+**A change is compared with what its reviewers ask for.** This happens before the work starts, with those who reviewed
+the last changes of the same files or own them, and again once the pull request is open, with those who are requested
+for review and were not read yet, before their review starts. Only real review comments prove what a reviewer asks for,
+and nothing is guessed about a person. Where a wish differs from the rules of the project, the rules win and the author
+is told (author decision of 2026-12-28).
+
+Why: the reviews of `schananas` and `hatzlj` are requested on AxonIQ/AxonFramework#5387 and AxonIQ/AxonFramework#5392,
+and until 2026-12-28 the skill of the project held nothing about either.
 
 **In the repository of an upstream project, the rules of that project apply.** The working rules of this repository,
 those of `.claude/CLAUDE.md` on branches and formatting included, stop at its border. Only the approval gate stands
@@ -256,7 +279,8 @@ parity with the IDE (author decisions of 2026-12-08 and 2026-12-09).
   and the reason for each rule stands with it.
 - Good, because publication has one visible gate: no text or patch reaches an upstream project without the author's
   approval.
-- Bad, because every text costs review rounds before the author sees it.
+- Bad, because every text and every push, the smallest one included, costs its whole set of checks before the author
+  sees it.
 - Bad, because drafts and diffs go to OpenAI through the Codex CLI and to CodeRabbit, which uses no code for training.
 - Bad, because the CodeRabbit CLI replaces itself, so the version check before each run is a manual step.
 - Bad, because publication needs the author, so a defect can wait unreported.
@@ -321,3 +345,7 @@ reports once a record leaves `open` ([ADR-0013](0013-upstream-records-and-workar
 - Update of 2026-12-27 (quick task 261227-m9k): the author decided on 2026-12-27 that a gap in the skill of a project is
   always reported and decided together with the author, and that a clear answer in the project does not stop the work
   meanwhile. The steps are in the upstream-contribution skill.
+- Update of 2026-12-28 (quick task 261228-atk): the author decided on 2026-12-28 that the whole set of reviews and
+  checks passes before every push and every published text, that only the author waives a check, that a finding is
+  declined only with a fact that can be checked, and that a change is compared with what its reviewers ask for. The list
+  and the steps are in the upstream-contribution skill.
