@@ -84,7 +84,8 @@ Without an Android SDK the Android tests are skipped, and the build still passes
 Build-Tools 36.0.0 before the run, because otherwise the parallel tests download the Build-Tools at the same time and
 break the archive. `rm` deletes the build cache of the builds that the functional tests start. With an old one,
 `DetektAndroidSpec` fails, because the detekt task inside comes from the cache and does not print its arguments. With
-the SDK, three tests of `DetektMultiplatformSpec` stay skipped, because detekt disables them itself.
+the SDK, three tests of `DetektMultiplatformSpec` stay skipped, because detekt disables them itself, which needs no
+waiver. When the author waives the Android tests, say in the pull request that they did not run.
 
 ### Core and the CLI, for the commit that goes to review
 
