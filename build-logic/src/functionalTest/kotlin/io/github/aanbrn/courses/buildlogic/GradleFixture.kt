@@ -256,8 +256,8 @@ class GradleFixture(
 
         /**
          * Creates a fixture in [projectDir] with the `courses.formatting` plugin on the root project, the repository's
-         * own `:platform` project, and a `:lib` project that applies `courses.kotlin-library` and declares no
-         * dependencies of its own.
+         * own `:platform` project, and a `:lib` project that applies `courses.kotlin-jvm` and declares no dependencies
+         * of its own.
          *
          * The shared Spotless headers, the shared detekt, Prettier, taplo and editor configuration, `.nvmrc`, the
          * dependency licence policy, and a JDK 25 `.java-version` are copied or written as the real repository has
@@ -292,7 +292,7 @@ class GradleFixture(
                     "lib/build.gradle.kts",
                     """
                         $HEADER
-                        plugins { id("courses.kotlin-library") }
+                        plugins { id("courses.kotlin-jvm") }
 
                         """
                         .trimIndent(),

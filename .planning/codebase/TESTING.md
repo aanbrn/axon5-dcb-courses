@@ -77,7 +77,7 @@ scripts/qodana.sh                                              # Zero-problem ga
   - `build-logic/src/functionalTest`: TestKit tests of the convention plugins and governance tasks.
   - `src/testFixtures`: shared test helpers, opt-in per module through `java-test-fixtures`.
 - Suites run in the order `test`, `componentTest`, `integrationTest`, `architectureTest`, enforced with `mustRunAfter`.
-  The unit suite forks up to half the processors (`courses.kotlin-library.gradle.kts`). Every test JVM gets
+  The unit suite forks up to half the processors (`courses.kotlin-jvm.gradle.kts`). Every test JVM gets
   `--enable-native-access=ALL-UNNAMED` (`courses.test-suites.gradle.kts`).
 - Test packages mirror the production package of the class under test:
   `command/slice/subscribestudent/SubscribeStudentTest.kt` tests `command/slice/subscribestudent/SubscribeStudentSlice.kt`,

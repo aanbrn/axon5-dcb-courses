@@ -367,7 +367,8 @@ in the root package.
   `KotlinScriptArguments.kt`, `ArchitectureScopes.kt`, `backend/architecture-rules/build.gradle.kts`. Depends on E2, E6.
   Size M+S. Label. Qodana. ~0.7M.
 
-**E9. Quick (2 todos): Rename courses.kotlin-library to courses.kotlin-jvm and guard the detekt wiring copy**
+**E9. Quick (2 todos): Rename courses.kotlin-library to courses.kotlin-jvm and guard the detekt wiring copy** — done on
+2026-12-29: quick task 261229-knc
 
 - Todos: "Rename courses.kotlin-library to courses.kotlin-jvm and move its gates out", "Guard the detekt wiring that
   build-logic/build.gradle.kts copies".
@@ -785,7 +786,7 @@ skill of a project before every new pull request to it
 | Check a pull request for AxonFramework 3761 against stored tags | AxonIQ/AxonFramework#3761 has a pull request, or a maintainer has started a design for it (UP-0004) |
 | Offer detekt a fix for the hidden CLI argument error | detekt/detekt#9993 is merged or closed |
 | UG6 Resume the GSD embed-mode fix PR after 7103 and 7127 merge | open-gsd/gsd-core PR 7127 merged into `next` (PR 7103 merged on 2026-12-16), after the answer to its review of 2026-12-23 (UG1) |
-| Adopt the Feature-Sliced Design skill and the frontend agent skills | feature-sliced/skills gains a licence (and the frontend phase starts) |
+| Adopt the Feature-Sliced Design skill and the frontend agent skills | The frontend phase starts; the licence is there since 2026-12-27 |
 | A2 GSD feature request for a `quick --validate` default | The pull request open-gsd/gsd-core#7675 of unit UG7 is published since 2026-12-26 (UP-0036): the maintainers' review of it, then a GSD release that contains it |
 | The keep-on-mismatch proposal of UP-0034 (without `--auto`, keep a section whose fingerprint does not match) | The maintainers' review of the fingerprint pull request of UG2 |
 | G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22 and triaged on 2026-12-23 for Release 5.6.0 with no question to answer (UP-0037): an Axoniq Framework release that contains the fix, by the Removal criteria of UP-0037 |

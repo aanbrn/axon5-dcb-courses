@@ -4,13 +4,13 @@ title: Give the list of mise config locations one owner
 area: ci
 severity: minor
 files:
-  - governance/governed-paths.txt:123-139
+  - governance/governed-paths.txt:118-134
   - scripts/ci/functional-test-inputs.sh:95-108
 ---
 
 ## Problem
 
-The locations of mise configuration files are listed in `governance/governed-paths.txt:123-139` and again in
+The locations of mise configuration files are listed in `governance/governed-paths.txt:118-134` and again in
 `scripts/ci/functional-test-inputs.sh:95-108`, with no test that ties the two. This breaks question 2 of ADR-0029.
 ADR-0029 audit T-43.
 

@@ -35,7 +35,7 @@ class BuildScriptLintCheckFunctionalTest {
             "lib/build.gradle.kts",
             """
             // implementation("com.example:lib:1.2.3") is only mentioned in a comment
-            plugins { id("courses.kotlin-library") }
+            plugins { id("courses.kotlin-jvm") }
 
             dependencies { implementation(libs.example) }
 
