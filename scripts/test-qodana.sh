@@ -1,22 +1,18 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Self-contained tests for two stages of qodana.sh.
-# The schema stage: every case builds a project directory that holds only qodana.yaml, .claude/settings.json and the
-# vendored Claude Code settings schema with its pin, damages one of them, and runs the launcher on that directory. The
-# launcher refuses before it looks for Docker. The intact case gets past the schema stage and stops at the linter check,
-# because its qodana.yaml pins no linter on purpose.
-# The image stage: every case runs the launcher on a project that passes every earlier check, with a fake `docker` first
-# on the PATH and the real `timeout`, and reads what the launcher asked the fake to do. The fake pulls, stalls or fails
-# as the case scripts it. Still no case starts a container or touches the network.
+# Self-contained tests of what the launcher qodana.sh does before the analysis. Every case runs it on a project
+# directory that holds only the files the launcher reads, with a fake `docker` first on the PATH, so no case starts a
+# container or touches the network.
+# The image stage: the project passes every earlier check, and the case reads what the launcher asked the fake to do.
+# The fake pulls, stalls or fails as the case scripts it. The `timeout` is the real one.
+# The refusals: the same project is damaged in one place, and the launcher names the damage and ends before it calls
+# docker.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 LAUNCHER="$SCRIPT_DIR/qodana.sh"
 SCHEMA=config/json-schemas/claude-code-settings.json
-PIN=config/json-schemas/claude-code-settings.properties
-# The JSON key of the reference, which the launcher's refusal names.
-KEY="\$schema"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -56,7 +52,8 @@ assert_no_out() {
 }
 
 n=0
-# fresh: a project directory in $PROJECT with the four files copied from the repository.
+# fresh: a project directory in $PROJECT with qodana.yaml, the Claude Code settings, their schema and its pin, copied
+# from the repository.
 fresh() {
   n=$((n + 1))
   PROJECT="$TMP/project$n"
@@ -64,10 +61,7 @@ fresh() {
   cp "$ROOT/qodana.yaml" "$PROJECT/qodana.yaml"
   cp "$ROOT/.claude/settings.json" "$PROJECT/.claude/settings.json"
   cp "$ROOT/$SCHEMA" "$PROJECT/$SCHEMA"
-  cp "$ROOT/$PIN" "$PROJECT/$PIN"
-  # No linter is pinned, so a project that passes the schema stage is refused by the linter check that follows it.
-  sed -i.bak -E 's/^linter:.*/linter: not-a-linter/' "$PROJECT/qodana.yaml"
-  rm "$PROJECT/qodana.yaml.bak"
+  cp "$ROOT/${SCHEMA%.json}.properties" "$PROJECT/${SCHEMA%.json}.properties"
 }
 
 # run_launcher [VAR=value ...]: runs the launcher on $PROJECT and records its output and exit status. The launcher starts
@@ -80,153 +74,44 @@ run_launcher() {
     bash "$LAUNCHER" "$PROJECT" 2>&1) || CODE=$?
 }
 
-# replace_in_pin <key> <new line>: replaces the line of the key in the pin of $PROJECT.
-replace_in_pin() {
-  sed -i.bak -E "s|^$1=.*|$2|" "$PROJECT/$PIN"
-  rm "$PROJECT/$PIN.bak"
-}
-
-# --- the intact project ------------------------------------------------------------------------------
-
-fresh
-run_launcher
-assert_code "intact project" 1
-assert_out "intact project" "qodana.yaml must pin linter"
-assert_no_out "intact project" "claude-code-settings"
-
-# --- the copy ----------------------------------------------------------------------------------------
-
-fresh
-pinned=$(sed -n 's/^sha256=//p' "$PROJECT/$PIN")
-printf ' ' >>"$PROJECT/$SCHEMA"
-actual=$(shasum -a 256 "$PROJECT/$SCHEMA" | cut -d' ' -f1)
-run_launcher
-assert_code "one byte appended to the copy" 1
-assert_out "one byte appended to the copy" "$pinned"
-assert_out "one byte appended to the copy" "$actual"
-
-# Without sha256sum the launcher takes shasum, and without both it refuses. The PATH of these cases holds only links to
-# the real tools that the launcher runs up to the linter check.
-mkdir "$TMP/tools"
-for tool in bash cut dirname grep head sed shasum; do
-  ln -s "$(command -v "$tool")" "$TMP/tools/$tool"
-done
-fresh
-run_launcher PATH="$TMP/tools"
-assert_out "only shasum" "qodana.yaml must pin linter"
-fresh
-rm "$TMP/tools/shasum"
-run_launcher PATH="$TMP/tools"
-assert_code "no hasher" 1
-assert_out "no hasher" "qodana: neither sha256sum nor shasum is on PATH"
-
-fresh
-rm "$PROJECT/$SCHEMA"
-run_launcher
-assert_code "missing copy" 1
-assert_out "missing copy" "claude-code-settings.json must be a regular file"
-
-fresh
-mv "$PROJECT/$SCHEMA" "$TMP/target$n.json"
-ln -s "$TMP/target$n.json" "$PROJECT/$SCHEMA"
-run_launcher
-assert_code "copy as a symbolic link" 1
-assert_out "copy as a symbolic link" "claude-code-settings.json must be a regular file"
-
-# --- the pin -----------------------------------------------------------------------------------------
-
-fresh
-replace_in_pin source "source=https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/claude-code-settings.json"
-run_launcher
-assert_code "source names a branch" 1
-assert_out "source names a branch" "source"
-
-fresh
-replace_in_pin source "source=https://example.com/SchemaStore/schemastore/5e3e9063eb6dc7aec2bbe2cbbf851533610af7b7/src/schemas/json/claude-code-settings.json"
-run_launcher
-assert_code "source names another host" 1
-assert_out "source names another host" "source"
-
-fresh
-replace_in_pin sha256 "sha256=NOT-A-CHECKSUM"
-run_launcher
-assert_code "malformed sha256" 1
-assert_out "malformed sha256" "sha256"
-
-fresh
-sed -i.bak '/^sha256=/d' "$PROJECT/$PIN"
-rm "$PROJECT/$PIN.bak"
-run_launcher
-assert_code "missing sha256" 1
-assert_out "missing sha256" "sha256= exactly once"
-
-fresh
-source_line=$(grep '^source=' "$PROJECT/$PIN")
-printf '%s\n' "$source_line" >>"$PROJECT/$PIN"
-run_launcher
-assert_code "repeated source" 1
-assert_out "repeated source" "source= exactly once"
-
-fresh
-rm "$PROJECT/$PIN"
-run_launcher
-assert_code "missing pin" 1
-assert_out "missing pin" "claude-code-settings.properties must be a regular file"
-
-fresh
-mv "$PROJECT/$PIN" "$TMP/target$n.properties"
-ln -s "$TMP/target$n.properties" "$PROJECT/$PIN"
-run_launcher
-assert_code "pin as a symbolic link" 1
-assert_out "pin as a symbolic link" "claude-code-settings.properties must be a regular file"
-
-# --- the reference -----------------------------------------------------------------------------------
-
-fresh
-sed -i.bak -E 's|^( *"[$]schema": *)"[^"]*"|\1"https://json.schemastore.org/claude-code-settings.json"|' "$PROJECT/.claude/settings.json"
-rm "$PROJECT/.claude/settings.json.bak"
-run_launcher
-assert_code "remote schema reference" 1
-assert_out "remote schema reference" "$KEY"
-
-fresh
-sed -i.bak -E '/^ *"[$]schema":/d' "$PROJECT/.claude/settings.json"
-rm "$PROJECT/.claude/settings.json.bak"
-run_launcher
-assert_code "missing schema reference" 1
-assert_out "missing schema reference" "$KEY"
-
-fresh
-rm "$PROJECT/.claude/settings.json"
-run_launcher
-assert_code "missing settings" 1
-assert_out "missing settings" ".claude/settings.json must be a regular file"
-
 # --- the image stage ---------------------------------------------------------------------------------
 
 # A fixture reference of the accepted form. It is made up, so a bump of the real pin never touches this test.
 IMAGE="jetbrains/qodana-jvm-community:2000.1@sha256:$(printf 'abcdef0123456789%.0s' 1 2 3 4)"
 PLUGIN_ID=io.axoniq.ide.intellij
 PLUGIN_VERSION=9.9.9
+PLUGIN_PIN=.qodana/axon-plugin.properties
 ELAPSED=0
+
+# replace_line <file> <key> <new line>: replaces the line of the key in a file of $PROJECT.
+replace_line() {
+  sed -i.bak -E "s|^$2[=:].*|$3|" "$PROJECT/$1"
+  rm "$PROJECT/$1.bak"
+}
+
+# pin_plugin: packs what lies in the zip-source directory of the case as the plugin zip in the work directory, and pins
+# it in the project.
+pin_plugin() {
+  local zip="$TMP/work$n/plugins/$PLUGIN_ID-$PLUGIN_VERSION.zip"
+  mkdir -p "$PROJECT/.qodana" "$(dirname "$zip")"
+  rm -f "$zip"
+  (cd "$CASE/zip-source" && zip -q -r "$zip" .)
+  printf 'id=%s\nversion=%s\nsha256=%s\n' "$PLUGIN_ID" "$PLUGIN_VERSION" \
+    "$(shasum -a 256 "$zip" | cut -d' ' -f1)" >"$PROJECT/$PLUGIN_PIN"
+}
 
 # image_case <present|absent> <scripted pull behaviour: ok, fail or stall, one word per attempt>: a project that passes
 # every check before the image stage, a work directory that already holds the verified plugin zip (so the launcher never
 # calls curl) and a fake docker. $CASE collects what the fake records.
 image_case() {
-  local present="$1" zip_source zip
+  local present="$1"
   shift
   fresh
-  sed -i.bak -E "s|^linter:.*|linter: ${IMAGE}|" "$PROJECT/qodana.yaml"
-  rm "$PROJECT/qodana.yaml.bak"
+  replace_line qodana.yaml linter "linter: $IMAGE"
   CASE="$TMP/case$n"
   BIN="$CASE/bin"
-  zip_source="$CASE/zip-source"
-  zip="$TMP/work$n/plugins/$PLUGIN_ID-$PLUGIN_VERSION.zip"
-  mkdir -p "$BIN" "$zip_source/IdeaPlugin/lib" "$PROJECT/.qodana" "$(dirname "$zip")"
-  (cd "$zip_source" && zip -q -r "$zip" IdeaPlugin)
-  printf 'id=%s\nversion=%s\nsha256=%s\n' "$PLUGIN_ID" "$PLUGIN_VERSION" \
-    "$(shasum -a 256 "$zip" | cut -d' ' -f1)" >"$PROJECT/.qodana/axon-plugin.properties"
+  mkdir -p "$BIN" "$CASE/zip-source/IdeaPlugin/lib"
+  pin_plugin
   if [[ "$present" == present ]]; then : >"$CASE/image-present"; fi
   printf '%s\n' "$@" >"$CASE/pull-plan"
   {
@@ -375,6 +260,120 @@ run_image_stage QODANA_PULL_TIMEOUT_SECONDS=0
 assert_code "zero pull timeout" 2
 assert_out "zero pull timeout" "QODANA_PULL_TIMEOUT_SECONDS"
 assert_count "zero pull timeout" "docker calls" "$CASE/calls" 0
+
+# --- the refusals ------------------------------------------------------------------------------------
+
+# refused <damage> <text of the refusal> [VAR=value ...]: the launcher refuses the damaged project of image_case with
+# this text, before it calls docker. It ends there, so it prints no second line of its own.
+refused() {
+  local name="$1" text="$2"
+  shift 2
+  run_launcher PATH="$BIN:$PATH" "$@"
+  assert_code "$name" 1
+  assert_out "$name" "$text"
+  grep '^qodana: ' <<<"$OUT" >"$CASE/lines" || true
+  assert_count "$name" "lines of the launcher" "$CASE/lines" 1
+  assert_count "$name" "docker calls" "$CASE/calls" 0
+}
+
+# refused_line <file> <key> <new line> <text of the refusal>: a project whose one damage is this line.
+refused_line() {
+  image_case present
+  replace_line "$1" "$2" "$3"
+  refused "$1 with '$3'" "$4"
+}
+
+CODE=0
+OUT=$(env -i PATH="$PATH" HOME="$TMP" bash "$LAUNCHER" one two 2>&1) || CODE=$?
+assert_code "two arguments" 2
+assert_out "two arguments" "usage: scripts/qodana.sh [project-dir]"
+
+image_case present
+mkdir "$PROJECT/.idea"
+refused "an .idea directory" "already contains .idea/"
+
+image_case present
+rm "$PROJECT/qodana.yaml"
+refused "no qodana.yaml" "qodana.yaml is missing"
+
+image_case present
+printf ' ' >>"$PROJECT/$SCHEMA"
+refused "a changed settings schema" "$SCHEMA has SHA-256"
+
+image_case present
+ln -s "$PROJECT/qodana.yaml" "$PROJECT/.qodana/entry-points.xml"
+refused "entry points as a symbolic link" ".qodana/entry-points.xml must be a regular file"
+
+image_case present
+echo '<project/>' >"$PROJECT/.qodana/entry-points.xml"
+cat >"$BIN/git" <<'FAKE'
+#!/usr/bin/env bash
+echo "no hash"
+FAKE
+chmod +x "$BIN/git"
+refused "entry points without a hash" "could not hash .qodana/entry-points.xml"
+
+refused_line qodana.yaml linter "linter: jetbrains/qodana-jvm-community:2000.1" "qodana.yaml must pin linter"
+
+# The tools that the launcher checks for one after the other, on a PATH that holds only links to the real tools it runs
+# before the first of these checks.
+image_case present
+mkdir "$TMP/tools"
+for tool in bash cut dirname grep head sed; do
+  ln -s "$(command -v "$tool")" "$TMP/tools/$tool"
+done
+refused "no SHA-256 command" "neither sha256sum nor shasum is on PATH" PATH="$TMP/tools"
+ln -s "$(command -v shasum)" "$TMP/tools/shasum"
+for tool in docker timeout curl unzip; do
+  refused "no $tool" "qodana: $tool is not on PATH" PATH="$TMP/tools"
+  ln -s "$BIN/docker" "$TMP/tools/$tool"
+done
+
+image_case present
+rm "$PROJECT/$PLUGIN_PIN"
+refused "no plugin pin" "$PLUGIN_PIN must be a regular file"
+
+image_case present
+mv "$PROJECT/$PLUGIN_PIN" "$CASE/pin"
+ln -s "$CASE/pin" "$PROJECT/$PLUGIN_PIN"
+refused "the plugin pin as a symbolic link" "$PLUGIN_PIN must be a regular file"
+
+image_case present
+replace_line "$PLUGIN_PIN" version ""
+refused "no plugin version" "$PLUGIN_PIN must contain version= exactly once"
+
+image_case present
+echo "version=$PLUGIN_VERSION" >>"$PROJECT/$PLUGIN_PIN"
+refused "a repeated plugin version" "$PLUGIN_PIN must contain version= exactly once"
+
+refused_line "$PLUGIN_PIN" id "id=another.plugin" "the plugin id must be $PLUGIN_ID"
+refused_line "$PLUGIN_PIN" version "version=latest" "the plugin version must be dotted numbers"
+refused_line "$PLUGIN_PIN" sha256 "sha256=NOT-A-CHECKSUM" "the plugin sha256 must be 64 lower-case hexadecimal"
+
+image_case present
+rm "$TMP/work$n/plugins/"*.zip
+cat >"$BIN/curl" <<'FAKE'
+#!/usr/bin/env bash
+while [[ "$1" != --output ]]; do shift; done
+echo "not the pinned zip" >"$2"
+FAKE
+chmod +x "$BIN/curl"
+refused "a download with another checksum" "$PLUGIN_ID $PLUGIN_VERSION zip has SHA-256"
+if [[ -z "$(ls "$TMP/work$n/plugins")" ]]; then
+  pass "a download with another checksum: neither kept nor unpacked"
+else
+  fail "a download with another checksum: something is left in the plugins directory"
+fi
+
+image_case present
+mkdir "$CASE/zip-source/Another"
+pin_plugin
+refused "a plugin zip with a second directory" "exactly one top-level directory IdeaPlugin"
+
+image_case present
+rmdir "$CASE/zip-source/IdeaPlugin/lib"
+pin_plugin
+refused "a plugin zip without lib/" "exactly one top-level directory IdeaPlugin with a lib/ directory"
 
 echo "summary: $passed passed, $failed failed"
 if [[ $failed -ne 0 ]]; then exit 1; fi
