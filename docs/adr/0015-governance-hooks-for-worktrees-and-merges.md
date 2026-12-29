@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-24"
+date: "2026-12-29"
 decision-makers: ["repository author (debug session ask-rules-skip-worktree-agents)", "repository author (2026-11-24)"]
 ---
 
@@ -146,8 +146,8 @@ only where the file lives.
   the governed list from the session's tree and matches a path in folded ASCII case; and `hook-paths.sh` the
   reading of a path as written and with its symbolic links followed, by one helper.
   [ADR-0003](0003-governance-gate-trust-boundary.md) does not require the gate to be self-contained: `governed-paths.sh`
-  lies under the same governed `scripts/governance/**` and comes from the same tree. `GovernedPaths` in
-  build-logic mirrors both the grammar and the matcher.
+  lies under the same governed `scripts/governance/**` and comes from the same tree. `checkClaudeGovernanceSettings` runs
+  its functions too, so the grammar and the matcher have one implementation.
 - **Protocol.** A hook prints one JSON object with `permissionDecision: "ask"`, or nothing, and exits 0. It never returns
   `allow`, so it only adds prompts; when hooks disagree, Claude Code lets `ask` win over `allow`. An EXIT trap turns any
   unexpected failure into an ask, a missing `jq` gets a fixed JSON answer, and an input, list, ref, manifest or directory
@@ -283,3 +283,6 @@ only where the file lives.
   `shell-lexer.sh`, which has its own test. The merge hook now takes the shell names, the two merge words and the capped
   list of a reason from one owner each, and the edit hook finds the agent worktrees in one function
   ([ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md), questions 1 and 2).
+- Update of 2026-12-29 (quick task 261229-qay): no decision changed. `checkClaudeGovernanceSettings` runs the functions of
+  `governed-paths.sh` instead of a second implementation in Kotlin, as the author decided on 2026-12-20
+  ([ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md), question 2). It needs `bash` on the `PATH`.

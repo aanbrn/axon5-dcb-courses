@@ -7,6 +7,8 @@ files:
   - governance/governed-paths.txt:3-8
   - governance/governed-paths.txt:24-27
   - docs/adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md:53-57
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -21,3 +23,12 @@ Cite ADR-0041 for the boundary and keep a reason per entry; drop the consumer li
 
 Depends on "Make the shell governed-paths grammar the only implementation" (same header). Verification: `./gradlew
 checkClaudeGovernanceSettings`; `mise x -- scripts/lint.sh`. Governed path: the label. Size S.
+
+## Outcome
+
+Closed in quick task 261229-qay on 2026-12-29.
+
+- The header of the list cites `scripts/governance/governed-paths.sh` for the grammar and ADR-0041 for the boundary, and
+  names no consumer. Every entry and every exclusion keeps its reason.
+- The general rule on what the governance checks need stood only in the header. It moved to the Decision Outcome of
+  ADR-0041.
