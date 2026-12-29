@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-23"
+date: "2026-12-29"
 decision-makers: ["repository author (decision of 2026-11-27, quick task 261127-d2o)"]
 ---
 
@@ -121,11 +121,11 @@ scope.
 ### Confirmation
 
 The `typos` and `vale` steps of `scripts/lint.sh`, which the CI Lint job runs
-([ADR-0036](0036-one-lint-script-for-local-and-ci-runs.md)), and the `typos` and `vale`
-jobs of the lefthook pre-commit hook run both tools. `checkClaudeGovernanceSettings` checks the ask rules of the
-governed configuration. A deliberately misspelled word and a rejected term in a scratch file under `docs/` fail both
-entry points, and the same text under `.planning/` passes; these probes are never committed. The `latin-script` step of
-`scripts/lint.sh`, with its cases in `scripts/lint/test-latin-script.sh`, confirms the amendment.
+([ADR-0036](0036-one-lint-script-for-local-and-ci-runs.md)), run both tools, and the lefthook pre-commit hook runs the
+same two steps on the staged files. `checkClaudeGovernanceSettings` checks the ask rules of the governed configuration.
+A deliberately misspelled word and a rejected term in a scratch file under `docs/` fail both entry points, and the same
+text under `.planning/` passes; these probes are never committed. The `latin-script` step of `scripts/lint.sh`, with its
+cases in `scripts/lint/test-latin-script.sh`, confirms the amendment.
 
 ## More Information
 
@@ -144,3 +144,6 @@ entry points, and the same text under `.planning/` passes; these probes are neve
 - Updated on 2026-12-19 (quick task 261219-p72): no decision changed. The update steps of the vendored Google style
   moved from `config/vale/README.md` into the update-dependencies skill (ADR-0048). The README keeps the pinned release,
   the verification and a start line for people.
+- Updated on 2026-12-29 (quick task 261229-kne): no decision changed. The pre-commit hook runs the `typos` and `vale`
+  steps of `scripts/lint.sh` with `--staged` instead of a copy of each command, and `_typos.toml` and `.vale.ini` no
+  longer describe the commands (ADR-0029, rule 2).
