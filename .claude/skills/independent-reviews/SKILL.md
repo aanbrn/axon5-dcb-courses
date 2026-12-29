@@ -12,7 +12,7 @@ rules of these reviews stay with their owners, which this skill cites and does n
 - ADR-0030 (part Reviews) owns the decision that an upstream text or patch gets these reviews and that none replaces
   another.
 - ADR-0044 owns how a finding counts, by its meaning, and says that the author alone confirms that a text is clear.
-- ADR-0004 owns the decision to pin the Codex model and effort, and the approval of what goes to OpenAI.
+- ADR-0055 owns the decision to pin the Codex model and effort, and the approval of what goes to OpenAI.
 - The `writing-for-readers` skill owns the brief, the reader line and the triage of the reader pass (section "Reader
   pass in the reviews").
 - `docs/tooling.md`, section "Reviews", owns the setup of the Codex CLI.
@@ -28,12 +28,12 @@ only when the author asks for it.
 The default comes from the review stage of UP-0035 (quick task 261214-ad2, 2026-12-14), where the fresh-agent passes ran
 on Fable: each fact pass took about 130,000 to 180,000 tokens, there were three rounds, and together they hit the usage
 limits too hard. The independence of the reviews does not suffer, because the second view comes from Codex, a model of
-another family (ADR-0004). On those reviews Fable found the design-level problems and Codex found the task-level cases
+another family (ADR-0055). On those reviews Fable found the design-level problems and Codex found the task-level cases
 that Fable missed, so Opus and Codex stay the independent pair at a lower cost.
 
 This skill is the one place that names the model of the fresh agent, so a change of the model is made here. Codex runs
 with the model and the reasoning effort that `review.models.codex` and `review.effort.codex` of `.planning/config.json`
-pin (ADR-0004). The commands below read both from there, so a change of those keys needs no edit here.
+pin (ADR-0055). The commands below read both from there, so a change of those keys needs no edit here.
 
 ## Fact pass
 
