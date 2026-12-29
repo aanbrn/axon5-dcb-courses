@@ -242,9 +242,9 @@ cause a retry. The decision is created even when no event exists yet, so the app
 condition that rejects a concurrent subscription for the last seat. Every command also carries one more criterion, the
 idempotency key of the command, which the command service adds to every decision (ADR-0021).
 
-The course axis is restricted to the three event types it folds. `CourseRenamed`, which Phase 8 adds, carries the tag
-`course=<id>` too, but its type is not in the list, so a rename stays outside the boundary and never conflicts with a
-subscription.
+The course axis is restricted to the three event types it folds. The event of a rename, which Phase 8 adds, carries the
+tag `course=<id>` too, but its type is not in the list, so a rename stays outside the boundary and never conflicts with
+a subscription.
 
 ## Rejection codes
 

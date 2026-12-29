@@ -34,7 +34,6 @@ that names it.
 
 ## Checks
 
-`EventModelPageArchitectureTest` fails the build when a command handler has no page named by the kebab-case of its
-command class, when a page lacks its diagram source or one of its renderings, when this board and the slice diagrams
-disagree on a frame, or when an example names a test that its linked test classes do not declare. `checkDiagrams`
-fails when a committed SVG no longer matches its source (ADR-0017).
+`EventModelPageArchitectureTest` fails the build when the pages, their diagrams and this board no longer match each
+other or the code, and its documentation lists every rule. `checkDiagrams` fails when a committed SVG no longer matches
+its source (ADR-0017).

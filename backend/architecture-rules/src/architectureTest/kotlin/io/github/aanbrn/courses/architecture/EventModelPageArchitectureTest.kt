@@ -14,7 +14,8 @@ import kotlin.io.path.invariantSeparatorsPathString
 import org.junit.jupiter.api.Test
 
 /**
- * Every command handler has an Event Modeling page, and every test that a page cites exists (D-35, DOC-05, T-03-24).
+ * Every command handler has an Event Modeling page, and every test, rejection code, requirement and type that a page
+ * names exists (D-35, DOC-05, T-03-24).
  *
  * The pages under `docs/event-model` are the public specification of the slices, so a page that no longer matches the
  * code is a false statement. Nothing generates the pages or the tests from each other; this rule keeps them together:
@@ -33,6 +34,8 @@ import org.junit.jupiter.api.Test
  * - A page links the two generated catalogues, which own the rejection codes and the business rules. A code or a
  *   requirement ID that it names is a row there, so a renamed code or rule fails here, and no table of the page repeats
  *   a row. A code span in kebab case counts as a code, unless it is a key of the tag registry.
+ * - The backend declares or imports every type that a page or the overview names, which is every code span in Pascal
+ *   case, and every event of a diagram. The alt text of a diagram names each of its frames. A renamed event fails here.
  *
  * The command handlers come from the production sources of the command service, which are non-empty through the four
  * slices of Phase 3 that the first test names.
@@ -60,6 +63,9 @@ class EventModelPageArchitectureTest {
     /** The keys of the tag registry, because one such as `course-name` has the form of a rejection code. */
     private val tagKeys: Set<String> =
         BackendScopes.contracts().objects().single { it.name == "Tags" }.properties().mapNotNull { it.value }.toSet()
+
+    /** The pages of the slices and the overview, by the name that a page shares with its diagram files. */
+    private val pages: List<String> = handledCommands.map(::kebabCase) + OVERVIEW
 
     @Test
     fun `the command service handles the four commands of the phase`() {
@@ -158,6 +164,31 @@ class EventModelPageArchitectureTest {
                 "as a requirement ID",
         ) {
             problems.filterValues { it.isNotEmpty() }.shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun `the backend declares or imports every type that a page names and every event of its diagram`() {
+        val backend = ArchitectureScopes.backend()
+        val known =
+            backend.classesAndInterfacesAndObjects(includeNested = true).map { it.name } +
+                backend.imports.map { it.name.substringAfterLast('.') }
+        val unknown = pages.associateWith { namedTypes(read("$it.md"), read("$it.mmd")) - known }
+
+        withClue(
+            "a page or its diagram names a type that the backend neither declares nor imports, such as a renamed " +
+                "event; a code span in Pascal case is read as a type",
+        ) {
+            unknown.filterValues { it.isNotEmpty() }.shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun `the alt text of every diagram names each of its frames`() {
+        val unnamed = pages.associateWith { framesWithoutAltText(read("$it.md"), read("$it.mmd")) }
+
+        withClue("the alt text of a diagram does not name a frame that the diagram shows, such as a renamed event") {
+            unnamed.filterValues { it.isNotEmpty() }.shouldBeEmpty()
         }
     }
 
@@ -264,6 +295,25 @@ class EventModelPageArchitectureTest {
     }
 
     @Test
+    fun `the types that a page names are its code spans in Pascal case and the events of its diagram`() {
+        val page = "`SeatTaken` follows `TakeSeat` with the tag `course=<id>`, see `seat-taken.mmd`, `NFKC` and Seat."
+
+        namedTypes(page, "tf 01 cmd TakeSeat\ntf 02 evt SeatGone") shouldBe setOf("SeatTaken", "TakeSeat", "SeatGone")
+    }
+
+    @Test
+    fun `a frame that the alt text of the diagram does not name is reported by its name`() {
+        val page =
+            """
+            The event `SeatTaken`.
+            <img alt="The command TakeSeat, then the event SeatTakenAgain.">
+            """
+                .trimIndent()
+
+        framesWithoutAltText(page, "tf 01 cmd TakeSeat\ntf 02 evt SeatTaken") shouldBe listOf("SeatTaken")
+    }
+
+    @Test
     fun `the frames of a diagram source are read with their type and name`() {
         val source =
             """
@@ -308,6 +358,9 @@ class EventModelPageArchitectureTest {
         val CITED_TEST = Regex("""^\s*(?:[-*]\s+)?Test:\s*`([^`]+)`""", RegexOption.MULTILINE)
         val LINKED_KOTLIN_FILE = Regex("""]\(([^)\s]+\.kt)\)""")
         val FRAME = Regex("""^\s*tf\s+\d+\s+(\w+)\s+(\S+)""", RegexOption.MULTILINE)
+        val TYPE_NAME = Regex("""`([A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*)`""")
+        val ALT_TEXT = Regex("""\balt="([^"]*)"""")
+        val NO_WORD = Regex("""\W+""")
         val ROW_KEY = Regex("""^\|\s*`([^`]+)`\s*\|""", RegexOption.MULTILINE)
 
         /** The link of each generated catalogue, with the pattern of the names in a page that must be a row of it. */
@@ -396,6 +449,17 @@ class EventModelPageArchitectureTest {
                 (key.findAll(page).map { it.groupValues[1] }.toSet() - rows - tags).map { "`$it` is no row of $link" }
             val repeated = rowKeys(page).intersect(rows).map { "a table repeats the row `$it` of $link" }
             return unlinked + unknown + repeated
+        }
+
+        /** The types that [page] names in code spans, with the events that its [diagram] shows. */
+        fun namedTypes(page: String, diagram: String): Set<String> =
+            TYPE_NAME.findAll(page).map { it.groupValues[1] }.toSet() +
+                frames(diagram).filter { it.type == "evt" }.map { it.name }
+
+        /** The names of the frames of [diagram] that the alt text in [page] lacks. */
+        fun framesWithoutAltText(page: String, diagram: String): List<String> {
+            val words = ALT_TEXT.findAll(page).flatMap { it.groupValues[1].split(NO_WORD) }.toSet()
+            return frames(diagram).map { it.name }.filterNot { it in words }
         }
 
         /** The frames of a diagram source, in order. */
