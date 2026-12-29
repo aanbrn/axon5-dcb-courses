@@ -629,11 +629,13 @@ run_pr "$REPO"
 expect "governed list, an added mise location: runs the suite" runs_suite
 expect "governed list, an added mise location: names it" has_line '  .config/mise.new.toml'
 
-echo '.config/mise.**.toml' >>"$TREE/governance/governed-paths.txt"
-run_pr "$REPO" GITHUB_ACTIONS=true
-expect "governed list, a mise entry that is no pathspec: decides nothing" decides_nothing
-expect "governed list, a mise entry that is no pathspec: names it in a stop-commands block" \
-  wrapped_in_stop_block '  .config/mise.**.toml'
+for entry in '.config/mise.**.toml' '/mise.toml' '../mise.toml' '.config/mise/..'; do
+  cp "$REPO_ROOT/governance/governed-paths.txt" "$TREE/governance/governed-paths.txt"
+  echo "$entry" >>"$TREE/governance/governed-paths.txt"
+  run_pr "$REPO" GITHUB_ACTIONS=true
+  expect "governed list, the mise entry $entry: decides nothing" decides_nothing
+  expect "governed list, the mise entry $entry: names it in a stop-commands block" wrapped_in_stop_block "  $entry"
+done
 
 grep -vFx '.tool-versions' "$REPO_ROOT/governance/governed-paths.txt" >"$TREE/governance/governed-paths.txt"
 run_pr "$REPO"

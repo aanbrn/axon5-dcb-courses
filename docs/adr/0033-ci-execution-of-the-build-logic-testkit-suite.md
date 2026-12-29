@@ -118,15 +118,15 @@ The inputs come from what the suite reads, in the three groups of the script:
   catalog, the wrapper, the daemon JVM criteria and `.java-version`.
 - **The repository files the fixtures copy or read.** They are the files that the `functionalTest` tasks declare as
   inputs, plus `scripts/ci`.
-- **The environment of the job.** The workflow, the `maven-central-mirror` action and the mise configuration, lock and
-  run-control files, whose locations the script takes from `governance/governed-paths.txt`. The job reads from
-  `mise.toml` and `mise.lock` only `min_version`, `[settings]`, `[env]` and the entries of the two tools it installs,
-  `aqua:mvdan/sh` and `aqua:tamasfe/taplo` (the `install_args` of its mise-action step). So a change of either file
-  counts only through that. The script compares the base and head versions of each file with the standard library's
-  `tomllib` under `python3 -I`, after dropping from the top-level `tools` table every entry of a tool the job does not
-  install, and counts the file only when the rest differs. A change of `min_version`, of any other table, or of the
-  shfmt and taplo entries and their lock entries counts. The sidecar lock files under `.mise/locks` belong to npm and
-  pipx tools that the job never installs and are no input.
+- **The environment of the job.** The workflow, the `maven-central-mirror` action and the mise locations that
+  `governance/governed-paths.txt` names. The job reads from `mise.toml` and `mise.lock` only `min_version`,
+  `[settings]`, `[env]` and the entries of the two tools it installs, `aqua:mvdan/sh` and `aqua:tamasfe/taplo` (the
+  `install_args` of its mise-action step). So a change of either file counts only through that. The script compares the
+  base and head versions of each file with the standard library's `tomllib` under `python3 -I`, after dropping from the
+  top-level `tools` table every entry of a tool the job does not install, and counts the file only when the rest
+  differs. A change of `min_version`, of any other table, or of the shfmt and taplo entries and their lock entries
+  counts. The sidecar lock files under `.mise/locks` belong to npm and pipx tools that the job never installs and are no
+  input.
 
 The root build script, the module build scripts, the documentation and the other workflows are deliberately not inputs,
 because the fixtures never read them. The rule for a fixture that reads a new repository file is to declare the file as
@@ -598,4 +598,5 @@ logs only then.
   is gone.
 - Updated on 2026-12-29 (quick task 261229-qay): no decision changed. The script reads the locations of the mise files
   from `governance/governed-paths.txt`, their one list, instead of a copy (ADR-0029). `.mise/` therefore counts through
-  its configuration files and no longer as a whole.
+  its configuration files and no longer as a whole: lock files, environment files and tasks below it, and a symbolic
+  link of that name, are no inputs.

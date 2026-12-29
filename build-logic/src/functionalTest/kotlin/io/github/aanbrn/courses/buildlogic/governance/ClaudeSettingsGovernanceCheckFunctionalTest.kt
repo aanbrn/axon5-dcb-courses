@@ -137,6 +137,19 @@ class ClaudeSettingsGovernanceCheckFunctionalTest {
     }
 
     @Test
+    fun `a matcher that answers nothing governs no path`() {
+        val fixture =
+            fixture(
+                settings = settings(*(EXPECTED - HOOK_SCRIPTS_RULE).toTypedArray()),
+                paths = GOVERNED.replace("$HOOK_SCRIPTS_ENTRY\n", ""),
+            )
+        val library = fixture.read(GOVERNED_PATHS_LIBRARY)
+        fixture.file(GOVERNED_PATHS_LIBRARY, "$library\nfirst_governed_glob() { :; }\n")
+
+        fixture.runAndFail(TASK).output shouldContain "hook script $EDIT_HOOK is not a governed path"
+    }
+
+    @Test
     fun `without bash, the library or the list the check fails`() {
         val fixture = fixture()
 

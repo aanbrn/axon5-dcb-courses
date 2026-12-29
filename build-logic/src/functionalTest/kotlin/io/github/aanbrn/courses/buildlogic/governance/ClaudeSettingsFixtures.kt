@@ -74,7 +74,7 @@ internal fun askRules(entries: List<String>): List<String> = entries.map { "Edit
 internal fun GradleFixture.writeSettingsAndPaths(settings: String, paths: String) {
     file(".claude/settings.json", settings)
     file("governance/governed-paths.txt", paths)
-    copyFromRepo("scripts/governance/governed-paths.sh")
+    copyFromRepo(GOVERNED_PATHS_LIBRARY)
 }
 
 /** Writes both governance hook scripts, which `checkClaudeGovernanceSettings` requires to exist. */

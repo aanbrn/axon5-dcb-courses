@@ -25,13 +25,12 @@
 #   2. The repository files the functional-test tasks of build-logic/build.gradle.kts declare as inputs, which are the
 #      files the fixtures copy (GradleFixture.copyFromRepo) or read. scripts/ci is a directory input because the mirror
 #      init script lives there and the job runs the other scripts of that directory.
-#   3. The environment of the job itself: the workflow, the local maven-central-mirror action, and every mise
-#      configuration, lock and rc location that mise reads at the root, which decide the shfmt and taplo the job
-#      installs. governance/governed-paths.txt lists these locations. Node.js and the JDK come from .nvmrc and
-#      .java-version (groups 2 and 1). Of mise.toml and mise.lock the job reads only `min_version`, `[settings]`,
-#      `[env]` and the entries of the two tools it installs, so a change of either file counts only when it changes more
-#      than the `[tools]` entries of other tools (below). .mise/locks holds the sidecar lock files of npm and pipx tools
-#      the job never installs and is no input.
+#   3. The environment of the job itself: the workflow, the local maven-central-mirror action, and the mise locations
+#      that governance/governed-paths.txt names, which decide the shfmt and taplo the job installs. Node.js and the JDK
+#      come from .nvmrc and .java-version (groups 2 and 1). Of mise.toml and mise.lock the job reads only `min_version`,
+#      `[settings]`, `[env]` and the entries of the two tools it installs, so a change of either file counts only when it
+#      changes more than the `[tools]` entries of other tools (below). .mise/locks holds the sidecar lock files of npm
+#      and pipx tools the job never installs and is no input.
 #
 # The mise comparison. For each of mise.toml and mise.lock that the merge changes, the script writes the base and head
 # versions to a temporary directory and compares them with `python3 -I` and the standard library's tomllib, after
@@ -172,8 +171,9 @@ print_files() {
 }
 
 # The mise locations are the entries of the governed list that have mise in their name, and .tool-versions. An entry
-# that names a file, or a directory with `/**`, becomes a pathspec, and any other `**` stops the script, because a
-# literal pathspec cannot match it. mise.toml and mise.lock are compared apart (see JOB_TOOLS).
+# that names a file, or a directory with `/**`, becomes a pathspec. Any other `**`, which a literal pathspec cannot
+# match, stops the script, and so does an entry that starts with `/` or has a `..` segment, which git can reject with a
+# line of its own that quotes the entry. mise.toml and mise.lock are compared apart (see JOB_TOOLS).
 governed=$(governed_globs "$SCRIPT_DIR/../../governance/governed-paths.txt")
 if [[ -z $governed ]]; then
   echo "functional-test-inputs: governed-paths.sh gave no answer" >&2
@@ -183,8 +183,9 @@ while IFS= read -r entry; do
   case $entry in
   mise.toml | mise.lock | '.mise/locks/**') ;;
   *mise* | .tool-versions)
-    if [[ ${entry%'/**'} == *'**'* ]]; then
-      echo "functional-test-inputs: a mise entry of the governed list is neither a file nor a directory with /**:" >&2
+    if [[ ${entry%'/**'} == *'**'* || $entry == /* || /$entry/ == */../* ]]; then
+      echo "functional-test-inputs: a mise entry of the governed list is not a file, or a directory with /**, on a" \
+        "relative path without '..':" >&2
       print_files "$entry" >&2
       exit 1
     fi
