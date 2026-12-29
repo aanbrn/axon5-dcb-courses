@@ -164,6 +164,9 @@ and UP-0004, and added CodeRabbit runs to UP-0001, UP-0004 and UP-0032.
 
 ### Gaps of the skill `contribute-to-axoniq`
 
+The author decided on 2026-12-29, after the execution: the skill got a rule for the first and for the third gap, and the
+second one stays without a rule.
+
 1. **The form of a title.** `smcvb` renamed #5387 to a title with the issue number in brackets and code names in
    backticks. The skill says nothing about titles, and the new title of #5338 has neither.
 2. **The milestone.** `smcvb` moved #5387 to 5.6.0, because the development of 5.5.0 stops soon. The skill does not say

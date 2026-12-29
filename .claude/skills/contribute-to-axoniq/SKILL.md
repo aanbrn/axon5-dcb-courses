@@ -67,6 +67,14 @@ them. The authors write in different ways, so there is no single style. The decl
 follow the main maintainers: abuijze for a fix inside the framework, who opens with what goes wrong for the one who uses
 the component, and smcvb for a small change or a page of the guide.
 
+### The title of a pull request
+
+A title is the issue number in brackets, then a sentence that starts with a verb, with names from the code in backticks:
+"[#5328] Add `AnnotationBasedKotlinTagResolver` for Kotlin `value` class tag resolution". Without an issue the brackets
+go. In December 2026 smcvb renamed three pull requests to this form:
+[#5384](https://github.com/AxonIQ/AxonFramework/pull/5384), [#5387](https://github.com/AxonIQ/AxonFramework/pull/5387)
+and [#5423](https://github.com/AxonIQ/AxonFramework/pull/5423).
+
 ### The description of a pull request
 
 - **abuijze tells the symptom, then the cause, then the change.** "A pooled streaming event processor could claim a
@@ -310,6 +318,19 @@ git checkout "$BASE" -- .mvn/wrapper/maven-wrapper.properties
 ```
 
 Drop this workaround when the image in `qodana.yaml` holds IDEA 2026.3.2, which has the fix.
+
+### Findings of the Javadoc check and the inspection that may stay
+
+These kinds stay without a new question to the author, who decided so on 2026-12-29 after accepting them on
+AxonIQ/AxonFramework#5338, #5387 and #5437:
+
+- a class, method or variable of a sample of the guide that is unused or has no Javadoc;
+- a test class or member that is unused, because only reflection reads it, and its unusual name;
+- a parameter or a result of a test helper that always has the same value;
+- a missing `@param` on a constructor of a record whose own Javadoc describes the parameters;
+- a default constructor without a comment, when the neighbouring classes have none either.
+
+The approval message still lists them by kind. Fix every other finding, or show it to the author.
 
 ## What the maintainers keep asking for
 
