@@ -14,6 +14,8 @@ files:
   - docs/event-model/register-student.md:68-82
   - docs/event-model/unsubscribe-student.md:113-128
   - backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/EventModelPageArchitectureTest.kt:119
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -34,3 +36,12 @@ a duplicate: the pending todo "Link slice pages to the aggregate comparison in D
 
 Verification: `./gradlew :architecture-rules:architectureTest :architecture-rules:generateCatalogues` (no diff); `mise x
 -- scripts/lint.sh` (link-cycles, Vale, typos). Size M.
+
+## Outcome
+
+Closed in quick task 261229-smu on 2026-12-29.
+
+- The four pages and the template link both catalogues without an anchor, because a table row has none.
+- Four more codes name their requirement in the catalogue of rejection codes.
+- `EventModelPageArchitectureTest` checks the links, the codes, the requirement IDs, the types and the alt texts of a
+  page, and that no table of a page repeats a row.

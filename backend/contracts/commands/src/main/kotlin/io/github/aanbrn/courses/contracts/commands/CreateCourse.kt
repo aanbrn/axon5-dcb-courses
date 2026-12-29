@@ -46,9 +46,9 @@ sealed interface CreateCourseResult {
 
 /** The stable rejection codes of [CreateCourse]. A code never changes meaning once it has been released. */
 object CreateCourseRejection {
-    /** A course with this identity already exists. */
+    /** A course with this identity already exists (IDEM-02). */
     val COURSE_ALREADY_EXISTS: RejectionCode = RejectionCode("course-already-exists")
 
-    /** Another course already holds this name after normalisation. */
+    /** Another course already holds this name after normalisation (COURSE-02). */
     val COURSE_NAME_TAKEN: RejectionCode = RejectionCode("course-name-taken")
 }

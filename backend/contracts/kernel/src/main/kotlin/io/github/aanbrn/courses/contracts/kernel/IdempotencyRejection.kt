@@ -10,6 +10,6 @@ package io.github.aanbrn.courses.contracts.kernel
  * because it belongs to no single command, so that the uniqueness of the codes of the catalogue holds.
  */
 object IdempotencyRejection {
-    /** The key was first used with a different command or a different payload. */
+    /** The key was first used with a different command or a different payload (IDEM-01). */
     val IDEMPOTENCY_KEY_REUSED: RejectionCode = RejectionCode("idempotency-key-reused")
 }

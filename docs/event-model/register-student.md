@@ -67,19 +67,14 @@ idempotency key of the command, which the command service adds to every decision
 
 ## Rejection codes
 
-| Code                         | Meaning                                                   | Business rule                           |
-| ---------------------------- | --------------------------------------------------------- | --------------------------------------- |
-| `student-already-registered` | A student with this ID is already on file.                | STUD-01                                 |
-| `idempotency-key-reused`     | The idempotency key was already used for another command. | IDEM-01; every command shares this code |
+The [catalogue of rejection codes](../catalogues/rejection-codes.md) lists the codes of `RegisterStudent`, each with
+its rule and the tests that prove it. The codes that it lists for every command apply as well.
 
 ## Related tests and decisions
 
-- Tests: [`RegisterStudentTest`](../../backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/registerstudent/RegisterStudentTest.kt),
-  tagged `STUD-01`;
-  [`RegisterStudentIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/RegisterStudentIntegrationTest.kt),
-  tagged `STUD-01`; and
-  [`IdempotencyIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/IdempotencyIntegrationTest.kt),
-  tagged `IDEM-01`, `IDEM-02` and `STUD-01`.
+- Tests: [`RegisterStudentTest`](../../backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/registerstudent/RegisterStudentTest.kt).
+- Business rules: the [catalogue of business rules](../catalogues/business-rules.md) lists each rule with the tests that
+  prove it.
 - Decisions: [ADR-0007: Entity IDs are TypeID value classes, serialized by one shared Jackson module](../adr/0007-kotlin-ids-tags-and-serialization.md),
   [ADR-0017: Documentation diagrams are rendered to stamped SVG with a pinned mermaid-cli and embedded through `<picture>`](../adr/0017-diagrams-rendered-to-svg.md),
   [ADR-0020: Decision records are diagnostic events in the DCB context](../adr/0020-decision-records-as-diagnostic-events.md),
