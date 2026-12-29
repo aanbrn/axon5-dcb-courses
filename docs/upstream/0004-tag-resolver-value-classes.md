@@ -13,7 +13,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/issues/5421",
   ]
 reported: "2026-11-23"
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -96,8 +96,8 @@ upstream direction is an opt-in resolver in the Kotlin extension, prepared as `A
 neither the Kotlin extension nor the Spring Boot starter registers, because tags are stored with the events; this
 repository registers it itself, in place of `KotlinTagResolver`, which then goes as a whole. The idempotency tag (D-10)
 is not part of the workaround: `IdempotencyTagResolver` decorates whichever resolver is registered and stays as it is.
-The release notes or the resolver in the release show it. On 2026-12-08 the issue is assigned to the author and sits on
-milestone "Release 5.5.0" (due 2027-01-14); which release carries the resolver depends on when the pull request merges.
+The release notes or the resolver in the release show it. The issue and the pull request are in the milestone Release
+5.6.0 (due 2027-04-15).
 
 ## How to verify removal
 
@@ -105,10 +105,10 @@ With the new release, let `KotlinTagResolverTest` and `EventTagsTest` create the
 `KotlinTagResolver`, and run them. The tests of the TypeID tags pass with the upstream resolver, and both null tests
 must pass as well: the upstream resolver yields no tag for a tagged property whose value is null and for a nullable
 value-class property that holds null. A release whose resolver throws or emits a tag for either null case does not meet
-the removal criteria yet. The tests of a tagged collection must pass too. The test `Axon's own resolver tags the raw
-UUID...` is no signal, because the opt-in resolver leaves `AnnotationBasedTagResolver` unchanged; it keeps passing and
-then shows why the upstream resolver is registered. Then register the upstream resolver in
-`CommandServiceConfigurationEnhancer`, delete `KotlinTagResolver`, both markers and the class pattern in
+the removal criteria yet. The tests of a tagged collection must pass too. The test
+`Axon's own resolver tags the raw UUID...` is no signal, because `AnnotationBasedTagResolver` itself keeps its tags
+(section Contract); it keeps passing and then shows why the upstream resolver is registered. Then register the upstream
+resolver in `CommandServiceConfigurationEnhancer`, delete `KotlinTagResolver`, both markers and the class pattern in
 `CoverageTiers`, and run `mise x -- ./gradlew :command-service:integrationTest`: the capture and conflict tests still
 see their events through criteria built from the TypeIDs.
 
@@ -248,48 +248,40 @@ found only topic 6865 of UP-0032 among recent topics, with `DCB tags` as a contr
 page of the repository's discussions returned no discussion links for `value class tag` nor for the control `event tag`,
 so it shows nothing either way. No competing report or change was found.
 
+Before the rework was published, the search ran on 2026-12-28 at 17:00Z and on 2026-12-29 at 00:36Z, with
+`gh search issues --include-prs` in AxonIQ/AxonFramework for `value class tag`, `AnnotationBasedTagResolver`,
+`inline class EventTag`, `KotlinTagResolver`, `EventTag Kotlin` and `TagResolver protected`, and over the files of the
+open pull requests. The only other open pull request that touches a tag resolver is #5437 of
+[UP-0032](0032-tag-resolver-contract.md). No competing report or change was found.
+
 ## Contract
 
-The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `8619ea95a4` (ADR-0013, amendment of
-2026-12-11). Core is `AnnotationBasedTagResolver`.
+The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `50420a8bbf`. Core is
+`AnnotationBasedTagResolver`, which the opt-in `AnnotationBasedKotlinTagResolver` of the Kotlin extension extends.
 
-- Differences from core: the opt-in `AnnotationBasedKotlinTagResolver` of the Kotlin extension tags a value class
-  property, and a tagged function without a key that returns a value class, with the value class instead of its unboxed
-  value, and keys a mangled getter or function by the key that core gives it with only the `-<hash>` of the mangling
-  removed (`b58282f64e`, from the review of 2026-12-17; before, a getter was keyed by its property name). A payload whose tagged members need neither boxing
-  nor a different default key, or that has an invalid tagged method, goes to `AnnotationBasedTagResolver` as a whole.
-- Boundary rule, added to the guide and the class KDoc by `f2ec1bb865`: "Beyond that, it supports nothing that
-  `AnnotationBasedTagResolver` does not support. A tag that `AnnotationBasedTagResolver` rejects is rejected here too,
-  possibly with a `KotlinTagResolutionException`." It replaced, before publication, the sentence of `f7814d5629`
-  (formerly `18594a5815`) that other cases behave as `AnnotationBasedTagResolver`. Review round 2 of 2026-12-11 showed
-  that sentence false for a rejection: a value class payload that overrides an interface property is rejected by both,
-  with different exception types. The author narrowed the boundary that day to "supports nothing beyond" without a code
-  change.
-- Rejections:
-  - a tagged member that is none of the supported kinds, such as an enum entry, with a `KotlinTagResolutionException`;
-    the record does not establish what core does with it;
-  - the properties and functions that a value class payload declares, other than its underlying property; both
-    resolvers reject them, so core gives no silent wrong result here (local CodeRabbit run 18);
-  - the boxed getter that `@JvmExposeBoxed` or `-Xjvm-expose-boxed` adds to a tagged value class property; core tags the
-    property twice without an error, a gray zone of core, and this resolver rejects the getter instead (run 20). The
-    author chose on 2026-12-11 to document it, not to copy core.
-- Change of the contract, `widens the contract`: `3b2ab8b047` supports tags on companion object members (F-05, option b
-  of the merit review of 2026-12-10). It came in the recommended bundle of 2026-12-10 without being named a widening, and
-  the author confirmed it on 2026-12-11 as a deliberate widening. The reason is consistency inside the contract, not
-  parity: without it, a payload with a companion member is tagged while it has no value class property (it goes to
-  core) and fails once one is added (this resolver then resolves it itself).
-- Question to the maintainers on static members, asked in
-  [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810) on 2026-12-11:
-  answered. MateuszNaKodach answered on 2026-12-17 to keep what core does, and on 2026-12-21 post 4 of topic 6865
-  ([UP-0032](0032-tag-resolver-contract.md)) says that static and companion members are supported and stay. So the
-  support of companion object members stays.
-- Direction of the member handling: the `protected` hook in core that the description of this pull request offered
-  under "Alternatives in core", that the author asked about in comment 7605449155 and that MateuszNaKodach built and
-  prefers. The author decided on 2026-12-18 to go that way: the reflection behaviour of `AnnotationBasedTagResolver`
-  whose intent is open stays in core with the hook, while a copy of the member handling would carry it into a second
-  resolver. MateuszNaKodach chose the hook on 2026-12-21 (section Replies of MateuszNaKodach). The contract changes when
-  #5387 moves to the hook: an enum entry is then tagged as core tags it, and a `@JvmExposeBoxed` getter follows the open
-  point of that section. Until then both rejections above stay.
+- Core itself gets two `protected` methods: `readValue` reads the value of a tagged member, and `defaultKeyOf` returns
+  its default key. They do what core did before, so its tags stay the same.
+- Differences from core, which come from overriding these two methods:
+  - the value: a property of a value class type, or a function that returns one, is tagged with the `toString()` of the
+    value class instead of its unboxed value. A value class that only wraps an `Iterable` or a `Map` gives one tag;
+  - the default key: a getter or function whose name Kotlin mangles gets the key without the `-<hash>`. The `$<module>`
+    part of an `internal` member stays, as core keeps it for other getters.
+- Boundary rule, from the guide at `50420a8bbf`: "Everything else is tagged as `AnnotationBasedTagResolver` tags it."
+- Rejections, where core would tag the unboxed value without an error:
+  - a value class without the method `box-impl` that the compiler generates, with a message that names the member and
+    the value class;
+  - the `@JvmStatic` getter of a value class type in an event that is an `object`. The function `javaGetter` of
+    kotlin-reflect throws an `ArrayIndexOutOfBoundsException` for it. The case is rare and fails loudly, so it is left.
+- Known limit outside the fix: an event that is itself a value class with a tagged computed property still fails in
+  core, which rejects the method with a parameter that Kotlin makes of it.
+- Changes of the contract:
+  - `widens the contract`: `3b2ab8b047` supports members of a companion object, which the author confirmed on
+    2026-12-11. The maintainers decided on 2026-12-17 and 2026-12-21 that static and companion members stay
+    ([UP-0032](0032-tag-resolver-contract.md)).
+  - `widens the contract`: with the move to the hook, which the author decided on 2026-12-18, core alone decides which
+    members are tagged. An enum entry and the getter that `@JvmExposeBoxed` adds, which the resolver rejected before,
+    are tagged now. The getter gives the same tag as the getter of the property.
+- Open questions to the maintainers: none.
 
 ## Local CodeRabbit review
 
@@ -300,12 +292,13 @@ a local review of the pull request for #5328 that replaces #5374. Every run used
 and `--fresh` on run 1; the raw output is kept outside the repository with the other evidence of the preparation. The
 mode line of every run reported a public open-source repository with the free OSS limits, so the mode was OSS.
 
-CLI version: `coderabbit --version` printed 0.9.7, the pin of `mise.upstream.toml`, right before every run. After every
-run the binary had replaced itself with a newer release (0.9.8, and 0.9.9 after runs 16 to 21), without
-`coderabbit update` being run; the pin was restored with `MISE_ENV=upstream mise install --force http:coderabbit` and
-`--version` printed 0.9.7 again before the next run. All runs reviewed `AxonIQ/AxonFramework` from the base
-`a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, which stayed upstream `main` until the work was handed off; runs 16 to 21
-kept it, as their entries say. Accepted fixes were folded into the commit that introduced the code.
+CLI version: `coderabbit --version` printed 0.9.7, the pin of `mise.upstream.toml`, right before each of the first 24
+runs. After each of them the binary had replaced itself with a newer release (0.9.8, and 0.9.9 after runs 16 to 21),
+without `coderabbit update` being run; the pin was restored with
+`MISE_ENV=upstream mise install --force http:coderabbit` and `--version` printed 0.9.7 again before the next run. Runs 1
+to 25 reviewed `AxonIQ/AxonFramework` from the base `a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, which stayed upstream
+`main` until the work was handed off; runs 16 to 21 kept it, as their entries say. Accepted fixes were folded into the
+commit that introduced the code.
 
 - Run 1, 2026-12-08: CLI 0.9.7, head `a9031a8e3d`, mode OSS. 1 major and 3 minor findings.
   - Major, the documentation page of the resolver: an explicit key does not keep the stored events selectable, because
@@ -415,6 +408,12 @@ kept it, as their entries say. Accepted fixes were folded into the commit that i
   builds with Kotlin 2.5.0), and the top-level names of `TagResolverExamples.kt` might clash with other examples of the
   package (the samples module compiled after the change). The CLI replaced itself with 1.0.0 during the run and was
   restored to 0.9.9.
+- Run 26, 2026-12-28: CLI 1.20261221.1, head `c1e53c3fac`, a local version of the rework, base
+  `cb1a4df1a13322c344cf83d85ef50cc1c6feae0f`, mode OSS. One finding, inside the contract: the default key was wrong for
+  a property whose name repeats the text of the hash. Fixed in `50420a8bbf`, with a test.
+- Run 27, 2026-12-28: the same CLI, base and mode, head `50420a8bbf`. No verified finding and one unverified one, inside
+  the contract: the `@JvmStatic` getter in an `object`. It is true and stays, as a rejection that the section Contract
+  names.
 
 ## Upstream issue draft
 
@@ -3159,20 +3158,20 @@ approach suggestion). No separate comment goes to #5387.
 
 Open point, found by the reviews of 2026-12-21 that UP-0032 records: this comment expects enum entries and
 `@JvmExposeBoxed` getters to be tagged as core tags them, while post 4 expects a `@JvmExposeBoxed` property to give one
-tag, `id`, with the `toString()` of the value class, where core gives such a property one tag per getter today. It is
-settled when #5387 moves to the hook.
+tag, `id`, with the `toString()` of the value class, where core gives such a property one tag per getter today. The
+rework of 2026-12-28 settled it: the getter gives the same tag as the getter of the property, so there is one.
 
 State, read at 17:18Z on 2026-12-21: open and not a draft, head `241723f188`, mergeable state `blocked`, reviews
 requested from `schananas`, `hatzlj` and MateuszNaKodach.
 
 ### Next steps (2026-12-21)
 
-1. After #5392 merges ([UP-0020](0020-record-component-tag-resolved-twice.md)): the pull request with docs and tests and
-   the five issues that post 5 of topic 6865 promised ([UP-0032](0032-tag-resolver-contract.md)).
-2. Then switch #5387 to the hook. Core keeps deciding which members are tagged, and the Kotlin resolver only decides how
-   the value of a member is read and what its default key is, through the two `protected` methods of the comment of
-   2026-12-18. This settles the open point above. Update the guide section and the body, and triage the CodeRabbit
-   findings in one pass, as decided on 2026-12-18.
+1. Done on 2026-12-28: after #5392 merged ([UP-0020](0020-record-component-tag-resolved-twice.md)), the pull request
+   with docs and tests and the five issues that post 5 of topic 6865 promised
+   ([UP-0032](0032-tag-resolver-contract.md)).
+2. Done on 2026-12-29 (last section of this record): switch #5387 to the hook. Core keeps deciding which members are
+   tagged, and the Kotlin resolver only decides how the value of a member is read and what its default key is, through
+   the two `protected` methods of the comment of 2026-12-18. This settled the open point above.
 3. Done on 2026-12-22 after the author's approval: the opt-in issue that MateuszNaKodach asked for on 2026-12-18,
    [AxonIQ/AxonFramework#5421](https://github.com/AxonIQ/AxonFramework/issues/5421), and the
    [reply](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5010200101) that links it in the thread of his
@@ -3732,8 +3731,8 @@ an entity registered with the value class whose id still arrives through `@Targe
 ### Review of AxonIQ/AxonFramework#5387 before its rework (2026-12-26)
 
 The pull request was reviewed at `241723f188` by the rules of the skill `contribute-to-axoniq`. Nothing was changed or
-published, because the move to the `protected` hook in core, once #5392 has merged, replaces most of the code. The rework
-takes these findings in:
+published, because the move to the `protected` hook in core, planned for the time after the merge of #5392, was to
+replace most of the code. The rework of 2026-12-28 took these findings in:
 
 - **It drifts from core once #5392 merges.** A probe with both branches merged showed two differences: the Kotlin
   resolver reads a tagged property twice, so a property that changes its value gives two tags, and an `Iterable` that can
@@ -3741,105 +3740,20 @@ takes these findings in:
 - **It rejects what core tags:** enum entries and `@JvmExposeBoxed` getters.
 - **It is large.** About 158 lines of code, where the hook needs about 40.
 - **Its texts are long.** The guide section has about 540 words with 20 AsciiDoc lines over 120 characters, and the
-  description about 680 words. The description was replaced on the same day (next section). The guide section is still
-  to be rewritten together with the code.
+  description about 680 words. The description was replaced on the same day (next section). The guide section was
+  rewritten with the code.
 
 Its 44 tests pass, and the build of the guide reports no error on the pages of the pull request.
 
 ### New description of AxonIQ/AxonFramework#5387 (2026-12-26)
 
-The description was replaced at 06:27Z on 2026-12-26, after the author approved the text. The code stays at `241723f188`.
-Two parts of the text matter for what comes next:
+The description was replaced at 06:27Z on 2026-12-26, after the author approved the text. The code stayed at
+`241723f188`. It described the resolver before the hook, so the body of 2026-12-29 replaces it here too (last section of
+this record).
 
-- **Its relation to #3761.** With the new resolver an entity whose id is read through `@TargetEntityId` can miss its new
-  events. The description names two ways to prevent that and says that neither is needed once #3761 is solved.
-- **The hook.** The description announces the `protected` hook for the time after #5392 and calls it a proposal, because
-  `smcvb` has not confirmed it. The rework then updates what the description says on rejected members, in the solution and
-  in the verification, and its section on the next step.
-
-Three rounds of the fact and reader passes ran on earlier versions, and the text changed after the last one. The
-published text, without the notes that CodeRabbit keeps at its end:
-
-<!-- prettier-ignore -->
-````markdown
-Resolves #5328
-
-When a Kotlin application uses a value class as the id of an entity and tags its events with it, criteria built from that value class may not find these events: the entity loads empty, without an error, and its commands are decided on that empty state. This PR adds an opt-in tag resolver to the Kotlin extension that tags the value class itself, so the criteria match.
-
-## Problem
-
-```kotlin
-@JvmInline
-value class CourseId(val uuid: UUID) {
-    override fun toString() = "course-$uuid"
-}
-
-data class CourseCreated(@EventTag(key = "course") val courseId: CourseId)
-```
-
-Kotlin usually compiles a value class away, so the JVM field of `courseId` holds the plain `UUID`. `AnnotationBasedTagResolver` reads that field, while criteria built from the value class use its `toString()`. When the two texts differ, as here, the event and the criteria disagree:
-
-| | Tag |
-|---|---|
-| Stored with the event | `course=<uuid>` |
-| Criteria with `Tag.of("course", courseId.toString())` | `course=course-<uuid>` |
-
-The table shows criteria built from the value class. Whether an entity uses such criteria depends on how its id is read:
-
-- With `@TargetEntityId` on a property of the command, Axon reads the plain `UUID`, which is then also the id type of the entity. The default criteria hold `course=<uuid>` and match today.
-- With `@InjectEntity(idProperty = "courseId")` on a parameter of the command handler, Axon reads the value class, with `CourseId` as the id type. The default criteria hold `course=course-<uuid>` and do not match. The same goes for criteria that the application builds from the value class itself.
-
-## Solution
-
-With `AnnotationBasedKotlinTagResolver` both sides are `course=course-<uuid>`:
-
-```kotlin
-EventSourcingConfigurer.create()
-    .registerTagResolver { AnnotationBasedKotlinTagResolver() }
-```
-
-It mainly differs from `AnnotationBasedTagResolver` in the value of a tag, in its default key and in the members it accepts. The value is the fix, the other two come with it:
-
-- **Value:** a property of a value class type, or a function that returns one, is tagged with the `toString()` of the value class. If the value class only wraps a list, and is not an `Iterable` or a `Map` itself, that is one tag, where core gives one tag per item.
-- **Default key:** Kotlin usually adds a hash to the JVM name of a getter or function that returns a value class. When such a getter is tagged without a key (`@get:EventTag val courseId: CourseId`), the key is `courseId` instead of `courseId-<hash>`.
-- **Rejected members:** two kinds of tagged members that core tags fail here with a `KotlinTagResolutionException`, because the resolver cannot match them to a Kotlin property or function. They are an enum entry, even in an event without a value class, and the extra getter that `@JvmExposeBoxed` adds to a value class property.
-
-## What to know before switching
-
-- **Stored events keep their tags.** Only new events get the new tags, so the resolver is never registered automatically. Register it before the first event is stored, or migrate the stored events when you switch.
-- **`@TargetEntityId` can stop matching.** It still reads the plain `UUID`, while new events are tagged with the value class. An entity with the default criteria then no longer finds its new events, and a second creation command for the same id can be accepted. There are two ways to prevent this:
-  - Change `CourseId.toString()` to return only the `UUID`, without the `course-` prefix. This works for every command handler.
-  - If the command handler gets the entity through an `@InjectEntity` parameter, set `idProperty = "courseId"` on it. Axon then reads the id from that property as the value class and no longer looks for `@TargetEntityId`. The entity gets a `CourseId` instead of a `UUID`, so it has to be registered with `CourseId` as its id type. A command handler inside the entity has no such parameter.
-
-  #3761 asks for `@TargetEntityId` to support value classes. Once it reads the value class too, `CourseId` can keep its prefix and `idProperty` is not needed.
-
-The new section of the reference guide describes the migration and the reading of the id in detail.
-
-## Next step
-
-Once #5392 is merged, I plan to replace the code in this PR that finds the tagged members, so that part needs no detailed review now.
-
-MateuszNaKodach and I prefer a small `protected` hook in `AnnotationBasedTagResolver`, which adds two methods to core and keeps its behavior. Core then decides which members are tagged, and the Kotlin resolver only decides how a value is read and what its default key is. The resolver no longer rejects any member itself, and it follows later changes of core. Today it repeats what core does for events with a value class tag, so these would miss what #5392 changes: reading a tagged member, and going through an `Iterable` in it, only once.
-
-This is still a proposal, so other preferences are welcome.
-
-## Verification
-
-The tests compare the resolver with `AnnotationBasedTagResolver` on members that are not value classes. They also cover the value class cases, a rejected enum entry, failures in reading a member, and a run through `EventSourcingConfigurer`. The rejected getter of `@JvmExposeBoxed` has no test yet.
-
-_Prepared with an AI coding agent; I reviewed and approved the text before posting._
-````
-
-Two gaps for the rework, found while the description was written:
-
-- **The guide offers a way that some handlers do not have.** Its section (`eventsourcing.adoc`, line 72 at `241723f188`)
-  offers `@InjectEntity(idProperty = ...)` and does not say that a command handler inside the entity has no such
-  parameter. There the id comes from the `entityIdResolverDefinition` of the entity, which looks for `@TargetEntityId` by
-  default. An entity that only changes its id type to the value class still misses its events without an error. The
-  description says that such a handler has no such parameter, and the guide has to say it too.
-- **No test covers the rejected getter that `@JvmExposeBoxed` adds.** The hook ends the rejection. Which tag the getter
-  gets then is the open point of the section "Replies of MateuszNaKodach on AxonIQ/AxonFramework#5387", and the rework
-  tests it.
+Two gaps were found while it was written, and the rework closed both. The guide did not say that a command handler
+inside the entity has no `@InjectEntity` parameter and needs another way to read the id, and no test covered the getter
+that `@JvmExposeBoxed` adds.
 
 ### Answer to `smcvb` on AxonIQ/AxonFramework#5421 (2026-12-26)
 
@@ -3865,3 +3779,107 @@ repeated our comment of 2026-12-23 went. The final text had no independent pass,
 
 Next: once #5387 is merged and #3761 is settled, decide whether #5421 gets a pull request or a proposal to close it.
 MateuszNaKodach asked for the issue, so a proposal to close it concerns MateuszNaKodach as well.
+
+### Rework of AxonIQ/AxonFramework#5387 after the review of `smcvb` (2026-12-28 and 2026-12-29)
+
+On 2026-12-28 `smcvb` [requested
+changes](https://github.com/AxonIQ/AxonFramework/pull/5387#pullrequestreview-6241476619), gave the pull request its
+current title and moved it with the issue to the milestone Release 5.6.0, because the development of 5.5.0 stops soon
+([comment](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-8157232944)).
+
+The rework is `50420a8bbf`, on the merge `f6479aa948` of upstream `main` at `cb1a4df1a1`. It was pushed on 2026-12-29
+with the answers and a new body. The resolver now extends `AnnotationBasedTagResolver` and overrides two methods of it.
+The section Contract says what that means for the tags.
+
+| Comment                                                                                                                                                                                                                                                    | Answer                                                                                                                                                                                                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `smcvb`, [4841440457](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4841440457) and [5076250029](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5076250029): reuse `AnnotationBasedTagResolver` through `protected` methods | [Done](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080442841) with `readValue` and `defaultKeyOf`                                                                                                                                                                           |
+| `smcvb`, [5075561327](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5075561327): it is dangerous to build on the mangling if it is no public contract                                                                                      | [Changed](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080442995): Kotlin documents only [the form `<name>-<hashcode>`](https://kotlinlang.org/docs/inline-classes.html#mangling), so the resolver finds the hash through the Kotlin name of the member, whatever its length |
+| `smcvb`, [4841440483](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4841440483): `box-impl` is no documented contract                                                                                                                      | [Kept](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080443238), because compiled code of other libraries calls it too. When it is missing, the message names the member and the value class                                                                                  |
+| `smcvb`, [5076174556](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5076174556): reuse `TagResolutionException`                                                                                                                            | [Done](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080443417): `KotlinTagResolutionException` is gone                                                                                                                                                                       |
+| `smcvb`, [5075561199](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5075561199): shorten the documentation of the class                                                                                                                    | [Done](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080443575)                                                                                                                                                                                                               |
+| `smcvb`, [4841440512](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4841440512): the guide starts with edge cases                                                                                                                          | [Rewritten](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080443788): first what the resolver does, then the registration and what to know before switching                                                                                                                   |
+| MateuszNaKodach, [4955430429](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4955430429): the hook in core                                                                                                                                  | [Done](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080444010) as sketched there, except for the key of an `internal` member and the class that the cache hangs on                                                                                                           |
+| MateuszNaKodach, [4955430630](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4955430630): tag what core tags                                                                                                                                | [Done](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080444227) for an enum entry, which #5432 is about, and for the getter of `@JvmExposeBoxed`                                                                                                                              |
+
+Checks of `50420a8bbf`:
+
+- The full build with the integration tests passes. One unstable test of the messaging module,
+  `AxonTimeLimitedTaskTest`, passed when it ran again. The CI passes on JDK 21 and 25.
+- The 894 tests of the two modules pass. They leave the message for a missing `box-impl` uncovered, and two branches for
+  `null` that the compiler rules out.
+- The Javadoc check and the build of the guide report only what they reported before. Qodana reports only test fixtures,
+  which the author accepted.
+- Codex and Opus reviewed a local version, `dba82b406a`, and the author waived a repeat. Besides the defect of run 26 of
+  the local CodeRabbit review, two defects in rare cases were fixed with a test: a `@JvmName` that lost a part although
+  it holds no hash, and an event `object` with a `@JvmStatic` getter that failed even for a `String`.
+
+The pull request waits for the reviews of `smcvb`, asked again on 2026-12-29, `schananas`, `hatzlj` and MateuszNaKodach.
+
+The published title and body, read back on 2026-12-29, without the notes that CodeRabbit keeps at its end:
+
+Title: [#5328] Add `AnnotationBasedKotlinTagResolver` for Kotlin `value` class tag resolution
+
+<!-- prettier-ignore -->
+````markdown
+Resolves #5328
+
+When a Kotlin application uses a value class as the id of an entity and tags its events with it, criteria built from that value class may not find these events: the entity loads empty, without an error, and its commands are decided on that empty state. This PR adds an opt-in tag resolver to the Kotlin extension that tags the value class itself, so the criteria match. For that, `AnnotationBasedTagResolver` in core gets two `protected` methods, and its own tags stay the same.
+
+## Problem
+
+```kotlin
+@JvmInline
+value class CourseId(val uuid: UUID) {
+    override fun toString() = "course-$uuid"
+}
+
+data class CourseCreated(@EventTag(key = "course") val courseId: CourseId)
+```
+
+Kotlin usually compiles a value class away, so the JVM field of `courseId` holds the plain `UUID`. `AnnotationBasedTagResolver` reads that field, while criteria built from the value class use its `toString()`. When the two texts differ, as here, the event and the criteria disagree:
+
+| | Tag |
+|---|---|
+| Stored with the event | `course=<uuid>` |
+| Criteria with `Tag.of("course", courseId.toString())` | `course=course-<uuid>` |
+
+Whether an entity with `tagKey = "course"` uses such criteria depends on how its id is read. One way matches the tag today, the other does not:
+
+- With `@TargetEntityId` on a property of the command, Axon reads the plain `UUID`, which is then also the id type of the entity. The default criteria hold `course=<uuid>` and match today.
+- With `@InjectEntity(idProperty = "courseId")` on a parameter of the command handler, Axon reads the property through Kotlin reflection and gets the value class, with `CourseId` as the id type. The default criteria hold `course=course-<uuid>` and do not match. The same goes for criteria that the application builds from the value class itself.
+
+## Solution
+
+With `AnnotationBasedKotlinTagResolver` both sides are `course=course-<uuid>`:
+
+```kotlin
+EventSourcingConfigurer.create()
+    .registerTagResolver { AnnotationBasedKotlinTagResolver() }
+```
+
+The resolver extends `AnnotationBasedTagResolver` and changes two things:
+
+- **Value:** a property of a value class type, or a function that returns one, is tagged with the `toString()` of the value class. A value class that only wraps a list gives one tag for the whole list, where core gives one tag per item. A value class that is an `Iterable` or a `Map` itself still gives one tag per item.
+- **Default key:** Kotlin usually adds a hash to the JVM name of a getter or function that returns a value class. When such a getter is tagged without a key (`@get:EventTag val courseId: CourseId`), the key is `courseId` instead of `courseId-<hash>`.
+
+Everything else comes from core, so a later fix there, such as tagging each element of an array (#5433), reaches the Kotlin resolver too.
+
+The two new methods in core are the hook for this: `readValue` reads the value of a tagged member, and `defaultKeyOf` returns its default key. By default they do what core does today.
+
+## What to know before switching
+
+- **Stored events keep their tags.** Only new events get the new tags, so the resolver is never registered automatically. Register it before the first event is stored, or migrate the stored events when you switch.
+- **`@TargetEntityId` can stop matching.** It still reads the plain `UUID`, while new events are tagged with the value class. An entity with the default criteria then no longer finds its new events, and a second creation command for the same id can be accepted. There are two ways to prevent this:
+  - **Read the id as the value class.** Register the entity with `CourseId` as its id type, and read the id with `@InjectEntity(idProperty = "courseId")`, or with a `PropertyBasedEntityIdResolver` for a command handler inside the entity.
+  - **Tag the plain value.** Let `CourseId.toString()` return only the `UUID`, without the `course-` prefix.
+
+  #3761 asks for `@TargetEntityId` to support value classes, which would remove this limitation.
+- **An event that is itself a value class can still fail.** Kotlin compiles a computed property of such an event to a method with a parameter, and core rejects a tagged method with parameters, as it does today.
+
+## Verification
+
+The tests cover the value class cases, compare the resolver with `AnnotationBasedTagResolver` on other members, and store and source an event through `EventSourcingConfigurer`. A test in core covers a subclass that overrides both methods.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````

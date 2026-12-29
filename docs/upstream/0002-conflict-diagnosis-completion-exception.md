@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5327"]
 reported: "2026-11-23"
-updated: "2026-12-25"
+updated: "2026-12-29"
 ---
 
 # UP-0002: ConflictDiagnosingEventStorageEngine does not unwrap CompletionException, so it never diagnoses on Axon Server
@@ -89,20 +89,14 @@ re-raises the original failure.
 
 An Axon Framework release in which `ConflictDiagnosingEventStorageEngine`, or its public successor, finds the
 rejection in the cause chain, so that a rejected append on Axon Server carries its conflicting event. The release notes
-or the changed `diagnose` method show it. Upstream plans the fix for Axon Framework 5.4.3 (milestone on 2026-11-24), so
-the release notes of that version are the first place to check.
+or the changed `diagnose` method show it.
 
-State on 2026-12-17: 5.4.3 does not contain the fix. Its release notes do not list #5327, which is open in the
-milestone "Release 5.5.0" (due 2027-01-14). The workaround stays.
-
-State on 2026-12-25: on 2026-12-24T15:51:56Z the contributor `darkalph74` offered to fix the issue if nobody else was
-working on it, by searching the cause chain for the `AppendEventsTransactionRejectedException` in `diagnose` and adding
-a test in which the rejection arrives wrapped in a `CompletionException`, targeting `main` for 5.5.0
-([comment](https://github.com/AxonIQ/AxonFramework/issues/5327#issuecomment-8038505111)). On 2026-12-25T02:00:05Z the
-author replied that they reported the issue but are not working on it, that it is not assigned to them, and that they
-do not mind if someone else picks it up
-([comment](https://github.com/AxonIQ/AxonFramework/issues/5327#issuecomment-8052827945)). Who works on it is the
-maintainers' decision. The removal criteria are unchanged, and the workaround stays until the release with the fix.
+The fix is merged for Axon Framework 5.5.0 (milestone due 2027-01-14). A contributor's pull request,
+[AxonIQ/AxonFramework#5423](https://github.com/AxonIQ/AxonFramework/pull/5423), searches the cause chain for the
+rejection. `smcvb` merged it on 2026-12-28 as `fb7b7bbfef2ce7c08d8451f8dc8c54e09e091427`, and #5327 was closed as
+completed ([comment](https://github.com/AxonIQ/AxonFramework/issues/5327#issuecomment-8145975581)). The workaround stays
+until this repository moves to that release. The pull request says that it was not tested against a real Axon Server, so
+the test below still has to show that the fix works there.
 
 ## How to verify removal
 
