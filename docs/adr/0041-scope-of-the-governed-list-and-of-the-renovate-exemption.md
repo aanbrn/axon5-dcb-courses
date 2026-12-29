@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-23"
+date: "2026-12-29"
 decision-makers:
   [
     "repository author (decisions of 2026-11-24 in quick tasks 261124-eum, 261124-gju and 261124-hbh, recorded in ADR-0003, moved by quick task 261216-k90, 2026-12-16)",
@@ -37,16 +37,16 @@ exemption leaves out.
 - The list covers only the governance checks, their policy files and their wiring, versus also the configuration of
   every job that `ci-success` requires, under every file name and directory level its tool reads, and the launchers those
   jobs run (chosen).
-- Every module convention plugin stays outside the list, versus `courses.kotlin-library` governed for its gate wiring
-  (chosen).
+- Every module convention plugin stays outside the list, versus the ones that wire a required gate governed for that
+  wiring (chosen).
 - The GSD pin takes the version-only exemption like every other governed path, versus never (chosen).
 
 ## Decision Outcome
 
-Chosen option: "the list covers the required jobs' configuration and launchers and `courses.kotlin-library`, and the
-exemption never covers the pins that `never_exempt_reason` names", because then no unlabelled edit relaxes a required gate
-while CI stays green, no release that runs in the maintainer's Claude Code session is adopted unreviewed, and Renovate's
-other version bumps still pass without the label.
+Chosen option: "the list covers the required jobs' configuration and launchers and the module convention plugins that
+wire a required gate, and the exemption never covers the pins that `never_exempt_reason` names", because then no
+unlabelled edit relaxes a required gate while CI stays green, no release that runs in the maintainer's Claude Code
+session is adopted unreviewed, and Renovate's other version bumps still pass without the label.
 
 Three rules follow, one for each option:
 
@@ -55,11 +55,13 @@ Three rules follow, one for each option:
   edit to one of them alone can add an exclusion, an override or an ignore entry, switch a rule off, or make the job pass
   without analysing, while CI stays green. `governance/governed-paths.txt` names the paths and records each exclusion
   with its reason, so this ADR names no tool and no path of that list.
-- **`courses.kotlin-library` is governed for its gate wiring.** In every Kotlin module it applies detekt with the
-  governed rule set, sets `allWarningsAsErrors`, applies `courses.licences` and sets Dokka's `failOnWarning`, so an
-  unlabelled edit to it could switch a required build-job gate off while CI stays green. The other module convention
-  plugins and every module's own build script stay outside, because under isolated projects they cannot reach the root
-  project's governance tasks.
+- **A module convention plugin that wires a required gate is governed.** Four plugins wire such gates into every Kotlin
+  module, so an unlabelled edit to one of them could switch a build-job gate off while CI stays green.
+  `courses.kotlin-jvm` sets `allWarningsAsErrors` and Dokka's `failOnWarning` and applies the next two. `courses.detekt`
+  applies detekt with the governed rule set and wires `checkStaleSuppressions`. `courses.licences` wires
+  `checkDependencyLicences`. `courses.test-suites` wires `checkTestFixtures`. A plugin that only adds a test suite,
+  `courses.architecture-tests`, and every module's own build script stay outside, because under isolated projects they
+  cannot reach the root project's governance tasks.
 - **A pin that `never_exempt_reason` names never takes the exemption.** The function sits in
   `scripts/governance/check-pr.sh` and prints the reason of each pin it names, and a path it names needs the label
   whatever its diff, so its bump waits for a human merge. `governance/gsd-version` is one of them because the pin
@@ -82,10 +84,11 @@ Three rules follow, one for each option:
 ### Confirmation
 
 `scripts/governance/test-check-pr.sh` pins both rules. The `shell-tests-and-isolation` step of `scripts/lint.sh` runs it
-in the Lint job and locally. Its boundary cases pin governed and ungoverned paths: nested configuration files and `courses.kotlin-library`
-are governed, the other module convention plugins and a module build script are not. Its Renovate cases pin the
-exemption: a version-only bump passes, a human author with a version-only diff needs the label, and a bump of either pin
-is told that the pin is never exempt. The `governance-success` job runs `check-pr.sh` on every pull request.
+in the Lint job and locally. Its boundary cases pin governed and ungoverned paths: nested configuration files and the
+module convention plugins that wire a gate are governed, `courses.architecture-tests` and a module build script are not.
+Its Renovate cases pin the exemption: a version-only bump passes, a human author with a version-only diff needs the
+label, and a bump of either pin is told that the pin is never exempt. The `governance-success` job runs `check-pr.sh` on
+every pull request.
 
 ## More Information
 
@@ -99,3 +102,7 @@ is told that the pin is never exempt. The `governance-success` job runs `check-p
   plugin pin.
 - Updated on 2026-12-23 (quick task 261222-x36): no decision changed. The step of `scripts/lint.sh` that runs the shell
   tests is named `shell-tests-and-isolation`, for both of its jobs.
+- Updated on 2026-12-29 (quick task 261229-knc): the rule of `courses.kotlin-library` follows its gates. By the author's
+  decision of 2026-12-20 that plugin became `courses.kotlin-jvm`, detekt with its stale-suppression check moved into
+  `courses.detekt`, and `checkTestFixtures` moved into `courses.test-suites`. That last plugin stood outside the list
+  while it wired no such gate. It is governed now, so each later edit of it asks the author and needs the label.
