@@ -24,7 +24,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
   - UP-0018 and UP-0021: the project's own `ConflictRetryingCommandBus` and a `CommandOverloadedException` that extends the base class of `CommandExecutionException`.
 - Files:
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:94,119,147-150`
-  - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt:37`
+  - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt:44`
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt:65,195,229`
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt:35,93,132,167`
   - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/CommandOverloadedException.kt:29-30`
@@ -148,8 +148,8 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Improvement path: A subscription decision sources every subscription of its course and of its student, so this cost grows with history. Record only the type and tags in production, or make payload capture opt-in on the recorder.
 
 **Tag resolution reflects over every payload on every append:**
-- Problem: `KotlinTagResolver.resolve` walks `payload::class.memberProperties` with kotlin-reflect. For every property it collects annotations from the property, the field and the getter, and it sets `isAccessible = true` on each call. Nothing is cached per payload class.
-- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt:48-96`
+- Problem: `KotlinTagResolver.resolve` walks `payload::class.memberProperties` with kotlin-reflect. For every property it collects annotations from the property, the field and the getter, and for every tagged property it sets `isAccessible = true` on each call. Nothing is cached per payload class.
+- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt:55-102`
 - Cause: The resolver is written for correctness with value classes (UP-0004) and has not been optimised.
 - Improvement path: Cache the list of tagged properties and their `EventTag` keys per `KClass` in a `ConcurrentHashMap`, so that only the value is read per event. Revisit this when the load test exists.
 

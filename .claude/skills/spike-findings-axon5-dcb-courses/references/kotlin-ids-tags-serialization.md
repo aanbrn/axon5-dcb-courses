@@ -3,7 +3,7 @@
 ## Requirements
 
 - Spike code lives in `.planning/spikes/`, built by a standalone Gradle build whose versions come from the main catalog.
-  (No further idea-scoped requirement covers this area; ADR-0007 owns its decisions.)
+  (No further idea-scoped requirement covers this area; ADR-0007 and ADR-0056 own its decisions.)
 
 ## How to Build It
 
@@ -27,33 +27,16 @@
    object Tags { const val COURSE = CourseId.PREFIX; const val STUDENT = StudentId.PREFIX }
    ```
 
-3. **KotlinTagResolver**, registered as the `TagResolver` component as ADR-0007 decides (bullet `KotlinTagResolver`):
-
-   ```kotlin
-   class KotlinTagResolver : TagResolver {
-       override fun resolve(event: EventMessage): Set<Tag> {
-           val payload = event.payload() ?: return emptySet()
-           return payload::class.memberProperties.flatMap { prop ->
-               val anns = buildList {
-                   addAll(prop.annotations.filterIsInstance<EventTag>())
-                   prop.javaField?.getAnnotationsByType(EventTag::class.java)?.let { addAll(it) }
-                   prop.javaGetter?.getAnnotationsByType(EventTag::class.java)?.let { addAll(it) }
-               }
-               if (anns.isEmpty()) return@flatMap emptyList()
-               val value = prop.getter.call(payload) ?: return@flatMap emptyList()
-               anns.distinct().map { Tag.of(it.key.ifBlank { prop.name }, value.toString()) }
-           }.toSet()
-       }
-   }
-   ```
-
+3. **KotlinTagResolver**, registered as the `TagResolver` component as ADR-0056 decides (bullet `KotlinTagResolver`).
+   The code is `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/KotlinTagResolver.kt`. Do not
+   copy the resolver of the spike, which writes one tag for a whole collection.
 4. **Messages** carry the names and versions that ADR-0042 decides, stored as `courses.CourseCreated#1`.
    `@EventTag(key = Tags.COURSE)` on the constructor property works (lands on the field).
 5. **One Jackson 3 module** (`tools.jackson`), as ADR-0007 decides (section Serialization, which also says where the
    `@JsonTypeInfo` of a sealed result sits): a `SimpleModule` with a `ValueSerializer`/`ValueDeserializer` per id
    type (`gen.writeString(id.toString())` / `Companion.parse`). jackson-module-kotlin discovers sealed subtypes;
    `data object` deserialises to the singleton. In Spring Boot a module `@Bean` reaches Axon's converter.
-6. **Entities** register with the underlying id type, as ADR-0007 decides (bullets Entities register with `UUID` and
+6. **Entities** register with the underlying id type, as ADR-0056 decides (bullets Entities register with `UUID` and
    `axon-kotlin`); Kotlin code keeps its types:
 
    ```kotlin
@@ -63,16 +46,16 @@
    @CommandHandler fun handle(cmd: …, @InjectEntity seats: CourseSeats?, appender: EventAppender)
    ```
 
-7. **Permanent tests**: ADR-0007 (Confirmation) names them.
+7. **Permanent tests**: ADR-0007 and ADR-0056 (Confirmation) name them.
 
 ## What to Avoid
 
-- **Axon's default `AnnotationBasedTagResolver`** with value classes: ADR-0007 (bullet `KotlinTagResolver`) describes
+- **Axon's default `AnnotationBasedTagResolver`** with value classes: ADR-0056 (bullet `KotlinTagResolver`) describes
   the silent mismatch; the spike saw it for every annotation form (`@EventTag`, `@field:`, `@get:`).
-- **`autodetected(CourseId::class.java, …)`** fails as ADR-0007 says (bullet Entities register with `UUID`), with or
+- **`autodetected(CourseId::class.java, …)`** fails as ADR-0056 says (bullet Entities register with `UUID`), with or
   without axon-kotlin.
 - **Non-null `@InjectEntity` for possibly-new entities**: `EntityNotFoundException` (`MissingEntityStrategy.FAIL`).
-  `Entity?` without axon-kotlin behaves the same (ADR-0007, bullet `axon-kotlin`).
+  `Entity?` without axon-kotlin behaves the same (ADR-0056, bullet `axon-kotlin`).
 - **Sealed results without polymorphic type info**: ADR-0007 (bullet Sealed results carry `@JsonTypeInfo`).
 - **Third-party TypeID libraries**: ADR-0007 (bullet Own codec, no library) gives the search and why none fits.
 - `@SpringBootApplication` classes without `kotlin("plugin.spring")` and with the default `proxyBeanMethods`:
