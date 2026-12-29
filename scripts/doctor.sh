@@ -677,22 +677,22 @@ check_mcp() {
   fi
 }
 
-# The awk program that classifies the Platform token in a dotenv file as `set`, `empty` or `absent`. It prints that one
-# word and nothing else, so the value can never reach the output. The last assignment of the key wins, as in dotenv.
+# The awk program that classifies the Platform token in a dotenv file as `set` or `absent`. It prints that one word and
+# nothing else, so the value can never reach the output. An empty value counts as absent, as it does for Axon Server.
+# The last assignment of the key wins, as in dotenv.
 read -r -d '' TOKEN_AWK <<'AWK' || true
 /^[[:space:]]*(export[[:space:]]+)?AXONIQ_PLATFORM_AUTHENTICATION[[:space:]]*=/ {
   value = substr($0, index($0, "=") + 1)
   sub(/^[[:space:]]+/, "", value)
   sub(/[[:space:]]+$/, "", value)
-  state = (value == "" || value == "\"\"" || value == "\047\047") ? "empty" : "set"
+  state = (value == "" || value == "\"\"" || value == "\047\047") ? "absent" : "set"
 }
 END { print (state == "" ? "absent" : state) }
 AWK
 readonly TOKEN_AWK
 
-# UPSTREAM: UP-0006 Axon Server treats an empty token as configured and its endpoints die; this check is the workaround.
-# platform-token (local only, D-47): an empty definition makes Axon Server start in a zombie state, so it fails; no
-# definition only means the 12-hour window, so it warns. Only the state is tested, never the value.
+# platform-token (local only): the token is optional (ADR-0005), so both answers are ok. Only the state is tested, never
+# the value.
 check_platform_token() {
   local_only platform-token && return
   local dotenv=$ROOT/.env state=absent
@@ -703,16 +703,7 @@ check_platform_token() {
   fi
   case $state in
   set) report ok platform-token "AXONIQ_PLATFORM_AUTHENTICATION is set in .env (the value is not shown)" ;;
-  empty)
-    report fail platform-token \
-      "AXONIQ_PLATFORM_AUTHENTICATION is defined but empty, which leaves Axon Server running with dead endpoints" \
-      "remove the line or set <environment-id>:<token>"
-    ;;
-  *)
-    report warn platform-token \
-      "AXONIQ_PLATFORM_AUTHENTICATION is not set, so Axon Server stops itself about 12 hours after it starts" \
-      "to lift the limit, set AXONIQ_PLATFORM_AUTHENTICATION=<environment-id>:<token> in .env (see .env.example)"
-    ;;
+  *) report ok platform-token "AXONIQ_PLATFORM_AUTHENTICATION is not set in .env; the token is optional" ;;
   esac
 }
 

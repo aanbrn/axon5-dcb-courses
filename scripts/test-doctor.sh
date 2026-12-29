@@ -914,13 +914,13 @@ fresh
 rm "$ENV/repo/.env"
 run_doctor "$ENV"
 assert_code "no .env" 0
-assert_out "no .env" "^warn  platform-token: .*12 hours"
+assert_out "no .env" "^ok  platform-token: AXONIQ_PLATFORM_AUTHENTICATION is not set"
 
 fresh
 printf '# AXONIQ_PLATFORM_AUTHENTICATION=secret-sentinel-value\nOTHER=1\n' >"$ENV/repo/.env"
 run_doctor "$ENV"
 assert_code "commented token" 0
-assert_out "commented token" "^warn  platform-token: .*12 hours"
+assert_out "commented token" "^ok  platform-token: AXONIQ_PLATFORM_AUTHENTICATION is not set"
 assert_no_out "commented token" "secret-sentinel-value"
 
 for empty in 'AXONIQ_PLATFORM_AUTHENTICATION=' 'AXONIQ_PLATFORM_AUTHENTICATION=""' "AXONIQ_PLATFORM_AUTHENTICATION=''" \
@@ -928,9 +928,8 @@ for empty in 'AXONIQ_PLATFORM_AUTHENTICATION=' 'AXONIQ_PLATFORM_AUTHENTICATION="
   fresh
   printf '%s\n' "$empty" >"$ENV/repo/.env"
   run_doctor "$ENV"
-  assert_code "empty token [$empty]" 1
-  assert_out "empty token [$empty]" "^fail  platform-token: AXONIQ_PLATFORM_AUTHENTICATION is defined but empty"
-  assert_out "empty token [$empty]" "^      fix: remove the line or set <environment-id>:<token>"
+  assert_code "empty token [$empty]" 0
+  assert_out "empty token [$empty]" "^ok  platform-token: AXONIQ_PLATFORM_AUTHENTICATION is not set"
 done
 
 # A .env that exists but cannot be read is a warning with a fix, and its content is never shown.

@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-29T16:14:44.000Z"
+last_updated: "2026-12-29T16:38:21.000Z"
 last_activity: 2026-12-29
-last_activity_desc: "Completed quick task 261229-qay: Give the governed-paths grammar one implementation"
-state_head: 940de65c983c92e5b945f49883095761cdf0e31e
+last_activity_desc: "Completed quick task 261229-t45: Move to Axon Server 2026.2.0"
+state_head: d7dca383893a4a3632fe96bb5f032c07b52e87ac
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-29 - Completed quick task 261229-qay: Give the governed-paths grammar one implementation
+Last activity: 2026-12-29 - Completed quick task 261229-t45: Move to Axon Server 2026.2.0
 
 Progress: [██░░░░░░░░] 23%
 
@@ -200,7 +200,6 @@ Recent decisions affecting current work:
 
 ### Blockers/Concerns
 
-- [Phase 2]: Unlicensed Axon Server behaviour (12-hour shutdown vs 14-day limit, restart effect) may affect the `docker compose up` quick start and CI
 - [Phase 2/3]: Decision-record capture relies on an `@Internal` Axon SPI; fallback is explicit per-slice stamping plus an architecture rule. The AxonFramework maintainer (#5326, UP-0001) states `@Internal` means "may change", not experimental, and `EventStorageEngine` stays in Axon Framework 5
 - [Phase 8/10]: `EventCriteria` expressiveness for schedule overlap and the waiting-list head is unverified; fallback is passing candidates in the command and re-validating in the decision
 - [Phases 2, 13]: Third-party skills/MCP servers and upstream issue publication need explicit author approval at execution time (Phase 1 repository settings and the `main` ruleset are applied)
@@ -640,6 +639,7 @@ Recent decisions affecting current work:
 | 261229-sju | Check the vendored Claude Code settings schema against its pin in a lint step, let the Qodana launcher run that check, and divide the launcher into functions | 2026-12-29 | a2832731 | [261229-sju-move-the-settings-schema-pin-check-out-o](./quick/261229-sju-move-the-settings-schema-pin-check-out-o/) |
 | 261229-smu | Link the generated catalogues from the Event Model pages instead of copying their rows, and let the page test check links, codes, requirement IDs, types and diagram frames | 2026-12-29 | 8f673cd1 | [261229-smu-link-the-generated-catalogues-from-the-e](./quick/261229-smu-link-the-generated-catalogues-from-the-e/) |
 | 261229-qay | Give the grammar of the governed list and the matching of a path one implementation, the shell library, which the Gradle check and the functional-test inputs call | 2026-12-29 | 940de65c | [261229-qay-give-the-governed-paths-grammar-one-impl](./quick/261229-qay-give-the-governed-paths-grammar-one-impl/) |
+| 261229-t45 | Move to Axon Server 2026.2.0 and bring the licence texts, the doctor check and the records UP-0006 and UP-0013 to it | 2026-12-29 | d7dca383 | [261229-t45-move-to-axon-server-2026-2-0-and-bring-t](./quick/261229-t45-move-to-axon-server-2026-2-0-and-bring-t/) |
 
 ## Deferred Items
 
