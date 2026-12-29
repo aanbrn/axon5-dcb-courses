@@ -97,7 +97,7 @@ MAIN_TEXT=${MAIN_TEXT%x}
 
 # fixture_hashes: a checksum line for every regular file of the fixture, in a fixed order.
 fixture_hashes() {
-  find "$FX" -type f -exec cksum {} + | LC_ALL=C sort -k3
+  find "$FX" -type f -exec cksum {} + | env LC_ALL=C sort -k3
 }
 HASHES_BEFORE=$(fixture_hashes)
 

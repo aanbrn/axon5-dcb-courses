@@ -144,7 +144,7 @@ claude_md_split() {
   start=$(claude_md_marker_pattern start) || return 2
   end=$(claude_md_marker_pattern end) || return 2
   # The C locale makes every caller split byte for byte alike.
-  LC_ALL=C awk -v dir="$2" -v location="$3" -v outside="${4-}" -v opening="$opening" -v name_class="$class" \
+  env LC_ALL=C awk -v dir="$2" -v location="$3" -v outside="${4-}" -v opening="$opening" -v name_class="$class" \
     -v start="$start" -v end="$end" "$program" "$1" || rc=$?
   case $rc in
   0) return 0 ;;

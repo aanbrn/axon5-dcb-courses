@@ -16,7 +16,9 @@
 #   --help         print this text
 #   step...        run only these steps (default: all of them); steps run in the order that `--list` prints
 # The renovate step runs renovate-config-validator and then scripts/lint/renovate-notes.sh, and fails when either fails.
-# Each repository check is a script under scripts/lint/ named after its step, whose header says what it checks.
+# The shellcheck step runs shellcheck and, when it passes, scripts/lint/locale-assignments.sh.
+# Every other repository check is a script under scripts/lint/ named after its step. The header of each of these scripts
+# says what it checks.
 # Local fallbacks: on a developer machine three steps fall back instead of failing, and the summary names each one.
 # zizmor runs offline without a GitHub token, compose is skipped without docker, and eol is skipped while tracked files
 # differ from HEAD. `--ci` never falls back.
@@ -138,8 +140,9 @@ is_selected() {
 
 # Every tool step below that existed on 2026-12-10 holds the command that the Lint job ran as a separate workflow step
 # then, adapted only where the script needs it (the local fallbacks, the token handling and the cleanup of the eol step).
-# A repository check is a script under scripts/lint/, and its step only runs it. A function that an `if` condition calls
-# runs without errexit, so each multi-command step chains with && or returns its status explicitly.
+# A repository check is a script under scripts/lint/. The renovate and shellcheck steps run one after their tool, and
+# every other such step only runs its check. A function that an `if` condition calls runs without errexit, so each
+# multi-command step chains with && or returns its status explicitly.
 
 step_actionlint() {
   actionlint
@@ -162,7 +165,7 @@ step_zizmor() {
 }
 
 step_shellcheck() {
-  git ls-files -z '*.sh' | xargs -0 -r shellcheck
+  git ls-files -z '*.sh' | xargs -0 -r shellcheck && run_check locale-assignments
 }
 
 step_editorconfig() {

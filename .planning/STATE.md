@@ -201,7 +201,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
 - [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
-- [2026-12-22] [tooling] Make the shell tests pass under Homebrew bash — [todo file](.planning/todos/pending/2026-12-22-make-the-shell-tests-pass-under-homebrew-bash.md)
 - [2026-12-23] [docs] Cite the ADR template for the Coming from aggregates rule in the DOC-03 roadmap row — [todo file](.planning/todos/pending/2026-12-23-cite-the-adr-template-for-the-coming-from-aggregates-rule-in.md)
 - [2026-12-23] [tooling] Drop the fixed UP-0024 defect as a reason in add-project-skill — [todo file](.planning/todos/pending/2026-12-23-drop-the-fixed-up-0024-defect-as-a-reason-in-add-project-ski.md)
 - [2026-12-23] [planning] Give quick planners one rule that every verify gate fails its block and names itself — [todo file](.planning/todos/pending/2026-12-23-give-quick-planners-one-rule-that-every-verify-gate-fails-it.md)
@@ -642,6 +641,7 @@ Recent decisions affecting current work:
 | 261228-atk | Settle the place of every upstream change, run a fixed list of checks before each push, leave the rest to the project's CI, and let the author review a patch by hand first | 2026-12-28 | f8d57bc6 | [261228-atk-upstream-place-and-checks](./quick/261228-atk-upstream-place-and-checks/) |
 | 261228-v78 | Keep the pinned CodeRabbit CLI from updating itself during a local review | 2026-12-28 | ea9b3295 | [261228-v78-keep-the-pinned-coderabbit-cli-from-upda](./quick/261228-v78-keep-the-pinned-coderabbit-cli-from-upda/) |
 | 261229-asq | Name the subscribe and unsubscribe results, rejection tables and slice packages after their commands | 2026-12-29 | 279191e7 | [261229-asq-name-the-subscribe-and-unsubscribe-resul](./quick/261229-asq-name-the-subscribe-and-unsubscribe-resul/) |
+| 261229-ass | Make the shell tests pass under macOS bash 3.2 and Homebrew bash 5.3 | 2026-12-29 | c468f6c6 | [261229-ass-make-the-shell-tests-pass-under-homebrew](./quick/261229-ass-make-the-shell-tests-pass-under-homebrew/) |
 | 261229-ap7 | Bring the upstream records and the Axoniq skill up to date with what is published and merged on 2026-12-29 | 2026-12-29 | e9dd4069 | [261229-ap7-bring-the-upstream-records-and-the-axoni](./quick/261229-ap7-bring-the-upstream-records-and-the-axoni/) |
 
 ## Deferred Items
