@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-29T02:01:21.000Z"
+last_updated: "2026-12-29T06:29:53.000Z"
 last_activity: 2026-12-29
-last_activity_desc: "Completed quick task 261229-asq: Name the subscribe and unsubscribe results, rejection tables and slice packages after their commands"
-state_head: 279191e79a8e937cac4bd807c297e996a68ddc3a
+last_activity_desc: "Completed quick task 261229-ap7: Bring the upstream records and the Axoniq skill up to date with what is published and merged on 2026-12-29"
+state_head: e9dd40694f0d7c99b0f7fe26bbfded14f70c6916
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-29 - Completed quick task 261229-asq: Name the subscribe and unsubscribe results, rejection tables and slice packages after their commands
+Last activity: 2026-12-29 - Completed quick task 261229-ap7: Bring the upstream records and the Axoniq skill up to date with what is published and merged on 2026-12-29
 
 Progress: [██░░░░░░░░] 23%
 
@@ -642,6 +642,7 @@ Recent decisions affecting current work:
 | 261228-atk | Settle the place of every upstream change, run a fixed list of checks before each push, leave the rest to the project's CI, and let the author review a patch by hand first | 2026-12-28 | f8d57bc6 | [261228-atk-upstream-place-and-checks](./quick/261228-atk-upstream-place-and-checks/) |
 | 261228-v78 | Keep the pinned CodeRabbit CLI from updating itself during a local review | 2026-12-28 | ea9b3295 | [261228-v78-keep-the-pinned-coderabbit-cli-from-upda](./quick/261228-v78-keep-the-pinned-coderabbit-cli-from-upda/) |
 | 261229-asq | Name the subscribe and unsubscribe results, rejection tables and slice packages after their commands | 2026-12-29 | 279191e7 | [261229-asq-name-the-subscribe-and-unsubscribe-resul](./quick/261229-asq-name-the-subscribe-and-unsubscribe-resul/) |
+| 261229-ap7 | Bring the upstream records and the Axoniq skill up to date with what is published and merged on 2026-12-29 | 2026-12-29 | e9dd4069 | [261229-ap7-bring-the-upstream-records-and-the-axoni](./quick/261229-ap7-bring-the-upstream-records-and-the-axoni/) |
 
 ## Deferred Items
 
