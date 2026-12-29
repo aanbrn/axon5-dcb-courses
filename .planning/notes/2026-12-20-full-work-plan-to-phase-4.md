@@ -596,8 +596,8 @@ These units answer the Axon Framework maintainers and run beside the stages, as 
 
 **U1. Quick: Docs and tests for the @EventTag behaviour that stays, and one issue per fix** — done on 2026-12-28: the
 issues #5432 to #5436 and the pull request
-[AxonIQ/AxonFramework#5437](https://github.com/AxonIQ/AxonFramework/pull/5437), recorded in UP-0032
-(`docs/upstream/0032-tag-resolver-contract.md`)
+[AxonIQ/AxonFramework#5437](https://github.com/AxonIQ/AxonFramework/pull/5437), merged on 2026-12-29, recorded in
+UP-0032 (`docs/upstream/0032-tag-resolver-contract.md`)
 
 - Todo: "Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones", its remaining
   work.
@@ -782,8 +782,8 @@ skill of a project before every new pull request to it
 | G1 Remove the workarounds of UP-0018, UP-0021 and UP-0026, then G2 and the conflict test item of G3 | Axon Framework 5.5.0 is released (the milestone "Release 5.5.0" is due on 2027-01-14) and Renovate proposes it |
 | The workaround of UP-0002, removed next to G1 | The same release: AxonIQ/AxonFramework#5423 is merged and in the milestone Release 5.5.0, by the Removal criteria of UP-0002 |
 | #5338, the append observer of UP-0001 | Reworked and pushed on 2026-12-29, in the milestone Release 5.5.0 (UP-0001): the maintainers' review of #5338 |
-| U1 Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones | Published on 2026-12-28 as AxonIQ/AxonFramework#5437 and the issues #5432 to #5436 (UP-0032): the maintainers' review of #5437 and their answers to the issues |
-| U2 Move #5387 to the protected hook in core | Pushed on 2026-12-29 and in the milestone Release 5.6.0 (UP-0004): the maintainers' review of #5387 |
+| U1 Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones | AxonIQ/AxonFramework#5437 was merged on 2026-12-29, and `smcvb` fixes the issues #5432 to #5436 (UP-0032): the merge of AxonIQ/AxonFramework#5439 into `main`, which #5387 then takes in |
+| U2 Move #5387 to the protected hook in core | Pushed on 2026-12-29 and in the milestone Release 5.6.0 (UP-0004): the maintainers' review of #5387, and the merge of AxonIQ/AxonFramework#5439, after which #5387 takes in `main` |
 | U3 Opt-in issue for tagging a value class with its underlying value | Published as AxonIQ/AxonFramework#5421 on 2026-12-22 and answered on 2026-12-26 ([comment 8087164645](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8087164645)): #5387 merged and #3761 settled, then decide between a pull request and a proposal to close it |
 | Check a pull request for AxonFramework 3761 against stored tags | AxonIQ/AxonFramework#3761 has a pull request, or a maintainer has started a design for it (UP-0004) |
 | Offer detekt a fix for the hidden CLI argument error | detekt/detekt#9993 is merged or closed |
