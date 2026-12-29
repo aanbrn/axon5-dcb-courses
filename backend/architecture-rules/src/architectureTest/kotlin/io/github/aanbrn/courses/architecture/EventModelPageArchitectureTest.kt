@@ -2,6 +2,7 @@
 package io.github.aanbrn.courses.architecture
 
 import com.lemonappdev.konsist.api.Konsist
+import io.github.aanbrn.courses.architecture.catalogue.Requirements
 import io.github.aanbrn.courses.coderules.ArchitectureScopes
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -35,7 +36,9 @@ import org.junit.jupiter.api.Test
  *   requirement ID that it names is a row there, so a renamed code or rule fails here, and no table of the page repeats
  *   a row. A code span in kebab case counts as a code, unless it is a key of the tag registry.
  * - The backend declares or imports every type that a page or the overview names, which is every code span in Pascal
- *   case, and every event of a diagram. The alt text of a diagram names each of its frames. A renamed event fails here.
+ *   case, and every command and event of a diagram. The alt text of a diagram names each of its frames, and a word in
+ *   it such as `StudentExpelled`, in Pascal case with two humps or more, is the name of a frame. A renamed command or
+ *   event fails here.
  *
  * The command handlers come from the production sources of the command service, which are non-empty through the four
  * slices of Phase 3 that the first test names.
@@ -168,7 +171,7 @@ class EventModelPageArchitectureTest {
     }
 
     @Test
-    fun `the backend declares or imports every type that a page names and every event of its diagram`() {
+    fun `the backend declares or imports every type that a page names and every command and event of its diagram`() {
         val backend = ArchitectureScopes.backend()
         val known =
             backend.classesAndInterfacesAndObjects(includeNested = true).map { it.name }.toSet() +
@@ -189,6 +192,18 @@ class EventModelPageArchitectureTest {
 
         withClue("the alt text of a diagram does not name a frame that the diagram shows, such as a renamed event") {
             unnamed.filterValues { it.isNotEmpty() }.shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun `the alt text of no diagram names a frame that the diagram lacks`() {
+        val unknown = pages.associateWith { altTextNamesWithoutFrame(read("$it.md"), read("$it.mmd")) }
+
+        withClue(
+            "the alt text of a diagram names a frame that the diagram does not show; a word in Pascal case with two " +
+                "humps or more is read as the name of a frame",
+        ) {
+            unknown.filterValues { it.isNotEmpty() }.shouldBeEmpty()
         }
     }
 
@@ -295,10 +310,11 @@ class EventModelPageArchitectureTest {
     }
 
     @Test
-    fun `the types that a page names are its code spans in Pascal case and the events of its diagram`() {
+    fun `the types that a page names are its code spans in Pascal case and the commands and events of its diagram`() {
         val page = "`SeatTaken` follows `TakeSeat` with the tag `course=<id>`, see `seat-taken.mmd`, `NFKC` and Seat."
+        val diagram = "tf 01 ui SeatScreen\ntf 02 cmd SellSeat\ntf 03 evt SeatGone"
 
-        namedTypes(page, "tf 01 cmd TakeSeat\ntf 02 evt SeatGone") shouldBe setOf("SeatTaken", "TakeSeat", "SeatGone")
+        namedTypes(page, diagram) shouldBe setOf("SeatTaken", "TakeSeat", "SellSeat", "SeatGone")
     }
 
     @Test
@@ -311,6 +327,13 @@ class EventModelPageArchitectureTest {
                 .trimIndent()
 
         framesWithoutAltText(page, "tf 01 cmd TakeSeat\ntf 02 evt SeatTaken") shouldBe listOf("SeatTaken")
+    }
+
+    @Test
+    fun `a name in the alt text that no frame of the diagram has is reported`() {
+        val page = """<img alt="The command TakeSeat, then the event SeatTaken, not NFKC, IDs or SeatExpelled.">"""
+
+        altTextNamesWithoutFrame(page, "tf 01 cmd TakeSeat\ntf 02 evt SeatTaken") shouldBe listOf("SeatExpelled")
     }
 
     @Test
@@ -361,13 +384,15 @@ class EventModelPageArchitectureTest {
         val TYPE_NAME = Regex("""`([A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*)`""")
         val ALT_TEXT = Regex("""\balt="([^"]*)"""")
         val NO_WORD = Regex("""\W+""")
+        val TWO_HUMPS = Regex("""[A-Z][a-z0-9]+(?:[A-Z][A-Za-z0-9]*)+""")
         val ROW_KEY = Regex("""^\|\s*`([^`]+)`\s*\|""", RegexOption.MULTILINE)
 
         /** The link of each generated catalogue, with the pattern of the names in a page that must be a row of it. */
         val CATALOGUE_KEYS: Map<String, Regex> =
             mapOf(
+                // Stricter than `RejectionCode`, which allows one word: a code span of one word is ordinary text.
                 "../catalogues/rejection-codes.md" to Regex("""`([a-z0-9]+(?:-[a-z0-9]+)+)`"""),
-                "../catalogues/business-rules.md" to Regex("""\b([A-Z]+-[0-9]{2})\b"""),
+                "../catalogues/business-rules.md" to Regex("""\b(${Requirements.ID_FORMAT.pattern})\b"""),
             )
         val CAMEL_CASE_BOUNDARY = Regex("(?<=[a-z0-9])(?=[A-Z])")
 
@@ -455,16 +480,26 @@ class EventModelPageArchitectureTest {
             return listOf(unlinked, unknown, repeated).flatten()
         }
 
-        /** The types that [page] names in code spans, with the events that its [diagram] shows. */
+        /** The types that [page] names in code spans, with the commands and events that its [diagram] shows. */
         fun namedTypes(page: String, diagram: String): Set<String> =
             TYPE_NAME.findAll(page).map { it.groupValues[1] }.toSet() +
-                frames(diagram).filter { it.type == "evt" }.map { it.name }
+                frames(diagram).filter { it.type == "cmd" || it.type == "evt" }.map { it.name }
 
         /** The names of the frames of [diagram] that the alt text in [page] lacks. */
         fun framesWithoutAltText(page: String, diagram: String): List<String> {
-            val words = ALT_TEXT.findAll(page).flatMap { it.groupValues[1].split(NO_WORD) }.toSet()
+            val words = altTextWords(page)
             return frames(diagram).map { it.name }.filterNot { it in words }
         }
+
+        /** The words of the alt text in [page] that read as type names and name no frame of [diagram]. */
+        fun altTextNamesWithoutFrame(page: String, diagram: String): List<String> {
+            val names = frames(diagram).map { it.name }.toSet()
+            return altTextWords(page).filter { TWO_HUMPS.matches(it) && it !in names }
+        }
+
+        /** The words of the alt texts in [page]. */
+        fun altTextWords(page: String): Set<String> =
+            ALT_TEXT.findAll(page).flatMap { it.groupValues[1].split(NO_WORD) }.toSet()
 
         /** The frames of a diagram source, in order. */
         fun frames(source: String): List<Frame> =

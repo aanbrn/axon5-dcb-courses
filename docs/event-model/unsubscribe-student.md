@@ -9,7 +9,7 @@ description: "A student gives up a course seat; the decision answers not-subscri
 
 `UnsubscribeStudent`: the caller asks the command service to cancel the subscription of a student to a course. The caller
 is a student, who reaches the command service through the BFF from Phase 5; until then the command is sent directly. The
-result is `Unsubscribed` or the rejection `not-subscribed`.
+result is `Unsubscribed` or a rejection with a stable code.
 
 The decision has one rule: the pair of course and student holds a seat now, which means the last subscription event of
 the pair is a subscription. It checks no existence. A pair whose student or course does not exist has no subscription

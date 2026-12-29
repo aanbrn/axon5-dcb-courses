@@ -13,12 +13,12 @@ provides:
 affects: [G11, G12, phase-08-course-rename]
 estimate_ref: { tokens: 30000, tasks: 3 }
 actuals:
-  tokens: 15210
+  tokens: 18269
   tasks: 3
-  commits: 4
-commits: 4
+  commits: 12
+commits: 12
 plan_head_before: 5c758120f508ab96401692165b41458942ca7003
-plan_head_after: 9cb58032771f46356a58bf723922be9138143694
+plan_head_after: b72a2462681027ebdb9acd90441b5533abf1ebfe
 key-files:
   created: []
   modified:
@@ -35,9 +35,11 @@ key-files:
     - backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/IdempotencyRejection.kt
     - .planning/notes/2026-12-20-full-work-plan-to-phase-4.md
     - .planning/todos/completed/2026-12-20-link-the-generated-catalogues-from-the-event-model-pages.md
+    - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/Requirements.kt
 key-decisions:
   - "The planted alt text case is a raw string with trimIndent(), because detekt StringShouldBeRawString rejects the escaped literal of the plan"
   - "The page test builds a set of known types, filters unknown names once and flattens its problem lists, which resolves three Qodana findings without a change of behaviour or order"
+  - "The page test builds its requirement ID pattern from Requirements.ID_FORMAT; its rejection code pattern stays stricter than RejectionCode, because a one-word code span is ordinary text"
 patterns-established:
   - "A page names a code or a requirement ID where its story needs one and links the generated catalogue page for the rest"
 requirements-completed: [DOC-05, TEST-15]
@@ -54,17 +56,20 @@ coverage:
         status: pass
     human_judgment: false
   - id: D2
-    description: "The page test reports a missing catalogue link, an unknown code or requirement ID, a repeated row, an unknown type and a frame that an alt text lacks, and accepts the key of a tag"
+    description: "The page test reports a missing catalogue link, an unknown code or requirement ID, a repeated row, an unknown type or command or event frame, a frame that an alt text lacks and a frame name that only an alt text has, and accepts the key of a tag"
     requirement: TEST-15
     verification:
       - kind: unit
         ref: "EventModelPageArchitectureTest#a missing catalogue link, a name without a row and a repeated row are reported"
         status: pass
       - kind: unit
-        ref: "EventModelPageArchitectureTest#the types that a page names are its code spans in Pascal case and the events of its diagram"
+        ref: "EventModelPageArchitectureTest#the types that a page names are its code spans in Pascal case and the commands and events of its diagram"
         status: pass
       - kind: unit
         ref: "EventModelPageArchitectureTest#a frame that the alt text of the diagram does not name is reported by its name"
+        status: pass
+      - kind: unit
+        ref: "EventModelPageArchitectureTest#a name in the alt text that no frame of the diagram has is reported"
         status: pass
     human_judgment: false
   - id: D3
@@ -120,7 +125,7 @@ status: complete
 
 **The four Event Model pages link the generated catalogues instead of copying their rows, and
 `EventModelPageArchitectureTest` now fails on a missing link, an unknown code, requirement ID or type, a repeated row
-and an alt text that lacks a frame.**
+and an alt text whose frame names differ from those of its diagram.**
 
 ## Performance
 
@@ -128,7 +133,7 @@ and an alt text that lacks a frame.**
 - **Started:** 2026-12-29T14:27:51Z
 - **Completed:** 2026-12-29T15:20:12Z
 - **Tasks:** 3
-- **Files modified:** 13
+- **Files modified:** 14, one of them added by the gap closing below
 
 ## Task Commits
 
@@ -231,17 +236,64 @@ See `key-decisions`. Otherwise the texts of the plan were applied as they stand.
 - Another agent's Qodana ran at both Qodana starts, so each run waited for it.
 - The full lint took long on the loaded machine: its shell test step alone ran 1305 s and later 650 s.
 
+## Verification gaps closed
+
+The verifier found two false sentences and a frame check that was narrower than the goal of the task. A second executor
+closed them on top of `3162476a`.
+
+| Commit     | What                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| `516a28ed` | The order of the two creation rules cites IDEM-02; the overview no longer claims that every mismatch fails; |
+|            | the unsubscribe page names "a rejection with a stable code", as the other three pages do                    |
+| `cf1922bc` | `cmd` frames must be backend types; an alt text names no frame that its diagram lacks                       |
+| `fc83554b` | The page test builds its requirement ID pattern from `Requirements.ID_FORMAT`; a comment says why the       |
+|            | rejection code pattern is stricter than `RejectionCode`                                                     |
+| `b72a2462` | The row of unit G10 says what the page test checks                                                          |
+
+**Red:** the planted cases ran before the rules, with a stub for the new function: 22 tests, 2 failed, each on its
+assertion (`SellSeat` missing from the types; `SeatExpelled` not reported). `gsd-tools check tdd-red-evidence` returned
+`RED_EVIDENCE_OK` for both.
+
+**Green:** 23 tests, none failed. No page of today breaks the new rules.
+
+**On the real pages:** with `tf 09 cmd ArchiveCourse` planted in `create-course.mmd` and `StudentExpelled` in the alt
+text of `register-student.md`, 4 of 23 tests failed: the type rule named `create-course=[ArchiveCourse]`, the new alt
+text rule `register-student=[StudentExpelled]`, and the alt text completeness and overview rules named `ArchiveCourse`
+as well. Both files were restored.
+
+| Command                                                                                                                                                                                                              | Result                                    | Commit     |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ---------- |
+| `mise x -- ./gradlew :architecture-rules:check :code-rules:architectureTest :contracts-kernel:check :contracts-commands:check checkDiagrams :koverVerify :checkCoverageTiers spotlessCheck --no-watch-fs --console=plain` | `BUILD SUCCESSFUL`                        | `b72a2462` |
+| `mise x -- scripts/lint.sh --skip shell-tests-and-isolation`                                                                                                                                                         | 17 passed, 0 failed                       | `b72a2462` |
+| `scripts/qodana.sh`, default work directory                                                                                                                                                                          | exit 0, 0 problems, HEAD `b72a2462`       | `b72a2462` |
+
+**Deviations of this round:**
+
+- [Rule 3 - Blocking] `Requirements.ID_FORMAT` lost its `^` and `$`, so that the page test can search for the form
+  inside prose. Its only use is `matches`, which takes the whole string either way. This adds `Requirements.kt` to the
+  changed files.
+- The new rule on the alt texts and its planted case are tests of their own, not a second half of the completeness rule.
+- The template is unchanged, because no sentence of it became untrue.
+- The shell tests did not run, as instructed: no script changed. The orchestrator runs them before the push.
+
+`commits:` counts the whole range `plan_head_before..plan_head_after`: the four commits of the first run, the four
+above, the commit of the first SUMMARY, the two merges of the lane and one commit of `main`.
+
 ## User Setup Required
 
 None - no external service configuration required.
 
 ## Next Phase Readiness
 
-- G11: the relative path that its todo cites in the page test is now at line 479, not at line 470 as the plan foresaw.
-- The pull request still has to be pushed by the orchestrator. The full lint ran on `9cb58032`, before the commit of
-  this file.
+- G11: the relative path that its todo cites in the page test is now at line 514, not at line 470 as the plan foresaw.
+- G12: the page test now imports `Requirements` from the catalogue package, so in `:backend-rules` its suite needs a
+  dependency on `:catalogues`. The plan of the first run said that the test imports nothing from that package.
+- The pull request still has to be pushed by the orchestrator. The full lint, shell tests included, ran last on
+  `9cb58032`.
 
 ## Self-Check: PASSED
 
-- The 13 files of `key-files` are in the diff from `5c758120` to `9cb58032`.
+- The 13 files of the first run are in the diff from `5c758120` to `9cb58032`.
 - Commits `923e4479`, `e91f1b07`, `eb38a237` and `9cb58032` are ancestors of `HEAD`.
+- Commits `516a28ed`, `cf1922bc`, `fc83554b` and `b72a2462` are ancestors of `HEAD`, and their six files are in the diff
+  from `3162476a` to `b72a2462`.

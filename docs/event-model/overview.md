@@ -34,6 +34,6 @@ that names it.
 
 ## Checks
 
-`EventModelPageArchitectureTest` fails the build when the pages, their diagrams and this board no longer match each
-other or the code, and its documentation lists every rule. `checkDiagrams` fails when a committed SVG no longer matches
+`EventModelPageArchitectureTest` checks the pages, their diagrams and this board against each other and against the
+names in the code, and its documentation lists every rule. `checkDiagrams` fails when a committed SVG no longer matches
 its source (ADR-0017).
