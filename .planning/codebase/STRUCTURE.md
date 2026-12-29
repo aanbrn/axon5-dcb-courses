@@ -84,7 +84,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 **`backend/command-service`:**
 - Purpose: The Spring Boot command service.
 - Contains: Root package `io.github.aanbrn.courses.command` with application, configuration, enhancer, tag resolver and identifier factory; `capture/`, `idempotency/` and `retry/` cross-cutting packages; `slice/<lowercase>/` business slices plus `slice/EventNames.kt`.
-- Key files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`, `backend/command-service/src/main/resources/application.yml`
+- Key files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribestudent/SubscribeStudentSlice.kt`, `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt`, `backend/command-service/src/main/resources/application.yml`
 - Test fixtures: `backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/` (`CommandServiceFixture.kt`, `SliceRegistrations.kt`, `CommandServiceTestApplication.kt`, `CollectingDecisionRecorder.kt`, `AppendBarrier.kt`, `ArrivalBarrier.kt`)
 - Suites: `src/test` (unit, `AxonTestFixture`, mirrors the main package layout), `src/componentTest` (Spring context, no Axon Server), `src/integrationTest` (real Axon Server via `:test-support`; flat package `io.github.aanbrn.courses.command`)
 
@@ -166,7 +166,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 ## Naming Conventions
 
 **Files:**
-- One file per command slice, `<Command>Slice.kt` (ADR-0026): `slice/subscribe/SubscribeStudentSlice.kt`.
+- One file per command slice, `<Command>Slice.kt` (ADR-0026): `slice/subscribestudent/SubscribeStudentSlice.kt`.
 - One contract file per command, `<Command>.kt`, holding the command, `<Command>Result` and `<Command>Rejection`: `contracts/commands/SubscribeStudent.kt`.
 - Events grouped by area: `CourseEvents.kt`, `StudentEvents.kt`. Diagnostic events in `events/diagnostics/`.
 - Decision models end in `Decision` (`SubscriptionDecision`), composite keys are nouns (`SubscriptionId`, `EnrolmentKey`, `NewCourseKey`), resolvers end in `Resolver`.
@@ -179,7 +179,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 **Directories:**
 - Gradle project names are flat kebab-case and mapped by `projectDir`: `backend/contracts/kernel` is `:contracts-kernel`, `tooling/code-rules` is `:code-rules`. Services are named like their compose service and image.
 - Packages follow `io.github.aanbrn.courses.<module>[.<area>]`: `contracts.kernel`, `command.capture`, `serialization`, `testsupport`, `architecture`, `coderules`, `buildlogic.governance`.
-- Slice packages are the command name in lowercase without separators: `command.slice.registerstudent`, `command.slice.createcourse`. `subscribe` and `unsubscribe` are the short forms in use.
+- Slice packages are the command name in lowercase without separators: `command.slice.registerstudent`, `command.slice.createcourse`.
 - Test fixtures live in a `.fixtures` sub-package: `io.github.aanbrn.courses.command.fixtures`.
 
 ## Where to Add New Code

@@ -55,7 +55,7 @@ object RejectionCatalogue {
      * A business rejection code with everything the page says about it.
      *
      * @property code the code text, such as `course-full`
-     * @property constant the constant that declares it, such as `SubscribeRejection.COURSE_FULL`
+     * @property constant the constant that declares it, such as `SubscribeStudentRejection.COURSE_FULL`
      * @property command the command whose result carries it, or `null` for a code that every command can answer with
      * @property rule the first sentence of the KDoc of the constant
      * @property tests the tests that reference the constant, as `TestClass: prose name`, sorted
@@ -104,9 +104,9 @@ object RejectionCatalogue {
      * Reads the business rejection codes of [contracts] with their rules and the tests of [tests] that reference them.
      *
      * Every property of an `object *Rejection` whose initializer is a `RejectionCode("…")` literal is one code. A test
-     * references a code when its function names the constant, as `SubscribeRejection.COURSE_FULL`, in its body, or
-     * calls a function or reads a property of the same file that does. The result is sorted by command, with the codes
-     * of every command last, and then by code.
+     * references a code when its function names the constant, as `SubscribeStudentRejection.COURSE_FULL`, in its body,
+     * or calls a function or reads a property of the same file that does. The result is sorted by command, with the
+     * codes of every command last, and then by code.
      *
      * @param contracts the contracts sources
      * @param tests the test sources

@@ -12,9 +12,9 @@ import io.github.aanbrn.courses.contracts.commands.CreateCourse
 import io.github.aanbrn.courses.contracts.commands.CreateCourseResult
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
-import io.github.aanbrn.courses.contracts.commands.SubscribeRejection
-import io.github.aanbrn.courses.contracts.commands.SubscribeResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentRejection
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentResult
 import io.github.aanbrn.courses.contracts.events.StudentSubscribed
 import io.github.aanbrn.courses.contracts.kernel.Capacity
 import io.github.aanbrn.courses.contracts.kernel.CourseId
@@ -112,7 +112,7 @@ class OverloadIntegrationTest {
         val answers = subscribeConcurrently(course, students)
 
         answers.filterIsInstance<Answer.Unexpected>().map { it.failure }.shouldBeEmpty()
-        val subscribed = answers.count { it == Answer.Business(SubscribeResult.Subscribed) }
+        val subscribed = answers.count { it == Answer.Business(SubscribeStudentResult.Subscribed) }
         val full = answers.count { it == Answer.Business(COURSE_FULL) }
         val overloaded = answers.filterIsInstance<Answer.Overloaded>()
         subscribed + full + overloaded.size shouldBe CONTENDERS
@@ -129,7 +129,7 @@ class OverloadIntegrationTest {
     /** What a caller of the race received. */
     private sealed interface Answer {
         /** The handler decided: a subscription or a business rejection. */
-        data class Business(val result: SubscribeResult) : Answer
+        data class Business(val result: SubscribeStudentResult) : Answer
 
         /** The retries ran out; the failure carries [CommandOverloaded] in its details. */
         data class Overloaded(val details: CommandOverloaded, val failure: Throwable) : Answer
@@ -139,7 +139,7 @@ class OverloadIntegrationTest {
     }
 
     /** Classifies what [send] returned or threw. */
-    private fun answerOf(send: () -> SubscribeResult): Answer =
+    private fun answerOf(send: () -> SubscribeStudentResult): Answer =
         runCatching(send).fold(onSuccess = { Answer.Business(it) }, onFailure = ::classify)
 
     /**
@@ -203,7 +203,7 @@ class OverloadIntegrationTest {
                 CompletableFuture.supplyAsync(
                     {
                         answerOf {
-                            application.send(SubscribeStudent(course, student), SubscribeResult::class.java)
+                            application.send(SubscribeStudent(course, student), SubscribeStudentResult::class.java)
                         }
                     },
                     pool,
@@ -235,7 +235,7 @@ class OverloadIntegrationTest {
         const val CONTENDERS = 40
         const val CAPACITY = 10
         const val TIMEOUT_SECONDS = 90L
-        val COURSE_FULL = SubscribeResult.Rejected(SubscribeRejection.COURSE_FULL)
+        val COURSE_FULL = SubscribeStudentResult.Rejected(SubscribeStudentRejection.COURSE_FULL)
 
         /** What Axon Server's conflict and the store's exception would leave in a message. */
         val STORE_TEXT_MARKERS =

@@ -271,7 +271,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 | `DecisionRecordPublisher` | Best-effort publisher. Bounded `ArrayBlockingQueue`, one daemon worker thread, batched `EventStore.publish(null, batch)`. Never delays or fails a command. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionRecordPublisher.kt` |
 | `RejectionCodeInterceptor`, `DecisionReferenceProvider` | Put the returned rejection code on the record. Stamp `commandId`/`attempt` on appended events. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/` |
 | `ConflictRetryingCommandBus`, `conflictRetryPolicy`, `FullJitterRetryPolicy`, `ConflictRetryProperties`, `CommandOverloadedException` | Handling-side bounded retry of DCB append conflicts composed on `CompletableFuture`s only (no message streams), spaced by capped full jitter. When retries run out the caller gets `CommandOverloadedException` carrying `CommandOverloaded(attempts)`. ADR-0024, UP-0003, UP-0021, UP-0026 | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/` |
-| Slices | One narrow decision model, one ID resolver and one handler per command (ADR-0026) | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/{createcourse,registerstudent,subscribe,unsubscribe}/` |
+| Slices | One narrow decision model, one ID resolver and one handler per command (ADR-0026) | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/{createcourse,registerstudent,subscribestudent,unsubscribestudent}/` |
 | `eventName<T>()` | Reads the `@Event` qualified name so criteria never hold type-name string literals | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/EventNames.kt` |
 | Contracts | TypeID IDs, tag registry, value objects, commands with sealed results, events, event catalogue | `backend/contracts/{kernel,commands,events}/src/main/kotlin/io/github/aanbrn/courses/contracts/` |
 | `CoursesJsonModule` / `coursesJsonMapper()` | Jackson 3 serialization of TypeIDs, value objects and sealed results (ADR-0007) | `backend/serialization-jackson/src/main/kotlin/io/github/aanbrn/courses/serialization/CoursesJsonModule.kt` |
@@ -280,10 +280,10 @@ A reference implementation of the classic "students subscribe to courses" domain
 | `ArchitectureScopes`, `KotlinCodeView`, `SuppressAnnotation` | Repository-wide Konsist scopes and source views shared by the rule suites | `tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/` |
 
 ## Pattern Overview
-- **One narrow decision model per slice (ADR-0026).** `SubscriptionDecision.criteria` in `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt:141` is `EventCriteria.either(course axis, student axis)`.
+- **One narrow decision model per slice (ADR-0026).** `SubscriptionDecision.criteria` in `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribestudent/SubscribeStudentSlice.kt:141` is `EventCriteria.either(course axis, student axis)`.
 - **Composite decision keys** are plain `data class`es (`NewCourseKey`, `SubscriptionId`, `EnrolmentKey`), never value classes. They are resolved by an `EntityIdResolver` named in `@InjectEntity(idResolver = ...)`. A single-ID command uses `@TargetEntityId` on the command and `@EventSourced(idType = UUID::class)` (UP-0005, `slice/registerstudent/RegisterStudentSlice.kt:37`).
 - **Always-initialised models (ADR-0026, UP-0014).** Every decision model has a `@ForcedEntityCreator` constructor, so a decision with no prior events still appends with a condition.
-- **Business failures are values.** Handlers return a sealed result (`SubscribeResult.Subscribed` / `SubscribeResult.Rejected(code)`) and append through `EventAppender`. Rules are checked in a fixed order in a `when` expression (D-16).
+- **Business failures are values.** Handlers return a sealed result (`SubscribeStudentResult.Subscribed` / `SubscribeStudentResult.Rejected(code)`) and append through `EventAppender`. Rules are checked in a fixed order in a `when` expression (D-16).
 - **Handlers hold only business rules (ADR-0026, D-10, D-26).** `SliceArchitectureTest` fails the build when a slice breaks it.
 - **Location transparency (D-28).** Commands arrive over Axon Server. The service exposes no command REST API.
 - **Contracts carry framework annotations as metadata only (ADR-0038).** `ContractsArchitectureTest` enforces it.
@@ -333,13 +333,13 @@ A reference implementation of the classic "students subscribe to courses" domain
 ## Key Abstractions
 
 - Purpose: The minimal state one invariant needs.
-- Examples: `CourseCreationDecision` + `NewCourseKey` (`slice/createcourse/CreateCourseSlice.kt`), `StudentRegistrationDecision` (`slice/registerstudent/RegisterStudentSlice.kt`), `SubscriptionDecision` + `SubscriptionId` (`slice/subscribe/SubscribeStudentSlice.kt`), `EnrolmentDecision` + `EnrolmentKey` (`slice/unsubscribe/UnsubscribeStudentSlice.kt`).
+- Examples: `CourseCreationDecision` + `NewCourseKey` (`slice/createcourse/CreateCourseSlice.kt`), `StudentRegistrationDecision` (`slice/registerstudent/RegisterStudentSlice.kt`), `SubscriptionDecision` + `SubscriptionId` (`slice/subscribestudent/SubscribeStudentSlice.kt`), `EnrolmentDecision` + `EnrolmentKey` (`slice/unsubscribestudent/UnsubscribeStudentSlice.kt`).
 - Pattern: the decision model of ADR-0026, as in this example from `slice/createcourse/CreateCourseSlice.kt`:
 ```kotlin
 
 ```
 - Purpose: Apply the slice's rules to the sourced model and append at most one event.
-- Examples: `CreateCourseHandler` in `slice/createcourse/CreateCourseSlice.kt`, `SubscribeStudentHandler` in `slice/subscribe/SubscribeStudentSlice.kt`.
+- Examples: `CreateCourseHandler` in `slice/createcourse/CreateCourseSlice.kt`, `SubscribeStudentHandler` in `slice/subscribestudent/SubscribeStudentSlice.kt`.
 - Pattern: Spring `@Component` class with one `@CommandHandler fun handle(command, @InjectEntity(idResolver = XResolver::class) decision, appender: EventAppender): XResult = when { ... }`. The resolver is a top-level `class XResolver : EntityIdResolver<Key>` that throws `EntityIdResolutionException` for an unexpected payload.
 - Purpose: Typed command outcomes and stable rejection codes.
 - Examples: `backend/contracts/commands/src/main/kotlin/io/github/aanbrn/courses/contracts/commands/SubscribeStudent.kt`

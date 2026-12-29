@@ -11,9 +11,9 @@ import io.github.aanbrn.courses.contracts.commands.CreateCourse
 import io.github.aanbrn.courses.contracts.commands.CreateCourseResult
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
-import io.github.aanbrn.courses.contracts.commands.SubscribeRejection
-import io.github.aanbrn.courses.contracts.commands.SubscribeResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentRejection
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentResult
 import io.github.aanbrn.courses.contracts.events.StudentSubscribed
 import io.github.aanbrn.courses.contracts.kernel.Capacity
 import io.github.aanbrn.courses.contracts.kernel.CourseId
@@ -120,7 +120,7 @@ class SubscribeRaceIntegrationTest {
 
         results.mapNotNull { it.exceptionOrNull() }.shouldBeEmpty()
         val outcomes = results.map { it.getOrThrow() }
-        outcomes.count { it == SubscribeResult.Subscribed } shouldBe CAPACITY
+        outcomes.count { it == SubscribeStudentResult.Subscribed } shouldBe CAPACITY
         outcomes.count { it == COURSE_FULL } shouldBe CONTENDERS - CAPACITY
         storedSubscriptions(AxonTag.of(Tags.COURSE, course.toString())) shouldHaveSize CAPACITY
         recorder.committed().filter { it.commandType == SUBSCRIBE_STUDENT_TYPE } shouldHaveSize CAPACITY
@@ -144,7 +144,7 @@ class SubscribeRaceIntegrationTest {
 
         results.mapNotNull { it.exceptionOrNull() }.shouldBeEmpty()
         val outcomes = results.map { it.getOrThrow() }
-        outcomes.count { it == SubscribeResult.Subscribed } shouldBe COURSE_LIMIT
+        outcomes.count { it == SubscribeStudentResult.Subscribed } shouldBe COURSE_LIMIT
         outcomes.count { it == LIMIT_REACHED } shouldBe COURSES_RACED - COURSE_LIMIT
         storedSubscriptions(AxonTag.of(Tags.STUDENT, student.toString())) shouldHaveSize COURSE_LIMIT
         val committedCourses =
@@ -155,7 +155,7 @@ class SubscribeRaceIntegrationTest {
         committedCourses.toSet() shouldBe
             courses
                 .zip(outcomes)
-                .filter { [_, outcome] -> outcome == SubscribeResult.Subscribed }
+                .filter { [_, outcome] -> outcome == SubscribeStudentResult.Subscribed }
                 .map { [course, _] ->
                     course.toString()
                 }
@@ -227,12 +227,12 @@ class SubscribeRaceIntegrationTest {
      * Dispatches every one of [commands] from a thread of its own, with the first append of each held at a new barrier,
      * and returns what each caller received: a result, or the exception it was thrown.
      */
-    private fun subscribeConcurrently(commands: List<SubscribeStudent>): List<Result<SubscribeResult>> {
+    private fun subscribeConcurrently(commands: List<SubscribeStudent>): List<Result<SubscribeStudentResult>> {
         barrier.set(ArrivalBarrier(commands.size))
         return commands
             .map { command ->
                 CompletableFuture.supplyAsync(
-                    { runCatching { application.send(command, SubscribeResult::class.java) } },
+                    { runCatching { application.send(command, SubscribeStudentResult::class.java) } },
                     pool,
                 )
             }
@@ -270,7 +270,7 @@ class SubscribeRaceIntegrationTest {
         const val TIMEOUT_SECONDS = 90L
         const val SUBSCRIBE_STUDENT_TYPE = "courses.SubscribeStudent"
         const val STUDENT_SUBSCRIBED_TYPE = "courses.StudentSubscribed#1"
-        val COURSE_FULL = SubscribeResult.Rejected(SubscribeRejection.COURSE_FULL)
-        val LIMIT_REACHED = SubscribeResult.Rejected(SubscribeRejection.STUDENT_COURSE_LIMIT_REACHED)
+        val COURSE_FULL = SubscribeStudentResult.Rejected(SubscribeStudentRejection.COURSE_FULL)
+        val LIMIT_REACHED = SubscribeStudentResult.Rejected(SubscribeStudentRejection.STUDENT_COURSE_LIMIT_REACHED)
     }
 }

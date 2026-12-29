@@ -259,7 +259,7 @@ subscription.
 
 ## Related tests and decisions
 
-- Tests: [`SubscribeStudentTest`](../../backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentTest.kt),
+- Tests: [`SubscribeStudentTest`](../../backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/subscribestudent/SubscribeStudentTest.kt),
   tagged `SUBS-01`, `SUBS-02`, `SUBS-03`, `SUBS-05`, `SUBS-06`, `STUD-02` and `COURSE-07`;
   [`SubscribeRaceIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/SubscribeRaceIntegrationTest.kt),
   tagged `SUBS-03`, `SUBS-05` and `SUBS-07`;

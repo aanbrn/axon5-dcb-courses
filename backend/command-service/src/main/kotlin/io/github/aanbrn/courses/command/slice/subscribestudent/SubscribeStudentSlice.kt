@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-package io.github.aanbrn.courses.command.slice.subscribe
+package io.github.aanbrn.courses.command.slice.subscribestudent
 
 import io.github.aanbrn.courses.command.slice.eventName
-import io.github.aanbrn.courses.contracts.commands.SubscribeRejection
-import io.github.aanbrn.courses.contracts.commands.SubscribeResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentRejection
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentResult
 import io.github.aanbrn.courses.contracts.events.CourseCreated
 import io.github.aanbrn.courses.contracts.events.StudentRegistered
 import io.github.aanbrn.courses.contracts.events.StudentSubscribed
@@ -196,24 +196,26 @@ class SubscribeStudentHandler {
      * @param command the subscription
      * @param decision the sourced decision model of the course and the student
      * @param appender appends the event of the decision in the unit of work of the command
-     * @return [SubscribeResult.Subscribed], or a rejection with the first broken code of [SubscribeRejection]
+     * @return [SubscribeStudentResult.Subscribed], or a rejection with the first broken code of
+     *   [SubscribeStudentRejection]
      */
     @CommandHandler
     fun handle(
         command: SubscribeStudent,
         @InjectEntity(idResolver = SubscriptionIdResolver::class) decision: SubscriptionDecision,
         appender: EventAppender,
-    ): SubscribeResult =
+    ): SubscribeStudentResult =
         when {
-            !decision.studentRegistered -> SubscribeResult.Rejected(SubscribeRejection.STUDENT_NOT_FOUND)
-            !decision.courseExists -> SubscribeResult.Rejected(SubscribeRejection.COURSE_NOT_FOUND)
-            decision.alreadySubscribed -> SubscribeResult.Rejected(SubscribeRejection.ALREADY_SUBSCRIBED)
+            !decision.studentRegistered -> SubscribeStudentResult.Rejected(SubscribeStudentRejection.STUDENT_NOT_FOUND)
+            !decision.courseExists -> SubscribeStudentResult.Rejected(SubscribeStudentRejection.COURSE_NOT_FOUND)
+            decision.alreadySubscribed -> SubscribeStudentResult.Rejected(SubscribeStudentRejection.ALREADY_SUBSCRIBED)
             decision.coursesHeld >= MAX_COURSES_PER_STUDENT ->
-                SubscribeResult.Rejected(SubscribeRejection.STUDENT_COURSE_LIMIT_REACHED)
-            decision.seatsTaken >= decision.capacity -> SubscribeResult.Rejected(SubscribeRejection.COURSE_FULL)
+                SubscribeStudentResult.Rejected(SubscribeStudentRejection.STUDENT_COURSE_LIMIT_REACHED)
+            decision.seatsTaken >= decision.capacity ->
+                SubscribeStudentResult.Rejected(SubscribeStudentRejection.COURSE_FULL)
             else -> {
                 appender.append(StudentSubscribed(command.courseId, command.studentId))
-                SubscribeResult.Subscribed
+                SubscribeStudentResult.Subscribed
             }
         }
 }

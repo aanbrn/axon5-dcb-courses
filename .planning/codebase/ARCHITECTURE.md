@@ -65,7 +65,7 @@ PostgreSQL:        runs in `compose/infra.yaml` for the planned query/automation
 | `DecisionRecordPublisher` | Best-effort publisher. Bounded `ArrayBlockingQueue`, one daemon worker thread, batched `EventStore.publish(null, batch)`. Never delays or fails a command. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionRecordPublisher.kt` |
 | `RejectionCodeInterceptor`, `DecisionReferenceProvider` | Put the returned rejection code on the record. Stamp `commandId`/`attempt` on appended events. | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/` |
 | `ConflictRetryingCommandBus`, `conflictRetryPolicy`, `FullJitterRetryPolicy`, `ConflictRetryProperties`, `CommandOverloadedException` | Handling-side bounded retry of DCB append conflicts composed on `CompletableFuture`s only (no message streams), spaced by capped full jitter. When retries run out the caller gets `CommandOverloadedException` carrying `CommandOverloaded(attempts)`. ADR-0024, UP-0003, UP-0021, UP-0026 | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/` |
-| Slices | One narrow decision model, one ID resolver and one handler per command (ADR-0026) | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/{createcourse,registerstudent,subscribe,unsubscribe}/` |
+| Slices | One narrow decision model, one ID resolver and one handler per command (ADR-0026) | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/{createcourse,registerstudent,subscribestudent,unsubscribestudent}/` |
 | `eventName<T>()` | Reads the `@Event` qualified name so criteria never hold type-name string literals | `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/EventNames.kt` |
 | Contracts | TypeID IDs, tag registry, value objects, commands with sealed results, events, event catalogue | `backend/contracts/{kernel,commands,events}/src/main/kotlin/io/github/aanbrn/courses/contracts/` |
 | `CoursesJsonModule` / `coursesJsonMapper()` | Jackson 3 serialization of TypeIDs, value objects and sealed results (ADR-0007) | `backend/serialization-jackson/src/main/kotlin/io/github/aanbrn/courses/serialization/CoursesJsonModule.kt` |
@@ -78,10 +78,10 @@ PostgreSQL:        runs in `compose/infra.yaml` for the planned query/automation
 **Overall:** CQRS command side organised as DCB vertical slices. Every command has its own event-sourced decision model whose `@EventCriteriaBuilder` defines both the read filter and the conflict condition of the append. Cross-cutting behaviour (tagging, idempotency, decision capture, conflict retry) is wired around the slices by one Axon `ConfigurationEnhancer`.
 
 **Key Characteristics:**
-- **One narrow decision model per slice (ADR-0026).** `SubscriptionDecision.criteria` in `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt:141` is `EventCriteria.either(course axis, student axis)`.
+- **One narrow decision model per slice (ADR-0026).** `SubscriptionDecision.criteria` in `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribestudent/SubscribeStudentSlice.kt:141` is `EventCriteria.either(course axis, student axis)`.
 - **Composite decision keys** are plain `data class`es (`NewCourseKey`, `SubscriptionId`, `EnrolmentKey`), never value classes. They are resolved by an `EntityIdResolver` named in `@InjectEntity(idResolver = ...)`. A single-ID command uses `@TargetEntityId` on the command and `@EventSourced(idType = UUID::class)` (UP-0005, `slice/registerstudent/RegisterStudentSlice.kt:37`).
 - **Always-initialised models (ADR-0026, UP-0014).** Every decision model has a `@ForcedEntityCreator` constructor, so a decision with no prior events still appends with a condition.
-- **Business failures are values.** Handlers return a sealed result (`SubscribeResult.Subscribed` / `SubscribeResult.Rejected(code)`) and append through `EventAppender`. Rules are checked in a fixed order in a `when` expression (D-16).
+- **Business failures are values.** Handlers return a sealed result (`SubscribeStudentResult.Subscribed` / `SubscribeStudentResult.Rejected(code)`) and append through `EventAppender`. Rules are checked in a fixed order in a `when` expression (D-16).
 - **Handlers hold only business rules (ADR-0026, D-10, D-26).** `SliceArchitectureTest` fails the build when a slice breaks it.
 - **Location transparency (D-28).** Commands arrive over Axon Server. The service exposes no command REST API.
 - **Contracts carry framework annotations as metadata only (ADR-0038).** `ContractsArchitectureTest` enforces it.
@@ -135,12 +135,12 @@ PostgreSQL:        runs in `compose/infra.yaml` for the planned query/automation
 
 ### Primary Command Path
 
-1. A dispatcher calls `CommandGateway.send(command, metadata)` with `idempotencyKey` metadata (see `CommandServiceFixture.keyed(key)` used in `backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/CommandServiceIntegrationTest.kt:252`). Axon Server routes it to the command service.
+1. A dispatcher calls `CommandGateway.send(command, metadata)` with `idempotencyKey` metadata (see `CommandServiceFixture.keyed(key)` used in `backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/CommandServiceIntegrationTest.kt:254`). Axon Server routes it to the command service.
 2. `ConflictRetryingCommandBus.dispatch` wraps the local handling segment, below the distributed bus (ADR-0024; `CONFLICT_RETRY_DECORATION_ORDER` in `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/retry/ConflictRetry.kt:36`, registered at `CommandServiceConfigurationEnhancer.kt:151`).
 3. Handler interceptors run outermost first: `RejectionCodeInterceptor` wraps `IdempotencyInterceptor` (`CommandServiceConfigurationEnhancer.kt:109`).
 4. `IdempotencyInterceptor.interceptOnHandle` parses the key. A missing or malformed key is a technical `MessageStream.failed`. It then sources `idempotency=<key>` through `eventStore.transaction(...)` of the same unit of work, so the key criterion joins the append condition. The result is proceed, restore success or reject with `idempotency-key-reused` (`idempotency/IdempotencyInterceptor.kt:68`).
-5. Axon resolves the decision key (`@InjectEntity(idResolver = SubscriptionIdResolver::class)`) and sources the model with its `@EventCriteriaBuilder` criteria (`slice/subscribe/SubscribeStudentSlice.kt:141`). `DecisionCaptureEngine.source` records the criteria and every sourced event (`capture/DecisionCaptureEngine.kt:81`).
-6. The handler (`slice/subscribe/SubscribeStudentSlice.kt:202`) checks the rules in D-16 order and returns a sealed result. On success it calls `appender.append(event)` (`slice/subscribe/SubscribeStudentSlice.kt:215`).
+5. Axon resolves the decision key (`@InjectEntity(idResolver = SubscriptionIdResolver::class)`) and sources the model with its `@EventCriteriaBuilder` criteria (`slice/subscribestudent/SubscribeStudentSlice.kt:141`). `DecisionCaptureEngine.source` records the criteria and every sourced event (`capture/DecisionCaptureEngine.kt:81`).
+6. The handler (`slice/subscribestudent/SubscribeStudentSlice.kt:203`) checks the rules in D-16 order and returns a sealed result. On success it calls `appender.append(event)` (`slice/subscribestudent/SubscribeStudentSlice.kt:217`).
 7. On commit, `KotlinTagResolver` tags each event from its `@EventTag` properties, and `IdempotencyTagResolver` around it adds the idempotency key of the command (`idempotency/IdempotencyTagResolver.kt`). `IdempotencyMetadataProvider` and `DecisionReferenceProvider` add `idempotencyKey`, `commandFingerprint`, `commandId` and `attempt` metadata. The append with its `AppendCondition` passes through `DecisionCaptureEngine.appendEvents` to the Axon Server engine (`capture/DecisionCaptureEngine.kt:120`, commit at `:175`).
 8. If a matching event was appended concurrently, the store rejects with `AppendEventsTransactionRejectedException`. Capture reads the conflicting event (retrying the read, UP-0015), records it and rethrows unchanged. `ConflictRetryingCommandBus.afterFailure` asks `conflictRetryPolicy` (`MaxAttemptsPolicy` over `FilteringRetryPolicy(FullJitterRetryPolicy, ::isConflict)`) and schedules the same command message again on `ConflictRetryExecutor` after the jittered delay, up to `max-retries` (default 25; `backend/command-service/src/main/resources/application.yml` `courses.command.retry`). When retries run out, it logs at `WARNING` and fails with `CommandOverloadedException(attempts)` with no cause (`retry/ConflictRetry.kt:168`). Non-conflict failures pass through unchanged.
 9. When the unit of work ends, `DecisionCaptureEngine` hands the finished `DecisionRecord` to the `DecisionRecorder` (`capture/DecisionCaptureEngine.kt:349`). `DecisionRecordPublisher.record` enqueues it (`capture/DecisionRecordPublisher.kt:93`). The worker appends `DecisionRecorded` batches with `EventStore.publish(null, batch)`, which has no condition and is not captured (`capture/DecisionRecordPublisher.kt:144`).
@@ -166,7 +166,7 @@ PostgreSQL:        runs in `compose/infra.yaml` for the planned query/automation
 
 **Decision model (per slice):**
 - Purpose: The minimal state one invariant needs.
-- Examples: `CourseCreationDecision` + `NewCourseKey` (`slice/createcourse/CreateCourseSlice.kt`), `StudentRegistrationDecision` (`slice/registerstudent/RegisterStudentSlice.kt`), `SubscriptionDecision` + `SubscriptionId` (`slice/subscribe/SubscribeStudentSlice.kt`), `EnrolmentDecision` + `EnrolmentKey` (`slice/unsubscribe/UnsubscribeStudentSlice.kt`).
+- Examples: `CourseCreationDecision` + `NewCourseKey` (`slice/createcourse/CreateCourseSlice.kt`), `StudentRegistrationDecision` (`slice/registerstudent/RegisterStudentSlice.kt`), `SubscriptionDecision` + `SubscriptionId` (`slice/subscribestudent/SubscribeStudentSlice.kt`), `EnrolmentDecision` + `EnrolmentKey` (`slice/unsubscribestudent/UnsubscribeStudentSlice.kt`).
 - Pattern: the decision model of ADR-0026, as in this example from `slice/createcourse/CreateCourseSlice.kt`:
 
 ```kotlin
@@ -194,7 +194,7 @@ class CourseCreationDecision @ForcedEntityCreator constructor(@InjectEntityId pr
 
 **Command handler (per slice):**
 - Purpose: Apply the slice's rules to the sourced model and append at most one event.
-- Examples: `CreateCourseHandler` in `slice/createcourse/CreateCourseSlice.kt`, `SubscribeStudentHandler` in `slice/subscribe/SubscribeStudentSlice.kt`.
+- Examples: `CreateCourseHandler` in `slice/createcourse/CreateCourseSlice.kt`, `SubscribeStudentHandler` in `slice/subscribestudent/SubscribeStudentSlice.kt`.
 - Pattern: Spring `@Component` class with one `@CommandHandler fun handle(command, @InjectEntity(idResolver = XResolver::class) decision, appender: EventAppender): XResult = when { ... }`. The resolver is a top-level `class XResolver : EntityIdResolver<Key>` that throws `EntityIdResolutionException` for an unexpected payload.
 
 **Command contract with sealed result:**
@@ -273,7 +273,7 @@ class CourseCreationDecision @ForcedEntityCreator constructor(@InjectEntityId pr
 
 **What happens:** One entity is injected by several commands, or criteria select every event of a tag.
 **Why it's wrong:** It breaks the narrow boundary of ADR-0026, which `SliceArchitectureTest` enforces.
-**Do this instead:** Give each slice its own model, as `slice/subscribe/SubscribeStudentSlice.kt` does (ADR-0026).
+**Do this instead:** Give each slice its own model, as `slice/subscribestudent/SubscribeStudentSlice.kt` does (ADR-0026).
 
 ### Type names or tag keys as string literals
 

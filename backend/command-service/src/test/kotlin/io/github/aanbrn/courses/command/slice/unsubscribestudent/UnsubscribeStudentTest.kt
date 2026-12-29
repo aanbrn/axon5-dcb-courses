@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
-package io.github.aanbrn.courses.command.slice.unsubscribe
+package io.github.aanbrn.courses.command.slice.unsubscribestudent
 
 import io.github.aanbrn.courses.command.capture.DecisionRecord
 import io.github.aanbrn.courses.command.fixtures.CollectingDecisionRecorder
 import io.github.aanbrn.courses.command.fixtures.CommandServiceFixture
 import io.github.aanbrn.courses.command.fixtures.shouldHaveAppended
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeRejection
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeResult
 import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentRejection
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentResult
 import io.github.aanbrn.courses.contracts.events.CourseCreated
 import io.github.aanbrn.courses.contracts.events.StudentRegistered
 import io.github.aanbrn.courses.contracts.events.StudentSubscribed
@@ -59,7 +59,7 @@ class UnsubscribeStudentTest {
         val student = StudentId.random()
 
         unsubscribing(course, student, StudentSubscribed(course, student))
-            .resultMessagePayload(UnsubscribeResult.Unsubscribed)
+            .resultMessagePayload(UnsubscribeStudentResult.Unsubscribed)
             .events(StudentUnsubscribed(course, student))
 
         recorder.shouldHaveAppended(
@@ -108,7 +108,7 @@ class UnsubscribeStudentTest {
                 StudentUnsubscribed(course, student),
                 StudentSubscribed(course, student),
             )
-            .resultMessagePayload(UnsubscribeResult.Unsubscribed)
+            .resultMessagePayload(UnsubscribeStudentResult.Unsubscribed)
             .events(StudentUnsubscribed(course, student))
     }
 
@@ -144,7 +144,7 @@ class UnsubscribeStudentTest {
                 StudentSubscribed(course, otherStudent),
                 StudentUnsubscribed(otherCourse, student),
             )
-            .resultMessagePayload(UnsubscribeResult.Unsubscribed)
+            .resultMessagePayload(UnsubscribeStudentResult.Unsubscribed)
             .events(StudentUnsubscribed(course, student))
 
         val seen = decisionOfUnsubscription().sourcedEvents
@@ -161,7 +161,7 @@ class UnsubscribeStudentTest {
         val student = StudentId.random()
 
         unsubscribing(course, student, StudentSubscribed(course, student))
-            .resultMessagePayload(UnsubscribeResult.Unsubscribed)
+            .resultMessagePayload(UnsubscribeStudentResult.Unsubscribed)
 
         // One source call, so one criterion: both tags sit in it, and it names no event type of another fact. The
         // idempotency mechanism adds a criterion of its own to every decision, hence containment and not equality.
@@ -187,7 +187,7 @@ class UnsubscribeStudentTest {
 
     private fun created(course: CourseId) = CourseCreated(course, "Event Modeling", "event modeling", 5)
 
-    private fun notSubscribed() = UnsubscribeResult.Rejected(UnsubscribeRejection.NOT_SUBSCRIBED)
+    private fun notSubscribed() = UnsubscribeStudentResult.Rejected(UnsubscribeStudentRejection.NOT_SUBSCRIBED)
 
     private fun decisionOfUnsubscription(): DecisionRecord =
         recorder.records.last { it.commandType == UNSUBSCRIBE_STUDENT_TYPE }

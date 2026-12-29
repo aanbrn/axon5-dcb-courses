@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-29"
 decision-makers: ["repository author (decision D-26 of phase 03)"]
 ---
 
@@ -92,12 +92,12 @@ tests exercise, and shows the framework without a layer of the project's own bet
   the command.
 - **The boundaries of phase 3.** The four models and their criteria:
 
-  | Slice             | Decision model                | Key                                           | Criteria                                                                                                                                                                                               |
-  | ----------------- | ----------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-  | `createcourse`    | `CourseCreationDecision`      | `NewCourseKey`: course ID and normalised name | Either `CourseCreated` tagged `course=<id>` or `CourseCreated` tagged `course-name=<normalised name>`.                                                                                                 |
-  | `registerstudent` | `StudentRegistrationDecision` | the student ID, as a `UUID` (UP-0005)         | `StudentRegistered` tagged `student=<id>`.                                                                                                                                                             |
-  | `subscribe`       | `SubscriptionDecision`        | `SubscriptionId`: course and student          | Either `course=<id>` restricted to `CourseCreated`, `StudentSubscribed` and `StudentUnsubscribed`, or `student=<id>` restricted to `StudentRegistered`, `StudentSubscribed` and `StudentUnsubscribed`. |
-  | `unsubscribe`     | `EnrolmentDecision`           | `EnrolmentKey`: course and student            | One criterion that requires both `course=<id>` and `student=<id>`, restricted to `StudentSubscribed` and `StudentUnsubscribed`.                                                                        |
+  | Slice                | Decision model                | Key                                           | Criteria                                                                                                                                                                                               |
+  | -------------------- | ----------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+  | `createcourse`       | `CourseCreationDecision`      | `NewCourseKey`: course ID and normalised name | Either `CourseCreated` tagged `course=<id>` or `CourseCreated` tagged `course-name=<normalised name>`.                                                                                                 |
+  | `registerstudent`    | `StudentRegistrationDecision` | the student ID, as a `UUID` (UP-0005)         | `StudentRegistered` tagged `student=<id>`.                                                                                                                                                             |
+  | `subscribestudent`   | `SubscriptionDecision`        | `SubscriptionId`: course and student          | Either `course=<id>` restricted to `CourseCreated`, `StudentSubscribed` and `StudentUnsubscribed`, or `student=<id>` restricted to `StudentRegistered`, `StudentSubscribed` and `StudentUnsubscribed`. |
+  | `unsubscribestudent` | `EnrolmentDecision`           | `EnrolmentKey`: course and student            | One criterion that requires both `course=<id>` and `student=<id>`, restricted to `StudentSubscribed` and `StudentUnsubscribed`.                                                                        |
 
   Every decision additionally carries the idempotency criterion that the command service adds outside the slice (see
   [ADR-0021](0021-idempotency-keys-inside-the-decision.md)).
@@ -105,7 +105,7 @@ tests exercise, and shows the framework without a layer of the project's own bet
 - **No shared model.** A model that several handlers inject is rejected, because it recreates the aggregate. The
   unsubscribe model shows the gain: it is the narrowest of the phase, with both tags in one criterion, and a model
   shared by the course commands could not offer that boundary (see
-  [`UnsubscribeStudentSlice.kt`](../../backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/unsubscribe/UnsubscribeStudentSlice.kt)).
+  [`UnsubscribeStudentSlice.kt`](../../backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/unsubscribestudent/UnsubscribeStudentSlice.kt)).
 
 ### Consequences
 
@@ -187,3 +187,6 @@ tests exercise, and shows the framework without a layer of the project's own bet
   with DOC-07 and DOC-08 in Phase 13.
 - The update of 2026-12-16 (quick task 261216-k8v) changed no decision. It added the bullet Creation slices: the rule,
   found by spike 001, was stated in ADR-0006 until then and now has one owner, the record of the slice model (ADR-0029).
+- The update of 2026-12-29 (quick task 261229-asq) changed no decision. The slices of `SubscribeStudent` and
+  `UnsubscribeStudent` moved to packages that carry the full name of their command, `subscribestudent` and
+  `unsubscribestudent`, as the other two slices do, and the table and the link above follow.

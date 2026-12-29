@@ -8,10 +8,10 @@ import io.github.aanbrn.courses.contracts.commands.CreateCourse
 import io.github.aanbrn.courses.contracts.commands.CreateCourseResult
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
-import io.github.aanbrn.courses.contracts.commands.SubscribeResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeResult
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentResult
 import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentResult
 import io.github.aanbrn.courses.contracts.kernel.Capacity
 import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.CourseName
@@ -94,7 +94,7 @@ class NarrowBoundariesIntegrationTest {
                 .map { [course, student] -> concurrently { send(SubscribeStudent(course, student)) } }
                 .map { it.await() }
 
-        results shouldBe List(PAIRS) { SubscribeResult.Subscribed }
+        results shouldBe List(PAIRS) { SubscribeStudentResult.Subscribed }
         recorder.shouldHaveDecidedOnceWithoutConflict(PAIRS)
     }
 
@@ -102,7 +102,7 @@ class NarrowBoundariesIntegrationTest {
     @Tag("SUBS-06")
     fun `an unsubscription, a subscription of another pair and a course creation conflict with nothing`() {
         val [subscribedCourse, subscribedStudent] = createCourse() to registerStudent()
-        send(SubscribeStudent(subscribedCourse, subscribedStudent)) shouldBe SubscribeResult.Subscribed
+        send(SubscribeStudent(subscribedCourse, subscribedStudent)) shouldBe SubscribeStudentResult.Subscribed
         val [otherCourse, otherStudent] = createCourse() to registerStudent()
         val newCourse = CourseId.random()
         recorder.clear()
@@ -114,8 +114,8 @@ class NarrowBoundariesIntegrationTest {
             send(CreateCourse(newCourse, CourseName.of("Disjoint $newCourse"), Capacity(CAPACITY)))
         }
 
-        unsubscription.await() shouldBe UnsubscribeResult.Unsubscribed
-        subscription.await() shouldBe SubscribeResult.Subscribed
+        unsubscription.await() shouldBe UnsubscribeStudentResult.Unsubscribed
+        subscription.await() shouldBe SubscribeStudentResult.Subscribed
         creation.await() shouldBe CreateCourseResult.Created
         recorder.shouldHaveDecidedOnceWithoutConflict(DISJOINT_DECISIONS)
     }
