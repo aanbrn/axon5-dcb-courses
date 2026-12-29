@@ -171,7 +171,7 @@ class EventModelPageArchitectureTest {
     fun `the backend declares or imports every type that a page names and every event of its diagram`() {
         val backend = ArchitectureScopes.backend()
         val known =
-            backend.classesAndInterfacesAndObjects(includeNested = true).map { it.name } +
+            backend.classesAndInterfacesAndObjects(includeNested = true).map { it.name }.toSet() +
                 backend.imports.map { it.name.substringAfterLast('.') }
         val unknown = pages.associateWith { namedTypes(read("$it.md"), read("$it.mmd")) - known }
 
@@ -446,9 +446,13 @@ class EventModelPageArchitectureTest {
         ): List<String> {
             val unlinked = listOf("no link to $link").filterNot { "]($link" in page }
             val unknown =
-                (key.findAll(page).map { it.groupValues[1] }.toSet() - rows - tags).map { "`$it` is no row of $link" }
+                key.findAll(page)
+                    .map { it.groupValues[1] }
+                    .toSet()
+                    .filterNot { it in rows || it in tags }
+                    .map { "`$it` is no row of $link" }
             val repeated = rowKeys(page).intersect(rows).map { "a table repeats the row `$it` of $link" }
-            return unlinked + unknown + repeated
+            return listOf(unlinked, unknown, repeated).flatten()
         }
 
         /** The types that [page] names in code spans, with the events that its [diagram] shows. */
