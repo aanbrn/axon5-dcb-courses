@@ -10,10 +10,10 @@ import io.github.aanbrn.courses.contracts.commands.CreateCourseResult
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentRejection
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
-import io.github.aanbrn.courses.contracts.commands.SubscribeResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeResult
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentResult
 import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentResult
 import io.github.aanbrn.courses.contracts.kernel.Capacity
 import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.CourseName
@@ -146,12 +146,15 @@ class IdempotencyIntegrationTest {
             RegisterStudentResult.Registered
         val subscribeKey = IdempotencyKey.random()
 
-        send(SubscribeStudent(course, student), SubscribeResult::class.java, subscribeKey) shouldBe
-            SubscribeResult.Subscribed
-        send(UnsubscribeStudent(course, student), UnsubscribeResult::class.java, IdempotencyKey.random()) shouldBe
-            UnsubscribeResult.Unsubscribed
-        send(SubscribeStudent(course, student), SubscribeResult::class.java, subscribeKey) shouldBe
-            SubscribeResult.Subscribed
+        send(SubscribeStudent(course, student), SubscribeStudentResult::class.java, subscribeKey) shouldBe
+            SubscribeStudentResult.Subscribed
+        send(
+            UnsubscribeStudent(course, student),
+            UnsubscribeStudentResult::class.java,
+            IdempotencyKey.random(),
+        ) shouldBe UnsubscribeStudentResult.Unsubscribed
+        send(SubscribeStudent(course, student), SubscribeStudentResult::class.java, subscribeKey) shouldBe
+            SubscribeStudentResult.Subscribed
 
         eventNames(DcbTag.of(Tags.COURSE, course.toString())) shouldBe
             listOf(COURSE_CREATED, STUDENT_SUBSCRIBED, STUDENT_UNSUBSCRIBED)

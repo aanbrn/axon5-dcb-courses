@@ -5,10 +5,10 @@ import io.github.aanbrn.courses.contracts.commands.CreateCourse
 import io.github.aanbrn.courses.contracts.commands.CreateCourseResult
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
-import io.github.aanbrn.courses.contracts.commands.SubscribeResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeResult
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentResult
 import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentResult
 import io.github.aanbrn.courses.contracts.kernel.IdempotencyRejection
 import io.github.aanbrn.courses.contracts.kernel.Rejection
 import io.github.aanbrn.courses.contracts.kernel.RejectionCode
@@ -36,8 +36,8 @@ class CommandOutcomesTest {
         listOf(
                 RegisterStudent::class.java to RegisterStudentResult.Registered,
                 CreateCourse::class.java to CreateCourseResult.Created,
-                SubscribeStudent::class.java to SubscribeResult.Subscribed,
-                UnsubscribeStudent::class.java to UnsubscribeResult.Unsubscribed,
+                SubscribeStudent::class.java to SubscribeStudentResult.Subscribed,
+                UnsubscribeStudent::class.java to UnsubscribeStudentResult.Unsubscribed,
             )
             .map { [command, success] ->
                 dynamicTest(command.simpleName) { outcomes.success(command) shouldBe success }
@@ -48,8 +48,8 @@ class CommandOutcomesTest {
         listOf(
                 RegisterStudent::class.java to RegisterStudentResult.Rejected(REUSED),
                 CreateCourse::class.java to CreateCourseResult.Rejected(REUSED),
-                SubscribeStudent::class.java to SubscribeResult.Rejected(REUSED),
-                UnsubscribeStudent::class.java to UnsubscribeResult.Rejected(REUSED),
+                SubscribeStudent::class.java to SubscribeStudentResult.Rejected(REUSED),
+                UnsubscribeStudent::class.java to UnsubscribeStudentResult.Rejected(REUSED),
             )
             .map { [command, rejection] ->
                 dynamicTest(command.simpleName) { outcomes.rejected(command, REUSED) shouldBe rejection }

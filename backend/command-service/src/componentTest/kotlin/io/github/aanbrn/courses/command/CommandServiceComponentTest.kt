@@ -13,12 +13,12 @@ import io.github.aanbrn.courses.contracts.commands.CreateCourseResult
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentRejection
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
-import io.github.aanbrn.courses.contracts.commands.SubscribeRejection
-import io.github.aanbrn.courses.contracts.commands.SubscribeResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeRejection
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeResult
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentRejection
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentResult
 import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentRejection
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentResult
 import io.github.aanbrn.courses.contracts.events.diagnostics.DecisionOutcomes
 import io.github.aanbrn.courses.contracts.events.diagnostics.DecisionRecorded
 import io.github.aanbrn.courses.contracts.kernel.Capacity
@@ -120,8 +120,9 @@ constructor(
         register(student) shouldBe RegisterStudentResult.Registered
         create("Subscription Modeling $course", course) shouldBe CreateCourseResult.Created
 
-        subscribe(course, student) shouldBe SubscribeResult.Subscribed
-        subscribe(course, student) shouldBe SubscribeResult.Rejected(SubscribeRejection.ALREADY_SUBSCRIBED)
+        subscribe(course, student) shouldBe SubscribeStudentResult.Subscribed
+        subscribe(course, student) shouldBe
+            SubscribeStudentResult.Rejected(SubscribeStudentRejection.ALREADY_SUBSCRIBED)
     }
 
     @Test
@@ -131,10 +132,11 @@ constructor(
         val course = CourseId.random()
         register(student) shouldBe RegisterStudentResult.Registered
         create("Unsubscription Modeling $course", course) shouldBe CreateCourseResult.Created
-        subscribe(course, student) shouldBe SubscribeResult.Subscribed
+        subscribe(course, student) shouldBe SubscribeStudentResult.Subscribed
 
-        unsubscribe(course, student) shouldBe UnsubscribeResult.Unsubscribed
-        unsubscribe(course, student) shouldBe UnsubscribeResult.Rejected(UnsubscribeRejection.NOT_SUBSCRIBED)
+        unsubscribe(course, student) shouldBe UnsubscribeStudentResult.Unsubscribed
+        unsubscribe(course, student) shouldBe
+            UnsubscribeStudentResult.Rejected(UnsubscribeStudentRejection.NOT_SUBSCRIBED)
     }
 
     @Test
@@ -320,11 +322,11 @@ constructor(
     private fun create(name: String, course: CourseId = CourseId.random()): CreateCourseResult =
         send(CreateCourse(course, CourseName.of(name), Capacity(CAPACITY)), CreateCourseResult::class.java)
 
-    private fun subscribe(course: CourseId, student: StudentId): SubscribeResult =
-        send(SubscribeStudent(course, student), SubscribeResult::class.java)
+    private fun subscribe(course: CourseId, student: StudentId): SubscribeStudentResult =
+        send(SubscribeStudent(course, student), SubscribeStudentResult::class.java)
 
-    private fun unsubscribe(course: CourseId, student: StudentId): UnsubscribeResult =
-        send(UnsubscribeStudent(course, student), UnsubscribeResult::class.java)
+    private fun unsubscribe(course: CourseId, student: StudentId): UnsubscribeStudentResult =
+        send(UnsubscribeStudent(course, student), UnsubscribeStudentResult::class.java)
 
     private fun <R : Any> send(command: Any, resultType: Class<R>, key: IdempotencyKey = IdempotencyKey.random()): R =
         commandGateway

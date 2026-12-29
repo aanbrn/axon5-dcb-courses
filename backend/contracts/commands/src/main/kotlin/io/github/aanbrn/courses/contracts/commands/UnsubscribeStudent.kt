@@ -21,7 +21,7 @@ import org.axonframework.messaging.commandhandling.annotation.Command
  */
 @Command(namespace = MessageNamespace.COURSES, name = "UnsubscribeStudent", version = "1")
 data class UnsubscribeStudent(val courseId: CourseId, val studentId: StudentId) :
-    StateChangingCommand<UnsubscribeResult>
+    StateChangingCommand<UnsubscribeStudentResult>
 
 /**
  * The outcome of [UnsubscribeStudent]: the student was unsubscribed, or a business rule rejected the command.
@@ -29,20 +29,20 @@ data class UnsubscribeStudent(val courseId: CourseId, val studentId: StudentId) 
  * The type carries its own `@type` discriminator, so only these declared cases resolve when a result is read back.
  */
 @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME, property = "@type")
-sealed interface UnsubscribeResult {
+sealed interface UnsubscribeStudentResult {
     /** The student was unsubscribed and the seat is free. */
-    data object Unsubscribed : UnsubscribeResult
+    data object Unsubscribed : UnsubscribeStudentResult
 
     /**
      * A business rule rejected the unsubscription.
      *
      * @property code the stable code of the rule that rejected the command
      */
-    data class Rejected(override val code: RejectionCode) : UnsubscribeResult, Rejection
+    data class Rejected(override val code: RejectionCode) : UnsubscribeStudentResult, Rejection
 }
 
 /** The stable rejection codes of [UnsubscribeStudent]. A code never changes meaning once it has been released. */
-object UnsubscribeRejection {
+object UnsubscribeStudentRejection {
     /**
      * The student holds no seat in this course (SUBS-06).
      *

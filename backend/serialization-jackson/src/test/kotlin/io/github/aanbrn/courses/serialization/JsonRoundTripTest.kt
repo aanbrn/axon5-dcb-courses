@@ -4,9 +4,9 @@ package io.github.aanbrn.courses.serialization
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentRejection
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
-import io.github.aanbrn.courses.contracts.commands.SubscribeResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeResult
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentResult
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentResult
 import io.github.aanbrn.courses.contracts.events.CourseCreated
 import io.github.aanbrn.courses.contracts.events.StudentRegistered
 import io.github.aanbrn.courses.contracts.kernel.Capacity
@@ -114,37 +114,39 @@ class JsonRoundTripTest {
 
     @Test
     fun `the subscribed result is written as its type name alone`() {
-        mapper.writeValueAsString(SubscribeResult.Subscribed) shouldBe SUBSCRIBED_JSON
+        mapper.writeValueAsString(SubscribeStudentResult.Subscribed) shouldBe SUBSCRIBED_JSON
     }
 
     @Test
     fun `the subscribed result reads back as the same singleton`() {
-        val result = mapper.readValue(SUBSCRIBED_JSON, SubscribeResult::class.java)
+        val result = mapper.readValue(SUBSCRIBED_JSON, SubscribeStudentResult::class.java)
 
-        (result === SubscribeResult.Subscribed) shouldBe true
+        (result === SubscribeStudentResult.Subscribed) shouldBe true
     }
 
     @Test
     fun `a rejected result carries its type name and its code and round trips unchanged`() {
-        val rejected = SubscribeResult.Rejected(RejectionCode("course-full"))
+        val rejected = SubscribeStudentResult.Rejected(RejectionCode("course-full"))
 
         val json = mapper.writeValueAsString(rejected)
 
         json shouldContain """"@type":"Rejected""""
         json shouldContain """"code":"course-full""""
-        mapper.readValue(json, SubscribeResult::class.java) shouldBe rejected
+        mapper.readValue(json, SubscribeStudentResult::class.java) shouldBe rejected
     }
 
     @Test
     fun `a result with an unknown type name fails deserialisation`() {
-        shouldThrow<JacksonException> { mapper.readValue("""{"@type":"Unknown"}""", SubscribeResult::class.java) }
+        shouldThrow<JacksonException> {
+            mapper.readValue("""{"@type":"Unknown"}""", SubscribeStudentResult::class.java)
+        }
     }
 
     @Test
     fun `a rejected result with a malformed code fails deserialisation`() {
         val json = """{"@type":"Rejected","code":"Course Full"}"""
 
-        val failure = shouldThrow<JacksonException> { mapper.readValue(json, SubscribeResult::class.java) }
+        val failure = shouldThrow<JacksonException> { mapper.readValue(json, SubscribeStudentResult::class.java) }
 
         failure.invalidFormat().message shouldContain "not lower-case kebab-case"
     }
@@ -365,21 +367,21 @@ class JsonRoundTripTest {
 
     @Test
     fun `the unsubscribed result is written as its type name alone and reads back as the same singleton`() {
-        val json = mapper.writeValueAsString(UnsubscribeResult.Unsubscribed)
+        val json = mapper.writeValueAsString(UnsubscribeStudentResult.Unsubscribed)
 
         json shouldBe """{"@type":"Unsubscribed"}"""
-        val result = mapper.readValue(json, UnsubscribeResult::class.java)
-        (result === UnsubscribeResult.Unsubscribed) shouldBe true
+        val result = mapper.readValue(json, UnsubscribeStudentResult::class.java)
+        (result === UnsubscribeStudentResult.Unsubscribed) shouldBe true
     }
 
     @Test
     fun `a not-subscribed rejection carries its type name and code and round trips unchanged`() {
-        val rejected = UnsubscribeResult.Rejected(RejectionCode("not-subscribed"))
+        val rejected = UnsubscribeStudentResult.Rejected(RejectionCode("not-subscribed"))
 
         val json = mapper.writeValueAsString(rejected)
 
         json shouldBe """{"@type":"Rejected","code":"not-subscribed"}"""
-        mapper.readValue(json, UnsubscribeResult::class.java) shouldBe rejected
+        mapper.readValue(json, UnsubscribeStudentResult::class.java) shouldBe rejected
     }
 
     private fun Throwable.invalidFormat(): InvalidFormatException =

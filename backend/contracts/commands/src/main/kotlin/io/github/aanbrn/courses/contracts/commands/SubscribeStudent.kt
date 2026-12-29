@@ -20,7 +20,8 @@ import org.axonframework.messaging.commandhandling.annotation.Command
  * @property studentId the student who subscribes
  */
 @Command(namespace = MessageNamespace.COURSES, name = "SubscribeStudent", version = "1")
-data class SubscribeStudent(val courseId: CourseId, val studentId: StudentId) : StateChangingCommand<SubscribeResult>
+data class SubscribeStudent(val courseId: CourseId, val studentId: StudentId) :
+    StateChangingCommand<SubscribeStudentResult>
 
 /**
  * The outcome of [SubscribeStudent]: the student was subscribed, or a business rule rejected the command.
@@ -28,16 +29,16 @@ data class SubscribeStudent(val courseId: CourseId, val studentId: StudentId) : 
  * The type carries its own `@type` discriminator, so only these declared cases resolve when a result is read back.
  */
 @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME, property = "@type")
-sealed interface SubscribeResult {
+sealed interface SubscribeStudentResult {
     /** The student was subscribed. */
-    data object Subscribed : SubscribeResult
+    data object Subscribed : SubscribeStudentResult
 
     /**
      * A business rule rejected the subscription.
      *
      * @property code the stable code of the rule that rejected the command
      */
-    data class Rejected(override val code: RejectionCode) : SubscribeResult, Rejection
+    data class Rejected(override val code: RejectionCode) : SubscribeStudentResult, Rejection
 }
 
 /**
@@ -46,7 +47,7 @@ sealed interface SubscribeResult {
  * The rules are checked in the order they are declared here (D-16), so a command that breaks several rules always
  * yields the first one, and the same repeated command always yields the same code.
  */
-object SubscribeRejection {
+object SubscribeStudentRejection {
     /** The student is not registered (STUD-02). */
     val STUDENT_NOT_FOUND: RejectionCode = RejectionCode("student-not-found")
 
