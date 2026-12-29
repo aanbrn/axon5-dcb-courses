@@ -2,6 +2,7 @@
 package io.github.aanbrn.courses.buildlogic.formatting
 
 import io.github.aanbrn.courses.buildlogic.GradleFixture
+import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeIn
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeLessThanOrEqual
@@ -14,8 +15,8 @@ import org.junit.jupiter.api.io.TempDir
 
 /**
  * Proves that the formatters wrap at the project's 120-column limit: a line of exactly 120 columns is kept, and a line
- * of 121 columns is wrapped. It covers ktfmt for Kotlin and KTS, Prettier for JSON and taplo for TOML, each with the
- * configuration committed in this repository.
+ * of 121 columns is wrapped. It covers ktfmt for Kotlin and KTS, Prettier for JSON, YAML and Markdown and taplo for
+ * TOML, each with the configuration committed in this repository, and the copy of the limit in `.editorconfig`.
  */
 class LineWidthFunctionalTest {
     @TempDir lateinit var projectDir: Path
@@ -63,12 +64,27 @@ class LineWidthFunctionalTest {
     }
 
     @Test
-    fun `JSON lines of 120 columns are kept and lines of 121 columns are wrapped`() {
+    fun `JSON, YAML and Markdown lines of 120 columns are kept and lines of 121 columns are wrapped`() {
+        fun json(width: Int) = lineOfWidth("""["a", """", "\"]", width) + "\n"
+        fun yaml(width: Int) = lineOfWidth("items: [a, ", "]", width) + "\n"
+        // Prettier keeps the line breaks of prose, so the width shows in a code block.
+        fun markdown(width: Int) = "```json\n${json(width)}```\n"
+
         GradleFixture.standard(projectDir)
             .assertWidthBoundary(
                 formats = listOf("Prettier"),
-                kept = mapOf("data/kept.json" to lineOfWidth("""["a", """", "\"]", MAX_WIDTH) + "\n"),
-                wrapped = mapOf("data/wrapped.json" to lineOfWidth("""["a", """", "\"]", MAX_WIDTH + 1) + "\n"),
+                kept =
+                    mapOf(
+                        "data/kept.json" to json(MAX_WIDTH),
+                        "data/kept.yaml" to yaml(MAX_WIDTH),
+                        "data/kept.md" to markdown(MAX_WIDTH),
+                    ),
+                wrapped =
+                    mapOf(
+                        "data/wrapped.json" to json(MAX_WIDTH + 1),
+                        "data/wrapped.yaml" to yaml(MAX_WIDTH + 1),
+                        "data/wrapped.md" to markdown(MAX_WIDTH + 1),
+                    ),
             )
     }
 
@@ -80,6 +96,31 @@ class LineWidthFunctionalTest {
                 kept = mapOf("data/kept.toml" to lineOfWidth("""items = ["a", """", "\"]", MAX_WIDTH) + "\n"),
                 wrapped = mapOf("data/wrapped.toml" to lineOfWidth("""items = ["a", """", "\"]", MAX_WIDTH + 1) + "\n"),
             )
+    }
+
+    @Test
+    fun `an editorconfig without exactly the project's line width fails the check and apply restores it`() {
+        val fixture = GradleFixture.standard(projectDir)
+        val committed = fixture.read(".editorconfig")
+        val entry = "max_line_length = $MAX_WIDTH\n"
+        committed shouldContain "\n[*]\n$entry"
+        fixture.run("spotlessEditorConfigCheck")
+
+        mapOf(
+                "another value" to committed.replace(entry, "max_line_length = 100\n"),
+                "no entry" to committed.replace(entry, ""),
+                "an indented second entry" to committed + "  max_line_length = 100\n",
+                "a second entry in capitals" to committed + "MAX_LINE_LENGTH=100\n",
+                "a second entry with a colon" to committed + "max_line_length: 100\n",
+            )
+            .forEach { (drift, content) ->
+                withClue(drift) {
+                    fixture.file(".editorconfig", content)
+                    fixture.runAndFail("spotlessEditorConfigCheck").output shouldContain ".editorconfig"
+                    fixture.run("spotlessEditorConfigApply")
+                    fixture.read(".editorconfig") shouldBe committed
+                }
+            }
     }
 }
 
