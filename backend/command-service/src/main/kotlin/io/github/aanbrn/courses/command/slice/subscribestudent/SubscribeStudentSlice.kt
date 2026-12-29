@@ -69,7 +69,7 @@ data class SubscriptionKey(val courseId: CourseId, val studentId: StudentId)
 // no entity when no event exists. It is the only creator of the class, because a plain identifier-based creator would
 // take precedence over a forced one. `@EntityCreator` returns once it always creates again.
 @EventSourced(idType = SubscriptionKey::class)
-class SubscriptionDecision @ForcedEntityCreator constructor(@InjectEntityId private val id: SubscriptionKey) {
+class SubscriptionDecision @ForcedEntityCreator constructor(@InjectEntityId private val key: SubscriptionKey) {
     /** Whether a [CourseCreated] event for the course exists. */
     var courseExists: Boolean = false
         private set
@@ -110,8 +110,8 @@ class SubscriptionDecision @ForcedEntityCreator constructor(@InjectEntityId priv
     /** Folds a subscription into the counts of the axis it lies on; a subscription on both axes is this pair. */
     @EventSourcingHandler
     fun on(event: StudentSubscribed) {
-        val onCourseAxis = event.courseId == id.courseId
-        val onStudentAxis = event.studentId == id.studentId
+        val onCourseAxis = event.courseId == key.courseId
+        val onStudentAxis = event.studentId == key.studentId
         if (onCourseAxis) seatsTaken++
         if (onStudentAxis) coursesHeld++
         if (onCourseAxis && onStudentAxis) alreadySubscribed = true
@@ -120,8 +120,8 @@ class SubscriptionDecision @ForcedEntityCreator constructor(@InjectEntityId priv
     /** Folds an unsubscription into the counts of the axis it lies on; the pair that unsubscribes frees its seat. */
     @EventSourcingHandler
     fun on(event: StudentUnsubscribed) {
-        val onCourseAxis = event.courseId == id.courseId
-        val onStudentAxis = event.studentId == id.studentId
+        val onCourseAxis = event.courseId == key.courseId
+        val onStudentAxis = event.studentId == key.studentId
         if (onCourseAxis) seatsTaken--
         if (onStudentAxis) coursesHeld--
         if (onCourseAxis && onStudentAxis) alreadySubscribed = false
@@ -133,20 +133,20 @@ class SubscriptionDecision @ForcedEntityCreator constructor(@InjectEntityId priv
          * The events the decision sources: the course axis or the student axis, each restricted to the event types it
          * folds.
          *
-         * @param id the course and the student of the command
+         * @param key the course and the student of the command
          * @return the criteria of the consistency boundary, an either of the two tag criteria
          */
         @JvmStatic
         @EventCriteriaBuilder
-        fun criteria(id: SubscriptionKey): EventCriteria =
+        fun criteria(key: SubscriptionKey): EventCriteria =
             EventCriteria.either(
-                EventCriteria.havingTags(Tag.of(Tags.COURSE, id.courseId.toString()))
+                EventCriteria.havingTags(Tag.of(Tags.COURSE, key.courseId.toString()))
                     .andBeingOneOfTypes(
                         eventName<CourseCreated>(),
                         eventName<StudentSubscribed>(),
                         eventName<StudentUnsubscribed>(),
                     ),
-                EventCriteria.havingTags(Tag.of(Tags.STUDENT, id.studentId.toString()))
+                EventCriteria.havingTags(Tag.of(Tags.STUDENT, key.studentId.toString()))
                     .andBeingOneOfTypes(
                         eventName<StudentRegistered>(),
                         eventName<StudentSubscribed>(),

@@ -37,8 +37,8 @@ import org.junit.jupiter.api.Test
  * appended event and the boundary through the decision record, because the recorded messages of the fixture hold no
  * tags.
  *
- * The last two cases call the key resolver of the slice directly: it builds the key from its own command, and it
- * refuses any other payload, so a command routed to the wrong slice fails instead of loading the wrong decision.
+ * Two cases call the key resolver of the slice directly instead: it builds the key from its own command, and it refuses
+ * any other payload, so a command routed to the wrong slice fails instead of loading the wrong decision.
  */
 class CreateCourseTest {
     private val recorder = CollectingDecisionRecorder()

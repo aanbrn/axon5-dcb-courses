@@ -41,8 +41,8 @@ import org.junit.jupiter.api.Test
  *
  * Every command is sent with an idempotency key in its metadata, the way the BFF does.
  *
- * The last two cases call the key resolver of the slice directly: it builds the key from its own command, and it
- * refuses any other payload, so a command routed to the wrong slice fails instead of loading the wrong decision.
+ * Two cases call the key resolver of the slice directly instead: it builds the key from its own command, and it refuses
+ * any other payload, so a command routed to the wrong slice fails instead of loading the wrong decision.
  */
 class UnsubscribeStudentTest {
     private val recorder = CollectingDecisionRecorder()
