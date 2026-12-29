@@ -38,34 +38,31 @@
 3. Dependants use `depends_on: {axonserver: {condition: service_healthy}}`.
 4. Disable the AF5 update checker in compose and CI: `AXONIQ_UPDATE_CHECKER_DISABLED=true`
    (`axoniq.update-checker.disabled`); it phones home by default.
-5. **Licence**: ADR-0005 owns the 12-hour window of a server without a licence, its reset on every restart and the
+5. **Licence**: ADR-0005 owns what a server without a licence does, with and without a connection to Axoniq, and the
    delivery of a Platform token.
 6. Tests use `AxonServerContainer("…:2026.1.8-nonroot").withDevMode(true).withDcbContext(true)` (it POSTs
    `/v2/cluster/init?dcb=true` with a cross-process lock).
 
 ## What to Avoid
 
-- An empty `AXONIQ_PLATFORM_AUTHENTICATION`: ADR-0005 (bullet Absent, not empty) says what happens and why the
-  variable must be absent. The failure is at `AxoniqConsoleCoordinationService.kt:69`, and a healthcheck turns the
-  dead server into `unhealthy`.
 - An init container that calls `/v2/cluster/init`, and a random container hostname: ADR-0011 (bullet DCB context
   without an init container) rules both out.
 - A shell `/dev/tcp` healthcheck: the image's `/bin/sh` is dash. `curl` exists.
-- Trusting `GET /v1/public/context` `dcbContext`: it reports `false` even for the DCB context. Prove DCB functionally
-  (tag-based sourcing).
+- Trusting `GET /v1/public/context` `dcbContext` on an image before 2026.1.9: it reports `false` even for the DCB
+  context (UP-0013). Prove DCB functionally (tag-based sourcing).
 - Injecting `EventStorageEngine` by type in Spring: two beans (engine and `SnapshotStore`) — qualify by name.
 - Probing licence enforcement with fake tokens.
 
 ## Constraints
 
-- Unregistered mode reports `maxApplications: 1, maxContexts: 1, maxUsers: 2`, but three differently named apps
-  connected and appended concurrently — the application limit is not enforced in 2026.1.8.
+- A server without a token reports `maxApplications: 1, maxContexts: 1, maxUsers: 2`, but differently named apps
+  connected and appended concurrently: the application limit is enforced neither in 2026.1.8 (three apps) nor in
+  2026.2.0 (four).
 - The token's form and variable are ADR-0005's (bullet The token). Axon Server binds it with
   `@ConfigurationProperties("axoniq.platform")`, default host `axonserver.console.axoniq.io`.
 - Stored event type format: `namespace.Name#version` (e.g. `courses.CourseCreated#1`); sourcing returns a trailing
   `TerminalEventMessage` entry that consumers must filter.
-- Not observed: whether the process exits at the 12-hour deadline (no soak, per D-14).
-- Upstream-record candidate: empty Platform token should mean "not configured" or fail fast.
+- Not observed: the stop of a server without a licence at its deadline (no soak, per D-14).
 
 ## Origin
 
