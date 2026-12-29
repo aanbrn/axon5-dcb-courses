@@ -1,6 +1,6 @@
 ---
 phase: quick-261229-smu
-verified: 2026-12-29T15:55:00Z
+verified: 2026-12-29T16:09:15Z
 status: passed
 score: 11/11 must-haves verified
 covered_files:
@@ -18,7 +18,7 @@ covered_files:
   - "docs/event-model/subscribe-student.md"
   - "docs/event-model/unsubscribe-student.md"
   - "docs/templates/event-model-slice.md"
-covered_digest: "v4:sha256:2cc8c4ed8a92532dc44213af189e1c091f84b69ec7ba45659241dcaa538b03c7"
+covered_digest: "v4:sha256:3868cf265ef552153511d0df97b0b6173a6d83ef408a167dde52f5d1341622b8"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -37,9 +37,31 @@ re_verification:
 links them instead of copying their rows, the template says so, and `EventModelPageArchitectureTest` fails when a page
 names a code, a requirement, a type or a diagram frame that does not exist, repeats a catalogue row or lacks a link.
 
-**Verified:** 2026-12-29T15:55:00Z at `8f673cd1`
+**Verified:** 2026-12-29T16:09:15Z at `6f8ee3ef`, after the merge of `main` (#372)
 **Status:** passed
 **Re-verification:** Yes, after gap closure (`3162476a..8f673cd1`)
+
+## Refresh after the merge of `main`
+
+`6f8ee3ef` merges `3b666b54` (#372, the split of ADR-0007) into `e8909eaf`. The tables above that name a command or a
+planted case record the run on `8f673cd1`; this section records what was checked on the merge.
+
+A replay of the merge with `git merge-tree` conflicts in two files, and the commit differs from the replay only in their
+resolutions:
+
+- `docs/event-model/register-student.md`: the bullets of this task, with the new title of ADR-0007 from `main`. The
+  title equals the heading of the ADR. No other page or the template cites ADR-0007.
+- `.planning/STATE.md`: the rows of both quick tasks stay, and the last activity is that of this task, the later one.
+
+The work plan merged without a conflict and holds the done lines of both F4 and G10. Of the covered files only
+`register-student.md` changed since `8f673cd1`, in that one line. `git diff --stat b72a2462 HEAD -- backend` is still
+empty, so the Qodana evidence of the SUMMARY covers the same backend.
+
+| Command | Result on `6f8ee3ef` |
+| ------- | -------------------- |
+| `./gradlew :architecture-rules:check checkAdrs spotlessCheck --no-watch-fs` | BUILD SUCCESSFUL, `architectureTest` executed: 96 tests, 0 failed; `checkAdrs` from cache |
+| `scripts/lint.sh vale typos link-anchors link-cycles` | 4 steps passed; Vale 0 errors, its 5 warnings are in files that this task does not change |
+| Relative links of the pages, tagged IDs, catalogue diff against `origin/main` | links resolve, no tagged ID, `4 4 docs/catalogues/rejection-codes.md` |
 
 ## Goal Achievement
 
@@ -50,7 +72,7 @@ backend, and an alt text that names a frame its diagram lacks fails.
 
 | #  | Truth | Status | Evidence |
 | -- | ----- | ------ | -------- |
-| 1  | The four pages link both catalogues, repeat no row, list no requirement tags of tests and still tell their story with codes | VERIFIED | `git grep` for tagged IDs finds nothing; the catalogue rule passes; register and subscribe pages unchanged since the first round |
+| 1  | The four pages link both catalogues, repeat no row, list no requirement tags of tests and still tell their story with codes | VERIFIED | `git grep` for tagged IDs finds nothing; the catalogue rule passes; since the first round the subscribe page is unchanged and the register page differs only in the title of ADR-0007, from `main` |
 | 2  | The test passes on the pages and overview and fails on a missing link, an unknown code or ID, a repeated row, an unknown type and an alt text that lacks a frame | VERIFIED | 23 tests, 0 failed in a `--rerun`; the planted cases of the suite cover each rule |
 | 3  | A correct page is not rejected for a tag key or a library type, and every failure says how the name was read | VERIFIED | `tagKeys` and the import names are still in place; the new alt text message states its reading rule; harmless words planted and accepted |
 | 4  | The catalogue names the requirement of every business code, and the pages lose no fact | VERIFIED | Catalogue diff against the merge base is still `4 4 docs/catalogues/rejection-codes.md` |
@@ -151,5 +173,5 @@ None. No plan task holds a `<human-check>`. Whether the pages read well stays th
 
 ---
 
-_Verified: 2026-12-29T15:55:00Z_
+_Verified: 2026-12-29T16:09:15Z_
 _Verifier: Claude (gsd-verifier)_
