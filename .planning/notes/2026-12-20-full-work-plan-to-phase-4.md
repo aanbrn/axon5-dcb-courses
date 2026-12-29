@@ -421,7 +421,7 @@ on 2026-12-29: quick task 261229-qay
   `config/json-schemas/claude-code-settings.properties`.
 - Depends on E13 (qodana.sh). Size L. Label (qodana.sh, config/json-schemas). ~0.9M.
 
-**F2. Quick (2 todos, same pin): settings-schema pin check and its pointer**
+**F2. Quick (2 todos, same pin): settings-schema pin check and its pointer** — done on 2026-12-29: quick task 261229-sju
 
 - Todos: "Move the settings-schema pin check out of scripts/qodana.sh", "Drop the skill pointer from the Claude Code
   settings schema pin".
@@ -550,9 +550,12 @@ moved the cases of each resolver into the test class of its slice.
   three slice files and their test classes, `EntityIdResolversTest.kt` (deleted), `RuleTagArchitectureTest.kt`
   KDoc/rule, ADR-0026, CONVENTIONS line **[map]**, catalogue. Depends on G8. Size 2×S. Qodana. ~0.6M.
 
-**G10. Quick: Link the generated catalogues from the Event Model pages** — `docs/templates/event-model-slice.md`, the
-four `docs/event-model/*.md` pages, `EventModelPageArchitectureTest.kt`. Depends on G9 (final names), before G12 (the
-test moves). Size M. Qodana. ~0.6M.
+**G10. Quick: Link the generated catalogues from the Event Model pages** — done on 2026-12-29: quick task 261229-smu
+linked both catalogues from the four pages and the template, and the page test checks the links, the requirement IDs,
+the codes and types in code spans and the commands and events of the diagrams.
+
+- `docs/templates/event-model-slice.md`, the four `docs/event-model/*.md` pages, `EventModelPageArchitectureTest.kt`.
+  Depends on G9 (final names), before G12 (the test moves). Size M. Qodana. ~0.6M.
 
 **G11. Quick (2 todos):** "Make ArchitectureScopes the owner of the backend suites and relative paths", "Give each
 shared piece of the catalogue package one owner". Files: `ArchitectureScopes.kt`, `BackendScopes`, catalogue files,

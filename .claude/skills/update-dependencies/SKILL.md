@@ -355,9 +355,10 @@ Check whenever Renovate proposes a Vale update.
 ### The Claude Code settings schema
 
 The pin is `config/json-schemas/claude-code-settings.properties`: `source`, the SchemaStore raw URL at a full commit,
-and `sha256` of the copy `config/json-schemas/claude-code-settings.json`. `scripts/qodana.sh` refuses a copy that
-differs from the pin before Docker starts (ADR-0051). Check when `.claude/settings.json` starts to use a Claude Code
-field that the copy lacks, and whenever the minimum Claude Code release that `scripts/doctor.sh` enforces moves.
+and `sha256` of the copy `config/json-schemas/claude-code-settings.json`. The `settings-schema` step of
+`scripts/lint.sh` fails on a copy that differs from the pin (ADR-0051). Check when `.claude/settings.json` starts to use
+a Claude Code field that the copy lacks, and whenever the minimum Claude Code release that `scripts/doctor.sh` enforces
+moves.
 
 1. Find the newest SchemaStore commit that changed `src/schemas/json/claude-code-settings.json` and is at least seven
    days old. When it is the pinned commit, there is nothing to do.
@@ -366,5 +367,6 @@ field that the copy lacks, and whenever the minimum Claude Code release that `sc
 3. Download the file by the full commit into an empty temporary directory, and check its blob id against the GitHub
    contents API.
 4. Replace the copy byte for byte with that download. Never re-serialise it.
-5. Edit `source` and `sha256` in the pin with the file tools, run `bash scripts/test-qodana.sh` and `scripts/qodana.sh`,
-   and ask the author to add the `governance-approved` label (ADR-0051).
+5. Edit `source` and `sha256` in the pin with the file tools, run `mise x -- scripts/lint.sh settings-schema`, commit,
+   run `scripts/qodana.sh`, which analyses the committed HEAD, and ask the author to add the `governance-approved` label
+   (ADR-0051).

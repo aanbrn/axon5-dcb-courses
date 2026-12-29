@@ -160,10 +160,8 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Document the CI secrets and how to rotate them — [todo file](.planning/todos/pending/2026-12-20-document-the-ci-secrets-and-how-to-rotate-them.md)
 - [2026-12-20] [ci] Drop the page and skill pointers from the Kotlin backend skills pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-page-and-skill-pointers-from-the-kotlin-backend-ski.md)
 - [2026-12-20] [ci] Drop the pointer to docs/tooling.md from the Qodana profile — [todo file](.planning/todos/pending/2026-12-20-drop-the-pointer-to-docs-tooling-md-from-the-qodana-profile.md) — Needs Drop the sentence.
-- [2026-12-20] [ci] Drop the skill pointer from the Claude Code settings schema pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-skill-pointer-from-the-claude-code-settings-schema.md) — Needs Drop the sentence.
 - [2026-12-20] [testing] Give each shared piece of the catalogue package one owner — [todo file](.planning/todos/pending/2026-12-20-give-each-shared-piece-of-the-catalogue-package-one-owner.md)
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
-- [2026-12-20] [docs] Link the generated catalogues from the Event Model pages — [todo file](.planning/todos/pending/2026-12-20-link-the-generated-catalogues-from-the-event-model-pages.md)
 - [2026-12-20] [docs] Make ADR-0029 Confirmation the only text of the review trigger — [todo file](.planning/todos/pending/2026-12-20-make-adr-0029-confirmation-the-only-text-of-the-review-trigg.md)
 - [2026-12-20] [ci] Make ADR-0046 the one owner of the seven-day cooldown — [todo file](.planning/todos/pending/2026-12-20-make-adr-0046-the-one-owner-of-the-seven-day-cooldown.md)
 - [2026-12-20] [docs] Make an ADR-0046 amendment the owner of the Renovate rebase rule — [todo file](.planning/todos/pending/2026-12-20-make-an-adr-0046-amendment-the-owner-of-the-renovate-rebase.md)
@@ -174,7 +172,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
 - [2026-12-20] [backend] Move ConflictRetryExecutor into the command.retry package — [todo file](.planning/todos/pending/2026-12-20-move-conflictretryexecutor-into-the-command-retry-package.md)
 - [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
-- [2026-12-20] [ci] Move the settings-schema pin check out of scripts/qodana.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-settings-schema-pin-check-out-of-scripts-qodana-sh.md)
 - [2026-12-20] [docs] Move the two amendments of ADR-0010 to their owners — [todo file](.planning/todos/pending/2026-12-20-move-the-two-amendments-of-adr-0010-to-their-owners.md)
 - [2026-12-20] [planning] Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR — [todo file](.planning/todos/pending/2026-12-20-reduce-the-key-decision-rows-of-planning-project-md-to-decis.md)
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
@@ -640,6 +637,8 @@ Recent decisions affecting current work:
 | 261229-q66 | The records of the Axon tag resolvers say that the @EventTag docs are merged, that smcvb fixes the five issues, and what the Kotlin resolver still waits for | 2026-12-29 | 16149351 | [261229-q66-record-the-merge-of-the-eventtag-docs-pu](./quick/261229-q66-record-the-merge-of-the-eventtag-docs-pu/) |
 | 424 | Agents run Qodana in turn on its default work directory, which keeps the downloaded dependencies | 2026-12-29 | ab45e7d3 | — |
 | 261229-smw | ADR-0056 owns the Axon workarounds for event tags and entities in Kotlin; ADR-0007 keeps the entity IDs, the tag keys and their serialization | 2026-12-29 | 9d2af8d7 | [261229-smw-split-the-tag-and-entity-workarounds-out](./quick/261229-smw-split-the-tag-and-entity-workarounds-out/) |
+| 261229-sju | Check the vendored Claude Code settings schema against its pin in a lint step, let the Qodana launcher run that check, and divide the launcher into functions | 2026-12-29 | a2832731 | [261229-sju-move-the-settings-schema-pin-check-out-o](./quick/261229-sju-move-the-settings-schema-pin-check-out-o/) |
+| 261229-smu | Link the generated catalogues from the Event Model pages instead of copying their rows, and let the page test check links, codes, requirement IDs, types and diagram frames | 2026-12-29 | 8f673cd1 | [261229-smu-link-the-generated-catalogues-from-the-e](./quick/261229-smu-link-the-generated-catalogues-from-the-e/) |
 | 261229-qay | Give the grammar of the governed list and the matching of a path one implementation, the shell library, which the Gradle check and the functional-test inputs call | 2026-12-29 | 940de65c | [261229-qay-give-the-governed-paths-grammar-one-impl](./quick/261229-qay-give-the-governed-paths-grammar-one-impl/) |
 
 ## Deferred Items
