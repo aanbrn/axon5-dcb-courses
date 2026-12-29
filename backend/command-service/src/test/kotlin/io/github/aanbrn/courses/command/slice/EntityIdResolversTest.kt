@@ -2,7 +2,7 @@
 package io.github.aanbrn.courses.command.slice
 
 import io.github.aanbrn.courses.command.slice.createcourse.NewCourseKeyResolver
-import io.github.aanbrn.courses.command.slice.subscribestudent.SubscriptionIdResolver
+import io.github.aanbrn.courses.command.slice.subscribestudent.SubscriptionKeyResolver
 import io.github.aanbrn.courses.command.slice.unsubscribestudent.EnrolmentKeyResolver
 import io.github.aanbrn.courses.contracts.commands.CreateCourse
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
@@ -45,7 +45,7 @@ class EntityIdResolversTest {
 
     @Test
     fun `the key of a subscription is its course and its student`() {
-        (val courseId, val studentId) = resolve(SubscriptionIdResolver(), SubscribeStudent(course, student))
+        (val courseId, val studentId) = resolve(SubscriptionKeyResolver(), SubscribeStudent(course, student))
 
         courseId shouldBe course
         studentId shouldBe student
@@ -69,7 +69,7 @@ class EntityIdResolversTest {
 
     @Test
     fun `the subscription resolver refuses another payload and names it`() {
-        val failure = shouldThrow<EntityIdResolutionException> { resolve(SubscriptionIdResolver(), "a plain string") }
+        val failure = shouldThrow<EntityIdResolutionException> { resolve(SubscriptionKeyResolver(), "a plain string") }
 
         failure.message.orEmpty() shouldContain "SubscribeStudent"
         failure.message.orEmpty() shouldContain "java.lang.String"

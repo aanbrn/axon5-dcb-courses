@@ -8,7 +8,7 @@ import io.github.aanbrn.courses.command.slice.registerstudent.RegisterStudentHan
 import io.github.aanbrn.courses.command.slice.registerstudent.StudentRegistrationDecision
 import io.github.aanbrn.courses.command.slice.subscribestudent.SubscribeStudentHandler
 import io.github.aanbrn.courses.command.slice.subscribestudent.SubscriptionDecision
-import io.github.aanbrn.courses.command.slice.subscribestudent.SubscriptionId
+import io.github.aanbrn.courses.command.slice.subscribestudent.SubscriptionKey
 import io.github.aanbrn.courses.command.slice.unsubscribestudent.EnrolmentDecision
 import io.github.aanbrn.courses.command.slice.unsubscribestudent.EnrolmentKey
 import io.github.aanbrn.courses.command.slice.unsubscribestudent.UnsubscribeStudentHandler
@@ -46,7 +46,7 @@ fun EventSourcingConfigurer.registerCommandSlices(): EventSourcingConfigurer =
         )
         // The decision of a subscription is identified by the course together with the student.
         .registerEntity(
-            EventSourcedEntityModule.autodetected(SubscriptionId::class.java, SubscriptionDecision::class.java),
+            EventSourcedEntityModule.autodetected(SubscriptionKey::class.java, SubscriptionDecision::class.java),
         )
         .registerCommandHandlingModule(
             CommandHandlingModule.named("subscribe-student").commandHandlers().autodetectedCommandHandlingComponent {
