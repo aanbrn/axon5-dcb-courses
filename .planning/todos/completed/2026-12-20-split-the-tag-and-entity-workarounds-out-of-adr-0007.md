@@ -5,6 +5,8 @@ area: docs
 severity: minor
 files:
   - docs/adr/0007-kotlin-ids-tags-and-serialization.md:146-147
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -21,3 +23,14 @@ ADR, so they stay).
 
 Verification: `./gradlew checkAdrs checkUpstreamRecords`; `mise x -- scripts/lint.sh` (link-cycles, Vale, typos). Size
 M.
+
+## Outcome
+
+Closed in quick task 261229-smw on 2026-12-29.
+
+- The workarounds for tags and entities are ADR-0056, which names UP-0004 and UP-0005 and becomes `deprecated` when both
+  workarounds are gone.
+- ADR-0007 keeps the ID codec, the ID classes, the tag keys and the Jackson serialization, and its title now names the
+  IDs and the serialization. The tag keys are no workaround: they hold with any tag resolver.
+- No decision changed. A comparison with the old text found every sentence in the two records, except the four that the
+  summary of the quick task lists with their new wording.
