@@ -90,9 +90,12 @@ A check counts for a commit only if it ran on exactly the content being committe
   dir (`${QODANA_WORK_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/axon5-dcb-courses/qodana}/results`), fix them at their cause,
   commit and run it again until it exits 0. Any other exit is a launcher or Docker failure and no analysis ran: report
   the unit as `blocked` with the output (section 6).
-- The launcher empties `$QODANA_WORK_DIR/project` on every run. When another agent may run Qodana at the same time
-  (parallel plans of a wave), set `QODANA_WORK_DIR` to a directory of your own under `$HOME`, because colima shares
-  only `$HOME`.
+- Leave `QODANA_WORK_DIR` unset, because the default work directory keeps the downloaded dependencies between runs. The
+  launcher empties `project/` there on every run, so two runs must never share a work directory. When `docker ps` shows
+  that another Qodana is running, wait for its end in a loop with an upper bound, then start yours.
+- Set `QODANA_WORK_DIR` to a directory of your own only when two runs have to overlap. Its cache starts empty, so the
+  run downloads every dependency again and takes about half an hour. The directory lies under `$HOME`, because colima
+  shares only `$HOME`.
 - Before every push, run `mise x -- scripts/lint.sh` after the last commit (ADR-0036), because the hook screens only
   the staged files. When a Kotlin or Gradle file changed since the last Qodana run that passed, run Qodana first, as
   this section says.
