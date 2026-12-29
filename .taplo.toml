@@ -1,4 +1,5 @@
-# taplo formatting settings.
+# taplo formatting settings. Spotless adds the line width, from `maxLineWidth` in
+# `build-logic/src/main/kotlin/courses.formatting.gradle.kts`, so a direct run of taplo wraps at its own default.
 [formatting]
 indent_string = "  "
 align_entries = false

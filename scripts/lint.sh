@@ -8,8 +8,8 @@
 # Usage: lint.sh [--ci] [--staged] [--list] [--print-tools] [--help] [--skip step]... [step...]
 #   --ci           the Lint job's mode: no step is ever skipped by a fallback, and a missing GitHub token fails the
 #                  zizmor step
-#   --staged       check the staged files instead of every tracked file; only the steps typos and vale take it, and the
-#                  pre-commit hook runs them with it
+#   --staged       check the staged files instead of every tracked file, with their content in the working tree; only the
+#                  steps typos and vale take it
 #   --skip step    run every step except this one (repeatable; not combined with step arguments). The second workflow
 #                  step of the Lint job uses it to leave zizmor out (ADR-0036). The excluded step is named in the
 #                  output and in the summary, also under --ci.

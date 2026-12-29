@@ -44,4 +44,4 @@ Closed in quick task 261229-kne on 2026-12-29.
   commands stand once.
 - `_typos.toml` and `.vale.ini` describe neither the commands nor the governed list.
 - The format job has no glob. Spotless ignores a staged file that it does not target.
-- The hook takes 3.3 s on one staged Markdown file, as before.
+- The hook takes 3.5 s on one staged Markdown file, against 3.2 s before.

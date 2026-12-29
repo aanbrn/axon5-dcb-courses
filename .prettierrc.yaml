@@ -1,4 +1,5 @@
-# Prettier settings for JSON, JSON5, YAML and Markdown.
+# Prettier settings for JSON, JSON5, YAML and Markdown. Spotless adds the line width, from `maxLineWidth` in
+# `build-logic/src/main/kotlin/courses.formatting.gradle.kts`, so a direct run of Prettier wraps at its own default.
 tabWidth: 2
 useTabs: false
 endOfLine: lf

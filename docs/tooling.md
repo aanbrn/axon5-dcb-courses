@@ -340,9 +340,8 @@ mise x -- scripts/lint.sh
   [UP-0038](upstream/0038-libintl-setlocale-crash-after-fork.md) out of the shell scripts. Name steps
   to run only those, for example `mise x -- scripts/lint.sh typos vale`; they still run in the order above.
   `--skip <step>` runs every step except the named one (repeatable, and not combined with step names); the output and
-  the summary name each excluded step. `--staged` checks only the staged files and takes the steps `typos` and `vale`;
-  the pre-commit hook runs both this way. `--list` prints the step ids and `--print-tools` prints the mise tools the job
-  installs.
+  the summary name each excluded step. `--staged` checks only the staged files and takes the steps `typos` and `vale`.
+  `--list` prints the step ids and `--print-tools` prints the mise tools the job installs.
 - **Local fallbacks.** Three checks cannot always run on a developer machine, and each one prints a notice and appears in
   the summary. Without a GitHub token (`GH_TOKEN`, `GITHUB_TOKEN` or `gh auth token`), `zizmor` runs with `--offline`
   and skips its online audits. Without docker or its compose plugin, `compose` is skipped. While tracked files differ

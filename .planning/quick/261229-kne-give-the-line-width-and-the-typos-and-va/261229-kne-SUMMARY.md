@@ -212,8 +212,8 @@ None beyond the plan, apart from the fixes listed below.
 - The `misc` format lists `.gitattributes` and `.gitignore`, but Spotless never sees them, because Gradle's default
   excludes drop both names from a file tree. A blank at the end of a line in them fails only editorconfig-checker. That
   was so before this task and stays so. To put to the author.
-- The new `--staged` check in `scripts/lint.sh`, word for word from text S2, is on a line of 122 columns. Other lines of
-  that script and of its test are longer than 120 as well, and no gate holds shell lines to the width.
+- The new `--staged` check in `scripts/lint.sh`, word for word from text S2, is on a line of 118 columns. Some other lines
+  of that script and of its test are longer than 120, and no gate holds shell lines to the width.
 
 ## Follow-up after the rename lane merges
 

@@ -163,7 +163,8 @@ spotless {
     }
     // `.editorconfig` gets the checks of a plain-text file and the line width. The last two steps remove every
     // `max_line_length`, whatever its section, spelling and value, and write one below `[*]`. So a missing, a wrong or
-    // a second entry fails the check, and apply restores the one that belongs there.
+    // a second entry fails the check, and apply restores the one that belongs there. Both need the `[*]` line itself,
+    // which `LineWidthFunctionalTest` looks for.
     format("editorConfig") {
         target(sources(".editorconfig"))
         trimTrailingWhitespace()
