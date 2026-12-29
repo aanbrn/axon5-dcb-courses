@@ -99,3 +99,9 @@ answer and the reply.
 The issues #5432 to #5436 and the pull request AxonIQ/AxonFramework#5437 are published, and UP-0032 records them. The
 table "Waits on outside people" of `.planning/notes/2026-12-20-full-work-plan-to-phase-4.md` says what brings this todo
 back.
+
+## The docs are merged (2026-12-29)
+
+AxonIQ/AxonFramework#5437 is merged, and `smcvb` fixes the five issues in AxonIQ/AxonFramework#5439, so no fix is left
+for this project (UP-0032). The todo stays pending until #5439 is merged and #5387 has taken it in (UP-0004), because
+only then do both resolvers follow the agreed contract.

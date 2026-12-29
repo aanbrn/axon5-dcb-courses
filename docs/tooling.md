@@ -79,7 +79,7 @@ environment carry `mise.upstream.toml` as their `Version source` and are install
 | typos (`typos`)                                               | Spell checker for code, comments and documentation ([ADR-0019](adr/0019-prose-linting-and-spell-checking.md))                         | `mise`                                     | `mise install`                                                                                                                                                         | local, CI, hook     |
 | ripgrep (`aqua:BurntSushi/ripgrep`)                           | Decides the latin-script step of scripts/lint.sh with the Unicode tables built into the pinned binary                                 | `mise`                                     | `mise install`                                                                                                                                                         | local, CI           |
 | Google Vale style (`config/vale/styles/Google`)               | The style rules that Vale applies to the documentation                                                                                | `config/vale/README.md`                    | Vendored byte for byte from the vale-cli/Google release archive and tracked in git; nothing to install                                                                 | local, CI, hook     |
-| Claude Code settings schema (`config/json-schemas`)           | The JSON schema that Qodana and IntelliJ IDEA validate `.claude/settings.json` against                                                | `claude-code-settings.properties`          | Vendored byte for byte from SchemaStore at a pinned commit and checked against the pinned SHA-256 by `scripts/qodana.sh`; nothing to install                           | local, CI           |
+| Claude Code settings schema (`config/json-schemas`)           | The JSON schema that Qodana and IntelliJ IDEA validate `.claude/settings.json` against                                                | `claude-code-settings.properties`          | Vendored byte for byte from SchemaStore at a pinned commit and checked against its pin by the `settings-schema` step of `scripts/lint.sh`; nothing to install          | local, CI           |
 | Python (`python`)                                             | Interpreter for the pipx tools, installed from their dependency locks                                                                 | `mise`                                     | `mise install`                                                                                                                                                         | local, CI, hook     |
 | uv (`uv`)                                                     | Installs the pipx tools against their committed dependency locks                                                                      | `mise`                                     | `mise install`                                                                                                                                                         | local, CI, hook     |
 | reuse (`pipx:reuse`)                                          | REUSE licence-compliance linter                                                                                                       | `mise`                                     | `mise install` (installed with its `charset-normalizer` extra)                                                                                                         | local, CI, hook     |
@@ -249,10 +249,9 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
 - The settings schema: `JsonSchemaCompliance` validates `.claude/settings.json` against the schema that its `$schema`
   names, and that is the relative path `../config/json-schemas/claude-code-settings.json`, a byte for byte copy of the
   SchemaStore file ([ADR-0051](adr/0051-vendored-claude-code-settings-schema.md)).
-  `config/json-schemas/claude-code-settings.properties` pins the commit and the SHA-256. Before Docker starts,
-  `scripts/qodana.sh` refuses a copy that differs from the pin, a pin whose source is not a SchemaStore URL at a full
-  commit, a symbolic link in place of a regular file, and any other `$schema`. `scripts/test-qodana.sh` proves each
-  refusal. IntelliJ IDEA resolves a relative `$schema` against the file, so the IDE needs no configuration.
+  `config/json-schemas/claude-code-settings.properties` pins the commit and the SHA-256. The `settings-schema` step of
+  [Lint](#lint) checks the copy, its pin and the `$schema`, and `scripts/qodana.sh` runs the same check before Docker
+  starts. IntelliJ IDEA resolves a relative `$schema` against the file, so the IDE needs no configuration.
 - Updating the settings schema: no Renovate manager tracks the copy (ADR-0051 gives the reasons). When Qodana reports a
   `JsonSchemaCompliance` problem on a field of `.claude/settings.json` that Claude Code accepts, the copy is behind, and
   the update, never an exclusion, is the fix (ADR-0051). To update it, ask Claude Code to update the settings schema.
@@ -314,7 +313,7 @@ staged files, so it does not replace the script. Commit first and then run:
 mise x -- scripts/lint.sh
 ```
 
-- **Steps.** Eighteen, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
+- **Steps.** Nineteen, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
   `latin-script` (letters outside the Latin script in every tracked file, see **Latin script** below),
   `claude-tracking` (every file under `.claude/skills/` is tracked and every tracked skill directory has its
   `SKILL.md`, and no file under `.claude/` is tracked against `.gitignore`, see **Tracked Claude Code files** below),
@@ -325,18 +324,20 @@ mise x -- scripts/lint.sh
   sections** below), `claude-md-citations` (a project skill that quotes the name of a section or rule of the
   hand-written part of `.claude/CLAUDE.md`, see
   [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md#what-the-citation-check-reads)),
+  `settings-schema` (the schema that `.claude/settings.json` names is the vendored copy, and the copy matches its pin,
+  see [ADR-0051](adr/0051-vendored-claude-code-settings-schema.md#decision-outcome)),
   `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below), `link-anchors` (links
   to a heading that does not exist, see **Link anchors** below), `eol` (line endings and attributes, checked on a copy
   of the index), `renovate` (validates the configuration, then checks each of its pull request notes against the note
   rule of the update-dependencies skill), `compose` (validates the compose files) and `shell-tests-and-isolation` (runs
   every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh` in the environment of a runner, and checks that no test
   hands its environment to a script it starts, see **Shell tests** below). The steps `latin-script`, `claude-tracking`,
-  `skill-mapping`, `claude-md`, `claude-md-citations`, `link-cycles`, `link-anchors` and `shell-tests-and-isolation` are
-  checks of the repository's own: each is a script under `scripts/lint/` named after its step, with its test
-  `scripts/lint/test-{name}.sh`. Each step that calls a tool holds the command that the job ran as a separate workflow
-  step before 2026-12-10. Two of these steps run a check of the repository's own after that command, and it has its test
-  beside it too: `renovate` runs the note check, `scripts/lint/renovate-notes.sh`, and `shellcheck` runs the locale
-  check, `scripts/lint/locale-assignments.sh`, which keeps the crash of
+  `skill-mapping`, `claude-md`, `claude-md-citations`, `settings-schema`, `link-cycles`, `link-anchors` and
+  `shell-tests-and-isolation` are checks of the repository's own: each is a script under `scripts/lint/` named after its
+  step, with its test `scripts/lint/test-{name}.sh`. Each step that calls a tool holds the command that the job ran as a
+  separate workflow step before 2026-12-10. Two of these steps run a check of the repository's own after that command,
+  and it has its test beside it too: `renovate` runs the note check, `scripts/lint/renovate-notes.sh`, and `shellcheck`
+  runs the locale check, `scripts/lint/locale-assignments.sh`, which keeps the crash of
   [UP-0038](upstream/0038-libintl-setlocale-crash-after-fork.md) out of the shell scripts. Name steps
   to run only those, for example `mise x -- scripts/lint.sh typos vale`; they still run in the order above.
   `--skip <step>` runs every step except the named one (repeatable, and not combined with step names); the output and
@@ -430,8 +431,8 @@ mise x -- scripts/lint.sh
   fetches the pinned GSD changes (it checks that step against the real workflow). It and the test of each check under
   `scripts/lint/` prove the steps with fake tools, except that the `latin-script` cases run the real `rg` and `jq` on
   fixture repositories, the `skill-mapping` cases the real `git` and `jq`, the `link-cycles` and `claude-md-citations`
-  cases run the real `awk` and `sort` on them, the `link-anchors` cases the real `awk` and `jq`, and the `claude-md`
-  cases use a fake `node` as the generator.
+  cases run the real `awk` and `sort` on them, the `link-anchors` cases the real `awk` and `jq`, the `settings-schema`
+  cases the real `sed` and SHA-256 command, and the `claude-md` cases use a fake `node` as the generator.
 - **Not part of it.** Qodana runs separately, through `scripts/qodana.sh` (see [Qodana](#qodana)).
 
 ## Prose and spelling

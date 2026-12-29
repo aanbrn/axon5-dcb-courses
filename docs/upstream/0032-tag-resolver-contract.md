@@ -13,6 +13,8 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/issues/5435",
     "https://github.com/AxonIQ/AxonFramework/issues/5436",
     "https://github.com/AxonIQ/AxonFramework/pull/5437",
+    "https://github.com/AxonIQ/AxonFramework/pull/5439",
+    "https://github.com/AxonIQ/AxonFramework/pull/5440",
   ]
 reported: "2026-12-11"
 updated: 2026-12-29
@@ -22,16 +24,16 @@ updated: 2026-12-29
 
 ## Symptom
 
-`AnnotationBasedTagResolver` of Axon Framework has no written contract. Its class Javadoc, the Javadoc of `@EventTag`
-and `@EventTags` and the guide section "Event tagging" describe tagged fields and methods, inherited members, the
-default key and the explicit key, the stripped `get` prefix of a getter, repeated annotations and meta-annotations,
-`Iterable` and `Map` values and `null` values. Whatever else JVM reflection returns for a payload type is tagged as
-well, without a written promise.
+`AnnotationBasedTagResolver` of Axon Framework had no written contract until AxonIQ/AxonFramework#5437 was merged on
+2026-12-29, and no release has that contract yet. Its class Javadoc, the Javadoc of `@EventTag` and `@EventTags` and the
+guide section "Event tagging" described tagged fields and methods, inherited members, the default key and the explicit
+key, the stripped `get` prefix of a getter, repeated annotations and meta-annotations, `Iterable` and `Map` values and
+`null` values. Whatever else JVM reflection returned for a payload type was tagged as well, without a written promise.
 
 This mattered on 2026-12-11 because a second resolver had to state what it repeats. The opt-in Kotlin resolver of
 AxonIQ/AxonFramework#5387 had the boundary rule that it supports nothing beyond `AnnotationBasedTagResolver`, and that
 rule had no written ground. The rule of today is in the section Contract of
-[UP-0004](0004-tag-resolver-value-classes.md). Gray zones surface one at a time as side effects of reviews: the static
+[UP-0004](0004-tag-resolver-value-classes.md). Gray zones surfaced one at a time as side effects of reviews: the static
 members that core reads (the question of
 [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810)), the boxed getter that
 `@JvmExposeBoxed` adds to a value class property, and the record component of
@@ -91,8 +93,8 @@ and `3e379a3cb3` (2026-12-02) for `AnnotationUtils.java`. Upstream `main` change
 
 ## Root cause
 
-The resolver has no written contract, so its behaviour is whatever its code and JVM reflection produce. The probe matrix
-below is the observed behaviour. The classification gives each behaviour a class by these rules, in order: a
+The resolver had no written contract, so its behaviour was whatever its code and JVM reflection produced. The probe
+matrix below is the observed behaviour. The classification gives each behaviour a class by these rules, in order: a
 documentation sentence or a core test covers it and the observation matches with a meaningful result (intended); one
 covers it and the observation disagrees (undefined); nothing covers it and the result is stable and meaningful, that is
 equal payload content gives equal tags and the value is a value of the payload (incidental); nothing covers it and the
@@ -261,7 +263,8 @@ payloads. None of them found a tagged member of that kind in a core test; the sc
 ## Workaround
 
 None, and none is needed: no code of this repository depends on a gray zone. The Kotlin resolver of #5387 states its
-boundary rule, and this record describes the behaviour that rule refers to.
+boundary rule. The probe matrix shows core at the commit named above, before #5392 changed it, and the classification
+says where.
 
 ## Removal criteria
 
@@ -316,8 +319,7 @@ nothing. No topic discusses which members or values the resolver tags.
 
 The static-members question was asked on 2026-12-11 in
 [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810) on #5387; as of this
-search no maintainer had answered it. This record refers to it and does not ask it again. The search runs again right
-before the post goes to the author.
+search no maintainer had answered it. This record refers to it and does not ask it again.
 
 No search for an existing report was recorded before post 5 of 2026-12-21. It answers the plan of a maintainer in the
 topic itself, which post 4 opened.
@@ -327,7 +329,10 @@ with `EventTag` created since 2026-12-27, the open pull requests that touch `Eve
 `event-publishing.adoc`, and topic 6865. The second one repeated the last two and ran `gh search issues --include-prs`
 in `AxonIQ/AxonFramework` for `EventTag in:title`, `EventTag enum`, `EventTag array`, `EventTag Optional`,
 `EventTag toString null`, `EventTag getter key` and `AnnotationBasedTagResolver`. Nobody had reported one of the five
-cases, only #5387 touches the same files, and the topic had no post after post 5.
+cases, only #5387 touched the same files, and the topic had no post after post 5.
+
+No search was recorded before the reply of 2026-12-29 on #5437. It answers a suggestion in the review of that pull
+request.
 
 ## Local CodeRabbit review
 
@@ -356,8 +361,8 @@ getter that `@JvmExposeBoxed` adds, which is why the question comes first. A wri
 the Kotlin resolver of #5387 written ground without narrowing core.
 
 Gray-zone questions, one per behaviour of the classification that is not intended. They are the working list for the
-post, not post text; the post is written later in plain words, may group or shorten them, and offers to document and
-test the contract that the maintainers agree on.
+post, not post text. The post groups and shortens them in plain words, and offers to document and test the contract that
+the maintainers agree on.
 
 - `field-and-getter-same-key`: is it intended that a tagged field and a tagged getter of the same name both give a tag
   under the same key?
@@ -581,7 +586,7 @@ back from `/raw/6865/5` equal to this text:
 | [#5436](https://github.com/AxonIQ/AxonFramework/issues/5436) | A getter such as `getURL()` gives the key `uRL`                                 | `acronym-getter-key`      |
 | [#5437](https://github.com/AxonIQ/AxonFramework/pull/5437)   | The pull request with docs and tests for the behaviour that stays               | the others                |
 
-Each issue names the release note that its fix needs. #5437 is one commit, `83be1475cd` on the branch
+Each issue names the release note that its fix needs. #5437 was published as one commit, `83be1475cd` on the branch
 `documentation/event-tag-contract`. It changes the guide page `event-publishing.adoc`, the Javadoc of `@EventTag` and
 `AnnotationBasedTagResolverTest`. It changes no behaviour, so this record has no section Contract.
 
@@ -603,8 +608,35 @@ constant of a test changed. The 51 tests of the resolver and the Javadoc check p
 the guide and the CI on `83be1475cd`.
 The author accepted the Qodana findings on the test fixtures, whose members only reflection reads.
 
-#5437 waits for the reviews of `schananas`, `hatzlj` and MateuszNaKodach, #5436 for the view of `smcvb`, and the other
-issues for an answer of the maintainers. [#4735](https://github.com/AxonIQ/AxonFramework/issues/4735) in the milestone
-Release 5.6.0 considers to disallow empty tag values, which would change one test of #5437. A fix of the five cases
-reaches the Kotlin resolver through core, because #5387 has moved to the hook
-([UP-0004](0004-tag-resolver-value-classes.md)).
+[#4735](https://github.com/AxonIQ/AxonFramework/issues/4735) in the milestone Release 5.6.0 considers to disallow empty
+tag values, which would change one test of #5437. A fix of the five cases reaches the Kotlin resolver through core,
+because #5387 has moved to the hook ([UP-0004](0004-tag-resolver-value-classes.md)).
+
+### Merge of AxonIQ/AxonFramework#5437 and the fixes of the five issues (2026-12-29)
+
+`smcvb` [approved #5437](https://github.com/AxonIQ/AxonFramework/pull/5437#pullrequestreview-6542406855) and merged it
+at 09:44:34Z as `2d23b7cd9a`, in the milestone Release 5.5.0. The merge holds two suggestions of `smcvb` for the Javadoc
+of `@EventTag`. [One of them](https://github.com/AxonIQ/AxonFramework/pull/5437#discussion_r5084250241) says that an
+empty text gives no tag, but the code gives a tag with an empty value, as post 4 confirms.
+[Our reply](https://github.com/AxonIQ/AxonFramework/pull/5437#discussion_r5084534236) points this out and proposes
+nothing.
+
+On the same day the five issues got the milestone Release 5.4.4, the assignees `aanbrn` and `smcvb`, and a priority:
+`Priority 1: Must` for #5435, `Priority 2: Should` for #5434, `Priority 3: Could` for #5432 and #5433, and
+`Priority 4: Would` for #5436. `smcvb` agreed that the key of a getter such as `getURL()` changes,
+[in #5436](https://github.com/AxonIQ/AxonFramework/issues/5436#issuecomment-8181469424) and in
+[post 6](https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865/6).
+
+At 10:54:21Z `smcvb` opened [#5439](https://github.com/AxonIQ/AxonFramework/pull/5439) for `main`, in the milestone
+Release 5.5.0. It fixes all five cases and corrects the sentence on the empty text, so this project makes no fix of its
+own.
+
+The branch `axon-5.4.x` already has the docs and the fixes. `smcvb` backported #5437 and #5439 together in
+[#5440](https://github.com/AxonIQ/AxonFramework/pull/5440), merged at 12:17:36Z as `b3bcd99f27`, in the milestone
+Release 5.4.4.
+
+Next steps:
+
+- the merge of #5439, which waits for the reviews of `schananas`, `hatzlj` and MateuszNaKodach, and which #5387 then
+  takes in ([UP-0004](0004-tag-resolver-value-classes.md));
+- the release 5.4.4, with which this record moves to `fixed-upstream` (section Removal criteria).
