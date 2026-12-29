@@ -47,8 +47,8 @@ The setup around it:
 ## Decision Outcome
 
 Chosen option: Codex as the default reviewer, with its model, effort and context window pinned in this repository,
-because its model is of another family than the one that writes the plans, and a review then does not depend on the
-machine that runs it.
+because its model is of another family than the one that writes the plans, and the pinned values are then the same on
+every machine that runs a review.
 
 Four keys under `review` are set: `default_reviewers`, `models.codex`, `effort.codex` and
 `context_window_tokens.codex`, and `.planning/config.json` holds their values. `review.parallel_lanes` and
@@ -125,7 +125,7 @@ effort that a review ran with. No check enforces the rule on `.env`, as the resi
 - This decision was first recorded in ADR-0004 on 2026-12-10 (quick task 261210-fuf). Quick task 261229-o5l moved it
   here on 2026-12-29, because it changes with the reviewer, its CLI and its model and not with the agents of GSD
   (ADR-0029, rule 1). This ADR supersedes that part of ADR-0004. No decision changed. The options are numbered anew. The
-  updates below date from the time in ADR-0004.
+  updates below date from the time in ADR-0004, so "this ADR" and "here" mean ADR-0004 in them.
 - Updated on 2026-12-16 (recorded by quick task 261216-anp). The Codex decision cites `docs/tooling.md`, section
   "Reviews", for the setup of the CLI instead of restating it (ADR-0029, rule 2). No decision changed.
 - Updated on 2026-12-19 (recorded by quick task 261219-bp9): the root `AGENTS.md` gained a pointer to the review

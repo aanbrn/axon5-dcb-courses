@@ -214,7 +214,7 @@ projects. The empty-`main` flag is included because it is cheap and catches the 
 - Upstream record: [UP-0007](../upstream/0007-shared-testcontainer-latest-image.md), reported as AxonIQ/axoniq-framework#812.
 - The amendment of 2026-11-28 (author decision, recorded by quick task 261128-fk7) changes the `integration-test` and
   `compose-smoke` jobs. Revisit it when another module gets an Axon Server integration suite (add its path to both jobs
-  and to the gate command of ADR-0054) and when a job approaches its timeout.
+  and to the gate command that ADR-0054 describes) and when a job approaches its timeout.
 - The amendment of 2026-12-05 (quick task 261205-k9d) adds `checkTestFixtures`. When a module gets a second production
   source set, for example the `aot` source set of Spring Boot's AOT plugin, add its classpaths to the check, which reads
   only `main` today.

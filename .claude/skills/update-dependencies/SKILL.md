@@ -232,8 +232,8 @@ merged by hand" applies, with any rebase or retry before step 3. Step 5 runs aga
    `<new>`.
 4. Run `scripts/doctor.sh` until `gsd` and `gsd-capabilities` report ok. Then check that the agent files keep the effort
    overrides of `.planning/config.json`, which the codebase mapper needs (ADR-0004): the dry run
-   `node .claude/gsd-core/bin/gsd-tools.cjs effort sync` must report an empty `changes` list. When it does not, run the
-   command with `--apply`.
+   `node .claude/gsd-core/bin/gsd-tools.cjs effort sync` must report an empty `changes` list and no `reason`, which it
+   gives when it found no agent files. When `changes` is not empty, run the command with `--apply`.
 5. Regenerate `.claude/CLAUDE.md` with the new release, `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`, read
    the diff and commit it to the branch. The `claude-md` lint step compares the file with the output of the pinned
    release and fails until they match.

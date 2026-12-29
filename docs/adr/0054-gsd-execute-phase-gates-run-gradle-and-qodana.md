@@ -35,7 +35,7 @@ What the gates run:
 
 The integration suites:
 
-3. Leaving the integration suites to the build cache in the gates. In waves 7 and 8 the gate replayed
+3. Leaving the integration suites to the build cache in the gates. In waves 7 and 8 of Phase 3 the gate replayed
    `:command-service:integrationTest` as FROM-CACHE while `DecisionCaptureIntegrationTest` failed in four of five runs,
    until the fix in `7941ef2`.
 4. `--rerun-tasks`. It re-executes every task, compilation and every other suite included.
@@ -107,7 +107,8 @@ a container.
 Qodana joins the gate (quick task 261126-pf1, [ADR-0018](0018-qodana-profile-and-axon-framework-plugin.md)). The
 `qodana` CI job is required through `ci-success`, so without it a wave that adds a finding is caught only after the
 push. `scripts/qodana.sh` analyses the committed HEAD, which after a wave merge is the merge commit, and it downloads
-and verifies the pinned Axon Framework plugin before it starts the container. `&&` works because GSD runs the command
+and verifies the pinned Axon Framework plugin before it starts the container. `&&` joins the two parts of
+`workflow.test_command`, so Qodana starts only after a successful Gradle build. It works because GSD runs the command
 with `bash -c` and `normalize-test-command` returns it unchanged.
 
 ### The integration suite of the command service
@@ -186,7 +187,7 @@ checks the pull request.
   two keys.
 - Measured on 2026-11-28, the configured command ran through `run-with-timeout` as the gates run it, with the Gradle
   part finishing in 42 seconds and the command service's suite executed. The Qodana step then stopped on a finding in
-  committed test code that this change does not touch, and the command ended after 161 seconds in total, so the
+  committed test code that quick task 261128-fk7 did not touch, and the command ended after 161 seconds in total, so the
   2700-second limit still fits with a wide margin.
 - Measured on 2026-12-02, the configured command ran through `run-with-timeout` as the gates run it and exited 0 in 242
   seconds, with `:build-logic:functionalTest` up to date and Qodana included, so the 2700-second limit still fits. An
@@ -223,7 +224,8 @@ policy check then fails until the key is reset to `false`. The author does not u
 
 `checkGsdConfigPolicy` fails when one of the keys changes without the policy
 ([ADR-0004](0004-gsd-configuration.md#decision-the-policy-pins-the-whole-file)). No check proves that GSD runs the
-commands as configured. The evidence is the three measured runs of the configured command under Timeouts.
+commands as configured, and none is planned, because the log of every gate shows the commands it ran. The evidence so
+far is the runs measured under Timeouts.
 
 ## More Information
 
