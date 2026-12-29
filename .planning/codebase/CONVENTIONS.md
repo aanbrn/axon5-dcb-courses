@@ -88,7 +88,7 @@ the checks that enforce a rule are named where they exist.
 - Make a domain value type valid by construction: a `@JvmInline value class` (`Capacity`) or a regular class
   (`RejectionCode`) with `require(...)` in `init`, plus a factory `of(text)` when caller text needs
   normalising first (`CourseName.of`, `StudentName.of`).
-- Use a plain `data class` for a composite decision key, never a value class (`SubscriptionId` in
+- Use a plain `data class` for a composite decision key, never a value class (`SubscriptionKey` in
   `SubscribeStudentSlice.kt`, `NewCourseKey` in `CreateCourseSlice.kt`, `EnrolmentKey` in `UnsubscribeStudentSlice.kt`).
 - Put registries of string constants in an `object` of `const val` (`Tags`, `MetadataKeys`, `MessageNamespace` in
   `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/`). Never write a tag key, a

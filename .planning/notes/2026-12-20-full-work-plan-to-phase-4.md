@@ -541,10 +541,12 @@ slice packages, and proved on a real Axon Server that the stored and sent names 
   `slice/subscribe` → `slice/subscribestudent`, `slice/unsubscribe` → `slice/unsubscribestudent`, tests, ADR-0026,
   event-model pages, catalogues, map documents **[map]**. Depends on G4. Size M+S. Qodana. ~0.7M.
 
-**G9. Quick (2 todos, resolvers):** "Rename SubscriptionId to SubscriptionKey", "Move each entity ID resolver test into
-its slice". Files: the three slice files and their test classes, `EntityIdResolversTest.kt` (deleted),
-`RuleTagArchitectureTest.kt` KDoc/rule, ADR-0026, CONVENTIONS line **[map]**, catalogue. Depends on G8. Size 2×S.
-Qodana. ~0.6M.
+**G9. Quick (2 todos, resolvers):** — done on 2026-12-29: quick task 261229-o5h named the key `SubscriptionKey` and
+moved the cases of each resolver into the test class of its slice.
+
+- Todos: "Rename SubscriptionId to SubscriptionKey", "Move each entity ID resolver test into its slice". Files: the
+  three slice files and their test classes, `EntityIdResolversTest.kt` (deleted), `RuleTagArchitectureTest.kt`
+  KDoc/rule, ADR-0026, CONVENTIONS line **[map]**, catalogue. Depends on G8. Size 2×S. Qodana. ~0.6M.
 
 **G10. Quick: Link the generated catalogues from the Event Model pages** — `docs/templates/event-model-slice.md`, the
 four `docs/event-model/*.md` pages, `EventModelPageArchitectureTest.kt`. Depends on G9 (final names), before G12 (the
