@@ -230,7 +230,10 @@ merged by hand" applies, with any rebase or retry before step 3. Step 5 runs aga
 3. Check out the pull request branch (`gh pr checkout <N>`) and install the release with
    `npx -y @opengsd/gsd-core@<new> --claude --local`, or with `/gsd-update` only when the release it offers is exactly
    `<new>`.
-4. Run `scripts/doctor.sh` until `gsd` and `gsd-capabilities` report ok.
+4. Run `scripts/doctor.sh` until `gsd` and `gsd-capabilities` report ok. Then check that the agent files keep the effort
+   overrides of `.planning/config.json`, which the codebase mapper needs (ADR-0004): the dry run
+   `node .claude/gsd-core/bin/gsd-tools.cjs effort sync` must report an empty `changes` list and no `reason`, which it
+   gives when it found no agent files. When `changes` is not empty, run the command with `--apply`.
 5. Regenerate `.claude/CLAUDE.md` with the new release, `node .claude/gsd-core/bin/gsd-tools.cjs generate-claude-md`, read
    the diff and commit it to the branch. The `claude-md` lint step compares the file with the output of the pinned
    release and fails until they match.
@@ -238,10 +241,10 @@ merged by hand" applies, with any rebase or retry before step 3. Step 5 runs aga
    `loop render-hooks ship:pre --raw` and raise the range in the same pull request, then run
    `capability update <id> --scope project --yes` (doctor prints it): an install is refused by the same range. The
    commands of the install are in `docs/tooling.md`, section "Knowledge reconciliation".
-7. Check the passages of the ADRs that ask for a check during the GSD update review:
-   `git grep -n -i 'GSD update' -- docs/adr` lists them, and one wraps over two lines, so read each hit with its
-   neighbours (ADR-0004 and ADR-0032 hold them today). Test every revisit trigger against the release, and report each
-   trigger that fires to the author.
+7. Test the revisit triggers of the ADRs that a GSD release can fire, and report each one that fires to the author.
+   `git grep -n -i -A 20 revisit -- docs/adr | grep -E 'GSD|[^a-z]/gsd-'` lists the lines that name GSD, up to 20
+   lines after a "revisit". Read each hit with its neighbours: a trigger can wrap over several lines, and a few hits are
+   no triggers.
 8. Show the author the release notes and the hook diff, ask the author to add `governance-approved`, then merge as the
    section "A Renovate pull request merged by hand" says (steps 4 and 5).
 

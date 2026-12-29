@@ -1,10 +1,10 @@
 ---
 status: "accepted"
-date: "2026-12-22"
+date: "2026-12-29"
 decision-makers: ["repository author (decision D-14 and the planner web-search setting)"]
 ---
 
-# ADR-0004: GSD configuration as a decision
+# ADR-0004: One pinned configuration file wires the GSD agents
 
 ## Context and Problem Statement
 
@@ -16,6 +16,12 @@ update can add keys. Since GSD 1.23.0, a key the file leaves unset can also come
 
 Requirement AIDEV-05 asks for the project settings to be enforced as policy: a check must fail on any deviation
 until the policy itself is changed deliberately.
+
+The file also gives the agents that GSD starts their runtime, their skills and tools, and some of them a model and an
+effort. This ADR decides that the file is pinned as a whole and what it gives the agents. The pin also covers two groups
+of keys that change for other reasons and have records of their own: the gates of `/gsd-execute-phase`
+([ADR-0054](0054-gsd-execute-phase-gates-run-gradle-and-qodana.md)) and the cross-AI reviewer
+([ADR-0055](0055-codex-as-the-default-cross-ai-reviewer.md)).
 
 ## Considered Options
 
@@ -29,82 +35,28 @@ The chosen options are the decisions under Decision Outcome. The rejected altern
    not in the repository.
 4. Web access for every agent. It would widen the channel through which outside content can steer code changes
    without a gain, because executors prove facts by running tools.
-5. Leaving the gate keys unset. GSD detects no Gradle build, so the post-merge gate skips its build step, and both
-   the post-merge gate and the regression gate run `true`.
-6. Keeping `:build-logic:functionalTest` out of the test command, which was the decision until 2026-12-02, taken
-   while the serial TestKit suite took about nine minutes (quick task 261125-bha). The gate excluded the suite with
-   `-x :build-logic:functionalTest` and left it to CI's `functional-test` job, so a wave that breaks a convention
-   plugin end to end merged and showed only after the push.
-7. Leaving the auto-chain flag out of the configuration, and declining or reverting execute-phase's `config-set`
-   write before every gate. That is a manual step on every run, and forgetting it fails the gate.
-8. Excluding `checkGsdConfigPolicy` from the test command. The gate would then miss real configuration drift.
-9. Leaving Qodana to CI only. A wave that adds a finding then merges and is caught only after the push, by a required
-   job that nobody runs locally before it.
-10. Leaving the integration suites to the build cache in the gates. In waves 7 and 8 the gate replayed
-    `:command-service:integrationTest` as FROM-CACHE while `DecisionCaptureIntegrationTest` failed in four of five runs,
-    until the fix in `7941ef2`.
-11. `--rerun-tasks`. It re-executes every task, compilation and every other suite included.
-12. `--no-build-cache` for the gate. It stops every cache load, which goes against Gradle's "Use the Build Cache" best
-    practice, and it does not re-run a suite that is already UP-TO-DATE in the checkout.
-13. A property in `courses.test-suites` that switches off caching or the up-to-date check of the suites
-    (`outputs.cacheIf`, `outputs.upToDateWhen`). That is build logic for what a built-in task option does, it goes
-    against the cacheability-annotation best practice, and a permanent switch would drop the cache that local `check`
-    relies on.
-14. The unqualified `integrationTest --rerun`. It also forces the `:test-support` smoke suite, which has no
-    race, and starts a second Axon Server container in every gate. The planning measurement was 44 seconds against
-    48 seconds for the qualified form, because the suites run in parallel, so the cost is CPU and a container rather
-    than wall time. The author asked for the narrowest selector.
-15. Re-running the component suites too. They run Axon in memory, so the timing of a real Axon Server does not reach
-    them.
-16. Re-running tasks in `workflow.build_command`. `assemble` runs no test task, so a cache hit is correct there.
-17. A `--tests` filter for the race-prone classes only. The filter limits the whole execution to those classes, so the
-    rest of the suite would not run in the gate.
-18. Re-running only in the end-of-phase regression gate. Both gates read the one `workflow.test_command` key.
-19. Leaving both keys unset and relying on a clean `~/.gsd/defaults.json` on every machine, guarded only by doctor's
-    `gsd-defaults` warning. The warning is local and advisory, and `checkGsdConfigPolicy` reads the project file alone,
-    so an inherited value never shows up in a diff.
-20. `resolve_model_ids: "omit"`, the value GSD's installer writes into the shared file for runtimes without native
-    model aliases. On Claude Code it also yields the tier alias, but elsewhere it yields another runtime's tier map or
-    an empty string, so the agent model would depend on where GSD runs instead of on this file.
-21. `resolve_model_ids: true`. It maps the tier aliases to the full Claude model IDs in GSD's own catalogue, so the
-    model an agent gets would follow the GSD release instead of Claude Code's mapping of the aliases.
-22. Leaving `runtime` to GSD's inference from the per-install marker. It resolves to Claude Code today, but only as a
-    property of the installation; the 1.23.0 loader leaves `runtime` out of its per-key merge, yet the install-time
-    model resolver of the OpenCode and Kilo agent converters still falls back to the shared file.
-23. `:build-logic:functionalTest --rerun` in the test command. Every gate would pay a real run of the suite (255
-    instead of 79 seconds for the Gradle part in the measurement of 2026-12-02), although its fixtures race no server
-    and its cache entries belong to one checkout.
-24. A path filter in the gate, such as CI's `scripts/ci/functional-test-inputs.sh`. Gradle's up-to-date check and build
-    cache already skip an unchanged suite, from the inputs the task declares, and GSD runs one command string per gate.
-25. Leaving `review.default_reviewers` unset. GSD then uses every detected reviewer CLI, so the set depends on the
-    machine, and inside Claude Code GSD skips the Claude lane, so a host without another CLI reviews nothing.
-26. Leaving `review.effort.codex` unset. The lane default `high` then applies silently, and a GSD release that changes
-    the default changes the reviews without a diff in this repository.
-27. `review.effort.codex = "inherit"` with no model key, so that `~/.codex/config.toml` decides both. The reviews then
-    depend on the machine that runs them, and the window in `review.context_window_tokens.codex` belongs to a model that
-    this repository does not name.
-28. Leaving the context window of the Codex lane at its 272,000 tokens. GSD refuses a prompt above 65% of it, and a
-    phase of Phase 3's size (about 221,000 tokens) is above that.
-29. Setting the window to `0`. It switches the guard off, so an oversized prompt reaches the model.
-30. The Codex CLI in an opt-in mise environment, as for the CodeRabbit CLI. It is then not on `PATH` where GSD looks for
-    it, and `/gsd-review` fails with "all configured reviewers unavailable". The CLI in `mise.toml` is rejected too,
-    because the CI doctor job installs every tool of that file, and the CLI must not run in CI.
-31. Leaving the Bash cap at its default. Claude Code then stops a foreground call after 10 minutes, and the lane runs up
-    to 20.
-32. No repository `AGENTS.md`. The final message of a review is stored as a file of the repository, and nothing makes it
-    English.
-33. The English rule only in the GSD prompt. GSD owns that prompt, and a GSD update can change it.
-34. Refreshing the codebase map rarely, the cadence stated with the mapper decision until 2026-12-17. Discuss-phase and
-    the planner then read a map that misses recent code, and the hand edits made between remaps became copies of rules
-    that other artifacts own.
-35. A step of the orchestrating session that converts restated rules after each remap. It cleans up after the
+5. Leaving both keys unset and relying on a clean `~/.gsd/defaults.json` on every machine, guarded only by doctor's
+   `gsd-defaults` warning. The warning is local and advisory, and `checkGsdConfigPolicy` reads the project file alone,
+   so an inherited value never shows up in a diff.
+6. `resolve_model_ids: "omit"`, the value GSD's installer writes into the shared file for runtimes without native
+   model aliases. On Claude Code it also yields the tier alias, but elsewhere it yields another runtime's tier map or
+   an empty string, so the agent model would depend on where GSD runs instead of on this file.
+7. `resolve_model_ids: true`. It maps the tier aliases to the full Claude model IDs in GSD's own catalogue, so the
+   model an agent gets would follow the GSD release instead of Claude Code's mapping of the aliases.
+8. Leaving `runtime` to GSD's inference from the per-install marker. It resolves to Claude Code today, but only as a
+   property of the installation; the 1.23.0 loader leaves `runtime` out of its per-key merge, yet the install-time
+   model resolver of the OpenCode and Kilo agent converters still falls back to the shared file.
+9. Refreshing the codebase map rarely, the cadence stated with the mapper decision until 2026-12-17. Discuss-phase and
+   the planner then read a map that misses recent code, and the hand edits made between remaps became copies of rules
+   that other artifacts own.
+10. A step of the orchestrating session that converts restated rules after each remap. It cleans up after the
     generation instead of preventing the copies, and it depends on the session remembering the step.
-36. Accepting the codebase map as a generated summary that names its owners. The copies stay and drift whenever an owner
+11. Accepting the codebase map as a generated summary that names its owners. The copies stay and drift whenever an owner
     changes.
-37. Leaving the plan checker to the `adaptive` profile, which resolves it to `haiku` at effort `low`. Its findings
+12. Leaving the plan checker to the `adaptive` profile, which resolves it to `haiku` at effort `low`. Its findings
     there were often wrong ([UP-0031](../upstream/0031-gsd-plan-checker-tracer-task-type.md) records one that recurs),
     and every quick task and every batch item now pays for its checks.
-38. `opus`, the tier of the planner, for the plan checker. It compares a plan with its sources up to twice per quick
+13. `opus`, the tier of the planner, for the plan checker. It compares a plan with its sources up to twice per quick
     task, so `opus` would multiply the cost of every quick task without a measured need.
 
 ## Decision Outcome
@@ -119,12 +71,13 @@ This implements decision D-14.
   only, never values, because a configuration file can hold credentials.
 - The whole file is pinned rather than a list of keys. Keys added by a GSD update and keys written at runtime
   then become visible, reviewable diffs instead of silent drift.
-- The reason for every non-obvious key is recorded in this ADR. `model_profile`, `git.branching_strategy` and
-  `workflow.security_enforcement` are examples of keys that may need one; none has a recorded reason now.
+- The reason for every non-obvious key is recorded in this ADR, or in ADR-0054 for a gate key and in ADR-0055 for a
+  reviewer key. `model_profile`, `git.branching_strategy` and `workflow.security_enforcement` are examples of keys that
+  may need one; none has a recorded reason now.
 - A key that GSD writes at runtime is reset before committing and is never copied into the policy to make the check
   pass, and the failure message of the check names the offending key path. `workflow._auto_chain_active` is the one
   exception: it is committed at `false` for the reason given in
-  [the execute-phase gates decision](#decision-the-execute-phase-gates-run-the-gradle-build), and a `true` value is
+  [ADR-0054](0054-gsd-execute-phase-gates-run-gradle-and-qodana.md#the-pinned-auto-chain-flag), and a `true` value is
   never committed.
 - Both files are governed paths. The author confirms a change of either through the ask rules of AIDEV-08 in
   `.claude/settings.json` and the hooks of [ADR-0015](0015-governance-hooks-for-worktrees-and-merges.md), and the pull
@@ -196,14 +149,15 @@ Claude runtime only.
 | `gsd-doc-writer`       | writing for readers                                                                                       | It writes and updates the documentation pages that people read.                                                                                                                                                                                                                                                                                                                                                                                             |
 | `gsd-codebase-mapper`  | write codebase map                                                                                        | It regenerates the codebase map at the start of every phase, and a regeneration without the skill brought back copies of rules that other artifacts own and dropped the lines that were routed by hand.                                                                                                                                                                                                                                                     |
 
-The spike findings skill is the project's own `spike-findings-axon5-dcb-courses`. The two plugin skills come from
-the plugins approved in plan 02-05: `axoniq-app-dev` from `AxonIQ/agent-skills` at commit `59e7beb` and
-`gradle-best-practices` from `gradle/gradle-skills` at commit `00b7790`. The `gradle-wrapper-upgrade` skill of
-the Gradle plugin is deliberately not mapped: no agent needs it, because wrapper upgrades are not agent work.
+The spike findings skill is the project's own `spike-findings-axon5-dcb-courses`. The two plugin skills come from the
+plugins approved in plan 02-05: `axoniq-app-dev` from `AxonIQ/agent-skills` and `gradle-best-practices` from
+`gradle/gradle-skills`, at the commits that `extraKnownMarketplaces` of `.claude/settings.json` pins. The
+`gradle-wrapper-upgrade` skill of the Gradle plugin is deliberately not mapped: no agent needs it, because wrapper
+upgrades are not agent work.
 
 The DCB skill is `dynamic-consistency-boundaries`, which Axoniq keeps in the Axon Framework repository but publishes
-in no marketplace, so it is vendored at commit `f521585` under `.claude/skills/`
-([ADR-0014](0014-claude-code-skills-and-mcp-servers.md); the full SHA lives in the skill's README). The pattern mapper
+in no marketplace, so it is vendored under `.claude/skills/`, at the commit that the skill's README names
+([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)). The pattern mapper
 and the code reviewer do not get it: they work from the patterns and constraints the project has proven, which the
 spike findings skill carries, while the DCB skill explains and designs consistency boundaries (its own scope
 statement).
@@ -216,8 +170,8 @@ gate commands scoped to the modules they touch, and forbids marking work fixed o
 tracked as a narrow exception until the repository-local plugin of AIDEV-02 exists
 ([ADR-0043](0043-project-skills-in-claude-skills-until-the-plugin-exists.md)).
 
-The Kotlin backend skills of `Kotlin/kotlin-backend-agent-skills` are vendored at `fd0ed52` with project notes
-([ADR-0014](0014-claude-code-skills-and-mcp-servers.md); the full SHA lives in the pin file). The two vendored skills,
+The Kotlin backend skills of `Kotlin/kotlin-backend-agent-skills` are vendored with project notes, at the commit that
+their pin file names ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)). The two vendored skills,
 `spring-context-di-reasoning` and `dependency-conflict-resolver`, are mapped to no agent, and
 `governance/unmapped-skills.txt` gives the reason. `gradle-best-practices` left the planner because it is an audit
 workflow that a planner does not run, while the executor and the code reviewer keep it. The planner takes the build
@@ -249,129 +203,6 @@ Caveats:
   change of the vendored DCB text is a reviewed diff of a byte-identical copy of a pinned upstream commit, and a change
   of a Kotlin backend copy is a reviewed diff of a copy that differs from the pinned upstream blob only by its note
   ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)).
-
-### Decision: the execute-phase gates run the Gradle build
-
-Three keys in the `workflow` object tell GSD how to build and test this repository:
-
-- `workflow.build_command` is `mise x -- ./gradlew assemble --console=plain`.
-- `workflow.test_command` is
-  `mise x -- ./gradlew build :command-service:integrationTest --rerun --console=plain && scripts/qodana.sh`.
-- `workflow.test_gate_timeout` is `2700`, a number of seconds.
-
-`/gsd-execute-phase` runs a build gate and a test gate after it merges each wave, and a regression gate before the
-verifier.
-
-Why: GSD 1.22.0 (`governance/gsd-version`) detects Xcode, Makefile, Justfile, Cargo, Go, Python and `package.json`
-projects, and never Gradle. Without the keys, the post-merge gate skipped its build step and ran `true` as its test
-command, and the regression gate ran `true` too. A wave whose plans each passed in their own worktree could therefore
-merge into a tree that does not build. `mise x --` runs the tools pinned in `mise.toml`, as the pre-commit hook does,
-and `--console=plain` keeps the gate log readable.
-
-Qodana joins the gate (quick task 261126-pf1, [ADR-0018](0018-qodana-profile-and-axon-framework-plugin.md)). The
-`qodana` CI job is required through `ci-success`, so without it a wave that adds a finding is caught only after the
-push. `scripts/qodana.sh` analyses the committed HEAD, which after a wave merge is the merge commit, and it downloads
-and verifies the pinned Axon Framework plugin before it starts the container. `&&` works because GSD runs the command
-with `bash -c` and `normalize-test-command` returns it unchanged.
-
-The command service's integration suite re-runs on every gate (quick task 261128-fk7). In waves 7 and 8 of Phase 3 the
-gate log showed `:command-service:integrationTest FROM-CACHE`, so `DecisionCaptureIntegrationTest`, which failed in four
-of five runs until `7941ef2`, never ran in the gate. A cache hit proves little here. Gradle stores only successful task
-results, and every checkout on this machine shares one local build cache through the Gradle user home, so FROM-CACHE
-means that an earlier run with the same inputs passed once, possibly in an executor worktree. The suite races against a
-real Axon Server, and that timing is no task input
-([UP-0015](../upstream/0015-conflict-read-before-visibility.md)), so a replayed pass says nothing about the merged tree.
-
-`:command-service:integrationTest --rerun` is Gradle's built-in task option. It must follow its task selector directly.
-The qualified selector applies it to that task only, while `build` still selects every suite. The option skips the
-up-to-date check and the build-cache load: on Gradle 9.9.2, after `cleanIntegrationTest`, the suite came FROM-CACHE
-without the option and executed with it. Everything else stays cacheable: the `:test-support` smoke suite, whose
-Axon Server singleton the command service's suite exercises through its `:test-support` dependency, the unit and
-component suites, compilation and Qodana. Local `check` and `build` are unchanged. One execution per gate is one more
-sample, not a proof that no test is flaky. `workflow.build_command` is unchanged, because `assemble` runs no test task.
-
-CI makes the same change in its `integration-test` and `compose-smoke` jobs, recorded in
-[ADR-0010](0010-test-levels-as-jvm-test-suites.md).
-
-The build-logic TestKit suite joins the test gate (quick task 261202-eop, author decision of 2026-12-02). The command
-drops only the exclusion of the suite. `build` reaches the suite because the root `build.gradle.kts` makes the root
-`check` depend on the `check` of the included `build-logic`, whose `check` depends on `functionalTestLanes`, which runs
-the suite in four lanes ([ADR-0010](0010-test-levels-as-jvm-test-suites.md), second amendment of 2026-12-02). `--rerun`
-stays on `:command-service:integrationTest` alone. Why now: the revisit trigger about the suite's speed fired. Since the
-[ADR-0010](0010-test-levels-as-jvm-test-suites.md) amendment of 2026-12-02 the suite runs in four forks, locally 3
-minutes 41 seconds with a cold TestKit home and 3 minutes 51 seconds with a warm one, and a wave that breaks a
-convention plugin end to end now fails the gate after the merge instead of CI's `functional-test` job after the push.
-
-Measured on 2026-12-02 with unchanged inputs, the Gradle part of the gate took 51 seconds without the suite, 79 seconds
-with it up to date, 49 seconds with it loaded from the build cache and 255 seconds with it executed. Other agents ran
-Gradle and Qodana on the same machine at the time, and a second sample took 52, 43 and 55 seconds for the first three
-cases, so a replay of the suite costs no measurable time and only the real run counts. A gate pays the real run only
-after a wave that changes an input of the suite: the `build-logic` sources, the version catalog, the Gradle version, or
-a repository file that the functional-test tasks declare as an input. Every other gate replays it.
-
-The replay is the checkout's own. The Test task passes absolute paths of the checkout as the system properties
-`buildLogic`, `repoRoot` and `catalog`, and Gradle's guide
-[Caching Java projects](https://docs.gradle.org/current/userguide/caching_java_projects.html) states that an absolute
-path in a system property keeps a test task from reusing cache entries across checkout locations. The suite's cache
-entries therefore belong to one checkout path, and the gate in the main checkout replays only its own earlier pass for
-the same inputs, never a pass from an executor worktree.
-
-`--rerun` is not extended to the suite (option 23): unlike the command service's suite, the fixtures race no server
-whose timing lies outside the task inputs, and a forced run would add about 176 seconds to every gate. CI is unchanged:
-the `functional-test` job, its four forks, its skip rule in `scripts/ci/functional-test-inputs.sh` and the `build` job's
-exclusion of the suite stay as ADR-0010 records them. The gate checks the merged tree locally and the CI job checks the
-pull request.
-
-What the test gate covers: `build` runs `check`, and the `courses.test-suites` convention wires every JVM test suite
-into `check`, including `integrationTest`. The root `check` also reaches the `check` of the included `build-logic` with
-its TestKit suite, and `scripts/qodana.sh` then runs the `qodana` job. The test gate therefore covers CI's `build`,
-`integration-test`, `functional-test` and `qodana` jobs together, except `checkDependencyLicences`, which CI's `build`
-job names explicitly and `check` does not include.
-
-The gate needs a running Docker-compatible engine, because the integration suites use Testcontainers and Qodana runs in
-a container.
-
-Cost: measured on Gradle 9.9.2 with unchanged inputs, the Gradle part of the gate took 6 seconds with every task cached
-and 41 seconds with the re-run, so each gate costs about 35 seconds more. That is the price of one real execution of the
-suite, plus a second pass of `koverXmlReport`, which depends on its results. The variants that cost less lose the
-guarantee, as options 14 to 18 show.
-
-Timeouts:
-
-- The post-merge build step has a fixed 300-second limit in GSD that no key changes, and a timeout there is a warning.
-- `workflow.test_gate_timeout` replaces GSD's 600-second default.
-- 2700 seconds is 45 minutes. It covers the Gradle build plus a Qodana run whose analysis cache is empty, which is every
-  run, because the launcher empties it (ADR-0018), and a first run that also pulls the image and fills the Gradle home,
-  which takes about half an hour. A post-merge timeout stays a warning and a regression-gate timeout halts the phase.
-- Measured on 2026-11-26, the configured command ran through `run-with-timeout` exactly as the gates run it and exited 0
-  in 143 seconds with a warm Gradle build cache; the Qodana step alone takes about 100 to 140 seconds with an empty
-  analysis cache. The earlier measurement of the build alone (64 seconds with the build cache off and every task re-run,
-  144 tasks, integration suites included) still applies, so a gate that reaches the limit points to a hung step.
-  The regression gate: the end-of-phase regression gate consumes the same keys. It takes its command from
-  `workflow.test_command` first and bounds it with `workflow.test_gate_timeout`. With the key set, it runs the whole
-  command rather than only the test files of earlier phases, which GSD uses only in its pytest fallback. A timeout there
-  halts the phase before verification, while in the post-merge gate it is only a warning. `/gsd-audit-fix` reads the same
-  two keys.
-- Measured on 2026-11-28, the configured command ran through `run-with-timeout` as the gates run it, with the Gradle
-  part finishing in 42 seconds and the command service's suite executed. The Qodana step then stopped on a finding in
-  committed test code that this change does not touch, and the command ended after 161 seconds in total, so the
-  2700-second limit still fits with a wide margin.
-- Measured on 2026-12-02, the configured command ran through `run-with-timeout` as the gates run it and exited 0 in 242
-  seconds, with `:build-logic:functionalTest` up to date and Qodana included, so the 2700-second limit still fits. An
-  earlier run that day, in a fresh executor worktree, executed the suite and finished the Gradle part in 6 minutes 3
-  seconds. Its Qodana step then ran out of memory (exit 137) while two other agents' Qodana containers shared the Docker
-  engine's memory, and the command ended after 1739 seconds, so concurrent Qodana runs, not the suite, bring a gate
-  closest to the limit.
-
-The pinned auto-chain flag: the gated `check` includes `checkGsdConfigPolicy`, and `/gsd-execute-phase` started
-without `--auto` always runs `config-set` to set `workflow._auto_chain_active` to `false` before it reads the
-configuration. Without the key in the file, that write appends it, the policy check then sees an added key, and the gate
-fails on a change the author never made. The configuration and the policy therefore carry the key at `false`, at the
-position where `config-set` appends it. The write then changes no byte, so the policy check in the gated build stays
-green.
-
-Known limit: a run started with `--auto`, or a plan or discuss run with `--chain`, sets the key to `true`, and the
-policy check then fails until the key is reset to `false`. The author does not use those modes.
 
 ### Decision: the runtime and the model-ID mode are explicit
 
@@ -425,8 +256,7 @@ through the actual classes and reported new, evidenced concerns.
 
 How it reaches the agent: `model_overrides` is read per spawn. Claude Code's Agent tool has no per-spawn effort, so
 GSD bakes effort into the `effort:` key of `.claude/agents/gsd-*.md` at install time, so a change to `effort` reaches
-the agent only when the agent files are synced again. A GSD update or reinstall must keep the override (check this
-during the GSD update review of the `update-dependencies` skill).
+the agent only when the agent files are synced again. A GSD update or reinstall must keep the override.
 
 Cost: a full map runs four mapper agents on `opus`, a few minutes and a few hundred thousand tokens per run. The author
 decided on 2026-12-17 that the map is regenerated with `/gsd-map-codebase` at the start of every phase, after the
@@ -446,7 +276,7 @@ Why: the plan checker compares a plan with its sources before anything runs. It 
 the `--validate` rule it also checks every quick task and every batch item, up to twice per task, when a revision
 follows its findings. Under the `adaptive` profile it ran on `haiku` at effort `low`, and its findings there were often
 wrong: each wrong finding cost a revision round or a Force proceed. `sonnet` is the tier that the `adaptive` profile
-already gives the executor and the verifier. Options 37 and 38 record the alternatives.
+already gives the executor and the verifier. Options 12 and 13 record the alternatives.
 
 How it reaches the agent: `model_overrides` is read per spawn, as
 [the codebase mapper decision](#decision-the-codebase-mapper-runs-on-opus-at-high-effort) says, so the override covers
@@ -458,64 +288,6 @@ after it, and the mapper still resolved to `opus`.
 
 Cost: a check costs more than on `haiku`. The author accepted this with the `--validate` rule.
 
-### Decision: Codex is the default cross-AI reviewer
-
-Four keys under `review` are set: `default_reviewers`, `models.codex`, `effort.codex` and
-`context_window_tokens.codex`, and `.planning/config.json` holds their values. `review.parallel_lanes` and
-`review.timeouts.codex` stay unset. The author decided on 2026-12-10 that Codex is the default reviewer and approved
-sending planning artifacts and drafts to OpenAI through it.
-
-Why: an independent model family should review the plans in `/gsd-review --phase N` and in
-`/gsd-plan-review-convergence`. GSD skips the Claude lane when the host runtime is Claude (`SELF_CLI`, set from
-`CLAUDE_CODE_ENTRYPOINT`), so a setup with Claude alone gives no cross-model review. `docs/tooling.md`, section
-"Reviews", lists every review mechanism of the project.
-
-- The model and the effort are pinned (author decision, 2026-12-10), so a review does not depend on the configuration
-  of the machine that runs it, and the window below belongs to the model that `models.codex` names. GSD passes the
-  model as `--model` and the effort as `-c model_reasoning_effort`. `codex exec --help` of codex-cli 0.175.0 marks
-  `-c` as deprecated but has no dedicated effort option, so the lane uses it until Codex offers one. REVIEWS.md
-  records the model with the effort as a `(reasoning=<effort>)` suffix. A new model is a manual change of
-  `models.codex` and the window together; Renovate does not track model names.
-- The window. The lane assumes 272,000 tokens and refuses a prompt above 65% of it, never trimming it. The prompt holds
-  the first 80 lines of PROJECT.md, the roadmap section of the phase and every PLAN, CONTEXT and RESEARCH file of the
-  phase, plus REQUIREMENTS.md. Phase 3 measured 884,383 characters, about 221,000 tokens by GSD's estimate (characters
-  divided by 4), which the default cap of 176,800 tokens would refuse. The model cache of the CLI
-  (`~/.codex/models_cache.json`, fetched on 2026-12-10) gives the pinned model a `context_window` of 500000, so the
-  cap becomes 325,000 tokens. The CLI sets a lower limit: it refuses a turn whose input exceeds 1,048,576 characters
-  (`input_too_large`, quick task 261215-fy2), 262,144 tokens by the same estimate. A prompt between the two limits
-  passes GSD and fails in the CLI, so 262,144 tokens is the effective limit of the lane, and a phase of Phase 3's
-  size fits.
-- Parallel lanes and the timeout stay unset. One lane has nothing to run in parallel, and the lane floor of 20 minutes
-  matches the workflow's own guidance.
-- `.claude/settings.json` sets `env.BASH_MAX_TIMEOUT_MS` to `"1800000"` (30 minutes). Claude Code caps a foreground Bash
-  call at 10 minutes by default, the lane runs up to 20, and the workflow says to raise the host cap through this
-  variable. The author approved the value on 2026-12-10. The file is a governed path, so the edit and merge hooks of
-  [ADR-0015](0015-governance-hooks-for-worktrees-and-merges.md) and the `governance-approved` label cover it, and
-  `checkClaudeGovernanceSettings` covers its ask rules.
-- The root `AGENTS.md` holds two rules and a pointer. Codex merges personal instructions from `~/.codex/AGENTS.md` into
-  every run, and probe runs of GSD-shaped review prompts on 2026-12-10 did not reliably come back in English without a
-  repository file. The first rule therefore says that the final message of `codex exec` is a repository file and is
-  written in English; a project `AGENTS.md` with only that rule made four of four probe runs English, and a marker probe
-  showed that `codex exec` loads a project `AGENTS.md` without project trust. The second rule tells Codex never to open,
-  read, print or quote `.env` or any other git-ignored file that can hold secrets. The pointer sends Codex, in every
-  review in this repository, to the review questions of
-  [ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md). It is in `AGENTS.md` because Codex reads that
-  file in every run and never reads `.claude/CLAUDE.md`, where Claude agents meet the same trigger.
-- What goes to OpenAI: the review prompt, which holds the planning files listed above, and every file that Codex reads
-  while it checks claims. The author approved this on 2026-12-10. GSD's destination consent check (`egress_host_changed`)
-  runs only for HTTP lanes and installed third-party reviewer capabilities, so it does not cover this first-party lane,
-  which runs the local `codex` binary under the signed-in ChatGPT account. This ADR and ADR-0030 record the approval
-  instead.
-- The sandbox. `codex exec` runs in a read-only sandbox by default and the lane passes no sandbox option; the
-  setup in `docs/tooling.md`, section "Reviews", keeps it read-only. The read-only sandbox stops writes and network access of
-  the commands that Codex runs, not reads.
-- Residual risk, accepted by the author on 2026-12-10 after the question was put to them directly: Codex can open the
-  git-ignored `.env`. The rule of `AGENTS.md` is honoured by the model, not enforced by the sandbox, and Codex 0.175 has
-  no per-file read deny. No review prompt points at such files. The Platform token in `.env` is a development credential
-  that can be rotated.
-- The Codex CLI is a host tool, like Claude Code (option 30). The setup of the CLI is in `docs/tooling.md`, section
-  "Reviews", and the second-opinion command is in the project skill `independent-reviews`.
-
 ### Consequences
 
 - Every configuration change is a reviewed two-file pull request that carries the `governance-approved` label.
@@ -524,36 +296,19 @@ Why: an independent model family should review the plans in `/gsd-review --phase
 - A GSD update that adds keys fails `check` until the policy is updated deliberately.
 - Planning runs cost more.
 - Plans may cite web sources, and the executors' runs remain the proof.
-- Every post-merge gate (after each wave) and the regression gate run the full Gradle build locally, which lengthens
-  phase execution and needs a running Docker engine.
-- Each gate also runs Qodana, which takes a few minutes more, needs the Qodana image and downloads the pinned plugin
-  when it is not cached.
-- Every gate executes the command service's integration suite, even when nothing it tests changed, which costs about
-  35 seconds per gate.
-- A gate after a wave that changes an input of the build-logic TestKit suite runs the suite, about 204 seconds more for
-  the Gradle part. Every other gate replays it, up to date or from the build cache, at no measurable cost: over two
-  samples the replay added between no measurable time and 28 seconds, within the noise of a machine shared with other
-  agents. The gate now also covers CI's `functional-test` job.
 - A codebase map costs several times more than with the shipped defaults, it is regenerated at the start of every phase,
-  so the cost recurs once per phase, and a GSD update review must check that the mapper's effort override survives.
-  Every mapper spawn loads the `write-codebase-map` skill.
+  so the cost recurs once per phase, and the mapper's effort override has to survive every GSD update. Every mapper
+  spawn loads the `write-codebase-map` skill.
 - Plan checks cost more per run, in every phase plan and every quick task, because the checker runs on `sonnet`.
 - `runtime` and `resolve_model_ids` no longer depend on the machine that runs GSD. The other keys GSD merges from
   `~/.gsd/defaults.json` still do, and only doctor's warning shows them.
-- Every `/gsd-review` and convergence run sends planning artifacts to OpenAI and needs the Codex CLI on `PATH` with a
-  ChatGPT login. Doctor warns when the CLI is missing.
-- REVIEWS.md records the model with its effort suffix.
-- A Bash call may run 30 minutes.
-- Keeping Codex away from `.env` rests on the model following `AGENTS.md`.
 
 ## More Information
 
 - Updated on 2026-12-16 (recorded by quick task 261216-anp): the decision that knowledge is reconciled before a phase
   ships moved, with its rejected options, consequences and revisit trigger, to
   [ADR-0032](0032-knowledge-reconciliation-before-a-phase-ships.md), because it pins no key of `.planning/config.json`
-  (ADR-0029, rule 1). The Codex decision cites
-  `docs/tooling.md`, section "Reviews", for the setup of the CLI instead of restating it (ADR-0029, rule 2). No decision
-  that stays here changed.
+  (ADR-0029, rule 1). No decision that stays here changed.
 - Updated on 2026-12-17 (recorded by quick task 261217-kf6): the `agent_skills` decision now names the addition of
   `writing-for-readers` for the executor and the doc writer, which the author made on 2026-12-12 and which
   `.planning/config.json` and `governance/gsd-config-policy.json` have held since quick batch 261212-hgf. The list stays
@@ -562,14 +317,8 @@ Why: an independent model family should review the plans in `/gsd-review --phase
 - Updated on 2026-12-18 (recorded by quick task 261217-key): the author decided on 2026-12-17 that the codebase map is
   regenerated at the start of every phase, which replaced the earlier cadence statement of the mapper decision. The
   mapper loads the project's `codebase-map-citations` skill through `agent_skills`, so a regenerated document keeps its
-  citations and the lines routed by hand, and options 34 to 36 record what the author weighed. No other decision
+  citations and the lines routed by hand, and options 9 to 11 record what the author weighed. No other decision
   changed.
-- Updated on 2026-12-19 (recorded by quick task 261219-bp9): the root `AGENTS.md` gained a pointer to the review
-  questions of ADR-0029, so that Codex meets them in every review, because Codex never reads `.claude/CLAUDE.md`. No
-  decision of this ADR changed.
-- Updated on 2026-12-19 (recorded by quick task 261219-gtk): the second-opinion command moved from the Reviews section
-  of `docs/tooling.md` to the project skill `independent-reviews`, as ADR-0048 decides; the setup of the CLI stays on
-  the page. No decision changed.
 - Updated on 2026-12-19 (recorded by quick task 261219-gtm): the steps of a configuration change moved to the
   orchestrate GSD skill, because an ADR holds the decision and a skill the procedure that carries it out (ADR-0048).
   They were the numbered steps of a deliberate change, the rule for keys recorded later and the sync step of the agent
@@ -578,18 +327,13 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   policy, and both files are governed paths. No decision changed.
 - Updated on 2026-12-20 (recorded by quick task 261220-ovo): Claude Code proposed on 2026-12-19, and the author approved
   the same day, that the plan checker runs on `sonnet` through `model_overrides`, which the new decision "the plan
-  checker runs on sonnet" records with options 37 and 38, the consequence about the cost of the checks and the revisit
-  trigger "The plan checker". On 2026-12-20 `resolve-model` for `gsd-plan-checker` returned `haiku` before the change and
-  `sonnet` after it, and the decision about the runtime and the model-ID mode now says that its own `resolve-model`
+  checker runs on sonnet" records with options 12 and 13, the consequence about the cost of the checks and the revisit
+  trigger "The plan checker". On 2026-12-20 `resolve-model` for `gsd-plan-checker` returned `haiku` before the change
+  and `sonnet` after it, and the decision about the runtime and the model-ID mode now says that its own `resolve-model`
   results are those of 2026-11-30. No other decision changed.
 - Updated on 2026-12-21 (recorded by quick task 261221-f3l): the verification skill of the executor and the code fixer
   is named `verify-before-commit`, after the author renamed it from `verify-touched-modules` on 2026-12-20 (ADR-0043).
   `.planning/config.json` and `governance/gsd-config-policy.json` name its new directory. No decision changed.
-- Updated on 2026-12-21 (recorded by quick task 261221-hto): the Codex decision names the keys under `review` but no
-  longer their values, which `.planning/config.json` holds and `governance/gsd-config-policy.json` pins, so no other
-  text restates them (ADR-0029, rule 2). The limit that the Codex CLI sets on the input of a turn moved here from
-  `docs/tooling.md`, section "Reviews", which now cites this decision for the limits of the lane. No decision
-  changed.
 - Updated on 2026-12-21 (recorded by quick task 261221-tz3): the `agent_skills` decision now owns the rule that every
   tracked skill is mapped in its table or listed in `governance/unmapped-skills.txt`, and the `skill-mapping` step of
   `scripts/lint.sh` checks it. The author's mapping review of the same day added the `gsd-debugger` row, and the reason
@@ -601,6 +345,16 @@ Why: an independent model family should review the plans in `/gsd-review --phase
 - Updated on 2026-12-22 (recorded by quick task 261222-d53): the debugger also loads the project's
   `triage-ci-failures` skill, which took the triage of a failed CI run out of the `orchestrate-gsd` skill (ADR-0043).
   `.planning/config.json` and `governance/gsd-config-policy.json` name it. No other decision changed.
+- Updated on 2026-12-29 (quick task 261229-o5l): no decision changed. Two decisions that this ADR also held moved to
+  records of their own, with their rejected options, consequences, notes and revisit triggers, because they do not
+  change with the wiring of the agents (ADR-0029, rule 1). Each new record supersedes its part of this ADR:
+  - the execute-phase gates, to [ADR-0054](0054-gsd-execute-phase-gates-run-gradle-and-qodana.md);
+  - the cross-AI reviewer, to [ADR-0055](0055-codex-as-the-default-cross-ai-reviewer.md).
+
+  The pin of the whole file stays, because it is what makes every change of the wiring a reviewed one. The title names
+  the decisions that stay, and the options are numbered anew. The commits of the vendored and plugin skills are named by
+  the file that pins them (ADR-0029, rule 2), and the steps of the GSD update review left the text, because the project
+  skill `update-dependencies` holds them (ADR-0048).
 
 ### When to revisit
 
@@ -609,32 +363,14 @@ Why: an independent model family should review the plans in `/gsd-review --phase
   maintainer or external contributors arrive (as in [ADR-0003](0003-governance-gate-trust-boundary.md)).
 - The whole-file pin: revisit when transient keys keep failing the check. Decide then, as a policy change,
   whether to ignore them.
-- Gate commands: revisit when a gate run approaches the 2700-second limit, when GSD gains a separate gate key for
-  Qodana, when a gate times out, when CI's `build` or `integration-test` job changes the tasks it runs,
-  when the build-logic TestKit suite proves flaky in a gate or slows waves noticeably (it joined the gate on
-  2026-12-02, quick task 261202-eop), when another module gets its own Axon Server integration suite (add its path to
-  the gate command, the policy and both CI jobs of [ADR-0010](0010-test-levels-as-jvm-test-suites.md)), when a
-  component or unit test proves flaky, when a gate replays a cached pass of a test that is later found flaky, when a
-  GSD release offers its own way to bypass the cache in gates, when a GSD update changes how the gates or `config-set`
-  handle these keys (check this during the GSD update review of the `update-dependencies` skill), or when the
-  author starts using `--auto` or `--chain`, which flips the pinned `workflow._auto_chain_active` flag.
 - The verification skill: revisit when a GSD release adds a verification-command key or a Kotlin check for the code
   fixer, and when the repository-local plugin of AIDEV-02 lands in Phase 8, which takes the skill over (ADR-0043).
 - Explicit runtime and model-ID keys: revisit when the project runs GSD on a second runtime, when a GSD release changes
-  the default of `resolve_model_ids` or the keys it merges from `~/.gsd/defaults.json` (check this during the GSD update
-  review of the `update-dependencies` skill), or when a key this file leaves unset turns out to be inherited
-  from a machine's defaults. Decide then, as a policy change, whether to set it too.
+  the default of `resolve_model_ids` or the keys it merges from `~/.gsd/defaults.json`, or when a key this file leaves
+  unset turns out to be inherited from a machine's defaults. Decide then, as a policy change, whether to set it too.
 - The codebase mapper: revisit when a GSD release changes the mapper's default model or effort, when `effort sync`
   stops reaching the agent file, when a map at `high` still infers instead of reading, when the cost of a full map per
   phase becomes a problem, when a remap still brings back copies of owned rules although the mappers load the skill, or
   when GSD offers its own way to instruct the mappers or to regenerate a document from its committed version.
 - The plan checker: revisit when a GSD release changes the checker's default model or effort under `adaptive`, when its
-  findings on `sonnet` are still mostly wrong (then weigh option 38), or when the cost of the checks becomes a problem.
-- The default reviewer: revisit when a newer Codex model is available (change `models.codex` and read its
-  `context_window` again), when Codex adds a dedicated effort option or drops `-c`, when a GSD release changes the
-  Codex lane (default effort, window, timeout or arguments; check this during the GSD update review of the
-  `update-dependencies` skill), when GSD gains a project-level language or instruction key for
-  reviewer prompts (then the English rule of `AGENTS.md` may go), when a Codex release adds a per-file read deny to its
-  sandbox or configuration (then enforce the `.env` rule there), when Claude Code raises its default Bash cap, when a
-  second maintainer prefers another reviewer, and when a GSD install for the Codex runtime would write its own
-  `AGENTS.md`.
+  findings on `sonnet` are still mostly wrong (then weigh option 13), or when the cost of the checks becomes a problem.

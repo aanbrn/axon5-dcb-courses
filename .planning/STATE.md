@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-29T13:09:24.000Z"
+last_updated: "2026-12-29T13:10:15.000Z"
 last_activity: 2026-12-29
-last_activity_desc: "Completed quick task 261229-o5h: Rename SubscriptionId to SubscriptionKey and move the resolver tests into their slices"
-state_head: e40061ffa275c7a3b4cfcc45f682211ce0162007
+last_activity_desc: "Completed quick task 261229-o5l: Split ADR-0004 into agent wiring, gates and review tooling"
+state_head: 88d32f908356c87f748e70668f6a6deab2f6e991
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-29 - Completed quick task 261229-o5h: Rename SubscriptionId to SubscriptionKey and move the resolver tests into their slices
+Last activity: 2026-12-29 - Completed quick task 261229-o5l: Split ADR-0004 into agent wiring, gates and review tooling
 
 Progress: [██░░░░░░░░] 23%
 
@@ -189,7 +189,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Rename the file of ADR-0011 to its title — [todo file](.planning/todos/pending/2026-12-20-rename-the-file-of-adr-0011-to-its-title.md)
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
 - [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
-- [2026-12-20] [docs] Split ADR-0004 into agent wiring, gates and review tooling — [todo file](.planning/todos/pending/2026-12-20-split-adr-0004-into-agent-wiring-gates-and-review-tooling.md)
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
 - [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
 - [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
@@ -640,6 +639,7 @@ Recent decisions affecting current work:
 | 261229-kng | Split ADR-0018 by decision: the settings schema is ADR-0051, the RejectionCode class ADR-0052 and the bounded image pull ADR-0053 | 2026-12-29 | 410bf89f | [261229-kng-split-adr-0018-by-decision-with-the-sett](./quick/261229-kng-split-adr-0018-by-decision-with-the-sett/) |
 | 261229-knc | Name the Kotlin JVM convention courses.kotlin-jvm, give the detekt gates and checkTestFixtures one owner each and guard the copied detekt wiring with a test | 2026-12-29 | 3c761642 | [261229-knc-rename-courses-kotlin-library-to-courses](./quick/261229-knc-rename-courses-kotlin-library-to-courses/) |
 | 261229-kne | Give the line width, the typos and Vale commands and the list of formatted files one owner each, with a guarded copy of the width in .editorconfig | 2026-12-29 | 97f7c3b3 | [261229-kne-give-the-line-width-and-the-typos-and-va](./quick/261229-kne-give-the-line-width-and-the-typos-and-va/) |
+| 261229-o5l | Split ADR-0004 by decision: the agent wiring stays, the execute-phase gates are ADR-0054 and Codex as the default reviewer is ADR-0055 | 2026-12-29 | 88d32f90 | [261229-o5l-split-adr-0004-into-agent-wiring-gates-a](./quick/261229-o5l-split-adr-0004-into-agent-wiring-gates-a/) |
 | 261229-o5h | The key of the subscribe slice is SubscriptionKey like the other composite keys, and the cases of each key resolver stand in the test class of their slice | 2026-12-29 | e40061ff | [261229-o5h-rename-subscriptionid-to-subscriptionkey](./quick/261229-o5h-rename-subscriptionid-to-subscriptionkey/) |
 
 ## Deferred Items

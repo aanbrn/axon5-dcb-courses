@@ -427,9 +427,12 @@ in the root package.
 - Files: `scripts/qodana.sh` (named functions), a new lint step or build-logic task, `config/json-schemas/claude-code-settings.properties`.
   Depends on F1. Size M+S. Label. Qodana if build-logic. ~0.7M.
 
-**F3. Quick: Split ADR-0004 into agent wiring, gates and review tooling** — ADR-0004 and new records, every `ADR-0004`
-citation (orchestrate-gsd, the C8 skills, config policy notes), update-review steps into `update-dependencies`.
-Depends on C3 (Codex owner), C8, A1. Size L. ~0.9M.
+**F3. Quick: Split ADR-0004 into agent wiring, gates and review tooling** — done on 2026-12-29: quick task
+261229-o5l
+
+- ADR-0004 and new records, every `ADR-0004` citation (orchestrate-gsd, the C8 skills, config policy notes),
+  update-review steps into `update-dependencies`.
+- Depends on C3 (Codex owner), C8, A1. Size L. ~0.9M.
 
 **F4. Quick: Split the tag and entity workarounds out of ADR-0007** — new ADR tied to UP-0004/UP-0005. Depends on F3
 (ADR numbers). Size M. ~0.6M.
