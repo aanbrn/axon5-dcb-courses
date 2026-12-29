@@ -48,8 +48,8 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 **Hand-maintained functional-test lane lists:**
 - Issue: The TestKit lanes are balanced by a hard-coded list of class names, which was derived from CI runs 271 to 281.
-- Files: `build-logic/build.gradle.kts:190-269` (`functionalTestLaneClasses`, `functionalTestLaneTasks`)
-- Impact: Lane 4 runs every unlisted class, so no test is skipped. The balance still drifts silently, because every new class lands in lane 4. A renamed or deleted class leaves a dead entry: the `check(...)` at line 231 rejects only duplicates, and nothing flags a listed name that matches no class.
+- Files: `build-logic/build.gradle.kts:396-458` (`functionalTestLaneClasses`, `functionalTestLaneTasks`)
+- Impact: Lane 4 runs every unlisted class, so no test is skipped. The balance still drifts silently, because every new class lands in lane 4. A renamed or deleted class leaves a dead entry: the `check(...)` at line 429 rejects only duplicates, and nothing flags a listed name that matches no class.
 - Fix approach: Add a check that every listed name resolves to a compiled class in the `functionalTest` output. Rebalance when the windows in the `functional-test-results` artifact diverge (ADR-0010).
 
 **Empty `contracts-queries` module:**
@@ -190,7 +190,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Safe modification: Add every new command to `STATE_CHANGING_COMMANDS` and keep its result shape. `StateChangingCommandsTest` fails when a contracts command is missing from the list. `CommandContractArchitectureTest` fails when a `*Result` type is not a sealed interface of one `data object` and one `data class Rejected` that implements `Rejection`, but it does not count the parameters of `Rejected`, so keep the code as the only one yourself.
 
 **CI guards gates by task name:**
-- Files: `.github/workflows/ci.yml:90-104`, `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:64-75,180`, `build-logic/src/main/kotlin/courses.licences.gradle.kts:25-34`
+- Files: `.github/workflows/ci.yml:90-105`, `build-logic/src/main/kotlin/courses.detekt.gradle.kts:79-85,171`, `build-logic/src/main/kotlin/courses.test-suites.gradle.kts:139-171`, `build-logic/src/main/kotlin/courses.licences.gradle.kts:25-34`
 - Why fragile: CI names `checkDependencyLicences checkStaleSuppressions checkTestFixtures` on the command line, so that a lost gate fails with task-not-found. When no project has a task by the exact name, Gradle falls back to camel-case abbreviation matching. `checkStaleSuppressions` is a prefix of the per-source-set tasks `checkStaleSuppressions$suffix`. If the aggregate task disappeared, the name would be ambiguous, not missing. If exactly one per-source-set task remained, Gradle would silently run it alone. The guard also catches only a gate that is gone from every module. A gate removed from a single module goes unnoticed.
 - Safe modification: Add a root task that fails when any Kotlin module lacks one of the three gates. Alternatively, rename the per-source-set tasks so that their names do not extend the aggregate's name. Then correct the `ci.yml` comment, which promises task-not-found.
 - Test coverage: No test asserts that every Kotlin module registers the three gates.
@@ -286,8 +286,8 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 **Gates present in every module:**
 - What's not tested: That every Kotlin module registers `checkTestFixtures`, `checkStaleSuppressions` and `checkDependencyLicences`.
-- Files: `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts`, `build-logic/src/main/kotlin/courses.licences.gradle.kts`, `.github/workflows/ci.yml:90-104`
-- Risk: A module that stops applying the convention silently loses all three gates.
+- Files: `build-logic/src/main/kotlin/courses.detekt.gradle.kts`, `build-logic/src/main/kotlin/courses.test-suites.gradle.kts`, `build-logic/src/main/kotlin/courses.licences.gradle.kts`, `.github/workflows/ci.yml:90-105`
+- Risk: A module that stops applying the conventions silently loses all three gates, and one that applies `courses.kotlin-jvm` without `courses.test-suites` silently lacks `checkTestFixtures`.
 - Priority: Medium
 
 **Retries dropped after the shutdown timeout:**

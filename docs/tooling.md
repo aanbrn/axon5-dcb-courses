@@ -130,7 +130,7 @@ NO-SOURCE. To run detekt alone, name the compilation tasks, for example `./gradl
 is `config/detekt/detekt.yml`, with no baseline.
 
 detekt analyses each module compilation at the Kotlin language and API version that its compiler uses:
-`courses.kotlin-library` hands those versions to the type-resolved task, because the detekt Gradle plugin hands detekt
+`courses.detekt` hands those versions to the type-resolved task, because the detekt Gradle plugin hands detekt
 none when the compile task sets none ([UP-0035](upstream/0035-detekt-plugin-default-language-version.md)).
 [ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#the-kotlin-version-of-the-analysis) decides it and
 says why a Kotlin minor upgrade waits for a detekt release.
@@ -173,12 +173,12 @@ information would lose, so the scripts keep type-resolved analysis, in the task 
 the classpath and the language version of `detektMain` and is part of `check`. It is the one detekt task of the
 repository outside the compiler-error gate. `detektMain` analyses only the `.kt` files of `src/main/kotlin`, and with
 `detektTest` and `detektFunctionalTest` it has the gate, so a compiler error there fails the build. A build script cannot
-load classes of the build it configures, so `build-logic/build.gradle.kts` holds a verbatim copy of the gate class,
-between the lines `// region DetektCompilerErrorGate` and `// endregion`, and a functional test in
-`QualityGatesFunctionalTest` fails `:build-logic:check` when the copy differs from `DetektCompilerErrorGate.kt`; the
-script is an input of the functional-test tasks, so a change of the copy alone reruns that test. How the `.kt` sources
-pass an anonymous function where a Gradle `Action` takes a lambda, and why, is in
-[ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#rules-that-repeat-compiler-warnings) and
+load classes of the build it configures or apply its plugins, so `build-logic/build.gradle.kts` holds verbatim copies of
+two regions: `DetektCompilerErrorGate`, the gate class, and `DetektWiring`, the part of `courses.detekt` that sets the
+shared rule set and puts the type-resolved tasks into `check`. `QualityGatesFunctionalTest` fails `:build-logic:check`
+when a copy differs from its original; the script is an input of the functional-test tasks, so a change of a copy alone
+reruns that test. How the `.kt` sources pass an anonymous function where a Gradle `Action` takes a lambda, and why, is
+in [ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#rules-that-repeat-compiler-warnings) and
 [UP-0016](upstream/0016-detekt-compiler-plugins.md). To list the compiler errors of the scripts, set `debug.set(true)`
 on `detektPrecompiledScripts` in `build-logic/build.gradle.kts` in a scratch copy and run
 `./gradlew :build-logic:detektPrecompiledScripts --rerun`: every listed error must sit in a `*.gradle.kts` file. The
@@ -248,14 +248,14 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule).
 - The settings schema: `JsonSchemaCompliance` validates `.claude/settings.json` against the schema that its `$schema`
   names, and that is the relative path `../config/json-schemas/claude-code-settings.json`, a byte for byte copy of the
-  SchemaStore file ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#pinned-claude-code-settings-schema)).
+  SchemaStore file ([ADR-0051](adr/0051-vendored-claude-code-settings-schema.md)).
   `config/json-schemas/claude-code-settings.properties` pins the commit and the SHA-256. Before Docker starts,
   `scripts/qodana.sh` refuses a copy that differs from the pin, a pin whose source is not a SchemaStore URL at a full
   commit, a symbolic link in place of a regular file, and any other `$schema`. `scripts/test-qodana.sh` proves each
   refusal. IntelliJ IDEA resolves a relative `$schema` against the file, so the IDE needs no configuration.
-- Updating the settings schema: no Renovate manager tracks the copy (ADR-0018 gives the reasons). When Qodana reports a
+- Updating the settings schema: no Renovate manager tracks the copy (ADR-0051 gives the reasons). When Qodana reports a
   `JsonSchemaCompliance` problem on a field of `.claude/settings.json` that Claude Code accepts, the copy is behind, and
-  the update, never an exclusion, is the fix (ADR-0018). To update it, ask Claude Code to update the settings schema.
+  the update, never an exclusion, is the fix (ADR-0051). To update it, ask Claude Code to update the settings schema.
   The update-dependencies skill holds the steps and when to check. Claude Code shows you the upstream change, and you
   approve the change in the pull request and add the `governance-approved` label.
 - Updating the image: when Renovate proposes a new year.minor, update IntelliJ IDEA in the same pull request and keep
@@ -300,7 +300,7 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   emptied before every run, because a warm one made Qodana skip the Gradle sync), `plugins/` (the
   checksum-verified plugin zip) and `results/`. On colima the work directory must be under `$HOME`.
   The launcher pulls the image itself before the analysis, with a time limit for each attempt and one retry
-  ([Bounded image pull](adr/0018-qodana-profile-and-axon-framework-plugin.md#bounded-image-pull)). When a first pull on
+  ([ADR-0053](adr/0053-bounded-pull-of-the-qodana-image.md)). When a first pull on
   a slow connection needs longer, set `QODANA_PULL_TIMEOUT_SECONDS` to the seconds one attempt may take.
 
 ## Lint
@@ -781,7 +781,7 @@ clone. A skill whose verdict reads "approved (vendored ...)" is copied at a pinn
 | Spring Boot    | Community Spring skills                                                                   | Several listings, none vetted.                                                                                                                                                                                                                                                                                              | Reject (unvetted)                                                           | none   |
 | Playwright     | `microsoft/playwright-cli` skills                                                         | Official, Apache-2.0. The Playwright MCP server already covers browser checks.                                                                                                                                                                                                                                              | Defer to the UI phases                                                      | 6 to 7 |
 | React/shadcn   | `shadcn-ui/ui` skill                                                                      | MIT. Reviewed by metadata only.                                                                                                                                                                                                                                                                                             | Defer to the frontend phase                                                 | 5      |
-| FSD            | `feature-sliced/skills`                                                                   | The repository declares no licence, so reuse terms are unclear.                                                                                                                                                                                                                                                             | Defer to the frontend phase (licence unclear)                               | 5      |
+| FSD            | `feature-sliced/skills`                                                                   | Official Feature-Sliced Design organisation, MIT since 2026-12-27. Not read in full yet.                                                                                                                                                                                                                                    | Defer to the frontend phase                                                 | 5      |
 | GitHub Actions | `trailofbits/skills`, skill `agentic-actions-auditor`                                     | CC-BY-SA-4.0. Targets workflows that invoke AI agents, and this repository has none. zizmor and actionlint already gate CI.                                                                                                                                                                                                 | Reject (no benefit)                                                         | none   |
 | GitHub Actions | zizmor wrappers (`Seldaek/zizmorify`, the harden-github-actions skill of `alexop-skills`) | They duplicate zizmor, which CI already runs.                                                                                                                                                                                                                                                                               | Reject (duplicate)                                                          | none   |
 | Paketo         | none                                                                                      | No skill found for Cloud Native Buildpacks or Paketo.                                                                                                                                                                                                                                                                       | None found                                                                  | none   |

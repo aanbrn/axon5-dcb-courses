@@ -19,11 +19,9 @@ interface Rejection {
  *
  * A code never changes meaning once it has been released, because API clients and decision records match on it.
  *
- * It is a regular immutable class, not a value class, on purpose. Kotlin compiles every constructor that takes a value
- * class to a private constructor with a mangled signature, and the result types of the commands (`Rejected(code)`) take
- * a code, so the `SameParameterValue` inspection of the Qodana gate judges their public constructors as private and
- * reports the shared result shape of D-17. Equality is by [value], and [toString] returns [value], which the JSON form
- * depends on.
+ * It is a regular immutable class, not a value class, because the Qodana gate reported public `Rejected(code)`
+ * constructors of command results while it was one (ADR-0052). Equality is by [value], and [toString] returns [value],
+ * which the JSON form depends on.
  *
  * @property value the code text
  * @throws IllegalArgumentException if [value] is not lower-case kebab-case

@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-29T06:29:53.000Z"
+last_updated: "2026-12-29T10:20:10.000Z"
 last_activity: 2026-12-29
-last_activity_desc: "Completed quick task 261229-ap7: Bring the upstream records and the Axoniq skill up to date with what is published and merged on 2026-12-29"
-state_head: e9dd40694f0d7c99b0f7fe26bbfded14f70c6916
+last_activity_desc: "Completed quick task 261229-knc: Rename courses.kotlin-library to courses.kotlin-jvm"
+state_head: 3c7616420a8f0dfeadb3bd3b0b6b1ea27dce01f1
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-29 - Completed quick task 261229-ap7: Bring the upstream records and the Axoniq skill up to date with what is published and merged on 2026-12-29
+Last activity: 2026-12-29 - Completed quick task 261229-knc: Rename courses.kotlin-library to courses.kotlin-jvm
 
 Progress: [██░░░░░░░░] 23%
 
@@ -166,7 +166,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
 - [2026-12-20] [ci] Give the list of mise config locations one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-list-of-mise-config-locations-one-owner.md)
 - [2026-12-20] [ci] Give the typos and Vale invocations and the format glob one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-typos-and-vale-invocations-and-the-format-glob-one.md)
-- [2026-12-20] [tooling] Guard the detekt wiring that build-logic/build.gradle.kts copies — [todo file](.planning/todos/pending/2026-12-20-guard-the-detekt-wiring-that-build-logic-build-gradle-kts-co.md)
 - [2026-12-20] [docs] Link the generated catalogues from the Event Model pages — [todo file](.planning/todos/pending/2026-12-20-link-the-generated-catalogues-from-the-event-model-pages.md)
 - [2026-12-20] [docs] Make ADR-0029 Confirmation the only text of the review trigger — [todo file](.planning/todos/pending/2026-12-20-make-adr-0029-confirmation-the-only-text-of-the-review-trigg.md)
 - [2026-12-20] [ci] Make ADR-0046 the one owner of the seven-day cooldown — [todo file](.planning/todos/pending/2026-12-20-make-adr-0046-the-one-owner-of-the-seven-day-cooldown.md)
@@ -186,7 +185,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [planning] Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR — [todo file](.planning/todos/pending/2026-12-20-reduce-the-key-decision-rows-of-planning-project-md-to-decis.md)
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
-- [2026-12-20] [tooling] Rename courses.kotlin-library to courses.kotlin-jvm and move its gates out — [todo file](.planning/todos/pending/2026-12-20-rename-courses-kotlin-library-to-courses-kotlin-jvm-and-move.md)
 - [2026-12-20] [docs] Rename docs/performance.md to docs/build-performance.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-performance-md-to-docs-build-performance-md.md)
 - [2026-12-20] [docs] Rename docs/quick-start.md to docs/local-runtime.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-quick-start-md-to-docs-local-runtime-md.md)
 - [2026-12-20] [tooling] Rename Doctor.kt to TestcontainersProbe.kt — [todo file](.planning/todos/pending/2026-12-20-rename-doctor-kt-to-testcontainersprobe-kt.md)
@@ -196,7 +194,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
 - [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
 - [2026-12-20] [docs] Split ADR-0004 into agent wiring, gates and review tooling — [todo file](.planning/todos/pending/2026-12-20-split-adr-0004-into-agent-wiring-gates-and-review-tooling.md)
-- [2026-12-20] [docs] Split ADR-0018 by decision, the settings schema into its own record — [todo file](.planning/todos/pending/2026-12-20-split-adr-0018-by-decision-the-settings-schema-into-its-own.md)
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
 - [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
 - [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
@@ -643,6 +640,9 @@ Recent decisions affecting current work:
 | 261229-asq | Name the subscribe and unsubscribe results, rejection tables and slice packages after their commands | 2026-12-29 | 279191e7 | [261229-asq-name-the-subscribe-and-unsubscribe-resul](./quick/261229-asq-name-the-subscribe-and-unsubscribe-resul/) |
 | 261229-ass | Make the shell tests pass under macOS bash 3.2 and Homebrew bash 5.3 | 2026-12-29 | c468f6c6 | [261229-ass-make-the-shell-tests-pass-under-homebrew](./quick/261229-ass-make-the-shell-tests-pass-under-homebrew/) |
 | 261229-ap7 | Bring the upstream records and the Axoniq skill up to date with what is published and merged on 2026-12-29 | 2026-12-29 | e9dd4069 | [261229-ap7-bring-the-upstream-records-and-the-axoni](./quick/261229-ap7-bring-the-upstream-records-and-the-axoni/) |
+| 417 | Record the MIT licence of the Feature-Sliced Design skill and its adoption with the frontend phase | 2026-12-29 | 4855efae | — |
+| 261229-kng | Split ADR-0018 by decision: the settings schema is ADR-0051, the RejectionCode class ADR-0052 and the bounded image pull ADR-0053 | 2026-12-29 | 410bf89f | [261229-kng-split-adr-0018-by-decision-with-the-sett](./quick/261229-kng-split-adr-0018-by-decision-with-the-sett/) |
+| 261229-knc | Name the Kotlin JVM convention courses.kotlin-jvm, give the detekt gates and checkTestFixtures one owner each and guard the copied detekt wiring with a test | 2026-12-29 | 3c761642 | [261229-knc-rename-courses-kotlin-library-to-courses](./quick/261229-knc-rename-courses-kotlin-library-to-courses/) |
 
 ## Deferred Items
 

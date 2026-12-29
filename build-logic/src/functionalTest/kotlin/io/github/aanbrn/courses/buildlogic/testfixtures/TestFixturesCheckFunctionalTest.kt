@@ -106,7 +106,7 @@ class TestFixturesCheckFunctionalTest {
     private fun consumerScript(declaration: String): String =
         """
         ${GradleFixture.HEADER}
-        plugins { id("courses.kotlin-library") }
+        plugins { id("courses.test-suites") }
 
         dependencies {
             ${declaration.replace("\n", "\n    ")}

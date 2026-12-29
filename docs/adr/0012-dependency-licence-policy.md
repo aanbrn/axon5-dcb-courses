@@ -44,7 +44,7 @@ configuration cache and isolated projects when applied per module, and the own c
 lenient. The jk1 report plugin stays the documented fallback and was not needed.
 
 - **Per module, not aggregated.** `courses.licences` applies `org.cyclonedx.bom` in each Kotlin module through
-  `courses.kotlin-library`, never from the root project or `allprojects`. A root task cannot read the outputs of other
+  `courses.kotlin-jvm`, never from the root project or `allprojects`. A root task cannot read the outputs of other
   projects under isolated projects, so aggregating at the root was rejected. Each module writes
   `build/licences/bom.json` from its runtime classpaths only (the compiler, analysis and documentation classpaths are not
   part of the product), and `checkDependencyLicences` runs from `check` in every module.

@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: MIT
-plugins { id("courses.kotlin-library") }
+plugins {
+    // No tests yet. The module takes this convention for `checkTestFixtures`, which every Kotlin module gets from it.
+    id("courses.test-suites")
+}
 
 dependencies {
     // The probe reaches Docker through the Testcontainers library itself, the way every test does, so it shares the

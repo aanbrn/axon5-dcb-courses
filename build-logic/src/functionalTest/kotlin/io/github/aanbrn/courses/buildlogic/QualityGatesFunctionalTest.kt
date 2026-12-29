@@ -11,36 +11,39 @@ import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
-private const val GATE_REGION = "region DetektCompilerErrorGate"
+private const val GATE_REGION = "DetektCompilerErrorGate"
 private const val GATE_SOURCE = "src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/DetektCompilerErrorGate.kt"
+private const val WIRING_REGION = "DetektWiring"
+private const val WIRING_SOURCE = "src/main/kotlin/courses.detekt.gradle.kts"
 private const val BUILD_SCRIPT = "build.gradle.kts"
 
 /** The packages that Gradle Kotlin scripts import by default and that the gate class uses. */
 private val GRADLE_DEFAULT_IMPORT_PACKAGES = setOf("org.gradle.api", "org.gradle.api.logging", "org.gradle.api.tasks")
 
+/** The directory of build-logic, whose build script holds the copies that the tests below compare. */
+private val buildLogic: Path =
+    Path.of(checkNotNull(System.getProperty("buildLogic")) { "System property 'buildLogic' is not set" })
+
 /**
- * The code of the region `DetektCompilerErrorGate` of [file], without blank lines and comments, trimmed.
+ * The lines of the region [name] of [file], a path relative to build-logic, without the blank ones, which ktfmt sets by
+ * the declaration around a region. Comments stay, because a comment can switch code off in one copy alone.
  *
  * Fails with a message that names [file] when the region is missing, appears more than once or has no end.
  */
-private fun gateRegion(file: Path): List<String> {
-    val lines = Files.readAllLines(file)
-    val starts = lines.indices.filter { lines[it].trim() == "// $GATE_REGION" }
-    check(starts.size == 1) { "$file must hold exactly one line '// $GATE_REGION', but holds ${starts.size}." }
+private fun region(name: String, file: String): List<String> {
+    val lines = Files.readAllLines(buildLogic.resolve(file))
+    val starts = lines.indices.filter { lines[it].trim() == "// region $name" }
+    check(starts.size == 1) { "$file must hold exactly one line '// region $name', but holds ${starts.size}." }
     val end = lines.indices.firstOrNull { it > starts.single() && lines[it].trim() == "// endregion" }
-    checkNotNull(end) { "The region $GATE_REGION of $file has no '// endregion' line." }
-    return lines
-        .subList(starts.single() + 1, end)
-        .map { it.trim() }
-        .filter { it.isNotEmpty() && !it.startsWith("//") && !it.startsWith("/*") && !it.startsWith("*") }
+    checkNotNull(end) { "The region $name of $file has no '// endregion' line." }
+    return lines.subList(starts.single() + 1, end).filter { it.isNotBlank() }
 }
 
-/** The text of [file] without the lines of its region `DetektCompilerErrorGate`. */
-private fun textOutsideRegion(file: Path): String {
-    val lines = Files.readAllLines(file)
-    val start = lines.indexOfFirst { it.trim() == "// $GATE_REGION" }
-    val end = lines.indexOfFirst { it.trim() == "// endregion" }
-    return (lines.take(start) + lines.drop(end + 1)).joinToString("\n")
+/** Fails when the copy of the region [name] in the build script of build-logic differs from the one in [source]. */
+private fun requireVerbatimCopy(name: String, source: String) {
+    withClue("The region $name of $BUILD_SCRIPT differs from the one in $source; change both together.") {
+        region(name, BUILD_SCRIPT) shouldBe region(name, source)
+    }
 }
 
 /** Proves each quality gate fails the build on a violation instead of passing silently. */
@@ -77,7 +80,7 @@ class QualityGatesFunctionalTest {
             "lib/build.gradle.kts",
             """
                 ${GradleFixture.HEADER}
-                plugins { id("courses.kotlin-library") }
+                plugins { id("courses.kotlin-jvm") }
 
                 tasks.named<SourceTask>("detektMain") { source("src/detektOnly/kotlin") }
 
@@ -105,30 +108,23 @@ class QualityGatesFunctionalTest {
 
     @Test
     fun `build-logic's own detekt gate is the convention's gate`() {
-        val buildLogic =
-            Path.of(checkNotNull(System.getProperty("buildLogic")) { "System property 'buildLogic' is not set" })
-        val original = buildLogic.resolve(GATE_SOURCE)
-        val script = buildLogic.resolve(BUILD_SCRIPT)
+        requireVerbatimCopy(GATE_REGION, GATE_SOURCE)
 
-        val originalRegion = gateRegion(original)
-        val scriptRegion = gateRegion(script)
-
-        withClue(
-            "The region $GATE_REGION of $BUILD_SCRIPT differs from the one in $GATE_SOURCE; change both together.",
-        ) {
-            scriptRegion shouldBe originalRegion
-        }
-        withClue("$BUILD_SCRIPT must attach the gate to the detekt tasks of build-logic outside the region.") {
-            textOutsideRegion(script) shouldContain "DetektCompilerErrorGate.attachTo("
-        }
         // The copy has no imports of its own, so it may name only what a Gradle Kotlin script imports by default.
         val imports =
-            Files.readAllLines(original).filter { it.startsWith("import ") }.map { it.removePrefix("import ") }
+            Files.readAllLines(buildLogic.resolve(GATE_SOURCE))
+                .filter { it.startsWith("import ") }
+                .map { it.removePrefix("import ") }
         withClue(
             "$GATE_SOURCE may import only default imports of Gradle Kotlin scripts, or the copy would not compile.",
         ) {
             imports.filterNot { it.substringBeforeLast('.') in GRADLE_DEFAULT_IMPORT_PACKAGES } shouldBe emptyList()
         }
+    }
+
+    @Test
+    fun `build-logic's own detekt wiring is the convention's wiring`() {
+        requireVerbatimCopy(WIRING_REGION, WIRING_SOURCE)
     }
 
     @Test
