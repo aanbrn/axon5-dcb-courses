@@ -35,7 +35,7 @@ archunit = "1.5.1"
 # tooling/doctor for Testcontainers, and RenderDiagrams for the documentation diagrams.
 image-axonserver = "docker.axoniq.io/axoniq/axonserver:2026.1.9-nonroot@sha256:efe34067df5d9c0b205cf58fe43f2645b7142e0d9498a7247bc76bbaca3b355b"
 image-mermaid-cli = "ghcr.io/mermaid-js/mermaid-cli/mermaid-cli:12.0.1@sha256:18938e53497376d524e04b1fc0bf7b6d61a491ce9ff7032bb2855d57155acb10"
-image-postgres = "postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579"
+image-postgres = "postgres:18.7@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc"
 image-ryuk = "testcontainers/ryuk:0.14.0@sha256:7c1a8a9a47c780ed0f983770a662f80deb115d95cce3e2daa3d12115b8cd28f0"
 
 [libraries]
