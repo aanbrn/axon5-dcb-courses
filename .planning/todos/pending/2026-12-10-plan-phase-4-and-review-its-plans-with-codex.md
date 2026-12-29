@@ -5,14 +5,14 @@ area: planning
 severity: minor
 files:
   - .planning/ROADMAP.md
-  - docs/adr/0004-gsd-configuration.md
+  - docs/adr/0055-codex-as-the-default-cross-ai-reviewer.md
   - .planning/config.json
 ---
 
 ## Problem
 
 Phase 4 is the next phase to plan. Its plans should pass the cross-AI review before execution, with Codex as the default
-reviewer (ADR-0004).
+reviewer (ADR-0055).
 
 ## Solution
 

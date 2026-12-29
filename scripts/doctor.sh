@@ -853,7 +853,7 @@ check_claude_plugins() {
 }
 
 # codex (local only, quick task 261210-fuf): the Codex CLI that GSD runs as the default cross-AI reviewer is installed while
-# `review.default_reviewers` in .planning/config.json names codex (ADR-0004, docs/tooling.md, section Reviews). Like
+# `review.default_reviewers` in .planning/config.json names codex (ADR-0055, docs/tooling.md, section Reviews). Like
 # `claude-plugins`, the need comes from the project configuration, so the check follows a later policy change and skips
 # when another reviewer is configured. The Codex CLI is a host tool (Homebrew cask, signed in with `codex login`), not a
 # mise pin, so GSD finds it on PATH. Only the version field of `codex --version` is printed: doctor never runs
