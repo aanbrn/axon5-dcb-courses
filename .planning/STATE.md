@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-28T15:56:04.000Z"
-last_activity: 2026-12-28
-last_activity_desc: "Completed quick task 261228-v78: Keep the pinned CodeRabbit CLI from updating itself during a local review"
-state_head: ea9b3295710a85993dd4d83f2bcf5ffb34ff247a
+last_updated: "2026-12-29T02:01:21.000Z"
+last_activity: 2026-12-29
+last_activity_desc: "Completed quick task 261229-asq: Name the subscribe and unsubscribe results, rejection tables and slice packages after their commands"
+state_head: 279191e79a8e937cac4bd807c297e996a68ddc3a
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-28 - Completed quick task 261228-v78: Keep the pinned CodeRabbit CLI from updating itself during a local review
+Last activity: 2026-12-29 - Completed quick task 261229-asq: Name the subscribe and unsubscribe results, rejection tables and slice packages after their commands
 
 Progress: [██░░░░░░░░] 23%
 
@@ -193,8 +193,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [backend] Rename retry/ConflictRetry.kt after its main declaration — [todo file](.planning/todos/pending/2026-12-20-rename-retry-conflictretry-kt-after-its-main-declaration.md)
 - [2026-12-20] [backend] Rename SubscriptionId to SubscriptionKey — [todo file](.planning/todos/pending/2026-12-20-rename-subscriptionid-to-subscriptionkey.md)
 - [2026-12-20] [docs] Rename the file of ADR-0011 to its title — [todo file](.planning/todos/pending/2026-12-20-rename-the-file-of-adr-0011-to-its-title.md)
-- [2026-12-20] [backend] Rename the subscribe and unsubscribe results after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-results-after-their-com.md)
-- [2026-12-20] [backend] Rename the subscribe and unsubscribe slice packages after their commands — [todo file](.planning/todos/pending/2026-12-20-rename-the-subscribe-and-unsubscribe-slice-packages-after-th.md)
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
 - [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
 - [2026-12-20] [docs] Split ADR-0004 into agent wiring, gates and review tooling — [todo file](.planning/todos/pending/2026-12-20-split-adr-0004-into-agent-wiring-gates-and-review-tooling.md)
@@ -643,6 +641,7 @@ Recent decisions affecting current work:
 | 261227-peh | UP-0035 and the detekt skill follow the published warning about a missing language version | 2026-12-28 | b8260d51 | [261227-peh-bring-up-0035-up-to-date-with-the-publis](./quick/261227-peh-bring-up-0035-up-to-date-with-the-publis/) |
 | 261228-atk | Settle the place of every upstream change, run a fixed list of checks before each push, leave the rest to the project's CI, and let the author review a patch by hand first | 2026-12-28 | f8d57bc6 | [261228-atk-upstream-place-and-checks](./quick/261228-atk-upstream-place-and-checks/) |
 | 261228-v78 | Keep the pinned CodeRabbit CLI from updating itself during a local review | 2026-12-28 | ea9b3295 | [261228-v78-keep-the-pinned-coderabbit-cli-from-upda](./quick/261228-v78-keep-the-pinned-coderabbit-cli-from-upda/) |
+| 261229-asq | Name the subscribe and unsubscribe results, rejection tables and slice packages after their commands | 2026-12-29 | 279191e7 | [261229-asq-name-the-subscribe-and-unsubscribe-resul](./quick/261229-asq-name-the-subscribe-and-unsubscribe-resul/) |
 
 ## Deferred Items
 

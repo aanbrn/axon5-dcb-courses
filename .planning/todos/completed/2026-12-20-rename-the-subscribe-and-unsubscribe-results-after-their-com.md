@@ -10,6 +10,8 @@ files:
   - backend/contracts/commands/src/main/kotlin/io/github/aanbrn/courses/contracts/commands/UnsubscribeStudent.kt:32
   - backend/contracts/commands/src/main/kotlin/io/github/aanbrn/courses/contracts/commands/UnsubscribeStudent.kt:45
   - .planning/codebase/CONVENTIONS.md:77
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -32,3 +34,14 @@ Verification: `./gradlew :command-service:check` (all suites, detekt, Dokka, cov
 (`:architecture-rules:architectureTest`, `:code-rules:architectureTest`), `scripts/qodana.sh`; `./gradlew
 :contracts-commands:check :serialization-jackson:check`; `generateCatalogues` with only the renamed names in the diff.
 Size M.
+
+## Outcome
+
+Closed in quick task 261229-asq on 2026-12-29.
+
+- The four types carry the full name of their command. The cases and the rejection codes keep their names.
+- No stored or wire name changed. A temporary probe on a real Axon Server read the message type and the JSON of the
+  decided and restored results of both commands. It passed before the first edit and, with the same text, after the
+  rename.
+- The golden files did not change.
+- The JSON tests of `JsonRoundTripTest` pass, two of them new: they pin the JSON of the unsubscribe result.

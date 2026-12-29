@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
-package io.github.aanbrn.courses.command.slice.subscribe
+package io.github.aanbrn.courses.command.slice.subscribestudent
 
 import io.github.aanbrn.courses.command.capture.DecisionRecord
 import io.github.aanbrn.courses.command.fixtures.CollectingDecisionRecorder
 import io.github.aanbrn.courses.command.fixtures.CommandServiceFixture
 import io.github.aanbrn.courses.command.fixtures.shouldHaveAppended
-import io.github.aanbrn.courses.contracts.commands.SubscribeRejection
-import io.github.aanbrn.courses.contracts.commands.SubscribeResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentRejection
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentResult
 import io.github.aanbrn.courses.contracts.events.CourseCreated
 import io.github.aanbrn.courses.contracts.events.StudentRegistered
 import io.github.aanbrn.courses.contracts.events.StudentSubscribed
@@ -68,7 +68,7 @@ class SubscribeStudentTest {
             .command(SubscribeStudent(course, student), CommandServiceFixture.keyed())
             .then()
             .success()
-            .resultMessagePayload(SubscribeResult.Subscribed)
+            .resultMessagePayload(SubscribeStudentResult.Subscribed)
             .events(StudentSubscribed(course, student))
 
         recorder.shouldHaveAppended(
@@ -85,7 +85,7 @@ class SubscribeStudentTest {
         val student = StudentId.random()
 
         subscribing(course, student, registered(student), created(course, capacity = 2), subscribed(course))
-            .resultMessagePayload(SubscribeResult.Subscribed)
+            .resultMessagePayload(SubscribeStudentResult.Subscribed)
             .events(StudentSubscribed(course, student))
     }
 
@@ -95,7 +95,9 @@ class SubscribeStudentTest {
         val course = CourseId.random()
         val student = StudentId.random()
 
-        subscribing(course, student).resultMessagePayload(rejected(SubscribeRejection.STUDENT_NOT_FOUND)).noEvents()
+        subscribing(course, student)
+            .resultMessagePayload(rejected(SubscribeStudentRejection.STUDENT_NOT_FOUND))
+            .noEvents()
     }
 
     @Test
@@ -105,7 +107,7 @@ class SubscribeStudentTest {
         val student = StudentId.random()
 
         subscribing(course, student, registered(student))
-            .resultMessagePayload(rejected(SubscribeRejection.COURSE_NOT_FOUND))
+            .resultMessagePayload(rejected(SubscribeStudentRejection.COURSE_NOT_FOUND))
             .noEvents()
     }
 
@@ -116,7 +118,7 @@ class SubscribeStudentTest {
         val student = StudentId.random()
 
         subscribing(course, student, created(course, capacity = 2))
-            .resultMessagePayload(rejected(SubscribeRejection.STUDENT_NOT_FOUND))
+            .resultMessagePayload(rejected(SubscribeStudentRejection.STUDENT_NOT_FOUND))
             .noEvents()
     }
 
@@ -133,7 +135,7 @@ class SubscribeStudentTest {
                 created(course, capacity = 5),
                 StudentSubscribed(course, student),
             )
-            .resultMessagePayload(rejected(SubscribeRejection.ALREADY_SUBSCRIBED))
+            .resultMessagePayload(rejected(SubscribeStudentRejection.ALREADY_SUBSCRIBED))
             .noEvents()
 
         decisionOfSubscription().outcome shouldBe DecisionRecord.Outcome.NothingAppended
@@ -153,7 +155,7 @@ class SubscribeStudentTest {
                 StudentSubscribed(course, student),
                 StudentUnsubscribed(course, student),
             )
-            .resultMessagePayload(SubscribeResult.Subscribed)
+            .resultMessagePayload(SubscribeStudentResult.Subscribed)
             .events(StudentSubscribed(course, student))
     }
 
@@ -171,7 +173,7 @@ class SubscribeStudentTest {
                 StudentSubscribed(CourseId.random(), student),
                 StudentSubscribed(CourseId.random(), student),
             )
-            .resultMessagePayload(SubscribeResult.Subscribed)
+            .resultMessagePayload(SubscribeStudentResult.Subscribed)
             .events(StudentSubscribed(course, student))
     }
 
@@ -190,7 +192,7 @@ class SubscribeStudentTest {
                 StudentSubscribed(CourseId.random(), student),
                 StudentSubscribed(CourseId.random(), student),
             )
-            .resultMessagePayload(rejected(SubscribeRejection.STUDENT_COURSE_LIMIT_REACHED))
+            .resultMessagePayload(rejected(SubscribeStudentRejection.STUDENT_COURSE_LIMIT_REACHED))
             .noEvents()
     }
 
@@ -213,7 +215,7 @@ class SubscribeStudentTest {
                 StudentSubscribed(dropped, student),
                 StudentUnsubscribed(dropped, student),
             )
-            .resultMessagePayload(SubscribeResult.Subscribed)
+            .resultMessagePayload(SubscribeStudentResult.Subscribed)
             .events(StudentSubscribed(course, student))
     }
 
@@ -231,7 +233,7 @@ class SubscribeStudentTest {
                 subscribed(course),
                 subscribed(course),
             )
-            .resultMessagePayload(rejected(SubscribeRejection.COURSE_FULL))
+            .resultMessagePayload(rejected(SubscribeStudentRejection.COURSE_FULL))
             .noEvents()
     }
 
@@ -252,7 +254,7 @@ class SubscribeStudentTest {
                 StudentSubscribed(course, leaver),
                 StudentUnsubscribed(course, leaver),
             )
-            .resultMessagePayload(SubscribeResult.Subscribed)
+            .resultMessagePayload(SubscribeStudentResult.Subscribed)
             .events(StudentSubscribed(course, student))
     }
 
@@ -263,7 +265,7 @@ class SubscribeStudentTest {
         val student = StudentId.random()
 
         subscribing(course, student, StudentSubscribed(course, student))
-            .resultMessagePayload(rejected(SubscribeRejection.STUDENT_NOT_FOUND))
+            .resultMessagePayload(rejected(SubscribeStudentRejection.STUDENT_NOT_FOUND))
             .noEvents()
     }
 
@@ -281,7 +283,7 @@ class SubscribeStudentTest {
                 StudentSubscribed(CourseId.random(), student),
                 StudentSubscribed(CourseId.random(), student),
             )
-            .resultMessagePayload(rejected(SubscribeRejection.COURSE_NOT_FOUND))
+            .resultMessagePayload(rejected(SubscribeStudentRejection.COURSE_NOT_FOUND))
             .noEvents()
     }
 
@@ -301,7 +303,7 @@ class SubscribeStudentTest {
                 StudentSubscribed(CourseId.random(), student),
                 StudentSubscribed(CourseId.random(), student),
             )
-            .resultMessagePayload(rejected(SubscribeRejection.ALREADY_SUBSCRIBED))
+            .resultMessagePayload(rejected(SubscribeStudentRejection.ALREADY_SUBSCRIBED))
             .noEvents()
     }
 
@@ -321,7 +323,7 @@ class SubscribeStudentTest {
                 StudentSubscribed(CourseId.random(), student),
                 StudentSubscribed(CourseId.random(), student),
             )
-            .resultMessagePayload(rejected(SubscribeRejection.STUDENT_COURSE_LIMIT_REACHED))
+            .resultMessagePayload(rejected(SubscribeStudentRejection.STUDENT_COURSE_LIMIT_REACHED))
             .noEvents()
     }
 
@@ -335,11 +337,11 @@ class SubscribeStudentTest {
                 val history = mutableListOf(registered(student), created(course, capacity))
                 repeat(taken) { history += subscribed(course) }
 
-                val expected: SubscribeResult =
+                val expected: SubscribeStudentResult =
                     if (taken < capacity) {
-                        SubscribeResult.Subscribed
+                        SubscribeStudentResult.Subscribed
                     } else {
-                        rejected(SubscribeRejection.COURSE_FULL)
+                        rejected(SubscribeStudentRejection.COURSE_FULL)
                     }
 
                 subscribing(course, student, *history.toTypedArray()).resultMessagePayload(expected)
@@ -362,7 +364,7 @@ class SubscribeStudentTest {
                 created(course, capacity = 2),
                 StudentSubscribed(otherCourse, otherStudent),
             )
-            .resultMessagePayload(SubscribeResult.Subscribed)
+            .resultMessagePayload(SubscribeStudentResult.Subscribed)
             .events(StudentSubscribed(course, student))
 
         val seen = decisionOfSubscription().sourcedEvents.joinToString { it.payload.orEmpty() }
@@ -379,7 +381,7 @@ class SubscribeStudentTest {
         val student = StudentId.random()
 
         subscribing(course, student, registered(student), created(course, capacity = 1))
-            .resultMessagePayload(SubscribeResult.Subscribed)
+            .resultMessagePayload(SubscribeStudentResult.Subscribed)
 
         // Containment, not equality: the idempotency mechanism adds a criterion of its own to every decision.
         val sourced = decisionOfSubscription().sourcingCriteria.joinToString()
@@ -400,7 +402,7 @@ class SubscribeStudentTest {
         val student = StudentId.random()
 
         subscribing(course, student, registered(student), created(course, capacity = 1), subscribed(course))
-            .resultMessagePayload(rejected(SubscribeRejection.COURSE_FULL))
+            .resultMessagePayload(rejected(SubscribeStudentRejection.COURSE_FULL))
             .noEvents()
 
         decisionOfSubscription().appendedEvents.shouldBeEmpty()
@@ -422,7 +424,7 @@ class SubscribeStudentTest {
 
     private fun subscribed(course: CourseId) = StudentSubscribed(course, StudentId.random())
 
-    private fun rejected(code: RejectionCode) = SubscribeResult.Rejected(code)
+    private fun rejected(code: RejectionCode) = SubscribeStudentResult.Rejected(code)
 
     private fun decisionOfSubscription(): DecisionRecord =
         recorder.records.last { it.commandType == SUBSCRIBE_STUDENT_TYPE }

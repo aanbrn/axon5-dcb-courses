@@ -2,8 +2,8 @@
 package io.github.aanbrn.courses.command.slice
 
 import io.github.aanbrn.courses.command.slice.createcourse.NewCourseKeyResolver
-import io.github.aanbrn.courses.command.slice.subscribe.SubscriptionIdResolver
-import io.github.aanbrn.courses.command.slice.unsubscribe.EnrolmentKeyResolver
+import io.github.aanbrn.courses.command.slice.subscribestudent.SubscriptionIdResolver
+import io.github.aanbrn.courses.command.slice.unsubscribestudent.EnrolmentKeyResolver
 import io.github.aanbrn.courses.contracts.commands.CreateCourse
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
 import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudent

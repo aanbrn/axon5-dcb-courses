@@ -8,6 +8,8 @@ files:
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/unsubscribe/
   - .planning/codebase/CONVENTIONS.md:20-22
   - docs/adr/0026-one-narrow-decision-model-per-slice.md:99-100
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -25,3 +27,11 @@ Depends on "Rename the subscribe and unsubscribe results after their commands". 
 :command-service:check` (all suites, detekt, Dokka, coverage tiers), both architecture suites
 (`:architecture-rules:architectureTest`, `:code-rules:architectureTest`), `scripts/qodana.sh` (`SliceArchitectureTest`,
 `RuleTagArchitectureTest`); `generateCatalogues`. Size S.
+
+## Outcome
+
+Closed in quick task 261229-asq on 2026-12-29.
+
+- The slices and their tests are in `command.slice.subscribestudent` and `command.slice.unsubscribestudent`.
+- ADR-0026, the codebase map and the business rules catalogue follow, and the two event model pages link to the moved
+  tests.

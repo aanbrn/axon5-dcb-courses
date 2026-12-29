@@ -80,7 +80,7 @@ scripts/qodana.sh                                              # Zero-problem ga
   The unit suite forks up to half the processors (`courses.kotlin-library.gradle.kts`). Every test JVM gets
   `--enable-native-access=ALL-UNNAMED` (`courses.test-suites.gradle.kts`).
 - Test packages mirror the production package of the class under test:
-  `command/slice/subscribe/SubscribeStudentTest.kt` tests `command/slice/subscribe/SubscribeStudentSlice.kt`,
+  `command/slice/subscribestudent/SubscribeStudentTest.kt` tests `command/slice/subscribestudent/SubscribeStudentSlice.kt`,
   `command/retry/ConflictRetryTest.kt` tests `command/retry/ConflictRetry.kt`, and
   `command/ConflictRetryExecutorTest.kt` tests the `ConflictRetryExecutor` in `command/CommandServiceConfigurationEnhancer.kt`.
 - One decision-test class per slice: `CreateCourseTest`, `RegisterStudentTest`, `SubscribeStudentTest` and
@@ -140,7 +140,7 @@ class UnsubscribeStudentTest {
         val student = StudentId.random()
 
         unsubscribing(course, student, StudentSubscribed(course, student))
-            .resultMessagePayload(UnsubscribeResult.Unsubscribed)
+            .resultMessagePayload(UnsubscribeStudentResult.Unsubscribed)
             .events(StudentUnsubscribed(course, student))
 
         recorder.shouldHaveAppended(
@@ -167,7 +167,7 @@ class UnsubscribeStudentTest {
     ...
 }
 ```
-(`backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/unsubscribe/UnsubscribeStudentTest.kt`;
+(`backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/unsubscribestudent/UnsubscribeStudentTest.kt`;
 the same shape in `SubscribeStudentTest.kt`, `CreateCourseTest.kt`, `RegisterStudentTest.kt`)
 
 **Patterns:**
@@ -192,7 +192,7 @@ the same shape in `SubscribeStudentTest.kt`, `CreateCourseTest.kt`, `RegisterStu
           .success()
   ```
 - Assert a business rejection as a result payload, and assert that nothing was appended:
-  `.resultMessagePayload(SubscribeResult.Rejected(SubscribeRejection.COURSE_FULL)).noEvents()`.
+  `.resultMessagePayload(SubscribeStudentResult.Rejected(SubscribeStudentRejection.COURSE_FULL)).noEvents()`.
 - Assert tags and the consistency boundary through the captured decision record (`recorder.shouldHaveAppended(...)`,
   `recorder.records`, `recorder.committed()`), because fixture messages carry no tags. `shouldHaveAppended` compares the
   domain tags as an exact set and leaves out `Tags.IDEMPOTENCY`, which the idempotency tests assert separately.
@@ -577,7 +577,7 @@ val overload = failure.shouldBeInstanceOf<CommandOverloadedException>()
 overload.getDetails(CommandOverloaded::class.java).get().attempts shouldBe MAX_RETRIES + 1
 
 // Business rejections are results, asserted as payloads with no appended events
-subscribing(course, student).resultMessagePayload(rejected(SubscribeRejection.STUDENT_NOT_FOUND)).noEvents()
+subscribing(course, student).resultMessagePayload(rejected(SubscribeStudentRejection.STUDENT_NOT_FOUND)).noEvents()
 
 // Context for a failing collection assertion
 withClue("an event class or version has no golden file under $GOLDEN_DIRECTORY (D-23)") {

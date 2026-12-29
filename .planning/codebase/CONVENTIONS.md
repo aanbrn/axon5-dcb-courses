@@ -19,7 +19,7 @@ the checks that enforce a rule are named where they exist.
   `StudentEvents.kt`).
 - Put one command slice in one file `<Command>Slice.kt` under `command/slice/<lowercasecommand>/` (ADR-0026). The slices
   are `slice/createcourse/CreateCourseSlice.kt`, `slice/registerstudent/RegisterStudentSlice.kt`,
-  `slice/subscribe/SubscribeStudentSlice.kt` and `slice/unsubscribe/UnsubscribeStudentSlice.kt` under
+  `slice/subscribestudent/SubscribeStudentSlice.kt` and `slice/unsubscribestudent/UnsubscribeStudentSlice.kt` under
   `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/`.
 - Put a command, its sealed result and its `<Name>Rejection` table in one file named after the command
   (`backend/contracts/commands/src/main/kotlin/io/github/aanbrn/courses/contracts/commands/SubscribeStudent.kt`).
