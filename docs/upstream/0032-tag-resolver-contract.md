@@ -4,9 +4,18 @@ product: "axon"
 product-version: "5.5.0-SNAPSHOT"
 status: "reported"
 workaround: false
-upstream: ["https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865"]
+upstream:
+  [
+    "https://discuss.axoniq.io/t/af5-which-eventtag-behaviours-are-intended/6865",
+    "https://github.com/AxonIQ/AxonFramework/issues/5432",
+    "https://github.com/AxonIQ/AxonFramework/issues/5433",
+    "https://github.com/AxonIQ/AxonFramework/issues/5434",
+    "https://github.com/AxonIQ/AxonFramework/issues/5435",
+    "https://github.com/AxonIQ/AxonFramework/issues/5436",
+    "https://github.com/AxonIQ/AxonFramework/pull/5437",
+  ]
 reported: "2026-12-11"
-updated: 2026-12-21
+updated: 2026-12-29
 ---
 
 # UP-0032: `AnnotationBasedTagResolver` has no written contract for the members and values it tags
@@ -19,10 +28,11 @@ default key and the explicit key, the stripped `get` prefix of a getter, repeate
 `Iterable` and `Map` values and `null` values. Whatever else JVM reflection returns for a payload type is tagged as
 well, without a written promise.
 
-This matters now because a second resolver has to state what it repeats. The opt-in Kotlin resolver of
-AxonIQ/AxonFramework#5387 (see [UP-0004](0004-tag-resolver-value-classes.md)) has the boundary rule that it supports
-nothing beyond `AnnotationBasedTagResolver`, and that rule has no written ground. Gray zones surface one at a time as
-side effects of reviews: the static members that core reads (the question of
+This mattered on 2026-12-11 because a second resolver had to state what it repeats. The opt-in Kotlin resolver of
+AxonIQ/AxonFramework#5387 had the boundary rule that it supports nothing beyond `AnnotationBasedTagResolver`, and that
+rule had no written ground. The rule of today is in the section Contract of
+[UP-0004](0004-tag-resolver-value-classes.md). Gray zones surface one at a time as side effects of reviews: the static
+members that core reads (the question of
 [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810)), the boxed getter that
 `@JvmExposeBoxed` adds to a value class property, and the record component of
 [UP-0020](0020-record-component-tag-resolved-twice.md).
@@ -35,10 +45,10 @@ the code of upstream `main` at the commit named below, whose root `pom.xml` has 
 
 The probe ran on 2026-12-11 against `a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, the merge base of upstream `main`
 (`0640e63a643778973e00108e7d91ba65c35de070` at the last fetch of the local clone, 2026-12-10) with the branch of
-AxonIQ/AxonFramework#5387 (`8619ea95a4d31f8050b4f95d6c32d281b8a5bc23`). The boundary rule of #5387 refers to core at
-this base, and #5387 changes no core file. `git diff --quiet` between the merge base and that `main` exited 0 for
-`AnnotationBasedTagResolver.java`, `EventTag.java`, `EventTags.java` and `ReflectionUtils.java` (and for
-`AnnotationUtils.java`), so the observations also describe `main` as fetched.
+AxonIQ/AxonFramework#5387 (`8619ea95a4d31f8050b4f95d6c32d281b8a5bc23`). The boundary rule that #5387 had then refers to
+core at this base, and at that commit #5387 changed no core file. `git diff --quiet` between the merge base and that
+`main` exited 0 for `AnnotationBasedTagResolver.java`, `EventTag.java`, `EventTags.java` and `ReflectionUtils.java` (and
+for `AnnotationUtils.java`), so the observations also describe `main` as fetched.
 
 The harness is a JUnit 5 test class `SlzProbeTest` in `extensions/kotlin/kotlin/src/test/kotlin`, with the Java
 payloads in `extensions/kotlin/kotlin/src/test/java`, so that Java and Kotlin payloads compile in one build of a
@@ -181,12 +191,12 @@ payloads. None of them found a tagged member of that kind in a core test; the sc
 | static-members              | B1, B2, K6, K7, K8 | Tagged static fields and methods of the payload class are read and tagged. Kotlin places a companion `const val`, a `@JvmField` and a `@JvmStatic` function as static members of the payload class, so they are tagged too. The value belongs to the class, not to the instance.                                                                     | incidental | [`fieldsOf`][reflection-fields-of] and [`methodsOf`][reflection-methods-of] do not filter static members; no documentation sentence or core test: the [class Javadoc][resolver-javadoc], the [`@EventTag` Javadoc][event-tag-javadoc] and the [guide section][guide-tagging] name fields and methods without modifiers, and no core test has a tagged static member (searched: `static`). Asked in [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810). |
 | enum-constants              | B3                 | An `@EventTag` on an enum constant tags every constant of that enum with the tagged constant: the payload `GREEN` gets `RED=RED`.                                                                                                                                                                                                                    | undefined  | An enum constant is a static field of the enum class, which [`fieldsOf`][reflection-fields-of] returns like B1; no documentation sentence or core test (searched: tagged enum constants). The value is not a value of the payload.                                                                                                                                                                                                                                                                  |
 | private-members             | C1, C2, C3         | Private fields and methods, also those of a superclass, are made accessible and tagged.                                                                                                                                                                                                                                                              | intended   | [Class Javadoc][resolver-javadoc] ("Supports inherited fields and methods"); test `shouldResolveAllFieldsAndMethodsRegardlessOfVisibility` ([test][test-visibility]).                                                                                                                                                                                                                                                                                                                               |
-| record-components           | D1, D3, K15        | A tagged component of a Java record gives its value once. The field and the implicit accessor both carry the annotation and both are read (#5372); with an untagged explicit accessor (D3), and for a Kotlin `@JvmRecord` class (K15, annotation on the field and the record component), only the field is a tagged member.                          | intended   | Test `shouldResolveTagsFromRecord` ([test][test-record]). The double read is AxonIQ/AxonFramework#5372 ([UP-0020](0020-record-component-tag-resolved-twice.md)), changed by the open pull request #5392.                                                                                                                                                                                                                                                                                            |
-| record-accessor-value       | D2                 | A record whose tagged explicit accessor returns another value than the component field gets both values under the component's key; the accessor is invoked once, and the field is read directly.                                                                                                                                                     | incidental | [`taggedMembersOf`][resolver-members] and [`getMemberValue`][reflection-member-value]; no documentation sentence or core test (searched: explicit record accessors). Reported in #5372 ([UP-0020](0020-record-component-tag-resolved-twice.md)); the open #5392 gives only the value of the accessor.                                                                                                                                                                                               |
-| overridden-methods          | E1, E2, E3, E6     | A tagged method declared by a superclass or an interface is invoked through virtual dispatch, so the override's value is tagged under the key of every tagged declaration (`a` and `b` in E3), also when the override itself is untagged (E2, E6). Each tagged declaration invokes the override once (two calls in E1 and E3).                       | incidental | [`methodsOf`][reflection-methods-of] returns every declaration and [`getMemberValue`][reflection-member-value] invokes each; the [class Javadoc][resolver-javadoc] says "Supports inherited fields and methods" without addressing overrides, and no core test overrides a tagged method (searched: `@Override`). The open #5392 invokes such a method once.                                                                                                                                        |
+| record-components           | D1, D3, K15        | A tagged component of a Java record gives its value once. The field and the implicit accessor both carry the annotation and both are read (#5372); with an untagged explicit accessor (D3), and for a Kotlin `@JvmRecord` class (K15, annotation on the field and the record component), only the field is a tagged member.                          | intended   | Test `shouldResolveTagsFromRecord` ([test][test-record]). The double read is AxonIQ/AxonFramework#5372 ([UP-0020](0020-record-component-tag-resolved-twice.md)), changed by #5392, merged on 2026-12-28 for 5.5.0.                                                                                                                                                                                                                                                                                  |
+| record-accessor-value       | D2                 | A record whose tagged explicit accessor returns another value than the component field gets both values under the component's key; the accessor is invoked once, and the field is read directly.                                                                                                                                                     | incidental | [`taggedMembersOf`][resolver-members] and [`getMemberValue`][reflection-member-value]; no documentation sentence or core test (searched: explicit record accessors). Reported in #5372 ([UP-0020](0020-record-component-tag-resolved-twice.md)); #5392, merged for 5.5.0, gives only the value of the accessor.                                                                                                                                                                                     |
+| overridden-methods          | E1, E2, E3, E6     | A tagged method declared by a superclass or an interface is invoked through virtual dispatch, so the override's value is tagged under the key of every tagged declaration (`a` and `b` in E3), also when the override itself is untagged (E2, E6). Each tagged declaration invokes the override once (two calls in E1 and E3).                       | incidental | [`methodsOf`][reflection-methods-of] returns every declaration and [`getMemberValue`][reflection-member-value] invokes each; the [class Javadoc][resolver-javadoc] says "Supports inherited fields and methods" without addressing overrides, and no core test overrides a tagged method (searched: `@Override`). #5392, merged for 5.5.0, invokes such a method once.                                                                                                                              |
 | interface-default-methods   | E5, K12            | A tagged default method of an interface that the payload class does not override is tagged. For K12, Kotlin also puts a delegating `getKind()` with the flag `ACC_BRIDGE` and the annotation into the class; both members give the same tag.                                                                                                         | indirect   | The integration tests of the administration suite source events by the tag `Person`, which their interface [`PersonEvent`][person-event] declares on `@EventTag(key = "Person") default String tag()`; [`addMethodsOnDeclaredInterfaces`][reflection-interfaces].                                                                                                                                                                                                                                   |
 | shadowed-fields             | E4, K14            | A field that shadows a tagged superclass field of the same name gives a second tag under the same key with the superclass field's value. For the Kotlin property override (K14), the base backing field keeps the base initializer `base`, which the property no longer returns.                                                                     | incidental | [`fieldsOf`][reflection-fields-of] returns the fields of every superclass; no documentation sentence or core test (searched: a subclass field named like a tagged superclass field). Duplicate tag keys are discussed in #4735.                                                                                                                                                                                                                                                                     |
-| bridge-methods              | F1, F2, F3         | `javac` copies the annotations of a tagged generic implementation or covariant override to its synthetic bridge method, so such a method is three tagged members that dispatch to one method (three calls in F2 and F3). A tagged generic interface method with an untagged implementation (F1) is one member. The tag is the override's value once. | incidental | [`methodsOf`][reflection-methods-of] does not skip bridge methods; no documentation sentence or core test (searched: `bridge`, generic tagged interfaces). The open #5392 invokes such a method once.                                                                                                                                                                                                                                                                                               |
+| bridge-methods              | F1, F2, F3         | `javac` copies the annotations of a tagged generic implementation or covariant override to its synthetic bridge method, so such a method is three tagged members that dispatch to one method (three calls in F2 and F3). A tagged generic interface method with an untagged implementation (F1) is one member. The tag is the override's value once. | incidental | [`methodsOf`][reflection-methods-of] does not skip bridge methods; no documentation sentence or core test (searched: `bridge`, generic tagged interfaces). #5392, merged for 5.5.0, invokes such a method once.                                                                                                                                                                                                                                                                                     |
 | enclosing-instance          | F4, K13            | For an inner class payload, the tagged fields of the enclosing instance are not read; only the inner class's own fields are tagged.                                                                                                                                                                                                                  | incidental | [`fieldsOf`][reflection-fields-of] walks superclasses, not enclosing classes, and the reference to the enclosing instance (`this$0`) is not tagged; no documentation sentence or core test (searched: non-static nested payload classes).                                                                                                                                                                                                                                                           |
 | arrays                      | G1                 | An array is not expanded like an `Iterable`; its tag value is the `toString()` of the array, a type code and an identity hash code, so two payloads of equal content get different tags (`same=false`).                                                                                                                                              | undefined  | [`createTagsForValue`][resolver-values] expands `Iterable` and `Map` only and calls `toString()` otherwise, as the [`@EventTag` Javadoc][event-tag-tostring] says for values in general; no core test with an array (searched: array types). The text is identity-based.                                                                                                                                                                                                                            |
 | wrapper-values              | G2                 | `Optional` and `OptionalInt` are not unwrapped: their tag values are `Optional[x]`, `Optional.empty` and `OptionalInt[3]`, so an empty `Optional` gives a tag where a `null` value gives none. `AtomicReference` gives `r`, because its `toString()` returns the value.                                                                              | undefined  | The general `toString()` sentence of the [`@EventTag` Javadoc][event-tag-tostring] yields the wrapper's own text; no documentation sentence or core test addresses wrapper types (searched: `Optional`, `AtomicReference`). The text of a wrapper is not a value of the payload as such.                                                                                                                                                                                                            |
@@ -255,10 +265,8 @@ boundary rule, and this record describes the behaviour that rule refers to.
 
 ## Removal criteria
 
-Not applicable while there is no workaround. The record moves to `reported` when the discussion topic is posted on
-`discuss.axoniq.io`, with its link in `upstream` and its date in `reported`, and to `fixed-upstream` when an Axon
-Framework release documents the behaviour of `AnnotationBasedTagResolver` in its Javadoc or guide and covers it with
-tests.
+Not applicable while there is no workaround. The record moves to `fixed-upstream` when an Axon Framework release
+documents the behaviour of `AnnotationBasedTagResolver` in its Javadoc or guide and covers it with tests.
 
 ## How to verify removal
 
@@ -313,6 +321,24 @@ before the post goes to the author.
 
 No search for an existing report was recorded before post 5 of 2026-12-21. It answers the plan of a maintainer in the
 topic itself, which post 4 opened.
+
+The search before the publication of 2026-12-28 ran on that day at 14:51Z and at 15:43Z. The first one covered the items
+with `EventTag` created since 2026-12-27, the open pull requests that touch `EventTag`, `AnnotationBasedTagResolver` or
+`event-publishing.adoc`, and topic 6865. The second one repeated the last two and ran `gh search issues --include-prs`
+in `AxonIQ/AxonFramework` for `EventTag in:title`, `EventTag enum`, `EventTag array`, `EventTag Optional`,
+`EventTag toString null`, `EventTag getter key` and `AnnotationBasedTagResolver`. Nobody had reported one of the five
+cases, only #5387 touches the same files, and the topic had no post after post 5.
+
+## Local CodeRabbit review
+
+The runs on AxonIQ/AxonFramework#5437, all on 2026-12-28 with the CLI 1.0.0, against the base
+`9539f64f7ddc3c59095c20a144a899eddf300159` and in the mode OSS, as the CLI printed:
+
+- Run 1, head `8731e1d82b`: no findings.
+- Run 2, head `3eb7deef9c`: 1 minor finding. The guide said that an annotated field and an annotated getter give two
+  tags, which does not hold for a record. Fixed.
+- Run 3, head `bc9fc59f09`: no new findings.
+- Run 4, head `83be1475cd`, the published one: no new findings.
 
 ## Upstream issue draft
 
@@ -542,5 +568,43 @@ back from `/raw/6865/5` equal to this text:
 >
 > _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 
-Next step: after #5392 merges, the pull request with docs and tests and the five issues, as post 5 promised. Then #5387
-moves to the hook ([UP-0004](0004-tag-resolver-value-classes.md) owns that step).
+### The five issues and AxonIQ/AxonFramework#5437 (2026-12-28)
+
+#5392 was merged on 2026-12-28, and what post 5 promised was published on the same day between 15:56Z and 15:59Z:
+
+| Published                                                    | Subject                                                                         | Row of the classification |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------- | ------------------------- |
+| [#5432](https://github.com/AxonIQ/AxonFramework/issues/5432) | An enum constant tags every value of the enum                                   | `enum-constants`          |
+| [#5433](https://github.com/AxonIQ/AxonFramework/issues/5433) | An array gives one tag, not one for each element                                | `arrays`                  |
+| [#5434](https://github.com/AxonIQ/AxonFramework/issues/5434) | An `Optional` is tagged instead of its value                                    | `wrapper-values`          |
+| [#5435](https://github.com/AxonIQ/AxonFramework/issues/5435) | An event cannot be published when `toString()` of a tagged value returns `null` | `null-tostring`           |
+| [#5436](https://github.com/AxonIQ/AxonFramework/issues/5436) | A getter such as `getURL()` gives the key `uRL`                                 | `acronym-getter-key`      |
+| [#5437](https://github.com/AxonIQ/AxonFramework/pull/5437)   | The pull request with docs and tests for the behaviour that stays               | the others                |
+
+Each issue names the release note that its fix needs. #5437 is one commit, `83be1475cd` on the branch
+`documentation/event-tag-contract`. It changes the guide page `event-publishing.adoc`, the Javadoc of `@EventTag` and
+`AnnotationBasedTagResolverTest`. It changes no behaviour, so this record has no section Contract.
+
+A fact pass and a reader pass, each by Opus and by Codex, read the texts and the patch in four rounds, the last one at
+`bc9fc59f09`. What the last round changed:
+
+- **#5437:** the guide drops its sentence on records and says that an annotated field and getter can give a tag for each
+  value.
+- **#5433:** the workaround with a `List` helps only when the event then has a single tag.
+- **#5435:** the key of a `Map` entry matters only without an explicit key.
+- **#5436:** the example uses the in-memory store, because the aggregate-based JPA engine finds the event by its value.
+
+Declined were an event factory and AssertJ in the new tests, because the whole test class does without them, a rewrite
+of older passages of the guide and the Javadoc, and the removal of the links to the forum and of the sentence that #5436
+waits for `smcvb`, which post 5 promised.
+
+The full build, the coverage, the samples and Qodana ran on `3eb7deef9c`. After it only the guide, the Javadoc and a
+constant of a test changed. The 51 tests of the resolver and the Javadoc check passed on `bc9fc59f09`, and the build of
+the guide and the CI on `83be1475cd`.
+The author accepted the Qodana findings on the test fixtures, whose members only reflection reads.
+
+#5437 waits for the reviews of `schananas`, `hatzlj` and MateuszNaKodach, #5436 for the view of `smcvb`, and the other
+issues for an answer of the maintainers. [#4735](https://github.com/AxonIQ/AxonFramework/issues/4735) in the milestone
+Release 5.6.0 considers to disallow empty tag values, which would change one test of #5437. A fix of the five cases
+reaches the Kotlin resolver through core, because #5387 has moved to the hook
+([UP-0004](0004-tag-resolver-value-classes.md)).

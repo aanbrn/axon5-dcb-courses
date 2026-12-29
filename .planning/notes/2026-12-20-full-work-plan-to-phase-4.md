@@ -482,7 +482,8 @@ PR 231 skipped 4.2.0, and Renovate PR 307 took Spring Boot 4.2.1 together with t
 
 **G1. Quick: Remove the workarounds of UP-0018, UP-0021 and UP-0026** — `retry/`, `CommandServiceConfigurationEnhancer.kt`,
 the three UP records, ADR-0024 amendment (author approval checkpoint if Axon's retry chain returns). Waits for Axon
-Framework 5.5.0 (see Waits).
+Framework 5.5.0 (see Waits). The workaround of UP-0002 in `capture/` waits for the same release and goes in the same
+pull request as a second quick task.
 Size L. Qodana. ~0.9M.
 
 **G2. Quick (3 todos, retry package):** "Move ConflictRetryExecutor into the command.retry package", "Rename
@@ -590,7 +591,10 @@ ID-keyed map); `/gsd-plan-phase 4`; `/gsd-review --phase 4`; `/gsd-plan-phase 4 
 
 These units answer the Axon Framework maintainers and run beside the stages, as A2 does, once their dependency is met.
 
-**U1. Quick: Docs and tests for the @EventTag behaviour that stays, and one issue per fix**
+**U1. Quick: Docs and tests for the @EventTag behaviour that stays, and one issue per fix** — done on 2026-12-28: the
+issues #5432 to #5436 and the pull request
+[AxonIQ/AxonFramework#5437](https://github.com/AxonIQ/AxonFramework/pull/5437), recorded in UP-0032
+(`docs/upstream/0032-tag-resolver-contract.md`)
 
 - Todo: "Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones", its remaining
   work.
@@ -600,9 +604,11 @@ These units answer the Axon Framework maintainers and run beside the stages, as 
   `independent-reviews`, a local CodeRabbit review of the pull request, and the author's approval before each
   publication.
 - Files: a fork of AxonIQ/AxonFramework outside the repository, UP-0032 and any record that `upstream-contribution` asks
-  for. Depends on: #5392 merged (Waits). Size L. No label. ~1.5M.
+  for. Depends on: #5392, merged on 2026-12-28. Size L. No label. ~1.5M.
 
-**U2. Quick: Move #5387 to the protected hook in core**
+**U2. Quick: Move #5387 to the protected hook in core** — done on 2026-12-29: `50420a8bbf` of
+[AxonIQ/AxonFramework#5387](https://github.com/AxonIQ/AxonFramework/pull/5387) with the answers to the review of
+`smcvb`, recorded in UP-0004 (`docs/upstream/0004-tag-resolver-value-classes.md`)
 
 - Scope: step 2 of the Next steps of 2026-12-21 in `docs/upstream/0004-tag-resolver-value-classes.md`, starting with the
   open point recorded there (enum entries and `@JvmExposeBoxed` getters tagged as core tags them, against one tag `id`
@@ -771,8 +777,10 @@ skill of a project before every new pull request to it
 | Todo or item | Condition that brings it back |
 | --- | --- |
 | G1 Remove the workarounds of UP-0018, UP-0021 and UP-0026, then G2 and the conflict test item of G3 | Axon Framework 5.5.0 is released (the milestone "Release 5.5.0" is due on 2027-01-14) and Renovate proposes it |
-| U1 Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones | AxonIQ/AxonFramework pull request 5392 merged; after publication, the maintainers' reviews |
-| U2 Move #5387 to the protected hook in core | The issues and pull request of U1 published, then after the push the maintainers' review of #5387 |
+| The workaround of UP-0002, removed next to G1 | The same release: AxonIQ/AxonFramework#5423 is merged and in the milestone Release 5.5.0, by the Removal criteria of UP-0002 |
+| #5338, the append observer of UP-0001 | Reworked and pushed on 2026-12-29, in the milestone Release 5.5.0 (UP-0001): the maintainers' review of #5338 |
+| U1 Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones | Published on 2026-12-28 as AxonIQ/AxonFramework#5437 and the issues #5432 to #5436 (UP-0032): the maintainers' review of #5437 and their answers to the issues |
+| U2 Move #5387 to the protected hook in core | Pushed on 2026-12-29 and in the milestone Release 5.6.0 (UP-0004): the maintainers' review of #5387 |
 | U3 Opt-in issue for tagging a value class with its underlying value | Published as AxonIQ/AxonFramework#5421 on 2026-12-22 and answered on 2026-12-26 ([comment 8087164645](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8087164645)): #5387 merged and #3761 settled, then decide between a pull request and a proposal to close it |
 | Check a pull request for AxonFramework 3761 against stored tags | AxonIQ/AxonFramework#3761 has a pull request, or a maintainer has started a design for it (UP-0004) |
 | Offer detekt a fix for the hidden CLI argument error | detekt/detekt#9993 is merged or closed |

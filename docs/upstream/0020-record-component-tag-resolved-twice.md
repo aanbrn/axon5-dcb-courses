@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372", "https://github.com/AxonIQ/AxonFramework/pull/5392"]
 reported: "2026-12-04"
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 
 # UP-0020: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice
@@ -144,10 +144,9 @@ results ([lines 103-114][resolver-resolve]). `tagsFrom` reads the value of each 
 `ReflectionUtils.getMemberValue`, builds a new `HashSet` per member and wraps a failure in a `TagResolutionException`
 that names the member as `field: ` or `method: ` ([lines 141-161][resolver-tags]). `getMemberValue` hands a `Field` to
 `getFieldValue`, which calls `field.get(object)`, and invokes a `Method` ([lines 448-457][reflection-member] and
-[lines 101-108][reflection-field]). So on `main` the value of the field member is read directly from the field and not
-through the accessor; both reads yield the same value for an implicitly declared accessor, and the set removes the
-duplicate tag. The reader that prefers an accessor for a tagged field exists only on the unmerged branch for #5328 (see
-[UP-0004](0004-tag-resolver-value-classes.md)) and is not part of `main`.
+[lines 101-108][reflection-field]). So at `1f080bdd91` the value of the field member is read directly from the field
+and not through the accessor; both reads yield the same value for an implicitly declared accessor, and the set removes
+the duplicate tag.
 
 Axon Framework 5.4.2 has the same duplicate in another shape. Its `resolve` concatenates the stream of tagged fields
 and the stream of tagged methods with `Stream.concat` ([line 79][resolver-542-resolve]). Each of the two streams
@@ -1168,10 +1167,8 @@ head is still `130a8a4522`. On top of upstream `main` of that day 798 tests pass
 long and started from the internals, so it was rewritten: what was wrong, the change, and the three cases in which a user
 sees a difference. It was set after the author's approval and read back equal.
 
-One behaviour has no test: an accessor that returns `null` or an empty collection gives no tag. A probe confirmed it, and
-the description names it. The test is added only when `smcvb` asks for another change.
-
-When `smcvb` has not answered by about 2027-01-05, a short polite reminder is drafted for the author.
+One behaviour has no test: an accessor that returns `null` or an empty collection gives no tag. A probe confirmed it,
+and the description names it.
 
 ````markdown
 Resolves #5372
@@ -1230,3 +1227,11 @@ Only the value of the accessor counts now. When the accessor returns `null` or a
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
+
+### Merge of AxonIQ/AxonFramework#5392 (2026-12-28)
+
+`smcvb` approved `130a8a4522` at 09:32:13Z on 2026-12-28 with "My concerns have been addressed, hence I'm approving this
+pull request." ([review](https://github.com/AxonIQ/AxonFramework/pull/5392#pullrequestreview-6528461856)) and merged it
+two minutes later as `e2c31c5cb471c5b389f770eea943061f07b47acd`. #5372 was closed as completed
+([comment](https://github.com/AxonIQ/AxonFramework/issues/5372#issuecomment-8145997119)). Both are in the milestone
+Release 5.5.0 (due 2027-01-14), and the record stays `reported` until that release is out.

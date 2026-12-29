@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7297", "https://github.com/open-gsd/gsd-core/pull/7675"]
 reported: "2026-12-20"
-updated: "2026-12-27"
+updated: "2026-12-29"
 ---
 
 # UP-0036: GSD has no project setting that runs `/gsd-quick` and `/gsd-quick-batch` with `--validate` by default
@@ -387,11 +387,11 @@ The reviews after publication, on the last commit and the sentence of the body a
   warned that pinning more prose makes a test brittle, and the test guards the reading of the modes from `init`, not
   every sentence of the workflow.
 
-The published text, read back on 2026-12-27 and identical except for the padding of a table. The rebases changed only
-the numbers of the full suite in it:
+The published title and body, last edited on 2026-12-27 at 13:55Z and read back on 2026-12-29:
 
-Title: enhance(#7297): validate quick tasks by default through a project key
+Title: enhance(#7297): let a project validate quick tasks by default
 
+<!-- prettier-ignore -->
 ````markdown
 ## Enhancement PR
 
@@ -419,11 +419,11 @@ Closes #7297
 
 A new flag, `--skip-validate`, turns this default off for one run:
 
-| Command                                   | Runs with               |
-| ----------------------------------------- | ----------------------- |
-| `/gsd-quick "fix the login"`              | validation              |
-| `/gsd-quick --research "fix the login"`   | research and validation |
-| `/gsd-quick --skip-validate "fix a typo"` | neither                 |
+| Command | Runs with |
+|---|---|
+| `/gsd-quick "fix the login"` | validation |
+| `/gsd-quick --research "fix the login"` | research and validation |
+| `/gsd-quick --skip-validate "fix a typo"` | neither |
 
 `/gsd-quick-batch` works the same way. Two rules decide the remaining cases:
 
@@ -436,7 +436,7 @@ Both commands now learn the modes of a run (discuss, research, validate) from on
 
 `init.quick-batch` now also takes `--resume`, so that it knows when a batch is not new.
 
-Three things to know for the review, a behavior, a test and an open pull request:
+## Behavior to know when reviewing
 
 - **`--skip-validate` also counts inside the task text.** `/gsd-quick Document the --skip-validate flag` runs without the validation that the key adds. The other flags of the two commands are read the same way, so I kept one rule for all of them. Since this one turns a check off, I can make it stricter if you prefer.
 - **An existing guard has a new exception.** `tests/gsd-quick-batch-quick-regression.test.cjs` keeps work on `/gsd-quick-batch` from changing `/gsd-quick` by accident. This change edits both on purpose, so the test now has an exception for the lines it changes in `/gsd-quick`.
@@ -452,7 +452,7 @@ Three things to know for the review, a behavior, a test and an open pull request
 - **The key:** `tests/config.test.cjs` covers its default and the values that `config-set` takes and refuses.
 - **Real runs in Claude Code**, in a small project with the key on: `/gsd-quick` and `/gsd-quick-batch` ran the plan checker and the verifier, and `/gsd-quick --skip-validate` ran neither.
 
-The full suite passes in a `node:24` container: 84,601 tests passed, none failed, 353 were skipped.
+The full test suite passes on Linux (Node 24) on commit `eef17fa968`.
 
 ### Platforms tested
 
