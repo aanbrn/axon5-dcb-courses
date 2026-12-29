@@ -188,9 +188,10 @@ each of them; after a run the binary had replaced itself with 0.9.9 without `cod
 - Run 7, 2026-12-25: head `14ce2bad2a`, CLI 1.0.0 (the pin, checked before the run; the binary replaced itself during
   the run and the pin was restored), base upstream `main` at `8f1497e83b`, `--fresh`: no new findings. The CLI still
   lists the finding of run 5, which the new WARNING of the guide covers.
-- Three more runs on 2026-12-25 with the same CLI version and base, on the versions that led to `4cb5d3e673` and
-  `acfdfb5bac`: two without new findings, and on `acfdfb5bac` 1 minor finding, inside the contract: a caller that
-  cancels the future of `afterCommit()` loses the observation. It was declined then and fixed after run 9.
+- Three more runs on 2026-12-25 with the same CLI version and base, mode OSS, as the CLI printed. The first two, on
+  local versions before `4cb5d3e673` and `acfdfb5bac` whose heads were not recorded, had no new findings. The third, on
+  `acfdfb5bac`, had 1 minor finding, inside the contract: a caller that cancels the future of `afterCommit()` loses the
+  observation. The author declined it then, and it was fixed after run 9.
 - Runs 8 to 18, 2026-12-28: CLI 1.0.0, base `9f1a6fd38f0707da2f7b0e40e75ead02a391a35a`, mode OSS, as the CLI printed, on
   eleven local versions. Only the last one was pushed. The first versions had a Spring Boot auto-configuration that
   combined several observer beans. It was dropped before the push, so the findings on it are outside the contract.
@@ -388,8 +389,8 @@ CodeRabbit left three comments, all answered:
   author decided to fix it, because the fix is one expression and makes the code stricter
   ([reply](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5057978883)).
 
-One finding of the local CodeRabbit runs, on a caller that cancels the future, was declined then and fixed on 2026-12-28
-(run 9).
+One finding of the local CodeRabbit runs, on a caller that cancels the future, was declined by the author's decision and
+fixed on 2026-12-28 (run 9).
 
 Checks of `42c6dfe314`: 826 tests of the module, no failure, 54 skipped; the IntelliJ formatter changes nothing; Codex
 approves; the CI of the pull request passed.

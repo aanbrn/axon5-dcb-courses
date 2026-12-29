@@ -144,7 +144,7 @@ results ([lines 103-114][resolver-resolve]). `tagsFrom` reads the value of each 
 `ReflectionUtils.getMemberValue`, builds a new `HashSet` per member and wraps a failure in a `TagResolutionException`
 that names the member as `field: ` or `method: ` ([lines 141-161][resolver-tags]). `getMemberValue` hands a `Field` to
 `getFieldValue`, which calls `field.get(object)`, and invokes a `Method` ([lines 448-457][reflection-member] and
-[lines 101-108][reflection-field]). So at that commit the value of the field member is read directly from the field
+[lines 101-108][reflection-field]). So at `1f080bdd91` the value of the field member is read directly from the field
 and not through the accessor; both reads yield the same value for an implicitly declared accessor, and the set removes
 the duplicate tag.
 
