@@ -44,6 +44,6 @@ sealed interface RegisterStudentResult {
 
 /** The stable rejection codes of [RegisterStudent]. A code never changes meaning once it has been released. */
 object RegisterStudentRejection {
-    /** A student with this identity is already registered. */
+    /** A student with this identity is already registered (STUD-01). */
     val STUDENT_ALREADY_REGISTERED: RejectionCode = RejectionCode("student-already-registered")
 }

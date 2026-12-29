@@ -242,31 +242,24 @@ cause a retry. The decision is created even when no event exists yet, so the app
 condition that rejects a concurrent subscription for the last seat. Every command also carries one more criterion, the
 idempotency key of the command, which the command service adds to every decision (ADR-0021).
 
-The course axis is restricted to the three event types it folds. `CourseRenamed`, which Phase 8 adds, carries the tag
-`course=<id>` too, but its type is not in the list, so a rename stays outside the boundary and never conflicts with a
-subscription.
+The course axis is restricted to the three event types it folds. The event of a rename, which Phase 8 adds, carries the
+tag `course=<id>` too, but its type is not in the list, so a rename stays outside the boundary and never conflicts with
+a subscription.
 
 ## Rejection codes
 
-| Code                           | Meaning                                                   | Business rule                           |
-| ------------------------------ | --------------------------------------------------------- | --------------------------------------- |
-| `student-not-found`            | No student with this ID is registered.                    | STUD-02                                 |
-| `course-not-found`             | No course with this ID exists.                            | COURSE-07                               |
-| `already-subscribed`           | The student already holds a seat in this course.          | SUBS-02                                 |
-| `student-course-limit-reached` | The student already holds three courses.                  | SUBS-03                                 |
-| `course-full`                  | Every seat of the course is taken.                        | SUBS-05                                 |
-| `idempotency-key-reused`       | The idempotency key was already used for another command. | IDEM-01; every command shares this code |
+The [catalogue of rejection codes](../catalogues/rejection-codes.md) lists the codes of `SubscribeStudent`, each with
+its rule and the tests that prove it. The codes that it lists for every command apply as well.
 
 ## Related tests and decisions
 
 - Tests: [`SubscribeStudentTest`](../../backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/subscribestudent/SubscribeStudentTest.kt),
-  tagged `SUBS-01`, `SUBS-02`, `SUBS-03`, `SUBS-05`, `SUBS-06`, `STUD-02` and `COURSE-07`;
   [`SubscribeRaceIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/SubscribeRaceIntegrationTest.kt),
-  tagged `SUBS-03`, `SUBS-05` and `SUBS-07`;
-  [`NarrowBoundariesIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/NarrowBoundariesIntegrationTest.kt),
-  tagged `SUBS-01` and `SUBS-06`; and
-  [`OverloadIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/OverloadIntegrationTest.kt),
-  tagged `SUBS-07`.
+  [`NarrowBoundariesIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/NarrowBoundariesIntegrationTest.kt)
+  and
+  [`OverloadIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/OverloadIntegrationTest.kt).
+- Business rules: the [catalogue of business rules](../catalogues/business-rules.md) lists each rule with the tests that
+  prove it.
 - Decisions: [ADR-0024: Conflicts are retried on the handling side with capped full jitter; exhaustion is a typed overload](../adr/0024-bounded-conflict-retry-and-typed-overload.md),
   [ADR-0020: Decision records are diagnostic events in the DCB context](../adr/0020-decision-records-as-diagnostic-events.md),
   [ADR-0021: Idempotency keys are enforced inside the DCB decision](../adr/0021-idempotency-keys-inside-the-decision.md),
