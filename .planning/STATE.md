@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-29T10:20:10.000Z"
+last_updated: "2026-12-29T11:03:26.000Z"
 last_activity: 2026-12-29
-last_activity_desc: "Completed quick task 261229-knc: Rename courses.kotlin-library to courses.kotlin-jvm"
-state_head: 3c7616420a8f0dfeadb3bd3b0b6b1ea27dce01f1
+last_activity_desc: "Completed quick task 261229-kne: Give the line width and the typos and Vale commands one owner"
+state_head: 97f7c3b3f725ecc2a382812d5d9692002fbc67fd
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-29 - Completed quick task 261229-knc: Rename courses.kotlin-library to courses.kotlin-jvm
+Last activity: 2026-12-29 - Completed quick task 261229-kne: Give the line width and the typos and Vale commands one owner
 
 Progress: [██░░░░░░░░] 23%
 
@@ -165,7 +165,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [testing] Give each shared piece of the catalogue package one owner — [todo file](.planning/todos/pending/2026-12-20-give-each-shared-piece-of-the-catalogue-package-one-owner.md)
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
 - [2026-12-20] [ci] Give the list of mise config locations one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-list-of-mise-config-locations-one-owner.md)
-- [2026-12-20] [ci] Give the typos and Vale invocations and the format glob one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-typos-and-vale-invocations-and-the-format-glob-one.md)
 - [2026-12-20] [docs] Link the generated catalogues from the Event Model pages — [todo file](.planning/todos/pending/2026-12-20-link-the-generated-catalogues-from-the-event-model-pages.md)
 - [2026-12-20] [docs] Make ADR-0029 Confirmation the only text of the review trigger — [todo file](.planning/todos/pending/2026-12-20-make-adr-0029-confirmation-the-only-text-of-the-review-trigg.md)
 - [2026-12-20] [ci] Make ADR-0046 the one owner of the seven-day cooldown — [todo file](.planning/todos/pending/2026-12-20-make-adr-0046-the-one-owner-of-the-seven-day-cooldown.md)
@@ -174,7 +173,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Make docs/tooling.md the one owner of the install-and-build steps — [todo file](.planning/todos/pending/2026-12-20-make-docs-tooling-md-the-one-owner-of-the-install-and-build.md)
 - [2026-12-20] [backend] Make FullJitterRetryPolicy the one owner of the back-off validity rule — [todo file](.planning/todos/pending/2026-12-20-make-fulljitterretrypolicy-the-one-owner-of-the-back-off-val.md)
 - [2026-12-20] [docs] Make .github/CONTRIBUTING.md cite owners instead of restating them — [todo file](.planning/todos/pending/2026-12-20-make-github-contributing-md-cite-owners-instead-of-restating.md)
-- [2026-12-20] [ci] Make maxLineWidth the one owner of the line width — [todo file](.planning/todos/pending/2026-12-20-make-maxlinewidth-the-one-owner-of-the-line-width.md)
 - [2026-12-20] [ci] Make the shell governed-paths grammar the only implementation — [todo file](.planning/todos/pending/2026-12-20-make-the-shell-governed-paths-grammar-the-only-implementatio.md)
 - [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
 - [2026-12-20] [backend] Move ConflictRetryExecutor into the command.retry package — [todo file](.planning/todos/pending/2026-12-20-move-conflictretryexecutor-into-the-command-retry-package.md)
@@ -643,6 +641,7 @@ Recent decisions affecting current work:
 | 417 | Record the MIT licence of the Feature-Sliced Design skill and its adoption with the frontend phase | 2026-12-29 | 4855efae | — |
 | 261229-kng | Split ADR-0018 by decision: the settings schema is ADR-0051, the RejectionCode class ADR-0052 and the bounded image pull ADR-0053 | 2026-12-29 | 410bf89f | [261229-kng-split-adr-0018-by-decision-with-the-sett](./quick/261229-kng-split-adr-0018-by-decision-with-the-sett/) |
 | 261229-knc | Name the Kotlin JVM convention courses.kotlin-jvm, give the detekt gates and checkTestFixtures one owner each and guard the copied detekt wiring with a test | 2026-12-29 | 3c761642 | [261229-knc-rename-courses-kotlin-library-to-courses](./quick/261229-knc-rename-courses-kotlin-library-to-courses/) |
+| 261229-kne | Give the line width, the typos and Vale commands and the list of formatted files one owner each, with a guarded copy of the width in .editorconfig | 2026-12-29 | 97f7c3b3 | [261229-kne-give-the-line-width-and-the-typos-and-va](./quick/261229-kne-give-the-line-width-and-the-typos-and-va/) |
 
 ## Deferred Items
 
