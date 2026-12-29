@@ -23,7 +23,7 @@ Seen with Spring Boot 3.5.16, without JPA, when both of these hold:
 - the decorator is declared in the main application class.
 
 With the decorator in a separate `@Configuration` class the same application works, which is the workaround. Only the
-decorator of #5338 was tried.
+decorator that #5338 had then was tried. Since `b90adfe83a` its users declare no decorator bean.
 
 ## Solution
 

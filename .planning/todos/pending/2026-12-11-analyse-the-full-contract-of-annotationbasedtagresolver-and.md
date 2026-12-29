@@ -92,5 +92,10 @@ the team answers in topic 6865: then follow the agreed contract in the documenta
 ## Answered (2026-12-21)
 
 The team answered in topic 6865 on 2026-12-21. `docs/upstream/0032-tag-resolver-contract.md` (UP-0032) records the
-answer and the reply. The remaining work is unit U1 of `.planning/notes/2026-12-20-full-work-plan-to-phase-4.md`, which
-owns its trigger.
+answer and the reply.
+
+## Published (2026-12-28)
+
+The issues #5432 to #5436 and the pull request AxonIQ/AxonFramework#5437 are published, and UP-0032 records them. The
+table "Waits on outside people" of `.planning/notes/2026-12-20-full-work-plan-to-phase-4.md` says what brings this todo
+back.
