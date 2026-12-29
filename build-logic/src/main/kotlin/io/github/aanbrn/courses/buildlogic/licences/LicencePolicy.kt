@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.licences
 
-import groovy.json.JsonException
-import groovy.json.JsonSlurper
+import io.github.aanbrn.courses.buildlogic.failOnProblems
+import io.github.aanbrn.courses.buildlogic.parseJson
 import java.io.File
 import org.gradle.api.GradleException
 
@@ -101,24 +101,17 @@ internal class LicencePolicy(
          *   a policy must not list an identifier that its own `forbidden` patterns refuse.
          */
         fun read(file: File): LicencePolicy {
-            val root = parse(file) as? Map<*, *> ?: throw GradleException("${file.name} must hold a JSON object")
+            val root = parseJson(file) as? Map<*, *> ?: throw GradleException("${file.name} must hold a JSON object")
             val allowed = strings(root, "allowed")
             val forbidden = strings(root, "forbidden").map(::globToRegex)
             val aliases = (root["aliases"] as? Map<*, *>).orEmpty().entries.associate { "${it.key}" to "${it.value}" }
             val exceptions = (root["exceptions"] as? List<*>).orEmpty().map(::exceptionOf)
-            val problems = formatProblems(allowed, forbidden, aliases, exceptions)
-            if (problems.isNotEmpty()) {
-                throw GradleException("${file.name} is invalid:\n" + problems.joinToString("\n") { "  $it" })
-            }
+            failOnProblems(
+                formatProblems(allowed, forbidden, aliases, exceptions),
+                summary = "${file.name} is invalid:",
+            )
             return LicencePolicy(allowed.toSet(), forbidden, aliases, exceptions)
         }
-
-        private fun parse(file: File): Any? =
-            try {
-                JsonSlurper().parse(file)
-            } catch (e: JsonException) {
-                throw GradleException("${file.name} is not valid JSON: ${e.message}", e)
-            }
 
         private fun strings(root: Map<*, *>, key: String): List<String> =
             (root[key] as? List<*>).orEmpty().map { "$it" }

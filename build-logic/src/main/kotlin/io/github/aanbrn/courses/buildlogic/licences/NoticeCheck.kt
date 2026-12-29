@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.licences
 
+import io.github.aanbrn.courses.buildlogic.reportProblems
 import org.gradle.api.DefaultTask
-import org.gradle.api.GradleException
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.InputFile
@@ -42,32 +42,18 @@ abstract class NoticeCheck : DefaultTask() {
                 .map {
                     "missing from NOTICE: $it"
                 }
-        report.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(
-                problems.joinToString(
-                    separator = "\n",
-                    postfix = if (problems.isEmpty()) "" else "\n",
-                ),
-            )
-        }
-        if (problems.isNotEmpty()) {
-            throw GradleException(failureMessage(problems))
-        }
+        reportProblems(
+            problems,
+            report.get().asFile,
+            summary = "NOTICE does not mirror ${LicencePolicy.PATH}:",
+            hint =
+                "List every exception artifact under the Axoniq Framework terms or the third-party components in " +
+                    "NOTICE, in the same pull request that adds the exception (D-31).",
+        )
     }
 
     private fun isMentioned(name: String, text: String): Boolean =
         Regex("(?<![A-Za-z0-9_.:/-])${Regex.escape(name)}(?![A-Za-z0-9_-])").containsMatchIn(text)
-
-    private fun failureMessage(problems: List<String>): String = buildString {
-        appendLine("NOTICE does not mirror ${LicencePolicy.PATH}:")
-        problems.forEach { appendLine("  $it") }
-        appendLine()
-        append(
-            "List every exception artifact under the Axoniq Framework terms or the third-party components in " +
-                "NOTICE, in the same pull request that adds the exception (D-31).",
-        )
-    }
 
     private companion object {
         const val TERMS_URL = "https://www.axoniq.io/legal/terms-of-service"

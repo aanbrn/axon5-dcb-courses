@@ -3,6 +3,7 @@ package io.github.aanbrn.courses.buildlogic.licences
 
 import io.github.aanbrn.courses.buildlogic.GradleFixture
 import io.kotest.matchers.collections.shouldBeIn
+import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import java.nio.file.Path
@@ -73,6 +74,25 @@ class NoticeCheckFunctionalTest {
         val output = fixture.runAndFail(TASK).output
 
         output shouldContain "exception 'io.axoniq:connector' needs a written reason"
+    }
+
+    @Test
+    fun `every problem stands in the report and in the failure, which ends with the way to fix them`() {
+        val fixture = fixture(notice("`io.axoniq:connector`"), "io.axoniq:one", "io.axoniq:two")
+
+        val output = fixture.runAndFail(TASK).output
+
+        fixture.read("build/reports/governance/notice.txt") shouldBe
+            "missing from NOTICE: io.axoniq:one\nmissing from NOTICE: io.axoniq:two\n"
+        output shouldContain
+            listOf(
+                    "NOTICE does not mirror governance/dependency-licences.json:",
+                    "  missing from NOTICE: io.axoniq:one",
+                    "  missing from NOTICE: io.axoniq:two",
+                    "",
+                    "List every exception artifact under the Axoniq Framework terms",
+                )
+                .joinToString("\n")
     }
 
     private fun notice(vararg mentions: String): String =
