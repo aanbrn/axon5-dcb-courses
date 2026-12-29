@@ -2,14 +2,14 @@
 id: "UP-0006"
 product: "image-axonserver"
 product-version: "2026.1.8"
-status: "reported"
+status: "workaround-removed"
 workaround: true
 upstream:
   [
     "https://discuss.axoniq.io/t/axon-server-2026-1-8-empty-axoniq-platform-authentication-is-treated-as-configured-and-crashes-the-startup-runner/6851",
   ]
 reported: "2026-11-25"
-updated: "2026-12-23"
+updated: "2026-12-29"
 ---
 
 # UP-0006: An empty Axoniq Platform token leaves Axon Server running with dead HTTP and gRPC endpoints
@@ -38,6 +38,9 @@ reproduction below:
 
 The empty value is easy to produce by accident: the Compose idiom `${AXONIQ_PLATFORM_AUTHENTICATION:-}` and a
 `.env` line `AXONIQ_PLATFORM_AUTHENTICATION=` both define the variable with an empty value.
+
+The defect is fixed upstream: since Axon Server 2026.1.9 a blank value means that no Platform is configured. The
+workaround was removed on 2026-12-29 (see Workaround and Removal criteria below).
 
 ## Minimal reproduction
 
@@ -72,15 +75,16 @@ the process in every configuration nor reported through the health endpoint.
 
 ## Workaround
 
-This repository never lets an empty value reach the container and fails loudly when one would.
+This repository never let an empty value reach the container and failed loudly when one would. Quick task 261229-t45
+removed the workaround on 2026-12-29:
 
-- `compose/infra.yaml`: the bare `- AXONIQ_PLATFORM_AUTHENTICATION` entry passes the variable through only when `.env`
-  or the shell defines it, and the comment above it carries `UPSTREAM: UP-0006`. The container healthcheck makes a
-  zombie visible as `unhealthy`.
-- `.env.example`: the commented example line and the instruction never to set an empty value, carrying
-  `UPSTREAM: UP-0006`.
-- `scripts/doctor.sh`: the `platform-token` check fails on a defined but empty value (four spellings) and prints the
-  state without ever printing the value, carrying `UPSTREAM: UP-0006`.
+- `compose/infra.yaml`: the comment above the bare `- AXONIQ_PLATFORM_AUTHENTICATION` entry forbade an empty value and
+  carried `UPSTREAM: UP-0006`. The entry stays, because it is the arrangement that ADR-0005 decided, and the healthcheck
+  stays for every other cause of a server that does not answer.
+- `.env.example`: the instruction never to set an empty value carried `UPSTREAM: UP-0006`. The example line stays
+  commented out like every other line of that file.
+- `scripts/doctor.sh`: the `platform-token` check failed on a defined but empty value (four spellings) and carried
+  `UPSTREAM: UP-0006`. It now reports an empty value as not set, as Axon Server treats it.
 
 ## Removal criteria
 
@@ -88,12 +92,25 @@ A released Axon Server in which an empty `AXONIQ_PLATFORM_AUTHENTICATION` means 
 a clear message and a non-zero exit in every configuration), confirmed by the verification below and named in the
 release notes or the answer to the upstream report. The `doctor` failure can stay as a cheap guard even then.
 
+Decision (2026-12-29): the criteria are met. The
+[release notes](https://docs.axoniq.io/axon-server-reference/v2026.1/rn-as-minor-releases/) of 2026.1.9 name the fix,
+the maintainer had announced it, and the verification below passes on the pinned 2026.2.0. The `doctor` failure went
+too, because its message would now be wrong: an empty value starts a healthy server. A regression would show as an
+`unhealthy` container.
+
 ## How to verify removal
 
 Run the minimal reproduction against the new image tag. The defect is gone when the log has no
-`IndexOutOfBoundsException`, the log says `Running in unregistered mode`, and
-`docker exec axonserver-empty-token curl -fsS http://localhost:8024/actuator/health` succeeds, in at least three
-consecutive runs with `AXONIQ_AXONSERVER_STANDALONE_DCB=true`.
+`IndexOutOfBoundsException`, the log says that the server has no licence and does not say that the Platform is
+configured, and `docker exec axonserver-empty-token curl -fsS http://localhost:8024/actuator/health` succeeds, in at
+least three consecutive runs with `AXONIQ_AXONSERVER_STANDALONE_DCB=true`. Up to 2026.1.8 the message was
+`Running in unregistered mode`; since 2026.2.0 it is
+`[LICENSE] No license installed. Requesting an unregistered license from Axoniq.`
+
+Result (2026-12-29, image `2026.2.0-nonroot` as pinned, linux/arm64): three of three runs passed. After 60 seconds each
+container was `running exit=0`, the health check succeeded, and the log had the new message and neither
+`IndexOutOfBoundsException` nor `Application run failed`. The compose stack also became healthy with an empty value and
+with a value of three blanks in `.env`. One run on `2026.1.9-nonroot` passed as well.
 
 ## Prior reports
 
@@ -128,8 +145,7 @@ UP-0013.
 Maintainer response on 2026-11-25 (Marc Gathier, Axoniq,
 [reply](https://discuss.axoniq.io/t/axon-server-2026-1-8-empty-axoniq-platform-authentication-is-treated-as-configured-and-crashes-the-startup-runner/6851/2)):
 "In the next release we will ensure that a blank authentication value is treated the same as when it is not set." The
-record stays `reported` and the workaround stays until an Axon Server release ships the fix and meets the removal
-criteria.
+record stayed `reported` until Axon Server 2026.1.9 shipped the fix (see Removal criteria).
 
 On 2026-12-18 an account outside the Axoniq team, `michaeltaylor`, with trust level 0 and a hidden profile, replied
 under the maintainer's answer
@@ -137,6 +153,7 @@ under the maintainer's answer
 and asked whether the other two fixes of the report, validating the `<id>:<token>` shape and terminating the process
 when the startup runner fails, will ship too. The author decided not to answer: the maintainer has the full report, and
 the release notes of the next release will show what ships.
+The notes of 2026.1.9 and 2026.2.0 name only the blank value.
 
 ````markdown
 # Empty `AXONIQ_PLATFORM_AUTHENTICATION` is treated as configured and crashes the startup runner
