@@ -71,7 +71,7 @@ the component, and smcvb for a small change or a page of the guide.
 
 A title is the issue number in brackets, then a sentence that starts with a verb, with names from the code in backticks:
 "[#5328] Add `AnnotationBasedKotlinTagResolver` for Kotlin `value` class tag resolution". Without an issue the brackets
-go. In December 2026 smcvb renamed three pull requests to this form:
+go. In December 2026 smcvb renamed pull requests of others to this form, such as
 [#5384](https://github.com/AxonIQ/AxonFramework/pull/5384), [#5387](https://github.com/AxonIQ/AxonFramework/pull/5387)
 and [#5423](https://github.com/AxonIQ/AxonFramework/pull/5423).
 
@@ -223,8 +223,9 @@ javac -Xdoclint:all/protected -proc:none -implicit:none -d "$WORK/doclint" \
   $(grep '^<module>/src/main/java/.*\.java$' "$WORK/changed")
 ```
 
-Fix every warning on a line that the change adds. Without `<module>/target/classes` first on the class path, `javac`
-does not find the classes of the module itself.
+Fix every warning on a line that the change adds, apart from the kinds of the section "Findings of the Javadoc check and
+the inspection that may stay". Without `<module>/target/classes` first on the class path, `javac` does not find the
+classes of the module itself.
 
 ### Samples of the guide, when a page, a sample or an API that a sample uses changes
 

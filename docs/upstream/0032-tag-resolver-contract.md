@@ -601,6 +601,7 @@ waits for `smcvb`, which post 5 promised.
 The full build, the coverage, the samples and Qodana ran on `3eb7deef9c`. After it only the guide, the Javadoc and a
 constant of a test changed. The 51 tests of the resolver and the Javadoc check passed on `bc9fc59f09`, and the build of
 the guide and the CI on `83be1475cd`.
+The author accepted the Qodana findings on the test fixtures, whose members only reflection reads.
 
 #5437 waits for the reviews of `schananas`, `hatzlj` and MateuszNaKodach, #5436 for the view of `smcvb`, and the other
 issues for an answer of the maintainers. [#4735](https://github.com/AxonIQ/AxonFramework/issues/4735) in the milestone
