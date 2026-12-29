@@ -4,19 +4,21 @@ date: "2026-12-29"
 decision-makers: ["repository author"]
 ---
 
-# ADR-0007: Entity IDs are TypeID value classes, tagged and serialized through Kotlin-aware wiring
+# ADR-0007: Entity IDs are TypeID value classes, serialized by one shared Jackson module
 
 ## Context and Problem Statement
 
 Entity IDs must be the same string in DCB tags, events, the API and the UI (IDEM-04): a TypeID, that is a type prefix plus
 a UUIDv7 in Crockford base32, for example `course_01jdq8x6v2f3k9m4r7t5w0y1zb`. In Kotlin an ID is a value class that
-validates its prefix and format. Three places have to agree on that string, and spike 002 found that the Axon defaults do
-not agree with it:
+validates its prefix and format. Two questions follow:
 
 - Which TypeID implementation do the JVM and the TypeScript frontend use? Decision D-07 asked for a mature library and
   allowed an own codec as the fallback.
-- How do events get tagged with the TypeID, and how do entities load by it?
 - How do events, commands and sealed command results cross the wire and come back as the same types?
+
+How Axon tags events with the TypeID and loads entities by it is the question of
+[ADR-0056](0056-axon-workarounds-for-tags-and-entities-in-kotlin.md), because the Axon defaults do not agree with that
+string.
 
 ## Decision Drivers
 
@@ -55,24 +57,10 @@ Chosen options: the first of each pair above, for the reasons below.
   former wording, "generators come from vetted libraries (maturity verified in Phase 1)", was corrected to state that the
   Kotlin codec is the project's own and that TypeScript uses `typeid-js`.
 
-### Tags and entity IDs
+### Tag keys
 
 - **Registry.** `object Tags` in the kernel holds the tag keys as `const val`, because annotations need compile-time
   constants. A tag key equals its TypeID prefix, so `course=course_01…` names the entity the same way its ID does (D-10).
-- **`KotlinTagResolver`.** Axon's default `AnnotationBasedTagResolver` reads the annotated JVM field or getter and calls
-  `toString()` on it. For a value class over `UUID` that is the unboxed raw UUID, so events are tagged
-  `course=01a20333-…` while every criterion built from a `CourseId` asks for `course=course_01…`. The two never match
-  and the criteria select nothing: no error, only invariants that silently stop being enforced. The short
-  `KotlinTagResolver` reads the property through `kotlin-reflect`, so the value class is boxed and the tag is the
-  canonical TypeID. It is registered as the `TagResolver` component and tracked as UP-0004. It resolves the tags of the
-  payload only; the tag of the idempotency key comes from a decorator that ADR-0021 describes.
-- **Entities register with `UUID`.** `@TargetEntityId` on a value-class property resolves the unboxed type, so an entity
-  module registered with `CourseId::class.java` fails with `MissingRepositoryException … with id type [java.util.UUID]`.
-  Registering the entity with `UUID::class.java` works, because the JVM signatures of the criteria builder and the
-  getter agree while Kotlin code still sees `CourseId`. This is tracked as UP-0005 and applies from Phase 3, with the
-  first entity.
-- **`axon-kotlin`.** A nullable `@InjectEntity` parameter is treated as non-null without the Axon Kotlin extension, so
-  the command service adds it with the first entity in Phase 3.
 
 ### Serialization
 
@@ -90,23 +78,18 @@ Chosen options: the first of each pair above, for the reasons below.
 
 - Good, because the TypeID has one definition per language, checked against the official vectors, and the project owes
   nothing to an abandoned dependency.
-- Good, because tag values and criteria are produced from the same `toString()`, and a test guards the one failure that
-  would be silent.
 - Good, because the contracts stay free of framework runtime, and Jackson and Axon concerns sit in one module each.
 - Bad, because the project maintains its own codec. A mature library would replace it, and the vectors would still
   be the test.
-- Bad, because the Axon wiring leans on three defects worked around until upstream changes: UP-0004 (tags), UP-0005
-  (entity ID type) and the nullable `@InjectEntity` behaviour.
 
 ### Confirmation
 
 - `TypeIdVectorsTest` runs the 30 official vectors, and `TypeIdPropertyTest` the round-trip properties, in the kernel.
-- `KotlinTagResolverTest` asserts that the tag value equals `id.toString()` and that Axon's own resolver tags the raw
-  UUID, the guard for the silent mismatch.
 - `JsonRoundTripTest` and `AxonServerSerializationIntegrationTest` prove the Jackson round trip, the stored type names
   and a sealed result through the command gateway on a real Axon Server.
-- `MessageArchitectureTest` requires an `@EventTag` key that is a reference into `Tags`. `ContractsArchitectureTest`
-  keeps Jackson and Axon out of the contracts except as annotations (ADR-0038).
+- `MessageArchitectureTest` requires an `@EventTag` key that is a reference into `Tags`. `EventTagValueArchitectureTest`
+  requires a `toString()` of its own in every value class that the type of a tagged property names.
+  `ContractsArchitectureTest` keeps Jackson and Axon out of the contracts except as annotations (ADR-0038).
 
 ## Pros and Cons of the Options
 
@@ -139,12 +122,11 @@ Chosen options: the first of each pair above, for the reasons below.
 ## More Information
 
 - Spike: `.planning/spikes/002-kotlin-tags-jackson-typeid/README.md`, verdict PARTIAL: everything works, two defaults do
-  not.
+  not. These are the tag resolver and the lookup of an entity by a value-class ID, the first two workarounds of
+  ADR-0056.
 - Decisions: D-05 to D-10, D-44, and the IDEM-04 wording fix required by D-07.
-- Upstream records: [UP-0004](../upstream/0004-tag-resolver-value-classes.md) (reported as AxonIQ/AxonFramework#5328) and
-  [UP-0005](../upstream/0005-target-entity-id-value-classes.md) (covered by AxonIQ/AxonFramework#3761).
 - Revisit the codec decision when a JVM TypeID library has a recent release, several maintainers and the vectors in its own
-  tests. Revisit the tag and entity workarounds when UP-0004 and UP-0005 are fixed upstream.
+  tests.
 - The update of 2026-11-30 (plan 03-29, UAT gap G-03-114) changed no decision. [ADR-0025](0025-uuidv7-identifiers-from-one-generator.md)
   extends the UUIDv7 rule of the entity IDs to idempotency keys and Axon message identifiers. The generator that
   `TypedIdCompanion.random()` used privately became the kernel extension point `UuidGenerator`, whose time-ordered UUIDs
@@ -153,9 +135,10 @@ Chosen options: the first of each pair above, for the reasons below.
   driver, option, consequence, confirmation and revisit criterion, moved to ADR-0042, which supersedes that part of this
   record, so that each ADR has one reason to change (ADR-0029). The two restatements of the metadata-only dependency of
   the contracts became citations of ADR-0038.
-- The update of 2026-12-26 (audit item T-89 of ADR-0029) changed no decision and no tag. `KotlinTagResolver` also
-  added the tag of the idempotency key. That part moved to a class of its own (ADR-0021), so the workaround of UP-0004
-  can be removed without touching the idempotency check.
 - The update of 2026-12-29 (quick task 261229-asq) changed no decision. The result of `SubscribeStudent`, the example of
   the bullet on sealed results, now carries the full name of its command. The JSON of a result names its case and not
   the interface, so it is as before.
+- The update of 2026-12-29 (quick task 261229-smw) changed no decision. The workarounds of the Axon wiring for tags and
+  entities, with their consequences, confirmation and revisit criterion, moved to ADR-0056, which supersedes that part
+  of this record. They change when Axon Framework fixes the defects, and the IDs and their JSON do not (ADR-0029,
+  rule 1).
